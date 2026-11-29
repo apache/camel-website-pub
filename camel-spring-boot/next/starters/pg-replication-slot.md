@@ -1,6 +1,6 @@
 # PostgreSQL Replication Slot
 
-Poll for PostgreSQL Write-Ahead Log (WAL) records using Streaming Replication Slots.
+Receive the changes of a PostgreSQL database from a logical replication slot.
 
 ## What’s inside
 

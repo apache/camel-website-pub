@@ -147,11 +147,11 @@ The SMPP component supports the following options which are listed below.
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **initialReconnectDelay** (common) | Defines the initial delay in milliseconds after the consumer/producer tries to reconnect to the SMSC, after the connection was lost. | 5000 | long |
-| **maxReconnect** (common) | Defines the maximum number of attempts to reconnect to the SMSC, if SMSC returns a negative bind response. | 2147483647 | int |
-| **reconnectDelay** (common) | Defines the interval in milliseconds between the reconnect attempts, if the connection to the SMSC was lost and the previous was not succeed. | 5000 | long |
+| **initialReconnectDelay** (common) | The delay in milliseconds before the first attempt to reconnect, after the consumer or producer lost its session to the SMSC (the connection was closed, or the SMSC unbound). A failed connect when the consumer or producer starts is not retried. | 5000 | long |
+| **maxReconnect** (common) | The maximum number of attempts to reconnect after the session to the SMSC was lost. When the last attempt fails, a consumer stays disconnected until it is restarted, and a producer fails its exchanges, unless lazySessionCreation is enabled, which connects again for the next exchange. | 2147483647 | int |
+| **reconnectDelay** (common) | The delay in milliseconds between two attempts to reconnect to the SMSC, after the first attempt failed. | 5000 | long |
 | **splittingPolicy** (common) | 
-You can specify a policy for handling long messages: ALLOW - the default, long messages are split to 140 bytes per message TRUNCATE - long messages are split and only the first fragment will be sent to the SMSC. Some carriers drop subsequent fragments so this reduces load on the SMPP connection sending parts of a message that will never be delivered. REJECT - if a message would need to be split, it is rejected with an SMPP NegativeResponseException and the reason code signifying the message is too long.
+What the producer does with a SubmitSm or SubmitMulti whose body does not fit in one short message: ALLOW sends it in several segments, TRUNCATE sends only its first part, and REJECT fails the exchange with an SmppException caused by a NegativeResponseException with status 1. Some carriers drop the segments after the first, which TRUNCATE does not send. The CamelSmppSplittingPolicy header replaces it.
 
 Enum values:
 
@@ -167,13 +167,13 @@ Enum values:
 
 
  | ALLOW | SmppSplittingPolicy |
-| **systemType** (common) | This parameter is used to categorize the type of ESME (External Short Message Entity) that is binding to the SMSC (max. 13 characters). |  | String |
-| **addressRange** (consumer) | You can specify the address range for the SmppConsumer as defined in section 5.2.7 of the SMPP 3.4 specification. The SmppConsumer will receive messages only from SMSC’s which target an address (MSISDN or IP address) within this range. |  | String |
+| **systemType** (common) | The system\_type of the bind request, which tells the SMSC the type of ESME (External Short Message Entity) that binds. SMPP 3.4 allows at most 13 octets, the NULL terminator included. Empty by default. |  | String |
+| **addressRange** (consumer) | The address\_range of the bind request of the consumer: the SME addresses that this ESME serves, as defined in section 5.2.7 of the SMPP 3.4 specification. The SMSC uses it to select the messages that it delivers to the consumer. Empty by default. |  | String |
 | **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **destAddr** (producer) | Defines the destination SME address. For mobile terminated messages, this is the directory number of the recipient MS. Only for SubmitSm, SubmitMulti, CancelSm and DataSm. | 1717 | String |
+| **destAddr** (producer) | The destination address that the producer sends with SubmitSm, SubmitMulti, CancelSm and DataSm, for example the phone number of the recipient of a mobile terminated message. The CamelSmppDestAddr header replaces it, with a list of addresses for SubmitMulti. | 1717 | String |
 | **destAddrNpi** (producer) | 
 
-Defines the type of number (TON) to be used in the SME destination address parameters. Only for SubmitSm, SubmitMulti, CancelSm and DataSm. The following NPI values are defined: 0: Unknown 1: ISDN (E163/E164) 2: Data (X.121) 3: Telex (F.69) 6: Land Mobile (E.212) 8: National 9: Private 10: ERMES 13: Internet (IP) 18: WAP Client Id (to be defined by WAP Forum).
+The numbering plan indicator (NPI) of the destination address that the producer sends with SubmitSm, SubmitMulti, CancelSm and DataSm, with the values of the sourceAddrNpi option. The CamelSmppDestAddrNpi header replaces it; the default is 0.
 
 Enum values:
 
@@ -205,7 +205,7 @@ Enum values:
  |  | byte |
 | **destAddrTon** (producer) | 
 
-Defines the type of number (TON) to be used in the SME destination address parameters. Only for SubmitSm, SubmitMulti, CancelSm and DataSm. The following TON values are defined: 0: Unknown 1: International 2: National 3: Network Specific 4: Subscriber Number 5: Alphanumeric 6: Abbreviated.
+The type of number (TON) of the destination address that the producer sends with SubmitSm, SubmitMulti, CancelSm and DataSm, with the values of the sourceAddrTon option. The CamelSmppDestAddrTon header replaces it; the default is 0.
 
 Enum values:
 
@@ -229,12 +229,12 @@ Enum values:
 
 
  |  | byte |
-| **lazySessionCreation** (producer) | Sessions can be lazily created to avoid exceptions, if the SMSC is not available when the Camel producer is started. The session is then created when the first exchange is sent, with the systemId and password of the endpoint. See the allowSystemIdAndPasswordFromHeaders option to take them from the message headers instead. | false | boolean |
+| **lazySessionCreation** (producer) | Whether the producer connects to the SMSC when it sends its first exchange instead of when it starts, so that the route can start while the SMSC is not available. The producer binds with the systemId and password options, or with headers when allowSystemIdAndPasswordFromHeaders is enabled. | false | boolean |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **messageReceiverRouteId** (producer) | Set this on producer in order to benefit from transceiver (TRX) binding type. So once set, you don’t need to define an 'SMTPP consumer' endpoint anymore. You would set this to a 'Direct consumer' endpoint instead. DISCALIMER: This feature is only tested with 'Direct consumer' endpoint. The behavior with any other consumer type is unknown and not tested. |  | String |
+| **messageReceiverRouteId** (producer) | The id of a route whose consumer receives the messages that the SMSC sends to this producer. The producer then binds as a transceiver (bind\_transceiver) instead of a transmitter, and hands each received deliver\_sm, data\_sm and alert\_notification to that route, so that no SMPP consumer is needed. Only tested with a route that starts from a direct endpoint; the route must exist when Camel starts. |  | String |
 | **numberingPlanIndicator** (producer) | 
 
-Defines the numeric plan indicator (NPI) to be used in the SME. The following NPI values are defined: 0: Unknown 1: ISDN (E163/E164) 2: Data (X.121) 3: Telex (F.69) 6: Land Mobile (E.212) 8: National 9: Private 10: ERMES 13: Internet (IP) 18: WAP Client Id (to be defined by WAP Forum).
+The numbering plan indicator (NPI) that the producer sends in the addr\_npi field of its bind request, with the values of the sourceAddrNpi option. The consumer binds with 0 (unknown). The default is 0.
 
 Enum values:
 
@@ -266,7 +266,7 @@ Enum values:
  |  | byte |
 | **priorityFlag** (producer) | 
 
-Allows the originating SME to assign a priority level to the short message. Only for SubmitSm and SubmitMulti. Four Priority Levels are supported: 0: Level 0 (lowest) priority 1: Level 1 priority 2: Level 2 priority 3: Level 3 (highest) priority.
+The priority\_flag that the producer sends with SubmitSm and SubmitMulti, from 0 (lowest) to 3 (highest). The CamelSmppPriorityFlag header replaces it; the default is 1.
 
 Enum values:
 
@@ -284,10 +284,10 @@ Enum values:
 
 
  |  | byte |
-| **protocolId** (producer) | The protocol id. |  | byte |
+| **protocolId** (producer) | The protocol\_id that the producer sends with SubmitSm and SubmitMulti, which for GSM is set as defined in GSM 03.40. The CamelSmppProtocolId header replaces it; the default is 0. |  | byte |
 | **registeredDelivery** (producer) | 
 
-Is used to request an SMSC delivery receipt and/or SME originated acknowledgements. The following values are defined: 0: No SMSC delivery receipt requested. 1: SMSC delivery receipt requested where final delivery outcome is success or failure. 2: SMSC delivery receipt requested where the final delivery outcome is delivery failure.
+The registered\_delivery that the producer sends with SubmitSm, SubmitMulti, ReplaceSm and DataSm: 0 requests no delivery receipt, 1 a delivery receipt for success and for failure, and 2 a delivery receipt for failure only. The CamelSmppRegisteredDelivery header replaces it; the default is 1.
 
 Enum values:
 
@@ -305,7 +305,7 @@ Enum values:
  |  | byte |
 | **replaceIfPresentFlag** (producer) | 
 
-Used to request the SMSC to replace a previously submitted message, that is still pending delivery. The SMSC will replace an existing message provided that the source address, destination address and service type match the same fields in the new message. The following replace if present flag values are defined: 0: Don’t replace 1: Replace.
+The replace\_if\_present\_flag that the producer sends with SubmitSm and SubmitMulti: 1 asks the SMSC to replace a message that is still pending delivery and has the same source address, destination address and service type, 0 does not. The CamelSmppReplaceIfPresentFlag header replaces it; the default is 0.
 
 Enum values:
 
@@ -321,7 +321,7 @@ Enum values:
  |  | byte |
 | **serviceType** (producer) | 
 
-The service type parameter can be used to indicate the SMS Application service associated with the message. The following generic service\_types are defined: CMT: Cellular Messaging CPT: Cellular Paging VMN: Voice Mail Notification VMA: Voice Mail Alerting WAP: Wireless Application Protocol USSD: Unstructured Supplementary Services Data.
+The service\_type that the producer sends with SubmitSm, SubmitMulti, CancelSm and DataSm: the SMS application service of the message, such as CMT (cellular messaging), CPT (cellular paging), VMN (voice mail notification), VMA (voice mail alerting), WAP or USSD. Empty by default, for the default service of the SMSC. The CamelSmppServiceType header replaces it.
 
 Enum values:
 
@@ -343,10 +343,10 @@ Enum values:
 
 
  |  | String |
-| **sourceAddr** (producer) | Defines the address of SME (Short Message Entity) which originated this message. | 1616 | String |
+| **sourceAddr** (producer) | The source address that the producer sends with every command: the address of the SME (Short Message Entity) that sends the message, or, for ReplaceSm, QuerySm and CancelSm, the source address of the original message. The CamelSmppSourceAddr header replaces it. | 1616 | String |
 | **sourceAddrNpi** (producer) | 
 
-Defines the numeric plan indicator (NPI) to be used in the SME originator address parameters. The following NPI values are defined: 0: Unknown 1: ISDN (E163/E164) 2: Data (X.121) 3: Telex (F.69) 6: Land Mobile (E.212) 8: National 9: Private 10: ERMES 13: Internet (IP) 18: WAP Client Id (to be defined by WAP Forum).
+The numbering plan indicator (NPI) of the source address that the producer sends with every command: 0 unknown, 1 ISDN (E.163/E.164), 2 data (X.121), 3 telex (F.69), 6 land mobile (E.212), 8 national, 9 private, 10 ERMES, 13 Internet (IP) or 18 WAP client id. The CamelSmppSourceAddrNpi header replaces it; the default is 0.
 
 Enum values:
 
@@ -378,7 +378,7 @@ Enum values:
  |  | byte |
 | **sourceAddrTon** (producer) | 
 
-Defines the type of number (TON) to be used in the SME originator address parameters. The following TON values are defined: 0: Unknown 1: International 2: National 3: Network Specific 4: Subscriber Number 5: Alphanumeric 6: Abbreviated.
+The type of number (TON) of the source address that the producer sends with every command: 0 unknown, 1 international, 2 national, 3 network specific, 4 subscriber number, 5 alphanumeric or 6 abbreviated. The CamelSmppSourceAddrTon header replaces it; the default is 0.
 
 Enum values:
 
@@ -404,7 +404,7 @@ Enum values:
  |  | byte |
 | **typeOfNumber** (producer) | 
 
-Defines the type of number (TON) to be used in the SME. The following TON values are defined: 0: Unknown 1: International 2: National 3: Network Specific 4: Subscriber Number 5: Alphanumeric 6: Abbreviated.
+The type of number (TON) that the producer sends in the addr\_ton field of its bind request, with the values of the sourceAddrTon option. The consumer binds with 0 (unknown). The default is 0.
 
 Enum values:
 
@@ -429,8 +429,8 @@ Enum values:
 
  |  | byte |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **configuration** (advanced) | To use the shared SmppConfiguration as configuration. |  | SmppConfiguration |
-| **enquireLinkTimer** (advanced) | Defines the interval in milliseconds between the confidence checks. The confidence check is used to test the communication path between an ESME and an SMSC. | 60000 | Integer |
+| **configuration** (advanced) | A shared SmppConfiguration as the base of the endpoints: each endpoint uses a copy of it, which the options of its URI change. |  | SmppConfiguration |
+| **enquireLinkTimer** (advanced) | The time in milliseconds without data from the SMSC after which the session sends an enquire\_link to check the connection, or 0 to send none. Camel also uses it as the timeout to connect to the SMSC or the HTTP proxy, and for the TLS handshake. | 60000 | Integer |
 | **interfaceVersion** (advanced) | 
 
 Defines the interface version to be used in the binding request with the SMSC. The following values are allowed, as defined in the SMPP protocol (and the underlying implementation using the jSMPP library, respectively): legacy (0x00), 3.3 (0x33), 3.4 (0x34), and 5.0 (0x50). The default (fallback) value is version 3.4.
@@ -451,14 +451,14 @@ Enum values:
 
 
  | 3.4 | String |
-| **pduProcessorDegree** (advanced) | Sets the number of threads which can read PDU and process them in parallel. | 3 | Integer |
-| **pduProcessorQueueCapacity** (advanced) | Sets the capacity of the working queue for PDU processing. | 100 | Integer |
-| **sessionStateListener** (advanced) | You can refer to a org.jsmpp.session.SessionStateListener in the Registry to receive callbacks when the session state changed. |  | SessionStateListener |
+| **pduProcessorDegree** (advanced) | The number of threads of the SMPP session that process the received PDUs in parallel. | 3 | Integer |
+| **pduProcessorQueueCapacity** (advanced) | The number of received PDUs that can wait for a free processing thread. When the queue is full, the session answers a received request with the ESME\_RTHROTTLED error, so that the SMSC slows down. | 100 | Integer |
+| **sessionStateListener** (advanced) | An org.jsmpp.session.SessionStateListener that is notified when the state of the SMPP session of the consumer or producer changes, for example from BOUND\_RX to CLOSED. Camel still reconnects a lost session itself. |  | SessionStateListener |
 | **singleDLR** (advanced) | When true, the SMSC delivery receipt would be requested only for the last segment of a multi-segment (long) message. For short messages, with only 1 segment the behaviour is unchanged. | false | boolean |
-| **transactionTimer** (advanced) | Defines the maximum period of inactivity allowed after a transaction, after which an SMPP entity may assume that the session is no longer active. This timer may be active on either communicating SMPP entity (i.e. SMSC or ESME). | 10000 | Integer |
+| **transactionTimer** (advanced) | The time in milliseconds that the session waits for the response of the SMSC to a request that it sent, such as a submit\_sm or an enquire\_link, before the request fails. The bind request waits 60 seconds instead. | 10000 | Integer |
 | **alphabet** (codec) | 
 
-Defines encoding of data according the SMPP 3.4 specification, section 5.2.19. 0: SMSC Default Alphabet 4: 8 bit Alphabet 8: UCS2 Alphabet.
+The alphabet in which the producer encodes and splits the text of the short message for SubmitSm, SubmitMulti and ReplaceSm: 0 (the SMSC default alphabet) encodes it in the charset of the encoding option, 8 (UCS2) in UTF-16BE, and 4 (8-bit) sends a byte array body as it is. It does not set the data\_coding that is sent, which comes from the dataCoding option. The CamelSmppAlphabet header replaces it; the default is 0.
 
 Enum values:
 
@@ -474,18 +474,18 @@ Enum values:
 
 
  |  | byte |
-| **dataCoding** (codec) | Defines the data coding according the SMPP 3.4 specification, section 5.2.19. Example data encodings are: 0: SMSC Default Alphabet 3: Latin 1 (ISO-8859-1) 4: Octet unspecified (8-bit binary) 8: UCS2 (ISO/IEC-10646) 13: Extended Kanji JIS(X 0212-1990). |  | byte |
-| **encoding** (codec) | Defines the encoding scheme of the short message user data. Only for SubmitSm, ReplaceSm and SubmitMulti. | ISO-8859-1 | String |
-| **httpProxyHost** (proxy) | If you need to tunnel SMPP through a HTTP proxy, set this attribute to the hostname or ip address of your HTTP proxy. |  | String |
-| **httpProxyPassword** (proxy) | If your HTTP proxy requires basic authentication, set this attribute to the password required for your HTTP proxy. |  | String |
-| **httpProxyPort** (proxy) | If you need to tunnel SMPP through a HTTP proxy, set this attribute to the port of your HTTP proxy. | 3128 | Integer |
-| **httpProxyUsername** (proxy) | If your HTTP proxy requires basic authentication, set this attribute to the username required for your HTTP proxy. |  | String |
-| **proxyHeaders** (proxy) | These headers will be passed to the proxy server while establishing the connection. |  | Map |
+| **dataCoding** (codec) | The data\_coding that the producer sends with SubmitSm, SubmitMulti and DataSm, as defined in section 5.2.19 of the SMPP 3.4 specification, for example 0 for the SMSC default alphabet, 3 for Latin 1, 4 for 8-bit binary data and 8 for UCS2. An 8-bit value sends a byte array body as it is; the alphabet and encoding options, not this option, select how a text body is encoded. The CamelSmppDataCoding and CamelSmppAlphabet headers replace it; the default is 0. |  | byte |
+| **encoding** (codec) | The charset in which the producer encodes the text of the short message for SubmitSm, SubmitMulti and ReplaceSm, unless the alphabet is UCS2, and in which the consumer decodes a received message in the SMSC default alphabet. The CamelSmppEncoding header replaces it for the producer. | ISO-8859-1 | String |
+| **httpProxyHost** (proxy) | The host name or IP address of an HTTP proxy through which Camel tunnels the SMPP connection, with an HTTP CONNECT request. When not set, Camel connects to the SMSC directly. |  | String |
+| **httpProxyPassword** (proxy) | The password for Basic authentication with the HTTP proxy. It is sent only together with the httpProxyUsername option. |  | String |
+| **httpProxyPort** (proxy) | The port of the HTTP proxy that the httpProxyHost option sets. | 3128 | Integer |
+| **httpProxyUsername** (proxy) | The user name for Basic authentication with the HTTP proxy. It is sent only together with the httpProxyPassword option. |  | String |
+| **proxyHeaders** (proxy) | Extra HTTP headers that Camel sends to the HTTP proxy with the CONNECT request. |  | Map |
 | **allowSystemIdAndPasswordFromHeaders** (security) | Whether a producer with lazySessionCreation=true may take the system id and the password, with which it connects to the SMSC, from the 'CamelSmppSystemId' and 'CamelSmppPassword' headers of the first exchange. When both headers are present, the producer connects with them in place of the systemId and password of the endpoint, and keeps using them when it reconnects. This is disabled by default, and the headers are then ignored. Enable this only when the route sets these headers itself. | false | boolean |
 | **hostnameVerification** (security) | Whether to check that the certificate of the SMSC matches the host Camel connects to, when SSL is used. When disabled, any certificate trusted by the JVM is accepted, whatever host it was issued for. | true | boolean |
-| **password** (security) | The password for connecting to SMSC server. |  | String |
-| **systemId** (security) | The system id (username) for connecting to SMSC server. | smppclient | String |
-| **usingSSL** (security) | Whether using SSL with the smpps protocol. | false | boolean |
+| **password** (security) | The password with which the consumer or producer binds to the SMSC. |  | String |
+| **systemId** (security) | The system\_id with which the consumer or producer binds to the SMSC: the user name that the SMSC authenticates. The user info of the URI, as in smpp://userhost, sets it too. | smppclient | String |
+| **usingSSL** (security) | Whether to connect to the SMSC with TLS, which the smpps scheme enables. The certificate of the SMSC must be trusted by the default SSL socket factory of the JVM. Through an HTTP proxy, TLS runs inside the tunnel. | false | boolean |
 
 ## Endpoint Options
 
@@ -500,19 +500,19 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **host** (common) | Hostname for the SMSC server to use. | localhost | String |
-| **port** (common) | Port number for the SMSC server to use. | 2775 | Integer |
+| **host** (common) | The host name or IP address of the SMSC. | localhost | String |
+| **port** (common) | The TCP port of the SMSC. | 2775 | Integer |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **initialReconnectDelay** (common) | Defines the initial delay in milliseconds after the consumer/producer tries to reconnect to the SMSC, after the connection was lost. | 5000 | long |
-| **maxReconnect** (common) | Defines the maximum number of attempts to reconnect to the SMSC, if SMSC returns a negative bind response. | 2147483647 | int |
-| **reconnectDelay** (common) | Defines the interval in milliseconds between the reconnect attempts, if the connection to the SMSC was lost and the previous was not succeed. | 5000 | long |
+| **initialReconnectDelay** (common) | The delay in milliseconds before the first attempt to reconnect, after the consumer or producer lost its session to the SMSC (the connection was closed, or the SMSC unbound). A failed connect when the consumer or producer starts is not retried. | 5000 | long |
+| **maxReconnect** (common) | The maximum number of attempts to reconnect after the session to the SMSC was lost. When the last attempt fails, a consumer stays disconnected until it is restarted, and a producer fails its exchanges, unless lazySessionCreation is enabled, which connects again for the next exchange. | 2147483647 | int |
+| **reconnectDelay** (common) | The delay in milliseconds between two attempts to reconnect to the SMSC, after the first attempt failed. | 5000 | long |
 | **splittingPolicy** (common) | 
-You can specify a policy for handling long messages: ALLOW - the default, long messages are split to 140 bytes per message TRUNCATE - long messages are split and only the first fragment will be sent to the SMSC. Some carriers drop subsequent fragments so this reduces load on the SMPP connection sending parts of a message that will never be delivered. REJECT - if a message would need to be split, it is rejected with an SMPP NegativeResponseException and the reason code signifying the message is too long.
+What the producer does with a SubmitSm or SubmitMulti whose body does not fit in one short message: ALLOW sends it in several segments, TRUNCATE sends only its first part, and REJECT fails the exchange with an SmppException caused by a NegativeResponseException with status 1. Some carriers drop the segments after the first, which TRUNCATE does not send. The CamelSmppSplittingPolicy header replaces it.
 
 Enum values:
 
@@ -528,8 +528,8 @@ Enum values:
 
 
  | ALLOW | SmppSplittingPolicy |
-| **systemType** (common) | This parameter is used to categorize the type of ESME (External Short Message Entity) that is binding to the SMSC (max. 13 characters). |  | String |
-| **addressRange** (consumer) | You can specify the address range for the SmppConsumer as defined in section 5.2.7 of the SMPP 3.4 specification. The SmppConsumer will receive messages only from SMSC’s which target an address (MSISDN or IP address) within this range. |  | String |
+| **systemType** (common) | The system\_type of the bind request, which tells the SMSC the type of ESME (External Short Message Entity) that binds. SMPP 3.4 allows at most 13 octets, the NULL terminator included. Empty by default. |  | String |
+| **addressRange** (consumer) | The address\_range of the bind request of the consumer: the SME addresses that this ESME serves, as defined in section 5.2.7 of the SMPP 3.4 specification. The SMSC uses it to select the messages that it delivers to the consumer. Empty by default. |  | String |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
 | **exchangePattern** (consumer (advanced)) | 
@@ -548,10 +548,10 @@ Enum values:
 
 
  |  | ExchangePattern |
-| **destAddr** (producer) | Defines the destination SME address. For mobile terminated messages, this is the directory number of the recipient MS. Only for SubmitSm, SubmitMulti, CancelSm and DataSm. | 1717 | String |
+| **destAddr** (producer) | The destination address that the producer sends with SubmitSm, SubmitMulti, CancelSm and DataSm, for example the phone number of the recipient of a mobile terminated message. The CamelSmppDestAddr header replaces it, with a list of addresses for SubmitMulti. | 1717 | String |
 | **destAddrNpi** (producer) | 
 
-Defines the type of number (TON) to be used in the SME destination address parameters. Only for SubmitSm, SubmitMulti, CancelSm and DataSm. The following NPI values are defined: 0: Unknown 1: ISDN (E163/E164) 2: Data (X.121) 3: Telex (F.69) 6: Land Mobile (E.212) 8: National 9: Private 10: ERMES 13: Internet (IP) 18: WAP Client Id (to be defined by WAP Forum).
+The numbering plan indicator (NPI) of the destination address that the producer sends with SubmitSm, SubmitMulti, CancelSm and DataSm, with the values of the sourceAddrNpi option. The CamelSmppDestAddrNpi header replaces it; the default is 0.
 
 Enum values:
 
@@ -583,7 +583,7 @@ Enum values:
  |  | byte |
 | **destAddrTon** (producer) | 
 
-Defines the type of number (TON) to be used in the SME destination address parameters. Only for SubmitSm, SubmitMulti, CancelSm and DataSm. The following TON values are defined: 0: Unknown 1: International 2: National 3: Network Specific 4: Subscriber Number 5: Alphanumeric 6: Abbreviated.
+The type of number (TON) of the destination address that the producer sends with SubmitSm, SubmitMulti, CancelSm and DataSm, with the values of the sourceAddrTon option. The CamelSmppDestAddrTon header replaces it; the default is 0.
 
 Enum values:
 
@@ -607,11 +607,11 @@ Enum values:
 
 
  |  | byte |
-| **lazySessionCreation** (producer) | Sessions can be lazily created to avoid exceptions, if the SMSC is not available when the Camel producer is started. The session is then created when the first exchange is sent, with the systemId and password of the endpoint. See the allowSystemIdAndPasswordFromHeaders option to take them from the message headers instead. | false | boolean |
-| **messageReceiverRouteId** (producer) | Set this on producer in order to benefit from transceiver (TRX) binding type. So once set, you don’t need to define an 'SMTPP consumer' endpoint anymore. You would set this to a 'Direct consumer' endpoint instead. DISCALIMER: This feature is only tested with 'Direct consumer' endpoint. The behavior with any other consumer type is unknown and not tested. |  | String |
+| **lazySessionCreation** (producer) | Whether the producer connects to the SMSC when it sends its first exchange instead of when it starts, so that the route can start while the SMSC is not available. The producer binds with the systemId and password options, or with headers when allowSystemIdAndPasswordFromHeaders is enabled. | false | boolean |
+| **messageReceiverRouteId** (producer) | The id of a route whose consumer receives the messages that the SMSC sends to this producer. The producer then binds as a transceiver (bind\_transceiver) instead of a transmitter, and hands each received deliver\_sm, data\_sm and alert\_notification to that route, so that no SMPP consumer is needed. Only tested with a route that starts from a direct endpoint; the route must exist when Camel starts. |  | String |
 | **numberingPlanIndicator** (producer) | 
 
-Defines the numeric plan indicator (NPI) to be used in the SME. The following NPI values are defined: 0: Unknown 1: ISDN (E163/E164) 2: Data (X.121) 3: Telex (F.69) 6: Land Mobile (E.212) 8: National 9: Private 10: ERMES 13: Internet (IP) 18: WAP Client Id (to be defined by WAP Forum).
+The numbering plan indicator (NPI) that the producer sends in the addr\_npi field of its bind request, with the values of the sourceAddrNpi option. The consumer binds with 0 (unknown). The default is 0.
 
 Enum values:
 
@@ -643,7 +643,7 @@ Enum values:
  |  | byte |
 | **priorityFlag** (producer) | 
 
-Allows the originating SME to assign a priority level to the short message. Only for SubmitSm and SubmitMulti. Four Priority Levels are supported: 0: Level 0 (lowest) priority 1: Level 1 priority 2: Level 2 priority 3: Level 3 (highest) priority.
+The priority\_flag that the producer sends with SubmitSm and SubmitMulti, from 0 (lowest) to 3 (highest). The CamelSmppPriorityFlag header replaces it; the default is 1.
 
 Enum values:
 
@@ -661,10 +661,10 @@ Enum values:
 
 
  |  | byte |
-| **protocolId** (producer) | The protocol id. |  | byte |
+| **protocolId** (producer) | The protocol\_id that the producer sends with SubmitSm and SubmitMulti, which for GSM is set as defined in GSM 03.40. The CamelSmppProtocolId header replaces it; the default is 0. |  | byte |
 | **registeredDelivery** (producer) | 
 
-Is used to request an SMSC delivery receipt and/or SME originated acknowledgements. The following values are defined: 0: No SMSC delivery receipt requested. 1: SMSC delivery receipt requested where final delivery outcome is success or failure. 2: SMSC delivery receipt requested where the final delivery outcome is delivery failure.
+The registered\_delivery that the producer sends with SubmitSm, SubmitMulti, ReplaceSm and DataSm: 0 requests no delivery receipt, 1 a delivery receipt for success and for failure, and 2 a delivery receipt for failure only. The CamelSmppRegisteredDelivery header replaces it; the default is 1.
 
 Enum values:
 
@@ -682,7 +682,7 @@ Enum values:
  |  | byte |
 | **replaceIfPresentFlag** (producer) | 
 
-Used to request the SMSC to replace a previously submitted message, that is still pending delivery. The SMSC will replace an existing message provided that the source address, destination address and service type match the same fields in the new message. The following replace if present flag values are defined: 0: Don’t replace 1: Replace.
+The replace\_if\_present\_flag that the producer sends with SubmitSm and SubmitMulti: 1 asks the SMSC to replace a message that is still pending delivery and has the same source address, destination address and service type, 0 does not. The CamelSmppReplaceIfPresentFlag header replaces it; the default is 0.
 
 Enum values:
 
@@ -698,7 +698,7 @@ Enum values:
  |  | byte |
 | **serviceType** (producer) | 
 
-The service type parameter can be used to indicate the SMS Application service associated with the message. The following generic service\_types are defined: CMT: Cellular Messaging CPT: Cellular Paging VMN: Voice Mail Notification VMA: Voice Mail Alerting WAP: Wireless Application Protocol USSD: Unstructured Supplementary Services Data.
+The service\_type that the producer sends with SubmitSm, SubmitMulti, CancelSm and DataSm: the SMS application service of the message, such as CMT (cellular messaging), CPT (cellular paging), VMN (voice mail notification), VMA (voice mail alerting), WAP or USSD. Empty by default, for the default service of the SMSC. The CamelSmppServiceType header replaces it.
 
 Enum values:
 
@@ -720,10 +720,10 @@ Enum values:
 
 
  |  | String |
-| **sourceAddr** (producer) | Defines the address of SME (Short Message Entity) which originated this message. | 1616 | String |
+| **sourceAddr** (producer) | The source address that the producer sends with every command: the address of the SME (Short Message Entity) that sends the message, or, for ReplaceSm, QuerySm and CancelSm, the source address of the original message. The CamelSmppSourceAddr header replaces it. | 1616 | String |
 | **sourceAddrNpi** (producer) | 
 
-Defines the numeric plan indicator (NPI) to be used in the SME originator address parameters. The following NPI values are defined: 0: Unknown 1: ISDN (E163/E164) 2: Data (X.121) 3: Telex (F.69) 6: Land Mobile (E.212) 8: National 9: Private 10: ERMES 13: Internet (IP) 18: WAP Client Id (to be defined by WAP Forum).
+The numbering plan indicator (NPI) of the source address that the producer sends with every command: 0 unknown, 1 ISDN (E.163/E.164), 2 data (X.121), 3 telex (F.69), 6 land mobile (E.212), 8 national, 9 private, 10 ERMES, 13 Internet (IP) or 18 WAP client id. The CamelSmppSourceAddrNpi header replaces it; the default is 0.
 
 Enum values:
 
@@ -755,7 +755,7 @@ Enum values:
  |  | byte |
 | **sourceAddrTon** (producer) | 
 
-Defines the type of number (TON) to be used in the SME originator address parameters. The following TON values are defined: 0: Unknown 1: International 2: National 3: Network Specific 4: Subscriber Number 5: Alphanumeric 6: Abbreviated.
+The type of number (TON) of the source address that the producer sends with every command: 0 unknown, 1 international, 2 national, 3 network specific, 4 subscriber number, 5 alphanumeric or 6 abbreviated. The CamelSmppSourceAddrTon header replaces it; the default is 0.
 
 Enum values:
 
@@ -781,7 +781,7 @@ Enum values:
  |  | byte |
 | **typeOfNumber** (producer) | 
 
-Defines the type of number (TON) to be used in the SME. The following TON values are defined: 0: Unknown 1: International 2: National 3: Network Specific 4: Subscriber Number 5: Alphanumeric 6: Abbreviated.
+The type of number (TON) that the producer sends in the addr\_ton field of its bind request, with the values of the sourceAddrTon option. The consumer binds with 0 (unknown). The default is 0.
 
 Enum values:
 
@@ -806,7 +806,7 @@ Enum values:
 
  |  | byte |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **enquireLinkTimer** (advanced) | Defines the interval in milliseconds between the confidence checks. The confidence check is used to test the communication path between an ESME and an SMSC. | 60000 | Integer |
+| **enquireLinkTimer** (advanced) | The time in milliseconds without data from the SMSC after which the session sends an enquire\_link to check the connection, or 0 to send none. Camel also uses it as the timeout to connect to the SMSC or the HTTP proxy, and for the TLS handshake. | 60000 | Integer |
 | **interfaceVersion** (advanced) | 
 
 Defines the interface version to be used in the binding request with the SMSC. The following values are allowed, as defined in the SMPP protocol (and the underlying implementation using the jSMPP library, respectively): legacy (0x00), 3.3 (0x33), 3.4 (0x34), and 5.0 (0x50). The default (fallback) value is version 3.4.
@@ -827,14 +827,14 @@ Enum values:
 
 
  | 3.4 | String |
-| **pduProcessorDegree** (advanced) | Sets the number of threads which can read PDU and process them in parallel. | 3 | Integer |
-| **pduProcessorQueueCapacity** (advanced) | Sets the capacity of the working queue for PDU processing. | 100 | Integer |
-| **sessionStateListener** (advanced) | You can refer to a org.jsmpp.session.SessionStateListener in the Registry to receive callbacks when the session state changed. |  | SessionStateListener |
+| **pduProcessorDegree** (advanced) | The number of threads of the SMPP session that process the received PDUs in parallel. | 3 | Integer |
+| **pduProcessorQueueCapacity** (advanced) | The number of received PDUs that can wait for a free processing thread. When the queue is full, the session answers a received request with the ESME\_RTHROTTLED error, so that the SMSC slows down. | 100 | Integer |
+| **sessionStateListener** (advanced) | An org.jsmpp.session.SessionStateListener that is notified when the state of the SMPP session of the consumer or producer changes, for example from BOUND\_RX to CLOSED. Camel still reconnects a lost session itself. |  | SessionStateListener |
 | **singleDLR** (advanced) | When true, the SMSC delivery receipt would be requested only for the last segment of a multi-segment (long) message. For short messages, with only 1 segment the behaviour is unchanged. | false | boolean |
-| **transactionTimer** (advanced) | Defines the maximum period of inactivity allowed after a transaction, after which an SMPP entity may assume that the session is no longer active. This timer may be active on either communicating SMPP entity (i.e. SMSC or ESME). | 10000 | Integer |
+| **transactionTimer** (advanced) | The time in milliseconds that the session waits for the response of the SMSC to a request that it sent, such as a submit\_sm or an enquire\_link, before the request fails. The bind request waits 60 seconds instead. | 10000 | Integer |
 | **alphabet** (codec) | 
 
-Defines encoding of data according the SMPP 3.4 specification, section 5.2.19. 0: SMSC Default Alphabet 4: 8 bit Alphabet 8: UCS2 Alphabet.
+The alphabet in which the producer encodes and splits the text of the short message for SubmitSm, SubmitMulti and ReplaceSm: 0 (the SMSC default alphabet) encodes it in the charset of the encoding option, 8 (UCS2) in UTF-16BE, and 4 (8-bit) sends a byte array body as it is. It does not set the data\_coding that is sent, which comes from the dataCoding option. The CamelSmppAlphabet header replaces it; the default is 0.
 
 Enum values:
 
@@ -850,18 +850,18 @@ Enum values:
 
 
  |  | byte |
-| **dataCoding** (codec) | Defines the data coding according the SMPP 3.4 specification, section 5.2.19. Example data encodings are: 0: SMSC Default Alphabet 3: Latin 1 (ISO-8859-1) 4: Octet unspecified (8-bit binary) 8: UCS2 (ISO/IEC-10646) 13: Extended Kanji JIS(X 0212-1990). |  | byte |
-| **encoding** (codec) | Defines the encoding scheme of the short message user data. Only for SubmitSm, ReplaceSm and SubmitMulti. | ISO-8859-1 | String |
-| **httpProxyHost** (proxy) | If you need to tunnel SMPP through a HTTP proxy, set this attribute to the hostname or ip address of your HTTP proxy. |  | String |
-| **httpProxyPassword** (proxy) | If your HTTP proxy requires basic authentication, set this attribute to the password required for your HTTP proxy. |  | String |
-| **httpProxyPort** (proxy) | If you need to tunnel SMPP through a HTTP proxy, set this attribute to the port of your HTTP proxy. | 3128 | Integer |
-| **httpProxyUsername** (proxy) | If your HTTP proxy requires basic authentication, set this attribute to the username required for your HTTP proxy. |  | String |
-| **proxyHeaders** (proxy) | These headers will be passed to the proxy server while establishing the connection. |  | Map |
+| **dataCoding** (codec) | The data\_coding that the producer sends with SubmitSm, SubmitMulti and DataSm, as defined in section 5.2.19 of the SMPP 3.4 specification, for example 0 for the SMSC default alphabet, 3 for Latin 1, 4 for 8-bit binary data and 8 for UCS2. An 8-bit value sends a byte array body as it is; the alphabet and encoding options, not this option, select how a text body is encoded. The CamelSmppDataCoding and CamelSmppAlphabet headers replace it; the default is 0. |  | byte |
+| **encoding** (codec) | The charset in which the producer encodes the text of the short message for SubmitSm, SubmitMulti and ReplaceSm, unless the alphabet is UCS2, and in which the consumer decodes a received message in the SMSC default alphabet. The CamelSmppEncoding header replaces it for the producer. | ISO-8859-1 | String |
+| **httpProxyHost** (proxy) | The host name or IP address of an HTTP proxy through which Camel tunnels the SMPP connection, with an HTTP CONNECT request. When not set, Camel connects to the SMSC directly. |  | String |
+| **httpProxyPassword** (proxy) | The password for Basic authentication with the HTTP proxy. It is sent only together with the httpProxyUsername option. |  | String |
+| **httpProxyPort** (proxy) | The port of the HTTP proxy that the httpProxyHost option sets. | 3128 | Integer |
+| **httpProxyUsername** (proxy) | The user name for Basic authentication with the HTTP proxy. It is sent only together with the httpProxyPassword option. |  | String |
+| **proxyHeaders** (proxy) | Extra HTTP headers that Camel sends to the HTTP proxy with the CONNECT request. |  | Map |
 | **allowSystemIdAndPasswordFromHeaders** (security) | Whether a producer with lazySessionCreation=true may take the system id and the password, with which it connects to the SMSC, from the 'CamelSmppSystemId' and 'CamelSmppPassword' headers of the first exchange. When both headers are present, the producer connects with them in place of the systemId and password of the endpoint, and keeps using them when it reconnects. This is disabled by default, and the headers are then ignored. Enable this only when the route sets these headers itself. | false | boolean |
 | **hostnameVerification** (security) | Whether to check that the certificate of the SMSC matches the host Camel connects to, when SSL is used. When disabled, any certificate trusted by the JVM is accepted, whatever host it was issued for. | true | boolean |
-| **password** (security) | The password for connecting to SMSC server. |  | String |
-| **systemId** (security) | The system id (username) for connecting to SMSC server. | smppclient | String |
-| **usingSSL** (security) | Whether using SSL with the smpps protocol. | false | boolean |
+| **password** (security) | The password with which the consumer or producer binds to the SMSC. |  | String |
+| **systemId** (security) | The system\_id with which the consumer or producer binds to the SMSC: the user name that the SMSC authenticates. The user info of the URI, as in smpp://userhost, sets it too. | smppclient | String |
+| **usingSSL** (security) | Whether to connect to the SMSC with TLS, which the smpps scheme enables. The certificate of the SMSC must be trusted by the default SSL socket factory of the JVM. Through an HTTP proxy, TLS runs inside the tunnel. | false | boolean |
 
 ## Message Headers
 
@@ -870,26 +870,26 @@ The SMPP component supports the following message header(s), which is/are listed
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelSmppAlphabet** (producer) Constant: [`ALPHABET`](https://javadoc.io/doc/org.apache.camel/camel-smpp/latest/org/apache/camel/component/smpp/SmppConstants.html#ALPHABET) | For SubmitSm, SubmitMulti and ReplaceSm\* The alphabet according to the SMPP 3.4 specification, section 5.2.19, which is bits 0-3 of the data coding. Use the URI option alphabet settings above. |  | Byte |
+| **CamelSmppAlphabet** (producer) Constant: [`ALPHABET`](https://javadoc.io/doc/org.apache.camel/camel-smpp/latest/org/apache/camel/component/smpp/SmppConstants.html#ALPHABET) | The alphabet of the short message, which replaces the alphabet option for SubmitSm, SubmitMulti and ReplaceSm: 0 for the SMSC default alphabet, 4 for 8-bit data and 8 for UCS2. When the CamelSmppDataCoding header is not set, SubmitSm, SubmitMulti and DataSm also send it as the data\_coding. |  | Byte |
 | **CamelSmppCommand** (common) Constant: [`COMMAND`](https://javadoc.io/doc/org.apache.camel/camel-smpp/latest/org/apache/camel/component/smpp/SmppConstants.html#COMMAND) | The command to send: SubmitSm (the default when the header is missing), ReplaceSm, QuerySm, SubmitMulti, CancelSm or DataSm. The names are case-sensitive, and any other value fails. |  | String |
-| **CamelSmppCommandId** (consumer) Constant: [`COMMAND_ID`](https://javadoc.io/doc/org.apache.camel/camel-smpp/latest/org/apache/camel/component/smpp/SmppConstants.html#COMMAND_ID) | only for AlertNotification, DeliverSm and DataSm\* The command id field identifies the particular SMPP PDU. For the complete list of defined values see chapter 5.1.2.1 in the smpp specification v3.4. |  | Integer |
-| **CamelSmppCommandStatus** (consumer) Constant: [`COMMAND_STATUS`](https://javadoc.io/doc/org.apache.camel/camel-smpp/latest/org/apache/camel/component/smpp/SmppConstants.html#COMMAND_STATUS) | only for DataSm\* The Command status of the message. |  | Integer |
-| **CamelSmppDataCoding** (producer) Constant: [`DATA_CODING`](https://javadoc.io/doc/org.apache.camel/camel-smpp/latest/org/apache/camel/component/smpp/SmppConstants.html#DATA_CODING) | For SubmitSm, SubmitMulti and ReplaceSm\* The data coding according to the SMPP 3.4 specification, section 5.2.19. Use the URI option dataCoding settings above. |  | Byte |
-| **CamelSmppSplitter** (producer) Constant: [`DATA_SPLITTER`](https://javadoc.io/doc/org.apache.camel/camel-smpp/latest/org/apache/camel/component/smpp/SmppConstants.html#DATA_SPLITTER) | The splitter. |  | SmppSplitter |
-| **CamelSmppDelivered** (consumer) Constant: [`DELIVERED`](https://javadoc.io/doc/org.apache.camel/camel-smpp/latest/org/apache/camel/component/smpp/SmppConstants.html#DELIVERED) | only for smsc DeliveryReceipt\* Number of short messages delivered. This is only relevant where the original message was submitted to a distribution list.The value is padded with leading zeros if necessary. |  | Integer |
-| **CamelSmppDestAddr** (common) Constant: [`DEST_ADDR`](https://javadoc.io/doc/org.apache.camel/camel-smpp/latest/org/apache/camel/component/smpp/SmppConstants.html#DEST_ADDR) | Producer:\* **only for SubmitSm, SubmitMulti, CancelSm and DataSm** Defines the destination SME address(es). For mobile terminated messages, this is the directory number of the recipient MS. It must be a list of strings for SubmitMulti and a String otherwise. Consumer:\* **only for DeliverSm and DataSm:** Defines the destination SME address. For mobile terminated messages, this is the directory number of the recipient MS. |  | List or String |
-| **CamelSmppDestAddrNpi** (common) Constant: [`DEST_ADDR_NPI`](https://javadoc.io/doc/org.apache.camel/camel-smpp/latest/org/apache/camel/component/smpp/SmppConstants.html#DEST_ADDR_NPI) | Producer:\* **only for SubmitSm, SubmitMulti, CancelSm and DataSm** Defines the numeric plan indicator (NPI) to be used in the SME destination address parameters. Use the URI option sourceAddrNpi values defined above. Consumer:\* **only for DataSm** Defines the numeric plan indicator (NPI) in the destination address parameters. Use the URI option sourceAddrNpi values defined above. |  | Byte |
-| **CamelSmppDestAddrTon** (common) Constant: [`DEST_ADDR_TON`](https://javadoc.io/doc/org.apache.camel/camel-smpp/latest/org/apache/camel/component/smpp/SmppConstants.html#DEST_ADDR_TON) | Producer:\* **only for SubmitSm, SubmitMulti, CancelSm and DataSm** Defines the type of number (TON) to be used in the SME destination address parameters. Use the sourceAddrTon URI option values defined above. Consumer:\* **only for DataSm** Defines the type of number (TON) in the destination address parameters. Use the sourceAddrTon URI option values defined above. |  | Byte |
-| **CamelSmppDoneDate** (consumer) Constant: [`DONE_DATE`](https://javadoc.io/doc/org.apache.camel/camel-smpp/latest/org/apache/camel/component/smpp/SmppConstants.html#DONE_DATE) | only for smsc DeliveryReceipt\* The time and date at which the short message reached it’s final state. The format is as follows: YYMMDDhhmm. |  | Date |
-| **CamelSmppEncoding** (producer) Constant: [`ENCODING`](https://javadoc.io/doc/org.apache.camel/camel-smpp/latest/org/apache/camel/component/smpp/SmppConstants.html#ENCODING) | only for SubmitSm, SubmitMulti and ReplaceSm\*. Specifies the encoding (character set name) the text of the message body is encoded in, as the short message. A byte array body is first read as text, in the charset of the exchange, unless an 8-bit data coding or alphabet (in a header, or in the endpoint options) sends it as it is. Default value is specified by the endpoint configuration parameter _encoding_. |  | String |
-| **CamelSmppError** (common) Constant: [`ERROR`](https://javadoc.io/doc/org.apache.camel/camel-smpp/latest/org/apache/camel/component/smpp/SmppConstants.html#ERROR) | Producer:\* **only for SubmitMultiSm** The errors which occurred by sending the short message(s), as a map from the message ID to a list of maps, each with the destination address (CamelSmppDestAddr key) and the error code (CamelSmppError key). Consumer:\* **only for smsc DeliveryReceipt** Where appropriate this may hold a Network specific error code or an SMSC error code for the attempted delivery of the message. These errors are Network or SMSC specific and are not included here. |  | String or Map |
-| **CamelSmppClass** (producer) Constant: [`ESM_CLASS`](https://javadoc.io/doc/org.apache.camel/camel-smpp/latest/org/apache/camel/component/smpp/SmppConstants.html#ESM_CLASS) | the ASM class. |  | ESMClass |
-| **CamelSmppEsmeAddr** (consumer) Constant: [`ESME_ADDR`](https://javadoc.io/doc/org.apache.camel/camel-smpp/latest/org/apache/camel/component/smpp/SmppConstants.html#ESME_ADDR) | only for AlertNotification\* Defines the destination ESME address. For mobile terminated messages, this is the directory number of the recipient MS. |  | String |
-| **CamelSmppEsmeAddrNpi** (consumer) Constant: [`ESME_ADDR_NPI`](https://javadoc.io/doc/org.apache.camel/camel-smpp/latest/org/apache/camel/component/smpp/SmppConstants.html#ESME_ADDR_NPI) | only for AlertNotification\* Defines the numeric plan indicator (NPI) to be used in the ESME originator address parameters. Use the URI option sourceAddrNpi values defined above. |  | Byte |
-| **CamelSmppEsmeAddrTon** (consumer) Constant: [`ESME_ADDR_TON`](https://javadoc.io/doc/org.apache.camel/camel-smpp/latest/org/apache/camel/component/smpp/SmppConstants.html#ESME_ADDR_TON) | only for AlertNotification\* Defines the type of number (TON) to be used in the ESME originator address parameters. Use the sourceAddrTon URI option values defined above. |  | Byte |
-| **CamelSmppFinalDate** (producer) Constant: [`FINAL_DATE`](https://javadoc.io/doc/org.apache.camel/camel-smpp/latest/org/apache/camel/component/smpp/SmppConstants.html#FINAL_DATE) | The final date. |  | Date |
+| **CamelSmppCommandId** (consumer) Constant: [`COMMAND_ID`](https://javadoc.io/doc/org.apache.camel/camel-smpp/latest/org/apache/camel/component/smpp/SmppConstants.html#COMMAND_ID) | The command\_id of the received PDU, which identifies its type, as listed in section 5.1.2.1 of the SMPP 3.4 specification. Set for an AlertNotification, a DeliverSm and a DataSm. |  | Integer |
+| **CamelSmppCommandStatus** (consumer) Constant: [`COMMAND_STATUS`](https://javadoc.io/doc/org.apache.camel/camel-smpp/latest/org/apache/camel/component/smpp/SmppConstants.html#COMMAND_STATUS) | The command\_status of the received PDU. Set for an AlertNotification and a DataSm. |  | Integer |
+| **CamelSmppDataCoding** (producer) Constant: [`DATA_CODING`](https://javadoc.io/doc/org.apache.camel/camel-smpp/latest/org/apache/camel/component/smpp/SmppConstants.html#DATA_CODING) | For the producer, the data\_coding to send with SubmitSm, SubmitMulti and DataSm, which replaces the dataCoding option; with an 8-bit value, the body is sent as bytes, for ReplaceSm too. The consumer sets it to the data\_coding of a received DeliverSm or DataSm. |  | Byte |
+| **CamelSmppSplitter** (producer) Constant: [`DATA_SPLITTER`](https://javadoc.io/doc/org.apache.camel/camel-smpp/latest/org/apache/camel/component/smpp/SmppConstants.html#DATA_SPLITTER) | An org.apache.camel.component.smpp.SmppSplitter that splits the body into segments for SubmitSm and SubmitMulti, instead of the splitter that the producer chooses for the alphabet. A value that is not an SmppSplitter fails the exchange. |  | SmppSplitter |
+| **CamelSmppDelivered** (consumer) Constant: [`DELIVERED`](https://javadoc.io/doc/org.apache.camel/camel-smpp/latest/org/apache/camel/component/smpp/SmppConstants.html#DELIVERED) | The number of short messages delivered, from the dlvrd field of a delivery receipt. It is relevant only when the original message was submitted to a distribution list. |  | Integer |
+| **CamelSmppDestAddr** (common) Constant: [`DEST_ADDR`](https://javadoc.io/doc/org.apache.camel/camel-smpp/latest/org/apache/camel/component/smpp/SmppConstants.html#DEST_ADDR) | For the producer, the destination address for SubmitSm, CancelSm and DataSm, or a list of destination addresses for SubmitMulti, which replaces the destAddr option. The consumer sets it to the destination address of a received DeliverSm or DataSm. |  | List or String |
+| **CamelSmppDestAddrNpi** (common) Constant: [`DEST_ADDR_NPI`](https://javadoc.io/doc/org.apache.camel/camel-smpp/latest/org/apache/camel/component/smpp/SmppConstants.html#DEST_ADDR_NPI) | For the producer, the numbering plan indicator (NPI) of the destination address for SubmitSm, SubmitMulti, CancelSm and DataSm, which replaces the destAddrNpi option. The consumer sets it to the NPI of the destination address of a received DeliverSm or DataSm. |  | Byte |
+| **CamelSmppDestAddrTon** (common) Constant: [`DEST_ADDR_TON`](https://javadoc.io/doc/org.apache.camel/camel-smpp/latest/org/apache/camel/component/smpp/SmppConstants.html#DEST_ADDR_TON) | For the producer, the type of number (TON) of the destination address for SubmitSm, SubmitMulti, CancelSm and DataSm, which replaces the destAddrTon option. The consumer sets it to the TON of the destination address of a received DeliverSm or DataSm. |  | Byte |
+| **CamelSmppDoneDate** (consumer) Constant: [`DONE_DATE`](https://javadoc.io/doc/org.apache.camel/camel-smpp/latest/org/apache/camel/component/smpp/SmppConstants.html#DONE_DATE) | The date and time at which the message reached its final state, from the done date field of a delivery receipt. |  | Date |
+| **CamelSmppEncoding** (producer) Constant: [`ENCODING`](https://javadoc.io/doc/org.apache.camel/camel-smpp/latest/org/apache/camel/component/smpp/SmppConstants.html#ENCODING) | The charset in which the producer encodes the text of the body for SubmitSm, SubmitMulti and ReplaceSm, which replaces the encoding option, also for the UCS2 alphabet. A charset that the JVM does not support is logged and ignored. It is not used for an 8-bit message, whose body is sent as bytes: a byte array as it is, any other body converted in the charset of the exchange. |  | String |
+| **CamelSmppError** (common) Constant: [`ERROR`](https://javadoc.io/doc/org.apache.camel/camel-smpp/latest/org/apache/camel/component/smpp/SmppConstants.html#ERROR) | The producer sets it for SubmitMulti, when some destinations failed, to a map from the message id to a list of maps, each with the destination address (CamelSmppDestAddr key) and the error code (CamelSmppError key); for QuerySm, it sets it to the error\_code of the response. The consumer sets it to the err field of a delivery receipt, a network or SMSC specific error code, when it is not 000. |  | String or Map |
+| **CamelSmppClass** (producer) Constant: [`ESM_CLASS`](https://javadoc.io/doc/org.apache.camel/camel-smpp/latest/org/apache/camel/component/smpp/SmppConstants.html#ESM_CLASS) | The esm\_class to send with SubmitSm and SubmitMulti. Without it, the producer sends the default esm\_class, or the one with the UDH indicator for a message that it splits. |  | ESMClass |
+| **CamelSmppEsmeAddr** (consumer) Constant: [`ESME_ADDR`](https://javadoc.io/doc/org.apache.camel/camel-smpp/latest/org/apache/camel/component/smpp/SmppConstants.html#ESME_ADDR) | The esme\_addr of a received AlertNotification: the address of the ESME that requested the alert. |  | String |
+| **CamelSmppEsmeAddrNpi** (consumer) Constant: [`ESME_ADDR_NPI`](https://javadoc.io/doc/org.apache.camel/camel-smpp/latest/org/apache/camel/component/smpp/SmppConstants.html#ESME_ADDR_NPI) | The numbering plan indicator (NPI) of the esme\_addr of a received AlertNotification. |  | Byte |
+| **CamelSmppEsmeAddrTon** (consumer) Constant: [`ESME_ADDR_TON`](https://javadoc.io/doc/org.apache.camel/camel-smpp/latest/org/apache/camel/component/smpp/SmppConstants.html#ESME_ADDR_TON) | The type of number (TON) of the esme\_addr of a received AlertNotification. |  | Byte |
+| **CamelSmppFinalDate** (producer) Constant: [`FINAL_DATE`](https://javadoc.io/doc/org.apache.camel/camel-smpp/latest/org/apache/camel/component/smpp/SmppConstants.html#FINAL_DATE) | The date and time at which the message reached its final state, from the final\_date of the response to QuerySm, or null when the message has not reached a final state. |  | Date |
 | **CamelSmppStatus** (consumer) Constant: [`FINAL_STATUS`](https://javadoc.io/doc/org.apache.camel/camel-smpp/latest/org/apache/camel/component/smpp/SmppConstants.html#FINAL_STATUS) | 
-only for smsc DeliveryReceipt:\* The final status of the message.
+The final state of the message, from the stat field of a delivery receipt, such as DELIVRD, UNDELIV or EXPIRED.
 
 Enum values:
 
@@ -915,29 +915,29 @@ Enum values:
 
 
  |  | DeliveryReceiptState |
-| **CamelSmppId** (common) Constant: [`ID`](https://javadoc.io/doc/org.apache.camel/camel-smpp/latest/org/apache/camel/component/smpp/SmppConstants.html#ID) | Producer:\* The id to identify the submitted short message(s) for later use. In case of a ReplaceSm, QuerySm, CancelSm and DataSm this header value is a String. In case of a SubmitSm or SubmitMultiSm this header value is a list of strings. Consumer:\* **only for smsc DeliveryReceipt and DataSm** The message ID allocated to the message by the SMSC when originally submitted. |  | String or List |
-| **CamelSmppMessageState** (producer) Constant: [`MESSAGE_STATE`](https://javadoc.io/doc/org.apache.camel/camel-smpp/latest/org/apache/camel/component/smpp/SmppConstants.html#MESSAGE_STATE) | The message date. |  | String |
+| **CamelSmppId** (common) Constant: [`ID`](https://javadoc.io/doc/org.apache.camel/camel-smpp/latest/org/apache/camel/component/smpp/SmppConstants.html#ID) | For ReplaceSm, QuerySm and CancelSm, the message id of the message to act on, as the SMSC returned it. After the send, the producer sets it to the list of message ids that the SMSC returned for SubmitSm and SubmitMulti (one per segment), and to a single message id for the other commands. The consumer sets it to the id of the original message for a delivery receipt, and to the message id that it returns to the SMSC for a DataSm. |  | String or List |
+| **CamelSmppMessageState** (producer) Constant: [`MESSAGE_STATE`](https://javadoc.io/doc/org.apache.camel/camel-smpp/latest/org/apache/camel/component/smpp/SmppConstants.html#MESSAGE_STATE) | The state of the message from the response to QuerySm, as the name of an org.jsmpp.bean.MessageState, such as ENROUTE, DELIVERED or EXPIRED. |  | String |
 | **CamelSmppMessageType** (consumer) Constant: [`MESSAGE_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-smpp/latest/org/apache/camel/component/smpp/SmppConstants.html#MESSAGE_TYPE) | Identifies the type of an incoming message: AlertNotification: an SMSC alert notification, DataSm: an SMSC data short message, DeliveryReceipt: an SMSC delivery receipt, DeliverSm: an SMSC deliver short message. |  | String |
-| **CamelSmppPriorityFlag** (producer) Constant: [`PRIORITY_FLAG`](https://javadoc.io/doc/org.apache.camel/camel-smpp/latest/org/apache/camel/component/smpp/SmppConstants.html#PRIORITY_FLAG) | only for SubmitSm and SubmitMulti\* Allows the originating SME to assign a priority level to the short message. Use the URI option priorityFlag settings above. |  | Byte |
-| **CamelSmppProtocolId** (producer) Constant: [`PROTOCOL_ID`](https://javadoc.io/doc/org.apache.camel/camel-smpp/latest/org/apache/camel/component/smpp/SmppConstants.html#PROTOCOL_ID) | The protocol id. |  | Byte |
-| **CamelSmppRegisteredDelivery** (common) Constant: [`REGISTERED_DELIVERY`](https://javadoc.io/doc/org.apache.camel/camel-smpp/latest/org/apache/camel/component/smpp/SmppConstants.html#REGISTERED_DELIVERY) | Producer:\* **only for SubmitSm, ReplaceSm, SubmitMulti and DataSm** Is used to request an SMSC delivery receipt and/or SME originated acknowledgements. Use the URI option registeredDelivery settings above. Consumer:\* **only for DataSm** Is used to request an delivery receipt and/or SME originated acknowledgements. Same values as in Producer header list above. |  | Byte |
-| **CamelSmppSingleDLR** (producer) Constant: [`SINGLE_DLR`](https://javadoc.io/doc/org.apache.camel/camel-smpp/latest/org/apache/camel/component/smpp/SmppConstants.html#SINGLE_DLR) | only for SubmitSm, SubmitMulti\* Is used to request the SMSC delivery receipt only on the last segment of multi-segment (long) messages. Use the URI option singleDLR settings above. |  | Boolean |
-| **CamelSmppReplaceIfPresentFlag** (producer) Constant: [`REPLACE_IF_PRESENT_FLAG`](https://javadoc.io/doc/org.apache.camel/camel-smpp/latest/org/apache/camel/component/smpp/SmppConstants.html#REPLACE_IF_PRESENT_FLAG) | only for SubmitSm and SubmitMulti\* The replace if present flag parameter is used to request the SMSC to replace a previously submitted message, that is still pending delivery. The SMSC will replace an existing message provided that the source address, destination address and service type match the same fields in the new message. The following values are defined: 0, Don’t replace and 1, Replace. |  | Boolean |
-| **CamelSmppScheduleDeliveryTime** (common) Constant: [`SCHEDULE_DELIVERY_TIME`](https://javadoc.io/doc/org.apache.camel/camel-smpp/latest/org/apache/camel/component/smpp/SmppConstants.html#SCHEDULE_DELIVERY_TIME) | Producer:\* only for SubmitSm, SubmitMulti and ReplaceSm\* This parameter specifies the scheduled time at which the message delivery should be first attempted. It defines either the absolute date and time or relative time from the current SMSC time at which delivery of this message will be attempted by the SMSC. It can be specified in either absolute time format or relative time format. The encoding of a time format is specified in chapter 7.1.1. in the smpp specification v3.4. Consumer:\* **only for DeliverSm:** This parameter specifies the scheduled time at which the message delivery should be first attempted. It defines either the absolute date and time or relative time from the current SMSC time at which delivery of this message will be attempted by the SMSC. It can be specified in either absolute time format or relative time format. The encoding of a time format is specified in Section 7.1.1. in the smpp specification v3.4. |  | Date |
-| **CamelSmppSentMessageCount** (producer) Constant: [`SENT_MESSAGE_COUNT`](https://javadoc.io/doc/org.apache.camel/camel-smpp/latest/org/apache/camel/component/smpp/SmppConstants.html#SENT_MESSAGE_COUNT) | only for SubmitSm and SubmitMultiSm\* The total number of messages which has been sent. |  | Integer |
-| **CamelSmppSequenceNumber** (consumer) Constant: [`SEQUENCE_NUMBER`](https://javadoc.io/doc/org.apache.camel/camel-smpp/latest/org/apache/camel/component/smpp/SmppConstants.html#SEQUENCE_NUMBER) | only for AlertNotification, DeliverSm and DataSm\* A sequence number allows a response PDU to be correlated with a request PDU. The associated SMPP response PDU must preserve this field. |  | int |
-| **CamelSmppServiceType** (common) Constant: [`SERVICE_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-smpp/latest/org/apache/camel/component/smpp/SmppConstants.html#SERVICE_TYPE) | Producer:\* The service type parameter can be used to indicate the SMS Application service associated with the message. Use the URI option serviceType settings above. Consumer:\* **only for DeliverSm and DataSm** The service type parameter indicates the SMS Application service associated with the message. |  | String |
-| **CamelSmppSourceAddr** (common) Constant: [`SOURCE_ADDR`](https://javadoc.io/doc/org.apache.camel/camel-smpp/latest/org/apache/camel/component/smpp/SmppConstants.html#SOURCE_ADDR) | Producer:\* Defines the address of SME (Short Message Entity) which originated this message. Consumer:\* **Only for AlertNotification, DeliverSm and DataSm** Defines the address of SME (Short Message Entity) which originated this message. |  | String |
-| **CamelSmppSourceAddrNpi** (common) Constant: [`SOURCE_ADDR_NPI`](https://javadoc.io/doc/org.apache.camel/camel-smpp/latest/org/apache/camel/component/smpp/SmppConstants.html#SOURCE_ADDR_NPI) | Producer:\* Defines the numeric plan indicator (NPI) to be used in the SME originator address parameters. Use the URI option sourceAddrNpi values defined above. Consumer:\* **only for AlertNotification and DataSm** Defines the numeric plan indicator (NPI) to be used in the SME originator address parameters. Use the URI option sourceAddrNpi values defined above. |  | Byte |
-| **CamelSmppSourceAddrTon** (common) Constant: [`SOURCE_ADDR_TON`](https://javadoc.io/doc/org.apache.camel/camel-smpp/latest/org/apache/camel/component/smpp/SmppConstants.html#SOURCE_ADDR_TON) | Producer:\* Defines the type of number (TON) to be used in the SME originator address parameters. Use the sourceAddrTon URI option values defined above. Consumer:\* **only for AlertNotification and DataSm** Defines the type of number (TON) to be used in the SME originator address parameters. Use the sourceAddrTon URI option values defined above. |  | Byte |
-| **CamelSmppSubmitted** (consumer) Constant: [`SUBMITTED`](https://javadoc.io/doc/org.apache.camel/camel-smpp/latest/org/apache/camel/component/smpp/SmppConstants.html#SUBMITTED) | only for smsc DeliveryReceipt\* Number of short messages originally submitted. This is only relevant when the original message was submitted to a distribution list.The value is padded with leading zeros if necessary. |  | Integer |
-| **CamelSmppSubmitDate** (consumer) Constant: [`SUBMIT_DATE`](https://javadoc.io/doc/org.apache.camel/camel-smpp/latest/org/apache/camel/component/smpp/SmppConstants.html#SUBMIT_DATE) | only for smsc DeliveryReceipt\* The time and date at which the short message was submitted. In the case of a message which has been replaced, this is the date that the original message was replaced. The format is as follows: YYMMDDhhmm. |  | Date |
+| **CamelSmppPriorityFlag** (producer) Constant: [`PRIORITY_FLAG`](https://javadoc.io/doc/org.apache.camel/camel-smpp/latest/org/apache/camel/component/smpp/SmppConstants.html#PRIORITY_FLAG) | The priority\_flag to send with SubmitSm and SubmitMulti, from 0 (lowest) to 3 (highest), which replaces the priorityFlag option. |  | Byte |
+| **CamelSmppProtocolId** (producer) Constant: [`PROTOCOL_ID`](https://javadoc.io/doc/org.apache.camel/camel-smpp/latest/org/apache/camel/component/smpp/SmppConstants.html#PROTOCOL_ID) | The protocol\_id to send with SubmitSm and SubmitMulti, which replaces the protocolId option. |  | Byte |
+| **CamelSmppRegisteredDelivery** (common) Constant: [`REGISTERED_DELIVERY`](https://javadoc.io/doc/org.apache.camel/camel-smpp/latest/org/apache/camel/component/smpp/SmppConstants.html#REGISTERED_DELIVERY) | For the producer, the registered\_delivery to send with SubmitSm, SubmitMulti, ReplaceSm and DataSm, which replaces the registeredDelivery option. The consumer sets it to the registered\_delivery of a received DataSm. |  | Byte |
+| **CamelSmppSingleDLR** (producer) Constant: [`SINGLE_DLR`](https://javadoc.io/doc/org.apache.camel/camel-smpp/latest/org/apache/camel/component/smpp/SmppConstants.html#SINGLE_DLR) | Whether to request a delivery receipt only for the last segment of a message that is split, for SubmitSm and SubmitMulti, which replaces the singleDLR option. |  | Boolean |
+| **CamelSmppReplaceIfPresentFlag** (producer) Constant: [`REPLACE_IF_PRESENT_FLAG`](https://javadoc.io/doc/org.apache.camel/camel-smpp/latest/org/apache/camel/component/smpp/SmppConstants.html#REPLACE_IF_PRESENT_FLAG) | The replace\_if\_present\_flag to send with SubmitSm and SubmitMulti, which replaces the replaceIfPresentFlag option: 1 asks the SMSC to replace a message that is still pending delivery and has the same source address, destination address and service type, 0 does not. |  | Boolean |
+| **CamelSmppScheduleDeliveryTime** (common) Constant: [`SCHEDULE_DELIVERY_TIME`](https://javadoc.io/doc/org.apache.camel/camel-smpp/latest/org/apache/camel/component/smpp/SmppConstants.html#SCHEDULE_DELIVERY_TIME) | For the producer, the time at which the SMSC first tries to deliver the message, for SubmitSm, SubmitMulti and ReplaceSm, as a java.util.Date that is sent in the absolute time format of the SMPP 3.4 specification, section 7.1.1. The consumer sets it to the schedule\_delivery\_time of a received DeliverSm, as the String in that format. |  | Date |
+| **CamelSmppSentMessageCount** (producer) Constant: [`SENT_MESSAGE_COUNT`](https://javadoc.io/doc/org.apache.camel/camel-smpp/latest/org/apache/camel/component/smpp/SmppConstants.html#SENT_MESSAGE_COUNT) | The number of short messages that the producer sent for SubmitSm and SubmitMulti, which is more than one when the body was split. |  | Integer |
+| **CamelSmppSequenceNumber** (consumer) Constant: [`SEQUENCE_NUMBER`](https://javadoc.io/doc/org.apache.camel/camel-smpp/latest/org/apache/camel/component/smpp/SmppConstants.html#SEQUENCE_NUMBER) | The sequence\_number of the received PDU, which correlates the response with the request. Set for an AlertNotification, a DeliverSm and a DataSm. |  | int |
+| **CamelSmppServiceType** (common) Constant: [`SERVICE_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-smpp/latest/org/apache/camel/component/smpp/SmppConstants.html#SERVICE_TYPE) | For the producer, the service\_type to send with SubmitSm, SubmitMulti, CancelSm and DataSm, which replaces the serviceType option. The consumer sets it to the service\_type of a received DeliverSm or DataSm. |  | String |
+| **CamelSmppSourceAddr** (common) Constant: [`SOURCE_ADDR`](https://javadoc.io/doc/org.apache.camel/camel-smpp/latest/org/apache/camel/component/smpp/SmppConstants.html#SOURCE_ADDR) | For the producer, the source address to send with every command, which replaces the sourceAddr option; for ReplaceSm, QuerySm and CancelSm, the source address of the original message. The consumer sets it to the source address of a received AlertNotification, DeliverSm or DataSm. |  | String |
+| **CamelSmppSourceAddrNpi** (common) Constant: [`SOURCE_ADDR_NPI`](https://javadoc.io/doc/org.apache.camel/camel-smpp/latest/org/apache/camel/component/smpp/SmppConstants.html#SOURCE_ADDR_NPI) | For the producer, the numbering plan indicator (NPI) of the source address to send with every command, which replaces the sourceAddrNpi option. The consumer sets it to the NPI of the source address of a received AlertNotification, DeliverSm or DataSm. |  | Byte |
+| **CamelSmppSourceAddrTon** (common) Constant: [`SOURCE_ADDR_TON`](https://javadoc.io/doc/org.apache.camel/camel-smpp/latest/org/apache/camel/component/smpp/SmppConstants.html#SOURCE_ADDR_TON) | For the producer, the type of number (TON) of the source address to send with every command, which replaces the sourceAddrTon option. The consumer sets it to the TON of the source address of a received AlertNotification, DeliverSm or DataSm. |  | Byte |
+| **CamelSmppSubmitted** (consumer) Constant: [`SUBMITTED`](https://javadoc.io/doc/org.apache.camel/camel-smpp/latest/org/apache/camel/component/smpp/SmppConstants.html#SUBMITTED) | The number of short messages originally submitted, from the sub field of a delivery receipt. It is relevant only when the original message was submitted to a distribution list. |  | Integer |
+| **CamelSmppSubmitDate** (consumer) Constant: [`SUBMIT_DATE`](https://javadoc.io/doc/org.apache.camel/camel-smpp/latest/org/apache/camel/component/smpp/SmppConstants.html#SUBMIT_DATE) | The date and time at which the original message was submitted, or replaced, from the submit date field of a delivery receipt. |  | Date |
 | **CamelSmppSystemId** (producer) Constant: [`SYSTEM_ID`](https://javadoc.io/doc/org.apache.camel/camel-smpp/latest/org/apache/camel/component/smpp/SmppConstants.html#SYSTEM_ID) | The system id to connect to the SMSC with. Used only by the first exchange of a producer with lazySessionCreation=true and allowSystemIdAndPasswordFromHeaders=true, together with the CamelSmppPassword header; otherwise ignored. |  | String |
 | **CamelSmppPassword** (producer) Constant: [`PASSWORD`](https://javadoc.io/doc/org.apache.camel/camel-smpp/latest/org/apache/camel/component/smpp/SmppConstants.html#PASSWORD) | The password to connect to the SMSC with. Used only by the first exchange of a producer with lazySessionCreation=true and allowSystemIdAndPasswordFromHeaders=true, together with the CamelSmppSystemId header; otherwise ignored. |  | String |
-| **CamelSmppValidityPeriod** (common) Constant: [`VALIDITY_PERIOD`](https://javadoc.io/doc/org.apache.camel/camel-smpp/latest/org/apache/camel/component/smpp/SmppConstants.html#VALIDITY_PERIOD) | Producer:\* **only for SubmitSm, SubmitMulti and ReplaceSm** The validity period parameter indicates the SMSC expiration time, after which the message should be discarded if not delivered to the destination. If it’s provided as Date, it’s interpreted as absolute time or relative time format if you provide it as String as specified in chapter 7.1.1 in the smpp specification v3.4. Consumer:\* **only for DeliverSm** The validity period parameter indicates the SMSC expiration time, after which the message should be discarded if not delivered to the destination. It can be defined in absolute time format or relative time format. The encoding of absolute and relative time format is specified in Section 7.1.1 in the smpp specification v3.4. |  | String or Date |
-| **CamelSmppOptionalParameters** (consumer) Constant: [`OPTIONAL_PARAMETERS`](https://javadoc.io/doc/org.apache.camel/camel-smpp/latest/org/apache/camel/component/smpp/SmppConstants.html#OPTIONAL_PARAMETERS) | The optional parameters by name. Deprecation note: Use CamelSmppOptionalParameter instead. |  | Map |
-| **CamelSmppOptionalParameter** (common) Constant: [`OPTIONAL_PARAMETER`](https://javadoc.io/doc/org.apache.camel/camel-smpp/latest/org/apache/camel/component/smpp/SmppConstants.html#OPTIONAL_PARAMETER) | Producer:\* **only for SubmitSm, SubmitMulti and DataSm** The optional parameter which are send to the SMSC. The value is converted in the following way: String to org.jsmpp.bean.OptionalParameter.COctetString, byte\[\] to org.jsmpp.bean.OptionalParameter.OctetString, Byte to org.jsmpp.bean.OptionalParameter.Byte, Integer to org.jsmpp.bean.OptionalParameter.Int, Short to org.jsmpp.bean.OptionalParameter.Short, null to org.jsmpp.bean.OptionalParameter.Null Consumer:\* **only for DeliverSm** The optional parameters send back by the SMSC. The key is the Short code for the optional parameter. The value is converted in the following way: org.jsmpp.bean.OptionalParameter.COctetString to String, org.jsmpp.bean.OptionalParameter.OctetString to byte\[\], org.jsmpp.bean.OptionalParameter.Byte to Byte, org.jsmpp.bean.OptionalParameter.Int to Integer, org.jsmpp.bean.OptionalParameter.Short to Short, org.jsmpp.bean.OptionalParameter.Null to null. |  | Map |
-| **CamelSmppSplittingPolicy** (producer) Constant: [`SPLITTING_POLICY`](https://javadoc.io/doc/org.apache.camel/camel-smpp/latest/org/apache/camel/component/smpp/SmppConstants.html#SPLITTING_POLICY) | only for SubmitSm, SubmitMulti and DataSm\*. Specifies the policy for message splitting for this exchange. Possible values are described in the endpoint configuration parameter _splittingPolicy_. |  | String |
+| **CamelSmppValidityPeriod** (common) Constant: [`VALIDITY_PERIOD`](https://javadoc.io/doc/org.apache.camel/camel-smpp/latest/org/apache/camel/component/smpp/SmppConstants.html#VALIDITY_PERIOD) | For the producer, the time after which the SMSC discards the message if it was not delivered, for SubmitSm, SubmitMulti and ReplaceSm: a java.util.Date is sent in the absolute time format, and a String as it is, so it can hold a relative time (SMPP 3.4 specification, section 7.1.1). The consumer sets it to the validity\_period of a received DeliverSm, as a String. |  | String or Date |
+| **CamelSmppOptionalParameters** (consumer) Constant: [`OPTIONAL_PARAMETERS`](https://javadoc.io/doc/org.apache.camel/camel-smpp/latest/org/apache/camel/component/smpp/SmppConstants.html#OPTIONAL_PARAMETERS) | The optional parameters (TLVs) by the name of their org.jsmpp.bean.OptionalParameter.Tag. The producer sends them, with String values, with SubmitSm, SubmitMulti and DataSm when the CamelSmppOptionalParameter header is not set. The consumer sets it for a received DeliverSm, and the producer for the response to DataSm. Deprecation note: Use CamelSmppOptionalParameter instead. |  | Map |
+| **CamelSmppOptionalParameter** (common) Constant: [`OPTIONAL_PARAMETER`](https://javadoc.io/doc/org.apache.camel/camel-smpp/latest/org/apache/camel/component/smpp/SmppConstants.html#OPTIONAL_PARAMETER) | The optional parameters (TLVs) by their tag code. The producer sends them with SubmitSm, SubmitMulti and DataSm: a String as a COctetString, a byte array as an OctetString, a Byte, a Short or an Integer as a parameter of that size, and null as a parameter without value; it skips other values. The consumer sets it for a received DeliverSm, and the producer for the response to DataSm, with the values converted back the same way. |  | Map |
+| **CamelSmppSplittingPolicy** (producer) Constant: [`SPLITTING_POLICY`](https://javadoc.io/doc/org.apache.camel/camel-smpp/latest/org/apache/camel/component/smpp/SmppConstants.html#SPLITTING_POLICY) | The splitting policy for SubmitSm and SubmitMulti, ALLOW, REJECT or TRUNCATE, which replaces the splittingPolicy option. Any other value fails the exchange. |  | String |
 
 ## Message Body
 

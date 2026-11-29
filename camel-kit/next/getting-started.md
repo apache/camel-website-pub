@@ -10,12 +10,12 @@ Camel Kit runs as a standalone command-line tool installed with JBang, or as a p
 | Java 21 or later | Runtime for development Kit, Knowledge and the Aesh-based Camel JBang host | SDKMAN, Adoptium or your package manager |
 | [JBang](https://www.jbang.dev/) | Launcher for Camel Kit and for the MCP servers it configures | See the installation commands below |
 | [Camel JBang](../../manual/camel-jbang.md) | `camel run` for route execution and runtime verification | `jbang app install camel@apache/camel` |
-| Camel JBang test plugin | `camel test run` for the Citrus integration tests in the verification loop | `camel plugin add test` |
+| Camel JBang test plugin (optional) | Runs Citrus tests when its Citrus version matches the project. Otherwise verification uses the pinned JBang runner. | `camel plugin add test` |
 | Docker (conditional) | Environment probes for external services and full Citrus/Testcontainers verification | Docker Engine or Docker Desktop |
 
 Released Kit 0.4.1 and Knowledge 0.0.2 still support Java 17. Generated integrations have their own Java requirements, determined by their selected Camel runtime.
 
-Camel JBang and its test plugin are needed for the complete execution and verification loops. When Docker is not available, the checks that need containers are reported as skipped; design, planning and the container-free checks still work. `camel-kit init` checks Java, JBang, Camel JBang and the test plugin and reports missing tools as warnings without stopping.
+Camel JBang is needed for checks that start a Camel CLI route. Citrus tests use a matching test plugin or the pinned Citrus JBang runner. When Docker is not available, the checks that need containers are reported as skipped; design, planning and the container-free checks still work. `camel-kit init` checks Java, JBang, Camel JBang and the test plugin and reports missing tools as warnings without stopping.
 
 ## Release channels
 
@@ -111,7 +111,7 @@ Reinstall the standalone CLI with `jbang app install --force` and the release al
 
 From 0.4.0
 
-Camel Main, Camel Spring Boot and Camel MCP default to Camel 4.22.1; the supported older LTS patch is 4.18.4. Spring Boot uses 4.1.1. Camel 4.22.1 maps to Forage 1.6.1. Version 0.4.1 also updates the shared generation and review guidance to prefer verified declarative bean construction after Forage and component configuration (see [Forage configuration catalog](forage.md)), and Knowledge MCP 0.0.2 validates endpoints against the Camel 4.22.1 catalog.
+In Kit 0.4.1, Camel Main, Camel Spring Boot and Camel MCP default to Camel 4.22.1; the supported older LTS patch is 4.18.4. Spring Boot uses 4.1.1. Camel 4.22.1 maps to Forage 1.6.1. Version 0.4.1 also updates the shared generation and review guidance to prefer verified declarative bean construction after Forage and component configuration (see [Forage configuration catalog](forage.md)), and Knowledge MCP 0.0.2 validates endpoints against the Camel 4.22.1 catalog.
 
 From 0.3.1
 
@@ -218,7 +218,7 @@ Camel Kit can enhance **existing Camel 4 applications** in addition to creating 
 -   Skills are added; the files Camel Kit ships are refreshed on reinit, and files you add are never touched
     
 
-The workflow is the same (`/camel-start` → `/camel-brainstorm` → `/camel-plan` → `/camel-execute` → `/camel-validate`), but with additional safeguards:
+The workflow is the same (`/camel-start` → `/camel-brainstorm` → `/camel-plan` → `/camel-execute` → `/camel-validate <PIPELINE_ID>`), but with additional safeguards:
 
 -   **Scope protection** - only approved files are modified
     
@@ -242,6 +242,10 @@ All defaults (Camel version, BOM versions, MCP server versions) come from the `d
     
 3.  `-p key=value` flags, repeatable.
     
+
+The workspace records the effective `camel.catalog.repos` used by the Camel MCP launcher. Configure any vendor repository in the Maven settings used for the destination build and in the catalog repository list at init. Keep repository credentials in Maven settings. Before choosing a runtime, consult the [observed catalog results](mcp.html#catalog-compatibility). Verify the selected target with your configured runner before approving a design that needs catalog artifacts.
+
+`camel-kit target` shows the selected application BOM, core version, repositories and catalog arguments. For a migration, `camel-kit target --migration` reads the separate destination selection. See [Selecting a migration target](migration.html#target-profile).
 
 ```bash
 camel-kit init my-integration --ai claude -p "camel.main.version=4.18.4"

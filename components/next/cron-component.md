@@ -84,7 +84,7 @@ The Cron component supports the following options which are listed below.
 | --- | --- | --- | --- |
 | **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **cronService** (advanced) | The id of the CamelCronService to use when multiple implementations are provided. |  | String |
+| **cronService** (advanced) | The CamelCronService to use. When set, it is the name of a CamelCronService bean in the registry, or the id of a classpath cron service (quartz for camel-quartz, spring for camel-spring). The component fails to start when neither matches. When not set, the only CamelCronService in the registry is used, or else the one from a classpath module. |  | String |
 
 ## Endpoint Options
 
@@ -99,14 +99,14 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **name** (consumer) | **Required** The name of the cron trigger. |  | String |
+| **name** (consumer) | **Required** The name of the trigger, which the cron implementation uses to identify its job. With camel-quartz it is the name of the Quartz trigger, which must be unique, and a value of the form group/name also sets the trigger group. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **schedule** (consumer) | **Required** A cron expression that will be used to generate events. |  | String |
+| **schedule** (consumer) | **Required** The cron expression of when to trigger, with five to seven parts separated by spaces: seconds (optional), minutes, hours, day of month, month, day of week, and year (optional). A five-part expression has no seconds and follows the Unix cron syntax. camel-spring does not support the year. A + in the value is read as a space. |  | String |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
 | **exchangePattern** (consumer (advanced)) | 
@@ -198,7 +198,7 @@ Breaking down the parts in the schedule expression(in order):
 
 Schedule expressions can be made of five to seven parts. When expressions are composed of six parts, the first items is the _Seconds_ part (and year is considered missing).
 
-A five-part expression can also use the Unix cron syntax, with **in both day fields (for example** `/5 * * *` **). The day of month and the day of week cannot both be given. With camel-quartz, give the day of week by name (such as `MON-FRI`): a number is used as in Quartz, where Sunday is 1 (0 in Unix), and needs `?` in the day of month. With camel-spring, the day of week cannot use** `/n`.
+A five-part expression can also use the Unix cron syntax, with **in both day fields (for example** `/5 * * *` **). The day of month and the day of week cannot both be given. With camel-quartz, give the day of week by name (such as `MON-FRI`): a number is used as in Quartz, where Sunday is 1 (0 in Unix), and needs `?` in the day of month. With camel-spring, the day of week cannot use** `/n`, and the year cannot be given: a seven-part expression fails the endpoint with camel-spring, and works with camel-quartz.
 
 Other valid examples of schedule expressions are:
 

@@ -70,10 +70,10 @@ The AWS MQ component supports the following options which are listed below.
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **configuration** (producer) | Component configuration. |  | MQ2Configuration |
+| **configuration** (producer) | The configuration that the endpoints of the component start from. Each endpoint uses a copy of it, in which its own URI options replace the values. |  | MQ2Configuration |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **operation** (producer) | 
-**Required** The operation to perform.
+**Required** The operation that the producer performs. The CamelAwsMQOperation header replaces this option.
 
 Enum values:
 
@@ -95,11 +95,11 @@ Enum values:
 
 
  |  | MQ2Operations |
-| **overrideEndpoint** (producer) | Set the need for overriding the endpoint. This option needs to be used in combination with the uriEndpointOverride option. | false | boolean |
-| **pojoRequest** (producer) | If we want to use a POJO request as body or not. | false | boolean |
+| **overrideEndpoint** (producer) | Whether to send the requests to the URI of the uriEndpointOverride option instead of the endpoint of the region. It has no effect when uriEndpointOverride is not set. | false | boolean |
+| **pojoRequest** (producer) | Whether the body is the request object of the AWS SDK for the operation, such as a CreateBrokerRequest, which the producer sends as it is. The headers that give the input of the operation are then not used, and a body of another type fails the exchange. | false | boolean |
 | **region** (producer) | 
 
-The region in which MQ client needs to work. When using this parameter, the configuration will expect the lowercase name of the region (for example, ap-east-1) You’ll need to use the name Region.EU\_WEST\_1.id().
+The AWS region of Amazon MQ, as a region ID such as eu-west-1, which is the value of Region.EU\_WEST\_1.id(). If not set, the AWS SDK takes the region from its default region provider chain, for example the AWS\_REGION environment variable.
 
 Enum values:
 
@@ -193,16 +193,16 @@ Enum values:
 
 
  |  | String |
-| **uriEndpointOverride** (producer) | Set the overriding uri endpoint. This option needs to be used in combination with overrideEndpoint option. |  | String |
-| **amazonMqClient** (advanced) | **Autowired** To use a existing configured AmazonMQClient client. |  | MqClient |
+| **uriEndpointOverride** (producer) | The URI of the endpoint to use instead of the endpoint of the region, for example [http://localhost:4566](http://localhost:4566) for a local emulator. It is used only when overrideEndpoint is true. |  | String |
+| **amazonMqClient** (advanced) | **Autowired** To use a custom software.amazon.awssdk.services.mq.MqClient. When this option is set or autowired, the credentials, region, proxy, endpoint override and trustAllCertificates options are not used. The Camel endpoint does not close a client that is set or autowired. |  | MqClient |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
 | **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
 | **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
-| **proxyHost** (proxy) | To define a proxy host when instantiating the MQ client. |  | String |
-| **proxyPort** (proxy) | To define a proxy port when instantiating the MQ client. |  | Integer |
+| **proxyHost** (proxy) | The host name of the proxy that the HTTP client of Amazon MQ connects through. The proxy is used only when the proxyPort option is set too. |  | String |
+| **proxyPort** (proxy) | The port of the proxy that the HTTP client of Amazon MQ connects through. The proxy is used only when the proxyHost option is set too. |  | Integer |
 | **proxyProtocol** (proxy) | 
 
-To define a proxy protocol when instantiating the MQ client.
+The protocol that the HTTP client of Amazon MQ uses to connect to the proxy. It is used only when the proxyHost and proxyPort options are set.
 
 Enum values:
 
@@ -216,14 +216,14 @@ Enum values:
 
 
  | HTTPS | Protocol |
-| **accessKey** (security) | Amazon AWS Access Key. |  | String |
-| **profileCredentialsName** (security) | If using a profile credentials provider, this parameter will set the profile name. |  | String |
-| **secretKey** (security) | Amazon AWS Secret Key. |  | String |
-| **sessionToken** (security) | Amazon AWS Session Token used when the user needs to assume an IAM role. |  | String |
-| **trustAllCertificates** (security) | If we want to trust all certificates in case of overriding the endpoint. | false | boolean |
-| **useDefaultCredentialsProvider** (security) | Set whether the MQ client should expect to load credentials through a default credentials provider or to expect static credentials to be passed in. | false | boolean |
-| **useProfileCredentialsProvider** (security) | Set whether the MQ client should expect to load credentials through a profile credentials provider. | false | boolean |
-| **useSessionCredentials** (security) | Set whether the MQ client should expect to use Session Credentials. This is useful in a situation in which the user needs to assume an IAM role for doing operations in MQ. | false | boolean |
+| **accessKey** (security) | The access key ID of the AWS credentials, used together with the secretKey option. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is true. |  | String |
+| **profileCredentialsName** (security) | The name of the profile in the AWS shared credentials and config files, used when useProfileCredentialsProvider is true. If not set, the AWS SDK uses its default profile, which the AWS\_PROFILE environment variable can change. |  | String |
+| **secretKey** (security) | The secret access key of the AWS credentials, used together with the accessKey option. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is true. |  | String |
+| **sessionToken** (security) | The session token of temporary AWS credentials, for example of an assumed IAM role. It is used only when useSessionCredentials is true, together with the accessKey and secretKey options. |  | String |
+| **trustAllCertificates** (security) | Whether the HTTP client of Amazon MQ trusts every TLS certificate without checking it. It applies to any endpoint, not only to an overridden one, so use it only for testing, for example against a local emulator. | false | boolean |
+| **useDefaultCredentialsProvider** (security) | Whether to load the credentials with the default credentials provider chain of the AWS SDK, which looks in system properties, environment variables, the shared credentials and config files, and the container or instance role. It takes precedence over the other credentials options. | false | boolean |
+| **useProfileCredentialsProvider** (security) | Whether to load the credentials from a profile of the AWS shared credentials and config files, the one of the profileCredentialsName option. It is not used when useDefaultCredentialsProvider is true, and it takes precedence over the session and static credentials. | false | boolean |
+| **useSessionCredentials** (security) | Whether to use temporary credentials made of the accessKey, secretKey and sessionToken options, for example those of an assumed IAM role. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is true. | false | boolean |
 
 ## Endpoint Options
 
@@ -238,7 +238,7 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **label** (producer) | **Required** Logical name. |  | String |
+| **label** (producer) | **Required** A logical name of your choice for the endpoint. The producer does not send it to Amazon MQ. |  | String |
 
 ### Query Parameters
 
@@ -246,7 +246,7 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **operation** (producer) | 
-**Required** The operation to perform.
+**Required** The operation that the producer performs. The CamelAwsMQOperation header replaces this option.
 
 Enum values:
 
@@ -268,11 +268,11 @@ Enum values:
 
 
  |  | MQ2Operations |
-| **overrideEndpoint** (producer) | Set the need for overriding the endpoint. This option needs to be used in combination with the uriEndpointOverride option. | false | boolean |
-| **pojoRequest** (producer) | If we want to use a POJO request as body or not. | false | boolean |
+| **overrideEndpoint** (producer) | Whether to send the requests to the URI of the uriEndpointOverride option instead of the endpoint of the region. It has no effect when uriEndpointOverride is not set. | false | boolean |
+| **pojoRequest** (producer) | Whether the body is the request object of the AWS SDK for the operation, such as a CreateBrokerRequest, which the producer sends as it is. The headers that give the input of the operation are then not used, and a body of another type fails the exchange. | false | boolean |
 | **region** (producer) | 
 
-The region in which MQ client needs to work. When using this parameter, the configuration will expect the lowercase name of the region (for example, ap-east-1) You’ll need to use the name Region.EU\_WEST\_1.id().
+The AWS region of Amazon MQ, as a region ID such as eu-west-1, which is the value of Region.EU\_WEST\_1.id(). If not set, the AWS SDK takes the region from its default region provider chain, for example the AWS\_REGION environment variable.
 
 Enum values:
 
@@ -366,14 +366,14 @@ Enum values:
 
 
  |  | String |
-| **uriEndpointOverride** (producer) | Set the overriding uri endpoint. This option needs to be used in combination with overrideEndpoint option. |  | String |
+| **uriEndpointOverride** (producer) | The URI of the endpoint to use instead of the endpoint of the region, for example [http://localhost:4566](http://localhost:4566) for a local emulator. It is used only when overrideEndpoint is true. |  | String |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **amazonMqClient** (advanced) | **Autowired** To use a existing configured AmazonMQClient client. |  | MqClient |
-| **proxyHost** (proxy) | To define a proxy host when instantiating the MQ client. |  | String |
-| **proxyPort** (proxy) | To define a proxy port when instantiating the MQ client. |  | Integer |
+| **amazonMqClient** (advanced) | **Autowired** To use a custom software.amazon.awssdk.services.mq.MqClient. When this option is set or autowired, the credentials, region, proxy, endpoint override and trustAllCertificates options are not used. The Camel endpoint does not close a client that is set or autowired. |  | MqClient |
+| **proxyHost** (proxy) | The host name of the proxy that the HTTP client of Amazon MQ connects through. The proxy is used only when the proxyPort option is set too. |  | String |
+| **proxyPort** (proxy) | The port of the proxy that the HTTP client of Amazon MQ connects through. The proxy is used only when the proxyHost option is set too. |  | Integer |
 | **proxyProtocol** (proxy) | 
 
-To define a proxy protocol when instantiating the MQ client.
+The protocol that the HTTP client of Amazon MQ uses to connect to the proxy. It is used only when the proxyHost and proxyPort options are set.
 
 Enum values:
 
@@ -387,14 +387,14 @@ Enum values:
 
 
  | HTTPS | Protocol |
-| **accessKey** (security) | Amazon AWS Access Key. |  | String |
-| **profileCredentialsName** (security) | If using a profile credentials provider, this parameter will set the profile name. |  | String |
-| **secretKey** (security) | Amazon AWS Secret Key. |  | String |
-| **sessionToken** (security) | Amazon AWS Session Token used when the user needs to assume an IAM role. |  | String |
-| **trustAllCertificates** (security) | If we want to trust all certificates in case of overriding the endpoint. | false | boolean |
-| **useDefaultCredentialsProvider** (security) | Set whether the MQ client should expect to load credentials through a default credentials provider or to expect static credentials to be passed in. | false | boolean |
-| **useProfileCredentialsProvider** (security) | Set whether the MQ client should expect to load credentials through a profile credentials provider. | false | boolean |
-| **useSessionCredentials** (security) | Set whether the MQ client should expect to use Session Credentials. This is useful in a situation in which the user needs to assume an IAM role for doing operations in MQ. | false | boolean |
+| **accessKey** (security) | The access key ID of the AWS credentials, used together with the secretKey option. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is true. |  | String |
+| **profileCredentialsName** (security) | The name of the profile in the AWS shared credentials and config files, used when useProfileCredentialsProvider is true. If not set, the AWS SDK uses its default profile, which the AWS\_PROFILE environment variable can change. |  | String |
+| **secretKey** (security) | The secret access key of the AWS credentials, used together with the accessKey option. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is true. |  | String |
+| **sessionToken** (security) | The session token of temporary AWS credentials, for example of an assumed IAM role. It is used only when useSessionCredentials is true, together with the accessKey and secretKey options. |  | String |
+| **trustAllCertificates** (security) | Whether the HTTP client of Amazon MQ trusts every TLS certificate without checking it. It applies to any endpoint, not only to an overridden one, so use it only for testing, for example against a local emulator. | false | boolean |
+| **useDefaultCredentialsProvider** (security) | Whether to load the credentials with the default credentials provider chain of the AWS SDK, which looks in system properties, environment variables, the shared credentials and config files, and the container or instance role. It takes precedence over the other credentials options. | false | boolean |
+| **useProfileCredentialsProvider** (security) | Whether to load the credentials from a profile of the AWS shared credentials and config files, the one of the profileCredentialsName option. It is not used when useDefaultCredentialsProvider is true, and it takes precedence over the session and static credentials. | false | boolean |
+| **useSessionCredentials** (security) | Whether to use temporary credentials made of the accessKey, secretKey and sessionToken options, for example those of an assumed IAM role. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is true. | false | boolean |
 
 ## Message Headers
 
@@ -403,21 +403,21 @@ The AWS MQ component supports the following message header(s), which is/are list
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelAwsMQOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-aws2-mq/latest/org/apache/camel/component/aws2/mq/MQ2Constants.html#OPERATION) | The operation we want to perform. |  | String |
-| **CamelAwsMQMaxResults** (producer) Constant: [`MAX_RESULTS`](https://javadoc.io/doc/org.apache.camel/camel-aws2-mq/latest/org/apache/camel/component/aws2/mq/MQ2Constants.html#MAX_RESULTS) | The number of results that must be retrieved from listBrokers operation. |  | Integer |
-| **CamelAwsMQBrokerName** (producer) Constant: [`BROKER_NAME`](https://javadoc.io/doc/org.apache.camel/camel-aws2-mq/latest/org/apache/camel/component/aws2/mq/MQ2Constants.html#BROKER_NAME) | The broker name. |  | String |
-| **CamelAwsMQBrokerEngine** (producer) Constant: [`BROKER_ENGINE`](https://javadoc.io/doc/org.apache.camel/camel-aws2-mq/latest/org/apache/camel/component/aws2/mq/MQ2Constants.html#BROKER_ENGINE) | The Broker Engine for MQ. |  | String |
-| **CamelAwsMQBrokerEngineVersion** (producer) Constant: [`BROKER_ENGINE_VERSION`](https://javadoc.io/doc/org.apache.camel/camel-aws2-mq/latest/org/apache/camel/component/aws2/mq/MQ2Constants.html#BROKER_ENGINE_VERSION) | The Broker Engine Version for MQ. Currently you can choose between 5.15.6 and 5.15.0 of ACTIVEMQ. |  | String |
-| **CamelAwsMQBrokerID** (producer) Constant: [`BROKER_ID`](https://javadoc.io/doc/org.apache.camel/camel-aws2-mq/latest/org/apache/camel/component/aws2/mq/MQ2Constants.html#BROKER_ID) | The broker id. |  | String |
-| **CamelAwsMQConfigurationID** (producer) Constant: [`CONFIGURATION_ID`](https://javadoc.io/doc/org.apache.camel/camel-aws2-mq/latest/org/apache/camel/component/aws2/mq/MQ2Constants.html#CONFIGURATION_ID) | The configuration of the broker for the updateBroker operation: a ConfigurationId of the AWS SDK, or the id of the configuration as a String. |  | ConfigurationId |
-| **CamelAwsMQBrokerDeploymentMode** (producer) Constant: [`BROKER_DEPLOYMENT_MODE`](https://javadoc.io/doc/org.apache.camel/camel-aws2-mq/latest/org/apache/camel/component/aws2/mq/MQ2Constants.html#BROKER_DEPLOYMENT_MODE) | The deployment mode for the broker in the createBroker operation. |  | String |
-| **CamelAwsMQBrokerInstanceType** (producer) Constant: [`BROKER_INSTANCE_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-aws2-mq/latest/org/apache/camel/component/aws2/mq/MQ2Constants.html#BROKER_INSTANCE_TYPE) | The instance type for the MQ machine in the createBroker operation. |  | String |
-| **CamelAwsMQBrokerUsers** (producer) Constant: [`BROKER_USERS`](https://javadoc.io/doc/org.apache.camel/camel-aws2-mq/latest/org/apache/camel/component/aws2/mq/MQ2Constants.html#BROKER_USERS) | The list of users for MQ in the createBroker operation, as User objects of the AWS SDK. |  | List |
-| **CamelAwsMQBrokerPubliclyAccessible** (producer) Constant: [`BROKER_PUBLICLY_ACCESSIBLE`](https://javadoc.io/doc/org.apache.camel/camel-aws2-mq/latest/org/apache/camel/component/aws2/mq/MQ2Constants.html#BROKER_PUBLICLY_ACCESSIBLE) | If the MQ instance must be publicly available or not. | false | Boolean |
-| **CamelAwsMQNextToken** (listBrokers) Constant: [`NEXT_TOKEN`](https://javadoc.io/doc/org.apache.camel/camel-aws2-mq/latest/org/apache/camel/component/aws2/mq/MQ2Constants.html#NEXT_TOKEN) | The token for the next set of results. |  | String |
-| **CamelAwsMQIsTruncated** (listBrokers) Constant: [`IS_TRUNCATED`](https://javadoc.io/doc/org.apache.camel/camel-aws2-mq/latest/org/apache/camel/component/aws2/mq/MQ2Constants.html#IS_TRUNCATED) | Whether the response has more results (is truncated). |  | Boolean |
-| **CamelAwsMQBrokerArn** (createBroker describeBroker) Constant: [`BROKER_ARN`](https://javadoc.io/doc/org.apache.camel/camel-aws2-mq/latest/org/apache/camel/component/aws2/mq/MQ2Constants.html#BROKER_ARN) | The Amazon Resource Name (ARN) of the broker. |  | String |
-| **CamelAwsMQBrokerState** (describeBroker) Constant: [`BROKER_STATE`](https://javadoc.io/doc/org.apache.camel/camel-aws2-mq/latest/org/apache/camel/component/aws2/mq/MQ2Constants.html#BROKER_STATE) | The state of the broker. |  | String |
+| **CamelAwsMQOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-aws2-mq/latest/org/apache/camel/component/aws2/mq/MQ2Constants.html#OPERATION) | The operation that the producer performs. It replaces the operation option. |  | String |
+| **CamelAwsMQMaxResults** (producer) Constant: [`MAX_RESULTS`](https://javadoc.io/doc/org.apache.camel/camel-aws2-mq/latest/org/apache/camel/component/aws2/mq/MQ2Constants.html#MAX_RESULTS) | The maximum number of brokers in one page of listBrokers. Amazon MQ accepts a value from 5 to 100, and returns 20 brokers per page when it is not set. |  | Integer |
+| **CamelAwsMQBrokerName** (producer) Constant: [`BROKER_NAME`](https://javadoc.io/doc/org.apache.camel/camel-aws2-mq/latest/org/apache/camel/component/aws2/mq/MQ2Constants.html#BROKER_NAME) | The name of the broker that createBroker creates, which createBroker requires. Amazon MQ requires a name that is unique in the AWS account, 1 to 50 characters long, with only letters, digits, dashes and underscores. |  | String |
+| **CamelAwsMQBrokerEngine** (producer) Constant: [`BROKER_ENGINE`](https://javadoc.io/doc/org.apache.camel/camel-aws2-mq/latest/org/apache/camel/component/aws2/mq/MQ2Constants.html#BROKER_ENGINE) | The engine of the broker that createBroker creates: ACTIVEMQ or RABBITMQ, in upper case. createBroker requires it. |  | String |
+| **CamelAwsMQBrokerEngineVersion** (producer) Constant: [`BROKER_ENGINE_VERSION`](https://javadoc.io/doc/org.apache.camel/camel-aws2-mq/latest/org/apache/camel/component/aws2/mq/MQ2Constants.html#BROKER_ENGINE_VERSION) | The version of the engine of the broker that createBroker creates, which must be a version that Amazon MQ supports for the engine of the CamelAwsMQBrokerEngine header. createBroker requires it. |  | String |
+| **CamelAwsMQBrokerID** (producer) Constant: [`BROKER_ID`](https://javadoc.io/doc/org.apache.camel/camel-aws2-mq/latest/org/apache/camel/component/aws2/mq/MQ2Constants.html#BROKER_ID) | The ID of the broker that deleteBroker, rebootBroker, updateBroker and describeBroker act on, which they require. createBroker sets it to the ID of the new broker. |  | String |
+| **CamelAwsMQConfigurationID** (producer) Constant: [`CONFIGURATION_ID`](https://javadoc.io/doc/org.apache.camel/camel-aws2-mq/latest/org/apache/camel/component/aws2/mq/MQ2Constants.html#CONFIGURATION_ID) | The configuration that updateBroker applies to the broker: a ConfigurationId of the AWS SDK, with the ID and optionally the revision of the configuration, or the ID of the configuration as a String. updateBroker requires it. |  | ConfigurationId |
+| **CamelAwsMQBrokerDeploymentMode** (producer) Constant: [`BROKER_DEPLOYMENT_MODE`](https://javadoc.io/doc/org.apache.camel/camel-aws2-mq/latest/org/apache/camel/component/aws2/mq/MQ2Constants.html#BROKER_DEPLOYMENT_MODE) | The deployment mode of the broker that createBroker creates: SINGLE\_INSTANCE, ACTIVE\_STANDBY\_MULTI\_AZ for ActiveMQ, or CLUSTER\_MULTI\_AZ for RabbitMQ. createBroker requires it. |  | String |
+| **CamelAwsMQBrokerInstanceType** (producer) Constant: [`BROKER_INSTANCE_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-aws2-mq/latest/org/apache/camel/component/aws2/mq/MQ2Constants.html#BROKER_INSTANCE_TYPE) | The instance type of the broker that createBroker creates, such as mq.t3.micro or mq.m5.large. createBroker requires it. |  | String |
+| **CamelAwsMQBrokerUsers** (producer) Constant: [`BROKER_USERS`](https://javadoc.io/doc/org.apache.camel/camel-aws2-mq/latest/org/apache/camel/component/aws2/mq/MQ2Constants.html#BROKER_USERS) | The users of the broker that createBroker creates, as a List of User of the AWS SDK, each with a username and a password. createBroker requires at least one user, and a RabbitMQ broker accepts exactly one administrative user. |  | List |
+| **CamelAwsMQBrokerPubliclyAccessible** (producer) Constant: [`BROKER_PUBLICLY_ACCESSIBLE`](https://javadoc.io/doc/org.apache.camel/camel-aws2-mq/latest/org/apache/camel/component/aws2/mq/MQ2Constants.html#BROKER_PUBLICLY_ACCESSIBLE) | Whether applications outside the VPC of the broker that createBroker creates can connect to it. When not set, createBroker creates a broker that is not publicly accessible. | false | Boolean |
+| **CamelAwsMQNextToken** (listBrokers) Constant: [`NEXT_TOKEN`](https://javadoc.io/doc/org.apache.camel/camel-aws2-mq/latest/org/apache/camel/component/aws2/mq/MQ2Constants.html#NEXT_TOKEN) | The token of a page of listBrokers. listBrokers reads it to return that page instead of the first one, and sets it to the token of the next page, which has no value on the last page. |  | String |
+| **CamelAwsMQIsTruncated** (listBrokers) Constant: [`IS_TRUNCATED`](https://javadoc.io/doc/org.apache.camel/camel-aws2-mq/latest/org/apache/camel/component/aws2/mq/MQ2Constants.html#IS_TRUNCATED) | Whether listBrokers has more brokers after the returned page, that is whether the CamelAwsMQNextToken header has a value. |  | Boolean |
+| **CamelAwsMQBrokerArn** (createBroker describeBroker) Constant: [`BROKER_ARN`](https://javadoc.io/doc/org.apache.camel/camel-aws2-mq/latest/org/apache/camel/component/aws2/mq/MQ2Constants.html#BROKER_ARN) | The Amazon Resource Name (ARN) of the broker that createBroker created or describeBroker described. |  | String |
+| **CamelAwsMQBrokerState** (describeBroker) Constant: [`BROKER_STATE`](https://javadoc.io/doc/org.apache.camel/camel-aws2-mq/latest/org/apache/camel/component/aws2/mq/MQ2Constants.html#BROKER_STATE) | The state of the broker that describeBroker described, such as RUNNING, CREATION\_IN\_PROGRESS, REBOOT\_IN\_PROGRESS or CRITICAL\_ACTION\_REQUIRED. |  | String |
 
 ## Message Body
 

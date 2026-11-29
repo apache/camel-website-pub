@@ -914,6 +914,8 @@ When using Netty for request/reply messaging via the netty producer, then by def
 
 However, if you want to multiplex concurrent request/responses on a single shared connection, then you need to turn off the connection pooling by setting `producerPoolEnabled=false`. Now this means there is a potential issue with interleaved responses if replies come back out-of-order. Therefore, you need to have a correlation id in both the request and reply messages, so you can properly correlate the replies to the Camel callback that is responsible for continue processing the message in Camel. To do this, you need to implement `NettyCamelStateCorrelationManager` as correlation manager and configure it via the `correlationManager=#myManager` option.
 
+A correlation id must not be used by two requests that wait for their reply at the same time: a `TimeoutCorrelationManagerSupport` fails the second request with an `IllegalStateException`, as the reply could not be told apart. With `sync=false` no reply is waited for, and the producer does not put its requests in a `TimeoutCorrelationManagerSupport`.
+
 > **Note**
 > We recommend extending the `TimeoutCorrelationManagerSupport` when you build custom correlation managers. This provides support for timeout and other complexities you otherwise would need to implement as well.
 

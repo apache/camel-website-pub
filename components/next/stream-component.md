@@ -98,7 +98,7 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **kind** (common) | 
-**Required** Kind of stream to use such as System.in, System.out, a file, or a http url.
+**Required** The kind of stream. The consumer reads from in (System.in), file (the file of fileName) or http (the URL of httpUrl). The producer writes to out (System.out), err (System.err), file (the file of fileName) or header (the java.io.OutputStream in the stream header of the message). Any other kind fails when the consumer or producer is created.
 
 Enum values:
 
@@ -126,20 +126,20 @@ Enum values:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **encoding** (common) | You can configure the encoding (is a charset name) to use text-based streams (for example, message body is a String object). If not provided, Camel uses the JVM default Charset. |  | String |
-| **fileName** (common) | When using the stream:file URI format, this option specifies the filename to stream to/from. |  | String |
-| **fileWatcher** (consumer) | To use JVM file watcher to listen for file change events to support re-loading files that may be overwritten, somewhat like tail --retry. | false | boolean |
-| **groupLines** (consumer) | To group X number of lines in the consumer. For example to group 10 lines and therefore only spit out an Exchange with 10 lines, instead of 1 Exchange per line. |  | int |
-| **groupStrategy** (consumer) | Allows to use a custom GroupStrategy to control how to group lines. |  | GroupStrategy |
-| **httpHeaders** (consumer) | When using stream:http format, this option specifies optional http headers, such as Accept: application/json. Multiple headers can be separated by comma. The format of headers can be either HEADER=VALUE or HEADER:VALUE. In accordance with the HTTP/1.1 specification, leading and/or trailing whitespace is ignored. |  | String |
-| **httpUrl** (consumer) | When using stream:http format, this option specifies the http url to stream from. |  | String |
-| **initialPromptDelay** (consumer) | Initial delay in milliseconds before showing the message prompt. This delay occurs only once. Can be used during system startup to avoid message prompts being written while other logging is done to the system out. | 2000 | long |
-| **promptDelay** (consumer) | Optional delay in milliseconds before showing the message prompt. |  | long |
-| **promptMessage** (consumer) | Message prompt to use when reading from stream:in; for example, you could set this to Enter a command:. |  | String |
-| **readLine** (consumer) | Whether to read the input stream in line mode (terminate by line breaks). Setting this to false, will instead read until the end of the stream. With scanStream, each exchange holds the bytes read in one scan. | true | boolean |
-| **retry** (consumer) | Will retry opening the stream if it’s overwritten, somewhat like tail --retry If reading from files then you should also enable the fileWatcher option, to make it work reliable. | false | boolean |
-| **scanStream** (consumer) | To be used for continuously reading a stream such as the unix tail command. | false | boolean |
-| **scanStreamDelay** (consumer) | Delay in milliseconds between read attempts when using scanStream. |  | long |
+| **encoding** (common) | The name of the charset of text, for example UTF-8. The consumer uses it to read lines with kind in or file, reads lines of kind http with the JVM default charset, and does not use it with readLine=false. The producer uses it to write a body that is a String or that cannot be converted to byte\[\]. If not set, the JVM default charset is used. |  | String |
+| **fileName** (common) | The path of the file that kind file reads or writes. The consumer reads the file from the beginning; without scanStream, a file that cannot be read fails the start of the consumer. The producer appends to the file, and creates it and its parent directories when they do not exist. |  | String |
+| **fileWatcher** (consumer) | Whether the consumer watches the directory of fileName with the JDK WatchService for the creation or modification of the file, for example when it is overwritten or rolled over. Only for kind file, and only used with scanStream and retry: the consumer then opens the file again at its end only when it changed. A fileName without a directory is not watched. | false | boolean |
+| **groupLines** (consumer) | The number of lines that the consumer puts in one exchange, whose body is the result of groupStrategy, by default a List of the lines. If 0, each line is one exchange. Without scanStream, the lines left at the end of the stream are sent as a smaller group, and with scanStream a group is sent only when it is full. With kind in and without scanStream, each line is sent alone. Not used with readLine=false. |  | int |
+| **groupStrategy** (consumer) | The org.apache.camel.component.stream.GroupStrategy that turns a group of lines into the message body. Only used when groupLines is set. The default returns the List of the lines as is. |  | GroupStrategy |
+| **httpHeaders** (consumer) | The request headers that the consumer sends to httpUrl, as a comma-separated list of name=value or name:value pairs, for example Accept:application/json. Whitespace around each name and value is removed. A value that contains a comma, = or : is not supported. |  | String |
+| **httpUrl** (consumer) | The URL that kind http reads from, which the consumer opens with java.net.URLConnection. Without scanStream, the consumer opens it when it starts, so a URL that cannot be reached fails the start. |  | String |
+| **initialPromptDelay** (consumer) | The delay in milliseconds before the first prompt of promptMessage, used in place of promptDelay. It keeps the prompt apart from the log output that is written to System.out while the application starts. If 0, the first prompt waits promptDelay. | 2000 | long |
+| **promptDelay** (consumer) | The delay in milliseconds before each prompt of promptMessage, except the first one when initialPromptDelay is set. |  | long |
+| **promptMessage** (consumer) | The text that the consumer prints to System.out before it reads each line from System.in, for example Enter a command: (no new line is added). Only printed for kind in, and not with scanStream. |  | String |
+| **readLine** (consumer) | Whether the consumer reads the stream line by line and creates an exchange with a String body for each line, or for each group of groupLines lines. If false, the consumer reads the stream to its end and creates one exchange with all the bytes as byte\[\] body; with scanStream, each exchange holds the bytes read in one scan. | true | boolean |
+| **retry** (consumer) | Whether the consumer opens the stream again at its end and after it failed to open or read it, somewhat like tail --retry. Only used with scanStream. A file is then read again from the beginning, and the request to httpUrl is sent again. Without fileWatcher this happens at each end of the stream, so enable fileWatcher to read a file again only after it changed. | false | boolean |
+| **scanStream** (consumer) | Whether the consumer keeps reading the stream after its end, like the Unix tail -f command, and waits scanStreamDelay each time it finds no new data. The consumer opens the stream in its reading thread, so a file that does not exist yet or a URL that cannot be reached does not fail the start, and is opened again later only with retry. A scanned stream never completes, so the CamelStreamComplete header is always false. | false | boolean |
+| **scanStreamDelay** (consumer) | The delay in milliseconds before the consumer reads again when it finds no new data in the stream. Only used with scanStream. After the stream could not be opened or read, the consumer waits at least one second. |  | long |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
 | **exchangePattern** (consumer (advanced)) | 
@@ -157,12 +157,12 @@ Enum values:
 
 
  |  | ExchangePattern |
-| **appendNewLine** (producer) | Whether to append a new line character at end of output. | true | boolean |
-| **autoCloseCount** (producer) | Number of messages to process before closing stream on Producer side. Never close stream by default (only when Producer is stopped). If more messages are sent, the stream is reopened for another autoCloseCount batch. |  | int |
-| **closeOnDone** (producer) | This option is used in combination with Splitter and streaming to the same file. The idea is to keep the stream open and only close when the Splitter is done, to improve performance. Mind this requires that you only stream to the same file, and not 2 or more files. | false | boolean |
-| **delay** (producer) | Initial delay in milliseconds before producing the stream. |  | long |
+| **appendNewLine** (producer) | Whether the producer writes the line separator of the operating system (System.lineSeparator()) after each message body. | true | boolean |
+| **autoCloseCount** (producer) | The number of messages after which the producer closes the file of kind file. The next message opens the file again for another batch of messages. If 0, the producer keeps the file open until it stops. System.out and System.err are never closed, and the stream of kind header is closed after each message. |  | int |
+| **closeOnDone** (producer) | Whether the producer closes the file of kind file after the last message of a Splitter, which is the message with the exchange property CamelSplitComplete set to true. The next message opens the file again. Without it and autoCloseCount, the producer keeps the file open until it stops. | false | boolean |
+| **delay** (producer) | The delay in milliseconds before the producer writes each message. |  | long |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **readTimeout** (advanced) | Sets the read timeout to a specified timeout, in milliseconds. A non-zero value specifies the timeout when reading from Input stream when a connection is established to a resource. If the timeout expires before there is data available for read, a java.net.SocketTimeoutException is raised. A timeout of zero is interpreted as an infinite timeout. |  | int |
+| **readTimeout** (advanced) | Not used: the component applies no read timeout to any stream, including the connection to httpUrl. |  | int |
 
 ## Message Headers
 
@@ -171,8 +171,8 @@ The Stream component supports the following message header(s), which is/are list
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelStreamIndex** (consumer) Constant: [`STREAM_INDEX`](https://javadoc.io/doc/org.apache.camel/camel-stream/latest/org/apache/camel/component/stream/StreamConstants.html#STREAM_INDEX) | The index. |  | long |
-| **CamelStreamComplete** (consumer) Constant: [`STREAM_COMPLETE`](https://javadoc.io/doc/org.apache.camel/camel-stream/latest/org/apache/camel/component/stream/StreamConstants.html#STREAM_COMPLETE) | Is complete. |  | boolean |
+| **CamelStreamIndex** (consumer) Constant: [`STREAM_INDEX`](https://javadoc.io/doc/org.apache.camel/camel-stream/latest/org/apache/camel/component/stream/StreamConstants.html#STREAM_INDEX) | The index of the exchange in the stream, starting at 0 and counting each exchange that the consumer creates: a line, a group of lines, or the bytes of one read. With scanStream and retry, the count goes on after the stream is opened again. |  | long |
+| **CamelStreamComplete** (consumer) Constant: [`STREAM_COMPLETE`](https://javadoc.io/doc/org.apache.camel/camel-stream/latest/org/apache/camel/component/stream/StreamConstants.html#STREAM_COMPLETE) | Whether the exchange is the last one of the stream. The consumer reads one line ahead to know it, except for kind in, where it is true for each line. Always false with scanStream, as a scanned stream never ends. |  | boolean |
 
 ## Message Body
 

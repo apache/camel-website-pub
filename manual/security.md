@@ -56,7 +56,7 @@ Some components in Camel offer an ability to secure their endpoints (using inter
 
 Camel provides Post-Quantum Cryptography (PQC) protection at two complementary layers:
 
--   **Transport layer (TLS).** On JDK 25+, Camel automatically configures hybrid post-quantum key exchange (`X25519MLKEM768`) on all `SSLContextParameters` to protect connections against harvest-now-decrypt-later attacks. See [PQC TLS Configuration](camel-configuration-utilities.html#_post_quantum_cryptography_pqc_tls_configuration) for the full configuration guide.
+-   **Transport layer (TLS).** On a JDK that offers a hybrid post-quantum key exchange group such as `X25519MLKEM768`, the `SSLContext` that Camel creates from `SSLContextParameters` prefers it, to protect connections against harvest-now-decrypt-later attacks. This applies to the components that use that `SSLContext`; a few components hand the key and trust material to a TLS stack of their own, which applies only part of the settings. See [PQC TLS Configuration](camel-configuration-utilities.html#_post_quantum_cryptography_pqc_tls_configuration) for the full configuration guide and [Components with their own TLS stack](camel-configuration-utilities.html#_components_with_their_own_tls_stack) for what each of those components honours.
     
 -   **Message layer.** The [PQC component](../components/4.22.x/pqc-component.md) and [PQC data format](../components/4.22.x/dataformats/pqc-dataformat.md) encrypt and sign message payloads using post-quantum algorithms (ML-KEM, ML-DSA, SLH-DSA, and more), protecting data independently of the transport.
     

@@ -86,10 +86,10 @@ The Hibernate component supports the following options which are listed below.
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **dataSource** (common) | The DataSource to use for bootstrapping the SessionFactory (bean reference or registry name). |  | Object |
-| **hibernateProperties** (common) | Arbitrary Hibernate configuration properties passthrough map. |  | Map |
+| **dataSource** (common) | The DataSource, or the name of a DataSource bean in the registry, that the component uses when it bootstraps the SessionFactory. If not set, the single DataSource in the registry is used. It is ignored if hibernateProperties set jakarta.persistence.jtaDataSource or jakarta.persistence.nonJtaDataSource. |  | Object |
+| **hibernateProperties** (common) | Hibernate configuration properties, such as hibernate.show\_sql, that the component passes to Hibernate when it bootstraps the SessionFactory. |  | Map |
 | **schemaAction** (common) | 
-Schema generation action: none, validate, update, create, create-drop, create-only, drop.
+The schema management action (hibernate.hbm2ddl.auto) when the component bootstraps the SessionFactory. The default none leaves the schema as it is.
 
 Enum values:
 
@@ -113,7 +113,7 @@ Enum values:
 
 
  | none | String |
-| **sessionFactory** (common) | The Hibernate SessionFactory to use. |  | SessionFactory |
+| **sessionFactory** (common) | The Hibernate SessionFactory for all endpoints. If not set, the single SessionFactory in the registry is used, otherwise the component bootstraps one. The component does not close a SessionFactory that it did not create. |  | SessionFactory |
 | **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
@@ -131,21 +131,21 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **entityClassName** (common) | **Required** Target entity class name. |  | String |
+| **entityClassName** (common) | **Required** The fully qualified class name of the Hibernate entity. It is the result type of the selection query and the entity type of the natural-id lookup. The mutation query and the stateless operations do not use it. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **filters** (common) | Hibernate filters and their parameter values. This is a multi-value option with prefix: filter. |  | Map |
-| **readOnly** (common) | Whether the Hibernate session and selection query should be read-only. | false | boolean |
-| **selectionQuery** (common) | The HQL selection query to execute. |  | String |
-| **tenantIdentifier** (common) | The tenant identifier used to create the Hibernate session. |  | String |
-| **consumeDelete** (consumer) | Whether to delete consumed entities after successful processing. | true | boolean |
-| **maximumResults** (consumer) | The maximum number of entities to retrieve in a single poll. |  | int |
+| **filters** (common) | The Hibernate filters to enable on the session, with their parameter values, for example filter.tenantFilter.tenantId=tenant-a. Values from the URI are strings; a #bean reference passes another type. The stateless operations do not use filters. This is a multi-value option with prefix: filter. |  | Map |
+| **readOnly** (common) | Whether to run the selection query read-only, so that Hibernate does not track changes of the loaded entities. The session that the component opens is read-only by default too. Other operations are not affected. | false | boolean |
+| **selectionQuery** (common) | The HQL selection query, for example from MyEntity where status = :status. The consumer runs it on each poll and routes one message per entity. The producer sets the result list as the body, and binds the named parameters from the CamelHibernateParameters header. |  | String |
+| **tenantIdentifier** (common) | The tenant identifier of the Hibernate sessions that the consumer and the producer open, for a multi-tenant SessionFactory. If not set, the session uses no tenant identifier. |  | String |
+| **consumeDelete** (consumer) | Whether the consumer deletes each entity after it is processed successfully. The deletes are committed with the poll transaction. If false, the selection query must exclude processed entities, otherwise they are consumed again in the next poll. | true | boolean |
+| **maximumResults** (consumer) | The maximum number of entities that the consumer selects in one poll. The default 0 means no limit. |  | int |
 | **sendEmptyMessageWhenIdle** (consumer) | If the polling consumer did not poll any files, you can enable this option to send an empty message (no body) instead. | false | boolean |
-| **skipLocked** (consumer) | Whether the consumer should skip rows that are already locked by another consumer. | false | boolean |
+| **skipLocked** (consumer) | Whether the consumer locks the selected rows with a pessimistic write lock and skips rows that another transaction has locked (SKIP LOCKED), so that several consumers can poll the same table. The database and its Hibernate dialect must support it. | false | boolean |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
 | **exchangePattern** (consumer (advanced)) | 
@@ -164,11 +164,11 @@ Enum values:
 
  |  | ExchangePattern |
 | **pollStrategy** (consumer (advanced)) | A pluggable org.apache.camel.PollingConsumerPollingStrategy allowing you to provide your custom implementation to control error handling usually occurred during the poll operation before an Exchange have been created and being routed in Camel. |  | PollingConsumerPollStrategy |
-| **mutationQuery** (producer) | The HQL mutation query to execute. |  | String |
-| **naturalIdParameters** (producer) | The natural-id property values used for lookup. String values can use Simple expressions from the message. This is a multi-value option with prefix: naturalId. |  | Map |
+| **mutationQuery** (producer) | The HQL update, delete or insert statement that the producer executes. The named parameters are bound from the CamelHibernateParameters header, and the body is set to the number of affected rows. |  | String |
+| **naturalIdParameters** (producer) | The values of the natural-id attributes for a lookup by natural id, keyed by attribute name, for example naturalId.email=$\\{header.email}. String values are evaluated as Simple expressions. Entries of the CamelHibernateParameters header are added and replace values of the same name. This is a multi-value option with prefix: naturalId. |  | Map |
 | **statelessOperation** (producer) | 
 
-Stateless operation to perform: insert or upsert.
+Insert or upsert the entity of the message body with a Hibernate StatelessSession, in its own transaction. The body is left unchanged.
 
 Enum values:
 
@@ -182,7 +182,7 @@ Enum values:
 
 
  |  | StatelessOperation |
-| **streaming** (producer) | Whether selection query results should be returned as a stream. | false | boolean |
+| **streaming** (producer) | Whether the producer sets the result of the selection query as a java.util.stream.Stream instead of a List. A session that the producer opens stays open until the stream is closed or the exchange completes. The producer fails in a transacted exchange. | false | boolean |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **backoffErrorThreshold** (scheduler) | The number of subsequent error polls (failed due some error) that should happen before the backoffMultipler should kick-in. |  | int |
 | **backoffIdleThreshold** (scheduler) | The number of subsequent idle polls that should happen before the backoffMultipler should kick-in. |  | int |
@@ -255,7 +255,7 @@ The Hibernate component supports the following message header(s), which is/are l
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelHibernateParameters** (producer) Constant: [`HIBERNATE_PARAMETERS`](https://javadoc.io/doc/org.apache.camel/camel-hibernate/latest/org/apache/camel/component/hibernate/HibernateConstants.html#HIBERNATE_PARAMETERS) | Map of named parameters to bind to the Hibernate query, or to override natural-id lookup values. |  | Map |
+| **CamelHibernateParameters** (producer) Constant: [`HIBERNATE_PARAMETERS`](https://javadoc.io/doc/org.apache.camel/camel-hibernate/latest/org/apache/camel/component/hibernate/HibernateConstants.html#HIBERNATE_PARAMETERS) | The named parameters, as a Map, that the producer binds to the selection or mutation query. For a natural-id lookup the entries are added to the naturalId values and replace those of the same name. The values are not evaluated as expressions. |  | Map |
 
 ## Message Body
 

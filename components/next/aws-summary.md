@@ -12,19 +12,19 @@ Access AWS Athena.
 
 [AWS Bedrock](aws-bedrock-component.md)
 
-Invoke Model of AWS Bedrock service.
+Invoke Amazon Bedrock foundation models with the InvokeModel and Converse APIs, and check content with Bedrock guardrails.
 
 [AWS Bedrock Agent](aws-bedrock-agent-component.md)
 
-Operate on AWS Bedrock through its Agent.
+Start and list the ingestion jobs that sync a data source into an Amazon Bedrock knowledge base, and poll the status of one.
 
 [AWS Bedrock Agent Runtime](aws-bedrock-agent-runtime-component.md)
 
-Invoke Model of AWS Bedrock Agent Runtime service.
+Query Amazon Bedrock knowledge bases, and invoke Amazon Bedrock agents, inline agents and flows.
 
 [AWS CloudTrail](aws-cloudtrail-component.md)
 
-Consume events from Amazon CloudTrail using AWS SDK version 2.x.
+Receive the management events of an AWS account from Amazon CloudTrail.
 
 [AWS CloudWatch](aws2-cw-component.md)
 
@@ -48,11 +48,11 @@ Receive messages from AWS DynamoDB Stream.
 
 [AWS Elastic Compute Cloud (EC2)](aws2-ec2-component.md)
 
-Manage AWS EC2 instances.
+Launch, start, stop, reboot, terminate, describe, monitor and tag instances in AWS Elastic Compute Cloud (EC2).
 
 [AWS Elastic Container Service (ECS)](aws2-ecs-component.md)
 
-Manage AWS ECS cluster instances.
+Create, describe, list and delete clusters of AWS Elastic Container Service (ECS).
 
 [AWS Elastic Kubernetes Service (EKS)](aws2-eks-component.md)
 
@@ -64,7 +64,7 @@ Manage AWS EventBridge cluster instances and consume events via SQS-backed polli
 
 [AWS Identity and Access Management (IAM)](aws2-iam-component.md)
 
-Manage AWS IAM instances.
+Manage users, groups, roles, managed policies, access keys and instance profiles in AWS Identity and Access Management (IAM).
 
 [AWS Key Management Service (KMS)](aws2-kms-component.md)
 
@@ -88,7 +88,7 @@ Manage AWS MSK instances.
 
 [AWS MQ](aws2-mq-component.md)
 
-Manage AWS MQ instances.
+Create, describe, update, reboot, delete and list brokers in Amazon MQ.
 
 [AWS Parameter Store](aws-parameter-store-component.md)
 
@@ -100,7 +100,7 @@ Synthesize speech using AWS Polly and AWS SDK version 2.x.
 
 [AWS RedshiftData](aws2-redshift-data-component.md)
 
-Perform operations on AWS Redshift using Redshift Data API.
+Run SQL statements and read database metadata in Amazon Redshift through the Amazon Redshift Data API.
 
 [AWS Rekognition](aws2-rekognition-component.md)
 
@@ -120,7 +120,7 @@ Manage secrets using AWS Secrets Manager.
 
 [AWS Security Hub](aws-security-hub-component.md)
 
-Manage and interact with AWS Security Hub for security findings.
+Import, query and update security findings in AWS Security Hub.
 
 [AWS Security Token Service (STS)](aws2-sts-component.md)
 
@@ -132,7 +132,7 @@ Send e-mails through AWS SES service.
 
 [AWS Simple Notification System (SNS)](aws2-sns-component.md)
 
-Send messages to AWS Simple Notification Topic.
+Publish messages to a topic of Amazon Simple Notification Service (SNS).
 
 [AWS Simple Queue Service (SQS)](aws2-sqs-component.md)
 
@@ -140,7 +140,7 @@ Send and receive messages to/from AWS SQS.
 
 [AWS StepFunctions](aws2-step-functions-component.md)
 
-Manage and invoke AWS Step functions.
+Manage the state machines and activities of AWS Step Functions, and start, stop and inspect their executions.
 
 [AWS Textract](aws2-textract-component.md)
 
@@ -148,11 +148,11 @@ Extract text and data from documents using AWS Textract and AWS SDK version 2.x.
 
 [AWS Timestream](aws2-timestream-component.md)
 
-Write records and execute queries on AWS time-series database
+Write records to and query the time-series data of Amazon Timestream for LiveAnalytics, and manage its databases, tables, batch load tasks and scheduled queries.
 
 [AWS Transcribe](aws2-transcribe-component.md)
 
-Automatically convert speech to text using AWS Transcribe service
+Transcribe speech in audio and video files in S3 to text with Amazon Transcribe, and manage its custom vocabularies, vocabulary filters and language models.
 
 [AWS Translate](aws2-translate-component.md)
 

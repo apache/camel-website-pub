@@ -74,13 +74,13 @@ The AWS Simple Notification System (SNS) component supports the following option
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **autoCreateTopic** (producer) | Setting the auto-creation of the topic. | false | boolean |
-| **batchEnabled** (producer) | Define if we are publishing a single message or a batch. | false | boolean |
-| **configuration** (producer) | Component configuration. |  | Sns2Configuration |
-| **kmsMasterKeyId** (producer) | The ID of an AWS-managed customer master key (CMK) for Amazon SNS or a custom CMK. |  | String |
+| **autoCreateTopic** (producer) | Whether the endpoint creates the topic when it starts, if no topic with this name exists in the region. A name that ends with .fifo creates a FIFO topic. If false and the topic does not exist, the publish fails. | false | boolean |
+| **batchEnabled** (producer) | Whether the producer publishes a batch of messages instead of one. The body must then be a List of the PublishBatchRequestEntry of the AWS SDK, at most 10, and the producer replaces it with the PublishBatchResponse. The subject, messageStructure and message group and deduplication options and the headers are not used for a batch. | false | boolean |
+| **configuration** (producer) | The configuration that the endpoints of this component start from. Each endpoint gets a copy of it, and the options of the endpoint replace its values. |  | Sns2Configuration |
+| **kmsMasterKeyId** (producer) | The ID, alias or ARN of the AWS KMS key that encrypts the topic, for example alias/aws/sns for the AWS managed key of Amazon SNS. It is used only when the endpoint creates the topic and serverSideEncryptionEnabled is true, and it is required then. |  | String |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **messageDeduplicationIdStrategy** (producer) | 
-Only for FIFO Topic. Strategy for setting the messageDeduplicationId on the message. It can be one of the following options: **useExchangeId**, **useContentBasedDeduplication**. For the **useContentBasedDeduplication** option, no messageDeduplicationId will be set on the message.
+How the producer sets the message deduplication ID for a FIFO topic: useExchangeId uses the ID of the exchange, and useContentBasedDeduplication sets none, so that Amazon SNS deduplicates by the content of the message, which the topic must enable. A FIFO topic that the endpoint creates with useContentBasedDeduplication has content-based deduplication enabled.
 
 Enum values:
 
@@ -96,7 +96,7 @@ Enum values:
  | useExchangeId | String |
 | **messageGroupIdStrategy** (producer) | 
 
-Only for FIFO Topic. Strategy for setting the messageGroupId on the message. It can be one of the following options: **useConstant**, **useExchangeId**, **usePropertyValue**. For the **usePropertyValue** option, the value of property CamelAwsSnsMessageGroupId will be used.
+How the producer sets the message group ID for a FIFO topic: useConstant puts all messages in one group, useExchangeId uses the ID of the exchange, and usePropertyValue the exchange property CamelAwsSnsMessageGroupId. Amazon SNS requires a message group ID for a FIFO topic, so set this option for one. It is not used for a standard topic.
 
 Enum values:
 
@@ -112,13 +112,13 @@ Enum values:
 
 
  |  | String |
-| **messageStructure** (producer) | The message structure to use such as json. |  | String |
-| **overrideEndpoint** (producer) | Set the need for overriding the endpoint. This option needs to be used in combination with the uriEndpointOverride option. | false | boolean |
-| **policy** (producer) | The policy for this topic. Is loaded by default from classpath, but you can prefix with classpath:, file:, or http: to load the resource from different systems. |  | String |
-| **queueArn** (producer) | The ARN endpoint to subscribe to. |  | String |
+| **messageStructure** (producer) | Set to json to send a different message for each protocol: the body is then a JSON object with a default key and a key per protocol, such as email or sqs. The CamelAwsSnsMessageStructure header replaces this option. It is not used when batchEnabled is true. |  | String |
+| **overrideEndpoint** (producer) | Whether to send the requests to the URI of the uriEndpointOverride option instead of the endpoint of the region. It has no effect when uriEndpointOverride is not set. | false | boolean |
+| **policy** (producer) | The access policy of the topic, a JSON document that the endpoint sets on the topic when it starts, also on a topic that exists already. It is loaded from the classpath by default; use the prefix file: or http: to load it from another location. |  | String |
+| **queueArn** (producer) | The ARN of the Amazon SQS queue that the endpoint subscribes to the topic when it starts, if subscribeSNStoSQS is true. The access policy of the queue must allow the topic to send messages to it. |  | String |
 | **region** (producer) | 
 
-The region in which the SNS client needs to work. When using this parameter, the configuration will expect the lowercase name of the region (for example, ap-east-1) You’ll need to use the name Region.EU\_WEST\_1.id().
+The AWS region of Amazon SNS, as a region ID such as eu-west-1, which is the value of Region.EU\_WEST\_1.id(). If not set, the default region provider chain of the AWS SDK is used. When the topic is given as an ARN, its region replaces the region of the component, and this option on the endpoint replaces both.
 
 Enum values:
 
@@ -212,19 +212,19 @@ Enum values:
 
 
  |  | String |
-| **serverSideEncryptionEnabled** (producer) | Define if Server Side Encryption is enabled or not on the topic. | false | boolean |
-| **subject** (producer) | The subject which is used if the message header 'CamelAwsSnsSubject' is not present. |  | String |
-| **subscribeSNStoSQS** (producer) | Define if the subscription between SNS Topic and SQS must be done or not. | false | boolean |
-| **uriEndpointOverride** (producer) | Set the overriding uri endpoint. This option needs to be used in combination with overrideEndpoint option. |  | String |
-| **amazonSNSClient** (advanced) | **Autowired** To use the AmazonSNS as the client. |  | SnsClient |
+| **serverSideEncryptionEnabled** (producer) | Whether the topic that the endpoint creates, see autoCreateTopic, is encrypted with the AWS KMS key of the kmsMasterKeyId option. It does not change a topic that exists already. | false | boolean |
+| **subject** (producer) | The subject of the message, which Amazon SNS uses as the Subject line of the email for email subscriptions. The CamelAwsSnsSubject header replaces this option. The producer cuts a subject longer than 100 characters, and does not use it when batchEnabled is true. |  | String |
+| **subscribeSNStoSQS** (producer) | Whether the endpoint subscribes the Amazon SQS queue of the queueArn option to the topic when it starts. The queueArn option is required then. | false | boolean |
+| **uriEndpointOverride** (producer) | The URI of the endpoint to use instead of the endpoint of the region, for example [http://localhost:4566](http://localhost:4566) for a local emulator. It is used only when overrideEndpoint is true. |  | String |
+| **amazonSNSClient** (advanced) | **Autowired** To use a custom software.amazon.awssdk.services.sns.SnsClient, which is autowired when the registry has a single one. When this option is set, the credentials, region, proxy, endpoint override and trustAllCertificates options are not used. The endpoint does not close a client that is set or autowired. |  | SnsClient |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
 | **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
 | **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
-| **proxyHost** (proxy) | To define a proxy host when instantiating the SNS client. |  | String |
-| **proxyPort** (proxy) | To define a proxy port when instantiating the SNS client. |  | Integer |
+| **proxyHost** (proxy) | The host name of the proxy that the HTTP client of Amazon SNS connects through. The proxy is used only when the proxyPort option is set too. |  | String |
+| **proxyPort** (proxy) | The port of the proxy that the HTTP client of Amazon SNS connects through. The proxy is used only when the proxyHost option is set too. |  | Integer |
 | **proxyProtocol** (proxy) | 
 
-To define a proxy protocol when instantiating the SNS client.
+The protocol that the HTTP client of Amazon SNS uses to connect to the proxy. It is used only when the proxyHost and proxyPort options are set.
 
 Enum values:
 
@@ -238,14 +238,14 @@ Enum values:
 
 
  | HTTPS | Protocol |
-| **accessKey** (security) | Amazon AWS Access Key. |  | String |
-| **profileCredentialsName** (security) | If using a profile credentials provider, this parameter will set the profile name. |  | String |
-| **secretKey** (security) | Amazon AWS Secret Key. |  | String |
-| **sessionToken** (security) | Amazon AWS Session Token used when the user needs to assume an IAM role. |  | String |
-| **trustAllCertificates** (security) | If we want to trust all certificates in case of overriding the endpoint. | false | boolean |
-| **useDefaultCredentialsProvider** (security) | Set whether the SNS client should expect to load credentials on an AWS infra instance or to expect static credentials to be passed in. | false | boolean |
-| **useProfileCredentialsProvider** (security) | Set whether the SNS client should expect to load credentials through a profile credentials provider. | false | boolean |
-| **useSessionCredentials** (security) | Set whether the SNS client should expect to use Session Credentials. This is useful in a situation in which the user needs to assume an IAM role for doing operations in SNS. | false | boolean |
+| **accessKey** (security) | The access key ID of the AWS credentials, used together with the secretKey option. The endpoint requires it, unless amazonSNSClient is set or useDefaultCredentialsProvider, useProfileCredentialsProvider or useSessionCredentials is true. |  | String |
+| **profileCredentialsName** (security) | The name of the profile in the AWS shared credentials and config files, used when useProfileCredentialsProvider is true. If not set, the AWS SDK uses its default profile, which the AWS\_PROFILE environment variable can change. |  | String |
+| **secretKey** (security) | The secret access key of the AWS credentials, used together with the accessKey option. The endpoint requires it, unless amazonSNSClient is set or useDefaultCredentialsProvider, useProfileCredentialsProvider or useSessionCredentials is true. |  | String |
+| **sessionToken** (security) | The session token of temporary AWS credentials, for example of an assumed IAM role. It is used only when useSessionCredentials is true, together with the accessKey and secretKey options. When it is not set, the accessKey and secretKey options are used without a session token. |  | String |
+| **trustAllCertificates** (security) | Whether the HTTP client of Amazon SNS trusts every TLS certificate without checking it. It applies to any endpoint, not only to an overridden one, so use it only for testing, for example against a local emulator. | false | boolean |
+| **useDefaultCredentialsProvider** (security) | Whether to load the credentials with the default credentials provider chain of the AWS SDK, which looks in system properties, environment variables, the shared credentials and config files, and the container or instance role. It takes precedence over the other credentials options. | false | boolean |
+| **useProfileCredentialsProvider** (security) | Whether to load the credentials from a profile of the AWS shared credentials and config files, the one of the profileCredentialsName option. It is not used when useDefaultCredentialsProvider is true, and it takes precedence over the session and static credentials. | false | boolean |
+| **useSessionCredentials** (security) | Whether to use temporary credentials made of the accessKey, secretKey and sessionToken options, for example those of an assumed IAM role. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is true. | false | boolean |
 
 ## Endpoint Options
 
@@ -260,19 +260,19 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **topicNameOrArn** (producer) | **Required** Topic name or ARN. |  | String |
+| **topicNameOrArn** (producer) | **Required** The name of the topic, or its ARN in the form arn:aws:sns:region:account:name. For a name, the endpoint looks up the ARN of the topic in the region when it starts, and creates the topic if autoCreateTopic is true and none exists. A topic whose name ends with .fifo is a FIFO topic. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **autoCreateTopic** (producer) | Setting the auto-creation of the topic. | false | boolean |
-| **batchEnabled** (producer) | Define if we are publishing a single message or a batch. | false | boolean |
-| **headerFilterStrategy** (producer) | To use a custom HeaderFilterStrategy to map headers to/from Camel. |  | HeaderFilterStrategy |
-| **kmsMasterKeyId** (producer) | The ID of an AWS-managed customer master key (CMK) for Amazon SNS or a custom CMK. |  | String |
+| **autoCreateTopic** (producer) | Whether the endpoint creates the topic when it starts, if no topic with this name exists in the region. A name that ends with .fifo creates a FIFO topic. If false and the topic does not exist, the publish fails. | false | boolean |
+| **batchEnabled** (producer) | Whether the producer publishes a batch of messages instead of one. The body must then be a List of the PublishBatchRequestEntry of the AWS SDK, at most 10, and the producer replaces it with the PublishBatchResponse. The subject, messageStructure and message group and deduplication options and the headers are not used for a batch. | false | boolean |
+| **headerFilterStrategy** (producer) | To use a custom HeaderFilterStrategy to choose which headers the producer sends as message attributes. The default skips the headers that start with Camel or camel, and breadcrumbId. A header is sent only if its value is a String, Number, Date, byte\[\], ByteBuffer or List. |  | HeaderFilterStrategy |
+| **kmsMasterKeyId** (producer) | The ID, alias or ARN of the AWS KMS key that encrypts the topic, for example alias/aws/sns for the AWS managed key of Amazon SNS. It is used only when the endpoint creates the topic and serverSideEncryptionEnabled is true, and it is required then. |  | String |
 | **messageDeduplicationIdStrategy** (producer) | 
-Only for FIFO Topic. Strategy for setting the messageDeduplicationId on the message. It can be one of the following options: **useExchangeId**, **useContentBasedDeduplication**. For the **useContentBasedDeduplication** option, no messageDeduplicationId will be set on the message.
+How the producer sets the message deduplication ID for a FIFO topic: useExchangeId uses the ID of the exchange, and useContentBasedDeduplication sets none, so that Amazon SNS deduplicates by the content of the message, which the topic must enable. A FIFO topic that the endpoint creates with useContentBasedDeduplication has content-based deduplication enabled.
 
 Enum values:
 
@@ -288,7 +288,7 @@ Enum values:
  | useExchangeId | String |
 | **messageGroupIdStrategy** (producer) | 
 
-Only for FIFO Topic. Strategy for setting the messageGroupId on the message. It can be one of the following options: **useConstant**, **useExchangeId**, **usePropertyValue**. For the **usePropertyValue** option, the value of property CamelAwsSnsMessageGroupId will be used.
+How the producer sets the message group ID for a FIFO topic: useConstant puts all messages in one group, useExchangeId uses the ID of the exchange, and usePropertyValue the exchange property CamelAwsSnsMessageGroupId. Amazon SNS requires a message group ID for a FIFO topic, so set this option for one. It is not used for a standard topic.
 
 Enum values:
 
@@ -304,13 +304,13 @@ Enum values:
 
 
  |  | String |
-| **messageStructure** (producer) | The message structure to use such as json. |  | String |
-| **overrideEndpoint** (producer) | Set the need for overriding the endpoint. This option needs to be used in combination with the uriEndpointOverride option. | false | boolean |
-| **policy** (producer) | The policy for this topic. Is loaded by default from classpath, but you can prefix with classpath:, file:, or http: to load the resource from different systems. |  | String |
-| **queueArn** (producer) | The ARN endpoint to subscribe to. |  | String |
+| **messageStructure** (producer) | Set to json to send a different message for each protocol: the body is then a JSON object with a default key and a key per protocol, such as email or sqs. The CamelAwsSnsMessageStructure header replaces this option. It is not used when batchEnabled is true. |  | String |
+| **overrideEndpoint** (producer) | Whether to send the requests to the URI of the uriEndpointOverride option instead of the endpoint of the region. It has no effect when uriEndpointOverride is not set. | false | boolean |
+| **policy** (producer) | The access policy of the topic, a JSON document that the endpoint sets on the topic when it starts, also on a topic that exists already. It is loaded from the classpath by default; use the prefix file: or http: to load it from another location. |  | String |
+| **queueArn** (producer) | The ARN of the Amazon SQS queue that the endpoint subscribes to the topic when it starts, if subscribeSNStoSQS is true. The access policy of the queue must allow the topic to send messages to it. |  | String |
 | **region** (producer) | 
 
-The region in which the SNS client needs to work. When using this parameter, the configuration will expect the lowercase name of the region (for example, ap-east-1) You’ll need to use the name Region.EU\_WEST\_1.id().
+The AWS region of Amazon SNS, as a region ID such as eu-west-1, which is the value of Region.EU\_WEST\_1.id(). If not set, the default region provider chain of the AWS SDK is used. When the topic is given as an ARN, its region replaces the region of the component, and this option on the endpoint replaces both.
 
 Enum values:
 
@@ -404,17 +404,17 @@ Enum values:
 
 
  |  | String |
-| **serverSideEncryptionEnabled** (producer) | Define if Server Side Encryption is enabled or not on the topic. | false | boolean |
-| **subject** (producer) | The subject which is used if the message header 'CamelAwsSnsSubject' is not present. |  | String |
-| **subscribeSNStoSQS** (producer) | Define if the subscription between SNS Topic and SQS must be done or not. | false | boolean |
-| **uriEndpointOverride** (producer) | Set the overriding uri endpoint. This option needs to be used in combination with overrideEndpoint option. |  | String |
+| **serverSideEncryptionEnabled** (producer) | Whether the topic that the endpoint creates, see autoCreateTopic, is encrypted with the AWS KMS key of the kmsMasterKeyId option. It does not change a topic that exists already. | false | boolean |
+| **subject** (producer) | The subject of the message, which Amazon SNS uses as the Subject line of the email for email subscriptions. The CamelAwsSnsSubject header replaces this option. The producer cuts a subject longer than 100 characters, and does not use it when batchEnabled is true. |  | String |
+| **subscribeSNStoSQS** (producer) | Whether the endpoint subscribes the Amazon SQS queue of the queueArn option to the topic when it starts. The queueArn option is required then. | false | boolean |
+| **uriEndpointOverride** (producer) | The URI of the endpoint to use instead of the endpoint of the region, for example [http://localhost:4566](http://localhost:4566) for a local emulator. It is used only when overrideEndpoint is true. |  | String |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **amazonSNSClient** (advanced) | **Autowired** To use the AmazonSNS as the client. |  | SnsClient |
-| **proxyHost** (proxy) | To define a proxy host when instantiating the SNS client. |  | String |
-| **proxyPort** (proxy) | To define a proxy port when instantiating the SNS client. |  | Integer |
+| **amazonSNSClient** (advanced) | **Autowired** To use a custom software.amazon.awssdk.services.sns.SnsClient, which is autowired when the registry has a single one. When this option is set, the credentials, region, proxy, endpoint override and trustAllCertificates options are not used. The endpoint does not close a client that is set or autowired. |  | SnsClient |
+| **proxyHost** (proxy) | The host name of the proxy that the HTTP client of Amazon SNS connects through. The proxy is used only when the proxyPort option is set too. |  | String |
+| **proxyPort** (proxy) | The port of the proxy that the HTTP client of Amazon SNS connects through. The proxy is used only when the proxyHost option is set too. |  | Integer |
 | **proxyProtocol** (proxy) | 
 
-To define a proxy protocol when instantiating the SNS client.
+The protocol that the HTTP client of Amazon SNS uses to connect to the proxy. It is used only when the proxyHost and proxyPort options are set.
 
 Enum values:
 
@@ -428,14 +428,14 @@ Enum values:
 
 
  | HTTPS | Protocol |
-| **accessKey** (security) | Amazon AWS Access Key. |  | String |
-| **profileCredentialsName** (security) | If using a profile credentials provider, this parameter will set the profile name. |  | String |
-| **secretKey** (security) | Amazon AWS Secret Key. |  | String |
-| **sessionToken** (security) | Amazon AWS Session Token used when the user needs to assume an IAM role. |  | String |
-| **trustAllCertificates** (security) | If we want to trust all certificates in case of overriding the endpoint. | false | boolean |
-| **useDefaultCredentialsProvider** (security) | Set whether the SNS client should expect to load credentials on an AWS infra instance or to expect static credentials to be passed in. | false | boolean |
-| **useProfileCredentialsProvider** (security) | Set whether the SNS client should expect to load credentials through a profile credentials provider. | false | boolean |
-| **useSessionCredentials** (security) | Set whether the SNS client should expect to use Session Credentials. This is useful in a situation in which the user needs to assume an IAM role for doing operations in SNS. | false | boolean |
+| **accessKey** (security) | The access key ID of the AWS credentials, used together with the secretKey option. The endpoint requires it, unless amazonSNSClient is set or useDefaultCredentialsProvider, useProfileCredentialsProvider or useSessionCredentials is true. |  | String |
+| **profileCredentialsName** (security) | The name of the profile in the AWS shared credentials and config files, used when useProfileCredentialsProvider is true. If not set, the AWS SDK uses its default profile, which the AWS\_PROFILE environment variable can change. |  | String |
+| **secretKey** (security) | The secret access key of the AWS credentials, used together with the accessKey option. The endpoint requires it, unless amazonSNSClient is set or useDefaultCredentialsProvider, useProfileCredentialsProvider or useSessionCredentials is true. |  | String |
+| **sessionToken** (security) | The session token of temporary AWS credentials, for example of an assumed IAM role. It is used only when useSessionCredentials is true, together with the accessKey and secretKey options. When it is not set, the accessKey and secretKey options are used without a session token. |  | String |
+| **trustAllCertificates** (security) | Whether the HTTP client of Amazon SNS trusts every TLS certificate without checking it. It applies to any endpoint, not only to an overridden one, so use it only for testing, for example against a local emulator. | false | boolean |
+| **useDefaultCredentialsProvider** (security) | Whether to load the credentials with the default credentials provider chain of the AWS SDK, which looks in system properties, environment variables, the shared credentials and config files, and the container or instance role. It takes precedence over the other credentials options. | false | boolean |
+| **useProfileCredentialsProvider** (security) | Whether to load the credentials from a profile of the AWS shared credentials and config files, the one of the profileCredentialsName option. It is not used when useDefaultCredentialsProvider is true, and it takes precedence over the session and static credentials. | false | boolean |
+| **useSessionCredentials** (security) | Whether to use temporary credentials made of the accessKey, secretKey and sessionToken options, for example those of an assumed IAM role. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is true. | false | boolean |
 
 ## Message Headers
 
@@ -444,12 +444,12 @@ The AWS Simple Notification System (SNS) component supports the following messag
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelAwsSnsMessageId** (producer) Constant: [`MESSAGE_ID`](https://javadoc.io/doc/org.apache.camel/camel-aws2-sns/latest/org/apache/camel/component/aws2/sns/Sns2Constants.html#MESSAGE_ID) | The Amazon SNS message ID. |  | String |
-| **CamelAwsSnsSubject** (producer) Constant: [`SUBJECT`](https://javadoc.io/doc/org.apache.camel/camel-aws2-sns/latest/org/apache/camel/component/aws2/sns/Sns2Constants.html#SUBJECT) | The Amazon SNS message subject. If not set, the subject from the SnsConfiguration is used. |  | String |
-| **CamelAwsSnsMessageStructure** (producer) Constant: [`MESSAGE_STRUCTURE`](https://javadoc.io/doc/org.apache.camel/camel-aws2-sns/latest/org/apache/camel/component/aws2/sns/Sns2Constants.html#MESSAGE_STRUCTURE) | The message structure to use such as json. |  | String |
-| **CamelAwsSnsSequenceNumber** (producer) Constant: [`SEQUENCE_NUMBER`](https://javadoc.io/doc/org.apache.camel/camel-aws2-sns/latest/org/apache/camel/component/aws2/sns/Sns2Constants.html#SEQUENCE_NUMBER) | The sequence number for FIFO topics. |  | String |
-| **CamelAwsSnsFailedMessageCount** (producer) Constant: [`FAILED_MESSAGE_COUNT`](https://javadoc.io/doc/org.apache.camel/camel-aws2-sns/latest/org/apache/camel/component/aws2/sns/Sns2Constants.html#FAILED_MESSAGE_COUNT) | The number of failed messages in a batch publish operation. |  | Integer |
-| **CamelAwsSnsSuccessfulMessageCount** (producer) Constant: [`SUCCESSFUL_MESSAGE_COUNT`](https://javadoc.io/doc/org.apache.camel/camel-aws2-sns/latest/org/apache/camel/component/aws2/sns/Sns2Constants.html#SUCCESSFUL_MESSAGE_COUNT) | The number of successful messages in a batch publish operation. |  | Integer |
+| **CamelAwsSnsMessageId** (producer) Constant: [`MESSAGE_ID`](https://javadoc.io/doc/org.apache.camel/camel-aws2-sns/latest/org/apache/camel/component/aws2/sns/Sns2Constants.html#MESSAGE_ID) | The ID that Amazon SNS assigned to the published message. The producer sets it after a publish, but not when batchEnabled is true. |  | String |
+| **CamelAwsSnsSubject** (producer) Constant: [`SUBJECT`](https://javadoc.io/doc/org.apache.camel/camel-aws2-sns/latest/org/apache/camel/component/aws2/sns/Sns2Constants.html#SUBJECT) | The subject of the message, which Amazon SNS uses as the Subject line of the email for email subscriptions. It replaces the subject option. The producer cuts a subject longer than 100 characters, and does not use it when batchEnabled is true. |  | String |
+| **CamelAwsSnsMessageStructure** (producer) Constant: [`MESSAGE_STRUCTURE`](https://javadoc.io/doc/org.apache.camel/camel-aws2-sns/latest/org/apache/camel/component/aws2/sns/Sns2Constants.html#MESSAGE_STRUCTURE) | Set to json to send a different message for each protocol, with the body a JSON object with a default key and a key per protocol. It replaces the messageStructure option, and is not used when batchEnabled is true. |  | String |
+| **CamelAwsSnsSequenceNumber** (producer) Constant: [`SEQUENCE_NUMBER`](https://javadoc.io/doc/org.apache.camel/camel-aws2-sns/latest/org/apache/camel/component/aws2/sns/Sns2Constants.html#SEQUENCE_NUMBER) | The sequence number that Amazon SNS assigned to the message in a FIFO topic. The producer sets it after a publish, with no value for a standard topic, and not when batchEnabled is true. |  | String |
+| **CamelAwsSnsFailedMessageCount** (producer) Constant: [`FAILED_MESSAGE_COUNT`](https://javadoc.io/doc/org.apache.camel/camel-aws2-sns/latest/org/apache/camel/component/aws2/sns/Sns2Constants.html#FAILED_MESSAGE_COUNT) | The number of entries of the batch that Amazon SNS did not publish, which the producer sets when batchEnabled is true. The PublishBatchResponse in the body lists them with the reason. |  | Integer |
+| **CamelAwsSnsSuccessfulMessageCount** (producer) Constant: [`SUCCESSFUL_MESSAGE_COUNT`](https://javadoc.io/doc/org.apache.camel/camel-aws2-sns/latest/org/apache/camel/component/aws2/sns/Sns2Constants.html#SUCCESSFUL_MESSAGE_COUNT) | The number of entries of the batch that Amazon SNS published, which the producer sets when batchEnabled is true. The PublishBatchResponse in the body lists them with their message ID. |  | Integer |
 
 ## Message Body
 

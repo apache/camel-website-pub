@@ -4,7 +4,7 @@ Index of other Camel components.
 
 # Miscellaneous Components
 
-Number of Miscellaneous Components: 111 in 75 JAR artifacts (3 deprecated)
+Number of Miscellaneous Components: 112 in 76 JAR artifacts (3 deprecated)
 
     
 | Component | Artifact | Support Level | Since | Description |
@@ -52,6 +52,7 @@ Number of Miscellaneous Components: 111 in 75 JAR artifacts (3 deprecated)
 | [LangChain4j Agent - Input and Output Guardrails](langchain4j-agent-guardrails.md) |  |  |  |  |
 | [LangChain4j Agent - MCP Tools Integration](langchain4j-agent-mcp.md) |  |  |  |  |
 | [LangChain4j Agent - Multimodal Content Support](langchain4j-agent-multimodal.md) |  |  |  |  |
+| [LangChain4j Content Retriever](langchain4j-content-retriever.md) | camel-langchain4j-core | Preview | 4.24 | Use Camel routes as LangChain4j content retrievers for retrieval-augmented generation |
 | [LangChain4j Tokenizer](langchain4j-tokenizer.md) | camel-langchain4j-tokenizer | Preview | 4.8 | LangChain4j Tokenizer |
 | [LRA](lra.md) | camel-lra | Stable | 2.21 | Camel saga binding for Long-Running-Action framework |
 | [Mail Microsoft Oauth](mail-microsoft-oauth.md) | camel-mail-microsoft-oauth | Stable | 3.18.4 | Camel Mail OAuth2 Authenticator for Microsoft Exchange Online |

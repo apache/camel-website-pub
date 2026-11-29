@@ -1,6 +1,6 @@
 {
   "version": "3-dj.1",
-  "generated": 1795710770856,
+  "generated": 1795937006895,
   "url": "https://camel.apache.org",
   "components": [
     {
@@ -23901,6 +23901,12 @@
               "path": "langchain4j-agent-multimodal.adoc",
               "url": "/components/next/others/langchain4j-agent-multimodal.html",
               "title": "LangChain4j Agent - Multimodal Content Support"
+            },
+            {
+              "module": "others",
+              "path": "langchain4j-content-retriever.adoc",
+              "url": "/components/next/others/langchain4j-content-retriever.html",
+              "title": "LangChain4j Content Retriever"
             },
             {
               "module": "others",

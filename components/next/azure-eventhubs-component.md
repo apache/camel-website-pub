@@ -118,7 +118,7 @@ Enum values:
 | **connectionString** (security) | Instead of supplying namespace, sharedAccessKey, sharedAccessName, etc. you can supply the connection string for your eventHub. The connection string for EventHubs already includes all the necessary information to connect to your EventHub. To learn how to generate the connection string, take a look at this documentation: [https://docs.microsoft.com/en-us/azure/event-hubs/event-hubs-get-connection-string](https://docs.microsoft.com/en-us/azure/event-hubs/event-hubs-get-connection-string). |  | String |
 | **credentialType** (security) | 
 
-Determines the credential strategy to adopt.
+Determines the credential strategy to adopt: CONNECTION\_STRING, TOKEN\_CREDENTIAL with the tokenCredential option, or AZURE\_IDENTITY with a DefaultAzureCredential: the tokenCredential option when it is set, otherwise a new one. When not set, it is TOKEN\_CREDENTIAL (or AZURE\_IDENTITY for a DefaultAzureCredential) when tokenCredential is set, else CONNECTION\_STRING.
 
 Enum values:
 
@@ -136,7 +136,7 @@ Enum values:
  | CONNECTION\_STRING | CredentialType |
 | **sharedAccessKey** (security) | The generated value for the SharedAccessName. |  | String |
 | **sharedAccessName** (security) | The name you chose for your EventHubs SAS keys. |  | String |
-| **tokenCredential** (security) | **Autowired** Provide custom authentication credentials using an implementation of TokenCredential. |  | TokenCredential |
+| **tokenCredential** (security) | **Autowired** The com.azure.core.credential.TokenCredential to authenticate with Microsoft Entra ID, for credentialType TOKEN\_CREDENTIAL or AZURE\_IDENTITY. A DefaultAzureCredential built with a managed identity client id or a tenant id is used as it is. |  | TokenCredential |
 
 ## Endpoint Options
 
@@ -210,7 +210,7 @@ Enum values:
 | **connectionString** (security) | Instead of supplying namespace, sharedAccessKey, sharedAccessName, etc. you can supply the connection string for your eventHub. The connection string for EventHubs already includes all the necessary information to connect to your EventHub. To learn how to generate the connection string, take a look at this documentation: [https://docs.microsoft.com/en-us/azure/event-hubs/event-hubs-get-connection-string](https://docs.microsoft.com/en-us/azure/event-hubs/event-hubs-get-connection-string). |  | String |
 | **credentialType** (security) | 
 
-Determines the credential strategy to adopt.
+Determines the credential strategy to adopt: CONNECTION\_STRING, TOKEN\_CREDENTIAL with the tokenCredential option, or AZURE\_IDENTITY with a DefaultAzureCredential: the tokenCredential option when it is set, otherwise a new one. When not set, it is TOKEN\_CREDENTIAL (or AZURE\_IDENTITY for a DefaultAzureCredential) when tokenCredential is set, else CONNECTION\_STRING.
 
 Enum values:
 
@@ -228,7 +228,7 @@ Enum values:
  | CONNECTION\_STRING | CredentialType |
 | **sharedAccessKey** (security) | The generated value for the SharedAccessName. |  | String |
 | **sharedAccessName** (security) | The name you chose for your EventHubs SAS keys. |  | String |
-| **tokenCredential** (security) | **Autowired** Provide custom authentication credentials using an implementation of TokenCredential. |  | TokenCredential |
+| **tokenCredential** (security) | **Autowired** The com.azure.core.credential.TokenCredential to authenticate with Microsoft Entra ID, for credentialType TOKEN\_CREDENTIAL or AZURE\_IDENTITY. A DefaultAzureCredential built with a managed identity client id or a tenant id is used as it is. |  | TokenCredential |
 
 ## Message Headers
 

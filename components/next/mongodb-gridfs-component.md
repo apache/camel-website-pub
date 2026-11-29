@@ -88,18 +88,18 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **connectionBean** (common) | **Required** Name of com.mongodb.client.MongoClient to use. |  | String |
+| **connectionBean** (common) | **Required** The name of the com.mongodb.client.MongoClient bean in the registry that connects to MongoDB. The endpoint closes this client when it shuts down. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **bucket** (common) | Sets the name of the GridFS bucket within the database. Default is fs. | fs | String |
-| **database** (common) | **Required** Sets the name of the MongoDB database to target. |  | String |
-| **readPreference** (common) | Sets a MongoDB ReadPreference on the Mongo connection. Read preferences set directly on the connection will be overridden by this setting. The com.mongodb.ReadPreference#valueOf(String) utility method is used to resolve the passed readPreference value. Some examples for the possible values are nearest, primary or secondary etc. |  | ReadPreference |
+| **bucket** (common) | The name of the GridFS bucket. GridFS stores the files of the bucket in the two collections named after it with the suffixes .files and .chunks, such as fs.files and fs.chunks. | fs | String |
+| **database** (common) | **Required** The name of the MongoDB database that holds the GridFS bucket, and the collection of the persistent timestamp of the consumer. |  | String |
+| **readPreference** (common) | The read preference for the reads of the endpoint, as a name that com.mongodb.ReadPreference.valueOf(String) accepts, such as primary, secondary or nearest. If not set, the read preference of the MongoClient is used. |  | ReadPreference |
 | **writeConcern** (common) | 
-Set the WriteConcern for write operations on MongoDB using the standard ones. Resolved from the fields of the WriteConcern class by calling the WriteConcern#valueOf(String) method.
+The write concern for the writes of the endpoint, as the name of a constant of com.mongodb.WriteConcern. If not set, the write concern of the MongoClient is used.
 
 Enum values:
 
@@ -123,15 +123,15 @@ Enum values:
 
 
  |  | WriteConcern |
-| **delay** (consumer) | Sets the delay between polls within the Consumer. Default is 500ms. | 500 | long |
-| **fileAttributeName** (consumer) | If the QueryType uses a FileAttribute, this sets the name of the attribute that is used. Default is camel-processed. | camel-processed | String |
-| **initialDelay** (consumer) | Sets the initialDelay before the consumer will start polling. Default is 1000ms. | 1000 | long |
-| **persistentTSCollection** (consumer) | If the QueryType uses a persistent timestamp, this sets the name of the collection within the DB to store the timestamp. | camel-timestamps | String |
-| **persistentTSObject** (consumer) | If the QueryType uses a persistent timestamp, this is the ID of the object in the collection to store the timestamp. | camel-timestamp | String |
-| **query** (consumer) | Additional query parameters (in JSON) that are used to configure the query used for finding files in the GridFsConsumer. |  | String |
+| **delay** (consumer) | The time in milliseconds from the end of one poll to the start of the next poll. | 500 | long |
+| **fileAttributeName** (consumer) | The name of the field that the strategies with a file attribute set in the document of a file: processing while the file is routed, and done after it. The consumer removes the field when the exchange fails, so that the next poll offers the file again. | camel-processed | String |
+| **initialDelay** (consumer) | The time in milliseconds from the start of the consumer to its first poll. | 1000 | long |
+| **persistentTSCollection** (consumer) | The name of the collection in the database that stores the timestamp of the PersistentTimestamp and PersistentTimestampAndFileAttribute strategies. | camel-timestamps | String |
+| **persistentTSObject** (consumer) | The value of the id field of the document that stores the timestamp in the collection of the persistentTSCollection option. Consumers that keep separate timestamps need different values. | camel-timestamp | String |
+| **query** (consumer) | A query document in JSON that the consumer combines with the query of the queryStrategy option, to route only the matching files. Its fields are those of the document of a file in the bucket, such as filename or metadata.type. |  | String |
 | **queryStrategy** (consumer) | 
 
-Sets the QueryStrategy that is used for polling for new files. Default is Timestamp.
+How the consumer finds the new files. TimeStamp routes the files uploaded after the consumer started or after the last file it routed, and PersistentTimestamp stores that timestamp in MongoDB, so that it survives a restart. FileAttribute routes the files that do not have the field of the fileAttributeName option, and the strategies ending in AndFileAttribute require both.
 
 Enum values:
 
@@ -169,7 +169,7 @@ Enum values:
 
 
  |  | ExchangePattern |
-| **operation** (producer) | Sets the operation this endpoint will execute against GridFs. |  | String |
+| **operation** (producer) | The operation that the producer performs: create (the default), remove, findOne, listAll or count. If this option is not set, the CamelGridFsOperation header chooses the operation; the header does not replace this option. |  | String |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 
 ## Message Headers
@@ -183,13 +183,13 @@ The MongoDB GridFS component supports the following message header(s), which is/
 | **CamelFileLength** (common) Constant: [`FILE_LENGTH`](https://javadoc.io/doc/org.apache.camel/camel-mongodb-gridfs/latest/org/apache/camel/component/mongodb/gridfs/GridFsConstants.html#FILE_LENGTH) | (producer) The size of the file that findOne found. (consumer) The size of the file. |  | long |
 | **CamelFileLastModified** (common) Constant: [`FILE_LAST_MODIFIED`](https://javadoc.io/doc/org.apache.camel/camel-mongodb-gridfs/latest/org/apache/camel/component/mongodb/gridfs/GridFsConstants.html#FILE_LAST_MODIFIED) | (producer) The upload date of the file that findOne found. (consumer) The upload date of the file. |  | Date |
 | **CamelFileName** (common) Constant: [`FILE_NAME`](https://javadoc.io/doc/org.apache.camel/camel-mongodb-gridfs/latest/org/apache/camel/component/mongodb/gridfs/GridFsConstants.html#FILE_NAME) | (producer) The name of the file: the name that create gives the file, and the file that findOne, remove, listAll and count look for. (consumer) The name of the file that was found. |  | String |
-| **Content-Type** (producer) Constant: [`CONTENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-mongodb-gridfs/latest/org/apache/camel/component/mongodb/gridfs/GridFsConstants.html#CONTENT_TYPE) | The content type to store in the metadata of the file that create uploads. |  | String |
-| **CamelFileNameProduced** (producer) Constant: [`FILE_NAME_PRODUCED`](https://javadoc.io/doc/org.apache.camel/camel-mongodb-gridfs/latest/org/apache/camel/component/mongodb/gridfs/GridFsConstants.html#FILE_NAME_PRODUCED) | The file name produced. |  | String |
-| **CamelGridFsMetadata** (common) Constant: [`GRIDFS_METADATA`](https://javadoc.io/doc/org.apache.camel/camel-mongodb-gridfs/latest/org/apache/camel/component/mongodb/gridfs/GridFsConstants.html#GRIDFS_METADATA) | Any additional metadata stored along with the file in JSON format. |  | String |
-| **CamelGridFsOperation** (producer) Constant: [`GRIDFS_OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-mongodb-gridfs/latest/org/apache/camel/component/mongodb/gridfs/GridFsConstants.html#GRIDFS_OPERATION) | The operation to perform. |  | String |
-| **CamelGridFsChunkSize** (producer) Constant: [`GRIDFS_CHUNKSIZE`](https://javadoc.io/doc/org.apache.camel/camel-mongodb-gridfs/latest/org/apache/camel/component/mongodb/gridfs/GridFsConstants.html#GRIDFS_CHUNKSIZE) | The number of bytes per chunk for the uploaded file. |  | Integer |
-| **CamelGridFsFileId** (producer) Constant: [`GRIDFS_FILE_ID_PRODUCED`](https://javadoc.io/doc/org.apache.camel/camel-mongodb-gridfs/latest/org/apache/camel/component/mongodb/gridfs/GridFsConstants.html#GRIDFS_FILE_ID_PRODUCED) | The ObjectId of the file produced. |  | ObjectId |
-| **CamelGridFsObjectId** (producer) Constant: [`GRIDFS_OBJECT_ID`](https://javadoc.io/doc/org.apache.camel/camel-mongodb-gridfs/latest/org/apache/camel/component/mongodb/gridfs/GridFsConstants.html#GRIDFS_OBJECT_ID) | The ObjectId of the file. |  | ObjectId |
+| **Content-Type** (producer) Constant: [`CONTENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-mongodb-gridfs/latest/org/apache/camel/component/mongodb/gridfs/GridFsConstants.html#CONTENT_TYPE) | The content type to store in the metadata of the file that create uploads. It replaces the contentType field of the CamelGridFsMetadata header. |  | String |
+| **CamelFileNameProduced** (producer) Constant: [`FILE_NAME_PRODUCED`](https://javadoc.io/doc/org.apache.camel/camel-mongodb-gridfs/latest/org/apache/camel/component/mongodb/gridfs/GridFsConstants.html#FILE_NAME_PRODUCED) | The name of the file that create uploaded, from the CamelFileName header. |  | String |
+| **CamelGridFsMetadata** (common) Constant: [`GRIDFS_METADATA`](https://javadoc.io/doc/org.apache.camel/camel-mongodb-gridfs/latest/org/apache/camel/component/mongodb/gridfs/GridFsConstants.html#GRIDFS_METADATA) | (producer) The metadata to store with the file that create uploads, as a JSON document, and the metadata of the file that findOne found. (consumer) The metadata of the file as a JSON document. |  | String |
+| **CamelGridFsOperation** (producer) Constant: [`GRIDFS_OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-mongodb-gridfs/latest/org/apache/camel/component/mongodb/gridfs/GridFsConstants.html#GRIDFS_OPERATION) | The operation that the producer performs when the operation option is not set: create, remove, findOne, listAll or count. |  | String |
+| **CamelGridFsChunkSize** (producer) Constant: [`GRIDFS_CHUNKSIZE`](https://javadoc.io/doc/org.apache.camel/camel-mongodb-gridfs/latest/org/apache/camel/component/mongodb/gridfs/GridFsConstants.html#GRIDFS_CHUNKSIZE) | The size in bytes of the chunks of the file that create uploads. If not set, or not greater than 0, the chunk size of the bucket is used, which is 255 KiB by default. |  | Integer |
+| **CamelGridFsFileId** (producer) Constant: [`GRIDFS_FILE_ID_PRODUCED`](https://javadoc.io/doc/org.apache.camel/camel-mongodb-gridfs/latest/org/apache/camel/component/mongodb/gridfs/GridFsConstants.html#GRIDFS_FILE_ID_PRODUCED) | The ObjectId of the file that create uploaded. |  | ObjectId |
+| **CamelGridFsObjectId** (producer) Constant: [`GRIDFS_OBJECT_ID`](https://javadoc.io/doc/org.apache.camel/camel-mongodb-gridfs/latest/org/apache/camel/component/mongodb/gridfs/GridFsConstants.html#GRIDFS_OBJECT_ID) | The ObjectId of the file. create sets it to the id of the file it uploaded, and remove deletes the file with this id. If it is not set, remove deletes the first file it finds with the name in the CamelFileName header. |  | ObjectId |
 
 ## Message Body
 

@@ -1,6 +1,6 @@
 # Huawei FunctionGraph
 
-To call serverless functions on Huawei Cloud
+Invoke serverless functions in Huawei Cloud FunctionGraph.
 
 ## What’s inside
 

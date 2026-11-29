@@ -1,6 +1,6 @@
 # Asterisk
 
-Interact with Asterisk PBX Server (VoIP).
+Receive events from an Asterisk PBX server and send actions to it over the Asterisk Manager Interface (AMI).
 
 ## What’s inside
 

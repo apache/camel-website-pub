@@ -70,11 +70,11 @@ The AWS Elastic Compute Cloud (EC2) component supports the following options whi
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **amazonEc2Client** (producer) | **Autowired** To use an existing configured AmazonEC2Client client. |  | Ec2Client |
-| **configuration** (producer) | The component configuration. |  | AWS2EC2Configuration |
+| **amazonEc2Client** (producer) | **Autowired** To use a custom software.amazon.awssdk.services.ec2.Ec2Client. When this option is set or autowired, the region, credentials, proxy, endpoint override and trustAllCertificates options are not used. The endpoint does not close a client that is set or autowired. |  | Ec2Client |
+| **configuration** (producer) | The configuration that the endpoints of this component start from. Each endpoint uses a copy of it. |  | AWS2EC2Configuration |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **operation** (producer) | 
-**Required** The operation to perform. It can be createAndRunInstances, startInstances, stopInstances, terminateInstances, describeInstances, describeInstancesStatus, rebootInstances, monitorInstances, unmonitorInstances, createTags or deleteTags.
+**Required** The operation that the producer performs. The CamelAwsEC2Operation header replaces this option.
 
 Enum values:
 
@@ -106,11 +106,11 @@ Enum values:
 
 
  |  | AWS2EC2Operations |
-| **overrideEndpoint** (producer) | Set the need for overriding the endpoint. This option needs to be used in combination with the uriEndpointOverride option. | false | boolean |
-| **pojoRequest** (producer) | If we want to use a POJO request as body or not. | false | boolean |
+| **overrideEndpoint** (producer) | Whether the EC2 client sends the requests to the URI of the uriEndpointOverride option instead of the EC2 endpoint of the region. It has no effect when uriEndpointOverride is not set. | false | boolean |
+| **pojoRequest** (producer) | Whether the body is the request of the AWS SDK for the operation, such as a DescribeInstancesRequest for describeInstances. If true, the producer sends that request as it is, and a body of another type fails. If false, the producer builds the request from the headers. | false | boolean |
 | **region** (producer) | 
 
-The region in which EC2 client needs to work. When using this parameter, the configuration will expect the lowercase name of the region (for example, ap-east-1) You’ll need to use the name Region.EU\_WEST\_1.id().
+The ID of the AWS region of the EC2 service, in lower case, for example eu-west-1 (the value of Region.EU\_WEST\_1.id()). If not set, the AWS SDK resolves the region itself, for example from the AWS\_REGION environment variable.
 
 Enum values:
 
@@ -204,15 +204,15 @@ Enum values:
 
 
  |  | String |
-| **uriEndpointOverride** (producer) | Set the overriding uri endpoint. This option needs to be used in combination with overrideEndpoint option. |  | String |
+| **uriEndpointOverride** (producer) | The URI that the EC2 client sends the requests to, for example [http://localhost:4566](http://localhost:4566) for a local emulator. It is used only when overrideEndpoint is true. |  | String |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
 | **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
 | **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
-| **proxyHost** (proxy) | To define a proxy host when instantiating the EC2 client. |  | String |
-| **proxyPort** (proxy) | To define a proxy port when instantiating the EC2 client. |  | Integer |
+| **proxyHost** (proxy) | The host name of the proxy that the EC2 client uses. The client uses a proxy only when the proxyPort option is set too. |  | String |
+| **proxyPort** (proxy) | The port of the proxy that the EC2 client uses. The client uses a proxy only when the proxyHost option is set too. |  | Integer |
 | **proxyProtocol** (proxy) | 
 
-To define a proxy protocol when instantiating the EC2 client.
+The protocol of the proxy that the EC2 client uses. It is used only when the proxyHost and proxyPort options are both set.
 
 Enum values:
 
@@ -226,14 +226,14 @@ Enum values:
 
 
  | HTTPS | Protocol |
-| **accessKey** (security) | Amazon AWS Access Key. |  | String |
-| **profileCredentialsName** (security) | If using a profile credentials provider, this parameter will set the profile name. |  | String |
-| **secretKey** (security) | Amazon AWS Secret Key. |  | String |
-| **sessionToken** (security) | Amazon AWS Session Token used when the user needs to assume an IAM role. |  | String |
-| **trustAllCertificates** (security) | If we want to trust all certificates in case of overriding the endpoint. | false | boolean |
-| **useDefaultCredentialsProvider** (security) | Set whether the EC2 client should expect to load credentials through a default credentials provider or to expect static credentials to be passed in. | false | boolean |
-| **useProfileCredentialsProvider** (security) | Set whether the EC2 client should expect to load credentials through a profile credentials provider. | false | boolean |
-| **useSessionCredentials** (security) | Set whether the EC2 client should expect to use Session Credentials. This is useful in a situation in which the user needs to assume an IAM role for doing operations in EC2. | false | boolean |
+| **accessKey** (security) | The access key ID of the AWS credentials, used together with the secretKey option. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is true. |  | String |
+| **profileCredentialsName** (security) | The name of the profile to load when useProfileCredentialsProvider is true. If not set, the AWS SDK uses its default profile, which the AWS\_PROFILE environment variable can set. |  | String |
+| **secretKey** (security) | The secret access key of the AWS credentials, used together with the accessKey option. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is true. |  | String |
+| **sessionToken** (security) | The session token of temporary AWS credentials, for example of an assumed IAM role. It is used only when useSessionCredentials is true, together with the accessKey and secretKey options. |  | String |
+| **trustAllCertificates** (security) | Whether the EC2 client accepts any TLS certificate of the server without checking it. It applies whether or not the endpoint is overridden. Use it only for tests, for example with a local emulator. | false | boolean |
+| **useDefaultCredentialsProvider** (security) | Whether the EC2 client loads the credentials with the default credentials provider chain of the AWS SDK: system properties, environment variables, web identity token, the shared credentials and config files, and container or instance profile credentials. It takes precedence over the other credentials options. | false | boolean |
+| **useProfileCredentialsProvider** (security) | Whether the EC2 client loads the credentials of a profile of the shared AWS credentials and config files. The profileCredentialsName option names the profile. It takes precedence over useSessionCredentials and the accessKey and secretKey options. | false | boolean |
+| **useSessionCredentials** (security) | Whether the EC2 client uses temporary credentials made of the accessKey, secretKey and sessionToken options, for example to assume an IAM role. If one of the three is not set, the session credentials are not used. | false | boolean |
 
 ## Endpoint Options
 
@@ -248,16 +248,16 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **label** (producer) | **Required** Logical name. |  | String |
+| **label** (producer) | **Required** A logical name for the endpoint, of your choice. The component does not use it. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **amazonEc2Client** (producer) | **Autowired** To use an existing configured AmazonEC2Client client. |  | Ec2Client |
+| **amazonEc2Client** (producer) | **Autowired** To use a custom software.amazon.awssdk.services.ec2.Ec2Client. When this option is set or autowired, the region, credentials, proxy, endpoint override and trustAllCertificates options are not used. The endpoint does not close a client that is set or autowired. |  | Ec2Client |
 | **operation** (producer) | 
-**Required** The operation to perform. It can be createAndRunInstances, startInstances, stopInstances, terminateInstances, describeInstances, describeInstancesStatus, rebootInstances, monitorInstances, unmonitorInstances, createTags or deleteTags.
+**Required** The operation that the producer performs. The CamelAwsEC2Operation header replaces this option.
 
 Enum values:
 
@@ -289,11 +289,11 @@ Enum values:
 
 
  |  | AWS2EC2Operations |
-| **overrideEndpoint** (producer) | Set the need for overriding the endpoint. This option needs to be used in combination with the uriEndpointOverride option. | false | boolean |
-| **pojoRequest** (producer) | If we want to use a POJO request as body or not. | false | boolean |
+| **overrideEndpoint** (producer) | Whether the EC2 client sends the requests to the URI of the uriEndpointOverride option instead of the EC2 endpoint of the region. It has no effect when uriEndpointOverride is not set. | false | boolean |
+| **pojoRequest** (producer) | Whether the body is the request of the AWS SDK for the operation, such as a DescribeInstancesRequest for describeInstances. If true, the producer sends that request as it is, and a body of another type fails. If false, the producer builds the request from the headers. | false | boolean |
 | **region** (producer) | 
 
-The region in which EC2 client needs to work. When using this parameter, the configuration will expect the lowercase name of the region (for example, ap-east-1) You’ll need to use the name Region.EU\_WEST\_1.id().
+The ID of the AWS region of the EC2 service, in lower case, for example eu-west-1 (the value of Region.EU\_WEST\_1.id()). If not set, the AWS SDK resolves the region itself, for example from the AWS\_REGION environment variable.
 
 Enum values:
 
@@ -387,13 +387,13 @@ Enum values:
 
 
  |  | String |
-| **uriEndpointOverride** (producer) | Set the overriding uri endpoint. This option needs to be used in combination with overrideEndpoint option. |  | String |
+| **uriEndpointOverride** (producer) | The URI that the EC2 client sends the requests to, for example [http://localhost:4566](http://localhost:4566) for a local emulator. It is used only when overrideEndpoint is true. |  | String |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **proxyHost** (proxy) | To define a proxy host when instantiating the EC2 client. |  | String |
-| **proxyPort** (proxy) | To define a proxy port when instantiating the EC2 client. |  | Integer |
+| **proxyHost** (proxy) | The host name of the proxy that the EC2 client uses. The client uses a proxy only when the proxyPort option is set too. |  | String |
+| **proxyPort** (proxy) | The port of the proxy that the EC2 client uses. The client uses a proxy only when the proxyHost option is set too. |  | Integer |
 | **proxyProtocol** (proxy) | 
 
-To define a proxy protocol when instantiating the EC2 client.
+The protocol of the proxy that the EC2 client uses. It is used only when the proxyHost and proxyPort options are both set.
 
 Enum values:
 
@@ -407,14 +407,14 @@ Enum values:
 
 
  | HTTPS | Protocol |
-| **accessKey** (security) | Amazon AWS Access Key. |  | String |
-| **profileCredentialsName** (security) | If using a profile credentials provider, this parameter will set the profile name. |  | String |
-| **secretKey** (security) | Amazon AWS Secret Key. |  | String |
-| **sessionToken** (security) | Amazon AWS Session Token used when the user needs to assume an IAM role. |  | String |
-| **trustAllCertificates** (security) | If we want to trust all certificates in case of overriding the endpoint. | false | boolean |
-| **useDefaultCredentialsProvider** (security) | Set whether the EC2 client should expect to load credentials through a default credentials provider or to expect static credentials to be passed in. | false | boolean |
-| **useProfileCredentialsProvider** (security) | Set whether the EC2 client should expect to load credentials through a profile credentials provider. | false | boolean |
-| **useSessionCredentials** (security) | Set whether the EC2 client should expect to use Session Credentials. This is useful in a situation in which the user needs to assume an IAM role for doing operations in EC2. | false | boolean |
+| **accessKey** (security) | The access key ID of the AWS credentials, used together with the secretKey option. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is true. |  | String |
+| **profileCredentialsName** (security) | The name of the profile to load when useProfileCredentialsProvider is true. If not set, the AWS SDK uses its default profile, which the AWS\_PROFILE environment variable can set. |  | String |
+| **secretKey** (security) | The secret access key of the AWS credentials, used together with the accessKey option. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is true. |  | String |
+| **sessionToken** (security) | The session token of temporary AWS credentials, for example of an assumed IAM role. It is used only when useSessionCredentials is true, together with the accessKey and secretKey options. |  | String |
+| **trustAllCertificates** (security) | Whether the EC2 client accepts any TLS certificate of the server without checking it. It applies whether or not the endpoint is overridden. Use it only for tests, for example with a local emulator. | false | boolean |
+| **useDefaultCredentialsProvider** (security) | Whether the EC2 client loads the credentials with the default credentials provider chain of the AWS SDK: system properties, environment variables, web identity token, the shared credentials and config files, and container or instance profile credentials. It takes precedence over the other credentials options. | false | boolean |
+| **useProfileCredentialsProvider** (security) | Whether the EC2 client loads the credentials of a profile of the shared AWS credentials and config files. The profileCredentialsName option names the profile. It takes precedence over useSessionCredentials and the accessKey and secretKey options. | false | boolean |
+| **useSessionCredentials** (security) | Whether the EC2 client uses temporary credentials made of the accessKey, secretKey and sessionToken options, for example to assume an IAM role. If one of the three is not set, the session credentials are not used. | false | boolean |
 
 ## Message Headers
 
@@ -423,9 +423,9 @@ The AWS Elastic Compute Cloud (EC2) component supports the following message hea
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelAwsEC2ImageId** (producer) Constant: [`IMAGE_ID`](https://javadoc.io/doc/org.apache.camel/camel-aws2-ec2/latest/org/apache/camel/component/aws2/ec2/AWS2EC2Constants.html#IMAGE_ID) | An image ID of the AWS marketplace. |  | String |
+| **CamelAwsEC2ImageId** (producer) Constant: [`IMAGE_ID`](https://javadoc.io/doc/org.apache.camel/camel-aws2-ec2/latest/org/apache/camel/component/aws2/ec2/AWS2EC2Constants.html#IMAGE_ID) | The ID of the Amazon Machine Image (AMI) to launch, for createAndRunInstances, which requires it. |  | String |
 | **CamelAwsEC2InstanceType** (producer) Constant: [`INSTANCE_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-aws2-ec2/latest/org/apache/camel/component/aws2/ec2/AWS2EC2Constants.html#INSTANCE_TYPE) | 
-The instance type we want to create and run, as an InstanceType, its AWS value (such as t2.micro) or the name of the constant (such as T2\_MICRO).
+The instance type of the instances to launch, for createAndRunInstances, which requires it. It is an InstanceType, its AWS value (such as t2.micro), or the name of the constant (such as T2\_MICRO).
 
 Enum values:
 
@@ -3311,22 +3311,22 @@ Enum values:
 
 
  |  | InstanceType |
-| **CamelAwsEC2Operation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-aws2-ec2/latest/org/apache/camel/component/aws2/ec2/AWS2EC2Constants.html#OPERATION) | The operation we want to perform. |  | String |
-| **CamelAwsEC2InstanceMinCount** (producer) Constant: [`INSTANCE_MIN_COUNT`](https://javadoc.io/doc/org.apache.camel/camel-aws2-ec2/latest/org/apache/camel/component/aws2/ec2/AWS2EC2Constants.html#INSTANCE_MIN_COUNT) | The minimum number of instances we want to run. |  | Integer |
-| **CamelAwsEC2InstanceMaxCount** (producer) Constant: [`INSTANCE_MAX_COUNT`](https://javadoc.io/doc/org.apache.camel/camel-aws2-ec2/latest/org/apache/camel/component/aws2/ec2/AWS2EC2Constants.html#INSTANCE_MAX_COUNT) | The maximum number of instances we want to run. |  | Integer |
-| **CamelAwsEC2InstanceMonitoring** (producer) Constant: [`INSTANCE_MONITORING`](https://javadoc.io/doc/org.apache.camel/camel-aws2-ec2/latest/org/apache/camel/component/aws2/ec2/AWS2EC2Constants.html#INSTANCE_MONITORING) | Define if we want the running instances to be monitored. |  | Boolean |
-| **CamelAwsEC2InstanceKernelId** (producer) Constant: [`INSTANCE_KERNEL_ID`](https://javadoc.io/doc/org.apache.camel/camel-aws2-ec2/latest/org/apache/camel/component/aws2/ec2/AWS2EC2Constants.html#INSTANCE_KERNEL_ID) | The ID of the kernel. |  | String |
-| **CamelAwsEC2InstanceEbsOptimized** (producer) Constant: [`INSTANCE_EBS_OPTIMIZED`](https://javadoc.io/doc/org.apache.camel/camel-aws2-ec2/latest/org/apache/camel/component/aws2/ec2/AWS2EC2Constants.html#INSTANCE_EBS_OPTIMIZED) | Define if the creating instance is optimized for EBS I/O. |  | Boolean |
-| **CamelAwsEC2InstanceSecurityGroups** (producer) Constant: [`INSTANCE_SECURITY_GROUPS`](https://javadoc.io/doc/org.apache.camel/camel-aws2-ec2/latest/org/apache/camel/component/aws2/ec2/AWS2EC2Constants.html#INSTANCE_SECURITY_GROUPS) | The security groups to associate to the instances. |  | Collection |
-| **CamelAwsEC2InstancesIds** (producer) Constant: [`INSTANCES_IDS`](https://javadoc.io/doc/org.apache.camel/camel-aws2-ec2/latest/org/apache/camel/component/aws2/ec2/AWS2EC2Constants.html#INSTANCES_IDS) | A collection of instances IDS to execute start, stop, describe and terminate operations on. A String of ids separated by commas is accepted too. |  | Collection |
-| **CamelAwsEC2InstancesKeyPair** (producer) Constant: [`INSTANCES_KEY_PAIR`](https://javadoc.io/doc/org.apache.camel/camel-aws2-ec2/latest/org/apache/camel/component/aws2/ec2/AWS2EC2Constants.html#INSTANCES_KEY_PAIR) | The name of the key pair. |  | String |
-| **CamelAwsEC2InstancesClientToken** (producer) Constant: [`INSTANCES_CLIENT_TOKEN`](https://javadoc.io/doc/org.apache.camel/camel-aws2-ec2/latest/org/apache/camel/component/aws2/ec2/AWS2EC2Constants.html#INSTANCES_CLIENT_TOKEN) | Unique, case-sensitive identifier you provide to ensure the idempotency of the request. |  | String |
-| **CamelAwsEC2InstancesPlacement** (producer) Constant: [`INSTANCES_PLACEMENT`](https://javadoc.io/doc/org.apache.camel/camel-aws2-ec2/latest/org/apache/camel/component/aws2/ec2/AWS2EC2Constants.html#INSTANCES_PLACEMENT) | The placement for the instance. |  | Placement |
-| **CamelAwsEC2InstancesTags** (producer) Constant: [`INSTANCES_TAGS`](https://javadoc.io/doc/org.apache.camel/camel-aws2-ec2/latest/org/apache/camel/component/aws2/ec2/AWS2EC2Constants.html#INSTANCES_TAGS) | A collection of tags to add or remove from EC2 resources. |  | Collection |
-| **CamelAwsEC2SubnetId** (producer) Constant: [`SUBNET_ID`](https://javadoc.io/doc/org.apache.camel/camel-aws2-ec2/latest/org/apache/camel/component/aws2/ec2/AWS2EC2Constants.html#SUBNET_ID) | The ID of the subnet to launch the instance into. |  | String |
-| **CamelAwsEC2NextToken** (describeInstances describeInstancesStatus) Constant: [`NEXT_TOKEN`](https://javadoc.io/doc/org.apache.camel/camel-aws2-ec2/latest/org/apache/camel/component/aws2/ec2/AWS2EC2Constants.html#NEXT_TOKEN) | The token for the next set of results. |  | String |
-| **CamelAwsEC2MaxResults** (describeInstances describeInstancesStatus) Constant: [`MAX_RESULTS`](https://javadoc.io/doc/org.apache.camel/camel-aws2-ec2/latest/org/apache/camel/component/aws2/ec2/AWS2EC2Constants.html#MAX_RESULTS) | The maximum number of results to return. |  | Integer |
-| **CamelAwsEC2IsTruncated** (describeInstances describeInstancesStatus) Constant: [`IS_TRUNCATED`](https://javadoc.io/doc/org.apache.camel/camel-aws2-ec2/latest/org/apache/camel/component/aws2/ec2/AWS2EC2Constants.html#IS_TRUNCATED) | Whether the response has more results (is truncated). |  | Boolean |
+| **CamelAwsEC2Operation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-aws2-ec2/latest/org/apache/camel/component/aws2/ec2/AWS2EC2Constants.html#OPERATION) | The operation that the producer performs. This header replaces the operation option. |  | String |
+| **CamelAwsEC2InstanceMinCount** (producer) Constant: [`INSTANCE_MIN_COUNT`](https://javadoc.io/doc/org.apache.camel/camel-aws2-ec2/latest/org/apache/camel/component/aws2/ec2/AWS2EC2Constants.html#INSTANCE_MIN_COUNT) | The minimum number of instances to launch, for createAndRunInstances, which requires it. If EC2 cannot launch this many instances, it launches none. |  | Integer |
+| **CamelAwsEC2InstanceMaxCount** (producer) Constant: [`INSTANCE_MAX_COUNT`](https://javadoc.io/doc/org.apache.camel/camel-aws2-ec2/latest/org/apache/camel/component/aws2/ec2/AWS2EC2Constants.html#INSTANCE_MAX_COUNT) | The maximum number of instances to launch, for createAndRunInstances, which requires it. If EC2 cannot launch this many instances, it launches as many as it can above the minimum. |  | Integer |
+| **CamelAwsEC2InstanceMonitoring** (producer) Constant: [`INSTANCE_MONITORING`](https://javadoc.io/doc/org.apache.camel/camel-aws2-ec2/latest/org/apache/camel/component/aws2/ec2/AWS2EC2Constants.html#INSTANCE_MONITORING) | Whether detailed monitoring is enabled for the instances that createAndRunInstances launches. If not set, EC2 enables basic monitoring only. |  | Boolean |
+| **CamelAwsEC2InstanceKernelId** (producer) Constant: [`INSTANCE_KERNEL_ID`](https://javadoc.io/doc/org.apache.camel/camel-aws2-ec2/latest/org/apache/camel/component/aws2/ec2/AWS2EC2Constants.html#INSTANCE_KERNEL_ID) | The ID of the kernel of the instances that createAndRunInstances launches. |  | String |
+| **CamelAwsEC2InstanceEbsOptimized** (producer) Constant: [`INSTANCE_EBS_OPTIMIZED`](https://javadoc.io/doc/org.apache.camel/camel-aws2-ec2/latest/org/apache/camel/component/aws2/ec2/AWS2EC2Constants.html#INSTANCE_EBS_OPTIMIZED) | Whether the instances that createAndRunInstances launches are optimized for Amazon EBS I/O. Not every instance type supports it, and it can cost extra. |  | Boolean |
+| **CamelAwsEC2InstanceSecurityGroups** (producer) Constant: [`INSTANCE_SECURITY_GROUPS`](https://javadoc.io/doc/org.apache.camel/camel-aws2-ec2/latest/org/apache/camel/component/aws2/ec2/AWS2EC2Constants.html#INSTANCE_SECURITY_GROUPS) | The names of the security groups of the instances that createAndRunInstances launches, as a Collection of String. EC2 accepts group names only in the default VPC; for another VPC, use pojoRequest with the security group IDs in the RunInstancesRequest. If not set, EC2 uses the default security group. |  | Collection |
+| **CamelAwsEC2InstancesIds** (producer) Constant: [`INSTANCES_IDS`](https://javadoc.io/doc/org.apache.camel/camel-aws2-ec2/latest/org/apache/camel/component/aws2/ec2/AWS2EC2Constants.html#INSTANCES_IDS) | The IDs of the instances, as a Collection of String or as a String of IDs separated by commas. startInstances, stopInstances, terminateInstances, rebootInstances, monitorInstances and unmonitorInstances require it, and describeInstances and describeInstancesStatus filter by it when it is set. createTags and deleteTags require it too, as the IDs of the resources to tag, which can be any EC2 resources. |  | Collection |
+| **CamelAwsEC2InstancesKeyPair** (producer) Constant: [`INSTANCES_KEY_PAIR`](https://javadoc.io/doc/org.apache.camel/camel-aws2-ec2/latest/org/apache/camel/component/aws2/ec2/AWS2EC2Constants.html#INSTANCES_KEY_PAIR) | The name of the key pair of the instances that createAndRunInstances launches. |  | String |
+| **CamelAwsEC2InstancesClientToken** (producer) Constant: [`INSTANCES_CLIENT_TOKEN`](https://javadoc.io/doc/org.apache.camel/camel-aws2-ec2/latest/org/apache/camel/component/aws2/ec2/AWS2EC2Constants.html#INSTANCES_CLIENT_TOKEN) | A unique, case-sensitive token that makes createAndRunInstances idempotent: EC2 does not launch the instances again for a retry with the same token. |  | String |
+| **CamelAwsEC2InstancesPlacement** (producer) Constant: [`INSTANCES_PLACEMENT`](https://javadoc.io/doc/org.apache.camel/camel-aws2-ec2/latest/org/apache/camel/component/aws2/ec2/AWS2EC2Constants.html#INSTANCES_PLACEMENT) | The placement of the instances that createAndRunInstances launches, such as the Availability Zone. |  | Placement |
+| **CamelAwsEC2InstancesTags** (producer) Constant: [`INSTANCES_TAGS`](https://javadoc.io/doc/org.apache.camel/camel-aws2-ec2/latest/org/apache/camel/component/aws2/ec2/AWS2EC2Constants.html#INSTANCES_TAGS) | The tags, as a Collection of Tag, that createTags adds to the resources in CamelAwsEC2InstancesIds, or that deleteTags removes from them. Both operations require it. |  | Collection |
+| **CamelAwsEC2SubnetId** (producer) Constant: [`SUBNET_ID`](https://javadoc.io/doc/org.apache.camel/camel-aws2-ec2/latest/org/apache/camel/component/aws2/ec2/AWS2EC2Constants.html#SUBNET_ID) | The ID of the subnet to launch the instances into, for createAndRunInstances. |  | String |
+| **CamelAwsEC2NextToken** (describeInstances describeInstancesStatus) Constant: [`NEXT_TOKEN`](https://javadoc.io/doc/org.apache.camel/camel-aws2-ec2/latest/org/apache/camel/component/aws2/ec2/AWS2EC2Constants.html#NEXT_TOKEN) | The pagination token of describeInstances and describeInstancesStatus. The producer reads it as the token of the page to return, and sets it on the result to the token of the next page, which has no value on the last page. |  | String |
+| **CamelAwsEC2MaxResults** (describeInstances describeInstancesStatus) Constant: [`MAX_RESULTS`](https://javadoc.io/doc/org.apache.camel/camel-aws2-ec2/latest/org/apache/camel/component/aws2/ec2/AWS2EC2Constants.html#MAX_RESULTS) | The maximum number of results in one page of describeInstances and describeInstancesStatus, from 5 to 1000. EC2 does not accept it together with the IDs of CamelAwsEC2InstancesIds. |  | Integer |
+| **CamelAwsEC2IsTruncated** (describeInstances describeInstancesStatus) Constant: [`IS_TRUNCATED`](https://javadoc.io/doc/org.apache.camel/camel-aws2-ec2/latest/org/apache/camel/component/aws2/ec2/AWS2EC2Constants.html#IS_TRUNCATED) | Whether describeInstances or describeInstancesStatus has more results, which is when the result has a token of the next page in CamelAwsEC2NextToken. The producer sets it. |  | Boolean |
 
 ## Message Body
 

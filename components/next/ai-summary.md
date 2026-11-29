@@ -34,11 +34,11 @@ See the following for usage of each component:
 
 [A2A](a2a-component.md)
 
-A2A endpoint for agent-to-agent communication.
+Expose a route as an agent and call remote agents with the Agent2Agent (A2A) protocol.
 
 [AI Prompt](ai-prompt-component.md)
 
-Consumer endpoint that registers a Camel route as an MCP prompt.
+Expose a Camel route as a prompt that MCP clients list and get through the Camel MCP server.
 
 [AI Resource](ai-resource-component.md)
 
@@ -46,7 +46,7 @@ Framework-agnostic consumer endpoint that registers a Camel route as a read-only
 
 [AI Tool](ai-tool-component.md)
 
-Framework-agnostic consumer endpoint that registers a Camel route as an LLM tool in the shared AiToolRegistry.
+Expose a Camel route as a tool that a model calls through a Camel AI producer, or that MCP clients call through the Camel MCP server.
 
 [ChatScript](chatscript-component.md)
 
@@ -66,7 +66,7 @@ Provide access to AI model servers with the KServe standard to run inference wit
 
 [LangChain4j Agent](langchain4j-agent-component.md)
 
-LangChain4j Agent component
+Send a message to an AI agent of LangChain4j, which can call Camel routes and MCP servers as tools, and return its answer.
 
 [LangChain4j Chat](langchain4j-chat-component.md)
 
@@ -86,13 +86,13 @@ Ingest documents into a LangChain4j EmbeddingStore: split, embed and store the m
 
 [LangChain4j Web Search](langchain4j-web-search-component.md)
 
-LangChain4j Web Search Engine
+Search the web with a LangChain4j web search engine, such as Tavily or Google Custom Search.
 
 [LLM Integration Guide](ai-llm-integration-guide.md)
 
 [Milvus](milvus-component.md)
 
-Perform operations on the Milvus Vector Database.
+Create collections and indexes, and insert, upsert, delete, search and query entities in the Milvus vector database.
 
 [Neo4j](neo4j-component.md)
 
@@ -104,7 +104,7 @@ LLM endpoint for chat completion, Responses API, embeddings, audio transcription
 
 [PGVector](pgvector-component.md)
 
-Perform operations on the PostgreSQL pgvector Vector Database.
+Store, delete and search vector embeddings in a PostgreSQL table with the pgvector extension.
 
 [Pinecone](pinecone-component.md)
 
@@ -128,11 +128,11 @@ Spring AI Image Generation
 
 [Spring AI Vector Store](spring-ai-vector-store-component.md)
 
-Spring AI Vector Store
+Store, delete and search documents in a vector database with Spring AI.
 
 [TensorFlow Serving](tensorflow-serving-component.md)
 
-Provide access to TensorFlow Serving model servers to run inference with TensorFlow saved models remotely
+Run inference on the models of a TensorFlow Serving model server over gRPC, and get their status and metadata.
 
 [TypeSafe AI](typesafe-ai-component.md)
 

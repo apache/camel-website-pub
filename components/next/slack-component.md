@@ -84,8 +84,8 @@ The Slack component supports the following options which are listed below.
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
 | **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
 | **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
-| **token** (token) | The token to access Slack. This app needs to have channels:history, groups:history, im:history, mpim:history, channels:read, groups:read, im:read and mpim:read permissions. The User OAuth Token is the kind of token needed. |  | String |
-| **webhookUrl** (webhook) | The incoming webhook URL. |  | String |
+| **token** (security) | The OAuth token of a Slack app, a bot token (xoxb-) or a user token (xoxp-), that endpoints use unless they set their own token. The producer needs the chat:write scope, the consumer the history and read scopes of its conversationType, such as channels:history and channels:read. |  | String |
+| **webhookUrl** (security) | The URL of a Slack incoming webhook that the producers post the message to as JSON. It starts with [https://hooks.slack.com/services/](https://hooks.slack.com/services/). Endpoints use it unless they set their own webhookUrl, and only when no token is set. |  | String |
 
 ## Endpoint Options
 
@@ -100,16 +100,16 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **channel** (common) | **Required** The channel name (syntax #name) or slack user (syntax userName) to send a message directly to an user. |  | String |
+| **channel** (common) | **Required** For the producer, where the message goes: a channel name such as #general, a channel ID, or a user ID for a direct message, as chat.postMessage of Slack accepts. For the consumer, the name of the conversation without #, such as general, which it looks up among the conversations of conversationType. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **token** (common) | The token to access Slack. This app needs to have channels:history, groups:history, im:history, mpim:history, channels:read, groups:read, im:read and mpim:read permissions. The User OAuth Token is the kind of token needed. |  | String |
+| **token** (common) | The OAuth token of a Slack app, a bot token (xoxb-) or a user token (xoxp-). The producer posts with chat.postMessage, which needs the chat:write scope, and uses the token instead of webhookUrl when both are set. The consumer requires it, with the history and read scopes of conversationType, such as channels:history and channels:read. |  | String |
 | **conversationType** (consumer) | 
-Type of conversation.
+The type of the conversation that the consumer reads, which it looks up by its name with conversations.list of Slack: a public channel, a private channel, a group direct message (MPIM) or a direct message (IM). The token needs the scopes of that type, such as groups:history and groups:read for PRIVATE\_CHANNEL.
 
 Enum values:
 
@@ -128,9 +128,9 @@ Enum values:
 
  | PUBLIC\_CHANNEL | ConversationType |
 | **maxResults** (consumer) | The maximum number of messages that the consumer requests from the conversation history at a time. When more new messages are available, the consumer reads the following pages in the same poll. | 10 | String |
-| **naturalOrder** (consumer) | Create exchanges in natural order (oldest to newest) or not. | false | boolean |
+| **naturalOrder** (consumer) | Whether the consumer routes the new messages of a poll from the oldest to the newest. By default the most recent message comes first. | false | boolean |
 | **sendEmptyMessageWhenIdle** (consumer) | If the polling consumer did not poll any files, you can enable this option to send an empty message (no body) instead. | false | boolean |
-| **serverUrl** (consumer) | The Server URL of the Slack instance. | [https://slack.com](https://slack.com) | String |
+| **serverUrl** (consumer) | The base URL of the Slack Web API. The consumer, and the producer with a token, call the API methods at this URL followed by /api/. Change it for a proxy or a test server only. | [https://slack.com](https://slack.com) | String |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
 | **exchangePattern** (consumer (advanced)) | 
@@ -150,10 +150,9 @@ Enum values:
 
  |  | ExchangePattern |
 | **pollStrategy** (consumer (advanced)) | A pluggable org.apache.camel.PollingConsumerPollingStrategy allowing you to provide your custom implementation to control error handling usually occurred during the poll operation before an Exchange have been created and being routed in Camel. |  | PollingConsumerPollStrategy |
-| **iconEmoji** (producer) | **Deprecated** Use a Slack emoji as an avatar. |  | String |
-| **iconUrl** (producer) | **Deprecated** The avatar that the component will use when sending message to a channel or user. |  | String |
-| **username** (producer) | **Deprecated** This is the username that the bot will have when sending messages to a channel or user. |  | String |
-| **webhookUrl** (producer) | The incoming webhook URL. |  | String |
+| **iconEmoji** (producer) | **Deprecated** An emoji, such as :ghost:, shown as the icon of the messages that the producer sends. Slack applies it only for a bot token with the chat:write.customize scope, or for a legacy incoming webhook. |  | String |
+| **iconUrl** (producer) | **Deprecated** The URL of an image shown as the icon of the messages that the producer sends. Slack applies it only for a bot token with the chat:write.customize scope, or for a legacy incoming webhook. iconEmoji takes precedence over it. |  | String |
+| **username** (producer) | **Deprecated** The name shown as the author of the messages that the producer sends. Slack applies it only for a bot token with the chat:write.customize scope, or for a legacy incoming webhook. |  | String |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **backoffErrorThreshold** (scheduler) | The number of subsequent error polls (failed due some error) that should happen before the backoffMultipler should kick-in. |  | int |
 | **backoffIdleThreshold** (scheduler) | The number of subsequent idle polls that should happen before the backoffMultipler should kick-in. |  | int |
@@ -218,6 +217,7 @@ Enum values:
 
  | MILLISECONDS | TimeUnit |
 | **useFixedDelay** (scheduler) | Controls if fixed delay or fixed rate is used. See ScheduledExecutorService in JDK for details. | true | boolean |
+| **webhookUrl** (security) | The URL of a Slack incoming webhook that the producer posts the message to as JSON. It starts with [https://hooks.slack.com/services/](https://hooks.slack.com/services/). It is used only when no token is set. The consumer does not use it. |  | String |
 
 ## Message Body
 

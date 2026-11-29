@@ -75,11 +75,11 @@ The JSONata component supports the following options which are listed below.
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **allowTemplateFromHeader** (producer) | Whether to allow to use resource template from header or not (default false). Enabling this allows to specify dynamic templates via message header. However this can be seen as a potential security vulnerability if the header is coming from a malicious user, so use this with care. | false | boolean |
-| **contentCache** (producer) | Sets whether to use resource content cache or not. | true | boolean |
+| **allowTemplateFromHeader** (producer) | Whether the endpoints take the JSONata expression from the CamelJsonataResourceUri header, when the header is set, instead of from their resource. It is the default of the allowTemplateFromHeader option of each endpoint. Enable it only when the header comes from a trusted source. | false | boolean |
+| **contentCache** (producer) | Whether the endpoints keep the content of their resource in memory after the first load, instead of reading it again for each exchange. It is the default of the contentCache option of each endpoint. | true | boolean |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **frameBinding** (advanced) | To configure custom frame bindings and inject user functions. |  | JsonataFrameBinding |
+| **frameBinding** (advanced) | A JsonataFrameBinding that binds custom functions and variables to the Jsonata.Frame of each evaluation. It is used by the endpoints that do not set their own frameBinding option. |  | JsonataFrameBinding |
 
 ## Endpoint Options
 
@@ -101,11 +101,11 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **allowContextMapAll** (producer) | Sets whether the context map should allow access to all details. By default only the message body and headers can be accessed. This option can be enabled for full access to the current Exchange and CamelContext. Doing so impose a potential security risk as this opens access to the full power of CamelContext API. | false | boolean |
-| **allowTemplateFromHeader** (producer) | Whether to allow to use resource template from header or not (default false). Enabling this allows to specify dynamic templates via message header. However this can be seen as a potential security vulnerability if the header is coming from a malicious user, so use this with care. | false | boolean |
+| **allowContextMapAll** (producer) | **Deprecated** Not used by jsonata. Deprecation note: The jsonata component builds no context map, so this option has no effect. | false | boolean |
+| **allowTemplateFromHeader** (producer) | Whether the producer takes the JSONata expression from the CamelJsonataResourceUri header, when the header is set, instead of from the resourceUri option. Enable it only when the header comes from a trusted source, as its value can be any expression or the URI of any resource that Camel can read. | false | boolean |
 | **contentCache** (producer) | Sets whether to use resource content cache or not. | true | boolean |
 | **inputType** (producer) | 
-Specifies if the input should be Jackson JsonNode or a JSON String. With Jackson, a body that is JSON text (its first non-whitespace character is \\{ or \[), bytes, a stream or a file is parsed as JSON, other text is a JSON string value, and any other body, such as a Map or a List, is converted by Jackson. With JsonString, the body is always parsed as JSON.
+How the producer reads the message body as the input of the expression. With Jackson, a body that is JSON text (its first non-whitespace character is \\{ or \[), bytes, a stream or a file is parsed as JSON, other text is a JSON string value, and any other body, such as a Map or a List, is converted by Jackson. With JsonString, the body is always parsed as JSON.
 
 Enum values:
 
@@ -121,7 +121,7 @@ Enum values:
  | Jackson | JsonataInputOutputType |
 | **outputType** (producer) | 
 
-Specifies if the output should be Jackson JsonNode or a JSON String.
+The type of the result that the producer sets as the message body: Jackson for a Jackson 3 JsonNode, or JsonString for the JSON text.
 
 Enum values:
 
@@ -135,9 +135,9 @@ Enum values:
 
 
  | Jackson | JsonataInputOutputType |
-| **prettyPrint** (producer) | Whether to pretty print JSon output when using string as output type. | false | boolean |
+| **prettyPrint** (producer) | Whether to format the JSON text of the result with indentation and line breaks. It applies only when outputType is JsonString. | false | boolean |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **frameBinding** (advanced) | To configure the Jsonata frame binding. Allows custom functions to be added. |  | JsonataFrameBinding |
+| **frameBinding** (advanced) | A JsonataFrameBinding that the producer calls with the Jsonata.Frame of each evaluation, to bind custom functions and variables that the expression can use. If not set, the frameBinding option of the component is used. |  | JsonataFrameBinding |
 
 ## Message Headers
 
@@ -146,7 +146,7 @@ The JSONata component supports the following message header(s), which is/are lis
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelJsonataResourceUri** (producer) Constant: [`JSONATA_RESOURCE_URI`](https://javadoc.io/doc/org.apache.camel/camel-jsonata/latest/org/apache/camel/component/jsonata/JsonataConstants.html#JSONATA_RESOURCE_URI) | A URI for the template resource to load and use instead of the endpoint configured. |  | String |
+| **CamelJsonataResourceUri** (producer) Constant: [`JSONATA_RESOURCE_URI`](https://javadoc.io/doc/org.apache.camel/camel-jsonata/latest/org/apache/camel/component/jsonata/JsonataConstants.html#JSONATA_RESOURCE_URI) | The JSONata expression to use instead of the resource of the endpoint, or the URI of a resource that holds it, with a scheme such as classpath:, file: or http:. The producer reads it only when allowTemplateFromHeader is true, and removes it from the message. |  | String |
 
 ## Message Body
 

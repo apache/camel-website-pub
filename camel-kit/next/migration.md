@@ -23,6 +23,24 @@ camel-kit init --here --ai claude --source-platform mulesoft
 
 `--source-platform` accepts `mulesoft`, `biztalk`, `camel` (which also covers Fuse) or `auto`, the default, which detects the platform from the sources. `init` adds the agent assets, the MCP configuration, the empty scaffolds (`docs/flows/`, `test/data/`, `schemas/`), `.camel-kit/` and the Maven wrapper files, as described in [Create a project](getting-started.html#init).
 
+## Select the destination
+
+`/camel-migrate` keeps the source versions that init found in `project.`**. If modules use different runtimes, core versions or BOMs, choose the destination for the affected modules. The workflow saves that selection in `target.`** in `.camel-kit/config.properties`. Both direct and planned migrations use it.
+
+Choose the application BOM first. Its published dependency management identifies the compatible core and runtime artifacts. For Spring Boot, verify the framework version and catalog provider in the selected starter release. A vendor BOM can use a different Maven group and version from its catalog provider. For example:
+
+```properties
+target.runtime=spring-boot
+target.camelVersion=4.14.4.redhat-00008
+target.applicationBom=com.redhat.camel.springboot.platform:camel-spring-boot-bom:4.14.4.redhat-00010
+target.catalogBom=org.apache.camel.springboot:camel-catalog-provider-springboot:4.14.4.redhat-00010
+target.springBootVersion=3.5.11
+```
+
+For Quarkus, set `target.applicationBom` to the full Camel platform BOM and `target.catalogVersion` to its managed `org.apache.camel.quarkus:camel-quarkus-catalog` version. The MCP lookup takes the platform BOM GAV. Main needs only `target.runtime=main` and the core version. Consult the [observed catalog results](mcp.html#catalog-compatibility) when selecting the destination. A design that needs verified components requires a successful check with the configured runner.
+
+Run `camel-kit target --migration` to inspect the profile. For a new Maven application, `camel-kit target --migration --pom-template` prints the POM with the selected imports and plugin version. The workflow runs `help:effective-pom` on the leaf module and passes the output to `camel-kit target --migration --check-effective-pom <xml>`. It then checks the [required catalog](mcp.html#binding). A change to any profile field requires fresh evidence for the new selection.
+
 ## Run the migration
 
 /camel-migrate
@@ -131,7 +149,7 @@ The agent stops and asks before proceeding, suggesting alternatives (for example
 
 Verification fails
 
-A migrated route may carry a wrong endpoint, authentication, secret reference, transformation or dependency. Read the failure details, compare the route with the original flow, verify the endpoint and the validated secret reference, and run the generated Citrus test in isolation with `camel test run <path>.camel.it.yaml`. Use `/camel-debug` in the agent for a structured diagnosis. If the cause is environmental, for example a missing database, record it in the verification section of `execution-report.md` before deciding how to proceed.
+A migrated route may carry a wrong endpoint, authentication, secret reference, transformation or dependency. Read the failure details, compare the route with the original flow, verify the endpoint and the validated secret reference, and run the generated Citrus test in isolation with the matching plugin or pinned Citrus JBang runner as described in [Runtime verification](verification.md). Use `/camel-debug` in the agent for a structured diagnosis. If the cause is environmental, for example a missing database, record it in the verification section of `execution-report.md` before deciding how to proceed.
 
 ## Current documentation and decisions
 

@@ -1,6 +1,6 @@
 # Google Cloud Functions
 
-Manage and invoke Google Cloud Functions
+Manage and call functions in Google Cloud Functions.
 
 ## What’s inside
 

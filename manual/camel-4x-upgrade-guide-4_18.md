@@ -19,6 +19,14 @@ With `jailStartingDirectory=true` (the default), a producer now refuses a file n
 
 A recursive consumer with `stepwise=true` (the default) changes into each sub directory by its name, and back to its parent afterwards. It now skips a directory from the listing of the server whose name is blank, `.` or `..`, or has a `/` or a `\` (other than a trailing `/`), and logs it at DEBUG level, as such a name would leave the poll in another directory than the one it lists. With `handleDirectoryParserAbsoluteResult=true` (ftp and ftps), the last name of the path that the server lists is checked. A backslash is a valid character in the name of a directory on a server on Linux: to poll such a directory, set `stepwise=false`.
 
+### camel-fop - the CamelFop.Render and CamelFop.Encrypt headers are applied as given
+
+The `fop` producer now applies only the `CamelFop.Render.` **and `CamelFop.Encrypt.`** headers that the [FOP](../components/4.22.x/fop-component.md) component page lists, and uses their values as given, converted to the type of the option. Before, these headers were bound onto the FOP user agent and the PDF encryption parameters like endpoint options, so a value with `{{` `}}` or a value that starts with `#` was resolved as a property placeholder or a bean reference, and any property of these objects could be set. A route that needs a property placeholder or a bean in such a header resolves it before the `fop` endpoint, for example with the Simple language. Other names are ignored, and a WARN is logged. Set other FOP user agent settings in the FOP configuration file (`userConfigURL`) or on a custom `FopFactory`.
+
+### camel-azure-eventgrid, camel-azure-servicebus, camel-azure-eventhubs - a DefaultAzureCredential set as tokenCredential is used
+
+With `credentialType` `AZURE_IDENTITY`, which these components also choose when the `tokenCredential` option is a `DefaultAzureCredential`, the clients now authenticate with the configured `tokenCredential` instance. Before, they built a new `DefaultAzureCredential` with the default settings, so a credential built with `managedIdentityClientId(…​)`, `tenantId(…​)` or other settings was not used. Without `tokenCredential`, `AZURE_IDENTITY` still builds a new `DefaultAzureCredential`. In camel-azure-eventgrid, an explicit `credentialType` `TOKEN_CREDENTIAL` or `AZURE_IDENTITY` is no longer replaced when `tokenCredential` is set. In camel-azure-servicebus and camel-azure-eventhubs on 4.18.x, the components still choose the `credentialType` from `tokenCredential` when it is set, also over an explicit `credentialType`: `AZURE_IDENTITY` for a `DefaultAzureCredential` and `TOKEN_CREDENTIAL` for any other credential. Both use the `tokenCredential` instance.
+
 ## Upgrading from 4.18.5 to 4.18.6
 
 ### camel-aws2-sns - string array message attributes

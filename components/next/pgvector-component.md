@@ -275,12 +275,12 @@ Enum values:
 
 
  |  | PgVectorAction |
-| **configuration** (producer) | The configuration;. |  | PgVectorConfiguration |
-| **dataSource** (producer) | **Autowired** The DataSource to use for connecting to the PostgreSQL database with pgvector extension. |  | DataSource |
-| **dimension** (producer) | The dimension of the vectors to store. | 384 | int |
+| **configuration** (producer) | The configuration shared by the endpoints of the component. Each endpoint uses a copy of it, which its own options then change. |  | PgVectorConfiguration |
+| **dataSource** (producer) | **Autowired** The javax.sql.DataSource of the PostgreSQL database. The endpoint fails to start when no DataSource is set or autowired. The producer takes a new connection from it for each message, so a pooling DataSource is recommended. |  | DataSource |
+| **dimension** (producer) | The number of dimensions of the embedding column that CREATE\_TABLE creates, as vector(n). It must match the size of the vectors of the embedding model, as PostgreSQL rejects a vector of another size. The other actions do not use it. | 384 | int |
 | **distanceType** (producer) | 
 
-The distance type to use for similarity search.
+The distance function of SIMILARITY\_SEARCH and of the HNSW index that CREATE\_INDEX creates: COSINE (cosine distance), EUCLIDEAN (L2 distance) or INNER\_PRODUCT (the negative inner product, so the closest records have the lowest distance). A search uses the index only when both use the same distance type.
 
 Enum values:
 
@@ -312,7 +312,7 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **collection** (producer) | **Required** The collection (table) name. |  | String |
+| **collection** (producer) | **Required** The name of the table that holds the records. It must be a plain SQL identifier of letters, digits and underscores that does not start with a digit. CREATE\_INDEX names the index after the table, followed by \_embedding\_idx. |  | String |
 
 ### Query Parameters
 
@@ -342,11 +342,11 @@ Enum values:
 
 
  |  | PgVectorAction |
-| **dataSource** (producer) | **Autowired** The DataSource to use for connecting to the PostgreSQL database with pgvector extension. |  | DataSource |
-| **dimension** (producer) | The dimension of the vectors to store. | 384 | int |
+| **dataSource** (producer) | **Autowired** The javax.sql.DataSource of the PostgreSQL database. The endpoint fails to start when no DataSource is set or autowired. The producer takes a new connection from it for each message, so a pooling DataSource is recommended. |  | DataSource |
+| **dimension** (producer) | The number of dimensions of the embedding column that CREATE\_TABLE creates, as vector(n). It must match the size of the vectors of the embedding model, as PostgreSQL rejects a vector of another size. The other actions do not use it. | 384 | int |
 | **distanceType** (producer) | 
 
-The distance type to use for similarity search.
+The distance function of SIMILARITY\_SEARCH and of the HNSW index that CREATE\_INDEX creates: COSINE (cosine distance), EUCLIDEAN (L2 distance) or INNER\_PRODUCT (the negative inner product, so the closest records have the lowest distance). A search uses the index only when both use the same distance type.
 
 Enum values:
 
@@ -372,7 +372,7 @@ The PGVector component supports the following message header(s), which is/are li
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **CamelPgVectorAction** (producer) Constant: [`ACTION`](https://javadoc.io/doc/org.apache.camel/camel-pgvector/latest/org/apache/camel/component/pgvector/PgVectorHeaders.html#ACTION) | 
-The action to be performed.
+The action that the producer performs. It replaces the action option.
 
 Enum values:
 
@@ -394,12 +394,12 @@ Enum values:
 
 
  |  | String |
-| **CamelPgVectorRecordId** (producer) Constant: [`RECORD_ID`](https://javadoc.io/doc/org.apache.camel/camel-pgvector/latest/org/apache/camel/component/pgvector/PgVectorHeaders.html#RECORD_ID) | The id of the vector record. |  | String |
+| **CamelPgVectorRecordId** (producer) Constant: [`RECORD_ID`](https://javadoc.io/doc/org.apache.camel/camel-pgvector/latest/org/apache/camel/component/pgvector/PgVectorHeaders.html#RECORD_ID) | The id of the record, of at most 36 characters. UPSERT inserts the record with this id or replaces it, and uses a random UUID when the header is not set. DELETE requires it. |  | String |
 | **CamelPgVectorQueryTopK** (producer) Constant: [`QUERY_TOP_K`](https://javadoc.io/doc/org.apache.camel/camel-pgvector/latest/org/apache/camel/component/pgvector/PgVectorHeaders.html#QUERY_TOP_K) | The maximum number of results to return for similarity search. | 3 | Integer |
-| **CamelPgVectorTextContent** (producer) Constant: [`TEXT_CONTENT`](https://javadoc.io/doc/org.apache.camel/camel-pgvector/latest/org/apache/camel/component/pgvector/PgVectorHeaders.html#TEXT_CONTENT) | The text content to store alongside the vector embedding. |  | String |
-| **CamelPgVectorMetadata** (producer) Constant: [`METADATA`](https://javadoc.io/doc/org.apache.camel/camel-pgvector/latest/org/apache/camel/component/pgvector/PgVectorHeaders.html#METADATA) | The metadata associated with the vector record, stored as JSON. |  | String |
+| **CamelPgVectorTextContent** (producer) Constant: [`TEXT_CONTENT`](https://javadoc.io/doc/org.apache.camel/camel-pgvector/latest/org/apache/camel/component/pgvector/PgVectorHeaders.html#TEXT_CONTENT) | The text that UPSERT stores in the text\_content column of the record. |  | String |
+| **CamelPgVectorMetadata** (producer) Constant: [`METADATA`](https://javadoc.io/doc/org.apache.camel/camel-pgvector/latest/org/apache/camel/component/pgvector/PgVectorHeaders.html#METADATA) | The metadata that UPSERT stores in the metadata column of the record, a TEXT column. The producer does not check the value; the pgvector:embeddings transformer sets it as a JSON object. |  | String |
 | **CamelPgVectorFilter** (producer) Constant: [`FILTER`](https://javadoc.io/doc/org.apache.camel/camel-pgvector/latest/org/apache/camel/component/pgvector/PgVectorHeaders.html#FILTER) | Filter condition for similarity search. Applied as a SQL WHERE clause on the text\_content and metadata columns. Supports parameterized queries using ? placeholders with values provided via the CamelPgVectorFilterParams header. WARNING: When not using parameterized queries, the filter value is appended directly as SQL. Never use untrusted input as the filter value without parameterization, as this could lead to SQL injection. |  | String |
-| **CamelPgVectorFilterParams** (producer) Constant: [`FILTER_PARAMS`](https://javadoc.io/doc/org.apache.camel/camel-pgvector/latest/org/apache/camel/component/pgvector/PgVectorHeaders.html#FILTER_PARAMS) | Parameter values for parameterized filter queries. Use with ? placeholders in the CamelPgVectorFilter header. Example: filter = 'text\_content LIKE ? AND metadata::jsonb→>'category' = ?' with filterParams = List.of(%hello%, science). |  | List |
+| **CamelPgVectorFilterParams** (producer) Constant: [`FILTER_PARAMS`](https://javadoc.io/doc/org.apache.camel/camel-pgvector/latest/org/apache/camel/component/pgvector/PgVectorHeaders.html#FILTER_PARAMS) | The values of the ? placeholders of the CamelPgVectorFilter header, in order. For example the filter text\_content LIKE ? AND metadata::jsonb→>'category' = ? with the List \[%hello%, science\]. The producer reads it only when that header is set. |  | List |
 
 ## Message Body
 

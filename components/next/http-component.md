@@ -1258,6 +1258,14 @@ For other rules, implement `org.apache.camel.component.http.OAuth2CachedTokensKe
 
 When using vault-backed property placeholders (e.g. `{{aws:mySecret/password}}`) with `DefaultContextReloadStrategy`, rotated credentials are picked up automatically because Camel rebuilds all routes and their endpoints from the updated component configuration after each reload event. No special configuration is needed for `camel-http`: the fresh endpoints created during the route restart carry the newly resolved credentials.
 
+### Logging HTTP activity
+
+With `logHttpActivity=true` (on the component or the endpoint), the HTTP requests that are sent and the HTTP responses that are received are logged, with their headers and body. To control what is logged, configure a `LoggingHttpActivityListener` bean with the options you need and set it as `httpActivityListener`.
+
+The value of a header that carries a credential is always masked, also when `logMask` is not enabled. Which headers those are is decided by `SensitiveUtils.isSensitiveHeader` in camel-util: a header whose name matches a sensitive key (such as `Authorization`), whose name ends in `token`, `key`, `secret`, `password`, `auth`, `authorization`, `credential` or `credentials` (such as `X-Amz-Security-Token` or `Ocp-Apim-Subscription-Key`), or that is a well-known credential header such as `Proxy-Authorization`, `Cookie` or `Set-Cookie`, and any header that the HTTP client flags as sensitive. A header such as `Idempotency-Key`, whose name ends in `key` but that carries no secret, is not masked. The header name is kept, so the log shows `Authorization: xxxxx`.
+
+With `logMask=true`, the values of the other headers and the body are also masked with the masking formatter of Camel, which masks values of sensitive keys such as `password=secret`.
+
 ### Advanced Usage
 
 If you need more control over the HTTP producer, you should use the `HttpComponent` where you can set various classes to give you custom behavior.

@@ -82,7 +82,7 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **name** (common) | Name of endpoint. |  | String |
+| **name** (common) | The name of the endpoint. When the body is not a Spring ApplicationEvent, the producer wraps it in a CamelEvent and publishes that. Only the consumers of endpoints with the same name receive a CamelEvent. Any other ApplicationEvent goes to the consumers of all spring-event endpoints, whatever their name. This includes an ApplicationEvent that a producer publishes. |  | String |
 
 ### Query Parameters
 

@@ -1,6 +1,6 @@
 # Kaoto v2.10 release
 
-Published 2026-03-25 by Dominik Jelínek, Paloma Vinaches Melguizo, Tomo Igarashi, in Releases, Tooling
+Published 2026-03-25 by Dominik Jelínek, Paloma Vinaches Melguizo, Tomo Igarashi, lordrip in Releases, Tooling
 
 Kaoto 2.10 has been released
 

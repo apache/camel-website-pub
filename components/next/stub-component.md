@@ -74,8 +74,8 @@ The Stub component supports the following options which are listed below.
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
 | **defaultQueueFactory** (advanced) | Sets the default queue factory. |  | BlockingQueueFactory |
 | **queueSize** (advanced) | Sets the default maximum capacity of the SEDA queue (i.e., the number of messages it can hold). | 1000 | int |
-| **shadow** (advanced) | If shadow is enabled then the stub component will register a shadow endpoint with the actual uri that refers to the stub endpoint, meaning you can lookup the endpoint via both stub:kafka:cheese and kafka:cheese. | false | boolean |
-| **shadowPattern** (advanced) | If shadow is enabled then this pattern can be used to filter which components to match. Multiple patterns can be separated by comma. |  | String |
+| **shadow** (advanced) | Whether to also register each stub endpoint in the endpoint registry under its URI without the stub: prefix, so that looking up kafka:cheese returns the endpoint of stub:kafka:cheese. | false | boolean |
+| **shadowPattern** (advanced) | The pattern that selects which stub endpoints shadow is applied to. It is matched against the whole endpoint URI including the stub: prefix, as an exact URI, a wildcard with a trailing \* (such as stub:kafka\*), or a regular expression. If not set, shadow applies to all stub endpoints. |  | String |
 
 ## Endpoint Options
 

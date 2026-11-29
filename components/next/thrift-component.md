@@ -344,6 +344,26 @@ from("thrift://0.0.0.0:1101/org.apache.camel.component.thrift.generated.Calculat
     .to("direct:thrift-service");
 ```
 
+The producer builds its TLS connection from the full SSL context of `sslParameters`, the same as the consumer. All SSL settings apply: the key managers (client certificate for mTLS), trust managers, protocols, cipher suites, named groups, signature schemes and the post-quantum preference. Without trust managers, the JVM default trust store is used. The producer verifies that the server certificate matches the host name of the URI.
+
+For mTLS (the producer sends a client certificate), configure the key managers of `sslParameters` with the client certificate and key, and the trust managers with the CA that signed the server certificate, and add `synchronous=true`:
+
+```java
+KeyManagersParameters keyManagers = new KeyManagersParameters();
+keyManagers.setKeyStore(keyStore);
+keyManagers.setKeyPassword("keyPassword");
+
+TrustManagersParameters trustManagers = new TrustManagersParameters();
+trustManagers.setKeyStore(trustStore);
+
+SSLContextParameters sslParameters = new SSLContextParameters();
+sslParameters.setKeyManagers(keyManagers);
+sslParameters.setTrustManagers(trustManagers);
+context.getRegistry().bind("sslParams", sslParameters);
+
+to("thrift://server:9090/org.example.Calculator?negotiationType=SSL&sslParameters=#sslParams&synchronous=true");
+```
+
 ## Errors sent to the client
 
 When the exchange of a consumer fails, the Thrift client receives an error. An exception that the Thrift method declares in the IDL (such as `throws (1:InvalidOperation ouch)`) belongs to the service contract and is sent as it is. Any other exception is sent as a generic `TApplicationException` of type `INTERNAL_ERROR`, without the message of the exception, as long as the `muteException` option is enabled (the default). Set `muteException=false` to send the message of the exception to the client.

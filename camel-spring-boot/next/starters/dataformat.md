@@ -1,6 +1,6 @@
 # Data Format
 
-Use a Camel Data Format as a regular Camel Component.
+Marshal or unmarshal the message body with a Camel data format, such as JAXB, CSV or JSON.
 
 ## What’s inside
 

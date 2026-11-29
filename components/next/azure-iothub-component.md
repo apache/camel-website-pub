@@ -4,7 +4,7 @@
 
 **Only producer is supported**
 
-The Azure IoT Hub component provides the capability to send device-to-cloud telemetry and to update device-twin reported properties on [Azure IoT Hub](https://azure.microsoft.com/services/iot-hub/), using the Azure IoT device SDK. Device connections are pooled and reused by the resolved hub/device/module identity from the connection string.
+The Azure IoT Hub component provides the capability to send device-to-cloud telemetry and to update device-twin reported properties on [Azure IoT Hub](https://azure.microsoft.com/services/iot-hub/), using the Azure IoT device SDK. Device connections are pooled and reused per connection string: a message only gets a pooled connection that was opened with the same connection string, including its key, so connection strings of the same device with different keys get their own connections.
 
 **Prerequisites**
 
@@ -79,10 +79,11 @@ The Azure IoT Hub component supports the following options which are listed belo
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **configuration** (producer) | The shared component configuration. |  | IoTHubConfiguration |
-| **contentType** (producer) | Content type applied to telemetry messages. | application/json | String |
+| **configuration** (producer) | The configuration that each endpoint copies as its defaults, before the endpoint options are applied. |  | IoTHubConfiguration |
+| **contentEncoding** (producer) | Content encoding applied to telemetry messages. Set it to an empty value to send telemetry without a content encoding, for example for a binary body such as Avro or Protobuf. | UTF-8 | String |
+| **contentType** (producer) | The content type of the telemetry message, which IoT Hub message routing needs to query the body. The contentEncoding option sets the content encoding. | application/json | String |
 | **deliveryMode** (producer) | 
-How the message body is delivered: telemetry, device twin reported properties, or both.
+What the producer sends. TELEMETRY sends the body as a device-to-cloud message, TWIN updates the reported properties of the device twin, and BOTH does both. The CamelAzureIoTHubDeliveryMode header replaces this option.
 
 Enum values:
 
@@ -101,7 +102,7 @@ Enum values:
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **protocol** (producer) | 
 
-The protocol used to connect to Azure IoT Hub.
+The protocol of the device client. MQTT\_WS and AMQPS\_WS are MQTT and AMQPS over WebSocket on port 443. The SDK supports device twin operations only over MQTT, MQTT\_WS, AMQPS and AMQPS\_WS.
 
 Enum values:
 
@@ -121,11 +122,11 @@ Enum values:
 
 
  | MQTT | IotHubClientProtocol |
-| **sendTimeout** (producer) | Timeout for telemetry sends and twin reported-property updates. | 10s | Duration |
+| **sendTimeout** (producer) | How long the producer waits for IoT Hub to acknowledge a telemetry message, and for each device twin request: getting the twin, updating its reported properties, and the subscription to desired properties when a device client is created. Opening the device client uses the retry policy of the Azure IoT SDK and is not limited by this timeout. | 10s | Duration |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **deviceClientEvictionInterval** (advanced) | How often the pool is scanned for idle device clients to evict. | 30s | Duration |
-| **deviceClientIdleTimeout** (advanced) | Idle time after which a pooled device client is evicted and closed. | 5m | Duration |
-| **connectionString** (security) | The IoT Hub device connection string. Can be overridden per message via the CamelAzureIoTHubConnectionString header. |  | String |
+| **deviceClientEvictionInterval** (advanced) | How often the component checks the pool for device clients that are unused for longer than deviceClientIdleTimeout, and closes them. A value of 0 or less uses 30 seconds. | 30s | Duration |
+| **deviceClientIdleTimeout** (advanced) | How long a pooled device client can be unused before the component closes it. A client is unused when no producer sends with it. A value of 0 or less uses 5 minutes. | 5m | Duration |
+| **connectionString** (security) | The connection string of the device, with its HostName, DeviceId and SharedAccessKey. The producer opens one device client per hub, device and module of the connection string, and reuses it; an HTTPS endpoint uses a client of its own. The CamelAzureIoTHubConnectionString header replaces this option. |  | String |
 
 ## Endpoint Options
 
@@ -140,16 +141,17 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **deviceId** (producer) | Default device id used when the message does not carry a device id header. |  | String |
+| **deviceId** (producer) | The ID of the device that sends the message. It must match the DeviceId of the connection string. The CamelAzureIoTHubDeviceId header replaces this option. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **contentType** (producer) | Content type applied to telemetry messages. | application/json | String |
+| **contentEncoding** (producer) | Content encoding applied to telemetry messages. Set it to an empty value to send telemetry without a content encoding, for example for a binary body such as Avro or Protobuf. | UTF-8 | String |
+| **contentType** (producer) | The content type of the telemetry message, which IoT Hub message routing needs to query the body. The contentEncoding option sets the content encoding. | application/json | String |
 | **deliveryMode** (producer) | 
-How the message body is delivered: telemetry, device twin reported properties, or both.
+What the producer sends. TELEMETRY sends the body as a device-to-cloud message, TWIN updates the reported properties of the device twin, and BOTH does both. The CamelAzureIoTHubDeliveryMode header replaces this option.
 
 Enum values:
 
@@ -167,7 +169,7 @@ Enum values:
  | TELEMETRY | IoTHubDeliveryMode |
 | **protocol** (producer) | 
 
-The protocol used to connect to Azure IoT Hub.
+The protocol of the device client. MQTT\_WS and AMQPS\_WS are MQTT and AMQPS over WebSocket on port 443. The SDK supports device twin operations only over MQTT, MQTT\_WS, AMQPS and AMQPS\_WS.
 
 Enum values:
 
@@ -187,9 +189,9 @@ Enum values:
 
 
  | MQTT | IotHubClientProtocol |
-| **sendTimeout** (producer) | Timeout for telemetry sends and twin reported-property updates. | 10s | Duration |
+| **sendTimeout** (producer) | How long the producer waits for IoT Hub to acknowledge a telemetry message, and for each device twin request: getting the twin, updating its reported properties, and the subscription to desired properties when a device client is created. Opening the device client uses the retry policy of the Azure IoT SDK and is not limited by this timeout. | 10s | Duration |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **connectionString** (security) | The IoT Hub device connection string. Can be overridden per message via the CamelAzureIoTHubConnectionString header. |  | String |
+| **connectionString** (security) | The connection string of the device, with its HostName, DeviceId and SharedAccessKey. The producer opens one device client per hub, device and module of the connection string, and reuses it; an HTTPS endpoint uses a client of its own. The CamelAzureIoTHubConnectionString header replaces this option. |  | String |
 
 ## Message Headers
 
@@ -198,10 +200,10 @@ The Azure IoT Hub component supports the following message header(s), which is/a
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelAzureIoTHubDeviceId** (producer) Constant: [`DEVICE_ID`](https://javadoc.io/doc/org.apache.camel/camel-azure-iothub/latest/org/apache/camel/component/azure/iothub/IoTHubConstants.html#DEVICE_ID) | The target device id. Overrides the device id configured on the endpoint. |  | String |
-| **CamelAzureIoTHubConnectionString** (producer) Constant: [`CONNECTION_STRING`](https://javadoc.io/doc/org.apache.camel/camel-azure-iothub/latest/org/apache/camel/component/azure/iothub/IoTHubConstants.html#CONNECTION_STRING) | The per-device IoT Hub connection string. Overrides the connection string configured on the endpoint. |  | String |
+| **CamelAzureIoTHubDeviceId** (producer) Constant: [`DEVICE_ID`](https://javadoc.io/doc/org.apache.camel/camel-azure-iothub/latest/org/apache/camel/component/azure/iothub/IoTHubConstants.html#DEVICE_ID) | The ID of the device that sends the message. It replaces the deviceId of the endpoint, unless it is empty. |  | String |
+| **CamelAzureIoTHubConnectionString** (producer) Constant: [`CONNECTION_STRING`](https://javadoc.io/doc/org.apache.camel/camel-azure-iothub/latest/org/apache/camel/component/azure/iothub/IoTHubConstants.html#CONNECTION_STRING) | The connection string of the device. It replaces the connectionString option, unless it is empty. |  | String |
 | **CamelAzureIoTHubDeliveryMode** (producer) Constant: [`DELIVERY_MODE`](https://javadoc.io/doc/org.apache.camel/camel-azure-iothub/latest/org/apache/camel/component/azure/iothub/IoTHubConstants.html#DELIVERY_MODE) | 
-Overrides the configured delivery mode for this message.
+What the producer sends for this message. It replaces the deliveryMode option.
 
 Enum values:
 
@@ -217,7 +219,7 @@ Enum values:
 
 
  |  | IoTHubDeliveryMode |
-| **CamelAzureIoTHubTwinProperties** (producer) Constant: [`TWIN_PROPERTIES`](https://javadoc.io/doc/org.apache.camel/camel-azure-iothub/latest/org/apache/camel/component/azure/iothub/IoTHubConstants.html#TWIN_PROPERTIES) | Device twin reported properties to apply, as a java.util.Map with String keys. Used for TWIN delivery and, in BOTH mode, alongside the telemetry message body. |  | Map |
+| **CamelAzureIoTHubTwinProperties** (producer) Constant: [`TWIN_PROPERTIES`](https://javadoc.io/doc/org.apache.camel/camel-azure-iothub/latest/org/apache/camel/component/azure/iothub/IoTHubConstants.html#TWIN_PROPERTIES) | The reported properties to set on the device twin, as a java.util.Map with String keys. TWIN uses it instead of a Map body, and BOTH requires it. The producer sends only the properties whose value differs from the current reported properties. |  | Map |
 
 ## Usage
 
@@ -229,6 +231,8 @@ The producer sends the message body to Azure IoT Hub. The delivery mode selects 
     
 -   `BOTH` - sends the message body as telemetry and applies twin reported properties from the `CamelAzureIoTHubTwinProperties` header.
     
+
+`TWIN` and `BOTH` update the device twin, which the Azure IoT SDK supports only over `MQTT`, `MQTT_WS`, `AMQPS` and `AMQPS_WS`. With `protocol=HTTPS` only `TELEMETRY` works: a producer with `deliveryMode` `TWIN` or `BOTH` fails to start, and a message whose `CamelAzureIoTHubDeliveryMode` header asks for a twin update fails. An HTTPS endpoint and an MQTT or AMQPS endpoint of the same device each open their own device client.
 
 Any payload decoding (for example Protobuf or CloudEvent to `Map`) must be done by a preceding processor in the route; this component is payload-agnostic.
 

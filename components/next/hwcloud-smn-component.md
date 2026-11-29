@@ -91,27 +91,27 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **smnService** (producer) | **Required** Name of SMN service to invoke. |  | String |
+| **smnService** (producer) | **Required** The SMN service that the producer calls. Only publishMessageService is supported. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **accessKey** (producer) | **Required** Access key for the cloud user. |  | String |
-| **endpoint** (producer) | Fully qualified smn service url. Carries higher precedence than region parameter based client initialization. |  | String |
-| **messageTtl** (producer) | TTL for published message. | 3600 | int |
-| **operation** (producer) | **Required** Name of operation to perform. |  | String |
-| **projectId** (producer) | **Required** Cloud project ID. |  | String |
-| **proxyHost** (producer) | Proxy server ip/hostname. |  | String |
-| **proxyPassword** (producer) | Proxy authentication password. |  | String |
-| **proxyPort** (producer) | Proxy server port. |  | int |
-| **proxyUser** (producer) | Proxy authentication user. |  | String |
-| **region** (producer) | **Required** SMN service region. This is lower precedence than endpoint based configuration. |  | String |
-| **secretKey** (producer) | **Required** Secret key for the cloud user. |  | String |
-| **serviceKeys** (producer) | Configuration object for cloud service authentication. |  | ServiceKeys |
+| **accessKey** (producer) | **Required** The access key ID (AK) of the Huawei Cloud credentials. If not set, the accessKey of the serviceKeys option is used. |  | String |
+| **endpoint** (producer) | The endpoint URL of SMN, for example [https://smn.cn-north-4.myhuaweicloud.com](https://smn.cn-north-4.myhuaweicloud.com). When set, the client uses it instead of the endpoint of the region option. The region option is still needed for the URN of the topic. |  | String |
+| **messageTtl** (producer) | The time to live of the published message in seconds, after which SMN no longer delivers it. SMN accepts at most 86400 (one day). The CamelHwCloudSmnMessageTtl exchange property replaces this option. | 3600 | int |
+| **operation** (producer) | **Required** The operation that the producer performs: publishAsTextMessage or publishAsTemplatedMessage. The CamelHwCloudSmnOperation exchange property replaces this option. |  | String |
+| **projectId** (producer) | **Required** The ID of the Huawei Cloud project of the topic. The producer uses it in the URN of the topic and in the credentials of the requests. |  | String |
+| **proxyHost** (producer) | The host name or IP address of the proxy server. The producer uses a proxy only when this option is set. |  | String |
+| **proxyPassword** (producer) | The password to authenticate with the proxy server. It is used only when the proxyHost and proxyUser options are set. |  | String |
+| **proxyPort** (producer) | The port of the proxy server. It is used only when the proxyHost option is set. |  | int |
+| **proxyUser** (producer) | The user name to authenticate with the proxy server. It is used only when the proxyHost option is set. |  | String |
+| **region** (producer) | **Required** The region ID of SMN, for example cn-north-4. The producer uses it in the URN of the topic, and to find the endpoint of SMN when the endpoint option is not set. |  | String |
+| **secretKey** (producer) | **Required** The secret access key (SK) of the Huawei Cloud credentials. If not set, the secretKey of the serviceKeys option is used. |  | String |
+| **serviceKeys** (producer) | The AK/SK pair as an org.apache.camel.component.huaweicloud.common.models.ServiceKeys. Its accessKey and its secretKey are each used when the option of the same name is not set. |  | ServiceKeys |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **ignoreSslVerification** (security) | Ignore SSL verification. | false | boolean |
+| **ignoreSslVerification** (security) | Whether to skip the verification of the TLS certificate of the server. This makes the connection insecure: use it only for testing. | false | boolean |
 
 ## Message Body
 

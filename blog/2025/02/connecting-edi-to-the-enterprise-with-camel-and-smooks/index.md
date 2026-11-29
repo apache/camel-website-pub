@@ -1,6 +1,6 @@
 # Connecting EDI to the Enterprise with Camel & Smooks
 
-Published 2025-02-19 by in Usecases, Howtos, Tooling
+Published 2025-02-19 by cjmamo in Usecases, Howtos, Tooling
 
 Demonstrating EDI X12 integration with Camel and Smooks
 

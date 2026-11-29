@@ -1,6 +1,6 @@
 # Google Cloud Speech To Text
 
-Transcribe audio to text using Google Cloud Speech-to-Text API
+Transcribe audio to text with the Google Cloud Speech-to-Text API.
 
 ## What’s inside
 

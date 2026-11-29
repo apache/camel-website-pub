@@ -84,9 +84,9 @@ The State Store component supports the following options which are listed below.
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **namespaced** (producer) | Whether to use a store-specific namespace prefix to isolate keys on a shared backend repository. | true | boolean |
+| **namespaced** (producer) | The default of the namespaced option of the endpoints: whether to prefix the keys with the store name in a backend set on the endpoint or found in the registry, so that stores sharing one repository do not see each other’s keys. | true | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **backendFactory** (advanced) | **Autowired** Factory that creates a dedicated backend for each store name. When set, it takes precedence over registry auto-discovery for endpoints without an explicit backend. |  | StateStoreBackendFactory |
+| **backendFactory** (advanced) | **Autowired** Creates a dedicated backend for each store name, for the endpoints that set no backend. It takes precedence over the KeyValueRepository found in the registry, which is used when the factory returns null. The component starts and stops the backends it creates, and does not prefix their keys. |  | StateStoreBackendFactory |
 
 ## Endpoint Options
 
@@ -101,16 +101,16 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **storeName** (producer) | **Required** The name of the state store. |  | String |
+| **storeName** (producer) | **Required** The name of the store. The endpoints with the same store name in one CamelContext share one backend, and the first of them that starts decides which backend it is and whether its keys are namespaced. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **namespaced** (producer) | Whether to use a store-specific namespace prefix to isolate keys on a shared backend repository. | true | boolean |
+| **namespaced** (producer) | Whether to prefix the keys with the store name in a backend set with the backend option or found in the registry, so that stores sharing one repository do not see each other’s keys. When false, keys, size and clear act on all the entries of the repository. An in-memory store and a backend from the backendFactory of the component are never prefixed. | true | boolean |
 | **operation** (producer) | 
-The default operation to perform.
+The operation to perform when the message has no CamelStateStoreOperation header. Without either, the producer fails. All operations except keys, size and clear need the key in the CamelStateStoreKey header.
 
 Enum values:
 
@@ -136,9 +136,9 @@ Enum values:
 
 
  |  | StateStoreOperations |
-| **ttl** (producer) | Time-to-live in milliseconds for entries. 0 means no expiry. | 0 | long |
+| **ttl** (producer) | The time to live in milliseconds of the entries that put and putIfAbsent store. 0 or a negative value means that the entries do not expire. The CamelStateStoreTtl header overrides it per message. | 0 | long |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **backend** (advanced) | The backend to use. If not set, auto-discovers a single KeyValueRepository from the registry, or falls back to an in-memory store. |  | KeyValueRepository |
+| **backend** (advanced) | The KeyValueRepository that holds the entries. If not set, the backendFactory of the component creates one for the store name; without a factory, or when it returns null, the single KeyValueRepository in the registry is used, and with none or several of them, a new in-memory store. |  | KeyValueRepository |
 
 ## Message Headers
 
@@ -148,7 +148,7 @@ The State Store component supports the following message header(s), which is/are
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **CamelStateStoreOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-state-store/latest/org/apache/camel/component/statestore/StateStoreConstants.html#OPERATION) | 
-The operation to perform.
+The operation to perform, which overrides the operation option. A String value is matched to the operation name ignoring case.
 
 Enum values:
 
@@ -174,8 +174,8 @@ Enum values:
 
 
  |  | StateStoreOperations |
-| **CamelStateStoreKey** (producer) Constant: [`KEY`](https://javadoc.io/doc/org.apache.camel/camel-state-store/latest/org/apache/camel/component/statestore/StateStoreConstants.html#KEY) | The key to use for the operation. |  | String |
-| **CamelStateStoreTtl** (producer) Constant: [`TTL`](https://javadoc.io/doc/org.apache.camel/camel-state-store/latest/org/apache/camel/component/statestore/StateStoreConstants.html#TTL) | Per-message TTL override in milliseconds. Takes precedence over the endpoint ttl option. |  | Long |
+| **CamelStateStoreKey** (producer) Constant: [`KEY`](https://javadoc.io/doc/org.apache.camel/camel-state-store/latest/org/apache/camel/component/statestore/StateStoreConstants.html#KEY) | The key of the entry. Required by put, putIfAbsent, get, delete and contains; keys, size and clear do not use it. |  | String |
+| **CamelStateStoreTtl** (producer) Constant: [`TTL`](https://javadoc.io/doc/org.apache.camel/camel-state-store/latest/org/apache/camel/component/statestore/StateStoreConstants.html#TTL) | The time to live in milliseconds of the entry that put or putIfAbsent stores, which overrides the ttl option. 0 or a negative value means that the entry does not expire. |  | Long |
 
 ## Message Body
 

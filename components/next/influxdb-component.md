@@ -82,7 +82,7 @@ The InfluxDB component supports the following options which are listed below.
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **influxDB** (producer) | **Autowired** The shared Influx DB to use for all endpoints. |  | InfluxDB |
+| **influxDB** (producer) | **Autowired** The org.influxdb.InfluxDB client that all endpoints of the component use. When it is set or autowired, the endpoints do not look up the bean named in their URI path. |  | InfluxDB |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
 
@@ -99,19 +99,19 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **connectionBean** (producer) | **Required** Connection to the influx database, of class InfluxDB.class. |  | String |
+| **connectionBean** (producer) | **Required** The name of the org.influxdb.InfluxDB client bean in the registry that the endpoint uses. The bean is not looked up when the influxDB component option is set or autowired: that client is used instead. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **autoCreateDatabase** (producer) | Define if we want to auto create the database if it’s not present. | false | boolean |
-| **batch** (producer) | Define if this operation is a batch operation or not. | false | boolean |
-| **checkDatabaseExistence** (producer) | Define if we want to check the database existence while starting the endpoint. | false | boolean |
-| **databaseName** (producer) | The name of the database where the time series will be stored. |  | String |
+| **autoCreateDatabase** (producer) | Whether to create the database of the databaseName option when the endpoint starts and the database does not exist. It is used only when checkDatabaseExistence is true. | false | boolean |
+| **batch** (producer) | Whether the insert operation writes an org.influxdb.dto.BatchPoints body in one request, instead of a single org.influxdb.dto.Point. The database and the retention policy of the BatchPoints are used, not the databaseName and retentionPolicy options or their headers. | false | boolean |
+| **checkDatabaseExistence** (producer) | Whether to run SHOW DATABASES when the endpoint starts, to check that the database of the databaseName option exists. It has an effect only together with autoCreateDatabase: on its own a missing database is neither reported nor created. | false | boolean |
+| **databaseName** (producer) | The name of the database that the producer writes points to and runs queries on. The camelInfluxDB.databaseName header replaces this option. If neither is set, the database set on the InfluxDB client is used. A BatchPoints body carries its own database. |  | String |
 | **operation** (producer) | 
-Define if this operation is an insert, a query or a ping. The value is not case-sensitive.
+The operation that the producer performs: insert writes the body to InfluxDB, query runs the query and gives its QueryResult as the body, and ping gives the Pong of the server as the body. The value is not case-sensitive, and another value fails the start of the endpoint.
 
 Enum values:
 
@@ -127,8 +127,8 @@ Enum values:
 
 
  | insert | String |
-| **query** (producer) | Define the query in case of operation query. |  | String |
-| **retentionPolicy** (producer) | The string that defines the retention policy to the data created by the endpoint. | default | String |
+| **query** (producer) | The InfluxQL query that the query operation runs. The camelInfluxDB.query header replaces this option, and the query operation fails if neither is set. |  | String |
+| **retentionPolicy** (producer) | The name of the retention policy that the producer writes a single point to. InfluxDB takes the value as the name of a policy of the database, so the default works only on a database with a policy named default (InfluxDB 1.0 and later name the policy they create autogen). The camelInfluxDB.RetentionPolicy header replaces this option. A BatchPoints body carries its own retention policy. | default | String |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 
 ## Message Headers
@@ -138,9 +138,9 @@ The InfluxDB component supports the following message header(s), which is/are li
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **camelInfluxDB.RetentionPolicy** (producer) Constant: [`RETENTION_POLICY_HEADER`](https://javadoc.io/doc/org.apache.camel/camel-influxdb/latest/org/apache/camel/component/influxdb/InfluxDbConstants.html#RETENTION_POLICY_HEADER) | The string that defines the retention policy to the data created by the endpoint. |  | String |
-| **camelInfluxDB.databaseName** (producer) Constant: [`DBNAME_HEADER`](https://javadoc.io/doc/org.apache.camel/camel-influxdb/latest/org/apache/camel/component/influxdb/InfluxDbConstants.html#DBNAME_HEADER) | The name of the database where the time series will be stored. |  | String |
-| **camelInfluxDB.query** (producer) Constant: [`INFLUXDB_QUERY`](https://javadoc.io/doc/org.apache.camel/camel-influxdb/latest/org/apache/camel/component/influxdb/InfluxDbConstants.html#INFLUXDB_QUERY) | Define the query in case of operation query. |  | String |
+| **camelInfluxDB.RetentionPolicy** (producer) Constant: [`RETENTION_POLICY_HEADER`](https://javadoc.io/doc/org.apache.camel/camel-influxdb/latest/org/apache/camel/component/influxdb/InfluxDbConstants.html#RETENTION_POLICY_HEADER) | The name of the retention policy to write a single point to. It replaces the retentionPolicy option; an empty value is ignored. It is not used for a BatchPoints body. |  | String |
+| **camelInfluxDB.databaseName** (producer) Constant: [`DBNAME_HEADER`](https://javadoc.io/doc/org.apache.camel/camel-influxdb/latest/org/apache/camel/component/influxdb/InfluxDbConstants.html#DBNAME_HEADER) | The name of the database to write a single point to or to run the query on. It replaces the databaseName option; an empty value is ignored. It is not used for a BatchPoints body. |  | String |
+| **camelInfluxDB.query** (producer) Constant: [`INFLUXDB_QUERY`](https://javadoc.io/doc/org.apache.camel/camel-influxdb/latest/org/apache/camel/component/influxdb/InfluxDbConstants.html#INFLUXDB_QUERY) | The InfluxQL query that the query operation runs. It replaces the query option; an empty value is ignored. |  | String |
 
 ## Message Body
 

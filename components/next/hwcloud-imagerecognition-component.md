@@ -91,30 +91,30 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **operation** (producer) | **Required** Name of Image Recognition operation to perform, including celebrityRecognition and tagRecognition. |  | String |
+| **operation** (producer) | **Required** The operation that the producer performs: celebrityRecognition to recognize the celebrities in the image, or tagRecognition to return tags for the objects, scenes and concepts in the image. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **accessKey** (producer) | **Required** Access key for the cloud user. |  | String |
-| **endpoint** (producer) | Fully qualified Image Recognition service url. Carries higher precedence than region based configuration. |  | String |
-| **imageContent** (producer) | Indicates the Base64 character string converted from the image. The size cannot exceed 10 MB. The image resolution of the narrow sides must be greater than 15 pixels, and that of the wide sides cannot exceed 4096 pixels.The supported image formats include JPG, PNG, and BMP. Configure either this parameter or imageUrl, and this one carries higher precedence than imageUrl. |  | String |
-| **imageUrl** (producer) | Indicates the URL of an image. The options are as follows: HTTP/HTTPS URLs on the public network OBS URLs. To use OBS data, authorization is required, including service authorization, temporary authorization, and anonymous public authorization. For details, see Configuring the Access Permission of OBS. Configure either this parameter or imageContent, and this one carries lower precedence than imageContent. |  | String |
-| **projectId** (producer) | **Required** Cloud project ID. |  | String |
-| **proxyHost** (producer) | Proxy server ip/hostname. |  | String |
-| **proxyPassword** (producer) | Proxy authentication password. |  | String |
-| **proxyPort** (producer) | Proxy server port. |  | int |
-| **proxyUser** (producer) | Proxy authentication user. |  | String |
-| **region** (producer) | **Required** Image Recognition service region. Currently only cn-north-1 and cn-north-4 are supported. This is lower precedence than endpoint based configuration. |  | String |
-| **secretKey** (producer) | **Required** Secret key for the cloud user. |  | String |
-| **serviceKeys** (producer) | Configuration object for cloud service authentication. |  | ServiceKeys |
-| **tagLanguage** (producer) | Indicates the language of the returned tags when the operation is tagRecognition, including zh and en. | zh | String |
-| **tagLimit** (producer) | Indicates the maximum number of the returned tags when the operation is tagRecognition. | 50 | int |
-| **threshold** (producer) | Indicates the threshold of confidence. When the operation is tagRecognition, this parameter ranges from 0 to 100. Tags whose confidence score is lower than the threshold will not be returned. The default value is 60. When the operation is celebrityRecognition, this parameter ranges from 0 to 1. Labels whose confidence score is lower than the threshold will not be returned. The default value is 0.48. |  | float |
+| **accessKey** (producer) | **Required** The access key ID (AK) of the Huawei Cloud account, which signs the requests to Image Recognition. If not set, the accessKey of the serviceKeys option is used. |  | String |
+| **endpoint** (producer) | The URL of Image Recognition, for example [https://image.cn-north-4.myhuaweicloud.com](https://image.cn-north-4.myhuaweicloud.com). If set, the region option is not used. |  | String |
+| **imageContent** (producer) | The image as a Base64 string, in JPG, PNG or BMP format and at most 10 MB. The CamelHwCloudImageContent exchange property replaces this option. Set this option or imageUrl; if both are set, the producer sends both to Image Recognition. |  | String |
+| **imageUrl** (producer) | The URL of the image: a public HTTP or HTTPS URL, or the URL of an object in Object Storage Service (OBS) that Image Recognition is authorized to read. The CamelHwCloudImageUrl exchange property replaces this option. Set this option or imageContent; if both are set, the producer sends both to Image Recognition. |  | String |
+| **projectId** (producer) | **Required** The ID of the Huawei Cloud project that the requests to Image Recognition are made in. |  | String |
+| **proxyHost** (producer) | The host name or IP address of the proxy server for the requests to Image Recognition. If not set, no proxy is used. |  | String |
+| **proxyPassword** (producer) | The password for the authentication with the proxy server. It is used only when the proxyHost and proxyUser options are set. |  | String |
+| **proxyPort** (producer) | The port of the proxy server. It is used only when the proxyHost option is set. |  | int |
+| **proxyUser** (producer) | The user name for the authentication with the proxy server. It is used only when the proxyHost option is set. |  | String |
+| **region** (producer) | **Required** The region ID of Image Recognition, for example cn-north-4. If the endpoint option is not set, the producer looks up the endpoint of this region in the Huawei Cloud SDK, and fails for a region that the SDK does not know. |  | String |
+| **secretKey** (producer) | **Required** The secret access key (SK) of the Huawei Cloud account, which signs the requests to Image Recognition. If not set, the secretKey of the serviceKeys option is used. |  | String |
+| **serviceKeys** (producer) | The access key and secret key as an org.apache.camel.component.huaweicloud.common.models.ServiceKeys. Its accessKey and its secretKey are each used when the option of the same name is not set. |  | ServiceKeys |
+| **tagLanguage** (producer) | The language of the tags that tagRecognition returns: zh for Chinese or en for English. The CamelHwCloudImageTagLanguage exchange property replaces this option. The producer rejects any other value. | zh | String |
+| **tagLimit** (producer) | The maximum number of tags that tagRecognition returns. The CamelHwCloudImageTagLimit exchange property replaces this option. | 50 | int |
+| **threshold** (producer) | The minimum confidence score of a returned result: from 0 to 100 for tagRecognition (60 if not set), and from 0 to 1 for celebrityRecognition (0.48 if not set). The CamelHwCloudImageThreshold exchange property replaces this option. The producer rejects a value outside the range of the operation. |  | float |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **ignoreSslVerification** (security) | Ignore SSL verification. | false | boolean |
+| **ignoreSslVerification** (security) | Whether to skip the verification of the TLS certificate of Image Recognition. This is unsafe, and meant for testing only. | false | boolean |
 
 ## Message Body
 

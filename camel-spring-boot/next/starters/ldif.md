@@ -1,6 +1,6 @@
 # LDIF
 
-Perform updates on an LDAP server from an LDIF body content.
+Apply the changes of an LDIF message body to an LDAP server.
 
 ## What’s inside
 

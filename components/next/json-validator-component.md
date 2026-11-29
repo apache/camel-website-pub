@@ -75,11 +75,11 @@ The JSON Schema Validator component supports the following options which are lis
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **contentCache** (producer) | Sets whether to use resource content cache or not. | true | boolean |
+| **contentCache** (producer) | The contentCache value that the component sets on each endpoint that it creates. The endpoint loads the schema on the first message and keeps it, whatever this value is. The JMX operation clearContentCache makes the endpoint load the schema again on the next message. | true | boolean |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **useDefaultObjectMapper** (producer) | Whether to lookup and use the default Jackson 3 (tools.jackson) ObjectMapper from the registry. | true | boolean |
+| **useDefaultObjectMapper** (producer) | Whether the endpoints use the Jackson 3 (tools.jackson) ObjectMapper of the registry to parse the JSON to validate, when the registry holds exactly one. The objectMapper option takes precedence. If no mapper is found, the endpoint creates one with the Jackson 2 defaults. | true | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **objectMapper** (advanced) | Lookup and use the existing Jackson 3 (tools.jackson) ObjectMapper with the given id. |  | String |
+| **objectMapper** (advanced) | The id of a Jackson 3 (tools.jackson) ObjectMapper in the registry that the endpoints use to parse the JSON to validate. Takes precedence over useDefaultObjectMapper. Creating an endpoint fails when the registry has no ObjectMapper with this id. |  | String |
 
 ## Endpoint Options
 
@@ -103,15 +103,15 @@ With the following _path_ and _query_ parameters:
 | --- | --- | --- | --- |
 | **allowContextMapAll** (producer) | Sets whether the context map should allow access to all details. By default only the message body and headers can be accessed. This option can be enabled for full access to the current Exchange and CamelContext. Doing so impose a potential security risk as this opens access to the full power of CamelContext API. | false | boolean |
 | **contentCache** (producer) | Sets whether to use resource content cache or not. | true | boolean |
-| **failOnNullBody** (producer) | Whether to fail if no body exists. | true | boolean |
-| **failOnNullHeader** (producer) | Whether to fail if no header exists when validating against a header. | true | boolean |
-| **headerName** (producer) | To validate against a header instead of the message body. |  | String |
+| **failOnNullBody** (producer) | Whether to fail with a NoJsonBodyValidationException when the message has no body. If false, a message without a body is not validated and continues unchanged. Not used with headerName, where failOnNullHeader applies instead. | true | boolean |
+| **failOnNullHeader** (producer) | Whether to fail with a NoJsonHeaderValidationException when the header of the headerName option is missing or null. If false, the message is then not validated and continues unchanged. Only used with headerName. | true | boolean |
+| **headerName** (producer) | The name of the header that holds the JSON to validate, in place of the message body. If not set, the message body is validated. |  | String |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **disabledDeserializationFeatures** (advanced) | Comma-separated list of Jackson DeserializationFeature enum values which will be disabled for parsing exchange body. |  | String |
-| **enabledDeserializationFeatures** (advanced) | Comma-separated list of Jackson DeserializationFeature enum values which will be enabled for parsing exchange body. |  | String |
-| **errorHandler** (advanced) | To use a custom ValidatorErrorHandler. The default error handler captures the errors and throws an exception. |  | JsonValidatorErrorHandler |
-| **objectMapper** (advanced) | The Jackson 3 (tools.jackson) object mapper used to parse the JSON. |  | ObjectMapper |
-| **uriSchemaLoader** (advanced) | To use a custom schema loader allowing for adding custom format validation. The default implementation will create a schema loader that tries to determine the schema version from the $schema property of the specified schema. |  | JsonUriSchemaLoader |
+| **disabledDeserializationFeatures** (advanced) | Comma-separated list of Jackson 3 DeserializationFeature names to disable on a copy of the ObjectMapper that parses the JSON to validate. An unknown name fails the start of the endpoint. The schema itself is parsed with a separate mapper. |  | String |
+| **enabledDeserializationFeatures** (advanced) | Comma-separated list of Jackson 3 DeserializationFeature names, such as FAIL\_ON\_TRAILING\_TOKENS, to enable on a copy of the ObjectMapper that parses the JSON to validate. An unknown name fails the start of the endpoint. The schema itself is parsed with a separate mapper. |  | String |
+| **errorHandler** (advanced) | A custom JsonValidatorErrorHandler that receives the schema validation errors, or the exception when the JSON cannot be read or parsed. The default handler throws a JsonValidationException. A handler that does not throw lets the message continue. |  | JsonValidatorErrorHandler |
+| **objectMapper** (advanced) | The Jackson 3 (tools.jackson) ObjectMapper that parses the JSON to validate. If not set, the objectMapper and useDefaultObjectMapper options of the component decide, and otherwise the endpoint creates a mapper with the Jackson 2 defaults. |  | ObjectMapper |
+| **uriSchemaLoader** (advanced) | A custom JsonUriSchemaLoader that creates the schema from the resourceUri, for example to add custom formats or keywords. The default loader takes the JSON Schema version from the $schema property of the schema, and uses draft 2019-09 when $schema is missing or unknown. |  | JsonUriSchemaLoader |
 
 ## Message Body
 

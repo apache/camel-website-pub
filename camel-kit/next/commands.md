@@ -4,7 +4,7 @@ Camel Kit has two command surfaces: the CLI, run in a terminal, and the skills, 
 
 ## CLI commands
 
-Development builds use Aesh for one-shot execution. Use `-h`/`--help` on the root, `init`, `doctor`, `hook` or `ship`, and the `help` subcommand for `doc`, `graph` and `plan`. Use `-V`/`--version` at the CLI root for the Kit version. See [development host compatibility](getting-started.html#cli-host). `init -p one=1 two=2` accepts several property values; Ship’s `-p` consumes one value per occurrence. Commas in property values are preserved.
+Development builds use Aesh for one-shot execution. Use `-h`/`--help` on the root, `init`, `doctor`, `target`, `hook` or `ship`, and the `help` subcommand for `doc`, `graph` and `plan`. Use `-V`/`--version` at the CLI root for the Kit version. See [development host compatibility](getting-started.html#cli-host). `init -p one=1 two=2` accepts several property values; Ship’s `-p` consumes one value per occurrence. Commas in property values are preserved.
 
 Argument files are supported by standalone commands except direct `camel-kit ship` invocations, where `@` values are literal. The Camel plugin host expands argument files before loading Kit: use `@@literal` to pass `@literal`, or an attached value such as `--text=@literal`. Shell quoting alone does not disable argument-file expansion. This is a plugin syntax change in the development version; see [Ship literal context](ship.html#literal-context).
 
@@ -37,11 +37,20 @@ If a symbolic link lies on the path from the workspace to the skills directory, 
 
 When a distribution drops a skill, guide or command stub, `init --force` removes a copy matching its ledger record or a known pre-ledger release for that assistant. Local edits stay in place. Compare the `.proposed` copy under `.camel-kit/conflicts/catalog/` or accept the generated version with `--force --replace <path>`. For example, `--replace .claude/skills` accepts the selected Claude skills and guides. Git line-ending conversion is recognized for text resources. A retired entry point can remain discoverable until you move or remove it manually. See [reinitializing existing projects](getting-started.html#existing-project).
 
-Configuration is read in three layers, the later overriding the earlier: the built-in `distribution.properties`, the user file given with `-c` or at its default path, and the `-p` flags. Any distribution property can be overridden; the common ones are `camel.main.version`, `camel.springboot.version`, `springboot.bom.version`, `camel.quarkus.version`, `quarkus.platform.version`, `camel.mcp.version`, `knowledge.mcp.group-id`, `knowledge.mcp.version`, `citrus.version` and `citrus.mcp.version`. The selected runtime and versions are persisted in `.camel-kit/config.properties`.
+Configuration is read in three layers, the later overriding the earlier: the built-in `distribution.properties`, the user file given with `-c` or at its default path, and the `-p` flags. Any distribution property can be overridden; the common ones are `camel.main.version`, `camel.springboot.version`, `springboot.bom.version`, `camel.quarkus.version`, `quarkus.platform.version`, `maven.dependency.plugin.version`, `camel.mcp.version`, `knowledge.mcp.group-id`, `knowledge.mcp.version`, `citrus.version` and `citrus.mcp.version`. The selected runtime and versions are persisted in `.camel-kit/config.properties`.
 
 The default Knowledge runner is the published 0.0.2 artifact under `io.github.luigidemasi`. To use a migrated source build, override both `knowledge.mcp.group-id=org.apache.camel` and `knowledge.mcp.version=0.0.3-SNAPSHOT`. Changing the group alone would request an artifact that was never published.
 
 `init` checks Java, JBang, Camel JBang and the Camel test plugin and reports missing tools as warnings; it never fails on them. On terminals with a native image protocol it shows a split-screen progress view, falling back to coloured text elsewhere.
+
+### target
+
+Print the active runtime profile as JSON. Add `--migration` for the destination saved by [the migration workflow](migration.html#target-profile). Incomplete selections or evidence return exit code 1. Incompatible options return usage error 2.
+
+camel-kit target \[--project-dir <path>\] \[--migration\] \[--pom-template\]
+camel-kit target \[--project-dir <path>\] \[--migration\] \[--check-effective-pom <xml> \[--dependency-tree <json>\]\] \[--check-catalog <json>\]
+
+`--pom-template` prints a runtime-specific Maven template ready for the four project identity fields. `--check-effective-pom` reads a leaf module’s `help:effective-pom` XML and checks the managed core, framework, starter or extension versions and the build plugin. For an existing application, add a JSON `--dependency-tree` from the same module to check its resolved transitive Camel core. See [recovering a BOM-only project’s versions](existing-project.html#resolved-maven-core). The two checks can run together. Evidence files must be inside the workspace. `--check-catalog` reads a JSON evidence file. It contains the captured profile under `profile` and the two MCP calls under `list` and `maven`. Each call contains its tool `name`, actual `arguments` and original `result`. A successful check prints the profile. Stale or mismatched evidence exits 1 with [an incomplete catalog diagnostic](mcp.html#binding).
 
 ### doctor
 
@@ -70,10 +79,13 @@ Manages the provenance and staleness of pipeline artifacts through YAML front ma
 
 camel-kit doc init --by <skill> \[--from <source>\] <file>
 camel-kit doc check <file> \[--project <root>\]
+camel-kit doc publish-validation --project <root> --input <draft> \[--pipeline <id>\]
 camel-kit doc snapshot --project <root> --source <path> \[--source <path> ...\]
 camel-kit doc record <file> --project <root> --snapshot <json> --evidence <report> --result <complete|partial|failed>
 camel-kit doc stale --reason "..." \[--cascade\] <file>
 camel-kit doc unstale <file>
+
+`doc publish-validation` moves a nonempty `docs/validation-report-draft-<name>.md` to the report path it prints. A project report gets a numeric suffix when the minute’s filename is taken. Only `--pipeline` selects an existing pipeline directory. See [camel-validate](camel-validate.md).
 
 With `--project`, `doc check` also checks the source-bound review receipt and reports `unchanged`, `stale` or `unverified`, with `reconciliation.changedPaths` identifying changed inputs. Without it, the legacy behavior below is preserved. `snapshot` captures review inputs; `record` binds a review result to unchanged sources, document and evidence without editing the document. They do not perform semantic review. See [the lifecycle and worked example](documentation.md) for scope, limits and status semantics.
 
@@ -147,9 +159,11 @@ camel-kit ship --submit RUN\_ID --result PATH \[--json\]
 | `/camel-migrate` | Migration discovery, analysis, design and runbook; `--direct` implements concrete deliverables directly (development snapshot only) | [Migration workflow](migration.md) |
 | `/camel-plan` | Implementation plan from the approved design; `/camel-plan <pipeline-id>` runs standalone | [camel-plan](camel-plan.md) |
 | `/camel-execute` | Wave-based implementation with adversarial, spec and quality reviews and one runtime verification pass; `/camel-execute <pipeline-id>` runs standalone | [camel-execute](camel-execute.md) |
-| `/camel-validate` | Static quality report of the generated routes; with a pipeline ID, the active pipeline, or the whole project | [camel-validate](camel-validate.md) |
+| `/camel-validate` | Check the selected project, or the pipeline explicitly named by you or Execute | [camel-validate](camel-validate.md) |
 | `/camel-ship` | Forwards its options once to `camel-kit ship` (Technology Preview) | [Ship workflow (Technology Preview)](ship.md) |
 | `/camel-knowledge` | Apache Camel documentation questions through the Knowledge MCP server | [Knowledge MCP](knowledge.html#skill) |
+| `/camel-citrus` | Author or run Citrus tests for selected routes | [Direct tasks](skills.html#developer-tasks) |
+| `/camel-prototype [continue]` | Create a runnable sample or take a saved sample into design | [Direct tasks](skills.html#developer-tasks) |
 | `/camel-debug` | Diagnosis and repair of a broken route outside a pipeline | [camel-debug](camel-debug.md) |
 
 In a chained run started with `/camel-start`, or with `/camel-brainstorm` or `/camel-migrate` without a pipeline ID, the stages hand off to each other after the single design approval. A stage invoked with a pipeline ID reads its input from disk, writes its artifact and stops. The internal skills (`camel-design`, `camel-implement`, `camel-test`, `camel-verify`) have no command; see [Internal skills](pipeline.html#internal-skills).
@@ -169,5 +183,6 @@ camel-kit ship --document requirements.md        # Technology Preview
 # In the agent
 /camel-start                                     # route the request
 /camel-brainstorm   /camel-migrate               # design stage
-/camel-plan         /camel-execute   /camel-validate
+/camel-plan         /camel-execute   /camel-validate <PIPELINE\_ID>
 /camel-knowledge    /camel-debug     /camel-ship
+/camel-citrus       /camel-prototype

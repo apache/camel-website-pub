@@ -89,25 +89,25 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **operation** (producer) | **Required** Operation to be performed. |  | String |
+| **operation** (producer) | **Required** The operation that the producer performs: listUsers, getUser, updateUser, listGroups, getGroupUsers or updateGroup. The CamelHwCloudIamOperation exchange property replaces this option. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **accessKey** (producer) | **Required** Access key for the cloud user. |  | String |
-| **groupId** (producer) | Group ID to perform operation with. |  | String |
-| **proxyHost** (producer) | Proxy server ip/hostname. |  | String |
-| **proxyPassword** (producer) | Proxy authentication password. |  | String |
-| **proxyPort** (producer) | Proxy server port. |  | int |
-| **proxyUser** (producer) | Proxy authentication user. |  | String |
-| **region** (producer) | **Required** IAM service region. |  | String |
-| **secretKey** (producer) | **Required** Secret key for the cloud user. |  | String |
-| **serviceKeys** (producer) | Configuration object for cloud service authentication. |  | ServiceKeys |
-| **userId** (producer) | User ID to perform operation with. |  | String |
+| **accessKey** (producer) | **Required** The access key ID (AK) of the Huawei Cloud credentials. Not used when the serviceKeys option is set. |  | String |
+| **groupId** (producer) | The ID of the user group for getGroupUsers and updateGroup, which fail without it. The CamelHwCloudIamGroupId exchange property replaces this option. |  | String |
+| **proxyHost** (producer) | The host name or IP address of the proxy server. The producer uses a proxy only when this option and the proxyPort option are set. |  | String |
+| **proxyPassword** (producer) | The password to authenticate with the proxy server. It is used only when the proxyHost, proxyPort and proxyUser options are set. |  | String |
+| **proxyPort** (producer) | The port of the proxy server. The producer uses a proxy only when this option is above 0 and the proxyHost option is set. |  | int |
+| **proxyUser** (producer) | The user name to authenticate with the proxy server. It is used only when the proxyHost and proxyPort options are set. |  | String |
+| **region** (producer) | **Required** The region ID of IAM, for example cn-north-4. The producer uses it to find the endpoint of IAM, and fails to start the client when the Huawei Cloud SDK does not know the region for IAM. |  | String |
+| **secretKey** (producer) | **Required** The secret access key (SK) of the Huawei Cloud credentials. Not used when the serviceKeys option is set. |  | String |
+| **serviceKeys** (producer) | The AK/SK pair as an org.apache.camel.component.huaweicloud.common.models.ServiceKeys. When set, its accessKey and its secretKey replace the accessKey and secretKey options. |  | ServiceKeys |
+| **userId** (producer) | The ID of the IAM user for getUser and updateUser, which fail without it. The CamelHwCloudIamUserId exchange property replaces this option. |  | String |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **ignoreSslVerification** (security) | Ignore SSL verification. | false | boolean |
+| **ignoreSslVerification** (security) | Whether to skip the verification of the TLS certificate of the server. This makes the connection insecure: use it only for testing. | false | boolean |
 
 ## Message Body
 

@@ -143,7 +143,7 @@ Enum values:
 | **source** (producer) | Source to use, instead of message body. You can prefix with variable:, header:, or property: to specify kind of source. Otherwise, the source is assumed to be a variable. Use empty or null to use default source, which is the message body. |  | String |
 | **transformDirection** (producer) | 
 
-**Required** Transform direction. Either XML2JSON or JSON2XML.
+**Required** The direction of the transformation. JSON2XML parses the JSON body into XML elements named object, with the JSON key in the xj:name attribute and the JSON type in the xj:type attribute, and returns the XML that the stylesheet writes. XML2JSON reads an XML body and writes the output of the stylesheet as JSON, using the xj:name and xj:type attributes as hints; output=DOM is not supported in this direction.
 
 Enum values:
 
@@ -180,7 +180,7 @@ The XJ component supports the following message header(s), which is/are listed b
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelXsltFileName** (producer) Constant: [`XSLT_FILE_NAME`](https://javadoc.io/doc/org.apache.camel/camel-xj/latest/org/apache/camel/component/xj/XJConstants.html#XSLT_FILE_NAME) | The XSLT file name. |  | String |
+| **CamelXsltFileName** (producer) Constant: [`XSLT_FILE_NAME`](https://javadoc.io/doc/org.apache.camel/camel-xj/latest/org/apache/camel/component/xj/XJConstants.html#XSLT_FILE_NAME) | The path of the file that the producer writes the result to when output=file. It is required with output=file, and the message body becomes this java.io.File. The deleteOutputFile option reads it too, to delete the file when the exchange is done. |  | String |
 | **CamelXsltResourceUri** (producer) Constant: [`XSLT_RESOURCE_URI`](https://javadoc.io/doc/org.apache.camel/camel-xj/latest/org/apache/camel/component/xslt/XsltConstants.html#XSLT_RESOURCE_URI) | A URI for the template resource to load and use instead of the endpoint configured. |  | String |
 | **CamelXsltStylesheet** (producer) Constant: [`XSLT_STYLESHEET`](https://javadoc.io/doc/org.apache.camel/camel-xj/latest/org/apache/camel/component/xslt/XsltConstants.html#XSLT_STYLESHEET) | The template to use instead of the endpoint configured. |  | String |
 

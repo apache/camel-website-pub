@@ -25,6 +25,22 @@ With `jailStartingDirectory=true` (the default), a producer now refuses a file n
 
 A recursive consumer with `stepwise=true` (the default) changes into each sub directory by its name, and back to its parent afterwards. It now skips a directory from the listing of the server whose name is blank, `.` or `..`, or has a `/` or a `\` (other than a trailing `/`), and logs it at DEBUG level, as such a name would leave the poll in another directory than the one it lists. With `handleDirectoryParserAbsoluteResult=true` (ftp and ftps), the last name of the path that the server lists is checked. A backslash is a valid character in the name of a directory on a server on Linux: to poll such a directory, set `stepwise=false`.
 
+### camel-fop - the CamelFop.Render and CamelFop.Encrypt headers are applied as given
+
+The `fop` producer now applies only the `CamelFop.Render.` **and `CamelFop.Encrypt.`** headers that the [FOP](../components/4.22.x/fop-component.md) component page lists, and uses their values as given, converted to the type of the option. Before, these headers were bound onto the FOP user agent and the PDF encryption parameters like endpoint options, so a value with `{{` `}}` or a value that starts with `#` was resolved as a property placeholder or a bean reference, and any property of these objects could be set. A route that needs a property placeholder or a bean in such a header resolves it before the `fop` endpoint, for example with the Simple language. Other names are ignored, and a WARN is logged. Set other FOP user agent settings in the FOP configuration file (`userConfigURL`) or on a custom `FopFactory`.
+
+### camel-ibm-watsonx-data - the OAuth token of oauthProfile is sent as a Bearer token
+
+With `oauthProfile`, the endpoint used to obtain an access token once at startup and use it as `apiKey`, so the token was posted to IBM Cloud IAM as if it were an IBM Cloud API key, which IAM rejects. The token is now sent to watsonx.data as a `Bearer` token, and asked from `camel-oauth` again for every request, so it is renewed when it expires; the endpoint fails to start when the profile gives no token. The identity provider must therefore issue tokens that watsonx.data accepts. `apiKey` is no longer marked as required in the catalog, as `oauthProfile` can take its place; an endpoint with neither still fails to start.
+
+### camel-azure-eventgrid, camel-azure-servicebus, camel-azure-eventhubs - a DefaultAzureCredential set as tokenCredential is used
+
+With `credentialType` `AZURE_IDENTITY`, which these components also choose when the `tokenCredential` option is a `DefaultAzureCredential`, the clients now authenticate with the configured `tokenCredential` instance. Before, they built a new `DefaultAzureCredential` with the default settings, so a credential built with `managedIdentityClientId(…​)`, `tenantId(…​)` or other settings was not used. Without `tokenCredential`, `AZURE_IDENTITY` still builds a new `DefaultAzureCredential`. In camel-azure-eventgrid, an explicit `credentialType` `TOKEN_CREDENTIAL` or `AZURE_IDENTITY` is no longer replaced when `tokenCredential` is set.
+
+### Weighted Load Balancer EIP
+
+The distribution ratios of the weighted load balancer are now validated when the route starts. A negative ratio, ratios that are all `0`, or ratios whose sum is greater than `2147483647` now fail the route at startup with an `IllegalArgumentException`. Previously such a route started, but sending to it could hang the caller, spin a CPU, or send every message to the same endpoint.
+
 ## Upgrading from 4.22.2 to 4.22.3
 
 ### Undertow servlet implementation

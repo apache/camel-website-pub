@@ -91,7 +91,7 @@ git checkout camel-4.22.3
 
 Here is a list of all the issues that have been resolved for this release
 
-### Bug (113)
+### Bug (112)
 
 [CAMEL-27449](https://issues.apache.org/jira/browse/CAMEL-27449)
 
@@ -272,10 +272,6 @@ camel-google-calendar - follow all pages in stream polling
 [CAMEL-26550](https://issues.apache.org/jira/browse/CAMEL-26550)
 
 camel-grpc - with consumerStrategy=PROPAGATION and routeControlledStreamObserver=true the route cannot control the reply
-
-[CAMEL-26545](https://issues.apache.org/jira/browse/CAMEL-26545)
-
-the post-quantum named group auto-configuration races on a shared SSLContextParameters and only looks for X25519MLKEM768
 
 [CAMEL-26533](https://issues.apache.org/jira/browse/CAMEL-26533)
 

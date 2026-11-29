@@ -69,11 +69,11 @@ The Scheduler component supports the following options which are listed below.
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **includeMetadata** (consumer) | Whether to include metadata in the exchange such as fired time, timer name, timer count etc. | false | boolean |
+| **includeMetadata** (consumer) | Whether the consumers add the time when the scheduler fired to each message, as the CamelTimerName and CamelTimerFiredTime exchange properties and the CamelMessageTimestamp header. The default for the includeMetadata option of each endpoint that the component creates. | false | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
 | **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
 | **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
-| **poolSize** (scheduler) | Number of core threads in the thread pool used by the scheduling thread pool. Is by default using a single thread. | 1 | int |
+| **poolSize** (scheduler) | The number of core threads of the thread pool that the component creates for each scheduler name. The default for the poolSize option of each endpoint that the component creates. | 1 | int |
 
 ## Endpoint Options
 
@@ -88,14 +88,14 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **name** (consumer) | **Required** The name of the scheduler. |  | String |
+| **name** (consumer) | **Required** The name of the scheduler. The consumers of all endpoints with the same name share one thread pool of the component, unless the scheduler or scheduledExecutorService option is set. The threads of that pool are named after it, and with includeMetadata the consumer sets the CamelTimerName exchange property to it. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **includeMetadata** (consumer) | Whether to include metadata in the exchange such as fired time, timer name, timer count etc. | false | boolean |
+| **includeMetadata** (consumer) | Whether the consumer adds the time when the scheduler fired to each message. If true, it sets the CamelTimerName exchange property to the name, the CamelTimerFiredTime exchange property to that time as a java.util.Date, and the CamelMessageTimestamp header to that time in milliseconds since the epoch. If false, the message has none of them. | false | boolean |
 | **sendEmptyMessageWhenIdle** (consumer) | If the polling consumer did not poll any files, you can enable this option to send an empty message (no body) instead. | false | boolean |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
@@ -115,7 +115,7 @@ Enum values:
 
  |  | ExchangePattern |
 | **pollStrategy** (consumer (advanced)) | A pluggable org.apache.camel.PollingConsumerPollingStrategy allowing you to provide your custom implementation to control error handling usually occurred during the poll operation before an Exchange have been created and being routed in Camel. |  | PollingConsumerPollStrategy |
-| **synchronous** (advanced) | Sets whether synchronous processing should be strictly used. | false | boolean |
+| **synchronous** (advanced) | Whether the consumer waits until each message is fully routed before the scheduler can fire again, also when the route continues on another thread. If false, the consumer uses the asynchronous routing engine, and the scheduler can fire again while a message that continues on another thread is still being routed. | false | boolean |
 | **backoffErrorThreshold** (scheduler) | The number of subsequent error polls (failed due some error) that should happen before the backoffMultipler should kick-in. |  | int |
 | **backoffIdleThreshold** (scheduler) | The number of subsequent idle polls that should happen before the backoffMultipler should kick-in. |  | int |
 | **backoffMultiplier** (scheduler) | To let the scheduled polling consumer backoff if there has been a number of subsequent idles/errors in a row. The multiplier is then the number of polls that will be skipped before the next actual attempt is happening again. When this option is in use then backoffIdleThreshold and/or backoffErrorThreshold must also be configured. |  | int |
@@ -123,7 +123,7 @@ Enum values:
 | **greedy** (scheduler) | If greedy is enabled, then the ScheduledPollConsumer will run immediately again, if the previous run polled 1 or more messages. | false | boolean |
 | **healthCheckMaxPollDuration** (scheduler) | How long a poll may run before the health check of the consumer reports DOWN. The health check is otherwise based on the polls that are done, so it stays UP while a poll hangs, for example on a read without timeout from a connection that went silent. A poll includes routing the messages it polled, so set this above the longest poll you expect. The poll is not interrupted. The value is in millis (not affected by timeUnit). The default 0 turns this off. | 0 | long |
 | **initialDelay** (scheduler) | Milliseconds before the first poll starts. | 1000 | long |
-| **poolSize** (scheduler) | Number of core threads in the thread pool used by the scheduling thread pool. Is by default using a single thread. | 1 | int |
+| **poolSize** (scheduler) | The number of core threads of the thread pool that the component creates for the name. The consumer that starts first with a name creates the pool with its poolSize, and the consumers that start later with the same name share that pool. Not used when the scheduler or scheduledExecutorService option is set. | 1 | int |
 | **repeatCount** (scheduler) | Specifies a maximum limit of number of fires. So if you set it to 1, the scheduler will only fire once. If you set it to 5, it will only fire five times. A value of zero or negative means fire forever. | 0 | long |
 | **runLoggingLevel** (scheduler) | 
 
@@ -188,7 +188,7 @@ The Scheduler component supports the following message header(s), which is/are l
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelMessageTimestamp** (consumer) Constant: [`MESSAGE_TIMESTAMP`](https://javadoc.io/doc/org.apache.camel/camel-scheduler/latest/org/apache/camel/component/scheduler/SchedulerConstants.html#MESSAGE_TIMESTAMP) | The timestamp of the message. |  | long |
+| **CamelMessageTimestamp** (consumer) Constant: [`MESSAGE_TIMESTAMP`](https://javadoc.io/doc/org.apache.camel/camel-scheduler/latest/org/apache/camel/component/scheduler/SchedulerConstants.html#MESSAGE_TIMESTAMP) | The time when the scheduler fired, in milliseconds since the epoch. Only set when includeMetadata is true. |  | long |
 
 ## Message Body
 
@@ -209,13 +209,17 @@ This component is a scheduler [Polling Consumer](http://camel.apache.org/polling
 
 ### Exchange Properties
 
-When the timer is fired, it adds the following information as properties to the `Exchange`:
+With `includeMetadata=true`, when the scheduler fires, the consumer adds the following information as properties to the `Exchange`:
 
   
 | Name | Type | Description |
 | --- | --- | --- |
 | `Exchange.TIMER_NAME` | `String` | The value of the `name` option. |
 | `Exchange.TIMER_FIRED_TIME` | `Date` | The time when the consumer fired. |
+
+It also sets the `CamelMessageTimestamp` header to the same time, in milliseconds since the epoch.
+
+With the default `includeMetadata=false`, the consumer sets none of these properties, nor the header.
 
 ### Forcing the scheduler to trigger immediately when completed
 

@@ -81,11 +81,11 @@ The Telegram component supports the following options which are listed below.
 | **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **baseUri** (advanced) | Can be used to set an alternative base URI, e.g. when you want to test the component against a mock Telegram API. | [https://api.telegram.org](https://api.telegram.org) | String |
-| **client** (advanced) | To use a custom java.net.http.HttpClient. |  | HttpClient |
+| **baseUri** (advanced) | The base URI of the Telegram Bot API, for example of a local Bot API server or of a mock in tests. It is used by every endpoint that does not set its own baseUri. | [https://api.telegram.org](https://api.telegram.org) | String |
+| **client** (advanced) | To use a custom java.net.http.HttpClient for every endpoint that does not set its own client. The endpoints then do not use the proxy options. |  | HttpClient |
 | **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
 | **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
-| **authorizationToken** (security) | The default Telegram authorization token to be used when the information is not provided in the endpoints. |  | String |
+| **authorizationToken** (security) | The token of the bot, used by every endpoint that does not set its own authorizationToken. |  | String |
 
 ## Endpoint Options
 
@@ -119,9 +119,9 @@ Enum values:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **limit** (consumer) | Limit on the number of updates that can be received in a single polling request. | 100 | Integer |
+| **limit** (consumer) | The maximum number of updates that the consumer receives in one getUpdates request. Telegram accepts values from 1 to 100. | 100 | Integer |
 | **sendEmptyMessageWhenIdle** (consumer) | If the polling consumer did not poll any files, you can enable this option to send an empty message (no body) instead. | false | boolean |
-| **timeout** (consumer) | Timeout in seconds for long polling. Put 0 for short polling or a bigger number for long polling. Long polling produces shorter response time. | 30 | Integer |
+| **timeout** (consumer) | The time in seconds that Telegram holds a getUpdates request of the consumer open while no update is available (long polling). With 0, Telegram answers at once (short polling). | 30 | Integer |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
 | **exchangePattern** (consumer (advanced)) | 
@@ -140,16 +140,16 @@ Enum values:
 
  |  | ExchangePattern |
 | **pollStrategy** (consumer (advanced)) | A pluggable org.apache.camel.PollingConsumerPollingStrategy allowing you to provide your custom implementation to control error handling usually occurred during the poll operation before an Exchange have been created and being routed in Camel. |  | PollingConsumerPollStrategy |
-| **chatId** (producer) | The identifier of the chat that will receive the produced messages. Chat ids can be first obtained from incoming messages (eg. when a telegram user starts a conversation with a bot, its client sends automatically a '/start' message containing the chat id). It is an optional parameter, as the chat id can be set dynamically for each outgoing message (using body or headers). |  | String |
+| **chatId** (producer) | The identifier of the chat, or the username of a channel, to which the producer sends a message. It is used when neither the message in the body nor the CamelTelegramChatId header sets a chat id. The consumer sets the CamelTelegramChatId header of every message it receives from a chat. |  | String |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **baseUri** (advanced) | Can be used to set an alternative base URI, e.g. when you want to test the component against a mock Telegram API. |  | String |
+| **baseUri** (advanced) | The base URI of the Telegram Bot API, for example of a local Bot API server or of a mock in tests. If not set, the baseUri of the component is used. |  | String |
 | **bufferSize** (advanced) | The initial size, in bytes, of the in-memory buffer for the body of a request sent to Telegram. The buffer grows to the size of the content, so it does not limit the size of the media that can be sent. | 8192 | int |
-| **client** (advanced) | To use a custom HttpClient. |  | HttpClient |
-| **proxyHost** (proxy) | HTTP proxy host which could be used when sending out the message. |  | String |
-| **proxyPort** (proxy) | HTTP proxy port which could be used when sending out the message. |  | Integer |
+| **client** (advanced) | To use a custom java.net.http.HttpClient for the calls to the Bot API. When set, the proxyHost, proxyPort and proxyType options are not used. If not set, the client of the component is used, or else a new client is created. |  | HttpClient |
+| **proxyHost** (proxy) | The host name of the HTTP proxy for the calls of the consumer and the producer to the Bot API. The proxy is used only when proxyPort is set too, and not when the client option is set. |  | String |
+| **proxyPort** (proxy) | The port of the HTTP proxy for the calls of the consumer and the producer to the Bot API. The proxy is used only when proxyHost is set too, and not when the client option is set. |  | Integer |
 | **proxyType** (proxy) | 
 
-HTTP proxy type which could be used when sending out the message.
+The type of the proxy. The value is not used: the component always connects through an HTTP proxy, so SOCKS4 and SOCKS5 have no effect.
 
 Enum values:
 
@@ -228,7 +228,7 @@ Enum values:
 
  | MILLISECONDS | TimeUnit |
 | **useFixedDelay** (scheduler) | Controls if fixed delay or fixed rate is used. See ScheduledExecutorService in JDK for details. | true | boolean |
-| **authorizationToken** (security) | **Required** The authorization token for using the bot (ask the BotFather). |  | String |
+| **authorizationToken** (security) | **Required** The token of the bot, which BotFather gives when the bot is created. Every call to the Bot API carries it in the request URL. If not set, the authorizationToken of the component is used. |  | String |
 | **webhookSecretToken** (security) | The secret token that Telegram sends in the X-Telegram-Bot-Api-Secret-Token header of every webhook request. In webhook mode, Camel registers the webhook with this token, and rejects a webhook request that does not carry it with HTTP 403. Only the characters A-Z, a-z, 0-9, \_ and - are allowed, up to 256 characters. When not set, a token derived from the authorization token is used. Set it when the webhook is registered outside Camel, and register the webhook with the same secret\_token. |  | String |
 | **webhookSecretTokenEnabled** (security) | Whether, in webhook mode, Camel registers the webhook with a secret token and rejects a webhook request that does not carry it. Set it to false to restore the behaviour of earlier versions, where the webhook was registered without a secret token and webhook requests were not verified. | true | boolean |
 
@@ -239,12 +239,12 @@ The Telegram component supports the following message header(s), which is/are li
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelTelegramChatId** (producer) Constant: [`TELEGRAM_CHAT_ID`](https://javadoc.io/doc/org.apache.camel/camel-telegram/latest/org/apache/camel/component/telegram/TelegramConstants.html#TELEGRAM_CHAT_ID) | This header is used by the producer endpoint in order to resolve the chat id that will receive the message. The recipient chat id can be placed (in order of priority) in message body, in the CamelTelegramChatId header or in the endpoint configuration (chatId option). This header is also present in all incoming messages. |  | Object |
-| **CamelTelegramMediaType** (common) Constant: [`TELEGRAM_MEDIA_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-telegram/latest/org/apache/camel/component/telegram/TelegramConstants.html#TELEGRAM_MEDIA_TYPE) | This header is used to identify the media type when the outgoing message is composed of pure binary data. Possible values are strings or enum values belonging to the org.apache.camel.component.telegram.TelegramMediaType enumeration. |  | TelegramMediaType or String |
-| **CamelTelegramMediaTitleCaption** (common) Constant: [`TELEGRAM_MEDIA_TITLE_CAPTION`](https://javadoc.io/doc/org.apache.camel/camel-telegram/latest/org/apache/camel/component/telegram/TelegramConstants.html#TELEGRAM_MEDIA_TITLE_CAPTION) | This header is used to provide a caption or title for outgoing binary messages. |  | String |
-| **CamelTelegramMediaMarkup** (common) Constant: [`TELEGRAM_MEDIA_MARKUP`](https://javadoc.io/doc/org.apache.camel/camel-telegram/latest/org/apache/camel/component/telegram/TelegramConstants.html#TELEGRAM_MEDIA_MARKUP) | The reply markup. |  | ReplyMarkup |
+| **CamelTelegramChatId** (producer) Constant: [`TELEGRAM_CHAT_ID`](https://javadoc.io/doc/org.apache.camel/camel-telegram/latest/org/apache/camel/component/telegram/TelegramConstants.html#TELEGRAM_CHAT_ID) | The identifier of the chat. The consumer sets it for a received message or channel post. The producer sends to this chat when the message in the body has no chat id, and uses the chatId option when this header is not set either. |  | Object |
+| **CamelTelegramMediaType** (common) Constant: [`TELEGRAM_MEDIA_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-telegram/latest/org/apache/camel/component/telegram/TelegramConstants.html#TELEGRAM_MEDIA_TYPE) | The type of the media that the producer sends from a body of binary data, such as a byte array, a stream or a file: TEXT, PHOTO\_PNG, PHOTO\_JPG, AUDIO, VIDEO or DOCUMENT, as a TelegramMediaType or its name. Without this header, a byte array fails, and a stream or a file is sent as text. |  | TelegramMediaType or String |
+| **CamelTelegramMediaTitleCaption** (common) Constant: [`TELEGRAM_MEDIA_TITLE_CAPTION`](https://javadoc.io/doc/org.apache.camel/camel-telegram/latest/org/apache/camel/component/telegram/TelegramConstants.html#TELEGRAM_MEDIA_TITLE_CAPTION) | The caption of a photo, video or document, or the title of an audio, that the producer sends from a body of binary data as the CamelTelegramMediaType header sets. |  | String |
+| **CamelTelegramMediaMarkup** (common) Constant: [`TELEGRAM_MEDIA_MARKUP`](https://javadoc.io/doc/org.apache.camel/camel-telegram/latest/org/apache/camel/component/telegram/TelegramConstants.html#TELEGRAM_MEDIA_MARKUP) | The reply markup, such as an inline keyboard, of a photo, audio, video or document that the producer sends from a body of binary data. It is not used for a text message. |  | ReplyMarkup |
 | **CamelTelegramParseMode** (common) Constant: [`TELEGRAM_PARSE_MODE`](https://javadoc.io/doc/org.apache.camel/camel-telegram/latest/org/apache/camel/component/telegram/TelegramConstants.html#TELEGRAM_PARSE_MODE) | 
-This header is used to format text messages using HTML or Markdown.
+The parse mode, HTML or MARKDOWN, of a text message that the producer creates from the body, as a TelegramParseMode or its name. MARKDOWN is the legacy Markdown style of Telegram, not MarkdownV2. It is not used when the body is already a Telegram message, such as an OutgoingTextMessage.
 
 Enum values:
 
@@ -258,7 +258,7 @@ Enum values:
 
 
  |  | TelegramParseMode |
-| **CamelMessageTimestamp** (common) Constant: [`MESSAGE_TIMESTAMP`](https://javadoc.io/doc/org.apache.camel/camel-telegram/latest/org/apache/camel/component/telegram/TelegramConstants.html#MESSAGE_TIMESTAMP) | The message timestamp. |  | long |
+| **CamelMessageTimestamp** (common) Constant: [`MESSAGE_TIMESTAMP`](https://javadoc.io/doc/org.apache.camel/camel-telegram/latest/org/apache/camel/component/telegram/TelegramConstants.html#MESSAGE_TIMESTAMP) | The date of a received message or channel post, in milliseconds since the epoch. The consumer sets it. |  | long |
 
 ## Message Body
 

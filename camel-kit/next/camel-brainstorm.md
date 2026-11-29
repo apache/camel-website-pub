@@ -4,6 +4,8 @@
 
 Do not use it for quick property changes, version bumps or a single well-known component addition (edit the file), for Camel questions (`/camel-knowledge`), or when a design already exists (`/camel-plan`). Every other new integration goes through it, however small: short designs are fine, skipped designs are not.
 
+A prototype enters this interview when you explicitly request the handoff in conversation or run `/camel-prototype continue`. Select the saved sample if several exist. Brainstorm carries its files, service choices and observed results into the interview, checks open questions, and asks for design approval. See [creating and running a prototype](skills.html#developer-tasks).
+
 ## Existing Camel 4 applications
 
 When `.camel-kit/config.properties` has `project.type=existing`, the skill runs discovery first and designs against the runtime, Camel version, platform BOM and DSL that `camel-kit init` read from your pom. It does not re-ask for what discovery already answered, never takes a version from Camel Kit’s own version tables, and never upgrades dependencies or converts the DSL. The design records the new capability, integration points, affected files, compatibility constraints and the existing behavior to preserve.
@@ -32,10 +34,13 @@ The interview is adaptive, not a fixed questionnaire. The agent analyzes the req
 
 1.  **Project questions**: name, business purpose, systems landscape, integration goals or flow names.
     
-2.  **Per-flow questions**: intent and data, source, transformations, sink and error handling, with field-mapping, multi-path routing and resilience follow-ups only when triggered.
+2.  **Per-flow questions**: intent and data, source, transformations, interface contracts (asked separately for source and destination), sink and error handling, with field-mapping, multi-path routing and resilience follow-ups only when triggered.
     
 3.  **Cross-cutting questions**: performance, security and monitoring when relevant, then remaining constraints and the deliberate scope exclusions. A category that does not apply is recorded as not applicable with the reason.
     
+
+> **Note**
+> Interface contract discovery is available in development snapshots (channel: 0.4.2-SNAPSHOT) only. Released versions (0.4.1) do not include this feature.
 
 Topics the interview can cover, with example exchanges
 
@@ -50,6 +55,10 @@ Systems and endpoints
 Data formats
 
 Input and output formats, schemas, and whether a field-level mapping is needed. For a complex mapping the agent offers DataMapper, which uses inline Groovy when both schemas are absent or the mapping has fewer than 20 leaf fields and XSLT only with at least 20 leaf fields and at least one schema.
+
+Interface contracts
+
+"For the source/destination, do you have an interface definition, will you provide one later, should we design it, or is it not applicable?" Supported artifacts include OpenAPI, AsyncAPI, WSDL, JSON Schema, XSD and documented message contracts. The agent asks separately for source and destination, inspecting supplied material first. Three scenarios are handled: existing contracts (read and establish compatibility constraints), contracts to be supplied later (record as explicit dependencies without inventing placeholders), and new contracts for user-controlled endpoints (propose in the design specification for approval before implementation). Example: existing source OpenAPI spec + newly designed destination JSON Schema awaiting approval.
 
 Processing requirements
 

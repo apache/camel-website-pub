@@ -4,9 +4,9 @@
 
 **Only producer is supported**
 
-The XChange component uses the [XChange](https://knowm.org/open-source/xchange/) Java library to provide access to 60+ Bitcoin and Altcoin exchanges. It comes with a consistent interface for trading and accessing market data.
+The XChange component uses the [XChange](https://knowm.org/open-source/xchange/) Java library to provide access to 60+ Bitcoin and Altcoin exchanges.
 
-Camel can get crypto currency market data, query historical data, place market orders and much more.
+Camel can get the ticker of a currency pair, the currencies and currency pairs of an exchange with their metadata, and the balances, wallets and funding history of an account. The component does not place orders and does not query historical market data.
 
 Maven users will need to add the following dependency to their `pom.xml` for this component:
 
@@ -91,17 +91,17 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **name** (producer) | **Required** The exchange to connect to. |  | String |
+| **name** (producer) | **Required** The name of the exchange in XChange, for example binance, for which the component loads the class org.knowm.xchange.binance.BinanceExchange. The XChange module of the exchange must be on the classpath, and camel-xchange includes only the one of Binance. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **currency** (producer) | The currency. |  | Currency |
-| **currencyPair** (producer) | The currency pair. |  | String |
+| **currency** (producer) | The currency, such as BTC, for the currencyMetaData method when neither the Currency header nor the message body gives one. A currency that XChange does not know fails the creation of the endpoint. |  | Currency |
+| **currencyPair** (producer) | The currency pair, such as BTC/USDT, for the ticker and currencyPairMetaData methods when neither the CurrencyPair header nor the message body gives one. A currency that XChange does not know fails the creation of the endpoint. |  | String |
 | **method** (producer) | 
-**Required** The method to execute.
+**Required** The method to call, and its result is the message body. The account service has balances, fundingHistory and wallets, the marketdata service has ticker, and the metadata service has currencies, currencyMetaData, currencyPairs and currencyPairMetaData.
 
 Enum values:
 
@@ -129,7 +129,7 @@ Enum values:
  |  | XChangeMethod |
 | **service** (producer) | 
 
-**Required** The service to call.
+**Required** The XChange service that the method belongs to. Creating the endpoint fails if the method belongs to another service.
 
 Enum values:
 
@@ -146,6 +146,8 @@ Enum values:
 
  |  | XChangeService |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **apiKey** (security) | The API key of the account at the exchange, for the account service. If not set, the exchange module of XChange decides, for example the one of Binance reads it from the file binance-secret.keys. |  | String |
+| **secretKey** (security) | The secret key of the account at the exchange, for the account service. If not set, the exchange module of XChange decides, for example the one of Binance reads it from the file binance-secret.keys. |  | String |
 
 ## Message Headers
 
@@ -154,8 +156,8 @@ The XChange component supports the following message header(s), which is/are lis
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **Currency** (producer) Constant: [`HEADER_CURRENCY`](https://javadoc.io/doc/org.apache.camel/camel-xchange/latest/org/apache/camel/component/xchange/XChangeConfiguration.html#HEADER_CURRENCY) | The target currency. |  | Currency |
-| **CurrencyPair** (producer) Constant: [`HEADER_CURRENCY_PAIR`](https://javadoc.io/doc/org.apache.camel/camel-xchange/latest/org/apache/camel/component/xchange/XChangeConfiguration.html#HEADER_CURRENCY_PAIR) | The target currency pair. |  | CurrencyPair |
+| **Currency** (producer) Constant: [`HEADER_CURRENCY`](https://javadoc.io/doc/org.apache.camel/camel-xchange/latest/org/apache/camel/component/xchange/XChangeConfiguration.html#HEADER_CURRENCY) | The currency for the currencyMetaData method, as an XChange Currency or as text such as BTC. It replaces the message body and the currency option. Text with a currency that XChange does not know fails the exchange. |  | Currency |
+| **CurrencyPair** (producer) Constant: [`HEADER_CURRENCY_PAIR`](https://javadoc.io/doc/org.apache.camel/camel-xchange/latest/org/apache/camel/component/xchange/XChangeConfiguration.html#HEADER_CURRENCY_PAIR) | The currency pair for the ticker and currencyPairMetaData methods, as an XChange CurrencyPair or as text such as BTC/USDT. It replaces the message body and the currencyPair option. Text with a currency that XChange does not know fails the exchange. |  | CurrencyPair |
 
 ## Message Body
 
@@ -201,7 +203,9 @@ This component communicates with supported cryptocurrency exchanges via REST API
 
 These API access keys need to be guarded tightly, especially so when they also allow for the withdraw functionality. In which case, anyone who can get hold of your API keys can easily transfer funds from your account to some other address i.e. steal your money.
 
-Your API access keys can be stored in an exchange specific properties file in your SSH directory. For Binance, for example, this would be: `~/.ssh/binance-secret.keys`
+The `apiKey` and `secretKey` options set the API access keys of an endpoint, for example from property placeholders or a vault: `xchange:binance?service=account&method=balances&apiKey={{binance.apiKey}}&secretKey={{binance.secretKey}}`.
+
+If they are not set, the XChange module of the exchange decides. Some modules read the keys from an exchange specific properties file in your SSH directory. For Binance, for example, this would be: `~/.ssh/binance-secret.keys`
 
 ##
 # This file MUST NEVER be committed to source control.
@@ -225,7 +229,7 @@ Each method belongs to one service, and an endpoint with a method of another ser
 
 The `ticker` and `currencyPairMetaData` methods use the currency pair of the `CurrencyPair` header, else of the message body, else of the `currencyPair` option. The `currencyMetaData` method uses the currency of the `Currency` header, else of the message body, else of the `currency` option.
 
-The header, the body and the option can be an XChange `CurrencyPair` or `Currency`, or text such as `BTC/USDT` and `BTC`. Text in the header or the body with a currency that XChange does not know fails the exchange: Camel does not register a new currency in XChange for text that comes with a message.
+The header, the body and the option can be an XChange `CurrencyPair` or `Currency`, or text such as `BTC/USDT` and `BTC`. Text in the header or the body with a currency that XChange does not know fails the exchange: Camel does not register a new currency in XChange for text that comes with a message. A `currency` or `currencyPair` option with a currency that XChange does not know fails the creation of the endpoint.
 
 ## Examples
 

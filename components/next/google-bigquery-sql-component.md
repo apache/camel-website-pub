@@ -115,9 +115,9 @@ The Google BigQuery Standard SQL component supports the following options which 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **connectionFactory** (producer) | **Autowired** ConnectionFactory to obtain connection to Bigquery Service. If not provided the default one will be used. |  | GoogleBigQueryConnectionFactory |
+| **connectionFactory** (producer) | **Autowired** The org.apache.camel.component.google.bigquery.GoogleBigQueryConnectionFactory that provides the BigQuery client for the endpoints that do not set their own connectionFactory. |  | GoogleBigQueryConnectionFactory |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **projectId** (producer) | Google Cloud Project Id. |  | String |
+| **projectId** (producer) | The ID of a Google Cloud project. Not used: an endpoint takes the project ID from its URI. |  | String |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
 
 ## Endpoint Options
@@ -133,17 +133,17 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **projectId** (common) | **Required** Google Cloud Project Id. |  | String |
-| **queryString** (common) | **Required** BigQuery standard SQL query. |  | String |
+| **projectId** (common) | **Required** The ID of the Google Cloud project that runs the query jobs. The endpoint also sets it as the project of the BigQuery client that it creates. |  | String |
+| **queryString** (common) | **Required** The GoogleSQL (standard SQL) query or statement to run, or a resource with the query, such as classpath:query.sql, loaded when the producer starts. A named query parameter takes its value from the entry of that name of a Map body, else from the header of that name, and a ${name} placeholder is replaced by the text of the header or exchange property of that name. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **connectionFactory** (producer) | **Autowired** ConnectionFactory to obtain connection to Bigquery Service. If not provided the default one will be used. |  | GoogleBigQueryConnectionFactory |
+| **connectionFactory** (producer) | **Autowired** The org.apache.camel.component.google.bigquery.GoogleBigQueryConnectionFactory that provides the BigQuery client. If not set, the connectionFactory of the component is used, and if that is not set either, the endpoint creates one from the serviceAccountKey and projectId options. |  | GoogleBigQueryConnectionFactory |
 | **outputType** (producer) | 
-Output mode type for select queries.
+How the producer returns the rows of a SELECT. SELECT\_LIST returns one page as a List of Maps, with the CamelGoogleBigQueryNextPageToken and CamelGoogleBigQueryJobId headers. STREAM\_LIST returns an Iterator of Maps that fetches all the pages while it is read, and sets no header.
 
 Enum values:
 
@@ -157,10 +157,10 @@ Enum values:
 
 
  | SELECT\_LIST | OutputType |
-| **pageSize** (producer) | Size of a page to request. Unset by default. | 0 | long |
-| **pageToken** (producer) | Page token, returned by a previous call, to request the next page of results. |  | String |
+| **pageSize** (producer) | The maximum number of rows in a page of SELECT results. With 0 or less, BigQuery chooses the page size. | 0 | long |
+| **pageToken** (producer) | The token of the page of SELECT results to return, from the CamelGoogleBigQueryNextPageToken header of a previous call. If not set, the first page is returned. The CamelGoogleBigQueryPageToken header replaces it. |  | String |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **serviceAccountKey** (security) | Service account key in json format to authenticate an application as a service account to google cloud platform. |  | String |
+| **serviceAccountKey** (security) | The location of the JSON key file of the service account to authenticate with Google Cloud, such as a classpath:, file: or https: resource, or base64: followed by the Base64 encoded content of the file. If not set, Application Default Credentials are used. It is not used when a connectionFactory is set. |  | String |
 
 ## Message Headers
 
@@ -169,10 +169,10 @@ The Google BigQuery Standard SQL component supports the following message header
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelGoogleBigQueryTranslatedQuery** (producer) Constant: [`TRANSLATED_QUERY`](https://javadoc.io/doc/org.apache.camel/camel-google-bigquery/latest/org/apache/camel/component/google/bigquery/GoogleBigQueryConstants.html#TRANSLATED_QUERY) | Preprocessed query text. |  | String |
-| **CamelGoogleBigQueryJobId** (producer) Constant: [`JOB_ID`](https://javadoc.io/doc/org.apache.camel/camel-google-bigquery/latest/org/apache/camel/component/google/bigquery/GoogleBigQueryConstants.html#JOB_ID) | A custom JobId to use. |  | JobId |
-| **CamelGoogleBigQueryPageToken** (producer) Constant: [`PAGE_TOKEN`](https://javadoc.io/doc/org.apache.camel/camel-google-bigquery/latest/org/apache/camel/component/google/bigquery/GoogleBigQueryConstants.html#PAGE_TOKEN) | The page token to retrieve a specific page of results from BigQuery. If not set, the first page is returned. |  | String |
-| **CamelGoogleBigQueryNextPageToken** (producer) Constant: [`NEXT_PAGE_TOKEN`](https://javadoc.io/doc/org.apache.camel/camel-google-bigquery/latest/org/apache/camel/component/google/bigquery/GoogleBigQueryConstants.html#NEXT_PAGE_TOKEN) | The next page token returned by BigQuery. Use this token in the CamelGoogleBigQueryPageToken header of a subsequent request to retrieve the next page of results. |  | String |
+| **CamelGoogleBigQueryTranslatedQuery** (producer) Constant: [`TRANSLATED_QUERY`](https://javadoc.io/doc/org.apache.camel/camel-google-bigquery/latest/org/apache/camel/component/google/bigquery/GoogleBigQueryConstants.html#TRANSLATED_QUERY) | The query that the producer sends to BigQuery, after it has replaced the ${name} placeholders. The producer sets it. |  | String |
+| **CamelGoogleBigQueryJobId** (producer) Constant: [`JOB_ID`](https://javadoc.io/doc/org.apache.camel/camel-google-bigquery/latest/org/apache/camel/component/google/bigquery/GoogleBigQueryConstants.html#JOB_ID) | The ID of a query job. When set, the producer does not run the query but waits for this job and returns its result, for example to read the next page with the CamelGoogleBigQueryPageToken header. The producer sets it after a SELECT with the SELECT\_LIST output type. |  | JobId |
+| **CamelGoogleBigQueryPageToken** (producer) Constant: [`PAGE_TOKEN`](https://javadoc.io/doc/org.apache.camel/camel-google-bigquery/latest/org/apache/camel/component/google/bigquery/GoogleBigQueryConstants.html#PAGE_TOKEN) | The token of the page of SELECT results to return, from the CamelGoogleBigQueryNextPageToken header of a previous call. It replaces the pageToken option. Send it with the CamelGoogleBigQueryJobId header of that call, so the page is read from the same job. |  | String |
+| **CamelGoogleBigQueryNextPageToken** (producer) Constant: [`NEXT_PAGE_TOKEN`](https://javadoc.io/doc/org.apache.camel/camel-google-bigquery/latest/org/apache/camel/component/google/bigquery/GoogleBigQueryConstants.html#NEXT_PAGE_TOKEN) | The token of the next page of SELECT results, or null for the last page. The producer sets it with the SELECT\_LIST output type. Send it in the CamelGoogleBigQueryPageToken header to read the next page. |  | String |
 
 ## Message Body
 

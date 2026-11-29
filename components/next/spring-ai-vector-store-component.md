@@ -75,11 +75,11 @@ The Spring AI Vector Store component supports the following options which are li
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **configuration** (producer) | The configuration. |  | SpringAiVectorStoreConfiguration |
-| **filterExpression** (producer) | Filter expression for metadata-based filtering in searches. |  | String |
+| **configuration** (producer) | The configuration that the endpoints start from. Each endpoint uses a copy, so its own options replace the options of this configuration. |  | SpringAiVectorStoreConfiguration |
+| **filterExpression** (producer) | The filter on the metadata of the documents for SIMILARITY\_SEARCH, in the portable filter expression syntax of Spring AI, for example country == 'UK' && year >= 2020. The CamelSpringAiVectorStoreFilterExpression header replaces this option. DELETE does not delete by filter. |  | String |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **operation** (producer) | 
-The operation to perform on the vector store (ADD, DELETE, SIMILARITY\_SEARCH, UPSERT).
+The operation that the producer performs: ADD adds documents, which the vector store embeds; UPSERT writes documents with their vectors as they are, and replaces a document with the same id; DELETE deletes documents by id; SIMILARITY\_SEARCH finds the documents most similar to a query. The CamelSpringAiVectorStoreOperation header replaces this option.
 
 Enum values:
 
@@ -98,9 +98,9 @@ Enum values:
 
  | ADD | SpringAiVectorStoreOperation |
 | **searchByVector** (producer) | Whether SIMILARITY\_SEARCH of a float\[\] body, such as the vector of spring-ai-embeddings, searches with this vector. By default it searches for the text of the CamelSpringAiEmbeddingInputText header, which the vector store embeds again. The vector store must support the search with a vector, and the vector must come from the same embedding model as the stored vectors. | false | boolean |
-| **similarityThreshold** (producer) | The minimum similarity score threshold (0-1) for similarity search. | 0 | double |
-| **topK** (producer) | The maximum number of similar documents to return for similarity search. | 5 | int |
-| **vectorStore** (producer) | **Autowired** **Required** The VectorStore to use for vector operations. |  | VectorStore |
+| **similarityThreshold** (producer) | The minimum similarity score, from 0 to 1, of the documents that SIMILARITY\_SEARCH returns. The default 0.0 accepts all documents. The CamelSpringAiVectorStoreSimilarityThreshold header replaces this option. | 0 | double |
+| **topK** (producer) | The maximum number of documents that SIMILARITY\_SEARCH returns. The value must not be negative. The CamelSpringAiVectorStoreTopK header replaces this option. | 5 | int |
+| **vectorStore** (producer) | **Autowired** **Required** The Spring AI org.springframework.ai.vectorstore.VectorStore that the producer uses, such as a Qdrant or PGvector vector store. For ADD and for SIMILARITY\_SEARCH of a text, the vector store embeds the text with its own embedding model. |  | VectorStore |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
 
 ## Endpoint Options
@@ -116,16 +116,16 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **storeId** (producer) | **Required** The id. |  | String |
+| **storeId** (producer) | **Required** A name that identifies the endpoint. The component does not use it otherwise, so endpoints with different names can use different options for the same vector store. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **filterExpression** (producer) | Filter expression for metadata-based filtering in searches. |  | String |
+| **filterExpression** (producer) | The filter on the metadata of the documents for SIMILARITY\_SEARCH, in the portable filter expression syntax of Spring AI, for example country == 'UK' && year >= 2020. The CamelSpringAiVectorStoreFilterExpression header replaces this option. DELETE does not delete by filter. |  | String |
 | **operation** (producer) | 
-The operation to perform on the vector store (ADD, DELETE, SIMILARITY\_SEARCH, UPSERT).
+The operation that the producer performs: ADD adds documents, which the vector store embeds; UPSERT writes documents with their vectors as they are, and replaces a document with the same id; DELETE deletes documents by id; SIMILARITY\_SEARCH finds the documents most similar to a query. The CamelSpringAiVectorStoreOperation header replaces this option.
 
 Enum values:
 
@@ -144,9 +144,9 @@ Enum values:
 
  | ADD | SpringAiVectorStoreOperation |
 | **searchByVector** (producer) | Whether SIMILARITY\_SEARCH of a float\[\] body, such as the vector of spring-ai-embeddings, searches with this vector. By default it searches for the text of the CamelSpringAiEmbeddingInputText header, which the vector store embeds again. The vector store must support the search with a vector, and the vector must come from the same embedding model as the stored vectors. | false | boolean |
-| **similarityThreshold** (producer) | The minimum similarity score threshold (0-1) for similarity search. | 0 | double |
-| **topK** (producer) | The maximum number of similar documents to return for similarity search. | 5 | int |
-| **vectorStore** (producer) | **Autowired** **Required** The VectorStore to use for vector operations. |  | VectorStore |
+| **similarityThreshold** (producer) | The minimum similarity score, from 0 to 1, of the documents that SIMILARITY\_SEARCH returns. The default 0.0 accepts all documents. The CamelSpringAiVectorStoreSimilarityThreshold header replaces this option. | 0 | double |
+| **topK** (producer) | The maximum number of documents that SIMILARITY\_SEARCH returns. The value must not be negative. The CamelSpringAiVectorStoreTopK header replaces this option. | 5 | int |
+| **vectorStore** (producer) | **Autowired** **Required** The Spring AI org.springframework.ai.vectorstore.VectorStore that the producer uses, such as a Qdrant or PGvector vector store. For ADD and for SIMILARITY\_SEARCH of a text, the vector store embeds the text with its own embedding model. |  | VectorStore |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 
 ## Message Headers
@@ -157,7 +157,7 @@ The Spring AI Vector Store component supports the following message header(s), w
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **CamelSpringAiVectorStoreOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-vector-store/latest/org/apache/camel/component/springai/vectorstore/SpringAiVectorStoreHeaders.html#OPERATION) | 
-The operation to perform (ADD, DELETE, SIMILARITY\_SEARCH, UPSERT).
+The operation that the producer performs. It replaces the operation option.
 
 Enum values:
 
@@ -175,13 +175,13 @@ Enum values:
 
 
  |  | SpringAiVectorStoreOperation |
-| **CamelSpringAiVectorStoreTopK** (producer) Constant: [`TOP_K`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-vector-store/latest/org/apache/camel/component/springai/vectorstore/SpringAiVectorStoreHeaders.html#TOP_K) | The maximum number of similar documents to return (topK). |  | Integer |
-| **CamelSpringAiVectorStoreSimilarityThreshold** (producer) Constant: [`SIMILARITY_THRESHOLD`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-vector-store/latest/org/apache/camel/component/springai/vectorstore/SpringAiVectorStoreHeaders.html#SIMILARITY_THRESHOLD) | The similarity threshold (0-1). |  | Double |
-| **CamelSpringAiVectorStoreFilterExpression** (producer) Constant: [`FILTER_EXPRESSION`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-vector-store/latest/org/apache/camel/component/springai/vectorstore/SpringAiVectorStoreHeaders.html#FILTER_EXPRESSION) | Filter expression for metadata-based filtering. |  | String |
+| **CamelSpringAiVectorStoreTopK** (producer) Constant: [`TOP_K`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-vector-store/latest/org/apache/camel/component/springai/vectorstore/SpringAiVectorStoreHeaders.html#TOP_K) | The maximum number of documents that SIMILARITY\_SEARCH returns. It replaces the topK option. |  | Integer |
+| **CamelSpringAiVectorStoreSimilarityThreshold** (producer) Constant: [`SIMILARITY_THRESHOLD`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-vector-store/latest/org/apache/camel/component/springai/vectorstore/SpringAiVectorStoreHeaders.html#SIMILARITY_THRESHOLD) | The minimum similarity score, from 0 to 1, of the documents that SIMILARITY\_SEARCH returns. It replaces the similarityThreshold option. |  | Double |
+| **CamelSpringAiVectorStoreFilterExpression** (producer) Constant: [`FILTER_EXPRESSION`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-vector-store/latest/org/apache/camel/component/springai/vectorstore/SpringAiVectorStoreHeaders.html#FILTER_EXPRESSION) | The filter on the metadata of the documents for SIMILARITY\_SEARCH, in the portable filter expression syntax of Spring AI. It replaces the filterExpression option. |  | String |
 | **CamelSpringAiVectorStoreUpsertDocumentId** (producer) Constant: [`UPSERT_DOCUMENT_ID`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-vector-store/latest/org/apache/camel/component/springai/vectorstore/SpringAiVectorStoreHeaders.html#UPSERT_DOCUMENT_ID) | The id of the document that UPSERT writes from a float\[\] body: the document with this id is replaced. Without it, the document gets a random UUID. |  | String |
 | **CamelSpringAiVectorStoreUpsertDocumentIds** (producer) Constant: [`UPSERT_DOCUMENT_IDS`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-vector-store/latest/org/apache/camel/component/springai/vectorstore/SpringAiVectorStoreHeaders.html#UPSERT_DOCUMENT_IDS) | The ids of the documents that UPSERT writes from a List of float\[\] body, one per vector: the documents with these ids are replaced. Without it, each document gets a random UUID. |  | List |
-| **CamelSpringAiVectorStoreDocumentIds** (producer) Constant: [`DOCUMENT_IDS`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-vector-store/latest/org/apache/camel/component/springai/vectorstore/SpringAiVectorStoreHeaders.html#DOCUMENT_IDS) | List of document IDs (output of ADD, UPSERT and SIMILARITY\_SEARCH, and input of DELETE when the message has no body). |  | List |
-| **CamelSpringAiVectorStoreSimilarDocuments** (producer) Constant: [`SIMILAR_DOCUMENTS`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-vector-store/latest/org/apache/camel/component/springai/vectorstore/SpringAiVectorStoreHeaders.html#SIMILAR_DOCUMENTS) | List of similar documents found. |  | List |
+| **CamelSpringAiVectorStoreDocumentIds** (producer) Constant: [`DOCUMENT_IDS`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-vector-store/latest/org/apache/camel/component/springai/vectorstore/SpringAiVectorStoreHeaders.html#DOCUMENT_IDS) | The ids of the documents that ADD or UPSERT wrote, or that SIMILARITY\_SEARCH found. DELETE reads the ids to delete from this header when the message has no body. |  | List |
+| **CamelSpringAiVectorStoreSimilarDocuments** (producer) Constant: [`SIMILAR_DOCUMENTS`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-vector-store/latest/org/apache/camel/component/springai/vectorstore/SpringAiVectorStoreHeaders.html#SIMILAR_DOCUMENTS) | The documents that SIMILARITY\_SEARCH found. The message body holds the same List. |  | List |
 | **CamelSpringAiVectorStoreDocumentsAdded** (producer) Constant: [`DOCUMENTS_ADDED`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-vector-store/latest/org/apache/camel/component/springai/vectorstore/SpringAiVectorStoreHeaders.html#DOCUMENTS_ADDED) | Number of documents added by ADD, or written by UPSERT. |  | Integer |
 | **CamelSpringAiVectorStoreDocumentsDeleted** (producer) Constant: [`DOCUMENTS_DELETED`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-vector-store/latest/org/apache/camel/component/springai/vectorstore/SpringAiVectorStoreHeaders.html#DOCUMENTS_DELETED) | Number of document IDs that DELETE gave to the vector store, as the vector store does not tell how many of them existed. |  | Integer |
 

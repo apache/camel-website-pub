@@ -4,6 +4,17 @@
 
 ## Examples
 
+The examples read the endpoint URLs of your region from property placeholders, so they run in any region:
+
+  
+| Placeholder | Option | Value, for example in Dallas (us-south) or Frankfurt (eu-de) |
+| --- | --- | --- |
+| `{{ibm.watsonx.base-url}}` | `baseUrl` | `[https://us-south.ml.cloud.ibm.com](https://us-south.ml.cloud.ibm.com)`, `[https://eu-de.ml.cloud.ibm.com](https://eu-de.ml.cloud.ibm.com)` |
+| `{{ibm.watsonx.wx-url}}` | `wxUrl` (utility tools only) | `[https://api.dataplatform.cloud.ibm.com/wx](https://api.dataplatform.cloud.ibm.com/wx)`, `[https://api.eu-de.dataplatform.cloud.ibm.com/wx](https://api.eu-de.dataplatform.cloud.ibm.com/wx)` |
+| `{{ibm.watsonx.cos-url}}` | `cosUrl` (text extraction and classification only) | the regional endpoint of your bucket, such as `[https://s3.us-south.cloud-object-storage.appdomain.cloud](https://s3.us-south.cloud-object-storage.appdomain.cloud)` or `[https://s3.eu-de.cloud-object-storage.appdomain.cloud](https://s3.eu-de.cloud-object-storage.appdomain.cloud)` |
+
+The model IDs are those available in IBM Cloud at the time of writing. The models of a region can be listed with the `listModels` operation, as the available models change over time.
+
 ### Simple Chat
 
 Chat with a simple string message (automatically converted to a user message):
@@ -18,7 +29,7 @@ Chat with a simple string message (automatically converted to a user message):
 ```java
 from("direct:simpleChat")
     .setBody(constant("What is the capital of France?"))
-    .to("ibm-watsonx-ai:chat?apiKey=RAW(yourApiKey)&baseUrl=https://us-south.ml.cloud.ibm.com&projectId=yourProjectId&modelId=ibm/granite-4-h-small&operation=chat")
+    .to("ibm-watsonx-ai:chat?apiKey=RAW(yourApiKey)&baseUrl={{ibm.watsonx.base-url}}&projectId=yourProjectId&modelId=ibm/granite-4-h-small&operation=chat")
     .log("Response: ${body}");
 ```
 
@@ -28,7 +39,7 @@ from("direct:simpleChat")
   <setBody>
     <constant>What is the capital of France?</constant>
   </setBody>
-  <to uri="ibm-watsonx-ai:chat?apiKey=RAW(yourApiKey)&amp;baseUrl=https://us-south.ml.cloud.ibm.com&amp;projectId=yourProjectId&amp;modelId=ibm/granite-4-h-small&amp;operation=chat"/>
+  <to uri="ibm-watsonx-ai:chat?apiKey=RAW(yourApiKey)&amp;baseUrl={{ibm.watsonx.base-url}}&amp;projectId=yourProjectId&amp;modelId=ibm/granite-4-h-small&amp;operation=chat"/>
   <log message="Response: ${body}"/>
 </route>
 ```
@@ -44,7 +55,7 @@ from("direct:simpleChat")
             uri: ibm-watsonx-ai:chat
             parameters:
               apiKey: "RAW(yourApiKey)"
-              baseUrl: "https://us-south.ml.cloud.ibm.com"
+              baseUrl: "{{ibm.watsonx.base-url}}"
               projectId: yourProjectId
               modelId: ibm/granite-4-h-small
               operation: chat
@@ -68,7 +79,7 @@ from("direct:chatWithSystem")
     .setHeader("CamelIBMWatsonxAiSystemMessage",
         constant("You are a helpful assistant. Keep your answers brief."))
     .setBody(constant("What is the capital of Italy?"))
-    .to("ibm-watsonx-ai:chat?apiKey=RAW(yourApiKey)&baseUrl=https://us-south.ml.cloud.ibm.com&projectId=yourProjectId&modelId=ibm/granite-4-h-small&operation=chat")
+    .to("ibm-watsonx-ai:chat?apiKey=RAW(yourApiKey)&baseUrl={{ibm.watsonx.base-url}}&projectId=yourProjectId&modelId=ibm/granite-4-h-small&operation=chat")
     .log("Response: ${body}");
 ```
 
@@ -81,7 +92,7 @@ from("direct:chatWithSystem")
   <setBody>
     <constant>What is the capital of Italy?</constant>
   </setBody>
-  <to uri="ibm-watsonx-ai:chat?apiKey=RAW(yourApiKey)&amp;baseUrl=https://us-south.ml.cloud.ibm.com&amp;projectId=yourProjectId&amp;modelId=ibm/granite-4-h-small&amp;operation=chat"/>
+  <to uri="ibm-watsonx-ai:chat?apiKey=RAW(yourApiKey)&amp;baseUrl={{ibm.watsonx.base-url}}&amp;projectId=yourProjectId&amp;modelId=ibm/granite-4-h-small&amp;operation=chat"/>
   <log message="Response: ${body}"/>
 </route>
 ```
@@ -100,7 +111,7 @@ from("direct:chatWithSystem")
             uri: ibm-watsonx-ai:chat
             parameters:
               apiKey: "RAW(yourApiKey)"
-              baseUrl: "https://us-south.ml.cloud.ibm.com"
+              baseUrl: "{{ibm.watsonx.base-url}}"
               projectId: yourProjectId
               modelId: ibm/granite-4-h-small
               operation: chat
@@ -129,11 +140,76 @@ from("direct:streamChat")
       ));
   })
   .to("ibm-watsonx-ai:chat?apiKey=RAW(yourApiKey)" +
-      "&baseUrl=https://us-south.ml.cloud.ibm.com" +
+      "&baseUrl={{ibm.watsonx.base-url}}" +
       "&projectId=yourProjectId" +
       "&modelId=ibm/granite-4-h-small" +
       "&operation=chatStreaming")
   .log("Full response: ${body}");
+```
+
+### Streaming Chat to an Endpoint
+
+In YAML and XML routes, where no `Consumer` header can be built, the `streamEndpoint` option sends each chunk of `chatStreaming` (and `textGenerationStreaming`) as the body of a message to an endpoint. The chunks are sent from the threads of the watsonx.ai SDK, in order, with the id of the exchange that streams in the `CamelCorrelationId` header; the full answer is the body after the endpoint, as with a `Consumer`. When the stream consumer or the endpoint fails, the stream stops and the exchange fails with that error: with an asynchronous endpoint such as `seda`, only a failure to hand the chunk over counts, not a later failure of its consumer (use `direct` for that).
+
+```yaml
+- route:
+    from:
+      uri: direct:streamChat
+      steps:
+        - to:
+            uri: ibm-watsonx-ai:chat
+            parameters:
+              apiKey: "RAW(yourApiKey)"
+              baseUrl: "{{ibm.watsonx.base-url}}"
+              projectId: yourProjectId
+              modelId: ibm/granite-4-h-small
+              operation: chatStreaming
+              streamEndpoint: seda:chunks
+        - log:
+            message: "Full response: ${body}"
+```
+
+`chatStreaming` sends the tools of the `CamelIBMWatsonxAiTools` header and gives the same headers as `chat`, such as the tool calls of the answer, its reasoning and its token counts. The exchange fails with the error of watsonx.ai as soon as the stream reports one, and when the stream does not end within the `timeout` of the endpoint (60 seconds by default) and 30 seconds more, in which case the stream is stopped.
+
+### Chat Options: Structured Output, Guided Decoding, Reasoning and Guardrails
+
+The chat options are plain endpoint options, and several have a header that overrides them for one message:
+
+  
+| Option | Header | Effect |
+| --- | --- | --- |
+| `responseFormat` (`text`, `json`) | `CamelIBMWatsonxAiResponseFormat` | `json` makes the answer a JSON object |
+| `jsonSchema`, `jsonSchemaStrict` | `CamelIBMWatsonxAiJsonSchema` (JSON text or a `Map`) | the answer follows the JSON schema |
+| `guidedChoice`, `guidedRegex`, `guidedGrammar` | `CamelIBMWatsonxAiGuidedChoice` | guided decoding: the answer is one of the choices, matches the regular expression or follows the grammar. Whether a model honours it depends on its runtime: in IBM Cloud, `mistralai/mistral-small-3-1-24b-instruct-2503` does, `ibm/granite-4-h-small` and `meta-llama/llama-3-3-70b-instruct` ignore it |
+| `seed`, `stop`, `numberOfChoices` | `CamelIBMWatsonxAiSeed`, `CamelIBMWatsonxAiStop` | repeatable sampling, stop sequences, and several answers (all of them in the `CamelIBMWatsonxAiAssistantMessages` header) |
+| `toolChoice` | `CamelIBMWatsonxAiToolChoice` | `auto`, `required`, `none` or the name of the tool to call |
+| `thinking`, `includeReasoning`, `reasoningEffort` (`low`, `medium`, `high`), `thinkingTags` | `CamelIBMWatsonxAiReasoningEffort` | the reasoning of the models that support it; the reasoning of the answer is in the `CamelIBMWatsonxAiReasoningContent` header. `thinkingTags` (such as `think,response`) splits the reasoning from the answer of a model that writes both in its content |
+| `moderationHap`, `moderationPii`, `moderationGraniteGuardian`, `moderationThreshold` |  | guardrails on the input and the answer (Granite Guardian on the input only); findings are in the `CamelIBMWatsonxAiModerationResults` header. When a guardrail blocks the input or the answer, the exchange fails with `com.ibm.watsonx.ai.chat.exception.ModerationException`, whose `moderations()` gives the findings |
+| `modelId` | `CamelIBMWatsonxAiModelId` | the model of the request |
+
+`deploymentChat` sends the same parameters and tools, but for the model and the guardrails, which the deployment decides. A refusal of the model is in the `CamelIBMWatsonxAiRefusal` header.
+
+```yaml
+- route:
+    from:
+      uri: direct:capital
+      steps:
+        - to:
+            uri: ibm-watsonx-ai:chat
+            parameters:
+              apiKey: "RAW(yourApiKey)"
+              baseUrl: "{{ibm.watsonx.base-url}}"
+              projectId: yourProjectId
+              modelId: ibm/granite-4-h-small
+              operation: chat
+              jsonSchema: >-
+                {"type": "object", "properties": {"country": {"type": "string"}, "capital": {"type": "string"}},
+                 "required": ["country", "capital"]}
+              moderationHap: true
+        - unmarshal:
+            json: {}
+        - log:
+            message: "The capital is ${body[capital]}"
 ```
 
 ### Streaming Chat with WebSocket
@@ -164,7 +240,7 @@ from("vertx-websocket:localhost:8080/chat")
     .setHeader(WatsonxAiConstants.SYSTEM_MESSAGE, constant("You are a helpful assistant."))
     // The WebSocket message body becomes the user question
     .to("ibm-watsonx-ai:chat?apiKey=RAW(yourApiKey)" +
-        "&baseUrl=https://us-south.ml.cloud.ibm.com" +
+        "&baseUrl={{ibm.watsonx.base-url}}" +
         "&projectId=yourProjectId" +
         "&modelId=ibm/granite-4-h-small" +
         "&operation=chatStreaming")
@@ -209,7 +285,7 @@ import com.ibm.watsonx.ai.tool.builtin.WikipediaTool;
 // Create ToolService for utility tools (requires wxUrl)
 ToolService toolService = ToolService.builder()
     .apiKey(apiKey)
-    .baseUrl("https://api.dataplatform.cloud.ibm.com/wx")
+    .baseUrl(wxUrl) // the value of {{ibm.watsonx.wx-url}}
     .build();
 
 // Create ToolRegistry with Wikipedia tool
@@ -228,9 +304,9 @@ from("direct:chatWithTools")
     .setHeader("CamelIBMWatsonxAiToolRegistry", constant(toolRegistry))
     // Send to chat
     .to("ibm-watsonx-ai:chat?apiKey=RAW(yourApiKey)" +
-        "&baseUrl=https://us-south.ml.cloud.ibm.com" +
+        "&baseUrl={{ibm.watsonx.base-url}}" +
         "&projectId=yourProjectId" +
-        "&modelId=ibm/granite-3-8b-instruct" +
+        "&modelId=ibm/granite-4-h-small" +
         "&operation=chat")
     // Loop while LLM requests tool calls
     .loopDoWhile(simple("${header.CamelIBMWatsonxAiHasToolCalls} == true"))
@@ -239,9 +315,9 @@ from("direct:chatWithTools")
         .to("ibm-watsonx-ai:tools?operation=processToolCalls")
         // Continue conversation with tool results
         .to("ibm-watsonx-ai:chat?apiKey=RAW(yourApiKey)" +
-            "&baseUrl=https://us-south.ml.cloud.ibm.com" +
+            "&baseUrl={{ibm.watsonx.base-url}}" +
             "&projectId=yourProjectId" +
-            "&modelId=ibm/granite-3-8b-instruct" +
+            "&modelId=ibm/granite-4-h-small" +
             "&operation=chat")
     .end()
     .log("Final response: ${body}");
@@ -257,17 +333,17 @@ from("direct:chatWithTools")
           constant: "You are a helpful assistant. Use available tools when needed."
       - setHeader:
           name: CamelIBMWatsonxAiTools
-          constant: "{{tools}}"
+          simple: "${ref:tools}"
       - setHeader:
           name: CamelIBMWatsonxAiToolRegistry
-          constant: "{{toolRegistry}}"
+          simple: "${ref:toolRegistry}"
       - to:
           uri: ibm-watsonx-ai:chat
           parameters:
             apiKey: "RAW({{ibm.watsonx.api-key}})"
             baseUrl: "{{ibm.watsonx.base-url}}"
             projectId: "{{ibm.watsonx.project-id}}"
-            modelId: ibm/granite-3-8b-instruct
+            modelId: ibm/granite-4-h-small
             operation: chat
       - loop:
           id: loop-4459
@@ -287,7 +363,7 @@ from("direct:chatWithTools")
                 parameters:
                   apiKey: RAW({{ibm.watsonx.api-key}})
                   baseUrl: "{{ibm.watsonx.base-url}}"
-                  modelId: ibm/granite-3-8b-instruct
+                  modelId: ibm/granite-4-h-small
                   operation: chat
                   projectId: "{{ibm.watsonx.project-id}}"
       - log:
@@ -300,15 +376,17 @@ The above route:
     
 2.  The message body becomes the user question automatically
     
-3.  Sets tools and registry via headers for function calling
+3.  Sets tools and registry via headers for function calling (in YAML and XML, the `tools` and `toolRegistry` beans are bound in the registry, for example by a Java `@BindToRegistry` method)
     
-4.  Uses `processToolCalls` operation to execute tools and update the conversation
+4.  When the model calls tools, `chat` puts the messages it sent (here the system message and the question) in the `CamelIBMWatsonxAiMessages` header, and `processToolCalls` adds the tool calls of the model and the results of the tools to them
     
-5.  Loops until the LLM provides a final answer without tool calls
+5.  The next `chat` sends this whole conversation, and the loop goes on until the LLM provides a final answer without tool calls. `chat` removes the `CamelIBMWatsonxAiToolCalls` header of an answer without tool calls
     
 
+The `toolChoice` option, or the `CamelIBMWatsonxAiToolChoice` header, sets how the model uses the tools: `auto` (the model decides, the default of watsonx.ai), `required` (the model must call a tool), `none` (the model must not call a tool) or the name of a tool, which the model must call.
+
 > **Note**
-> Tool operations require the `wxUrl` configuration (e.g., `[https://api.dataplatform.cloud.ibm.com/wx](https://api.dataplatform.cloud.ibm.com/wx)`), which is different from the ML `baseUrl`.
+> The utility tools (`runTool`, `listTools` and the tools of the `ToolService`) require the `wxUrl` option, the watsonx platform URL of your region (`{{ibm.watsonx.wx-url}}`), which differs from the ML `baseUrl`.
 
 ### Text Embeddings
 
@@ -323,9 +401,9 @@ from("direct:embed")
       "Quarkus is a Java framework"
   )))
   .to("ibm-watsonx-ai:embed?apiKey=RAW(yourApiKey)" +
-      "&baseUrl=https://us-south.ml.cloud.ibm.com" +
+      "&baseUrl={{ibm.watsonx.base-url}}" +
       "&projectId=yourProjectId" +
-      "&modelId=ibm/slate-125m-english-rtrvr" +
+      "&modelId=ibm/granite-embedding-278m-multilingual" +
       "&operation=embedding")
   .process(exchange -> {
       List<List<Float>> embeddings = exchange.getMessage().getBody(List.class);
@@ -348,7 +426,7 @@ Generate embedding for a single text input:
 ```java
 from("direct:embedSingle")
     .setBody(constant("Apache Camel makes integration easy"))
-    .to("ibm-watsonx-ai:embed?apiKey=RAW(yourApiKey)&baseUrl=https://us-south.ml.cloud.ibm.com&projectId=yourProjectId&modelId=ibm/slate-125m-english-rtrvr&operation=embedding")
+    .to("ibm-watsonx-ai:embed?apiKey=RAW(yourApiKey)&baseUrl={{ibm.watsonx.base-url}}&projectId=yourProjectId&modelId=ibm/granite-embedding-278m-multilingual&operation=embedding")
     .log("Embedding vector size: ${header.CamelIBMWatsonxAiEmbeddings[0].size()}");
 ```
 
@@ -358,7 +436,7 @@ from("direct:embedSingle")
   <setBody>
     <constant>Apache Camel makes integration easy</constant>
   </setBody>
-  <to uri="ibm-watsonx-ai:embed?apiKey=RAW(yourApiKey)&amp;baseUrl=https://us-south.ml.cloud.ibm.com&amp;projectId=yourProjectId&amp;modelId=ibm/slate-125m-english-rtrvr&amp;operation=embedding"/>
+  <to uri="ibm-watsonx-ai:embed?apiKey=RAW(yourApiKey)&amp;baseUrl={{ibm.watsonx.base-url}}&amp;projectId=yourProjectId&amp;modelId=ibm/granite-embedding-278m-multilingual&amp;operation=embedding"/>
   <log message="Embedding vector size: ${header.CamelIBMWatsonxAiEmbeddings[0].size()}"/>
 </route>
 ```
@@ -374,9 +452,9 @@ from("direct:embedSingle")
             uri: ibm-watsonx-ai:embed
             parameters:
               apiKey: "RAW(yourApiKey)"
-              baseUrl: "https://us-south.ml.cloud.ibm.com"
+              baseUrl: "{{ibm.watsonx.base-url}}"
               projectId: yourProjectId
-              modelId: ibm/slate-125m-english-rtrvr
+              modelId: ibm/granite-embedding-278m-multilingual
               operation: embedding
         - log:
             message: "Embedding vector size: ${header.CamelIBMWatsonxAiEmbeddings[0].size()}"
@@ -399,9 +477,9 @@ import io.qdrant.client.grpc.Points;
 from("direct:embedAndStore")
   .setBody(constant("Apache Camel makes integration easy"))
   .to("ibm-watsonx-ai:embed?apiKey=RAW(yourApiKey)" +
-      "&baseUrl=https://us-south.ml.cloud.ibm.com" +
+      "&baseUrl={{ibm.watsonx.base-url}}" +
       "&projectId=yourProjectId" +
-      "&modelId=ibm/slate-125m-english-rtrvr" +
+      "&modelId=ibm/granite-embedding-278m-multilingual" +
       "&operation=embedding")
   // Transform to Qdrant format and upsert
   .setHeader(QdrantHeaders.ACTION, constant(QdrantAction.UPSERT))
@@ -444,9 +522,9 @@ from("direct:rerank")
       ));
   })
   .to("ibm-watsonx-ai:rerank?apiKey=RAW(yourApiKey)" +
-      "&baseUrl=https://us-south.ml.cloud.ibm.com" +
+      "&baseUrl={{ibm.watsonx.base-url}}" +
       "&projectId=yourProjectId" +
-      "&modelId=cross-encoder/ms-marco-minilm-l-12-v2" +
+      "&modelId=intfloat/multilingual-e5-large" +
       "&operation=rerank")
   .process(exchange -> {
       List results = exchange.getMessage().getBody(List.class);
@@ -472,9 +550,9 @@ from("direct:rerankTopN")
       "Infinispan is an in-memory store."
   )))
   .to("ibm-watsonx-ai:rerank?apiKey=RAW(yourApiKey)" +
-      "&baseUrl=https://us-south.ml.cloud.ibm.com" +
+      "&baseUrl={{ibm.watsonx.base-url}}" +
       "&projectId=yourProjectId" +
-      "&modelId=cross-encoder/ms-marco-minilm-l-12-v2" +
+      "&modelId=intfloat/multilingual-e5-large" +
       "&operation=rerank")
   .log("Top 3 results: ${body}");
 ```
@@ -493,7 +571,7 @@ Count tokens in text (useful for context window management):
 ```java
 from("direct:tokenize")
     .setBody(constant("Hello, how are you today?"))
-    .to("ibm-watsonx-ai:tokenize?apiKey=RAW(yourApiKey)&baseUrl=https://us-south.ml.cloud.ibm.com&projectId=yourProjectId&modelId=ibm/granite-4-h-small&operation=tokenize")
+    .to("ibm-watsonx-ai:tokenize?apiKey=RAW(yourApiKey)&baseUrl={{ibm.watsonx.base-url}}&projectId=yourProjectId&modelId=ibm/granite-4-h-small&operation=tokenize")
     .log("Token count: ${header.CamelIBMWatsonxAiTokenCount}")
     .log("Tokens: ${header.CamelIBMWatsonxAiTokens}");
 ```
@@ -504,7 +582,7 @@ from("direct:tokenize")
   <setBody>
     <constant>Hello, how are you today?</constant>
   </setBody>
-  <to uri="ibm-watsonx-ai:tokenize?apiKey=RAW(yourApiKey)&amp;baseUrl=https://us-south.ml.cloud.ibm.com&amp;projectId=yourProjectId&amp;modelId=ibm/granite-4-h-small&amp;operation=tokenize"/>
+  <to uri="ibm-watsonx-ai:tokenize?apiKey=RAW(yourApiKey)&amp;baseUrl={{ibm.watsonx.base-url}}&amp;projectId=yourProjectId&amp;modelId=ibm/granite-4-h-small&amp;operation=tokenize"/>
   <log message="Token count: ${header.CamelIBMWatsonxAiTokenCount}"/>
   <log message="Tokens: ${header.CamelIBMWatsonxAiTokens}"/>
 </route>
@@ -521,7 +599,7 @@ from("direct:tokenize")
             uri: ibm-watsonx-ai:tokenize
             parameters:
               apiKey: "RAW(yourApiKey)"
-              baseUrl: "https://us-south.ml.cloud.ibm.com"
+              baseUrl: "{{ibm.watsonx.base-url}}"
               projectId: yourProjectId
               modelId: ibm/granite-4-h-small
               operation: tokenize
@@ -545,7 +623,7 @@ Detect personally identifiable information (PII) and harmful/abusive/profane (HA
 ```java
 from("direct:detect")
     .setBody(constant("Contact John Smith at john.smith@example.com or call 555-123-4567"))
-    .to("ibm-watsonx-ai:detect?apiKey=RAW(yourApiKey)&baseUrl=https://us-south.ml.cloud.ibm.com&projectId=yourProjectId&operation=detect&detectPii=true")
+    .to("ibm-watsonx-ai:detect?apiKey=RAW(yourApiKey)&baseUrl={{ibm.watsonx.base-url}}&projectId=yourProjectId&operation=detect&detectPii=true")
     .choice()
         .when(header("CamelIBMWatsonxAiDetected").isEqualTo(true))
             .log("PII detected! Count: ${header.CamelIBMWatsonxAiDetectionCount}")
@@ -561,7 +639,7 @@ from("direct:detect")
   <setBody>
     <constant>Contact John Smith at john.smith@example.com or call 555-123-4567</constant>
   </setBody>
-  <to uri="ibm-watsonx-ai:detect?apiKey=RAW(yourApiKey)&amp;baseUrl=https://us-south.ml.cloud.ibm.com&amp;projectId=yourProjectId&amp;operation=detect&amp;detectPii=true"/>
+  <to uri="ibm-watsonx-ai:detect?apiKey=RAW(yourApiKey)&amp;baseUrl={{ibm.watsonx.base-url}}&amp;projectId=yourProjectId&amp;operation=detect&amp;detectPii=true"/>
   <choice>
     <when>
       <simple>${header.CamelIBMWatsonxAiDetected} == true</simple>
@@ -586,7 +664,7 @@ from("direct:detect")
             uri: ibm-watsonx-ai:detect
             parameters:
               apiKey: "RAW(yourApiKey)"
-              baseUrl: "https://us-south.ml.cloud.ibm.com"
+              baseUrl: "{{ibm.watsonx.base-url}}"
               projectId: yourProjectId
               operation: detect
               detectPii: true
@@ -604,6 +682,32 @@ from("direct:detect")
                     message: "No PII detected in content"
 ```
 
+### Context and Answer Relevance (RAG guardrails)
+
+`detectContext` grades the documents a RAG route retrieved against the question of the body, and `detectGenerated` the answer of the body against its prompt. Both need a watsonx.governance instance in IBM Cloud:
+
+```yaml
+- route:
+    from:
+      uri: direct:checkAnswer
+      steps:
+        - setHeader:
+            name: CamelIBMWatsonxAiDetectionPrompt
+            simple: "${variable.question}"
+        - to:
+            uri: ibm-watsonx-ai:detect
+            parameters:
+              apiKey: "RAW(yourApiKey)"
+              baseUrl: "{{ibm.watsonx.base-url}}"
+              projectId: yourProjectId
+              governanceInstanceId: yourGovernanceInstanceId
+              operation: detectGenerated
+        - log:
+            message: "Answer relevance: ${header.CamelIBMWatsonxAiDetectionResults}"
+```
+
+For `detectContext`, the `CamelIBMWatsonxAiDetectionContext` header gives the documents (a `List` of texts or URLs), and `detectors=faithfulness` grades the body as an answer instead of a question.
+
 ### Content Detection with HAP Threshold
 
 Detect harmful content with a custom threshold:
@@ -618,7 +722,7 @@ Detect harmful content with a custom threshold:
 ```java
 from("direct:detectHap")
     .setBody(constant("Some text that might contain harmful content"))
-    .to("ibm-watsonx-ai:detect?apiKey=RAW(yourApiKey)&baseUrl=https://us-south.ml.cloud.ibm.com&projectId=yourProjectId&operation=detect&detectHap=true&detectionThreshold=0.5")
+    .to("ibm-watsonx-ai:detect?apiKey=RAW(yourApiKey)&baseUrl={{ibm.watsonx.base-url}}&projectId=yourProjectId&operation=detect&detectHap=true&detectionThreshold=0.5")
     .choice()
         .when(header("CamelIBMWatsonxAiDetected").isEqualTo(true))
             .log("ALERT: Harmful content detected!")
@@ -633,7 +737,7 @@ from("direct:detectHap")
   <setBody>
     <constant>Some text that might contain harmful content</constant>
   </setBody>
-  <to uri="ibm-watsonx-ai:detect?apiKey=RAW(yourApiKey)&amp;baseUrl=https://us-south.ml.cloud.ibm.com&amp;projectId=yourProjectId&amp;operation=detect&amp;detectHap=true&amp;detectionThreshold=0.5"/>
+  <to uri="ibm-watsonx-ai:detect?apiKey=RAW(yourApiKey)&amp;baseUrl={{ibm.watsonx.base-url}}&amp;projectId=yourProjectId&amp;operation=detect&amp;detectHap=true&amp;detectionThreshold=0.5"/>
   <choice>
     <when>
       <simple>${header.CamelIBMWatsonxAiDetected} == true</simple>
@@ -657,7 +761,7 @@ from("direct:detectHap")
             uri: ibm-watsonx-ai:detect
             parameters:
               apiKey: "RAW(yourApiKey)"
-              baseUrl: "https://us-south.ml.cloud.ibm.com"
+              baseUrl: "{{ibm.watsonx.base-url}}"
               projectId: yourProjectId
               operation: detect
               detectHap: true
@@ -693,11 +797,13 @@ from("direct:detectCustom")
       ));
   })
   .to("ibm-watsonx-ai:detect?apiKey=RAW(yourApiKey)" +
-      "&baseUrl=https://us-south.ml.cloud.ibm.com" +
+      "&baseUrl={{ibm.watsonx.base-url}}" +
       "&projectId=yourProjectId" +
       "&operation=detect")
   .log("Detections: ${body}");
 ```
+
+The `CamelIBMWatsonxAiDetected` header is `true` when a detector found something. A Granite Guardian detector with a low threshold also returns its answer `No` (a risk below 0.5) as a detection: such an answer is in the body and counted in `CamelIBMWatsonxAiDetectionCount`, but does not set `CamelIBMWatsonxAiDetected`.
 
 ### Text Extraction from Cloud Object Storage
 
@@ -716,7 +822,7 @@ Extract text from documents stored in IBM Cloud Object Storage:
 ```java
 from("direct:extract")
     .setBody(constant("documents/report.pdf"))
-    .to("ibm-watsonx-ai:extract?apiKey=RAW(yourApiKey)&baseUrl=https://us-south.ml.cloud.ibm.com&projectId=yourProjectId&operation=textExtraction&cosUrl=https://s3.us-south.cloud-object-storage.appdomain.cloud&documentConnectionId=your-cos-connection-id&documentBucket=your-input-bucket&resultConnectionId=your-cos-connection-id&resultBucket=your-output-bucket")
+    .to("ibm-watsonx-ai:extract?apiKey=RAW(yourApiKey)&baseUrl={{ibm.watsonx.base-url}}&projectId=yourProjectId&operation=textExtraction&cosUrl={{ibm.watsonx.cos-url}}&documentConnectionId=your-cos-connection-id&documentBucket=your-input-bucket&resultConnectionId=your-cos-connection-id&resultBucket=your-output-bucket")
     .log("Extraction job started: ${header.CamelIBMWatsonxAiExtractionId}")
     .log("Status: ${header.CamelIBMWatsonxAiExtractionStatus}");
 ```
@@ -727,7 +833,7 @@ from("direct:extract")
   <setBody>
     <constant>documents/report.pdf</constant>
   </setBody>
-  <to uri="ibm-watsonx-ai:extract?apiKey=RAW(yourApiKey)&amp;baseUrl=https://us-south.ml.cloud.ibm.com&amp;projectId=yourProjectId&amp;operation=textExtraction&amp;cosUrl=https://s3.us-south.cloud-object-storage.appdomain.cloud&amp;documentConnectionId=your-cos-connection-id&amp;documentBucket=your-input-bucket&amp;resultConnectionId=your-cos-connection-id&amp;resultBucket=your-output-bucket"/>
+  <to uri="ibm-watsonx-ai:extract?apiKey=RAW(yourApiKey)&amp;baseUrl={{ibm.watsonx.base-url}}&amp;projectId=yourProjectId&amp;operation=textExtraction&amp;cosUrl={{ibm.watsonx.cos-url}}&amp;documentConnectionId=your-cos-connection-id&amp;documentBucket=your-input-bucket&amp;resultConnectionId=your-cos-connection-id&amp;resultBucket=your-output-bucket"/>
   <log message="Extraction job started: ${header.CamelIBMWatsonxAiExtractionId}"/>
   <log message="Status: ${header.CamelIBMWatsonxAiExtractionStatus}"/>
 </route>
@@ -744,10 +850,10 @@ from("direct:extract")
             uri: ibm-watsonx-ai:extract
             parameters:
               apiKey: "RAW(yourApiKey)"
-              baseUrl: "https://us-south.ml.cloud.ibm.com"
+              baseUrl: "{{ibm.watsonx.base-url}}"
               projectId: yourProjectId
               operation: textExtraction
-              cosUrl: "https://s3.us-south.cloud-object-storage.appdomain.cloud"
+              cosUrl: "{{ibm.watsonx.cos-url}}"
               documentConnectionId: your-cos-connection-id
               documentBucket: your-input-bucket
               resultConnectionId: your-cos-connection-id
@@ -772,7 +878,7 @@ Poll for extraction completion and get results:
 ```java
 from("direct:fetchExtraction")
     .setHeader("CamelIBMWatsonxAiExtractionId", constant("your-extraction-job-id"))
-    .to("ibm-watsonx-ai:extract?apiKey=RAW(yourApiKey)&baseUrl=https://us-south.ml.cloud.ibm.com&projectId=yourProjectId&operation=textExtractionFetch&cosUrl=https://s3.us-south.cloud-object-storage.appdomain.cloud&documentConnectionId=your-cos-connection-id&documentBucket=your-input-bucket&resultConnectionId=your-cos-connection-id&resultBucket=your-output-bucket")
+    .to("ibm-watsonx-ai:extract?apiKey=RAW(yourApiKey)&baseUrl={{ibm.watsonx.base-url}}&projectId=yourProjectId&operation=textExtractionFetch&cosUrl={{ibm.watsonx.cos-url}}&documentConnectionId=your-cos-connection-id&documentBucket=your-input-bucket&resultConnectionId=your-cos-connection-id&resultBucket=your-output-bucket")
     .log("Extraction status: ${header.CamelIBMWatsonxAiExtractionStatus}");
 ```
 
@@ -782,7 +888,7 @@ from("direct:fetchExtraction")
   <setHeader name="CamelIBMWatsonxAiExtractionId">
     <constant>your-extraction-job-id</constant>
   </setHeader>
-  <to uri="ibm-watsonx-ai:extract?apiKey=RAW(yourApiKey)&amp;baseUrl=https://us-south.ml.cloud.ibm.com&amp;projectId=yourProjectId&amp;operation=textExtractionFetch&amp;cosUrl=https://s3.us-south.cloud-object-storage.appdomain.cloud&amp;documentConnectionId=your-cos-connection-id&amp;documentBucket=your-input-bucket&amp;resultConnectionId=your-cos-connection-id&amp;resultBucket=your-output-bucket"/>
+  <to uri="ibm-watsonx-ai:extract?apiKey=RAW(yourApiKey)&amp;baseUrl={{ibm.watsonx.base-url}}&amp;projectId=yourProjectId&amp;operation=textExtractionFetch&amp;cosUrl={{ibm.watsonx.cos-url}}&amp;documentConnectionId=your-cos-connection-id&amp;documentBucket=your-input-bucket&amp;resultConnectionId=your-cos-connection-id&amp;resultBucket=your-output-bucket"/>
   <log message="Extraction status: ${header.CamelIBMWatsonxAiExtractionStatus}"/>
 </route>
 ```
@@ -799,10 +905,10 @@ from("direct:fetchExtraction")
             uri: ibm-watsonx-ai:extract
             parameters:
               apiKey: "RAW(yourApiKey)"
-              baseUrl: "https://us-south.ml.cloud.ibm.com"
+              baseUrl: "{{ibm.watsonx.base-url}}"
               projectId: yourProjectId
               operation: textExtractionFetch
-              cosUrl: "https://s3.us-south.cloud-object-storage.appdomain.cloud"
+              cosUrl: "{{ibm.watsonx.cos-url}}"
               documentConnectionId: your-cos-connection-id
               documentBucket: your-input-bucket
               resultConnectionId: your-cos-connection-id
@@ -824,7 +930,7 @@ Upload a local file and get extracted text synchronously using `textExtractionUp
 
 ```java
 from("file:/path/to/documents?noop=true")
-    .to("ibm-watsonx-ai:extract?apiKey=RAW(yourApiKey)&baseUrl=https://us-south.ml.cloud.ibm.com&projectId=yourProjectId&operation=textExtractionUploadAndFetch&cosUrl=https://s3.us-south.cloud-object-storage.appdomain.cloud&documentConnectionId=your-cos-connection-id&documentBucket=your-input-bucket&resultConnectionId=your-cos-connection-id&resultBucket=your-output-bucket")
+    .to("ibm-watsonx-ai:extract?apiKey=RAW(yourApiKey)&baseUrl={{ibm.watsonx.base-url}}&projectId=yourProjectId&operation=textExtractionUploadAndFetch&cosUrl={{ibm.watsonx.cos-url}}&documentConnectionId=your-cos-connection-id&documentBucket=your-input-bucket&resultConnectionId=your-cos-connection-id&resultBucket=your-output-bucket")
     .log("Extracted text: ${body}")
     .log("File processed: ${header.CamelFileName}");
 ```
@@ -832,7 +938,7 @@ from("file:/path/to/documents?noop=true")
 ```xml
 <route>
   <from uri="file:/path/to/documents?noop=true"/>
-  <to uri="ibm-watsonx-ai:extract?apiKey=RAW(yourApiKey)&amp;baseUrl=https://us-south.ml.cloud.ibm.com&amp;projectId=yourProjectId&amp;operation=textExtractionUploadAndFetch&amp;cosUrl=https://s3.us-south.cloud-object-storage.appdomain.cloud&amp;documentConnectionId=your-cos-connection-id&amp;documentBucket=your-input-bucket&amp;resultConnectionId=your-cos-connection-id&amp;resultBucket=your-output-bucket"/>
+  <to uri="ibm-watsonx-ai:extract?apiKey=RAW(yourApiKey)&amp;baseUrl={{ibm.watsonx.base-url}}&amp;projectId=yourProjectId&amp;operation=textExtractionUploadAndFetch&amp;cosUrl={{ibm.watsonx.cos-url}}&amp;documentConnectionId=your-cos-connection-id&amp;documentBucket=your-input-bucket&amp;resultConnectionId=your-cos-connection-id&amp;resultBucket=your-output-bucket"/>
   <log message="Extracted text: ${body}"/>
   <log message="File processed: ${header.CamelFileName}"/>
 </route>
@@ -849,10 +955,10 @@ from("file:/path/to/documents?noop=true")
             uri: ibm-watsonx-ai:extract
             parameters:
               apiKey: "RAW(yourApiKey)"
-              baseUrl: "https://us-south.ml.cloud.ibm.com"
+              baseUrl: "{{ibm.watsonx.base-url}}"
               projectId: yourProjectId
               operation: textExtractionUploadAndFetch
-              cosUrl: "https://s3.us-south.cloud-object-storage.appdomain.cloud"
+              cosUrl: "{{ibm.watsonx.cos-url}}"
               documentConnectionId: your-cos-connection-id
               documentBucket: your-input-bucket
               resultConnectionId: your-cos-connection-id
@@ -925,7 +1031,7 @@ Classify documents already stored in Cloud Object Storage:
 ```java
 from("direct:classify")
     .setBody(constant("documents/contract.pdf"))
-    .to("ibm-watsonx-ai:classify?apiKey=RAW(yourApiKey)&baseUrl=https://us-south.ml.cloud.ibm.com&projectId=yourProjectId&operation=textClassification&cosUrl=https://s3.us-south.cloud-object-storage.appdomain.cloud&documentConnectionId=your-cos-connection-id&documentBucket=your-input-bucket")
+    .to("ibm-watsonx-ai:classify?apiKey=RAW(yourApiKey)&baseUrl={{ibm.watsonx.base-url}}&projectId=yourProjectId&operation=textClassification&cosUrl={{ibm.watsonx.cos-url}}&documentConnectionId=your-cos-connection-id&documentBucket=your-input-bucket")
     .log("Classification job started: ${header.CamelIBMWatsonxAiClassificationId}");
 ```
 
@@ -935,7 +1041,7 @@ from("direct:classify")
   <setBody>
     <constant>documents/contract.pdf</constant>
   </setBody>
-  <to uri="ibm-watsonx-ai:classify?apiKey=RAW(yourApiKey)&amp;baseUrl=https://us-south.ml.cloud.ibm.com&amp;projectId=yourProjectId&amp;operation=textClassification&amp;cosUrl=https://s3.us-south.cloud-object-storage.appdomain.cloud&amp;documentConnectionId=your-cos-connection-id&amp;documentBucket=your-input-bucket"/>
+  <to uri="ibm-watsonx-ai:classify?apiKey=RAW(yourApiKey)&amp;baseUrl={{ibm.watsonx.base-url}}&amp;projectId=yourProjectId&amp;operation=textClassification&amp;cosUrl={{ibm.watsonx.cos-url}}&amp;documentConnectionId=your-cos-connection-id&amp;documentBucket=your-input-bucket"/>
   <log message="Classification job started: ${header.CamelIBMWatsonxAiClassificationId}"/>
 </route>
 ```
@@ -951,10 +1057,10 @@ from("direct:classify")
             uri: ibm-watsonx-ai:classify
             parameters:
               apiKey: "RAW(yourApiKey)"
-              baseUrl: "https://us-south.ml.cloud.ibm.com"
+              baseUrl: "{{ibm.watsonx.base-url}}"
               projectId: yourProjectId
               operation: textClassification
-              cosUrl: "https://s3.us-south.cloud-object-storage.appdomain.cloud"
+              cosUrl: "{{ibm.watsonx.cos-url}}"
               documentConnectionId: your-cos-connection-id
               documentBucket: your-input-bucket
         - log:
@@ -974,7 +1080,7 @@ Upload a local file and get classification results synchronously using `textClas
 
 ```java
 from("file:/path/to/documents?noop=true")
-    .to("ibm-watsonx-ai:classify?apiKey=RAW(yourApiKey)&baseUrl=https://us-south.ml.cloud.ibm.com&projectId=yourProjectId&operation=textClassificationUploadAndFetch&cosUrl=https://s3.us-south.cloud-object-storage.appdomain.cloud&documentConnectionId=your-cos-connection-id&documentBucket=your-input-bucket")
+    .to("ibm-watsonx-ai:classify?apiKey=RAW(yourApiKey)&baseUrl={{ibm.watsonx.base-url}}&projectId=yourProjectId&operation=textClassificationUploadAndFetch&cosUrl={{ibm.watsonx.cos-url}}&documentConnectionId=your-cos-connection-id&documentBucket=your-input-bucket")
     .log("Document type: ${header.CamelIBMWatsonxAiClassificationResult}")
     .log("Document classified: ${header.CamelIBMWatsonxAiDocumentClassified}");
 ```
@@ -982,7 +1088,7 @@ from("file:/path/to/documents?noop=true")
 ```xml
 <route>
   <from uri="file:/path/to/documents?noop=true"/>
-  <to uri="ibm-watsonx-ai:classify?apiKey=RAW(yourApiKey)&amp;baseUrl=https://us-south.ml.cloud.ibm.com&amp;projectId=yourProjectId&amp;operation=textClassificationUploadAndFetch&amp;cosUrl=https://s3.us-south.cloud-object-storage.appdomain.cloud&amp;documentConnectionId=your-cos-connection-id&amp;documentBucket=your-input-bucket"/>
+  <to uri="ibm-watsonx-ai:classify?apiKey=RAW(yourApiKey)&amp;baseUrl={{ibm.watsonx.base-url}}&amp;projectId=yourProjectId&amp;operation=textClassificationUploadAndFetch&amp;cosUrl={{ibm.watsonx.cos-url}}&amp;documentConnectionId=your-cos-connection-id&amp;documentBucket=your-input-bucket"/>
   <log message="Document type: ${header.CamelIBMWatsonxAiClassificationResult}"/>
   <log message="Document classified: ${header.CamelIBMWatsonxAiDocumentClassified}"/>
 </route>
@@ -999,10 +1105,10 @@ from("file:/path/to/documents?noop=true")
             uri: ibm-watsonx-ai:classify
             parameters:
               apiKey: "RAW(yourApiKey)"
-              baseUrl: "https://us-south.ml.cloud.ibm.com"
+              baseUrl: "{{ibm.watsonx.base-url}}"
               projectId: yourProjectId
               operation: textClassificationUploadAndFetch
-              cosUrl: "https://s3.us-south.cloud-object-storage.appdomain.cloud"
+              cosUrl: "{{ibm.watsonx.cos-url}}"
               documentConnectionId: your-cos-connection-id
               documentBucket: your-input-bucket
         - log:
@@ -1035,9 +1141,9 @@ _Java-only: complex async polling pattern with `loopDoWhile`, `delay`, `exchange
 from("direct:startClassification")
   .to("ibm-watsonx-ai:classify?operation=textClassificationUpload" +
       "&apiKey=RAW(yourApiKey)" +
-      "&baseUrl=https://us-south.ml.cloud.ibm.com" +
+      "&baseUrl={{ibm.watsonx.base-url}}" +
       "&projectId=yourProjectId" +
-      "&cosUrl=https://s3.us-south.cloud-object-storage.appdomain.cloud" +
+      "&cosUrl={{ibm.watsonx.cos-url}}" +
       "&documentConnectionId=your-cos-connection-id" +
       "&documentBucket=your-input-bucket")
   .log("Classification started - ID: ${header.CamelIBMWatsonxAiClassificationId}")
@@ -1048,9 +1154,9 @@ from("direct:startClassification")
     .setHeader("CamelIBMWatsonxAiClassificationId", exchangeProperty("classificationId"))
     .to("ibm-watsonx-ai:classify?operation=textClassificationFetch" +
         "&apiKey=RAW(yourApiKey)" +
-        "&baseUrl=https://us-south.ml.cloud.ibm.com" +
+        "&baseUrl={{ibm.watsonx.base-url}}" +
         "&projectId=yourProjectId" +
-        "&cosUrl=https://s3.us-south.cloud-object-storage.appdomain.cloud" +
+        "&cosUrl={{ibm.watsonx.cos-url}}" +
         "&documentConnectionId=your-cos-connection-id" +
         "&documentBucket=your-input-bucket")
     .log("Status: ${header.CamelIBMWatsonxAiClassificationStatus}")
@@ -1105,7 +1211,7 @@ Clean up a classification job:
 ```java
 from("direct:deleteClassification")
     .setBody(constant("classification-job-id"))
-    .to("ibm-watsonx-ai:classify?operation=textClassificationDeleteRequest&apiKey=RAW(yourApiKey)&baseUrl=https://us-south.ml.cloud.ibm.com&projectId=yourProjectId&cosUrl=https://s3.us-south.cloud-object-storage.appdomain.cloud&documentConnectionId=your-cos-connection-id&documentBucket=your-input-bucket")
+    .to("ibm-watsonx-ai:classify?operation=textClassificationDeleteRequest&apiKey=RAW(yourApiKey)&baseUrl={{ibm.watsonx.base-url}}&projectId=yourProjectId&cosUrl={{ibm.watsonx.cos-url}}&documentConnectionId=your-cos-connection-id&documentBucket=your-input-bucket")
     .log("Delete success: ${header.CamelIBMWatsonxAiDeleteSuccess}");
 ```
 
@@ -1115,7 +1221,7 @@ from("direct:deleteClassification")
   <setBody>
     <constant>classification-job-id</constant>
   </setBody>
-  <to uri="ibm-watsonx-ai:classify?operation=textClassificationDeleteRequest&amp;apiKey=RAW(yourApiKey)&amp;baseUrl=https://us-south.ml.cloud.ibm.com&amp;projectId=yourProjectId&amp;cosUrl=https://s3.us-south.cloud-object-storage.appdomain.cloud&amp;documentConnectionId=your-cos-connection-id&amp;documentBucket=your-input-bucket"/>
+  <to uri="ibm-watsonx-ai:classify?operation=textClassificationDeleteRequest&amp;apiKey=RAW(yourApiKey)&amp;baseUrl={{ibm.watsonx.base-url}}&amp;projectId=yourProjectId&amp;cosUrl={{ibm.watsonx.cos-url}}&amp;documentConnectionId=your-cos-connection-id&amp;documentBucket=your-input-bucket"/>
   <log message="Delete success: ${header.CamelIBMWatsonxAiDeleteSuccess}"/>
 </route>
 ```
@@ -1132,9 +1238,9 @@ from("direct:deleteClassification")
             parameters:
               operation: textClassificationDeleteRequest
               apiKey: "RAW(yourApiKey)"
-              baseUrl: "https://us-south.ml.cloud.ibm.com"
+              baseUrl: "{{ibm.watsonx.base-url}}"
               projectId: yourProjectId
-              cosUrl: "https://s3.us-south.cloud-object-storage.appdomain.cloud"
+              cosUrl: "{{ibm.watsonx.cos-url}}"
               documentConnectionId: your-cos-connection-id
               documentBucket: your-input-bucket
         - log:
@@ -1184,7 +1290,7 @@ Provide input via header instead of body:
 ```java
 from("direct:headerInput")
     .setHeader("CamelIBMWatsonxAiInput", constant("What is machine learning?"))
-    .to("ibm-watsonx-ai:gen?apiKey=RAW(yourApiKey)&baseUrl=https://us-south.ml.cloud.ibm.com&projectId=yourProjectId&modelId=ibm/granite-13b-instruct-v2&operation=textGeneration")
+    .to("ibm-watsonx-ai:gen?apiKey=RAW(yourApiKey)&baseUrl={{ibm.watsonx.base-url}}&projectId=yourProjectId&modelId=ibm/granite-4-h-small&operation=textGeneration")
     .log("Generated text: ${body}");
 ```
 
@@ -1194,7 +1300,7 @@ from("direct:headerInput")
   <setHeader name="CamelIBMWatsonxAiInput">
     <constant>What is machine learning?</constant>
   </setHeader>
-  <to uri="ibm-watsonx-ai:gen?apiKey=RAW(yourApiKey)&amp;baseUrl=https://us-south.ml.cloud.ibm.com&amp;projectId=yourProjectId&amp;modelId=ibm/granite-13b-instruct-v2&amp;operation=textGeneration"/>
+  <to uri="ibm-watsonx-ai:gen?apiKey=RAW(yourApiKey)&amp;baseUrl={{ibm.watsonx.base-url}}&amp;projectId=yourProjectId&amp;modelId=ibm/granite-4-h-small&amp;operation=textGeneration"/>
   <log message="Generated text: ${body}"/>
 </route>
 ```
@@ -1211,9 +1317,9 @@ from("direct:headerInput")
             uri: ibm-watsonx-ai:gen
             parameters:
               apiKey: "RAW(yourApiKey)"
-              baseUrl: "https://us-south.ml.cloud.ibm.com"
+              baseUrl: "{{ibm.watsonx.base-url}}"
               projectId: yourProjectId
-              modelId: ibm/granite-13b-instruct-v2
+              modelId: ibm/granite-4-h-small
               operation: textGeneration
         - log:
             message: "Generated text: ${body}"
@@ -1233,7 +1339,7 @@ Access token counts and stop reason from response headers:
 ```java
 from("direct:metadata")
     .setBody(constant("Summarize the benefits of cloud computing"))
-    .to("ibm-watsonx-ai:gen?apiKey=RAW(yourApiKey)&baseUrl=https://us-south.ml.cloud.ibm.com&projectId=yourProjectId&modelId=ibm/granite-13b-instruct-v2&operation=textGeneration")
+    .to("ibm-watsonx-ai:gen?apiKey=RAW(yourApiKey)&baseUrl={{ibm.watsonx.base-url}}&projectId=yourProjectId&modelId=ibm/granite-4-h-small&operation=textGeneration")
     .log("Generated: ${body}")
     .log("Input tokens: ${header.CamelIBMWatsonxAiInputTokenCount}")
     .log("Output tokens: ${header.CamelIBMWatsonxAiOutputTokenCount}")
@@ -1246,7 +1352,7 @@ from("direct:metadata")
   <setBody>
     <constant>Summarize the benefits of cloud computing</constant>
   </setBody>
-  <to uri="ibm-watsonx-ai:gen?apiKey=RAW(yourApiKey)&amp;baseUrl=https://us-south.ml.cloud.ibm.com&amp;projectId=yourProjectId&amp;modelId=ibm/granite-13b-instruct-v2&amp;operation=textGeneration"/>
+  <to uri="ibm-watsonx-ai:gen?apiKey=RAW(yourApiKey)&amp;baseUrl={{ibm.watsonx.base-url}}&amp;projectId=yourProjectId&amp;modelId=ibm/granite-4-h-small&amp;operation=textGeneration"/>
   <log message="Generated: ${body}"/>
   <log message="Input tokens: ${header.CamelIBMWatsonxAiInputTokenCount}"/>
   <log message="Output tokens: ${header.CamelIBMWatsonxAiOutputTokenCount}"/>
@@ -1265,9 +1371,9 @@ from("direct:metadata")
             uri: ibm-watsonx-ai:gen
             parameters:
               apiKey: "RAW(yourApiKey)"
-              baseUrl: "https://us-south.ml.cloud.ibm.com"
+              baseUrl: "{{ibm.watsonx.base-url}}"
               projectId: yourProjectId
-              modelId: ibm/granite-13b-instruct-v2
+              modelId: ibm/granite-4-h-small
               operation: textGeneration
         - log:
             message: "Generated: ${body}"
@@ -1307,12 +1413,45 @@ from("direct:forecast")
       exchange.getIn().setHeader("CamelIBMWatsonxAiForecastData", data);
   })
   .to("ibm-watsonx-ai:forecast?apiKey=RAW(yourApiKey)" +
-      "&baseUrl=https://us-south.ml.cloud.ibm.com" +
+      "&baseUrl={{ibm.watsonx.base-url}}" +
       "&projectId=yourProjectId" +
       "&modelId=ibm/granite-ttm-1536-96-r2" +
       "&operation=forecast")
   .log("Forecast results: ${body}");
 ```
+
+The number of steps to forecast comes from the `CamelIBMWatsonxAiForecastPredictionLength` header or the `predictionLength` option (the model forecasts its own default length without them). A `TimeSeriesRequest` body is sent with its own parameters. The schema and the data can also be Maps, so a YAML or XML route can give them, for example from JSON:
+
+```yaml
+- route:
+    from:
+      uri: direct:forecast
+      steps:
+        # the body is JSON such as {"schema": {"timestamp_column": "date", "freq": "1h", "target_columns": ["value"]},
+        # "data": {"date": ["2024-01-01T00:00:00", ...], "value": [10.5, ...]}}
+        - unmarshal:
+            json: {}
+        - setHeader:
+            name: CamelIBMWatsonxAiForecastInputSchema
+            simple: "${body[schema]}"
+        - setHeader:
+            name: CamelIBMWatsonxAiForecastData
+            simple: "${body[data]}"
+        - to:
+            uri: ibm-watsonx-ai:forecast
+            parameters:
+              apiKey: "RAW(yourApiKey)"
+              baseUrl: "{{ibm.watsonx.base-url}}"
+              projectId: yourProjectId
+              modelId: ibm/granite-ttm-1536-96-r2
+              operation: forecast
+              predictionLength: 24
+```
+
+`deploymentForecast` also sends the known future values of exogenous columns from the `CamelIBMWatsonxAiForecastFutureData` header (a `ForecastData` or a Map), which watsonx.ai accepts for deployments only.
+
+> **Note**
+> A time series model needs at least as many data points as its context length, for example 1536 for `ibm/granite-ttm-1536-96-r2`. The IBM Granite TTM models are deprecated in IBM Cloud: check which time series models your region offers with the `listModels` operation.
 
 ### List Available Models
 
@@ -1327,14 +1466,14 @@ Explore the model catalog:
 
 ```java
 from("direct:listModels")
-    .to("ibm-watsonx-ai:models?apiKey=RAW(yourApiKey)&baseUrl=https://us-south.ml.cloud.ibm.com&operation=listModels")
+    .to("ibm-watsonx-ai:models?apiKey=RAW(yourApiKey)&baseUrl={{ibm.watsonx.base-url}}&operation=listModels")
     .log("Available models: ${body}");
 ```
 
 ```xml
 <route>
   <from uri="direct:listModels"/>
-  <to uri="ibm-watsonx-ai:models?apiKey=RAW(yourApiKey)&amp;baseUrl=https://us-south.ml.cloud.ibm.com&amp;operation=listModels"/>
+  <to uri="ibm-watsonx-ai:models?apiKey=RAW(yourApiKey)&amp;baseUrl={{ibm.watsonx.base-url}}&amp;operation=listModels"/>
   <log message="Available models: ${body}"/>
 </route>
 ```
@@ -1348,11 +1487,13 @@ from("direct:listModels")
             uri: ibm-watsonx-ai:models
             parameters:
               apiKey: "RAW(yourApiKey)"
-              baseUrl: "https://us-south.ml.cloud.ibm.com"
+              baseUrl: "{{ibm.watsonx.base-url}}"
               operation: listModels
         - log:
             message: "Available models: ${body}"
 ```
+
+The `CamelIBMWatsonxAiFoundationModelFilter` header filters the models, in the syntax of the `filters` parameter of watsonx.ai: for example `function_text_chat` lists the chat models, `function_rerank,!function_embedding:and` the rerank models that do not also embed, and `modelid_ibm/granite-4-h-small` one model. The `CamelIBMWatsonxAiFoundationModelTechPreview` header set to `true` adds the tech preview models.
 
 ### List Supported Tasks
 
@@ -1367,14 +1508,14 @@ Discover available tasks:
 
 ```java
 from("direct:listTasks")
-    .to("ibm-watsonx-ai:tasks?apiKey=RAW(yourApiKey)&baseUrl=https://us-south.ml.cloud.ibm.com&operation=listTasks")
+    .to("ibm-watsonx-ai:tasks?apiKey=RAW(yourApiKey)&baseUrl={{ibm.watsonx.base-url}}&operation=listTasks")
     .log("Available tasks: ${body}");
 ```
 
 ```xml
 <route>
   <from uri="direct:listTasks"/>
-  <to uri="ibm-watsonx-ai:tasks?apiKey=RAW(yourApiKey)&amp;baseUrl=https://us-south.ml.cloud.ibm.com&amp;operation=listTasks"/>
+  <to uri="ibm-watsonx-ai:tasks?apiKey=RAW(yourApiKey)&amp;baseUrl={{ibm.watsonx.base-url}}&amp;operation=listTasks"/>
   <log message="Available tasks: ${body}"/>
 </route>
 ```
@@ -1388,7 +1529,7 @@ from("direct:listTasks")
             uri: ibm-watsonx-ai:tasks
             parameters:
               apiKey: "RAW(yourApiKey)"
-              baseUrl: "https://us-south.ml.cloud.ibm.com"
+              baseUrl: "{{ibm.watsonx.base-url}}"
               operation: listTasks
         - log:
             message: "Available tasks: ${body}"
@@ -1408,7 +1549,7 @@ Chat using a deployed model:
 ```java
 from("direct:deploymentChat")
     .setBody(constant("What is the capital of France?"))
-    .to("ibm-watsonx-ai:deploy?apiKey=RAW(yourApiKey)&baseUrl=https://us-south.ml.cloud.ibm.com&deploymentId=your-deployment-id&operation=deploymentChat")
+    .to("ibm-watsonx-ai:deploy?apiKey=RAW(yourApiKey)&baseUrl={{ibm.watsonx.base-url}}&deploymentId=your-deployment-id&operation=deploymentChat")
     .log("Response: ${body}");
 ```
 
@@ -1418,7 +1559,7 @@ from("direct:deploymentChat")
   <setBody>
     <constant>What is the capital of France?</constant>
   </setBody>
-  <to uri="ibm-watsonx-ai:deploy?apiKey=RAW(yourApiKey)&amp;baseUrl=https://us-south.ml.cloud.ibm.com&amp;deploymentId=your-deployment-id&amp;operation=deploymentChat"/>
+  <to uri="ibm-watsonx-ai:deploy?apiKey=RAW(yourApiKey)&amp;baseUrl={{ibm.watsonx.base-url}}&amp;deploymentId=your-deployment-id&amp;operation=deploymentChat"/>
   <log message="Response: ${body}"/>
 </route>
 ```
@@ -1434,7 +1575,7 @@ from("direct:deploymentChat")
             uri: ibm-watsonx-ai:deploy
             parameters:
               apiKey: "RAW(yourApiKey)"
-              baseUrl: "https://us-south.ml.cloud.ibm.com"
+              baseUrl: "{{ibm.watsonx.base-url}}"
               deploymentId: your-deployment-id
               operation: deploymentChat
         - log:
@@ -1451,14 +1592,14 @@ _Java-only: uses `process` lambda with `Map.of()` for tool input and config_
 from("direct:runTool")
   .process(exchange -> {
       // Set tool name
-      exchange.getIn().setHeader("CamelIBMWatsonxAiToolName", "GoogleSearch");
+      exchange.getIn().setHeader("CamelIBMWatsonxAiToolName", "Wikipedia");
       // Set structured input
-      exchange.getIn().setBody(Map.of("q", "Apache Camel integration framework"));
+      exchange.getIn().setBody(Map.of("query", "Apache Camel integration framework"));
       // Optional: set config
       exchange.getIn().setHeader("CamelIBMWatsonxAiToolConfig", Map.of("maxResults", 5));
   })
   .to("ibm-watsonx-ai:tool?apiKey=RAW(yourApiKey)" +
-      "&baseUrl=https://us-south.ml.cloud.ibm.com" +
+      "&wxUrl={{ibm.watsonx.wx-url}}" +
       "&operation=runTool")
   .log("Tool result: ${body}");
 ```
@@ -1476,14 +1617,14 @@ Discover available utility tools:
 
 ```java
 from("direct:listTools")
-    .to("ibm-watsonx-ai:tools?apiKey=RAW(yourApiKey)&baseUrl=https://us-south.ml.cloud.ibm.com&operation=listTools")
+    .to("ibm-watsonx-ai:tools?apiKey=RAW(yourApiKey)&wxUrl={{ibm.watsonx.wx-url}}&operation=listTools")
     .log("Available tools: ${body}");
 ```
 
 ```xml
 <route>
   <from uri="direct:listTools"/>
-  <to uri="ibm-watsonx-ai:tools?apiKey=RAW(yourApiKey)&amp;baseUrl=https://us-south.ml.cloud.ibm.com&amp;operation=listTools"/>
+  <to uri="ibm-watsonx-ai:tools?apiKey=RAW(yourApiKey)&amp;wxUrl={{ibm.watsonx.wx-url}}&amp;operation=listTools"/>
   <log message="Available tools: ${body}"/>
 </route>
 ```
@@ -1497,7 +1638,7 @@ from("direct:listTools")
             uri: ibm-watsonx-ai:tools
             parameters:
               apiKey: "RAW(yourApiKey)"
-              baseUrl: "https://us-south.ml.cloud.ibm.com"
+              wxUrl: "{{ibm.watsonx.wx-url}}"
               operation: listTools
         - log:
             message: "Available tools: ${body}"

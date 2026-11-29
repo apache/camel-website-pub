@@ -44,7 +44,7 @@ A change is finished when all of the following hold:
     
 -   A skill, template or trait change passes `ShippedAssetStructureTest`, and the active documents pass `ResourceConsistencyTest` (see [the contract tests](architecture.html#equalization)).
     
--   Register each core skill in the workflow manifest and document its public command. Pack skills use their descriptor. Check the generated entry points for all eight agents.
+-   List the skill directory in `skillTrees` in the owning pack’s `META-INF/camel-kit/packs/<pack-id>/pack.yaml`. Register each core skill in the workflow manifest and document its public command. Check the generated entry points for all eight agents.
     
 -   No version is hardcoded where `distribution.properties` applies.
     
@@ -57,9 +57,11 @@ Branches are named `feature/…​`, `fix/…​`, `docs/…​`, `command/…�
 
 ## Adding a skill
 
-A skill is a directory under `kit/camel-kit-core/src/main/resources/skills/` with a `SKILL.md` manifest (YAML front matter with `name`, `description` and `user_invocable`, then the steps and a guide table) and a `guides/` directory of instruction files loaded on demand. Every skill is registered in the workflow manifest `camel-kit-workflow.yaml`, which drives the generated command stubs, the trait application and the structural tests: a user-facing skill with its `generated_command`, documented in the command reference; an internal skill with `status: internal` and `generated_command: null`, referenced from the guide table of the skill that dispatches it. Shared guides under `skills/shared/` feed several skills, so check every caller before editing one. Agent-specific behaviour goes into trait files under `templates/traits/<agent>/`, which need no code registration. See [Skills system](skills.md) for the structure and the tiers.
+A skill is a directory under `kit/camel-kit-core/src/main/resources/skills/` with a `SKILL.md` manifest (YAML front matter with `name`, `description` and `user_invocable`, then the steps and a guide table) and a `guides/` directory of instruction files loaded on demand. Register every core skill in the [core workflow manifest](https://github.com/apache/camel-kit/blob/main/kit/camel-kit-core/src/main/resources/workflow/camel-kit-workflow.yaml). Use the criteria above `skills` to choose its status. For a public skill, add a `commands` entry with `user_facing: true` and `generated_stub: true`. Set the skill’s `generated_command` to that name, document it in the command reference and check [each assistant’s entry point](agents.html#entry-points). For an internal helper, set `generated_command: null` and reference its instructions or guides from the calling skill. Pack contributions use the [pack descriptor](#skill-packs). Shared guides under `skills/shared/` feed several skills, so check every caller before editing one. Agent-specific behaviour goes into trait files under `templates/traits/<agent>/`, which need no code registration. See [Skills system](skills.md) for the structure and the tiers.
 
 ## Contributing a skill pack
+
+The default distribution selects `core` and `developer-tasks`. A pack can list complete skill directories in `skillTrees`, for example `skillTrees: [camel-inspect]`. Ship `skills/camel-inspect/SKILL.md` and its guides and examples in the same artifact as its descriptor. The compiler reports each directory under that artifact’s `skills/` that the selected packs omit. To include it, list it in the owning pack’s `skillTrees` and select that pack. The core workflow declares the existing entry points and their routing. A new extension skill can opt into the router through its public frontmatter. Existing overlays that require `core` can still edit the bundled developer tasks.
 
 Put a descriptor in `src/main/resources/META-INF/camel-kit/packs/<id>/pack.yaml`. Resource paths in the descriptor are relative to that directory. Pack IDs and the names of skills, stages, steps and providers start with a lowercase ASCII letter and continue with lowercase letters, digits or hyphens. List selected pack IDs in the distribution build. The compiler always includes `core`. It supplies the bundled Mule and BizTalk adapters alongside the migration guides. A selected module can contain only instructions and resources.
 
@@ -413,7 +415,7 @@ This site is built from `docs/antora.yml` and `docs/modules/` in the repository 
 
 ## Releasing
 
-The shared parent, Kit and Knowledge have independent versions and release schedules. A product release references a published, released shared parent. All release jobs use Java 21. Kit release validation also requires a released `camel.cli.version` and a synchronized Maven mirror; snapshot and prerelease host pins cannot be staged. Verify the released Aesh-based host with the CLI compatibility suite. Use the corresponding POM (`pom.xml` with `-N`, `kit/pom.xml`, or `knowledge/pom.xml`) when preparing or staging a release; never deploy the root reactor to release one product.
+The shared parent, Kit and Knowledge have independent versions and release schedules. A product release references a published, released shared parent. All release jobs use Java 21. Kit release validation requires released versions for `camel.cli.version` and `camel.mcp.version`, plus a synchronized Maven mirror for the CLI host. Verify the released host with the CLI compatibility suite and the MCP runner with the shipped target profiles. Use the corresponding POM (`pom.xml` with `-N`, `kit/pom.xml`, or `knowledge/pom.xml`) when preparing or staging a release; never deploy the root reactor to release one product.
 
 Tags are `camel-kit-parent-X.Y.Z`, `camel-kit-X.Y.Z` and `camel-kit-knowledge-X.Y.Z`. `tools/release_target.py` validates the selected target, its module versions and its tag. The manually dispatched `Stage Maven Release` workflow checks the exact tag and reviewed commit SHA, tests and signs that target, and uploads a validated staging deployment. Automatic promotion is disabled.
 

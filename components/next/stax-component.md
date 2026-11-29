@@ -98,7 +98,7 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **contentHandlerClass** (producer) | **Required** The FQN class name for the ContentHandler implementation to use. |  | String |
+| **contentHandlerClass** (producer) | **Required** The fully qualified class name of the org.xml.sax.ContentHandler that receives the parse events. The producer creates a new instance per message with the no-argument constructor and sets it as the message body after the parse. Use the #beanName syntax to use one ContentHandler bean from the registry for all messages instead. |  | String |
 
 ### Query Parameters
 

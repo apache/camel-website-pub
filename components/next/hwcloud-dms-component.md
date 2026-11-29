@@ -89,19 +89,19 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **operation** (producer) | **Required** Operation to be performed. |  | String |
+| **operation** (producer) | **Required** The operation that the producer performs: createInstance, deleteInstance, listInstances, queryInstance or updateInstance. The CamelHwCloudDmsOperation exchange property replaces this option. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **accessKey** (producer) | **Required** Access key for the cloud user. |  | String |
-| **accessUser** (producer) | The username of a RabbitMQ instance. This option is mandatory when creating a RabbitMQ instance. |  | String |
-| **availableZones** (producer) | A comma separated String of Availability Zones. This option is mandatory when creating an instance and it cannot be an empty array. |  | String |
-| **endpoint** (producer) | DMS url. Carries higher precedence than region parameter based client initialization. |  | String |
+| **accessKey** (producer) | **Required** The access key ID (AK) of the Huawei Cloud credentials. It is not used when the serviceKeys option is set. |  | String |
+| **accessUser** (producer) | The user name of a new RabbitMQ instance, required for createInstance of a RabbitMQ instance from the options. The CamelHwCloudDmsAccessUser exchange property replaces this option. |  | String |
+| **availableZones** (producer) | The IDs of the availability zones of the new instance, separated by commas, required for createInstance from the options. The CamelHwCloudDmsAvailableZones exchange property replaces this option. |  | String |
+| **endpoint** (producer) | The endpoint URL of DMS, for example [https://dms.cn-north-4.myhuaweicloud.com](https://dms.cn-north-4.myhuaweicloud.com). When set, the client uses it and the region option is not used. Without a scheme, https:// is added. |  | String |
 | **engine** (producer) | 
-The message engine. Either kafka or rabbitmq. If the parameter is not specified, all instances will be queried.
+The message engine: kafka or rabbitmq. It is required for createInstance from the options, and for listInstances it lists only the instances of this engine, or all instances if not set. The CamelHwCloudDmsEngine exchange property replaces this option.
 
 Enum values:
 
@@ -115,30 +115,30 @@ Enum values:
 
 
  |  | String |
-| **engineVersion** (producer) | The version of the message engine. This option is mandatory when creating an instance. |  | String |
-| **instanceId** (producer) | The id of the instance. This option is mandatory when deleting or querying an instance. |  | String |
-| **kafkaManagerPassword** (producer) | The password for logging in to the Kafka Manager. This option is mandatory when creating a Kafka instance. |  | String |
-| **kafkaManagerUser** (producer) | The username for logging in to the Kafka Manager. This option is mandatory when creating a Kafka instance. |  | String |
-| **name** (producer) | The name of the instance for creating and updating an instance. This option is mandatory when creating an instance. |  | String |
-| **partitionNum** (producer) | The maximum number of partitions in a Kafka instance. This option is mandatory when creating a Kafka instance. |  | int |
-| **password** (producer) | The password of a RabbitMQ instance. This option is mandatory when creating a RabbitMQ instance. |  | String |
-| **productId** (producer) | The product ID. This option is mandatory when creating an instance. |  | String |
-| **projectId** (producer) | **Required** Cloud project ID. |  | String |
-| **proxyHost** (producer) | Proxy server ip/hostname. |  | String |
-| **proxyPassword** (producer) | Proxy authentication password. |  | String |
-| **proxyPort** (producer) | Proxy server port. |  | int |
-| **proxyUser** (producer) | Proxy authentication user. |  | String |
-| **region** (producer) | **Required** DMS service region. |  | String |
-| **secretKey** (producer) | **Required** Secret key for the cloud user. |  | String |
-| **securityGroupId** (producer) | The security group which the instance belongs to. This option is mandatory when creating an instance. |  | String |
-| **serviceKeys** (producer) | Configuration object for cloud service authentication. |  | ServiceKeys |
-| **specification** (producer) | The baseline bandwidth of a Kafka instance. This option is mandatory when creating a Kafka instance. |  | String |
-| **storageSpace** (producer) | The message storage space. This option is mandatory when creating an instance. |  | int |
-| **storageSpecCode** (producer) | The storage I/O specification. This option is mandatory when creating an instance. |  | String |
-| **subnetId** (producer) | The subnet ID. This option is mandatory when creating an instance. |  | String |
-| **vpcId** (producer) | The VPC ID. This option is mandatory when creating an instance. |  | String |
+| **engineVersion** (producer) | The version of the message engine of the new instance, required for createInstance from the options. The CamelHwCloudDmsEngineVersion exchange property replaces this option. |  | String |
+| **instanceId** (producer) | The ID of the instance, required for deleteInstance, queryInstance and updateInstance. The CamelHwCloudDmsInstanceId exchange property replaces this option. |  | String |
+| **kafkaManagerPassword** (producer) | The password for logging in to Kafka Manager of a new Kafka instance, required for createInstance of a Kafka instance from the options. The CamelHwCloudDmsKafkaManagerPassword exchange property replaces this option. |  | String |
+| **kafkaManagerUser** (producer) | The user name for logging in to Kafka Manager of a new Kafka instance, required for createInstance of a Kafka instance from the options. The CamelHwCloudDmsKafkaManagerUser exchange property replaces this option. |  | String |
+| **name** (producer) | The name of the new instance, required for createInstance from the options. updateInstance takes the name from the body only. The CamelHwCloudDmsName exchange property replaces this option. |  | String |
+| **partitionNum** (producer) | The maximum number of partitions of a new Kafka instance. It must be greater than 0 for createInstance of a Kafka instance from the options. The CamelHwCloudDmsPartitionNum exchange property replaces this option. |  | int |
+| **password** (producer) | The password of the accessUser of a new RabbitMQ instance, required for createInstance of a RabbitMQ instance from the options. The CamelHwCloudDmsPassword exchange property replaces this option. |  | String |
+| **productId** (producer) | The ID of the product (the instance flavor) of the new instance, required for createInstance from the options. The CamelHwCloudDmsProductId exchange property replaces this option. |  | String |
+| **projectId** (producer) | **Required** The ID of the Huawei Cloud project of the DMS instances. The producer uses it in the path of every request. |  | String |
+| **proxyHost** (producer) | The host name or IP address of the proxy server. The producer uses a proxy only when this option and the proxyPort option are set. |  | String |
+| **proxyPassword** (producer) | The password to authenticate with the proxy server. It is used only when the proxyUser option is set. |  | String |
+| **proxyPort** (producer) | The port of the proxy server. The producer uses a proxy only when this option is greater than 0 and the proxyHost option is set. |  | int |
+| **proxyUser** (producer) | The user name to authenticate with the proxy server. It is used only when the proxyHost and proxyPort options are set. |  | String |
+| **region** (producer) | **Required** The region ID of DMS, for example cn-north-4. The client uses the endpoint of this region when the endpoint option is not set. Only af-south-1, ap-southeast-1, ap-southeast-2, ap-southeast-3, cn-east-2, cn-east-3, cn-north-1, cn-north-4, cn-south-1 and cn-southwest-2 are known: for another region, set the endpoint option. |  | String |
+| **secretKey** (producer) | **Required** The secret access key (SK) of the Huawei Cloud credentials. It is not used when the serviceKeys option is set. |  | String |
+| **securityGroupId** (producer) | The ID of the security group of the new instance, required for createInstance from the options. The CamelHwCloudDmsSecurityGroupId exchange property replaces this option. |  | String |
+| **serviceKeys** (producer) | The AK/SK pair as an org.apache.camel.component.huaweicloud.common.models.ServiceKeys. When set, its accessKey and its secretKey are used, and the accessKey and secretKey options are not. |  | ServiceKeys |
+| **specification** (producer) | The baseline bandwidth of a new Kafka instance, for example 100MB. It is required for createInstance of a Kafka instance from the options. The CamelHwCloudDmsSpecification exchange property replaces this option. |  | String |
+| **storageSpace** (producer) | The message storage space of the new instance in GB. It must be greater than 0 for createInstance from the options. The CamelHwCloudDmsStorageSpace exchange property replaces this option. |  | int |
+| **storageSpecCode** (producer) | The storage I/O specification of the new instance, for example dms.physical.storage.high. It is required for createInstance from the options. The CamelHwCloudDmsStorageSpecCode exchange property replaces this option. |  | String |
+| **subnetId** (producer) | The ID of the subnet of the new instance, required for createInstance from the options. The CamelHwCloudDmsSubnetId exchange property replaces this option. |  | String |
+| **vpcId** (producer) | The ID of the VPC of the new instance, required for createInstance from the options. The CamelHwCloudDmsVpcId exchange property replaces this option. |  | String |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **ignoreSslVerification** (security) | Ignore SSL verification. | false | boolean |
+| **ignoreSslVerification** (security) | Whether to skip the verification of the TLS certificate of the server. This makes the connection insecure: use it only for testing. | false | boolean |
 
 ## Message Body
 

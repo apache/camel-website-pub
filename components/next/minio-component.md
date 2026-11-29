@@ -106,46 +106,46 @@ The Minio component supports the following options which are listed below.
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **autoCreateBucket** (common) | Setting the autocreation of the bucket if bucket name not exist. | true | boolean |
-| **configuration** (common) | The component configuration. |  | MinioConfiguration |
-| **endpoint** (common) | Endpoint can be an URL, domain name, IPv4 address or IPv6 address. |  | String |
-| **minioClient** (common) | **Autowired** Reference to a Minio Client object in the registry. |  | MinioClient |
-| **objectLock** (common) | Set when creating new bucket. | false | boolean |
-| **policy** (common) | The policy for this queue to set in the method. |  | String |
-| **proxyPort** (common) | TCP/IP port number. 80 and 443 are used as defaults for HTTP and HTTPS. |  | Integer |
-| **region** (common) | The region in which Minio client needs to work. When using this parameter, the configuration will expect the lowercase name of the region (for example ap-east-1). You’ll need to use the name Region.EU\_WEST\_1.id(). |  | String |
-| **secure** (common) | Flag to indicate to use secure connection to minio service or not. | false | boolean |
-| **autoCloseBody** (consumer) | If this option is true and includeBody is true, then the MinioObject.close() method will be called on exchange completion. This option is strongly related to includeBody option. In case of setting includeBody to true and autoCloseBody to false, it will be up to the caller to close the MinioObject stream. Setting autoCloseBody to true, will close the MinioObject stream automatically. | true | boolean |
+| **autoCreateBucket** (common) | Whether to create the bucket at startup if it does not exist (skipped when objectName is set), and, for a consumer with moveAfterRead, the destinationBucketName bucket. If false, a missing destination bucket fails the start of the consumer. | true | boolean |
+| **configuration** (common) | The configuration that the endpoints of this component start from. The options set on an endpoint replace its values. |  | MinioConfiguration |
+| **endpoint** (common) | The MinIO server, or other Amazon S3 compatible service, to connect to: a URL such as [http://localhost:9000](http://localhost:9000), or a host name or IP address, for which the client uses HTTPS on port 443. Required unless minioClient is set. |  | String |
+| **minioClient** (common) | **Autowired** To use a custom io.minio.MinioClient. When this option is set or autowired, the endpoint, proxyPort, secure, region, accessKey, secretKey and customHttpClient options are not used. |  | MinioClient |
+| **objectLock** (common) | Whether to enable object locking on the buckets that the component creates (see autoCreateBucket). It does not change an existing bucket. | false | boolean |
+| **policy** (common) | The bucket policy, as JSON, that the endpoint sets on the bucket at startup. Not applied when objectName is set. |  | String |
+| **proxyPort** (common) | The TCP port of the server. When set, it replaces the port of the endpoint option. An endpoint with the http:// or https:// scheme keeps its scheme; for a host name without a scheme, the secure option sets it. Not used when minioClient is set. |  | Integer |
+| **region** (common) | The region of the server, for example us-east-1. The client signs its requests for this region, and the component creates buckets in it. If not set, the client asks the server for the region of the bucket. |  | String |
+| **secure** (common) | Whether the client uses HTTPS (true) or HTTP (false) when proxyPort is set and the endpoint option is a host name without a scheme. When the endpoint has the http:// or https:// scheme, or proxyPort is not set, this option is not used and the scheme of the endpoint applies. | false | boolean |
+| **autoCloseBody** (consumer) | Whether the consumer closes the stream that it read the content of the object from, when the exchange is done. Only used when includeBody is true. If false, the consumer does not close the stream. | true | boolean |
 | **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **bypassGovernanceMode** (consumer) | Set this flag if you want to bypassGovernanceMode when deleting a particular object. | false | boolean |
-| **deleteAfterRead** (consumer) | Delete objects from Minio after they have been retrieved. The delete is only performed if the Exchange is committed. If a rollback occurs, the object is not deleted. If this option is false, then the same objects will be retrieve over and over again on the polls. Therefore you need to use the Idempotent Consumer EIP in the route to filter out duplicates. You can filter using the MinioConstants#BUCKET\_NAME and MinioConstants#OBJECT\_NAME headers, or only the MinioConstants#OBJECT\_NAME header. | true | boolean |
-| **delimiter** (consumer) | The delimiter which is used in the ListObjectsRequest to only consume objects we are interested in. |  | String |
-| **destinationBucketName** (consumer) | Destination bucket name. |  | String |
-| **destinationObjectName** (consumer) | Destination object name. |  | String |
-| **includeBody** (consumer) | If it is true, the exchange body will be set to a stream to the contents of the file. If false, the headers will be set with the Minio object metadata, but the body will be null. This option is strongly related to autoCloseBody option. In case of setting includeBody to true and autoCloseBody to false, it will be up to the caller to close the MinioObject stream. Setting autoCloseBody to true, will close the MinioObject stream automatically. | true | boolean |
-| **includeFolders** (consumer) | The flag which is used in the ListObjectsRequest to set include folders. | false | boolean |
-| **includeUserMetadata** (consumer) | The flag which is used in the ListObjectsRequest to get objects with user meta data. | false | boolean |
-| **includeVersions** (consumer) | The flag which is used in the ListObjectsRequest to get objects with versioning. | false | boolean |
-| **length** (consumer) | Number of bytes of object data from offset. |  | long |
-| **matchETag** (consumer) | Set match ETag parameter for get object(s). |  | String |
-| **maxConnections** (consumer) | Set the maxConnections parameter in the minio client configuration. | 60 | int |
-| **maxMessagesPerPoll** (consumer) | Gets the maximum number of messages as a limit to poll at each polling. Gets the maximum number of messages as a limit to poll at each polling. The default value is 10. Use 0 or a negative number to set it as unlimited. | 10 | int |
-| **modifiedSince** (consumer) | Set modified since parameter for get object(s). |  | ZonedDateTime |
-| **moveAfterRead** (consumer) | Move objects from bucket to a different bucket after they have been retrieved. To accomplish the operation the destinationBucketName option must be set. The copy bucket operation is only performed if the Exchange is committed. If a rollback occurs, the object is not moved. | false | boolean |
-| **notMatchETag** (consumer) | Set not match ETag parameter for get object(s). |  | String |
-| **objectName** (consumer) | To get the object from the bucket with the given object name. |  | String |
-| **offset** (consumer) | Start byte position of object data. |  | long |
-| **prefix** (consumer) | Object name starts with prefix. |  | String |
-| **recursive** (consumer) | List recursively than directory structure emulation. | false | boolean |
-| **startAfter** (consumer) | list objects in bucket after this object name. |  | String |
-| **unModifiedSince** (consumer) | Set un modified since parameter for get object(s). |  | ZonedDateTime |
-| **useVersion1** (consumer) | when true, version 1 of REST API is used. | false | boolean |
-| **versionId** (consumer) | Set specific version\_ID of a object when deleting the object. |  | String |
-| **deleteAfterWrite** (producer) | Delete file object after the Minio file has been uploaded. | false | boolean |
-| **keyName** (producer) | Setting the key name for an element in the bucket through endpoint parameter. |  | String |
+| **bypassGovernanceMode** (consumer) | Whether the consumer bypasses the governance mode retention of object locking when it deletes an object with deleteAfterRead or moveAfterRead. This needs the s3:BypassGovernanceRetention permission. | false | boolean |
+| **deleteAfterRead** (consumer) | Whether the consumer deletes the object from the bucket after the exchange completes successfully. If false, the consumer gets the same objects again in later polls: use the Idempotent Consumer EIP to filter out duplicates, for example by the CamelMinioObjectName header. | true | boolean |
+| **delimiter** (consumer) | The delimiter that the listing requests of the consumer use to group object names into folders. If not set, the listing uses /. Not used when recursive is true. |  | String |
+| **destinationBucketName** (consumer) | The bucket that the consumer moves the consumed objects to, with moveAfterRead, which requires it. The producer reads the bucket of copyObject from the CamelMinioDestinationBucketName header instead. |  | String |
+| **destinationObjectName** (consumer) | The object name that the consumer moves the consumed objects to, in destinationBucketName, with moveAfterRead. If not set, the name of the consumed object. With a fixed name, each moved object replaces the previous one. |  | String |
+| **includeBody** (consumer) | Whether the consumer reads the content of the object into the body, as a byte array. If false, the body is null and the headers carry the metadata of the object. | true | boolean |
+| **includeFolders** (consumer) | Whether the consumer also creates an exchange for the folder entries of the listing. By default, it skips them. | false | boolean |
+| **includeUserMetadata** (consumer) | Whether the listing requests of the consumer ask for the user metadata of the objects (a MinIO extension of ListObjectsV2). The consumer does not set this metadata on the message. The listing fails if useVersion1 or includeVersions is also true. | false | boolean |
+| **includeVersions** (consumer) | Whether the consumer lists all versions of the objects. It still gets each listed object name once per poll, in the version that the versionId option selects, else the current version. | false | boolean |
+| **length** (consumer) | The number of bytes of the object, from offset, that the consumer gets. With moveAfterRead, the consumer copies only these bytes. The default 0 means up to the end of the object. |  | long |
+| **matchETag** (consumer) | The consumer gets an object only if its ETag matches this value (the If-Match condition). For an object that does not match, the request fails and the consumer reports an error. |  | String |
+| **maxConnections** (consumer) | Not used: the component does not pass this value to the MinIO client. Configure the connection pool of the OkHttpClient of the customHttpClient option instead. | 60 | int |
+| **maxMessagesPerPoll** (consumer) | The maximum number of objects that the consumer lists and consumes in one poll, which is also the page size of its listing requests. Use 0 or a negative number for no limit. Not used when objectName is set. | 10 | int |
+| **modifiedSince** (consumer) | The consumer gets an object only if it was modified after this time (the If-Modified-Since condition). For another object, the request fails and the consumer reports an error. |  | ZonedDateTime |
+| **moveAfterRead** (consumer) | Whether the consumer copies the object to destinationBucketName after the exchange completes successfully, and then deletes it from the bucket, also when deleteAfterRead is false. | false | boolean |
+| **notMatchETag** (consumer) | The consumer gets an object only if its ETag does not match this value (the If-None-Match condition). For an object that matches, the request fails and the consumer reports an error. |  | String |
+| **objectName** (consumer) | The name of the one object that the consumer gets in each poll, instead of listing the bucket. When set, the endpoint does not check or create the bucket, and does not set the policy, at startup. |  | String |
+| **offset** (consumer) | The position of the first byte of the object that the consumer gets. With moveAfterRead, the consumer copies only the bytes from this position. The default 0 is the start of the object. |  | long |
+| **prefix** (consumer) | The prefix of the names of the objects that the consumer lists. |  | String |
+| **recursive** (consumer) | Whether the consumer lists all the objects below the prefix. If false, the listing stops at the delimiter and returns the folders as entries, which the consumer skips unless includeFolders is true. | false | boolean |
+| **startAfter** (consumer) | The object name after which the consumer lists the bucket, at the start of each pass through the bucket. The listing returns only the names that sort after it. |  | String |
+| **unModifiedSince** (consumer) | The consumer gets an object only if it was not modified after this time (the If-Unmodified-Since condition). For another object, the request fails and the consumer reports an error. |  | ZonedDateTime |
+| **useVersion1** (consumer) | Whether the consumer lists the bucket with version 1 of the ListObjects API instead of ListObjectsV2. | false | boolean |
+| **versionId** (consumer) | The version of the objects that the consumer gets, deletes with deleteAfterRead and copies with moveAfterRead. If not set, the current version. |  | String |
+| **deleteAfterWrite** (producer) | Whether the producer deletes the file after it uploaded it, when the body is a java.io.File, for example the file of a file consumer. Other bodies are not affected. | false | boolean |
+| **keyName** (producer) | The name of the object that the producer uploads, gets, deletes, copies (the source of copyObject) or creates a link for. The CamelMinioObjectName header replaces it. |  | String |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **operation** (producer) | 
-The operation to do in case the user don’t want to do only an upload.
+The operation that the producer performs. If not set, the producer uploads the body as an object. The CamelMinioOperation header replaces it.
 
 Enum values:
 
@@ -175,16 +175,16 @@ Enum values:
 
 
  |  | MinioOperations |
-| **pojoRequest** (producer) | If we want to use a POJO request as body or not. | false | boolean |
-| **storageClass** (producer) | The storage class to set in the request. |  | String |
+| **pojoRequest** (producer) | Whether the body is the builder of the request of the MinIO Java SDK, such as io.minio.GetObjectArgs.Builder for getObject, instead of the producer building the request from options and headers. deleteObjects works only with true, and listBuckets does not use it. | false | boolean |
+| **storageClass** (producer) | The storage class of the objects that the producer uploads, sent as the x-amz-storage-class header, for example STANDARD or REDUCED\_REDUNDANCY. The CamelMinioStorageClass header replaces it. |  | String |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **customHttpClient** (advanced) | Set custom HTTP client for authenticated access. |  | OkHttpClient |
+| **customHttpClient** (advanced) | To use a custom okhttp3.OkHttpClient for the requests to the server, for example to configure timeouts, a proxy or the connection pool. Not used when minioClient is set. |  | OkHttpClient |
 | **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
 | **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
-| **accessKey** (security) | Amazon AWS Secret Access Key or Minio Access Key. If not set camel will connect to service for anonymous access. |  | String |
-| **secretKey** (security) | Amazon AWS Access Key Id or Minio Secret Key. If not set camel will connect to service for anonymous access. |  | String |
-| **serverSideEncryption** (security) | Server-side encryption. |  | ServerSideEncryption |
-| **serverSideEncryptionCustomerKey** (security) | Server-side encryption for source object while copy/move objects. |  | CustomerKey |
+| **accessKey** (security) | The access key (user name) for the requests to the server. If accessKey or secretKey is not set, the client sends the requests without credentials. Not used when minioClient is set. |  | String |
+| **secretKey** (security) | The secret key (password) of the accessKey. If accessKey or secretKey is not set, the client sends the requests without credentials. Not used when minioClient is set. |  | String |
+| **serverSideEncryption** (security) | The server-side encryption, as an io.minio.ServerSideEncryption such as ServerSideEncryption.S3 or ServerSideEncryption.KMS, of the objects that the producer uploads or copies with copyObject, and that the consumer copies with moveAfterRead. The producer fails to start if serverSideEncryptionCustomerKey is also set. |  | ServerSideEncryption |
+| **serverSideEncryptionCustomerKey** (security) | The key for server-side encryption with a customer-provided key (SSE-C), as an io.minio.ServerSideEncryption.CustomerKey. The consumer uses it to get the objects and to copy them with moveAfterRead; the producer to get, upload and copy objects. The producer fails to start if serverSideEncryption is also set. |  | CustomerKey |
 
 ## Endpoint Options
 
@@ -199,47 +199,47 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **bucketName** (common) | **Required** Bucket name. |  | String |
+| **bucketName** (common) | **Required** The name of the bucket. Unless objectName is set, the endpoint checks at startup that the bucket exists, and creates it if autoCreateBucket is true. The CamelMinioOverrideBucketName header replaces it for the producer. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **autoCreateBucket** (common) | Setting the autocreation of the bucket if bucket name not exist. | true | boolean |
-| **endpoint** (common) | Endpoint can be an URL, domain name, IPv4 address or IPv6 address. |  | String |
-| **minioClient** (common) | **Autowired** Reference to a Minio Client object in the registry. |  | MinioClient |
-| **objectLock** (common) | Set when creating new bucket. | false | boolean |
-| **policy** (common) | The policy for this queue to set in the method. |  | String |
-| **proxyPort** (common) | TCP/IP port number. 80 and 443 are used as defaults for HTTP and HTTPS. |  | Integer |
-| **region** (common) | The region in which Minio client needs to work. When using this parameter, the configuration will expect the lowercase name of the region (for example ap-east-1). You’ll need to use the name Region.EU\_WEST\_1.id(). |  | String |
-| **secure** (common) | Flag to indicate to use secure connection to minio service or not. | false | boolean |
-| **autoCloseBody** (consumer) | If this option is true and includeBody is true, then the MinioObject.close() method will be called on exchange completion. This option is strongly related to includeBody option. In case of setting includeBody to true and autoCloseBody to false, it will be up to the caller to close the MinioObject stream. Setting autoCloseBody to true, will close the MinioObject stream automatically. | true | boolean |
-| **bypassGovernanceMode** (consumer) | Set this flag if you want to bypassGovernanceMode when deleting a particular object. | false | boolean |
-| **deleteAfterRead** (consumer) | Delete objects from Minio after they have been retrieved. The delete is only performed if the Exchange is committed. If a rollback occurs, the object is not deleted. If this option is false, then the same objects will be retrieve over and over again on the polls. Therefore you need to use the Idempotent Consumer EIP in the route to filter out duplicates. You can filter using the MinioConstants#BUCKET\_NAME and MinioConstants#OBJECT\_NAME headers, or only the MinioConstants#OBJECT\_NAME header. | true | boolean |
-| **delimiter** (consumer) | The delimiter which is used in the ListObjectsRequest to only consume objects we are interested in. |  | String |
-| **destinationBucketName** (consumer) | Destination bucket name. |  | String |
-| **destinationObjectName** (consumer) | Destination object name. |  | String |
-| **includeBody** (consumer) | If it is true, the exchange body will be set to a stream to the contents of the file. If false, the headers will be set with the Minio object metadata, but the body will be null. This option is strongly related to autoCloseBody option. In case of setting includeBody to true and autoCloseBody to false, it will be up to the caller to close the MinioObject stream. Setting autoCloseBody to true, will close the MinioObject stream automatically. | true | boolean |
-| **includeFolders** (consumer) | The flag which is used in the ListObjectsRequest to set include folders. | false | boolean |
-| **includeUserMetadata** (consumer) | The flag which is used in the ListObjectsRequest to get objects with user meta data. | false | boolean |
-| **includeVersions** (consumer) | The flag which is used in the ListObjectsRequest to get objects with versioning. | false | boolean |
-| **length** (consumer) | Number of bytes of object data from offset. |  | long |
-| **matchETag** (consumer) | Set match ETag parameter for get object(s). |  | String |
-| **maxConnections** (consumer) | Set the maxConnections parameter in the minio client configuration. | 60 | int |
-| **maxMessagesPerPoll** (consumer) | Gets the maximum number of messages as a limit to poll at each polling. Gets the maximum number of messages as a limit to poll at each polling. The default value is 10. Use 0 or a negative number to set it as unlimited. | 10 | int |
-| **modifiedSince** (consumer) | Set modified since parameter for get object(s). |  | ZonedDateTime |
-| **moveAfterRead** (consumer) | Move objects from bucket to a different bucket after they have been retrieved. To accomplish the operation the destinationBucketName option must be set. The copy bucket operation is only performed if the Exchange is committed. If a rollback occurs, the object is not moved. | false | boolean |
-| **notMatchETag** (consumer) | Set not match ETag parameter for get object(s). |  | String |
-| **objectName** (consumer) | To get the object from the bucket with the given object name. |  | String |
-| **offset** (consumer) | Start byte position of object data. |  | long |
-| **prefix** (consumer) | Object name starts with prefix. |  | String |
-| **recursive** (consumer) | List recursively than directory structure emulation. | false | boolean |
+| **autoCreateBucket** (common) | Whether to create the bucket at startup if it does not exist (skipped when objectName is set), and, for a consumer with moveAfterRead, the destinationBucketName bucket. If false, a missing destination bucket fails the start of the consumer. | true | boolean |
+| **endpoint** (common) | The MinIO server, or other Amazon S3 compatible service, to connect to: a URL such as [http://localhost:9000](http://localhost:9000), or a host name or IP address, for which the client uses HTTPS on port 443. Required unless minioClient is set. |  | String |
+| **minioClient** (common) | **Autowired** To use a custom io.minio.MinioClient. When this option is set or autowired, the endpoint, proxyPort, secure, region, accessKey, secretKey and customHttpClient options are not used. |  | MinioClient |
+| **objectLock** (common) | Whether to enable object locking on the buckets that the component creates (see autoCreateBucket). It does not change an existing bucket. | false | boolean |
+| **policy** (common) | The bucket policy, as JSON, that the endpoint sets on the bucket at startup. Not applied when objectName is set. |  | String |
+| **proxyPort** (common) | The TCP port of the server. When set, it replaces the port of the endpoint option. An endpoint with the http:// or https:// scheme keeps its scheme; for a host name without a scheme, the secure option sets it. Not used when minioClient is set. |  | Integer |
+| **region** (common) | The region of the server, for example us-east-1. The client signs its requests for this region, and the component creates buckets in it. If not set, the client asks the server for the region of the bucket. |  | String |
+| **secure** (common) | Whether the client uses HTTPS (true) or HTTP (false) when proxyPort is set and the endpoint option is a host name without a scheme. When the endpoint has the http:// or https:// scheme, or proxyPort is not set, this option is not used and the scheme of the endpoint applies. | false | boolean |
+| **autoCloseBody** (consumer) | Whether the consumer closes the stream that it read the content of the object from, when the exchange is done. Only used when includeBody is true. If false, the consumer does not close the stream. | true | boolean |
+| **bypassGovernanceMode** (consumer) | Whether the consumer bypasses the governance mode retention of object locking when it deletes an object with deleteAfterRead or moveAfterRead. This needs the s3:BypassGovernanceRetention permission. | false | boolean |
+| **deleteAfterRead** (consumer) | Whether the consumer deletes the object from the bucket after the exchange completes successfully. If false, the consumer gets the same objects again in later polls: use the Idempotent Consumer EIP to filter out duplicates, for example by the CamelMinioObjectName header. | true | boolean |
+| **delimiter** (consumer) | The delimiter that the listing requests of the consumer use to group object names into folders. If not set, the listing uses /. Not used when recursive is true. |  | String |
+| **destinationBucketName** (consumer) | The bucket that the consumer moves the consumed objects to, with moveAfterRead, which requires it. The producer reads the bucket of copyObject from the CamelMinioDestinationBucketName header instead. |  | String |
+| **destinationObjectName** (consumer) | The object name that the consumer moves the consumed objects to, in destinationBucketName, with moveAfterRead. If not set, the name of the consumed object. With a fixed name, each moved object replaces the previous one. |  | String |
+| **includeBody** (consumer) | Whether the consumer reads the content of the object into the body, as a byte array. If false, the body is null and the headers carry the metadata of the object. | true | boolean |
+| **includeFolders** (consumer) | Whether the consumer also creates an exchange for the folder entries of the listing. By default, it skips them. | false | boolean |
+| **includeUserMetadata** (consumer) | Whether the listing requests of the consumer ask for the user metadata of the objects (a MinIO extension of ListObjectsV2). The consumer does not set this metadata on the message. The listing fails if useVersion1 or includeVersions is also true. | false | boolean |
+| **includeVersions** (consumer) | Whether the consumer lists all versions of the objects. It still gets each listed object name once per poll, in the version that the versionId option selects, else the current version. | false | boolean |
+| **length** (consumer) | The number of bytes of the object, from offset, that the consumer gets. With moveAfterRead, the consumer copies only these bytes. The default 0 means up to the end of the object. |  | long |
+| **matchETag** (consumer) | The consumer gets an object only if its ETag matches this value (the If-Match condition). For an object that does not match, the request fails and the consumer reports an error. |  | String |
+| **maxConnections** (consumer) | Not used: the component does not pass this value to the MinIO client. Configure the connection pool of the OkHttpClient of the customHttpClient option instead. | 60 | int |
+| **maxMessagesPerPoll** (consumer) | The maximum number of objects that the consumer lists and consumes in one poll, which is also the page size of its listing requests. Use 0 or a negative number for no limit. Not used when objectName is set. | 10 | int |
+| **modifiedSince** (consumer) | The consumer gets an object only if it was modified after this time (the If-Modified-Since condition). For another object, the request fails and the consumer reports an error. |  | ZonedDateTime |
+| **moveAfterRead** (consumer) | Whether the consumer copies the object to destinationBucketName after the exchange completes successfully, and then deletes it from the bucket, also when deleteAfterRead is false. | false | boolean |
+| **notMatchETag** (consumer) | The consumer gets an object only if its ETag does not match this value (the If-None-Match condition). For an object that matches, the request fails and the consumer reports an error. |  | String |
+| **objectName** (consumer) | The name of the one object that the consumer gets in each poll, instead of listing the bucket. When set, the endpoint does not check or create the bucket, and does not set the policy, at startup. |  | String |
+| **offset** (consumer) | The position of the first byte of the object that the consumer gets. With moveAfterRead, the consumer copies only the bytes from this position. The default 0 is the start of the object. |  | long |
+| **prefix** (consumer) | The prefix of the names of the objects that the consumer lists. |  | String |
+| **recursive** (consumer) | Whether the consumer lists all the objects below the prefix. If false, the listing stops at the delimiter and returns the folders as entries, which the consumer skips unless includeFolders is true. | false | boolean |
 | **sendEmptyMessageWhenIdle** (consumer) | If the polling consumer did not poll any files, you can enable this option to send an empty message (no body) instead. | false | boolean |
-| **startAfter** (consumer) | list objects in bucket after this object name. |  | String |
-| **unModifiedSince** (consumer) | Set un modified since parameter for get object(s). |  | ZonedDateTime |
-| **useVersion1** (consumer) | when true, version 1 of REST API is used. | false | boolean |
-| **versionId** (consumer) | Set specific version\_ID of a object when deleting the object. |  | String |
+| **startAfter** (consumer) | The object name after which the consumer lists the bucket, at the start of each pass through the bucket. The listing returns only the names that sort after it. |  | String |
+| **unModifiedSince** (consumer) | The consumer gets an object only if it was not modified after this time (the If-Unmodified-Since condition). For another object, the request fails and the consumer reports an error. |  | ZonedDateTime |
+| **useVersion1** (consumer) | Whether the consumer lists the bucket with version 1 of the ListObjects API instead of ListObjectsV2. | false | boolean |
+| **versionId** (consumer) | The version of the objects that the consumer gets, deletes with deleteAfterRead and copies with moveAfterRead. If not set, the current version. |  | String |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
 | **exchangePattern** (consumer (advanced)) | 
@@ -258,11 +258,11 @@ Enum values:
 
  |  | ExchangePattern |
 | **pollStrategy** (consumer (advanced)) | A pluggable org.apache.camel.PollingConsumerPollingStrategy allowing you to provide your custom implementation to control error handling usually occurred during the poll operation before an Exchange have been created and being routed in Camel. |  | PollingConsumerPollStrategy |
-| **deleteAfterWrite** (producer) | Delete file object after the Minio file has been uploaded. | false | boolean |
-| **keyName** (producer) | Setting the key name for an element in the bucket through endpoint parameter. |  | String |
+| **deleteAfterWrite** (producer) | Whether the producer deletes the file after it uploaded it, when the body is a java.io.File, for example the file of a file consumer. Other bodies are not affected. | false | boolean |
+| **keyName** (producer) | The name of the object that the producer uploads, gets, deletes, copies (the source of copyObject) or creates a link for. The CamelMinioObjectName header replaces it. |  | String |
 | **operation** (producer) | 
 
-The operation to do in case the user don’t want to do only an upload.
+The operation that the producer performs. If not set, the producer uploads the body as an object. The CamelMinioOperation header replaces it.
 
 Enum values:
 
@@ -292,10 +292,10 @@ Enum values:
 
 
  |  | MinioOperations |
-| **pojoRequest** (producer) | If we want to use a POJO request as body or not. | false | boolean |
-| **storageClass** (producer) | The storage class to set in the request. |  | String |
+| **pojoRequest** (producer) | Whether the body is the builder of the request of the MinIO Java SDK, such as io.minio.GetObjectArgs.Builder for getObject, instead of the producer building the request from options and headers. deleteObjects works only with true, and listBuckets does not use it. | false | boolean |
+| **storageClass** (producer) | The storage class of the objects that the producer uploads, sent as the x-amz-storage-class header, for example STANDARD or REDUCED\_REDUNDANCY. The CamelMinioStorageClass header replaces it. |  | String |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **customHttpClient** (advanced) | Set custom HTTP client for authenticated access. |  | OkHttpClient |
+| **customHttpClient** (advanced) | To use a custom okhttp3.OkHttpClient for the requests to the server, for example to configure timeouts, a proxy or the connection pool. Not used when minioClient is set. |  | OkHttpClient |
 | **backoffErrorThreshold** (scheduler) | The number of subsequent error polls (failed due some error) that should happen before the backoffMultipler should kick-in. |  | int |
 | **backoffIdleThreshold** (scheduler) | The number of subsequent idle polls that should happen before the backoffMultipler should kick-in. |  | int |
 | **backoffMultiplier** (scheduler) | To let the scheduled polling consumer backoff if there has been a number of subsequent idles/errors in a row. The multiplier is then the number of polls that will be skipped before the next actual attempt is happening again. When this option is in use then backoffIdleThreshold and/or backoffErrorThreshold must also be configured. |  | int |
@@ -359,10 +359,10 @@ Enum values:
 
  | MILLISECONDS | TimeUnit |
 | **useFixedDelay** (scheduler) | Controls if fixed delay or fixed rate is used. See ScheduledExecutorService in JDK for details. | true | boolean |
-| **accessKey** (security) | Amazon AWS Secret Access Key or Minio Access Key. If not set camel will connect to service for anonymous access. |  | String |
-| **secretKey** (security) | Amazon AWS Access Key Id or Minio Secret Key. If not set camel will connect to service for anonymous access. |  | String |
-| **serverSideEncryption** (security) | Server-side encryption. |  | ServerSideEncryption |
-| **serverSideEncryptionCustomerKey** (security) | Server-side encryption for source object while copy/move objects. |  | CustomerKey |
+| **accessKey** (security) | The access key (user name) for the requests to the server. If accessKey or secretKey is not set, the client sends the requests without credentials. Not used when minioClient is set. |  | String |
+| **secretKey** (security) | The secret key (password) of the accessKey. If accessKey or secretKey is not set, the client sends the requests without credentials. Not used when minioClient is set. |  | String |
+| **serverSideEncryption** (security) | The server-side encryption, as an io.minio.ServerSideEncryption such as ServerSideEncryption.S3 or ServerSideEncryption.KMS, of the objects that the producer uploads or copies with copyObject, and that the consumer copies with moveAfterRead. The producer fails to start if serverSideEncryptionCustomerKey is also set. |  | ServerSideEncryption |
+| **serverSideEncryptionCustomerKey** (security) | The key for server-side encryption with a customer-provided key (SSE-C), as an io.minio.ServerSideEncryption.CustomerKey. The consumer uses it to get the objects and to copy them with moveAfterRead; the producer to get, upload and copy objects. The producer fails to start if serverSideEncryption is also set. |  | CustomerKey |
 
 ## Message Headers
 
@@ -371,23 +371,23 @@ The Minio component supports the following message header(s), which is/are liste
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelMinioBucketName** (common) Constant: [`BUCKET_NAME`](https://javadoc.io/doc/org.apache.camel/camel-minio/latest/org/apache/camel/component/minio/MinioConstants.html#BUCKET_NAME) | Consumer:\* The name of the bucket in which this object is contained. |  | String |
-| **CamelMinioDestinationBucketName** (producer) Constant: [`DESTINATION_BUCKET_NAME`](https://javadoc.io/doc/org.apache.camel/camel-minio/latest/org/apache/camel/component/minio/MinioConstants.html#DESTINATION_BUCKET_NAME) | The bucket Destination Name which will be used for the current operation. |  | String |
-| **CamelMinioContentControl** (common) Constant: [`CACHE_CONTROL`](https://javadoc.io/doc/org.apache.camel/camel-minio/latest/org/apache/camel/component/minio/MinioConstants.html#CACHE_CONTROL) | Producer:\* The content control of this object. **Consumer:** The **optional** Cache-Control HTTP header which allows the user to specify caching behavior along the HTTP request/reply chain. |  | String |
-| **CamelMinioContentDisposition** (common) Constant: [`CONTENT_DISPOSITION`](https://javadoc.io/doc/org.apache.camel/camel-minio/latest/org/apache/camel/component/minio/MinioConstants.html#CONTENT_DISPOSITION) | Producer:\* The content disposition of this object. **Consumer:** The **optional** Content-Disposition HTTP header, which specifies presentational information such as the recommended filename for the object to be saved as. |  | String |
-| **CamelMinioContentEncoding** (common) Constant: [`CONTENT_ENCODING`](https://javadoc.io/doc/org.apache.camel/camel-minio/latest/org/apache/camel/component/minio/MinioConstants.html#CONTENT_ENCODING) | Producer:\* The content encoding of this object. **Consumer:** The **optional** Content-Encoding HTTP header specifying what content encodings have been applied to the object and what decoding mechanisms must be applied in order to obtain the media-type referenced by the Content-Type field. |  | String |
-| **CamelMinioContentLength** (common) Constant: [`CONTENT_LENGTH`](https://javadoc.io/doc/org.apache.camel/camel-minio/latest/org/apache/camel/component/minio/MinioConstants.html#CONTENT_LENGTH) | Producer:\* The content length of this object. **Consumer:** The Content-Length HTTP header indicating the size of the associated object in bytes. |  | Long |
-| **CamelMinioContentMD5** (common) Constant: [`CONTENT_MD5`](https://javadoc.io/doc/org.apache.camel/camel-minio/latest/org/apache/camel/component/minio/MinioConstants.html#CONTENT_MD5) | Producer:\* The md5 checksum of this object. **Consumer:** The base64 encoded 128-bit MD5 digest of the associated object (content - not including headers) according to RFC 1864. This data is used as a message integrity check to verify that the data received by Minio is the same data that the caller sent. |  | String |
-| **CamelMinioContentType** (common) Constant: [`CONTENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-minio/latest/org/apache/camel/component/minio/MinioConstants.html#CONTENT_TYPE) | Producer:\* The content type of this object. **Consumer:** The Content-Type HTTP header, which indicates the type of content stored in the associated object. The value of this header is a standard MIME type. |  | String |
-| **CamelMinioETag** (common) Constant: [`E_TAG`](https://javadoc.io/doc/org.apache.camel/camel-minio/latest/org/apache/camel/component/minio/MinioConstants.html#E_TAG) | Producer:\* The ETag value for the newly uploaded object. **Consumer:** The hex encoded 128-bit MD5 digest of the associated object according to RFC 1864. This data is used as an integrity check to verify that the data received by the caller is the same data that was sent by Minio. |  | String |
-| **CamelMinioObjectName** (common) Constant: [`OBJECT_NAME`](https://javadoc.io/doc/org.apache.camel/camel-minio/latest/org/apache/camel/component/minio/MinioConstants.html#OBJECT_NAME) | Producer:\* The key under which this object will be stored or which will be used for the current operation. **Consumer:** The key under which this object is stored. |  | String |
-| **CamelMinioDestinationObjectName** (producer) Constant: [`DESTINATION_OBJECT_NAME`](https://javadoc.io/doc/org.apache.camel/camel-minio/latest/org/apache/camel/component/minio/MinioConstants.html#DESTINATION_OBJECT_NAME) | The Destination key which will be used for the current operation. |  | String |
-| **CamelMinioLastModified** (common) Constant: [`LAST_MODIFIED`](https://javadoc.io/doc/org.apache.camel/camel-minio/latest/org/apache/camel/component/minio/MinioConstants.html#LAST_MODIFIED) | Producer:\* The last modified timestamp of this object. **Consumer:** The value of the Last-Modified header, indicating the date and time at which Minio last recorded a modification to the associated object. |  | Date |
-| **CamelMinioStorageClass** (producer) Constant: [`STORAGE_CLASS`](https://javadoc.io/doc/org.apache.camel/camel-minio/latest/org/apache/camel/component/minio/MinioConstants.html#STORAGE_CLASS) | The storage class of this object. |  | String |
-| **CamelMinioVersionId** (common) Constant: [`VERSION_ID`](https://javadoc.io/doc/org.apache.camel/camel-minio/latest/org/apache/camel/component/minio/MinioConstants.html#VERSION_ID) | Producer:\* The version Id of the object to be stored or returned from the current operation. **Consumer:** The version ID of the associated Minio object if available. Version IDs are only assigned to objects when an object is uploaded to an Minio bucket that has object versioning enabled. |  | String |
-| **CamelMinioCannedAcl** (producer) Constant: [`CANNED_ACL`](https://javadoc.io/doc/org.apache.camel/camel-minio/latest/org/apache/camel/component/minio/MinioConstants.html#CANNED_ACL) | The canned acl that will be applied to the object. see com.amazonaws.services.s3.model.CannedAccessControlList for allowed values. |  | String |
+| **CamelMinioBucketName** (common) Constant: [`BUCKET_NAME`](https://javadoc.io/doc/org.apache.camel/camel-minio/latest/org/apache/camel/component/minio/MinioConstants.html#BUCKET_NAME) | The name of the bucket of the consumed object. The consumer sets it. The producer does not read it: the CamelMinioOverrideBucketName header sets the bucket of the producer. |  | String |
+| **CamelMinioDestinationBucketName** (producer) Constant: [`DESTINATION_BUCKET_NAME`](https://javadoc.io/doc/org.apache.camel/camel-minio/latest/org/apache/camel/component/minio/MinioConstants.html#DESTINATION_BUCKET_NAME) | The bucket that the producer copies the object to, for copyObject, which requires it. |  | String |
+| **CamelMinioContentControl** (common) Constant: [`CACHE_CONTROL`](https://javadoc.io/doc/org.apache.camel/camel-minio/latest/org/apache/camel/component/minio/MinioConstants.html#CACHE_CONTROL) | The Cache-Control of the object. The consumer sets it from the consumed object. The producer stores it as user metadata (x-amz-meta-Cache-Control) of the object it uploads. |  | String |
+| **CamelMinioContentDisposition** (common) Constant: [`CONTENT_DISPOSITION`](https://javadoc.io/doc/org.apache.camel/camel-minio/latest/org/apache/camel/component/minio/MinioConstants.html#CONTENT_DISPOSITION) | The Content-Disposition of the object. The consumer sets it from the consumed object. The producer stores it as user metadata (x-amz-meta-Content-Disposition) of the object it uploads. |  | String |
+| **CamelMinioContentEncoding** (common) Constant: [`CONTENT_ENCODING`](https://javadoc.io/doc/org.apache.camel/camel-minio/latest/org/apache/camel/component/minio/MinioConstants.html#CONTENT_ENCODING) | The Content-Encoding of the object. The consumer sets it from the consumed object. The producer stores it as user metadata (x-amz-meta-Content-Encoding) of the object it uploads. |  | String |
+| **CamelMinioContentLength** (common) Constant: [`CONTENT_LENGTH`](https://javadoc.io/doc/org.apache.camel/camel-minio/latest/org/apache/camel/component/minio/MinioConstants.html#CONTENT_LENGTH) | The size of the object in bytes. The consumer sets it for the consumed object. The producer uses it as the length of a body whose length it cannot tell without reading it. |  | Long |
+| **CamelMinioContentMD5** (common) Constant: [`CONTENT_MD5`](https://javadoc.io/doc/org.apache.camel/camel-minio/latest/org/apache/camel/component/minio/MinioConstants.html#CONTENT_MD5) | The Content-MD5 of the object that the producer uploads, the Base64 encoded MD5 digest of its content. The producer stores it as user metadata (x-amz-meta-Content-Md5) of the object. |  | String |
+| **CamelMinioContentType** (common) Constant: [`CONTENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-minio/latest/org/apache/camel/component/minio/MinioConstants.html#CONTENT_TYPE) | The Content-Type of the object. The consumer sets it from the consumed object. The producer stores it as user metadata (x-amz-meta-Content-Type) of the object it uploads. |  | String |
+| **CamelMinioETag** (common) Constant: [`E_TAG`](https://javadoc.io/doc/org.apache.camel/camel-minio/latest/org/apache/camel/component/minio/MinioConstants.html#E_TAG) | The entity tag (ETag) of the object. The consumer sets it for the consumed object, and the producer for the object it uploaded. |  | String |
+| **CamelMinioObjectName** (common) Constant: [`OBJECT_NAME`](https://javadoc.io/doc/org.apache.camel/camel-minio/latest/org/apache/camel/component/minio/MinioConstants.html#OBJECT_NAME) | The name of the object. The consumer sets it for the consumed object. The producer reads it as the object to upload, get, delete, copy or create a link for, and it replaces the keyName option. |  | String |
+| **CamelMinioDestinationObjectName** (producer) Constant: [`DESTINATION_OBJECT_NAME`](https://javadoc.io/doc/org.apache.camel/camel-minio/latest/org/apache/camel/component/minio/MinioConstants.html#DESTINATION_OBJECT_NAME) | The name of the object that the producer copies to, for copyObject, which requires it. |  | String |
+| **CamelMinioLastModified** (common) Constant: [`LAST_MODIFIED`](https://javadoc.io/doc/org.apache.camel/camel-minio/latest/org/apache/camel/component/minio/MinioConstants.html#LAST_MODIFIED) | The value of the Last-Modified HTTP header of the consumed object. The consumer sets it. |  | Date |
+| **CamelMinioStorageClass** (producer) Constant: [`STORAGE_CLASS`](https://javadoc.io/doc/org.apache.camel/camel-minio/latest/org/apache/camel/component/minio/MinioConstants.html#STORAGE_CLASS) | The storage class of the object. The consumer sets it from the consumed object when the server returns one. The producer reads it as the storage class of the object it uploads, and it replaces the storageClass option. |  | String |
+| **CamelMinioVersionId** (common) Constant: [`VERSION_ID`](https://javadoc.io/doc/org.apache.camel/camel-minio/latest/org/apache/camel/component/minio/MinioConstants.html#VERSION_ID) | The version ID of the object, when versioning is enabled on the bucket. The consumer sets it for the consumed object, and the producer for the object it uploaded or copied with copyObject. |  | String |
+| **CamelMinioCannedAcl** (producer) Constant: [`CANNED_ACL`](https://javadoc.io/doc/org.apache.camel/camel-minio/latest/org/apache/camel/component/minio/MinioConstants.html#CANNED_ACL) | The canned ACL of the object that the producer uploads, sent as the x-amz-acl header, for example private or public-read. |  | String |
 | **CamelMinioOperation** (producer) Constant: [`MINIO_OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-minio/latest/org/apache/camel/component/minio/MinioConstants.html#MINIO_OPERATION) | 
-The operation to perform.
+The operation that the producer performs. It replaces the operation option.
 
 Enum values:
 
@@ -417,13 +417,13 @@ Enum values:
 
 
  |  | MinioOperations |
-| **CamelMinioServerSideEncryption** (common) Constant: [`SERVER_SIDE_ENCRYPTION`](https://javadoc.io/doc/org.apache.camel/camel-minio/latest/org/apache/camel/component/minio/MinioConstants.html#SERVER_SIDE_ENCRYPTION) | Producer:\* Sets the server-side encryption algorithm when encrypting the object using Minio-managed keys. For example use AES256. **Consumer:** The server-side encryption algorithm when encrypting the object using Minio-managed keys. |  | String |
-| **CamelMinioExpirationTime** (common) Constant: [`EXPIRATION_TIME`](https://javadoc.io/doc/org.apache.camel/camel-minio/latest/org/apache/camel/component/minio/MinioConstants.html#EXPIRATION_TIME) | The expiration time. |  | String |
-| **CamelMinioReplicationStatus** (common) Constant: [`REPLICATION_STATUS`](https://javadoc.io/doc/org.apache.camel/camel-minio/latest/org/apache/camel/component/minio/MinioConstants.html#REPLICATION_STATUS) | The replication status. |  | String |
-| **CamelMinioOffset** (producer) Constant: [`OFFSET`](https://javadoc.io/doc/org.apache.camel/camel-minio/latest/org/apache/camel/component/minio/MinioConstants.html#OFFSET) | The offset. |  | String |
-| **CamelMinioLength** (producer) Constant: [`LENGTH`](https://javadoc.io/doc/org.apache.camel/camel-minio/latest/org/apache/camel/component/minio/MinioConstants.html#LENGTH) | The length. |  | String |
-| **CamelMinioPresignedURLExpirationTime** (producer) Constant: [`PRESIGNED_URL_EXPIRATION_TIME`](https://javadoc.io/doc/org.apache.camel/camel-minio/latest/org/apache/camel/component/minio/MinioConstants.html#PRESIGNED_URL_EXPIRATION_TIME) | Expiration of minio presigned url in Seconds. |  | int |
-| **CamelMinioOverrideBucketName** (common) Constant: [`OVERRIDE_BUCKET_NAME`](https://javadoc.io/doc/org.apache.camel/camel-minio/latest/org/apache/camel/component/minio/MinioConstants.html#OVERRIDE_BUCKET_NAME) | The bucket Name to override which this object will be stored or which will be used for the current operation or in which this object is contained. |  | String |
+| **CamelMinioServerSideEncryption** (common) Constant: [`SERVER_SIDE_ENCRYPTION`](https://javadoc.io/doc/org.apache.camel/camel-minio/latest/org/apache/camel/component/minio/MinioConstants.html#SERVER_SIDE_ENCRYPTION) | The server-side encryption algorithm of the consumed object, from the x-amz-server-side-encryption header, for example AES256. The consumer sets it. The producer does not read it: the serverSideEncryption option sets the encryption of uploads. |  | String |
+| **CamelMinioExpirationTime** (common) Constant: [`EXPIRATION_TIME`](https://javadoc.io/doc/org.apache.camel/camel-minio/latest/org/apache/camel/component/minio/MinioConstants.html#EXPIRATION_TIME) | The value of the x-amz-expiration header of the consumed object: when a lifecycle rule of the bucket expires the object. The consumer sets it. |  | String |
+| **CamelMinioReplicationStatus** (common) Constant: [`REPLICATION_STATUS`](https://javadoc.io/doc/org.apache.camel/camel-minio/latest/org/apache/camel/component/minio/MinioConstants.html#REPLICATION_STATUS) | The replication status of the consumed object, from the x-amz-replication-status header. The consumer sets it. |  | String |
+| **CamelMinioOffset** (producer) Constant: [`OFFSET`](https://javadoc.io/doc/org.apache.camel/camel-minio/latest/org/apache/camel/component/minio/MinioConstants.html#OFFSET) | The position of the first byte that the producer gets, for getObjectRange, which requires it. |  | String |
+| **CamelMinioLength** (producer) Constant: [`LENGTH`](https://javadoc.io/doc/org.apache.camel/camel-minio/latest/org/apache/camel/component/minio/MinioConstants.html#LENGTH) | The number of bytes, from CamelMinioOffset, that the producer gets, for getObjectRange, which requires it. |  | String |
+| **CamelMinioPresignedURLExpirationTime** (producer) Constant: [`PRESIGNED_URL_EXPIRATION_TIME`](https://javadoc.io/doc/org.apache.camel/camel-minio/latest/org/apache/camel/component/minio/MinioConstants.html#PRESIGNED_URL_EXPIRATION_TIME) | How long, in seconds, the URL of createDownloadLink and createUploadLink is valid: from 1 to 604800 (7 days). The default is 3600 (one hour). |  | int |
+| **CamelMinioOverrideBucketName** (common) Constant: [`OVERRIDE_BUCKET_NAME`](https://javadoc.io/doc/org.apache.camel/camel-minio/latest/org/apache/camel/component/minio/MinioConstants.html#OVERRIDE_BUCKET_NAME) | The name of the bucket for the producer. It replaces the bucket of the endpoint. |  | String |
 
 ## Message Body
 

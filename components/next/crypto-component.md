@@ -100,27 +100,27 @@ The Crypto (JCE) component supports the following options which are listed below
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **algorithm** (producer) | Sets the JCE name of the Algorithm that should be used for the signer. | SHA256withRSA | String |
-| **alias** (producer) | Sets the alias used to query the KeyStore for keys and \\{link java.security.cert.Certificate Certificates} to be used in signing and verifying exchanges. This value can be provided at runtime via the message header org.apache.camel.component.crypto.DigitalSignatureConstants#KEYSTORE\_ALIAS. |  | String |
-| **certificateName** (producer) | Sets the reference name for a Certificate that can be found in the registry. |  | String |
-| **keystore** (producer) | Sets the KeyStore that can contain keys and Certificates for use in signing and verifying exchanges. A KeyStore is typically used with an alias, either one supplied in the Route definition or dynamically via the message header CamelSignatureKeyStoreAlias. If no alias is supplied and there is only a single entry in the Keystore, then this single entry will be used. |  | KeyStore |
-| **keystoreName** (producer) | Sets the reference name for a Keystore that can be found in the registry. |  | String |
+| **algorithm** (producer) | The standard name of the signature algorithm of the Java Cryptography Architecture, for example SHA256withRSA or SHA256withECDSA. It must match the type of the key, and the sign and verify endpoints must use the same algorithm. | SHA256withRSA | String |
+| **alias** (producer) | The alias of the keystore entry: the sign operation signs with its private key, and the verify operation verifies with its certificate. If not set and the keystore holds exactly one entry, that entry is used. |  | String |
+| **certificateName** (producer) | The name of a java.security.cert.Certificate bean in the registry to use as the certificate option. A name with no such bean is ignored. |  | String |
+| **keystore** (producer) | The keystore that holds the private key for the sign operation and the certificate for the verify operation. The alias option selects the entry, or the only entry is used when the keystore holds exactly one. An entry found in the keystore is used instead of the privateKey, certificate and publicKey options. |  | KeyStore |
+| **keystoreName** (producer) | The name of a java.security.KeyStore bean in the registry to use as the keystore option. A name with no such bean is ignored. |  | String |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **privateKey** (producer) | Set the PrivateKey that should be used to sign the exchange. |  | PrivateKey |
-| **privateKeyName** (producer) | Sets the reference name for a PrivateKey that can be found in the registry. |  | String |
-| **provider** (producer) | Set the id of the security provider that provides the configured Signature algorithm. |  | String |
-| **publicKeyName** (producer) | references that should be resolved when the context changes. |  | String |
-| **secureRandomName** (producer) | Sets the reference name for a SecureRandom that can be found in the registry. |  | String |
-| **signatureHeaderName** (producer) | Set the name of the message header that should be used to store the base64 encoded signature. This defaults to 'CamelDigitalSignature'. |  | String |
+| **privateKey** (producer) | The private key that the sign operation signs with. A private key found in the keystore under the alias is used instead. The verify operation does not use it. |  | PrivateKey |
+| **privateKeyName** (producer) | The name of a java.security.PrivateKey bean in the registry to use as the privateKey option. A name with no such bean is ignored. |  | String |
+| **provider** (producer) | The name of the security provider that provides the signature algorithm, for example BC for Bouncy Castle. The provider must be installed. If not set, the first installed provider that supports the algorithm is used. |  | String |
+| **publicKeyName** (producer) | The name of a java.security.PublicKey bean in the registry to use as the publicKey option. A name with no such bean is ignored. |  | String |
+| **secureRandomName** (producer) | The name of a java.security.SecureRandom bean in the registry to use as the secureRandom option. A name with no such bean is ignored. |  | String |
+| **signatureHeaderName** (producer) | The name of the header in which the sign operation stores the Base64 encoded signature, and from which the verify operation reads it. If not set, CamelDigitalSignature is used. |  | String |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **bufferSize** (advanced) | Set the size of the buffer used to read in the Exchange payload data. | 2048 | Integer |
-| **certificate** (advanced) | Set the Certificate that should be used to verify the signature in the exchange based on its payload. |  | Certificate |
-| **clearHeaders** (advanced) | Determines if the Signature specific headers be cleared after signing and verification. Defaults to true, and should only be made otherwise at your extreme peril as vital private information such as Keys and passwords may escape if unset. | true | boolean |
-| **configuration** (advanced) | To use the shared DigitalSignatureConfiguration as configuration. |  | DigitalSignatureConfiguration |
-| **keyStoreParameters** (advanced) | Sets the KeyStore that can contain keys and Certificates for use in signing and verifying exchanges based on the given KeyStoreParameters. A KeyStore is typically used with an alias, either one supplied in the Route definition or dynamically via the message header CamelSignatureKeyStoreAlias. If no alias is supplied and there is only a single entry in the Keystore, then this single entry will be used. |  | KeyStoreParameters |
-| **publicKey** (advanced) | Set the PublicKey that should be used to verify the signature in the exchange. |  | PublicKey |
-| **secureRandom** (advanced) | Set the SecureRandom used to initialize the Signature service. |  | SecureRandom |
-| **password** (security) | Sets the password used to access an aliased PrivateKey in the KeyStore. |  | String |
+| **bufferSize** (advanced) | The size in bytes of the buffer that reads the message body into the signature. It must be at least 1. | 2048 | Integer |
+| **certificate** (advanced) | The certificate whose public key the verify operation checks the signature with. A certificate found in the keystore under the alias is used instead, and this option is used instead of the publicKey option. |  | Certificate |
+| **clearHeaders** (advanced) | Whether to remove the headers whose names start with CamelSignature or CamelDigitalSignature after the operation succeeds. The sign operation removes them before it sets the signature header, and the verify operation also removes the signature header when its name matches. | true | boolean |
+| **configuration** (advanced) | The configuration with the default options of all endpoints. Each endpoint gets a copy of it, and the options of the endpoint change only that copy. |  | DigitalSignatureConfiguration |
+| **keyStoreParameters** (advanced) | The KeyStoreParameters (resource, type, password and provider of the keystore) that create the keystore of the keystore option. The keystore is loaded when this option is set. |  | KeyStoreParameters |
+| **publicKey** (advanced) | The public key that the verify operation checks the signature with, when neither the keystore nor the certificate option gives a certificate. The sign operation does not use it. |  | PublicKey |
+| **secureRandom** (advanced) | The java.security.SecureRandom that the sign operation passes to Signature.initSign. If not set, the signature provider uses its own source of randomness. |  | SecureRandom |
+| **password** (security) | The password of the private key entry in the keystore, which the sign operation needs to read the key. It is not the password of the keystore itself. |  | String |
 
 ## Endpoint Options
 
@@ -136,7 +136,7 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **cryptoOperation** (producer) | 
-**Required** Set the Crypto operation from that supplied after the crypto scheme in the endpoint uri e.g. crypto:sign sets sign as the operation.
+**Required** The operation: sign creates a signature of the message body, and verify checks the signature of the message body. It is the part of the URI after crypto:, as in crypto:sign:name.
 
 Enum values:
 
@@ -150,32 +150,32 @@ Enum values:
 
 
  |  | CryptoOperation |
-| **name** (producer) | **Required** The logical name of this operation. |  | String |
+| **name** (producer) | **Required** A name of your choice that tells the endpoints apart, as in crypto:sign:name. The component does not use it. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **algorithm** (producer) | Sets the JCE name of the Algorithm that should be used for the signer. | SHA256withRSA | String |
-| **alias** (producer) | Sets the alias used to query the KeyStore for keys and \\{link java.security.cert.Certificate Certificates} to be used in signing and verifying exchanges. This value can be provided at runtime via the message header org.apache.camel.component.crypto.DigitalSignatureConstants#KEYSTORE\_ALIAS. |  | String |
-| **certificateName** (producer) | Sets the reference name for a Certificate that can be found in the registry. |  | String |
-| **keystore** (producer) | Sets the KeyStore that can contain keys and Certificates for use in signing and verifying exchanges. A KeyStore is typically used with an alias, either one supplied in the Route definition or dynamically via the message header CamelSignatureKeyStoreAlias. If no alias is supplied and there is only a single entry in the Keystore, then this single entry will be used. |  | KeyStore |
-| **keystoreName** (producer) | Sets the reference name for a Keystore that can be found in the registry. |  | String |
-| **privateKey** (producer) | Set the PrivateKey that should be used to sign the exchange. |  | PrivateKey |
-| **privateKeyName** (producer) | Sets the reference name for a PrivateKey that can be found in the registry. |  | String |
-| **provider** (producer) | Set the id of the security provider that provides the configured Signature algorithm. |  | String |
-| **publicKeyName** (producer) | references that should be resolved when the context changes. |  | String |
-| **secureRandomName** (producer) | Sets the reference name for a SecureRandom that can be found in the registry. |  | String |
-| **signatureHeaderName** (producer) | Set the name of the message header that should be used to store the base64 encoded signature. This defaults to 'CamelDigitalSignature'. |  | String |
+| **algorithm** (producer) | The standard name of the signature algorithm of the Java Cryptography Architecture, for example SHA256withRSA or SHA256withECDSA. It must match the type of the key, and the sign and verify endpoints must use the same algorithm. | SHA256withRSA | String |
+| **alias** (producer) | The alias of the keystore entry: the sign operation signs with its private key, and the verify operation verifies with its certificate. If not set and the keystore holds exactly one entry, that entry is used. |  | String |
+| **certificateName** (producer) | The name of a java.security.cert.Certificate bean in the registry to use as the certificate option. A name with no such bean is ignored. |  | String |
+| **keystore** (producer) | The keystore that holds the private key for the sign operation and the certificate for the verify operation. The alias option selects the entry, or the only entry is used when the keystore holds exactly one. An entry found in the keystore is used instead of the privateKey, certificate and publicKey options. |  | KeyStore |
+| **keystoreName** (producer) | The name of a java.security.KeyStore bean in the registry to use as the keystore option. A name with no such bean is ignored. |  | String |
+| **privateKey** (producer) | The private key that the sign operation signs with. A private key found in the keystore under the alias is used instead. The verify operation does not use it. |  | PrivateKey |
+| **privateKeyName** (producer) | The name of a java.security.PrivateKey bean in the registry to use as the privateKey option. A name with no such bean is ignored. |  | String |
+| **provider** (producer) | The name of the security provider that provides the signature algorithm, for example BC for Bouncy Castle. The provider must be installed. If not set, the first installed provider that supports the algorithm is used. |  | String |
+| **publicKeyName** (producer) | The name of a java.security.PublicKey bean in the registry to use as the publicKey option. A name with no such bean is ignored. |  | String |
+| **secureRandomName** (producer) | The name of a java.security.SecureRandom bean in the registry to use as the secureRandom option. A name with no such bean is ignored. |  | String |
+| **signatureHeaderName** (producer) | The name of the header in which the sign operation stores the Base64 encoded signature, and from which the verify operation reads it. If not set, CamelDigitalSignature is used. |  | String |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **bufferSize** (advanced) | Set the size of the buffer used to read in the Exchange payload data. | 2048 | Integer |
-| **certificate** (advanced) | Set the Certificate that should be used to verify the signature in the exchange based on its payload. |  | Certificate |
-| **clearHeaders** (advanced) | Determines if the Signature specific headers be cleared after signing and verification. Defaults to true, and should only be made otherwise at your extreme peril as vital private information such as Keys and passwords may escape if unset. | true | boolean |
-| **keyStoreParameters** (advanced) | Sets the KeyStore that can contain keys and Certificates for use in signing and verifying exchanges based on the given KeyStoreParameters. A KeyStore is typically used with an alias, either one supplied in the Route definition or dynamically via the message header CamelSignatureKeyStoreAlias. If no alias is supplied and there is only a single entry in the Keystore, then this single entry will be used. |  | KeyStoreParameters |
-| **publicKey** (advanced) | Set the PublicKey that should be used to verify the signature in the exchange. |  | PublicKey |
-| **secureRandom** (advanced) | Set the SecureRandom used to initialize the Signature service. |  | SecureRandom |
-| **password** (security) | Sets the password used to access an aliased PrivateKey in the KeyStore. |  | String |
+| **bufferSize** (advanced) | The size in bytes of the buffer that reads the message body into the signature. It must be at least 1. | 2048 | Integer |
+| **certificate** (advanced) | The certificate whose public key the verify operation checks the signature with. A certificate found in the keystore under the alias is used instead, and this option is used instead of the publicKey option. |  | Certificate |
+| **clearHeaders** (advanced) | Whether to remove the headers whose names start with CamelSignature or CamelDigitalSignature after the operation succeeds. The sign operation removes them before it sets the signature header, and the verify operation also removes the signature header when its name matches. | true | boolean |
+| **keyStoreParameters** (advanced) | The KeyStoreParameters (resource, type, password and provider of the keystore) that create the keystore of the keystore option. The keystore is loaded when this option is set. |  | KeyStoreParameters |
+| **publicKey** (advanced) | The public key that the verify operation checks the signature with, when neither the keystore nor the certificate option gives a certificate. The sign operation does not use it. |  | PublicKey |
+| **secureRandom** (advanced) | The java.security.SecureRandom that the sign operation passes to Signature.initSign. If not set, the signature provider uses its own source of randomness. |  | SecureRandom |
+| **password** (security) | The password of the private key entry in the keystore, which the sign operation needs to read the key. It is not the password of the keystore itself. |  | String |
 
 ## Message Headers
 

@@ -1947,7 +1947,7 @@ camel-jpa: replace Thread.sleep in tests
 
 camel-microprofile-faulttolerance: timeoutScheduledExecutorServiceRef and bulkHead\* to be deprecated ?
 
-### Test (68)
+### Test (69)
 
 [CAMEL-24323](https://issues.apache.org/jira/browse/CAMEL-24323)
 
@@ -1956,6 +1956,10 @@ MongoDbSslConnectionIT test is broken "message":"Could not find the file / in co
 [CAMEL-24284](https://issues.apache.org/jira/browse/CAMEL-24284)
 
 SjmsConnectionRecoveryTest is very flaky on Jenkins CI
+
+[CAMEL-24229](https://issues.apache.org/jira/browse/CAMEL-24229)
+
+Fix flaky BacklogTracerActivityTest (volatile) and QuartzPersistentStore (MBean collision)
 
 [CAMEL-24053](https://issues.apache.org/jira/browse/CAMEL-24053)
 

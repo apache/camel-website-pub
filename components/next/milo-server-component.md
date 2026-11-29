@@ -80,27 +80,27 @@ The OPC UA Server component supports the following options which are listed belo
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **applicationName** (common) | The application name. |  | String |
-| **applicationUri** (common) | The application URI. |  | String |
-| **bindAddresses** (common) | Set the addresses of the local addresses the server should bind to. |  | String |
-| **buildInfo** (common) | Server build info. |  | BuildInfo |
-| **namespaceUri** (common) | The URI of the namespace, defaults to urn:org:apache:camel. | urn:org:apache:camel | String |
-| **path** (common) | The path to be appended to the end of the endpoint url. (doesn’t need to start with '/'). |  | String |
-| **port** (common) | The TCP port the server binds to. |  | int |
-| **productUri** (common) | The product URI. |  | String |
+| **applicationName** (common) | The application name of the server. If not set, Apache Camel Milo Server is used. |  | String |
+| **applicationUri** (common) | The application URI of the server. If not set, urn:org:apache:camel:milo:server is used. |  | String |
+| **bindAddresses** (common) | A comma-separated list of the local addresses that the server binds to. If not set, it binds to localhost. For each address, the server has endpoints for the host name of the machine and for the host names of that address. |  | String |
+| **buildInfo** (common) | The build information of the server, as an org.eclipse.milo.opcua.stack.core.types.structured.BuildInfo, which clients can read from the Server object. |  | BuildInfo |
+| **namespaceUri** (common) | The URI of the namespace that holds the items of the milo-server endpoints. A client addresses an item with this URI and the item ID, for example nsu=urn:org:apache:camel;s=myItem. | urn:org:apache:camel | String |
+| **path** (common) | The path of the endpoint URLs of the server, after the host and the port. It does not need to start with a slash. The discovery endpoint always has the path /discovery. |  | String |
+| **port** (common) | The TCP port that the server listens on. |  | int |
+| **productUri** (common) | The product URI of the server. If not set, urn:org:apache:camel:milo is used. |  | String |
 | **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **certificate** (security) | Server certificate. |  | X509Certificate |
-| **certificateManager** (security) | Server certificate manager. |  | CertificateManager |
-| **certificateValidator** (security) | Validator for client certificates. |  | CertificateValidator |
-| **defaultCertificateValidator** (security) | Validator for client certificates using default file based approach. |  | String |
-| **enableAnonymousAuthentication** (security) | Enable anonymous authentication, disabled by default. | false | boolean |
-| **securityPolicies** (security) | Security policies. |  | Set |
-| **securityPoliciesById** (security) | Security policies by URI or name. Multiple policies can be separated by comma. |  | String |
-| **userAuthenticationCredentials** (security) | Set user password combinations in the form of user1:pwd1,user2:pwd2 Usernames and passwords will be URL decoded. |  | String |
+| **certificate** (security) | The certificate of the server, as a java.security.cert.X509Certificate, which the endpoints of the server announce. |  | X509Certificate |
+| **certificateManager** (security) | To use a custom org.eclipse.milo.opcua.stack.core.security.CertificateManager that holds the certificate and the key pair of the server. Not used when defaultCertificateValidator is set. When certificateValidator is set, the certificate groups of this certificate manager validate the certificates of the clients with that validator. |  | CertificateManager |
+| **certificateValidator** (security) | To use a custom org.eclipse.milo.opcua.stack.core.security.CertificateValidator that validates the certificates of the OPC UA clients, instead of the validators of the certificate groups of certificateManager. Requires certificateManager, which holds the certificate of the server. Cannot be used together with defaultCertificateValidator. |  | CertificateValidator |
+| **defaultCertificateValidator** (security) | The directory of a file based trust list for the certificates of the OPC UA clients, in the layout used by Eclipse Milo: trusted certificates in trusted/certs, their CRLs in trusted/crl, certificates of issuing CAs in issuer/certs and their CRLs in issuer/crl. Rejected certificates are put in rejected/certs. The directories are created if they do not exist. |  | String |
+| **enableAnonymousAuthentication** (security) | Whether the endpoints of the server offer the Anonymous user token policy, for clients that connect without a user name. | false | boolean |
+| **securityPolicies** (security) | The security policies of the endpoints of the server, as a Set of org.eclipse.milo.opcua.stack.core.security.SecurityPolicy. Only None and Basic256Sha256 create endpoints, Basic256Sha256 with the security mode SignAndEncrypt. If neither this option nor securityPoliciesById is set, the endpoints use None. |  | Set |
+| **securityPoliciesById** (security) | A comma-separated list of the security policies of the endpoints of the server, as URIs or as names of org.eclipse.milo.opcua.stack.core.security.SecurityPolicy. They are added to the securityPolicies option. Only None and Basic256Sha256 create endpoints. |  | String |
+| **userAuthenticationCredentials** (security) | The users that the server accepts, as comma-separated user:password pairs, for example user1:pwd1,user2:pwd2. The user names and passwords are URL decoded: URL encode a comma, a percent sign or a plus sign in them, and a colon in a user name. |  | String |
 | **usernameSecurityPolicyUri** (security) | 
-Set the UserTokenPolicy used when.
+The security policy of the UserName user token policy, which the client uses to encrypt the password, as a name of org.eclipse.milo.opcua.stack.core.security.SecurityPolicy. If not set, Basic256Sha256 is used. Only used when userAuthenticationCredentials is set.
 
 Enum values:
 
@@ -136,7 +136,7 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **itemId** (common) | **Required** ID of the item. |  | String |
+| **itemId** (common) | **Required** The ID of the item: the string node ID of a variable node in the namespace of the namespaceUri option. A client addresses the item myItem in the default namespace as nsu=urn:org:apache:camel;s=myItem. The consumer receives the values that clients write to the node, and the producer sets its value. |  | String |
 
 ### Query Parameters
 
@@ -222,6 +222,30 @@ When configuring security for the OPC UA server, the following considerations ap
     
 -   Security policies can be configured using the `securityPolicies` or `securityPoliciesById` options
     
+
+#### Validating the certificates of the clients
+
+On an endpoint with a security policy other than `None`, the server validates the certificate of each client. Use one of these options:
+
+-   `defaultCertificateValidator`: the directory of a file based trust list. The server accepts the client certificates that are trusted in that directory (or issued by a trusted CA), and puts the rejected ones in `rejected/certs`.
+    
+-   `certificateValidator`: a custom `CertificateValidator`, for example from the registry (`#myCertificateValidator`). It needs `certificateManager`, which holds the certificate and the key pair of the server. The server validates the client certificates with this validator instead of the validators of the certificate groups of `certificateManager`.
+    
+
+The two options cannot be used together: when both are set, the server fails to start.
+
+For example, with a certificate manager, the server certificate and a validator bound in the registry:
+
+```properties
+camel.component.milo-server.certificate-manager = #myCertificateManager
+camel.component.milo-server.certificate = #myServerCertificate
+camel.component.milo-server.certificate-validator = #myCertificateValidator
+camel.component.milo-server.security-policies-by-id = Basic256Sha256
+```
+
+#### Anonymous clients for development
+
+When neither `userAuthenticationCredentials` nor `enableAnonymousAuthentication` is set, the JVM system property `org.apache.camel.milo.server.default.enableAnonymous=true` makes the endpoints of the server offer the Anonymous user token policy (next to UserName and X509), and lets clients connect without a user name. The property is off by default. It is meant for development and testing only: do not set it in production.
 
 #### Milo 1.0.5 Migration Notes
 

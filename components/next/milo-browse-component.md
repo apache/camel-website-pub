@@ -82,32 +82,32 @@ The OPC UA Browser component supports the following options which are listed bel
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **clientId** (producer) | A virtual client id to force the creation of a new connection instance. |  | String |
-| **configuration** (producer) | All default options for client configurations. |  | MiloClientConfiguration |
-| **discoveryEndpointSuffix** (producer) | A suffix for endpoint URI when discovering. |  | String |
-| **discoveryEndpointUri** (producer) | An alternative discovery URI. |  | String |
+| **clientId** (producer) | An ID that is part of the key of the shared connections: endpoints with the same endpoint URI, requestedPublishingInterval and clientId use the same connection to the server. Set a different value to give an endpoint a connection of its own. |  | String |
+| **configuration** (producer) | The client configuration that holds the default options of the endpoints of this component. Each endpoint uses a copy of it, with the options that are set on the endpoint. |  | MiloClientConfiguration |
+| **discoveryEndpointSuffix** (producer) | A suffix that the client appends to the endpoint URI to get the URI of the discovery endpoint, for example /discovery. Not used when discoveryEndpointUri is set. |  | String |
+| **discoveryEndpointUri** (producer) | The URI of the discovery endpoint that the client gets the endpoint descriptions of the server from, instead of the endpoint URI. It takes precedence over discoveryEndpointSuffix. |  | String |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **allowedSecurityPolicies** (client) | A set of allowed security policy URIs. Default is to accept all and use the highest. |  | String |
-| **applicationName** (client) | The application name. | Apache Camel adapter for Eclipse Milo | String |
-| **applicationUri** (client) | The application URI. | [http://camel.apache.org/EclipseMilo/Client](http://camel.apache.org/EclipseMilo/Client) | String |
-| **channelLifetime** (client) | Channel lifetime in milliseconds. |  | Long |
-| **keyAlias** (client) | The name of the key in the keystore file. |  | String |
-| **keyPassword** (client) | The key password. |  | String |
-| **keyStorePassword** (client) | The keystore password. |  | String |
-| **keyStoreType** (client) | The key store type. |  | String |
-| **keyStoreUrl** (client) | The URL where the key should be loaded from. |  | String |
-| **maxPendingPublishRequests** (client) | The maximum number of pending publish requests. |  | Long |
-| **maxResponseMessageSize** (client) | The maximum number of bytes a response message may have. |  | Long |
-| **miloClientConnectionManager** (client) | **Autowired** Instance for managing client connections. |  | MiloClientConnectionManager |
-| **overrideHost** (client) | Override the server reported endpoint host with the host from the endpoint URI. | false | boolean |
-| **overridePort** (client) | Override the server reported endpoint port with the port from the endpoint URI. | false | boolean |
-| **productUri** (client) | The product URI. | [http://camel.apache.org/EclipseMilo](http://camel.apache.org/EclipseMilo) | String |
+| **allowedSecurityPolicies** (client) | A comma-separated list of the security policies that the client may use, as URIs or as names of org.eclipse.milo.opcua.stack.core.security.SecurityPolicy, for example Basic256Sha256. Of the endpoints of the server with an allowed policy, the client uses the one with the highest security level. If not set, every policy is allowed, None included. |  | String |
+| **applicationName** (client) | The application name of the client, which it sends to the server in its application description. | Apache Camel adapter for Eclipse Milo | String |
+| **applicationUri** (client) | The application URI of the client, which it sends to the server in its application description. With a client certificate, it should match the application URI in that certificate. | [http://camel.apache.org/EclipseMilo/Client](http://camel.apache.org/EclipseMilo/Client) | String |
+| **channelLifetime** (client) | The requested lifetime in milliseconds of the security token of the secure channel, after which the client renews it. If not set, the default of Eclipse Milo is used. |  | Long |
+| **keyAlias** (client) | The alias of the private key and its certificate in the key store. It can be omitted when the key store holds a single entry. |  | String |
+| **keyPassword** (client) | The password of the private key of keyAlias in the key store. |  | String |
+| **keyStorePassword** (client) | The password of the key store of keyStoreUrl. |  | String |
+| **keyStoreType** (client) | The type of the key store of keyStoreUrl, as a java.security.KeyStore type. The default is PKCS12. |  | String |
+| **keyStoreUrl** (client) | The URL of the key store with the certificate and the private key of the client, for example file:/etc/opcua/client.p12. A security policy other than None needs it. |  | String |
+| **maxPendingPublishRequests** (client) | The maximum number of publish requests that the client keeps pending at the server for its subscription. If not set, the default of Eclipse Milo is used. |  | Long |
+| **maxResponseMessageSize** (client) | The maximum size in bytes of a response message that the client accepts from the server. If not set, the default of Eclipse Milo is used. |  | Long |
+| **miloClientConnectionManager** (client) | **Autowired** To use a custom org.apache.camel.component.milo.client.MiloClientConnectionManager that creates and releases the connections to the OPC UA servers. The default one shares a connection between the endpoints with the same endpoint URI, clientId, requestedPublishingInterval and validation of the server certificate, and closes it when the last endpoint releases it. |  | MiloClientConnectionManager |
+| **overrideHost** (client) | Whether to replace the host of the endpoint URL that the server reports with the host of the endpoint URI. Use it when the server reports a host name that the client cannot reach. | false | boolean |
+| **overridePort** (client) | Whether to replace the port of the endpoint URL that the server reports with the port of the endpoint URI. Use it when the server reports a port that the client cannot reach. | false | boolean |
+| **productUri** (client) | The product URI of the client, which it sends to the server in its application description. | [http://camel.apache.org/EclipseMilo](http://camel.apache.org/EclipseMilo) | String |
 | **reconnectTimeout** (client) | The delay in milliseconds before the client tries again to connect to the server after an attempt failed, and between two attempts to create the monitored items that the server refused. Neither attempt is made while the OPC UA client recovers a lost session on its own. | 10000 | long |
-| **requestedPublishingInterval** (client) | The requested publishing interval in milliseconds. | 1\_000.0 | Double |
-| **requestTimeout** (client) | Request timeout in milliseconds. |  | Long |
-| **sessionName** (client) | Session name. |  | String |
-| **sessionTimeout** (client) | Session timeout in milliseconds. |  | Long |
+| **requestedPublishingInterval** (client) | The publishing interval in milliseconds that the client requests for the subscription of its connection, which carries the values of the monitored nodes. Endpoints with different values use different connections. | 1\_000.0 | Double |
+| **requestTimeout** (client) | The timeout in milliseconds of a request to the server. If not set, the default of Eclipse Milo is used. |  | Long |
+| **sessionName** (client) | The name of the session that the client creates on the server. If not set, Eclipse Milo generates one. |  | String |
+| **sessionTimeout** (client) | The requested timeout in milliseconds of the session, after which the server closes a session without activity. If not set, the default of Eclipse Milo is used. |  | Long |
 | **certificateValidator** (security) | A custom validator for the certificate of the OPC UA server. When set, it is used instead of the trust list configured with trustListDirectory. Endpoints share a connection only when they use the same validator instance. |  | CertificateValidator |
 | **password** (security) | The password for authentication. Use this instead of embedding credentials in the endpoint URI when the password contains special characters (such as ?, /, , &). |  | String |
 | **trustAllCertificates** (security) | Whether to accept any certificate presented by the OPC UA server. This is insecure: the connection is encrypted, but the client does not authenticate the server it talks to. It only applies when neither certificateValidator nor trustListDirectory is configured. | false | boolean |
@@ -127,17 +127,17 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **endpointUri** (producer) | **Required** The OPC UA server endpoint. |  | String |
+| **endpointUri** (producer) | **Required** The endpoint URL of the OPC UA server, for example opc.tcp://localhost:4840/path. It can hold a user name and password in its user info part. The username and password options take precedence over them. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **clientId** (producer) | A virtual client id to force the creation of a new connection instance. |  | String |
-| **depth** (producer) | When browsing recursively into sub-types, what’s the maximum search depth for diving into the tree. Default value notice: Maximum depth for browsing recursively (only if recursive = true). | 3 | int |
+| **clientId** (producer) | An ID that is part of the key of the shared connections: endpoints with the same endpoint URI, requestedPublishingInterval and clientId use the same connection to the server. Set a different value to give an endpoint a connection of its own. |  | String |
+| **depth** (producer) | The number of levels that a recursive browse goes down, where the nodes to browse from are level 1. Only used when recursive is true. Default value notice: Maximum depth for browsing recursively (only if recursive = true). | 3 | int |
 | **direction** (producer) | 
-The direction to browse (forward, inverse, …​). Default value notice: The direction to browse; see org.eclipse.milo.opcua.stack.core.types.enumerated.BrowseDirection.
+The direction of the references to follow: Forward, Inverse or Both. Default value notice: The direction to browse; see org.eclipse.milo.opcua.stack.core.types.enumerated.BrowseDirection.
 
 Enum values:
 
@@ -153,34 +153,34 @@ Enum values:
 
 
  | Forward | BrowseDirection |
-| **discoveryEndpointSuffix** (producer) | A suffix for endpoint URI when discovering. |  | String |
-| **discoveryEndpointUri** (producer) | An alternative discovery URI. |  | String |
-| **filter** (producer) | Filter out node ids to limit browsing. Default value notice: Regular filter expression matching node ids. | None | String |
-| **includeSubTypes** (producer) | Whether to include sub-types for browsing; only applicable for non-recursive browsing. | true | boolean |
-| **maxNodeIdsPerRequest** (producer) | The maximum number node ids requested per server call. Default value notice: Maximum number of node ids requested per browse call (applies to browsing sub-types only; only if recursive = true). | 10 | int |
-| **node** (producer) | The node definition (see Node ID). Default value notice: Root folder as per OPC-UA spec. | ns=0;id=84 | String |
-| **nodeClasses** (producer) | The mask indicating the node classes of interest in browsing. Default value notice: Comma-separated node class list; see org.eclipse.milo.opcua.stack.core.types.enumerated.NodeClass. | Variable,Object,DataType | String |
-| **recursive** (producer) | Whether to browse recursively into sub-types, ignores includeSubTypes setting as it’s implied to be set to true. Default value notice: Whether to recursively browse sub-types: true|false. | false | boolean |
+| **discoveryEndpointSuffix** (producer) | A suffix that the client appends to the endpoint URI to get the URI of the discovery endpoint, for example /discovery. Not used when discoveryEndpointUri is set. |  | String |
+| **discoveryEndpointUri** (producer) | The URI of the discovery endpoint that the client gets the endpoint descriptions of the server from, instead of the endpoint URI. It takes precedence over discoveryEndpointSuffix. |  | String |
+| **filter** (producer) | A regular expression that the node ID of a found node, in its parseable form such as ns=2;s=item, must match to be in the result and to be browsed further. If not set, all nodes are kept. Default value notice: Regular filter expression matching node ids. | None | String |
+| **includeSubTypes** (producer) | Whether to follow the references of all subtypes of the References reference type. If false, only references of the abstract References type itself are returned, which are usually none. A recursive browse always includes the subtypes. | true | boolean |
+| **maxNodeIdsPerRequest** (producer) | The maximum number of nodes that one Browse request asks for, when a recursive browse goes down to the next level. Default value notice: Maximum number of node ids requested per browse call (applies to browsing sub-types only; only if recursive = true). | 10 | int |
+| **node** (producer) | The node ID of the node to browse from, for example ns=2;s=folder. The CamelMiloNodeIds header replaces this option. The default is the Root folder, i=84. Default value notice: Root folder as per OPC-UA spec. | ns=0;id=84 | String |
+| **nodeClasses** (producer) | A comma-separated list of the node classes of the nodes to return, as names of org.eclipse.milo.opcua.stack.core.types.enumerated.NodeClass: Object, Variable, Method, ObjectType, VariableType, ReferenceType, DataType and View. Default value notice: Comma-separated node class list; see org.eclipse.milo.opcua.stack.core.types.enumerated.NodeClass. | Variable,Object,DataType | String |
+| **recursive** (producer) | Whether to browse the nodes that are found again, down to the level of the depth option. A recursive browse always includes the subtypes of the reference type, whatever includeSubTypes says. Default value notice: Whether to recursively browse sub-types: true|false. | false | boolean |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **allowedSecurityPolicies** (client) | A set of allowed security policy URIs. Default is to accept all and use the highest. |  | String |
-| **applicationName** (client) | The application name. | Apache Camel adapter for Eclipse Milo | String |
-| **applicationUri** (client) | The application URI. | [http://camel.apache.org/EclipseMilo/Client](http://camel.apache.org/EclipseMilo/Client) | String |
-| **channelLifetime** (client) | Channel lifetime in milliseconds. |  | Long |
-| **keyAlias** (client) | The name of the key in the keystore file. |  | String |
-| **keyPassword** (client) | The key password. |  | String |
-| **keyStorePassword** (client) | The keystore password. |  | String |
-| **keyStoreType** (client) | The key store type. |  | String |
-| **keyStoreUrl** (client) | The URL where the key should be loaded from. |  | String |
-| **maxPendingPublishRequests** (client) | The maximum number of pending publish requests. |  | Long |
-| **maxResponseMessageSize** (client) | The maximum number of bytes a response message may have. |  | Long |
-| **overrideHost** (client) | Override the server reported endpoint host with the host from the endpoint URI. | false | boolean |
-| **overridePort** (client) | Override the server reported endpoint port with the port from the endpoint URI. | false | boolean |
-| **productUri** (client) | The product URI. | [http://camel.apache.org/EclipseMilo](http://camel.apache.org/EclipseMilo) | String |
+| **allowedSecurityPolicies** (client) | A comma-separated list of the security policies that the client may use, as URIs or as names of org.eclipse.milo.opcua.stack.core.security.SecurityPolicy, for example Basic256Sha256. Of the endpoints of the server with an allowed policy, the client uses the one with the highest security level. If not set, every policy is allowed, None included. |  | String |
+| **applicationName** (client) | The application name of the client, which it sends to the server in its application description. | Apache Camel adapter for Eclipse Milo | String |
+| **applicationUri** (client) | The application URI of the client, which it sends to the server in its application description. With a client certificate, it should match the application URI in that certificate. | [http://camel.apache.org/EclipseMilo/Client](http://camel.apache.org/EclipseMilo/Client) | String |
+| **channelLifetime** (client) | The requested lifetime in milliseconds of the security token of the secure channel, after which the client renews it. If not set, the default of Eclipse Milo is used. |  | Long |
+| **keyAlias** (client) | The alias of the private key and its certificate in the key store. It can be omitted when the key store holds a single entry. |  | String |
+| **keyPassword** (client) | The password of the private key of keyAlias in the key store. |  | String |
+| **keyStorePassword** (client) | The password of the key store of keyStoreUrl. |  | String |
+| **keyStoreType** (client) | The type of the key store of keyStoreUrl, as a java.security.KeyStore type. The default is PKCS12. |  | String |
+| **keyStoreUrl** (client) | The URL of the key store with the certificate and the private key of the client, for example file:/etc/opcua/client.p12. A security policy other than None needs it. |  | String |
+| **maxPendingPublishRequests** (client) | The maximum number of publish requests that the client keeps pending at the server for its subscription. If not set, the default of Eclipse Milo is used. |  | Long |
+| **maxResponseMessageSize** (client) | The maximum size in bytes of a response message that the client accepts from the server. If not set, the default of Eclipse Milo is used. |  | Long |
+| **overrideHost** (client) | Whether to replace the host of the endpoint URL that the server reports with the host of the endpoint URI. Use it when the server reports a host name that the client cannot reach. | false | boolean |
+| **overridePort** (client) | Whether to replace the port of the endpoint URL that the server reports with the port of the endpoint URI. Use it when the server reports a port that the client cannot reach. | false | boolean |
+| **productUri** (client) | The product URI of the client, which it sends to the server in its application description. | [http://camel.apache.org/EclipseMilo](http://camel.apache.org/EclipseMilo) | String |
 | **reconnectTimeout** (client) | The delay in milliseconds before the client tries again to connect to the server after an attempt failed, and between two attempts to create the monitored items that the server refused. Neither attempt is made while the OPC UA client recovers a lost session on its own. | 10000 | long |
-| **requestedPublishingInterval** (client) | The requested publishing interval in milliseconds. | 1\_000.0 | Double |
-| **requestTimeout** (client) | Request timeout in milliseconds. |  | Long |
-| **sessionName** (client) | Session name. |  | String |
-| **sessionTimeout** (client) | Session timeout in milliseconds. |  | Long |
+| **requestedPublishingInterval** (client) | The publishing interval in milliseconds that the client requests for the subscription of its connection, which carries the values of the monitored nodes. Endpoints with different values use different connections. | 1\_000.0 | Double |
+| **requestTimeout** (client) | The timeout in milliseconds of a request to the server. If not set, the default of Eclipse Milo is used. |  | Long |
+| **sessionName** (client) | The name of the session that the client creates on the server. If not set, Eclipse Milo generates one. |  | String |
+| **sessionTimeout** (client) | The requested timeout in milliseconds of the session, after which the server closes a session without activity. If not set, the default of Eclipse Milo is used. |  | Long |
 | **certificateValidator** (security) | A custom validator for the certificate of the OPC UA server. When set, it is used instead of the trust list configured with trustListDirectory. Endpoints share a connection only when they use the same validator instance. |  | CertificateValidator |
 | **password** (security) | The password for authentication. Use this instead of embedding credentials in the endpoint URI when the password contains special characters (such as ?, /, , &). |  | String |
 | **trustAllCertificates** (security) | Whether to accept any certificate presented by the OPC UA server. This is insecure: the connection is encrypted, but the client does not authenticate the server it talks to. It only applies when neither certificateValidator nor trustListDirectory is configured. | false | boolean |
@@ -194,7 +194,7 @@ The OPC UA Browser component supports the following message header(s), which is/
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelMiloNodeIds** (producer) Constant: [`HEADER_NODE_IDS`](https://javadoc.io/doc/org.apache.camel/camel-milo/latest/org/apache/camel/component/milo/MiloConstants.html#HEADER_NODE_IDS) | The node ids. |  | List |
+| **CamelMiloNodeIds** (producer) Constant: [`HEADER_NODE_IDS`](https://javadoc.io/doc/org.apache.camel/camel-milo/latest/org/apache/camel/component/milo/MiloConstants.html#HEADER_NODE_IDS) | A List of node IDs. The milo-client producer reads the values of these nodes instead of writing the body. The milo-browse producer browses from these nodes instead of the node option, and sets the header to the List of the node IDs that it found. |  | List |
 
 ## Message Body
 

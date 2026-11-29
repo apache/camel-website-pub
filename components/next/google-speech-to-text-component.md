@@ -139,20 +139,20 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **operation** (common) | **Required** The operation name. |  | String |
+| **operation** (common) | **Required** The operation to perform. The only operation is recognize, which sends the audio in one synchronous call, so it suits short audio (the service accepts up to one minute). The CamelGoogleCloudSpeechToTextOperation header overrides it, and with pojoRequest=true it is ignored. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **serviceAccountKey** (common) | Service account key to authenticate an application as a service account. |  | String |
-| **encoding** (producer) | The encoding of the audio data. Supported values: LINEAR16, FLAC, MULAW, AMR, AMR\_WB, OGG\_OPUS, SPEEX\_WITH\_HEADER\_BYTE, WEBM\_OPUS, MP3. | LINEAR16 | String |
-| **languageCode** (producer) | The language of the audio data as a BCP-47 language tag (e.g., en-US, fr-FR). | en-US | String |
-| **pojoRequest** (producer) | Specifies if the request is a pojo request. | false | boolean |
-| **sampleRateHertz** (producer) | The sample rate in Hertz of the audio data. Valid values range from 8000 to 48000. |  | Integer |
+| **serviceAccountKey** (common) | The service account key file (JSON) used to create the SpeechClient. It is loaded as a resource with the classpath:, file:, http: or https: prefix, and a value without a prefix is read from the classpath. When not set, the Application Default Credentials are used, for example from the GOOGLE\_APPLICATION\_CREDENTIALS environment variable. Not used when the client option is set. |  | String |
+| **encoding** (producer) | The encoding of the audio in the message body, as a name of the RecognitionConfig.AudioEncoding enum: ENCODING\_UNSPECIFIED, LINEAR16, FLAC, MULAW, AMR, AMR\_WB, OGG\_OPUS, SPEEX\_WITH\_HEADER\_BYTE, MP3 or WEBM\_OPUS. Use ENCODING\_UNSPECIFIED to let the service read the encoding from the header of a FLAC or WAV file. Google documents MP3 as available only in the v1p1beta1 API, while this component calls the v1 API. | LINEAR16 | String |
+| **languageCode** (producer) | The language of the speech in the audio, as a BCP-47 language tag such as en-US or fr-FR. | en-US | String |
+| **pojoRequest** (producer) | Whether the message body is a RecognizeRequest of the Google Cloud SDK, which is sent as it is. The request then carries the audio and its RecognitionConfig, so the operation, encoding, sampleRateHertz and languageCode options and the operation header are not used. | false | boolean |
+| **sampleRateHertz** (producer) | The sample rate in Hertz of the audio in the message body, from 8000 to 48000. When not set, no rate is sent, which works for FLAC and WAV files that carry it in their header. The service requires it for the other encodings. |  | Integer |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **client** (advanced) | **Autowired** The client to use during service invocation. |  | SpeechClient |
+| **client** (advanced) | **Autowired** The SpeechClient to use for the calls. When not set, a single SpeechClient in the registry is used, otherwise the endpoint creates one with the serviceAccountKey or the Application Default Credentials and closes it when it stops. A client that is set or autowired is not closed by the endpoint. |  | SpeechClient |
 
 ## Message Headers
 
@@ -162,7 +162,7 @@ The Google Cloud Speech To Text component supports the following message header(
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **CamelGoogleCloudSpeechToTextOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-google-speech-to-text/latest/org/apache/camel/component/google/speechtotext/GoogleCloudSpeechToTextConstants.html#OPERATION) | 
-The operation to perform.
+The operation to perform, which overrides the operation of the endpoint URI. The only operation is recognize. Not used when pojoRequest=true.
 
 Enum values:
 
@@ -174,7 +174,7 @@ Enum values:
 
 
  |  | GoogleCloudSpeechToTextOperations |
-| **CamelGoogleCloudSpeechToTextResponseObject** (producer) Constant: [`RESPONSE_OBJECT`](https://javadoc.io/doc/org.apache.camel/camel-google-speech-to-text/latest/org/apache/camel/component/google/speechtotext/GoogleCloudSpeechToTextConstants.html#RESPONSE_OBJECT) | The response object resulting from the Google Cloud Speech-to-Text API invocation. |  | RecognizeResponse |
+| **CamelGoogleCloudSpeechToTextResponseObject** (producer) Constant: [`RESPONSE_OBJECT`](https://javadoc.io/doc/org.apache.camel/camel-google-speech-to-text/latest/org/apache/camel/component/google/speechtotext/GoogleCloudSpeechToTextConstants.html#RESPONSE_OBJECT) | The RecognizeResponse returned by the service, with all the results and alternatives. The message body holds only the best alternative of each result. |  | RecognizeResponse |
 
 ## Message Body
 

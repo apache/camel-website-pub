@@ -67,7 +67,7 @@ The Chunk component supports the following options which are listed below.
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **allowContextMapAll** (producer) | Sets whether the context map should allow access to all details. By default only the message body and headers can be accessed. This option can be enabled for full access to the current Exchange and CamelContext. Doing so impose a potential security risk as this opens access to the full power of CamelContext API. | false | boolean |
-| **allowTemplateFromHeader** (producer) | Whether to allow to use resource template from header or not (default false). Enabling this allows to specify dynamic templates via message header. However this can be seen as a potential security vulnerability if the header is coming from a malicious user, so use this with care. | false | boolean |
+| **allowTemplateFromHeader** (producer) | Whether the producer uses the template of the CamelChunkResourceUri header or the template text of the CamelChunkTemplate header instead of the resourceUri. If false, the producer ignores both headers. Enable it only when the route sets these headers, not a message sender. | false | boolean |
 | **contentCache** (producer) | Sets whether to use resource content cache or not. | true | boolean |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
@@ -93,13 +93,13 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **allowContextMapAll** (producer) | Sets whether the context map should allow access to all details. By default only the message body and headers can be accessed. This option can be enabled for full access to the current Exchange and CamelContext. Doing so impose a potential security risk as this opens access to the full power of CamelContext API. | false | boolean |
-| **allowTemplateFromHeader** (producer) | Whether to allow to use resource template from header or not (default false). Enabling this allows to specify dynamic templates via message header. However this can be seen as a potential security vulnerability if the header is coming from a malicious user, so use this with care. | false | boolean |
+| **allowTemplateFromHeader** (producer) | Whether the producer uses the template of the CamelChunkResourceUri header or the template text of the CamelChunkTemplate header instead of the resourceUri. If false, the producer ignores both headers. Enable it only when the route sets these headers, not a message sender. | false | boolean |
 | **contentCache** (producer) | Sets whether to use resource content cache or not. | true | boolean |
-| **encoding** (producer) | Define the encoding of the body. |  | String |
-| **extension** (producer) | Define the file extension of the template. |  | String |
-| **themeFolder** (producer) | Define the themes folder to scan. |  | String |
-| **themeLayer** (producer) | Define the theme layer to elaborate. |  | String |
-| **themeSubfolder** (producer) | Define the themes subfolder to scan. |  | String |
+| **encoding** (producer) | The character encoding of the template files that Chunk loads from the theme folder, for example ISO-8859-1. If not set, Chunk uses UTF-8, or the value of the chunk.template.charset system property. It does not apply to a resourceUri with a scheme such as classpath: or file:. |  | String |
+| **extension** (producer) | Not used: Chunk loads the template files of the theme folder with the file extension chtml. |  | String |
+| **themeFolder** (producer) | The folder of the template files, as a path on the classpath that is a directory of the file system, for example mythemes. Chunk looks up a resourceUri without a scheme, and the templates that a template includes, in this folder. If not set, Chunk uses the themes folder. |  | String |
+| **themeLayer** (producer) | The name of a subtemplate in the template file, for example example\_1 for the part that starts with the tag \\{#example\_1}. The producer then renders only this part. It applies only to a resourceUri without a scheme. |  | String |
+| **themeSubfolder** (producer) | The subfolder of themeFolder that holds the template files. Chunk reads it as a comma-separated list of theme layers, and a later layer takes precedence when several hold the same template. It needs the themeFolder option. |  | String |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 
 ## Message Headers
@@ -109,8 +109,8 @@ The Chunk component supports the following message header(s), which is/are liste
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelChunkResourceUri** (producer) Constant: [`CHUNK_RESOURCE_URI`](https://javadoc.io/doc/org.apache.camel/camel-chunk/latest/org/apache/camel/component/chunk/ChunkConstants.html#CHUNK_RESOURCE_URI) | A URI for the template resource to use instead of the endpoint configured. |  | String |
-| **CamelChunkTemplate** (producer) Constant: [`CHUNK_TEMPLATE`](https://javadoc.io/doc/org.apache.camel/camel-chunk/latest/org/apache/camel/component/chunk/ChunkConstants.html#CHUNK_TEMPLATE) | The template to use instead of the endpoint configured. |  | String |
+| **CamelChunkResourceUri** (producer) Constant: [`CHUNK_RESOURCE_URI`](https://javadoc.io/doc/org.apache.camel/camel-chunk/latest/org/apache/camel/component/chunk/ChunkConstants.html#CHUNK_RESOURCE_URI) | The URI of the template that the producer uses instead of the resourceUri, in the same format, for example letter or file:templates/letter.chtml. The producer reads it only when allowTemplateFromHeader is true, and removes it. It takes precedence over the CamelChunkTemplate header. |  | String |
+| **CamelChunkTemplate** (producer) Constant: [`CHUNK_TEMPLATE`](https://javadoc.io/doc/org.apache.camel/camel-chunk/latest/org/apache/camel/component/chunk/ChunkConstants.html#CHUNK_TEMPLATE) | The template text that the producer renders instead of the resourceUri. The producer reads it only when allowTemplateFromHeader is true, and removes it. |  | String |
 
 ## Message Body
 

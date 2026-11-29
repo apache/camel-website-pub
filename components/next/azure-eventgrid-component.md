@@ -81,14 +81,14 @@ The Azure Event Grid component supports the following options which are listed b
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **configuration** (producer) | The component configurations. |  | EventGridConfiguration |
+| **configuration** (producer) | The configuration that the endpoints of this component start from. Each endpoint gets a copy of it, and the options of the endpoint replace its values. |  | EventGridConfiguration |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **publisherClient** (producer) | **Autowired** The EventGrid publisher client. If provided, it will be used instead of creating a new one. |  | EventGridPublisherClient |
+| **publisherClient** (producer) | **Autowired** To use a custom com.azure.messaging.eventgrid.EventGridPublisherClient for CloudEvents. When it is set or autowired, the topicEndpoint and the credential options are not used. |  | EventGridPublisherClient |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **accessKey** (security) | The access key for the Event Grid topic. Required when using ACCESS\_KEY credential type. |  | String |
-| **azureKeyCredential** (security) | **Autowired** The Azure Key Credential for authentication. This is automatically created from the accessKey if not provided. |  | AzureKeyCredential |
+| **accessKey** (security) | The access key of the Event Grid topic, for credentialType ACCESS\_KEY. The azureKeyCredential option replaces it, and it is not used when the tokenCredential option is set. |  | String |
+| **azureKeyCredential** (security) | **Autowired** The access key of the Event Grid topic as a com.azure.core.credential.AzureKeyCredential, for credentialType ACCESS\_KEY. It replaces the accessKey option, and it is not used when the tokenCredential option is set. |  | AzureKeyCredential |
 | **credentialType** (security) | 
-Determines the credential strategy to adopt.
+How the producer authenticates: ACCESS\_KEY with the azureKeyCredential or accessKey option, TOKEN\_CREDENTIAL with the tokenCredential option, or AZURE\_IDENTITY with a DefaultAzureCredential of the Azure Identity library (the tokenCredential option when it is set, otherwise a new one). With tokenCredential set and this option left at ACCESS\_KEY, Camel uses AZURE\_IDENTITY for a DefaultAzureCredential and TOKEN\_CREDENTIAL for any other credential. With only accessKey or azureKeyCredential set, Camel uses ACCESS\_KEY.
 
 Enum values:
 
@@ -104,7 +104,7 @@ Enum values:
 
 
  | ACCESS\_KEY | CredentialType |
-| **tokenCredential** (security) | **Autowired** Provide custom authentication credentials using an implementation of TokenCredential. |  | TokenCredential |
+| **tokenCredential** (security) | **Autowired** The com.azure.core.credential.TokenCredential that authenticates the producer with Microsoft Entra ID, such as a DefaultAzureCredential built with a managed identity client id or a tenant id; this instance is used as it is, also with credentialType AZURE\_IDENTITY. When it is set, the accessKey and azureKeyCredential options are not used. |  | TokenCredential |
 
 ## Endpoint Options
 
@@ -119,19 +119,19 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **topicEndpoint** (producer) | **Required** The topic endpoint URL where events will be published. |  | String |
+| **topicEndpoint** (producer) | **Required** The endpoint URL of the Event Grid topic that the producer publishes the events to, for example [https://mytopic.westeurope-1.eventgrid.azure.net/api/events](https://mytopic.westeurope-1.eventgrid.azure.net/api/events). The topic must accept the CloudEvents 1.0 schema. Not used when the publisherClient option is set. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **publisherClient** (producer) | **Autowired** The EventGrid publisher client. If provided, it will be used instead of creating a new one. |  | EventGridPublisherClient |
+| **publisherClient** (producer) | **Autowired** To use a custom com.azure.messaging.eventgrid.EventGridPublisherClient for CloudEvents. When it is set or autowired, the topicEndpoint and the credential options are not used. |  | EventGridPublisherClient |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **accessKey** (security) | The access key for the Event Grid topic. Required when using ACCESS\_KEY credential type. |  | String |
-| **azureKeyCredential** (security) | **Autowired** The Azure Key Credential for authentication. This is automatically created from the accessKey if not provided. |  | AzureKeyCredential |
+| **accessKey** (security) | The access key of the Event Grid topic, for credentialType ACCESS\_KEY. The azureKeyCredential option replaces it, and it is not used when the tokenCredential option is set. |  | String |
+| **azureKeyCredential** (security) | **Autowired** The access key of the Event Grid topic as a com.azure.core.credential.AzureKeyCredential, for credentialType ACCESS\_KEY. It replaces the accessKey option, and it is not used when the tokenCredential option is set. |  | AzureKeyCredential |
 | **credentialType** (security) | 
-Determines the credential strategy to adopt.
+How the producer authenticates: ACCESS\_KEY with the azureKeyCredential or accessKey option, TOKEN\_CREDENTIAL with the tokenCredential option, or AZURE\_IDENTITY with a DefaultAzureCredential of the Azure Identity library (the tokenCredential option when it is set, otherwise a new one). With tokenCredential set and this option left at ACCESS\_KEY, Camel uses AZURE\_IDENTITY for a DefaultAzureCredential and TOKEN\_CREDENTIAL for any other credential. With only accessKey or azureKeyCredential set, Camel uses ACCESS\_KEY.
 
 Enum values:
 
@@ -147,7 +147,7 @@ Enum values:
 
 
  | ACCESS\_KEY | CredentialType |
-| **tokenCredential** (security) | **Autowired** Provide custom authentication credentials using an implementation of TokenCredential. |  | TokenCredential |
+| **tokenCredential** (security) | **Autowired** The com.azure.core.credential.TokenCredential that authenticates the producer with Microsoft Entra ID, such as a DefaultAzureCredential built with a managed identity client id or a tenant id; this instance is used as it is, also with credentialType AZURE\_IDENTITY. When it is set, the accessKey and azureKeyCredential options are not used. |  | TokenCredential |
 
 ## Message Headers
 
@@ -156,10 +156,10 @@ The Azure Event Grid component supports the following message header(s), which i
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelAzureEventGridEventType** (producer) Constant: [`EVENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-azure-eventgrid/latest/org/apache/camel/component/azure/eventgrid/EventGridConstants.html#EVENT_TYPE) | The event type of the event. |  | String |
-| **CamelAzureEventGridSubject** (producer) Constant: [`SUBJECT`](https://javadoc.io/doc/org.apache.camel/camel-azure-eventgrid/latest/org/apache/camel/component/azure/eventgrid/EventGridConstants.html#SUBJECT) | The subject of the event. |  | String |
-| **CamelAzureEventGridEventTime** (producer) Constant: [`EVENT_TIME`](https://javadoc.io/doc/org.apache.camel/camel-azure-eventgrid/latest/org/apache/camel/component/azure/eventgrid/EventGridConstants.html#EVENT_TIME) | The time the event was generated. |  | OffsetDateTime |
-| **CamelAzureEventGridId** (producer) Constant: [`ID`](https://javadoc.io/doc/org.apache.camel/camel-azure-eventgrid/latest/org/apache/camel/component/azure/eventgrid/EventGridConstants.html#ID) | The unique identifier for the event. |  | String |
+| **CamelAzureEventGridEventType** (producer) Constant: [`EVENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-azure-eventgrid/latest/org/apache/camel/component/azure/eventgrid/EventGridConstants.html#EVENT_TYPE) | The type of the event, the type attribute of the CloudEvent. If not set, the producer uses Camel.Event. |  | String |
+| **CamelAzureEventGridSubject** (producer) Constant: [`SUBJECT`](https://javadoc.io/doc/org.apache.camel/camel-azure-eventgrid/latest/org/apache/camel/component/azure/eventgrid/EventGridConstants.html#SUBJECT) | The subject of the event, the subject attribute of the CloudEvent. If not set, the producer uses /camel/event. |  | String |
+| **CamelAzureEventGridEventTime** (producer) Constant: [`EVENT_TIME`](https://javadoc.io/doc/org.apache.camel/camel-azure-eventgrid/latest/org/apache/camel/component/azure/eventgrid/EventGridConstants.html#EVENT_TIME) | The time when the event happened, the time attribute of the CloudEvent. If not set, the producer uses the current time. |  | OffsetDateTime |
+| **CamelAzureEventGridId** (producer) Constant: [`ID`](https://javadoc.io/doc/org.apache.camel/camel-azure-eventgrid/latest/org/apache/camel/component/azure/eventgrid/EventGridConstants.html#ID) | The ID of the event, the id attribute of the CloudEvent. If not set, the producer uses a random UUID for each event. For a List body, every event gets this ID. |  | String |
 
 ## Message Body
 

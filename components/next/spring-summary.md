@@ -6,11 +6,11 @@ See the following for usage of each component:
 
 [Spring Batch](spring-batch-component.md)
 
-Send messages to Spring Batch for further processing.
+Launch Spring Batch jobs, with the message headers as the job parameters.
 
 [Spring Event](spring-event-component.md)
 
-Listen for Spring Application Events.
+Publish and receive the Spring ApplicationEvents of the Spring ApplicationContext.
 
 [Spring JDBC](spring-jdbc-component.md)
 
@@ -26,7 +26,7 @@ Send and receive messages from RabbitMQ using the Spring RabbitMQ client.
 
 [Spring Redis](spring-redis-component.md)
 
-Send and receive messages from Redis.
+Send commands to Redis and receive the messages of Redis Pub/Sub channels, using Spring Data Redis.
 
 [Spring WebService](spring-ws-component.md)
 

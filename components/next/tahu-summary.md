@@ -28,11 +28,11 @@ See the following for usage of each component:
 
 [Tahu Edge Node / Device](tahu-edge-component.md)
 
-Sparkplug B Edge Node and Device support over MQTT using Eclipse Tahu
+Publish the Sparkplug B messages of Edge Nodes and Devices to MQTT servers using Eclipse Tahu.
 
 [Tahu Host Application](tahu-host-component.md)
 
-Sparkplug B Host Application support over MQTT using Eclipse Tahu
+Receive Sparkplug B messages and metrics from MQTT servers as a Host Application using Eclipse Tahu.
 
 ## URI format
 
@@ -86,7 +86,7 @@ A common MQTT Client ID may also be configured through the `clientId` property a
 
 MQTT Client IDs are limited to 23 characters in MQTT v3.1. However, MQTT v3.1.1 increased that limit to 256 characters. When connecting to MQTT Servers only supporting v3.1, setting the `checkClientIdLength` flag to `true` will add a 23-character length check to ensure proper Client ID lengths. This is a configuration-time check and is not required to connect to MQTT v3.1 Servers.
 
-MQTT Server authentication can be configured using the `username` and `password` properties. TLS configuration can also be configured by providing an `SSLContextParameters` instance or through the `useGlobalSslContextParameters` flag.
+MQTT Server authentication can be configured using the `username` and `password` properties. An `ssl://` server in the `servers` list is checked with the default trust store of the JVM, which the `javax.net.ssl.*` system properties configure (for example `javax.net.ssl.trustStore`, and `javax.net.ssl.keyStore` for a client certificate). The `sslContextParameters` and `useGlobalSslContextParameters` options are not supported: Eclipse Tahu creates its MQTT clients without these TLS settings, so an endpoint with `sslContextParameters`, or with `useGlobalSslContextParameters=true` and a global `SSLContextParameters`, fails to start.
 
 An MQTT connection keep alive timeout can be configured using `keepAliveTimeout`.
 

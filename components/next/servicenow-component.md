@@ -74,9 +74,9 @@ The ServiceNow component supports the following options which are listed below.
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **configuration** (producer) | Component configuration. |  | ServiceNowConfiguration |
+| **configuration** (producer) | The shared configuration of the endpoints. Each endpoint starts from a copy of it. |  | ServiceNowConfiguration |
 | **display** (producer) | 
-Set this parameter to true to return only scorecards where the indicator Display field is selected. Set this parameter to all to return scorecards with any Display field value. This parameter is true by default.
+Which scorecards a scorecards request returns by the Display field of their indicator: true for only those with Display selected, all for any (sysparm\_display). The CamelServiceNowDisplay header replaces this option.
 
 Enum values:
 
@@ -94,7 +94,7 @@ Enum values:
  | true | String |
 | **displayValue** (producer) | 
 
-Return the display value (true), actual value (false), or both (all) for reference fields (default: false).
+Whether ServiceNow returns the display values (true), the actual values (false) or both (all) of the fields (sysparm\_display\_value). The CamelServiceNowDisplayValue header replaces this option.
 
 Enum values:
 
@@ -110,21 +110,21 @@ Enum values:
 
 
  | false | String |
-| **excludeReferenceLink** (producer) | True to exclude Table API links for reference fields (default: false). | false | Boolean |
-| **favorites** (producer) | Set this parameter to true to return only scorecards that are favorites of the querying user. |  | Boolean |
-| **includeAggregates** (producer) | Set this parameter to true to always return all available aggregates for an indicator, including when an aggregate has already been applied. If a value is not specified, this parameter defaults to false and returns no aggregates. | false | Boolean |
-| **includeAvailableAggregates** (producer) | Set this parameter to true to return all available aggregates for an indicator when no aggregate has been applied. If a value is not specified, this parameter defaults to false and returns no aggregates. | false | Boolean |
-| **includeAvailableBreakdowns** (producer) | Set this parameter to true to return all available breakdowns for an indicator. If a value is not specified, this parameter defaults to false and returns no breakdowns. | false | Boolean |
-| **includeScoreNotes** (producer) | Set this parameter to true to return all notes associated with the score. The note element contains the note text as well as the author and timestamp when the note was added. | false | Boolean |
-| **includeScores** (producer) | Set this parameter to true to return all scores for a scorecard. If a value is not specified, this parameter defaults to false and returns only the most recent score value. | false | Boolean |
-| **inputDisplayValue** (producer) | True to set raw value of input fields (default: false). | false | Boolean |
-| **key** (producer) | Set this parameter to true to return only scorecards for key indicators. |  | Boolean |
+| **excludeReferenceLink** (producer) | Whether ServiceNow leaves out the Table API links of reference fields in the response (sysparm\_exclude\_reference\_link). The CamelServiceNowExcludeReferenceLink header replaces this option. | false | Boolean |
+| **favorites** (producer) | Whether a scorecards request returns only the scorecards that are favorites of the user (sysparm\_favorites). The CamelServiceNowFavorites header replaces this option. |  | Boolean |
+| **includeAggregates** (producer) | Whether a scorecards request returns all available aggregates of an indicator, also when an aggregate is already applied (sysparm\_include\_aggregates). The CamelServiceNowIncludeAggregates header replaces this option. | false | Boolean |
+| **includeAvailableAggregates** (producer) | Whether a scorecards request returns all available aggregates of an indicator when no aggregate is applied (sysparm\_include\_available\_aggregates). The CamelServiceNowIncludeAvailableAggregates header replaces this option. | false | Boolean |
+| **includeAvailableBreakdowns** (producer) | Whether a scorecards request returns all available breakdowns of an indicator (sysparm\_include\_available\_breakdowns). The CamelServiceNowIncludeAvailableBreakdowns header replaces this option. | false | Boolean |
+| **includeScoreNotes** (producer) | Whether a scorecards request returns the notes of each score, with their text, author and time (sysparm\_include\_score\_notes). The CamelServiceNowIncludeScoreNotes header replaces this option. | false | Boolean |
+| **includeScores** (producer) | Whether a scorecards request returns all scores of a scorecard instead of only the most recent one (sysparm\_include\_scores). The CamelServiceNowIncludeScores header replaces this option. | false | Boolean |
+| **inputDisplayValue** (producer) | Whether ServiceNow treats the field values of a create or change as display values instead of actual values (sysparm\_input\_display\_value). The CamelServiceNowInputDisplayValue header replaces this option. | false | Boolean |
+| **key** (producer) | Whether a scorecards request returns only the scorecards of key indicators (sysparm\_key). The CamelServiceNowKey header replaces this option. |  | Boolean |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **models** (producer) | Defines both request and response models. This is a multi-value option with prefix: model. |  | Map |
-| **perPage** (producer) | Enter the maximum number of scorecards each query can return. By default this value is 10, and the maximum is 100. | 10 | Integer |
+| **models** (producer) | The model class per table name, used for both the request and the response. A table with no class uses a Map. The CamelServiceNowModel header replaces this option. This is a multi-value option with prefix: model. |  | Map |
+| **perPage** (producer) | The maximum number of scorecards that a scorecards request returns per page, at most 100 (sysparm\_per\_page). The CamelServiceNowPerPage header replaces this option. | 10 | Integer |
 | **release** (producer) | 
 
-The ServiceNow release to target, default to Helsinki See [https://docs.servicenow.com](https://docs.servicenow.com).
+The ServiceNow release whose REST APIs the producer calls. FUJI supports the table, aggregate and import resources, and HELSINKI all resources. GENEVA is not supported.
 
 Enum values:
 
@@ -140,12 +140,12 @@ Enum values:
 
 
  | HELSINKI | ServiceNowRelease |
-| **requestModels** (producer) | Defines the request model. This is a multi-value option with prefix: request-model. |  | Map |
-| **resource** (producer) | The default resource, can be overridden by header CamelServiceNowResource. |  | String |
-| **responseModels** (producer) | Defines the response model. This is a multi-value option with prefix: response-model. |  | Map |
+| **requestModels** (producer) | The class of the request body per table name. The producer fails when the body is not an instance of it, and a table with no class uses a Map. The CamelServiceNowRequestModel and CamelServiceNowModel headers replace this option. This is a multi-value option with prefix: request-model. |  | Map |
+| **resource** (producer) | The REST API that the producer calls when the CamelServiceNowResource header is not set: table, aggregate, import, attachment, scorecards, misc, service\_catalog, service\_catalog\_items, service\_catalog\_cart or service\_catalog\_categories. The FUJI release supports only table, aggregate and import. |  | String |
+| **responseModels** (producer) | The class per table name that the producer converts the result to. A table with no class uses a Map. The CamelServiceNowResponseModel and CamelServiceNowModel headers replace this option. This is a multi-value option with prefix: response-model. |  | Map |
 | **sortBy** (producer) | 
 
-Specify the value to use when sorting results. By default, queries sort records by value.
+The value that a scorecards request sorts the scorecards by (sysparm\_sortby). If not set, ServiceNow sorts by value. The CamelServiceNowSortBy header replaces this option.
 
 Enum values:
 
@@ -191,7 +191,7 @@ Enum values:
  |  | String |
 | **sortDir** (producer) | 
 
-Specify the sort direction, ascending or descending. By default, queries sort records in descending order. Use sysparm\_sortdir=asc to sort in ascending order.
+The sort direction of a scorecards request, asc or desc (sysparm\_sortdir). If not set, ServiceNow sorts in descending order. The CamelServiceNowSortDir header replaces this option.
 
 Enum values:
 
@@ -205,33 +205,33 @@ Enum values:
 
 
  |  | String |
-| **suppressAutoSysField** (producer) | True to suppress auto generation of system fields (default: false). | false | Boolean |
-| **suppressPaginationHeader** (producer) | Set this value to true to remove the Link header from the response. The Link header allows you to request additional pages of data when the number of records matching your query exceeds the query limit. | false | Boolean |
-| **table** (producer) | The default table, can be overridden by header CamelServiceNowTable. |  | String |
-| **target** (producer) | Set this parameter to true to return only scorecards that have a target. |  | Boolean |
-| **topLevelOnly** (producer) | Gets only those categories whose parent is a catalog. |  | Boolean |
-| **apiVersion** (advanced) | The ServiceNow REST API version, default latest. |  | String |
+| **suppressAutoSysField** (producer) | Whether ServiceNow does not generate the system fields, such as sys\_updated\_on, when a record is created or changed (sysparm\_suppress\_auto\_sys\_field). The CamelServiceNowSuppressAutoSysField header replaces this option. | false | Boolean |
+| **suppressPaginationHeader** (producer) | Whether ServiceNow leaves out the Link header of the response (sysparm\_suppress\_pagination\_header), from which the producer sets the CamelServiceNowOffsetNext, CamelServiceNowOffsetPrev, CamelServiceNowOffsetFirst and CamelServiceNowOffsetLast headers. The CamelServiceNowSuppressPaginationHeader header replaces this option. | false | Boolean |
+| **table** (producer) | The name of the table, for example incident, for the table, aggregate and import resources. The CamelServiceNowTable header replaces this option. The table name also selects the class of the models, requestModels and responseModels options. |  | String |
+| **target** (producer) | Whether a scorecards request returns only the scorecards that have a target (sysparm\_target). The CamelServiceNowTarget header replaces this option. |  | Boolean |
+| **topLevelOnly** (producer) | Whether the categories of a catalog (the categories subject of the service\_catalog resource) are only those whose parent is the catalog (sysparm\_top\_level\_only). The CamelServiceNowTopLevelOnly header replaces this option. |  | Boolean |
+| **apiVersion** (advanced) | The version of the REST API, for example v1, which the producer adds to the request path. If not set, the path has no version and ServiceNow uses the latest one. The CamelServiceNowApiVersion header replaces this option. |  | String |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **dateFormat** (advanced) | The date format used for Json serialization/deserialization. | yyyy-MM-dd | String |
-| **dateTimeFormat** (advanced) | The date-time format used for Json serialization/deserialization. | yyyy-MM-dd HH:mm:ss | String |
-| **httpClientPolicy** (advanced) | To configure http-client. |  | HTTPClientPolicy |
-| **instanceName** (advanced) | The ServiceNow instance name. |  | String |
-| **mapper** (advanced) | Sets Jackson’s ObjectMapper to use for request/reply. |  | ObjectMapper |
-| **proxyAuthorizationPolicy** (advanced) | To configure proxy authentication. |  | ProxyAuthorizationPolicy |
-| **retrieveTargetRecordOnImport** (advanced) | Set this parameter to true to retrieve the target record when using import set api. The import set result is then replaced by the target record. | false | Boolean |
-| **timeFormat** (advanced) | The time format used for Json serialization/deserialization. | HH:mm:ss | String |
-| **proxyHost** (proxy) | The proxy host name. |  | String |
-| **proxyPort** (proxy) | The proxy port number. |  | Integer |
-| **apiUrl** (security) | The ServiceNow REST API url. |  | String |
-| **oauthClientId** (security) | OAuth2 ClientID. |  | String |
-| **oauthClientSecret** (security) | OAuth2 ClientSecret. |  | String |
-| **oauthTokenUrl** (security) | OAuth token Url. |  | String |
-| **password** (security) | **Required** ServiceNow account password, MUST be provided. |  | String |
-| **proxyPassword** (security) | Password for proxy authentication. |  | String |
-| **proxyUserName** (security) | Username for proxy authentication. |  | String |
-| **sslContextParameters** (security) | To configure security using SSLContextParameters. See [http://camel.apache.org/camel-configuration-utilities.html](http://camel.apache.org/camel-configuration-utilities.md). |  | SSLContextParameters |
-| **useGlobalSslContextParameters** (security) | Enable usage of global SSL context parameters. | false | boolean |
-| **userName** (security) | **Required** ServiceNow user account name, MUST be provided. |  | String |
+| **dateFormat** (advanced) | The java.time.format.DateTimeFormatter pattern of the LocalDate fields of the models in the JSON. It is not used when the mapper option is set. | yyyy-MM-dd | String |
+| **dateTimeFormat** (advanced) | The java.time.format.DateTimeFormatter pattern of the LocalDateTime fields of the models in the JSON. It is not used when the mapper option is set. | yyyy-MM-dd HH:mm:ss | String |
+| **httpClientPolicy** (advanced) | To use a custom Apache CXF org.apache.cxf.transports.http.configuration.HTTPClientPolicy for the HTTP connection, for example for timeouts. When it is set, the proxyHost and proxyPort options are not used. |  | HTTPClientPolicy |
+| **instanceName** (advanced) | The name of the ServiceNow instance for the endpoints whose URI does not name one. |  | String |
+| **mapper** (advanced) | To use a custom Jackson tools.jackson.databind.ObjectMapper, which must be a JsonMapper, to convert the request and the response. When it is set, the dateFormat, timeFormat and dateTimeFormat options are not used. |  | ObjectMapper |
+| **proxyAuthorizationPolicy** (advanced) | To use a custom Apache CXF org.apache.cxf.configuration.security.ProxyAuthorizationPolicy for the authentication to the proxy. When it is set, the proxyUserName and proxyPassword options are not used. |  | ProxyAuthorizationPolicy |
+| **retrieveTargetRecordOnImport** (advanced) | Whether the create action of the import resource returns the record that the import inserted into the target table, which the producer reads with a second request, instead of the import set result. The CamelServiceNowRetrieveTargetRecord header replaces this option. | false | Boolean |
+| **timeFormat** (advanced) | The java.time.format.DateTimeFormatter pattern of the LocalTime fields of the models in the JSON. It is not used when the mapper option is set. | HH:mm:ss | String |
+| **proxyHost** (proxy) | The host name of the HTTP proxy. The proxy is used only when proxyPort is also set and httpClientPolicy is not set. |  | String |
+| **proxyPort** (proxy) | The port of the HTTP proxy, used with proxyHost. |  | Integer |
+| **apiUrl** (security) | The base URL of the ServiceNow REST API. If not set, [https://{instanceName}.service-now.com/api](https://{instanceName}.service-now.com/api) is used. |  | String |
+| **oauthClientId** (security) | The client ID of the OAuth application in ServiceNow. When it and oauthClientSecret are set, the producer gets an access token from oauthTokenUrl with the password grant of userName and password, and sends the token instead of basic authentication. |  | String |
+| **oauthClientSecret** (security) | The client secret of the OAuth application in ServiceNow, used with oauthClientId. |  | String |
+| **oauthTokenUrl** (security) | The URL of the OAuth token endpoint of ServiceNow. If not set, [https://{instanceName}.service-now.com/oauth\_token.do](https://{instanceName}.service-now.com/oauth_token.do) is used. |  | String |
+| **password** (security) | **Required** The password of the ServiceNow account, used with userName. |  | String |
+| **proxyPassword** (security) | The password for basic authentication to the proxy, used with proxyUserName. |  | String |
+| **proxyUserName** (security) | The user name for basic authentication to the proxy. It is used only when proxyPassword is also set and proxyAuthorizationPolicy is not set. |  | String |
+| **sslContextParameters** (security) | The TLS configuration of the connection to the REST API. If not set and useGlobalSslContextParameters is enabled on the component, the global SSL context parameters are used. |  | SSLContextParameters |
+| **useGlobalSslContextParameters** (security) | Whether to use the global SSL context parameters of the CamelContext when the sslContextParameters option is not set. | false | boolean |
+| **userName** (security) | **Required** The user name of the ServiceNow account. The producer sends it with basic authentication, or in the OAuth password grant when oauthClientId and oauthClientSecret are set. |  | String |
 
 ## Endpoint Options
 
@@ -246,7 +246,7 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **instanceName** (producer) | **Required** The ServiceNow instance name. |  | String |
+| **instanceName** (producer) | **Required** The name of the ServiceNow instance, the first part of its host name {instanceName}.service-now.com. The producer builds the default apiUrl and oauthTokenUrl from it. |  | String |
 
 ### Query Parameters
 
@@ -254,7 +254,7 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **display** (producer) | 
-Set this parameter to true to return only scorecards where the indicator Display field is selected. Set this parameter to all to return scorecards with any Display field value. This parameter is true by default.
+Which scorecards a scorecards request returns by the Display field of their indicator: true for only those with Display selected, all for any (sysparm\_display). The CamelServiceNowDisplay header replaces this option.
 
 Enum values:
 
@@ -272,7 +272,7 @@ Enum values:
  | true | String |
 | **displayValue** (producer) | 
 
-Return the display value (true), actual value (false), or both (all) for reference fields (default: false).
+Whether ServiceNow returns the display values (true), the actual values (false) or both (all) of the fields (sysparm\_display\_value). The CamelServiceNowDisplayValue header replaces this option.
 
 Enum values:
 
@@ -288,20 +288,20 @@ Enum values:
 
 
  | false | String |
-| **excludeReferenceLink** (producer) | True to exclude Table API links for reference fields (default: false). | false | Boolean |
-| **favorites** (producer) | Set this parameter to true to return only scorecards that are favorites of the querying user. |  | Boolean |
-| **includeAggregates** (producer) | Set this parameter to true to always return all available aggregates for an indicator, including when an aggregate has already been applied. If a value is not specified, this parameter defaults to false and returns no aggregates. | false | Boolean |
-| **includeAvailableAggregates** (producer) | Set this parameter to true to return all available aggregates for an indicator when no aggregate has been applied. If a value is not specified, this parameter defaults to false and returns no aggregates. | false | Boolean |
-| **includeAvailableBreakdowns** (producer) | Set this parameter to true to return all available breakdowns for an indicator. If a value is not specified, this parameter defaults to false and returns no breakdowns. | false | Boolean |
-| **includeScoreNotes** (producer) | Set this parameter to true to return all notes associated with the score. The note element contains the note text as well as the author and timestamp when the note was added. | false | Boolean |
-| **includeScores** (producer) | Set this parameter to true to return all scores for a scorecard. If a value is not specified, this parameter defaults to false and returns only the most recent score value. | false | Boolean |
-| **inputDisplayValue** (producer) | True to set raw value of input fields (default: false). | false | Boolean |
-| **key** (producer) | Set this parameter to true to return only scorecards for key indicators. |  | Boolean |
-| **models** (producer) | Defines both request and response models. This is a multi-value option with prefix: model. |  | Map |
-| **perPage** (producer) | Enter the maximum number of scorecards each query can return. By default this value is 10, and the maximum is 100. | 10 | Integer |
+| **excludeReferenceLink** (producer) | Whether ServiceNow leaves out the Table API links of reference fields in the response (sysparm\_exclude\_reference\_link). The CamelServiceNowExcludeReferenceLink header replaces this option. | false | Boolean |
+| **favorites** (producer) | Whether a scorecards request returns only the scorecards that are favorites of the user (sysparm\_favorites). The CamelServiceNowFavorites header replaces this option. |  | Boolean |
+| **includeAggregates** (producer) | Whether a scorecards request returns all available aggregates of an indicator, also when an aggregate is already applied (sysparm\_include\_aggregates). The CamelServiceNowIncludeAggregates header replaces this option. | false | Boolean |
+| **includeAvailableAggregates** (producer) | Whether a scorecards request returns all available aggregates of an indicator when no aggregate is applied (sysparm\_include\_available\_aggregates). The CamelServiceNowIncludeAvailableAggregates header replaces this option. | false | Boolean |
+| **includeAvailableBreakdowns** (producer) | Whether a scorecards request returns all available breakdowns of an indicator (sysparm\_include\_available\_breakdowns). The CamelServiceNowIncludeAvailableBreakdowns header replaces this option. | false | Boolean |
+| **includeScoreNotes** (producer) | Whether a scorecards request returns the notes of each score, with their text, author and time (sysparm\_include\_score\_notes). The CamelServiceNowIncludeScoreNotes header replaces this option. | false | Boolean |
+| **includeScores** (producer) | Whether a scorecards request returns all scores of a scorecard instead of only the most recent one (sysparm\_include\_scores). The CamelServiceNowIncludeScores header replaces this option. | false | Boolean |
+| **inputDisplayValue** (producer) | Whether ServiceNow treats the field values of a create or change as display values instead of actual values (sysparm\_input\_display\_value). The CamelServiceNowInputDisplayValue header replaces this option. | false | Boolean |
+| **key** (producer) | Whether a scorecards request returns only the scorecards of key indicators (sysparm\_key). The CamelServiceNowKey header replaces this option. |  | Boolean |
+| **models** (producer) | The model class per table name, used for both the request and the response. A table with no class uses a Map. The CamelServiceNowModel header replaces this option. This is a multi-value option with prefix: model. |  | Map |
+| **perPage** (producer) | The maximum number of scorecards that a scorecards request returns per page, at most 100 (sysparm\_per\_page). The CamelServiceNowPerPage header replaces this option. | 10 | Integer |
 | **release** (producer) | 
 
-The ServiceNow release to target, default to Helsinki See [https://docs.servicenow.com](https://docs.servicenow.com).
+The ServiceNow release whose REST APIs the producer calls. FUJI supports the table, aggregate and import resources, and HELSINKI all resources. GENEVA is not supported.
 
 Enum values:
 
@@ -317,12 +317,12 @@ Enum values:
 
 
  | HELSINKI | ServiceNowRelease |
-| **requestModels** (producer) | Defines the request model. This is a multi-value option with prefix: request-model. |  | Map |
-| **resource** (producer) | The default resource, can be overridden by header CamelServiceNowResource. |  | String |
-| **responseModels** (producer) | Defines the response model. This is a multi-value option with prefix: response-model. |  | Map |
+| **requestModels** (producer) | The class of the request body per table name. The producer fails when the body is not an instance of it, and a table with no class uses a Map. The CamelServiceNowRequestModel and CamelServiceNowModel headers replace this option. This is a multi-value option with prefix: request-model. |  | Map |
+| **resource** (producer) | The REST API that the producer calls when the CamelServiceNowResource header is not set: table, aggregate, import, attachment, scorecards, misc, service\_catalog, service\_catalog\_items, service\_catalog\_cart or service\_catalog\_categories. The FUJI release supports only table, aggregate and import. |  | String |
+| **responseModels** (producer) | The class per table name that the producer converts the result to. A table with no class uses a Map. The CamelServiceNowResponseModel and CamelServiceNowModel headers replace this option. This is a multi-value option with prefix: response-model. |  | Map |
 | **sortBy** (producer) | 
 
-Specify the value to use when sorting results. By default, queries sort records by value.
+The value that a scorecards request sorts the scorecards by (sysparm\_sortby). If not set, ServiceNow sorts by value. The CamelServiceNowSortBy header replaces this option.
 
 Enum values:
 
@@ -368,7 +368,7 @@ Enum values:
  |  | String |
 | **sortDir** (producer) | 
 
-Specify the sort direction, ascending or descending. By default, queries sort records in descending order. Use sysparm\_sortdir=asc to sort in ascending order.
+The sort direction of a scorecards request, asc or desc (sysparm\_sortdir). If not set, ServiceNow sorts in descending order. The CamelServiceNowSortDir header replaces this option.
 
 Enum values:
 
@@ -382,31 +382,31 @@ Enum values:
 
 
  |  | String |
-| **suppressAutoSysField** (producer) | True to suppress auto generation of system fields (default: false). | false | Boolean |
-| **suppressPaginationHeader** (producer) | Set this value to true to remove the Link header from the response. The Link header allows you to request additional pages of data when the number of records matching your query exceeds the query limit. | false | Boolean |
-| **table** (producer) | The default table, can be overridden by header CamelServiceNowTable. |  | String |
-| **target** (producer) | Set this parameter to true to return only scorecards that have a target. |  | Boolean |
-| **topLevelOnly** (producer) | Gets only those categories whose parent is a catalog. |  | Boolean |
+| **suppressAutoSysField** (producer) | Whether ServiceNow does not generate the system fields, such as sys\_updated\_on, when a record is created or changed (sysparm\_suppress\_auto\_sys\_field). The CamelServiceNowSuppressAutoSysField header replaces this option. | false | Boolean |
+| **suppressPaginationHeader** (producer) | Whether ServiceNow leaves out the Link header of the response (sysparm\_suppress\_pagination\_header), from which the producer sets the CamelServiceNowOffsetNext, CamelServiceNowOffsetPrev, CamelServiceNowOffsetFirst and CamelServiceNowOffsetLast headers. The CamelServiceNowSuppressPaginationHeader header replaces this option. | false | Boolean |
+| **table** (producer) | The name of the table, for example incident, for the table, aggregate and import resources. The CamelServiceNowTable header replaces this option. The table name also selects the class of the models, requestModels and responseModels options. |  | String |
+| **target** (producer) | Whether a scorecards request returns only the scorecards that have a target (sysparm\_target). The CamelServiceNowTarget header replaces this option. |  | Boolean |
+| **topLevelOnly** (producer) | Whether the categories of a catalog (the categories subject of the service\_catalog resource) are only those whose parent is the catalog (sysparm\_top\_level\_only). The CamelServiceNowTopLevelOnly header replaces this option. |  | Boolean |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **apiVersion** (advanced) | The ServiceNow REST API version, default latest. |  | String |
-| **dateFormat** (advanced) | The date format used for Json serialization/deserialization. | yyyy-MM-dd | String |
-| **dateTimeFormat** (advanced) | The date-time format used for Json serialization/deserialization. | yyyy-MM-dd HH:mm:ss | String |
-| **httpClientPolicy** (advanced) | To configure http-client. |  | HTTPClientPolicy |
-| **mapper** (advanced) | Sets Jackson’s ObjectMapper to use for request/reply. |  | ObjectMapper |
-| **proxyAuthorizationPolicy** (advanced) | To configure proxy authentication. |  | ProxyAuthorizationPolicy |
-| **retrieveTargetRecordOnImport** (advanced) | Set this parameter to true to retrieve the target record when using import set api. The import set result is then replaced by the target record. | false | Boolean |
-| **timeFormat** (advanced) | The time format used for Json serialization/deserialization. | HH:mm:ss | String |
-| **proxyHost** (proxy) | The proxy host name. |  | String |
-| **proxyPort** (proxy) | The proxy port number. |  | Integer |
-| **apiUrl** (security) | The ServiceNow REST API url. |  | String |
-| **oauthClientId** (security) | OAuth2 ClientID. |  | String |
-| **oauthClientSecret** (security) | OAuth2 ClientSecret. |  | String |
-| **oauthTokenUrl** (security) | OAuth token Url. |  | String |
-| **password** (security) | **Required** ServiceNow account password, MUST be provided. |  | String |
-| **proxyPassword** (security) | Password for proxy authentication. |  | String |
-| **proxyUserName** (security) | Username for proxy authentication. |  | String |
-| **sslContextParameters** (security) | To configure security using SSLContextParameters. See [http://camel.apache.org/camel-configuration-utilities.html](http://camel.apache.org/camel-configuration-utilities.md). |  | SSLContextParameters |
-| **userName** (security) | **Required** ServiceNow user account name, MUST be provided. |  | String |
+| **apiVersion** (advanced) | The version of the REST API, for example v1, which the producer adds to the request path. If not set, the path has no version and ServiceNow uses the latest one. The CamelServiceNowApiVersion header replaces this option. |  | String |
+| **dateFormat** (advanced) | The java.time.format.DateTimeFormatter pattern of the LocalDate fields of the models in the JSON. It is not used when the mapper option is set. | yyyy-MM-dd | String |
+| **dateTimeFormat** (advanced) | The java.time.format.DateTimeFormatter pattern of the LocalDateTime fields of the models in the JSON. It is not used when the mapper option is set. | yyyy-MM-dd HH:mm:ss | String |
+| **httpClientPolicy** (advanced) | To use a custom Apache CXF org.apache.cxf.transports.http.configuration.HTTPClientPolicy for the HTTP connection, for example for timeouts. When it is set, the proxyHost and proxyPort options are not used. |  | HTTPClientPolicy |
+| **mapper** (advanced) | To use a custom Jackson tools.jackson.databind.ObjectMapper, which must be a JsonMapper, to convert the request and the response. When it is set, the dateFormat, timeFormat and dateTimeFormat options are not used. |  | ObjectMapper |
+| **proxyAuthorizationPolicy** (advanced) | To use a custom Apache CXF org.apache.cxf.configuration.security.ProxyAuthorizationPolicy for the authentication to the proxy. When it is set, the proxyUserName and proxyPassword options are not used. |  | ProxyAuthorizationPolicy |
+| **retrieveTargetRecordOnImport** (advanced) | Whether the create action of the import resource returns the record that the import inserted into the target table, which the producer reads with a second request, instead of the import set result. The CamelServiceNowRetrieveTargetRecord header replaces this option. | false | Boolean |
+| **timeFormat** (advanced) | The java.time.format.DateTimeFormatter pattern of the LocalTime fields of the models in the JSON. It is not used when the mapper option is set. | HH:mm:ss | String |
+| **proxyHost** (proxy) | The host name of the HTTP proxy. The proxy is used only when proxyPort is also set and httpClientPolicy is not set. |  | String |
+| **proxyPort** (proxy) | The port of the HTTP proxy, used with proxyHost. |  | Integer |
+| **apiUrl** (security) | The base URL of the ServiceNow REST API. If not set, [https://{instanceName}.service-now.com/api](https://{instanceName}.service-now.com/api) is used. |  | String |
+| **oauthClientId** (security) | The client ID of the OAuth application in ServiceNow. When it and oauthClientSecret are set, the producer gets an access token from oauthTokenUrl with the password grant of userName and password, and sends the token instead of basic authentication. |  | String |
+| **oauthClientSecret** (security) | The client secret of the OAuth application in ServiceNow, used with oauthClientId. |  | String |
+| **oauthTokenUrl** (security) | The URL of the OAuth token endpoint of ServiceNow. If not set, [https://{instanceName}.service-now.com/oauth\_token.do](https://{instanceName}.service-now.com/oauth_token.do) is used. |  | String |
+| **password** (security) | **Required** The password of the ServiceNow account, used with userName. |  | String |
+| **proxyPassword** (security) | The password for basic authentication to the proxy, used with proxyUserName. |  | String |
+| **proxyUserName** (security) | The user name for basic authentication to the proxy. It is used only when proxyPassword is also set and proxyAuthorizationPolicy is not set. |  | String |
+| **sslContextParameters** (security) | The TLS configuration of the connection to the REST API. If not set and useGlobalSslContextParameters is enabled on the component, the global SSL context parameters are used. |  | SSLContextParameters |
+| **userName** (security) | **Required** The user name of the ServiceNow account. The producer sends it with basic authentication, or in the OAuth password grant when oauthClientId and oauthClientSecret are set. |  | String |
 
 ## Message Headers
 
@@ -415,69 +415,69 @@ The ServiceNow component supports the following message header(s), which is/are 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelServiceNowResource** (producer) Constant: [`RESOURCE`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#RESOURCE) | The resource to access. |  | String |
-| **CamelServiceNowAction** (producer) Constant: [`ACTION`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#ACTION) | The action to perform. |  | String |
-| **CamelServiceNowActionSubject** (producer) Constant: [`ACTION_SUBJECT`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#ACTION_SUBJECT) | The action subject. |  | String |
-| **CamelServiceNowModel** (producer) Constant: [`MODEL`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#MODEL) | The data model. |  | Class |
-| **CamelServiceNowRequestModel** (producer) Constant: [`REQUEST_MODEL`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#REQUEST_MODEL) | The request data model. |  | Class |
-| **CamelServiceNowResponseModel** (producer) Constant: [`RESPONSE_MODEL`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#RESPONSE_MODEL) | The response data model. |  | Class |
-| **CamelServiceNowContentType** (producer) Constant: [`CONTENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#CONTENT_TYPE) | The content type. |  | String |
-| **CamelServiceNowContentMeta** (producer) Constant: [`CONTENT_META`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#CONTENT_META) | The content meta. |  | Map |
-| **CamelServiceNowResponseMeta** (producer) Constant: [`RESPONSE_META`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#RESPONSE_META) | The response meta. |  | Map |
-| **CamelServiceNowApiVersion** (producer) Constant: [`API_VERSION`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#API_VERSION) | The REST API version. |  | String |
-| **CamelServiceNowResponseType** (producer) Constant: [`RESPONSE_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#RESPONSE_TYPE) | The type of the response. |  | Class |
-| **CamelServiceNowRetrieveTargetRecord** (producer) Constant: [`RETRIEVE_TARGET_RECORD`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#RETRIEVE_TARGET_RECORD) | Set this parameter to true to retrieve the target record. |  | Boolean |
-| **CamelServiceNowTable** (producer) Constant: [`PARAM_TABLE_NAME`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#PARAM_TABLE_NAME) | The default table. |  | String |
-| **CamelServiceNowSysId** (producer) Constant: [`PARAM_SYS_ID`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#PARAM_SYS_ID) | The sys id. |  | String |
-| **CamelServiceNowUserSysId** (producer) Constant: [`PARAM_USER_SYS_ID`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#PARAM_USER_SYS_ID) | The user sys id. |  | String |
-| **CamelServiceNowUserId** (producer) Constant: [`PARAM_USER_ID`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#PARAM_USER_ID) | The user id. |  | String |
-| **CamelServiceNowCartItemId** (producer) Constant: [`PARAM_CART_ITEM_ID`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#PARAM_CART_ITEM_ID) | The cart item id. |  | String |
-| **CamelServiceNowFileName** (producer) Constant: [`PARAM_FILE_NAME`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#PARAM_FILE_NAME) | The file name. |  | String |
-| **CamelServiceNowTableSysId** (producer) Constant: [`PARAM_TABLE_SYS_ID`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#PARAM_TABLE_SYS_ID) | The table sys id. |  | String |
-| **CamelServiceNowEncryptionContext** (producer) Constant: [`PARAM_ENCRYPTION_CONTEXT`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#PARAM_ENCRYPTION_CONTEXT) | The encryption context. |  | String |
-| **CamelServiceNowCategory** (producer) Constant: [`SYSPARM_CATEGORY`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_CATEGORY) | The sys param category. |  | String |
-| **CamelServiceNowType** (producer) Constant: [`SYSPARM_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_TYPE) | The sys param type. |  | String |
-| **CamelServiceNowCatalog** (producer) Constant: [`SYSPARM_CATALOG`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_CATALOG) | The sys param catalog. |  | String |
-| **CamelServiceNowQuery** (producer) Constant: [`SYSPARM_QUERY`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_QUERY) | The sys param query. |  | String |
-| **CamelServiceNowDisplayValue** (producer) Constant: [`SYSPARM_DISPLAY_VALUE`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_DISPLAY_VALUE) | Return the display value (true), actual value (false), or both (all) for reference fields. | false | String |
-| **CamelServiceNowInputDisplayValue** (producer) Constant: [`SYSPARM_INPUT_DISPLAY_VALUE`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_INPUT_DISPLAY_VALUE) | True to set raw value of input fields. | false | Boolean |
-| **CamelServiceNowExcludeReferenceLink** (producer) Constant: [`SYSPARM_EXCLUDE_REFERENCE_LINK`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_EXCLUDE_REFERENCE_LINK) | True to exclude Table API links for reference fields. | false | Boolean |
-| **CamelServiceNowFields** (producer) Constant: [`SYSPARM_FIELDS`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_FIELDS) | The sys param fields. |  | String |
-| **CamelServiceNowLimit** (producer) Constant: [`SYSPARM_LIMIT`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_LIMIT) | The sys param limit. |  | Integer |
-| **CamelServiceNowText** (producer) Constant: [`SYSPARM_TEXT`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_TEXT) | The sys param text. |  | String |
-| **CamelServiceNowOffset** (producer) Constant: [`SYSPARM_OFFSET`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_OFFSET) | The sys param offset. |  | Integer |
-| **CamelServiceNowView** (producer) Constant: [`SYSPARM_VIEW`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_VIEW) | The sys param view. |  | String |
-| **CamelServiceNowSuppressAutoSysField** (producer) Constant: [`SYSPARM_SUPPRESS_AUTO_SYS_FIELD`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_SUPPRESS_AUTO_SYS_FIELD) | True to suppress auto generation of system fields. | false | Boolean |
-| **CamelServiceNowSuppressPaginationHeader** (producer) Constant: [`SYSPARM_SUPPRESS_PAGINATION_HEADER`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_SUPPRESS_PAGINATION_HEADER) | Set this value to true to remove the Link header from the response. The Link header allows you to request additional pages of data when the number of records matching your query exceeds the query limit. |  | Boolean |
-| **CamelServiceNowMinFields** (producer) Constant: [`SYSPARM_MIN_FIELDS`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_MIN_FIELDS) | The sys param min fields. |  | String |
-| **CamelServiceNowMaxFields** (producer) Constant: [`SYSPARM_MAX_FIELDS`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_MAX_FIELDS) | The sys param max fields. |  | String |
-| **CamelServiceNowSumFields** (producer) Constant: [`SYSPARM_SUM_FIELDS`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_SUM_FIELDS) | The sys param sum fields. |  | String |
-| **CamelServiceNowAvgFields** (producer) Constant: [`SYSPARM_AVG_FIELDS`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_AVG_FIELDS) | The sys param avg fields. |  | String |
-| **CamelServiceNowCount** (producer) Constant: [`SYSPARM_COUNT`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_COUNT) | The sys param count. |  | Boolean |
-| **CamelServiceNowGroupBy** (producer) Constant: [`SYSPARM_GROUP_BY`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_GROUP_BY) | The sys param group by. |  | String |
-| **CamelServiceNowOrderBy** (producer) Constant: [`SYSPARM_ORDER_BY`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_ORDER_BY) | The sys param order by. |  | String |
-| **CamelServiceNowHaving** (producer) Constant: [`SYSPARM_HAVING`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_HAVING) | The sys param having. |  | String |
-| **CamelServiceNowUUID** (producer) Constant: [`SYSPARM_UUID`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_UUID) | The sys param UUID. |  | String |
-| **CamelServiceNowBreakdown** (producer) Constant: [`SYSPARM_BREAKDOWN`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_BREAKDOWN) | The sys param breakdown. |  | String |
-| **CamelServiceNowIncludeScores** (producer) Constant: [`SYSPARM_INCLUDE_SCORES`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_INCLUDE_SCORES) | Set this parameter to true to return all scores for a scorecard. If a value is not specified, this parameter defaults to false and returns only the most recent score value. |  | Boolean |
-| **CamelServiceNowIncludeScoreNotes** (producer) Constant: [`SYSPARM_INCLUDE_SCORE_NOTES`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_INCLUDE_SCORE_NOTES) | Set this parameter to true to return all notes associated with the score. The note element contains the note text as well as the author and timestamp when the note was added. |  | Boolean |
-| **CamelServiceNowIncludeAggregates** (producer) Constant: [`SYSPARM_INCLUDE_AGGREGATES`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_INCLUDE_AGGREGATES) | Set this parameter to true to always return all available aggregates for an indicator, including when an aggregate has already been applied. If a value is not specified, this parameter defaults to false and returns no aggregates. |  | Boolean |
-| **CamelServiceNowIncludeAvailableBreakdowns** (producer) Constant: [`SYSPARM_INCLUDE_AVAILABLE_BREAKDOWNS`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_INCLUDE_AVAILABLE_BREAKDOWNS) | Set this parameter to true to return all available breakdowns for an indicator. If a value is not specified, this parameter defaults to false and returns no breakdowns. |  | Boolean |
-| **CamelServiceNowIncludeAvailableAggregates** (producer) Constant: [`SYSPARM_INCLUDE_AVAILABLE_AGGREGATES`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_INCLUDE_AVAILABLE_AGGREGATES) | Set this parameter to true to return all available aggregates for an indicator when no aggregate has been applied. If a value is not specified, this parameter defaults to false and returns no aggregates. |  | Boolean |
-| **CamelServiceNowFavorites** (producer) Constant: [`SYSPARM_FAVORITES`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_FAVORITES) | Set this parameter to true to return only scorecards that are favorites of the querying user. |  | Boolean |
-| **CamelServiceNowKey** (producer) Constant: [`SYSPARM_KEY`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_KEY) | Set this parameter to true to return only scorecards for key indicators. |  | Boolean |
-| **CamelServiceNowTarget** (producer) Constant: [`SYSPARM_TARGET`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_TARGET) | Set this parameter to true to return only scorecards that have a target. |  | Boolean |
-| **CamelServiceNowDisplay** (producer) Constant: [`SYSPARM_DISPLAY`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_DISPLAY) | Set this parameter to true to return only scorecards where the indicator Display field is selected. Set this parameter to all to return scorecards with any Display field value. | true | String |
-| **CamelServiceNowPerPage** (producer) Constant: [`SYSPARM_PER_PAGE`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_PER_PAGE) | Enter the maximum number of scorecards each query can return. By default this value is 10, and the maximum is 100. | 10 | Integer |
-| **CamelServiceNowSortBy** (producer) Constant: [`SYSPARM_SORT_BY`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_SORT_BY) | Specify the value to use when sorting results. By default, queries sort records by value. |  | String |
-| **CamelServiceNowSortDir** (producer) Constant: [`SYSPARM_SORT_DIR`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_SORT_DIR) | Specify the sort direction, ascending or descending. By default, queries sort records in descending order. Use sysparm\_sortdir=asc to sort in ascending order. |  | String |
-| **CamelServiceNowContains** (producer) Constant: [`SYSPARM_CONTAINS`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_CONTAINS) | The sys param contains. |  | String |
-| **CamelServiceNowTags** (producer) Constant: [`SYSPARM_TAGS`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_TAGS) | The sys param tags. |  | String |
-| **CamelServiceNowPage** (producer) Constant: [`SYSPARM_PAGE`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_PAGE) | The sys param page. |  | String |
-| **CamelServiceNowElementsFilter** (producer) Constant: [`SYSPARM_ELEMENTS_FILTER`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_ELEMENTS_FILTER) | The sys param elements filter. |  | String |
-| **CamelServiceNowBreakdownRelation** (producer) Constant: [`SYSPARM_BREAKDOWN_RELATION`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_BREAKDOWN_RELATION) | The sys param breakdown relation. |  | String |
-| **CamelServiceNowDataSource** (producer) Constant: [`SYSPARM_DATA_SOURCE`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_DATA_SOURCE) | The sys param data source. |  | String |
-| **CamelServiceNowTopLevelOnly** (producer) Constant: [`SYSPARM_TOP_LEVEL_ONLY`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_TOP_LEVEL_ONLY) | Gets only those categories whose parent is a catalog. |  | Boolean |
+| **CamelServiceNowResource** (producer) Constant: [`RESOURCE`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#RESOURCE) | The REST API to call: table, aggregate, import, attachment, scorecards, misc, service\_catalog, service\_catalog\_items, service\_catalog\_cart or service\_catalog\_categories. It replaces the resource option. |  | String |
+| **CamelServiceNowAction** (producer) Constant: [`ACTION`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#ACTION) | The action to perform on the resource: retrieve, content, create, modify, delete, update or upload. For the table resource, modify replaces a record (PUT) and update changes only the fields in the body (PATCH). |  | String |
+| **CamelServiceNowActionSubject** (producer) Constant: [`ACTION_SUBJECT`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#ACTION_SUBJECT) | The subject that selects the operation when a resource has several for the same action: categories, cart, producer, submit\_guide, checkout\_guide, performance\_analytics, user\_role\_inheritance, identify\_reconcile, delivery\_address or checkout. The scorecards and misc resources always need one. |  | String |
+| **CamelServiceNowModel** (producer) Constant: [`MODEL`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#MODEL) | The class used as both the request model and the response model. It replaces the models option. After a call, the producer sets it to the name of the response model class if it is not set. |  | Class |
+| **CamelServiceNowRequestModel** (producer) Constant: [`REQUEST_MODEL`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#REQUEST_MODEL) | The class of the request body. The producer fails when the body is not an instance of it. It replaces the CamelServiceNowModel header and the requestModels option. |  | Class |
+| **CamelServiceNowResponseModel** (producer) Constant: [`RESPONSE_MODEL`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#RESPONSE_MODEL) | The class that the producer converts the result to. It replaces the CamelServiceNowModel header and the responseModels option. After a call, the producer sets it to the name of the response model class if it is not set. |  | Class |
+| **CamelServiceNowContentType** (producer) Constant: [`CONTENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#CONTENT_TYPE) | The content type of the file that the upload action of the attachment resource sends, which the upload requires. The producer sets it to the Content-Type of the response. |  | String |
+| **CamelServiceNowContentMeta** (producer) Constant: [`CONTENT_META`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#CONTENT_META) | The metadata of the attachment as a Map, which the producer reads from the X-Attachment-Metadata header of the response of the content action. |  | Map |
+| **CamelServiceNowResponseMeta** (producer) Constant: [`RESPONSE_META`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#RESPONSE_META) | The fields of the response other than result, as a Map of their text values. |  | Map |
+| **CamelServiceNowApiVersion** (producer) Constant: [`API_VERSION`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#API_VERSION) | The version of the REST API, for example v1. It replaces the apiVersion option. |  | String |
+| **CamelServiceNowResponseType** (producer) Constant: [`RESPONSE_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#RESPONSE_TYPE) | The class of the body that the producer set from the result. |  | Class |
+| **CamelServiceNowRetrieveTargetRecord** (producer) Constant: [`RETRIEVE_TARGET_RECORD`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#RETRIEVE_TARGET_RECORD) | Whether the create action of the import resource returns the record inserted into the target table instead of the import set result. It replaces the retrieveTargetRecordOnImport option. |  | Boolean |
+| **CamelServiceNowTable** (producer) Constant: [`PARAM_TABLE_NAME`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#PARAM_TABLE_NAME) | The name of the table. It replaces the table option. For the upload action of the attachment resource, it is the table of the record to attach the file to (table\_name). |  | String |
+| **CamelServiceNowSysId** (producer) Constant: [`PARAM_SYS_ID`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#PARAM_SYS_ID) | The sys\_id of the record, attachment, catalog, category, item or cart to act on. Without it, the retrieve action of the table and attachment resources lists the records. |  | String |
+| **CamelServiceNowUserSysId** (producer) Constant: [`PARAM_USER_SYS_ID`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#PARAM_USER_SYS_ID) | The sys\_id of the user whose roles the user\_role\_inheritance subject of the misc resource returns (user\_sysid). |  | String |
+| **CamelServiceNowUserId** (producer) Constant: [`PARAM_USER_ID`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#PARAM_USER_ID) | The ID of the user whose delivery address the delivery\_address subject of the service\_catalog\_cart resource returns. |  | String |
+| **CamelServiceNowCartItemId** (producer) Constant: [`PARAM_CART_ITEM_ID`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#PARAM_CART_ITEM_ID) | The ID of the cart item that the update action of the service\_catalog\_cart resource changes. |  | String |
+| **CamelServiceNowFileName** (producer) Constant: [`PARAM_FILE_NAME`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#PARAM_FILE_NAME) | The name of the file that the upload action of the attachment resource creates (file\_name). |  | String |
+| **CamelServiceNowTableSysId** (producer) Constant: [`PARAM_TABLE_SYS_ID`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#PARAM_TABLE_SYS_ID) | The sys\_id of the record that the upload action of the attachment resource attaches the file to (table\_sys\_id). |  | String |
+| **CamelServiceNowEncryptionContext** (producer) Constant: [`PARAM_ENCRYPTION_CONTEXT`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#PARAM_ENCRYPTION_CONTEXT) | The sys\_id of the encryption context that the upload action of the attachment resource encrypts the file with (encryption\_context). |  | String |
+| **CamelServiceNowCategory** (producer) Constant: [`SYSPARM_CATEGORY`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_CATEGORY) | The sys\_id of the category to filter the service catalog items by (sysparm\_category). |  | String |
+| **CamelServiceNowType** (producer) Constant: [`SYSPARM_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_TYPE) | The type of the service catalog items to return (sysparm\_type). |  | String |
+| **CamelServiceNowCatalog** (producer) Constant: [`SYSPARM_CATALOG`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_CATALOG) | The sys\_id of the catalog to filter the service catalog items by (sysparm\_catalog). |  | String |
+| **CamelServiceNowQuery** (producer) Constant: [`SYSPARM_QUERY`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_QUERY) | The encoded query that filters the records, for example active=truepriority=1 (sysparm\_query). |  | String |
+| **CamelServiceNowDisplayValue** (producer) Constant: [`SYSPARM_DISPLAY_VALUE`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_DISPLAY_VALUE) | Whether ServiceNow returns the display values (true), the actual values (false) or both (all) of the fields. It replaces the displayValue option. | false | String |
+| **CamelServiceNowInputDisplayValue** (producer) Constant: [`SYSPARM_INPUT_DISPLAY_VALUE`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_INPUT_DISPLAY_VALUE) | Whether ServiceNow treats the field values of a create or change as display values. It replaces the inputDisplayValue option. | false | Boolean |
+| **CamelServiceNowExcludeReferenceLink** (producer) Constant: [`SYSPARM_EXCLUDE_REFERENCE_LINK`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_EXCLUDE_REFERENCE_LINK) | Whether ServiceNow leaves out the Table API links of reference fields. It replaces the excludeReferenceLink option. | false | Boolean |
+| **CamelServiceNowFields** (producer) Constant: [`SYSPARM_FIELDS`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_FIELDS) | The comma-separated names of the fields to return (sysparm\_fields). |  | String |
+| **CamelServiceNowLimit** (producer) Constant: [`SYSPARM_LIMIT`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_LIMIT) | The maximum number of records to return (sysparm\_limit). |  | Integer |
+| **CamelServiceNowText** (producer) Constant: [`SYSPARM_TEXT`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_TEXT) | The text to search the service catalog items for (sysparm\_text). |  | String |
+| **CamelServiceNowOffset** (producer) Constant: [`SYSPARM_OFFSET`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_OFFSET) | The index of the first record to return, for paging (sysparm\_offset). |  | Integer |
+| **CamelServiceNowView** (producer) Constant: [`SYSPARM_VIEW`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_VIEW) | The UI view whose fields to return: desktop, mobile or both (sysparm\_view). |  | String |
+| **CamelServiceNowSuppressAutoSysField** (producer) Constant: [`SYSPARM_SUPPRESS_AUTO_SYS_FIELD`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_SUPPRESS_AUTO_SYS_FIELD) | Whether ServiceNow does not generate the system fields when a record is created or changed. It replaces the suppressAutoSysField option. | false | Boolean |
+| **CamelServiceNowSuppressPaginationHeader** (producer) Constant: [`SYSPARM_SUPPRESS_PAGINATION_HEADER`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_SUPPRESS_PAGINATION_HEADER) | Whether ServiceNow leaves out the Link header of the response, from which the producer reads the paging offsets. It replaces the suppressPaginationHeader option. |  | Boolean |
+| **CamelServiceNowMinFields** (producer) Constant: [`SYSPARM_MIN_FIELDS`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_MIN_FIELDS) | The comma-separated fields whose minimum the aggregate resource returns (sysparm\_min\_fields). |  | String |
+| **CamelServiceNowMaxFields** (producer) Constant: [`SYSPARM_MAX_FIELDS`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_MAX_FIELDS) | The comma-separated fields whose maximum the aggregate resource returns (sysparm\_max\_fields). |  | String |
+| **CamelServiceNowSumFields** (producer) Constant: [`SYSPARM_SUM_FIELDS`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_SUM_FIELDS) | The comma-separated fields whose sum the aggregate resource returns (sysparm\_sum\_fields). |  | String |
+| **CamelServiceNowAvgFields** (producer) Constant: [`SYSPARM_AVG_FIELDS`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_AVG_FIELDS) | The comma-separated fields whose average the aggregate resource returns (sysparm\_avg\_fields). |  | String |
+| **CamelServiceNowCount** (producer) Constant: [`SYSPARM_COUNT`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_COUNT) | Whether the aggregate resource returns the number of records (sysparm\_count). |  | Boolean |
+| **CamelServiceNowGroupBy** (producer) Constant: [`SYSPARM_GROUP_BY`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_GROUP_BY) | The comma-separated fields to group the aggregate results by (sysparm\_group\_by). |  | String |
+| **CamelServiceNowOrderBy** (producer) Constant: [`SYSPARM_ORDER_BY`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_ORDER_BY) | The comma-separated fields to order the aggregate groups by (sysparm\_order\_by). |  | String |
+| **CamelServiceNowHaving** (producer) Constant: [`SYSPARM_HAVING`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_HAVING) | The condition on an aggregate that the groups must meet, as aggregatefieldoperatorvalue, for example countpriority>3 (sysparm\_having). |  | String |
+| **CamelServiceNowUUID** (producer) Constant: [`SYSPARM_UUID`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_UUID) | The colon-separated sys\_ids of the indicator, and optionally of its breakdown, element and aggregate, whose scorecards to return (sysparm\_uuid). |  | String |
+| **CamelServiceNowBreakdown** (producer) Constant: [`SYSPARM_BREAKDOWN`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_BREAKDOWN) | The sys\_id of the breakdown that organizes the returned scorecards (sysparm\_breakdown). |  | String |
+| **CamelServiceNowIncludeScores** (producer) Constant: [`SYSPARM_INCLUDE_SCORES`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_INCLUDE_SCORES) | Whether to return all scores of a scorecard instead of only the most recent one. It replaces the includeScores option. |  | Boolean |
+| **CamelServiceNowIncludeScoreNotes** (producer) Constant: [`SYSPARM_INCLUDE_SCORE_NOTES`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_INCLUDE_SCORE_NOTES) | Whether to return the notes of each score. It replaces the includeScoreNotes option. |  | Boolean |
+| **CamelServiceNowIncludeAggregates** (producer) Constant: [`SYSPARM_INCLUDE_AGGREGATES`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_INCLUDE_AGGREGATES) | Whether to return all available aggregates of an indicator, also when an aggregate is already applied. It replaces the includeAggregates option. |  | Boolean |
+| **CamelServiceNowIncludeAvailableBreakdowns** (producer) Constant: [`SYSPARM_INCLUDE_AVAILABLE_BREAKDOWNS`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_INCLUDE_AVAILABLE_BREAKDOWNS) | Whether to return all available breakdowns of an indicator. It replaces the includeAvailableBreakdowns option. |  | Boolean |
+| **CamelServiceNowIncludeAvailableAggregates** (producer) Constant: [`SYSPARM_INCLUDE_AVAILABLE_AGGREGATES`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_INCLUDE_AVAILABLE_AGGREGATES) | Whether to return all available aggregates of an indicator when no aggregate is applied. It replaces the includeAvailableAggregates option. |  | Boolean |
+| **CamelServiceNowFavorites** (producer) Constant: [`SYSPARM_FAVORITES`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_FAVORITES) | Whether to return only the scorecards that are favorites of the user. It replaces the favorites option. |  | Boolean |
+| **CamelServiceNowKey** (producer) Constant: [`SYSPARM_KEY`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_KEY) | Whether to return only the scorecards of key indicators. It replaces the key option. |  | Boolean |
+| **CamelServiceNowTarget** (producer) Constant: [`SYSPARM_TARGET`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_TARGET) | Whether to return only the scorecards that have a target. It replaces the target option. |  | Boolean |
+| **CamelServiceNowDisplay** (producer) Constant: [`SYSPARM_DISPLAY`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_DISPLAY) | Which scorecards to return by the Display field of their indicator: true for only those with Display selected, all for any. It replaces the display option. | true | String |
+| **CamelServiceNowPerPage** (producer) Constant: [`SYSPARM_PER_PAGE`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_PER_PAGE) | The maximum number of scorecards to return per page, at most 100. It replaces the perPage option. | 10 | Integer |
+| **CamelServiceNowSortBy** (producer) Constant: [`SYSPARM_SORT_BY`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_SORT_BY) | The value to sort the scorecards by. It replaces the sortBy option. |  | String |
+| **CamelServiceNowSortDir** (producer) Constant: [`SYSPARM_SORT_DIR`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_SORT_DIR) | The sort direction of the scorecards, asc or desc. It replaces the sortDir option. |  | String |
+| **CamelServiceNowContains** (producer) Constant: [`SYSPARM_CONTAINS`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_CONTAINS) | The comma-separated names or descriptions of the indicators whose scorecards to return (sysparm\_contains). |  | String |
+| **CamelServiceNowTags** (producer) Constant: [`SYSPARM_TAGS`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_TAGS) | The comma-separated sys\_ids of the indicator groups whose scorecards to return (sysparm\_tags). |  | String |
+| **CamelServiceNowPage** (producer) Constant: [`SYSPARM_PAGE`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_PAGE) | The number of the page of scorecards to return, with perPage scorecards per page (sysparm\_page). |  | String |
+| **CamelServiceNowElementsFilter** (producer) Constant: [`SYSPARM_ELEMENTS_FILTER`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_ELEMENTS_FILTER) | The sys\_id of the elements filter to apply to the returned scorecards (sysparm\_elements\_filter). |  | String |
+| **CamelServiceNowBreakdownRelation** (producer) Constant: [`SYSPARM_BREAKDOWN_RELATION`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_BREAKDOWN_RELATION) | The sys\_id of the breakdown relation to break down the returned scorecards by (sysparm\_breakdown\_relation). |  | String |
+| **CamelServiceNowDataSource** (producer) Constant: [`SYSPARM_DATA_SOURCE`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_DATA_SOURCE) | The source of the configuration item data that the identify\_reconcile subject of the misc resource sends (sysparm\_data\_source). |  | String |
+| **CamelServiceNowTopLevelOnly** (producer) Constant: [`SYSPARM_TOP_LEVEL_ONLY`](https://javadoc.io/doc/org.apache.camel/camel-servicenow/latest/org/apache/camel/component/servicenow/ServiceNowConstants.html#SYSPARM_TOP_LEVEL_ONLY) | Whether to return only the categories whose parent is the catalog. It replaces the topLevelOnly option. |  | Boolean |
 
 ## Message Body
 

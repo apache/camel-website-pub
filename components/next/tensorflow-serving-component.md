@@ -75,15 +75,15 @@ The TensorFlow Serving component supports the following options which are listed
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **configuration** (producer) | The configuration. |  | TensorFlowServingConfiguration |
-| **modelName** (common) | Required servable name. |  | String |
-| **modelVersion** (common) | Optional choice of which version of the model to use. Use this specific version number. |  | Long |
-| **modelVersionLabel** (common) | Optional choice of which version of the model to use. Use the version associated with the given label. |  | String |
-| **signatureName** (common) | A named signature to evaluate. If unspecified, the default signature will be used. |  | String |
-| **target** (common) | The target URI of the client. See: [https://grpc.github.io/grpc-java/javadoc/io/grpc/Grpc.html#newChannelBuilder%28java.lang.String,io.grpc.ChannelCredentials%29](https://grpc.github.io/grpc-java/javadoc/io/grpc/Grpc.html#newChannelBuilder%28java.lang.String,io.grpc.ChannelCredentials%29). | localhost:8500 | String |
+| **configuration** (producer) | The configuration that the endpoints start from. Each endpoint gets a copy of it, and the options of the endpoint replace its values. |  | TensorFlowServingConfiguration |
+| **modelName** (common) | The name of the model (servable) to call. The CamelTensorFlowServingModelName header replaces this option, and the model\_spec of a request in the body replaces both. The option or the header must be set, even when the request in the body names the model. |  | String |
+| **modelVersion** (common) | The version number of the model to use. If no version and no version label is set, the server uses the best available version, typically the latest. The CamelTensorFlowServingModelVersion header replaces this option, and a version label, if one is set, is used instead of it. |  | Long |
+| **modelVersionLabel** (common) | The label of the model version to use, as assigned by version\_labels in the model server configuration, for example stable or canary. The CamelTensorFlowServingModelVersionLabel header replaces this option. A version label is used instead of a version number. |  | String |
+| **signatureName** (common) | The name of the signature (SignatureDef) of the model to evaluate, for classify, regress and predict. If not set, the server uses the default signature, serving\_default. The CamelTensorFlowServingSignatureName header replaces this option. |  | String |
+| **target** (common) | The target of the gRPC channel to the model server, as host:port or as a gRPC target URI such as dns:///host:8500. The default is the gRPC port of TensorFlow Serving on the local host. The channel is created once, when the endpoint is initialized. | localhost:8500 | String |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **credentials** (security) | The credentials of the client. |  | ChannelCredentials |
+| **credentials** (security) | The io.grpc.ChannelCredentials of the gRPC channel, for example a TlsChannelCredentials for TLS, given as a bean reference. If not set, InsecureChannelCredentials is used, and the calls are sent in plaintext. |  | ChannelCredentials |
 
 ## Endpoint Options
 
@@ -99,7 +99,7 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **api** (producer) | 
-**Required** The TensorFlow Serving API.
+**Required** The TensorFlow Serving API that the producer calls: model-status (GetModelStatus of the ModelService), or model-metadata (GetModelMetadata), classify, regress or predict of the PredictionService.
 
 Enum values:
 
@@ -125,13 +125,13 @@ Enum values:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **modelName** (common) | Required servable name. |  | String |
-| **modelVersion** (common) | Optional choice of which version of the model to use. Use this specific version number. |  | Long |
-| **modelVersionLabel** (common) | Optional choice of which version of the model to use. Use the version associated with the given label. |  | String |
-| **signatureName** (common) | A named signature to evaluate. If unspecified, the default signature will be used. |  | String |
-| **target** (common) | The target URI of the client. See: [https://grpc.github.io/grpc-java/javadoc/io/grpc/Grpc.html#newChannelBuilder%28java.lang.String,io.grpc.ChannelCredentials%29](https://grpc.github.io/grpc-java/javadoc/io/grpc/Grpc.html#newChannelBuilder%28java.lang.String,io.grpc.ChannelCredentials%29). | localhost:8500 | String |
+| **modelName** (common) | The name of the model (servable) to call. The CamelTensorFlowServingModelName header replaces this option, and the model\_spec of a request in the body replaces both. The option or the header must be set, even when the request in the body names the model. |  | String |
+| **modelVersion** (common) | The version number of the model to use. If no version and no version label is set, the server uses the best available version, typically the latest. The CamelTensorFlowServingModelVersion header replaces this option, and a version label, if one is set, is used instead of it. |  | Long |
+| **modelVersionLabel** (common) | The label of the model version to use, as assigned by version\_labels in the model server configuration, for example stable or canary. The CamelTensorFlowServingModelVersionLabel header replaces this option. A version label is used instead of a version number. |  | String |
+| **signatureName** (common) | The name of the signature (SignatureDef) of the model to evaluate, for classify, regress and predict. If not set, the server uses the default signature, serving\_default. The CamelTensorFlowServingSignatureName header replaces this option. |  | String |
+| **target** (common) | The target of the gRPC channel to the model server, as host:port or as a gRPC target URI such as dns:///host:8500. The default is the gRPC port of TensorFlow Serving on the local host. The channel is created once, when the endpoint is initialized. | localhost:8500 | String |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **credentials** (security) | The credentials of the client. |  | ChannelCredentials |
+| **credentials** (security) | The io.grpc.ChannelCredentials of the gRPC channel, for example a TlsChannelCredentials for TLS, given as a bean reference. If not set, InsecureChannelCredentials is used, and the calls are sent in plaintext. |  | ChannelCredentials |
 
 ## Message Headers
 
@@ -140,12 +140,12 @@ The TensorFlow Serving component supports the following message header(s), which
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelTensorFlowServingTarget** (producer) Constant: [`TARGET`](https://javadoc.io/doc/org.apache.camel/camel-tensorflow-serving/latest/org/apache/camel/component/tensorflow/serving/TensorFlowServingConstants.html#TARGET) | **Deprecated** The target of the client. See: [https://grpc.github.io/grpc-java/javadoc/io/grpc/Grpc.html#newChannelBuilder%28java.lang.String,io.grpc.ChannelCredentials%29](https://grpc.github.io/grpc-java/javadoc/io/grpc/Grpc.html#newChannelBuilder%28java.lang.String,io.grpc.ChannelCredentials%29). Deprecation note: Never read by the component. The gRPC channel is built once when the endpoint is initialised, so it cannot be redirected per exchange. Use the target endpoint option. |  | String |
-| **CamelTensorFlowServingCredentials** (producer) Constant: [`CREDENTIALS`](https://javadoc.io/doc/org.apache.camel/camel-tensorflow-serving/latest/org/apache/camel/component/tensorflow/serving/TensorFlowServingConstants.html#CREDENTIALS) | **Deprecated** The credentials of the client. Deprecation note: Never read by the component. The gRPC channel is built once when the endpoint is initialised, so it cannot be re-authenticated per exchange. Use the credentials endpoint option. |  | ChannelCredentials |
-| **CamelTensorFlowServingModelName** (producer) Constant: [`MODEL_NAME`](https://javadoc.io/doc/org.apache.camel/camel-tensorflow-serving/latest/org/apache/camel/component/tensorflow/serving/TensorFlowServingConstants.html#MODEL_NAME) | Required servable name. |  | String |
-| **CamelTensorFlowServingModelVersion** (producer) Constant: [`MODEL_VERSION`](https://javadoc.io/doc/org.apache.camel/camel-tensorflow-serving/latest/org/apache/camel/component/tensorflow/serving/TensorFlowServingConstants.html#MODEL_VERSION) | Optional choice of which version of the model to use. Use this specific version number. |  | long |
-| **CamelTensorFlowServingModelVersionLabel** (producer) Constant: [`MODEL_VERSION_LABEL`](https://javadoc.io/doc/org.apache.camel/camel-tensorflow-serving/latest/org/apache/camel/component/tensorflow/serving/TensorFlowServingConstants.html#MODEL_VERSION_LABEL) | Optional choice of which version of the model to use. Use the version associated with the given label. |  | String |
-| **CamelTensorFlowServingSignatureName** (producer) Constant: [`SIGNATURE_NAME`](https://javadoc.io/doc/org.apache.camel/camel-tensorflow-serving/latest/org/apache/camel/component/tensorflow/serving/TensorFlowServingConstants.html#SIGNATURE_NAME) | A named signature to evaluate. If unspecified, the default signature will be used. |  | String |
+| **CamelTensorFlowServingTarget** (producer) Constant: [`TARGET`](https://javadoc.io/doc/org.apache.camel/camel-tensorflow-serving/latest/org/apache/camel/component/tensorflow/serving/TensorFlowServingConstants.html#TARGET) | **Deprecated** The gRPC target of the model server. The component does not read this header. Deprecation note: Never read by the component. The gRPC channel is built once when the endpoint is initialised, so it cannot be redirected per exchange. Use the target endpoint option. |  | String |
+| **CamelTensorFlowServingCredentials** (producer) Constant: [`CREDENTIALS`](https://javadoc.io/doc/org.apache.camel/camel-tensorflow-serving/latest/org/apache/camel/component/tensorflow/serving/TensorFlowServingConstants.html#CREDENTIALS) | **Deprecated** The credentials of the gRPC channel. The component does not read this header. Deprecation note: Never read by the component. The gRPC channel is built once when the endpoint is initialised, so it cannot be re-authenticated per exchange. Use the credentials endpoint option. |  | ChannelCredentials |
+| **CamelTensorFlowServingModelName** (producer) Constant: [`MODEL_NAME`](https://javadoc.io/doc/org.apache.camel/camel-tensorflow-serving/latest/org/apache/camel/component/tensorflow/serving/TensorFlowServingConstants.html#MODEL_NAME) | The name of the model (servable) to call. It replaces the modelName option, and the model\_spec of a request in the body replaces it. |  | String |
+| **CamelTensorFlowServingModelVersion** (producer) Constant: [`MODEL_VERSION`](https://javadoc.io/doc/org.apache.camel/camel-tensorflow-serving/latest/org/apache/camel/component/tensorflow/serving/TensorFlowServingConstants.html#MODEL_VERSION) | The version number of the model to use. It replaces the modelVersion option. A version label, if one is set, is used instead of it. |  | long |
+| **CamelTensorFlowServingModelVersionLabel** (producer) Constant: [`MODEL_VERSION_LABEL`](https://javadoc.io/doc/org.apache.camel/camel-tensorflow-serving/latest/org/apache/camel/component/tensorflow/serving/TensorFlowServingConstants.html#MODEL_VERSION_LABEL) | The label of the model version to use, for example stable or canary. It replaces the modelVersionLabel option. |  | String |
+| **CamelTensorFlowServingSignatureName** (producer) Constant: [`SIGNATURE_NAME`](https://javadoc.io/doc/org.apache.camel/camel-tensorflow-serving/latest/org/apache/camel/component/tensorflow/serving/TensorFlowServingConstants.html#SIGNATURE_NAME) | The name of the signature (SignatureDef) of the model to evaluate. It replaces the signatureName option. |  | String |
 
 ## Message Body
 

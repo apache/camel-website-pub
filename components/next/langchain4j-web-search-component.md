@@ -75,35 +75,14 @@ The LangChain4j Web Search component supports the following options which are li
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
+| **additionalParams** (producer) | More parameters for the search engine, as a Map of names to values, such as the parameters of the search API that no option covers. Which names are used depends on the engine, and the Tavily engine ignores them. |  | Map |
+| **configuration** (producer) | The configuration that each endpoint starts from. Options set on the endpoint override it. |  | LangChain4jWebSearchConfiguration |
+| **geoLocation** (producer) | The geographic location of the search results, such as a country code, in the format that the search engine expects. The Tavily engine ignores it. |  | String |
+| **language** (producer) | The language of the search results, in the format that the search engine expects. The Tavily engine ignores it. |  | String |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-
-## Endpoint Options
-
-The LangChain4j Web Search endpoint is configured using URI syntax:
-
-langchain4j-web-search:searchId
-
-With the following _path_ and _query_ parameters:
-
-### Path Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **searchId** (producer) | **Required** The id. |  | String |
-
-### Query Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **additionalParams** (producer) | The additionalParams is the additional parameters for the search request are a map of key-value pairs that represent additional parameters for the search request. |  | Map |
-| **geoLocation** (producer) | The geoLocation is the desired geolocation for search results. Each search engine may have a different set of supported geolocations. |  | String |
-| **language** (producer) | The language is the desired language for search results. The expected values may vary depending on the search engine. |  | String |
-| **maxResults** (producer) | **Required** The maxResults is the expected number of results to be found if the search request were made. Each search engine may have a different limit for the maximum number of results that can be returned. | 1 | Integer |
+| **maxResults** (producer) | The number of results that the producer asks the search engine for. With 1 the body is a single result, otherwise a List. An engine can return fewer results and can have its own maximum. | 1 | Integer |
 | **resultType** (producer) | 
-**Required** The resultType is the result type of the request. Valid values are LANGCHAIN4J\_WEB\_SEARCH\_ORGANIC\_RESULT, CONTENT, or SNIPPET. CONTENT is the default value; it will return a list of String . You can also specify to return either the Langchain4j Web Search Organic Result object (using LANGCHAIN4J\_WEB\_SEARCH\_ORGANIC\_RESULT) or snippet (using SNIPPET) for each result. With CONTENT, a result without content returns its snippet, as some engines give no content. If maxResults is equal to 1, the response will be a single object instead of a list.
+What the producer returns for each result: CONTENT its content as a String, or its snippet when the result has no content (as some engines give none), SNIPPET its snippet, or LANGCHAIN4J\_WEB\_SEARCH\_ORGANIC\_RESULT the dev.langchain4j.web.search.WebSearchOrganicResult. The body is a single value when the request asks for one result, otherwise a List, and null when there is no result.
 
 Enum values:
 
@@ -119,12 +98,60 @@ Enum values:
 
 
  | CONTENT | LangChain4jWebSearchResultType |
-| **safeSearch** (producer) | The safeSearch is the safe search flag, indicating whether to enable or disable safe search. |  | Boolean |
-| **startIndex** (producer) | The startIndex is the start index for search results, which may vary depending on the search engine. |  | Integer |
-| **startPage** (producer) | The startPage is the start page number for search results. |  | Integer |
-| **webSearchEngine** (producer) | **Autowired** **Required** The WebSearchEngine engine to use. This is mandatory. Use one of the implementations from Langchain4j web search engines. |  | WebSearchEngine |
+| **safeSearch** (producer) | Whether the search engine filters explicit content out of the results. If not set, LangChain4j uses true. The Tavily engine ignores it. |  | Boolean |
+| **startIndex** (producer) | The index of the first search result to return, in the numbering that the search engine uses. The Tavily engine ignores it. |  | Integer |
+| **startPage** (producer) | The page number of the search results to return. If not set, LangChain4j uses 1. The Tavily engine ignores it. |  | Integer |
+| **webSearchEngine** (producer) | **Autowired** The dev.langchain4j.web.search.WebSearchEngine that runs the search, for example a TavilyWebSearchEngine or a GoogleCustomWebSearchEngine of the LangChain4j web search engine modules. It can be set on the endpoint or on the component. If neither sets it, the single instance in the registry is used, and the producer fails to start when there is none. |  | WebSearchEngine |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **webSearchRequest** (advanced) | A dev.langchain4j.web.search.WebSearchRequest that the producer sends as it is. When set, the producer does not read the message body and does not use the other search options, and only a maxResults of 1 in this request gives a single result instead of a List. |  | WebSearchRequest |
+
+## Endpoint Options
+
+The LangChain4j Web Search endpoint is configured using URI syntax:
+
+langchain4j-web-search:searchId
+
+With the following _path_ and _query_ parameters:
+
+### Path Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **searchId** (producer) | **Required** A name that identifies the endpoint. The producer does not use it. |  | String |
+
+### Query Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **additionalParams** (producer) | More parameters for the search engine, as a Map of names to values, such as the parameters of the search API that no option covers. Which names are used depends on the engine, and the Tavily engine ignores them. |  | Map |
+| **geoLocation** (producer) | The geographic location of the search results, such as a country code, in the format that the search engine expects. The Tavily engine ignores it. |  | String |
+| **language** (producer) | The language of the search results, in the format that the search engine expects. The Tavily engine ignores it. |  | String |
+| **maxResults** (producer) | The number of results that the producer asks the search engine for. With 1 the body is a single result, otherwise a List. An engine can return fewer results and can have its own maximum. | 1 | Integer |
+| **resultType** (producer) | 
+What the producer returns for each result: CONTENT its content as a String, or its snippet when the result has no content (as some engines give none), SNIPPET its snippet, or LANGCHAIN4J\_WEB\_SEARCH\_ORGANIC\_RESULT the dev.langchain4j.web.search.WebSearchOrganicResult. The body is a single value when the request asks for one result, otherwise a List, and null when there is no result.
+
+Enum values:
+
+-   LANGCHAIN4J\_WEB\_SEARCH\_ORGANIC\_RESULT
+    
+-   CONTENT
+    
+-   SNIPPET
+    
+
+
+
+
+
+ | CONTENT | LangChain4jWebSearchResultType |
+| **safeSearch** (producer) | Whether the search engine filters explicit content out of the results. If not set, LangChain4j uses true. The Tavily engine ignores it. |  | Boolean |
+| **startIndex** (producer) | The index of the first search result to return, in the numbering that the search engine uses. The Tavily engine ignores it. |  | Integer |
+| **startPage** (producer) | The page number of the search results to return. If not set, LangChain4j uses 1. The Tavily engine ignores it. |  | Integer |
+| **webSearchEngine** (producer) | **Autowired** The dev.langchain4j.web.search.WebSearchEngine that runs the search, for example a TavilyWebSearchEngine or a GoogleCustomWebSearchEngine of the LangChain4j web search engine modules. It can be set on the endpoint or on the component. If neither sets it, the single instance in the registry is used, and the producer fails to start when there is none. |  | WebSearchEngine |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **webSearchRequest** (advanced) | The webSearchRequest is the custom WebSearchRequest - advanced. When set, the message body and the other search options are not used. |  | WebSearchRequest |
+| **webSearchRequest** (advanced) | A dev.langchain4j.web.search.WebSearchRequest that the producer sends as it is. When set, the producer does not read the message body and does not use the other search options, and only a maxResults of 1 in this request gives a single result instead of a List. |  | WebSearchRequest |
 
 ## Message Body
 

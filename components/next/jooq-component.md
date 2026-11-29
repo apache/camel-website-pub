@@ -58,13 +58,13 @@ The JOOQ component supports the following options which are listed below.
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **configuration** (common) | Component configuration (database connection, database entity type, etc.). |  | JooqConfiguration |
-| **databaseConfiguration** (common) | To use a specific database configuration. |  | Configuration |
+| **configuration** (common) | The shared configuration of the endpoints. Each endpoint starts from a copy of it, and the options in the endpoint URI override the copied values. |  | JooqConfiguration |
+| **databaseConfiguration** (common) | The org.jooq.Configuration that the consumer and the producer use to run their queries. It holds the connection to the database (a connection provider or a data source) and the SQL dialect. |  | Configuration |
 | **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **consumeDelete** (consumer) | Delete entity after it is consumed. | true | boolean |
+| **consumeDelete** (consumer) | Whether the consumer deletes a row from the table after its exchange is processed successfully. A row whose exchange failed or was marked rollback only is not deleted and is consumed again in the next poll. If false, every poll consumes all the rows of the table again. | true | boolean |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **operation** (producer) | 
-Type of operation to execute on query.
+The operation that the producer performs. NONE stores the record of the entityType in the message body (an insert or an update), EXECUTE runs a query, and FETCH runs a select query and sets its org.jooq.Result as the message body.
 
 Enum values:
 
@@ -80,7 +80,7 @@ Enum values:
 
 
  | NONE | JooqOperation |
-| **query** (producer) | To execute plain SQL query. |  | String |
+| **query** (producer) | A plain SQL statement that the producer runs for the EXECUTE and FETCH operations. When set, the message body is not read. The NONE operation does not use it. |  | String |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
 | **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
 | **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
@@ -98,15 +98,15 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **entityType** (common) | JOOQ entity class. |  | Class |
+| **entityType** (common) | The fully qualified name of the jOOQ generated record class (an org.jooq.UpdatableRecord) of the table. The consumer reads the rows of its table, and the producer stores records of this class for the NONE operation. The operation can follow after a slash, for example jooq:com.foo.BookRecord/fetch. |  | Class |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **databaseConfiguration** (common) | To use a specific database configuration. |  | Configuration |
-| **consumeDelete** (consumer) | Delete entity after it is consumed. | true | boolean |
+| **databaseConfiguration** (common) | The org.jooq.Configuration that the consumer and the producer use to run their queries. It holds the connection to the database (a connection provider or a data source) and the SQL dialect. |  | Configuration |
+| **consumeDelete** (consumer) | Whether the consumer deletes a row from the table after its exchange is processed successfully. A row whose exchange failed or was marked rollback only is not deleted and is consumed again in the next poll. If false, every poll consumes all the rows of the table again. | true | boolean |
 | **sendEmptyMessageWhenIdle** (consumer) | If the polling consumer did not poll any files, you can enable this option to send an empty message (no body) instead. | false | boolean |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
@@ -128,7 +128,7 @@ Enum values:
 | **pollStrategy** (consumer (advanced)) | A pluggable org.apache.camel.PollingConsumerPollingStrategy allowing you to provide your custom implementation to control error handling usually occurred during the poll operation before an Exchange have been created and being routed in Camel. |  | PollingConsumerPollStrategy |
 | **operation** (producer) | 
 
-Type of operation to execute on query.
+The operation that the producer performs. NONE stores the record of the entityType in the message body (an insert or an update), EXECUTE runs a query, and FETCH runs a select query and sets its org.jooq.Result as the message body.
 
 Enum values:
 
@@ -144,7 +144,7 @@ Enum values:
 
 
  | NONE | JooqOperation |
-| **query** (producer) | To execute plain SQL query. |  | String |
+| **query** (producer) | A plain SQL statement that the producer runs for the EXECUTE and FETCH operations. When set, the message body is not read. The NONE operation does not use it. |  | String |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **backoffErrorThreshold** (scheduler) | The number of subsequent error polls (failed due some error) that should happen before the backoffMultipler should kick-in. |  | int |
 | **backoffIdleThreshold** (scheduler) | The number of subsequent idle polls that should happen before the backoffMultipler should kick-in. |  | int |

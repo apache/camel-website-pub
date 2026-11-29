@@ -78,8 +78,8 @@ The Spring Batch component supports the following options which are listed below
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **jobLauncher** (producer) | **Autowired** Explicitly specifies a JobLauncher to be used. |  | JobLauncher |
-| **jobRegistry** (producer) | **Autowired** Explicitly specifies a JobRegistry to be used. |  | JobRegistry |
+| **jobLauncher** (producer) | **Autowired** The JobLauncher that runs the jobs of all endpoints, unless an endpoint sets its own. When not set, the component uses the single JobLauncher of the registry, or else the bean named jobLauncher. |  | JobLauncher |
+| **jobRegistry** (producer) | **Autowired** The JobRegistry in which the endpoints look up the job by its name, unless an endpoint sets its own. A job that is not in it, or every job when no JobRegistry is set, is looked up in the Camel registry as a Job bean. |  | JobRegistry |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
 
@@ -96,16 +96,16 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **jobName** (producer) | **Required** The name of the Spring Batch job located in the registry. |  | String |
+| **jobName** (producer) | **Required** The name of the Spring Batch job to launch. When the endpoint starts, the job is looked up in the jobRegistry, when one is set, and else in the Camel registry as a Job bean; the endpoint fails to start when the job is not found. Not used when jobFromHeader is true. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **jobFromHeader** (producer) | Explicitly defines if the jobName should be taken from the headers instead of the URI. | false | boolean |
-| **jobLauncher** (producer) | Explicitly specifies a JobLauncher to be used. |  | JobLauncher |
-| **jobRegistry** (producer) | Explicitly specifies a JobRegistry to be used. |  | JobRegistry |
+| **jobFromHeader** (producer) | Whether the producer takes the name of the job to launch from the CamelSpringBatchJobName header of each message instead of the jobName path, and looks the job up for every message. The exchange fails when the header is missing. When false, that header is ignored. | false | boolean |
+| **jobLauncher** (producer) | The JobLauncher that runs the job, instead of the jobLauncher of the component. When neither is set, the endpoint uses the single JobLauncher of the registry and fails to start when there is none or more than one. |  | JobLauncher |
+| **jobRegistry** (producer) | The JobRegistry in which the job is looked up by its name, instead of the jobRegistry of the component. A job that is not in it is looked up in the Camel registry as a Job bean. |  | JobRegistry |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 
 ## Message Headers
@@ -115,7 +115,7 @@ The Spring Batch component supports the following message header(s), which is/ar
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelSpringBatchJobName** (producer) Constant: [`JOB_NAME`](https://javadoc.io/doc/org.apache.camel/camel-spring-batch/latest/org/apache/camel/component/spring/batch/SpringBatchConstants.html#JOB_NAME) | The name of the Batch Job to use. Only used when the endpoint has jobFromHeader=true. |  | String |
+| **CamelSpringBatchJobName** (producer) Constant: [`JOB_NAME`](https://javadoc.io/doc/org.apache.camel/camel-spring-batch/latest/org/apache/camel/component/spring/batch/SpringBatchConstants.html#JOB_NAME) | The name of the Spring Batch job to launch for this message, looked up like the jobName path. Only read when the endpoint has jobFromHeader=true. Like every other header, it is also passed to the job as a job parameter. |  | String |
 
 ## Message Body
 

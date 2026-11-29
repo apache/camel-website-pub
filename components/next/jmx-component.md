@@ -79,7 +79,7 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **serverURL** (consumer) | Server url comes from the remaining endpoint. Use platform to connect to local JVM. |  | String |
+| **serverURL** (consumer) | The MBean server to connect to: platform for the platform MBean server of the JVM that runs Camel, or the JMX service URL of a remote MBean server, for example service:jmx:rmi:///jndi/rmi://localhost:1099/jmxrmi. The monitorType option works only with platform. |  | String |
 
 ### Query Parameters
 
@@ -87,7 +87,7 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **format** (consumer) | 
-Format for the message body. Either xml or raw. If xml, the notification is serialized to xml. If raw, then the raw java object is set as the body.
+The format of the message body: xml for the notification as XML text, as defined by the notifications.xsd schema of camel-jmx, or raw for the javax.management.Notification object.
 
 Enum values:
 
@@ -101,10 +101,10 @@ Enum values:
 
 
  | xml | String |
-| **granularityPeriod** (consumer) | The frequency to poll the bean to check the monitor (monitor types only). | 10000 | long |
+| **granularityPeriod** (consumer) | The period at which the monitor reads the value of the observed attribute (the granularity period of the JMX monitor). Only used with monitorType. | 10000 | long |
 | **monitorType** (consumer) | 
 
-The type of monitor to create. One of string, gauge, counter (monitor types only).
+The type of the JMX monitor to create: counter (CounterMonitor), gauge (GaugeMonitor) or string (StringMonitor). If set, the consumer registers a monitor MBean on the platform MBean server that observes the observedAttribute of the MBean, and receives the notifications of the monitor instead of those of the MBean. Only supported when serverURL is platform.
 
 Enum values:
 
@@ -120,9 +120,9 @@ Enum values:
 
 
  |  | String |
-| **objectDomain** (consumer) | **Required** The domain for the mbean you’re connecting to. |  | String |
-| **objectName** (consumer) | The name key for the mbean you’re connecting to. This value is mutually exclusive with the object properties that get passed. |  | String |
-| **observedAttribute** (consumer) | The attribute to observe for the monitor bean or consumer. |  | String |
+| **objectDomain** (consumer) | **Required** The domain of the ObjectName of the MBean to listen to, for example java.lang. With monitorType, the consumer also registers its monitor MBean in this domain. |  | String |
+| **objectName** (consumer) | The value of the name key of the ObjectName of the MBean to listen to: the consumer uses the ObjectName objectDomain:name=objectName. Set either this option or the objectProperties option, not both. |  | String |
+| **observedAttribute** (consumer) | The name of the MBean attribute to observe. With monitorType it is required, and the monitor observes this attribute. Without monitorType and without notificationFilter, the consumer receives only the AttributeChangeNotifications of this attribute, selected further by stringToCompare. |  | String |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
 | **exchangePattern** (consumer (advanced)) | 
@@ -141,26 +141,26 @@ Enum values:
 
 
  |  | ExchangePattern |
-| **executorService** (advanced) | To use a custom shared thread pool for the consumers. By default each consume has their own thread-pool to process and route notifications. |  | ExecutorService |
-| **handback** (advanced) | Value to handback to the listener when a notification is received. This value will be put in the message header with the key JMXConstants#JMX\_HANDBACK. |  | Object |
-| **notificationFilter** (advanced) | Reference to a bean that implements the NotificationFilter. |  | NotificationFilter |
-| **objectProperties** (advanced) | Properties for the object name. These values will be used if the objectName param is not set. This is a multi-value option with prefix: key. |  | Map |
-| **reconnectDelay** (advanced) | The number of seconds to wait before attempting to retry establishment of the initial connection or attempt to reconnect a lost connection. | 10 | int |
-| **reconnectOnConnectionFailure** (advanced) | If true the consumer will attempt to reconnect to the JMX server when any connection failure occurs. The consumer will attempt to re-establish the JMX connection every 'x' seconds until the connection is made-- where 'x' is the configured reconnectionDelay. | false | boolean |
-| **testConnectionOnStartup** (advanced) | If true the consumer will throw an exception if unable to establish the JMX connection upon startup. If false, the consumer will attempt to establish the JMX connection every 'x' seconds until the connection is made — where 'x' is the configured reconnectionDelay. | true | boolean |
-| **initThreshold** (counter) | Initial threshold for the monitor. The value must exceed this before notifications are fired (counter monitor only). |  | int |
-| **modulus** (counter) | The value at which the counter is reset to zero (counter monitor only). |  | int |
-| **offset** (counter) | The amount to increment the threshold after it’s been exceeded (counter monitor only). |  | int |
-| **differenceMode** (gauge) | If true, then the value reported in the notification is the difference from the threshold as opposed to the value itself (counter and gauge monitor only). | false | boolean |
-| **notifyHigh** (gauge) | If true, the gauge will fire a notification when the high threshold is exceeded (gauge monitor only). | false | boolean |
-| **notifyLow** (gauge) | If true, the gauge will fire a notification when the low threshold is exceeded (gauge monitor only). | false | boolean |
-| **thresholdHigh** (gauge) | Value for the gauge’s high threshold (gauge monitor only). |  | Double |
-| **thresholdLow** (gauge) | Value for the gauge’s low threshold (gauge monitor only). |  | Double |
-| **password** (security) | Credentials for making a remote connection. |  | String |
-| **user** (security) | Credentials for making a remote connection. |  | String |
-| **notifyDiffer** (string) | If true, will fire a notification when the string attribute differs from the string to compare (string monitor or consumer). By default the consumer will notify match if observed attribute and string to compare has been configured. | false | boolean |
-| **notifyMatch** (string) | If true, will fire a notification when the string attribute matches the string to compare (string monitor or consumer). By default the consumer will notify match if observed attribute and string to compare has been configured. | false | boolean |
-| **stringToCompare** (string) | Value for attribute to compare (string monitor or consumer). By default the consumer will notify match if observed attribute and string to compare has been configured. |  | String |
+| **executorService** (advanced) | A shared thread pool that routes the notifications of the consumers that use it. If not set, each consumer creates its own single-threaded pool, which routes its notifications one at a time in the order they arrive. |  | ExecutorService |
+| **handback** (advanced) | An object that the MBean server hands back with each notification, which the consumer puts in the jmx.handback header. With monitorType this option is not used, and the header holds the monitor MBean instead. |  | Object |
+| **notificationFilter** (advanced) | A javax.management.NotificationFilter that selects the notifications to receive. It replaces the filter that the consumer builds from observedAttribute and stringToCompare, and with monitorType it selects among the notifications of the monitor. A remote MBean server receives the filter serialized and applies it itself, so its class must be on the class path of that server. |  | NotificationFilter |
+| **objectProperties** (advanced) | The key properties of the ObjectName of the MBean to listen to, for example key.type=Threading for the ObjectName java.lang:type=Threading. Set either this option or the objectName option, not both. This is a multi-value option with prefix: key. |  | Map |
+| **reconnectDelay** (advanced) | The number of seconds to wait before the next attempt to connect to a remote MBean server: at startup when testConnectionOnStartup is false, and after a lost connection when reconnectOnConnectionFailure is true. | 10 | int |
+| **reconnectOnConnectionFailure** (advanced) | Whether the consumer connects again to a remote MBean server when the connection is closed or fails, or notifications are lost. It tries every reconnectDelay seconds until it succeeds. When the JMX connector opens a new connection by itself, the consumer registers its listener again on that connection. | false | boolean |
+| **testConnectionOnStartup** (advanced) | Whether the consumer fails to start when it cannot connect to a remote MBean server. If false, the consumer logs a warning and tries to connect again every reconnectDelay seconds until it succeeds. | true | boolean |
+| **initThreshold** (counter) | The initial threshold of the counter monitor, which sends a notification when the counter reaches or exceeds the threshold. The value is converted to the type of the observed attribute, which must be an integer type. If not set, the threshold is 0. Only used when monitorType is counter. |  | int |
+| **modulus** (counter) | The value at which the observed counter wraps around to zero. The counter monitor sets the threshold back to initThreshold when it exceeds this value, and in difference mode adds it to a negative difference. If not set (0), the counter is taken not to wrap around. Only used when monitorType is counter. |  | int |
+| **offset** (counter) | The value that the counter monitor adds to the threshold each time the counter reaches it, so that it sends a notification each time the counter grows by this value. If not set (0), the threshold does not change. Only used when monitorType is counter. |  | int |
+| **differenceMode** (gauge) | Whether the counter or gauge monitor compares the difference between two successive observations of the attribute with the thresholds, instead of the value of the attribute itself. Only used when monitorType is counter or gauge. | false | boolean |
+| **notifyHigh** (gauge) | Whether the gauge monitor sends a notification when the observed value rises to or above thresholdHigh. After that it sends the next high notification only once the value has fallen to or below thresholdLow. When monitorType is gauge, notifyHigh, notifyLow or both must be true. | false | boolean |
+| **notifyLow** (gauge) | Whether the gauge monitor sends a notification when the observed value falls to or below thresholdLow. After that it sends the next low notification only once the value has risen to or above thresholdHigh. When monitorType is gauge, notifyHigh, notifyLow or both must be true. | false | boolean |
+| **thresholdHigh** (gauge) | The high threshold of the gauge monitor, converted to the type of the observed attribute. It must not be lower than thresholdLow. Required when monitorType is gauge. |  | Double |
+| **thresholdLow** (gauge) | The low threshold of the gauge monitor, converted to the type of the observed attribute. It must not be higher than thresholdHigh. Required when monitorType is gauge. |  | Double |
+| **password** (security) | The password to authenticate with on a remote MBean server. The consumer passes user and password to the JMX connector as its credentials. Not used for the platform MBean server. |  | String |
+| **user** (security) | The user name to authenticate with on a remote MBean server. The consumer passes user and password to the JMX connector as its credentials. Not used for the platform MBean server. |  | String |
+| **notifyDiffer** (string) | Whether to receive a notification when the value of the observed attribute differs from stringToCompare. With monitorType string, the string monitor sends one each time the value starts to differ. Without monitorType, the consumer then receives the attribute changes whose new value differs from stringToCompare, instead of those whose new value matches it. | false | boolean |
+| **notifyMatch** (string) | Whether the string monitor sends a notification each time the value of the observed attribute starts to match stringToCompare. When monitorType is string, notifyMatch, notifyDiffer or both must be true. Without monitorType this option is not used: the consumer receives the matching attribute changes unless notifyDiffer is true. | false | boolean |
+| **stringToCompare** (string) | The text that the value of the observed attribute is compared with. Required when monitorType is string. Without monitorType, the consumer compares it with the new value of each AttributeChangeNotification of the observedAttribute (the text null matches a null value), and receives every change of the attribute when this option is not set. |  | String |
 
 ## Message Headers
 
@@ -169,7 +169,7 @@ The JMX component supports the following message header(s), which is/are listed 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **jmx.handback** (consumer) Constant: [`JMX_HANDBACK`](https://javadoc.io/doc/org.apache.camel/camel-jmx/latest/org/apache/camel/component/jmx/JMXConstants.html#JMX_HANDBACK) | The handback. |  | Object |
+| **jmx.handback** (consumer) Constant: [`JMX_HANDBACK`](https://javadoc.io/doc/org.apache.camel/camel-jmx/latest/org/apache/camel/component/jmx/JMXConstants.html#JMX_HANDBACK) | The handback object that the consumer registered with its notification listener: the value of the handback option, or the monitor MBean when monitorType is set. |  | Object |
 
 ## Message Body
 

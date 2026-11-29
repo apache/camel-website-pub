@@ -51,7 +51,7 @@ The message body at each side of the Parquet File data format: _Marshal input_ a
   
 | Side | Body | Description |
 | --- | --- | --- |
-| **Marshal input** | `list` | A List of Avro GenericRecords, or of objects of the class unmarshalType names. A single record fails, and so does an empty List without unmarshalType. |
+| **Marshal input** | `list`, `iterator` or `pojo` | The records: a List, another Collection, an array, an Iterator or a Stream of Avro GenericRecords, or of objects of the class unmarshalType names, or a single such record. Without unmarshalType, the records must be GenericRecords, and an empty body fails. |
 | **Marshal output** | `stream`, as binary | The Parquet file in the stream cache, or a byte array when stream caching is off. |
 | **Unmarshal input** | `bytes`, `stream` or `file`, as binary | A Parquet file, which is read into memory. |
 | **Unmarshal output** | `list` | 
@@ -99,7 +99,7 @@ With `unmarshalType`, the records are objects of that class. Without it, they ar
 
 ## Marshal
 
-Marshalling is the reverse process of unmarshalling, so when you have a List of `GenericRecord` objects or POJOs and marshal it, you will get the parquet-formatted output stream on your producer endpoint. A single record that is not in a List fails.
+Marshalling is the reverse process of unmarshalling, so when you have a List of `GenericRecord` objects or POJOs and marshal it, you will get the parquet-formatted output stream on your producer endpoint. The body can also be another Collection, an array, an Iterator or a Stream of records, or a single record. Without `unmarshalType`, the records must be `GenericRecord` objects, as the schema of the Parquet file is taken from them, and an empty body fails.
 
 -   Java
     

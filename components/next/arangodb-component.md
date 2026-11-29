@@ -73,14 +73,14 @@ The ArangoDb component supports the following options which are listed below.
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **configuration** (producer) | Component configuration. |  | ArangoDbConfiguration |
-| **documentCollection** (producer) | Collection name, when using ArangoDb as a Document Database. Set the documentCollection name when using the CRUD operation on the document database collections (SAVE\_DOCUMENT , FIND\_DOCUMENT\_BY\_KEY, UPDATE\_DOCUMENT, DELETE\_DOCUMENT). |  | String |
-| **edgeCollection** (producer) | Collection name of vertices, when using ArangoDb as a Graph Database. Set the edgeCollection name to perform CRUD operation on edges using these operations : SAVE\_VERTEX, FIND\_VERTEX\_BY\_KEY, UPDATE\_VERTEX, DELETE\_VERTEX. The graph attribute is mandatory. |  | String |
-| **graph** (producer) | Graph name, when using ArangoDb as a Graph Database. Combine this attribute with one of the two attributes vertexCollection and edgeCollection. |  | String |
-| **host** (producer) | ArangoDB host. If host and port are default, this field is Optional. |  | String |
+| **configuration** (producer) | The shared configuration of the endpoints. Each endpoint starts from a copy of it, and the options of the endpoint URI replace its values. |  | ArangoDbConfiguration |
+| **documentCollection** (producer) | The name of the document collection for the operations SAVE\_DOCUMENT, FIND\_DOCUMENT\_BY\_KEY, UPDATE\_DOCUMENT and DELETE\_DOCUMENT. The producer does not create the collection. |  | String |
+| **edgeCollection** (producer) | The name of the edge collection of the graph for the operations SAVE\_EDGE, FIND\_EDGE\_BY\_KEY, UPDATE\_EDGE and DELETE\_EDGE. The graph option must be set as well. |  | String |
+| **graph** (producer) | The name of the named graph for the vertex and edge operations, such as SAVE\_VERTEX and SAVE\_EDGE. Use it with vertexCollection for the vertex operations, and with edgeCollection for the edge operations. |  | String |
+| **host** (producer) | The host name or IP address of the ArangoDB server. Must be set together with port, unless the arangoDB option sets a client, in which case it is not used. |  | String |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **operation** (producer) | 
-Operations to perform on ArangoDb. For the operation AQL\_QUERY, no need to specify a collection or graph.
+The operation that the producer performs. Required: the producer fails to start without it, and no header replaces it. AQL\_QUERY needs only the database, not a collection or a graph.
 
 Enum values:
 
@@ -116,13 +116,13 @@ Enum values:
 
 
  |  | ArangoDbOperation |
-| **port** (producer) | ArangoDB exposed port. If host and port are default, this field is Optional. |  | int |
-| **vertexCollection** (producer) | Collection name of vertices, when using ArangoDb as a Graph Database. Set the vertexCollection name to perform CRUD operation on vertices using these operations : SAVE\_EDGE, FIND\_EDGE\_BY\_KEY, UPDATE\_EDGE, DELETE\_EDGE. The graph attribute is mandatory. |  | String |
-| **arangoDB** (advanced) | **Autowired** To use an existing ArangDB client. |  | ArangoDB |
+| **port** (producer) | The port of the ArangoDB server, for example 8529, the default port of ArangoDB. Must be set together with host, unless the arangoDB option sets a client, in which case it is not used. |  | int |
+| **vertexCollection** (producer) | The name of the vertex collection of the graph for the operations SAVE\_VERTEX, FIND\_VERTEX\_BY\_KEY, UPDATE\_VERTEX and DELETE\_VERTEX. The graph option must be set as well. |  | String |
+| **arangoDB** (advanced) | **Autowired** To use a custom com.arangodb.ArangoDB client for all the endpoints of the component. When it is set or autowired, the host, port, user, password and vertx options are not used, and the endpoints do not shut the client down. |  | ArangoDB |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **vertx** (advanced) | **Autowired** To use an existing Vertx in the ArangoDB client. |  | Vertx |
-| **password** (security) | ArangoDB password. If user and password are default, this field is Optional. |  | String |
-| **user** (security) | ArangoDB user. If user and password are default, this field is Optional. |  | String |
+| **vertx** (advanced) | **Autowired** To use a custom io.vertx.core.Vertx instance for the HTTP connections of the ArangoDB clients that the endpoints create. If not set, the ArangoDB driver creates its own Vert.x instance. Not used when the arangoDB option sets a client. |  | Vertx |
+| **password** (security) | The password of the user that the ArangoDB client logs in with. Only used when user is set as well. Not used when the arangoDB option sets a client. |  | String |
+| **user** (security) | The name of the user that the ArangoDB client logs in with. Only used when password is set as well. If either is not set, the ArangoDB driver logs in as the user root with no password. Not used when the arangoDB option sets a client. |  | String |
 
 ## Endpoint Options
 
@@ -137,19 +137,19 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **database** (producer) | **Required** database name. |  | String |
+| **database** (producer) | **Required** The name of the ArangoDB database that the producer works on. The producer does not create the database. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **documentCollection** (producer) | Collection name, when using ArangoDb as a Document Database. Set the documentCollection name when using the CRUD operation on the document database collections (SAVE\_DOCUMENT , FIND\_DOCUMENT\_BY\_KEY, UPDATE\_DOCUMENT, DELETE\_DOCUMENT). |  | String |
-| **edgeCollection** (producer) | Collection name of vertices, when using ArangoDb as a Graph Database. Set the edgeCollection name to perform CRUD operation on edges using these operations : SAVE\_VERTEX, FIND\_VERTEX\_BY\_KEY, UPDATE\_VERTEX, DELETE\_VERTEX. The graph attribute is mandatory. |  | String |
-| **graph** (producer) | Graph name, when using ArangoDb as a Graph Database. Combine this attribute with one of the two attributes vertexCollection and edgeCollection. |  | String |
-| **host** (producer) | ArangoDB host. If host and port are default, this field is Optional. |  | String |
+| **documentCollection** (producer) | The name of the document collection for the operations SAVE\_DOCUMENT, FIND\_DOCUMENT\_BY\_KEY, UPDATE\_DOCUMENT and DELETE\_DOCUMENT. The producer does not create the collection. |  | String |
+| **edgeCollection** (producer) | The name of the edge collection of the graph for the operations SAVE\_EDGE, FIND\_EDGE\_BY\_KEY, UPDATE\_EDGE and DELETE\_EDGE. The graph option must be set as well. |  | String |
+| **graph** (producer) | The name of the named graph for the vertex and edge operations, such as SAVE\_VERTEX and SAVE\_EDGE. Use it with vertexCollection for the vertex operations, and with edgeCollection for the edge operations. |  | String |
+| **host** (producer) | The host name or IP address of the ArangoDB server. Must be set together with port, unless the arangoDB option sets a client, in which case it is not used. |  | String |
 | **operation** (producer) | 
-Operations to perform on ArangoDb. For the operation AQL\_QUERY, no need to specify a collection or graph.
+The operation that the producer performs. Required: the producer fails to start without it, and no header replaces it. AQL\_QUERY needs only the database, not a collection or a graph.
 
 Enum values:
 
@@ -185,13 +185,13 @@ Enum values:
 
 
  |  | ArangoDbOperation |
-| **port** (producer) | ArangoDB exposed port. If host and port are default, this field is Optional. |  | int |
-| **vertexCollection** (producer) | Collection name of vertices, when using ArangoDb as a Graph Database. Set the vertexCollection name to perform CRUD operation on vertices using these operations : SAVE\_EDGE, FIND\_EDGE\_BY\_KEY, UPDATE\_EDGE, DELETE\_EDGE. The graph attribute is mandatory. |  | String |
+| **port** (producer) | The port of the ArangoDB server, for example 8529, the default port of ArangoDB. Must be set together with host, unless the arangoDB option sets a client, in which case it is not used. |  | int |
+| **vertexCollection** (producer) | The name of the vertex collection of the graph for the operations SAVE\_VERTEX, FIND\_VERTEX\_BY\_KEY, UPDATE\_VERTEX and DELETE\_VERTEX. The graph option must be set as well. |  | String |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **arangoDB** (advanced) | To use an existing ArangDB client. |  | ArangoDB |
-| **vertx** (advanced) | To use an existing Vertx instance in the ArangoDB client. |  | Vertx |
-| **password** (security) | ArangoDB password. If user and password are default, this field is Optional. |  | String |
-| **user** (security) | ArangoDB user. If user and password are default, this field is Optional. |  | String |
+| **arangoDB** (advanced) | To use a custom com.arangodb.ArangoDB client. When it is set, or set on the component, the host, port, user, password and vertx options are not used, and the endpoint does not shut the client down. |  | ArangoDB |
+| **vertx** (advanced) | To use a custom io.vertx.core.Vertx instance for the HTTP connections of the ArangoDB client that the endpoint creates. If not set, the ArangoDB driver creates its own Vert.x instance. Not used when the arangoDB option sets a client. |  | Vertx |
+| **password** (security) | The password of the user that the ArangoDB client logs in with. Only used when user is set as well. Not used when the arangoDB option sets a client. |  | String |
+| **user** (security) | The name of the user that the ArangoDB client logs in with. Only used when password is set as well. If either is not set, the ArangoDB driver logs in as the user root with no password. Not used when the arangoDB option sets a client. |  | String |
 
 ## Message Headers
 
@@ -200,14 +200,14 @@ The ArangoDb component supports the following message header(s), which is/are li
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelArangoDbMultiUpdate** (producer) Constant: [`MULTI_UPDATE`](https://javadoc.io/doc/org.apache.camel/camel-arangodb/latest/org/apache/camel/component/arangodb/ArangoDbConstants.html#MULTI_UPDATE) | Indicates if there are multiple documents to update. If set to true, the body of the message must be a Collection of documents to update. | false | Boolean |
-| **CamelArangoDbMultiInsert** (producer) Constant: [`MULTI_INSERT`](https://javadoc.io/doc/org.apache.camel/camel-arangodb/latest/org/apache/camel/component/arangodb/ArangoDbConstants.html#MULTI_INSERT) | Indicates if there are multiple documents to insert. If set to true, the body of the message must be a Collection of documents to insert. | false | Boolean |
-| **CamelArangoDbMultiDelete** (producer) Constant: [`MULTI_DELETE`](https://javadoc.io/doc/org.apache.camel/camel-arangodb/latest/org/apache/camel/component/arangodb/ArangoDbConstants.html#MULTI_DELETE) | Indicates if there are multiple documents to delete. If set to true, the body of the message must be a Collection of key of documents to delete. | false | Boolean |
-| **CamelArangoDbKey** (producer) Constant: [`ARANGO_KEY`](https://javadoc.io/doc/org.apache.camel/camel-arangodb/latest/org/apache/camel/component/arangodb/ArangoDbConstants.html#ARANGO_KEY) | The Arango key to use for the operation. |  | String |
-| **CamelArangoDbResultClassType** (producer) Constant: [`RESULT_CLASS_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-arangodb/latest/org/apache/camel/component/arangodb/ArangoDbConstants.html#RESULT_CLASS_TYPE) | The type of the result of the operation. | BaseDocument.class or BaseEdgeDocument.class | Class |
-| **CamelArangoDbAqlQuery** (producer) Constant: [`AQL_QUERY`](https://javadoc.io/doc/org.apache.camel/camel-arangodb/latest/org/apache/camel/component/arangodb/ArangoDbConstants.html#AQL_QUERY) | The AQL query to execute. |  | String |
-| **CamelArangoDbAqlParameters** (producer) Constant: [`AQL_QUERY_BIND_PARAMETERS`](https://javadoc.io/doc/org.apache.camel/camel-arangodb/latest/org/apache/camel/component/arangodb/ArangoDbConstants.html#AQL_QUERY_BIND_PARAMETERS) | The key/value pairs defining the variables to bind the query to. |  | Map |
-| **CamelArangoDbAqlOptions** (advanced) Constant: [`AQL_QUERY_OPTIONS`](https://javadoc.io/doc/org.apache.camel/camel-arangodb/latest/org/apache/camel/component/arangodb/ArangoDbConstants.html#AQL_QUERY_OPTIONS) | The additional options that will be passed to the query API. |  | AqlQueryOptions |
+| **CamelArangoDbMultiUpdate** (producer) Constant: [`MULTI_UPDATE`](https://javadoc.io/doc/org.apache.camel/camel-arangodb/latest/org/apache/camel/component/arangodb/ArangoDbConstants.html#MULTI_UPDATE) | Whether UPDATE\_DOCUMENT updates several documents. If true, the body must be a Collection of documents that each have their \_key, and the CamelArangoDbKey header is not used. | false | Boolean |
+| **CamelArangoDbMultiInsert** (producer) Constant: [`MULTI_INSERT`](https://javadoc.io/doc/org.apache.camel/camel-arangodb/latest/org/apache/camel/component/arangodb/ArangoDbConstants.html#MULTI_INSERT) | Whether SAVE\_DOCUMENT saves several documents. If true, the body must be a Collection of documents. A Collection body is saved as several documents even when this header is not set. | false | Boolean |
+| **CamelArangoDbMultiDelete** (producer) Constant: [`MULTI_DELETE`](https://javadoc.io/doc/org.apache.camel/camel-arangodb/latest/org/apache/camel/component/arangodb/ArangoDbConstants.html#MULTI_DELETE) | Whether DELETE\_DOCUMENT deletes several documents. If true, the body must be a Collection of the keys of the documents. If false, the body is the key of one document. | false | Boolean |
+| **CamelArangoDbKey** (producer) Constant: [`ARANGO_KEY`](https://javadoc.io/doc/org.apache.camel/camel-arangodb/latest/org/apache/camel/component/arangodb/ArangoDbConstants.html#ARANGO_KEY) | The key, as a String, of the document, vertex or edge that UPDATE\_DOCUMENT, UPDATE\_VERTEX and UPDATE\_EDGE update. The find and delete operations take the key from the body instead. |  | String |
+| **CamelArangoDbResultClassType** (producer) Constant: [`RESULT_CLASS_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-arangodb/latest/org/apache/camel/component/arangodb/ArangoDbConstants.html#RESULT_CLASS_TYPE) | The java.lang.Class that FIND\_DOCUMENT\_BY\_KEY, FIND\_VERTEX\_BY\_KEY, FIND\_EDGE\_BY\_KEY and AQL\_QUERY convert each result to. A class name as text is not accepted. If not set, BaseEdgeDocument is used for FIND\_EDGE\_BY\_KEY and BaseDocument for the other operations. | BaseDocument.class or BaseEdgeDocument.class | Class |
+| **CamelArangoDbAqlQuery** (producer) Constant: [`AQL_QUERY`](https://javadoc.io/doc/org.apache.camel/camel-arangodb/latest/org/apache/camel/component/arangodb/ArangoDbConstants.html#AQL_QUERY) | The AQL query that AQL\_QUERY runs. If not set, the body is the query. |  | String |
+| **CamelArangoDbAqlParameters** (producer) Constant: [`AQL_QUERY_BIND_PARAMETERS`](https://javadoc.io/doc/org.apache.camel/camel-arangodb/latest/org/apache/camel/component/arangodb/ArangoDbConstants.html#AQL_QUERY_BIND_PARAMETERS) | The bind parameters of the AQL query of AQL\_QUERY, as a Map from the name of each bind parameter to its value, for example foo for foo in the query. |  | Map |
+| **CamelArangoDbAqlOptions** (advanced) Constant: [`AQL_QUERY_OPTIONS`](https://javadoc.io/doc/org.apache.camel/camel-arangodb/latest/org/apache/camel/component/arangodb/ArangoDbConstants.html#AQL_QUERY_OPTIONS) | The com.arangodb.model.AqlQueryOptions of the AQL query of AQL\_QUERY, such as its batch size. If not set, the query runs with the default options. |  | AqlQueryOptions |
 
 ## Message Body
 

@@ -91,18 +91,18 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **events** (consumer) | **Required** Comma-separated list of event types to subscribe to. Event types correspond to CamelEvent.Type enum values (case-insensitive), for example: RouteStarted, RouteStopped, ExchangeCompleted, ExchangeFailed. Wildcard patterns are supported using a \* suffix, for example: Route\* matches all route events, Exchange\* matches all exchange events, and \* matches all events. |  | String |
+| **events** (consumer) | **Required** A comma-separated list of the event types to consume, as names of the CamelEvent.Type enum, ignoring case, for example RouteStarted,ExchangeFailed. A name that ends with \* matches every type that starts with the text before it: Route\* matches RouteStarted and also RoutesStarted, and \* matches all types. An unknown name fails the creation of the endpoint. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **async** (consumer) | Whether to process events asynchronously using a thread pool. When enabled, the event notifier thread is not blocked while the event exchange is processed. Use asyncPoolSize to control the maximum number of concurrent event processing threads. | false | boolean |
-| **asyncPoolSize** (consumer) | The maximum number of threads in the pool for async event processing. Only used when the async option is enabled. | 10 | int |
+| **async** (consumer) | Whether to put the events in a bounded queue that a pool of threads routes, so the thread that fires an event does not wait for the route. If false, the event is routed on the thread that fires it. | false | boolean |
+| **asyncPoolSize** (consumer) | The number of threads that take the events from the queue and route them. Only used when async is true. | 10 | int |
 | **asyncQueueSize** (consumer) | The capacity of the bounded event queue used when async is enabled. When the queue is full, the backpressure policy determines the behavior. Only used when the async option is enabled. | 1000 | int |
 | **backpressurePolicy** (consumer) | 
-The backpressure policy when the async event queue is full. Supported values: Block (block the event notifier thread until space is available), Drop (silently discard the event), Fail (throw an exception).
+What happens to an event when the async queue is full. Block makes the thread that fires the event wait for space, Drop discards the event with a DEBUG log, and Fail discards the event and passes an IllegalStateException to the exception handler of the consumer, which logs it at WARN by default, or with bridgeErrorHandler=true hands it to the error handler of the route.
 
 Enum values:
 
@@ -118,11 +118,11 @@ Enum values:
 
 
  | Block | BackpressurePolicy |
-| **batchSize** (consumer) | Enables event batching. When set to a value greater than 1, events are collected into a java.util.List and dispatched as a single exchange when the batch is full or the batchTimeout expires. The exchange body will be a list of CamelEvent objects. | 0 | int |
-| **batchTimeout** (consumer) | The maximum time in milliseconds to wait for a batch to fill before dispatching a partial batch. Only used when batchSize is greater than 1. | 1000 | long |
-| **customEventClass** (consumer) | Fully qualified class name of a custom event class to filter on. When set, only events that are instances of the specified class will be accepted. This is useful for subscribing to custom user-defined events. |  | String |
-| **exclude** (consumer) | Comma-separated list of route IDs to exclude. For route events, this excludes by route ID. For exchange events, this excludes by the route ID of the exchange. Events matching any of the specified route IDs will be rejected. This option can be used together with the include option. |  | String |
-| **include** (consumer) | Comma-separated list of route IDs to include. For route events, this matches the route ID. For exchange events, this matches the route ID of the exchange. Only events matching one of the specified route IDs will be accepted. |  | String |
+| **batchSize** (consumer) | The number of events to collect into one exchange, whose body is a java.util.List of the events. A batch is sent when it is full, and every batchTimeout with the events collected so far. With 0 or 1, each event is its own exchange, with the event as the body. | 0 | int |
+| **batchTimeout** (consumer) | The interval in milliseconds at which a timer sends the events collected so far, even if the batch is not full. Only used when batchSize is greater than 1. | 1000 | long |
+| **customEventClass** (consumer) | The fully qualified name of an event class. The consumer drops an event that is not an instance of this class, in addition to the event types of the path. Use it with the Custom event type to consume only your own events of this class. |  | String |
+| **exclude** (consumer) | A comma-separated list of route IDs. The consumer drops a route event of one of these routes, and an exchange event of an exchange that one of these routes created. It applies after the include option, and does not affect events without a route. |  | String |
+| **include** (consumer) | A comma-separated list of route IDs. The consumer drops a route event of another route, and an exchange event of an exchange that another route created. Events without a route, such as CamelContext and service events, are always consumed. |  | String |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
 | **exchangePattern** (consumer (advanced)) | 
@@ -149,8 +149,8 @@ The Event component supports the following message header(s), which is/are liste
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelEventType** (consumer) Constant: [`HEADER_EVENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-event/latest/org/apache/camel/component/camelevent/CamelEventConstants.html#HEADER_EVENT_TYPE) | The event type name (e.g., RouteStarted, ExchangeCompleted). |  | String |
-| **CamelEventTimestamp** (consumer) Constant: [`HEADER_EVENT_TIMESTAMP`](https://javadoc.io/doc/org.apache.camel/camel-event/latest/org/apache/camel/component/camelevent/CamelEventConstants.html#HEADER_EVENT_TIMESTAMP) | The event timestamp in milliseconds since epoch (if available). |  | Long |
+| **CamelEventType** (consumer) Constant: [`HEADER_EVENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-event/latest/org/apache/camel/component/camelevent/CamelEventConstants.html#HEADER_EVENT_TYPE) | The name of the event type, such as RouteStarted or ExchangeCompleted. For a batch, the type of the first event in the List. |  | String |
+| **CamelEventTimestamp** (consumer) Constant: [`HEADER_EVENT_TIMESTAMP`](https://javadoc.io/doc/org.apache.camel/camel-event/latest/org/apache/camel/component/camelevent/CamelEventConstants.html#HEADER_EVENT_TIMESTAMP) | The time of the event in milliseconds since the epoch. Only set when the event factory of the CamelContext records timestamps, for example with camel.main.camelEventsTimestampEnabled=true. |  | Long |
 | **CamelEventRouteId** (consumer) Constant: [`HEADER_EVENT_ROUTE_ID`](https://javadoc.io/doc/org.apache.camel/camel-event/latest/org/apache/camel/component/camelevent/CamelEventConstants.html#HEADER_EVENT_ROUTE_ID) | The route ID. For route events, the route that triggered the event. For exchange events, the route the exchange originated from. |  | String |
 | **CamelEventExchangeId** (consumer) Constant: [`HEADER_EVENT_EXCHANGE_ID`](https://javadoc.io/doc/org.apache.camel/camel-event/latest/org/apache/camel/component/camelevent/CamelEventConstants.html#HEADER_EVENT_EXCHANGE_ID) | The exchange ID (for exchange events). |  | String |
 | **CamelEventEndpointUri** (consumer) Constant: [`HEADER_EVENT_ENDPOINT_URI`](https://javadoc.io/doc/org.apache.camel/camel-event/latest/org/apache/camel/component/camelevent/CamelEventConstants.html#HEADER_EVENT_ENDPOINT_URI) | The endpoint URI. For ExchangeSent/ExchangeSending events, the target endpoint. For other exchange events, the from endpoint of the exchange. |  | String |
@@ -158,7 +158,7 @@ The Event component supports the following message header(s), which is/are liste
 | **CamelEventDuration** (consumer) Constant: [`HEADER_EVENT_DURATION`](https://javadoc.io/doc/org.apache.camel/camel-event/latest/org/apache/camel/component/camelevent/CamelEventConstants.html#HEADER_EVENT_DURATION) | The time taken in milliseconds for ExchangeSent events. |  | Long |
 | **CamelEventStepId** (consumer) Constant: [`HEADER_EVENT_STEP_ID`](https://javadoc.io/doc/org.apache.camel/camel-event/latest/org/apache/camel/component/camelevent/CamelEventConstants.html#HEADER_EVENT_STEP_ID) | The step ID (for step events such as StepStarted, StepCompleted, StepFailed). |  | String |
 | **CamelEventRedeliveryAttempt** (consumer) Constant: [`HEADER_EVENT_REDELIVERY_ATTEMPT`](https://javadoc.io/doc/org.apache.camel/camel-event/latest/org/apache/camel/component/camelevent/CamelEventConstants.html#HEADER_EVENT_REDELIVERY_ATTEMPT) | The redelivery attempt number (for ExchangeRedelivery events). |  | Integer |
-| **CamelEventBatchSize** (consumer) Constant: [`HEADER_EVENT_BATCH_SIZE`](https://javadoc.io/doc/org.apache.camel/camel-event/latest/org/apache/camel/component/camelevent/CamelEventConstants.html#HEADER_EVENT_BATCH_SIZE) | The number of events in a batch (only set when batchSize is configured). |  | Integer |
+| **CamelEventBatchSize** (consumer) Constant: [`HEADER_EVENT_BATCH_SIZE`](https://javadoc.io/doc/org.apache.camel/camel-event/latest/org/apache/camel/component/camelevent/CamelEventConstants.html#HEADER_EVENT_BATCH_SIZE) | The number of events in the List body. Only set on a batch, when batchSize is greater than 1. |  | Integer |
 
 ## Message Body
 
@@ -260,6 +260,8 @@ The following event types are available (corresponding to `org.apache.camel.spi.
     
 -   `ExchangeSent`
     
+
+The deprecated `ExchangeAsyncProcessingStarted` type is only received when it is named in the event types. A wildcard such as `Exchange*` or `*` does not turn it on.
 
 ### Step Events
 
@@ -742,7 +744,7 @@ When async processing is enabled, events are placed into a bounded blocking queu
     
 -   `Drop` — silently discards the event.
     
--   `Fail` — throws an exception.
+-   `Fail` — discards the event and passes an `IllegalStateException` to the exception handler of the consumer. By default it is logged at WARN level; with `bridgeErrorHandler=true` the error handler of the route handles it. Camel ignores an exception that an event notifier throws, so the event that does not fit is never processed and the code that fired it does not fail. The events fired while a full queue is reported, such as the events of the exchange that `bridgeErrorHandler=true` routes to the error handler, are dropped without a report of their own when they do not fit.
     
 
 -   Java
@@ -757,7 +759,7 @@ When async processing is enabled, events are placed into a bounded blocking queu
 from("event:ExchangeCompleted?async=true&asyncQueueSize=100&backpressurePolicy=Drop")
     .log("Exchange completed: ${header.CamelEventExchangeId}");
 
-// Async with Fail policy (fail fast if queue is full)
+// Async with Fail policy (a full queue is reported to the exception handler of the consumer)
 from("event:Exchange*?async=true&asyncQueueSize=500&backpressurePolicy=Fail")
     .log("Exchange event: ${header.CamelEventType}");
 ```

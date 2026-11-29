@@ -73,19 +73,19 @@ The Solr component supports the following options which are listed below.
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **connectionTimeout** (producer) | The time in ms to wait before connection will time out. | 60000 | long |
-| **defaultCollection** (producer) | Solr default collection name. |  | String |
-| **host** (producer) | The solr instance host name. |  | String |
+| **connectionTimeout** (producer) | The time in milliseconds that the clients that Camel creates wait to connect to Solr. The connectionTimeout option of an endpoint replaces it. | 60000 | long |
+| **defaultCollection** (producer) | The name of the collection, for the endpoints that set no collection. |  | String |
+| **host** (producer) | The host name of the Solr server, for the endpoints that set their host to default. If not set, these endpoints use localhost. |  | String |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **port** (producer) | The solr instance port number. |  | int |
-| **requestTimeout** (producer) | The timeout in ms to wait before the socket will time out. | 600000 | long |
+| **port** (producer) | The port of the Solr server, for the endpoints that set no port. If not set, these endpoints use 8983. |  | int |
+| **requestTimeout** (producer) | The time in milliseconds that the clients that Camel creates wait for the response to a request. The requestTimeout option of an endpoint replaces it. | 600000 | long |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **solrClient** (advanced) | **Autowired** To use an existing configured solr client, instead of creating a client per endpoint. This allows customizing the client with specific advanced settings. |  | SolrClient |
-| **enableSSL** (security) | Enable SSL. | false | boolean |
-| **password** (security) | Password for authenticating. |  | String |
-| **sslContextParameters** (security) | To configure security using SSLContextParameters. When configured, this takes precedence over the certificatePath option. |  | SSLContextParameters |
-| **useGlobalSslContextParameters** (security) | Enable usage of global SSL context parameters. | false | boolean |
-| **username** (security) | Basic authenticate user. |  | String |
+| **solrClient** (advanced) | **Autowired** To use a custom org.apache.solr.client.solrj.SolrClient for all the endpoints, instead of a client that Camel creates for each endpoint. The solrClient option of an endpoint replaces it. Camel does not close a client that is set or autowired. |  | SolrClient |
+| **enableSSL** (security) | Whether the clients that Camel creates connect to Solr with HTTPS instead of HTTP. The enableSSL option of an endpoint replaces it. | false | boolean |
+| **password** (security) | The password for HTTP basic authentication with Solr, for all the endpoints. The password option of an endpoint replaces it. |  | String |
+| **sslContextParameters** (security) | The TLS configuration (key store, trust store, protocols, cipher suites, named groups) of the clients that Camel creates, for all the endpoints. It is used when the enableSSL option is enabled. The sslContextParameters option of an endpoint replaces it. |  | SSLContextParameters |
+| **useGlobalSslContextParameters** (security) | Whether the endpoints use the global SSL context parameters of the CamelContext when neither the component nor the endpoint sets the sslContextParameters option. | false | boolean |
+| **username** (security) | The user name for HTTP basic authentication with Solr, for all the endpoints. The username option of an endpoint replaces it. |  | String |
 
 ## Endpoint Options
 
@@ -100,23 +100,23 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **host** (producer) | **Required** The solr instance host name (set to 'default' to use the host name defined on component level). |  | String |
-| **port** (producer) | The solr instance port number. | 8983 | int |
-| **basePath** (producer) | The solr instance base path (usually /solr). | /solr | String |
+| **host** (producer) | **Required** The host name of the Solr server. Set it to default to use the host option of the component, or localhost when that is not set. |  | String |
+| **port** (producer) | The port of the Solr server. If not set, the port option of the component is used, or 8983 when that is not set. | 8983 | int |
+| **basePath** (producer) | The base path of the Solr server. A path that starts with /solr/ sets the collection and the request handler instead: in /solr/products/update, products is the collection and /update the request handler. | /solr | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **async** (producer) | Use async request processing (when supported by the solr client). | true | boolean |
-| **autoCommit** (producer) | If true, each producer insert/delete operation will be automatically performing a commit. | false | boolean |
-| **collection** (producer) | The name of the collection to act against. |  | String |
-| **connectionTimeout** (producer) | The time in ms to wait before connection will time out. |  | Long |
-| **deleteByQuery** (producer) | For the delete instruction, interpret body as query/queries instead of id/ids. | false | boolean |
-| **from** (producer) | Starting index of the response. |  | Integer |
+| **async** (producer) | Whether the producer sends the requests asynchronously. This needs a client that extends HttpSolrClientBase, such as the HttpJdkSolrClient that Camel creates; with another client the producer sends the requests synchronously. | true | boolean |
+| **autoCommit** (producer) | Whether the producer adds the commit=true parameter to each request, so that Solr commits an insert or a delete at once. | false | boolean |
+| **collection** (producer) | The name of the collection that the requests go to. The CamelSolrCollection header replaces this option. If not set, the defaultCollection option of the component is used, or the default collection of the solrClient. |  | String |
+| **connectionTimeout** (producer) | The time in milliseconds that the client that Camel creates waits to connect to Solr. If not set, the connectionTimeout option of the component is used. |  | Long |
+| **deleteByQuery** (producer) | Whether a DELETE takes the body as a query, or a collection of queries, instead of the id of the documents to delete. The CamelSolrDeleteByQuery header replaces this option. | false | boolean |
+| **from** (producer) | The index of the first document that a search returns, which is the start parameter of Solr (0 by default in Solr). The CamelSolrFrom header replaces this option. Not used for a QueryRequest body. |  | Integer |
 | **operation** (producer) | 
-What operation to perform.
+The operation that the producer performs. The CamelSolrOperation header replaces this option, and a body that is a SolrJ request, such as a SolrQuery or an UpdateRequest, replaces both. If none is set, the body and the headers decide, for example a Map body inserts a document.
 
 Enum values:
 
@@ -134,16 +134,16 @@ Enum values:
 
 
  |  | SolrOperation |
-| **requestHandler** (producer) | The path of the update request handler (use for update requests / set solr parameter qt for search requests). |  | String |
-| **requestTimeout** (producer) | The time in ms to wait before the request will time out (former soTimeout). |  | Long |
-| **size** (producer) | Size of the response. |  | Integer |
+| **requestHandler** (producer) | The path of the request handler, for example /update/json. An insert or a delete sends the update request to it (/update when not set), and a search sends it as the qt parameter. The CamelSolrRequestHandler header replaces this option. |  | String |
+| **requestTimeout** (producer) | The time in milliseconds that the client that Camel creates waits for the response to a request. If not set, the requestTimeout option of the component is used. |  | Long |
+| **size** (producer) | The maximum number of documents that a search returns, which is the rows parameter of Solr (10 by default in Solr). The CamelSolrSize header replaces this option. Not used for a QueryRequest body. |  | Integer |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **solrClient** (advanced) | The solr client to connect to solr. When solrClient bean is provided, all connection properties will be used from that solrClient (host, port, username, password, connectionTimeout, requestTimeout, enableSSL, …​). When not explicitly configured, camel uses the HttpJdkSolrClient. |  | SolrClient |
-| **certificatePath** (security) | The certificate that can be used to access the solr host. It can be loaded by default from classpath, but you can prefix with classpath:, file:, or http: to load the resource from different systems. |  | String |
-| **enableSSL** (security) | Enable SSL. | false | boolean |
-| **password** (security) | Password for authenticating. |  | String |
-| **sslContextParameters** (security) | To configure security using SSLContextParameters. When configured, this takes precedence over the certificatePath option. This allows configuring named groups, signature schemes, cipher suites, and protocols for the TLS connection. |  | SSLContextParameters |
-| **username** (security) | Basic authenticate user. |  | String |
+| **solrClient** (advanced) | To use a custom org.apache.solr.client.solrj.SolrClient. When set, the host, port, basePath, username, password, enableSSL, certificatePath, sslContextParameters, connectionTimeout and requestTimeout options do not configure the client. If not set, Camel creates an HttpJdkSolrClient for the endpoint. Camel does not close a client that is set. |  | SolrClient |
+| **certificatePath** (security) | The X.509 certificate of the certificate authority that the client that Camel creates trusts for HTTPS (the enableSSL option must be enabled). It is loaded from the classpath by default, or with the classpath:, file: or https: prefix; an http: URL is refused. Not used when the sslContextParameters option is set. |  | String |
+| **enableSSL** (security) | Whether the client that Camel creates connects to Solr with HTTPS instead of HTTP. It must be enabled to use the certificatePath or sslContextParameters option, otherwise the endpoint fails at startup. | false | boolean |
+| **password** (security) | The password for HTTP basic authentication with Solr, used together with the username option by the client that Camel creates. Not used when the solrClient option is set. |  | String |
+| **sslContextParameters** (security) | The TLS configuration (key store, trust store, protocols, cipher suites, named groups) of the client that Camel creates, which is used when the enableSSL option is enabled. It takes precedence over the certificatePath option. If not set, the global SSL context parameters are used when the useGlobalSslContextParameters option of the component is enabled. |  | SSLContextParameters |
+| **username** (security) | The user name for HTTP basic authentication with Solr, used together with the password option by the client that Camel creates. Not used when the solrClient option is set. |  | String |
 
 ## Message Headers
 
@@ -152,15 +152,15 @@ The Solr component supports the following message header(s), which is/are listed
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelSolrOperation** (producer) Constant: [`PARAM_OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-solr/latest/org/apache/camel/component/solr/SolrConstants.html#PARAM_OPERATION) | The operation to perform. |  | String |
-| **CamelSolrCollection** (producer) Constant: [`PARAM_COLLECTION`](https://javadoc.io/doc/org.apache.camel/camel-solr/latest/org/apache/camel/component/solr/SolrConstants.html#PARAM_COLLECTION) | The collection to execute the request against. |  | String |
-| **CamelSolrRequestHandler** (producer) Constant: [`PARAM_REQUEST_HANDLER`](https://javadoc.io/doc/org.apache.camel/camel-solr/latest/org/apache/camel/component/solr/SolrConstants.html#PARAM_REQUEST_HANDLER) | The request handler to execute the solr request against. |  | String |
-| **CamelSolrQueryString** (producer) Constant: [`PARAM_QUERY_STRING`](https://javadoc.io/doc/org.apache.camel/camel-solr/latest/org/apache/camel/component/solr/SolrConstants.html#PARAM_QUERY_STRING) | The query to execute. |  | String |
-| **CamelSolrSize** (producer) Constant: [`PARAM_SIZE`](https://javadoc.io/doc/org.apache.camel/camel-solr/latest/org/apache/camel/component/solr/SolrConstants.html#PARAM_SIZE) | The size of the response. |  | Integer |
-| **CamelSolrFrom** (producer) Constant: [`PARAM_FROM`](https://javadoc.io/doc/org.apache.camel/camel-solr/latest/org/apache/camel/component/solr/SolrConstants.html#PARAM_FROM) | The starting index of the response. |  | Integer |
-| **CamelSolrParams** (producer) Constant: [`PARAM_SOLR_PARAMS`](https://javadoc.io/doc/org.apache.camel/camel-solr/latest/org/apache/camel/component/solr/SolrConstants.html#PARAM_SOLR_PARAMS) | The solr parameters to use for the request. |  | SolrParams |
-| **CamelSolrDeleteByQuery** (producer) Constant: [`PARAM_DELETE_BY_QUERY`](https://javadoc.io/doc/org.apache.camel/camel-solr/latest/org/apache/camel/component/solr/SolrConstants.html#PARAM_DELETE_BY_QUERY) | For the delete instruction, interpret body as query/queries instead of id/ids. | false | boolean |
-| **Content-Type** (producer) Constant: [`PARAM_CONTENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-solr/latest/org/apache/camel/component/solr/SolrConstants.html#PARAM_CONTENT_TYPE) | The content type is used to identify the type when inserting files. |  | String |
+| **CamelSolrOperation** (producer) Constant: [`PARAM_OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-solr/latest/org/apache/camel/component/solr/SolrConstants.html#PARAM_OPERATION) | The operation to perform: INSERT, DELETE, SEARCH or PING. It replaces the operation option, and a body that is a SolrJ request replaces it. Older values such as DELETE\_BY\_QUERY or COMMIT still work, and log a warning. |  | String |
+| **CamelSolrCollection** (producer) Constant: [`PARAM_COLLECTION`](https://javadoc.io/doc/org.apache.camel/camel-solr/latest/org/apache/camel/component/solr/SolrConstants.html#PARAM_COLLECTION) | The name of the collection that the request goes to. It replaces the collection option. |  | String |
+| **CamelSolrRequestHandler** (producer) Constant: [`PARAM_REQUEST_HANDLER`](https://javadoc.io/doc/org.apache.camel/camel-solr/latest/org/apache/camel/component/solr/SolrConstants.html#PARAM_REQUEST_HANDLER) | The path of the request handler, for example /update/json. It replaces the requestHandler option. |  | String |
+| **CamelSolrQueryString** (producer) Constant: [`PARAM_QUERY_STRING`](https://javadoc.io/doc/org.apache.camel/camel-solr/latest/org/apache/camel/component/solr/SolrConstants.html#PARAM_QUERY_STRING) | The query of a search. It replaces a text body, but not a SolrQuery or QueryRequest body. When no operation is set, a message with this header is a search. |  | String |
+| **CamelSolrSize** (producer) Constant: [`PARAM_SIZE`](https://javadoc.io/doc/org.apache.camel/camel-solr/latest/org/apache/camel/component/solr/SolrConstants.html#PARAM_SIZE) | The maximum number of documents that a search returns, which is the rows parameter of Solr. It replaces the size option. |  | Integer |
+| **CamelSolrFrom** (producer) Constant: [`PARAM_FROM`](https://javadoc.io/doc/org.apache.camel/camel-solr/latest/org/apache/camel/component/solr/SolrConstants.html#PARAM_FROM) | The index of the first document that a search returns, which is the start parameter of Solr. It replaces the from option. |  | Integer |
+| **CamelSolrParams** (producer) Constant: [`PARAM_SOLR_PARAMS`](https://javadoc.io/doc/org.apache.camel/camel-solr/latest/org/apache/camel/component/solr/SolrConstants.html#PARAM_SOLR_PARAMS) | The request parameters to send to Solr with an insert, a delete or a search. The headers with the CamelSolrParam. prefix add to them. |  | SolrParams |
+| **CamelSolrDeleteByQuery** (producer) Constant: [`PARAM_DELETE_BY_QUERY`](https://javadoc.io/doc/org.apache.camel/camel-solr/latest/org/apache/camel/component/solr/SolrConstants.html#PARAM_DELETE_BY_QUERY) | Whether a DELETE takes the body as a query, or a collection of queries, instead of the id of the documents to delete. It replaces the deleteByQuery option. | false | boolean |
+| **Content-Type** (producer) Constant: [`PARAM_CONTENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-solr/latest/org/apache/camel/component/solr/SolrConstants.html#PARAM_CONTENT_TYPE) | The content type of a file or text body to insert, for example application/json. If not set, it is detected from the file or the text. |  | String |
 | **CamelSolrField.** (producer) Constant: [`HEADER_FIELD_PREFIX`](https://javadoc.io/doc/org.apache.camel/camel-solr/latest/org/apache/camel/component/solr/SolrConstants.html#HEADER_FIELD_PREFIX) | The prefix of the headers that carry the fields of the document to insert: the header CamelSolrField.id holds the id field. |  | Object |
 | **CamelSolrParam.** (producer) Constant: [`HEADER_PARAM_PREFIX`](https://javadoc.io/doc/org.apache.camel/camel-solr/latest/org/apache/camel/component/solr/SolrConstants.html#HEADER_PARAM_PREFIX) | The prefix of the headers that carry extra request parameters: the header CamelSolrParam.commit holds the commit parameter. |  | String |
 
@@ -223,6 +223,21 @@ When the message has no body and the headers do not give what the operation need
 A field of a `Map` body or a `CamelSolrField.` header with a null value is left out of the document.
 
 After each operation the message body is the response of Solr as a Map (a `SimpleOrderedMap`) with the `responseHeader`, and for a search the documents under `response` as a `SolrDocumentList`. Convert it to a `QueryResponse` to read it with SolrJ.
+
+### Connecting with HTTPS
+
+The client that Camel creates connects to Solr with plain HTTP unless the `enableSSL` option is enabled. Set `enableSSL=true` to connect with HTTPS, and configure the TLS of the client with the `sslContextParameters` option, or with the `certificatePath` option to trust the X.509 certificate of a certificate authority. Without either, the default trust store of the JVM is used.
+
+When the `certificatePath` or `sslContextParameters` option (of the endpoint or the component) is set, but `enableSSL` is not enabled, the endpoint fails at startup, as the options would not be used. The global SSL context parameters (`useGlobalSslContextParameters=true`) only log a WARN in that case.
+
+The `certificatePath` option loads the certificate from the classpath by default, or with the `classpath:`, `file:` or `https:` prefix. An `http:` URL is refused, as the certificate would be loaded over plain HTTP.
+
+These options do not apply to a client that is set with the `solrClient` option.
+
+```java
+from("direct:search")
+    .to("solr:solr.example.com:8983?enableSSL=true&certificatePath=file:/etc/solr/ca.crt&operation=SEARCH");
+```
 
 ## Example
 

@@ -84,13 +84,13 @@ The CometD component supports the following options which are listed below.
 | **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **extensions** (advanced) | To use a list of custom BayeuxServer.Extension that allows modifying incoming and outgoing requests. |  | List |
-| **securityPolicy** (security) | To use a custom configured SecurityPolicy to control authorization. |  | SecurityPolicy |
-| **sslContextParameters** (security) | To configure security using SSLContextParameters. |  | SSLContextParameters |
-| **sslKeyPassword** (security) | The password for the keystore when using SSL. |  | String |
-| **sslKeystore** (security) | The path to the keystore. |  | String |
-| **sslPassword** (security) | The password when using SSL. |  | String |
-| **useGlobalSslContextParameters** (security) | Enable usage of global SSL context parameters. | false | boolean |
+| **extensions** (advanced) | The list of BayeuxServer.Extension that can modify or drop the incoming and outgoing Bayeux messages. They are added to each CometD server that the component starts. |  | List |
+| **securityPolicy** (security) | The CometD SecurityPolicy that decides whether a client may handshake, create a channel, subscribe to a channel or publish to it. It is set on each CometD server that the component starts. |  | SecurityPolicy |
+| **sslContextParameters** (security) | The SSL configuration of the cometds server, such as the keystore with its certificate. When set, sslKeystore, sslPassword and sslKeyPassword are not used. |  | SSLContextParameters |
+| **sslKeyPassword** (security) | The password of the keystore that sslKeystore points to, for the cometds server. Not used when SSL context parameters are configured. |  | String |
+| **sslKeystore** (security) | The path of the keystore file with the certificate and private key of the cometds server. Not used when SSL context parameters are configured. |  | String |
+| **sslPassword** (security) | The password of the private key in the keystore that sslKeystore points to, for the cometds server. Not used when SSL context parameters are configured. |  | String |
+| **useGlobalSslContextParameters** (security) | Whether the cometds server uses the global SSL context parameters of the CamelContext when sslContextParameters is not set. | false | boolean |
 
 ## Endpoint Options
 
@@ -105,24 +105,24 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **host** (common) | **Required** Hostname. |  | String |
-| **port** (common) | **Required** Host port number. |  | int |
-| **channelName** (common) | **Required** The channelName represents a topic that can be subscribed to by the Camel endpoints. |  | String |
+| **host** (common) | **Required** The host name or IP address that the embedded Jetty server listens on. Use 0.0.0.0 to listen on all network interfaces; localhost accepts only local connections. |  | String |
+| **port** (common) | **Required** The TCP port that the embedded Jetty server listens on. The producers and consumers with the same scheme, host and port share one server. |  | int |
+| **channelName** (common) | **Required** The name of the Bayeux channel, which is the path of the URI, such as /channel/orders. The consumer receives the messages that clients publish to this channel, and the producer publishes to the clients that subscribe to it. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **allowedOrigins** (common) | The origins domain that support to cross, if the crosssOriginFilterOn is true. | \* | String |
+| **allowedOrigins** (common) | The comma-separated list of origins that the cross-origin filter allows, such as [https://app.example.com](https://app.example.com). A \* in an origin matches any characters, \* alone allows every origin, and the filter allows credentials only when every origin is named without a \*. Used only when crossOriginFilterOn is true. | \* | String |
 | **allowedTransports** (common) | A comma-separated list of transport names allowed by the CometD server (e.g. websocket, long-polling, callback-polling). callback-polling is the JSONP transport mechanism. This option applies to the shared CometD server on the host and port; the first endpoint to configure the server sets this value. | websocket,long-polling | String |
-| **baseResource** (common) | The root directory for the web resources or classpath. Use the protocol file: or classpath: depending if you want that the component loads the resource from file system or classpath. Classpath is required for OSGI deployment where the resources are packaged in the jar. |  | String |
-| **crossOriginFilterOn** (common) | If true, the server will support for cross-domain filtering. | false | boolean |
-| **filterPath** (common) | The filterPath will be used by the CrossOriginFilter, if the crosssOriginFilterOn is true. |  | String |
-| **interval** (common) | The client side poll timeout in milliseconds. How long a client will wait between reconnects. |  | int |
-| **jsonCommented** (common) | If true, the server will accept JSON wrapped in a comment and will generate JSON wrapped in a comment. This is a defence against Ajax Hijacking. | true | boolean |
+| **baseResource** (common) | The directory of static web resources that the server serves from the root path, with the prefix file: for the file system or classpath: for the classpath, such as classpath:webapp. Without a value the server serves no static resources. The first endpoint that starts the server of the host and port sets it. |  | String |
+| **crossOriginFilterOn** (common) | Whether the server adds the Jetty CrossOriginFilter, which answers the CORS requests of the origins in allowedOrigins. The filter is mapped to filterPath, so set that option too. The first endpoint that starts the server of the host and port sets it. | false | boolean |
+| **filterPath** (common) | The servlet path pattern that the cross-origin filter is mapped to, such as /cometd/\*. Used only when crossOriginFilterOn is true; without a value the filter applies to no request. |  | String |
+| **interval** (common) | The time in milliseconds that the server tells the clients to wait after a /meta/connect reply before they send the next /meta/connect request; 0 means at once. The first endpoint that starts the server of the host and port sets it. |  | int |
+| **jsonCommented** (common) | Passed to the CometD servlet as the JSONCommented parameter, which CometD 9 does not read, so it has no effect. | true | boolean |
 | **logLevel** (common) | 
-Logging level. 0=none, 1=info, 2=debug.
+Passed to the CometD servlet as the logLevel parameter, which CometD 9 does not read, so it has no effect. Set the level of the org.cometd loggers in the logging configuration instead.
 
 Enum values:
 
@@ -138,10 +138,10 @@ Enum values:
 
 
  | 1 | int |
-| **maxInterval** (common) | The max client side poll timeout in milliseconds. A client will be removed if a connection is not received in this time. | 30000 | int |
-| **multiFrameInterval** (common) | The client side poll timeout, if multiple connections are detected from the same browser. | 1500 | int |
-| **timeout** (common) | The server side poll timeout in milliseconds. This is how long the server will hold a reconnect request before responding. | 240000 | int |
-| **sessionHeadersEnabled** (consumer) | Whether to include the server session headers in the Camel message when creating a Camel Message for incoming requests. | false | boolean |
+| **maxInterval** (common) | The time in milliseconds that the server waits for the next /meta/connect request of a client before it removes the session of that client. The first endpoint that starts the server of the host and port sets it. | 30000 | int |
+| **multiFrameInterval** (common) | Passed to the CometD servlet as the multiFrameInterval parameter, which CometD 9 does not read, so it has no effect. | 1500 | int |
+| **timeout** (common) | The time in milliseconds that the server holds a /meta/connect request (the long poll of a client) while it has no message to deliver, before it replies. The first endpoint that starts the server of the host and port sets it. | 240000 | int |
+| **sessionHeadersEnabled** (consumer) | Whether the consumer adds the attributes of the CometD session of the publishing client as headers, one header per attribute name. Only String, Integer, Long, Double and Boolean values are added; the other attributes are skipped. | false | boolean |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
 | **exchangePattern** (consumer (advanced)) | 
@@ -160,9 +160,9 @@ Enum values:
 
 
  |  | ExchangePattern |
-| **disconnectLocalSession** (producer) | Whether to disconnect local sessions after publishing a message to its channel. Disconnecting local session is needed as they are not swept by default by CometD, and therefore you can run out of memory. | false | boolean |
+| **disconnectLocalSession** (producer) | Whether the producer disconnects the local session of its CometD service after each message it publishes to the channel. CometD does not sweep local sessions, so they stay in the server until they are disconnected. | false | boolean |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **headerFilterStrategy** (advanced) | To use a custom HeaderFilterStrategy to filter headers. |  | HeaderFilterStrategy |
+| **headerFilterStrategy** (advanced) | A custom HeaderFilterStrategy for the headers that are copied between the Camel message and the ext field of the Bayeux message, in both directions. |  | HeaderFilterStrategy |
 
 ## Message Headers
 
@@ -171,8 +171,8 @@ The CometD component supports the following message header(s), which is/are list
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CometdClientId** (common) Constant: [`COMETD_CLIENT_ID_HEADER_NAME`](https://javadoc.io/doc/org.apache.camel/camel-cometd/latest/org/apache/camel/component/cometd/CometdBinding.html#COMETD_CLIENT_ID_HEADER_NAME) | The clientId of the session. |  | String |
-| **subscription** (common) Constant: [`COMETD_SUBSCRIPTION_HEADER_NAME`](https://javadoc.io/doc/org.apache.camel/camel-cometd/latest/org/apache/camel/component/cometd/CometdBinding.html#COMETD_SUBSCRIPTION_HEADER_NAME) | The subscription. |  | String |
+| **CometdClientId** (common) Constant: [`COMETD_CLIENT_ID_HEADER_NAME`](https://javadoc.io/doc/org.apache.camel/camel-cometd/latest/org/apache/camel/component/cometd/CometdBinding.html#COMETD_CLIENT_ID_HEADER_NAME) | The id of the CometD session of the client that published the message, set by the consumer. |  | String |
+| **subscription** (common) Constant: [`COMETD_SUBSCRIPTION_HEADER_NAME`](https://javadoc.io/doc/org.apache.camel/camel-cometd/latest/org/apache/camel/component/cometd/CometdBinding.html#COMETD_SUBSCRIPTION_HEADER_NAME) | The subscription field of the received Bayeux message, set by the consumer when the message has this field. |  | String |
 
 ## Message Body
 

@@ -24,10 +24,15 @@ Start the interview with `/camel-start` (which routes new work to brainstorm) or
 
 -   **Project questions** establish the name, the business purpose, the systems landscape and the integration goals or flow names.
     
--   **Per-flow questions** cover each flow’s intent and data, source, transformations, sink and error handling, with field-mapping, routing and resilience follow-ups only when needed.
+-   **Per-flow questions** cover each flow’s intent and data, source, transformations, interface contracts (asked separately for source and destination), sink and error handling, with field-mapping, routing and resilience follow-ups only when needed.
     
 -   **Cross-cutting questions** cover performance, security, monitoring, remaining constraints and deliberate scope exclusions; a category that does not apply is recorded with a rationale.
     
+
+For interface contracts (OpenAPI, AsyncAPI, WSDL, JSON Schema, XSD or documented message contracts), the agent asks separately about the source and destination. Each can have an existing definition, will have one supplied later, or should be designed together. Supplied contracts are inspected for compatibility constraints before asking the next question; pending contracts are recorded as explicit dependencies without placeholder definitions; new contracts for user-controlled endpoints are proposed in the design specification for approval before implementation.
+
+> **Note**
+> Interface contract discovery is available in development snapshots (channel: 0.4.2-SNAPSHOT) only. Released versions (0.4.1) do not include this feature.
 
 Example exchanges from the interview
 
@@ -38,6 +43,21 @@ You:   Process incoming orders from an HTTP API, validate them, enrich them with
 Agent: Where does the data come from and where does it go?
 You:   Orders arrive as JSON on POST /api/orders. Customer data is in PostgreSQL.
        Validated orders go to the Kafka topic "fulfillment.orders".
+
+Agent: For the source, do you have an interface definition, will you provide one
+       later, should we design it, or is it not applicable?
+You:   The source has an existing OpenAPI spec.
+
+Agent: Please provide the contract artifact.
+You:   \[provides openapi.yaml file with type: OpenAPI 3.0.1\]
+
+Agent: For the destination, do you have an interface definition, will you provide
+       one later, should we design it, or is it not applicable?
+You:   We should design it together — it's our internal event schema.
+
+Agent: I'll propose a JSON Schema definition based on your requirements. This will
+       be included in the design specification for your approval before
+       implementation.
 
 Agent: How should the integration handle errors?
 You:   Invalid orders go to the Kafka topic "orders.invalid" with the validation
@@ -111,7 +131,7 @@ After all tasks, execute performs a cross-cutting review, dispatches the interna
 | Phase | What happens | Outcome |
 | --- | --- | --- |
 | Build or startup smoke | Spring Boot and Quarkus projects compile with `./mvnw` (or the system `mvn` when there is no wrapper); Camel Main projects run a startup smoke test instead | PASS, SKIPPED or FAILED with the reason |
-| Test | Discovers `*.it.yaml` files recursively and runs `camel test run` when the Camel test plugin is available. Tests that declare Testcontainers also need Docker; container-free and mock-only tests run without it | Passed-test count, or an explicit skip or failure |
+| Test | Discovers `*.it.yaml` files recursively and uses a version-matched Camel test plugin or the pinned Citrus JBang runner. Tests that declare Testcontainers also need Docker; container-free and mock-only tests run without it | Passed-test count, or an explicit skip or failure |
 | Report | Summarizes checks, fixes, failures and skipped phases | Verification status in the execution report: PASS, PARTIAL, FAIL or NOT\_RUN |
 
 Build and test failures enter bounded classify, fix and retry loops of up to 15 attempts; the Camel Main startup smoke test allows up to 6. Missing tools skip their dependent checks with a recorded reason. Verification is informational: it does not block `/camel-execute` from finishing, so read the report and resolve failed or skipped checks before deployment. See [Runtime verification](verification.md).

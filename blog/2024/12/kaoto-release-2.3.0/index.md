@@ -1,6 +1,6 @@
 # Kaoto v2.3 release
 
-Published 2024-12-10 by Tomo Igarashi, in Releases, Tooling
+Published 2024-12-10 by Tomo Igarashi, lordrip in Releases, Tooling
 
 Kaoto 2.3 has been released
 

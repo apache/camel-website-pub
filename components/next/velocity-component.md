@@ -76,11 +76,11 @@ The Velocity component supports the following options which are listed below.
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **allowContextMapAll** (producer) | Sets whether the context map should allow access to all details. By default only the message body and headers can be accessed. This option can be enabled for full access to the current Exchange and CamelContext. Doing so impose a potential security risk as this opens access to the full power of CamelContext API. | false | boolean |
-| **allowTemplateFromHeader** (producer) | Whether to allow to use resource template from header or not (default false). Enabling this allows to specify dynamic templates via message header. However this can be seen as a potential security vulnerability if the header is coming from a malicious user, so use this with care. | false | boolean |
+| **allowTemplateFromHeader** (producer) | Whether the producer reads the CamelVelocityResourceUri, CamelVelocityTemplate, CamelVelocityContext and CamelVelocitySupplementalContext headers. If false, the producer ignores all four headers. Enable it only when the route sets these headers, not a message sender. | false | boolean |
 | **contentCache** (producer) | Sets whether to use resource content cache or not. | true | boolean |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **velocityEngine** (advanced) | **Autowired** To use the VelocityEngine otherwise a new engine is created. |  | VelocityEngine |
+| **velocityEngine** (advanced) | **Autowired** To use a custom org.apache.velocity.app.VelocityEngine for all endpoints of the component. If not set, each endpoint creates its own engine, which loads the templates that a template includes with #parse or #include from the file system and the classpath, and applies the loaderCache and propertiesFile options. |  | VelocityEngine |
 
 ## Endpoint Options
 
@@ -103,11 +103,11 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **allowContextMapAll** (producer) | Sets whether the context map should allow access to all details. By default only the message body and headers can be accessed. This option can be enabled for full access to the current Exchange and CamelContext. Doing so impose a potential security risk as this opens access to the full power of CamelContext API. | false | boolean |
-| **allowTemplateFromHeader** (producer) | Whether to allow to use resource template from header or not (default false). Enabling this allows to specify dynamic templates via message header. However this can be seen as a potential security vulnerability if the header is coming from a malicious user, so use this with care. | false | boolean |
+| **allowTemplateFromHeader** (producer) | Whether the producer reads the CamelVelocityResourceUri, CamelVelocityTemplate, CamelVelocityContext and CamelVelocitySupplementalContext headers. If false, the producer ignores all four headers. Enable it only when the route sets these headers, not a message sender. | false | boolean |
 | **contentCache** (producer) | Sets whether to use resource content cache or not. | true | boolean |
-| **encoding** (producer) | Character encoding of the resource content. |  | String |
-| **loaderCache** (producer) | Enables / disables the velocity resource loader cache which is enabled by default. | true | boolean |
-| **propertiesFile** (producer) | The URI of the properties file which is used for VelocityEngine initialization. |  | String |
+| **encoding** (producer) | The name of the character encoding (charset) that the producer uses to read the template of resourceUri, for example UTF-8. If not set, the default charset of the JVM is used. Not used for the template of the CamelVelocityTemplate header, which is already text, nor for the templates that #parse or #include loads. |  | String |
+| **loaderCache** (producer) | Whether the file resource loader of the VelocityEngine caches the templates that a template includes with #parse or #include. It does not apply to the template of resourceUri, which the producer reads itself and contentCache caches. Not used when the velocityEngine option of the component is set, and the propertiesFile can override it. | true | boolean |
+| **propertiesFile** (producer) | The URI of a Java properties file with the configuration of the VelocityEngine that the endpoint creates, for example file:velocity.properties, or a path on the classpath when the URI has no scheme. Its properties replace the defaults that Camel sets, such as the resource loaders and loaderCache. Not used when the velocityEngine option of the component is set. |  | String |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 
 ## Message Headers
@@ -117,10 +117,10 @@ The Velocity component supports the following message header(s), which is/are li
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelVelocityResourceUri** (producer) Constant: [`VELOCITY_RESOURCE_URI`](https://javadoc.io/doc/org.apache.camel/camel-velocity/latest/org/apache/camel/component/velocity/VelocityConstants.html#VELOCITY_RESOURCE_URI) | The name of the velocity template. |  | String |
-| **CamelVelocityTemplate** (producer) Constant: [`VELOCITY_TEMPLATE`](https://javadoc.io/doc/org.apache.camel/camel-velocity/latest/org/apache/camel/component/velocity/VelocityConstants.html#VELOCITY_TEMPLATE) | The content of the velocity template. |  | String |
-| **CamelVelocityContext** (producer) Constant: [`VELOCITY_CONTEXT`](https://javadoc.io/doc/org.apache.camel/camel-velocity/latest/org/apache/camel/component/velocity/VelocityConstants.html#VELOCITY_CONTEXT) | The velocity context to use. |  | Context |
-| **CamelVelocitySupplementalContext** (producer) Constant: [`VELOCITY_SUPPLEMENTAL_CONTEXT`](https://javadoc.io/doc/org.apache.camel/camel-velocity/latest/org/apache/camel/component/velocity/VelocityConstants.html#VELOCITY_SUPPLEMENTAL_CONTEXT) | To add additional information to the used VelocityContext. The value of this header should be a Map with key/values that will added (override any existing key with the same name). This can be used to pre setup some common key/values you want to reuse in your velocity endpoints. |  | Map |
+| **CamelVelocityResourceUri** (producer) Constant: [`VELOCITY_RESOURCE_URI`](https://javadoc.io/doc/org.apache.camel/camel-velocity/latest/org/apache/camel/component/velocity/VelocityConstants.html#VELOCITY_RESOURCE_URI) | The URI of a template that the producer renders in place of the template of resourceUri, in the same form as resourceUri. Only used when allowTemplateFromHeader is true. The producer removes the header and hands the exchange to the velocity endpoint of that URI, with the same options as this endpoint, which renders the text of a CamelVelocityTemplate header instead if one is set. |  | String |
+| **CamelVelocityTemplate** (producer) Constant: [`VELOCITY_TEMPLATE`](https://javadoc.io/doc/org.apache.camel/camel-velocity/latest/org/apache/camel/component/velocity/VelocityConstants.html#VELOCITY_TEMPLATE) | The text of a template that the producer renders in place of the template of resourceUri. Only used when allowTemplateFromHeader is true. The producer removes the header after reading it. |  | String |
+| **CamelVelocityContext** (producer) Constant: [`VELOCITY_CONTEXT`](https://javadoc.io/doc/org.apache.camel/camel-velocity/latest/org/apache/camel/component/velocity/VelocityConstants.html#VELOCITY_CONTEXT) | The org.apache.velocity.context.Context that the template reads its data from, in place of the context that the producer builds from the exchange with the body, the headers and the other entries. Only used when allowTemplateFromHeader is true. The CamelVelocitySupplementalContext header is then ignored. |  | Context |
+| **CamelVelocitySupplementalContext** (producer) Constant: [`VELOCITY_SUPPLEMENTAL_CONTEXT`](https://javadoc.io/doc/org.apache.camel/camel-velocity/latest/org/apache/camel/component/velocity/VelocityConstants.html#VELOCITY_SUPPLEMENTAL_CONTEXT) | A Map of entries that the producer adds to the context that it builds from the exchange, where an entry replaces the one with the same key, such as body or headers. Only used when allowTemplateFromHeader is true, and not when the CamelVelocityContext header is set. |  | Map |
 
 ## Message Body
 
@@ -134,13 +134,13 @@ The message body at each side of the Velocity component: _Consumer_ is the body 
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
 
-Headers set during the Velocity evaluation are returned to the message and added as headers. Then it is possible to return values from Velocity to the Message.
+Headers set during the Velocity evaluation are kept on the message, so a template can return values to the route as headers.
 
-For example, to set the header value of `fruit` in the Velocity template `.tm`:
+For example, to set the header `fruit` in the Velocity template:
 
-$in.setHeader("fruit", "Apple")
+$headers.put("fruit", "Apple")
 
-The `fruit` header is now accessible from the `message.out.headers`.
+The `fruit` header is now set on the message after the velocity endpoint. With `allowContextMapAll=true`, the template can also use `$in.setHeader("fruit", "Apple")`, as the `in` entry is only in the Velocity context with that option.
 
 ## Usage
 
@@ -242,7 +242,9 @@ With a body of `Monday & Tuesday` the template renders `Monday &amp; Tuesday`. T
 
 ### Hot reloading
 
-The Velocity template resource is, by default, hot reloadable for both file and classpath resources (expanded jar). If you set `contentCache=true`, Camel will only load the resource once, and thus hot reloading is not possible. This scenario can be used in production when the resource never changes.
+By default, `contentCache` is `true`: Camel loads the Velocity template resource only once, and changes to the resource are not picked up. This suits production, where the resource never changes.
+
+To hot reload the template, set `contentCache=false`. Camel then loads the resource again for each message, for both file and classpath resources (expanded jar).
 
 ### Dynamic templates
 

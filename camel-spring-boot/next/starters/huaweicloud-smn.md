@@ -1,6 +1,6 @@
 # Huawei Simple Message Notification (SMN)
 
-To broadcast messages and connect cloud services through notifications on Huawei Cloud
+Publish messages to topics of Huawei Cloud Simple Message Notification (SMN).
 
 ## What’s inside
 

@@ -127,7 +127,7 @@ The message body at each side of the Spring AI Embeddings component: _Consumer_ 
   
 | Side | Body | Description |
 | --- | --- | --- |
-| **Producer input** | `text`, `bytes`, `stream`, `file` or `list` | The text to embed: a String, bytes, a stream or a file read as text, or a Spring AI Document as its text; or a java.util.List of them for a batch (a Set or an array of them fails). Another body or List element, such as a Map or a POJO, fails, as do no body and a null element: convert it to text first. |
+| **Producer input** | `text`, `bytes`, `stream`, `file` or `list` | The text to embed: a String, bytes, a stream, a file or another value Camel converts to its text, such as a char\[\], or a Spring AI Document as its text; or a java.util.List of them for a batch (a Set or an array of them fails). A body or List element Camel reads only as its toString(), such as a Map or a POJO, fails, as do no body and a null element: marshal it first. |
 | **Producer output** | `list` | The vector as a float\[\] for one text, and a List of float\[\] for a List of texts, also for a List with one text or none. The Embedding and the input text are in headers, which spring-ai-vector-store reads. |
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
@@ -141,7 +141,9 @@ The component accepts two types of input:
 -   **Batch processing**: A List<String> containing multiple texts to embed at once
     
 
-Bytes, a stream, a `Reader` or a file is read as text, and a Spring AI `Document` is embedded as its text, as a body and as an element of a List. Any other body or List element, such as a `Map`, a POJO or a number, fails the exchange with an `InvalidPayloadException` instead of being embedded as its `toString()`: turn it into text first, with `convertBodyTo(String.class)` or a marshal to JSON, say. No body, or a `null` element in a List, fails the exchange with an `IllegalArgumentException`.
+Bytes, a stream, a `Reader` or a file is read as text, and so is any other value Camel converts to its text, such as a `char[]`, a `ByteBuffer`, a Netty `ByteBuf`, a number or a type with its own type converter to `String`. A `UUID`, a `URI`, a `URL`, a `java.time` value or a `Date` is embedded as its `toString()`, which is its text, and a Spring AI `Document` as its text. This holds for the body and for each element of a List.
+
+Any other body or List element, such as a `Map` or a POJO, fails the exchange with an `InvalidPayloadException` instead of being embedded as its `toString()`, since that is all Camel reads of it. The rule is the text itself: a value fails when the text Camel gives for it is no more than its `toString()`. Marshal such a body first, to JSON, say, or, when its `toString()` is the text to embed, convert it with `convertBodyTo(String.class)`. No body, or a `null` element in a List, fails the exchange with an `IllegalArgumentException`.
 
 The embedding vectors are returned in the message body, with additional metadata available in headers.
 

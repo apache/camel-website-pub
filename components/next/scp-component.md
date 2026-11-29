@@ -76,8 +76,8 @@ The SCP component supports the following options which are listed below.
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **verboseLogging** (producer) | JSCH is verbose logging out of the box. Therefore we turn the logging down to DEBUG logging by default. But setting this option to true turns on the verbose logging again. | false | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **verboseLogging** (advanced) | Whether to log the INFO messages of JSch at INFO level. JSch logs much at INFO level, so by default the component logs these messages at DEBUG level. The component passes the JSch log messages, with the \[JSCH\] prefix, to its own logger. | false | boolean |
 | **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
 | **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
 
@@ -103,7 +103,6 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **chmod** (producer) | Allows you to set chmod on the stored file. For example chmod=664. | 664 | String |
 | **disconnect** (common) | Whether or not to disconnect from remote FTP server right after use. Disconnect will only disconnect the current connection to the FTP server. If you have a consumer which you want to stop, then you need to stop the consumer/route instead. | false | boolean |
 | **checksumFileAlgorithm** (producer) | 
 If provided, then Camel will calculate a checksum from the file that has been written, and store the result in the CamelFileChecksum header.
@@ -142,6 +141,7 @@ Enum values:
 
 
  |  | String |
+| **chmod** (producer) | The permissions of the file that the producer writes, as three octal digits, for example 644. Any other value is replaced by 664. The producer sends it in the scp protocol line of the file, and the remote scp uses it when it creates the file. The directories that the producer creates for a file name with a path get 775. | 664 | String |
 | **fileName** (producer) | Use Expression such as File Language to dynamically set the filename. For consumers, it’s used as a filename filter: only a file with exactly this name is consumed, as the name is not a pattern (use antInclude or include to consume the files that match a pattern). For producers, it’s used to evaluate the filename to write. If an expression is set, it take precedence over the CamelFileName header. (Note: The header itself can also be an Expression). The expression options support both String and Expression types. If the expression is a String type, it is always evaluated using the File Language. If the expression is an Expression type, the specified Expression type is used - this allows you, for instance, to use OGNL expressions. For the consumer, you can use it to filter filenames, so you can for instance consume today’s file using the File Language syntax: mydata-$\\{date:now:yyyyMMdd}.txt. The producers support the CamelOverruleFileName header which takes precedence over any existing CamelFileName header; the CamelOverruleFileName is a header that is used only once, and makes it easier as this avoids to temporary store CamelFileName and have to restore it afterwards. |  | String |
 | **jailStartingDirectory** (common) | Used for jailing (restricting) writing files to the starting directory (and sub) only. This is enabled by default to not allow Camel to write files to outside directories (to be more secured out of the box). You can turn this off to allow writing files to directories outside the starting directory, such as parent or root folders. For consumers that use a localWorkDirectory, this also restricts the downloaded files to stay within the configured localWorkDirectory. | true | boolean |
 | **checksumWriteFile** (producer) | If checksumFileAlgorithm has been configured then this option controls whether to write a checksum file as well or not. The checksum file will always be written in the same folder as the original file. | true | boolean |
@@ -154,16 +154,16 @@ Enum values:
 | **connectTimeout** (advanced) | Sets the connect timeout for waiting for a connection to be established Used by both FTPClient and JSCH. | 10000 | int |
 | **soTimeout** (advanced) | Sets the so timeout FTP and FTPS Is the SocketOptions.SO\_TIMEOUT value in millis. Recommended option is to set this to 300000 so as not have a hanged connection. On SFTP this option is set as timeout on the JSCH Session instance. | 300000 | int |
 | **timeout** (advanced) | Sets the data timeout for waiting for reply Used only by FTPClient. | 30000 | int |
-| **caSignatureAlgorithms** (security) | Set a comma separated list of CA signature algorithms accepted for host certificate verification. If not specified the default list from JSch will be used (matches OpenSSH 8.2+ defaults). |  | String |
-| **certBytes** (security) | Set the OpenSSH certificate as a byte array for certificate-based authentication. |  | byte\[\] |
-| **certFile** (security) | Set the OpenSSH certificate file path for certificate-based authentication. |  | String |
-| **certUri** (security) | Set the OpenSSH certificate (loaded from classpath by default) for certificate-based authentication. |  | String |
-| **knownHostsFile** (security) | Sets the known\_hosts file, so that the jsch endpoint can do host key verification. You can prefix with classpath: to load the file from classpath instead of file system. |  | String |
+| **caSignatureAlgorithms** (security) | A comma-separated list of the signature algorithms that are accepted for the CA signature of an OpenSSH host certificate, for example ssh-ed25519,rsa-sha2-512. The CA keys are the cert-authority entries of the known hosts file. If not set, the JSch default list is used, which does not accept the SHA-1 based ssh-rsa. |  | String |
+| **certBytes** (security) | The OpenSSH user certificate as a byte array, for certificate-based authentication. Only used together with privateKeyFile or privateKeyBytes, and when neither certFile nor certUri is set. |  | byte\[\] |
+| **certFile** (security) | The OpenSSH user certificate file for certificate-based authentication, for example id\_ed25519-cert.pub. A path on the file system, or with the classpath: prefix a resource on the classpath. Only used together with privateKeyFile or privateKeyBytes, the private key of the certificate. Takes precedence over certUri and certBytes. |  | String |
+| **certUri** (security) | **Deprecated** The OpenSSH user certificate for certificate-based authentication, loaded the same way as certFile: a path on the file system, or with the classpath: prefix a resource on the classpath. Only used together with privateKeyFile or privateKeyBytes, and when certFile is not set. Takes precedence over certBytes. Deprecation note: Use certFile, which loads the certificate in the same way and takes precedence. |  | String |
+| **knownHostsFile** (security) | The known hosts file that JSch checks the key of the remote host against when the producer connects, in the OpenSSH known\_hosts format. A path on the file system, or with the classpath: prefix a resource on the classpath. An cert-authority entry lets the producer accept an OpenSSH host certificate signed by that CA. What happens with a host that is not in the file, or whose key changed, depends on strictHostKeyChecking. |  | String |
 | **password** (security) | Password to use for login. |  | String |
-| **preferredAuthentications** (security) | Set a comma separated list of authentications that will be used in order of preference. Possible authentication methods are defined by JCraft JSCH. Some examples include: gssapi-with-mic,publickey,keyboard-interactive,password If not specified the JSCH and/or system defaults will be used. |  | String |
-| **privateKeyBytes** (security) | Set the private key bytes to that the endpoint can do private key verification. This must be used only if privateKeyFile wasn’t set. Otherwise the file will have the priority. |  | byte\[\] |
-| **privateKeyFile** (security) | Set the private key file to that the endpoint can do private key verification. You can prefix with classpath: to load the file from classpath instead of file system. |  | String |
-| **privateKeyFilePassphrase** (security) | Set the private key file passphrase to that the endpoint can do private key verification. |  | String |
+| **preferredAuthentications** (security) | A comma-separated list of the SSH authentication methods to try, in order of preference, for example publickey,password. JSch supports gssapi-with-mic, publickey, keyboard-interactive and password. If not set, the JSch default gssapi-with-mic,publickey,keyboard-interactive,password is used. |  | String |
+| **privateKeyBytes** (security) | The private key as a byte array, for public key authentication. Only used when privateKeyFile is not set. Use privateKeyFilePassphrase for an encrypted key. |  | byte\[\] |
+| **privateKeyFile** (security) | The private key file for public key authentication. A path on the file system, or with the classpath: prefix a resource on the classpath. The key must be in a format that JSch reads, such as OpenSSH, PEM or PuTTY. Takes precedence over privateKeyBytes. Use privateKeyFilePassphrase for an encrypted key. |  | String |
+| **privateKeyFilePassphrase** (security) | The passphrase of an encrypted private key of privateKeyFile or privateKeyBytes. Not needed for a key that is not encrypted. |  | String |
 | **strictHostKeyChecking** (security) | 
 
 Sets whether to use strict host key checking. Setting this to 'no' (the default) disables host key verification and makes the connection vulnerable to man-in-the-middle attacks. Use 'yes' in production environments.
@@ -181,8 +181,8 @@ Enum values:
 
  | no | String |
 | **username** (security) | Username to use for login. |  | String |
-| **useUserKnownHostsFile** (security) | If knownHostFile has not been explicit configured, then use the host file from System.getProperty(user.home) + /.ssh/known\_hosts. | true | boolean |
-| **ciphers** (security (advanced)) | Set a comma separated list of ciphers that will be used in order of preference. Possible cipher names are defined by JCraft JSCH. Some examples include: aes128-ctr,aes128-cbc,3des-ctr,3des-cbc,blowfish-cbc,aes192-cbc,aes256-cbc. If not specified the default list from JSCH will be used. |  | String |
+| **useUserKnownHostsFile** (security) | Whether to use the known hosts file of the user, the .ssh/known\_hosts file in the home directory (the user.home system property, or the HOME environment variable), when knownHostsFile is not set. If that file does not exist, or if false and knownHostsFile is not set, no host is known, and strictHostKeyChecking decides whether the producer connects. | true | boolean |
+| **ciphers** (security (advanced)) | A comma-separated list of the ciphers for the SSH connection, in order of preference, for example aes128-ctr,aes256-ctr. The cipher names are those of JSch. If not set, the JSch default list is used. |  | String |
 
 ## Message Body
 
@@ -228,11 +228,13 @@ The directory of the endpoint (`/upload` above) must exist on the remote host, a
 
 scp sends the name of each sub directory and of the file on a protocol line that ends with a line feed, so a file name with a line feed or a NUL character is refused with a `GenericFileOperationFailedException` before anything is sent to the remote host. Any other character, such as a carriage return or a tab, is sent as is.
 
-Without a known hosts file (`useUserKnownHostsFile=false` and no `knownHostsFile`), no host is known, so the option `strictHostKeyChecking` decides: with `yes` the connection fails, with `no` (the default) the host key is not checked.
+Without a known hosts file (`useUserKnownHostsFile=false` and no `knownHostsFile`, or the default `useUserKnownHostsFile=true` when `.ssh/known_hosts` does not exist in the home directory), no host is known, so the option `strictHostKeyChecking` decides: with `yes` the connection fails, with `no` (the default) the host key is not checked.
+
+With the `password` option the producer can log in with the `password` and the `keyboard-interactive` authentication methods. With `keyboard-interactive`, it answers with the password when the server asks one question that is not echoed and contains `password:` (in any case), as a PAM setup does, and cancels any other question.
 
 ## OpenSSH Certificate Authentication
 
-Camel supports OpenSSH certificate-based authentication for SCP connections, where a user’s public key is signed by a Certificate Authority (CA). This is configured using the `certFile`, `certUri`, or `certBytes` parameters alongside the private key:
+Camel supports OpenSSH certificate-based authentication for SCP connections, where a user’s public key is signed by a Certificate Authority (CA). This is configured using the `certFile` or `certBytes` parameters (or the deprecated `certUri`) alongside the private key:
 
 -   Java
     

@@ -20,11 +20,11 @@ Perform document understanding and search using IBM Watson Discovery
 
 [IBM Watson Language](ibm-watson-language-component.md)
 
-Perform natural language processing using IBM Watson Natural Language Understanding
+Analyze text and web pages with IBM Watson Natural Language Understanding.
 
 [IBM Watson Speech to Text](ibm-watson-speech-to-text-component.md)
 
-Convert speech audio to text using IBM Watson Speech to Text
+Transcribe audio to text with IBM Watson Speech to Text, and list or get its speech models and custom language models.
 
 [IBM Watson Text to Speech](ibm-watson-text-to-speech-component.md)
 
@@ -32,8 +32,8 @@ Convert text to natural-sounding speech using IBM Watson Text to Speech
 
 [IBM watsonx.ai](ibm-watsonx-ai-component.md)
 
-Interact with IBM watsonx.ai foundation models for text generation, chat, embeddings, and more.
+Generate text, chat, embed, rerank and tokenize text, extract and classify documents, detect harmful content and forecast time series with the foundation models and deployments of IBM watsonx.ai.
 
 [IBM watsonx.data](ibm-watsonx-data-component.md)
 
-Interact with IBM watsonx.data lakehouse for catalog, schema, table, and engine management.
+Manage the catalogs, schemas, tables, engines and storage registrations of an IBM watsonx.data lakehouse.

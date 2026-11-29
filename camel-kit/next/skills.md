@@ -4,7 +4,7 @@ A skill is a directory with a manifest, `SKILL.md`, and an optional `guides/` di
 
 During an upgrade, `init --dry-run` lists changed and retired paths and counts the files already current. `init --force` refreshes unmodified skills and guides. For each local conflict it keeps your file and saves the proposed version under `.camel-kit/conflicts/catalog/` with a `.proposed` suffix, including the assistant’s invocation metadata and traits. See [how to compare or accept a proposed file](getting-started.html#existing-project).
 
-## Thirteen skills in four tiers
+## Skill tiers and callers
 
    
 | Tier | Skill | Command | Purpose |
@@ -17,9 +17,30 @@ During an upgrade, `init --dry-run` lists changed and retired paths and counts t
 | Pipeline | `camel-validate` | `/camel-validate` | Static route quality validation |
 | Utility | `camel-ship` | `/camel-ship` | Technology Preview: delegate to the local Ship controller |
 | Utility | `camel-knowledge` | `/camel-knowledge` | Apache Camel documentation questions |
+| Utility | `camel-citrus` | `/camel-citrus` | Author or run integration tests for selected routes |
+| Utility | `camel-prototype` | `/camel-prototype` | Try a runnable sample and optionally take it into design |
 | Utility | `camel-debug` | `/camel-debug` | Troubleshooting of a broken route outside a pipeline |
 
-Four internal skills are dispatched by the pipeline skills and have no command stub: `camel-design` (component selection, EIP catalog, design assembly), `camel-implement` (YAML routes, properties, Docker Compose, DataMapper), `camel-test` (Citrus integration tests) and `camel-verify` (build, test, diagnose and repair at runtime). They are the composition primitives the stages assemble. `camel-ship` is the outlier of its tier: its manifest is a short delegate that invokes the registered `camel-kit ship` command once and does not follow the guide-based structure described below.
+Four internal helpers supply the pipeline’s instructions. Brainstorm uses `camel-design` for design choices. Migrate also reads its performance, security and monitoring guides when phase 2 requirements call for them. Execute uses `camel-implement` for routes and configuration, `camel-test` for Citrus tests, and `camel-verify` to build and test the resulting application and record the outcome in the execution report. Use `camel-debug` to investigate a failure outside Execute and `camel-validate` for a static quality check.
+
+## Invoking a public skill
+
+You can invoke all eleven public skills directly. Use the syntax for your assistant in the [public skill entry points table](agents.html#entry-points). For example, replace `camel-start` with `camel-debug` to troubleshoot a route. The table also explains how to invoke Ship on Pi and Qwen.
+
+Kit generates command stubs only for public skills. Claude, Bob Shell and Qwen expose the eleven public entries in their command or skill pickers. Antigravity and Codex also list the four installed helpers, as do Copilot’s `skill list` inventory and OpenCode’s command list. Pi omits the helpers from the model’s skill list but still accepts an explicit `/skill:camel-verify`. Use the calling workflow for these helpers so they receive their inputs and return their results to the right stage.
+
+## Working directly in a project
+
+The direct Citrus and prototype commands and project-scoped bare validation are available in the development snapshot. After installing the skills for your assistant, select the application or module you want to work on. Kit metadata can identify the runtime and versions. In a project without that metadata, the assistant inspects the build, configuration and routes and asks you about unresolved versions, endpoints or behavior. Version-sensitive checks need matching catalog evidence. Missing evidence appears in the result.
+
+-   Run `/camel-validate` to check the selected project’s routes. The report goes under `docs/` even during an active migration. Use an explicit pipeline ID to update that pipeline’s report. Execute supplies its own ID when it hands off to the same validator.
+    
+-   Try `/camel-citrus test the orders route with an empty order`. Supply the expected behavior and permitted test services. The assistant uses the same Citrus analysis, generation and runner guides as Execute’s test engineer. Authoring returns test paths. Ask to run the tests for observed results. Running uses a matching Camel test plugin or JBang with the project’s pinned Citrus version. Container tests also need Docker. Schema checks use matching Citrus MCP or a matching cached catalog.
+    
+-   Try `/camel-prototype copy an order file to an outbox`. The sample directory contains a Camel YAML route, an input in `inbox/` and a README with one run command. With Camel CLI installed, ask the assistant to run it and compare the output file. For a service that cannot run locally, supply a sandbox endpoint or choose a local stub. Transactions and observability are opt-in.
+    
+-   Say “take this prototype into design” or use `/camel-prototype continue` in a later session. The assistant reads the sample paths, service choices and observed results, then starts [camel-brainstorm](camel-brainstorm.md). Creating or running a sample leaves your pipeline idle.
+    
 
 ## Running a required workflow hook
 
@@ -88,7 +109,7 @@ user_invocable: false
 ---
 ```
 
-In the shared source only `camel-start` sets `user_invocable: true`: it is the auto-discovered entry point. The pipeline and utility skills still get entry points, generated per agent: slash-command stubs where the agent uses them, and native project skills on Claude Code _(development snapshot only)_, Codex CLI and GitHub Copilot CLI. Generated copies may add runtime aliases: Copilot, Pi and Qwen add a hyphenated `user-invocable` field, Codex rewrites `/camel-*` invocations to `$camel-*` mentions. Bob 2 sets both fields to `true` for the nine public skills, so that Bob Shell lists them in `/skills` and the `$camel-*` picker. Claude Code sets `user-invocable: true` for all nine public skills and discovers them from `.claude/skills/` without command stubs. Internal skills keep `false` everywhere; on Claude Code, Copilot and Pi the four internal skills also get `disable-model-invocation: true`, which keeps the model from selecting them while the pipeline skills still read their guides as files. See [native skill discovery on Claude Code](agents.html#claude-native-skills). The front matter must match the workflow manifest; a test enforces it.
+In the core source only `camel-start` sets `user_invocable: true`. The [workflow manifest](https://github.com/apache/camel-kit/blob/main/kit/camel-kit-core/src/main/resources/workflow/camel-kit-workflow.yaml) records each skill’s status and public command. The installed front matter depends on the assistant. For example, Bob 2 and Claude mark all eleven public skills `user-invocable: true`. Claude, Copilot and Pi mark the four internal helpers `disable-model-invocation: true`. See [Invoking a public skill](#entry-points) for explicit invocation.
 
 ## Progressive disclosure
 
@@ -123,4 +144,4 @@ For example, Claude Code’s `camel-execute.append.md` adds parallel subagent di
 
 ## Adding a skill
 
-Create the directory with its manifest and guides, register the skill in the workflow manifest, and, for a user-invocable skill, in the templates of all eight agents and in the command reference. Run `ShippedAssetStructureTest` after any skill, template or trait change. See [Contributing and releasing](contributing.md).
+Register every core skill in the workflow manifest and check its generated entry points on all eight targets. Run `ShippedAssetStructureTest` after any skill, template or trait change. See [adding a core skill](contributing.html#skills) and [contributing a pack](contributing.html#skill-packs).

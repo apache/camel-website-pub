@@ -1,6 +1,6 @@
 # Kaoto v2.8 release
 
-Published 2025-11-11 by Dominik Jelínek, Tomo Igarashi, in Releases, Tooling
+Published 2025-11-11 by Dominik Jelínek, Tomo Igarashi, lordrip in Releases, Tooling
 
 Kaoto 2.8 has been released
 

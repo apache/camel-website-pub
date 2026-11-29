@@ -119,7 +119,7 @@ Enum values:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **font** (producer) | 
-Font.
+One of the 14 standard fonts of PDF. These fonts cover only Latin text: to write other characters, such as Cyrillic, Greek or Chinese, use the fontFile option.
 
 Enum values:
 
@@ -157,6 +157,7 @@ Enum values:
 
 
  | HELVETICA | String |
+| **fontFile** (producer) | A TrueType font file (.ttf) to write the text with, instead of the standard font of the font option. Use it to write characters that the standard fonts do not have, such as Cyrillic, Greek or Chinese. The font is loaded as a resource: prefix with classpath:, file: or http: (classpath: is the default). The characters that are used are embedded in the PDF document. |  | String |
 | **fontSize** (producer) | Font size in pixels. | 14 | float |
 | **marginBottom** (producer) | Margin bottom in pixels. | 20 | int |
 | **marginLeft** (producer) | Margin left in pixels. | 20 | int |
@@ -309,6 +310,40 @@ The `create` operation needs a body with the text to write; without a body it fa
 With the default `textProcessingFactory=lineTermination`, the text is written line by line: a line ends at `\r\n`, `\r` or `\n`. A tab is written as four spaces, and other control characters, which the fonts cannot show, are left out.
 
 The `pageSize` option takes `LETTER`, `LEGAL` or `A0` to `A6` (default `A4`). The older names `PAGE_SIZE_A0` to `PAGE_SIZE_A6` and `PAGE_SIZE_LETTER` are still accepted. An unknown value fails when the endpoint is created.
+
+### Fonts
+
+The `font` option selects one of the 14 standard fonts of PDF (default `HELVETICA`). These fonts are not embedded in the document, and cover only Latin text: a character they do not have, such as Cyrillic, Greek, Chinese or an emoji, fails the `create` or `append` operation with an `IllegalArgumentException` that names the character.
+
+To write such characters, set the `fontFile` option to a TrueType font file (`.ttf`) that has them. The font file is loaded as a resource when the endpoint is created, so it can be prefixed with `classpath:` (the default), `file:` or `http:`, and the characters that are used are embedded in the document. When `fontFile` is set, the `font` option is not used. A character the font file does not have also fails the operation, rather than being left out.
+
+-   Java
+    
+-   YAML
+    
+
+```java
+from("direct:start")
+    .to("pdf:create?fontFile=file:/fonts/NotoSans-Regular.ttf")
+    .to("file:target/out?fileName=hello.pdf");
+```
+
+```yaml
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - to:
+            uri: pdf:create
+            parameters:
+              fontFile: file:/fonts/NotoSans-Regular.ttf
+        - to:
+            uri: file:target/out
+            parameters:
+              fileName: hello.pdf
+```
+
+Choose a font that has the characters of the text. It must be a TrueType font: OpenType fonts with CFF outlines (most `.otf` files) and font collections (`.ttc`) cannot be used, and fail when the endpoint is created.
 
 ### Merging PDF files
 

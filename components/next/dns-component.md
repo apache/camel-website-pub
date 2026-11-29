@@ -106,7 +106,7 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **dnsType** (producer) | 
-**Required** The type of the lookup. The wikipedia type is deprecated, as the Wikipedia over DNS service it queries is no longer available.
+**Required** The operation to run: ip resolves the host name in the CamelDnsDomain header to an IP address with the resolver of the JVM; lookup runs a dnsjava lookup of the CamelDnsName header and returns the records of the answer; dig sends one query for the CamelDnsName header to a DNS server and returns the whole response. The wikipedia type is deprecated, as the Wikipedia over DNS service it queries is no longer available.
 
 Enum values:
 
@@ -139,12 +139,12 @@ The DNS component supports the following message header(s), which is/are listed 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelDnsClass** (lookup dig) Constant: [`DNS_CLASS`](https://javadoc.io/doc/org.apache.camel/camel-dns/latest/org/apache/camel/component/dns/DnsConstants.html#DNS_CLASS) | The DNS class of the lookup. Should match the values of org.xbill.dns.DClass. Optional. |  | String |
-| **CamelDnsName** (lookup dig) Constant: [`DNS_NAME`](https://javadoc.io/doc/org.apache.camel/camel-dns/latest/org/apache/camel/component/dns/DnsConstants.html#DNS_NAME) | **Required** The name to lookup. |  | String |
-| **CamelDnsDomain** (ip) Constant: [`DNS_DOMAIN`](https://javadoc.io/doc/org.apache.camel/camel-dns/latest/org/apache/camel/component/dns/DnsConstants.html#DNS_DOMAIN) | **Required** The domain name. |  | String |
-| **CamelDnsServer** (dig) Constant: [`DNS_SERVER`](https://javadoc.io/doc/org.apache.camel/camel-dns/latest/org/apache/camel/component/dns/DnsConstants.html#DNS_SERVER) | The server in particular for the query. If none is given, the default one specified by the OS will be used. Optional. |  | String |
-| **CamelDnsType** (lookup dig) Constant: [`DNS_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-dns/latest/org/apache/camel/component/dns/DnsConstants.html#DNS_TYPE) | The type of the lookup. Should match the values of org.xbill.dns.Type. Optional. The dig operation uses A when none or an unknown type is given. |  | String |
-| **CamelDnsTerm** (wikipedia) Constant: [`TERM`](https://javadoc.io/doc/org.apache.camel/camel-dns/latest/org/apache/camel/component/dns/DnsConstants.html#TERM) | **Required** **Deprecated** The term. Deprecation note: The Wikipedia over DNS service is no longer available. |  |  |
+| **CamelDnsClass** (lookup dig) Constant: [`DNS_CLASS`](https://javadoc.io/doc/org.apache.camel/camel-dns/latest/org/apache/camel/component/dns/DnsConstants.html#DNS_CLASS) | The DNS class to query, as a dnsjava DClass mnemonic such as IN (the default), CH or HS. The lookup operation fails on an unknown class, while dig uses IN instead. |  | String |
+| **CamelDnsName** (lookup dig) Constant: [`DNS_NAME`](https://javadoc.io/doc/org.apache.camel/camel-dns/latest/org/apache/camel/component/dns/DnsConstants.html#DNS_NAME) | **Required** The domain name to query. For lookup, a name without a trailing dot can also be tried with the search domains of the system, while dig always queries the name as an absolute name. |  | String |
+| **CamelDnsDomain** (ip) Constant: [`DNS_DOMAIN`](https://javadoc.io/doc/org.apache.camel/camel-dns/latest/org/apache/camel/component/dns/DnsConstants.html#DNS_DOMAIN) | **Required** The host name to resolve to an IP address, with the resolver of the JVM (InetAddress.getByName). An IP address literal is returned as is. |  | String |
+| **CamelDnsServer** (dig) Constant: [`DNS_SERVER`](https://javadoc.io/doc/org.apache.camel/camel-dns/latest/org/apache/camel/component/dns/DnsConstants.html#DNS_SERVER) | The host name or IP address of the DNS server to send the query to, on port 53. If not set, the first DNS server configured in the operating system is used. |  | String |
+| **CamelDnsType** (lookup dig) Constant: [`DNS_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-dns/latest/org/apache/camel/component/dns/DnsConstants.html#DNS_TYPE) | The record type to query, as a dnsjava Type mnemonic such as A (the default), AAAA, MX or TXT. The lookup operation fails on an unknown type, while dig uses A instead. |  | String |
+| **CamelDnsTerm** (wikipedia) Constant: [`TERM`](https://javadoc.io/doc/org.apache.camel/camel-dns/latest/org/apache/camel/component/dns/DnsConstants.html#TERM) | **Required** **Deprecated** The search term, sent as a TXT query for the term followed by .wp.dg.cx. Deprecation note: The Wikipedia over DNS service is no longer available. |  |  |
 
 ## Message Body
 

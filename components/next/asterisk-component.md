@@ -92,16 +92,15 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **name** (common) | **Required** Name of component. |  | String |
+| **name** (common) | **Required** A logical name of the endpoint, for example the name of the Asterisk server. The component does not use it to connect. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **hostname** (common) | **Required** The hostname of the asterisk server. |  | String |
-| **password** (common) | **Required** Login password. |  | String |
-| **username** (common) | **Required** Login username. |  | String |
+| **hostname** (common) | **Required** The host name or IP address of the Asterisk server. The consumer and the producer connect to the Asterisk Manager Interface (AMI) of this host on the port of the port option. |  | String |
+| **port** (common) | The port of the Asterisk Manager Interface (AMI) of the Asterisk server, as set in the manager.conf file of the server. | 5038 | int |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
 | **exchangePattern** (consumer (advanced)) | 
@@ -121,7 +120,7 @@ Enum values:
  |  | ExchangePattern |
 | **action** (producer) | 
 
-What action to perform such as getting queue status, sip peers or extension state.
+The AMI action that the producer sends for each message: QUEUE\_STATUS for the status of the queues and their members, SIP\_PEERS for the list of SIP peers, or EXTENSION\_STATE for the state of the extension in the CamelAsteriskExtension and CamelAsteriskContext headers. The CamelAsteriskAction header replaces this option for a message. If neither is set, the producer fails the message.
 
 Enum values:
 
@@ -138,6 +137,9 @@ Enum values:
 
  |  | AsteriskAction |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **password** (security) | **Required** The secret of the AMI user, as defined in the manager.conf file of the Asterisk server. |  | String |
+| **ssl** (security) | Whether to connect to the Asterisk Manager Interface (AMI) over TLS instead of plain TCP, so that the username, the password, the actions and the events are not sent in clear text. The Asterisk server must accept AMI over TLS (tlsenable and tlsbindaddr in the manager.conf file), and the port option must be set to its TLS port, usually 5039, as the default port 5038 is the one of plain TCP. The certificate of the server is checked with the default SSL socket factory and trust store of the JVM (javax.net.ssl.trustStore). The host name of the server is not checked against the certificate, and a custom SSLContext is not supported, as asterisk-java does not offer it. | false | boolean |
+| **username** (security) | **Required** The name of the AMI user, as defined in the manager.conf file of the Asterisk server. The consumer and the producer each log in with it when they start. |  | String |
 
 ## Message Headers
 
@@ -146,11 +148,11 @@ The Asterisk component supports the following message header(s), which is/are li
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelAsteriskEventName** (consumer) Constant: [`EVENT_NAME`](https://javadoc.io/doc/org.apache.camel/camel-asterisk/latest/org/apache/camel/component/asterisk/AsteriskConstants.html#EVENT_NAME) | The name of the Asterisk event. |  | String |
-| **CamelAsteriskExtension** (producer) Constant: [`EXTENSION`](https://javadoc.io/doc/org.apache.camel/camel-asterisk/latest/org/apache/camel/component/asterisk/AsteriskConstants.html#EXTENSION) | The extension to query in case of an ExtensionStateAction. |  | String |
-| **CamelAsteriskContext** (producer) Constant: [`CONTEXT`](https://javadoc.io/doc/org.apache.camel/camel-asterisk/latest/org/apache/camel/component/asterisk/AsteriskConstants.html#CONTEXT) | The name of the context that contains the extension to query in case of an ExtensionStateAction. |  | String |
+| **CamelAsteriskEventName** (consumer) Constant: [`EVENT_NAME`](https://javadoc.io/doc/org.apache.camel/camel-asterisk/latest/org/apache/camel/component/asterisk/AsteriskConstants.html#EVENT_NAME) | The simple class name of the asterisk-java ManagerEvent in the body, for example NewChannelEvent or HangupEvent. Set by the consumer for each event. |  | String |
+| **CamelAsteriskExtension** (producer) Constant: [`EXTENSION`](https://javadoc.io/doc/org.apache.camel/camel-asterisk/latest/org/apache/camel/component/asterisk/AsteriskConstants.html#EXTENSION) | The extension whose state the producer queries with the EXTENSION\_STATE action, for example 100. The other actions do not use it. |  | String |
+| **CamelAsteriskContext** (producer) Constant: [`CONTEXT`](https://javadoc.io/doc/org.apache.camel/camel-asterisk/latest/org/apache/camel/component/asterisk/AsteriskConstants.html#CONTEXT) | The dialplan context that contains the extension of the CamelAsteriskExtension header, for the EXTENSION\_STATE action. The other actions do not use it. |  | String |
 | **CamelAsteriskAction** (producer) Constant: [`ACTION`](https://javadoc.io/doc/org.apache.camel/camel-asterisk/latest/org/apache/camel/component/asterisk/AsteriskConstants.html#ACTION) | 
-The Asterisk action to do.
+The AMI action that the producer sends for this message. Replaces the action option.
 
 Enum values:
 
@@ -208,6 +210,19 @@ Supported actions are:
 QUEUE\_STATUS and SIP\_PEERS are answered with a list of events. The producer waits for the whole list and sets the `org.asteriskjava.manager.ResponseEvents` as the message body: `getResponse()` is the response of Asterisk, and `getEvents()` the events of the list, such as `QueueParamsEvent` and `QueueMemberEvent` for QUEUE\_STATUS or `PeerEntryEvent` for SIP\_PEERS, ending with the complete event (`QueueStatusCompleteEvent` or `PeerlistCompleteEvent`). To route each event on its own, split on `${body.events}`.
 
 EXTENSION\_STATE sets the `ManagerResponse` (an `ExtensionStateResponse`) as the message body. When Asterisk answers with an error, the response is a `ManagerError`.
+
+## TLS
+
+By default the consumer and the producer connect to the Asterisk Manager Interface (AMI) over plain TCP, so the username, the password, the actions and the events are sent in clear text. Set `ssl=true` to connect over TLS, and set `port` to the TLS port of the AMI, usually 5039 (the default port 5038 is the one of plain TCP):
+
+```java
+from("asterisk:myVoIP?hostname=hostname&port=5039&username=username&password=password&ssl=true")
+  .log("Received a message - ${body}");
+```
+
+The Asterisk server must accept AMI over TLS on that port: set `tlsenable=yes` and the `tlsbindaddr` address (`0.0.0.0:5039` for example) in the `[general]` section of `manager.conf`, together with the certificate of the server (`tlscertfile` and `tlsprivatekey`).
+
+asterisk-java opens the TLS socket with the default `SSLSocketFactory` of the JVM, so the certificate of the server is checked with the default trust store of the JVM. When the certificate is not signed by a certificate authority that the JVM trusts, add it to a trust store and point the JVM to it with the `javax.net.ssl.trustStore` and `javax.net.ssl.trustStorePassword` system properties. A custom `SSLContextParameters` is not supported, and the host name of the server is not checked against the certificate: asterisk-java offers neither.
 
 ## Examples
 

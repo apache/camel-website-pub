@@ -83,7 +83,7 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **action** (producer) | 
-**Required** Action to execute (complete or compensate).
+**Required** Whether to complete or to compensate the saga that the exchange takes part in. The saga service then calls the completion or the compensation endpoint of the saga. The exchange fails if it does not take part in a saga.
 
 Enum values:
 
@@ -112,7 +112,7 @@ The Saga component supports the following message header(s), which is/are listed
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **Long-Running-Action** (producer) Constant: [`SAGA_LONG_RUNNING_ACTION`](https://javadoc.io/doc/org.apache.camel/camel-saga/latest/org/apache/camel/component/saga/SagaConstants.html#SAGA_LONG_RUNNING_ACTION) | The long running action. |  | String |
+| **Long-Running-Action** (producer) Constant: [`SAGA_LONG_RUNNING_ACTION`](https://javadoc.io/doc/org.apache.camel/camel-saga/latest/org/apache/camel/component/saga/SagaConstants.html#SAGA_LONG_RUNNING_ACTION) | The id of the saga, which the Saga EIP sets on the message. The producer reads it only when the exchange is not bound to a saga and the saga service carries the id in this header, as the LRA saga service does. |  | String |
 
 ## Message Body
 

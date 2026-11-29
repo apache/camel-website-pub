@@ -198,6 +198,7 @@ Enum values:
 
 
  | TRIM\_HORIZON | ShardIteratorType |
+| **maxConcurrentShards** (consumer) | Maximum number of shards that the consumer reads at the same time in a poll, each on a thread of a thread pool of the consumer, which also routes the records of the shard. With 1 (or less), or a stream of one shard, the consumer reads the shards one after the other on its own thread. Not used with shardId, or by the KCL consumer (useKclConsumers). | 10 | int |
 | **maxResultsPerRequest** (consumer) | Maximum number of records fetched from each shard in each poll: the Limit of the GetRecords request, from 1 to 10000. Not used by the KCL consumer (useKclConsumers). | 1000 | int |
 | **messageTimestamp** (consumer) | The message timestamp to start polling from. Required if iteratorType is set to AT\_TIMESTAMP. |  | String |
 | **sequenceNumber** (consumer) | The sequence number to start polling from. Required if iteratorType is set to AFTER\_SEQUENCE\_NUMBER or AT\_SEQUENCE\_NUMBER. |  | String |
@@ -403,6 +404,7 @@ Enum values:
 
 
  | TRIM\_HORIZON | ShardIteratorType |
+| **maxConcurrentShards** (consumer) | Maximum number of shards that the consumer reads at the same time in a poll, each on a thread of a thread pool of the consumer, which also routes the records of the shard. With 1 (or less), or a stream of one shard, the consumer reads the shards one after the other on its own thread. Not used with shardId, or by the KCL consumer (useKclConsumers). | 10 | int |
 | **maxResultsPerRequest** (consumer) | Maximum number of records fetched from each shard in each poll: the Limit of the GetRecords request, from 1 to 10000. Not used by the KCL consumer (useKclConsumers). | 1000 | int |
 | **messageTimestamp** (consumer) | The message timestamp to start polling from. Required if iteratorType is set to AT\_TIMESTAMP. |  | String |
 | **sendEmptyMessageWhenIdle** (consumer) | If the polling consumer did not poll any files, you can enable this option to send an empty message (no body) instead. | false | boolean |
@@ -678,6 +680,8 @@ The consumer is able to consume either from a single specific shard or all avail
 
 In each poll the consumer sends one `GetRecords` request to each shard it reads. The request asks for up to `maxResultsPerRequest` records (1000 by default; Kinesis accepts 1 to 10,000), so a poll routes up to `maxResultsPerRequest` records per shard.
 
+The consumer reads up to `maxConcurrentShards` shards (10 by default) at the same time, each on a thread of a thread pool of the consumer (named `Kinesis_shard_reader`), which also routes the records of that shard, one after the other. A poll ends once all the shards have been read. With `maxConcurrentShards=1` (or a value below 1), or a stream of one shard, the consumer reads the shards one after the other on its own thread. The thread pool is created when the consumer starts, through the [ExecutorServiceManager](../../manual/threading-model.md) of Camel, and is shut down when the consumer stops. The consumer does not use this pool with `shardId`.
+
 Kinesis limits the reads of each shard:
 
 -   5 `GetRecords` requests per second;
@@ -698,7 +702,7 @@ The scheduler options decide how often a shard is read:
 
 To keep up with a shard, choose `maxResultsPerRequest` and `delay` so that the records of a poll times the polls per second stay within 2 MiB per second. For example, 1000 records of 1 KiB every 500 ms is about 2 MiB per second. For larger records, lower `maxResultsPerRequest` or raise `delay`. While the records of a response are routed, the consumer holds that response in memory, one for each shard of the poll.
 
-A [graceful shutdown](../../manual/graceful-shutdown.md) waits until the consumer has routed all the records of the poll that is running. Choose `maxResultsPerRequest` so that the route handles the records of a poll within the shutdown timeout (45 seconds by default). Otherwise the shutdown is forced, and the records of the poll that are not routed yet fail with a `RouteStoppingException`.
+When the route is stopped or suspended while a poll runs, the consumer stops after the record it is routing from each shard, and a [graceful shutdown](../../manual/graceful-shutdown.md) waits only for these records. The consumer does not move past the records of the response that it did not route: after a resume it reads the shard again from the first of them. A route stopped and started again gets a new consumer, which starts from `iteratorType` (or from the resume strategy), as at the first start. With `shutdownRunningTask` set to `CompleteAllTasks`, the consumer routes all the records of the poll before it stops; choose `maxResultsPerRequest` then so that the route handles the records of a poll within the shutdown timeout (45 seconds by default), or the shutdown is forced.
 
 These options apply to the polling consumer only. The KCL consumer (`useKclConsumers=true`) fetches the records with the settings of the Kinesis Client Library and does not use `maxResultsPerRequest`, `delay` or `greedy`.
 

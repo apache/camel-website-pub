@@ -8,11 +8,11 @@ See the following for usage of each component:
 
 [Google BigQuery](google-bigquery-component.md)
 
-Google BigQuery data warehouse for analytics.
+Insert rows into Google BigQuery tables.
 
 [Google BigQuery Standard SQL](google-bigquery-sql-component.md)
 
-Access Google Cloud BigQuery service using SQL queries.
+Run SQL queries and statements in Google BigQuery.
 
 [Google Calendar](google-calendar-component.md)
 
@@ -24,11 +24,11 @@ Poll for changes in a Google Calendar.
 
 [Google Cloud Functions](google-functions-component.md)
 
-Manage and invoke Google Cloud Functions
+Manage and call functions in Google Cloud Functions.
 
 [Google Cloud Speech To Text](google-speech-to-text-component.md)
 
-Transcribe audio to text using Google Cloud Speech-to-Text API
+Transcribe audio to text with the Google Cloud Speech-to-Text API.
 
 [Google Cloud Text To Speech](google-text-to-speech-component.md)
 
@@ -44,7 +44,7 @@ Manage files in Google Drive.
 
 [Google Firestore](google-firestore-component.md)
 
-Store and retrieve data from Google Cloud Firestore NoSQL database.
+Store, retrieve and query documents in Google Cloud Firestore collections.
 
 [Google Mail](google-mail-component.md)
 

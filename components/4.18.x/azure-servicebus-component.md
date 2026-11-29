@@ -175,7 +175,7 @@ Enum values:
 | **connectionString** (security) | Sets the connection string for a Service Bus namespace or a specific Service Bus resource. |  | String |
 | **credentialType** (security) | 
 
-Determines the credential strategy to adopt.
+Determines the credential strategy to adopt: CONNECTION\_STRING, TOKEN\_CREDENTIAL with the tokenCredential option, or AZURE\_IDENTITY with a DefaultAzureCredential: the tokenCredential option when it is set, otherwise a new one. When tokenCredential is set, the component sets AZURE\_IDENTITY for a DefaultAzureCredential and TOKEN\_CREDENTIAL for any other credential; otherwise the default is CONNECTION\_STRING.
 
 Enum values:
 
@@ -192,7 +192,7 @@ Enum values:
 
  | CONNECTION\_STRING | CredentialType |
 | **fullyQualifiedNamespace** (security) | Fully Qualified Namespace of the service bus. |  | String |
-| **tokenCredential** (security) | **Autowired** A TokenCredential for Azure AD authentication. |  | TokenCredential |
+| **tokenCredential** (security) | **Autowired** The com.azure.core.credential.TokenCredential to authenticate with Microsoft Entra ID, for credentialType TOKEN\_CREDENTIAL or AZURE\_IDENTITY. A DefaultAzureCredential built with a managed identity client id or a tenant id is used as it is. |  | TokenCredential |
 
 ## Endpoint Options
 
@@ -333,7 +333,7 @@ Enum values:
 | **connectionString** (security) | Sets the connection string for a Service Bus namespace or a specific Service Bus resource. |  | String |
 | **credentialType** (security) | 
 
-Determines the credential strategy to adopt.
+Determines the credential strategy to adopt: CONNECTION\_STRING, TOKEN\_CREDENTIAL with the tokenCredential option, or AZURE\_IDENTITY with a DefaultAzureCredential: the tokenCredential option when it is set, otherwise a new one. When tokenCredential is set, the component sets AZURE\_IDENTITY for a DefaultAzureCredential and TOKEN\_CREDENTIAL for any other credential; otherwise the default is CONNECTION\_STRING.
 
 Enum values:
 
@@ -350,7 +350,7 @@ Enum values:
 
  | CONNECTION\_STRING | CredentialType |
 | **fullyQualifiedNamespace** (security) | Fully Qualified Namespace of the service bus. |  | String |
-| **tokenCredential** (security) | **Autowired** A TokenCredential for Azure AD authentication. |  | TokenCredential |
+| **tokenCredential** (security) | **Autowired** The com.azure.core.credential.TokenCredential to authenticate with Microsoft Entra ID, for credentialType TOKEN\_CREDENTIAL or AZURE\_IDENTITY. A DefaultAzureCredential built with a managed identity client id or a tenant id is used as it is. |  | TokenCredential |
 
 ## Message Headers
 

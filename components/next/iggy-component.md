@@ -91,10 +91,10 @@ The Iggy component supports the following options which are listed below.
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **autoCreateStream** (common) | Whether to automatically create stream if it does not exist. | true | boolean |
-| **autoCreateTopic** (common) | Whether to automatically create topic if it does not exist. | true | boolean |
+| **autoCreateStream** (common) | Whether to create the stream if it does not exist. The producer and the consumer check it when they start, and the producer again for each message that has an override header. | true | boolean |
+| **autoCreateTopic** (common) | Whether to create the topic if it does not exist, with the partitionsCount, compressionAlgorithm, messageExpiry, maxTopicSize and iggyHeaderOptions options. The producer and the consumer check it when they start, and the producer again for each message that has an override header. | true | boolean |
 | **clientTransport** (common) | 
-Polling strategy.
+The transport that the client uses to connect to the Iggy server.
 
 Enum values:
 
@@ -110,7 +110,7 @@ Enum values:
  | TCP | String |
 | **compressionAlgorithm** (common) | 
 
-Compression algorithm for message payload.
+The compression algorithm of a topic that autoCreateTopic creates.
 
 Enum values:
 
@@ -125,24 +125,23 @@ Enum values:
 
  | None | CompressionAlgorithm |
 | **configuration** (common) | Allows to pre-configure the Iggy component with common options that the endpoints will reuse. |  | IggyConfiguration |
-| **host** (common) | Iggy server hostname or IP address. | localhost | String |
-| **iggyHeaderOptions** (common) | Options provided when creating a topic. |  | Map |
-| **maxTopicSize** (common) | Maximum topic size in bytes (0 means unlimited). | 0 | Long |
-| **messageExpiry** (common) | Message expiry time in seconds (0 means no expiry). | 0 | Long |
-| **partitionsCount** (common) | Number of partitions for the topic. | 1 | Long |
-| **password** (common) | Iggy password. |  | String |
-| **port** (common) | Iggy server port number. | 8090 | int |
-| **streamId** (common) | Stream identifier. |  | Long |
-| **streamName** (common) | Stream name. |  | String |
-| **autoCommit** (consumer) | Controls message acknowledgment behavior. When true, messages are automatically marked as processed after consumption. When false, enables manual offset management and allows setting a custom starting offset position. | true | boolean |
+| **host** (common) | The hostname or IP address of the Iggy server. | localhost | String |
+| **iggyHeaderOptions** (common) | Additional options of a topic that autoCreateTopic creates, as key-value pairs that are sent to the server as strings, for example durability. |  | Map |
+| **maxTopicSize** (common) | The maximum size in bytes of a topic that autoCreateTopic creates. With 0 no maximum size is set on the topic. | 0 | Long |
+| **messageExpiry** (common) | The time in seconds after which the server deletes the messages of a topic that autoCreateTopic creates. With 0 no expiry is set on the topic. | 0 | Long |
+| **partitionsCount** (common) | The number of partitions of a topic that autoCreateTopic creates. | 1 | Long |
+| **port** (common) | The port of the Iggy server. The default 8090 is the default port of the TCP transport of the server, so set the HTTP port of the server when clientTransport is HTTP. | 8090 | int |
+| **streamId** (common) | The ID of a stream that autoCreateStream looks up for the stream of the endpoint: if no stream has this ID, a stream named streamName is created. The stream of a CamelIggyStreamOverride header is looked up and created by its name. The producer and the consumer always address the stream by its name. |  | Long |
+| **streamName** (common) | The name of the stream that holds the topic. Required. The CamelIggyStreamOverride header replaces it for the producer. |  | String |
+| **autoCommit** (consumer) | Whether the server stores the offset of the consumer group when it returns the polled messages, before the route processes them. If false, the consumer polls from startingOffset and keeps the offset in memory only, so it starts again from startingOffset after a restart. | true | boolean |
 | **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **consumerGroupName** (consumer) | The name of the consumer group. |  | String |
-| **consumersCount** (consumer) | Camel Iggy consumers count. | 1 | int |
-| **partitionId** (consumer) | The consumer partition id. |  | Long |
-| **pollBatchSize** (consumer) | The consumer poll batch size. | 10 | Long |
+| **consumerGroupName** (consumer) | The name of the consumer group that the consumer joins, and creates if it does not exist. Required for the consumer. |  | String |
+| **consumersCount** (consumer) | **Deprecated** The number of threads of the thread pool of the consumer. The consumer runs one polling task, so one thread polls the topic. Deprecation note: The consumer polls the topic with one task, so a value above 1 only adds idle threads. | 1 | int |
+| **partitionId** (consumer) | The ID of the partition that the consumer polls. If not set, the server chooses the partition for the member of the consumer group. |  | Long |
+| **pollBatchSize** (consumer) | The maximum number of messages that the consumer polls in one request. | 10 | Long |
 | **pollingStrategy** (consumer) | 
 
-Polling strategy.
+Where the consumer polls from when autoCommit is true: next polls the messages after the offset stored for the consumer group, first the first messages of the partition, and last the last messages of the partition.
 
 Enum values:
 
@@ -158,16 +157,17 @@ Enum values:
 
 
  | next | String |
-| **shutdownTimeout** (consumer) | Camel Iggy shutdown timeout. | 30000 | int |
-| **startingOffset** (consumer) | Defines the initial message offset position when autoCommit is disabled. Use 0 to start from the beginning of the stream, or specify a custom offset to resume from a particular point. | 0 | Long |
+| **shutdownTimeout** (consumer) | The time in milliseconds that the consumer waits for its polling thread to finish when it stops, before it interrupts the thread. | 30000 | int |
+| **startingOffset** (consumer) | The offset of the first message that the consumer polls when autoCommit is false. 0 is the first message of the partition. | 0 | Long |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **partitioning** (producer) | Partitioning strategy for message distribution. | balanced | Partitioning |
+| **partitioning** (producer) | How the producer chooses the partition of the messages it sends, as an org.apache.iggy.message.Partitioning or as text: balanced() (the text balanced) spreads them over the partitions, partitionId(Long) (for example the text partitionId:2) sends to one partition and messagesKey(String) (for example the text messagesKey:order-1) to the partition of a key. | balanced | Partitioning |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **password** (security) | The password that the client logs in with to the Iggy server. Required, together with the username option: the client fails to connect without them. |  | String |
 | **sslContextParameters** (security) | SSL configuration using an org.apache.camel.support.jsse.SSLContextParameters instance. This takes precedence over tlsEnabled and tlsCertificatePath when configured. |  | SSLContextParameters |
-| **tlsCertificatePath** (security) | Path to the TLS certificate file for the connection to the Iggy server. |  | String |
-| **tlsEnabled** (security) | Whether to enable TLS for the connection to the Iggy server. | false | boolean |
+| **tlsCertificatePath** (security) | The path to a certificate file in PEM format that the client trusts for the TLS connection to the Iggy server. If not set, the client uses the default trust store of the JVM. |  | String |
+| **tlsEnabled** (security) | Whether the client connects to the Iggy server over TLS. | false | boolean |
 | **useGlobalSslContextParameters** (security) | Enable usage of global SSL context parameters. | false | boolean |
-| **username** (security) | Iggy username. |  | String |
+| **username** (security) | The username that the client logs in with to the Iggy server. Required, together with the password option: the client fails to connect without them. |  | String |
 
 ## Endpoint Options
 
@@ -182,17 +182,17 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **topicName** (common) | **Required** Name of the topic. |  | String |
+| **topicName** (common) | **Required** The name of the topic. The CamelIggyTopicOverride header replaces it for the producer. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **autoCreateStream** (common) | Whether to automatically create stream if it does not exist. | true | boolean |
-| **autoCreateTopic** (common) | Whether to automatically create topic if it does not exist. | true | boolean |
+| **autoCreateStream** (common) | Whether to create the stream if it does not exist. The producer and the consumer check it when they start, and the producer again for each message that has an override header. | true | boolean |
+| **autoCreateTopic** (common) | Whether to create the topic if it does not exist, with the partitionsCount, compressionAlgorithm, messageExpiry, maxTopicSize and iggyHeaderOptions options. The producer and the consumer check it when they start, and the producer again for each message that has an override header. | true | boolean |
 | **clientTransport** (common) | 
-Polling strategy.
+The transport that the client uses to connect to the Iggy server.
 
 Enum values:
 
@@ -208,7 +208,7 @@ Enum values:
  | TCP | String |
 | **compressionAlgorithm** (common) | 
 
-Compression algorithm for message payload.
+The compression algorithm of a topic that autoCreateTopic creates.
 
 Enum values:
 
@@ -222,23 +222,22 @@ Enum values:
 
 
  | None | CompressionAlgorithm |
-| **host** (common) | Iggy server hostname or IP address. | localhost | String |
-| **iggyHeaderOptions** (common) | Options provided when creating a topic. |  | Map |
-| **maxTopicSize** (common) | Maximum topic size in bytes (0 means unlimited). | 0 | Long |
-| **messageExpiry** (common) | Message expiry time in seconds (0 means no expiry). | 0 | Long |
-| **partitionsCount** (common) | Number of partitions for the topic. | 1 | Long |
-| **password** (common) | Iggy password. |  | String |
-| **port** (common) | Iggy server port number. | 8090 | int |
-| **streamId** (common) | Stream identifier. |  | Long |
-| **streamName** (common) | Stream name. |  | String |
-| **autoCommit** (consumer) | Controls message acknowledgment behavior. When true, messages are automatically marked as processed after consumption. When false, enables manual offset management and allows setting a custom starting offset position. | true | boolean |
-| **consumerGroupName** (consumer) | The name of the consumer group. |  | String |
-| **consumersCount** (consumer) | Camel Iggy consumers count. | 1 | int |
-| **partitionId** (consumer) | The consumer partition id. |  | Long |
-| **pollBatchSize** (consumer) | The consumer poll batch size. | 10 | Long |
+| **host** (common) | The hostname or IP address of the Iggy server. | localhost | String |
+| **iggyHeaderOptions** (common) | Additional options of a topic that autoCreateTopic creates, as key-value pairs that are sent to the server as strings, for example durability. |  | Map |
+| **maxTopicSize** (common) | The maximum size in bytes of a topic that autoCreateTopic creates. With 0 no maximum size is set on the topic. | 0 | Long |
+| **messageExpiry** (common) | The time in seconds after which the server deletes the messages of a topic that autoCreateTopic creates. With 0 no expiry is set on the topic. | 0 | Long |
+| **partitionsCount** (common) | The number of partitions of a topic that autoCreateTopic creates. | 1 | Long |
+| **port** (common) | The port of the Iggy server. The default 8090 is the default port of the TCP transport of the server, so set the HTTP port of the server when clientTransport is HTTP. | 8090 | int |
+| **streamId** (common) | The ID of a stream that autoCreateStream looks up for the stream of the endpoint: if no stream has this ID, a stream named streamName is created. The stream of a CamelIggyStreamOverride header is looked up and created by its name. The producer and the consumer always address the stream by its name. |  | Long |
+| **streamName** (common) | The name of the stream that holds the topic. Required. The CamelIggyStreamOverride header replaces it for the producer. |  | String |
+| **autoCommit** (consumer) | Whether the server stores the offset of the consumer group when it returns the polled messages, before the route processes them. If false, the consumer polls from startingOffset and keeps the offset in memory only, so it starts again from startingOffset after a restart. | true | boolean |
+| **consumerGroupName** (consumer) | The name of the consumer group that the consumer joins, and creates if it does not exist. Required for the consumer. |  | String |
+| **consumersCount** (consumer) | **Deprecated** The number of threads of the thread pool of the consumer. The consumer runs one polling task, so one thread polls the topic. Deprecation note: The consumer polls the topic with one task, so a value above 1 only adds idle threads. | 1 | int |
+| **partitionId** (consumer) | The ID of the partition that the consumer polls. If not set, the server chooses the partition for the member of the consumer group. |  | Long |
+| **pollBatchSize** (consumer) | The maximum number of messages that the consumer polls in one request. | 10 | Long |
 | **pollingStrategy** (consumer) | 
 
-Polling strategy.
+Where the consumer polls from when autoCommit is true: next polls the messages after the offset stored for the consumer group, first the first messages of the partition, and last the last messages of the partition.
 
 Enum values:
 
@@ -254,8 +253,8 @@ Enum values:
 
 
  | next | String |
-| **shutdownTimeout** (consumer) | Camel Iggy shutdown timeout. | 30000 | int |
-| **startingOffset** (consumer) | Defines the initial message offset position when autoCommit is disabled. Use 0 to start from the beginning of the stream, or specify a custom offset to resume from a particular point. | 0 | Long |
+| **shutdownTimeout** (consumer) | The time in milliseconds that the consumer waits for its polling thread to finish when it stops, before it interrupts the thread. | 30000 | int |
+| **startingOffset** (consumer) | The offset of the first message that the consumer polls when autoCommit is false. 0 is the first message of the partition. | 0 | Long |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
 | **exchangePattern** (consumer (advanced)) | 
@@ -274,13 +273,14 @@ Enum values:
 
 
  |  | ExchangePattern |
-| **partitioning** (producer) | Partitioning strategy for message distribution. | balanced | Partitioning |
+| **partitioning** (producer) | How the producer chooses the partition of the messages it sends, as an org.apache.iggy.message.Partitioning or as text: balanced() (the text balanced) spreads them over the partitions, partitionId(Long) (for example the text partitionId:2) sends to one partition and messagesKey(String) (for example the text messagesKey:order-1) to the partition of a key. | balanced | Partitioning |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **headerFilterStrategy** (advanced) | To use a custom HeaderFilterStrategy to filter header to and from Camel message. |  | HeaderFilterStrategy |
+| **headerFilterStrategy** (advanced) | To use a custom HeaderFilterStrategy to filter the user headers of a consumed Iggy message before the consumer sets them as Camel headers. The producer does not send Camel headers. |  | HeaderFilterStrategy |
+| **password** (security) | The password that the client logs in with to the Iggy server. Required, together with the username option: the client fails to connect without them. |  | String |
 | **sslContextParameters** (security) | SSL configuration using an org.apache.camel.support.jsse.SSLContextParameters instance. This takes precedence over tlsEnabled and tlsCertificatePath when configured. |  | SSLContextParameters |
-| **tlsCertificatePath** (security) | Path to the TLS certificate file for the connection to the Iggy server. |  | String |
-| **tlsEnabled** (security) | Whether to enable TLS for the connection to the Iggy server. | false | boolean |
-| **username** (security) | Iggy username. |  | String |
+| **tlsCertificatePath** (security) | The path to a certificate file in PEM format that the client trusts for the TLS connection to the Iggy server. If not set, the client uses the default trust store of the JVM. |  | String |
+| **tlsEnabled** (security) | Whether the client connects to the Iggy server over TLS. | false | boolean |
+| **username** (security) | The username that the client logs in with to the Iggy server. Required, together with the password option: the client fails to connect without them. |  | String |
 
 ## Message Headers
 
@@ -291,13 +291,13 @@ The Iggy component supports the following message header(s), which is/are listed
 | --- | --- | --- | --- |
 | **CamelIggyMessageId** (consumer) Constant: [`MESSAGE_ID`](https://javadoc.io/doc/org.apache.camel/camel-iggy/latest/org/apache/camel/component/iggy/IggyConstants.html#MESSAGE_ID) | The unique identifier of the message. |  | MessageId |
 | **CamelIggyMessageOffset** (consumer) Constant: [`MESSAGE_OFFSET`](https://javadoc.io/doc/org.apache.camel/camel-iggy/latest/org/apache/camel/component/iggy/IggyConstants.html#MESSAGE_OFFSET) | The offset of the message in the partition. |  | BigInteger |
-| **CamelIggyMessageTimestamp** (consumer) Constant: [`MESSAGE_TIMESTAMP`](https://javadoc.io/doc/org.apache.camel/camel-iggy/latest/org/apache/camel/component/iggy/IggyConstants.html#MESSAGE_TIMESTAMP) | The timestamp of the message. |  | BigInteger |
-| **CamelIggyMessageOriginTimestamp** (consumer) Constant: [`MESSAGE_ORIGIN_TIMESTAMP`](https://javadoc.io/doc/org.apache.camel/camel-iggy/latest/org/apache/camel/component/iggy/IggyConstants.html#MESSAGE_ORIGIN_TIMESTAMP) | The original timestamp of the message. |  | BigInteger |
-| **CamelIggyMessageChecksum** (consumer) Constant: [`MESSAGE_CHECKSUM`](https://javadoc.io/doc/org.apache.camel/camel-iggy/latest/org/apache/camel/component/iggy/IggyConstants.html#MESSAGE_CHECKSUM) | The checksum of the message. |  | BigInteger |
+| **CamelIggyMessageTimestamp** (consumer) Constant: [`MESSAGE_TIMESTAMP`](https://javadoc.io/doc/org.apache.camel/camel-iggy/latest/org/apache/camel/component/iggy/IggyConstants.html#MESSAGE_TIMESTAMP) | The time at which the server stored the message, in microseconds since the Unix epoch. |  | BigInteger |
+| **CamelIggyMessageOriginTimestamp** (consumer) Constant: [`MESSAGE_ORIGIN_TIMESTAMP`](https://javadoc.io/doc/org.apache.camel/camel-iggy/latest/org/apache/camel/component/iggy/IggyConstants.html#MESSAGE_ORIGIN_TIMESTAMP) | The time at which the client created the message, in microseconds since the Unix epoch. |  | BigInteger |
+| **CamelIggyMessageChecksum** (consumer) Constant: [`MESSAGE_CHECKSUM`](https://javadoc.io/doc/org.apache.camel/camel-iggy/latest/org/apache/camel/component/iggy/IggyConstants.html#MESSAGE_CHECKSUM) | The checksum of the message, which the server computes. |  | BigInteger |
 | **CamelIggyMessageLength** (consumer) Constant: [`MESSAGE_LENGTH`](https://javadoc.io/doc/org.apache.camel/camel-iggy/latest/org/apache/camel/component/iggy/IggyConstants.html#MESSAGE_LENGTH) | The length of the payload of the message, in bytes. |  | Long |
-| **CamelIggyMessageSize** (consumer) Constant: [`MESSAGE_SIZE`](https://javadoc.io/doc/org.apache.camel/camel-iggy/latest/org/apache/camel/component/iggy/IggyConstants.html#MESSAGE_SIZE) | The size of the message, in bytes. |  | int |
-| **CamelIggyTopicOverride** (producer) Constant: [`TOPIC_OVERRIDE`](https://javadoc.io/doc/org.apache.camel/camel-iggy/latest/org/apache/camel/component/iggy/IggyConstants.html#TOPIC_OVERRIDE) | The name of the topic to send to, instead of the topic of the endpoint. |  | String |
-| **CamelIggyStreamOverride** (producer) Constant: [`STREAM_OVERRIDE`](https://javadoc.io/doc/org.apache.camel/camel-iggy/latest/org/apache/camel/component/iggy/IggyConstants.html#STREAM_OVERRIDE) | The name of the stream to send to, instead of the streamName of the endpoint. |  | String |
+| **CamelIggyMessageSize** (consumer) Constant: [`MESSAGE_SIZE`](https://javadoc.io/doc/org.apache.camel/camel-iggy/latest/org/apache/camel/component/iggy/IggyConstants.html#MESSAGE_SIZE) | The size of the message in bytes: the header, the payload and the user headers. |  | int |
+| **CamelIggyTopicOverride** (producer) Constant: [`TOPIC_OVERRIDE`](https://javadoc.io/doc/org.apache.camel/camel-iggy/latest/org/apache/camel/component/iggy/IggyConstants.html#TOPIC_OVERRIDE) | The name of the topic to send to, instead of the topic of the endpoint. The producer creates the topic if it does not exist and autoCreateTopic is true. |  | String |
+| **CamelIggyStreamOverride** (producer) Constant: [`STREAM_OVERRIDE`](https://javadoc.io/doc/org.apache.camel/camel-iggy/latest/org/apache/camel/component/iggy/IggyConstants.html#STREAM_OVERRIDE) | The name of the stream to send to, instead of the streamName of the endpoint. The producer creates the stream if it does not exist, when autoCreateStream is true; streamId is used only for the stream of the endpoint. |  | String |
 
 ## Message Body
 

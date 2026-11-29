@@ -8,7 +8,7 @@ See the following for usage of each component:
 
 [Debezium DB2 Connector](debezium-db2-component.md)
 
-Capture changes from a DB2 database.
+Capture the row changes of tables in an IBM Db2 database with the Debezium Db2 connector.
 
 [Debezium MongoDB Connector](debezium-mongodb-component.md)
 

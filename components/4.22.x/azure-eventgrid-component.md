@@ -88,7 +88,7 @@ The Azure Event Grid component supports the following options which are listed b
 | **accessKey** (security) | The access key for the Event Grid topic. Required when using ACCESS\_KEY credential type. |  | String |
 | **azureKeyCredential** (security) | **Autowired** The Azure Key Credential for authentication. This is automatically created from the accessKey if not provided. |  | AzureKeyCredential |
 | **credentialType** (security) | 
-Determines the credential strategy to adopt.
+How the producer authenticates: ACCESS\_KEY with the azureKeyCredential or accessKey option, TOKEN\_CREDENTIAL with the tokenCredential option, or AZURE\_IDENTITY with a DefaultAzureCredential of the Azure Identity library (the tokenCredential option when it is set, otherwise a new one). With tokenCredential set and this option left at ACCESS\_KEY, Camel uses AZURE\_IDENTITY for a DefaultAzureCredential and TOKEN\_CREDENTIAL for any other credential. With only accessKey or azureKeyCredential set, Camel uses ACCESS\_KEY.
 
 Enum values:
 
@@ -104,7 +104,7 @@ Enum values:
 
 
  | ACCESS\_KEY | CredentialType |
-| **tokenCredential** (security) | **Autowired** Provide custom authentication credentials using an implementation of TokenCredential. |  | TokenCredential |
+| **tokenCredential** (security) | **Autowired** The com.azure.core.credential.TokenCredential that authenticates the producer with Microsoft Entra ID, such as a DefaultAzureCredential built with a managed identity client id or a tenant id; this instance is used as it is, also with credentialType AZURE\_IDENTITY. When it is set, the accessKey and azureKeyCredential options are not used. |  | TokenCredential |
 
 ## Endpoint Options
 
@@ -131,7 +131,7 @@ With the following _path_ and _query_ parameters:
 | **accessKey** (security) | The access key for the Event Grid topic. Required when using ACCESS\_KEY credential type. |  | String |
 | **azureKeyCredential** (security) | **Autowired** The Azure Key Credential for authentication. This is automatically created from the accessKey if not provided. |  | AzureKeyCredential |
 | **credentialType** (security) | 
-Determines the credential strategy to adopt.
+How the producer authenticates: ACCESS\_KEY with the azureKeyCredential or accessKey option, TOKEN\_CREDENTIAL with the tokenCredential option, or AZURE\_IDENTITY with a DefaultAzureCredential of the Azure Identity library (the tokenCredential option when it is set, otherwise a new one). With tokenCredential set and this option left at ACCESS\_KEY, Camel uses AZURE\_IDENTITY for a DefaultAzureCredential and TOKEN\_CREDENTIAL for any other credential. With only accessKey or azureKeyCredential set, Camel uses ACCESS\_KEY.
 
 Enum values:
 
@@ -147,7 +147,7 @@ Enum values:
 
 
  | ACCESS\_KEY | CredentialType |
-| **tokenCredential** (security) | **Autowired** Provide custom authentication credentials using an implementation of TokenCredential. |  | TokenCredential |
+| **tokenCredential** (security) | **Autowired** The com.azure.core.credential.TokenCredential that authenticates the producer with Microsoft Entra ID, such as a DefaultAzureCredential built with a managed identity client id or a tenant id; this instance is used as it is, also with credentialType AZURE\_IDENTITY. When it is set, the accessKey and azureKeyCredential options are not used. |  | TokenCredential |
 
 ## Message Headers
 

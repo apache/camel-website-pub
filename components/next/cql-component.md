@@ -78,20 +78,20 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **beanRef** (common) | beanRef is defined using bean:id. |  | String |
-| **hosts** (common) | Hostname(s) Cassandra server(s). Multiple hosts can be separated by comma. |  | String |
-| **port** (common) | Port number of Cassandra server(s). |  | Integer |
-| **keyspace** (common) | Keyspace to use. |  | String |
+| **beanRef** (common) | The name of a com.datastax.oss.driver.api.core.CqlSession in the registry, written as bean:name in the URI. The endpoint uses the keyspace of this session, not the keyspace in the URI, and does not close the session. The session option replaces it. |  | String |
+| **hosts** (common) | The host names or IP addresses of the Cassandra nodes that the driver contacts first, separated by commas. When neither the session option nor a bean is set, the endpoint creates a session from them and closes it when it stops. |  | String |
+| **port** (common) | The port of the CQL native protocol, the same for all the nodes in the hosts. If not set, 9042 is used. |  | Integer |
+| **keyspace** (common) | The keyspace of the session that the endpoint creates from the hosts, so that the CQL can name tables without their keyspace. It is not used with the session option or a bean. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **clusterName** (common) | Cluster name. |  | String |
-| **cql** (common) | CQL query to perform. Can be overridden with the message header with key CamelCqlQuery. |  | String |
-| **datacenter** (common) | Datacenter to use. | datacenter1 | String |
-| **prepareStatements** (common) | Whether to use PreparedStatements or regular Statements. | true | boolean |
+| **clusterName** (common) | **Deprecated** Not used: the component does not pass this value to the driver. Deprecation note: The session builder of the Cassandra Java Driver 4.x has no cluster name setting. |  | String |
+| **cql** (common) | The CQL statement that the consumer executes at each poll, and that the producer executes when the CamelCqlQuery header is not set. The producer binds the values of the ? or :name markers from the message body. |  | String |
+| **datacenter** (common) | The name of the local datacenter, whose nodes the default load balancing policy of the driver sends the requests to. Used only for the session that the endpoint creates from the hosts. | datacenter1 | String |
+| **prepareStatements** (common) | Whether to execute the CQL as a prepared statement. The cql option is prepared once when the consumer or producer starts, and a CQL from the CamelCqlQuery header is prepared for each message. If false, the CQL is sent as a simple statement each time. | true | boolean |
 | **sendEmptyMessageWhenIdle** (consumer) | If the polling consumer did not poll any files, you can enable this option to send an empty message (no body) instead. | false | boolean |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
@@ -112,10 +112,44 @@ Enum values:
  |  | ExchangePattern |
 | **pollStrategy** (consumer (advanced)) | A pluggable org.apache.camel.PollingConsumerPollingStrategy allowing you to provide your custom implementation to control error handling usually occurred during the poll operation before an Exchange have been created and being routed in Camel. |  | PollingConsumerPollStrategy |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **extraTypeCodecs** (advanced) | To use a specific comma separated list of Extra Type codecs. Possible values are: BLOB\_TO\_ARRAY, BOOLEAN\_LIST\_TO\_ARRAY, BYTE\_LIST\_TO\_ARRAY, SHORT\_LIST\_TO\_ARRAY, INT\_LIST\_TO\_ARRAY, LONG\_LIST\_TO\_ARRAY, FLOAT\_LIST\_TO\_ARRAY, DOUBLE\_LIST\_TO\_ARRAY, TIMESTAMP\_UTC, TIMESTAMP\_MILLIS\_SYSTEM, TIMESTAMP\_MILLIS\_UTC, ZONED\_TIMESTAMP\_SYSTEM, ZONED\_TIMESTAMP\_UTC, ZONED\_TIMESTAMP\_PERSISTED, LOCAL\_TIMESTAMP\_SYSTEM and LOCAL\_TIMESTAMP\_UTC. |  | String |
-| **loadBalancingPolicyClass** (advanced) | To use a specific LoadBalancingPolicyClass. |  | String |
-| **resultSetConversionStrategy** (advanced) | To use a custom class that implements logic for converting ResultSet into message body ALL, ONE, LIMIT\_10, LIMIT\_100…​ |  | ResultSetConversionStrategy |
-| **session** (advanced) | To use the Session instance (you would normally not use this option). |  | CqlSession |
+| **consistencyLevel** (advanced) | 
+
+The consistency level of the prepared statements: the cql option and a CQL String in the CamelCqlQuery header, when prepareStatements is true. It is not used for a simple statement (prepareStatements=false) or a SimpleStatement in the header. If not set, the driver uses the consistency level of its configuration.
+
+Enum values:
+
+-   ANY
+    
+-   ONE
+    
+-   TWO
+    
+-   THREE
+    
+-   QUORUM
+    
+-   ALL
+    
+-   LOCAL\_ONE
+    
+-   LOCAL\_QUORUM
+    
+-   EACH\_QUORUM
+    
+-   SERIAL
+    
+-   LOCAL\_SERIAL
+    
+
+
+
+
+
+ |  | DefaultConsistencyLevel |
+| **extraTypeCodecs** (advanced) | The extra codecs of the driver (from its ExtraTypeCodecs class) to register, separated by commas: BLOB\_TO\_ARRAY, BOOLEAN\_LIST\_TO\_ARRAY, BYTE\_LIST\_TO\_ARRAY, SHORT\_LIST\_TO\_ARRAY, INT\_LIST\_TO\_ARRAY, LONG\_LIST\_TO\_ARRAY, FLOAT\_LIST\_TO\_ARRAY, DOUBLE\_LIST\_TO\_ARRAY, TIMESTAMP\_UTC, TIMESTAMP\_MILLIS\_SYSTEM, TIMESTAMP\_MILLIS\_UTC, ZONED\_TIMESTAMP\_SYSTEM, ZONED\_TIMESTAMP\_UTC, ZONED\_TIMESTAMP\_PERSISTED, LOCAL\_TIMESTAMP\_SYSTEM or LOCAL\_TIMESTAMP\_UTC. An unknown name fails the start of the endpoint. Used only for the session that the endpoint creates from the hosts. |  | String |
+| **loadBalancingPolicyClass** (advanced) | The class of the load balancing policy of the driver (its basic.load-balancing-policy.class setting). A class name without a package, such as DcInferringLoadBalancingPolicy, is one of the policies of the driver; if not set, the driver uses DefaultLoadBalancingPolicy. Used only for the session that the endpoint creates from the hosts. |  | String |
+| **resultSetConversionStrategy** (advanced) | How the rows of the result become the message body: ALL for a List of all the com.datastax.oss.driver.api.core.cql.Row objects (the default), ONE for the first Row or null, LIMIT\_n, such as LIMIT\_10, for a List of at most n rows. The names are matched ignoring case. A custom org.apache.camel.component.cassandra.ResultSetConversionStrategy can be set instead. | ALL | ResultSetConversionStrategy |
+| **session** (advanced) | To use a custom com.datastax.oss.driver.api.core.CqlSession. When set, the endpoint does not create a session from the hosts or look up a bean, and does not close this session. The options for creating a session, such as keyspace, datacenter, username and password, are not used. |  | CqlSession |
 | **backoffErrorThreshold** (scheduler) | The number of subsequent error polls (failed due some error) that should happen before the backoffMultipler should kick-in. |  | int |
 | **backoffIdleThreshold** (scheduler) | The number of subsequent idle polls that should happen before the backoffMultipler should kick-in. |  | int |
 | **backoffMultiplier** (scheduler) | To let the scheduled polling consumer backoff if there has been a number of subsequent idles/errors in a row. The multiplier is then the number of polls that will be skipped before the next actual attempt is happening again. When this option is in use then backoffIdleThreshold and/or backoffErrorThreshold must also be configured. |  | int |
@@ -179,8 +213,8 @@ Enum values:
 
  | MILLISECONDS | TimeUnit |
 | **useFixedDelay** (scheduler) | Controls if fixed delay or fixed rate is used. See ScheduledExecutorService in JDK for details. | true | boolean |
-| **password** (security) | Password for session authentication. |  | String |
-| **username** (security) | Username for session authentication. |  | String |
+| **password** (security) | The password for plain text authentication with the Cassandra nodes. Used only together with the username option, and only for the session that the endpoint creates from the hosts. |  | String |
+| **username** (security) | The user name for plain text authentication with the Cassandra nodes. Used only together with the password option, and only for the session that the endpoint creates from the hosts. |  | String |
 
 ## Message Headers
 
@@ -189,8 +223,8 @@ The Cassandra CQL component supports the following message header(s), which is/a
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelCqlQuery** (producer) Constant: [`CQL_QUERY`](https://javadoc.io/doc/org.apache.camel/camel-cassandraql/latest/org/apache/camel/component/cassandra/CassandraConstants.html#CQL_QUERY) | The CQL query to execute. |  | String |
-| **CamelCqlResumeAction** (consumer) Constant: [`CASSANDRA_RESUME_ACTION`](https://javadoc.io/doc/org.apache.camel/camel-cassandraql/latest/org/apache/camel/component/cassandra/CassandraConstants.html#CASSANDRA_RESUME_ACTION) | The resume action to execute when resuming. |  | String |
+| **CamelCqlQuery** (producer) Constant: [`CQL_QUERY`](https://javadoc.io/doc/org.apache.camel/camel-cassandraql/latest/org/apache/camel/component/cassandra/CassandraConstants.html#CQL_QUERY) | The CQL statement that the producer executes instead of the cql option: a String, or a com.datastax.oss.driver.api.core.cql.SimpleStatement. An empty String uses the cql option. With prepareStatements, the statement is prepared for each message. |  | Object |
+| **CamelCqlResumeAction** (consumer) Constant: [`CASSANDRA_RESUME_ACTION`](https://javadoc.io/doc/org.apache.camel/camel-cassandraql/latest/org/apache/camel/component/cassandra/CassandraConstants.html#CASSANDRA_RESUME_ACTION) | Not a message header: the name of the org.apache.camel.resume.ResumeAction bean that the consumer looks up in the registry when it starts with a resume strategy whose adapter takes a resume action. |  | String |
 
 ## Message Body
 

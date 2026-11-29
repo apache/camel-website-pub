@@ -427,7 +427,7 @@ maven wrapper - upgrade to 3.9.14+
 
 camel-kubernetes - Upgrade to 7.6 client
 
-### Improvement (222)
+### Improvement (223)
 
 [CAMEL-23873](https://issues.apache.org/jira/browse/CAMEL-23873)
 
@@ -1316,6 +1316,10 @@ camel-jbang - Should camel run | export auto-detect application.properties and i
 [CAMEL-21208](https://issues.apache.org/jira/browse/CAMEL-21208)
 
 camel-jbang: use a template engine for code generation
+
+[CAMEL-21122](https://issues.apache.org/jira/browse/CAMEL-21122)
+
+camel-test: improve AvailablePortFinder.Port for transient assignments
 
 ### New Feature (41)
 

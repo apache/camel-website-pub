@@ -103,8 +103,8 @@ The REST Postman component supports the following options which are listed below
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **basePath** (common) | API basePath, for example /v2. Default is unset, if set overrides the value derived from the request URL in the collection. |  | String |
-| **collectionSource** (common) | The Postman Collection to use, when it is not given on the endpoint. Either a resource URI of a Collection v2.1 JSON document (classpath:, file: or http:), or the uid of a collection to fetch from the Postman cloud. |  | String |
+| **basePath** (common) | The base path of the API, for example /v2, in front of the path of every request, and the path the consumer serves the requests under. If not set, the context path of the REST configuration is used, or else the path that the host of the request URL carries, such as /v1 when \\{{baseUrl}} is [https://api.example.com/v1](https://api.example.com/v1). |  | String |
+| **collectionSource** (common) | The Postman Collection to use, when it is not given on the endpoint. Either a resource URI of a Collection v2.1 JSON document (classpath:, file: or http:), where a name without a scheme is loaded from the classpath, or the uid of a collection to fetch from the Postman cloud. |  | String |
 | **collectionSourceType** (common) | 
 How to interpret collectionSource. With auto, a bare collection UUID or {ownerId}-{uuid} is fetched from the Postman cloud and anything else is resolved as a resource (classpath:, file:, http:). Use resource or cloud to decide explicitly.
 
@@ -123,13 +123,13 @@ Enum values:
 
  | auto | String |
 | **variables** (common) | Values for the \\{{variable}} placeholders used in the collection. These override the variables declared by the collection and its folders. This is a multi-value option with prefix: variable. |  | Map |
-| **failOnUnresolvedVariable** (common (advanced)) | Whether to fail if a \\{{variable}} placeholder used by the selected request cannot be resolved. When false the placeholder is left as-is. | false | boolean |
-| **apiContextPath** (consumer) | Sets the context-path to use for servicing the Postman collection document. The document is served with all auth blocks and all secret variables removed. |  | String |
+| **failOnUnresolvedVariable** (common (advanced)) | Whether to fail when a \\{{variable}} placeholder used by a selected request cannot be resolved. When false the placeholder is left as-is in headers and bodies, while one left in the URL, the query parameters, Accept or Content-Type fails anyway. | false | boolean |
+| **apiContextPath** (consumer) | The path, below the base path, on which the consumer serves the collection document as JSON, for example /postman.json. The auth blocks are removed from the document and the values of secret variables are replaced. If not set, the document is not served. |  | String |
 | **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **clientRequestValidation** (consumer) | Whether to enable validation of the client request. A Postman collection has no schemas, so this is a best-effort check of required headers, query parameters and body presence only. | false | boolean |
+| **clientRequestValidation** (consumer) | Whether the consumer validates the incoming requests. A Postman collection has no schemas, so this is a best-effort check: the headers the request declares, the query parameters that have a value in the collection, a body when the collection has one, and the media types. It is also enabled by clientRequestValidation of the REST configuration. | false | boolean |
 | **missingRequest** (consumer) | 
 
-Whether the consumer should fail, ignore or return a mock response for requests in the collection that are not mapped to a corresponding route.
+What the consumer does with a request of the collection that has no route consuming from the direct endpoint named after the request id, such as direct:getUserById. With fail the route does not start, with ignore a warning is logged and such a request goes on to the route of this endpoint as is, and with mock it is answered with a saved example response of the collection, or else a file found by mockIncludePattern. If not set, it is mock when the Camel profile is dev, and fail otherwise.
 
 Enum values:
 
@@ -145,16 +145,16 @@ Enum values:
 
 
  | fail | String |
-| **consumerComponentName** (consumer (advanced)) | Name of the Camel component that will service the requests. The component must be present in Camel registry and it must be able to service contract-first REST consumers, as platform-http does. If not set CLASSPATH is searched for a single component with that capability. |  | String |
-| **mockIncludePattern** (consumer (advanced)) | Used for inclusive filtering of mock data from directories. The pattern is using Ant-path style pattern. Multiple patterns can be specified separated by comma. Saved example responses in the collection are preferred over these files. | classpath:camel-mock/\*\* | String |
-| **requestFilter** (consumer (advanced)) | Filters which requests of the collection are used, as comma separated Ant-style patterns matched against the folder qualified request id. Prefix a pattern with ! to exclude. |  | String |
-| **restPostmanProcessorStrategy** (consumer (advanced)) | To use a custom strategy for how to service the requests of the collection. |  | RestPostmanProcessorStrategy |
-| **host** (producer) | Scheme hostname and port to direct the HTTP requests to in the form of http\[s\]://hostname\[:port\]. If set overrides any value derived from the collection. |  | String |
+| **consumerComponentName** (consumer (advanced)) | Name of the Camel component that serves the HTTP requests, which must implement the RestOpenApiConsumerFactory SPI, as platform-http does. If not set, a component with that capability already in the Camel context is used, or else platform-http. |  | String |
+| **mockIncludePattern** (consumer (advanced)) | Comma separated Ant-style patterns of the files that missingRequest=mock answers from, for a request without a saved example response in the collection. A file is used when its path without the extension ends with the request path, such as camel-mock/pets/1.json for GET /pets/1. | classpath:camel-mock/\*\* | String |
+| **requestFilter** (consumer (advanced)) | Filters which requests of the collection are used, by the consumer and the producer, as comma separated Ant-style patterns matched against the folder qualified slug of the request, such as users/getUserById. Prefix a pattern with ! to exclude; with only exclusions, every other request is kept. |  | String |
+| **restPostmanProcessorStrategy** (consumer (advanced)) | A custom strategy for how the consumer services the requests of the collection: which route each request is dispatched to, the mock responses and the collection document. The default strategy dispatches each request to the direct endpoint named after the request id, such as direct:getUserById. |  | RestPostmanProcessorStrategy |
+| **host** (producer) | The scheme, host name and port to send the requests to, in the form http\[s\]://hostname\[:port\]. If set, it replaces the host of every request URL in the collection. If not set, the host comes from the request URL, then from the REST configuration, and for a collection loaded over HTTP from the address it was loaded from. |  | String |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **runFailFast** (producer) | When the endpoint runs more than one request, that is when it selects a folder or the whole collection, whether to stop and fail on the first request that fails. When false every request is attempted and the failure is recorded in its result. | true | boolean |
-| **componentName** (producer (advanced)) | Name of the Camel component that will perform the requests. The component must be present in Camel registry and it must implement RestProducerFactory service provider interface. If not set CLASSPATH is searched for single component that implements RestProducerFactory SPI. |  | String |
-| **consumes** (producer (advanced)) | What payload type this component is capable of consuming. This equates to the value of the Accept HTTP header. A Postman collection does not describe responses, so unlike an OpenAPI specification there is nothing to infer this from and it is unset by default. |  | String |
-| **produces** (producer (advanced)) | What payload type this component is producing. This equates to the value of the Content-Type HTTP header. If not set it is inferred from the body mode of the request in the collection. |  | String |
+| **componentName** (producer (advanced)) | Name of the Camel component that performs the HTTP requests, which must implement the RestProducerFactory SPI, as http, vertx-http, undertow and netty-http do. If not set, a component with that capability already in the Camel context or the registry is used, or else the first of http, vertx-http, undertow and netty-http on the classpath. |  | String |
+| **consumes** (producer (advanced)) | The media type accepted in the response, sent as the Accept HTTP header. If not set, the Accept header of the request in the collection is used, when it has one. A Postman collection does not describe responses, so there is nothing else to infer it from. |  | String |
+| **produces** (producer (advanced)) | The media type of the request body, sent as the Content-Type HTTP header. If not set, the Content-Type header of the request in the collection is used, or else a type inferred from its body mode, such as application/json for a raw JSON body. |  | String |
 | **queryParameterMode** (producer (advanced)) | 
 
 How to treat the query parameters declared in the collection. With placeholder the parameter names are bound to message headers and the values in the collection are ignored as sample data. With literal the values in the collection are sent as-is.
@@ -172,7 +172,7 @@ Enum values:
 
  | placeholder | String |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **collectionCacheTtl** (advanced) | How long a loaded collection is cached, in milliseconds. Use -1 to cache for the lifetime of the component. | \-1 | long |
+| **collectionCacheTtl** (advanced) | How long, in milliseconds, a loaded collection stays in the cache of the component, so that endpoints over the same collection load it once. A negative value keeps it until the component stops. The collection is read when a producer or consumer is created, so a running endpoint does not pick up changes. | \-1 | long |
 | **configuration** (advanced) | The shared configuration used as the template for every endpoint created by this component. |  | RestPostmanConfiguration |
 | **connectTimeout** (advanced) | Connection timeout in milliseconds when fetching a collection from the Postman cloud. | 15000 | long |
 | **requestTimeout** (advanced) | Request timeout in milliseconds when fetching a collection from the Postman cloud. | 30000 | long |
@@ -194,7 +194,7 @@ Enum values:
 
 
  | ignore | String |
-| **oauthProfile** (security) | The OAuth profile to use for authenticating the incoming requests. The profile is enforced by the consumer component servicing the requests. |  | String |
+| **oauthProfile** (security) | The OAuth profile to use for authenticating the incoming requests. The profile is enforced by the consumer component servicing the requests, and the route fails to start when that component cannot enforce one. |  | String |
 | **postmanApiKey** (security) | The Postman API key used to fetch the collection from the Postman cloud. This credential authenticates against Postman itself and is never sent to the API the collection describes. |  | String |
 | **postmanApiKeyHeader** (security) | The HTTP header used to send the Postman API key when fetching a collection. | X-Api-Key | String |
 | **resolveVariablesFromProperties** (security) | 
@@ -215,8 +215,8 @@ Enum values:
 
 
  | auto | String |
-| **sslContextParameters** (security) | Customize TLS parameters used by the component. If not set defaults to the TLS parameters set in the Camel context. These parameters are used both when fetching a collection from the Postman cloud and by the delegate producer. |  | SSLContextParameters |
-| **useGlobalSslContextParameters** (security) | Enable usage of global SSL context parameters. | false | boolean |
+| **sslContextParameters** (security) | The TLS configuration used when fetching a collection from the Postman cloud, and set on the component that performs the requests when this endpoint creates it, as one already in the Camel context is not changed. If not set, see useGlobalSslContextParameters. |  | SSLContextParameters |
+| **useGlobalSslContextParameters** (security) | Whether to use the global SSL context parameters of the Camel context when sslContextParameters is not set, when fetching a collection from the Postman cloud and for the component that performs the requests when this endpoint creates it. | false | boolean |
 | **postmanApiUrl** (security (advanced)) | The base URL of the Postman API used to fetch collections. Must use https, except for localhost, because plain http would send the Postman API key in clear text. | [https://api.getpostman.com](https://api.getpostman.com) | String |
 
 ## Endpoint Options
@@ -232,15 +232,15 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **collectionSource** (common) | The Postman Collection to use. Either a resource URI of a Collection v2.1 JSON document (classpath:, file: or http:), or the uid of a collection to fetch from the Postman cloud, which requires postmanApiKey. Default value notice: By default loads the postman-collection.json file. | postman-collection.json | String |
-| **requestId** (producer) | The request to invoke, identified by its id in the collection or by its slugified name, for example getUserById. Use a folder id to run every request in that folder, and leave it out to run the whole collection. Append a slash to force a folder match when a request and a folder share a name. |  | String |
+| **collectionSource** (common) | The Postman Collection to use. Either a resource URI of a Collection v2.1 JSON document (classpath:, file: or http:), where a name without a scheme is loaded from the classpath, or the uid of a collection to fetch from the Postman cloud, which requires postmanApiKey. Default value notice: By default loads the postman-collection.json file. | postman-collection.json | String |
+| **requestId** (producer) | The request to invoke: its id in the collection, its slugified name such as getUserById, or its folder qualified slug such as users/getUserById. A folder slug selects every request in that folder, and leaving it out selects the whole collection. Append a slash to force a folder match when a request and a folder share a name. A consumer serves only the selected requests. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **basePath** (common) | API basePath, for example /v2. Default is unset, if set overrides the value derived from the request URL in the collection. |  | String |
+| **basePath** (common) | The base path of the API, for example /v2, in front of the path of every request, and the path the consumer serves the requests under. If not set, the context path of the REST configuration is used, or else the path that the host of the request URL carries, such as /v1 when \\{{baseUrl}} is [https://api.example.com/v1](https://api.example.com/v1). |  | String |
 | **collectionSourceType** (common) | 
 How to interpret collectionSource. With auto, a bare collection UUID or {ownerId}-{uuid} is fetched from the Postman cloud and anything else is resolved as a resource (classpath:, file:, http:). Use resource or cloud to decide explicitly.
 
@@ -259,12 +259,12 @@ Enum values:
 
  | auto | String |
 | **variables** (common) | Values for the \\{{variable}} placeholders used in the collection. These override the variables declared by the collection and its folders. This is a multi-value option with prefix: variable. |  | Map |
-| **failOnUnresolvedVariable** (common (advanced)) | Whether to fail if a \\{{variable}} placeholder used by the selected request cannot be resolved. When false the placeholder is left as-is. | false | boolean |
-| **apiContextPath** (consumer) | Sets the context-path to use for servicing the Postman collection document. The document is served with all auth blocks and all secret variables removed. |  | String |
-| **clientRequestValidation** (consumer) | Whether to enable validation of the client request. A Postman collection has no schemas, so this is a best-effort check of required headers, query parameters and body presence only. | false | boolean |
+| **failOnUnresolvedVariable** (common (advanced)) | Whether to fail when a \\{{variable}} placeholder used by a selected request cannot be resolved. When false the placeholder is left as-is in headers and bodies, while one left in the URL, the query parameters, Accept or Content-Type fails anyway. | false | boolean |
+| **apiContextPath** (consumer) | The path, below the base path, on which the consumer serves the collection document as JSON, for example /postman.json. The auth blocks are removed from the document and the values of secret variables are replaced. If not set, the document is not served. |  | String |
+| **clientRequestValidation** (consumer) | Whether the consumer validates the incoming requests. A Postman collection has no schemas, so this is a best-effort check: the headers the request declares, the query parameters that have a value in the collection, a body when the collection has one, and the media types. It is also enabled by clientRequestValidation of the REST configuration. | false | boolean |
 | **missingRequest** (consumer) | 
 
-Whether the consumer should fail, ignore or return a mock response for requests in the collection that are not mapped to a corresponding route.
+What the consumer does with a request of the collection that has no route consuming from the direct endpoint named after the request id, such as direct:getUserById. With fail the route does not start, with ignore a warning is logged and such a request goes on to the route of this endpoint as is, and with mock it is answered with a saved example response of the collection, or else a file found by mockIncludePattern. If not set, it is mock when the Camel profile is dev, and fail otherwise.
 
 Enum values:
 
@@ -281,7 +281,7 @@ Enum values:
 
  | fail | String |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **consumerComponentName** (consumer (advanced)) | Name of the Camel component that will service the requests. The component must be present in Camel registry and it must be able to service contract-first REST consumers, as platform-http does. If not set CLASSPATH is searched for a single component with that capability. |  | String |
+| **consumerComponentName** (consumer (advanced)) | Name of the Camel component that serves the HTTP requests, which must implement the RestOpenApiConsumerFactory SPI, as platform-http does. If not set, a component with that capability already in the Camel context is used, or else platform-http. |  | String |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
 | **exchangePattern** (consumer (advanced)) | 
 
@@ -299,14 +299,14 @@ Enum values:
 
 
  |  | ExchangePattern |
-| **mockIncludePattern** (consumer (advanced)) | Used for inclusive filtering of mock data from directories. The pattern is using Ant-path style pattern. Multiple patterns can be specified separated by comma. Saved example responses in the collection are preferred over these files. | classpath:camel-mock/\*\* | String |
-| **requestFilter** (consumer (advanced)) | Filters which requests of the collection are used, as comma separated Ant-style patterns matched against the folder qualified request id. Prefix a pattern with ! to exclude. |  | String |
-| **host** (producer) | Scheme hostname and port to direct the HTTP requests to in the form of http\[s\]://hostname\[:port\]. If set overrides any value derived from the collection. |  | String |
+| **mockIncludePattern** (consumer (advanced)) | Comma separated Ant-style patterns of the files that missingRequest=mock answers from, for a request without a saved example response in the collection. A file is used when its path without the extension ends with the request path, such as camel-mock/pets/1.json for GET /pets/1. | classpath:camel-mock/\*\* | String |
+| **requestFilter** (consumer (advanced)) | Filters which requests of the collection are used, by the consumer and the producer, as comma separated Ant-style patterns matched against the folder qualified slug of the request, such as users/getUserById. Prefix a pattern with ! to exclude; with only exclusions, every other request is kept. |  | String |
+| **host** (producer) | The scheme, host name and port to send the requests to, in the form http\[s\]://hostname\[:port\]. If set, it replaces the host of every request URL in the collection. If not set, the host comes from the request URL, then from the REST configuration, and for a collection loaded over HTTP from the address it was loaded from. |  | String |
 | **runFailFast** (producer) | When the endpoint runs more than one request, that is when it selects a folder or the whole collection, whether to stop and fail on the first request that fails. When false every request is attempted and the failure is recorded in its result. | true | boolean |
-| **componentName** (producer (advanced)) | Name of the Camel component that will perform the requests. The component must be present in Camel registry and it must implement RestProducerFactory service provider interface. If not set CLASSPATH is searched for single component that implements RestProducerFactory SPI. |  | String |
-| **consumes** (producer (advanced)) | What payload type this component is capable of consuming. This equates to the value of the Accept HTTP header. A Postman collection does not describe responses, so unlike an OpenAPI specification there is nothing to infer this from and it is unset by default. |  | String |
+| **componentName** (producer (advanced)) | Name of the Camel component that performs the HTTP requests, which must implement the RestProducerFactory SPI, as http, vertx-http, undertow and netty-http do. If not set, a component with that capability already in the Camel context or the registry is used, or else the first of http, vertx-http, undertow and netty-http on the classpath. |  | String |
+| **consumes** (producer (advanced)) | The media type accepted in the response, sent as the Accept HTTP header. If not set, the Accept header of the request in the collection is used, when it has one. A Postman collection does not describe responses, so there is nothing else to infer it from. |  | String |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **produces** (producer (advanced)) | What payload type this component is producing. This equates to the value of the Content-Type HTTP header. If not set it is inferred from the body mode of the request in the collection. |  | String |
+| **produces** (producer (advanced)) | The media type of the request body, sent as the Content-Type HTTP header. If not set, the Content-Type header of the request in the collection is used, or else a type inferred from its body mode, such as application/json for a raw JSON body. |  | String |
 | **queryParameterMode** (producer (advanced)) | 
 
 How to treat the query parameters declared in the collection. With placeholder the parameter names are bound to message headers and the values in the collection are ignored as sample data. With literal the values in the collection are sent as-is.
@@ -323,7 +323,7 @@ Enum values:
 
 
  | placeholder | String |
-| **collectionCacheTtl** (advanced) | How long a loaded collection is cached, in milliseconds. Use -1 to cache for the lifetime of the component. | \-1 | long |
+| **collectionCacheTtl** (advanced) | How long, in milliseconds, a loaded collection stays in the cache of the component, so that endpoints over the same collection load it once. A negative value keeps it until the component stops. The collection is read when a producer or consumer is created, so a running endpoint does not pick up changes. | \-1 | long |
 | **connectTimeout** (advanced) | Connection timeout in milliseconds when fetching a collection from the Postman cloud. | 15000 | long |
 | **requestTimeout** (advanced) | Request timeout in milliseconds when fetching a collection from the Postman cloud. | 30000 | long |
 | **collectionAuth** (security) | 
@@ -344,7 +344,7 @@ Enum values:
 
 
  | ignore | String |
-| **oauthProfile** (security) | The OAuth profile to use for authenticating the incoming requests. The profile is enforced by the consumer component servicing the requests. |  | String |
+| **oauthProfile** (security) | The OAuth profile to use for authenticating the incoming requests. The profile is enforced by the consumer component servicing the requests, and the route fails to start when that component cannot enforce one. |  | String |
 | **postmanApiKey** (security) | The Postman API key used to fetch the collection from the Postman cloud. This credential authenticates against Postman itself and is never sent to the API the collection describes. |  | String |
 | **postmanApiKeyHeader** (security) | The HTTP header used to send the Postman API key when fetching a collection. | X-Api-Key | String |
 | **resolveVariablesFromProperties** (security) | 
@@ -365,8 +365,8 @@ Enum values:
 
 
  | auto | String |
-| **sslContextParameters** (security) | Customize TLS parameters used by the component. If not set defaults to the TLS parameters set in the Camel context. These parameters are used both when fetching a collection from the Postman cloud and by the delegate producer. |  | SSLContextParameters |
-| **useGlobalSslContextParameters** (security) | Enable usage of global SSL context parameters. | false | boolean |
+| **sslContextParameters** (security) | The TLS configuration used when fetching a collection from the Postman cloud, and set on the component that performs the requests when this endpoint creates it, as one already in the Camel context is not changed. If not set, see useGlobalSslContextParameters. |  | SSLContextParameters |
+| **useGlobalSslContextParameters** (security) | Whether to use the global SSL context parameters of the Camel context when sslContextParameters is not set, when fetching a collection from the Postman cloud and for the component that performs the requests when this endpoint creates it. | false | boolean |
 | **postmanApiUrl** (security (advanced)) | The base URL of the Postman API used to fetch collections. Must use https, except for localhost, because plain http would send the Postman API key in clear text. | [https://api.getpostman.com](https://api.getpostman.com) | String |
 
 ## Message Headers
@@ -376,11 +376,11 @@ The REST Postman component supports the following message header(s), which is/ar
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelRestPostmanRequestId** (common) Constant: [`REQUEST_ID`](https://javadoc.io/doc/org.apache.camel/camel-rest-postman/latest/org/apache/camel/component/rest/postman/RestPostmanConstants.html#REQUEST_ID) | The id of the Postman request being invoked or serviced. |  | String |
+| **CamelRestPostmanRequestId** (common) Constant: [`REQUEST_ID`](https://javadoc.io/doc/org.apache.camel/camel-rest-postman/latest/org/apache/camel/component/rest/postman/RestPostmanConstants.html#REQUEST_ID) | The id of the Postman request being invoked or serviced: its slugified name, qualified with its folders when the name is not unique in the collection. |  | String |
 | **CamelRestPostmanRequestName** (common) Constant: [`REQUEST_NAME`](https://javadoc.io/doc/org.apache.camel/camel-rest-postman/latest/org/apache/camel/component/rest/postman/RestPostmanConstants.html#REQUEST_NAME) | The name of the Postman request, as written in the collection. |  | String |
-| **CamelRestPostmanFolderPath** (common) Constant: [`FOLDER_PATH`](https://javadoc.io/doc/org.apache.camel/camel-rest-postman/latest/org/apache/camel/component/rest/postman/RestPostmanConstants.html#FOLDER_PATH) | The folder path of the Postman request, with folders separated by a slash. |  | String |
+| **CamelRestPostmanFolderPath** (common) Constant: [`FOLDER_PATH`](https://javadoc.io/doc/org.apache.camel/camel-rest-postman/latest/org/apache/camel/component/rest/postman/RestPostmanConstants.html#FOLDER_PATH) | The folder path of the Postman request invoked by the producer, with the folder names separated by a slash. Not set for a request at the top level of the collection. |  | String |
 | **CamelRestPostmanRequestCount** (common) Constant: [`REQUEST_COUNT`](https://javadoc.io/doc/org.apache.camel/camel-rest-postman/latest/org/apache/camel/component/rest/postman/RestPostmanConstants.html#REQUEST_COUNT) | The number of requests executed when running a folder or a whole collection. |  | Integer |
-| **CamelRestPostmanFailedCount** (common) Constant: [`FAILED_COUNT`](https://javadoc.io/doc/org.apache.camel/camel-rest-postman/latest/org/apache/camel/component/rest/postman/RestPostmanConstants.html#FAILED_COUNT) | The number of requests that failed when running a folder or a whole collection with runFailFast disabled. |  | Integer |
+| **CamelRestPostmanFailedCount** (common) Constant: [`FAILED_COUNT`](https://javadoc.io/doc/org.apache.camel/camel-rest-postman/latest/org/apache/camel/component/rest/postman/RestPostmanConstants.html#FAILED_COUNT) | The number of requests that failed when running a folder or a whole collection. It is above 0 only with runFailFast disabled, as otherwise the first failure fails the exchange. |  | Integer |
 
 ## Message Body
 
@@ -667,4 +667,19 @@ On the consumer side the collection’s auth block describes what a client must 
 
 ### Serving the collection document
 
-When `apiContextPath` is set, the collection is served on that path with every `auth` block removed and the value of every variable of type `secret` replaced. This redaction is unconditional.
+When `apiContextPath` is set, the collection is served on that path with the credentials removed or masked with `***`. This redaction is unconditional:
+
+-   every `auth` block is removed
+    
+-   the value of every variable of type `secret` is masked, and so is the value of any other variable whose name marks a credential, such as `apiKey`, `password` or `accessToken`
+    
+-   the value of a header whose name marks a credential is masked, in the requests and in the example responses: for example `Authorization`, `Proxy-Authorization`, `x-api-key`, `api-key`, `Cookie`, `Set-Cookie` and any header whose name contains `token`, `password` or `secret`. The same applies to the `urlencoded` and `formdata` body fields.
+    
+-   the value of every cookie of an example response is masked
+    
+-   in a URL, the password of the userinfo (`https://user:password@host`) and the value of a query parameter whose name marks a credential (such as `api_key`, `apikey`, `token`, `access_token`, `password` or `secret`) are masked, in the `raw` URL as well as in the `host` and `query` parts of a structured URL, and in a variable that holds a URL
+    
+
+A name marks a credential when Camel treats it as sensitive (see `SensitiveUtils.isSensitiveHeader`, which also covers names such as `user` and `clientId`), or when it contains `token`, `password` or `secret`.
+
+A value that is only a Postman variable reference, such as `{{apiKey}}` or `Bearer {{token}}`, is a placeholder and is served as it is, so a client can see which variable to provide. The variable it refers to is masked where the collection defines it, when it holds a literal value.

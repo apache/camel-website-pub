@@ -75,7 +75,7 @@ The Metrics component supports the following options which are listed below.
 | --- | --- | --- | --- |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **metricRegistry** (advanced) | To use a custom configured MetricRegistry. |  | MetricRegistry |
+| **metricRegistry** (advanced) | The Dropwizard MetricRegistry that holds the metrics. If not set, the component uses the bean named metricRegistry, or the only MetricRegistry bean, of the Camel registry, and else creates a registry whose Slf4jReporter logs the metrics at DEBUG level every 60 seconds. |  | MetricRegistry |
 
 ## Endpoint Options
 
@@ -91,7 +91,7 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **metricsType** (producer) | 
-**Required** Type of metrics.
+**Required** The type of the metric. If the URI gives only a name, as in metrics:myName, the type is meter.
 
 Enum values:
 
@@ -111,7 +111,7 @@ Enum values:
 
 
  |  | MetricsType |
-| **metricsName** (producer) | **Required** Name of metrics. |  | String |
+| **metricsName** (producer) | **Required** The name of the metric in the MetricRegistry. A CamelMetricsName header that is not empty replaces this option. |  | String |
 
 ### Query Parameters
 
@@ -119,7 +119,7 @@ Enum values:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **action** (producer) | 
-Action when using timer type.
+For the timer type: start starts a timer and stores it on the exchange, and stop stops the timer that start stored on the same exchange and records the elapsed time. If no action is set, the producer logs a warning and does nothing. The CamelMetricsTimerAction header replaces this option.
 
 Enum values:
 
@@ -133,11 +133,11 @@ Enum values:
 
 
  |  | MetricsTimerAction |
-| **decrement** (producer) | Decrement value when using counter type. |  | Long |
-| **increment** (producer) | Increment value when using counter type. |  | Long |
-| **mark** (producer) | Mark when using meter type. |  | Long |
-| **subject** (producer) | Subject value when using gauge type. |  | Object |
-| **value** (producer) | Value value when using histogram type. |  | Long |
+| **decrement** (producer) | For the counter type: the amount to subtract from the counter, used only when no increment is set by the option or the CamelMetricsCounterIncrement header. The CamelMetricsCounterDecrement header replaces this option. |  | Long |
+| **increment** (producer) | For the counter type: the amount to add to the counter. It wins over decrement, and if neither is set the counter is incremented by one. The CamelMetricsCounterIncrement header replaces this option. |  | Long |
+| **mark** (producer) | For the meter type: the number of events to mark on the meter. If not set, the meter marks one event. The CamelMetricsMeterMark header replaces this option. |  | Long |
+| **subject** (producer) | For the gauge type: the object that the gauge returns as its value, for example a bean reference. The producer registers the gauge with it when the producer starts, and the CamelMetricsGaugeSubject header replaces the value of the gauge. |  | Object |
+| **value** (producer) | For the histogram type: the value to add to the histogram. If not set, the producer logs a warning and does not update the histogram. The CamelMetricsHistogramValue header replaces this option. |  | Long |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 
 ## Message Headers
@@ -148,7 +148,7 @@ The Metrics component supports the following message header(s), which is/are lis
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **CamelMetricsTimerAction** (producer) Constant: [`HEADER_TIMER_ACTION`](https://javadoc.io/doc/org.apache.camel/camel-metrics/latest/org/apache/camel/component/metrics/MetricsConstants.html#HEADER_TIMER_ACTION) | 
-Override timer action in URI.
+The timer action, start or stop, for the timer type. It replaces the action option.
 
 Enum values:
 
@@ -162,12 +162,12 @@ Enum values:
 
 
  |  | MetricsTimerAction |
-| **CamelMetricsMeterMark** (producer) Constant: [`HEADER_METER_MARK`](https://javadoc.io/doc/org.apache.camel/camel-metrics/latest/org/apache/camel/component/metrics/MetricsConstants.html#HEADER_METER_MARK) | Override mark value in URI. |  | long |
-| **CamelMetricsHistogramValue** (producer) Constant: [`HEADER_HISTOGRAM_VALUE`](https://javadoc.io/doc/org.apache.camel/camel-metrics/latest/org/apache/camel/component/metrics/MetricsConstants.html#HEADER_HISTOGRAM_VALUE) | Override histogram value in URI. |  | long |
-| **CamelMetricsCounterDecrement** (producer) Constant: [`HEADER_COUNTER_DECREMENT`](https://javadoc.io/doc/org.apache.camel/camel-metrics/latest/org/apache/camel/component/metrics/MetricsConstants.html#HEADER_COUNTER_DECREMENT) | Override decrement value in URI. |  | long |
-| **CamelMetricsCounterIncrement** (producer) Constant: [`HEADER_COUNTER_INCREMENT`](https://javadoc.io/doc/org.apache.camel/camel-metrics/latest/org/apache/camel/component/metrics/MetricsConstants.html#HEADER_COUNTER_INCREMENT) | Override increment value in URI. |  | long |
-| **CamelMetricsGaugeSubject** (producer) Constant: [`HEADER_GAUGE_SUBJECT`](https://javadoc.io/doc/org.apache.camel/camel-metrics/latest/org/apache/camel/component/metrics/MetricsConstants.html#HEADER_GAUGE_SUBJECT) | Override subject value in URI. |  | Object |
-| **CamelMetricsName** (producer) Constant: [`HEADER_METRIC_NAME`](https://javadoc.io/doc/org.apache.camel/camel-metrics/latest/org/apache/camel/component/metrics/MetricsConstants.html#HEADER_METRIC_NAME) | Override name value in URI. |  | String |
+| **CamelMetricsMeterMark** (producer) Constant: [`HEADER_METER_MARK`](https://javadoc.io/doc/org.apache.camel/camel-metrics/latest/org/apache/camel/component/metrics/MetricsConstants.html#HEADER_METER_MARK) | The number of events to mark on the meter, for the meter type. It replaces the mark option. |  | long |
+| **CamelMetricsHistogramValue** (producer) Constant: [`HEADER_HISTOGRAM_VALUE`](https://javadoc.io/doc/org.apache.camel/camel-metrics/latest/org/apache/camel/component/metrics/MetricsConstants.html#HEADER_HISTOGRAM_VALUE) | The value to add to the histogram, for the histogram type. It replaces the value option. |  | long |
+| **CamelMetricsCounterDecrement** (producer) Constant: [`HEADER_COUNTER_DECREMENT`](https://javadoc.io/doc/org.apache.camel/camel-metrics/latest/org/apache/camel/component/metrics/MetricsConstants.html#HEADER_COUNTER_DECREMENT) | The amount to subtract from the counter, for the counter type. It replaces the decrement option, and is used only when no increment is set. |  | long |
+| **CamelMetricsCounterIncrement** (producer) Constant: [`HEADER_COUNTER_INCREMENT`](https://javadoc.io/doc/org.apache.camel/camel-metrics/latest/org/apache/camel/component/metrics/MetricsConstants.html#HEADER_COUNTER_INCREMENT) | The amount to add to the counter, for the counter type. It replaces the increment option. |  | long |
+| **CamelMetricsGaugeSubject** (producer) Constant: [`HEADER_GAUGE_SUBJECT`](https://javadoc.io/doc/org.apache.camel/camel-metrics/latest/org/apache/camel/component/metrics/MetricsConstants.html#HEADER_GAUGE_SUBJECT) | The object that the gauge returns as its value, for the gauge type. It replaces the value of the gauge, or registers the gauge if it does not exist yet. |  | Object |
+| **CamelMetricsName** (producer) Constant: [`HEADER_METRIC_NAME`](https://javadoc.io/doc/org.apache.camel/camel-metrics/latest/org/apache/camel/component/metrics/MetricsConstants.html#HEADER_METRIC_NAME) | The name of the metric. If not empty, it replaces the metricsName of the endpoint. |  | String |
 
 ## Message Body
 

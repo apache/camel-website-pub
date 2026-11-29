@@ -78,17 +78,17 @@ The Tahu Edge Node / Device component supports the following options which are l
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **checkClientIdLength** (common) | MQTT client ID length check enabled. | false | boolean |
-| **clientId** (common) | **Required** MQTT client ID to use for all server definitions, rather than specifying the same one for each. Note that if neither the 'clientId' parameter nor an 'MqttClientId' are defined for an MQTT Server, a random MQTT Client ID will be generated automatically, prefaced with 'Camel'. |  | String |
+| **checkClientIdLength** (common) | Whether to fail when an MQTT client ID is longer than 23 characters, the limit of MQTT 3.1.1. A generated client ID is always shorter. | false | boolean |
+| **clientId** (common) | **Required** The MQTT client ID for each server whose definition in the servers option has no client ID. If neither is set, a random client ID that starts with Camel is generated for the server. |  | String |
 | **keepAliveTimeout** (common) | MQTT connection keep alive timeout, in seconds. | 30 | int |
-| **rebirthDebounceDelay** (common) | Delay before recurring node rebirth messages will be sent. | 5000 | long |
-| **servers** (common) | **Required** MQTT server definitions, given with the following syntax in a comma-separated list: MqttServerName:(MqttClientId:)(tcp/ssl)://hostname(:port),…​ |  | String |
+| **rebirthDebounceDelay** (common) | The time in milliseconds after a birth or rebirth during which the Edge Node ignores further rebirth requests. Only an Edge Node endpoint of tahu-edge uses it, tahu-host does not. | 5000 | long |
+| **servers** (common) | **Required** The MQTT servers, as a comma-separated list of definitions with the syntax name:\[clientId:\](tcp|ssl)://host\[:port\], for example Mqtt:tcp://localhost:1883. The clientId of a definition replaces the clientId option for that server. A tahu-edge Device endpoint does not use it, as its Edge Node endpoint connects to the servers. |  | String |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **configuration** (advanced) | To use a shared Tahu configuration. |  | TahuConfiguration |
+| **configuration** (advanced) | The shared configuration of the endpoints. Each endpoint gets a copy of it, which the options of the endpoint then change. |  | TahuConfiguration |
 | **password** (security) | Password for MQTT server authentication. |  | String |
-| **sslContextParameters** (security) | SSL configuration for MQTT server connections. |  | SSLContextParameters |
-| **useGlobalSslContextParameters** (security) | Enable/disable global SSL context parameters use. | false | boolean |
+| **sslContextParameters** (security) | Not supported: Eclipse Tahu creates its MQTT clients without these TLS settings, so the endpoint fails to start when this option is set. An ssl:// server is checked with the default trust store of the JVM, which the javax.net.ssl.\* system properties configure. |  | SSLContextParameters |
+| **useGlobalSslContextParameters** (security) | Not supported: when true and a global SSLContextParameters is configured, the endpoints fail to start, as Eclipse Tahu creates its MQTT clients without these TLS settings. An ssl:// server is checked with the default trust store of the JVM, which the javax.net.ssl.\* system properties configure. | false | boolean |
 | **username** (security) | Username for MQTT server authentication. |  | String |
 
 ## Endpoint Options
@@ -104,30 +104,30 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **groupId** (producer) | **Required** ID of the group. |  | String |
-| **edgeNode** (producer) | **Required** ID of the edge node. |  | String |
-| **deviceId** (producer) | ID of this edge node device. Applies to the device endpoint only. |  | String |
+| **groupId** (producer) | **Required** The Sparkplug group ID of the Edge Node. |  | String |
+| **edgeNode** (producer) | **Required** The Sparkplug Edge Node ID. With the groupId, it identifies the Edge Node. |  | String |
+| **deviceId** (producer) | The Sparkplug device ID of a Device of the Edge Node. With it, the endpoint is a Device endpoint; without it, an Edge Node endpoint. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **checkClientIdLength** (common) | MQTT client ID length check enabled. | false | boolean |
-| **clientId** (common) | **Required** MQTT client ID to use for all server definitions, rather than specifying the same one for each. Note that if neither the 'clientId' parameter nor an 'MqttClientId' are defined for an MQTT Server, a random MQTT Client ID will be generated automatically, prefaced with 'Camel'. |  | String |
+| **checkClientIdLength** (common) | Whether to fail when an MQTT client ID is longer than 23 characters, the limit of MQTT 3.1.1. A generated client ID is always shorter. | false | boolean |
+| **clientId** (common) | **Required** The MQTT client ID for each server whose definition in the servers option has no client ID. If neither is set, a random client ID that starts with Camel is generated for the server. |  | String |
 | **keepAliveTimeout** (common) | MQTT connection keep alive timeout, in seconds. | 30 | int |
-| **rebirthDebounceDelay** (common) | Delay before recurring node rebirth messages will be sent. | 5000 | long |
-| **servers** (common) | **Required** MQTT server definitions, given with the following syntax in a comma-separated list: MqttServerName:(MqttClientId:)(tcp/ssl)://hostname(:port),…​ |  | String |
-| **deviceIds** (producer) | ID of each device connected to this edge node, as a comma-separated list. Applies to the edge node endpoint only. |  | String |
-| **metricDataTypePayloadMap** (producer) | **Required** Tahu SparkplugBPayloadMap to configure metric data types for this edge node or device. Note that this payload is used exclusively as a Sparkplug B spec-compliant configuration for all possible edge node or device metric names, aliases, and data types. This configuration is required to publish proper Sparkplug B NBIRTH and DBIRTH payloads. |  | SparkplugBPayloadMap |
-| **primaryHostId** (producer) | Host ID of the primary host application for this edge node. Applies to the edge node endpoint only. |  | String |
-| **bdSeqManager** (producer (advanced)) | To use a specific org.eclipse.tahu.message.BdSeqManager implementation to manage edge node birth-death sequence numbers. Applies to the edge node endpoint only. | org.apache.camel.component.tahu.CamelBdSeqManager | BdSeqManager |
-| **bdSeqNumPath** (producer (advanced)) | Path for Sparkplug B NBIRTH/NDEATH sequence number persistence files. This path will contain files named as the Edge Node ID followed by -bdSeqNum and must be writable by the executing process' user. Applies to the edge node endpoint only. | ${sys:java.io.tmpdir}/CamelTahuTemp | String |
+| **rebirthDebounceDelay** (common) | The time in milliseconds after a birth or rebirth during which the Edge Node ignores further rebirth requests. Only an Edge Node endpoint of tahu-edge uses it, tahu-host does not. | 5000 | long |
+| **servers** (common) | **Required** The MQTT servers, as a comma-separated list of definitions with the syntax name:\[clientId:\](tcp|ssl)://host\[:port\], for example Mqtt:tcp://localhost:1883. The clientId of a definition replaces the clientId option for that server. A tahu-edge Device endpoint does not use it, as its Edge Node endpoint connects to the servers. |  | String |
+| **deviceIds** (producer) | The device IDs of the Devices of the Edge Node, as a comma-separated list. Used by an Edge Node endpoint only. |  | String |
+| **metricDataTypePayloadMap** (producer) | **Required** The Tahu SparkplugBPayloadMap with every metric of the Edge Node or Device: its name, data type and initial value. The NBIRTH or DBIRTH message has these metrics, and the producer updates their values with each payload it publishes, so a later birth message has the last values. |  | SparkplugBPayloadMap |
+| **primaryHostId** (producer) | The host ID of the primary Host Application of the Edge Node. If set, the Edge Node waits for the STATE message that says this Host Application is online before it publishes its birth messages, and disconnects from a server when it goes offline. Used by an Edge Node endpoint only. |  | String |
+| **bdSeqManager** (producer (advanced)) | The org.eclipse.tahu.message.BdSeqManager that keeps the birth-death sequence number (bdSeq) of the Edge Node from one MQTT session to the next. If not set, a CamelBdSeqManager keeps it in a file below the bdSeqNumPath directory. Used by an Edge Node endpoint only. | org.apache.camel.component.tahu.CamelBdSeqManager | BdSeqManager |
+| **bdSeqNumPath** (producer (advanced)) | The directory in which the default bdSeqManager keeps the next birth-death sequence number of the Edge Node, in the file groupId/edgeNode-bdSeqNum below it, named after the IDs of the Edge Node. The process must be able to write to it. Not used when the bdSeqManager option is set. | ${sys:java.io.tmpdir}/CamelTahuTemp | String |
 | **headerFilterStrategy** (producer (advanced)) | To use a custom HeaderFilterStrategy to filter headers used as Sparkplug metrics. Default value notice: Defaults to sending all Camel Message headers with name prefixes of CamelTahuMetric., including those with null values. |  | HeaderFilterStrategy |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **useAliases** (producer (advanced)) | Flag enabling support for metric aliases. Applies to the edge node endpoint only. | false | boolean |
+| **useAliases** (producer (advanced)) | Whether to use metric aliases: Tahu gives each metric a generated alias in the birth messages, and the data messages carry the alias instead of the name. Used by an Edge Node endpoint only. | false | boolean |
 | **password** (security) | Password for MQTT server authentication. |  | String |
-| **sslContextParameters** (security) | SSL configuration for MQTT server connections. |  | SSLContextParameters |
+| **sslContextParameters** (security) | Not supported: Eclipse Tahu creates its MQTT clients without these TLS settings, so the endpoint fails to start when this option is set. An ssl:// server is checked with the default trust store of the JVM, which the javax.net.ssl.\* system properties configure. |  | SSLContextParameters |
 | **username** (security) | Username for MQTT server authentication. |  | String |
 
 ## Message Headers
@@ -138,7 +138,7 @@ The Tahu Edge Node / Device component supports the following message header(s), 
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **CamelTahuMessageType** (producer) Constant: [`MESSAGE_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-tahu/latest/org/apache/camel/component/tahu/TahuConstants.html#MESSAGE_TYPE) | 
-The Sparkplug message type of the message.
+The Sparkplug message type. The consumer sets it on the exchange of each message, but not on the exchange of a single metric. The producer sets it to NDATA for an Edge Node and to DDATA for a Device.
 
 Enum values:
 
@@ -160,10 +160,10 @@ Enum values:
 
 
  |  | String |
-| **CamelTahuEdgeNodeDescriptor** (producer) Constant: [`EDGE_NODE_DESCRIPTOR`](https://javadoc.io/doc/org.apache.camel/camel-tahu/latest/org/apache/camel/component/tahu/TahuConstants.html#EDGE_NODE_DESCRIPTOR) | The Sparkplug edge node descriptor string source of a message or metric. |  | String |
-| **CamelTahuMessageTimestamp** (producer) Constant: [`MESSAGE_TIMESTAMP`](https://javadoc.io/doc/org.apache.camel/camel-tahu/latest/org/apache/camel/component/tahu/TahuConstants.html#MESSAGE_TIMESTAMP) | The timestamp of a Sparkplug message. |  | Long |
-| **CamelTahuMessageUUID** (producer) Constant: [`MESSAGE_UUID`](https://javadoc.io/doc/org.apache.camel/camel-tahu/latest/org/apache/camel/component/tahu/TahuConstants.html#MESSAGE_UUID) | The UUID of a Sparkplug message. |  | UUID |
-| **CamelTahuMessageSequenceNumber** (producer) Constant: [`MESSAGE_SEQUENCE_NUMBER`](https://javadoc.io/doc/org.apache.camel/camel-tahu/latest/org/apache/camel/component/tahu/TahuConstants.html#MESSAGE_SEQUENCE_NUMBER) | The sequence number of a Sparkplug message. |  | Long |
+| **CamelTahuEdgeNodeDescriptor** (producer) Constant: [`EDGE_NODE_DESCRIPTOR`](https://javadoc.io/doc/org.apache.camel/camel-tahu/latest/org/apache/camel/component/tahu/TahuConstants.html#EDGE_NODE_DESCRIPTOR) | The Edge Node or Device of the message or metric, as groupId/edgeNode or groupId/edgeNode/deviceId. The consumer sets it as a String, and the producer sets the Tahu EdgeNodeDescriptor of the endpoint, a DeviceDescriptor for a Device. |  | String |
+| **CamelTahuMessageTimestamp** (producer) Constant: [`MESSAGE_TIMESTAMP`](https://javadoc.io/doc/org.apache.camel/camel-tahu/latest/org/apache/camel/component/tahu/TahuConstants.html#MESSAGE_TIMESTAMP) | The timestamp of the Sparkplug payload. The consumer sets it in milliseconds since the epoch, and the producer sets the java.util.Date of the payload it publishes. |  | Long |
+| **CamelTahuMessageUUID** (producer) Constant: [`MESSAGE_UUID`](https://javadoc.io/doc/org.apache.camel/camel-tahu/latest/org/apache/camel/component/tahu/TahuConstants.html#MESSAGE_UUID) | The UUID of the Sparkplug payload. The consumer sets it when the payload has a valid UUID. The producer uses it as the UUID of a payload that it makes from the message, and sets it to the UUID of the payload it publishes, as a String. |  | UUID |
+| **CamelTahuMessageSequenceNumber** (producer) Constant: [`MESSAGE_SEQUENCE_NUMBER`](https://javadoc.io/doc/org.apache.camel/camel-tahu/latest/org/apache/camel/component/tahu/TahuConstants.html#MESSAGE_SEQUENCE_NUMBER) | The sequence number of the Sparkplug payload. The consumer sets it when the payload has one, and the producer only when the payload to publish already has one. |  | Long |
 
 ## Message Body
 

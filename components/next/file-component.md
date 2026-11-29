@@ -250,6 +250,24 @@ Enum values:
 | **autoCreateStepwise** (advanced) | When auto-creating directories should each subdirectory be created one at a time. This may be needed due to security issues on some file-shares. | false | boolean |
 | **browseLimit** (advanced) | Maximum number of messages to keep in memory available for browsing. Use 0 for unlimited. | 100 | int |
 | **bufferSize** (advanced) | Buffer size in bytes used for writing files (or in case of FTP for downloading and uploading files). | 131072 | int |
+| **charsetErrorAction** (advanced) | 
+
+What to do with malformed input and unmappable characters when a file is read or written with a charset. REPORT fails with a MalformedInputException or an UnmappableCharacterException. REPLACE replaces the character with the replacement of the charset (U+FFFD when reading, '?' when writing ISO-8859-1 for example). IGNORE drops the character. The consumer uses it when the file content is read as text (such as a String or a Reader), and as an InputStream or byte\[\] when the charset option is set. The producer uses it only when the charset option is set. REPLACE and IGNORE change the data, so only use them when losing these characters is acceptable.
+
+Enum values:
+
+-   REPORT
+    
+-   REPLACE
+    
+-   IGNORE
+    
+
+
+
+
+
+ | REPORT | CharsetErrorAction |
 | **copyAndDeleteOnRenameFail** (advanced) | Whether to fall back and do a copy and delete file, in case the file could not be renamed directly. This option is not available for the FTP component. | true | boolean |
 | **renameUsingCopy** (advanced) | Perform rename operations using a copy and delete strategy. This is primarily used in environments where the regular rename operation is unreliable (e.g., across different file systems or networks). This option takes precedence over the copyAndDeleteOnRenameFail parameter that will automatically fall back to the copy and delete strategy, but only after additional delays. | false | boolean |
 | **synchronous** (advanced) | Sets whether synchronous processing should be strictly used. | false | boolean |
@@ -848,6 +866,76 @@ And the logs:
 
 DEBUG GenericFileConverter           - Read file /Users/davsclaus/workspace/camel/camel-core/target/charset/input/input.txt with charset utf-8
 DEBUG FileOperations                 - Using Reader to write file: target/charset/output.txt with charset: iso-8859-1
+
+#### Characters the charset cannot read or write
+
+By default, Camel fails when the content of a file does not fit the charset:
+
+-   Reading a file whose bytes are not valid in the charset fails with a `MalformedInputException`, for example a file in ISO-8859-1 that is read as UTF-8.
+    
+-   Reading a byte the charset does not map to a character fails with an `UnmappableCharacterException`, for example the byte `0x81` in windows-1252.
+    
+-   Writing a character the charset cannot encode fails with an `UnmappableCharacterException`, for example the euro sign (`€`) written as ISO-8859-1.
+    
+
+The `charsetErrorAction` option decides what happens instead:
+
+ 
+| Value | Description |
+| --- | --- |
+| `REPORT` | Fail with the exception. This is the default. |
+| `REPLACE` | Replace the character with the replacement of the charset: `U+FFFD` when reading, and `?` when writing ISO-8859-1, for example. |
+| `IGNORE` | Drop the character. |
+
+When the option applies:
+
+-   On the consumer, when the file content is read as text, such as a `String` or a `Reader` (`convertBodyTo`, a bean that takes a `String`, and so on). This also applies without the `charset` option: the file is then read with the charset of the exchange or the default charset. When the content is read as an `InputStream` or a `byte[]`, the option applies only when the `charset` option is set: without it, Camel reads the bytes of the file as they are, and decodes nothing.
+    
+-   Not on a consumer with the `preMove` option: the message body is then the moved file as a `java.io.File`, which Camel reads with the `charset`, but without this option.
+    
+-   On the producer, only when the `charset` option is set: Camel then encodes the message body with that charset when writing the file.
+    
+
+> **Note**
+> `REPLACE` and `IGNORE` change the data. With `IGNORE` the content is also shorter than the file, which matters for formats with fixed-width records. Use them only when losing these characters is acceptable.
+
+The option is only on the `file` component. The FTP, SFTP and SMB components replace these characters already.
+
+For example, to read files in UTF-8 and write them in ISO-8859-1, with a replacement character where a character cannot be read or written:
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+from("file:inbox?charset=utf-8&charsetErrorAction=REPLACE")
+  .to("file:outbox?charset=iso-8859-1&charsetErrorAction=REPLACE");
+```
+
+```xml
+<route>
+  <from uri="file:inbox?charset=utf-8&amp;charsetErrorAction=REPLACE"/>
+  <to uri="file:outbox?charset=iso-8859-1&amp;charsetErrorAction=REPLACE"/>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: file:inbox
+      parameters:
+        charset: utf-8
+        charsetErrorAction: REPLACE
+      steps:
+        - to:
+            uri: file:outbox
+            parameters:
+              charset: iso-8859-1
+              charsetErrorAction: REPLACE
+```
 
 ### Common gotchas with folder and filenames
 

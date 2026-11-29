@@ -78,26 +78,26 @@ The RocketMQ component supports the following options which are listed below.
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **accessChannel** (common) | Access channel of RocketMQ cluster. LOCAL or CLOUD, \[LOCAL\] by default. | LOCAL | String |
-| **enableTrace** (common) | Whether to enable trace. | false | boolean |
-| **namespace** (common) | Namespace of RocketMQ cluster. You need to specify this if you are using serverless version of RocketMQ. |  | String |
-| **namesrvAddr** (common) | Name server address of RocketMQ cluster. | localhost:9876 | String |
-| **sendTag** (common) | Each message would be sent with this tag. |  | String |
+| **accessChannel** (common) | The access channel of the RocketMQ client: LOCAL for an Apache RocketMQ cluster, or CLOUD for a RocketMQ service of a cloud provider. With CLOUD the message traces go to a trace topic per region, in the format of the cloud service. | LOCAL | String |
+| **enableTrace** (common) | Whether the producer and the consumer record message traces, which the RocketMQ client sends to the trace topic RMQ\_SYS\_TRACE\_TOPIC. The consumer of replyToTopic does not record traces. | false | boolean |
+| **namespace** (common) | The namespace of the topics and groups, which the RocketMQ client sends with each request. Set it for a RocketMQ instance that uses namespaces, such as a serverless instance. The consumer of replyToTopic does not use it. |  | String |
+| **namesrvAddr** (common) | The address of the RocketMQ name server, as host:port. Separate several name servers with a semicolon. | localhost:9876 | String |
+| **sendTag** (common) | The tag of each message that the producer sends. The CamelRocketMQOverrideTag header replaces it. If not set, the messages are sent with an empty tag. |  | String |
 | **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **consumerGroup** (consumer) | Consumer group name. |  | String |
-| **messageSelectorType** (consumer) | Message Selector Type, TAG or SQL \[TAG\] by default. | tag | String |
-| **subscribeSql** (consumer) | Subscribe SQL of consumer. See [https://rocketmq.apache.org/docs/featureBehavior/07messagefilter/#attribute-based-sql-filtering](https://rocketmq.apache.org/docs/featureBehavior/07messagefilter/#attribute-based-sql-filtering) for more details. | 1 = 1 | String |
-| **subscribeTags** (consumer) | Subscribe tags of consumer. Multiple tags could be split by ||, such as TagA||TagB. | \* | String |
+| **consumerGroup** (consumer) | The consumer group of the consumer. The consumers of a group share the messages of the topic, and each message goes to one of them. The consumer fails to start if it is not set. |  | String |
+| **messageSelectorType** (consumer) | How the consumer selects the messages of the topic that it receives: tag uses the subscribeTags option, and sql uses the subscribeSql option. | tag | String |
+| **subscribeSql** (consumer) | The SQL92 expression on the message properties that selects the messages that the consumer receives, when messageSelectorType is sql. The broker must have enablePropertyFilter set to true. The default 1 = 1 receives all messages. | 1 = 1 | String |
+| **subscribeTags** (consumer) | The tags of the messages that the consumer receives, when messageSelectorType is tag. Separate several tags with ||, for example TagA||TagB. The default \* receives all messages. | \* | String |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **producerGroup** (producer) | Producer group name. |  | String |
-| **replyToConsumerGroup** (producer) | Consumer group name used for receiving response. |  | String |
-| **replyToTopic** (producer) | Topic used for receiving response when using in-out pattern. |  | String |
-| **waitForSendResult** (producer) | Whether waiting for send result before routing to next endpoint. When true, a failed send fails the exchange. When false, an InOnly exchange continues as soon as the message is handed to the RocketMQ client, and a failed send is only logged. An InOut exchange always waits for its reply. | true | boolean |
+| **producerGroup** (producer) | The producer group of the producer. The producer fails to start if it is not set. |  | String |
+| **replyToConsumerGroup** (producer) | The consumer group that receives the replies on replyToTopic, required with replyToTopic. Use a group per producer: in a shared group a reply can reach another producer, which ignores it, and the exchange times out. |  | String |
+| **replyToTopic** (producer) | The topic on which the producer receives the reply of an InOut exchange. The reply must carry the keys of the request, one of which the producer generates to match the reply. If not set, an InOut exchange does not wait for a reply. |  | String |
+| **waitForSendResult** (producer) | Whether the producer waits for the send result before the exchange continues. When true, a send that fails, or whose status is not SEND\_OK, fails the exchange. When false, an InOnly exchange continues as soon as the message is handed to the RocketMQ client, and a failed send is only logged. An InOut exchange always waits for the send result, and for the reply when replyToTopic is set. | true | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **requestTimeoutCheckerIntervalMillis** (advanced) | Check interval milliseconds of request timeout. | 1000 | long |
-| **requestTimeoutMillis** (advanced) | Timeout milliseconds of receiving response when using in-out pattern. | 10000 | long |
-| **accessKey** (secret) | Access key for RocketMQ ACL. |  | String |
-| **secretKey** (secret) | Secret key for RocketMQ ACL. |  | String |
+| **requestTimeoutCheckerIntervalMillis** (advanced) | How often, in milliseconds, the producer checks for InOut exchanges whose requestTimeoutMillis has passed. A timeout can be detected up to this interval late. | 1000 | long |
+| **requestTimeoutMillis** (advanced) | How long, in milliseconds, the producer waits for the reply of an InOut exchange on replyToTopic before it fails the exchange with an ExchangeTimedOutException. A value of 0 or less waits for Integer.MAX\_VALUE milliseconds (about 24 days). | 10000 | long |
+| **accessKey** (secret) | The access key of the RocketMQ ACL credentials. The producer and the consumer sign their requests only when both accessKey and secretKey are set. The consumer of replyToTopic does not use it. |  | String |
+| **secretKey** (secret) | The secret key of the RocketMQ ACL credentials. The producer and the consumer sign their requests only when both accessKey and secretKey are set. The consumer of replyToTopic does not use it. |  | String |
 
 ## Endpoint Options
 
@@ -112,7 +112,7 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **topicName** (common) | **Required** Topic name of this endpoint. |  | String |
+| **topicName** (common) | **Required** The name of the topic. The consumer subscribes to this topic, and the producer sends to it unless the CamelRocketMQOverrideTopicName header names another topic. |  | String |
 
 ### Query Parameters
 
@@ -120,7 +120,7 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **accessChannel** (common) | 
-Access channel of RocketMQ cluster. LOCAL or CLOUD, \[LOCAL\] by default.
+The access channel of the RocketMQ client: LOCAL for an Apache RocketMQ cluster, or CLOUD for a RocketMQ service of a cloud provider. With CLOUD the message traces go to a trace topic per region, in the format of the cloud service.
 
 Enum values:
 
@@ -134,13 +134,13 @@ Enum values:
 
 
  | LOCAL | String |
-| **enableTrace** (common) | Whether to enable trace. | false | boolean |
-| **namespace** (common) | Namespace of RocketMQ cluster. You need to specify this if you are using serverless version of RocketMQ. |  | String |
-| **namesrvAddr** (common) | Name server address of RocketMQ cluster. | localhost:9876 | String |
-| **consumerGroup** (consumer) | Consumer group name. |  | String |
+| **enableTrace** (common) | Whether the producer and the consumer record message traces, which the RocketMQ client sends to the trace topic RMQ\_SYS\_TRACE\_TOPIC. The consumer of replyToTopic does not record traces. | false | boolean |
+| **namespace** (common) | The namespace of the topics and groups, which the RocketMQ client sends with each request. Set it for a RocketMQ instance that uses namespaces, such as a serverless instance. The consumer of replyToTopic does not use it. |  | String |
+| **namesrvAddr** (common) | The address of the RocketMQ name server, as host:port. Separate several name servers with a semicolon. | localhost:9876 | String |
+| **consumerGroup** (consumer) | The consumer group of the consumer. The consumers of a group share the messages of the topic, and each message goes to one of them. The consumer fails to start if it is not set. |  | String |
 | **messageSelectorType** (consumer) | 
 
-Message Selector Type, TAG or SQL \[TAG\] by default.
+How the consumer selects the messages of the topic that it receives: tag uses the subscribeTags option, and sql uses the subscribeSql option.
 
 Enum values:
 
@@ -154,8 +154,8 @@ Enum values:
 
 
  | tag | String |
-| **subscribeSql** (consumer) | Subscribe SQL of consumer. See [https://rocketmq.apache.org/docs/featureBehavior/07messagefilter/#attribute-based-sql-filtering](https://rocketmq.apache.org/docs/featureBehavior/07messagefilter/#attribute-based-sql-filtering) for more details. | 1 = 1 | String |
-| **subscribeTags** (consumer) | Subscribe tags of consumer. Multiple tags could be split by ||, such as TagA||TagB. | \* | String |
+| **subscribeSql** (consumer) | The SQL92 expression on the message properties that selects the messages that the consumer receives, when messageSelectorType is sql. The broker must have enablePropertyFilter set to true. The default 1 = 1 receives all messages. | 1 = 1 | String |
+| **subscribeTags** (consumer) | The tags of the messages that the consumer receives, when messageSelectorType is tag. Separate several tags with ||, for example TagA||TagB. The default \* receives all messages. | \* | String |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
 | **exchangePattern** (consumer (advanced)) | 
@@ -174,16 +174,16 @@ Enum values:
 
 
  |  | ExchangePattern |
-| **producerGroup** (producer) | Producer group name. |  | String |
-| **replyToConsumerGroup** (producer) | Consumer group name used for receiving response. |  | String |
-| **replyToTopic** (producer) | Topic used for receiving response when using in-out pattern. |  | String |
-| **sendTag** (producer) | Each message would be sent with this tag. |  | String |
-| **waitForSendResult** (producer) | Whether waiting for send result before routing to next endpoint. When true, a failed send fails the exchange. When false, an InOnly exchange continues as soon as the message is handed to the RocketMQ client, and a failed send is only logged. An InOut exchange always waits for its reply. | true | boolean |
+| **producerGroup** (producer) | The producer group of the producer. The producer fails to start if it is not set. |  | String |
+| **replyToConsumerGroup** (producer) | The consumer group that receives the replies on replyToTopic, required with replyToTopic. Use a group per producer: in a shared group a reply can reach another producer, which ignores it, and the exchange times out. |  | String |
+| **replyToTopic** (producer) | The topic on which the producer receives the reply of an InOut exchange. The reply must carry the keys of the request, one of which the producer generates to match the reply. If not set, an InOut exchange does not wait for a reply. |  | String |
+| **sendTag** (producer) | The tag of each message that the producer sends. The CamelRocketMQOverrideTag header replaces it. If not set, the messages are sent with an empty tag. |  | String |
+| **waitForSendResult** (producer) | Whether the producer waits for the send result before the exchange continues. When true, a send that fails, or whose status is not SEND\_OK, fails the exchange. When false, an InOnly exchange continues as soon as the message is handed to the RocketMQ client, and a failed send is only logged. An InOut exchange always waits for the send result, and for the reply when replyToTopic is set. | true | boolean |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **requestTimeoutCheckerIntervalMillis** (advanced) | Check interval milliseconds of request timeout. | 1000 | long |
-| **requestTimeoutMillis** (advanced) | Timeout milliseconds of receiving response when using in-out pattern. | 10000 | long |
-| **accessKey** (security) | Access key for RocketMQ ACL. |  | String |
-| **secretKey** (security) | Secret key for RocketMQ ACL. |  | String |
+| **requestTimeoutCheckerIntervalMillis** (advanced) | How often, in milliseconds, the producer checks for InOut exchanges whose requestTimeoutMillis has passed. A timeout can be detected up to this interval late. | 1000 | long |
+| **requestTimeoutMillis** (advanced) | How long, in milliseconds, the producer waits for the reply of an InOut exchange on replyToTopic before it fails the exchange with an ExchangeTimedOutException. A value of 0 or less waits for Integer.MAX\_VALUE milliseconds (about 24 days). | 10000 | long |
+| **accessKey** (security) | The access key of the RocketMQ ACL credentials. The producer and the consumer sign their requests only when both accessKey and secretKey are set. The consumer of replyToTopic does not use it. |  | String |
+| **secretKey** (security) | The secret key of the RocketMQ ACL credentials. The producer and the consumer sign their requests only when both accessKey and secretKey are set. The consumer of replyToTopic does not use it. |  | String |
 
 ## Message Headers
 
@@ -192,26 +192,26 @@ The RocketMQ component supports the following message header(s), which is/are li
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelRocketMQTopic** (consumer) Constant: [`TOPIC`](https://javadoc.io/doc/org.apache.camel/camel-rocketmq/latest/org/apache/camel/component/rocketmq/RocketMQConstants.html#TOPIC) | Topic of message. |  | String |
-| **CamelRocketMQTag** (consumer) Constant: [`TAG`](https://javadoc.io/doc/org.apache.camel/camel-rocketmq/latest/org/apache/camel/component/rocketmq/RocketMQConstants.html#TAG) | Tag of message. |  | String |
-| **CamelRocketMQKey** (consumer) Constant: [`KEY`](https://javadoc.io/doc/org.apache.camel/camel-rocketmq/latest/org/apache/camel/component/rocketmq/RocketMQConstants.html#KEY) | Key of message. |  | String |
-| **CamelRocketMQOverrideTopicName** (producer) Constant: [`OVERRIDE_TOPIC_NAME`](https://javadoc.io/doc/org.apache.camel/camel-rocketmq/latest/org/apache/camel/component/rocketmq/RocketMQConstants.html#OVERRIDE_TOPIC_NAME) | If this header is set, the message will be routed to the topic specified by this header instead of the origin topic in endpoint. |  | String |
-| **CamelRocketMQOverrideTag** (producer) Constant: [`OVERRIDE_TAG`](https://javadoc.io/doc/org.apache.camel/camel-rocketmq/latest/org/apache/camel/component/rocketmq/RocketMQConstants.html#OVERRIDE_TAG) | If this header is set, the message’s tag will be set to value specified by this header instead of the sendTag defined in endpoint. |  | String |
-| **CamelRocketMQOverrideMessageKey** (producer) Constant: [`OVERRIDE_MESSAGE_KEY`](https://javadoc.io/doc/org.apache.camel/camel-rocketmq/latest/org/apache/camel/component/rocketmq/RocketMQConstants.html#OVERRIDE_MESSAGE_KEY) | Set keys for the message. When using in-out pattern, the value will be prepended to the generated keys. |  | String |
-| **CamelRocketMQBrokerName** (consumer) Constant: [`BROKER_NAME`](https://javadoc.io/doc/org.apache.camel/camel-rocketmq/latest/org/apache/camel/component/rocketmq/RocketMQConstants.html#BROKER_NAME) | Broker name. |  | String |
-| **CamelRocketMQQueueId** (consumer) Constant: [`QUEUE_ID`](https://javadoc.io/doc/org.apache.camel/camel-rocketmq/latest/org/apache/camel/component/rocketmq/RocketMQConstants.html#QUEUE_ID) | Queue ID. |  | int |
-| **CamelRocketMQStoreSize** (consumer) Constant: [`STORE_SIZE`](https://javadoc.io/doc/org.apache.camel/camel-rocketmq/latest/org/apache/camel/component/rocketmq/RocketMQConstants.html#STORE_SIZE) | Store size. |  | int |
-| **CamelRocketMQQueueOffset** (consumer) Constant: [`QUEUE_OFFSET`](https://javadoc.io/doc/org.apache.camel/camel-rocketmq/latest/org/apache/camel/component/rocketmq/RocketMQConstants.html#QUEUE_OFFSET) | Queue offset. |  | long |
-| **CamelRocketMQSysFlag** (consumer) Constant: [`SYS_FLAG`](https://javadoc.io/doc/org.apache.camel/camel-rocketmq/latest/org/apache/camel/component/rocketmq/RocketMQConstants.html#SYS_FLAG) | Sys flag. |  | int |
-| **CamelRocketMQBornTimestamp** (consumer) Constant: [`BORN_TIMESTAMP`](https://javadoc.io/doc/org.apache.camel/camel-rocketmq/latest/org/apache/camel/component/rocketmq/RocketMQConstants.html#BORN_TIMESTAMP) | Born timestamp. |  | long |
-| **CamelRocketMQBornHost** (consumer) Constant: [`BORN_HOST`](https://javadoc.io/doc/org.apache.camel/camel-rocketmq/latest/org/apache/camel/component/rocketmq/RocketMQConstants.html#BORN_HOST) | Born host. |  | SocketAddress |
-| **CamelRocketMQStoreTimestamp** (consumer) Constant: [`STORE_TIMESTAMP`](https://javadoc.io/doc/org.apache.camel/camel-rocketmq/latest/org/apache/camel/component/rocketmq/RocketMQConstants.html#STORE_TIMESTAMP) | Store timestamp. |  | long |
-| **CamelRocketMQStoreHost** (consumer) Constant: [`STORE_HOST`](https://javadoc.io/doc/org.apache.camel/camel-rocketmq/latest/org/apache/camel/component/rocketmq/RocketMQConstants.html#STORE_HOST) | Store host. |  | SocketAddress |
-| **CamelRocketMQMsgId** (consumer) Constant: [`MSG_ID`](https://javadoc.io/doc/org.apache.camel/camel-rocketmq/latest/org/apache/camel/component/rocketmq/RocketMQConstants.html#MSG_ID) | Msg ID. |  | String |
-| **CamelRocketMQCommitLogOffset** (consumer) Constant: [`COMMIT_LOG_OFFSET`](https://javadoc.io/doc/org.apache.camel/camel-rocketmq/latest/org/apache/camel/component/rocketmq/RocketMQConstants.html#COMMIT_LOG_OFFSET) | Commit log offset. |  | long |
-| **CamelRocketMQBodyCrc** (consumer) Constant: [`BODY_CRC`](https://javadoc.io/doc/org.apache.camel/camel-rocketmq/latest/org/apache/camel/component/rocketmq/RocketMQConstants.html#BODY_CRC) | Body CRC. |  | int |
-| **CamelRocketMQReconsumeTimes** (consumer) Constant: [`RECONSUME_TIMES`](https://javadoc.io/doc/org.apache.camel/camel-rocketmq/latest/org/apache/camel/component/rocketmq/RocketMQConstants.html#RECONSUME_TIMES) | Reconsume times. |  | int |
-| **CamelRocketMQPreparedTransactionOffset** (consumer) Constant: [`PREPARED_TRANSACTION_OFFSET`](https://javadoc.io/doc/org.apache.camel/camel-rocketmq/latest/org/apache/camel/component/rocketmq/RocketMQConstants.html#PREPARED_TRANSACTION_OFFSET) | Prepard transaction offset. |  | long |
+| **CamelRocketMQTopic** (consumer) Constant: [`TOPIC`](https://javadoc.io/doc/org.apache.camel/camel-rocketmq/latest/org/apache/camel/component/rocketmq/RocketMQConstants.html#TOPIC) | The topic of the message. The consumer sets it, and so does the producer for the reply of an InOut exchange. |  | String |
+| **CamelRocketMQTag** (consumer) Constant: [`TAG`](https://javadoc.io/doc/org.apache.camel/camel-rocketmq/latest/org/apache/camel/component/rocketmq/RocketMQConstants.html#TAG) | The tag of the message, or null if it has none. |  | String |
+| **CamelRocketMQKey** (consumer) Constant: [`KEY`](https://javadoc.io/doc/org.apache.camel/camel-rocketmq/latest/org/apache/camel/component/rocketmq/RocketMQConstants.html#KEY) | The keys of the message, separated by a space if there are several, or null if it has none. |  | String |
+| **CamelRocketMQOverrideTopicName** (producer) Constant: [`OVERRIDE_TOPIC_NAME`](https://javadoc.io/doc/org.apache.camel/camel-rocketmq/latest/org/apache/camel/component/rocketmq/RocketMQConstants.html#OVERRIDE_TOPIC_NAME) | The topic to send the message to. It replaces the topic name of the endpoint. |  | String |
+| **CamelRocketMQOverrideTag** (producer) Constant: [`OVERRIDE_TAG`](https://javadoc.io/doc/org.apache.camel/camel-rocketmq/latest/org/apache/camel/component/rocketmq/RocketMQConstants.html#OVERRIDE_TAG) | The tag of the message to send. It replaces the sendTag option. |  | String |
+| **CamelRocketMQOverrideMessageKey** (producer) Constant: [`OVERRIDE_MESSAGE_KEY`](https://javadoc.io/doc/org.apache.camel/camel-rocketmq/latest/org/apache/camel/component/rocketmq/RocketMQConstants.html#OVERRIDE_MESSAGE_KEY) | The keys of the message to send, separated by a space if there are several. For an InOut exchange the producer adds a key that it generates to match the reply. |  | String |
+| **CamelRocketMQBrokerName** (consumer) Constant: [`BROKER_NAME`](https://javadoc.io/doc/org.apache.camel/camel-rocketmq/latest/org/apache/camel/component/rocketmq/RocketMQConstants.html#BROKER_NAME) | The name of the broker that holds the message queue of the message. |  | String |
+| **CamelRocketMQQueueId** (consumer) Constant: [`QUEUE_ID`](https://javadoc.io/doc/org.apache.camel/camel-rocketmq/latest/org/apache/camel/component/rocketmq/RocketMQConstants.html#QUEUE_ID) | The ID of the message queue of the topic that holds the message. |  | int |
+| **CamelRocketMQStoreSize** (consumer) Constant: [`STORE_SIZE`](https://javadoc.io/doc/org.apache.camel/camel-rocketmq/latest/org/apache/camel/component/rocketmq/RocketMQConstants.html#STORE_SIZE) | The size in bytes of the message as the broker stored it. |  | int |
+| **CamelRocketMQQueueOffset** (consumer) Constant: [`QUEUE_OFFSET`](https://javadoc.io/doc/org.apache.camel/camel-rocketmq/latest/org/apache/camel/component/rocketmq/RocketMQConstants.html#QUEUE_OFFSET) | The offset of the message in its message queue. |  | long |
+| **CamelRocketMQSysFlag** (consumer) Constant: [`SYS_FLAG`](https://javadoc.io/doc/org.apache.camel/camel-rocketmq/latest/org/apache/camel/component/rocketmq/RocketMQConstants.html#SYS_FLAG) | The system flags of the message, a bit set that RocketMQ uses for compression and the transaction type. |  | int |
+| **CamelRocketMQBornTimestamp** (consumer) Constant: [`BORN_TIMESTAMP`](https://javadoc.io/doc/org.apache.camel/camel-rocketmq/latest/org/apache/camel/component/rocketmq/RocketMQConstants.html#BORN_TIMESTAMP) | The time when the producer sent the message, in milliseconds since the epoch. |  | long |
+| **CamelRocketMQBornHost** (consumer) Constant: [`BORN_HOST`](https://javadoc.io/doc/org.apache.camel/camel-rocketmq/latest/org/apache/camel/component/rocketmq/RocketMQConstants.html#BORN_HOST) | The address of the producer client that sent the message. |  | SocketAddress |
+| **CamelRocketMQStoreTimestamp** (consumer) Constant: [`STORE_TIMESTAMP`](https://javadoc.io/doc/org.apache.camel/camel-rocketmq/latest/org/apache/camel/component/rocketmq/RocketMQConstants.html#STORE_TIMESTAMP) | The time when the broker stored the message, in milliseconds since the epoch. |  | long |
+| **CamelRocketMQStoreHost** (consumer) Constant: [`STORE_HOST`](https://javadoc.io/doc/org.apache.camel/camel-rocketmq/latest/org/apache/camel/component/rocketmq/RocketMQConstants.html#STORE_HOST) | The address of the broker that stored the message. |  | SocketAddress |
+| **CamelRocketMQMsgId** (consumer) Constant: [`MSG_ID`](https://javadoc.io/doc/org.apache.camel/camel-rocketmq/latest/org/apache/camel/component/rocketmq/RocketMQConstants.html#MSG_ID) | The ID of the message: the unique ID that the producer client created for it, or else the offset message ID that the broker built from its address and the commit log offset. |  | String |
+| **CamelRocketMQCommitLogOffset** (consumer) Constant: [`COMMIT_LOG_OFFSET`](https://javadoc.io/doc/org.apache.camel/camel-rocketmq/latest/org/apache/camel/component/rocketmq/RocketMQConstants.html#COMMIT_LOG_OFFSET) | The physical offset of the message in the commit log of the broker. |  | long |
+| **CamelRocketMQBodyCrc** (consumer) Constant: [`BODY_CRC`](https://javadoc.io/doc/org.apache.camel/camel-rocketmq/latest/org/apache/camel/component/rocketmq/RocketMQConstants.html#BODY_CRC) | The CRC32 checksum of the message body, which the broker computed when it stored the message. |  | int |
+| **CamelRocketMQReconsumeTimes** (consumer) Constant: [`RECONSUME_TIMES`](https://javadoc.io/doc/org.apache.camel/camel-rocketmq/latest/org/apache/camel/component/rocketmq/RocketMQConstants.html#RECONSUME_TIMES) | How many times RocketMQ has delivered the message again after a failed consumption, 0 on the first delivery. |  | int |
+| **CamelRocketMQPreparedTransactionOffset** (consumer) Constant: [`PREPARED_TRANSACTION_OFFSET`](https://javadoc.io/doc/org.apache.camel/camel-rocketmq/latest/org/apache/camel/component/rocketmq/RocketMQConstants.html#PREPARED_TRANSACTION_OFFSET) | For a message of a transaction, the commit log offset of its prepared (half) message. |  | long |
 
 ## Message Body
 

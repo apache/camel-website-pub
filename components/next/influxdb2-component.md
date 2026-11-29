@@ -77,7 +77,7 @@ The InfluxDB2 component supports the following options which are listed below.
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **influxDBClient** (producer) | **Autowired** The shared Influx DB to use for all endpoints. |  | InfluxDBClient |
+| **influxDBClient** (producer) | **Autowired** The com.influxdb.client.InfluxDBClient that all endpoints use. When it is set or autowired, the connectionBean of an endpoint is not looked up in the registry. The component does not close this client. |  | InfluxDBClient |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
 
@@ -94,18 +94,18 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **connectionBean** (producer) | **Required** Connection to the Influx database, of class com.influxdb.client.InfluxDBClient.class. |  | String |
+| **connectionBean** (producer) | **Required** The name of the com.influxdb.client.InfluxDBClient bean to look up in the registry. It is not looked up when the component has a client, set with its influxDBClient option or autowired. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **autoCreateBucket** (producer) | Define if we want to auto create the bucket if it’s not present. | true | boolean |
-| **autoCreateOrg** (producer) | Define if we want to auto create the organization if it’s not present. | true | boolean |
-| **bucket** (producer) | **Required** The name of the bucket where the time series will be stored. |  | String |
+| **autoCreateBucket** (producer) | Whether the endpoint looks up the bucket of the bucket option when it starts, and creates it in the organization of the org option when it does not exist. If autoCreateOrg is false and that organization does not exist, the endpoint fails to start. A bucket that the CamelInfluxDB2Bucket header names is not created. Not used by the PING operation. | true | boolean |
+| **autoCreateOrg** (producer) | Whether the endpoint looks up the organization of the org option when it starts, and creates it when it does not exist. An organization that the CamelInfluxDB2Org header names is not created. Not used by the PING operation. | true | boolean |
+| **bucket** (producer) | The name of the bucket to write to. The CamelInfluxDB2Bucket header replaces this option for a write, so the option can be left out when autoCreateBucket is false. The autoCreateBucket option uses this bucket when the endpoint starts, and the endpoint fails to start without it. Not used by the PING operation. |  | String |
 | **operation** (producer) | 
-Define if this operation is an insert or a ping.
+The operation of the producer. INSERT writes the body to the bucket. PING calls the ping endpoint of InfluxDB and sets the body to a Boolean: true when InfluxDB answered with success, false otherwise.
 
 Enum values:
 
@@ -119,11 +119,11 @@ Enum values:
 
 
  | INSERT | Operation |
-| **org** (producer) | **Required** The name of the organization where the time series will be stored. |  | String |
-| **retentionPolicy** (producer) | **Deprecated** Define the retention policy to the data created by the endpoint. Deprecation note: Never read by the component: the InfluxDB 2.x write API has no retention policy, retention is a property of the bucket. | default | String |
+| **org** (producer) | The name of the organization to write to. The CamelInfluxDB2Org header replaces this option for a write, so the option can be left out when autoCreateOrg and autoCreateBucket are false. The autoCreateOrg and autoCreateBucket options use this organization when the endpoint starts: with autoCreateOrg, or with autoCreateBucket and a bucket that does not exist yet, the endpoint fails to start without it. Not used by the PING operation. |  | String |
+| **retentionPolicy** (producer) | **Deprecated** The name of a retention policy, which InfluxDB 1.x has and InfluxDB 2.x does not. Deprecation note: Never read by the component: the InfluxDB 2.x write API has no retention policy, retention is a property of the bucket. | default | String |
 | **writePrecision** (producer) | 
 
-The format or precision of time series timestamps.
+The precision of the timestamps in a Measurement, Record, Measurements or Records body. It does not apply to a Point, a Map or a Points body, as the client writes each Point with its own precision (ns unless set with Point.time). The CamelInfluxDB2WritePrecision header replaces this option.
 
 Enum values:
 
@@ -150,12 +150,12 @@ The InfluxDB2 component supports the following message header(s), which is/are l
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelInfluxDB2MeasurementName** (producer) Constant: [`MEASUREMENT`](https://javadoc.io/doc/org.apache.camel/camel-influxdb2/latest/org/apache/camel/component/influxdb2/InfluxDb2Constants.html#MEASUREMENT) | The name of measurement. |  | String |
-| **camelInfluxDB.RetentionPolicy** (producer) Constant: [`RETENTION_POLICY`](https://javadoc.io/doc/org.apache.camel/camel-influxdb2/latest/org/apache/camel/component/influxdb2/InfluxDb2Constants.html#RETENTION_POLICY) | **Deprecated** The string that defines the retention policy to the data created by the endpoint. Deprecation note: Never read by the component: the InfluxDB 2.x write API has no retention policy, retention is a property of the bucket. |  | String |
+| **CamelInfluxDB2MeasurementName** (producer) Constant: [`MEASUREMENT`](https://javadoc.io/doc/org.apache.camel/camel-influxdb2/latest/org/apache/camel/component/influxdb2/InfluxDb2Constants.html#MEASUREMENT) | The key of the measurement name in a Map body, which the producer converts to a Point whose fields are the other entries of the Map. The producer does not read a message header of this name. |  | String |
+| **camelInfluxDB.RetentionPolicy** (producer) Constant: [`RETENTION_POLICY`](https://javadoc.io/doc/org.apache.camel/camel-influxdb2/latest/org/apache/camel/component/influxdb2/InfluxDb2Constants.html#RETENTION_POLICY) | **Deprecated** The name of a retention policy, which InfluxDB 1.x has and InfluxDB 2.x does not. Deprecation note: Never read by the component: the InfluxDB 2.x write API has no retention policy, retention is a property of the bucket. |  | String |
 | **CamelInfluxDB2Org** (producer) Constant: [`ORG`](https://javadoc.io/doc/org.apache.camel/camel-influxdb2/latest/org/apache/camel/component/influxdb2/InfluxDb2Constants.html#ORG) | The name of the organization to write to, overriding the org option on the endpoint. |  | String |
 | **CamelInfluxDB2Bucket** (producer) Constant: [`BUCKET`](https://javadoc.io/doc/org.apache.camel/camel-influxdb2/latest/org/apache/camel/component/influxdb2/InfluxDb2Constants.html#BUCKET) | The name of the bucket to write to, overriding the bucket option on the endpoint. |  | String |
 | **CamelInfluxDB2WritePrecision** (producer) Constant: [`WRITE_PRECISION`](https://javadoc.io/doc/org.apache.camel/camel-influxdb2/latest/org/apache/camel/component/influxdb2/InfluxDb2Constants.html#WRITE_PRECISION) | 
-InfluxDb Write precision.
+The precision of the timestamps in a Measurement, Record, Measurements or Records body, which replaces the writePrecision option. It does not apply to a Point, a Map or a Points body.
 
 Enum values:
 

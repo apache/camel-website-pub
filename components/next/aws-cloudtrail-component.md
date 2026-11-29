@@ -71,14 +71,14 @@ The AWS CloudTrail component supports the following options which are listed bel
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **configuration** (consumer) | Component configuration. |  | CloudtrailConfiguration |
-| **eventSource** (consumer) | Specify an event source to select events. |  | String |
-| **lookBackInterval** (consumer) | How often the consumer looks up the lookBackWindow again for events that CloudTrail made visible late. A late event is routed at most this long after it became visible. Must be above 0 unless lookBackWindow is 0. | 60000 | long |
-| **lookBackWindow** (consumer) | How far back the consumer looks again, every lookBackInterval, for events that CloudTrail made visible after a newer event (CloudTrail typically delivers an event within 5 minutes). Events not routed yet are routed. Set to 0 to disable. | 600000 | long |
+| **configuration** (consumer) | The configuration that the endpoints of this component start from. Each endpoint gets a copy of it, and the options of the endpoint replace its values. |  | CloudtrailConfiguration |
+| **eventSource** (consumer) | The event source to receive the events of, which is the AWS service that the request was made to, for example s3.amazonaws.com. The consumer sends it as the EventSource lookup attribute of LookupEvents. If not set, the events of all event sources are received. |  | String |
+| **lookBackInterval** (consumer) | How often the consumer looks up the lookBackWindow again for events that CloudTrail made visible late. A late event is routed at most this long after it became visible. Must be above 0 unless lookBackWindow is 0. The value is in milliseconds, or a duration such as 1m. | 60000 | long |
+| **lookBackWindow** (consumer) | How far back the consumer looks again, every lookBackInterval, for events that CloudTrail made visible after a newer event (CloudTrail typically delivers an event within 5 minutes). Events not routed yet are routed. The value is in milliseconds, or a duration such as 10m. Set to 0 to disable. | 600000 | long |
 | **maxResults** (consumer) | Maximum number of records that will be fetched in each lookup page. Each poll drains all pages, so this controls the page size rather than the total per poll. AWS allows up to 50. | 50 | int |
-| **overrideEndpoint** (consumer) | Set the need for overriding the endpoint. This option needs to be used in combination with uriEndpointOverride option. | false | boolean |
+| **overrideEndpoint** (consumer) | Whether to send the requests to the URI of the uriEndpointOverride option instead of the endpoint of the region. It has no effect when uriEndpointOverride is not set. | false | boolean |
 | **region** (consumer) | 
-The region in which Cloudtrail client needs to work. When using this parameter, the configuration will expect the lowercase name of the region (for example ap-east-1) You’ll need to use the name Region.EU\_WEST\_1.id().
+The AWS region of Amazon CloudTrail, as a region ID such as eu-west-1, which is the value of Region.EU\_WEST\_1.id(). The consumer receives the events of this region only. If not set, the default region provider chain of the AWS SDK is used.
 
 Enum values:
 
@@ -172,16 +172,16 @@ Enum values:
 
 
  |  | String |
-| **uriEndpointOverride** (consumer) | Set the overriding uri endpoint. This option needs to be used in combination with overrideEndpoint option. |  | String |
+| **uriEndpointOverride** (consumer) | The URI of the endpoint to use instead of the endpoint of the region, for example [http://localhost:4566](http://localhost:4566) for a local emulator. It is used only when overrideEndpoint is true. |  | String |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **cloudTrailClient** (advanced) | **Autowired** Amazon Cloudtrail client to use for all requests for this endpoint. |  | CloudTrailClient |
+| **cloudTrailClient** (advanced) | **Autowired** To use a custom software.amazon.awssdk.services.cloudtrail.CloudTrailClient, which is autowired when the registry has a single one. When this option is set, the credentials, region, proxy, endpoint override and trustAllCertificates options are not used. The endpoint does not close a client that is set or autowired. |  | CloudTrailClient |
 | **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
 | **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
-| **proxyHost** (proxy) | To define a proxy host when instantiating the Cloudtrail client. |  | String |
-| **proxyPort** (proxy) | To define a proxy port when instantiating the Cloudtrail client. |  | Integer |
+| **proxyHost** (proxy) | The host name of the proxy that the HTTP client of Amazon CloudTrail connects through. The proxy is used only when the proxyPort option is set too. |  | String |
+| **proxyPort** (proxy) | The port of the proxy that the HTTP client of Amazon CloudTrail connects through. The proxy is used only when the proxyHost option is set too. |  | Integer |
 | **proxyProtocol** (proxy) | 
 
-To define a proxy protocol when instantiating the Cloudtrail client.
+The protocol that the HTTP client of Amazon CloudTrail uses to connect to the proxy. It is used only when the proxyHost and proxyPort options are set.
 
 Enum values:
 
@@ -195,14 +195,14 @@ Enum values:
 
 
  | HTTPS | Protocol |
-| **accessKey** (security) | Amazon AWS Access Key. |  | String |
-| **profileCredentialsName** (security) | If using a profile credentials provider this parameter will set the profile name. |  | String |
-| **secretKey** (security) | Amazon AWS Secret Key. |  | String |
-| **sessionToken** (security) | Amazon AWS Session Token used when the user needs to assume a IAM role. |  | String |
-| **trustAllCertificates** (security) | If we want to trust all certificates in case of overriding the endpoint. | false | boolean |
-| **useDefaultCredentialsProvider** (security) | Set whether the Cloudtrail client should expect to load credentials through a default credentials provider or to expect static credentials to be passed in. | false | boolean |
-| **useProfileCredentialsProvider** (security) | Set whether the Cloudtrail client should expect to load credentials through a profile credentials provider. | false | boolean |
-| **useSessionCredentials** (security) | Set whether the CloudTrail client should expect to use Session Credentials. This is useful in situation in which the user needs to assume a IAM role for doing operations in CloudTrail. | false | boolean |
+| **accessKey** (security) | The access key ID of the AWS credentials, used together with the secretKey option. The endpoint requires it, unless cloudTrailClient is set or useDefaultCredentialsProvider, useProfileCredentialsProvider or useSessionCredentials is true. |  | String |
+| **profileCredentialsName** (security) | The name of the profile in the AWS shared credentials and config files, used when useProfileCredentialsProvider is true. If not set, the AWS SDK uses its default profile, which the AWS\_PROFILE environment variable can change. |  | String |
+| **secretKey** (security) | The secret access key of the AWS credentials, used together with the accessKey option. The endpoint requires it, unless cloudTrailClient is set or useDefaultCredentialsProvider, useProfileCredentialsProvider or useSessionCredentials is true. |  | String |
+| **sessionToken** (security) | The session token of temporary AWS credentials, for example of an assumed IAM role. It is used only when useSessionCredentials is true, together with the accessKey and secretKey options. When it is not set, the accessKey and secretKey options are used without a session token. |  | String |
+| **trustAllCertificates** (security) | Whether the HTTP client of Amazon CloudTrail trusts every TLS certificate without checking it. It applies to any endpoint, not only to an overridden one, so use it only for testing, for example against a local emulator. | false | boolean |
+| **useDefaultCredentialsProvider** (security) | Whether to load the credentials with the default credentials provider chain of the AWS SDK, which looks in system properties, environment variables, the shared credentials and config files, and the container or instance role. It takes precedence over the other credentials options. | false | boolean |
+| **useProfileCredentialsProvider** (security) | Whether to load the credentials from a profile of the AWS shared credentials and config files, the one of the profileCredentialsName option. It is not used when useDefaultCredentialsProvider is true, and it takes precedence over the session and static credentials. | false | boolean |
+| **useSessionCredentials** (security) | Whether to use temporary credentials made of the accessKey, secretKey and sessionToken options, for example those of an assumed IAM role. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is true. | false | boolean |
 
 ## Endpoint Options
 
@@ -217,20 +217,20 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **label** (consumer) | **Required** A label for indexing cloudtrail endpoints. |  | String |
+| **label** (consumer) | **Required** A name of your choice that identifies the endpoint, for example trail. The consumer does not use it: the region, the credentials and the eventSource option select the events. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **eventSource** (consumer) | Specify an event source to select events. |  | String |
-| **lookBackInterval** (consumer) | How often the consumer looks up the lookBackWindow again for events that CloudTrail made visible late. A late event is routed at most this long after it became visible. Must be above 0 unless lookBackWindow is 0. | 60000 | long |
-| **lookBackWindow** (consumer) | How far back the consumer looks again, every lookBackInterval, for events that CloudTrail made visible after a newer event (CloudTrail typically delivers an event within 5 minutes). Events not routed yet are routed. Set to 0 to disable. | 600000 | long |
+| **eventSource** (consumer) | The event source to receive the events of, which is the AWS service that the request was made to, for example s3.amazonaws.com. The consumer sends it as the EventSource lookup attribute of LookupEvents. If not set, the events of all event sources are received. |  | String |
+| **lookBackInterval** (consumer) | How often the consumer looks up the lookBackWindow again for events that CloudTrail made visible late. A late event is routed at most this long after it became visible. Must be above 0 unless lookBackWindow is 0. The value is in milliseconds, or a duration such as 1m. | 60000 | long |
+| **lookBackWindow** (consumer) | How far back the consumer looks again, every lookBackInterval, for events that CloudTrail made visible after a newer event (CloudTrail typically delivers an event within 5 minutes). Events not routed yet are routed. The value is in milliseconds, or a duration such as 10m. Set to 0 to disable. | 600000 | long |
 | **maxResults** (consumer) | Maximum number of records that will be fetched in each lookup page. Each poll drains all pages, so this controls the page size rather than the total per poll. AWS allows up to 50. | 50 | int |
-| **overrideEndpoint** (consumer) | Set the need for overriding the endpoint. This option needs to be used in combination with uriEndpointOverride option. | false | boolean |
+| **overrideEndpoint** (consumer) | Whether to send the requests to the URI of the uriEndpointOverride option instead of the endpoint of the region. It has no effect when uriEndpointOverride is not set. | false | boolean |
 | **region** (consumer) | 
-The region in which Cloudtrail client needs to work. When using this parameter, the configuration will expect the lowercase name of the region (for example ap-east-1) You’ll need to use the name Region.EU\_WEST\_1.id().
+The AWS region of Amazon CloudTrail, as a region ID such as eu-west-1, which is the value of Region.EU\_WEST\_1.id(). The consumer receives the events of this region only. If not set, the default region provider chain of the AWS SDK is used.
 
 Enum values:
 
@@ -325,7 +325,7 @@ Enum values:
 
  |  | String |
 | **sendEmptyMessageWhenIdle** (consumer) | If the polling consumer did not poll any files, you can enable this option to send an empty message (no body) instead. | false | boolean |
-| **uriEndpointOverride** (consumer) | Set the overriding uri endpoint. This option needs to be used in combination with overrideEndpoint option. |  | String |
+| **uriEndpointOverride** (consumer) | The URI of the endpoint to use instead of the endpoint of the region, for example [http://localhost:4566](http://localhost:4566) for a local emulator. It is used only when overrideEndpoint is true. |  | String |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
 | **exchangePattern** (consumer (advanced)) | 
@@ -345,12 +345,12 @@ Enum values:
 
  |  | ExchangePattern |
 | **pollStrategy** (consumer (advanced)) | A pluggable org.apache.camel.PollingConsumerPollingStrategy allowing you to provide your custom implementation to control error handling usually occurred during the poll operation before an Exchange have been created and being routed in Camel. |  | PollingConsumerPollStrategy |
-| **cloudTrailClient** (advanced) | **Autowired** Amazon Cloudtrail client to use for all requests for this endpoint. |  | CloudTrailClient |
-| **proxyHost** (proxy) | To define a proxy host when instantiating the Cloudtrail client. |  | String |
-| **proxyPort** (proxy) | To define a proxy port when instantiating the Cloudtrail client. |  | Integer |
+| **cloudTrailClient** (advanced) | **Autowired** To use a custom software.amazon.awssdk.services.cloudtrail.CloudTrailClient, which is autowired when the registry has a single one. When this option is set, the credentials, region, proxy, endpoint override and trustAllCertificates options are not used. The endpoint does not close a client that is set or autowired. |  | CloudTrailClient |
+| **proxyHost** (proxy) | The host name of the proxy that the HTTP client of Amazon CloudTrail connects through. The proxy is used only when the proxyPort option is set too. |  | String |
+| **proxyPort** (proxy) | The port of the proxy that the HTTP client of Amazon CloudTrail connects through. The proxy is used only when the proxyHost option is set too. |  | Integer |
 | **proxyProtocol** (proxy) | 
 
-To define a proxy protocol when instantiating the Cloudtrail client.
+The protocol that the HTTP client of Amazon CloudTrail uses to connect to the proxy. It is used only when the proxyHost and proxyPort options are set.
 
 Enum values:
 
@@ -427,14 +427,14 @@ Enum values:
 
  | MILLISECONDS | TimeUnit |
 | **useFixedDelay** (scheduler) | Controls if fixed delay or fixed rate is used. See ScheduledExecutorService in JDK for details. | true | boolean |
-| **accessKey** (security) | Amazon AWS Access Key. |  | String |
-| **profileCredentialsName** (security) | If using a profile credentials provider this parameter will set the profile name. |  | String |
-| **secretKey** (security) | Amazon AWS Secret Key. |  | String |
-| **sessionToken** (security) | Amazon AWS Session Token used when the user needs to assume a IAM role. |  | String |
-| **trustAllCertificates** (security) | If we want to trust all certificates in case of overriding the endpoint. | false | boolean |
-| **useDefaultCredentialsProvider** (security) | Set whether the Cloudtrail client should expect to load credentials through a default credentials provider or to expect static credentials to be passed in. | false | boolean |
-| **useProfileCredentialsProvider** (security) | Set whether the Cloudtrail client should expect to load credentials through a profile credentials provider. | false | boolean |
-| **useSessionCredentials** (security) | Set whether the CloudTrail client should expect to use Session Credentials. This is useful in situation in which the user needs to assume a IAM role for doing operations in CloudTrail. | false | boolean |
+| **accessKey** (security) | The access key ID of the AWS credentials, used together with the secretKey option. The endpoint requires it, unless cloudTrailClient is set or useDefaultCredentialsProvider, useProfileCredentialsProvider or useSessionCredentials is true. |  | String |
+| **profileCredentialsName** (security) | The name of the profile in the AWS shared credentials and config files, used when useProfileCredentialsProvider is true. If not set, the AWS SDK uses its default profile, which the AWS\_PROFILE environment variable can change. |  | String |
+| **secretKey** (security) | The secret access key of the AWS credentials, used together with the accessKey option. The endpoint requires it, unless cloudTrailClient is set or useDefaultCredentialsProvider, useProfileCredentialsProvider or useSessionCredentials is true. |  | String |
+| **sessionToken** (security) | The session token of temporary AWS credentials, for example of an assumed IAM role. It is used only when useSessionCredentials is true, together with the accessKey and secretKey options. When it is not set, the accessKey and secretKey options are used without a session token. |  | String |
+| **trustAllCertificates** (security) | Whether the HTTP client of Amazon CloudTrail trusts every TLS certificate without checking it. It applies to any endpoint, not only to an overridden one, so use it only for testing, for example against a local emulator. | false | boolean |
+| **useDefaultCredentialsProvider** (security) | Whether to load the credentials with the default credentials provider chain of the AWS SDK, which looks in system properties, environment variables, the shared credentials and config files, and the container or instance role. It takes precedence over the other credentials options. | false | boolean |
+| **useProfileCredentialsProvider** (security) | Whether to load the credentials from a profile of the AWS shared credentials and config files, the one of the profileCredentialsName option. It is not used when useDefaultCredentialsProvider is true, and it takes precedence over the session and static credentials. | false | boolean |
+| **useSessionCredentials** (security) | Whether to use temporary credentials made of the accessKey, secretKey and sessionToken options, for example those of an assumed IAM role. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is true. | false | boolean |
 
 ## Message Headers
 
@@ -443,10 +443,10 @@ The AWS CloudTrail component supports the following message header(s), which is/
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelAwsCloudTrailEventId** (consumer) Constant: [`EVENT_ID`](https://javadoc.io/doc/org.apache.camel/camel-aws-cloudtrail/latest/org/apache/camel/component/aws/cloudtrail/CloudtrailConstants.html#EVENT_ID) | The event ID of the cloud trail event consumed. |  | String |
-| **CamelAwsCloudTrailEventName** (consumer) Constant: [`EVENT_NAME`](https://javadoc.io/doc/org.apache.camel/camel-aws-cloudtrail/latest/org/apache/camel/component/aws/cloudtrail/CloudtrailConstants.html#EVENT_NAME) | The event Name of the cloud trail event consumed. |  | String |
-| **CamelAwsCloudTrailEventSource** (consumer) Constant: [`EVENT_SOURCE`](https://javadoc.io/doc/org.apache.camel/camel-aws-cloudtrail/latest/org/apache/camel/component/aws/cloudtrail/CloudtrailConstants.html#EVENT_SOURCE) | The event Source of the cloud trail event consumed. |  | String |
-| **CamelAwsCloudTrailEventUsername** (consumer) Constant: [`USERNAME`](https://javadoc.io/doc/org.apache.camel/camel-aws-cloudtrail/latest/org/apache/camel/component/aws/cloudtrail/CloudtrailConstants.html#USERNAME) | The associated username of the event of the cloud trail event consumed. |  | String |
+| **CamelAwsCloudTrailEventId** (consumer) Constant: [`EVENT_ID`](https://javadoc.io/doc/org.apache.camel/camel-aws-cloudtrail/latest/org/apache/camel/component/aws/cloudtrail/CloudtrailConstants.html#EVENT_ID) | The ID of the CloudTrail event. The consumer routes each event ID only once. |  | String |
+| **CamelAwsCloudTrailEventName** (consumer) Constant: [`EVENT_NAME`](https://javadoc.io/doc/org.apache.camel/camel-aws-cloudtrail/latest/org/apache/camel/component/aws/cloudtrail/CloudtrailConstants.html#EVENT_NAME) | The name of the event, which is the API action that was called, for example PutBucketPolicy or ConsoleLogin. |  | String |
+| **CamelAwsCloudTrailEventSource** (consumer) Constant: [`EVENT_SOURCE`](https://javadoc.io/doc/org.apache.camel/camel-aws-cloudtrail/latest/org/apache/camel/component/aws/cloudtrail/CloudtrailConstants.html#EVENT_SOURCE) | The event source, which is the AWS service that the request was made to, for example s3.amazonaws.com. |  | String |
+| **CamelAwsCloudTrailEventUsername** (consumer) Constant: [`USERNAME`](https://javadoc.io/doc/org.apache.camel/camel-aws-cloudtrail/latest/org/apache/camel/component/aws/cloudtrail/CloudtrailConstants.html#USERNAME) | The user name or role name of the requester of the event. It is null when CloudTrail records none for the event. |  | String |
 
 ## Message Body
 

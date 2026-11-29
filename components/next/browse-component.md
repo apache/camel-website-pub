@@ -67,7 +67,7 @@ The Browse component supports the following options which are listed below.
 | **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **browseLimit** (advanced) | Maximum number of messages to keep in memory available for browsing. Use 0 for unlimited. |  | int |
+| **browseLimit** (advanced) | The maximum number of messages that each endpoint keeps in memory for browsing, for the endpoints that do not set their own browseLimit. When a new message goes over the limit, the oldest message is removed from the list. Use 0 for no limit. |  | int |
 
 ## Endpoint Options
 
@@ -82,7 +82,7 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **name** (common) | **Required** A name which can be any string to uniquely identify the endpoint. |  | String |
+| **name** (common) | **Required** The name of the endpoint, which can be any string. The routes that send to and consume from the same endpoint URI share its list of messages. |  | String |
 
 ### Query Parameters
 
@@ -107,8 +107,8 @@ Enum values:
 
  |  | ExchangePattern |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **browseLimit** (advanced) | Maximum number of messages to keep in memory available for browsing. Use 0 for unlimited. |  | int |
-| **filter** (advanced) | To use a predicate to filter whether to include the message for browsing. Return true to include, false to exclude. |  | Predicate |
+| **browseLimit** (advanced) | The maximum number of messages that the endpoint keeps in memory for browsing. When a new message goes over the limit, the oldest message is removed from the list. The default is the browseLimit of the component, and 0 means no limit, so every message is kept until CamelContext stops. |  | int |
+| **filter** (advanced) | A predicate that the producer tests on each message: true keeps the message for browsing, false skips it. The filter only chooses what is browsed: the route that consumes from the endpoint gets every message. If not set, every message is kept. |  | Predicate |
 
 ## Message Body
 
@@ -176,3 +176,8 @@ public void inspectReceivedOrders() {
     }
 }
 ```
+
+> **Note**
+> The endpoint keeps the exchanges themselves, not copies. The route goes on with the same exchange after the `browse:` endpoint, and so does a route that consumes from it, so a later step that changes the message also changes what is browsed. To browse a message as it was when it reached the endpoint, send a copy of the exchange, for example with `.wireTap("browse:orderReceived")`. The copy has its own headers, but a body object that can be changed is still shared.
+
+The `filter` option only chooses which exchanges are kept for browsing. A route that consumes from the same endpoint gets every exchange, also the ones the filter does not keep.

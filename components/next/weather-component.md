@@ -101,9 +101,9 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **headerName** (common) | To store the weather result in this header instead of the message body. This is useable if you want to keep current message body as-is. |  | String |
+| **headerName** (common) | The name of the header to store the response in, instead of the message body. The producer then leaves the body as it is, and the consumer sends an exchange without a body. |  | String |
 | **language** (common) | 
-Language of the response.
+The language of the weather descriptions in the response, sent as the lang query parameter.
 
 Enum values:
 
@@ -161,7 +161,7 @@ Enum values:
  | en | WeatherLanguage |
 | **mode** (common) | 
 
-The output format of the weather data.
+The format of the response from OpenWeatherMap: JSON, XML or HTML. XML and HTML are sent as the mode query parameter.
 
 Enum values:
 
@@ -177,10 +177,10 @@ Enum values:
 
 
  | JSON | WeatherMode |
-| **period** (common) | If null, the current weather will be returned, else use values of 5, 7, 14 days. Only the numeric value for the forecast period is actually parsed, so spelling, capitalisation of the time period is up to you (its ignored). |  | String |
+| **period** (common) | The length of a forecast, sent as the cnt query parameter: the number of days of the daily forecast, or the number of 3-hour steps with weatherApi Hourly. Only the first number in the value is read, so 7 days is the same as 7, and a value with no number, or 0, is ignored. If empty, the current weather is queried instead of a forecast, except with weatherApi Hourly or Daily, which then get the forecast with the length that OpenWeatherMap uses by default. |  | String |
 | **units** (common) | 
 
-The units for temperature measurement.
+The units of measurement in the response, for example of temperature and wind speed, sent as the units query parameter. If not set, OpenWeatherMap uses its standard units, with the temperature in Kelvin.
 
 Enum values:
 
@@ -196,7 +196,7 @@ Enum values:
  |  | WeatherUnits |
 | **weatherApi** (common) | 
 
-The API to use (current, forecast/3 hour, forecast daily, station).
+The OpenWeatherMap API to call. Station queries weather stations instead of cities, for ids, for lat and lon with cnt, and for a bounding box. When period is set, Hourly gets the 3-hour forecast and any other value, or none, the daily forecast; without period, Hourly gets the 3-hour forecast and Daily the daily forecast, with the length that OpenWeatherMap uses by default, and any other value, or none, the current weather.
 
 Enum values:
 
@@ -235,21 +235,21 @@ Enum values:
  |  | ExchangePattern |
 | **pollStrategy** (consumer (advanced)) | A pluggable org.apache.camel.PollingConsumerPollingStrategy allowing you to provide your custom implementation to control error handling usually occurred during the poll operation before an Exchange have been created and being routed in Camel. |  | PollingConsumerPollStrategy |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **geoLocationProvider** (advanced) | A custom geolocation provider to determine the longitude and latitude to use when no location information is set. The default implementation uses the ipstack API and requires geolocationAccessKey and geolocationRequestHostIP. |  | GeoLocationProvider |
-| **httpClient** (advanced) | To use an existing configured http client (for example with http proxy). |  | CloseableHttpClient |
-| **cnt** (filter) | Number of results to be found. |  | Integer |
-| **ids** (filter) | List of id’s of city/stations. You can separate multiple ids by comma. |  | String |
-| **lat** (filter) | Latitude of location. You can use lat and lon options instead of location. For boxed queries this is the bottom latitude. |  | String |
-| **location** (filter) | If null Camel will try and determine your current location using the geolocation of your ip address, else specify the city,country. For well known city names, Open Weather Map will determine the best fit, but multiple results may be returned. Hence specifying and country as well will return more accurate data. If you specify current as the location then the component will try to get the current latitude and longitude and use that to get the weather details. You can use lat and lon options instead of location. |  | String |
-| **lon** (filter) | Longitude of location. You can use lat and lon options instead of location. For boxed queries this is the left longtitude. |  | String |
-| **rightLon** (filter) | For boxed queries this is the right longtitude. Needs to be used in combination with topLat and zoom. |  | String |
-| **topLat** (filter) | For boxed queries this is the top latitude. Needs to be used in combination with rightLon and zoom. |  | String |
-| **zip** (filter) | Zip-code, e.g. 94040,us. |  | String |
-| **zoom** (filter) | For boxed queries this is the zoom. Needs to be used in combination with rightLon and topLat. |  | Integer |
+| **geoLocationProvider** (advanced) | A custom org.apache.camel.component.weather.geolocation.GeoLocationProvider for the latitude and longitude of the location when location is empty or current, and none of lat and lon, zip or ids is set. The default looks up geolocationRequestHostIP with the ipstack API, and needs geolocationAccessKey. |  | GeoLocationProvider |
+| **httpClient** (advanced) | To use a custom org.apache.hc.client5.http.impl.classic.CloseableHttpClient, for example one with an HTTP proxy, for the requests to OpenWeatherMap and to the default geoLocationProvider. By default each endpoint creates its own client, closes it when it stops, and creates a new one when it is started again. A client that is set is not closed by the endpoint. |  | CloseableHttpClient |
+| **cnt** (filter) | The number of results, sent as the cnt query parameter, for example the number of cities or stations to find around lat and lon. The period option takes precedence over this option. |  | Integer |
+| **ids** (filter) | The ID of a city, or of a station with weatherApi Station, or a comma-separated list of city IDs to get the current weather of all of them in one request. It is used when lat, lon and zip are not set, and takes precedence over the location option. |  | String |
+| **lat** (filter) | The latitude of the location, used together with lon, and taking precedence over the zip, ids and location options. For a bounding box query (with rightLon and topLat) it is the bottom latitude. With cnt set, the query finds that many cities, or stations with weatherApi Station, around the point. |  | String |
+| **location** (filter) | The city to get the weather for, by name and optionally a country code, for example London,uk. If empty or current, the latitude and longitude come from the geoLocationProvider. The lat and lon, zip and ids options take precedence over this option, and the CamelWeatherLocation header replaces it for the producer. |  | String |
+| **lon** (filter) | The longitude of the location, used together with lat. For a bounding box query (with rightLon and topLat) it is the left longitude. |  | String |
+| **rightLon** (filter) | The right longitude of a bounding box query, which also needs lat, lon, topLat and zoom. The query gets the weather of the cities in the box, or of the stations with weatherApi Station. |  | String |
+| **topLat** (filter) | The top latitude of a bounding box query, which also needs lat, lon, rightLon and zoom. |  | String |
+| **zip** (filter) | The zip code and the country code of the location, for example 94040,us. It is used when lat and lon are not set, and takes precedence over the ids and location options. |  | String |
+| **zoom** (filter) | The map zoom level of a bounding box query, which also needs lat, lon, rightLon and topLat. |  | Integer |
 | **backoffErrorThreshold** (scheduler) | The number of subsequent error polls (failed due some error) that should happen before the backoffMultipler should kick-in. |  | int |
 | **backoffIdleThreshold** (scheduler) | The number of subsequent idle polls that should happen before the backoffMultipler should kick-in. |  | int |
 | **backoffMultiplier** (scheduler) | To let the scheduled polling consumer backoff if there has been a number of subsequent idles/errors in a row. The multiplier is then the number of polls that will be skipped before the next actual attempt is happening again. When this option is in use then backoffIdleThreshold and/or backoffErrorThreshold must also be configured. |  | int |
-| **delay** (scheduler) | Milliseconds before the next poll. | 500 | long |
+| **delay** (scheduler) | Milliseconds before the next poll. | 3600000 | long |
 | **greedy** (scheduler) | If greedy is enabled, then the ScheduledPollConsumer will run immediately again, if the previous run polled 1 or more messages. | false | boolean |
 | **healthCheckMaxPollDuration** (scheduler) | How long a poll may run before the health check of the consumer reports DOWN. The health check is otherwise based on the polls that are done, so it stays UP while a poll hangs, for example on a read without timeout from a connection that went silent. A poll includes routing the messages it polled, so set this above the longest poll you expect. The poll is not interrupted. The value is in millis (not affected by timeUnit). The default 0 turns this off. | 0 | long |
 | **initialDelay** (scheduler) | Milliseconds before the first poll starts. | 1000 | long |
@@ -309,9 +309,9 @@ Enum values:
 
  | MILLISECONDS | TimeUnit |
 | **useFixedDelay** (scheduler) | Controls if fixed delay or fixed rate is used. See ScheduledExecutorService in JDK for details. | true | boolean |
-| **appid** (security) | **Required** APPID ID used to authenticate the user connected to the API Server. |  | String |
-| **geolocationAccessKey** (security) | **Required** The geolocation service now needs an accessKey to be used. |  | String |
-| **geolocationRequestHostIP** (security) | **Required** The geolocation service now needs to specify the IP associated to the accessKey you’re using. |  | String |
+| **appid** (security) | **Required** The API key of the OpenWeatherMap account, sent as the APPID query parameter of every request. |  | String |
+| **geolocationAccessKey** (security) | The access key of the ipstack API, which the default geoLocationProvider uses. It is needed only when the location is looked up: location is empty or current, and none of lat and lon, zip or ids is set. |  | String |
+| **geolocationRequestHostIP** (security) | The IP address that the default geoLocationProvider looks up with the ipstack API to find the latitude and longitude of the location. It is needed only when the location is looked up, as for geolocationAccessKey. |  | String |
 
 ## Message Headers
 
@@ -320,8 +320,8 @@ The Weather component supports the following message header(s), which is/are lis
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelWeatherLocation** (producer) Constant: [`WEATHER_LOCATION`](https://javadoc.io/doc/org.apache.camel/camel-weather/latest/org/apache/camel/component/weather/WeatherConstants.html#WEATHER_LOCATION) | Used by the producer to override the endpoint location and use the location from this header instead. |  | String |
-| **CamelWeatherQuery** (common) Constant: [`WEATHER_QUERY`](https://javadoc.io/doc/org.apache.camel/camel-weather/latest/org/apache/camel/component/weather/WeatherConstants.html#WEATHER_QUERY) | The original query URL sent to the Open Weather Map site. |  | String |
+| **CamelWeatherLocation** (producer) Constant: [`WEATHER_LOCATION`](https://javadoc.io/doc/org.apache.camel/camel-weather/latest/org/apache/camel/component/weather/WeatherConstants.html#WEATHER_LOCATION) | The location to query, in the format of the location option, which this header replaces for the producer. The producer ignores it when lat and lon, zip or ids are set, and current or an empty value looks up the location. |  | String |
+| **CamelWeatherQuery** (common) Constant: [`WEATHER_QUERY`](https://javadoc.io/doc/org.apache.camel/camel-weather/latest/org/apache/camel/component/weather/WeatherConstants.html#WEATHER_QUERY) | The URL of the request that the consumer or the producer sent to OpenWeatherMap, with its query parameters. The value of the APPID parameter is masked as xxxxxx. |  | String |
 
 ## Message Body
 

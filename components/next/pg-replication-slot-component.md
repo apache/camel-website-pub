@@ -93,19 +93,19 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **slot** (common) | **Required** Replication Slot name. |  | String |
-| **host** (common) | Postgres host. | localhost | String |
-| **port** (common) | Postgres port. | 5432 | Integer |
-| **database** (common) | **Required** Postgres database name. |  | String |
-| **outputPlugin** (common) | **Required** Output plugin name. |  | String |
+| **slot** (common) | **Required** The name of the logical replication slot to read the changes from. PostgreSQL accepts only lower case letters, digits and underscores in a slot name. |  | String |
+| **host** (common) | The host name or IP address of the PostgreSQL server. | localhost | String |
+| **port** (common) | The port of the PostgreSQL server. | 5432 | Integer |
+| **database** (common) | **Required** The name of the database to connect to. A logical replication slot belongs to one database and decodes only the changes of that database. The endpoint accepts only letters, digits and underscores in the name. |  | String |
+| **outputPlugin** (common) | **Required** The name of the logical decoding output plugin, for example test\_decoding, wal2json or pgoutput, which sets the format of the messages. The consumer uses it only when it creates the slot (see autoCreateSlot): an existing slot keeps the plugin that it was created with. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **password** (common) | Postgres password. |  | String |
-| **user** (common) | Postgres user. | postgres | String |
+| **password** (common) | The password of the database user. |  | String |
+| **user** (common) | The name of the database user. The user needs the REPLICATION attribute, or must be a superuser. | postgres | String |
 | **sendEmptyMessageWhenIdle** (consumer) | If the polling consumer did not poll any files, you can enable this option to send an empty message (no body) instead. | false | boolean |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
@@ -125,9 +125,9 @@ Enum values:
 
  |  | ExchangePattern |
 | **pollStrategy** (consumer (advanced)) | A pluggable org.apache.camel.PollingConsumerPollingStrategy allowing you to provide your custom implementation to control error handling usually occurred during the poll operation before an Exchange have been created and being routed in Camel. |  | PollingConsumerPollStrategy |
-| **autoCreateSlot** (advanced) | Auto create slot if it does not exist. | true | Boolean |
-| **slotOptions** (advanced) | Slot options to be passed to the output plugin. This is a multi-value option with prefix: slotOptions. |  | Map |
-| **statusInterval** (advanced) | Specifies the number of seconds between status packets sent back to Postgres server. | 10 | Integer |
+| **autoCreateSlot** (advanced) | Whether the consumer creates a logical replication slot with the outputPlugin when it connects and no slot of this name exists. If false, the slot must exist, otherwise each poll fails. The consumer never drops the slot, so PostgreSQL keeps the WAL that the slot has not confirmed, also while the route is stopped. | true | Boolean |
+| **slotOptions** (advanced) | The options that the consumer passes to the output plugin when it starts reading from the slot, for example slotOptions.include-xids=false for test\_decoding, or slotOptions.proto\_version=1 and slotOptions.publication\_names=mypub for pgoutput. The plugin defines which options exist. This is a multi-value option with prefix: slotOptions. |  | Map |
+| **statusInterval** (advanced) | The number of seconds between the status updates that the consumer sends to the PostgreSQL server, which report the position that it has received and flushed. While a message is routed, the consumer also sends a status update at this interval, so that the server does not close the connection when routing takes longer than wal\_sender\_timeout. | 10 | Integer |
 | **backoffErrorThreshold** (scheduler) | The number of subsequent error polls (failed due some error) that should happen before the backoffMultipler should kick-in. |  | int |
 | **backoffIdleThreshold** (scheduler) | The number of subsequent idle polls that should happen before the backoffMultipler should kick-in. |  | int |
 | **backoffMultiplier** (scheduler) | To let the scheduled polling consumer backoff if there has been a number of subsequent idles/errors in a row. The multiplier is then the number of polls that will be skipped before the next actual attempt is happening again. When this option is in use then backoffIdleThreshold and/or backoffErrorThreshold must also be configured. |  | int |
@@ -191,6 +191,34 @@ Enum values:
 
  | MILLISECONDS | TimeUnit |
 | **useFixedDelay** (scheduler) | Controls if fixed delay or fixed rate is used. See ScheduledExecutorService in JDK for details. | true | boolean |
+| **sslCert** (security) | The file of the client certificate (PEM) for a server that checks client certificates. When not set, the PostgreSQL JDBC driver reads postgresql.crt in the .postgresql folder of the home directory of the user, if it exists. |  | String |
+| **sslKey** (security) | The file of the private key of the client certificate. The PostgreSQL JDBC driver accepts PKCS-8 in DER format, PKCS-8 in PEM format (a .pem file, or a file that starts with -----BEGIN PRIVATE KEY-----), or a PKCS-12 file (.p12 or .pfx) that holds the certificate and the key. When not set, the driver reads postgresql.pk8 in the .postgresql folder of the home directory of the user, if it exists. |  | String |
+| **sslMode** (security) | 
+
+The SSL mode of the connection to the PostgreSQL server: disable, allow, prefer, require, verify-ca or verify-full. When not set, the default of the PostgreSQL JDBC driver applies, which is prefer: TLS when the server offers it, without checking the server certificate, and a plain connection otherwise. Use verify-full to require TLS and check both the certificate and the host name of the server.
+
+Enum values:
+
+-   disable
+    
+-   allow
+    
+-   prefer
+    
+-   require
+    
+-   verify-ca
+    
+-   verify-full
+    
+
+
+
+
+
+ |  | String |
+| **sslPassword** (security) | The password of the private key in sslKey. |  | String |
+| **sslRootCert** (security) | The file of the root certificates (PEM) that the server certificate is checked against with sslMode verify-ca or verify-full. When not set, the PostgreSQL JDBC driver reads root.crt in the .postgresql folder of the home directory of the user. |  | String |
 
 ## Message Headers
 
@@ -221,6 +249,16 @@ PostgreSQL can generate a huge number of empty transactions on certain operation
 The order of the messages is guaranteed, but the same message might come more than once. So, for example, if you’re using this component to sync data from PostgreSQL to another database, make sure your operations are idempotent (e.g., use `UPSERT` instead of `INSERT`, etc). This will make sure repeated messages won’t affect your system negatively.
 
 The log sequence number (LSN) of a message is in the `CamelPgReplicationSlotLsn` header. It is not unique: several messages can have the same LSN, for example the `BEGIN` and the first change of a transaction with `test_decoding`.
+
+### TLS
+
+The `sslMode` option sets how the connection uses TLS. When it is not set, the default of the PostgreSQL JDBC driver applies, which is `prefer`: TLS when the server offers it, without checking the server certificate, and a plain connection otherwise. To require TLS and check the server, use `verify-full` (certificate and host name) or `verify-ca` (certificate only), with the root certificates of the server in `sslRootCert`:
+
+```text
+pg-replication-slot:db.example.com:5432/mydb/myslot:test_decoding?user=replicator&password=RAW(secret)&sslMode=verify-full&sslRootCert=/etc/certs/root.crt
+```
+
+For a server that checks client certificates, set `sslCert` and `sslKey` (and `sslPassword` when the key has a password). The PostgreSQL JDBC driver accepts the key as PKCS-8 in DER format, as PKCS-8 in PEM format (a `.pem` file, or a file that starts with `-----BEGIN PRIVATE KEY-----`), or as a PKCS-12 file (`.p12` or `.pfx`) that holds the certificate and the key.
 
 ## Examples
 

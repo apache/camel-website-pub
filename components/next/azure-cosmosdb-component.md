@@ -8,7 +8,7 @@
 
 Prerequisites
 
-You must have a valid Windows Azure Storage account. More information is available at [Azure Documentation Portal](https://docs.microsoft.com/azure/).
+You must have a valid Azure Cosmos DB account. More information is available at [Azure Documentation Portal](https://docs.microsoft.com/azure/).
 
 ```xml
 <dependency>
@@ -81,11 +81,11 @@ The Azure CosmosDB component supports the following options which are listed bel
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **clientTelemetryEnabled** (common) | Sets the flag to enable client telemetry which will periodically collect database operations aggregation statistics, system information like cpu/memory and send it to cosmos monitoring service, which will be helpful during debugging. DEFAULT value is false indicating this is an opt-in feature, by default no telemetry collection. | false | boolean |
-| **configuration** (common) | The component configurations. |  | CosmosDbConfiguration |
-| **connectionSharingAcrossClientsEnabled** (common) | Enables connections sharing across multiple Cosmos Clients. The default is false. When you have multiple instances of Cosmos Client in the same JVM interacting with multiple Cosmos accounts, enabling this allows connection sharing in Direct mode if possible between instances of Cosmos Client. Please note, when setting this option, the connection configuration (e.g., socket timeout config, idle timeout config) of the first instantiated client will be used for all other client instances. | false | boolean |
+| **clientTelemetryEnabled** (common) | **Deprecated** Whether to enable client telemetry. Deprecation note: Has no effect: the azure-cosmos SDK ignores this flag, as it can no longer send client telemetry to the service. | false | boolean |
+| **configuration** (common) | The configuration of the component. Each endpoint that the component creates starts from a copy of it, to which the options of the endpoint are applied. |  | CosmosDbConfiguration |
+| **connectionSharingAcrossClientsEnabled** (common) | Whether the client shares its connections in Direct mode with the other clients of the JVM that enable this option, such as the clients of other endpoints or of other accounts. The connection settings of the first of these clients, such as its timeouts, then apply to all of them. | false | boolean |
 | **consistencyLevel** (common) | 
-Sets the consistency levels supported for Azure Cosmos DB client operations in the Azure Cosmos DB service. The requested ConsistencyLevel must match or be weaker than that provisioned for the database account. Consistency levels by order of strength are STRONG, BOUNDED\_STALENESS, SESSION and EVENTUAL. Refer to consistency level documentation for additional details: [https://docs.microsoft.com/en-us/azure/cosmos-db/consistency-levels](https://docs.microsoft.com/en-us/azure/cosmos-db/consistency-levels).
+The default consistency level of the requests of the client. It must be the same as or weaker than the default consistency level of the account. From the strongest to the weakest: Strong, BoundedStaleness, Session, ConsistentPrefix and Eventual.
 
 Enum values:
 
@@ -104,30 +104,30 @@ Enum values:
 
 
 
- | SESSION | ConsistencyLevel |
-| **containerPartitionKeyPath** (common) | Sets the container partition key path. |  | String |
-| **contentResponseOnWriteEnabled** (common) | Sets the boolean to only return the headers and status code in Cosmos DB response in case of Create, Update and Delete operations on CosmosItem. In Consumer, it is enabled by default because of the ChangeFeed in the consumer that needs this flag to be enabled, and thus it shouldn’t be overridden. In Producer, it is advised to disable it since it reduces the network overhead. | true | boolean |
-| **cosmosAsyncClient** (common) | **Autowired** Inject an external CosmosAsyncClient into the component which provides a client-side logical representation of the Azure Cosmos DB service. This asynchronous client is used to configure and execute requests against the service. |  | CosmosAsyncClient |
-| **createContainerIfNotExists** (common) | Sets if the component should create the Cosmos container automatically in case it doesn’t exist in the Cosmos database. | false | boolean |
-| **createDatabaseIfNotExists** (common) | Sets if the component should create the Cosmos database automatically in case it doesn’t exist in the Cosmos account. | false | boolean |
-| **databaseEndpoint** (common) | **Required** Sets the Azure Cosmos database endpoint the component will connect to. |  | String |
-| **multipleWriteRegionsEnabled** (common) | Sets the flag to enable writes on any regions for geo-replicated database accounts in the Azure Cosmos DB service. When the value of this property is true, the SDK will direct write operations to available writable regions of geo-replicated database account. Writable regions are ordered by PreferredRegions property. Setting the property value to true has no effect until EnableMultipleWriteRegions in DatabaseAccount is also set to true. DEFAULT value is true indicating that writes are directed to available writable regions of geo-replicated database account. | true | boolean |
-| **preferredRegions** (common) | Sets the comma separated preferred regions for geo-replicated database accounts. For example, East US as the preferred region. When EnableEndpointDiscovery is true and PreferredRegions is non-empty, the SDK will prefer to use the regions in the container in the order they are specified to perform operations. |  | String |
-| **readRequestsFallbackEnabled** (common) | Sets whether to allow for reads to go to multiple regions configured on an account of Azure Cosmos DB service. DEFAULT value is true. If this property is not set, the default is true for all Consistency Levels other than Bounded Staleness, The default is false for Bounded Staleness. 1. endpointDiscoveryEnabled is true 2. the Azure Cosmos DB account has more than one region. | true | boolean |
-| **throughputProperties** (common) | Sets throughput of the resources in the Azure Cosmos DB service. |  | ThroughputProperties |
+ | Session | ConsistencyLevel |
+| **containerPartitionKeyPath** (common) | The partition key path of a container that the component creates, for example /myPartitionKey. A / is added in front when it is missing. Required by createContainer and when createContainerIfNotExists is true, and the CamelAzureCosmosDbContainerPartitionKeyPath header replaces it for the producer. |  | String |
+| **contentResponseOnWriteEnabled** (common) | Whether Cosmos DB returns the item in the response of createItem, upsertItem and replaceItem, which the producer then sets as the body. If false, the body is null after these operations, which saves network traffic. The consumer requires true: its change feed processor fails to start with false. | true | boolean |
+| **cosmosAsyncClient** (common) | **Autowired** To use a custom com.azure.cosmos.CosmosAsyncClient for all requests. When this option is set or autowired, the databaseEndpoint, accountKey, credentialType, consistencyLevel, preferredRegions, clientTelemetryEnabled, connectionSharingAcrossClientsEnabled, multipleWriteRegionsEnabled, readRequestsFallbackEnabled and contentResponseOnWriteEnabled options are not used. The endpoint does not close a client that is set or autowired. |  | CosmosAsyncClient |
+| **createContainerIfNotExists** (common) | Whether to create the container when it does not exist, with the containerPartitionKeyPath and throughputProperties options, and the indexingPolicy option for the producer. The consumer creates it when it starts, and the producer before replaceContainerThroughput and each operation on items except deleteItem. The CamelAzureCosmosDbCreateContainerIfNotExist header replaces it for the producer. | false | boolean |
+| **createDatabaseIfNotExists** (common) | Whether to create the database when it does not exist, with the throughputProperties option. The consumer creates it when it starts, and the producer before each operation on the database, its containers or their items, except deleteDatabase and deleteContainer. The CamelAzureCosmosDbCreateDatabaseIfNotExist header replaces it for the producer. | false | boolean |
+| **databaseEndpoint** (common) | The URI of the Azure Cosmos DB account, for example [https://myaccount.documents.azure.com:443/](https://myaccount.documents.azure.com:443/). Required unless the cosmosAsyncClient option is set, which replaces it. |  | String |
+| **multipleWriteRegionsEnabled** (common) | Whether the client sends writes to any writable region of a geo-replicated account, in the order of preferredRegions. Has no effect unless multi-region writes are enabled on the account. | true | boolean |
+| **preferredRegions** (common) | A comma-separated list of the preferred regions of a geo-replicated account, in order of preference, for example East US,West US. The client sends its requests to the first available region of this list. |  | String |
+| **readRequestsFallbackEnabled** (common) | Whether the client can send reads to the other regions of the account, for example when a region is not available. Has no effect unless the account has more than one region. | true | boolean |
+| **throughputProperties** (common) | The throughput, as a com.azure.cosmos.models.ThroughputProperties, for createDatabase, createContainer, replaceDatabaseThroughput and replaceContainerThroughput, and for the databases and containers that the create\*IfNotExists options create, the lease database and lease container included. The CamelAzureCosmosDbThroughputProperties header replaces it for the producer. |  | ThroughputProperties |
 | **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **changeFeedProcessorOptions** (consumer) | Sets the ChangeFeedProcessorOptions to be used. Unless specifically set the default values that will be used are: maximum items per page or FeedResponse: 100 lease renew interval: 17 seconds lease acquire interval: 13 seconds lease expiration interval: 60 seconds feed poll delay: 5 seconds maximum scale count: unlimited. |  | ChangeFeedProcessorOptions |
-| **createLeaseContainerIfNotExists** (consumer) | Sets if the component should create Cosmos lease container for the consumer automatically in case it doesn’t exist in Cosmos database. | false | boolean |
-| **createLeaseDatabaseIfNotExists** (consumer) | Sets if the component should create the Cosmos lease database for the consumer automatically in case it doesn’t exist in the Cosmos account. | false | boolean |
-| **hostName** (consumer) | Sets the hostname. The host: a host is an application instance that uses the change feed processor to listen for changes. Multiple instances with the same lease configuration can run in parallel, but each instance should have a different instance name. If not specified, this will be a generated random hostname. |  | String |
-| **leaseContainerName** (consumer) | Sets the lease container which acts as a state storage and coordinates processing the change feed across multiple workers. The lease container can be stored in the same account as the monitored container or in a separate account. It will be auto-created if createLeaseContainerIfNotExists is set to true. | camel-lease | String |
-| **leaseDatabaseName** (consumer) | Sets the lease database where the leaseContainerName will be stored. If it is not specified, this component will store the lease container in the same database that is specified in databaseName. It will be auto-created if createLeaseDatabaseIfNotExists is set to true. |  | String |
-| **itemId** (producer) | Sets the itemId in case needed for operation on item like delete, replace. |  | String |
-| **itemPartitionKey** (producer) | Sets partition key. Represents a partition key value in the Azure Cosmos DB database service. A partition key identifies the partition where the item is stored in. |  | String |
+| **changeFeedProcessorOptions** (consumer) | The com.azure.cosmos.models.ChangeFeedProcessorOptions of the change feed processor, for example to start from the beginning of the change feed or from a point in time. If not set, the defaults of the SDK apply: at most 100 items per batch, a lease renew interval of 17 seconds, a lease acquire interval of 13 seconds, a lease expiration interval of 60 seconds, a feed poll delay of 5 seconds, no maximum scale count, and only the changes after the first start. |  | ChangeFeedProcessorOptions |
+| **createLeaseContainerIfNotExists** (consumer) | Whether the consumer creates the lease container when it does not exist, with the partition key path /id and the throughputProperties option. | false | boolean |
+| **createLeaseDatabaseIfNotExists** (consumer) | Whether the consumer creates the lease database when it does not exist, with the throughputProperties option. | false | boolean |
+| **hostName** (consumer) | The name of the host, which identifies this consumer in the leases of the change feed processor. The consumers that share a lease container need different names. If not set, a random name is generated each time the change feed processor is built. |  | String |
+| **leaseContainerName** (consumer) | The name of the lease container, where the change feed processor of the consumer stores how far it has processed each range of the feed and which host processes it. The consumers that use the same lease container for the same container share the work of processing its changes. The lease container must have the partition key path /id. | camel-lease | String |
+| **leaseDatabaseName** (consumer) | The name of the database of the lease container. If not set, the database of the databaseName option is used. |  | String |
+| **itemId** (producer) | The id of the item for readItem, replaceItem and deleteItem. The CamelAzureCosmosDbItemId header replaces it. |  | String |
+| **itemPartitionKey** (producer) | The value of the partition key of the item, as a String, for createItem, upsertItem, replaceItem, deleteItem and readItem, and of the items that readAllItems reads. If not set, the partition key value is null. The CamelAzureCosmosDbItemPartitionKey header replaces it. |  | String |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **operation** (producer) | 
 
-The CosmosDB operation that can be used with this component on the producer.
+The operation that the producer performs. The operations on a database use databaseName, and the operations on a container or its items also use containerName. The CamelAzureCosmosDbOperation header replaces this option.
 
 Enum values:
 
@@ -171,14 +171,14 @@ Enum values:
 
 
  | listDatabases | CosmosDbOperationsDefinition |
-| **query** (producer) | An SQL query to execute on a given resources. To learn more about Cosmos SQL API, check this link \\{link [https://docs.microsoft.com/en-us/azure/cosmos-db/sql-query-getting-started}](https://docs.microsoft.com/en-us/azure/cosmos-db/sql-query-getting-started}). |  | String |
-| **queryRequestOptions** (producer) | Set additional QueryRequestOptions that can be used with queryItems, queryContainers, queryDatabases, listDatabases, listItems, listContainers operations. |  | CosmosQueryRequestOptions |
-| **indexingPolicy** ( advanced) | The CosmosDB Indexing Policy that will be set in case of container creation, this option is related to createLeaseContainerIfNotExists and it will be taken into account when the latter is true. |  | IndexingPolicy |
+| **query** (producer) | The SQL query of queryDatabases, queryContainers and queryItems, for example SELECT \* FROM c WHERE c.id = '1'. The CamelAzureCosmosDbQuery header replaces it. |  | String |
+| **queryRequestOptions** (producer) | The com.azure.cosmos.models.CosmosQueryRequestOptions of queryDatabases, listContainers, queryContainers, readAllItems and queryItems, for example to set the maximum number of items per page. The CamelAzureCosmosDbQueryRequestOptions header replaces it. |  | CosmosQueryRequestOptions |
+| **indexingPolicy** (producer (advanced)) | The com.azure.cosmos.models.IndexingPolicy of a container that the producer creates, with createContainer or because createContainerIfNotExists is true. If not set, the container gets the default indexing policy of Cosmos DB. The CamelAzureCosmosDbIndexingPolicy header replaces it, and the consumer does not use it. |  | IndexingPolicy |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **accountKey** (security) | Sets either a master or readonly key used to perform authentication for accessing resource. |  | String |
+| **accountKey** (security) | The key of the Azure Cosmos DB account, a read-write key or a read-only key, that authorizes the requests when credentialType is SHARED\_ACCOUNT\_KEY. Not used when the cosmosAsyncClient option is set. |  | String |
 | **credentialType** (security) | 
 
-Determines the credential strategy to adopt.
+How the client authenticates. SHARED\_ACCOUNT\_KEY: with the accountKey option. AZURE\_IDENTITY: with a DefaultAzureCredential of the Azure Identity library, which finds the credentials in the environment, such as environment variables, a managed identity or the Azure CLI. Not used when the cosmosAsyncClient option is set.
 
 Enum values:
 
@@ -206,18 +206,18 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **databaseName** (common) | The name of the Cosmos database that component should connect to. In case you are producing data and have createDatabaseIfNotExists=true, the component will automatically auto create a Cosmos database. |  | String |
-| **containerName** (common) | The name of the Cosmos container that component should connect to. In case you are producing data and have createContainerIfNotExists=true, the component will automatically auto create a Cosmos container. |  | String |
+| **databaseName** (common) | The name of the database. The consumer requires it. The producer uses it for each operation except listDatabases and queryDatabases, and the CamelAzureCosmosDbDatabaseName header replaces it. |  | String |
+| **containerName** (common) | The name of the container. The consumer requires it, and receives the changes of this container. The producer uses it for the operations on a container and on its items, and the CamelAzureCosmosDbContainerName header replaces it. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **clientTelemetryEnabled** (common) | Sets the flag to enable client telemetry which will periodically collect database operations aggregation statistics, system information like cpu/memory and send it to cosmos monitoring service, which will be helpful during debugging. DEFAULT value is false indicating this is an opt-in feature, by default no telemetry collection. | false | boolean |
-| **connectionSharingAcrossClientsEnabled** (common) | Enables connections sharing across multiple Cosmos Clients. The default is false. When you have multiple instances of Cosmos Client in the same JVM interacting with multiple Cosmos accounts, enabling this allows connection sharing in Direct mode if possible between instances of Cosmos Client. Please note, when setting this option, the connection configuration (e.g., socket timeout config, idle timeout config) of the first instantiated client will be used for all other client instances. | false | boolean |
+| **clientTelemetryEnabled** (common) | **Deprecated** Whether to enable client telemetry. Deprecation note: Has no effect: the azure-cosmos SDK ignores this flag, as it can no longer send client telemetry to the service. | false | boolean |
+| **connectionSharingAcrossClientsEnabled** (common) | Whether the client shares its connections in Direct mode with the other clients of the JVM that enable this option, such as the clients of other endpoints or of other accounts. The connection settings of the first of these clients, such as its timeouts, then apply to all of them. | false | boolean |
 | **consistencyLevel** (common) | 
-Sets the consistency levels supported for Azure Cosmos DB client operations in the Azure Cosmos DB service. The requested ConsistencyLevel must match or be weaker than that provisioned for the database account. Consistency levels by order of strength are STRONG, BOUNDED\_STALENESS, SESSION and EVENTUAL. Refer to consistency level documentation for additional details: [https://docs.microsoft.com/en-us/azure/cosmos-db/consistency-levels](https://docs.microsoft.com/en-us/azure/cosmos-db/consistency-levels).
+The default consistency level of the requests of the client. It must be the same as or weaker than the default consistency level of the account. From the strongest to the weakest: Strong, BoundedStaleness, Session, ConsistentPrefix and Eventual.
 
 Enum values:
 
@@ -236,23 +236,23 @@ Enum values:
 
 
 
- | SESSION | ConsistencyLevel |
-| **containerPartitionKeyPath** (common) | Sets the container partition key path. |  | String |
-| **contentResponseOnWriteEnabled** (common) | Sets the boolean to only return the headers and status code in Cosmos DB response in case of Create, Update and Delete operations on CosmosItem. In Consumer, it is enabled by default because of the ChangeFeed in the consumer that needs this flag to be enabled, and thus it shouldn’t be overridden. In Producer, it is advised to disable it since it reduces the network overhead. | true | boolean |
-| **cosmosAsyncClient** (common) | **Autowired** Inject an external CosmosAsyncClient into the component which provides a client-side logical representation of the Azure Cosmos DB service. This asynchronous client is used to configure and execute requests against the service. |  | CosmosAsyncClient |
-| **createContainerIfNotExists** (common) | Sets if the component should create the Cosmos container automatically in case it doesn’t exist in the Cosmos database. | false | boolean |
-| **createDatabaseIfNotExists** (common) | Sets if the component should create the Cosmos database automatically in case it doesn’t exist in the Cosmos account. | false | boolean |
-| **databaseEndpoint** (common) | **Required** Sets the Azure Cosmos database endpoint the component will connect to. |  | String |
-| **multipleWriteRegionsEnabled** (common) | Sets the flag to enable writes on any regions for geo-replicated database accounts in the Azure Cosmos DB service. When the value of this property is true, the SDK will direct write operations to available writable regions of geo-replicated database account. Writable regions are ordered by PreferredRegions property. Setting the property value to true has no effect until EnableMultipleWriteRegions in DatabaseAccount is also set to true. DEFAULT value is true indicating that writes are directed to available writable regions of geo-replicated database account. | true | boolean |
-| **preferredRegions** (common) | Sets the comma separated preferred regions for geo-replicated database accounts. For example, East US as the preferred region. When EnableEndpointDiscovery is true and PreferredRegions is non-empty, the SDK will prefer to use the regions in the container in the order they are specified to perform operations. |  | String |
-| **readRequestsFallbackEnabled** (common) | Sets whether to allow for reads to go to multiple regions configured on an account of Azure Cosmos DB service. DEFAULT value is true. If this property is not set, the default is true for all Consistency Levels other than Bounded Staleness, The default is false for Bounded Staleness. 1. endpointDiscoveryEnabled is true 2. the Azure Cosmos DB account has more than one region. | true | boolean |
-| **throughputProperties** (common) | Sets throughput of the resources in the Azure Cosmos DB service. |  | ThroughputProperties |
-| **changeFeedProcessorOptions** (consumer) | Sets the ChangeFeedProcessorOptions to be used. Unless specifically set the default values that will be used are: maximum items per page or FeedResponse: 100 lease renew interval: 17 seconds lease acquire interval: 13 seconds lease expiration interval: 60 seconds feed poll delay: 5 seconds maximum scale count: unlimited. |  | ChangeFeedProcessorOptions |
-| **createLeaseContainerIfNotExists** (consumer) | Sets if the component should create Cosmos lease container for the consumer automatically in case it doesn’t exist in Cosmos database. | false | boolean |
-| **createLeaseDatabaseIfNotExists** (consumer) | Sets if the component should create the Cosmos lease database for the consumer automatically in case it doesn’t exist in the Cosmos account. | false | boolean |
-| **hostName** (consumer) | Sets the hostname. The host: a host is an application instance that uses the change feed processor to listen for changes. Multiple instances with the same lease configuration can run in parallel, but each instance should have a different instance name. If not specified, this will be a generated random hostname. |  | String |
-| **leaseContainerName** (consumer) | Sets the lease container which acts as a state storage and coordinates processing the change feed across multiple workers. The lease container can be stored in the same account as the monitored container or in a separate account. It will be auto-created if createLeaseContainerIfNotExists is set to true. | camel-lease | String |
-| **leaseDatabaseName** (consumer) | Sets the lease database where the leaseContainerName will be stored. If it is not specified, this component will store the lease container in the same database that is specified in databaseName. It will be auto-created if createLeaseDatabaseIfNotExists is set to true. |  | String |
+ | Session | ConsistencyLevel |
+| **containerPartitionKeyPath** (common) | The partition key path of a container that the component creates, for example /myPartitionKey. A / is added in front when it is missing. Required by createContainer and when createContainerIfNotExists is true, and the CamelAzureCosmosDbContainerPartitionKeyPath header replaces it for the producer. |  | String |
+| **contentResponseOnWriteEnabled** (common) | Whether Cosmos DB returns the item in the response of createItem, upsertItem and replaceItem, which the producer then sets as the body. If false, the body is null after these operations, which saves network traffic. The consumer requires true: its change feed processor fails to start with false. | true | boolean |
+| **cosmosAsyncClient** (common) | **Autowired** To use a custom com.azure.cosmos.CosmosAsyncClient for all requests. When this option is set or autowired, the databaseEndpoint, accountKey, credentialType, consistencyLevel, preferredRegions, clientTelemetryEnabled, connectionSharingAcrossClientsEnabled, multipleWriteRegionsEnabled, readRequestsFallbackEnabled and contentResponseOnWriteEnabled options are not used. The endpoint does not close a client that is set or autowired. |  | CosmosAsyncClient |
+| **createContainerIfNotExists** (common) | Whether to create the container when it does not exist, with the containerPartitionKeyPath and throughputProperties options, and the indexingPolicy option for the producer. The consumer creates it when it starts, and the producer before replaceContainerThroughput and each operation on items except deleteItem. The CamelAzureCosmosDbCreateContainerIfNotExist header replaces it for the producer. | false | boolean |
+| **createDatabaseIfNotExists** (common) | Whether to create the database when it does not exist, with the throughputProperties option. The consumer creates it when it starts, and the producer before each operation on the database, its containers or their items, except deleteDatabase and deleteContainer. The CamelAzureCosmosDbCreateDatabaseIfNotExist header replaces it for the producer. | false | boolean |
+| **databaseEndpoint** (common) | The URI of the Azure Cosmos DB account, for example [https://myaccount.documents.azure.com:443/](https://myaccount.documents.azure.com:443/). Required unless the cosmosAsyncClient option is set, which replaces it. |  | String |
+| **multipleWriteRegionsEnabled** (common) | Whether the client sends writes to any writable region of a geo-replicated account, in the order of preferredRegions. Has no effect unless multi-region writes are enabled on the account. | true | boolean |
+| **preferredRegions** (common) | A comma-separated list of the preferred regions of a geo-replicated account, in order of preference, for example East US,West US. The client sends its requests to the first available region of this list. |  | String |
+| **readRequestsFallbackEnabled** (common) | Whether the client can send reads to the other regions of the account, for example when a region is not available. Has no effect unless the account has more than one region. | true | boolean |
+| **throughputProperties** (common) | The throughput, as a com.azure.cosmos.models.ThroughputProperties, for createDatabase, createContainer, replaceDatabaseThroughput and replaceContainerThroughput, and for the databases and containers that the create\*IfNotExists options create, the lease database and lease container included. The CamelAzureCosmosDbThroughputProperties header replaces it for the producer. |  | ThroughputProperties |
+| **changeFeedProcessorOptions** (consumer) | The com.azure.cosmos.models.ChangeFeedProcessorOptions of the change feed processor, for example to start from the beginning of the change feed or from a point in time. If not set, the defaults of the SDK apply: at most 100 items per batch, a lease renew interval of 17 seconds, a lease acquire interval of 13 seconds, a lease expiration interval of 60 seconds, a feed poll delay of 5 seconds, no maximum scale count, and only the changes after the first start. |  | ChangeFeedProcessorOptions |
+| **createLeaseContainerIfNotExists** (consumer) | Whether the consumer creates the lease container when it does not exist, with the partition key path /id and the throughputProperties option. | false | boolean |
+| **createLeaseDatabaseIfNotExists** (consumer) | Whether the consumer creates the lease database when it does not exist, with the throughputProperties option. | false | boolean |
+| **hostName** (consumer) | The name of the host, which identifies this consumer in the leases of the change feed processor. The consumers that share a lease container need different names. If not set, a random name is generated each time the change feed processor is built. |  | String |
+| **leaseContainerName** (consumer) | The name of the lease container, where the change feed processor of the consumer stores how far it has processed each range of the feed and which host processes it. The consumers that use the same lease container for the same container share the work of processing its changes. The lease container must have the partition key path /id. | camel-lease | String |
+| **leaseDatabaseName** (consumer) | The name of the database of the lease container. If not set, the database of the databaseName option is used. |  | String |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
 | **exchangePattern** (consumer (advanced)) | 
@@ -271,11 +271,11 @@ Enum values:
 
 
  |  | ExchangePattern |
-| **itemId** (producer) | Sets the itemId in case needed for operation on item like delete, replace. |  | String |
-| **itemPartitionKey** (producer) | Sets partition key. Represents a partition key value in the Azure Cosmos DB database service. A partition key identifies the partition where the item is stored in. |  | String |
+| **itemId** (producer) | The id of the item for readItem, replaceItem and deleteItem. The CamelAzureCosmosDbItemId header replaces it. |  | String |
+| **itemPartitionKey** (producer) | The value of the partition key of the item, as a String, for createItem, upsertItem, replaceItem, deleteItem and readItem, and of the items that readAllItems reads. If not set, the partition key value is null. The CamelAzureCosmosDbItemPartitionKey header replaces it. |  | String |
 | **operation** (producer) | 
 
-The CosmosDB operation that can be used with this component on the producer.
+The operation that the producer performs. The operations on a database use databaseName, and the operations on a container or its items also use containerName. The CamelAzureCosmosDbOperation header replaces this option.
 
 Enum values:
 
@@ -319,14 +319,14 @@ Enum values:
 
 
  | listDatabases | CosmosDbOperationsDefinition |
-| **query** (producer) | An SQL query to execute on a given resources. To learn more about Cosmos SQL API, check this link \\{link [https://docs.microsoft.com/en-us/azure/cosmos-db/sql-query-getting-started}](https://docs.microsoft.com/en-us/azure/cosmos-db/sql-query-getting-started}). |  | String |
-| **queryRequestOptions** (producer) | Set additional QueryRequestOptions that can be used with queryItems, queryContainers, queryDatabases, listDatabases, listItems, listContainers operations. |  | CosmosQueryRequestOptions |
+| **query** (producer) | The SQL query of queryDatabases, queryContainers and queryItems, for example SELECT \* FROM c WHERE c.id = '1'. The CamelAzureCosmosDbQuery header replaces it. |  | String |
+| **queryRequestOptions** (producer) | The com.azure.cosmos.models.CosmosQueryRequestOptions of queryDatabases, listContainers, queryContainers, readAllItems and queryItems, for example to set the maximum number of items per page. The CamelAzureCosmosDbQueryRequestOptions header replaces it. |  | CosmosQueryRequestOptions |
+| **indexingPolicy** (producer (advanced)) | The com.azure.cosmos.models.IndexingPolicy of a container that the producer creates, with createContainer or because createContainerIfNotExists is true. If not set, the container gets the default indexing policy of Cosmos DB. The CamelAzureCosmosDbIndexingPolicy header replaces it, and the consumer does not use it. |  | IndexingPolicy |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **indexingPolicy** ( advanced) | The CosmosDB Indexing Policy that will be set in case of container creation, this option is related to createLeaseContainerIfNotExists and it will be taken into account when the latter is true. |  | IndexingPolicy |
-| **accountKey** (security) | Sets either a master or readonly key used to perform authentication for accessing resource. |  | String |
+| **accountKey** (security) | The key of the Azure Cosmos DB account, a read-write key or a read-only key, that authorizes the requests when credentialType is SHARED\_ACCOUNT\_KEY. Not used when the cosmosAsyncClient option is set. |  | String |
 | **credentialType** (security) | 
 
-Determines the credential strategy to adopt.
+How the client authenticates. SHARED\_ACCOUNT\_KEY: with the accountKey option. AZURE\_IDENTITY: with a DefaultAzureCredential of the Azure Identity library, which finds the credentials in the environment, such as environment variables, a managed identity or the Azure CLI. Not used when the cosmosAsyncClient option is set.
 
 Enum values:
 
@@ -340,6 +340,81 @@ Enum values:
 
 
  | SHARED\_ACCOUNT\_KEY | CredentialType |
+
+## Message Headers
+
+The Azure CosmosDB component supports the following message header(s), which is/are listed below:
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **CamelAzureCosmosDbDatabaseName** (producer) Constant: [`DATABASE_NAME`](https://javadoc.io/doc/org.apache.camel/camel-azure-cosmosdb/latest/org/apache/camel/component/azure/cosmosdb/CosmosDbConstants.html#DATABASE_NAME) | The name of the database. Replaces the databaseName option. |  | String |
+| **CamelAzureCosmosDbContainerName** (producer) Constant: [`CONTAINER_NAME`](https://javadoc.io/doc/org.apache.camel/camel-azure-cosmosdb/latest/org/apache/camel/component/azure/cosmosdb/CosmosDbConstants.html#CONTAINER_NAME) | The name of the container. Replaces the containerName option. |  | String |
+| **CamelAzureCosmosDbOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-azure-cosmosdb/latest/org/apache/camel/component/azure/cosmosdb/CosmosDbConstants.html#OPERATION) | 
+The operation that the producer performs. Replaces the operation option.
+
+Enum values:
+
+-   listDatabases
+    
+-   createDatabase
+    
+-   queryDatabases
+    
+-   deleteDatabase
+    
+-   createContainer
+    
+-   replaceDatabaseThroughput
+    
+-   listContainers
+    
+-   queryContainers
+    
+-   deleteContainer
+    
+-   replaceContainerThroughput
+    
+-   createItem
+    
+-   upsertItem
+    
+-   deleteItem
+    
+-   replaceItem
+    
+-   readItem
+    
+-   readAllItems
+    
+-   queryItems
+    
+
+
+
+
+
+ |  | CosmosDbOperationsDefinition |
+| **CamelAzureCosmosDbQuery** (producer) Constant: [`QUERY`](https://javadoc.io/doc/org.apache.camel/camel-azure-cosmosdb/latest/org/apache/camel/component/azure/cosmosdb/CosmosDbConstants.html#QUERY) | The SQL query of queryDatabases, queryContainers and queryItems. Replaces the query option. |  | String |
+| **CamelAzureCosmosDbQueryRequestOptions** (producer) Constant: [`QUERY_REQUEST_OPTIONS`](https://javadoc.io/doc/org.apache.camel/camel-azure-cosmosdb/latest/org/apache/camel/component/azure/cosmosdb/CosmosDbConstants.html#QUERY_REQUEST_OPTIONS) | The options of queryDatabases, listContainers, queryContainers, readAllItems and queryItems. Replaces the queryRequestOptions option. |  | CosmosQueryRequestOptions |
+| **CamelAzureCosmosDbCreateDatabaseIfNotExist** (producer) Constant: [`CREATE_DATABASE_IF_NOT_EXIST`](https://javadoc.io/doc/org.apache.camel/camel-azure-cosmosdb/latest/org/apache/camel/component/azure/cosmosdb/CosmosDbConstants.html#CREATE_DATABASE_IF_NOT_EXIST) | Whether to create the database when it does not exist. Replaces the createDatabaseIfNotExists option. |  | Boolean |
+| **CamelAzureCosmosDbCreateContainerIfNotExist** (producer) Constant: [`CREATE_CONTAINER_IF_NOT_EXIST`](https://javadoc.io/doc/org.apache.camel/camel-azure-cosmosdb/latest/org/apache/camel/component/azure/cosmosdb/CosmosDbConstants.html#CREATE_CONTAINER_IF_NOT_EXIST) | Whether to create the container when it does not exist. Replaces the createContainerIfNotExists option. |  | Boolean |
+| **CamelAzureCosmosDbIndexingPolicy** (producer) Constant: [`INDEXING_POLICY`](https://javadoc.io/doc/org.apache.camel/camel-azure-cosmosdb/latest/org/apache/camel/component/azure/cosmosdb/CosmosDbConstants.html#INDEXING_POLICY) | The indexing policy of a container that the producer creates. Replaces the indexingPolicy option. |  | IndexingPolicy |
+| **CamelAzureCosmosDbThroughputProperties** (producer) Constant: [`THROUGHPUT_PROPERTIES`](https://javadoc.io/doc/org.apache.camel/camel-azure-cosmosdb/latest/org/apache/camel/component/azure/cosmosdb/CosmosDbConstants.html#THROUGHPUT_PROPERTIES) | The throughput of a database or container that the producer creates, and the new throughput of replaceDatabaseThroughput and replaceContainerThroughput. Replaces the throughputProperties option. |  | ThroughputProperties |
+| **CamelAzureCosmosDbDatabaseRequestOptions** (producer) Constant: [`DATABASE_REQUEST_OPTIONS`](https://javadoc.io/doc/org.apache.camel/camel-azure-cosmosdb/latest/org/apache/camel/component/azure/cosmosdb/CosmosDbConstants.html#DATABASE_REQUEST_OPTIONS) | The request options of deleteDatabase. |  | CosmosDatabaseRequestOptions |
+| **CamelAzureCosmosDbContainerPartitionKeyPath** (producer) Constant: [`CONTAINER_PARTITION_KEY_PATH`](https://javadoc.io/doc/org.apache.camel/camel-azure-cosmosdb/latest/org/apache/camel/component/azure/cosmosdb/CosmosDbConstants.html#CONTAINER_PARTITION_KEY_PATH) | The partition key path of a container that the producer creates. Replaces the containerPartitionKeyPath option. |  | String |
+| **CamelAzureCosmosDbContainerRequestOptions** (producer) Constant: [`CONTAINER_REQUEST_OPTIONS`](https://javadoc.io/doc/org.apache.camel/camel-azure-cosmosdb/latest/org/apache/camel/component/azure/cosmosdb/CosmosDbConstants.html#CONTAINER_REQUEST_OPTIONS) | The request options of deleteContainer. |  | CosmosContainerRequestOptions |
+| **CamelAzureCosmosDbItemPartitionKey** (producer) Constant: [`ITEM_PARTITION_KEY`](https://javadoc.io/doc/org.apache.camel/camel-azure-cosmosdb/latest/org/apache/camel/component/azure/cosmosdb/CosmosDbConstants.html#ITEM_PARTITION_KEY) | The value of the partition key of the item for createItem, upsertItem, replaceItem, deleteItem and readItem, and of the items that readAllItems reads. Replaces the itemPartitionKey option. A com.azure.cosmos.models.PartitionKey is used as it is, for example for a partition key value that is a number or a boolean; any other value is converted to a String. |  | PartitionKey |
+| **CamelAzureCosmosDbItemRequestOptions** (producer) Constant: [`ITEM_REQUEST_OPTIONS`](https://javadoc.io/doc/org.apache.camel/camel-azure-cosmosdb/latest/org/apache/camel/component/azure/cosmosdb/CosmosDbConstants.html#ITEM_REQUEST_OPTIONS) | The request options of createItem, upsertItem, replaceItem, deleteItem and readItem. |  | CosmosItemRequestOptions |
+| **CamelAzureCosmosDbItemId** (producer) Constant: [`ITEM_ID`](https://javadoc.io/doc/org.apache.camel/camel-azure-cosmosdb/latest/org/apache/camel/component/azure/cosmosdb/CosmosDbConstants.html#ITEM_ID) | The id of the item for readItem, replaceItem and deleteItem. Replaces the itemId option. |  | String |
+| **CamelAzureCosmosDbResourceId** (producer) Constant: [`RESOURCE_ID`](https://javadoc.io/doc/org.apache.camel/camel-azure-cosmosdb/latest/org/apache/camel/component/azure/cosmosdb/CosmosDbConstants.html#RESOURCE_ID) | The resource id of the database or container, set by the operations on a database or a container that get its properties back, such as createDatabase and createContainer. |  | String |
+| **CamelAzureCosmosDbEtag** (producer) Constant: [`E_TAG`](https://javadoc.io/doc/org.apache.camel/camel-azure-cosmosdb/latest/org/apache/camel/component/azure/cosmosdb/CosmosDbConstants.html#E_TAG) | The entity tag of the database, container, throughput or item that the operation returns. |  | String |
+| **CamelAzureCosmosDbTimestamp** (producer) Constant: [`TIMESTAMP`](https://javadoc.io/doc/org.apache.camel/camel-azure-cosmosdb/latest/org/apache/camel/component/azure/cosmosdb/CosmosDbConstants.html#TIMESTAMP) | The time of the last update of the database, container or throughput that the operation returns. |  | Instant |
+| **CamelAzureCosmosDbResponseHeaders** (producer) Constant: [`RESPONSE_HEADERS`](https://javadoc.io/doc/org.apache.camel/camel-azure-cosmosdb/latest/org/apache/camel/component/azure/cosmosdb/CosmosDbConstants.html#RESPONSE_HEADERS) | The headers of the response of Cosmos DB, for all operations except listDatabases, queryDatabases, listContainers, queryContainers, readAllItems and queryItems. |  | Map |
+| **CamelAzureCosmosDbStatusCode** (producer) Constant: [`STATUS_CODE`](https://javadoc.io/doc/org.apache.camel/camel-azure-cosmosdb/latest/org/apache/camel/component/azure/cosmosdb/CosmosDbConstants.html#STATUS_CODE) | The HTTP status code of the response of Cosmos DB, for all operations except listDatabases, queryDatabases, listContainers, queryContainers, readAllItems and queryItems. |  | Integer |
+| **CamelAzureCosmosDbDefaultTimeToLiveInSeconds** (producer) Constant: [`DEFAULT_TIME_TO_LIVE_SECONDS`](https://javadoc.io/doc/org.apache.camel/camel-azure-cosmosdb/latest/org/apache/camel/component/azure/cosmosdb/CosmosDbConstants.html#DEFAULT_TIME_TO_LIVE_SECONDS) | The default time to live of the items of the container, in seconds, set by the operations on a container that get its properties back, such as createContainer. |  | Integer |
+| **CamelAzureCosmosDbManualThroughput** (producer) Constant: [`MANUAL_THROUGHPUT`](https://javadoc.io/doc/org.apache.camel/camel-azure-cosmosdb/latest/org/apache/camel/component/azure/cosmosdb/CosmosDbConstants.html#MANUAL_THROUGHPUT) | The manual throughput, in request units per second, after replaceDatabaseThroughput or replaceContainerThroughput. |  | Integer |
+| **CamelAzureCosmosDbAutoscaleMaxThroughput** (producer) Constant: [`AUTOSCALE_MAX_THROUGHPUT`](https://javadoc.io/doc/org.apache.camel/camel-azure-cosmosdb/latest/org/apache/camel/component/azure/cosmosdb/CosmosDbConstants.html#AUTOSCALE_MAX_THROUGHPUT) | The maximum autoscale throughput, in request units per second, after replaceDatabaseThroughput or replaceContainerThroughput. |  | Integer |
 
 ## Message Body
 
@@ -425,40 +500,6 @@ This allows camel route to consume and produce events asynchronously without blo
 ### Consumer health check
 
 When Cosmos DB cannot be reached yet, the lease container does not exist yet or a role assignment has not propagated yet, the change feed processor of a consumer cannot start. The consumer then tries to start it again, with a backoff of 1 to 30 seconds, until it starts or the consumer stops, and meanwhile the route and the consumer are started. With the consumer health checks of Camel enabled, the readiness check of the consumer of the route (`consumer:<routeId>`) is the initial state of the health checks (`camel.health.initial-state`, DOWN by default) while the first attempt runs, DOWN with the failure of the last attempt and the number of failed attempts (`failed.starts`) while it cannot start, and UP once it has started. It does not follow what the change feed processor does after it started. As for any consumer check, camel-health asks it only for a route that starts with the CamelContext, and `camel.health.exclude-pattern=consumer:<routeId>` leaves it out.
-
-### Message headers evaluated by the component producer
-
-   
-| Header | Variable Name | Type | Description |
-| --- | --- | --- | --- |
-| `CamelAzureCosmosDbDatabaseName` | `CosmosDbConstants.DATABASE_NAME` | `String` | Overrides the database name which is the name of the Cosmos database that component should connect to. In case you are producing data and have createDatabaseIfNotExists=true, the component will automatically auto create a Cosmos database. |
-| `CamelAzureCosmosDbContainerName` | `CosmosDbConstants.CONTAINER_NAME` | `String` | Overrides the container name which is the name of the Cosmos container that component should connect to. In case you are producing data and have createContainerIfNotExists=true, the component will automatically auto create a Cosmos container. |
-| `CamelAzureCosmosDbOperation` | `CosmosDbConstants.OPERATION` | `CosmosDbOperationsDefinition` | Set the producer operation which can be used to execute a specific operation on the producer. |
-| `CamelAzureCosmosDbQuery` | `CosmosDbConstants.QUERY` | `String` | Set the SQL query to execute on a given producer query operations. |
-| `CamelAzureCosmosDbQueryRequestOptions` | `CosmosDbConstants.QUERY_REQUEST_OPTIONS` | `CosmosQueryRequestOptions` | Set additional QueryRequestOptions that can be used with queryItems, queryContainers, queryDatabases, listDatabases, listItems, listContainers operations. |
-| `CamelAzureCosmosDbCreateDatabaseIfNotExist` | `CosmosDbConstants.CREATE_DATABASE_IF_NOT_EXIST` | `boolean` | Sets if the component should create the Cosmos database automatically in case it doesn’t exist in the Cosmos account. |
-| `CamelAzureCosmosDbCreateContainerIfNotExist` | `CosmosDbConstants.CREATE_CONTAINER_IF_NOT_EXIST` | `boolean` | Sets if the component should create Cosmos container automatically in case it doesn’t exist in the Cosmos account. |
-| `CamelAzureCosmosDbThroughputProperties` | `CosmosDbConstants.THROUGHPUT_PROPERTIES` | `ThroughputProperties` | Sets throughput of the resources in the Azure Cosmos DB service. |
-| `CamelAzureCosmosDbDatabaseRequestOptions` | `CosmosDbConstants.DATABASE_REQUEST_OPTIONS` | `CosmosDatabaseRequestOptions` | Sets additional options to execute on database operations. |
-| `CamelAzureCosmosDbContainerPartitionKeyPath` | `CosmosDbConstants.CONTAINER_PARTITION_KEY_PATH` | `String` | Set the container partition key path. |
-| `CamelAzureCosmosDbContainerRequestOptions` | `CosmosDbConstants.CONTAINER_REQUEST_OPTIONS` | `CosmosContainerRequestOptions` | Set additional options to execute on container operations. |
-| `CamelAzureCosmosDbItemPartitionKey` | `CosmosDbConstants.ITEM_PARTITION_KEY` | `String` | Set the partition key. Represents a partition key value in the Azure Cosmos DB database service. A partition key identifies the partition where the item is stored in. |
-| `CamelAzureCosmosDbItemRequestOptions` | `CosmosDbConstants.ITEM_REQUEST_OPTIONS` | `CosmosItemRequestOptions` | Set additional options to execute on item operations. |
-| `CamelAzureCosmosDbItemId` | `CosmosDbConstants.ITEM_ID` | `String` | Set the itemId in case needed for operation on item like _delete_, _replace_. |
-
-### Message headers set by the component producer
-
-   
-| Header | Variable Name | Type | Description |
-| --- | --- | --- | --- |
-| `CamelAzureCosmosDbRecourseId` | `CosmosDbConstants.RESOURCE_ID` | `String` | The resource ID of the requested resource. |
-| `CamelAzureCosmosDbEtag` | `CosmosDbConstants.E_TAG` | `String` | The Etag ID of the requested resource. |
-| `CamelAzureCosmosDbTimestamp` | `CosmosDbConstants.TIMESTAMP` | `String` | The timestamp of the requested resource. |
-| `CamelAzureCosmosDbResponseHeaders` | `CosmosDbConstants.RESPONSE_HEADERS` | `Map` | The response headers of the requested resource. |
-| `CamelAzureCosmosDbStatusCode` | `CosmosDbConstants.STATUS_CODE` | `Integer` | The status code of the requested resource. |
-| `CamelAzureCosmosDbDefaultTimeToLiveInSeconds` | `CosmosDbConstants.DEFAULT_TIME_TO_LIVE_SECONDS` | `Integer` | The TTL of the requested resource. |
-| `CamelAzureCosmosDbManualThroughput` | `CosmosDbConstants.MANUAL_THROUGHPUT` | `Integer` | The manual throughput of the requested resource. |
-| `CamelAzureCosmosDbAutoscaleMaxThroughput` | `CosmosDbConstants.AUTOSCALE_MAX_THROUGHPUT` | `Integer` | The AutoscaleMaxThroughput of the requested resource. |
 
 ### Azure CosmosDB Producer operations
 

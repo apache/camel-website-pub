@@ -140,18 +140,18 @@ The Google Firestore component supports the following options which are listed b
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **configuration** (common) | The component configuration. |  | GoogleFirestoreConfiguration |
+| **configuration** (common) | The configuration that each endpoint of this component starts from. The options of the endpoint URI override its values. |  | GoogleFirestoreConfiguration |
 | **databaseId** (common) | The Firestore database ID. If not specified, the default database '(default)' will be used. |  | String |
-| **firestoreClient** (common) | **Autowired** The Firestore client to use for operations. |  | Firestore |
-| **projectId** (common) | The Google Cloud project ID. If not specified, it will be determined from the service account key or environment. |  | String |
-| **serviceAccountKey** (common) | The Service account key that can be used as credentials for the Firestore client. It can be loaded by default from classpath, but you can prefix with classpath:, file:, or http: to load the resource from different systems. |  | String |
+| **firestoreClient** (common) | **Autowired** To use a custom com.google.cloud.firestore.Firestore client. When this option is set or autowired, the projectId, databaseId and serviceAccountKey options are not used. The Camel endpoint does not close a client that is set or autowired. |  | Firestore |
+| **projectId** (common) | The ID of the Google Cloud project. If not set, the Firestore client takes it from the service account key, or from the environment, such as the GOOGLE\_CLOUD\_PROJECT environment variable. |  | String |
+| **serviceAccountKey** (common) | The service account key file in JSON format that the Firestore client uses as credentials. It is loaded from the classpath by default, or from another location with the prefix file: or http:. If not set, the client uses Application Default Credentials. |  | String |
 | **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **realtimeUpdates** (consumer) | When true, the consumer will listen for real-time updates on the collection. | false | boolean |
+| **realtimeUpdates** (consumer) | Whether the consumer listens for realtime changes of the collection with a snapshot listener. The first snapshot reports every existing document as ADDED, and each poll routes the changes buffered since the previous poll. If false, each poll reads all documents of the collection, so a document is consumed again in every poll. | false | boolean |
 | **maxPendingChanges** (consumer (advanced)) | Maximum number of realtime document changes buffered between two polls. The changes reported by the snapshot listener are buffered until the next poll picks them up, so a collection changing faster than the route consumes it makes that buffer grow. When the buffer is full the oldest buffered change is discarded and a warning is logged. Use 0 for an unbounded buffer. Only used when realtimeUpdates is enabled. | 0 | int |
-| **documentId** (producer) | The document ID to use for document-specific operations. |  | String |
+| **documentId** (producer) | The ID of the document for setDocument, getDocumentById, updateDocument and deleteDocument, which fail without one. For listCollections it is the document whose subcollections are listed, and if not set the root collections are listed. The CamelGoogleFirestoreDocumentId header replaces this option. |  | String |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **operation** (producer) | 
-Set the operation for the producer.
+The operation that the producer performs. If not set, the producer performs setDocument. The CamelGoogleFirestoreOperation header replaces this option.
 
 Enum values:
 
@@ -176,7 +176,7 @@ Enum values:
 
 
 
- |  | GoogleFirestoreOperations |
+ | setDocument | GoogleFirestoreOperations |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
 | **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
 | **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
@@ -194,7 +194,7 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **collectionName** (common) | **Required** The collection name to use. |  | String |
+| **collectionName** (common) | **Required** The name of the collection. The consumer reads the documents of this collection, and the CamelGoogleFirestoreCollectionName header replaces it for the producer. |  | String |
 
 ### Query Parameters
 
@@ -202,10 +202,10 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **databaseId** (common) | The Firestore database ID. If not specified, the default database '(default)' will be used. |  | String |
-| **firestoreClient** (common) | **Autowired** The Firestore client to use for operations. |  | Firestore |
-| **projectId** (common) | The Google Cloud project ID. If not specified, it will be determined from the service account key or environment. |  | String |
-| **serviceAccountKey** (common) | The Service account key that can be used as credentials for the Firestore client. It can be loaded by default from classpath, but you can prefix with classpath:, file:, or http: to load the resource from different systems. |  | String |
-| **realtimeUpdates** (consumer) | When true, the consumer will listen for real-time updates on the collection. | false | boolean |
+| **firestoreClient** (common) | **Autowired** To use a custom com.google.cloud.firestore.Firestore client. When this option is set or autowired, the projectId, databaseId and serviceAccountKey options are not used. The Camel endpoint does not close a client that is set or autowired. |  | Firestore |
+| **projectId** (common) | The ID of the Google Cloud project. If not set, the Firestore client takes it from the service account key, or from the environment, such as the GOOGLE\_CLOUD\_PROJECT environment variable. |  | String |
+| **serviceAccountKey** (common) | The service account key file in JSON format that the Firestore client uses as credentials. It is loaded from the classpath by default, or from another location with the prefix file: or http:. If not set, the client uses Application Default Credentials. |  | String |
+| **realtimeUpdates** (consumer) | Whether the consumer listens for realtime changes of the collection with a snapshot listener. The first snapshot reports every existing document as ADDED, and each poll routes the changes buffered since the previous poll. If false, each poll reads all documents of the collection, so a document is consumed again in every poll. | false | boolean |
 | **sendEmptyMessageWhenIdle** (consumer) | If the polling consumer did not poll any files, you can enable this option to send an empty message (no body) instead. | false | boolean |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
@@ -226,10 +226,10 @@ Enum values:
  |  | ExchangePattern |
 | **maxPendingChanges** (consumer (advanced)) | Maximum number of realtime document changes buffered between two polls. The changes reported by the snapshot listener are buffered until the next poll picks them up, so a collection changing faster than the route consumes it makes that buffer grow. When the buffer is full the oldest buffered change is discarded and a warning is logged. Use 0 for an unbounded buffer. Only used when realtimeUpdates is enabled. | 0 | int |
 | **pollStrategy** (consumer (advanced)) | A pluggable org.apache.camel.PollingConsumerPollingStrategy allowing you to provide your custom implementation to control error handling usually occurred during the poll operation before an Exchange have been created and being routed in Camel. |  | PollingConsumerPollStrategy |
-| **documentId** (producer) | The document ID to use for document-specific operations. |  | String |
+| **documentId** (producer) | The ID of the document for setDocument, getDocumentById, updateDocument and deleteDocument, which fail without one. For listCollections it is the document whose subcollections are listed, and if not set the root collections are listed. The CamelGoogleFirestoreDocumentId header replaces this option. |  | String |
 | **operation** (producer) | 
 
-Set the operation for the producer.
+The operation that the producer performs. If not set, the producer performs setDocument. The CamelGoogleFirestoreOperation header replaces this option.
 
 Enum values:
 
@@ -254,7 +254,7 @@ Enum values:
 
 
 
- |  | GoogleFirestoreOperations |
+ | setDocument | GoogleFirestoreOperations |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **backoffErrorThreshold** (scheduler) | The number of subsequent error polls (failed due some error) that should happen before the backoffMultipler should kick-in. |  | int |
 | **backoffIdleThreshold** (scheduler) | The number of subsequent idle polls that should happen before the backoffMultipler should kick-in. |  | int |
@@ -328,7 +328,7 @@ The Google Firestore component supports the following message header(s), which i
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **CamelGoogleFirestoreOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-google-firestore/latest/org/apache/camel/component/google/firestore/GoogleFirestoreConstants.html#OPERATION) | 
-The operation to perform.
+The operation that the producer performs. It replaces the operation option.
 
 Enum values:
 
@@ -354,16 +354,16 @@ Enum values:
 
 
  |  | GoogleFirestoreOperations |
-| **CamelGoogleFirestoreCollectionName** (producer) Constant: [`COLLECTION_NAME`](https://javadoc.io/doc/org.apache.camel/camel-google-firestore/latest/org/apache/camel/component/google/firestore/GoogleFirestoreConstants.html#COLLECTION_NAME) | The collection name to use for the operation. |  | String |
-| **CamelGoogleFirestoreDocumentId** (producer) Constant: [`DOCUMENT_ID`](https://javadoc.io/doc/org.apache.camel/camel-google-firestore/latest/org/apache/camel/component/google/firestore/GoogleFirestoreConstants.html#DOCUMENT_ID) | The document ID to use for the operation. |  | String |
-| **CamelGoogleFirestoreQueryField** (producer) Constant: [`QUERY_FIELD`](https://javadoc.io/doc/org.apache.camel/camel-google-firestore/latest/org/apache/camel/component/google/firestore/GoogleFirestoreConstants.html#QUERY_FIELD) | The field name for query filtering. |  | String |
+| **CamelGoogleFirestoreCollectionName** (producer) Constant: [`COLLECTION_NAME`](https://javadoc.io/doc/org.apache.camel/camel-google-firestore/latest/org/apache/camel/component/google/firestore/GoogleFirestoreConstants.html#COLLECTION_NAME) | The name of the collection that the producer uses. It replaces the collection name of the endpoint URI. |  | String |
+| **CamelGoogleFirestoreDocumentId** (producer) Constant: [`DOCUMENT_ID`](https://javadoc.io/doc/org.apache.camel/camel-google-firestore/latest/org/apache/camel/component/google/firestore/GoogleFirestoreConstants.html#DOCUMENT_ID) | The ID of the document that the producer uses. It replaces the documentId option. |  | String |
+| **CamelGoogleFirestoreQueryField** (producer) Constant: [`QUERY_FIELD`](https://javadoc.io/doc/org.apache.camel/camel-google-firestore/latest/org/apache/camel/component/google/firestore/GoogleFirestoreConstants.html#QUERY_FIELD) | The field that queryCollection filters on. The filter is applied only when the CamelGoogleFirestoreQueryOperator and CamelGoogleFirestoreQueryValue headers are also set. |  | String |
 | **CamelGoogleFirestoreQueryOperator** (producer) Constant: [`QUERY_OPERATOR`](https://javadoc.io/doc/org.apache.camel/camel-google-firestore/latest/org/apache/camel/component/google/firestore/GoogleFirestoreConstants.html#QUERY_OPERATOR) | The operator for query filtering: == (or eq), != (or ne), lt (less than), lte (less than or equal), gt (greater than), gte (greater than or equal), array-contains, in, array-contains-any or not-in. The lt, lte, gt and gte operators can also be given as their comparison symbols. |  | String |
-| **CamelGoogleFirestoreQueryValue** (producer) Constant: [`QUERY_VALUE`](https://javadoc.io/doc/org.apache.camel/camel-google-firestore/latest/org/apache/camel/component/google/firestore/GoogleFirestoreConstants.html#QUERY_VALUE) | The value for query filtering. |  | Object |
-| **CamelGoogleFirestoreQueryLimit** (producer) Constant: [`QUERY_LIMIT`](https://javadoc.io/doc/org.apache.camel/camel-google-firestore/latest/org/apache/camel/component/google/firestore/GoogleFirestoreConstants.html#QUERY_LIMIT) | The maximum number of documents to return in a query. |  | Integer |
-| **CamelGoogleFirestoreQueryOrderBy** (producer) Constant: [`QUERY_ORDER_BY`](https://javadoc.io/doc/org.apache.camel/camel-google-firestore/latest/org/apache/camel/component/google/firestore/GoogleFirestoreConstants.html#QUERY_ORDER_BY) | The field to order the query results by. |  | String |
+| **CamelGoogleFirestoreQueryValue** (producer) Constant: [`QUERY_VALUE`](https://javadoc.io/doc/org.apache.camel/camel-google-firestore/latest/org/apache/camel/component/google/firestore/GoogleFirestoreConstants.html#QUERY_VALUE) | The value that queryCollection compares the field with. For the in, array-contains-any and not-in operators it must be a java.util.List. |  | Object |
+| **CamelGoogleFirestoreQueryLimit** (producer) Constant: [`QUERY_LIMIT`](https://javadoc.io/doc/org.apache.camel/camel-google-firestore/latest/org/apache/camel/component/google/firestore/GoogleFirestoreConstants.html#QUERY_LIMIT) | The maximum number of documents that queryCollection returns. If not set, or 0 or less, all matching documents are returned. |  | Integer |
+| **CamelGoogleFirestoreQueryOrderBy** (producer) Constant: [`QUERY_ORDER_BY`](https://javadoc.io/doc/org.apache.camel/camel-google-firestore/latest/org/apache/camel/component/google/firestore/GoogleFirestoreConstants.html#QUERY_ORDER_BY) | The field that queryCollection orders the documents by. |  | String |
 | **CamelGoogleFirestoreQueryOrderDirection** (producer) Constant: [`QUERY_ORDER_DIRECTION`](https://javadoc.io/doc/org.apache.camel/camel-google-firestore/latest/org/apache/camel/component/google/firestore/GoogleFirestoreConstants.html#QUERY_ORDER_DIRECTION) | 
 
-The direction to order the query results (ASCENDING or DESCENDING).
+The direction of the order that CamelGoogleFirestoreQueryOrderBy sets: ASCENDING (the default) or DESCENDING.
 
 Enum values:
 
@@ -377,14 +377,14 @@ Enum values:
 
 
  |  | Query$Direction |
-| **CamelGoogleFirestoreResponseDocumentId** (common) Constant: [`RESPONSE_DOCUMENT_ID`](https://javadoc.io/doc/org.apache.camel/camel-google-firestore/latest/org/apache/camel/component/google/firestore/GoogleFirestoreConstants.html#RESPONSE_DOCUMENT_ID) | The document ID from the response. |  | String |
-| **CamelGoogleFirestoreResponseDocumentPath** (common) Constant: [`RESPONSE_DOCUMENT_PATH`](https://javadoc.io/doc/org.apache.camel/camel-google-firestore/latest/org/apache/camel/component/google/firestore/GoogleFirestoreConstants.html#RESPONSE_DOCUMENT_PATH) | The document path from the response. |  | String |
-| **CamelGoogleFirestoreResponseCreateTime** (common) Constant: [`RESPONSE_CREATE_TIME`](https://javadoc.io/doc/org.apache.camel/camel-google-firestore/latest/org/apache/camel/component/google/firestore/GoogleFirestoreConstants.html#RESPONSE_CREATE_TIME) | The document create time. |  | Timestamp |
-| **CamelGoogleFirestoreResponseUpdateTime** (common) Constant: [`RESPONSE_UPDATE_TIME`](https://javadoc.io/doc/org.apache.camel/camel-google-firestore/latest/org/apache/camel/component/google/firestore/GoogleFirestoreConstants.html#RESPONSE_UPDATE_TIME) | The document update time. |  | Timestamp |
-| **CamelGoogleFirestoreResponseReadTime** (common) Constant: [`RESPONSE_READ_TIME`](https://javadoc.io/doc/org.apache.camel/camel-google-firestore/latest/org/apache/camel/component/google/firestore/GoogleFirestoreConstants.html#RESPONSE_READ_TIME) | The document read time. |  | Timestamp |
+| **CamelGoogleFirestoreResponseDocumentId** (common) Constant: [`RESPONSE_DOCUMENT_ID`](https://javadoc.io/doc/org.apache.camel/camel-google-firestore/latest/org/apache/camel/component/google/firestore/GoogleFirestoreConstants.html#RESPONSE_DOCUMENT_ID) | The ID of the document. The consumer sets it for each document, and the producer for setDocument, createDocument (the generated ID), getDocumentById, updateDocument and deleteDocument. |  | String |
+| **CamelGoogleFirestoreResponseDocumentPath** (common) Constant: [`RESPONSE_DOCUMENT_PATH`](https://javadoc.io/doc/org.apache.camel/camel-google-firestore/latest/org/apache/camel/component/google/firestore/GoogleFirestoreConstants.html#RESPONSE_DOCUMENT_PATH) | The path of the document, such as users/alice. The consumer sets it for each document, and the producer for setDocument, createDocument, updateDocument, deleteDocument, and getDocumentById when the document exists. |  | String |
+| **CamelGoogleFirestoreResponseCreateTime** (common) Constant: [`RESPONSE_CREATE_TIME`](https://javadoc.io/doc/org.apache.camel/camel-google-firestore/latest/org/apache/camel/component/google/firestore/GoogleFirestoreConstants.html#RESPONSE_CREATE_TIME) | The time the document was created. The consumer sets it for each document, and the producer for getDocumentById when the document exists. |  | Timestamp |
+| **CamelGoogleFirestoreResponseUpdateTime** (common) Constant: [`RESPONSE_UPDATE_TIME`](https://javadoc.io/doc/org.apache.camel/camel-google-firestore/latest/org/apache/camel/component/google/firestore/GoogleFirestoreConstants.html#RESPONSE_UPDATE_TIME) | The time the document was last updated. The consumer sets it for each document, and the producer for getDocumentById when the document exists. For setDocument, createDocument, updateDocument and deleteDocument it is the time of the write. |  | Timestamp |
+| **CamelGoogleFirestoreResponseReadTime** (common) Constant: [`RESPONSE_READ_TIME`](https://javadoc.io/doc/org.apache.camel/camel-google-firestore/latest/org/apache/camel/component/google/firestore/GoogleFirestoreConstants.html#RESPONSE_READ_TIME) | The time the document was read. The consumer sets it for each document, and the producer for getDocumentById when the document exists. |  | Timestamp |
 | **CamelGoogleFirestoreChangeType** (consumer) Constant: [`CHANGE_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-google-firestore/latest/org/apache/camel/component/google/firestore/GoogleFirestoreConstants.html#CHANGE_TYPE) | The type of change reported by the realtime listener: ADDED, MODIFIED or REMOVED. Only set when realtimeUpdates is enabled. |  | String |
-| **CamelGoogleFirestoreMerge** (producer) Constant: [`MERGE`](https://javadoc.io/doc/org.apache.camel/camel-google-firestore/latest/org/apache/camel/component/google/firestore/GoogleFirestoreConstants.html#MERGE) | When true, merge the data with existing document data instead of overwriting. | false | Boolean |
-| **CamelGoogleFirestoreMergeFields** (producer) Constant: [`MERGE_FIELDS`](https://javadoc.io/doc/org.apache.camel/camel-google-firestore/latest/org/apache/camel/component/google/firestore/GoogleFirestoreConstants.html#MERGE_FIELDS) | List of field paths to merge when using merge option. |  | List |
+| **CamelGoogleFirestoreMerge** (producer) Constant: [`MERGE`](https://javadoc.io/doc/org.apache.camel/camel-google-firestore/latest/org/apache/camel/component/google/firestore/GoogleFirestoreConstants.html#MERGE) | Whether setDocument merges the fields of the body into the existing document instead of replacing the document. | false | Boolean |
+| **CamelGoogleFirestoreMergeFields** (producer) Constant: [`MERGE_FIELDS`](https://javadoc.io/doc/org.apache.camel/camel-google-firestore/latest/org/apache/camel/component/google/firestore/GoogleFirestoreConstants.html#MERGE_FIELDS) | The names of the fields that setDocument merges when CamelGoogleFirestoreMerge is true. A dotted name such as address.city is the nested field city of address; a com.google.cloud.firestore.FieldPath element is used as it is. The other fields of the body are ignored. If not set, all fields of the body are merged. |  | List |
 
 ## Message Body
 
@@ -549,6 +549,8 @@ In real-time mode the document changes reported by the listener are buffered unt
 from("google-firestore://myCollection?realtimeUpdates=true&maxPendingChanges=1000")
     .to("log:changes");
 ```
+
+When the consumer starts, it waits up to 30 seconds for the first snapshot of the listener. If the listener reports an error instead, for example missing permissions or a database that does not exist, the consumer fails to start with that error. Firestore does not call a listener again after an error, so an error that comes later goes to the exception handler of the consumer (or to the routing error handler with `bridgeErrorHandler=true`), and the route must be restarted to listen again.
 
 ### Advanced Component Configuration
 
@@ -1402,7 +1404,7 @@ The component uses the following headers:
 | `CamelGoogleFirestoreQueryOrderBy` | `String` | Field to order results by |
 | `CamelGoogleFirestoreQueryOrderDirection` | `Query.Direction` | Order direction (ASCENDING/DESCENDING) |
 | `CamelGoogleFirestoreMerge` | `Boolean` | Merge data with existing document |
-| `CamelGoogleFirestoreMergeFields` | `List<String>` | Specific fields to merge |
+| `CamelGoogleFirestoreMergeFields` | `List<String>` | Specific fields to merge; a dotted name such as `address.city` is a nested field |
 
 ### Consumer/Response Headers (Output)
 

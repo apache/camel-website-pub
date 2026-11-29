@@ -93,25 +93,25 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **host** (common) | **Required** Hostname for the chat server. |  | String |
-| **port** (common) | Port number for the chat server. | 5222 | int |
-| **participant** (common) | JID (Jabber ID) of the person to chat with: the producer sends the messages to this person, and the consumer only routes the chat messages from this person (without a participant, the consumer routes the chat messages of every sender). room parameter has precedence over participant. |  | String |
+| **host** (common) | **Required** The host name or IP address of the XMPP server. It is also the XMPP domain when the serviceName option is not set. Not used when the connectionConfig option is set. |  | String |
+| **port** (common) | The TCP port of the XMPP server for client connections. Not used when the connectionConfig option is set. | 5222 | int |
+| **participant** (common) | The JID (Jabber ID) of the person to chat with: the producer sends the chat messages to it, and the consumer routes only the chat messages from it (or of every sender, without a participant). The consumer adds the XMPP domain of the server to a name without a domain, while the producer needs the full JID. The room option takes precedence over this option. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **login** (common) | Whether to login the user. | true | boolean |
-| **nickname** (common) | Use nickname when joining room. If room is specified and nickname is not, user will be used for the nickname. |  | String |
-| **pubsub** (common) | Accept pubsub packets on input, default is false. | false | boolean |
-| **room** (common) | If this option is specified, the component will connect to MUC (Multi User Chat). Usually, the domain name for MUC is different from the login domain. For example, if you are supermanjabber.org and want to join the krypton room, then the room URL is kryptonconference.jabber.org. Note the conference part. It is not a requirement to provide the full room JID. If the room parameter does not contain the symbol, the domain part will be discovered and added by Camel. |  | String |
-| **serviceName** (common) | The name of the service you are connecting to. For Google Talk, this would be gmail.com. |  | String |
-| **testConnectionOnStartup** (common) | Specifies whether to test the connection on startup. This is used to ensure that the XMPP client has a valid connection to the XMPP server when the route starts. Camel throws an exception on startup if a connection cannot be established. When this option is set to false, Camel will attempt to establish a lazy connection when needed by a producer, and will poll for a consumer connection until the connection is established. Default is true. | true | boolean |
-| **createAccount** (common (advanced)) | If true, an attempt to create an account will be made. Default is false. | false | boolean |
-| **resource** (common (advanced)) | XMPP resource. The default is Camel. | Camel | String |
-| **connectionPollDelay** (consumer) | The amount of time in seconds between polls (in seconds) to verify the health of the XMPP connection, or between attempts to establish an initial consumer connection. Camel will try to re-establish a connection if it has become inactive. Default is 10 seconds. | 10 | int |
-| **doc** (consumer) | Set a doc header on the IN message containing a Document form of the incoming packet; default is true if presence or pubsub are true, otherwise false. | false | boolean |
+| **login** (common) | Whether to log in as the user after connecting. Used only when the user option is set; without a user, the connection always logs in anonymously. If false, the connection is not logged in, so it can neither send nor receive messages. | true | boolean |
+| **nickname** (common) | The nickname to enter the room with. Used only with the room option. If not set, the user option is used. |  | String |
+| **pubsub** (common) | Whether to work with XEP-0060 Publish-Subscribe. The consumer also routes the messages of type headline and normal, such as pubsub event notifications, and the producer, without a room, sends the body as a Smack PubSub packet. Setting it to true also sets the doc option to true. | false | boolean |
+| **room** (common) | The XEP-0045 Multi-User Chat room to enter, as a room JID with the domain of the chat service, for example conference.jabber.org. A name without a domain is completed with the first Multi-User Chat service that the server announces. The producer sends the messages to the room, and the consumer routes the messages of the room and the chat messages of every sender. |  | String |
+| **serviceName** (common) | The XMPP domain of the server (its service name), for example example.org when the host is xmpp.example.org. If not set, the host option is used. Not used when the connectionConfig option is set. |  | String |
+| **testConnectionOnStartup** (common) | Whether the consumer and the chat and room producers connect to the XMPP server when they start, so that a server that cannot be reached fails the start. If false, such a producer connects at the first message, and the consumer tries again every connectionPollDelay seconds until it is started. The doc and pubsub producers always connect at the first message. | true | boolean |
+| **createAccount** (common (advanced)) | Whether to register the user as a new account on the server (XEP-0077 In-Band Registration), with the user and password options, before logging in. The registration is done for each new connection, and the connection fails when the server refuses it, for example because the account exists already. | false | boolean |
+| **resource** (common (advanced)) | The resource part of the full JID (the part after the slash) that the connection logs in with. Used only when the user option is set. | Camel | String |
+| **connectionPollDelay** (consumer) | The delay in seconds between the checks of the consumer’s connection, which connect and log in again a lost connection and enter the room again. It is also the delay between the attempts of a consumer that could not connect at startup (testConnectionOnStartup=false). | 10 | int |
+| **doc** (consumer) | Whether the consumer puts the received Smack Message (org.jivesoftware.smack.packet.Message) in the body and in the CamelXmppDoc header, instead of the text of the message. The producer, without a room or pubsub, sends the body as it is: a Smack Stanza or an array of them. | false | boolean |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
 | **exchangePattern** (consumer (advanced)) | 
@@ -130,11 +130,11 @@ Enum values:
 
  |  | ExchangePattern |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **connectionConfig** (advanced) | To use an existing connection configuration. Currently org.jivesoftware.smack.tcp.XMPPTCPConnectionConfiguration is only supported (XMPP over TCP). |  | ConnectionConfiguration |
-| **headerFilterStrategy** (filter) | To use a custom HeaderFilterStrategy to filter header to and from Camel message. |  | HeaderFilterStrategy |
-| **password** (security) | Password for login. |  | String |
-| **roomPassword** (security) | Password for room. |  | String |
-| **user** (security) | User name (without server name). If not specified, anonymous login will be attempted. |  | String |
+| **connectionConfig** (advanced) | To use a custom Smack connection configuration, which must be an org.jivesoftware.smack.tcp.XMPPTCPConnectionConfiguration (XMPP over TCP), for example to change the TLS or SASL settings. When set, the host, port and serviceName options are not used to connect. Endpoints share a connection only when they refer to the same instance. |  | ConnectionConfiguration |
+| **headerFilterStrategy** (filter) | To use a custom HeaderFilterStrategy to filter the headers. The producer adds the headers that pass as Jive properties to the XMPP message (the subject and language headers set the subject and language of the message), and the consumer turns the Jive properties of a received message into headers. |  | HeaderFilterStrategy |
+| **password** (security) | The password of the user. It can also be set in the user info of the URI, as user:password. With createAccount, it is also the password of the new account. |  | String |
+| **roomPassword** (security) | The password to enter a password-protected room. |  | String |
+| **user** (security) | The user name to log in with: the localpart of the JID, without the domain. It can also be set in the user info of the URI. If not set, the connection logs in anonymously (SASL ANONYMOUS), which needs a connectionConfig that enables it with performSaslAnonymousAuthentication(). |  | String |
 
 ## Message Headers
 
@@ -143,7 +143,7 @@ The XMPP component supports the following message header(s), which is/are listed
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelXmppDoc** (consumer) Constant: [`DOC_HEADER`](https://javadoc.io/doc/org.apache.camel/camel-xmpp/latest/org/apache/camel/component/xmpp/XmppConstants.html#DOC_HEADER) | The XMPP message. |  | Message |
+| **CamelXmppDoc** (consumer) Constant: [`DOC_HEADER`](https://javadoc.io/doc/org.apache.camel/camel-xmpp/latest/org/apache/camel/component/xmpp/XmppConstants.html#DOC_HEADER) | The received Smack message, set by the consumer when the doc option is true. The pubsub producer sets it to the PubSub packet that it sends. |  | Message |
 
 ## Message Body
 

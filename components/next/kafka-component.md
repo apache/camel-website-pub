@@ -1093,7 +1093,7 @@ public void process(Exchange exchange) {
 
 The `KafkaManualCommit` will force a synchronous commit which will block until the commit is acknowledged on Kafka, or if it fails an exception is thrown. You can use an asynchronous commit as well by configuring the `KafkaManualCommitFactory` with the `DefaultKafkaManualAsyncCommitFactory` implementation.
 
-Then `commit()` records the offset, and the consumer thread commits it before its next poll, using the Kafka asynchronous commit API. So the asynchronous commit can be called from a thread other than the consumer thread, for example after an aggregator. A commit called after the partition was revoked from the consumer, for example in a rebalance, is not made.
+Then `commit()` records the offset, and the consumer thread commits it before its next poll, using the Kafka asynchronous commit API. So the asynchronous commit can be called from a thread other than the consumer thread, for example after an aggregator. A commit of a record that was polled before its partition was revoked from the consumer (for example in a rebalance, also when the partition is assigned to the consumer again) or before the route was suspended and resumed is not made: the consumer reads that record again.
 
 With the synchronous or the asynchronous commit, a partition that is revoked from the consumer (in a rebalance, or when the consumer stops) is committed only up to the last record that the route committed with `KafkaManualCommit.commit()`, not up to the last record that the consumer processed. A record that the route still holds, for example in an aggregation group that is not complete, is not committed for it: the records that the route did not commit are consumed again after a rebalance or a restart, so they may be processed more than once.
 
@@ -2649,3 +2649,5 @@ from("kafka:my-topic?brokers=localhost:9092&groupId=A&sslContextParameters=#ssl&
         - to:
             uri: mock:result
 ```
+
+The Kafka client creates its TLS connections from its `ssl.*` properties, which the `sslContextParameters` are mapped to: the protocol, the provider, the cipher suites, the enabled protocols and the key and trust stores. The Kafka client has no properties for the named groups and the signature schemes, so these are not applied: a `WARN` is logged when they are configured, and the client uses the named groups of the JVM, also for the post-quantum preference that `SSLContextParameters` applies elsewhere. See _Components with their own TLS stack_ in the [Camel JSSE Configuration Utility](../../manual/camel-configuration-utilities.md) for setting them for the whole JVM instead.

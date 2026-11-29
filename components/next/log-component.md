@@ -88,9 +88,9 @@ The Log Data component supports the following options which are listed below.
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **sourceLocationLoggerName** (producer) | If enabled then the source location of where the log endpoint is used in Camel routes, would be used as logger name, instead of the given name. However, if the source location is disabled or not possible to resolve then the existing logger name will be used. | false | boolean |
+| **sourceLocationLoggerName** (producer) | Whether the log endpoints use the source location of the endpoint in the route, the file or class name and the line number, as the logger name instead of loggerName. The sourceLocationLoggerName option of an endpoint replaces this option. | false | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **exchangeFormatter** (advanced) | **Autowired** Sets a custom ExchangeFormatter to convert the Exchange to a String suitable for logging. If not specified, we default to DefaultExchangeFormatter. |  | ExchangeFormatter |
+| **exchangeFormatter** (advanced) | **Autowired** A custom org.apache.camel.spi.ExchangeFormatter for all log endpoints of this component. When set, the formatting options of the endpoints are not used. A bean named logFormatter in the registry takes precedence, and the exchangeFormatter option of an endpoint replaces both. |  | ExchangeFormatter |
 
 ## Endpoint Options
 
@@ -105,19 +105,19 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **loggerName** (producer) | **Required** Name of the logging category to use. |  | String |
+| **loggerName** (producer) | **Required** The name of the SLF4J logger, also called the logging category. It is not used when an org.slf4j.Logger is given, by the logger URI parameter or as the only Logger bean in the registry, or when sourceLocationLoggerName resolves a name. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **groupActiveOnly** (producer) | If true, will hide stats when no new messages have been received for a time interval, if false, show stats regardless of message traffic. | true | boolean |
-| **groupDelay** (producer) | Set the initial delay for stats (in millis). |  | Long |
-| **groupInterval** (producer) | If specified will group message stats by this time interval (in millis). |  | Long |
-| **groupSize** (producer) | An integer that specifies a group size for throughput logging. |  | Integer |
+| **groupActiveOnly** (producer) | Whether the groupInterval throughput logging skips an interval in which no new exchanges arrived. If false, it logs the statistics every interval. | true | boolean |
+| **groupDelay** (producer) | The delay, in milliseconds, before the groupInterval throughput logging logs its first statistics. If not set, 1000 is used. |  | Long |
+| **groupInterval** (producer) | Turns on throughput logging: instead of each exchange, the endpoint logs statistics (the number of new and total exchanges and the messages per second) every interval, in milliseconds, from a background thread. It is not used when groupSize is set. |  | Long |
+| **groupSize** (producer) | Turns on throughput logging: instead of each exchange, the endpoint logs statistics (the number of exchanges and the messages per second) after every groupSize exchanges. It takes precedence over groupInterval, and the formatting options are not used. |  | Integer |
 | **level** (producer) | 
-Logging level to use. The default value is INFO.
+The logging level of the log messages. OFF logs nothing.
 
 Enum values:
 
@@ -139,36 +139,36 @@ Enum values:
 
 
  | INFO | String |
-| **logMask** (producer) | If true, mask sensitive information like password or passphrase in the log. |  | Boolean |
-| **marker** (producer) | An optional Marker name to use. |  | String |
-| **plain** (producer) | If enabled only the body will be printed out. | false | boolean |
-| **sourceLocationLoggerName** (producer) | If enabled then the source location of where the log endpoint is used in Camel routes, would be used as logger name, instead of the given name. However, if the source location is disabled or not possible to resolve then the existing logger name will be used. | false | boolean |
+| **logMask** (producer) | Whether to mask sensitive values, such as passwords and passphrases, in the log message. If not set, the logMask setting of the route, or of the CamelContext, is used. A org.apache.camel.spi.MaskingFormatter bean named CamelCustomLogMask in the registry replaces the default masking. |  | Boolean |
+| **marker** (producer) | The name of an SLF4J marker to add to each log message. |  | String |
+| **plain** (producer) | Whether to log only the body, without the Exchange\[…​\] wrapper and the other parts. The stream, file and maxChars options still apply to the body. | false | boolean |
+| **sourceLocationLoggerName** (producer) | Whether to use the source location of the log endpoint in the route, the file or class name and the line number, as the logger name instead of loggerName. If the source location is not known, for example because source location is not enabled, loggerName is used. | false | boolean |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **exchangeFormatter** (advanced) | To use a custom exchange formatter. |  | ExchangeFormatter |
-| **maxChars** (formatting) | Limits the number of characters logged per line. | 10000 | int |
-| **multiline** (formatting) | If enabled then each information is outputted on a newline. | false | boolean |
-| **showAll** (formatting) | Quick option for turning all options on. (multiline, maxChars has to be manually set if to be used). | false | boolean |
+| **exchangeFormatter** (advanced) | A custom org.apache.camel.spi.ExchangeFormatter that turns the exchange into the log message. When set, the formatting options of the endpoint are not used. If not set, the exchangeFormatter of the component, or a bean named logFormatter in the registry, is used. |  | ExchangeFormatter |
+| **maxChars** (formatting) | The maximum number of characters to log. A longer body is cut at this length, and so is a longer log message, or each line of it with multiline. The global option CamelLogDebugBodyMaxChars, when set, replaces this limit for the body. | 10000 | int |
+| **multiline** (formatting) | Whether to log each part of the exchange on its own line. | false | boolean |
+| **showAll** (formatting) | Show all parts of the exchange: the ID, the route group and route ID, the exchange pattern, all properties, the variables, the headers, the body type and body, the exception or caught exception, and its stack trace. It does not change multiline, maxChars, or the stream, file and Future options. | false | boolean |
 | **showAllProperties** (formatting) | Show all of the exchange properties (both internal and custom). | false | boolean |
 | **showBody** (formatting) | Show the message body. | true | boolean |
 | **showBodyType** (formatting) | Show the body Java type. | true | boolean |
-| **showCachedStreams** (formatting) | Whether Camel should show cached stream bodies or not (org.apache.camel.StreamCache). | true | boolean |
-| **showCaughtException** (formatting) | If the exchange has a caught exception, show the exception message (no stack trace). A caught exception is stored as a property on the exchange (using the key org.apache.camel.Exchange#EXCEPTION\_CAUGHT) and for instance a doCatch can catch exceptions. | false | boolean |
-| **showException** (formatting) | If the exchange has an exception, show the exception message (no stacktrace). | false | boolean |
+| **showCachedStreams** (formatting) | Whether to log a body that is an org.apache.camel.StreamCache. The stream cache is reset after it is read, so the body can be read again later. If false, a placeholder is logged instead, unless showStreams is true. | true | boolean |
+| **showCaughtException** (formatting) | Show the type and message of the exception of the exchange or, if it has none, of the caught exception (not the stack trace). Camel stores a caught exception in the CamelExceptionCaught exchange property, for example when doCatch catches it or onException handles it. | false | boolean |
+| **showException** (formatting) | If the exchange has an exception, show the type and message of the exception (not the stack trace). | false | boolean |
 | **showExchangeId** (formatting) | Show the unique exchange ID. | false | boolean |
-| **showExchangePattern** (formatting) | Shows the Message Exchange Pattern (or MEP for short). | false | boolean |
-| **showFiles** (formatting) | If enabled Camel will output files. | false | boolean |
-| **showFuture** (formatting) | If enabled Camel will on Future objects wait for it to complete to obtain the payload to be logged. | false | boolean |
+| **showExchangePattern** (formatting) | Show the exchange pattern (InOnly or InOut). When none of the formatting options is set, the endpoint uses the default output of the component, which shows the exchange pattern anyway. | false | boolean |
+| **showFiles** (formatting) | Whether to log the content of a body that is a file, such as a java.io.File, a java.nio.file.Path or a file of the file or ftp components. If false, a placeholder with the file name is logged instead. | false | boolean |
+| **showFuture** (formatting) | Whether to wait for a java.util.concurrent.Future body to complete and log its result. If false, the toString() of the Future is logged. | false | boolean |
 | **showHeaders** (formatting) | Show the message headers. | false | boolean |
 | **showProperties** (formatting) | Show the exchange properties (only custom). Use showAllProperties to show both internal and custom properties. | false | boolean |
-| **showRouteGroup** (formatting) | Show route Group. | false | boolean |
+| **showRouteGroup** (formatting) | Show the group of the route, if the route has one. | false | boolean |
 | **showRouteId** (formatting) | Show route ID. | false | boolean |
-| **showStackTrace** (formatting) | Show the stack trace, if an exchange has an exception. Only effective if one of showAll, showException or showCaughtException are enabled. | false | boolean |
-| **showStreams** (formatting) | Whether Camel should show stream bodies or not (eg such as java.io.InputStream). Beware if you enable this option then you may not be able later to access the message body as the stream have already been read by this logger. To remedy this you will have to use Stream Caching. | false | boolean |
-| **showVariables** (formatting) | Show the variables. | false | boolean |
-| **skipBodyLineSeparator** (formatting) | Whether to skip line separators when logging the message body. This allows to log the message body in one line, setting this option to false will preserve any line separators from the body, which then will log the body as is. | true | boolean |
+| **showStackTrace** (formatting) | Show the stack trace of the exception that showException, showCaughtException or showAll shows. It has no effect without one of them. | false | boolean |
+| **showStreams** (formatting) | Whether to log a body that is a stream, such as a java.io.InputStream or a java.io.Reader, or a stream cache. If false, a placeholder is logged instead. Beware that logging reads the stream, so later steps may not be able to read the body; use stream caching to avoid this. | false | boolean |
+| **showVariables** (formatting) | Show the variables of the exchange, if it has any. | false | boolean |
+| **skipBodyLineSeparator** (formatting) | Whether to remove the line separators of the operating system from the body, so the body is logged on one line. If false, the body is logged as is. | true | boolean |
 | **style** (formatting) | 
 
-Sets the outputs style to use.
+The layout of the parts of the log message. Default separates them with a comma, as Label: value. Tab separates them with a tab, as Label: value. Fixed puts each value after a tab and the label padded to 20 characters.
 
 Enum values:
 

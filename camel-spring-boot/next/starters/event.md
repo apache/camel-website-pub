@@ -1,6 +1,6 @@
 # Event
 
-Subscribe to Camel internal events such as route started/stopped and exchange completed/failed.
+Receive the internal events of the CamelContext, such as a route that started or an exchange that failed.
 
 ## What’s inside
 

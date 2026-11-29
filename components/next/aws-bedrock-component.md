@@ -70,14 +70,30 @@ The AWS Bedrock component supports the following options which are listed below.
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **configuration** (producer) | Component configuration. |  | BedrockConfiguration |
-| **guardrailIdentifier** (producer) | The identifier (ID or ARN) for the guardrail to apply to the model invocation. |  | String |
-| **guardrailTrace** (producer) | Whether to return trace information from the guardrail. | false | boolean |
-| **guardrailVersion** (producer) | The version of the guardrail to use. Defaults to DRAFT. | DRAFT | String |
-| **includeStreamingMetadata** (producer) | Whether to include streaming metadata in the response headers (completion reason, token count, chunk count). | true | boolean |
+| **configuration** (producer) | The configuration that the endpoints of the component start from. Each endpoint uses a copy of it, in which its own URI options replace the values. |  | BedrockConfiguration |
+| **guardrailIdentifier** (producer) | The ID or ARN of the guardrail to apply. converse and converseStream apply it when the CamelAwsBedrockGuardrailConfig header is not set, and applyGuardrail uses it when the CamelAwsBedrockGuardrailIdentifier header is not set. Not used with pojoRequest. |  | String |
+| **guardrailStreamProcessingMode** (producer) | 
+How converseStream applies the guardrail of the guardrailIdentifier option to the streamed response. With sync, Bedrock buffers the chunks and checks them with the guardrail before it sends them. With async, Bedrock sends the chunks at once and checks them in the background, so chunks that the guardrail would block can be sent before it blocks the rest, and masking of sensitive information is not supported. Not used when the CamelAwsBedrockGuardrailConfig header is set.
+
+Enum values:
+
+-   sync
+    
+-   async
+    
+
+
+
+
+
+ | sync | String |
+| **guardrailTrace** (producer) | Whether converse and converseStream ask for the trace of the guardrail of the guardrailIdentifier option, which the producer gives in the CamelAwsBedrockGuardrailTrace header. Not used when the CamelAwsBedrockGuardrailConfig header is set, and not used by applyGuardrail. | false | boolean |
+| **guardrailVersion** (producer) | The version of the guardrail, a number such as 1, or DRAFT for its working draft. converse and converseStream use it together with guardrailIdentifier, and applyGuardrail also with the guardrail of the CamelAwsBedrockGuardrailIdentifier header. | DRAFT | String |
+| **includeStreamingMetadata** (producer) | Whether the streaming operations and converseStream set headers about the response: the chunk count, the completion reason and the token count for the invoke operations, and the chunk count, stop reason, usage and guardrail trace for converseStream, each when the model sends it. | true | boolean |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **modelId** (producer) | 
-**Required** Define the model Id we are going to use.
+
+**Required** The ID of the model to invoke, for example anthropic.claude-3-5-sonnet-20241022-v2:0, or of a cross-region inference profile, such as us.anthropic.claude-3-5-sonnet-20241022-v2:0, or its ARN. invokeTextModel and the streaming operations read the response in the format of the model family that the ID names. applyGuardrail does not use it, and with pojoRequest the model of the request is used instead.
 
 Enum values:
 
@@ -199,7 +215,7 @@ Enum values:
  |  | String |
 | **operation** (producer) | 
 
-**Required** The operation to perform. The invokeImageModelStreaming and invokeEmbeddingsModelStreaming operations are deprecated, as the image generation and embedding models do not stream: use invokeImageModel, invokeEmbeddingsModel or invokeTextModelStreaming instead.
+**Required** The operation that the producer performs. The CamelAwsBedrockOperation header replaces this option. The invokeImageModelStreaming and invokeEmbeddingsModelStreaming operations are deprecated, as the image generation and embedding models do not stream: use invokeImageModel, invokeEmbeddingsModel or invokeTextModelStreaming instead.
 
 Enum values:
 
@@ -227,12 +243,12 @@ Enum values:
 
 
  |  | BedrockOperations |
-| **overrideEndpoint** (producer) | Set the need for overriding the endpoint. This option needs to be used in combination with the uriEndpointOverride option. | false | boolean |
-| **pojoRequest** (producer) | If we want to use a POJO request as body or not. | false | boolean |
-| **profileCredentialsName** (producer) | If using a profile credentials provider, this parameter will set the profile name. | false | String |
+| **overrideEndpoint** (producer) | Whether to send the requests to the URI of the uriEndpointOverride option instead of the endpoint of the region. It has no effect when uriEndpointOverride is not set. | false | boolean |
+| **pojoRequest** (producer) | Whether the body is the request object of the AWS SDK for the operation, which the producer sends as it is: an InvokeModelRequest for the invoke operations, an InvokeModelWithResponseStreamRequest for the streaming ones, or a ConverseRequest, ConverseStreamRequest or ApplyGuardrailRequest. The options and headers that build the request are then not used, and a body of another type fails the exchange. | false | boolean |
+| **profileCredentialsName** (producer) | The name of the profile in the AWS shared credentials and config files, used when useProfileCredentialsProvider is true. If not set, the AWS SDK uses its default profile, which the AWS\_PROFILE environment variable can change. | false | String |
 | **region** (producer) | 
 
-The region in which Bedrock client needs to work. When using this parameter, the configuration will expect the lowercase name of the region (for example, ap-east-1) You’ll need to use the name Region.EU\_WEST\_1.id().
+The AWS region of Amazon Bedrock, as a region ID such as us-east-1, which is the value of Region.US\_EAST\_1.id(). If not set, the AWS SDK takes the region from its default region provider chain, for example the AWS\_REGION environment variable.
 
 Enum values:
 
@@ -276,7 +292,7 @@ Enum values:
  |  | String |
 | **streamOutputMode** (producer) | 
 
-The streaming output mode (complete or chunks). In complete mode, the full response is accumulated and returned as a single message. In chunks mode, the message body is a List of the chunks.
+How the streaming operations and converseStream give the response: complete gives the whole text as a String, and chunks gives a List of the text of each chunk. In both modes the producer waits until the model has finished. The CamelAwsBedrockStreamOutputMode header replaces this option.
 
 Enum values:
 
@@ -290,19 +306,19 @@ Enum values:
 
 
  | complete | String |
-| **uriEndpointOverride** (producer) | Set the overriding uri endpoint. This option needs to be used in combination with overrideEndpoint option. |  | String |
-| **useDefaultCredentialsProvider** (producer) | Set whether the Bedrock client should expect to load credentials through a default credentials provider or to expect static credentials to be passed in. | false | boolean |
-| **useProfileCredentialsProvider** (producer) | Set whether the Bedrock client should expect to load credentials through a profile credentials provider. | false | boolean |
+| **uriEndpointOverride** (producer) | The URI of the endpoint to use instead of the endpoint of the region, for example [http://localhost:4566](http://localhost:4566) for a local emulator. It is used only when overrideEndpoint is true. |  | String |
+| **useDefaultCredentialsProvider** (producer) | Whether to load the credentials with the default credentials provider chain of the AWS SDK, which looks in system properties, environment variables, the shared credentials and config files, and the container or instance role. It takes precedence over the other credentials options. | false | boolean |
+| **useProfileCredentialsProvider** (producer) | Whether to load the credentials from a profile of the AWS shared credentials and config files, the one of the profileCredentialsName option. It is not used when useDefaultCredentialsProvider is true, and it takes precedence over the session and static credentials. | false | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **bedrockRuntimeAsyncClient** (advanced) | **Autowired** To use an existing configured AWS Bedrock Runtime Async client for streaming operations. |  | BedrockRuntimeAsyncClient |
-| **bedrockRuntimeClient** (advanced) | **Autowired** To use an existing configured AWS Bedrock Runtime client. |  | BedrockRuntimeClient |
+| **bedrockRuntimeAsyncClient** (advanced) | **Autowired** To use a custom software.amazon.awssdk.services.bedrockruntime.BedrockRuntimeAsyncClient for the streaming operations: invokeTextModelStreaming, its deprecated variants and converseStream. When it is not set, the endpoint builds one from the credentials, region, proxy and endpoint override options, also when bedrockRuntimeClient is set. The Camel endpoint does not close a client that is set or autowired. |  | BedrockRuntimeAsyncClient |
+| **bedrockRuntimeClient** (advanced) | **Autowired** To use a custom software.amazon.awssdk.services.bedrockruntime.BedrockRuntimeClient for the operations that do not stream: invokeTextModel, invokeImageModel, invokeEmbeddingsModel, converse and applyGuardrail. When this option is set or autowired, the credentials, region, proxy, endpoint override and trustAllCertificates options are not used for this client. The Camel endpoint does not close a client that is set or autowired. |  | BedrockRuntimeClient |
 | **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
 | **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
-| **proxyHost** (proxy) | To define a proxy host when instantiating the Bedrock client. |  | String |
-| **proxyPort** (proxy) | To define a proxy port when instantiating the Bedrock client. |  | Integer |
+| **proxyHost** (proxy) | The host name of the proxy that the HTTP clients of Bedrock Runtime connect through. The proxy is used only when the proxyPort option is set too. |  | String |
+| **proxyPort** (proxy) | The port of the proxy that the HTTP clients of Bedrock Runtime connect through. The proxy is used only when the proxyHost option is set too. |  | Integer |
 | **proxyProtocol** (proxy) | 
 
-To define a proxy protocol when instantiating the Bedrock client.
+The protocol that the HTTP clients of Bedrock Runtime use to connect to the proxy. It is used only when the proxyHost and proxyPort options are set.
 
 Enum values:
 
@@ -316,11 +332,11 @@ Enum values:
 
 
  | HTTPS | Protocol |
-| **accessKey** (security) | Amazon AWS Access Key. |  | String |
-| **secretKey** (security) | Amazon AWS Secret Key. |  | String |
-| **sessionToken** (security) | Amazon AWS Session Token used when the user needs to assume an IAM role. |  | String |
-| **trustAllCertificates** (security) | If we want to trust all certificates in case of overriding the endpoint. | false | boolean |
-| **useSessionCredentials** (security) | Set whether the Bedrock client should expect to use Session Credentials. This is useful in a situation in which the user needs to assume an IAM role for doing operations in Bedrock. | false | boolean |
+| **accessKey** (security) | The access key ID of the AWS credentials, used together with the secretKey option. It is required, unless bedrockRuntimeClient is set or useDefaultCredentialsProvider, useProfileCredentialsProvider or useSessionCredentials is true. |  | String |
+| **secretKey** (security) | The secret access key of the AWS credentials, used together with the accessKey option. It is required, unless bedrockRuntimeClient is set or useDefaultCredentialsProvider, useProfileCredentialsProvider or useSessionCredentials is true. |  | String |
+| **sessionToken** (security) | The session token of temporary AWS credentials, for example of an assumed IAM role. It is used only when useSessionCredentials is true, together with the accessKey and secretKey options. When it is not set, the accessKey and secretKey options are used without a session token. |  | String |
+| **trustAllCertificates** (security) | Whether the HTTP clients of Bedrock Runtime trust every TLS certificate without checking it. It applies to any endpoint, not only to an overridden one, so use it only for testing, for example against a local emulator. | false | boolean |
+| **useSessionCredentials** (security) | Whether to use temporary credentials made of the accessKey, secretKey and sessionToken options, for example those of an assumed IAM role. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is true. | false | boolean |
 
 ## Endpoint Options
 
@@ -335,19 +351,35 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **label** (producer) | **Required** Logical name. |  | String |
+| **label** (producer) | **Required** A logical name of the endpoint, which you choose freely. The producer does not use it: the model and the operation are given by options and headers. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **guardrailIdentifier** (producer) | The identifier (ID or ARN) for the guardrail to apply to the model invocation. |  | String |
-| **guardrailTrace** (producer) | Whether to return trace information from the guardrail. | false | boolean |
-| **guardrailVersion** (producer) | The version of the guardrail to use. Defaults to DRAFT. | DRAFT | String |
-| **includeStreamingMetadata** (producer) | Whether to include streaming metadata in the response headers (completion reason, token count, chunk count). | true | boolean |
+| **guardrailIdentifier** (producer) | The ID or ARN of the guardrail to apply. converse and converseStream apply it when the CamelAwsBedrockGuardrailConfig header is not set, and applyGuardrail uses it when the CamelAwsBedrockGuardrailIdentifier header is not set. Not used with pojoRequest. |  | String |
+| **guardrailStreamProcessingMode** (producer) | 
+How converseStream applies the guardrail of the guardrailIdentifier option to the streamed response. With sync, Bedrock buffers the chunks and checks them with the guardrail before it sends them. With async, Bedrock sends the chunks at once and checks them in the background, so chunks that the guardrail would block can be sent before it blocks the rest, and masking of sensitive information is not supported. Not used when the CamelAwsBedrockGuardrailConfig header is set.
+
+Enum values:
+
+-   sync
+    
+-   async
+    
+
+
+
+
+
+ | sync | String |
+| **guardrailTrace** (producer) | Whether converse and converseStream ask for the trace of the guardrail of the guardrailIdentifier option, which the producer gives in the CamelAwsBedrockGuardrailTrace header. Not used when the CamelAwsBedrockGuardrailConfig header is set, and not used by applyGuardrail. | false | boolean |
+| **guardrailVersion** (producer) | The version of the guardrail, a number such as 1, or DRAFT for its working draft. converse and converseStream use it together with guardrailIdentifier, and applyGuardrail also with the guardrail of the CamelAwsBedrockGuardrailIdentifier header. | DRAFT | String |
+| **includeStreamingMetadata** (producer) | Whether the streaming operations and converseStream set headers about the response: the chunk count, the completion reason and the token count for the invoke operations, and the chunk count, stop reason, usage and guardrail trace for converseStream, each when the model sends it. | true | boolean |
 | **modelId** (producer) | 
-**Required** Define the model Id we are going to use.
+
+**Required** The ID of the model to invoke, for example anthropic.claude-3-5-sonnet-20241022-v2:0, or of a cross-region inference profile, such as us.anthropic.claude-3-5-sonnet-20241022-v2:0, or its ARN. invokeTextModel and the streaming operations read the response in the format of the model family that the ID names. applyGuardrail does not use it, and with pojoRequest the model of the request is used instead.
 
 Enum values:
 
@@ -469,7 +501,7 @@ Enum values:
  |  | String |
 | **operation** (producer) | 
 
-**Required** The operation to perform. The invokeImageModelStreaming and invokeEmbeddingsModelStreaming operations are deprecated, as the image generation and embedding models do not stream: use invokeImageModel, invokeEmbeddingsModel or invokeTextModelStreaming instead.
+**Required** The operation that the producer performs. The CamelAwsBedrockOperation header replaces this option. The invokeImageModelStreaming and invokeEmbeddingsModelStreaming operations are deprecated, as the image generation and embedding models do not stream: use invokeImageModel, invokeEmbeddingsModel or invokeTextModelStreaming instead.
 
 Enum values:
 
@@ -497,12 +529,12 @@ Enum values:
 
 
  |  | BedrockOperations |
-| **overrideEndpoint** (producer) | Set the need for overriding the endpoint. This option needs to be used in combination with the uriEndpointOverride option. | false | boolean |
-| **pojoRequest** (producer) | If we want to use a POJO request as body or not. | false | boolean |
-| **profileCredentialsName** (producer) | If using a profile credentials provider, this parameter will set the profile name. | false | String |
+| **overrideEndpoint** (producer) | Whether to send the requests to the URI of the uriEndpointOverride option instead of the endpoint of the region. It has no effect when uriEndpointOverride is not set. | false | boolean |
+| **pojoRequest** (producer) | Whether the body is the request object of the AWS SDK for the operation, which the producer sends as it is: an InvokeModelRequest for the invoke operations, an InvokeModelWithResponseStreamRequest for the streaming ones, or a ConverseRequest, ConverseStreamRequest or ApplyGuardrailRequest. The options and headers that build the request are then not used, and a body of another type fails the exchange. | false | boolean |
+| **profileCredentialsName** (producer) | The name of the profile in the AWS shared credentials and config files, used when useProfileCredentialsProvider is true. If not set, the AWS SDK uses its default profile, which the AWS\_PROFILE environment variable can change. | false | String |
 | **region** (producer) | 
 
-The region in which Bedrock client needs to work. When using this parameter, the configuration will expect the lowercase name of the region (for example, ap-east-1) You’ll need to use the name Region.EU\_WEST\_1.id().
+The AWS region of Amazon Bedrock, as a region ID such as us-east-1, which is the value of Region.US\_EAST\_1.id(). If not set, the AWS SDK takes the region from its default region provider chain, for example the AWS\_REGION environment variable.
 
 Enum values:
 
@@ -546,7 +578,7 @@ Enum values:
  |  | String |
 | **streamOutputMode** (producer) | 
 
-The streaming output mode (complete or chunks). In complete mode, the full response is accumulated and returned as a single message. In chunks mode, the message body is a List of the chunks.
+How the streaming operations and converseStream give the response: complete gives the whole text as a String, and chunks gives a List of the text of each chunk. In both modes the producer waits until the model has finished. The CamelAwsBedrockStreamOutputMode header replaces this option.
 
 Enum values:
 
@@ -560,17 +592,17 @@ Enum values:
 
 
  | complete | String |
-| **uriEndpointOverride** (producer) | Set the overriding uri endpoint. This option needs to be used in combination with overrideEndpoint option. |  | String |
-| **useDefaultCredentialsProvider** (producer) | Set whether the Bedrock client should expect to load credentials through a default credentials provider or to expect static credentials to be passed in. | false | boolean |
-| **useProfileCredentialsProvider** (producer) | Set whether the Bedrock client should expect to load credentials through a profile credentials provider. | false | boolean |
+| **uriEndpointOverride** (producer) | The URI of the endpoint to use instead of the endpoint of the region, for example [http://localhost:4566](http://localhost:4566) for a local emulator. It is used only when overrideEndpoint is true. |  | String |
+| **useDefaultCredentialsProvider** (producer) | Whether to load the credentials with the default credentials provider chain of the AWS SDK, which looks in system properties, environment variables, the shared credentials and config files, and the container or instance role. It takes precedence over the other credentials options. | false | boolean |
+| **useProfileCredentialsProvider** (producer) | Whether to load the credentials from a profile of the AWS shared credentials and config files, the one of the profileCredentialsName option. It is not used when useDefaultCredentialsProvider is true, and it takes precedence over the session and static credentials. | false | boolean |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **bedrockRuntimeAsyncClient** (advanced) | **Autowired** To use an existing configured AWS Bedrock Runtime Async client for streaming operations. |  | BedrockRuntimeAsyncClient |
-| **bedrockRuntimeClient** (advanced) | **Autowired** To use an existing configured AWS Bedrock Runtime client. |  | BedrockRuntimeClient |
-| **proxyHost** (proxy) | To define a proxy host when instantiating the Bedrock client. |  | String |
-| **proxyPort** (proxy) | To define a proxy port when instantiating the Bedrock client. |  | Integer |
+| **bedrockRuntimeAsyncClient** (advanced) | **Autowired** To use a custom software.amazon.awssdk.services.bedrockruntime.BedrockRuntimeAsyncClient for the streaming operations: invokeTextModelStreaming, its deprecated variants and converseStream. When it is not set, the endpoint builds one from the credentials, region, proxy and endpoint override options, also when bedrockRuntimeClient is set. The Camel endpoint does not close a client that is set or autowired. |  | BedrockRuntimeAsyncClient |
+| **bedrockRuntimeClient** (advanced) | **Autowired** To use a custom software.amazon.awssdk.services.bedrockruntime.BedrockRuntimeClient for the operations that do not stream: invokeTextModel, invokeImageModel, invokeEmbeddingsModel, converse and applyGuardrail. When this option is set or autowired, the credentials, region, proxy, endpoint override and trustAllCertificates options are not used for this client. The Camel endpoint does not close a client that is set or autowired. |  | BedrockRuntimeClient |
+| **proxyHost** (proxy) | The host name of the proxy that the HTTP clients of Bedrock Runtime connect through. The proxy is used only when the proxyPort option is set too. |  | String |
+| **proxyPort** (proxy) | The port of the proxy that the HTTP clients of Bedrock Runtime connect through. The proxy is used only when the proxyHost option is set too. |  | Integer |
 | **proxyProtocol** (proxy) | 
 
-To define a proxy protocol when instantiating the Bedrock client.
+The protocol that the HTTP clients of Bedrock Runtime use to connect to the proxy. It is used only when the proxyHost and proxyPort options are set.
 
 Enum values:
 
@@ -584,11 +616,11 @@ Enum values:
 
 
  | HTTPS | Protocol |
-| **accessKey** (security) | Amazon AWS Access Key. |  | String |
-| **secretKey** (security) | Amazon AWS Secret Key. |  | String |
-| **sessionToken** (security) | Amazon AWS Session Token used when the user needs to assume an IAM role. |  | String |
-| **trustAllCertificates** (security) | If we want to trust all certificates in case of overriding the endpoint. | false | boolean |
-| **useSessionCredentials** (security) | Set whether the Bedrock client should expect to use Session Credentials. This is useful in a situation in which the user needs to assume an IAM role for doing operations in Bedrock. | false | boolean |
+| **accessKey** (security) | The access key ID of the AWS credentials, used together with the secretKey option. It is required, unless bedrockRuntimeClient is set or useDefaultCredentialsProvider, useProfileCredentialsProvider or useSessionCredentials is true. |  | String |
+| **secretKey** (security) | The secret access key of the AWS credentials, used together with the accessKey option. It is required, unless bedrockRuntimeClient is set or useDefaultCredentialsProvider, useProfileCredentialsProvider or useSessionCredentials is true. |  | String |
+| **sessionToken** (security) | The session token of temporary AWS credentials, for example of an assumed IAM role. It is used only when useSessionCredentials is true, together with the accessKey and secretKey options. When it is not set, the accessKey and secretKey options are used without a session token. |  | String |
+| **trustAllCertificates** (security) | Whether the HTTP clients of Bedrock Runtime trust every TLS certificate without checking it. It applies to any endpoint, not only to an overridden one, so use it only for testing, for example against a local emulator. | false | boolean |
+| **useSessionCredentials** (security) | Whether to use temporary credentials made of the accessKey, secretKey and sessionToken options, for example those of an assumed IAM role. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is true. | false | boolean |
 
 ## Message Headers
 
@@ -597,29 +629,29 @@ The AWS Bedrock component supports the following message header(s), which is/are
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelAwsBedrockOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-aws-bedrock/latest/org/apache/camel/component/aws2/bedrock/runtime/BedrockConstants.html#OPERATION) | The operation we want to perform. |  | String |
-| **CamelAwsBedrockContentType** (producer) Constant: [`MODEL_CONTENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-aws-bedrock/latest/org/apache/camel/component/aws2/bedrock/runtime/BedrockConstants.html#MODEL_CONTENT_TYPE) | The model content type. |  | String |
-| **CamelAwsBedrockAcceptContentType** (producer) Constant: [`MODEL_ACCEPT_CONTENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-aws-bedrock/latest/org/apache/camel/component/aws2/bedrock/runtime/BedrockConstants.html#MODEL_ACCEPT_CONTENT_TYPE) | The model accept content type. |  | String |
-| **CamelAwsBedrockStreamOutputMode** (producer) Constant: [`STREAM_OUTPUT_MODE`](https://javadoc.io/doc/org.apache.camel/camel-aws-bedrock/latest/org/apache/camel/component/aws2/bedrock/runtime/BedrockConstants.html#STREAM_OUTPUT_MODE) | The streaming output mode (complete or chunks). |  | String |
-| **CamelAwsBedrockCompletionReason** (producer) Constant: [`STREAMING_COMPLETION_REASON`](https://javadoc.io/doc/org.apache.camel/camel-aws-bedrock/latest/org/apache/camel/component/aws2/bedrock/runtime/BedrockConstants.html#STREAMING_COMPLETION_REASON) | The completion reason for streaming response. |  | String |
-| **CamelAwsBedrockTokenCount** (producer) Constant: [`STREAMING_TOKEN_COUNT`](https://javadoc.io/doc/org.apache.camel/camel-aws-bedrock/latest/org/apache/camel/component/aws2/bedrock/runtime/BedrockConstants.html#STREAMING_TOKEN_COUNT) | The number of tokens generated in streaming response. |  | Integer |
-| **CamelAwsBedrockChunkCount** (producer) Constant: [`STREAMING_CHUNK_COUNT`](https://javadoc.io/doc/org.apache.camel/camel-aws-bedrock/latest/org/apache/camel/component/aws2/bedrock/runtime/BedrockConstants.html#STREAMING_CHUNK_COUNT) | The number of chunks received in streaming response. |  | Integer |
-| **CamelAwsBedrockConverseMessages** (producer) Constant: [`CONVERSE_MESSAGES`](https://javadoc.io/doc/org.apache.camel/camel-aws-bedrock/latest/org/apache/camel/component/aws2/bedrock/runtime/BedrockConstants.html#CONVERSE_MESSAGES) | The conversation messages for Converse API. When not set, the body as text is sent as one user message. |  | List |
-| **CamelAwsBedrockConverseSystem** (producer) Constant: [`CONVERSE_SYSTEM`](https://javadoc.io/doc/org.apache.camel/camel-aws-bedrock/latest/org/apache/camel/component/aws2/bedrock/runtime/BedrockConstants.html#CONVERSE_SYSTEM) | The system prompts for Converse API. |  | List |
-| **CamelAwsBedrockConverseInferenceConfig** (producer) Constant: [`CONVERSE_INFERENCE_CONFIG`](https://javadoc.io/doc/org.apache.camel/camel-aws-bedrock/latest/org/apache/camel/component/aws2/bedrock/runtime/BedrockConstants.html#CONVERSE_INFERENCE_CONFIG) | The inference configuration for Converse API. |  | InferenceConfiguration |
-| **CamelAwsBedrockConverseToolConfig** (producer) Constant: [`CONVERSE_TOOL_CONFIG`](https://javadoc.io/doc/org.apache.camel/camel-aws-bedrock/latest/org/apache/camel/component/aws2/bedrock/runtime/BedrockConstants.html#CONVERSE_TOOL_CONFIG) | The tool configuration for Converse API. |  | ToolConfiguration |
-| **CamelAwsBedrockConverseAdditionalFields** (producer) Constant: [`CONVERSE_ADDITIONAL_MODEL_REQUEST_FIELDS`](https://javadoc.io/doc/org.apache.camel/camel-aws-bedrock/latest/org/apache/camel/component/aws2/bedrock/runtime/BedrockConstants.html#CONVERSE_ADDITIONAL_MODEL_REQUEST_FIELDS) | The additional model request fields for Converse API. |  | Document |
-| **CamelAwsBedrockConverseStopReason** (producer) Constant: [`CONVERSE_STOP_REASON`](https://javadoc.io/doc/org.apache.camel/camel-aws-bedrock/latest/org/apache/camel/component/aws2/bedrock/runtime/BedrockConstants.html#CONVERSE_STOP_REASON) | The stop reason from Converse API response. |  | String |
-| **CamelAwsBedrockConverseUsage** (producer) Constant: [`CONVERSE_USAGE`](https://javadoc.io/doc/org.apache.camel/camel-aws-bedrock/latest/org/apache/camel/component/aws2/bedrock/runtime/BedrockConstants.html#CONVERSE_USAGE) | The usage metrics from Converse API response. |  | TokenUsage |
-| **CamelAwsBedrockConverseOutputMessage** (producer) Constant: [`CONVERSE_OUTPUT_MESSAGE`](https://javadoc.io/doc/org.apache.camel/camel-aws-bedrock/latest/org/apache/camel/component/aws2/bedrock/runtime/BedrockConstants.html#CONVERSE_OUTPUT_MESSAGE) | The output message from Converse API response (converse only). |  | Message |
-| **CamelAwsBedrockGuardrailConfig** (producer) Constant: [`GUARDRAIL_CONFIG`](https://javadoc.io/doc/org.apache.camel/camel-aws-bedrock/latest/org/apache/camel/component/aws2/bedrock/runtime/BedrockConstants.html#GUARDRAIL_CONFIG) | The guardrail configuration to apply to the request. converseStream also takes a GuardrailStreamConfiguration. |  | GuardrailConfiguration |
-| **CamelAwsBedrockGuardrailIdentifier** (producer) Constant: [`GUARDRAIL_IDENTIFIER`](https://javadoc.io/doc/org.apache.camel/camel-aws-bedrock/latest/org/apache/camel/component/aws2/bedrock/runtime/BedrockConstants.html#GUARDRAIL_IDENTIFIER) | The guardrail identifier to use for the ApplyGuardrail operation. |  | String |
-| **CamelAwsBedrockGuardrailContent** (producer) Constant: [`GUARDRAIL_CONTENT`](https://javadoc.io/doc/org.apache.camel/camel-aws-bedrock/latest/org/apache/camel/component/aws2/bedrock/runtime/BedrockConstants.html#GUARDRAIL_CONTENT) | The content blocks for ApplyGuardrail operation. When not set, the body as text is checked. |  | List |
-| **CamelAwsBedrockGuardrailSource** (producer) Constant: [`GUARDRAIL_SOURCE`](https://javadoc.io/doc/org.apache.camel/camel-aws-bedrock/latest/org/apache/camel/component/aws2/bedrock/runtime/BedrockConstants.html#GUARDRAIL_SOURCE) | The source type for ApplyGuardrail operation (INPUT or OUTPUT). |  | String |
-| **CamelAwsBedrockGuardrailOutput** (producer) Constant: [`GUARDRAIL_OUTPUT`](https://javadoc.io/doc/org.apache.camel/camel-aws-bedrock/latest/org/apache/camel/component/aws2/bedrock/runtime/BedrockConstants.html#GUARDRAIL_OUTPUT) | The output content of the ApplyGuardrail response. |  | List |
-| **CamelAwsBedrockGuardrailTrace** (producer) Constant: [`GUARDRAIL_TRACE`](https://javadoc.io/doc/org.apache.camel/camel-aws-bedrock/latest/org/apache/camel/component/aws2/bedrock/runtime/BedrockConstants.html#GUARDRAIL_TRACE) | The trace information from guardrail evaluation. |  | GuardrailTraceAssessment |
-| **CamelAwsBedrockGuardrailAssessments** (producer) Constant: [`GUARDRAIL_ASSESSMENTS`](https://javadoc.io/doc/org.apache.camel/camel-aws-bedrock/latest/org/apache/camel/component/aws2/bedrock/runtime/BedrockConstants.html#GUARDRAIL_ASSESSMENTS) | The guardrail assessments from ApplyGuardrail response. |  | List |
-| **CamelAwsBedrockGuardrailUsage** (producer) Constant: [`GUARDRAIL_USAGE`](https://javadoc.io/doc/org.apache.camel/camel-aws-bedrock/latest/org/apache/camel/component/aws2/bedrock/runtime/BedrockConstants.html#GUARDRAIL_USAGE) | The guardrail usage metrics from ApplyGuardrail response. |  | GuardrailUsage |
+| **CamelAwsBedrockOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-aws-bedrock/latest/org/apache/camel/component/aws2/bedrock/runtime/BedrockConstants.html#OPERATION) | The operation that the producer performs. It replaces the operation option. |  | String |
+| **CamelAwsBedrockContentType** (producer) Constant: [`MODEL_CONTENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-aws-bedrock/latest/org/apache/camel/component/aws2/bedrock/runtime/BedrockConstants.html#MODEL_CONTENT_TYPE) | The MIME type of the request body of the invoke operations, usually application/json. The invoke operations fail without it, unless pojoRequest is true. |  | String |
+| **CamelAwsBedrockAcceptContentType** (producer) Constant: [`MODEL_ACCEPT_CONTENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-aws-bedrock/latest/org/apache/camel/component/aws2/bedrock/runtime/BedrockConstants.html#MODEL_ACCEPT_CONTENT_TYPE) | The MIME type of the response that the invoke operations ask the model for, usually application/json. The invoke operations fail without it, unless pojoRequest is true. |  | String |
+| **CamelAwsBedrockStreamOutputMode** (producer) Constant: [`STREAM_OUTPUT_MODE`](https://javadoc.io/doc/org.apache.camel/camel-aws-bedrock/latest/org/apache/camel/component/aws2/bedrock/runtime/BedrockConstants.html#STREAM_OUTPUT_MODE) | The output mode of the streaming operations and converseStream: complete or chunks. It replaces the streamOutputMode option. |  | String |
+| **CamelAwsBedrockCompletionReason** (producer) Constant: [`STREAMING_COMPLETION_REASON`](https://javadoc.io/doc/org.apache.camel/camel-aws-bedrock/latest/org/apache/camel/component/aws2/bedrock/runtime/BedrockConstants.html#STREAMING_COMPLETION_REASON) | The reason why the model stopped generating, in the terms of its model family, such as end\_turn or FINISH. Set by the streaming invoke operations when includeStreamingMetadata is true and the model sends it. |  | String |
+| **CamelAwsBedrockTokenCount** (producer) Constant: [`STREAMING_TOKEN_COUNT`](https://javadoc.io/doc/org.apache.camel/camel-aws-bedrock/latest/org/apache/camel/component/aws2/bedrock/runtime/BedrockConstants.html#STREAMING_TOKEN_COUNT) | The number of tokens that the model generated. Set by the streaming invoke operations when includeStreamingMetadata is true and the model sends a count. |  | Integer |
+| **CamelAwsBedrockChunkCount** (producer) Constant: [`STREAMING_CHUNK_COUNT`](https://javadoc.io/doc/org.apache.camel/camel-aws-bedrock/latest/org/apache/camel/component/aws2/bedrock/runtime/BedrockConstants.html#STREAMING_CHUNK_COUNT) | The number of chunks of the response stream. Set by the streaming invoke operations and converseStream when includeStreamingMetadata is true. |  | Integer |
+| **CamelAwsBedrockConverseMessages** (producer) Constant: [`CONVERSE_MESSAGES`](https://javadoc.io/doc/org.apache.camel/camel-aws-bedrock/latest/org/apache/camel/component/aws2/bedrock/runtime/BedrockConstants.html#CONVERSE_MESSAGES) | The messages of the conversation for converse and converseStream, as a List of Message of the AWS SDK. When not set, the body as text is sent as one user message. |  | List |
+| **CamelAwsBedrockConverseSystem** (producer) Constant: [`CONVERSE_SYSTEM`](https://javadoc.io/doc/org.apache.camel/camel-aws-bedrock/latest/org/apache/camel/component/aws2/bedrock/runtime/BedrockConstants.html#CONVERSE_SYSTEM) | The system prompts for converse and converseStream, as a List of SystemContentBlock of the AWS SDK. |  | List |
+| **CamelAwsBedrockConverseInferenceConfig** (producer) Constant: [`CONVERSE_INFERENCE_CONFIG`](https://javadoc.io/doc/org.apache.camel/camel-aws-bedrock/latest/org/apache/camel/component/aws2/bedrock/runtime/BedrockConstants.html#CONVERSE_INFERENCE_CONFIG) | The inference parameters for converse and converseStream, such as maxTokens, temperature and topP. |  | InferenceConfiguration |
+| **CamelAwsBedrockConverseToolConfig** (producer) Constant: [`CONVERSE_TOOL_CONFIG`](https://javadoc.io/doc/org.apache.camel/camel-aws-bedrock/latest/org/apache/camel/component/aws2/bedrock/runtime/BedrockConstants.html#CONVERSE_TOOL_CONFIG) | The tools that the model can ask to use in converse and converseStream, and how it chooses them. |  | ToolConfiguration |
+| **CamelAwsBedrockConverseAdditionalFields** (producer) Constant: [`CONVERSE_ADDITIONAL_MODEL_REQUEST_FIELDS`](https://javadoc.io/doc/org.apache.camel/camel-aws-bedrock/latest/org/apache/camel/component/aws2/bedrock/runtime/BedrockConstants.html#CONVERSE_ADDITIONAL_MODEL_REQUEST_FIELDS) | The request fields of the model that the Converse API does not define, for converse and converseStream, as a Document of the AWS SDK. |  | Document |
+| **CamelAwsBedrockConverseStopReason** (producer) Constant: [`CONVERSE_STOP_REASON`](https://javadoc.io/doc/org.apache.camel/camel-aws-bedrock/latest/org/apache/camel/component/aws2/bedrock/runtime/BedrockConstants.html#CONVERSE_STOP_REASON) | The reason why the model stopped generating, such as end\_turn, tool\_use or max\_tokens. Set by converse, and by converseStream when includeStreamingMetadata is true. |  | String |
+| **CamelAwsBedrockConverseUsage** (producer) Constant: [`CONVERSE_USAGE`](https://javadoc.io/doc/org.apache.camel/camel-aws-bedrock/latest/org/apache/camel/component/aws2/bedrock/runtime/BedrockConstants.html#CONVERSE_USAGE) | The input, output and total token counts of the request. Set by converse, and by converseStream when includeStreamingMetadata is true. |  | TokenUsage |
+| **CamelAwsBedrockConverseOutputMessage** (producer) Constant: [`CONVERSE_OUTPUT_MESSAGE`](https://javadoc.io/doc/org.apache.camel/camel-aws-bedrock/latest/org/apache/camel/component/aws2/bedrock/runtime/BedrockConstants.html#CONVERSE_OUTPUT_MESSAGE) | The message that the model returned, with all its content blocks, such as the requests to use a tool, while the body has only its text. Set by converse only. |  | Message |
+| **CamelAwsBedrockGuardrailConfig** (producer) Constant: [`GUARDRAIL_CONFIG`](https://javadoc.io/doc/org.apache.camel/camel-aws-bedrock/latest/org/apache/camel/component/aws2/bedrock/runtime/BedrockConstants.html#GUARDRAIL_CONFIG) | The guardrail to apply in converse and converseStream, as a GuardrailConfiguration of the AWS SDK; converseStream also takes a GuardrailStreamConfiguration. It replaces the guardrailIdentifier, guardrailVersion and guardrailTrace options. |  | GuardrailConfiguration |
+| **CamelAwsBedrockGuardrailIdentifier** (producer) Constant: [`GUARDRAIL_IDENTIFIER`](https://javadoc.io/doc/org.apache.camel/camel-aws-bedrock/latest/org/apache/camel/component/aws2/bedrock/runtime/BedrockConstants.html#GUARDRAIL_IDENTIFIER) | The ID or ARN of the guardrail for applyGuardrail. It replaces the guardrailIdentifier option. converse and converseStream do not read it. |  | String |
+| **CamelAwsBedrockGuardrailContent** (producer) Constant: [`GUARDRAIL_CONTENT`](https://javadoc.io/doc/org.apache.camel/camel-aws-bedrock/latest/org/apache/camel/component/aws2/bedrock/runtime/BedrockConstants.html#GUARDRAIL_CONTENT) | The content that applyGuardrail checks, as a List of GuardrailContentBlock of the AWS SDK. When not set, the body as text is checked. |  | List |
+| **CamelAwsBedrockGuardrailSource** (producer) Constant: [`GUARDRAIL_SOURCE`](https://javadoc.io/doc/org.apache.camel/camel-aws-bedrock/latest/org/apache/camel/component/aws2/bedrock/runtime/BedrockConstants.html#GUARDRAIL_SOURCE) | Whether applyGuardrail checks the content as the input of a model (INPUT) or as its output (OUTPUT). The default is INPUT. |  | String |
+| **CamelAwsBedrockGuardrailOutput** (producer) Constant: [`GUARDRAIL_OUTPUT`](https://javadoc.io/doc/org.apache.camel/camel-aws-bedrock/latest/org/apache/camel/component/aws2/bedrock/runtime/BedrockConstants.html#GUARDRAIL_OUTPUT) | The output of the guardrail, such as the blocked message or the text with masked content. Set by applyGuardrail when the guardrail returns it. |  | List |
+| **CamelAwsBedrockGuardrailTrace** (producer) Constant: [`GUARDRAIL_TRACE`](https://javadoc.io/doc/org.apache.camel/camel-aws-bedrock/latest/org/apache/camel/component/aws2/bedrock/runtime/BedrockConstants.html#GUARDRAIL_TRACE) | The trace of the guardrail evaluation. Set by converse, and by converseStream when includeStreamingMetadata is true, when the trace of the guardrail is enabled. |  | GuardrailTraceAssessment |
+| **CamelAwsBedrockGuardrailAssessments** (producer) Constant: [`GUARDRAIL_ASSESSMENTS`](https://javadoc.io/doc/org.apache.camel/camel-aws-bedrock/latest/org/apache/camel/component/aws2/bedrock/runtime/BedrockConstants.html#GUARDRAIL_ASSESSMENTS) | The assessments of the policies of the guardrail, such as its content and topic policies. Set by applyGuardrail. |  | List |
+| **CamelAwsBedrockGuardrailUsage** (producer) Constant: [`GUARDRAIL_USAGE`](https://javadoc.io/doc/org.apache.camel/camel-aws-bedrock/latest/org/apache/camel/component/aws2/bedrock/runtime/BedrockConstants.html#GUARDRAIL_USAGE) | The number of text units that each policy of the guardrail processed. Set by applyGuardrail. |  | GuardrailUsage |
 
 ## Message Body
 
@@ -892,6 +924,8 @@ The Camel AWS Bedrock component provides comprehensive support for guardrails th
     
 -   `guardrailTrace`: Whether to return trace information (default: false)
     
+-   `guardrailStreamProcessingMode`: How converseStream applies the guardrail to the streamed response, `sync` or `async` (default: `sync`). See Guardrails with converseStream below.
+    
 
 **Message-level Configuration** (per-message override via headers):
 
@@ -918,6 +952,22 @@ aws-bedrock://label?operation=converse&modelId=anthropic.claude-3-sonnet-2024022
 ```none
 aws-bedrock://label?operation=converseStream&modelId=anthropic.claude-3-sonnet-20240229-v1:0
     &guardrailIdentifier=abc123xyz&guardrailVersion=DRAFT
+```
+
+#### Guardrails with converseStream
+
+Bedrock applies a guardrail to a streamed response in one of two processing modes, which the `guardrailStreamProcessingMode` option chooses for the guardrail of the `guardrailIdentifier` option:
+
+-   `sync` (default): Bedrock buffers the response chunks and checks them with the guardrail before it sends them. This adds some latency, but every chunk the producer receives has been checked.
+    
+-   `async`: Bedrock sends the chunks as soon as the model produces them and checks them in the background. Chunks that the guardrail would block can reach the producer before Bedrock blocks the rest of the stream, and the guardrail cannot mask sensitive information.
+    
+
+The `guardrailTrace` option does not change the processing mode. When the `CamelAwsBedrockGuardrailConfig` header is a `GuardrailStreamConfiguration`, its `streamProcessingMode` is used; a `GuardrailConfiguration` has none, so Bedrock uses `sync`.
+
+```none
+aws-bedrock://label?operation=converseStream&modelId=anthropic.claude-3-sonnet-20240229-v1:0
+    &guardrailIdentifier=abc123xyz&guardrailTrace=true&guardrailStreamProcessingMode=async
 ```
 
 **applyGuardrail**: Standalone operation to validate content against a guardrail without invoking a model. The content is the `CamelAwsBedrockGuardrailContent` header, or else the message body as text.

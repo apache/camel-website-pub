@@ -81,7 +81,7 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **name** (common) | **Required** Name of endpoint to lookup in the registry. |  | String |
+| **name** (common) | **Required** The name of the Endpoint bound in the Camel registry that this endpoint delegates to. The endpoint is looked up once, when this endpoint is initialized, and startup fails if no Endpoint is bound under this name. The producer and the consumer are created by the endpoint that is found. |  | String |
 
 ### Query Parameters
 

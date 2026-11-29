@@ -66,6 +66,7 @@ The Bonita component supports the following options which are listed below.
 | --- | --- | --- | --- |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **useGlobalSslContextParameters** (security) | Enable usage of global SSL context parameters, for the endpoints with the https protocol that have no sslContextParameters of their own. | false | boolean |
 
 ## Endpoint Options
 
@@ -81,7 +82,7 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **operation** (producer) | 
-**Required** Operation to use.
+**Required** The operation to perform. Only startCase is supported: it starts a case (an instance) of the process that the processName option names, with the contract inputs from the message body.
 
 Enum values:
 
@@ -99,12 +100,30 @@ Enum values:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **hostname** (producer) | Hostname where Bonita engine runs. | localhost | String |
-| **port** (producer) | Port of the server hosting Bonita engine. | 8080 | String |
-| **processName** (producer) | Name of the process involved in the operation. |  | String |
+| **basePath** (producer) | The context path of the Bonita web application on the server, such as /bonita or the path that a reverse proxy maps to it. The producer calls the REST API, the login and the file uploads under it. A missing leading slash is added and a trailing slash removed, and / is the root of the server. | /bonita | String |
+| **hostname** (producer) | The host name of the Bonita server. The producer calls the REST API under the context path of the basePath option on this host. | localhost | String |
+| **port** (producer) | The HTTP port of the Bonita server. | 8080 | String |
+| **processName** (producer) | **Required** The exact name of the process to start a case of. When the process is deployed in several versions, processVersion selects one. The producer fails when it starts if the option is not set, and fails the exchange if no process has this name. |  | String |
+| **processVersion** (producer) | The version of the process to start a case of. If not set and the process is deployed in several versions, the producer uses the first one that Bonita returns and logs a WARN that names it. |  | String |
+| **protocol** (producer) | 
+The protocol of the REST API of the Bonita server: http, or https to send the login, the session cookies and the requests over TLS. With https, set the port to the HTTPS port of the server, and the sslContextParameters option when the JVM does not trust the certificate of the server.
+
+Enum values:
+
+-   http
+    
+-   https
+    
+
+
+
+
+
+ | http | String |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **password** (security) | Password to authenticate to Bonita engine. |  | String |
-| **username** (security) | Username to authenticate to Bonita engine. |  | String |
+| **password** (security) | **Required** The password of the Bonita account. The producer logs in with it at the loginservice of Bonita before each request, and fails when it starts if the option is not set. |  | String |
+| **sslContextParameters** (security) | The SSL configuration of the HTTPS connections to the Bonita server, such as the trust store with the certificate of the server. It is used only when the protocol is https; without it the default SSL context of the JVM is used. |  | SSLContextParameters |
+| **username** (security) | **Required** The username of the Bonita account. The producer logs in with it at the loginservice of Bonita before each request, and fails when it starts if the option is not set. |  | String |
 
 ## Message Headers
 
@@ -134,6 +153,18 @@ The bodies are the ones with the default options. A side that is not listed is n
 For the startCase operation, the input variables are retrieved from the body message. This one has to contain a `Map<String,Serializable>`, or a JSON object as text (`String`, `byte[]` or `InputStream`) such as `{"amount": 1}`, which is parsed into that `Map`. Any other body, also JSON text that is not an object (such as a JSON array), fails with an `InvalidPayloadException`.
 
 After the operation, the body is still the `Map` of the inputs, or the JSON text that was sent. The id of the started case is set in the `CamelBonitaCaseId` header.
+
+### Using HTTPS
+
+By default, the producer calls the REST API of Bonita over plain HTTP. The username and password of the login, the session cookies and the `X-Bonita-API-Token` header travel in clear text. Set the `protocol` option to `https` to send them over TLS, and set `port` to the HTTPS port of the Bonita server.
+
+When the JVM does not trust the certificate of the Bonita server, configure a trust store with the `sslContextParameters` option (or with the global SSL context parameters of Camel and the `useGlobalSslContextParameters` option of the component). The login and all the requests of the producer use this SSL context. Without it, the JAX-RS runtime uses the default SSL context of the JVM. The `http` protocol ignores it.
+
+```java
+from("direct:start")
+    .to("bonita:startCase?protocol=https&hostname=bonita.example.com&port=8443&processName=TestProcess"
+        + "&username=install&password=install&sslContextParameters=#bonitaSsl");
+```
 
 ## Examples
 

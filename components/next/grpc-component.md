@@ -90,22 +90,22 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **host** (common) | **Required** The gRPC server host name. This is localhost or 0.0.0.0 when being a consumer or remote server host name when using producer. |  | String |
-| **port** (common) | **Required** The gRPC local or remote server port. |  | int |
-| **service** (common) | **Required** Fully qualified service name from the protocol buffer descriptor file (package dot service definition name). |  | String |
+| **host** (common) | **Required** The host name or IP address. For the consumer, the address that the gRPC server binds to, such as localhost or 0.0.0.0. For the producer, the host of the remote gRPC server. |  | String |
+| **port** (common) | **Required** The port. For the consumer, the port that the gRPC server listens on, where 0 lets the operating system choose a free port. For the producer, the port of the remote gRPC server. |  | int |
+| **service** (common) | **Required** The fully qualified name of the gRPC service: the Java package of the classes generated from the .proto file, a dot, and the service name, for example org.apache.camel.component.grpc.PingPong. The component loads the generated class of the service (PingPongGrpc in the example) by this name. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **flowControlWindow** (common) | The HTTP/2 flow control window size (MiB). | 1048576 | int |
-| **forwardOnCompleted** (common) | Determines if onCompleted events should be pushed to the Camel route. | false | boolean |
-| **forwardOnError** (common) | Determines if onError events should be pushed to the Camel route. Exceptions will be set as message body. | false | boolean |
-| **maxMessageSize** (common) | The maximum message size allowed to be received/sent (MiB). | 4194304 | int |
-| **autoDiscoverServerInterceptors** (consumer) | Setting the autoDiscoverServerInterceptors mechanism, if true, the component will look for a ServerInterceptor instance in the registry automatically otherwise it will skip that checking. | true | boolean |
+| **flowControlWindow** (common) | The HTTP/2 flow control window size in bytes of the producer. The consumer uses initialFlowControlWindow instead. | 1048576 | int |
+| **forwardOnCompleted** (common) | Whether to route an exchange without a body, with the CamelGrpcEventType header set to onCompleted, when a stream completes. The consumer does it for client and bidirectional streaming calls with the PROPAGATION or DELEGATION strategy, and the producer to the streamRepliesTo endpoint. | false | boolean |
+| **forwardOnError** (common) | Whether to route an exchange with the Throwable as body, and the CamelGrpcEventType header set to onError, when a stream fails. The consumer does it for client and bidirectional streaming calls with the PROPAGATION or DELEGATION strategy, and the producer to the streamRepliesTo endpoint. | false | boolean |
+| **maxMessageSize** (common) | The maximum size in bytes of a message that the consumer or the producer receives. A larger message fails the call with the RESOURCE\_EXHAUSTED status. | 4194304 | int |
+| **autoDiscoverServerInterceptors** (consumer) | Whether the consumer intercepts the incoming calls with all the io.grpc.ServerInterceptor beans of the registry. | true | boolean |
 | **consumerStrategy** (consumer) | 
-This option specifies the top-level strategy for processing service requests and responses in streaming mode. If an aggregation strategy is selected, all requests will be accumulated in the list, then transferred to the flow, and the accumulated responses will be sent to the sender. If a propagation strategy is selected, request is sent to the stream, and the response will be immediately sent back to the sender. If a delegation strategy is selected, request is sent to the stream, but no response generated under the assumption that all necessary responses will be sent at another part of route. Delegation strategy always comes with routeControlledStreamObserver=true to be able to achieve the assumption. With routeControlledStreamObserver=true, the propagation strategy does not send responses either: it sends the requests to the route one at a time, and the route sends the responses.
+How the consumer handles client streaming and bidirectional streaming calls; unary and server streaming calls always give one exchange per call. AGGREGATION routes all request messages as one List when the client completes the stream, and sends the reply of the route. PROPAGATION routes each request message in its own exchange and sends its reply, unless routeControlledStreamObserver is true. DELEGATION routes each request message and sends nothing: it requires routeControlledStreamObserver.
 
 Enum values:
 
@@ -121,20 +121,20 @@ Enum values:
 
 
  | PROPAGATION | GrpcConsumerStrategy |
-| **initialFlowControlWindow** (consumer) | Sets the initial flow control window in bytes. | 1048576 | int |
-| **keepAliveTime** (consumer) | Sets a custom keepalive time in milliseconds, the delay time for sending next keepalive ping. A value of Long.MAX\_VALUE or a value greater or equal to NettyServerBuilder.AS\_LARGE\_AS\_INFINITE will disable keepalive. | 7200000 | long |
-| **keepAliveTimeout** (consumer) | Sets a custom keepalive timeout in milliseconds, the timeout for keepalive ping requests. | 20000 | long |
+| **initialFlowControlWindow** (consumer) | The initial HTTP/2 flow control window size in bytes of the consumer. The consumer then adjusts the window to the bandwidth-delay product of the connection. | 1048576 | int |
+| **keepAliveTime** (consumer) | The time in milliseconds without received data after which the consumer sends a keepalive ping to the client. A value of 1000 days or more disables keepalive. | 7200000 | long |
+| **keepAliveTimeout** (consumer) | The time in milliseconds that the consumer waits for the reply to a keepalive ping before it closes the connection. | 20000 | long |
 | **maxConcurrentCallsPerConnection** (consumer) | The maximum number of concurrent calls permitted for each incoming server connection. Defaults to no limit. | 2147483647 | int |
-| **maxConnectionAge** (consumer) | Sets a custom max connection age in milliseconds. Connections lasting longer than which will be gracefully terminated. A random jitter of +/-10% will be added to the value. A value of Long.MAX\_VALUE (the default) or a value greater or equal to NettyServerBuilder.AS\_LARGE\_AS\_INFINITE will disable max connection age. | 9223372036854776000 | long |
-| **maxConnectionAgeGrace** (consumer) | Sets a custom grace time in milliseconds for the graceful connection termination. A value of Long.MAX\_VALUE (the default) or a value greater or equal to NettyServerBuilder.AS\_LARGE\_AS\_INFINITE is considered infinite. | 9223372036854776000 | long |
-| **maxConnectionIdle** (consumer) | Sets a custom max connection idle time in milliseconds. Connection being idle for longer than which will be gracefully terminated. A value of Long.MAX\_VALUE (the default) or a value greater or equal to NettyServerBuilder.AS\_LARGE\_AS\_INFINITE will disable max connection idle. | 9223372036854776000 | long |
-| **maxInboundMetadataSize** (consumer) | Sets the maximum size of metadata allowed to be received. The default is 8 KiB. | 8192 | int |
-| **maxRstFramesPerWindow** (consumer) | Limits the rate of incoming RST\_STREAM frames per connection to maxRstFramesPerWindow per maxRstPeriodSeconds. This option MUST be used in conjunction with maxRstPeriodSeconds for it to be effective. | 0 | int |
-| **maxRstPeriodSeconds** (consumer) | Limits the rate of incoming RST\_STREAM frames per maxRstPeriodSeconds. This option MUST be used in conjunction with maxRstFramesPerWindow for it to be effective. | 0 | int |
-| **muteException** (consumer) | If enabled and an Exchange failed processing on the consumer side the status description returned to the client won’t contain the exception’s message. | true | boolean |
-| **permitKeepAliveTime** (consumer) | Sets the most aggressive keep-alive time in milliseconds that clients are permitted to configure. The server will try to detect clients exceeding this rate and will forcefully close the connection. | 300000 | long |
-| **permitKeepAliveWithoutCalls** (consumer) | Sets whether to allow clients to send keep-alive HTTP/ 2 PINGs even if there are no outstanding RPCs on the connection. | false | boolean |
-| **routeControlledStreamObserver** (consumer) | Lets the route to take control over stream observer. If this value is set to true, then the response observer of gRPC call will be set with the name GrpcConstants.GRPC\_RESPONSE\_OBSERVER in the Exchange object. Please note that the stream observer’s onNext(), onError(), onCompleted() methods should be called in the route. | false | boolean |
+| **maxConnectionAge** (consumer) | The maximum time in milliseconds that a connection exists before the consumer closes it gracefully, with a random jitter of +/-10%. A value of 1000 days or more, such as the default, means no limit. | 9223372036854776000 | long |
+| **maxConnectionAgeGrace** (consumer) | The time in milliseconds that the calls in progress have to complete once maxConnectionAge is reached, before the consumer cancels them and closes the connection. A value of 1000 days or more, such as the default, means no limit. | 9223372036854776000 | long |
+| **maxConnectionIdle** (consumer) | The time in milliseconds without outstanding calls after which the consumer closes a connection gracefully. A value of 1000 days or more, such as the default, means no limit. | 9223372036854776000 | long |
+| **maxInboundMetadataSize** (consumer) | The maximum size in bytes of the metadata (the headers) of a call that the consumer receives. | 8192 | int |
+| **maxRstFramesPerWindow** (consumer) | The maximum number of RST\_STREAM frames that the consumer accepts from a connection per maxRstPeriodSeconds, before it closes the connection. Set it together with maxRstPeriodSeconds: the consumer fails to start if only one of them is greater than 0. 0 means no limit. | 0 | int |
+| **maxRstPeriodSeconds** (consumer) | The period in seconds of maxRstFramesPerWindow. Set it together with maxRstFramesPerWindow: the consumer fails to start if only one of them is greater than 0. 0 means no limit. | 0 | int |
+| **muteException** (consumer) | Whether the consumer leaves out the exception message from the status description that it sends to the client when the exchange fails. The description is then Exchange processing failed, and the status is INTERNAL in both cases. | true | boolean |
+| **permitKeepAliveTime** (consumer) | The shortest time in milliseconds between keepalive pings that the consumer permits a client. The consumer closes the connection of a client that sends pings more often. | 300000 | long |
+| **permitKeepAliveWithoutCalls** (consumer) | Whether the consumer permits clients to send keepalive pings (HTTP/2 PING frames) on a connection without outstanding calls. | false | boolean |
+| **routeControlledStreamObserver** (consumer) | Whether the route sends the responses instead of the consumer. The consumer sets the response StreamObserver of the call as the grpcResponseObserver exchange property, and the route replies with a producer with toRouteControlledStreamObserver=true. Not compatible with the AGGREGATION strategy. | false | boolean |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
 | **exchangePattern** (consumer (advanced)) | 
@@ -153,12 +153,12 @@ Enum values:
 
 
  |  | ExchangePattern |
-| **autoDiscoverClientInterceptors** (producer) | Setting the autoDiscoverClientInterceptors mechanism, if true, the component will look for a ClientInterceptor instance in the registry automatically otherwise it will skip that checking. | true | boolean |
-| **inheritExchangePropertiesForReplies** (producer) | Copies exchange properties from original exchange to all exchanges created for route defined by streamRepliesTo. | false | boolean |
-| **method** (producer) | gRPC method name. |  | String |
+| **autoDiscoverClientInterceptors** (producer) | Whether the producer intercepts the outgoing calls with all the io.grpc.ClientInterceptor beans of the registry. | true | boolean |
+| **inheritExchangePropertiesForReplies** (producer) | Whether the exchanges that the producer sends to the streamRepliesTo endpoint get a copy of the exchange properties of the exchange that made the call. For example, the replies then keep the grpcResponseObserver property for toRouteControlledStreamObserver. | false | boolean |
+| **method** (producer) | The name of the method that the producer calls, as in the .proto file or as the Java method name. The producer converts it to the lowerCamelCase name of the stub method, so SendPing and send\_ping both call sendPing. |  | String |
 | **producerStrategy** (producer) | 
 
-The mode used to communicate with a remote gRPC server. In SIMPLE mode a single exchange is translated into a remote procedure call. In STREAMING mode all exchanges will be sent within the same request (input and output of the recipient gRPC service must be of type 'stream').
+How the producer calls the method. SIMPLE makes one call per exchange. STREAMING sends the body of each exchange as a message on one shared call, which needs a method with a stream request, and sends the responses to the streamRepliesTo endpoint.
 
 Enum values:
 
@@ -172,14 +172,14 @@ Enum values:
 
 
  | SIMPLE | GrpcProducerStrategy |
-| **streamRepliesTo** (producer) | When using STREAMING client mode, it indicates the endpoint where responses should be forwarded. |  | String |
-| **toRouteControlledStreamObserver** (producer) | Expects that exchange property GrpcConstants.GRPC\_RESPONSE\_OBSERVER is set. Takes its value and calls onNext, onError and onComplete on that StreamObserver. All other gRPC parameters are ignored. | false | boolean |
-| **userAgent** (producer) | The user agent header passed to the server. |  | String |
+| **streamRepliesTo** (producer) | The URI of the endpoint that receives the responses of the server, one exchange per response message, with the CamelGrpcEventType header. Required with the STREAMING strategy. With the SIMPLE strategy the responses go to this endpoint instead of the body, unless synchronous is true. |  | String |
+| **toRouteControlledStreamObserver** (producer) | Whether the producer replies to the client of a consumer with routeControlledStreamObserver=true, instead of calling a server. It sends the body to the StreamObserver in the grpcResponseObserver exchange property, as the event in the CamelGrpcEventType header. The other options of the producer are not used. | false | boolean |
+| **userAgent** (producer) | The user agent that the producer sends to the server. gRPC Java adds its own user agent after this value. |  | String |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **synchronous** (advanced) | Sets whether synchronous processing should be strictly used. | false | boolean |
+| **synchronous** (advanced) | Whether to process synchronously. The producer then calls the method with a blocking stub and waits for the response, which methods with a stream request do not support. The consumer then routes unary and server streaming calls synchronously. | false | boolean |
 | **authenticationType** (security) | 
 
-Authentication method type in advance to the SSL/TLS negotiation.
+The authentication of the calls, in addition to the transport security. GOOGLE makes the producer send the OAuth2 access tokens of the Google service account in serviceAccountResource, and requires negotiationType TLS. GOOGLE is supported only on the producer: a consumer with GOOGLE fails to start. JWT makes the producer send a JSON Web Token signed with jwtSecret, and the consumer accept only calls with a valid token.
 
 Enum values:
 
@@ -197,7 +197,7 @@ Enum values:
  | NONE | GrpcAuthType |
 | **jwtAlgorithm** (security) | 
 
-JSON Web Token sign algorithm.
+The HMAC algorithm that signs the JSON Web Token on the producer and verifies it on the consumer.
 
 Enum values:
 
@@ -213,15 +213,17 @@ Enum values:
 
 
  | HMAC256 | JwtAlgorithm |
-| **jwtIssuer** (security) | JSON Web Token issuer. |  | String |
-| **jwtSecret** (security) | JSON Web Token secret. |  | String |
-| **jwtSubject** (security) | JSON Web Token subject. |  | String |
-| **keyCertChainResource** (security) | The X.509 certificate chain file resource in PEM format link. |  | String |
-| **keyPassword** (security) | The PKCS#8 private key file password. |  | String |
-| **keyResource** (security) | The PKCS#8 private key file resource in PEM format link. |  | String |
+| **jwtIssuer** (security) | The issuer (iss claim) of the JSON Web Token. The producer puts it in the token, and the consumer accepts only tokens with the same issuer. |  | String |
+| **jwtMaxTokenAge** (security) | The maximum age of a JSON Web Token that the consumer accepts, in milliseconds, from its iat (issued at) claim. When set, the consumer rejects tokens that are older, or that have no iat claim. The consumer always rejects a token whose exp (expires at) claim has passed. The default 0 does not check the age, so tokens without an exp claim are valid until jwtSecret changes. Used when authenticationType is JWT. |  | long |
+| **jwtSecret** (security) | The secret key of the HMAC algorithm that signs the JSON Web Token on the producer and verifies it on the consumer. Required when authenticationType is JWT. |  | String |
+| **jwtSubject** (security) | The subject (sub claim) of the JSON Web Token. The producer puts it in the token, and the consumer accepts only tokens with the same subject. |  | String |
+| **jwtTokenLifetime** (security) | How long a JSON Web Token that the producer sends is valid, in milliseconds: the token has the iat (issued at) claim and an exp (expires at) claim this much later. The producer creates a new token when less than a tenth of the lifetime, at most one minute, is left. A value of 0 sends a token without iat and exp claims, which is valid until jwtSecret changes. Used when authenticationType is JWT. | 3600000 | long |
+| **keyCertChainResource** (security) | The location of the X.509 certificate chain in PEM format. For the consumer, the certificate of the server, required with TLS. For the producer, the certificate of the client for mutual TLS, set together with keyResource. |  | String |
+| **keyPassword** (security) | The password of the private key in keyResource, if the key is encrypted. |  | String |
+| **keyResource** (security) | The location of the PKCS#8 private key in PEM format of keyCertChainResource. For the consumer, the key of the server, required with TLS. For the producer, the key of the client for mutual TLS, set together with keyCertChainResource. |  | String |
 | **negotiationType** (security) | 
 
-Identifies the security negotiation type used for HTTP/2 communication.
+The transport security of the HTTP/2 connection: PLAINTEXT for no encryption, or TLS. With TLS the consumer requires keyCertChainResource and keyResource, and a certificate from each client.
 
 Enum values:
 
@@ -235,8 +237,8 @@ Enum values:
 
 
  | PLAINTEXT | NegotiationType |
-| **serviceAccountResource** (security) | Service Account key file in JSON format resource link supported by the Google Cloud SDK. |  | String |
-| **trustCertCollectionResource** (security) | The trusted certificates collection file resource in PEM format for verifying the remote endpoint’s certificate. |  | String |
+| **serviceAccountResource** (security) | The location of the Google Cloud service account key file in JSON format, for example classpath:service-account.json. Required when authenticationType is GOOGLE: the producer sends the OAuth2 access tokens of this account. |  | String |
+| **trustCertCollectionResource** (security) | The location of the trusted certificates in PEM format that verify the certificate of the other side: of the server for the producer, of the clients for the consumer. For the consumer, these are the CA certificates whose client certificates the consumer accepts, required with TLS. If not set, the producer verifies the server with the default trust store of the JVM. |  | String |
 
 ## Message Headers
 
@@ -245,9 +247,9 @@ The gRPC component supports the following message header(s), which is/are listed
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelGrpcMethodName** (consumer) Constant: [`GRPC_METHOD_NAME_HEADER`](https://javadoc.io/doc/org.apache.camel/camel-grpc/latest/org/apache/camel/component/grpc/GrpcConstants.html#GRPC_METHOD_NAME_HEADER) | Method name handled by the consumer service. |  | String |
-| **CamelGrpcUserAgent** (consumer) Constant: [`GRPC_USER_AGENT_HEADER`](https://javadoc.io/doc/org.apache.camel/camel-grpc/latest/org/apache/camel/component/grpc/GrpcConstants.html#GRPC_USER_AGENT_HEADER) | If provided, the given agent will prepend the gRPC library’s user agent information. |  | String |
-| **CamelGrpcEventType** (consumer) Constant: [`GRPC_EVENT_TYPE_HEADER`](https://javadoc.io/doc/org.apache.camel/camel-grpc/latest/org/apache/camel/component/grpc/GrpcConstants.html#GRPC_EVENT_TYPE_HEADER) | Received event type from the sent request. Possible values: onNext onCompleted onError. |  | String |
+| **CamelGrpcMethodName** (consumer) Constant: [`GRPC_METHOD_NAME_HEADER`](https://javadoc.io/doc/org.apache.camel/camel-grpc/latest/org/apache/camel/component/grpc/GrpcConstants.html#GRPC_METHOD_NAME_HEADER) | The name of the method that the client called, as the Java method name in lowerCamelCase, for example sendPing. The consumer sets it. |  | String |
+| **CamelGrpcUserAgent** (consumer) Constant: [`GRPC_USER_AGENT_HEADER`](https://javadoc.io/doc/org.apache.camel/camel-grpc/latest/org/apache/camel/component/grpc/GrpcConstants.html#GRPC_USER_AGENT_HEADER) | The user agent of the client that made the call, from the user-agent header of the request. The consumer sets it. |  | String |
+| **CamelGrpcEventType** (consumer) Constant: [`GRPC_EVENT_TYPE_HEADER`](https://javadoc.io/doc/org.apache.camel/camel-grpc/latest/org/apache/camel/component/grpc/GrpcConstants.html#GRPC_EVENT_TYPE_HEADER) | The event of the stream: onNext for a message, onCompleted when the stream completes, or onError when it fails. The consumer sets it for client and bidirectional streaming calls, and the producer on the exchanges that it sends to streamRepliesTo. The STREAMING producer and a producer with toRouteControlledStreamObserver read it to select the event to send. |  | String |
 
 ## Message Body
 
@@ -302,7 +304,7 @@ The following [authentication](https://grpc.io/docs/guides/auth.md) mechanisms a
 
 -   **SSL/TLS:** gRPC has SSL/TLS integration and promotes the use of SSL/TLS to authenticate the server, and to encrypt all the data exchanged between the client and the server. Optional mechanisms are available for clients to provide certificates for mutual authentication.
     
--   **Token-based authentication with Google:** gRPC provides a generic mechanism to attach metadata-based credentials to requests and responses. Additional support for acquiring access tokens while accessing Google APIs through gRPC is provided. In general, this mechanism must be used as well as SSL/TLS on the channel.
+-   **Token-based authentication with Google:** gRPC provides a generic mechanism to attach metadata-based credentials to requests and responses. Additional support for acquiring access tokens while accessing Google APIs through gRPC is provided. In general, this mechanism must be used as well as SSL/TLS on the channel. This mechanism is supported only on the producer: a consumer with `authenticationType=GOOGLE` fails to start, as the consumer has no check of these tokens. To authenticate the clients of a consumer, use JWT or mutual TLS.
     
 
 To enable these features, the following component properties combinations must be configured:
@@ -311,19 +313,27 @@ To enable these features, the following component properties combinations must b
 | Num. | Option | Parameter | Value | Required/Optional |
 | --- | --- | --- | --- | --- |
 | 1 | **SSL/TLS** | negotiationType | TLS | Required |
-|  |  | keyCertChainResource |  | Required |
-|  |  | keyResource |  | Required |
+|  |  | keyCertChainResource |  | Required on a consumer. Optional on a producer: only for mutual TLS, together with keyResource |
+|  |  | keyResource |  | Required on a consumer. Optional on a producer: only for mutual TLS, together with keyCertChainResource |
 |  |  | keyPassword |  | Optional |
-|  |  | trustCertCollectionResource |  | Optional |
-| 2 | **Token-based authentication with Google API** | authenticationType | GOOGLE | Required |
+|  |  | trustCertCollectionResource |  | Required on a consumer: the CA certificates whose client certificates the consumer accepts. Optional on a producer: when not set, a producer verifies the server with the default trust store of the JVM |
+| 2 | **Token-based authentication with Google API** (producer only) | authenticationType | GOOGLE | Required |
 |  |  | negotiationType | TLS | Required |
 |  |  | serviceAccountResource |  | Required |
 | 3 | **Custom JSON Web Token implementation authentication** | authenticationType | JWT | Required |
-|  |  | negotiationType | NONE or TLS | Optional. The TLS/SSL not checking for this type, but strongly recommended. |
+|  |  | negotiationType | PLAINTEXT or TLS | Optional, but TLS is strongly recommended: with PLAINTEXT the token is sent in clear text, and whoever reads it can make calls with it until it expires |
 |  |  | jwtAlgorithm | HMAC256(default) or (HMAC384,HMAC512) | Optional |
 |  |  | jwtSecret |  | Required |
 |  |  | jwtIssuer |  | Optional |
 |  |  | jwtSubject |  | Optional |
+|  |  | jwtTokenLifetime | 1 hour (default) | Optional. On a producer: how long a token is valid (the exp claim). 0 sends a token without expiry |
+|  |  | jwtMaxTokenAge |  | Optional. On a consumer: the maximum age of a token by its iat claim. Not checked by default |
+
+#### JSON Web Token expiry
+
+With `authenticationType=JWT`, the producer sends a token with the `iat` (issued at) and `exp` (expires at) claims, which is valid for `jwtTokenLifetime` (1 hour by default). The producer creates a new token when less than a tenth of the lifetime, at most one minute, is left of the current one. With `jwtTokenLifetime=0` the producer sends a token without `iat` and `exp`, as before Camel 4.24, which is valid until `jwtSecret` changes.
+
+The consumer rejects a token whose `exp` claim has passed, and a token whose `iat` claim is in the future. A clock difference of up to one minute between the hosts is accepted. A token without `exp`, such as one from another client, is accepted until `jwtSecret` changes, unless `jwtMaxTokenAge` is set: then the consumer also rejects a token that is older than `jwtMaxTokenAge` by its `iat` claim, or that has no `iat` claim.
 
 ### gRPC consumer reply
 
@@ -708,6 +718,41 @@ from("grpc://localhost:1101/org.apache.camel.component.grpc.PingPong?consumerStr
       steps:
         - to:
             uri: direct:tls-enable
+```
+
+gRPC service producer with TLS, where only the server is authenticated. The server certificate is verified with `trustCertCollectionResource`, or with the default trust store of the JVM when that option is not set. Add `keyCertChainResource` and `keyResource` only when the server requires a client certificate (mutual TLS).
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+from("direct:grpc-tls")
+    .to("grpc://localhost:1101/org.apache.camel.component.grpc.PingPong?method=pingSyncSync&synchronous=true&negotiationType=TLS&trustCertCollectionResource=file:src/test/resources/certs/ca.pem");
+```
+
+```xml
+<route>
+  <from uri="direct:grpc-tls"/>
+  <to uri="grpc://localhost:1101/org.apache.camel.component.grpc.PingPong?method=pingSyncSync&amp;synchronous=true&amp;negotiationType=TLS&amp;trustCertCollectionResource=file:src/test/resources/certs/ca.pem"/>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: direct:grpc-tls
+      steps:
+        - to:
+            uri: grpc://localhost:1101/org.apache.camel.component.grpc.PingPong
+            parameters:
+              method: pingSyncSync
+              synchronous: true
+              negotiationType: TLS
+              trustCertCollectionResource: "file:src/test/resources/certs/ca.pem"
 ```
 
 gRPC service producer with custom JSON Web Token (JWT) implementation authentication

@@ -187,17 +187,17 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **functionName** (common) | **Required** The user-defined name of the function. |  | String |
+| **functionName** (common) | **Required** The name of the function, without the projects/{project}/locations/{location}/functions/ prefix. The producer builds the full name from it and the project and location options. Not used by listFunctions and generateUploadUrl, and not used when pojoRequest=true. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **serviceAccountKey** (common) | Service account key to authenticate an application as a service account. |  | String |
-| **location** (producer) | The Google Cloud Location (Region) where the Function is located. |  | String |
+| **serviceAccountKey** (common) | The service account key file (JSON) used to create the CloudFunctionsServiceClient. It is loaded as a resource with the classpath:, file:, http: or https: prefix, and a value without a prefix is read from the classpath. When not set, the Application Default Credentials are used, for example from the GOOGLE\_APPLICATION\_CREDENTIALS environment variable. Not used when the client option is set. |  | String |
+| **location** (producer) | The region of the functions, for example us-central1. Every operation needs it, unless pojoRequest=true, where the request object names the location. |  | String |
 | **operation** (producer) | 
-The operation to perform on the producer.
+The operation that the producer performs with the Cloud Functions v1 API. When not set, callFunction is used, which Google allows only for limited traffic, such as tests. The CamelGoogleCloudFunctionsOperation header overrides this option. updateFunction works only with pojoRequest=true.
 
 Enum values:
 
@@ -223,10 +223,10 @@ Enum values:
 
 
  |  | GoogleCloudFunctionsOperations |
-| **pojoRequest** (producer) | Specifies if the request is a pojo request. | false | boolean |
-| **project** (producer) | The Google Cloud Project name where the Function is located. |  | String |
+| **pojoRequest** (producer) | Whether the message body is the request object of the Google Cloud SDK for the operation, which is sent as it is: a ListFunctionsRequest, a CloudFunctionName for getFunction, a CallFunctionRequest, a GenerateDownloadUrlRequest, a GenerateUploadUrlRequest, a CreateFunctionRequest, an UpdateFunctionRequest or a DeleteFunctionRequest. The project, location and functionName options and the createFunction headers are then not used. | false | boolean |
+| **project** (producer) | The ID of the Google Cloud project that holds the functions. Every operation needs it, unless pojoRequest=true, where the request object names the project. |  | String |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **client** (advanced) | **Autowired** The client to use during service invocation. |  | CloudFunctionsServiceClient |
+| **client** (advanced) | **Autowired** The CloudFunctionsServiceClient to use for the calls. When not set, a single CloudFunctionsServiceClient in the registry is used, otherwise the endpoint creates one with the serviceAccountKey or the Application Default Credentials and closes it when it stops. A client that is set or autowired is not closed by the endpoint. |  | CloudFunctionsServiceClient |
 
 ## Message Headers
 
@@ -236,7 +236,7 @@ The Google Cloud Functions component supports the following message header(s), w
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **CamelGoogleCloudFunctionsOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-google-functions/latest/org/apache/camel/component/google/functions/GoogleCloudFunctionsConstants.html#OPERATION) | 
-The operation to perform.
+The operation to perform, which overrides the operation option.
 
 Enum values:
 
@@ -262,10 +262,10 @@ Enum values:
 
 
  |  | GoogleCloudFunctionsOperations |
-| **CamelGoogleCloudFunctionsEntryPoint** (producer) Constant: [`ENTRY_POINT`](https://javadoc.io/doc/org.apache.camel/camel-google-functions/latest/org/apache/camel/component/google/functions/GoogleCloudFunctionsConstants.html#ENTRY_POINT) | The name of the function (as defined in source code) that will be executed. Used for createFunction operation. |  | String |
-| **CamelGoogleCloudFunctionsRuntime** (producer) Constant: [`RUNTIME`](https://javadoc.io/doc/org.apache.camel/camel-google-functions/latest/org/apache/camel/component/google/functions/GoogleCloudFunctionsConstants.html#RUNTIME) | The runtime in which to run the function. Possible values are: nodejs10 nodejs12 nodejs14 python37 python38 python39 go111 go113 java11 dotnet3 ruby26 nodejs6 nodejs8 Used for createFunction operation. |  | String |
-| **CamelGoogleCloudFunctionsSourceArchiveUrl** (producer) Constant: [`SOURCE_ARCHIVE_URL`](https://javadoc.io/doc/org.apache.camel/camel-google-functions/latest/org/apache/camel/component/google/functions/GoogleCloudFunctionsConstants.html#SOURCE_ARCHIVE_URL) | The Google Cloud Storage URL, starting with gs://, pointing to the zip archive which contains the function. Used for createFunction operation. |  | String |
-| **CamelGoogleCloudFunctionsResponseObject** (producer) Constant: [`RESPONSE_OBJECT`](https://javadoc.io/doc/org.apache.camel/camel-google-functions/latest/org/apache/camel/component/google/functions/GoogleCloudFunctionsConstants.html#RESPONSE_OBJECT) | The response object resulting from the Google Functions Client invocation. |  | Object |
+| **CamelGoogleCloudFunctionsEntryPoint** (producer) Constant: [`ENTRY_POINT`](https://javadoc.io/doc/org.apache.camel/camel-google-functions/latest/org/apache/camel/component/google/functions/GoogleCloudFunctionsConstants.html#ENTRY_POINT) | The name of the function in the source code that runs when the new function is called, such as the exported function for Node.js or the fully qualified class name for Java. createFunction requires it, unless pojoRequest=true. |  | String |
+| **CamelGoogleCloudFunctionsRuntime** (producer) Constant: [`RUNTIME`](https://javadoc.io/doc/org.apache.camel/camel-google-functions/latest/org/apache/camel/component/google/functions/GoogleCloudFunctionsConstants.html#RUNTIME) | The runtime ID of the new function, for example nodejs20, python312 or java17. createFunction requires it, unless pojoRequest=true. Google lists the supported runtime IDs in the Cloud Functions documentation. |  | String |
+| **CamelGoogleCloudFunctionsSourceArchiveUrl** (producer) Constant: [`SOURCE_ARCHIVE_URL`](https://javadoc.io/doc/org.apache.camel/camel-google-functions/latest/org/apache/camel/component/google/functions/GoogleCloudFunctionsConstants.html#SOURCE_ARCHIVE_URL) | The Cloud Storage URL, starting with gs://, of the ZIP archive that holds the source code of the new function. createFunction requires it, unless pojoRequest=true, and creates the function with an HTTPS trigger. |  | String |
+| **CamelGoogleCloudFunctionsResponseObject** (producer) Constant: [`RESPONSE_OBJECT`](https://javadoc.io/doc/org.apache.camel/camel-google-functions/latest/org/apache/camel/component/google/functions/GoogleCloudFunctionsConstants.html#RESPONSE_OBJECT) | The full response of the service: the CallFunctionResponse for callFunction, the GenerateDownloadUrlResponse for generateDownloadUrl, or the GenerateUploadUrlResponse for generateUploadUrl. The message body holds only the result or the signed URL. |  | Object |
 
 ## Message Body
 

@@ -76,9 +76,9 @@ The HiveMQ component supports the following options which are listed below.
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **cleanStart** (common) | Whether to initiate a clean session upon connecting to the broker (called clean session in MQTT 3.1.1 and clean start in MQTT 5). The two protocol versions behave differently when this is false: with MQTT 3.1.1 the broker keeps the session (subscriptions and queued QoS 1/2 messages) indefinitely, while with MQTT 5 the session still expires on disconnect, since this component does not set a session expiry interval. | true | boolean |
-| **clientId** (common) | Client identifier used when connecting to the HiveMQ broker. |  | String |
-| **configuration** (common) | Component configuration. |  | HiveMQConfiguration |
-| **host** (common) | Hostname or IP address of the HiveMQ MQTT broker. | localhost | String |
+| **clientId** (common) | The MQTT client identifier. If not set, the broker assigns one to each connection, but with MQTT 3.1.1 the broker then rejects a connection with cleanStart false. Each consumer and each producer opens its own connection, and the broker disconnects a client when another one connects with the same identifier, so a set identifier must be unique per endpoint. |  | String |
+| **configuration** (common) | To use a shared HiveMQConfiguration with the default values of the options. Each endpoint uses a copy of it, in which the options of the endpoint replace its values. |  | HiveMQConfiguration |
+| **host** (common) | The host name or IP address of the MQTT broker. | localhost | String |
 | **mqttVersion** (common) | 
 The MQTT protocol version to use when connecting to the broker.
 
@@ -94,10 +94,10 @@ Enum values:
 
 
  | MQTT\_5\_0 | MqttVersion |
-| **port** (common) | Port number of the HiveMQ MQTT broker. | 1883 | int |
+| **port** (common) | The TCP port of the MQTT broker. The port does not change when ssl is true: set it to the TLS port of the broker, usually 8883. | 1883 | int |
 | **qos** (common) | 
 
-Default Quality of Service (QoS) level to use for messages.
+The Quality of Service (QoS) level that the producer publishes with, and the maximum QoS of the subscription of the consumer. The CamelHiveMQQos header replaces it for the producer. The consumer acknowledges a QoS 1 or 2 message when it receives it, before the route processes it.
 
 Enum values:
 
@@ -113,13 +113,13 @@ Enum values:
 
 
  | AT\_LEAST\_ONCE | MqttQos |
-| **retained** (common) | Whether published messages should be retained by the MQTT broker. | false | boolean |
+| **retained** (common) | Whether the producer publishes messages with the retain flag, so that the broker keeps the last message of the topic and sends it to new subscribers. The CamelHiveMQRetained header replaces it. | false | boolean |
 | **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **password** (security) | Password for authentication with the HiveMQ broker. |  | String |
-| **ssl** (security) | Whether to enable SSL/TLS encryption for the broker connection. | false | boolean |
-| **username** (security) | Username for authentication with the HiveMQ broker. |  | String |
+| **password** (security) | The password for MQTT simple authentication with the broker. It is sent only when username is set. |  | String |
+| **ssl** (security) | Whether to connect to the broker with TLS. The client uses the default trust store of the JVM and no client certificate. The port option does not change: set it to the TLS port of the broker, usually 8883. | false | boolean |
+| **username** (security) | The user name for MQTT simple authentication with the broker. |  | String |
 
 ## Endpoint Options
 
@@ -134,7 +134,7 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **topic** (common) | **Required** The MQTT topic name or pattern to subscribe to or publish on. |  | String |
+| **topic** (common) | **Required** The MQTT topic. The consumer subscribes to it as a topic filter, which can contain the wildcards + and #. The producer publishes to it as a topic name without wildcards, and the CamelHiveMQOverrideTopic header replaces it. |  | String |
 
 ### Query Parameters
 
@@ -142,8 +142,8 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **cleanStart** (common) | Whether to initiate a clean session upon connecting to the broker (called clean session in MQTT 3.1.1 and clean start in MQTT 5). The two protocol versions behave differently when this is false: with MQTT 3.1.1 the broker keeps the session (subscriptions and queued QoS 1/2 messages) indefinitely, while with MQTT 5 the session still expires on disconnect, since this component does not set a session expiry interval. | true | boolean |
-| **clientId** (common) | Client identifier used when connecting to the HiveMQ broker. |  | String |
-| **host** (common) | Hostname or IP address of the HiveMQ MQTT broker. | localhost | String |
+| **clientId** (common) | The MQTT client identifier. If not set, the broker assigns one to each connection, but with MQTT 3.1.1 the broker then rejects a connection with cleanStart false. Each consumer and each producer opens its own connection, and the broker disconnects a client when another one connects with the same identifier, so a set identifier must be unique per endpoint. |  | String |
+| **host** (common) | The host name or IP address of the MQTT broker. | localhost | String |
 | **mqttVersion** (common) | 
 The MQTT protocol version to use when connecting to the broker.
 
@@ -159,10 +159,10 @@ Enum values:
 
 
  | MQTT\_5\_0 | MqttVersion |
-| **port** (common) | Port number of the HiveMQ MQTT broker. | 1883 | int |
+| **port** (common) | The TCP port of the MQTT broker. The port does not change when ssl is true: set it to the TLS port of the broker, usually 8883. | 1883 | int |
 | **qos** (common) | 
 
-Default Quality of Service (QoS) level to use for messages.
+The Quality of Service (QoS) level that the producer publishes with, and the maximum QoS of the subscription of the consumer. The CamelHiveMQQos header replaces it for the producer. The consumer acknowledges a QoS 1 or 2 message when it receives it, before the route processes it.
 
 Enum values:
 
@@ -178,7 +178,7 @@ Enum values:
 
 
  | AT\_LEAST\_ONCE | MqttQos |
-| **retained** (common) | Whether published messages should be retained by the MQTT broker. | false | boolean |
+| **retained** (common) | Whether the producer publishes messages with the retain flag, so that the broker keeps the last message of the topic and sends it to new subscribers. The CamelHiveMQRetained header replaces it. | false | boolean |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
 | **exchangePattern** (consumer (advanced)) | 
@@ -198,9 +198,9 @@ Enum values:
 
  |  | ExchangePattern |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **password** (security) | Password for authentication with the HiveMQ broker. |  | String |
-| **ssl** (security) | Whether to enable SSL/TLS encryption for the broker connection. | false | boolean |
-| **username** (security) | Username for authentication with the HiveMQ broker. |  | String |
+| **password** (security) | The password for MQTT simple authentication with the broker. It is sent only when username is set. |  | String |
+| **ssl** (security) | Whether to connect to the broker with TLS. The client uses the default trust store of the JVM and no client certificate. The port option does not change: set it to the TLS port of the broker, usually 8883. | false | boolean |
+| **username** (security) | The user name for MQTT simple authentication with the broker. |  | String |
 
 ## Message Headers
 
@@ -209,9 +209,9 @@ The HiveMQ component supports the following message header(s), which is/are list
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelHiveMQTopic** (common) Constant: [`MQTT_TOPIC`](https://javadoc.io/doc/org.apache.camel/camel-hivemq/latest/org/apache/camel/component/hivemq/HiveMQConstants.html#MQTT_TOPIC) | The topic to publish/subscribe to. |  | String |
+| **CamelHiveMQTopic** (common) Constant: [`MQTT_TOPIC`](https://javadoc.io/doc/org.apache.camel/camel-hivemq/latest/org/apache/camel/component/hivemq/HiveMQConstants.html#MQTT_TOPIC) | The topic of the received message, set by the consumer. With a wildcard subscription it is the actual topic name. The producer does not read this header: use CamelHiveMQOverrideTopic to publish to another topic. |  | String |
 | **CamelHiveMQQos** (common) Constant: [`MQTT_QOS`](https://javadoc.io/doc/org.apache.camel/camel-hivemq/latest/org/apache/camel/component/hivemq/HiveMQConstants.html#MQTT_QOS) | 
-The QoS level of the message.
+The QoS level of the message. The consumer sets the QoS that the message was delivered with, and the producer publishes with this value instead of the qos option.
 
 Enum values:
 
@@ -227,8 +227,8 @@ Enum values:
 
 
  |  | MqttQos |
-| **CamelHiveMQRetained** (common) Constant: [`MQTT_RETAINED`](https://javadoc.io/doc/org.apache.camel/camel-hivemq/latest/org/apache/camel/component/hivemq/HiveMQConstants.html#MQTT_RETAINED) | Whether the message should be retained. |  | Boolean |
-| **CamelHiveMQOverrideTopic** (common) Constant: [`OVERRIDE_TOPIC`](https://javadoc.io/doc/org.apache.camel/camel-hivemq/latest/org/apache/camel/component/hivemq/HiveMQConstants.html#OVERRIDE_TOPIC) | Header to dynamically override the target topic for publishing. |  | String |
+| **CamelHiveMQRetained** (common) Constant: [`MQTT_RETAINED`](https://javadoc.io/doc/org.apache.camel/camel-hivemq/latest/org/apache/camel/component/hivemq/HiveMQConstants.html#MQTT_RETAINED) | Whether the retain flag of the message is set. The consumer sets it, true for a retained message that the broker sends for a new subscription, and the producer publishes with this value instead of the retained option. |  | Boolean |
+| **CamelHiveMQOverrideTopic** (common) Constant: [`OVERRIDE_TOPIC`](https://javadoc.io/doc/org.apache.camel/camel-hivemq/latest/org/apache/camel/component/hivemq/HiveMQConstants.html#OVERRIDE_TOPIC) | The topic that the producer publishes to instead of the topic of the endpoint. toD sets it to the topic of its URI and removes it after the send, but keeps a header that is already set, which then replaces the topic of the toD URI. |  | String |
 
 ## Message Body
 

@@ -1,6 +1,6 @@
 # Huawei Identity and Access Management (IAM)
 
-To securely manage users on Huawei Cloud
+List, read and update the users and user groups of Huawei Cloud Identity and Access Management (IAM).
 
 ## What’s inside
 

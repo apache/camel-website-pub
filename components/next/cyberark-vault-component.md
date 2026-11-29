@@ -74,12 +74,12 @@ The CyberArk Vault component supports the following options which are listed bel
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **account** (producer) | **Required** The CyberArk Conjur account name. |  | String |
-| **configuration** (producer) | Component configuration. |  | CyberArkVaultConfiguration |
-| **conjurClient** (producer) | Reference to a ConjurClient instance in the registry. |  | ConjurClient |
+| **account** (producer) | **Required** The Conjur organization account, which is part of the path of every request to the Conjur REST API. Not used when the conjurClient option is set. |  | String |
+| **configuration** (producer) | The configuration that the endpoints of the component share: each endpoint starts from a copy of it. |  | CyberArkVaultConfiguration |
+| **conjurClient** (producer) | To use a custom ConjurClient, for example #myClient from the registry. When set, the url, account, credential and SSL options are not used, and the endpoint does not close the client. |  | ConjurClient |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **operation** (producer) | 
-The operation to perform. It can be getSecret or createSecret.
+The operation that the producer performs. getSecret reads the value of the secret into the message body. createSecret stores the message body, or the CamelCyberArkVaultSecretValue header, as a new value of a variable that is declared in Conjur policy. The CamelCyberArkVaultOperation header replaces this option.
 
 Enum values:
 
@@ -93,14 +93,14 @@ Enum values:
 
 
  | getSecret | CyberArkVaultOperations |
-| **secretId** (producer) | The secret ID to retrieve from CyberArk Conjur. |  | String |
-| **url** (producer) | **Required** The CyberArk Conjur instance URL. |  | String |
+| **secretId** (producer) | The ID of the secret, which is the ID of a Conjur variable, for example db/password. If not set on the endpoint, the value of the URI path is used. The CamelCyberArkVaultSecretId header replaces this option. |  | String |
+| **url** (producer) | **Required** The base URL of the Conjur server, for example [https://conjur.example.com](https://conjur.example.com). The component appends the paths of the Conjur REST API, such as /authn and /secrets, to it. Not used when the conjurClient option is set. |  | String |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **apiKey** (security) | The API key for authentication with CyberArk Conjur. |  | String |
-| **authToken** (security) | Pre-authenticated token to use for CyberArk Conjur. |  | String |
+| **apiKey** (security) | The API key of the Conjur user or host given by the username option. The component exchanges it for an access token, and again when Conjur rejects the token. Used when the authToken option is not set. |  | String |
+| **authToken** (security) | A Conjur access token, as returned by the Conjur authenticate request, which the component sends Base64-encoded in the Authorization header. It takes precedence over apiKey and password. The component cannot renew it, so the requests fail once the token has expired. |  | String |
 | **certificatePath** (security) | Path of a file with the SSL certificate to trust when connecting to CyberArk Conjur, for example the certificate of a private CA, in PEM or DER format. The certificates in the file are trusted instead of the default trust store of the JVM. A path of the file system, or a resource with the file: or classpath: prefix, for example classpath:conjur-ca.pem. Other prefixes, such as http:, are not supported. Not used when verifySsl is false. |  | String |
-| **password** (security) | The password for authentication with CyberArk Conjur. |  | String |
-| **username** (security) | The username for authentication with CyberArk Conjur. |  | String |
+| **password** (security) | The password of the Conjur user, used with the username option when neither authToken nor apiKey is set. The component sends it in the Conjur authenticate request, in place of an API key. |  | String |
+| **username** (security) | The login of the Conjur user or host to authenticate as, for example admin or host/myapp. It is used together with the apiKey option or the password option. |  | String |
 | **verifySsl** (security) | Whether to verify the SSL certificate and the host name of the CyberArk Conjur server. Setting it to false trusts any server, so use it only for testing. | true | boolean |
 
 ## Endpoint Options
@@ -116,17 +116,17 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **label** (producer) | **Required** Logical name. |  | String |
+| **label** (producer) | **Required** The default ID of the secret, which is the ID of a Conjur variable, for example db/password. The producer uses it when the secretId option is not set, and the CamelCyberArkVaultSecretId header replaces both. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **account** (producer) | **Required** The CyberArk Conjur account name. |  | String |
-| **conjurClient** (producer) | Reference to a ConjurClient instance in the registry. |  | ConjurClient |
+| **account** (producer) | **Required** The Conjur organization account, which is part of the path of every request to the Conjur REST API. Not used when the conjurClient option is set. |  | String |
+| **conjurClient** (producer) | To use a custom ConjurClient, for example #myClient from the registry. When set, the url, account, credential and SSL options are not used, and the endpoint does not close the client. |  | ConjurClient |
 | **operation** (producer) | 
-The operation to perform. It can be getSecret or createSecret.
+The operation that the producer performs. getSecret reads the value of the secret into the message body. createSecret stores the message body, or the CamelCyberArkVaultSecretValue header, as a new value of a variable that is declared in Conjur policy. The CamelCyberArkVaultOperation header replaces this option.
 
 Enum values:
 
@@ -140,14 +140,14 @@ Enum values:
 
 
  | getSecret | CyberArkVaultOperations |
-| **secretId** (producer) | The secret ID to retrieve from CyberArk Conjur. |  | String |
-| **url** (producer) | **Required** The CyberArk Conjur instance URL. |  | String |
+| **secretId** (producer) | The ID of the secret, which is the ID of a Conjur variable, for example db/password. If not set on the endpoint, the value of the URI path is used. The CamelCyberArkVaultSecretId header replaces this option. |  | String |
+| **url** (producer) | **Required** The base URL of the Conjur server, for example [https://conjur.example.com](https://conjur.example.com). The component appends the paths of the Conjur REST API, such as /authn and /secrets, to it. Not used when the conjurClient option is set. |  | String |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **apiKey** (security) | The API key for authentication with CyberArk Conjur. |  | String |
-| **authToken** (security) | Pre-authenticated token to use for CyberArk Conjur. |  | String |
+| **apiKey** (security) | The API key of the Conjur user or host given by the username option. The component exchanges it for an access token, and again when Conjur rejects the token. Used when the authToken option is not set. |  | String |
+| **authToken** (security) | A Conjur access token, as returned by the Conjur authenticate request, which the component sends Base64-encoded in the Authorization header. It takes precedence over apiKey and password. The component cannot renew it, so the requests fail once the token has expired. |  | String |
 | **certificatePath** (security) | Path of a file with the SSL certificate to trust when connecting to CyberArk Conjur, for example the certificate of a private CA, in PEM or DER format. The certificates in the file are trusted instead of the default trust store of the JVM. A path of the file system, or a resource with the file: or classpath: prefix, for example classpath:conjur-ca.pem. Other prefixes, such as http:, are not supported. Not used when verifySsl is false. |  | String |
-| **password** (security) | The password for authentication with CyberArk Conjur. |  | String |
-| **username** (security) | The username for authentication with CyberArk Conjur. |  | String |
+| **password** (security) | The password of the Conjur user, used with the username option when neither authToken nor apiKey is set. The component sends it in the Conjur authenticate request, in place of an API key. |  | String |
+| **username** (security) | The login of the Conjur user or host to authenticate as, for example admin or host/myapp. It is used together with the apiKey option or the password option. |  | String |
 | **verifySsl** (security) | Whether to verify the SSL certificate and the host name of the CyberArk Conjur server. Setting it to false trusts any server, so use it only for testing. | true | boolean |
 
 ## Message Body

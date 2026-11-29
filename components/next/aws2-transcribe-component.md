@@ -70,10 +70,10 @@ The AWS Transcribe component supports the following options which are listed bel
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **configuration** (producer) | Component configuration. |  | Transcribe2Configuration |
+| **configuration** (producer) | The configuration that the endpoints of the component start from. Each endpoint uses a copy of it, in which its own URI options replace the values. |  | Transcribe2Configuration |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **operation** (producer) | 
-The operation to perform.
+The operation that the producer performs. It is required, as no header replaces it: a producer without an operation fails the exchange.
 
 Enum values:
 
@@ -143,12 +143,12 @@ Enum values:
 
 
  |  | Transcribe2Operations |
-| **overrideEndpoint** (producer) | Set the need for overriding the endpoint. This option needs to be used in combination with uriEndpointOverride option. | false | boolean |
-| **pojoRequest** (producer) | If we want to use a POJO request as body or not. | false | boolean |
-| **profileCredentialsName** (producer) | If using a profile credentials provider this parameter will set the profile name. |  | String |
+| **overrideEndpoint** (producer) | Whether to send the requests to the URI of the uriEndpointOverride option instead of the endpoint of the region. It has no effect when uriEndpointOverride is not set. | false | boolean |
+| **pojoRequest** (producer) | Whether the body is the request object of the AWS SDK for the operation, such as a StartTranscriptionJobRequest, which the producer sends as it is. The headers that give the input of the operation are then not used, and a body of another type fails the exchange. | false | boolean |
+| **profileCredentialsName** (producer) | The name of the profile in the AWS shared credentials and config files, used when useProfileCredentialsProvider is true. If not set, the AWS SDK uses its default profile, which the AWS\_PROFILE environment variable can change. |  | String |
 | **protocol** (producer) | 
 
-**Deprecated** The protocol to use when instantiating the Transcribe client. Deprecation note: Not used: nothing reads this option when the Transcribe client is built.
+**Deprecated** This option has no effect: the Transcribe client uses HTTPS, or the scheme of uriEndpointOverride when overrideEndpoint is true. For the protocol of the proxy, use proxyProtocol. Deprecation note: Not used: nothing reads this option when the Transcribe client is built.
 
 Enum values:
 
@@ -162,11 +162,11 @@ Enum values:
 
 
  | HTTPS | Protocol |
-| **proxyHost** (producer) | To define a proxy host when instantiating the Transcribe client. |  | String |
-| **proxyPort** (producer) | To define a proxy port when instantiating the Transcribe client. |  | Integer |
+| **proxyHost** (producer) | The host name of the proxy that the HTTP client of Amazon Transcribe connects through. The proxy is used only when the proxyPort option is set too. |  | String |
+| **proxyPort** (producer) | The port of the proxy that the HTTP client of Amazon Transcribe connects through. The proxy is used only when the proxyHost option is set too. |  | Integer |
 | **proxyProtocol** (producer) | 
 
-To define a proxy protocol when instantiating the Transcribe client.
+The protocol that the HTTP client of Amazon Transcribe uses to connect to the proxy. It is used only when the proxyHost and proxyPort options are set.
 
 Enum values:
 
@@ -180,19 +180,19 @@ Enum values:
 
 
  | HTTPS | Protocol |
-| **region** (producer) | The region in which Transcribe client needs to work. When using this parameter, the configuration will expect the lowercase name of the region (for example ap-east-1) You’ll need to use the name Region.EU\_WEST\_1.id(). |  | String |
-| **transcribeClient** (producer) | To use a existing configured AWS Transcribe as client. |  | TranscribeClient |
-| **trustAllCertificates** (producer) | If we want to trust all certificates in case of overriding the endpoint. | false | boolean |
-| **uriEndpointOverride** (producer) | Set the overriding uri endpoint. This option needs to be used in combination with overrideEndpoint option. |  | String |
-| **useDefaultCredentialsProvider** (producer) | Set whether the Transcribe client should expect to load credentials through a default credentials provider or to expect static credentials to be passed in. | false | boolean |
-| **useProfileCredentialsProvider** (producer) | Set whether the Transcribe client should expect to load credentials through a profile credentials provider. | false | boolean |
-| **useSessionCredentials** (producer) | Set whether the Transcribe client should expect to use Session Credentials. This is useful in a situation in which the user needs to assume a IAM role for doing the operations. | false | boolean |
+| **region** (producer) | The AWS region of Amazon Transcribe, as a region ID such as eu-west-1, which is the value of Region.EU\_WEST\_1.id(). If not set, the aws.region system property or the AWS\_REGION environment variable is used, and else the default region provider chain of the AWS SDK. |  | String |
+| **transcribeClient** (producer) | To use a custom software.amazon.awssdk.services.transcribe.TranscribeClient. When this option is set, the credentials, region, proxy, endpoint override and trustAllCertificates options are not used. The endpoint does not close this client, but the component closes a client that is set on the component when the component stops. |  | TranscribeClient |
+| **trustAllCertificates** (producer) | Whether the HTTP client of Amazon Transcribe trusts every TLS certificate without checking it. It applies to any endpoint, not only to an overridden one, so use it only for testing, for example against a local emulator. | false | boolean |
+| **uriEndpointOverride** (producer) | The URI of the endpoint to use instead of the endpoint of the region, for example [http://localhost:4566](http://localhost:4566) for a local emulator. It is used only when overrideEndpoint is true. |  | String |
+| **useDefaultCredentialsProvider** (producer) | Whether to load the credentials with the default credentials provider chain of the AWS SDK, which looks in system properties, environment variables, the shared credentials and config files, and the container or instance role. It takes precedence over the other credentials options. | false | boolean |
+| **useProfileCredentialsProvider** (producer) | Whether to load the credentials from a profile of the AWS shared credentials and config files, the one of the profileCredentialsName option. It is not used when useDefaultCredentialsProvider is true, and it takes precedence over the session and static credentials. | false | boolean |
+| **useSessionCredentials** (producer) | Whether to use temporary credentials made of the accessKey, secretKey and sessionToken options, for example those of an assumed IAM role. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is true. | false | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **accessKey** (security) | Amazon AWS Access Key. |  | String |
-| **proxyPassword** (security) | To define a proxy password when instantiating the Transcribe client. |  | String |
-| **proxyUsername** (security) | To define a proxy username when instantiating the Transcribe client. |  | String |
-| **secretKey** (security) | Amazon AWS Secret Key. |  | String |
-| **sessionToken** (security) | Amazon AWS Session Token used when the user needs to assume a IAM role. |  | String |
+| **accessKey** (security) | The access key ID of the AWS credentials, used together with the secretKey option. If not set, the aws.accessKeyId system property or the AWS\_ACCESS\_KEY\_ID environment variable is used. It is required, unless transcribeClient is set or useDefaultCredentialsProvider, useProfileCredentialsProvider or useSessionCredentials is true. |  | String |
+| **proxyPassword** (security) | The password for the proxy. It is not used: the Transcribe client that the component builds does not authenticate to the proxy. |  | String |
+| **proxyUsername** (security) | The user name for the proxy. It is not used: the Transcribe client that the component builds does not authenticate to the proxy. |  | String |
+| **secretKey** (security) | The secret access key of the AWS credentials, used together with the accessKey option. If not set, the aws.secretKey system property or the AWS\_SECRET\_ACCESS\_KEY environment variable is used. It is required, unless transcribeClient is set or useDefaultCredentialsProvider, useProfileCredentialsProvider or useSessionCredentials is true. |  | String |
+| **sessionToken** (security) | The session token of temporary AWS credentials, for example of an assumed IAM role. It is used only when useSessionCredentials is true, together with the accessKey and secretKey options. When it is not set, the accessKey and secretKey options are used without a session token. |  | String |
 
 ## Endpoint Options
 
@@ -207,7 +207,7 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **label** (producer) | **Required** Logical name. |  | String |
+| **label** (producer) | **Required** A logical name of the endpoint, which you choose freely. The producer does not use it: the job, vocabulary, filter or model to act on is given in headers. |  | String |
 
 ### Query Parameters
 
@@ -215,7 +215,7 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **operation** (producer) | 
-The operation to perform.
+The operation that the producer performs. It is required, as no header replaces it: a producer without an operation fails the exchange.
 
 Enum values:
 
@@ -285,12 +285,12 @@ Enum values:
 
 
  |  | Transcribe2Operations |
-| **overrideEndpoint** (producer) | Set the need for overriding the endpoint. This option needs to be used in combination with uriEndpointOverride option. | false | boolean |
-| **pojoRequest** (producer) | If we want to use a POJO request as body or not. | false | boolean |
-| **profileCredentialsName** (producer) | If using a profile credentials provider this parameter will set the profile name. |  | String |
+| **overrideEndpoint** (producer) | Whether to send the requests to the URI of the uriEndpointOverride option instead of the endpoint of the region. It has no effect when uriEndpointOverride is not set. | false | boolean |
+| **pojoRequest** (producer) | Whether the body is the request object of the AWS SDK for the operation, such as a StartTranscriptionJobRequest, which the producer sends as it is. The headers that give the input of the operation are then not used, and a body of another type fails the exchange. | false | boolean |
+| **profileCredentialsName** (producer) | The name of the profile in the AWS shared credentials and config files, used when useProfileCredentialsProvider is true. If not set, the AWS SDK uses its default profile, which the AWS\_PROFILE environment variable can change. |  | String |
 | **protocol** (producer) | 
 
-**Deprecated** The protocol to use when instantiating the Transcribe client. Deprecation note: Not used: nothing reads this option when the Transcribe client is built.
+**Deprecated** This option has no effect: the Transcribe client uses HTTPS, or the scheme of uriEndpointOverride when overrideEndpoint is true. For the protocol of the proxy, use proxyProtocol. Deprecation note: Not used: nothing reads this option when the Transcribe client is built.
 
 Enum values:
 
@@ -304,11 +304,11 @@ Enum values:
 
 
  | HTTPS | Protocol |
-| **proxyHost** (producer) | To define a proxy host when instantiating the Transcribe client. |  | String |
-| **proxyPort** (producer) | To define a proxy port when instantiating the Transcribe client. |  | Integer |
+| **proxyHost** (producer) | The host name of the proxy that the HTTP client of Amazon Transcribe connects through. The proxy is used only when the proxyPort option is set too. |  | String |
+| **proxyPort** (producer) | The port of the proxy that the HTTP client of Amazon Transcribe connects through. The proxy is used only when the proxyHost option is set too. |  | Integer |
 | **proxyProtocol** (producer) | 
 
-To define a proxy protocol when instantiating the Transcribe client.
+The protocol that the HTTP client of Amazon Transcribe uses to connect to the proxy. It is used only when the proxyHost and proxyPort options are set.
 
 Enum values:
 
@@ -322,19 +322,19 @@ Enum values:
 
 
  | HTTPS | Protocol |
-| **region** (producer) | The region in which Transcribe client needs to work. When using this parameter, the configuration will expect the lowercase name of the region (for example ap-east-1) You’ll need to use the name Region.EU\_WEST\_1.id(). |  | String |
-| **transcribeClient** (producer) | To use a existing configured AWS Transcribe as client. |  | TranscribeClient |
-| **trustAllCertificates** (producer) | If we want to trust all certificates in case of overriding the endpoint. | false | boolean |
-| **uriEndpointOverride** (producer) | Set the overriding uri endpoint. This option needs to be used in combination with overrideEndpoint option. |  | String |
-| **useDefaultCredentialsProvider** (producer) | Set whether the Transcribe client should expect to load credentials through a default credentials provider or to expect static credentials to be passed in. | false | boolean |
-| **useProfileCredentialsProvider** (producer) | Set whether the Transcribe client should expect to load credentials through a profile credentials provider. | false | boolean |
-| **useSessionCredentials** (producer) | Set whether the Transcribe client should expect to use Session Credentials. This is useful in a situation in which the user needs to assume a IAM role for doing the operations. | false | boolean |
+| **region** (producer) | The AWS region of Amazon Transcribe, as a region ID such as eu-west-1, which is the value of Region.EU\_WEST\_1.id(). If not set, the aws.region system property or the AWS\_REGION environment variable is used, and else the default region provider chain of the AWS SDK. |  | String |
+| **transcribeClient** (producer) | To use a custom software.amazon.awssdk.services.transcribe.TranscribeClient. When this option is set, the credentials, region, proxy, endpoint override and trustAllCertificates options are not used. The endpoint does not close this client, but the component closes a client that is set on the component when the component stops. |  | TranscribeClient |
+| **trustAllCertificates** (producer) | Whether the HTTP client of Amazon Transcribe trusts every TLS certificate without checking it. It applies to any endpoint, not only to an overridden one, so use it only for testing, for example against a local emulator. | false | boolean |
+| **uriEndpointOverride** (producer) | The URI of the endpoint to use instead of the endpoint of the region, for example [http://localhost:4566](http://localhost:4566) for a local emulator. It is used only when overrideEndpoint is true. |  | String |
+| **useDefaultCredentialsProvider** (producer) | Whether to load the credentials with the default credentials provider chain of the AWS SDK, which looks in system properties, environment variables, the shared credentials and config files, and the container or instance role. It takes precedence over the other credentials options. | false | boolean |
+| **useProfileCredentialsProvider** (producer) | Whether to load the credentials from a profile of the AWS shared credentials and config files, the one of the profileCredentialsName option. It is not used when useDefaultCredentialsProvider is true, and it takes precedence over the session and static credentials. | false | boolean |
+| **useSessionCredentials** (producer) | Whether to use temporary credentials made of the accessKey, secretKey and sessionToken options, for example those of an assumed IAM role. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is true. | false | boolean |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **accessKey** (security) | Amazon AWS Access Key. |  | String |
-| **proxyPassword** (security) | To define a proxy password when instantiating the Transcribe client. |  | String |
-| **proxyUsername** (security) | To define a proxy username when instantiating the Transcribe client. |  | String |
-| **secretKey** (security) | Amazon AWS Secret Key. |  | String |
-| **sessionToken** (security) | Amazon AWS Session Token used when the user needs to assume a IAM role. |  | String |
+| **accessKey** (security) | The access key ID of the AWS credentials, used together with the secretKey option. If not set, the aws.accessKeyId system property or the AWS\_ACCESS\_KEY\_ID environment variable is used. It is required, unless transcribeClient is set or useDefaultCredentialsProvider, useProfileCredentialsProvider or useSessionCredentials is true. |  | String |
+| **proxyPassword** (security) | The password for the proxy. It is not used: the Transcribe client that the component builds does not authenticate to the proxy. |  | String |
+| **proxyUsername** (security) | The user name for the proxy. It is not used: the Transcribe client that the component builds does not authenticate to the proxy. |  | String |
+| **secretKey** (security) | The secret access key of the AWS credentials, used together with the accessKey option. If not set, the aws.secretKey system property or the AWS\_SECRET\_ACCESS\_KEY environment variable is used. It is required, unless transcribeClient is set or useDefaultCredentialsProvider, useProfileCredentialsProvider or useSessionCredentials is true. |  | String |
+| **sessionToken** (security) | The session token of temporary AWS credentials, for example of an assumed IAM role. It is used only when useSessionCredentials is true, together with the accessKey and secretKey options. When it is not set, the accessKey and secretKey options are used without a session token. |  | String |
 
 ## Message Headers
 
@@ -343,29 +343,29 @@ The AWS Transcribe component supports the following message header(s), which is/
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelAwsTranscribeTranscriptionJobName** (producer) Constant: [`TRANSCRIPTION_JOB_NAME`](https://javadoc.io/doc/org.apache.camel/camel-aws2-transcribe/latest/org/apache/camel/component/aws2/transcribe/Transcribe2Constants.html#TRANSCRIPTION_JOB_NAME) | The name of the transcription job. |  | String |
-| **CamelAwsTranscribeLanguageCode** (producer) Constant: [`LANGUAGE_CODE`](https://javadoc.io/doc/org.apache.camel/camel-aws2-transcribe/latest/org/apache/camel/component/aws2/transcribe/Transcribe2Constants.html#LANGUAGE_CODE) | The language code for the transcription job. |  | String |
-| **CamelAwsTranscribeMediaFormat** (producer) Constant: [`MEDIA_FORMAT`](https://javadoc.io/doc/org.apache.camel/camel-aws2-transcribe/latest/org/apache/camel/component/aws2/transcribe/Transcribe2Constants.html#MEDIA_FORMAT) | The format of the input media file. |  | String |
-| **CamelAwsTranscribeMediaUri** (producer) Constant: [`MEDIA_URI`](https://javadoc.io/doc/org.apache.camel/camel-aws2-transcribe/latest/org/apache/camel/component/aws2/transcribe/Transcribe2Constants.html#MEDIA_URI) | The URI of the media file to transcribe. |  | String |
-| **CamelAwsTranscribeJobNameContains** (producer) Constant: [`JOB_NAME_CONTAINS`](https://javadoc.io/doc/org.apache.camel/camel-aws2-transcribe/latest/org/apache/camel/component/aws2/transcribe/Transcribe2Constants.html#JOB_NAME_CONTAINS) | Filter transcription jobs by name containing this string. |  | String |
-| **CamelAwsTranscribeStatus** (producer) Constant: [`STATUS`](https://javadoc.io/doc/org.apache.camel/camel-aws2-transcribe/latest/org/apache/camel/component/aws2/transcribe/Transcribe2Constants.html#STATUS) | The status of the transcription job. |  | String |
-| **CamelAwsTranscribeVocabularyName** (producer) Constant: [`VOCABULARY_NAME`](https://javadoc.io/doc/org.apache.camel/camel-aws2-transcribe/latest/org/apache/camel/component/aws2/transcribe/Transcribe2Constants.html#VOCABULARY_NAME) | The name of the custom vocabulary to use. |  | String |
-| **CamelAwsTranscribeVocabularyFilterName** (producer) Constant: [`VOCABULARY_FILTER_NAME`](https://javadoc.io/doc/org.apache.camel/camel-aws2-transcribe/latest/org/apache/camel/component/aws2/transcribe/Transcribe2Constants.html#VOCABULARY_FILTER_NAME) | The name of the vocabulary filter to use. |  | String |
-| **CamelAwsTranscribeVocabularyPhrases** (producer) Constant: [`VOCABULARY_PHRASES`](https://javadoc.io/doc/org.apache.camel/camel-aws2-transcribe/latest/org/apache/camel/component/aws2/transcribe/Transcribe2Constants.html#VOCABULARY_PHRASES) | List of phrases for custom vocabulary. |  | List |
-| **CamelAwsTranscribeLanguageModelName** (producer) Constant: [`LANGUAGE_MODEL_NAME`](https://javadoc.io/doc/org.apache.camel/camel-aws2-transcribe/latest/org/apache/camel/component/aws2/transcribe/Transcribe2Constants.html#LANGUAGE_MODEL_NAME) | The name of the custom language model to use. |  | String |
-| **CamelAwsTranscribeMedicalTranscriptionJobName** (producer) Constant: [`MEDICAL_TRANSCRIPTION_JOB_NAME`](https://javadoc.io/doc/org.apache.camel/camel-aws2-transcribe/latest/org/apache/camel/component/aws2/transcribe/Transcribe2Constants.html#MEDICAL_TRANSCRIPTION_JOB_NAME) | The name of the medical transcription job. |  | String |
-| **CamelAwsTranscribeResourceArn** (producer) Constant: [`RESOURCE_ARN`](https://javadoc.io/doc/org.apache.camel/camel-aws2-transcribe/latest/org/apache/camel/component/aws2/transcribe/Transcribe2Constants.html#RESOURCE_ARN) | The Amazon Resource Name (ARN) of the resource. |  | String |
-| **CamelAwsTranscribeTags** (producer) Constant: [`TAGS`](https://javadoc.io/doc/org.apache.camel/camel-aws2-transcribe/latest/org/apache/camel/component/aws2/transcribe/Transcribe2Constants.html#TAGS) | A map of tags to assign to the resource. |  | Map |
-| **CamelAwsTranscribeTagKeys** (producer) Constant: [`TAG_KEYS`](https://javadoc.io/doc/org.apache.camel/camel-aws2-transcribe/latest/org/apache/camel/component/aws2/transcribe/Transcribe2Constants.html#TAG_KEYS) | A list of tag keys to remove from the resource. |  | List |
-| **CamelAwsTranscribeMaxResults** (producer) Constant: [`MAX_RESULTS`](https://javadoc.io/doc/org.apache.camel/camel-aws2-transcribe/latest/org/apache/camel/component/aws2/transcribe/Transcribe2Constants.html#MAX_RESULTS) | The maximum number of results to return in a list operation. |  | Integer |
-| **CamelAwsTranscribeNextToken** (producer) Constant: [`NEXT_TOKEN`](https://javadoc.io/doc/org.apache.camel/camel-aws2-transcribe/latest/org/apache/camel/component/aws2/transcribe/Transcribe2Constants.html#NEXT_TOKEN) | The token to retrieve the next page of a list operation. |  | String |
-| **CamelAwsTranscribeVocabularyFileUri** (producer) Constant: [`VOCABULARY_FILE_URI`](https://javadoc.io/doc/org.apache.camel/camel-aws2-transcribe/latest/org/apache/camel/component/aws2/transcribe/Transcribe2Constants.html#VOCABULARY_FILE_URI) | The S3 location of the vocabulary or vocabulary filter file. |  | String |
-| **CamelAwsTranscribeBaseModelName** (producer) Constant: [`BASE_MODEL_NAME`](https://javadoc.io/doc/org.apache.camel/camel-aws2-transcribe/latest/org/apache/camel/component/aws2/transcribe/Transcribe2Constants.html#BASE_MODEL_NAME) | The base model used when creating a custom language model. |  | String |
-| **CamelAwsTranscribeInputDataS3Uri** (producer) Constant: [`INPUT_DATA_S3_URI`](https://javadoc.io/doc/org.apache.camel/camel-aws2-transcribe/latest/org/apache/camel/component/aws2/transcribe/Transcribe2Constants.html#INPUT_DATA_S3_URI) | The S3 location of the training data for a custom language model. |  | String |
-| **CamelAwsTranscribeDataAccessRoleArn** (producer) Constant: [`DATA_ACCESS_ROLE_ARN`](https://javadoc.io/doc/org.apache.camel/camel-aws2-transcribe/latest/org/apache/camel/component/aws2/transcribe/Transcribe2Constants.html#DATA_ACCESS_ROLE_ARN) | The ARN of the IAM role granting access to the training data or vocabulary file. |  | String |
-| **CamelAwsTranscribeOutputBucketName** (producer) Constant: [`OUTPUT_BUCKET_NAME`](https://javadoc.io/doc/org.apache.camel/camel-aws2-transcribe/latest/org/apache/camel/component/aws2/transcribe/Transcribe2Constants.html#OUTPUT_BUCKET_NAME) | The S3 bucket where the transcription output is stored. |  | String |
-| **CamelAwsTranscribeSpecialty** (producer) Constant: [`SPECIALTY`](https://javadoc.io/doc/org.apache.camel/camel-aws2-transcribe/latest/org/apache/camel/component/aws2/transcribe/Transcribe2Constants.html#SPECIALTY) | The medical specialty of a medical transcription job. |  | String |
-| **CamelAwsTranscribeType** (producer) Constant: [`TYPE`](https://javadoc.io/doc/org.apache.camel/camel-aws2-transcribe/latest/org/apache/camel/component/aws2/transcribe/Transcribe2Constants.html#TYPE) | The audio type of a medical transcription job. |  | String |
+| **CamelAwsTranscribeTranscriptionJobName** (producer) Constant: [`TRANSCRIPTION_JOB_NAME`](https://javadoc.io/doc/org.apache.camel/camel-aws2-transcribe/latest/org/apache/camel/component/aws2/transcribe/Transcribe2Constants.html#TRANSCRIPTION_JOB_NAME) | The name of the transcription job, for startTranscriptionJob, getTranscriptionJob and deleteTranscriptionJob. It must be unique in the AWS account. |  | String |
+| **CamelAwsTranscribeLanguageCode** (producer) Constant: [`LANGUAGE_CODE`](https://javadoc.io/doc/org.apache.camel/camel-aws2-transcribe/latest/org/apache/camel/component/aws2/transcribe/Transcribe2Constants.html#LANGUAGE_CODE) | The language code of the audio, such as en-US, for startTranscriptionJob, startMedicalTranscriptionJob, createVocabulary, updateVocabulary, createMedicalVocabulary, updateMedicalVocabulary, createVocabularyFilter and createLanguageModel. Medical transcription supports only en-US. |  | String |
+| **CamelAwsTranscribeMediaFormat** (producer) Constant: [`MEDIA_FORMAT`](https://javadoc.io/doc/org.apache.camel/camel-aws2-transcribe/latest/org/apache/camel/component/aws2/transcribe/Transcribe2Constants.html#MEDIA_FORMAT) | The format of the media file, such as mp3, wav or flac, for startTranscriptionJob and startMedicalTranscriptionJob. If not set, Amazon Transcribe detects the format. |  | String |
+| **CamelAwsTranscribeMediaUri** (producer) Constant: [`MEDIA_URI`](https://javadoc.io/doc/org.apache.camel/camel-aws2-transcribe/latest/org/apache/camel/component/aws2/transcribe/Transcribe2Constants.html#MEDIA_URI) | The S3 location of the media file to transcribe, such as s3://my-bucket/audio.mp3, for startTranscriptionJob and startMedicalTranscriptionJob. Amazon Transcribe reads the file from S3, so the message body is not used. |  | String |
+| **CamelAwsTranscribeJobNameContains** (producer) Constant: [`JOB_NAME_CONTAINS`](https://javadoc.io/doc/org.apache.camel/camel-aws2-transcribe/latest/org/apache/camel/component/aws2/transcribe/Transcribe2Constants.html#JOB_NAME_CONTAINS) | A text that the names must contain, without regard to case, to filter the jobs of listTranscriptionJobs and listMedicalTranscriptionJobs, and the items of listVocabularyFilters, listLanguageModels and listMedicalVocabularies. listVocabularies does not read it. |  | String |
+| **CamelAwsTranscribeStatus** (producer) Constant: [`STATUS`](https://javadoc.io/doc/org.apache.camel/camel-aws2-transcribe/latest/org/apache/camel/component/aws2/transcribe/Transcribe2Constants.html#STATUS) | The status to filter the list by: a job status such as QUEUED, IN\_PROGRESS, FAILED or COMPLETED for listTranscriptionJobs and listMedicalTranscriptionJobs, a vocabulary state such as PENDING, READY or FAILED for listVocabularies and listMedicalVocabularies, or a model status such as IN\_PROGRESS, FAILED or COMPLETED for listLanguageModels. If not set, every status is listed. |  | String |
+| **CamelAwsTranscribeVocabularyName** (producer) Constant: [`VOCABULARY_NAME`](https://javadoc.io/doc/org.apache.camel/camel-aws2-transcribe/latest/org/apache/camel/component/aws2/transcribe/Transcribe2Constants.html#VOCABULARY_NAME) | The name of the custom vocabulary, for createVocabulary, getVocabulary, updateVocabulary and deleteVocabulary, or of the custom medical vocabulary, for createMedicalVocabulary, getMedicalVocabulary, updateMedicalVocabulary and deleteMedicalVocabulary. The transcription jobs do not read it. |  | String |
+| **CamelAwsTranscribeVocabularyFilterName** (producer) Constant: [`VOCABULARY_FILTER_NAME`](https://javadoc.io/doc/org.apache.camel/camel-aws2-transcribe/latest/org/apache/camel/component/aws2/transcribe/Transcribe2Constants.html#VOCABULARY_FILTER_NAME) | The name of the custom vocabulary filter, for createVocabularyFilter, getVocabularyFilter, updateVocabularyFilter and deleteVocabularyFilter. The transcription jobs do not read it. |  | String |
+| **CamelAwsTranscribeVocabularyPhrases** (producer) Constant: [`VOCABULARY_PHRASES`](https://javadoc.io/doc/org.apache.camel/camel-aws2-transcribe/latest/org/apache/camel/component/aws2/transcribe/Transcribe2Constants.html#VOCABULARY_PHRASES) | The phrases of the custom vocabulary, for createVocabulary and updateVocabulary, or the words of the vocabulary filter, for createVocabularyFilter and updateVocabularyFilter, as a List of String, or as a String for a single phrase. Use it or the CamelAwsTranscribeVocabularyFileUri header, not both. |  | List |
+| **CamelAwsTranscribeLanguageModelName** (producer) Constant: [`LANGUAGE_MODEL_NAME`](https://javadoc.io/doc/org.apache.camel/camel-aws2-transcribe/latest/org/apache/camel/component/aws2/transcribe/Transcribe2Constants.html#LANGUAGE_MODEL_NAME) | The name of the custom language model, for createLanguageModel, describeLanguageModel and deleteLanguageModel. The transcription jobs do not read it. |  | String |
+| **CamelAwsTranscribeMedicalTranscriptionJobName** (producer) Constant: [`MEDICAL_TRANSCRIPTION_JOB_NAME`](https://javadoc.io/doc/org.apache.camel/camel-aws2-transcribe/latest/org/apache/camel/component/aws2/transcribe/Transcribe2Constants.html#MEDICAL_TRANSCRIPTION_JOB_NAME) | The name of the medical transcription job, for startMedicalTranscriptionJob, getMedicalTranscriptionJob and deleteMedicalTranscriptionJob. It must be unique in the AWS account. |  | String |
+| **CamelAwsTranscribeResourceArn** (producer) Constant: [`RESOURCE_ARN`](https://javadoc.io/doc/org.apache.camel/camel-aws2-transcribe/latest/org/apache/camel/component/aws2/transcribe/Transcribe2Constants.html#RESOURCE_ARN) | The Amazon Resource Name (ARN) of the resource, such as a transcription job, a vocabulary or a language model, for tagResource, untagResource and listTagsForResource. |  | String |
+| **CamelAwsTranscribeTags** (producer) Constant: [`TAGS`](https://javadoc.io/doc/org.apache.camel/camel-aws2-transcribe/latest/org/apache/camel/component/aws2/transcribe/Transcribe2Constants.html#TAGS) | The tags that tagResource adds to the resource, as a Map of tag key to tag value. |  | Map |
+| **CamelAwsTranscribeTagKeys** (producer) Constant: [`TAG_KEYS`](https://javadoc.io/doc/org.apache.camel/camel-aws2-transcribe/latest/org/apache/camel/component/aws2/transcribe/Transcribe2Constants.html#TAG_KEYS) | The keys of the tags that untagResource removes from the resource, as a List of String. |  | List |
+| **CamelAwsTranscribeMaxResults** (producer) Constant: [`MAX_RESULTS`](https://javadoc.io/doc/org.apache.camel/camel-aws2-transcribe/latest/org/apache/camel/component/aws2/transcribe/Transcribe2Constants.html#MAX_RESULTS) | The maximum number of items in one page of the result, for listVocabularyFilters, listLanguageModels, listMedicalVocabularies and listMedicalTranscriptionJobs. If not set, Amazon Transcribe returns at most 5. listTranscriptionJobs and listVocabularies do not read it. |  | Integer |
+| **CamelAwsTranscribeNextToken** (producer) Constant: [`NEXT_TOKEN`](https://javadoc.io/doc/org.apache.camel/camel-aws2-transcribe/latest/org/apache/camel/component/aws2/transcribe/Transcribe2Constants.html#NEXT_TOKEN) | The NextToken of the previous response of the same list operation, to get the next page, for listVocabularyFilters, listLanguageModels, listMedicalVocabularies and listMedicalTranscriptionJobs. listTranscriptionJobs and listVocabularies do not read it. |  | String |
+| **CamelAwsTranscribeVocabularyFileUri** (producer) Constant: [`VOCABULARY_FILE_URI`](https://javadoc.io/doc/org.apache.camel/camel-aws2-transcribe/latest/org/apache/camel/component/aws2/transcribe/Transcribe2Constants.html#VOCABULARY_FILE_URI) | The S3 location of the text file with the terms of the vocabulary, for createVocabulary, updateVocabulary, createMedicalVocabulary and updateMedicalVocabulary, or with the words of the filter, for createVocabularyFilter and updateVocabularyFilter. |  | String |
+| **CamelAwsTranscribeBaseModelName** (producer) Constant: [`BASE_MODEL_NAME`](https://javadoc.io/doc/org.apache.camel/camel-aws2-transcribe/latest/org/apache/camel/component/aws2/transcribe/Transcribe2Constants.html#BASE_MODEL_NAME) | The base model of the custom language model, for createLanguageModel: NarrowBand for audio with a sample rate below 16,000 Hz, or WideBand for 16,000 Hz and above. |  | String |
+| **CamelAwsTranscribeInputDataS3Uri** (producer) Constant: [`INPUT_DATA_S3_URI`](https://javadoc.io/doc/org.apache.camel/camel-aws2-transcribe/latest/org/apache/camel/component/aws2/transcribe/Transcribe2Constants.html#INPUT_DATA_S3_URI) | The S3 location of the training data of the custom language model, for createLanguageModel. It is used together with the CamelAwsTranscribeDataAccessRoleArn header. |  | String |
+| **CamelAwsTranscribeDataAccessRoleArn** (producer) Constant: [`DATA_ACCESS_ROLE_ARN`](https://javadoc.io/doc/org.apache.camel/camel-aws2-transcribe/latest/org/apache/camel/component/aws2/transcribe/Transcribe2Constants.html#DATA_ACCESS_ROLE_ARN) | The ARN of the IAM role that Amazon Transcribe uses to read the training data, for createLanguageModel, or the file of the vocabulary filter, for createVocabularyFilter and updateVocabularyFilter. |  | String |
+| **CamelAwsTranscribeOutputBucketName** (producer) Constant: [`OUTPUT_BUCKET_NAME`](https://javadoc.io/doc/org.apache.camel/camel-aws2-transcribe/latest/org/apache/camel/component/aws2/transcribe/Transcribe2Constants.html#OUTPUT_BUCKET_NAME) | The S3 bucket that startMedicalTranscriptionJob writes the transcript to. startTranscriptionJob does not read it: Amazon Transcribe then keeps the transcript in a bucket of its own, at the URI that getTranscriptionJob gives. |  | String |
+| **CamelAwsTranscribeSpecialty** (producer) Constant: [`SPECIALTY`](https://javadoc.io/doc/org.apache.camel/camel-aws2-transcribe/latest/org/apache/camel/component/aws2/transcribe/Transcribe2Constants.html#SPECIALTY) | The medical specialty of the audio, for startMedicalTranscriptionJob, such as PRIMARYCARE. |  | String |
+| **CamelAwsTranscribeType** (producer) Constant: [`TYPE`](https://javadoc.io/doc/org.apache.camel/camel-aws2-transcribe/latest/org/apache/camel/component/aws2/transcribe/Transcribe2Constants.html#TYPE) | The type of the audio, for startMedicalTranscriptionJob: CONVERSATION for a conversation between people, or DICTATION for a single speaker. |  | String |
 
 ## Message Body
 

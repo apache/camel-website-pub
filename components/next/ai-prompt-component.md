@@ -74,12 +74,12 @@ The AI Prompt component supports the following options which are listed below.
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **arguments** (consumer) | Prompt arguments. Configure each argument with argument.NAME.description=TEXT and/or argument.NAME.required=true or false. An argument is declared by either option. This is a multi-value option with prefix: argument. |  | Map |
+| **arguments** (consumer) | The arguments of the prompt, set as argument.NAME.description=TEXT and argument.NAME.required=true or false, where either option declares the argument NAME and an argument is optional by default. The route receives each argument as a String header named NAME; undeclared arguments of a request are ignored, and a request without a required argument is rejected before the route runs. A NAME that starts with camel or org.apache.camel. in any case is not allowed. This is a multi-value option with prefix: argument. |  | Map |
 | **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **configuration** (consumer) | The component configuration. |  | AiPromptConfiguration |
-| **description** (consumer) | Human-readable description of what this prompt provides. When omitted, defaults to the prompt name. |  | String |
-| **tags** (consumer) | Comma-separated list of tags used to group prompts. MCP servers select which prompts to expose using these tags. When omitted, the prompt goes into a default pool that is not exposed to remote clients. |  | String |
-| **title** (consumer) | Optional display title for MCP prompt listings. |  | String |
+| **configuration** (consumer) | The configuration that every endpoint starts from. The endpoint copies it, and the options of the endpoint URI replace its values. |  | AiPromptConfiguration |
+| **description** (consumer) | The description of what the prompt provides, which MCP clients see in prompts/list and receive in the prompts/get result. If not set or blank, the prompt name is used. |  | String |
+| **tags** (consumer) | A comma-separated list of tags to register the prompt under. The MCP server exposes the prompts whose tags match its tag patterns. Without tags, the prompt goes into a default pool that the MCP server never exposes. |  | String |
+| **title** (consumer) | The human-readable title of the prompt, which MCP clients can show in prompts/list instead of the name. If not set, the prompt has no title. |  | String |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
 
 ## Endpoint Options
@@ -95,17 +95,17 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **promptName** (consumer) | **Required** The prompt name advertised to MCP clients. |  | String |
+| **promptName** (consumer) | **Required** The name of the prompt, which MCP clients see in prompts/list and pass to prompts/get. It must not contain a slash. A route whose prompt name is already registered under one of its tags, or in the pool of prompts without tags, fails to start. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **arguments** (consumer) | Prompt arguments. Configure each argument with argument.NAME.description=TEXT and/or argument.NAME.required=true or false. An argument is declared by either option. This is a multi-value option with prefix: argument. |  | Map |
-| **description** (consumer) | Human-readable description of what this prompt provides. When omitted, defaults to the prompt name. |  | String |
-| **tags** (consumer) | Comma-separated list of tags used to group prompts. MCP servers select which prompts to expose using these tags. When omitted, the prompt goes into a default pool that is not exposed to remote clients. |  | String |
-| **title** (consumer) | Optional display title for MCP prompt listings. |  | String |
+| **arguments** (consumer) | The arguments of the prompt, set as argument.NAME.description=TEXT and argument.NAME.required=true or false, where either option declares the argument NAME and an argument is optional by default. The route receives each argument as a String header named NAME; undeclared arguments of a request are ignored, and a request without a required argument is rejected before the route runs. A NAME that starts with camel or org.apache.camel. in any case is not allowed. This is a multi-value option with prefix: argument. |  | Map |
+| **description** (consumer) | The description of what the prompt provides, which MCP clients see in prompts/list and receive in the prompts/get result. If not set or blank, the prompt name is used. |  | String |
+| **tags** (consumer) | A comma-separated list of tags to register the prompt under. The MCP server exposes the prompts whose tags match its tag patterns. Without tags, the prompt goes into a default pool that the MCP server never exposes. |  | String |
+| **title** (consumer) | The human-readable title of the prompt, which MCP clients can show in prompts/list instead of the name. If not set, the prompt has no title. |  | String |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
 | **exchangePattern** (consumer (advanced)) | 
@@ -149,6 +149,8 @@ from("ai-prompt:summarize_account"
     + "&argument.accountId.required=true")
     .setBody(simple("Summarize account ${header.accountId}, including its status and recent activity."));
 ```
+
+Arguments configured on the component apply to every prompt. The `argument.*` options of an endpoint are added to them: the prompt declares the arguments of the component first, then its own, and an option set on the endpoint replaces the same option of the component (for example `argument.locale.required=true` makes a `locale` argument of the component required for this prompt only).
 
 A String route body becomes one MCP `user` message. A List route body becomes several messages, allowing a multi-turn prompt. List elements may be Strings (converted to `user` messages) or Maps containing `role` (`user` or `assistant`) and `content`. Content may be a String or an MCP content block, such as an image or embedded resource content object.
 

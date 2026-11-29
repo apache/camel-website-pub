@@ -1,6 +1,6 @@
 # Kaoto v2.11 release
 
-Published 2026-06-18 by , Tomo Igarashi, Paloma Vinaches Melguizo, Dominik Jelínek, Matej Melko in Tooling, Releases
+Published 2026-06-18 by lordrip, Tomo Igarashi, Paloma Vinaches Melguizo, Dominik Jelínek, Matej Melko in Tooling, Releases
 
 Kaoto 2.11 has been released
 

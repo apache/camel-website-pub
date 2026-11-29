@@ -82,9 +82,9 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **name** (producer) | **Required** Name of data format. |  | String |
+| **name** (producer) | **Required** The name of the data format, for example jaxb, csv or jackson. The endpoint gets its own instance of the data format, configured first from the global camel.dataformat properties of this data format and then from the other URI parameters of the endpoint. If no data format of this name can be created, the DataFormat bean of this name in the registry is used. |  | String |
 | **operation** (producer) | 
-**Required** Operation to use either marshal or unmarshal.
+**Required** Whether the producer marshals the message body into the data format (marshal) or unmarshals the message body from the data format (unmarshal), as the marshal and unmarshal EIPs do.
 
 Enum values:
 

@@ -24,9 +24,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-ldif:ldapServerBean\[?options\]
+ldif:ldapConnectionName\[?options\]
 
-The _ldapServerBean_ portion of the URI refers to a [LdapConnection](https://directory.apache.org/api/gen-docs/latest/apidocs/org/apache/directory/ldap/client/api/LdapConnection.md). This should be constructed from a factory at the point of use to avoid connection timeouts. The LDIF component only supports producer endpoints, which means that an `ldif` URI cannot appear in the `from` at the start of a route.
+The _ldapConnectionName_ portion of the URI is the name of a [LdapConnection](https://directory.apache.org/api/gen-docs/latest/apidocs/org/apache/directory/ldap/client/api/LdapConnection.md) bean in the registry. This should be constructed from a factory at the point of use to avoid connection timeouts. The LDIF component only supports producer endpoints, which means that an `ldif` URI cannot appear in the `from` at the start of a route.
 
 For SSL configuration, refer to the `camel-ldap` component where there is an example of setting up a custom SocketFactory instance.
 
@@ -98,7 +98,7 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **ldapConnectionName** (producer) | **Required** The name of the LdapConnection bean to pull from the registry. Note that this must be of scope prototype to avoid it being shared among threads or using a connection that has timed out. The connection is closed after each message, and bound again with its configured name and credentials when it is used for the next message. |  | String |
+| **ldapConnectionName** (producer) | **Required** The name of the org.apache.directory.ldap.client.api.LdapConnection bean in the registry. The producer looks it up for each message, binds it with its configured name and credentials when it is not authenticated, and closes it after the message. Use a bean of scope prototype, so that concurrent messages do not share a connection. |  | String |
 
 ### Query Parameters
 
@@ -106,7 +106,7 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **allowUrlBody** (security) | Whether to allow a message body that is not LDIF content to be dereferenced as a URL and fetched. When disabled (default), a body that does not start with version: 1 is rejected with an IllegalArgumentException instead of being fetched as a URL, which avoids a content-sniffed URL fetch (SSRF) from untrusted body content. | false | boolean |
+| **allowUrlBody** (security) | Whether the producer reads a message body that does not start with version: 1 as the URL of an LDIF file, and applies the LDIF content that it fetches from that URL. If false, such a body fails with an IllegalArgumentException. Enable it only for a trusted body, as the producer fetches any URL that the body names (SSRF). | false | boolean |
 
 ## Message Body
 
@@ -128,11 +128,11 @@ The body can be a URL to an LDIF file or an inline LDIF file. To signify the dif
 
 version: 1
 
-If not, the component reads the body as a URL, but only when the `allowUrlBody` option is enabled. By default, such a body is rejected.
+If not, the component reads the body as a URL, but only when the `allowUrlBody` option is enabled. By default, such a body is rejected. With `allowUrlBody` enabled, a body that is not a valid absolute URL fails with an `InvalidPayloadException`.
 
 ### Result
 
-The result is returned in the Out body as a `ArrayList<java.lang.String>` object. This contains a status for each LDIF entry: either `success`, or for a failed change the LDAP result code, the DN of the entry and the message from the server, such as:
+The producer sets the result as the message body, a `List<String>`. This contains a status for each LDIF entry: either `success`, or for a failed change the LDAP result code, the DN of the entry and the message from the server, such as:
 
 entryAlreadyExists (68) on uid=test1,ou=test,dc=example,dc=org
 noSuchObject (32) on uid=test2,ou=test,dc=example,dc=org: no such entry

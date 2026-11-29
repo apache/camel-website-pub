@@ -94,17 +94,17 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **localPath** (common) | **Required** Local repository path. |  | String |
+| **localPath** (common) | **Required** The path of the working tree of the local repository, the directory that holds the .git directory. The clone operation creates the repository there and fails if the directory exists, and init creates it there. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **branchName** (common) | The branch name to work on. |  | String |
+| **branchName** (common) | The name of the branch. The commit consumer receives the commits reachable from it, or the commits of all refs when it is not set or not found. For the producer it is the branch to create or delete, to check out (clone and checkout, which creates it when it does not exist) or to merge into targetBranchName (merge), and add, remove, commit, commitAll, status, log, push, pull, cherryPick and clean check out this existing branch first. |  | String |
 | **sendEmptyMessageWhenIdle** (consumer) | If the polling consumer did not poll any files, you can enable this option to send an empty message (no body) instead. | false | boolean |
 | **type** (consumer) | 
-The consumer type.
+What the consumer receives: commit for each commit, tag for each tag, or branch for each local and remote-tracking branch. Required for the consumer. It receives all the existing items on its first poll and keeps the consumed ones in memory only, so after a restart it receives all of them again.
 
 Enum values:
 
@@ -139,11 +139,11 @@ Enum values:
 
  |  | ExchangePattern |
 | **pollStrategy** (consumer (advanced)) | A pluggable org.apache.camel.PollingConsumerPollingStrategy allowing you to provide your custom implementation to control error handling usually occurred during the poll operation before an Exchange have been created and being routed in Camel. |  | PollingConsumerPollStrategy |
-| **allowEmpty** (producer) | The flag to manage empty git commits. | true | boolean |
-| **depth** (producer) | Clone depth for shallow clones. Must be a positive integer. A value of 1 fetches only the latest commit. When set to 0 or not specified, a full clone is performed. |  | int |
+| **allowEmpty** (producer) | Whether commit and commitAll create a commit when there is nothing to commit. If false, they fail with the EmptyCommitException of JGit instead, as git commit does without --allow-empty. The CamelGitAllowEmpty header replaces this option. | true | boolean |
+| **depth** (producer) | The depth of a shallow clone in the clone operation, as the number of commits of history to fetch. For example, 1 fetches only the latest commit. The default 0 makes a full clone, and a negative value fails the clone. |  | int |
 | **operation** (producer) | 
 
-The operation to do on the repository.
+The operation that the producer performs. If not set, the producer takes it from the CamelGitOperation header.
 
 Enum values:
 
@@ -201,12 +201,12 @@ Enum values:
 
 
  |  | String |
-| **remoteName** (producer) | The remote repository name to use in particular operation like pull. |  | String |
-| **remotePath** (producer) | The remote repository path. |  | String |
-| **tagName** (producer) | The tag name to work on. |  | String |
-| **targetBranchName** (producer) | Name of target branch in merge operation. If not supplied will try to use init.defaultBranch git configs. If not configured will use default value. | master | String |
+| **remoteName** (producer) | The name of the remote, such as origin, that pull, push and pushTag use and that remoteAdd adds. Required by these operations. |  | String |
+| **remotePath** (producer) | The URL of the remote repository, such as [https://github.com/apache/camel.git](https://github.com/apache/camel.git). The clone operation clones it, and remoteAdd adds it as the remote named remoteName. |  | String |
+| **tagName** (producer) | The name of the tag for createTag, which creates an annotated tag of HEAD, and for deleteTag and pushTag. For checkout, the tag that the new branchName branch starts from. |  | String |
+| **targetBranchName** (producer) | The branch that the merge operation checks out and merges branchName into. If not set, merge uses init.defaultBranch of the user git config, or master when that is not set either. | master | String |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **gitConfigFile** (advanced) | A String with path to a .gitconfig file. |  | String |
+| **gitConfigFile** (advanced) | The git config file to read in place of the user git config (/.gitconfig), as a URI with the classpath:, file:, http: or https: scheme. When it is set, the system git config is not read. |  | String |
 | **backoffErrorThreshold** (scheduler) | The number of subsequent error polls (failed due some error) that should happen before the backoffMultipler should kick-in. |  | int |
 | **backoffIdleThreshold** (scheduler) | The number of subsequent idle polls that should happen before the backoffMultipler should kick-in. |  | int |
 | **backoffMultiplier** (scheduler) | To let the scheduled polling consumer backoff if there has been a number of subsequent idles/errors in a row. The multiplier is then the number of polls that will be skipped before the next actual attempt is happening again. When this option is in use then backoffIdleThreshold and/or backoffErrorThreshold must also be configured. |  | int |
@@ -270,8 +270,8 @@ Enum values:
 
  | MILLISECONDS | TimeUnit |
 | **useFixedDelay** (scheduler) | Controls if fixed delay or fixed rate is used. See ScheduledExecutorService in JDK for details. | true | boolean |
-| **password** (security) | Remote repository password. |  | String |
-| **username** (security) | Remote repository username. |  | String |
+| **password** (security) | The password, or an access token, to authenticate with the remote repository in clone, pull, push and pushTag. Used only when username is set too. |  | String |
+| **username** (security) | The user name to authenticate with the remote repository in clone, pull, push and pushTag. Used only when password is set too. |  | String |
 
 ## Message Headers
 
@@ -280,19 +280,19 @@ The Git component supports the following message header(s), which is/are listed 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelGitOperation** (producer) Constant: [`GIT_OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-git/latest/org/apache/camel/component/git/GitConstants.html#GIT_OPERATION) | The operation to do on a repository, if not specified as endpoint option. |  | String |
-| **CamelGitFilename** (producer) Constant: [`GIT_FILE_NAME`](https://javadoc.io/doc/org.apache.camel/camel-git/latest/org/apache/camel/component/git/GitConstants.html#GIT_FILE_NAME) | The file name in an add operation. |  | String |
-| **CamelGitCommitMessage** (producer) Constant: [`GIT_COMMIT_MESSAGE`](https://javadoc.io/doc/org.apache.camel/camel-git/latest/org/apache/camel/component/git/GitConstants.html#GIT_COMMIT_MESSAGE) | The commit message related in a commit operation. |  | String |
-| **CamelGitCommitUsername** (producer) Constant: [`GIT_COMMIT_USERNAME`](https://javadoc.io/doc/org.apache.camel/camel-git/latest/org/apache/camel/component/git/GitConstants.html#GIT_COMMIT_USERNAME) | The commit username in a commit operation. |  | String |
-| **CamelGitCommitEmail** (producer) Constant: [`GIT_COMMIT_EMAIL`](https://javadoc.io/doc/org.apache.camel/camel-git/latest/org/apache/camel/component/git/GitConstants.html#GIT_COMMIT_EMAIL) | The commit email in a commit operation. |  | String |
+| **CamelGitOperation** (producer) Constant: [`GIT_OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-git/latest/org/apache/camel/component/git/GitConstants.html#GIT_OPERATION) | The operation that the producer performs, used only when the operation option is not set. |  | String |
+| **CamelGitFilename** (producer) Constant: [`GIT_FILE_NAME`](https://javadoc.io/doc/org.apache.camel/camel-git/latest/org/apache/camel/component/git/GitConstants.html#GIT_FILE_NAME) | The path of the file to stage (add) or to remove from the index and the working tree (remove), relative to the root of the working tree with / as separator. A directory stands for all the files below it, and file globs are not supported. Required by add and remove. |  | String |
+| **CamelGitCommitMessage** (producer) Constant: [`GIT_COMMIT_MESSAGE`](https://javadoc.io/doc/org.apache.camel/camel-git/latest/org/apache/camel/component/git/GitConstants.html#GIT_COMMIT_MESSAGE) | The message of the new commit in commit and commitAll. Required by both. |  | String |
+| **CamelGitCommitUsername** (producer) Constant: [`GIT_COMMIT_USERNAME`](https://javadoc.io/doc/org.apache.camel/camel-git/latest/org/apache/camel/component/git/GitConstants.html#GIT_COMMIT_USERNAME) | The name of the author and committer of the new commit in commit and commitAll. Used only together with CamelGitCommitEmail. Without both, JGit takes them from user.name and user.email of the git config. |  | String |
+| **CamelGitCommitEmail** (producer) Constant: [`GIT_COMMIT_EMAIL`](https://javadoc.io/doc/org.apache.camel/camel-git/latest/org/apache/camel/component/git/GitConstants.html#GIT_COMMIT_EMAIL) | The email of the author and committer of the new commit in commit and commitAll. Used only together with CamelGitCommitUsername. |  | String |
 | **CamelGitCommitId** (common) Constant: [`GIT_COMMIT_ID`](https://javadoc.io/doc/org.apache.camel/camel-git/latest/org/apache/camel/component/git/GitConstants.html#GIT_COMMIT_ID) | The commit id (the sha): of the commit consumed by the commit consumer, of the commit to cherry pick in a cherryPick operation, and of the new commit after a commit or commitAll operation. |  | String |
-| **CamelGitAllowEmpty** (producer) Constant: [`GIT_ALLOW_EMPTY`](https://javadoc.io/doc/org.apache.camel/camel-git/latest/org/apache/camel/component/git/GitConstants.html#GIT_ALLOW_EMPTY) | The flag to manage empty git commits. |  | Boolean |
-| **CamelGitAuthorName** (consumer) Constant: [`GIT_COMMIT_AUTHOR_NAME`](https://javadoc.io/doc/org.apache.camel/camel-git/latest/org/apache/camel/component/git/GitConstants.html#GIT_COMMIT_AUTHOR_NAME) | The author name. |  | String |
-| **CamelGitCommiterName** (consumer) Constant: [`GIT_COMMIT_COMMITTER_NAME`](https://javadoc.io/doc/org.apache.camel/camel-git/latest/org/apache/camel/component/git/GitConstants.html#GIT_COMMIT_COMMITTER_NAME) | The committer name. |  | String |
-| **CamelGitCommitTime** (consumer) Constant: [`GIT_COMMIT_TIME`](https://javadoc.io/doc/org.apache.camel/camel-git/latest/org/apache/camel/component/git/GitConstants.html#GIT_COMMIT_TIME) | The commit time. |  | int |
-| **CamelGitBranchName** (consumer) Constant: [`GIT_BRANCH_NAME`](https://javadoc.io/doc/org.apache.camel/camel-git/latest/org/apache/camel/component/git/GitConstants.html#GIT_BRANCH_NAME) | The branch/tag name. |  | String |
-| **CamelGitBranchLeaf** (consumer) Constant: [`GIT_BRANCH_LEAF`](https://javadoc.io/doc/org.apache.camel/camel-git/latest/org/apache/camel/component/git/GitConstants.html#GIT_BRANCH_LEAF) | The leaf. |  | String |
-| **CamelGitBranchObjectId** (consumer) Constant: [`GIT_BRANCH_OBJECT_ID`](https://javadoc.io/doc/org.apache.camel/camel-git/latest/org/apache/camel/component/git/GitConstants.html#GIT_BRANCH_OBJECT_ID) | The object id. |  | String |
+| **CamelGitAllowEmpty** (producer) Constant: [`GIT_ALLOW_EMPTY`](https://javadoc.io/doc/org.apache.camel/camel-git/latest/org/apache/camel/component/git/GitConstants.html#GIT_ALLOW_EMPTY) | Whether commit and commitAll create a commit when there is nothing to commit. Replaces the allowEmpty option. |  | Boolean |
+| **CamelGitAuthorName** (consumer) Constant: [`GIT_COMMIT_AUTHOR_NAME`](https://javadoc.io/doc/org.apache.camel/camel-git/latest/org/apache/camel/component/git/GitConstants.html#GIT_COMMIT_AUTHOR_NAME) | The name of the author of the consumed commit. |  | String |
+| **CamelGitCommiterName** (consumer) Constant: [`GIT_COMMIT_COMMITTER_NAME`](https://javadoc.io/doc/org.apache.camel/camel-git/latest/org/apache/camel/component/git/GitConstants.html#GIT_COMMIT_COMMITTER_NAME) | The name of the committer of the consumed commit. |  | String |
+| **CamelGitCommitTime** (consumer) Constant: [`GIT_COMMIT_TIME`](https://javadoc.io/doc/org.apache.camel/camel-git/latest/org/apache/camel/component/git/GitConstants.html#GIT_COMMIT_TIME) | The commit time of the consumed commit, in seconds since 1970-01-01T00:00:00Z. |  | int |
+| **CamelGitBranchName** (consumer) Constant: [`GIT_BRANCH_NAME`](https://javadoc.io/doc/org.apache.camel/camel-git/latest/org/apache/camel/component/git/GitConstants.html#GIT_BRANCH_NAME) | The full name of the consumed ref, such as refs/heads/main, refs/remotes/origin/main or refs/tags/v1. The branch and tag consumers set it and also put it in the body. |  | String |
+| **CamelGitBranchLeaf** (consumer) Constant: [`GIT_BRANCH_LEAF`](https://javadoc.io/doc/org.apache.camel/camel-git/latest/org/apache/camel/component/git/GitConstants.html#GIT_BRANCH_LEAF) | The full name of the ref that the consumed ref points to in the end, when it is a symbolic ref such as refs/remotes/origin/HEAD. For any other ref it is the same as CamelGitBranchName. |  | String |
+| **CamelGitBranchObjectId** (consumer) Constant: [`GIT_BRANCH_OBJECT_ID`](https://javadoc.io/doc/org.apache.camel/camel-git/latest/org/apache/camel/component/git/GitConstants.html#GIT_BRANCH_OBJECT_ID) | The id of the object that the consumed ref points to: a commit for a branch or a lightweight tag, a tag object for an annotated tag. |  | String |
 
 ## Message Body
 
