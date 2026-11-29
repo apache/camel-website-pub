@@ -1,6 +1,6 @@
 # Apache Camel Kafka Connector 0.1.0 Released
 
-Published 2020-04-28 by Andrea Cosentino, Andrea Tarocchi in Releases
+by Andrea Cosentino, Andrea Tarocchi in Releases
 
 Camel-Kafka-connector release 0.1.0
 

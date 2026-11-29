@@ -1,6 +1,6 @@
 # SBOMs Are Becoming a Requirement — Apache Camel Already Ships and Supports Them
 
-Published 2026-06-22 by Claus Ibsen in Security
+by Claus Ibsen in Security
 
 With the EU Cyber Resilience Act and US Executive Order 14028 making SBOMs a hard requirement, Apache Camel already has you covered: signed CycloneDX SBOMs ship with every release, and the Camel CLI can generate one for your own application in a single command.
 

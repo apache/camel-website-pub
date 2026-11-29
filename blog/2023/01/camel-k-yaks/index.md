@@ -1,6 +1,6 @@
 # Testing Camel K with YAKS
 
-Published 2023-01-31 by Christoph Deppisch in Howtos, Camel K
+by Christoph Deppisch in Howtos, Camel K
 
 How to verify a Camel K integration with YAKS - locally and on cloud infrastructure
 

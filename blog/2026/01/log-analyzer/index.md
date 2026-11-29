@@ -1,6 +1,6 @@
 # Building a Smart Log Analyzer with Apache Camel
 
-Published 2026-01-28 by Federico Mariani, Marco Carletti in AI, Usecases
+by Federico Mariani, Marco Carletti in AI, Usecases
 
 A modern approach to developing distributed integration solutions with Apache Camel's YAML DSL, Camel JBang, visual tooling, and LLM-powered log analysis
 

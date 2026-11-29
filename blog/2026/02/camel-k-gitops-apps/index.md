@@ -1,6 +1,6 @@
 # Camel GitOps on Cloud
 
-Published 2026-02-24 by Pasquale Congiusti in Howtos, Camel K
+by Pasquale Congiusti in Howtos, Camel K
 
 How to enable a GitOps strategy with Camel K
 

@@ -1,6 +1,6 @@
 # RELEASE 4.18.2
 
-Published 2026-04-22 by Gregor Zurowski in Releases
+by Gregor Zurowski in Releases
 
 The Camel community announces the immediate availability of the new Camel 4.18.2 LTS release
 

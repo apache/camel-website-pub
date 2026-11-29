@@ -1,6 +1,6 @@
 # How to configure a Maven proxy in Camel K
 
-Published 2023-06-12 by Pasquale Congiusti in Howtos, Camel K
+by Pasquale Congiusti in Howtos, Camel K
 
 Configure Camel K and leverage a Maven proxy
 

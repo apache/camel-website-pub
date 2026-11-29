@@ -1,6 +1,6 @@
 # Camel 4 Data Types
 
-Published 2023-12-04 by Christoph Deppisch in Howtos
+by Christoph Deppisch in Howtos
 
 Boosting the interoperability of Camel routes and Kamelets with data type transformations
 

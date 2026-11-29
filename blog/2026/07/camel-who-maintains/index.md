@@ -1,6 +1,6 @@
 # Who Maintains Apache Camel: 19 Years, One Team, 100,000 Commits
 
-Published 2026-07-01 by Claus Ibsen in Community
+by Claus Ibsen in Community
 
 Apache Camel has had 1,500+ contributors over 19 years, but who actually maintains it day-to-day? The git history tells a remarkably consistent story: the same core engineering team, through four company transitions, has contributed 80–95% of all commits every single year since 2007.
 

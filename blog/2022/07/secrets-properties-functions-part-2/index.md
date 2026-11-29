@@ -1,6 +1,6 @@
 # Load properties from Vault/Secrets cloud services: an update
 
-Published 2022-07-26 by Andrea Cosentino in Camel
+by Andrea Cosentino in Camel
 
 An update about loading properties from a Cloud vault service
 

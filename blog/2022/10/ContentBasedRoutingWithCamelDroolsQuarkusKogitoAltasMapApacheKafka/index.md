@@ -1,6 +1,6 @@
 # Content Based Routing with Camel, Drools, Quarkus, Kogito, AtlasMap and Apache Kafka!
 
-Published 2022-10-10 by Matteo Mortari in Camel Quarkus, Usecases
+by Matteo Mortari in Camel Quarkus, Usecases
 
 Content Based Routing using Quarkus as a development platform including Apache Camel, Drools DMN Engine, Kogito, AtlasMap and Apache Kafka!
 

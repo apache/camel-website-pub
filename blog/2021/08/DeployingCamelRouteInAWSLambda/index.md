@@ -1,6 +1,6 @@
 # Deploying a Camel Route in AWS Lambda using Quarkus
 
-Published 2021-08-26 by Ravishankar Hassain in Usecases, Camel Quarkus
+by Ravishankar Hassain in Usecases, Camel Quarkus
 
 A new demonstration explaining how to develop a camel route using Quarkus (in both JVM & Native mode) and steps to deploy it in AWS Lamda
 

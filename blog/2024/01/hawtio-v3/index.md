@@ -1,6 +1,6 @@
 # Hawtio v3 release and Camel CLI
 
-Published 2024-01-12 by Tadayoshi Sato in Releases, Tooling
+by Tadayoshi Sato in Releases, Tooling
 
 Hawtio 3.0.0 GA is released. What's new?
 

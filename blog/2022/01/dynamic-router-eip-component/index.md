@@ -1,6 +1,6 @@
 # Camel Dynamic Router EIP Component
 
-Published 2022-01-14 by Steve Storck in Camel
+by Steve Storck in Camel
 
 Apache Camel 3.15.0 introduces a new Dynamic Router EIP Component
 

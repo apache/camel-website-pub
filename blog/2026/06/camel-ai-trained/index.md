@@ -1,6 +1,6 @@
 # Why AI Already Knows Apache Camel
 
-Published 2026-06-19 by Claus Ibsen in AI
+by Claus Ibsen in AI
 
 AI coding assistants are remarkably good at Apache Camel — and it is not an accident. 19 years of stable APIs, 11,700+ Stack Overflow answers, 100,000+ public commits, and a predictable component model give LLMs exactly the kind of training data they learn best from. Most frameworks cannot say this.
 

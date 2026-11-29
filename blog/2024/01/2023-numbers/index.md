@@ -1,6 +1,6 @@
 # Camel 2023 in Numbers
 
-Published 2024-01-01 by Claus Ibsen in Roadmap
+by Claus Ibsen in Roadmap
 
 Quick summary of the Apache Camel project in 2023 by numbers
 

@@ -1,6 +1,6 @@
 # Resolving LangChain4j AI services by name
 
-Published 2025-01-17 by Alexandre Gallice in AI
+by Alexandre Gallice in AI
 
 Explain the new feature to resolve AI services by name directly from Camel Quarkus
 

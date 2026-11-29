@@ -1,6 +1,6 @@
 # Command line utility with Camel Quarkus
 
-Published 2020-07-15 by Peter Palaga in Howtos, Camel Quarkus
+by Peter Palaga in Howtos, Camel Quarkus
 
 How to write a command line utility with Camel Quarkus
 

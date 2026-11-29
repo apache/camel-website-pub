@@ -1,6 +1,6 @@
 # Camel AWS2 Components are here: what are the changes for end users?
 
-Published 2020-03-06 by Andrea Cosentino in Camel
+by Andrea Cosentino in Camel
 
 Camel AWS2 Components are here
 

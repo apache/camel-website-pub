@@ -1,6 +1,6 @@
 # Community Showcase: How to Rewrite 20+ Critical Banking ETL Applications
 
-Published 2026-06-11 by Otavio Rodolfo Piske in Community, Usecases
+by Otavio Rodolfo Piske in Community, Usecases
 
 A practical talk on rebuilding critical banking ETL applications safely by validating the old and new systems side by side.
 

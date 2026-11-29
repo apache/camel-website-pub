@@ -1,6 +1,6 @@
 # How to quickly run 100 Camels with Apache Camel, Quarkus and GraalVM
 
-Published 2020-04-15 by Claus Ibsen in Camel Quarkus
+by Claus Ibsen in Camel Quarkus
 
 10 minute video of how to run Camel with Quarkus in both JVM and native compiled mode.
 

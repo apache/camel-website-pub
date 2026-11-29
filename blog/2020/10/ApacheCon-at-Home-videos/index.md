@@ -1,6 +1,6 @@
 # Recordings from ApacheCon @Home 2020
 
-Published 2020-10-19 by Zoran Regvart in Events
+by Zoran Regvart in Events
 
 If you missed some of the talks on the Camel/Integration or would like to revisit your favorites, video recordings from ApacheCon @Home 2020 are now available on The Apache Software Foundation YouTube channel.
 

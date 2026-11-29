@@ -1,6 +1,6 @@
 # New Camel K Logging Features
 
-Published 2021-05-10 by Otavio Rodolfo Piske in Camel K
+by Otavio Rodolfo Piske in Camel K
 
 New Camel K Logging Features
 

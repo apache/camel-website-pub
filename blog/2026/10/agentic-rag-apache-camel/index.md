@@ -1,6 +1,6 @@
 # Building an Agentic RAG Application with Apache Camel and LangChain4j
 
-Published 2026-10-23 by Akash Surwase in AI, Usecases
+by Akash Surwase in AI, Usecases
 
 Explore how Apache Camel components connect LangChain4j agents, Milvus vector search, and web search to build an Agentic RAG application for historical incident investigation.
 

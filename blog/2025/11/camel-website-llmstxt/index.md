@@ -1,6 +1,6 @@
 # Making Apache Camel Documentation Accessible to LLMs
 
-Published 2025-11-12 by Federico Mariani in Tooling
+by Federico Mariani in Tooling
 
 How we implemented llms.txt to make Apache Camel documentation easily accessible to AI coding agents and LLM training
 

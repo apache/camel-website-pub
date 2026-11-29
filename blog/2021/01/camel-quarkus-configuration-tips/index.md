@@ -1,6 +1,6 @@
 # Camel Quarkus Configuration Tips
 
-Published 2021-01-29 by Alexandre Gallice in Camel Quarkus
+by Alexandre Gallice in Camel Quarkus
 
 Camel Quarkus Configuration Tips
 

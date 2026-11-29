@@ -1,6 +1,6 @@
 # Wanaku 0.3.0: Semantic Routing with Apache Camel
 
-Published 2026-11-20 by Otavio Rodolfo Piske in Releases, AI
+by Otavio Rodolfo Piske in Releases, AI
 
 Wanaku 0.3.0 brings semantic routing with Kamelets and Apache Camel to AI agents through MCP.
 

@@ -1,6 +1,6 @@
 # Camel Quarkus 3.27.0 Released
 
-Published 2025-09-22 by Peter Palaga in Releases
+by Peter Palaga in Releases
 
 Camel Quarkus 3.27.0 Released
 

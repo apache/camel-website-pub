@@ -1,6 +1,6 @@
 # Easier migration with Apache Camel
 
-Published 2024-10-04 by Jiří Ondrušek in Howtos
+by Jiří Ondrušek in Howtos
 
 Introducing Camel Upgrade Recipes - A tool to make Apache Camel version upgrades easier.
 

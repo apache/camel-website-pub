@@ -1,6 +1,6 @@
 # Prototyping E2E scenarios with Apache Camel
 
-Published 2025-07-21 by Federico Mariani in Howtos
+by Federico Mariani in Howtos
 
 Learn how to leverage Apache Camel JBang to prototype E2E scenarios
 

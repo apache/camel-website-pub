@@ -1,6 +1,6 @@
 # Karavan Introduction in 4 minutes
 
-Published 2023-01-09 by Marat Gubaidullin in Tooling
+by Marat Gubaidullin in Tooling
 
 Apache Camel Karavan Introduction video
 

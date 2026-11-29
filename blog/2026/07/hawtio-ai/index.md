@@ -1,6 +1,6 @@
 # Hawtio AI: Utilizing AI in the Operational Phase of Camel Integrations
 
-Published 2026-07-10 by Tadayoshi Sato in AI, Tooling
+by Tadayoshi Sato in AI, Tooling
 
 Hawtio AI is a new plugin that extends Hawtio's management and diagnostics console with AI-powered capabilities, enabling intelligent diagnosis of Camel application MBeans and laying the groundwork for automated operations in the operational phase of Camel integrations.
 

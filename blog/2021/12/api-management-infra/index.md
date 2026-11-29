@@ -1,6 +1,6 @@
 # A high-security API management infrastructure using Apache Camel
 
-Published 2021-12-14 by Yang Xie in Usecases
+by Yang Xie in Usecases
 
 How a high-security API management infrastructure is implemented using Camel and Keycloak
 

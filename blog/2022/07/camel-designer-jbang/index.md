@@ -1,6 +1,6 @@
 # Camel Designer's new mapping system
 
-Published 2022-07-01 by Bruno Meseguer in Tooling
+by Bruno Meseguer in Tooling
 
 Camel Designer's new mapping system
 

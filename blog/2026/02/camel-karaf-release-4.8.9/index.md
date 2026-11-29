@@ -1,6 +1,6 @@
 # Camel Karaf 4.8.9 Released
 
-Published 2026-02-22 by JB Onofré in Releases
+by JB Onofré in Releases
 
 Camel Karaf 4.8.9 Released
 

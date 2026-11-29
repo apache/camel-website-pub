@@ -1,6 +1,6 @@
 # Optimizing Camel-K Integration Build Time
 
-Published 2022-06-28 by Subhasmita Swain, Antonin Stefanutti in Camel K
+by Subhasmita Swain, Antonin Stefanutti in Camel K
 
 Scaling the Camel K operator vertically to improve the integration build time.
 

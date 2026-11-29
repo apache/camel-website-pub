@@ -1,6 +1,6 @@
 # Camel Integration Testing Pitfalls
 
-Published 2026-10-16 by Christoph Deppisch in Howtos, Tooling
+by Christoph Deppisch in Howtos, Tooling
 
 Your integration tests keep failing for non-obvious reasons — or worse, they pass when they shouldn't. The root cause may not be the test itself but Camel routes that got trapped in a common integration testing pitfall. This post covers real-world Camel testing pitfalls and how to fix them.
 

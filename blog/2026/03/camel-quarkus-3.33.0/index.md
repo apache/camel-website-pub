@@ -1,6 +1,6 @@
 # Camel Quarkus 3.33.0 Released
 
-Published 2026-03-25 by James Netherton in Releases
+by James Netherton in Releases
 
 Camel Quarkus 3.33.0 Released
 

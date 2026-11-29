@@ -1,6 +1,6 @@
 # Experimenting extraction from unstructured data with Apache Camel and LangChain4j
 
-Published 2024-07-19 by Alexandre Gallice in AI
+by Alexandre Gallice in AI
 
 Give directions about how to turn unstructured data into structured data with Camel and LangChain4j.
 

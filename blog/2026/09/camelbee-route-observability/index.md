@@ -1,6 +1,6 @@
 # CamelBee: Route Topology and Message Tracing for Deployed Camel Applications
 
-Published 2026-09-21 by Ege Karaosmanoglu in Community, Tooling
+by Ege Karaosmanoglu in Community, Tooling
 
 CamelBee is an open-source library that serves a debugger UI from inside a running Camel application: live route topology, a per-hop latency waterfall, and message tracing with redaction on by default.
 

@@ -1,6 +1,6 @@
 # Routing multicast output after encountering partial failures
 
-Published 2021-05-10 by Hokutor, Reji Mathews in Usecases
+by Hokutor, Reji Mathews in Usecases
 
 Routing multicast output after encountering partial failures
 

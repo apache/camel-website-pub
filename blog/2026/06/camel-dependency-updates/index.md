@@ -1,6 +1,6 @@
 # The Hidden Work: 2,449 Dependency Updates Across 20 Apache Camel Releases
 
-Published 2026-06-18 by Claus Ibsen in Community
+by Claus Ibsen in Community
 
 Apache Camel manages 500+ third-party dependencies. Over 20 minor releases and 38 LTS patch releases, the community made 2,890 dependency version updates — quiet, invisible work that keeps the framework secure and compatible.
 

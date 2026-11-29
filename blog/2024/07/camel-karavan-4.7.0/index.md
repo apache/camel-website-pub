@@ -1,6 +1,6 @@
 # Karavan 4.7.0: Unleashing Flexibility
 
-Published 2024-07-29 by Marat Gubaidullin in Tooling
+by Marat Gubaidullin in Tooling
 
 Karavan 4.7.0: Unleashing Flexibility
 

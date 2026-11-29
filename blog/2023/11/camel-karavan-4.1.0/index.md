@@ -1,6 +1,6 @@
 # Karavan 4.1.0: We need more Kamelets
 
-Published 2023-11-07 by Marat Gubaidullin in Tooling
+by Marat Gubaidullin in Tooling
 
 Karavan 4.1.0: Release notes
 

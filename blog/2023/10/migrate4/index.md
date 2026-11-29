@@ -1,6 +1,6 @@
 # Migrating to Apache Camel 4
 
-Published 2023-10-10 by Claus Ibsen, Nicolas Filotto in Howtos
+by Claus Ibsen, Nicolas Filotto in Howtos
 
 Guidelines for migrating to Apache Camel 4
 

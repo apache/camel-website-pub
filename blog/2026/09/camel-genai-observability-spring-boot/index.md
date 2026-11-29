@@ -1,6 +1,6 @@
 # GenAI Observability with Spring Boot and the Camel Observability Stack
 
-Published 2026-09-01 by Omar Atie in AI, Howtos
+by Omar Atie in AI, Howtos
 
 Take Camel GenAI observability from CLI/TUI prototypes to production — Spring Boot, camel infra run observability, per-model Perses dashboards, and VictoriaTraces.
 

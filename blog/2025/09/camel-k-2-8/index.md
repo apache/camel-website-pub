@@ -1,6 +1,6 @@
 # Camel K 2.8.0
 
-Published 2025-09-22 by Pasquale Congiusti in Releases, Roadmap
+by Pasquale Congiusti in Releases, Roadmap
 
 What's new in Camel K 2.8.0!
 

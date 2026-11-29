@@ -1,6 +1,6 @@
 # Custom Web API Component
 
-Published 2020-01-07 by Federico Valeri in Usecases
+by Federico Valeri in Usecases
 
 Build your own custom Web API Component from scratch.
 

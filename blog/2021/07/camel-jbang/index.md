@@ -1,6 +1,6 @@
 # Camel + JBang: bringing the world of Java scripting to Camel
 
-Published 2021-07-26 by Otavio Rodolfo Piske in Camel
+by Otavio Rodolfo Piske in Camel
 
 Camel + JBang
 

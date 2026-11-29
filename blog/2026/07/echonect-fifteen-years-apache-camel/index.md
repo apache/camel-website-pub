@@ -1,6 +1,6 @@
 # Echonect: Fifteen Years on Apache Camel
 
-Published 2026-07-24 by Andriy Andrunevchyn in Community, Usecases
+by Andriy Andrunevchyn in Community, Usecases
 
 A five-part, fifteen-year story of building and running Echonect, one of Europe's larger SMS gateways, on Apache Camel. From a twelve-month rebuild deadline in 2011 to 500+ messages per second per node today, and the boring, durable engineering that kept it running.
 

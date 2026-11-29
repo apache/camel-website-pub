@@ -1,6 +1,6 @@
 # Good bye camel-testcontainers! Hello Camel's test-infra
 
-Published 2022-02-16 by Otavio Rodolfo Piske in Camel
+by Otavio Rodolfo Piske in Camel
 
 Good bye camel-testcontainers! Hello Camel's test-infra
 

@@ -1,6 +1,6 @@
 # ApacheCon Asia 2022 Videos
 
-Published 2022-08-22 by Zoran Regvart in Events
+by Zoran Regvart in Events
 
 ApacheCon Asia 2022 Videos
 

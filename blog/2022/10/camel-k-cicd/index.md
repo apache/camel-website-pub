@@ -1,6 +1,6 @@
 # Camel K CICD
 
-Published 2022-10-06 by Pasquale Congiusti in Howtos, Camel K
+by Pasquale Congiusti in Howtos, Camel K
 
 Continuous Integration, Continuous Delivery and Continuous Deployment in Camel K
 

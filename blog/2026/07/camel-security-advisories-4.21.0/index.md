@@ -1,6 +1,6 @@
 # Built to Patch Fast: Apache Camel's Security Response in 2026
 
-Published 2026-07-29 by Andrea Cosentino in Security
+by Andrea Cosentino in Security
 
 Camel 4.21.0 shipped with 32 security fixes, and both LTS lines were patched within four days. Here is how the release process makes that possible, why so many advisories landed at once, and what you need to upgrade to.
 

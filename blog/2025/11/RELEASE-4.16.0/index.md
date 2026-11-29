@@ -1,6 +1,6 @@
 # RELEASE 4.16.0
 
-Published 2025-11-05 by Gregor Zurowski in Releases
+by Gregor Zurowski in Releases
 
 The Camel community announces the immediate availability of the new Camel 4.16.0 release
 

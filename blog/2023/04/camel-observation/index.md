@@ -1,6 +1,6 @@
 # Camel Micrometer Observation: Observability with Micrometer
 
-Published 2023-04-04 by Marcin Grzejszczak in Howtos
+by Marcin Grzejszczak in Howtos
 
 Micrometer Observation: how to configure Distributed Tracing and Metrics
 

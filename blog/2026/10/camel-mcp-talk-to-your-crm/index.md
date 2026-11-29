@@ -1,6 +1,6 @@
 # Talk to Your CRM: Connecting Local AI to Business Systems with Apache Camel and MCP
 
-Published 2026-10-12 by Simon Hartl in AI, Community, Usecases
+by Simon Hartl in AI, Community, Usecases
 
 What if looking up customer history and recording follow-ups were as easy as a conversation? See how Apache Camel exposes three CRM operations to a local LLM through MCP.
 

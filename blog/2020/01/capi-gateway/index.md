@@ -1,6 +1,6 @@
 # CAPI Gateway: Using Apache Camel at the European Commission
 
-Published 2020-01-02 by Rodrigo Serra Coelho in Usecases
+by Rodrigo Serra Coelho in Usecases
 
 How an API Gateway is implemented using Camel at the European Comission
 

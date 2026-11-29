@@ -1,6 +1,6 @@
 # Apache Camel 3 - End of Life
 
-Published 2024-12-23 by Claus Ibsen, Gregor Zurowski in Roadmap
+by Claus Ibsen, Gregor Zurowski in Roadmap
 
 Apache Camel 3 is end of life
 

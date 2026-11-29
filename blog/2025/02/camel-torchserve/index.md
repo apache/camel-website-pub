@@ -1,6 +1,6 @@
 # Apache Camel AI: Inference via Model Serving #1: TorchServe
 
-Published 2025-02-13 by Tadayoshi Sato in AI
+by Tadayoshi Sato in AI
 
 Discover how to use Camel TorchServe component to effortlessly run AI model inference on TorchServe within your Camel application
 

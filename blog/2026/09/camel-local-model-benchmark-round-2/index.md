@@ -1,6 +1,6 @@
 # Round 2: a real-world example set, a step-by-step benchmark, and 31 more Camel fixes
 
-Published 2026-09-22 by Claus Ibsen in AI, Tooling
+by Claus Ibsen in AI, Tooling
 
 The second round of the local-model benchmark moved from thirteen beginner examples to a ladder of real-world ones with a web shop running through them, added a step-by-step mode that works the way developers do, and produced 33 issues, 31 of them fixed in Camel 4.23. Step-by-step went from 81 to 92 percent; one-shot reached 10 of 10 at least once.
 

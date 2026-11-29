@@ -1,6 +1,6 @@
 # Integrate your AI models effortlessly with Apache Camel
 
-Published 2024-02-19 by Federico Mariani in Usecases, AI
+by Federico Mariani in Usecases, AI
 
 Build a conversational AI integration with Apache Camel, LangChain4j, and WhatsApp.
 

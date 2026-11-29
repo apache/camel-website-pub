@@ -1,6 +1,6 @@
 # Authorizing what an AI agent may do in Apache Camel
 
-Published 2026-09-17 by Andrea Cosentino in AI, Security, Camel
+by Andrea Cosentino in AI, Security, Camel
 
 An AI agent decides which tools to call, and a tool can do real work: issue a refund, read a customer record, delete a file. The model is not a security boundary, so the decision about what the agent may do has to sit below it, on the tool call itself: SPIFFE for who is calling, Open Policy Agent for what they may do, evaluated in-process. There is a new example in camel-examples that runs the whole thing.
 

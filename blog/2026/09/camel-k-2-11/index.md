@@ -1,6 +1,6 @@
 # Camel K 2.11.0
 
-Published 2026-09-08 by Pasquale Congiusti in Releases
+by Pasquale Congiusti in Releases
 
 What's new in Camel K 2.11.0!
 

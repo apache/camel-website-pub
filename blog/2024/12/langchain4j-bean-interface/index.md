@@ -1,6 +1,6 @@
 # Resolving LangChain4j AI services by interface
 
-Published 2024-12-20 by Alexandre Gallice in AI
+by Alexandre Gallice in AI
 
 Explain the new feature to resolve AI services by interface directly from Camel Quarkus
 

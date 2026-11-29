@@ -1,6 +1,6 @@
 # Hunting performance monsters on the back of a Camel
 
-Published 2023-05-25 by Otavio Rodolfo Piske in Camel
+by Otavio Rodolfo Piske in Camel
 
 Hunting performance monsters on the back of a Camel
 

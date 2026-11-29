@@ -1,6 +1,6 @@
 # Camel Observability Services
 
-Published 2025-03-05 by Pasquale Congiusti in Howtos
+by Pasquale Congiusti in Howtos
 
 How to leverage Camel Observability Services component
 

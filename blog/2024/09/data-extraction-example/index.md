@@ -1,6 +1,6 @@
 # Unstructured data extraction with Apache Camel Quarkus and LangChain4j
 
-Published 2024-09-16 by Alexandre Gallice in AI
+by Alexandre Gallice in AI
 
 Detail a concrete example of how to turn unstructured data into structured data with Camel Quarkus and Quarkus LangChain4j.
 

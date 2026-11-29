@@ -1,6 +1,6 @@
 # The Rise and Fall of the Performance Monsters
 
-Published 2023-11-26 by Otavio Rodolfo Piske in Camel
+by Otavio Rodolfo Piske in Camel
 
 The Rise and Fall of the Performance Monsters
 

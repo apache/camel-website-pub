@@ -1,6 +1,6 @@
 # Apache Camel Meets MCP: Securely Exposing Your Enterprise Routes as MCP Tools with Wanaku
 
-Published 2025-10-22 by Otavio Rodolfo Piske in AI
+by Otavio Rodolfo Piske in AI
 
 Apache Camel Meets MCP: Securely Exposing Your Enterprise Routes as MCP Tools with Wanaku
 

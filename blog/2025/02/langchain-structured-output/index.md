@@ -1,6 +1,6 @@
 # Toward better data extraction with structured output
 
-Published 2025-02-14 by Alexandre Gallice in AI
+by Alexandre Gallice in AI
 
 Demonstrate new improvements in data extraction thanks to the structured output feature
 

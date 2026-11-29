@@ -1,6 +1,6 @@
 # Camel K runtimes with Knative
 
-Published 2024-04-02 by Pasquale Congiusti in Camel K, Howtos
+by Pasquale Congiusti in Camel K, Howtos
 
 Build an external Camel application and run Camel Spring Boot runtime via Camel K as a Knative Service.
 

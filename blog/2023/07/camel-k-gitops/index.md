@@ -1,6 +1,6 @@
 # Camel K GitOps
 
-Published 2023-07-10 by Pasquale Congiusti in Howtos, Camel K
+by Pasquale Congiusti in Howtos, Camel K
 
 How to apply GitOps with Camel K, Kustomize and ArgoCD.
 

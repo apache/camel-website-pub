@@ -1,6 +1,6 @@
 # Apache Camel AI: Building an Email Triage Agent with OpenAI, Gmail Transformers, and Camel JBang
 
-Published 2026-04-16 by Zineb BENDHIBA in AI, Usecases, Tooling
+by Zineb BENDHIBA in AI, Usecases, Tooling
 
 Combining the camel-openai component with structured output, Gmail DataType Transformers, SimpleFunction, and Camel JBang to build an AI agent that classifies emails, organizes your inbox, and drafts replies.
 

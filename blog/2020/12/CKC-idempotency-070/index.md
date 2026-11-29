@@ -1,6 +1,6 @@
 # Introducing Idempotency Support in Camel Kafka Connector
 
-Published 2020-12-21 by Andrea Cosentino in Releases
+by Andrea Cosentino in Releases
 
 Details of the work done to support idempontency in ckc and example.
 

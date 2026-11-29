@@ -1,6 +1,6 @@
 # Camel K Operations: monitoring
 
-Published 2022-07-05 by Pasquale Congiusti in Camel K
+by Pasquale Congiusti in Camel K
 
 Camel K: how to monitor an Integration and get alerts
 

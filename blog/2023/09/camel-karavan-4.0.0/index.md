@@ -1,6 +1,6 @@
 # Karavan 4.0.0: One size fits all
 
-Published 2023-09-25 by Marat Gubaidullin in Tooling
+by Marat Gubaidullin in Tooling
 
 Karavan 4.0.0: Release notes
 

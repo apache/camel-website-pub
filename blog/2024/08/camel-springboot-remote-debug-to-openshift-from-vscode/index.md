@@ -1,6 +1,6 @@
 # How to Camel Debug a Camel Spring Boot route deployed on OpenShift from VS Code
 
-Published 2024-08-12 by Aurélien Pupier in Tooling
+by Aurélien Pupier in Tooling
 
 How to Camel Debug a Camel Spring Boot route deployed on OpenShift from VS Code
 

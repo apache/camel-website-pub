@@ -1,6 +1,6 @@
 # Camel Quarkus 3.32.0 Released
 
-Published 2026-02-23 by Jiří Ondrušek in Releases
+by Jiří Ondrušek in Releases
 
 Camel Quarkus 3.32.0 Released
 

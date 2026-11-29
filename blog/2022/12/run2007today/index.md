@@ -1,6 +1,6 @@
 # Camel presented at Quarkus Insights
 
-Published 2022-12-12 by Peter Palaga, Zineb BENDHIBA, Claus Ibsen in Events
+by Peter Palaga, Zineb BENDHIBA, Claus Ibsen in Events
 
 Apache Camel presented at Quarkus Insights
 

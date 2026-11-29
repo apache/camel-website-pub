@@ -1,6 +1,6 @@
 # How Apache Camel elevates Citrus Integration Testing to next levels
 
-Published 2026-07-06 by Christoph Deppisch in Tooling, Howtos
+by Christoph Deppisch in Tooling, Howtos
 
 Citrus gains the ability to speak every protocol that Camel supports, transform test data with Camel's rich data formats, and reach into running Camel routes to trigger or verify business logic directly. This post explores five concrete ways Apache Camel elevates Citrus integration testing.
 

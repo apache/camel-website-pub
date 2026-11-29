@@ -1,6 +1,6 @@
 # Camel Monitor Operator
 
-Published 2026-06-04 by Pasquale Congiusti in Camel K, Howtos, Tooling
+by Pasquale Congiusti in Camel K, Howtos, Tooling
 
 Build your Camel workload with Camel K Operator and make advanced monitoring with Camel Monitor Operator
 

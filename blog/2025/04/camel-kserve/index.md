@@ -1,6 +1,6 @@
 # Apache Camel AI: Inference via Model Serving #3: KServe
 
-Published 2025-04-02 by Tadayoshi Sato in AI
+by Tadayoshi Sato in AI
 
 Learn how to leverage the Camel KServe component in your Camel application for seamless AI model inference with KServe-compliant model servers
 

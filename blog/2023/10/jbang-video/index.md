@@ -1,6 +1,6 @@
 # Three Apache Camel JBang Videos
 
-Published 2023-10-18 by Claus Ibsen in Tooling
+by Claus Ibsen in Tooling
 
 Three videos with Camel JBang demos and first impressions
 

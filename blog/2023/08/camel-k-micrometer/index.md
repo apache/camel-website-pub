@@ -1,6 +1,6 @@
 # Camel K Observability: Micrometer Metrics
 
-Published 2023-08-03 by Gaëlle Fournier in Camel K, Howtos
+by Gaëlle Fournier in Camel K, Howtos
 
 Camel K 2.0: What changes to expect about Integration Metrics
 

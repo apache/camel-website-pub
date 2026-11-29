@@ -1,6 +1,6 @@
 # Camel Quarkus 3.26.0 Released
 
-Published 2025-08-25 by Peter Palaga in Releases
+by Peter Palaga in Releases
 
 Camel Quarkus 3.26.0 Released
 

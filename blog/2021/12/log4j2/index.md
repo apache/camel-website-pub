@@ -1,6 +1,6 @@
 # Apache Camel and CVE-2021-44228 (log4j)
 
-Published 2021-12-13 by Claus Ibsen in Howtos
+by Claus Ibsen in Howtos
 
 Apache Camel and CVE-2021-44228 (log4j)
 

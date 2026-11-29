@@ -1,6 +1,6 @@
 # The Camel website, rebuilt for humans and for AI
 
-Published 2026-09-17 by Claus Ibsen, Adriano Machado in Community
+by Claus Ibsen, Adriano Machado in Community
 
 camel.apache.org has a new design and a new job: tell a person, or an AI agent, what Camel is and get them to a running route in a minute. What changed, and what comes next.
 

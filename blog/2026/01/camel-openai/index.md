@@ -1,6 +1,6 @@
 # Simple LLM Integration with Camel OpenAI Component
 
-Published 2026-01-14 by Ivo Bek in AI
+by Ivo Bek in AI
 
 A deep dive into the new camel-openai component for chat completion with OpenAI and OpenAI-compatible APIs
 

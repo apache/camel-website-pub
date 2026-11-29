@@ -1,6 +1,6 @@
 # Karavan 4.5.0: Hidden gems
 
-Published 2024-04-18 by Marat Gubaidullin in Tooling
+by Marat Gubaidullin in Tooling
 
 Karavan 4.5.0: Hidden gems
 

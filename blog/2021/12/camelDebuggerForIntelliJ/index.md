@@ -1,6 +1,6 @@
 # Camel Debugger For IntelliJ
 
-Published 2021-12-29 by javaduke in Tooling
+by javaduke in Tooling
 
 Apache Camel plugin for IntelliJ now features a debugger for XML routes
 

@@ -1,6 +1,6 @@
 # Real-Time Analytics with Apache Camel and ClickHouse
 
-Published 2026-08-12 by Omar Atie in Howtos
+by Omar Atie in Howtos
 
 Apache Camel 4.22 adds a dedicated ClickHouse component for high-throughput OLAP ingestion and queries — here's why it exists, how it works, and three routes you can copy today.
 

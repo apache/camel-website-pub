@@ -1,6 +1,6 @@
 # Building Intelligent Document Processing with Apache Camel: Docling meets LangChain4j
 
-Published 2025-10-15 by Andrea Cosentino in AI
+by Andrea Cosentino in AI
 
 The new camel-docling component meets camel-langchain4j
 

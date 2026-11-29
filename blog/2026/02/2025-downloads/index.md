@@ -1,6 +1,6 @@
 # Apache Camel 2025 Download Statistics
 
-Published 2026-02-09 by Claus Ibsen in Roadmap
+by Claus Ibsen in Roadmap
 
 The rising popularity of Apache Camel with almost 500 million downloads in 2025
 

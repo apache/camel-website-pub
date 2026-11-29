@@ -1,6 +1,6 @@
 # CDC with Camel and Debezium
 
-Published 2020-05-04 by Federico Valeri in Usecases
+by Federico Valeri in Usecases
 
 CDC approaches based on Camel and Debezium.
 

@@ -1,6 +1,6 @@
 # Avoiding model lock in while building an AI Camel route
 
-Published 2024-11-15 by Alexandre Gallice in AI
+by Alexandre Gallice in AI
 
 Touch the subject of Large Language Models lock in and how to prevent that
 

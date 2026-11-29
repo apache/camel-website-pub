@@ -1,6 +1,6 @@
 # Camel-AWS-S3 - New Streaming upload feature
 
-Published 2021-04-20 by Andrea Cosentino in Camel
+by Andrea Cosentino in Camel
 
 AWS S3 Streaming upload
 

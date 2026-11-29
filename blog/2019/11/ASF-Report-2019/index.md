@@ -1,6 +1,6 @@
 # Apache Camel on top-5 in the ASF annual 2019 report
 
-Published 2019-11-01 by Claus Ibsen in Camel
+by Claus Ibsen in Camel
 
 ASF Annual Report 2019 with highlights of Camel in the top-5 category
 

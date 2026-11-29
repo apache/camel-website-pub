@@ -1,6 +1,6 @@
 # Apache Camel Kafka Connector 0.7.0: What's New
 
-Published 2020-12-24 by Andrea Cosentino, Andrea Tarocchi in Releases
+by Andrea Cosentino, Andrea Tarocchi in Releases
 
 Details of what we have done in the Camel Kafka Connector 0.7.0 release.
 

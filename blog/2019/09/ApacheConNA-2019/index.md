@@ -1,6 +1,6 @@
 # Camel at ApacheCon North America 2019
 
-Published 2019-09-10 by Zoran Regvart in Events
+by Zoran Regvart in Events
 
 Plenty of Camel at the ApacheCon 2019 in Las Vegas
 

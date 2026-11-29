@@ -1,6 +1,6 @@
 # Camel meets KEDA
 
-Published 2022-01-21 by Nicola Ferraro in Camel K
+by Nicola Ferraro in Camel K
 
 Camel K integrations can leverage KEDA to scale based on the number of incoming events
 

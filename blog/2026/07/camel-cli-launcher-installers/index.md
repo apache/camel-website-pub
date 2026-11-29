@@ -1,6 +1,6 @@
 # Installing the Apache Camel CLI Launcher
 
-Published 2026-07-20 by Adriano Machado in Tooling
+by Adriano Machado in Tooling
 
 Install the Camel CLI Launcher with a single, checksum-verified command on macOS, Linux, and Windows, no JDK setup or separate jbang install required.
 

@@ -1,6 +1,6 @@
 # Camel Kafka Connector 0.4.0 Released
 
-Published 2020-08-06 by Andrea Cosentino, Andrea Tarocchi in Releases
+by Andrea Cosentino, Andrea Tarocchi in Releases
 
 Camel Kafka Connector 0.4.0 Released
 

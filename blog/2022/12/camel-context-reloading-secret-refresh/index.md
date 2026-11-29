@@ -1,6 +1,6 @@
 # Load properties from Vault/Secrets cloud services: introducing Camel Context automatic refresh on secrets updates
 
-Published 2022-12-20 by Andrea Cosentino in Camel
+by Andrea Cosentino in Camel
 
 Starting from Camel 3.19.0 we are able to reload automatically the camel context on secret updates events
 

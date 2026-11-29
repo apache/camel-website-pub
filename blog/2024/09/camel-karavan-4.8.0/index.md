@@ -1,6 +1,6 @@
 # Karavan 4.8.0
 
-Published 2024-09-30 by Marat Gubaidullin in Tooling
+by Marat Gubaidullin in Tooling
 
 Karavan 4.8.0
 

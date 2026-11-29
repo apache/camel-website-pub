@@ -1,6 +1,6 @@
 # Wanaku 0.1.1: Bringing Apache Camel Integration Capabilities to AI Agents via MCP
 
-Published 2026-05-31 by Otavio Rodolfo Piske in Releases, AI
+by Otavio Rodolfo Piske in Releases, AI
 
 Wanaku 0.1.1: Service Catalogs and Service Templates bring Apache Camel's integration power to AI agents through the Model Context Protocol
 

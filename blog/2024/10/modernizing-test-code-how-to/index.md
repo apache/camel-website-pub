@@ -1,6 +1,6 @@
 # Modernizing Camel's Test Support Code: How To
 
-Published 2024-10-24 by Otavio Rodolfo Piske in Howtos
+by Otavio Rodolfo Piske in Howtos
 
 Modernizing Camel's Test Support Code: How To
 

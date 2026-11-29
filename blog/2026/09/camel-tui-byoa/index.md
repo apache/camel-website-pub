@@ -1,6 +1,6 @@
 # B.Y.O.A. — Bring Your Own Agent to Camel TUI and Build Integrations with Camel Kit
 
-Published 2026-09-22 by Luigi De Masi in AI, Tooling
+by Luigi De Masi in AI, Tooling
 
 Camel 4.23 brings ACP coding agents into Camel TUI. Bring your agent's skills and prompts, then use Camel Kit to design and build integrations from the same terminal.
 

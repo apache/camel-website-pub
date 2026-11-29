@@ -1,6 +1,6 @@
 # We had a frontier AI coach a small local model through Camel. It found 99 things wrong for humans too
 
-Published 2026-09-15 by Claus Ibsen in AI, Tooling
+by Claus Ibsen in AI, Tooling
 
 A frontier model ran the harness, a 22 GB local model on a Mac mini did the work, and Camel was what we changed between runs: from 0 to 12 of 13 beginner examples over twenty runs, and 99 of the findings were wrong for humans too. All of it ships in Camel 4.23.
 

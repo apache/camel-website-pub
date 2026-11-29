@@ -1,6 +1,6 @@
 # How to Camel Debug a Camel Quarkus route deployed on OpenShift from VS Code
 
-Published 2024-08-06 by Aurélien Pupier in Tooling, Camel Quarkus
+by Aurélien Pupier in Tooling, Camel Quarkus
 
 How to Camel Debug a Camel Quarkus route deployed on OpenShift from VS Code
 

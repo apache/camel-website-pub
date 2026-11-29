@@ -1,6 +1,6 @@
 # Introducing Camel-AWS2-Eventbridge component
 
-Published 2020-10-17 by Andrea Cosentino in Camel
+by Andrea Cosentino in Camel
 
 Camel-AWS2 Eventbridge introduction
 

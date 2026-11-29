@@ -1,6 +1,6 @@
 # Round 3: making Kamelets AI-ready
 
-Published 2026-10-09 by Claus Ibsen in AI, Tooling
+by Claus Ibsen in AI, Tooling
 
 A local model knows Camel's components from memory, but hardly knows Kamelets. Once Camel's catalog tools and validator knew them too, Kamelets went from 1 of 15 steps to 47 of 50, ahead of the components they wrap, and the model wrote its own Kamelets 19 times out of 20. The step-by-step ladder reached 92 percent. All of it ships in Camel 4.23.
 

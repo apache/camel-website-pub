@@ -1,6 +1,6 @@
 # Camel Quarkus 3.36.0 Released
 
-Published 2026-05-28 by Zineb BENDHIBA in Releases
+by Zineb BENDHIBA in Releases
 
 Camel Quarkus 3.36.0 Released
 

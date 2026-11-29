@@ -1,6 +1,6 @@
 # Camel 3.16.0 new feature: Load properties from Vault/Secrets cloud services
 
-Published 2022-03-24 by Andrea Cosentino in Camel
+by Andrea Cosentino in Camel
 
 How to retrieve properties from a Cloud vault service
 

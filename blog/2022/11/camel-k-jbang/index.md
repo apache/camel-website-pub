@@ -1,6 +1,6 @@
 # How to test an Integration for Camel K
 
-Published 2022-11-24 by Pasquale Congiusti in Howtos, Camel K, Tooling
+by Pasquale Congiusti in Howtos, Camel K, Tooling
 
 How to use Camel JBang to locally test a Camel K integration
 

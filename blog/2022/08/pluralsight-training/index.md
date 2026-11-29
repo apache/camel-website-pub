@@ -1,6 +1,6 @@
 # Author-led Training on Apache Camel
 
-Published 2022-08-31 by Michael Hoffman in Howtos
+by Michael Hoffman in Howtos
 
 Author-led Course on Apache Camel
 

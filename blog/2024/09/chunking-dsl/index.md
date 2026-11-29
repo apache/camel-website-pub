@@ -1,6 +1,6 @@
 # Unlocking Efficient Data Processing with the Chunking DSL
 
-Published 2024-09-06 by Otavio Rodolfo Piske in AI
+by Otavio Rodolfo Piske in AI
 
 Unlocking Efficient Data Processing with the Chunking DSL
 

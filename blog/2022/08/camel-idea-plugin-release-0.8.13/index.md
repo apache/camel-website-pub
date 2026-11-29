@@ -1,6 +1,6 @@
 # Apache Camel IDEA Plugin 0.8.13 What's New
 
-Published 2022-08-17 by Nicolas Filotto in Tooling, Releases
+by Nicolas Filotto in Tooling, Releases
 
 Details of what has been added in the Camel IDEA Plugin 0.8.13 release.
 

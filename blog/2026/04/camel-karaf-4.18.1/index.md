@@ -1,6 +1,6 @@
 # Camel Karaf 4.18.1 Released
 
-Published 2026-04-18 by JB Onofré in Releases
+by JB Onofré in Releases
 
 Camel Karaf 4.18.1 Released
 

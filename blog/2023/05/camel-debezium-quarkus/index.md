@@ -1,6 +1,6 @@
 # Change Data Capture with Apache Camel and Debezium
 
-Published 2023-05-31 by Miguel Delgadillo in Camel
+by Miguel Delgadillo in Camel
 
 Capturing database change records using Apache Camel and Debezium
 

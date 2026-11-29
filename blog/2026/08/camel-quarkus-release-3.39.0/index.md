@@ -1,6 +1,6 @@
 # Camel Quarkus 3.39.0 Released
 
-Published 2026-08-24 by Jiří Ondrušek in Releases
+by Jiří Ondrušek in Releases
 
 Camel Quarkus 3.39.0 aligns with the Camel 4.22.0 and Quarkus 3.39.0 releases.
 

@@ -1,6 +1,6 @@
 # Apache Camel Is Not Afraid of AI
 
-Published 2026-07-20 by Claus Ibsen in AI
+by Claus Ibsen in AI
 
 The Apache Camel project pointed a frontier AI model at 19 years of code and asked it to find bugs. It found 165 for the upcoming 4.22 LTS release — concurrency races, silent data loss, security gaps, and edge cases that are hard for humans to spot. We fixed all of them. This is what happens when a project is not afraid of AI.
 

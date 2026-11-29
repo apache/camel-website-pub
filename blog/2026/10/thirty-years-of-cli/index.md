@@ -1,6 +1,6 @@
 # Thirty years of command-line tools, and nobody knew them all
 
-Published 2026-10-02 by Claus Ibsen in AI, Community
+by Claus Ibsen in AI, Community
 
 A Friday thought: my Mac mini ran warm, and an AI found the cause with Unix tools that have been around for most of my career. Nobody ever knew all those tools. Nobody knows all of Camel either. Maybe we don't have to anymore.
 

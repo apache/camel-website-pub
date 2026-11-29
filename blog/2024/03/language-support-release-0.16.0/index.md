@@ -1,6 +1,6 @@
 # New release of VS Code Language Support for Apache Camel 0.16.0
 
-Published 2024-03-04 by Dominik Jelínek in Releases, Tooling
+by Dominik Jelínek in Releases, Tooling
 
 New release of VS Code Language Support for Apache Camel 0.16.0
 

@@ -48,7 +48,7 @@ At runtime, the `postgresql-source` Kamelet relies upon the presence of the foll
     
 -   camel:sql
     
--   mvn:org.postgresql:postgresql:42.7.14
+-   mvn:org.postgresql:postgresql:42.7.15
     
 -   mvn:org.apache.commons:commons-dbcp2:2.14.0
     

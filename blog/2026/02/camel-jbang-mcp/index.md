@@ -1,6 +1,6 @@
 # Apache Camel MCP Server: Bringing Camel Knowledge to AI Coding Assistants
 
-Published 2026-02-10 by Andrea Cosentino in AI, Tooling
+by Andrea Cosentino in AI, Tooling
 
 Introducing the Camel MCP Server, a Model Context Protocol server that exposes the full Camel Catalog, route validation, security analysis, and more to AI coding assistants like Claude Code, OpenAI Codex, and others.
 

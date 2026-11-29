@@ -1,6 +1,6 @@
 # Introducing the Resume API v2
 
-Published 2022-03-22 by Otavio Rodolfo Piske in Camel
+by Otavio Rodolfo Piske in Camel
 
 Introducing the Resume API v2
 

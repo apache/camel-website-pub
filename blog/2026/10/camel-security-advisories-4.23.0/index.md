@@ -1,6 +1,6 @@
 # Apache Camel security advisories: 38 CVEs fixed in 4.18.5, 4.22.1 and 4.23.0
 
-Published 2026-10-16 by Andrea Cosentino in Security
+by Andrea Cosentino in Security
 
 We have published 38 security advisories for Apache Camel. All of them are fixed in Camel 4.18.5, 4.22.1 and 4.23.0, and we recommend upgrading.
 

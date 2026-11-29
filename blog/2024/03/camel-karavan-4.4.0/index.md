@@ -1,6 +1,6 @@
 # Karavan 4.4.0: Beauty is variable
 
-Published 2024-03-04 by Marat Gubaidullin in Tooling
+by Marat Gubaidullin in Tooling
 
 Karavan 4.4.0: Release notes
 

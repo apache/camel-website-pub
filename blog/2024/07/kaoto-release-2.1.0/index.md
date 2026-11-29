@@ -1,6 +1,6 @@
 # Kaoto v2.1 release
 
-Published 2024-07-16 by lordrip in Releases, Tooling
+by lordrip in Releases, Tooling
 
 Kaoto 2.1 has been released
 

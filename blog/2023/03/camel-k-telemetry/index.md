@@ -1,6 +1,6 @@
 # Camel K Observability: Distributed Tracing
 
-Published 2023-03-09 by Gaëlle Fournier in Camel K, Howtos
+by Gaëlle Fournier in Camel K, Howtos
 
 Camel K: how to configure Distributed Tracing for an Integration
 

@@ -1,6 +1,6 @@
 # Apache Camel AI: Inference via Model Serving #2: TensorFlow Serving
 
-Published 2025-02-24 by Tadayoshi Sato in AI
+by Tadayoshi Sato in AI
 
 Learn how to leverage Camel TensorFlow Serving component in your Camel application for seamless AI model inference with TensorFlow Serving
 

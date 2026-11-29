@@ -1,6 +1,6 @@
 # Karavan Serverless mode
 
-Published 2021-11-24 by Marat Gubaidullin in Tooling, Howtos
+by Marat Gubaidullin in Tooling, Howtos
 
 Karavan Serverless mode with Camel-K on Kubernetes
 

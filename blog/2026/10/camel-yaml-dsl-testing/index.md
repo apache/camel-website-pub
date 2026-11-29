@@ -1,6 +1,6 @@
 # Fast and easy integration testing with the Camel CLI Test Plugin
 
-Published 2026-10-14 by Christoph Deppisch in Howtos, Tooling
+by Christoph Deppisch in Howtos, Tooling
 
 Write integration tests in YAML alongside your Camel routes — no Java, no Maven, no build configuration. Start infrastructure, send Kafka messages, call REST endpoints, verify database rows, all from a single YAML file run with the Camel CLI.
 

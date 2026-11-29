@@ -1,6 +1,6 @@
 # Upcoming changes to the consumer on Kafka component
 
-Published 2021-09-24 by Otavio Rodolfo Piske in Camel
+by Otavio Rodolfo Piske in Camel
 
 Upcoming changes to the consumer on Kafka component
 

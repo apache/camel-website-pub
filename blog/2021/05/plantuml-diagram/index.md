@@ -1,6 +1,6 @@
 # Diagramming Camel routes with PlantUML
 
-Published 2021-05-14 by Nicolas CASAUX in Tooling
+by Nicolas CASAUX in Tooling
 
 Diagramming Camel routes and endpoints interactions with PlantUML
 

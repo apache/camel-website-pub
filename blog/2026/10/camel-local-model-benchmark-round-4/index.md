@@ -1,6 +1,6 @@
 # Round 4: making Camel work for any AI model, now with intermediate examples
 
-Published 2026-10-21 by Claus Ibsen in AI, Tooling
+by Claus Ibsen in AI, Tooling
 
 The fourth round of our work to make Camel easy to use for any AI model, and especially for models small enough to run on a laptop or a mini PC. We moved on to intermediate examples with Kafka, a JMS broker, enrich, REST and an LLM in a route. A local model went from 37 to 64 percent in three nights as we fixed what it failed on, and that found real bugs in Camel. Also: a Camel CLI that any agent can rely on, and what comes next.
 
