@@ -1,6 +1,6 @@
 # MCP servers
 
-Camel Kit uses the Model Context Protocol to verify Camel configuration, to guide Citrus test generation and to search documentation without loading whole catalogs into the agent’s context. `init` configures two local servers by default (three with `--with-citrus-mcp`; released versions 0.4.1 and earlier include all three by default) in the agent’s MCP configuration file (see [Supported AI agents](agents.md) for the file of each target); the agent starts each one with JBang when a skill first needs it, and JBang resolves the runner and the catalog artifacts from the configured repositories.
+Camel Kit uses the Model Context Protocol to verify Camel configuration, to guide Citrus test generation and to search documentation without loading whole catalogs into the agent’s context. `init` configures two local servers by default (three with `--with-citrus-mcp`; released versions 0.4.1 and earlier include all three by default) in the agent’s MCP configuration file (see [Supported AI agents](agents.md) for the file of each target); the agent starts each one through the selected backend. Both modes use the same coordinates, JVM properties and agent-specific tool settings.
 
  
 | Server | Purpose |
@@ -9,13 +9,19 @@ Camel Kit uses the Model Context Protocol to verify Camel configuration, to guid
 | `camel-knowledge` | Hybrid search over indexed Apache Camel documentation, CVE advisories, release notes and Jira issues; see [Knowledge MCP](knowledge.md) |
 | `citrus` | The Citrus action and endpoint catalogs, the YAML DSL schema and the test-authoring guidance used by `camel-test` |
 
-The distribution configures these JBang runner coordinates.
+In Launcher mode the host starts `java` with a workspace-relative Kit bootstrap. Start the agent from the project root with the JDK on PATH. The first launch downloads the runner from its configured named Maven repositories. HTTPS repositories and local `file:` mirrors must provide a SHA-256 or SHA-1 checksum alongside each runner. To configure a proxy for the JDK, set its standard `https.proxyHost`, `https.proxyPort` and `http.nonProxyHosts` properties through `JAVA_TOOL_OPTIONS` in the agent environment.
+
+The per-user cache at `~/.camel-kit/mcp-runners` records the coordinate, configured repositories, resolved artifact URL and SHA-256. Downloads require a repository checksum. Concurrent starts share a lock. Set `CAMEL_KIT_OFFLINE=true` to require cached runner bytes. Prime the catalog artifacts and Knowledge index separately by exercising their tools online before disconnecting. For offline Knowledge, Kit binds the cached Lucene index or the operator’s `KNOWLEDGE_INDEX_PATH` to the process. A runner-cache hit alone does not supply the index or a requested Camel catalog. If an integrity check fails, remove the named cache entry and start that server online. To refresh a development snapshot, remove its entry before restarting.
+
+To run the packaged Qwen acceptance test from a source checkout, use a shell with a JDK and no JBang on PATH. Run `python3 tools/verify_camel_launcher.py --help` for the Launcher path, plugin coordinate, and optional local Maven repository and Knowledge index. The test installs the plugin and queries all three servers twice.
+
+The distribution configures these runner coordinates.
 
 camel            org.apache.camel:camel-jbang-mcp:4.22.3:runner
 camel-knowledge  io.github.luigidemasi:camel-kit-knowledge-mcp:0.0.2:runner
 citrus           org.citrusframework:citrus-mcp-server:5.0.1:runner
 
-The generated configuration is, in the target’s JSON or TOML shape:
+The JBang configuration uses this form in the target’s JSON or TOML schema.
 
 ```json
 {

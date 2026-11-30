@@ -10,7 +10,7 @@ The Weaviate Component provides support for interacting with the [weaviate Vecto
 
 weaviate:collection\[?options\]
 
-Where **collection** represents a named set of points (vectors with a payload) defined in your database.
+Where **collection** is the name of a Weaviate collection: a set of objects, each with properties and a vector.
 
 ## Configuring Options
 
@@ -97,13 +97,13 @@ Enum values:
 
 
  |  | WeaviateVectorDbAction |
-| **apiKey** (producer) | API Key to authenticate to weaviate with. |  | String |
-| **configuration** (producer) | The configuration;. |  | WeaviateVectorDbConfiguration |
-| **grpcHost** (producer) | gRPC host for Weaviate server connection. |  | String |
-| **grpcPort** (producer) | gRPC port for Weaviate server connection. | 50051 | Integer |
-| **host** (producer) | Weaviate server host to connect to. |  | String |
+| **apiKey** (producer) | The API key to authenticate with Weaviate. The client sends it as a bearer token on the HTTP (REST) and gRPC connections. If not set, the client does not authenticate. |  | String |
+| **configuration** (producer) | The configuration that the endpoints start from. Each endpoint gets a copy, and its options override the values of the copy. |  | WeaviateVectorDbConfiguration |
+| **grpcHost** (producer) | The host name or IP address of the gRPC endpoint of Weaviate, without a port. If not set, the host of the host option is used. |  | String |
+| **grpcPort** (producer) | The port of the gRPC endpoint of Weaviate. | 50051 | Integer |
+| **host** (producer) | The host name or IP address of the Weaviate server, with an optional port for the HTTP (REST) connection, such as localhost:8080, without a scheme. The port is 8080 if not given. |  | String |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **scheme** (producer) | Scheme used to connect to weaviate. | http | String |
+| **scheme** (producer) | The scheme of the connection to Weaviate: http, or https to use TLS for both the HTTP (REST) and the gRPC connection. With https, the ports stay 8080 and 50051 unless set in the host and grpcPort options. | http | String |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
 
 ## Endpoint Options
@@ -119,7 +119,7 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **collection** (producer) | **Required** The collection Name. |  | String |
+| **collection** (producer) | **Required** The name of the collection that the action works on. The CamelWeaviateCollectionName header, when set, wins over it. |  | String |
 
 ### Query Parameters
 
@@ -159,11 +159,11 @@ Enum values:
 
 
  |  | WeaviateVectorDbAction |
-| **apiKey** (producer) | API Key to authenticate to weaviate with. |  | String |
-| **grpcHost** (producer) | gRPC host for Weaviate server connection. |  | String |
-| **grpcPort** (producer) | gRPC port for Weaviate server connection. | 50051 | Integer |
-| **host** (producer) | Weaviate server host to connect to. |  | String |
-| **scheme** (producer) | Scheme used to connect to weaviate. | http | String |
+| **apiKey** (producer) | The API key to authenticate with Weaviate. The client sends it as a bearer token on the HTTP (REST) and gRPC connections. If not set, the client does not authenticate. |  | String |
+| **grpcHost** (producer) | The host name or IP address of the gRPC endpoint of Weaviate, without a port. If not set, the host of the host option is used. |  | String |
+| **grpcPort** (producer) | The port of the gRPC endpoint of Weaviate. | 50051 | Integer |
+| **host** (producer) | The host name or IP address of the Weaviate server, with an optional port for the HTTP (REST) connection, such as localhost:8080, without a scheme. The port is 8080 if not given. |  | String |
+| **scheme** (producer) | The scheme of the connection to Weaviate: http, or https to use TLS for both the HTTP (REST) and the gRPC connection. With https, the ports stay 8080 and 50051 unless set in the host and grpcPort options. | http | String |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 
 ## Message Headers
@@ -174,7 +174,7 @@ The weaviate component supports the following message header(s), which is/are li
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **CamelWeaviateAction** (producer) Constant: [`ACTION`](https://javadoc.io/doc/org.apache.camel/camel-weaviate/latest/org/apache/camel/component/weaviate/WeaviateVectorDbHeaders.html#ACTION) | 
-The action to be performed.
+The action to perform. It wins over the action option.
 
 Enum values:
 
@@ -206,17 +206,17 @@ Enum values:
 
 
  |  | String |
-| **CamelWeaviateTextFieldName** (producer) Constant: [`TEXT_FIELD_NAME`](https://javadoc.io/doc/org.apache.camel/camel-weaviate/latest/org/apache/camel/component/weaviate/WeaviateVectorDbHeaders.html#TEXT_FIELD_NAME) | Text Field Name for Create/Update/Query operation. |  | String |
-| **CamelWeaviateCollectionName** (producer) Constant: [`COLLECTION_NAME`](https://javadoc.io/doc/org.apache.camel/camel-weaviate/latest/org/apache/camel/component/weaviate/WeaviateVectorDbHeaders.html#COLLECTION_NAME) | Collection Name for all operations. |  | String |
-| **CamelWeaviateFields** (producer) Constant: [`FIELDS`](https://javadoc.io/doc/org.apache.camel/camel-weaviate/latest/org/apache/camel/component/weaviate/WeaviateVectorDbHeaders.html#FIELDS) | Weaviate Object fields. |  | HashMap |
-| **CamelWeaviateProperties** (producer) Constant: [`PROPERTIES`](https://javadoc.io/doc/org.apache.camel/camel-weaviate/latest/org/apache/camel/component/weaviate/WeaviateVectorDbHeaders.html#PROPERTIES) | Weaviate Object properties. |  | HashMap |
-| **CamelWeaviateIndexId** (producer) Constant: [`INDEX_ID`](https://javadoc.io/doc/org.apache.camel/camel-weaviate/latest/org/apache/camel/component/weaviate/WeaviateVectorDbHeaders.html#INDEX_ID) | Index Id. |  | String |
-| **CamelWeaviateQueryTopK** (producer) Constant: [`QUERY_TOP_K`](https://javadoc.io/doc/org.apache.camel/camel-weaviate/latest/org/apache/camel/component/weaviate/WeaviateVectorDbHeaders.html#QUERY_TOP_K) | Query Top K. |  | Integer |
-| **CamelWeaviateUpdateWithMerge** (producer) Constant: [`UPDATE_WITH_MERGE`](https://javadoc.io/doc/org.apache.camel/camel-weaviate/latest/org/apache/camel/component/weaviate/WeaviateVectorDbHeaders.html#UPDATE_WITH_MERGE) | Merges properties into the object. | true | Boolean |
-| **CamelWeaviateKeyName** (producer) Constant: [`KEY_NAME`](https://javadoc.io/doc/org.apache.camel/camel-weaviate/latest/org/apache/camel/component/weaviate/WeaviateVectorDbHeaders.html#KEY_NAME) | Key Name for Create/Update/Query operation. |  | String |
-| **CamelWeaviateKeyValue** (producer) Constant: [`KEY_VALUE`](https://javadoc.io/doc/org.apache.camel/camel-weaviate/latest/org/apache/camel/component/weaviate/WeaviateVectorDbHeaders.html#KEY_VALUE) | Key Value for Create/Update/Query operation. |  | String |
-| **CamelWeaviateHybridAlpha** (producer) Constant: [`HYBRID_ALPHA`](https://javadoc.io/doc/org.apache.camel/camel-weaviate/latest/org/apache/camel/component/weaviate/WeaviateVectorDbHeaders.html#HYBRID_ALPHA) | Alpha value for hybrid search (0.0 = pure BM25, 1.0 = pure vector). |  | Float |
-| **CamelWeaviateQueryVector** (producer) Constant: [`QUERY_VECTOR`](https://javadoc.io/doc/org.apache.camel/camel-weaviate/latest/org/apache/camel/component/weaviate/WeaviateVectorDbHeaders.html#QUERY_VECTOR) | Optional query vector for hybrid search (overrides server-side vectorizer). |  | List |
+| **CamelWeaviateTextFieldName** (producer) Constant: [`TEXT_FIELD_NAME`](https://javadoc.io/doc/org.apache.camel/camel-weaviate/latest/org/apache/camel/component/weaviate/WeaviateVectorDbHeaders.html#TEXT_FIELD_NAME) | The name of the property in which the weaviate:embeddings data type transformer puts the text of the TextSegment, in the CamelWeaviateProperties header for CREATE and UPDATE\_BY\_ID. Default text. The producer does not read this header. |  | String |
+| **CamelWeaviateCollectionName** (producer) Constant: [`COLLECTION_NAME`](https://javadoc.io/doc/org.apache.camel/camel-weaviate/latest/org/apache/camel/component/weaviate/WeaviateVectorDbHeaders.html#COLLECTION_NAME) | The name of the collection that the action works on. It wins over the collection in the endpoint URI. |  | String |
+| **CamelWeaviateFields** (producer) Constant: [`FIELDS`](https://javadoc.io/doc/org.apache.camel/camel-weaviate/latest/org/apache/camel/component/weaviate/WeaviateVectorDbHeaders.html#FIELDS) | The properties that QUERY, HYBRID\_QUERY and BM25\_QUERY return, as the keys of a Map (the values are not used). Without it, the query returns all properties that are not cross-references. |  | HashMap |
+| **CamelWeaviateProperties** (producer) Constant: [`PROPERTIES`](https://javadoc.io/doc/org.apache.camel/camel-weaviate/latest/org/apache/camel/component/weaviate/WeaviateVectorDbHeaders.html#PROPERTIES) | The properties of the object for CREATE and UPDATE\_BY\_ID, as a Map of property name to value. Without it, CREATE inserts an object without properties. |  | HashMap |
+| **CamelWeaviateIndexId** (producer) Constant: [`INDEX_ID`](https://javadoc.io/doc/org.apache.camel/camel-weaviate/latest/org/apache/camel/component/weaviate/WeaviateVectorDbHeaders.html#INDEX_ID) | The id (a UUID) of the object for QUERY\_BY\_ID, UPDATE\_BY\_ID and DELETE\_BY\_ID, which require it. |  | String |
+| **CamelWeaviateQueryTopK** (producer) Constant: [`QUERY_TOP_K`](https://javadoc.io/doc/org.apache.camel/camel-weaviate/latest/org/apache/camel/component/weaviate/WeaviateVectorDbHeaders.html#QUERY_TOP_K) | The maximum number of objects that QUERY, HYBRID\_QUERY and BM25\_QUERY return (the limit of the query). Default 10. |  | Integer |
+| **CamelWeaviateUpdateWithMerge** (producer) Constant: [`UPDATE_WITH_MERGE`](https://javadoc.io/doc/org.apache.camel/camel-weaviate/latest/org/apache/camel/component/weaviate/WeaviateVectorDbHeaders.html#UPDATE_WITH_MERGE) | Whether UPDATE\_BY\_ID merges the properties of the CamelWeaviateProperties header into the object (true, a PATCH request), or replaces all properties of the object with them (false, a PUT request), which removes the properties that are not in the header. The vector of the object is replaced in both cases. | true | Boolean |
+| **CamelWeaviateKeyName** (producer) Constant: [`KEY_NAME`](https://javadoc.io/doc/org.apache.camel/camel-weaviate/latest/org/apache/camel/component/weaviate/WeaviateVectorDbHeaders.html#KEY_NAME) | The name of the property in which the weaviate:embeddings data type transformer puts the value of the CamelWeaviateKeyValue header, in the CamelWeaviateProperties header. Default id. The producer does not read this header. |  | String |
+| **CamelWeaviateKeyValue** (producer) Constant: [`KEY_VALUE`](https://javadoc.io/doc/org.apache.camel/camel-weaviate/latest/org/apache/camel/component/weaviate/WeaviateVectorDbHeaders.html#KEY_VALUE) | A value that the weaviate:embeddings data type transformer adds to the properties of the object, under the name in the CamelWeaviateKeyName header. It is a property, not the id (UUID) of the object, and only CREATE and UPDATE\_BY\_ID store it. The producer does not read this header. |  | String |
+| **CamelWeaviateHybridAlpha** (producer) Constant: [`HYBRID_ALPHA`](https://javadoc.io/doc/org.apache.camel/camel-weaviate/latest/org/apache/camel/component/weaviate/WeaviateVectorDbHeaders.html#HYBRID_ALPHA) | The weight of the vector search against the keyword (BM25) search in HYBRID\_QUERY, from 0 (keyword search only) to 1 (vector search only). Without it, Weaviate uses its default. |  | Float |
+| **CamelWeaviateQueryVector** (producer) Constant: [`QUERY_VECTOR`](https://javadoc.io/doc/org.apache.camel/camel-weaviate/latest/org/apache/camel/component/weaviate/WeaviateVectorDbHeaders.html#QUERY_VECTOR) | The vector for the vector search of HYBRID\_QUERY, as a List of numbers. Without it, Weaviate computes the vector from the query text with the vectorizer of the collection. |  | List |
 
 ## Message Body
 

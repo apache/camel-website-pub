@@ -70,9 +70,9 @@ The GraphQL component supports the following options which are listed below.
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **throwExceptionOnFailure** (producer) | Option to disable throwing the HttpOperationFailedException in case of failed responses from the remote server. This allows you to get all responses regardless of the HTTP status code. | true | boolean |
+| **throwExceptionOnFailure** (producer) | Whether to fail the exchange with an HttpOperationFailedException when the HTTP status code of the response is not 2xx. Set it to false to get the response body whatever the status code, with the code in the CamelHttpResponseCode header. GraphQL errors in a 2xx response do not fail the exchange. | true | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **httpClient** (advanced) | To use a custom pre-existing Http Client. Beware that when using this, then other configurations such as proxy, access token, is not applied and all this must be pre-configured on the Http Client. |  | HttpClient |
+| **httpClient** (advanced) | A custom Apache HttpClient 5 (classic) to send the requests with, instead of one that the http component creates. The proxyHost, accessToken, username and password options, and the client settings of the http component, are not applied to it: configure them on the client itself. |  | HttpClient |
 | **headerFilterStrategy** (filter) | To use a custom org.apache.camel.spi.HeaderFilterStrategy to filter header to and from Camel message. |  | HeaderFilterStrategy |
 
 ## Endpoint Options
@@ -88,28 +88,28 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **httpUri** (producer) | **Required** The GraphQL server URI. |  | URI |
+| **httpUri** (producer) | **Required** The URL of the GraphQL endpoint of the server, such as [http://example.com/graphql](http://example.com/graphql) (http or https). Each request is an HTTP POST with a JSON body that holds the query, operationName and variables. Endpoint parameters that are not options of this component are added to the query string of this URL. |  | URI |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **headerFilterStrategy** (common (advanced)) | To use a custom HeaderFilterStrategy to filter header to and from Camel message. |  | HeaderFilterStrategy |
-| **operationName** (producer) | The query or mutation name. |  | String |
-| **proxyHost** (producer) | The proxy host in the format hostname:port. |  | String |
-| **query** (producer) | The query text. |  | String |
-| **queryFile** (producer) | The query file name located in the classpath (or use file: to load from file system). |  | String |
-| **queryHeader** (producer) | The name of a header containing the GraphQL query. The header is not sent as an HTTP header. |  | String |
-| **throwExceptionOnFailure** (producer) | Option to disable throwing the HttpOperationFailedException in case of failed responses from the remote server. This allows you to get all responses regardless of the HTTP status code. | true | boolean |
-| **variables** (producer) | The JsonObject instance containing the operation variables. |  | JsonObject |
-| **variablesHeader** (producer) | The name of a header containing the operation variables, as a JsonObject or a Map. The header is not sent as an HTTP header. |  | String |
+| **headerFilterStrategy** (common (advanced)) | The HeaderFilterStrategy that decides which headers of the message are sent as HTTP request headers, and which HTTP response headers are set on the message. The default HttpHeaderFilterStrategy filters out the Camel headers and HTTP headers such as Content-Length and Host. |  | HeaderFilterStrategy |
+| **operationName** (producer) | The name of the operation in the GraphQL document to execute, sent as the operationName field of the JSON body. GraphQL requires it when the document defines more than one operation. |  | String |
+| **proxyHost** (producer) | The HTTP proxy to send the requests through, as hostname:port (the port is required). The connection to the proxy is plain HTTP, and an https request is tunneled through it with CONNECT. Proxy authentication cannot be configured with this option. |  | String |
+| **query** (producer) | The GraphQL document to send, with the query or mutation to execute, as the query field of the JSON body. It takes precedence over queryFile, queryHeader and the message body. |  | String |
+| **queryFile** (producer) | The resource with the GraphQL document to send, read once on the first message. A name without a prefix is loaded from the classpath; use the file: prefix for the file system, or another resource prefix such as http:. Not used when query is set; it takes precedence over queryHeader and the message body. |  | String |
+| **queryHeader** (producer) | The name of a header with the GraphQL document to send, as text. Used when query and queryFile are not set, instead of the message body. The header is not sent as an HTTP header. |  | String |
+| **throwExceptionOnFailure** (producer) | Whether to fail the exchange with an HttpOperationFailedException when the HTTP status code of the response is not 2xx. Set it to false to get the response body whatever the status code, with the code in the CamelHttpResponseCode header. GraphQL errors in a 2xx response do not fail the exchange. | true | boolean |
+| **variables** (producer) | The variables of the operation, as a JsonObject (such as a reference to a bean in the registry), sent as the variables field of the JSON body. It takes precedence over variablesHeader and a Map body. Without variables, an empty JSON object is sent. |  | JsonObject |
+| **variablesHeader** (producer) | The name of a header with the variables of the operation, as a Map such as a JsonObject. Used when variables is not set, and it takes precedence over a Map body. The header is not sent as an HTTP header. |  | String |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **httpClient** (advanced) | To use a custom pre-existing Http Client. Beware that when using this, then other configurations such as proxy, access token, is not applied and all this must be pre-configured on the Http Client. |  | HttpClient |
-| **accessToken** (security) | The access token sent in the Authorization header. |  | String |
-| **jwtAuthorizationType** (security) | The JWT Authorization type. Default is Bearer. | Bearer | String |
-| **password** (security) | The password for Basic authentication. |  | String |
-| **username** (security) | The username for Basic authentication. |  | String |
+| **httpClient** (advanced) | A custom Apache HttpClient 5 (classic) to send the requests with, instead of one that the http component creates. The proxyHost, accessToken, username and password options, and the client settings of the http component, are not applied to it: configure them on the client itself. |  | HttpClient |
+| **accessToken** (security) | The access token sent in the Authorization header of every request to the scheme, host and port of httpUri, as the jwtAuthorizationType followed by the token. The header is not added when the request already has an Authorization header, such as one from a header of the message. |  | String |
+| **jwtAuthorizationType** (security) | The authorization scheme written before the accessToken in the Authorization header. The token does not need to be a JWT. | Bearer | String |
+| **password** (security) | The password for HTTP authentication with the server, used together with username. Apache HttpClient sends the credentials only after the server answers with a 401 challenge (such as Basic or Digest), and only to the scheme, host and port of httpUri. |  | String |
+| **username** (security) | The username for HTTP authentication with the server, used together with password. Apache HttpClient sends the credentials only after the server answers with a 401 challenge (such as Basic or Digest), and only to the scheme, host and port of httpUri. |  | String |
 
 ## Message Body
 

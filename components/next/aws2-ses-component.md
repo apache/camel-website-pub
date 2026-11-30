@@ -70,14 +70,14 @@ The AWS Simple Email Service (SES) component supports the following options whic
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **bcc** (producer) | List of comma-separated destination blind carbon copy (bcc) email address. Can be overridden with 'CamelAwsSesBcc' header. |  | String |
-| **cc** (producer) | List of comma-separated destination carbon copy (cc) email address. Can be overridden with 'CamelAwsSesCc' header. |  | String |
-| **configuration** (producer) | component configuration. |  | Ses2Configuration |
-| **configurationSet** (producer) | Set the configuration set to send with every request. Override it with 'CamelAwsSesConfigurationSet' header. |  | String |
+| **bcc** (producer) | The email addresses of the Bcc (blind carbon copy) recipients, as a comma-separated list. The CamelAwsSesBcc header replaces this option. For a raw mail, see the to option. |  | String |
+| **cc** (producer) | The email addresses of the Cc (carbon copy) recipients, as a comma-separated list. The CamelAwsSesCc header replaces this option. For a raw mail, see the to option. |  | String |
+| **configuration** (producer) | The configuration that the endpoints of this component start from. Each endpoint gets a copy of it, and the options of the endpoint replace its values. |  | Ses2Configuration |
+| **configurationSet** (producer) | The name of the configuration set of Amazon SES to send the mail with, for example to publish its sending events. The CamelAwsSesConfigurationSet header replaces this option. It is used for a raw mail too. |  | String |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **overrideEndpoint** (producer) | Set the need for overriding the endpoint. This option needs to be used in combination with the uriEndpointOverride option. | false | boolean |
+| **overrideEndpoint** (producer) | Whether to send the requests to the URI of the uriEndpointOverride option instead of the endpoint of the region. It has no effect when uriEndpointOverride is not set. | false | boolean |
 | **region** (producer) | 
-The region in which SES client needs to work. When using this parameter, the configuration will expect the lowercase name of the region (for example, ap-east-1) You’ll need to use the name Region.EU\_WEST\_1.id().
+The AWS region of Amazon SES, as a region ID such as eu-west-1, which is the value of Region.EU\_WEST\_1.id(). If not set, the default region provider chain of the AWS SDK is used. The sender identity must be verified in this region.
 
 Enum values:
 
@@ -171,20 +171,20 @@ Enum values:
 
 
  |  | String |
-| **replyToAddresses** (producer) | List of comma separated reply-to email address(es) for the message, override it using 'CamelAwsSesReplyToAddresses' header. |  | String |
-| **returnPath** (producer) | The email address to which bounce notifications are to be forwarded, override it using 'CamelAwsSesReturnPath' header. |  | String |
-| **subject** (producer) | The subject which is used if the message header 'CamelAwsSesSubject' is not present. |  | String |
-| **to** (producer) | List of comma separated destination email address. Can be overridden with 'CamelAwsSesTo' header. |  | String |
-| **uriEndpointOverride** (producer) | Set the overriding uri endpoint. This option needs to be used in combination with overrideEndpoint option. |  | String |
-| **amazonSESClient** (advanced) | **Autowired** To use the AmazonSimpleEmailService as the client. |  | SesClient |
+| **replyToAddresses** (producer) | The reply-to email addresses of the mail, as a comma-separated list. The CamelAwsSesReplyToAddresses header replaces this option. It is not used for a raw mail. |  | String |
+| **returnPath** (producer) | The email address that Amazon SES forwards bounces and complaints to when email feedback forwarding is enabled. The address itself or its domain must be verified in Amazon SES. The CamelAwsSesReturnPath header replaces this option. It is not used for a raw mail. |  | String |
+| **subject** (producer) | The subject of the mail. The CamelAwsSesSubject header replaces this option. Amazon SES requires a subject, unless the body is a raw mail, which has its own subject and does not use this option. |  | String |
+| **to** (producer) | The email addresses of the To recipients, as a comma-separated list. The CamelAwsSesTo header replaces this option. For a raw mail, the addresses of the to, cc and bcc options are the recipients that Amazon SES sends the mail to, and the To, Cc and Bcc headers of the mail stay as they are. When none is set, Amazon SES sends a raw mail to the recipients in its To, Cc and Bcc headers. |  | String |
+| **uriEndpointOverride** (producer) | The URI of the endpoint to use instead of the endpoint of the region, for example [http://localhost:4566](http://localhost:4566) for a local emulator. It is used only when overrideEndpoint is true. |  | String |
+| **amazonSESClient** (advanced) | **Autowired** To use a custom software.amazon.awssdk.services.ses.SesClient, which is autowired when the registry has a single one. When this option is set, the credentials, region, proxy, endpoint override and trustAllCertificates options are not used. The endpoint does not close a client that is set or autowired. |  | SesClient |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
 | **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
 | **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
-| **proxyHost** (proxy) | To define a proxy host when instantiating the SES client. |  | String |
-| **proxyPort** (proxy) | To define a proxy port when instantiating the SES client. |  | Integer |
+| **proxyHost** (proxy) | The host name of the proxy that the HTTP client of Amazon SES connects through. The proxy is used only when the proxyPort option is set too. |  | String |
+| **proxyPort** (proxy) | The port of the proxy that the HTTP client of Amazon SES connects through. The proxy is used only when the proxyHost option is set too. |  | Integer |
 | **proxyProtocol** (proxy) | 
 
-To define a proxy protocol when instantiating the SES client.
+The protocol that the HTTP client of Amazon SES uses to connect to the proxy. It is used only when the proxyHost and proxyPort options are set.
 
 Enum values:
 
@@ -198,14 +198,14 @@ Enum values:
 
 
  | HTTPS | Protocol |
-| **accessKey** (security) | Amazon AWS Access Key. |  | String |
-| **profileCredentialsName** (security) | If using a profile credentials provider, this parameter will set the profile name. |  | String |
-| **secretKey** (security) | Amazon AWS Secret Key. |  | String |
-| **sessionToken** (security) | Amazon AWS Session Token used when the user needs to assume an IAM role. |  | String |
-| **trustAllCertificates** (security) | If we want to trust all certificates in case of overriding the endpoint. | false | boolean |
-| **useDefaultCredentialsProvider** (security) | Set whether the Ses client should expect to load credentials through a default credentials provider or to expect static credentials to be passed in. | false | boolean |
-| **useProfileCredentialsProvider** (security) | Set whether the SES client should expect to load credentials through a profile credentials provider. | false | boolean |
-| **useSessionCredentials** (security) | Set whether the SES client should expect to use Session Credentials. This is useful in a situation in which the user needs to assume an IAM role for doing operations in SES. | false | boolean |
+| **accessKey** (security) | The access key ID of the AWS credentials, used together with the secretKey option. The endpoint requires it, unless amazonSESClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also required when useSessionCredentials is true. |  | String |
+| **profileCredentialsName** (security) | The name of the profile in the AWS shared credentials and config files, used when useProfileCredentialsProvider is true. If not set, the AWS SDK uses its default profile, which the AWS\_PROFILE environment variable can change. |  | String |
+| **secretKey** (security) | The secret access key of the AWS credentials, used together with the accessKey option. The endpoint requires it, unless amazonSESClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also required when useSessionCredentials is true. |  | String |
+| **sessionToken** (security) | The session token of temporary AWS credentials, for example of an assumed IAM role. It is used only when useSessionCredentials is true, together with the accessKey and secretKey options. All three are then required: if one of the three is missing, creating the client fails. |  | String |
+| **trustAllCertificates** (security) | Whether the HTTP client of Amazon SES trusts every TLS certificate without checking it. It applies to any endpoint, not only to an overridden one, so use it only for testing, for example against a local emulator. | false | boolean |
+| **useDefaultCredentialsProvider** (security) | Whether to load the credentials with the default credentials provider chain of the AWS SDK, which looks in system properties, environment variables, the shared credentials and config files, and the container or instance role. It takes precedence over the other credentials options. | false | boolean |
+| **useProfileCredentialsProvider** (security) | Whether to load the credentials from a profile of the AWS shared credentials and config files, the one of the profileCredentialsName option. It is not used when useDefaultCredentialsProvider is true, and it takes precedence over the session and static credentials. | false | boolean |
+| **useSessionCredentials** (security) | Whether to use temporary credentials made of the accessKey, secretKey and sessionToken options, for example those of an assumed IAM role. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is true. | false | boolean |
 
 ## Endpoint Options
 
@@ -220,19 +220,19 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **from** (producer) | **Required** The sender’s email address. |  | String |
+| **from** (producer) | **Required** The email address of the sender, which is the source of the mail. Amazon SES sends only from a verified identity: the address itself or its domain must be verified. The CamelAwsSesFrom header replaces it. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **bcc** (producer) | List of comma-separated destination blind carbon copy (bcc) email address. Can be overridden with 'CamelAwsSesBcc' header. |  | String |
-| **cc** (producer) | List of comma-separated destination carbon copy (cc) email address. Can be overridden with 'CamelAwsSesCc' header. |  | String |
-| **configurationSet** (producer) | Set the configuration set to send with every request. Override it with 'CamelAwsSesConfigurationSet' header. |  | String |
-| **overrideEndpoint** (producer) | Set the need for overriding the endpoint. This option needs to be used in combination with the uriEndpointOverride option. | false | boolean |
+| **bcc** (producer) | The email addresses of the Bcc (blind carbon copy) recipients, as a comma-separated list. The CamelAwsSesBcc header replaces this option. For a raw mail, see the to option. |  | String |
+| **cc** (producer) | The email addresses of the Cc (carbon copy) recipients, as a comma-separated list. The CamelAwsSesCc header replaces this option. For a raw mail, see the to option. |  | String |
+| **configurationSet** (producer) | The name of the configuration set of Amazon SES to send the mail with, for example to publish its sending events. The CamelAwsSesConfigurationSet header replaces this option. It is used for a raw mail too. |  | String |
+| **overrideEndpoint** (producer) | Whether to send the requests to the URI of the uriEndpointOverride option instead of the endpoint of the region. It has no effect when uriEndpointOverride is not set. | false | boolean |
 | **region** (producer) | 
-The region in which SES client needs to work. When using this parameter, the configuration will expect the lowercase name of the region (for example, ap-east-1) You’ll need to use the name Region.EU\_WEST\_1.id().
+The AWS region of Amazon SES, as a region ID such as eu-west-1, which is the value of Region.EU\_WEST\_1.id(). If not set, the default region provider chain of the AWS SDK is used. The sender identity must be verified in this region.
 
 Enum values:
 
@@ -326,18 +326,18 @@ Enum values:
 
 
  |  | String |
-| **replyToAddresses** (producer) | List of comma separated reply-to email address(es) for the message, override it using 'CamelAwsSesReplyToAddresses' header. |  | String |
-| **returnPath** (producer) | The email address to which bounce notifications are to be forwarded, override it using 'CamelAwsSesReturnPath' header. |  | String |
-| **subject** (producer) | The subject which is used if the message header 'CamelAwsSesSubject' is not present. |  | String |
-| **to** (producer) | List of comma separated destination email address. Can be overridden with 'CamelAwsSesTo' header. |  | String |
-| **uriEndpointOverride** (producer) | Set the overriding uri endpoint. This option needs to be used in combination with overrideEndpoint option. |  | String |
+| **replyToAddresses** (producer) | The reply-to email addresses of the mail, as a comma-separated list. The CamelAwsSesReplyToAddresses header replaces this option. It is not used for a raw mail. |  | String |
+| **returnPath** (producer) | The email address that Amazon SES forwards bounces and complaints to when email feedback forwarding is enabled. The address itself or its domain must be verified in Amazon SES. The CamelAwsSesReturnPath header replaces this option. It is not used for a raw mail. |  | String |
+| **subject** (producer) | The subject of the mail. The CamelAwsSesSubject header replaces this option. Amazon SES requires a subject, unless the body is a raw mail, which has its own subject and does not use this option. |  | String |
+| **to** (producer) | The email addresses of the To recipients, as a comma-separated list. The CamelAwsSesTo header replaces this option. For a raw mail, the addresses of the to, cc and bcc options are the recipients that Amazon SES sends the mail to, and the To, Cc and Bcc headers of the mail stay as they are. When none is set, Amazon SES sends a raw mail to the recipients in its To, Cc and Bcc headers. |  | String |
+| **uriEndpointOverride** (producer) | The URI of the endpoint to use instead of the endpoint of the region, for example [http://localhost:4566](http://localhost:4566) for a local emulator. It is used only when overrideEndpoint is true. |  | String |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **amazonSESClient** (advanced) | **Autowired** To use the AmazonSimpleEmailService as the client. |  | SesClient |
-| **proxyHost** (proxy) | To define a proxy host when instantiating the SES client. |  | String |
-| **proxyPort** (proxy) | To define a proxy port when instantiating the SES client. |  | Integer |
+| **amazonSESClient** (advanced) | **Autowired** To use a custom software.amazon.awssdk.services.ses.SesClient, which is autowired when the registry has a single one. When this option is set, the credentials, region, proxy, endpoint override and trustAllCertificates options are not used. The endpoint does not close a client that is set or autowired. |  | SesClient |
+| **proxyHost** (proxy) | The host name of the proxy that the HTTP client of Amazon SES connects through. The proxy is used only when the proxyPort option is set too. |  | String |
+| **proxyPort** (proxy) | The port of the proxy that the HTTP client of Amazon SES connects through. The proxy is used only when the proxyHost option is set too. |  | Integer |
 | **proxyProtocol** (proxy) | 
 
-To define a proxy protocol when instantiating the SES client.
+The protocol that the HTTP client of Amazon SES uses to connect to the proxy. It is used only when the proxyHost and proxyPort options are set.
 
 Enum values:
 
@@ -351,14 +351,14 @@ Enum values:
 
 
  | HTTPS | Protocol |
-| **accessKey** (security) | Amazon AWS Access Key. |  | String |
-| **profileCredentialsName** (security) | If using a profile credentials provider, this parameter will set the profile name. |  | String |
-| **secretKey** (security) | Amazon AWS Secret Key. |  | String |
-| **sessionToken** (security) | Amazon AWS Session Token used when the user needs to assume an IAM role. |  | String |
-| **trustAllCertificates** (security) | If we want to trust all certificates in case of overriding the endpoint. | false | boolean |
-| **useDefaultCredentialsProvider** (security) | Set whether the Ses client should expect to load credentials through a default credentials provider or to expect static credentials to be passed in. | false | boolean |
-| **useProfileCredentialsProvider** (security) | Set whether the SES client should expect to load credentials through a profile credentials provider. | false | boolean |
-| **useSessionCredentials** (security) | Set whether the SES client should expect to use Session Credentials. This is useful in a situation in which the user needs to assume an IAM role for doing operations in SES. | false | boolean |
+| **accessKey** (security) | The access key ID of the AWS credentials, used together with the secretKey option. The endpoint requires it, unless amazonSESClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also required when useSessionCredentials is true. |  | String |
+| **profileCredentialsName** (security) | The name of the profile in the AWS shared credentials and config files, used when useProfileCredentialsProvider is true. If not set, the AWS SDK uses its default profile, which the AWS\_PROFILE environment variable can change. |  | String |
+| **secretKey** (security) | The secret access key of the AWS credentials, used together with the accessKey option. The endpoint requires it, unless amazonSESClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also required when useSessionCredentials is true. |  | String |
+| **sessionToken** (security) | The session token of temporary AWS credentials, for example of an assumed IAM role. It is used only when useSessionCredentials is true, together with the accessKey and secretKey options. All three are then required: if one of the three is missing, creating the client fails. |  | String |
+| **trustAllCertificates** (security) | Whether the HTTP client of Amazon SES trusts every TLS certificate without checking it. It applies to any endpoint, not only to an overridden one, so use it only for testing, for example against a local emulator. | false | boolean |
+| **useDefaultCredentialsProvider** (security) | Whether to load the credentials with the default credentials provider chain of the AWS SDK, which looks in system properties, environment variables, the shared credentials and config files, and the container or instance role. It takes precedence over the other credentials options. | false | boolean |
+| **useProfileCredentialsProvider** (security) | Whether to load the credentials from a profile of the AWS shared credentials and config files, the one of the profileCredentialsName option. It is not used when useDefaultCredentialsProvider is true, and it takes precedence over the session and static credentials. | false | boolean |
+| **useSessionCredentials** (security) | Whether to use temporary credentials made of the accessKey, secretKey and sessionToken options, for example those of an assumed IAM role. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is true. | false | boolean |
 
 ## Message Headers
 
@@ -367,17 +367,17 @@ The AWS Simple Email Service (SES) component supports the following message head
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelAwsSesFrom** (producer) Constant: [`FROM`](https://javadoc.io/doc/org.apache.camel/camel-aws2-ses/latest/org/apache/camel/component/aws2/ses/Ses2Constants.html#FROM) | The sender’s email address. |  | String |
-| **CamelAwsSesMessageId** (producer) Constant: [`MESSAGE_ID`](https://javadoc.io/doc/org.apache.camel/camel-aws2-ses/latest/org/apache/camel/component/aws2/ses/Ses2Constants.html#MESSAGE_ID) | The Amazon SES message ID. |  | String |
-| **CamelAwsSesReplyToAddresses** (producer) Constant: [`REPLY_TO_ADDRESSES`](https://javadoc.io/doc/org.apache.camel/camel-aws2-ses/latest/org/apache/camel/component/aws2/ses/Ses2Constants.html#REPLY_TO_ADDRESSES) | The reply-to email address(es) for the message. Use comma to separate multiple values. |  | String |
-| **CamelAwsSesReturnPath** (producer) Constant: [`RETURN_PATH`](https://javadoc.io/doc/org.apache.camel/camel-aws2-ses/latest/org/apache/camel/component/aws2/ses/Ses2Constants.html#RETURN_PATH) | The email address to which bounce notifications are to be forwarded. |  | String |
-| **CamelAwsSesSubject** (producer) Constant: [`SUBJECT`](https://javadoc.io/doc/org.apache.camel/camel-aws2-ses/latest/org/apache/camel/component/aws2/ses/Ses2Constants.html#SUBJECT) | The subject of the message. |  | String |
-| **CamelAwsSesTo** (producer) Constant: [`TO`](https://javadoc.io/doc/org.apache.camel/camel-aws2-ses/latest/org/apache/camel/component/aws2/ses/Ses2Constants.html#TO) | List of comma separated destination email address. |  | String |
-| **CamelAwsSesCc** (producer) Constant: [`CC`](https://javadoc.io/doc/org.apache.camel/camel-aws2-ses/latest/org/apache/camel/component/aws2/ses/Ses2Constants.html#CC) | List of comma separated destination carbon copy (cc) email address. |  | String |
-| **CamelAwsSesBcc** (producer) Constant: [`BCC`](https://javadoc.io/doc/org.apache.camel/camel-aws2-ses/latest/org/apache/camel/component/aws2/ses/Ses2Constants.html#BCC) | List of comma separated destination blind carbon copy (bcc) email address. |  | String |
-| **CamelAwsSesTags** (producer) Constant: [`TAGS`](https://javadoc.io/doc/org.apache.camel/camel-aws2-ses/latest/org/apache/camel/component/aws2/ses/Ses2Constants.html#TAGS) | A collection of name/value pairs to apply when sending the email. Tags are user-defined properties that are included in published email sending events. |  | Map |
-| **CamelAwsSesHtmlEmail** (producer) Constant: [`HTML_EMAIL`](https://javadoc.io/doc/org.apache.camel/camel-aws2-ses/latest/org/apache/camel/component/aws2/ses/Ses2Constants.html#HTML_EMAIL) | The flag to show if email content is HTML. |  | Boolean |
-| **CamelAwsSesConfigurationSet** (producer) Constant: [`CONFIGURATION_SET`](https://javadoc.io/doc/org.apache.camel/camel-aws2-ses/latest/org/apache/camel/component/aws2/ses/Ses2Constants.html#CONFIGURATION_SET) | The configuration set to send. |  | String |
+| **CamelAwsSesFrom** (producer) Constant: [`FROM`](https://javadoc.io/doc/org.apache.camel/camel-aws2-ses/latest/org/apache/camel/component/aws2/ses/Ses2Constants.html#FROM) | The email address of the sender. It replaces the from of the endpoint. |  | String |
+| **CamelAwsSesMessageId** (producer) Constant: [`MESSAGE_ID`](https://javadoc.io/doc/org.apache.camel/camel-aws2-ses/latest/org/apache/camel/component/aws2/ses/Ses2Constants.html#MESSAGE_ID) | The ID of the mail that Amazon SES returns, which the producer sets after sending the mail. |  | String |
+| **CamelAwsSesReplyToAddresses** (producer) Constant: [`REPLY_TO_ADDRESSES`](https://javadoc.io/doc/org.apache.camel/camel-aws2-ses/latest/org/apache/camel/component/aws2/ses/Ses2Constants.html#REPLY_TO_ADDRESSES) | The reply-to email addresses of the mail, as a comma-separated list. It replaces the replyToAddresses option. It is not used for a raw mail. |  | String |
+| **CamelAwsSesReturnPath** (producer) Constant: [`RETURN_PATH`](https://javadoc.io/doc/org.apache.camel/camel-aws2-ses/latest/org/apache/camel/component/aws2/ses/Ses2Constants.html#RETURN_PATH) | The email address that Amazon SES forwards bounces and complaints to when email feedback forwarding is enabled. It replaces the returnPath option. It is not used for a raw mail. |  | String |
+| **CamelAwsSesSubject** (producer) Constant: [`SUBJECT`](https://javadoc.io/doc/org.apache.camel/camel-aws2-ses/latest/org/apache/camel/component/aws2/ses/Ses2Constants.html#SUBJECT) | The subject of the mail. It replaces the subject option. It is not used for a raw mail. |  | String |
+| **CamelAwsSesTo** (producer) Constant: [`TO`](https://javadoc.io/doc/org.apache.camel/camel-aws2-ses/latest/org/apache/camel/component/aws2/ses/Ses2Constants.html#TO) | The email addresses of the To recipients, as a comma-separated list. It replaces the to option. |  | String |
+| **CamelAwsSesCc** (producer) Constant: [`CC`](https://javadoc.io/doc/org.apache.camel/camel-aws2-ses/latest/org/apache/camel/component/aws2/ses/Ses2Constants.html#CC) | The email addresses of the Cc (carbon copy) recipients, as a comma-separated list. It replaces the cc option. |  | String |
+| **CamelAwsSesBcc** (producer) Constant: [`BCC`](https://javadoc.io/doc/org.apache.camel/camel-aws2-ses/latest/org/apache/camel/component/aws2/ses/Ses2Constants.html#BCC) | The email addresses of the Bcc (blind carbon copy) recipients, as a comma-separated list. It replaces the bcc option. |  | String |
+| **CamelAwsSesTags** (producer) Constant: [`TAGS`](https://javadoc.io/doc/org.apache.camel/camel-aws2-ses/latest/org/apache/camel/component/aws2/ses/Ses2Constants.html#TAGS) | The message tags of the mail, as a Map of tag name to tag value. Amazon SES includes them in the sending events that a configuration set publishes. It is used for a raw mail too. |  | Map |
+| **CamelAwsSesHtmlEmail** (producer) Constant: [`HTML_EMAIL`](https://javadoc.io/doc/org.apache.camel/camel-aws2-ses/latest/org/apache/camel/component/aws2/ses/Ses2Constants.html#HTML_EMAIL) | Whether the body is the HTML of the mail instead of its plain text, which it is when the header is not set. It is not used for a raw mail. |  | Boolean |
+| **CamelAwsSesConfigurationSet** (producer) Constant: [`CONFIGURATION_SET`](https://javadoc.io/doc/org.apache.camel/camel-aws2-ses/latest/org/apache/camel/component/aws2/ses/Ses2Constants.html#CONFIGURATION_SET) | The name of the configuration set of Amazon SES to send the mail with. It replaces the configurationSet option. |  | String |
 
 ## Message Body
 

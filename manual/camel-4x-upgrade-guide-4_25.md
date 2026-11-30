@@ -34,3 +34,9 @@ The `listBuckets` operation of `alibaba-oss` now returns every bucket of the acc
 The `listObjects` operation now sends ListObjectsV2 requests instead of ListObjects, as the consumer does. It needs the same `oss:ListObjects` permission. A custom `OSSClient`, or a test that mocks it, must now implement or mock `listObjectsV2` for this operation. The body is the same `List` of `Map`, with the same keys.
 
 Without `maxKeys`, the producer now asks for 999 objects per request. Before, it set no page size, so the service sent its default of 100 objects. With `maxKeys`, each request asks for at most 999 objects, until the producer has `maxKeys` objects or the listing ends. Before, it sent `maxKeys` as the page size of every request, and the service rejected a value above 1000. Returning 1000 objects now takes two requests. When more objects match, `listObjects` now also sets the new `CamelAlibabaOssNextContinuationToken` header.
+
+### camel-xmlsecurity - non-GCM data ciphers rejected when GCM is configured
+
+When `XMLSecurityDataFormat` is configured with an AES-GCM `xmlCipherAlgorithm` (including the default `AES_256_GCM`), `unmarshal()` now rejects incoming XML payloads encrypted with non-GCM data ciphers (such as AES-CBC or 3DES). Previously, `unmarshal()` accepted any data cipher declared in the incoming `EncryptedData` element regardless of the configured `xmlCipherAlgorithm`.
+
+Routes that intentionally decrypt non-GCM payloads must explicitly configure a non-GCM `xmlCipherAlgorithm` (for example `AES_128` or `AES_256`) on the receiving `XMLSecurityDataFormat`.

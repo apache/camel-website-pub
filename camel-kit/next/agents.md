@@ -56,7 +56,7 @@ Run with `--dry-run` first to see which skills and commands will change. For rec
 
 Use `--ai bob2` for both Bob Shell and Bob IDE; the generated assets are verified with Bob Shell 2.0.2 and Bob IDE 2.1.0. `init` writes `.bob/custom_modes.yaml`, rules, the shared skills under `.bob/skills/`, scoped agent presets under `.bob/agents/`, the role personas under `.bob/personas/` and the MCP servers in `.bob/mcp.json`.
 
-In Bob Shell, start from the project root, open `/skills` or type `$camel-`, and select one of the eleven public skills: `camel-start`, `camel-brainstorm`, `camel-migrate`, `camel-plan`, `camel-execute`, `camel-validate`, `camel-ship`, `camel-knowledge`, `camel-debug`, `camel-citrus` and `camel-prototype`. Enter the request after the skill name:
+In Launcher mode, Kit sets each Bob MCP server’s `cwd` to `.`, which Bob IDE resolves against the open workspace. In Bob Shell, start from the project root, open `/skills` or type `$camel-`, and select one of the eleven public skills: `camel-start`, `camel-brainstorm`, `camel-migrate`, `camel-plan`, `camel-execute`, `camel-validate`, `camel-ship`, `camel-knowledge`, `camel-debug`, `camel-citrus` and `camel-prototype`. Enter the request after the skill name:
 
 $camel-migrate MuleSoft flows in src/main/mule
 
@@ -72,7 +72,7 @@ Install Antigravity following [Google’s getting-started guide](https://antigra
 camel-kit init my-integration --ai antigravity
 ```
 
-`init` writes `AGENTS.md`, the skills under `.agents/skills/`, three custom agents under `.agents/agents/` (`camel-worker` with file and sandboxed command tools, `camel-reviewer` with read and search tools plus the inherited MCP access, `camel-ship-worker` with read and search tools for Ship stages), the role personas under `.agents/camel-kit-personas/` and the MCP servers in `.agents/mcp_config.json` (two by default; three with `--with-citrus-mcp`). Open the project root in Antigravity and invoke `/camel-start` in the CLI, or ask it to use the `camel-start` skill by name; `/skills` lists the native skills and `/mcp` the connections.
+`init` writes `AGENTS.md`, the skills under `.agents/skills/`, three custom agents under `.agents/agents/` (`camel-worker` with file and sandboxed command tools, `camel-reviewer` with read and search tools plus the inherited MCP access, `camel-ship-worker` with read and search tools for Ship stages), the role personas under `.agents/camel-kit-personas/` and the MCP servers in `.agents/mcp_config.json` (two by default; three with `--with-citrus-mcp`). Open the project root in Antigravity and invoke `/camel-start` in the CLI, or ask it to use the `camel-start` skill by name; `/skills` lists the native skills and `/mcp` the connections. Launcher-mode MCP startup in Antigravity IDE is unverified. The generated Java command resolves its source file relative to the project root.
 
 The primary conversation owns questions, approvals, orchestration and report writes, and dispatches independent tasks with the native `invoke_subagent`; the children inherit the workspace permissions and MCP servers. Tool calls stay subject to Antigravity’s permissions: Camel Kit generates no auto-approval policy. Reinitialization preserves unrelated MCP servers, settings and comments in `mcp_config.json`, which must contain a JSON object (`{}` when empty).
 
@@ -92,7 +92,7 @@ Codex loads the repository `.codex/` configuration only for trusted projects. Re
 
 ## GitHub Copilot CLI
 
-`init` writes `.github/copilot-instructions.md`, the skills under `.github/skills/`, the custom agents under `.github/agents/`, the MCP servers in `.github/mcp.json` and a safety hook in `.github/hooks/camel-kit-safety.json` that denies destructive or secret-sensitive shell commands while leaving the normal permission prompts in place. Start by asking Copilot to "Use the `/camel-start` skill"; `/skills list` shows the project skills.
+`init` writes `.github/copilot-instructions.md`, the skills under `.github/skills/`, the custom agents under `.github/agents/`, the MCP servers in `.github/mcp.json` and a safety hook in `.github/hooks/camel-kit-safety.json` that denies destructive or secret-sensitive shell commands while leaving the normal permission prompts in place. Start Copilot CLI from the repository root and confirm folder trust after reviewing the generated config. Start by asking Copilot to "Use the `/camel-start` skill"; `/skills list` shows the project skills.
 
 ## Pi
 

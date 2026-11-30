@@ -85,7 +85,7 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **label** (producer) | **Required** Logical name. |  | String |
+| **label** (producer) | **Required** A free-form name of the endpoint, which only identifies it in the endpoint URI. The producer does not use it: it is neither the name nor a label of a secret. |  | String |
 
 ### Query Parameters
 
@@ -93,7 +93,7 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **operation** (producer) | 
-Operation to be performed.
+The operation to perform, createArbitrarySecret by default. createArbitrarySecret and createKVSecret create a secret with the name of the CamelIbmSecretsManagerSecretName header; getSecret, updateSecret (which creates a new version of an arbitrary or kv secret), deleteSecret and listSecretVersions act on the secret of the CamelIbmSecretsManagerSecretId header; listSecrets lists the secrets of the instance. The CamelIbmSecretsManagerProducerOperation header overrides it.
 
 Enum values:
 
@@ -117,9 +117,9 @@ Enum values:
 
 
  |  | IBMSecretsManagerOperation |
-| **serviceUrl** (producer) | Service URL for IBM Secrets Manager. |  | String |
+| **serviceUrl** (producer) | The URL of the IBM Cloud Secrets Manager instance, such as [https://{instance-id}.{region}.secrets-manager.appdomain.cloud](https://{instance-id}.{region}.secrets-manager.appdomain.cloud). Creating the endpoint fails without it. |  | String |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **token** (security) | IBM Cloud API Token for IBM Secrets Manager. |  | String |
+| **token** (security) | The IBM Cloud API key to authenticate with. The IamAuthenticator of the IBM Cloud SDK exchanges it for an IAM access token. Creating the endpoint fails without it. |  | String |
 
 ## Message Headers
 
@@ -129,7 +129,7 @@ The IBM Secrets Manager component supports the following message header(s), whic
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **CamelIbmSecretsManagerProducerOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-ibm-secrets-manager/latest/org/apache/camel/component/ibm/secrets/manager/IBMSecretsManagerConstants.html#OPERATION) | 
-Overrides the desired operation to be used in the producer.
+The operation to perform, which overrides the operation option for this message.
 
 Enum values:
 
@@ -153,11 +153,11 @@ Enum values:
 
 
  |  | IBMSecretsManagerOperation |
-| **CamelIbmSecretsManagerSecretName** (producer) Constant: [`SECRET_NAME`](https://javadoc.io/doc/org.apache.camel/camel-ibm-secrets-manager/latest/org/apache/camel/component/ibm/secrets/manager/IBMSecretsManagerConstants.html#SECRET_NAME) | Set the desired secret name as header. |  | String |
-| **CamelIbmSecretsManagerSecretVersion** (producer) Constant: [`SECRET_VERSION`](https://javadoc.io/doc/org.apache.camel/camel-ibm-secrets-manager/latest/org/apache/camel/component/ibm/secrets/manager/IBMSecretsManagerConstants.html#SECRET_VERSION) | Set the desired secret version as header. |  | String |
-| **CamelIbmSecretsManagerSecretId** (producer) Constant: [`SECRET_ID`](https://javadoc.io/doc/org.apache.camel/camel-ibm-secrets-manager/latest/org/apache/camel/component/ibm/secrets/manager/IBMSecretsManagerConstants.html#SECRET_ID) | Set the desired secret ID as header. |  | String |
-| **CamelIbmSecretsManagerSecretPayload** (producer) Constant: [`SECRET_PAYLOAD`](https://javadoc.io/doc/org.apache.camel/camel-ibm-secrets-manager/latest/org/apache/camel/component/ibm/secrets/manager/IBMSecretsManagerConstants.html#SECRET_PAYLOAD) | Set the secret payload for update operation. |  | String |
-| **CamelIbmSecretsManagerSecretData** (producer) Constant: [`SECRET_DATA`](https://javadoc.io/doc/org.apache.camel/camel-ibm-secrets-manager/latest/org/apache/camel/component/ibm/secrets/manager/IBMSecretsManagerConstants.html#SECRET_DATA) | Set the secret data (Map) for KV secret update operation. |  | Map |
+| **CamelIbmSecretsManagerSecretName** (producer) Constant: [`SECRET_NAME`](https://javadoc.io/doc/org.apache.camel/camel-ibm-secrets-manager/latest/org/apache/camel/component/ibm/secrets/manager/IBMSecretsManagerConstants.html#SECRET_NAME) | The name of the secret to create, required by createArbitrarySecret and createKVSecret. The secret is created in the default secret group. |  | String |
+| **CamelIbmSecretsManagerSecretVersion** (producer) Constant: [`SECRET_VERSION`](https://javadoc.io/doc/org.apache.camel/camel-ibm-secrets-manager/latest/org/apache/camel/component/ibm/secrets/manager/IBMSecretsManagerConstants.html#SECRET_VERSION) | Not used by any operation: getSecret always returns the current version of the secret. |  | String |
+| **CamelIbmSecretsManagerSecretId** (producer) Constant: [`SECRET_ID`](https://javadoc.io/doc/org.apache.camel/camel-ibm-secrets-manager/latest/org/apache/camel/component/ibm/secrets/manager/IBMSecretsManagerConstants.html#SECRET_ID) | The ID of the secret, required by getSecret, updateSecret, deleteSecret and listSecretVersions. |  | String |
+| **CamelIbmSecretsManagerSecretPayload** (producer) Constant: [`SECRET_PAYLOAD`](https://javadoc.io/doc/org.apache.camel/camel-ibm-secrets-manager/latest/org/apache/camel/component/ibm/secrets/manager/IBMSecretsManagerConstants.html#SECRET_PAYLOAD) | The new payload of an arbitrary secret for updateSecret. When it is not set, the message body is the payload. |  | String |
+| **CamelIbmSecretsManagerSecretData** (producer) Constant: [`SECRET_DATA`](https://javadoc.io/doc/org.apache.camel/camel-ibm-secrets-manager/latest/org/apache/camel/component/ibm/secrets/manager/IBMSecretsManagerConstants.html#SECRET_DATA) | The new keys and values of a kv secret for updateSecret, as a Map. When it is not set, the keys and values are taken from the message body. |  | Map |
 
 ## Message Body
 
@@ -222,7 +222,7 @@ The component supports operations at the producer level. Specifically, it provid
     
 -   `deleteSecret` - Deletes a secret by its ID
     
--   `listSecrets` - Lists all secrets in the secrets manager instance
+-   `listSecrets` - Lists the secrets in the secrets manager instance: only the first page, which the IBM Cloud Secrets Manager API limits to 200 secrets by default
     
 -   `updateSecret` - Updates an existing secret (creates a new version)
     

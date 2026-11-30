@@ -122,17 +122,17 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **application** (producer) | **Required** Application name. |  | String |
+| **application** (producer) | **Required** The DJL application, the kind of task the model performs, as its path: cv/image\_classification, cv/object\_detection, cv/semantic\_segmentation, cv/instance\_segmentation, cv/pose\_estimation, cv/action\_recognition, cv/word\_recognition, cv/image\_generation, cv/image\_enhancement, nlp/fill\_mask, nlp/question\_answer, nlp/text\_classification, nlp/sentiment\_analysis, nlp/token\_classification, nlp/word\_embedding, nlp/text\_generation, nlp/machine\_translation, nlp/multiple\_choice, nlp/text\_embedding, audio, timeseries/forecasting, tabular/linear\_regression or tabular/softmax\_regression. It sets the input and output types of the prediction and, with a model zoo model, the application in the DJL Criteria. nlp/word\_embedding and the tabular applications need a custom model. Any other value fails when the producer is created. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **artifactId** (producer) | Model Artifact. |  | String |
-| **model** (producer) | Model. |  | String |
-| **showProgress** (producer) | Show progress while loading zoo models. This parameter takes effect only with zoo models. | false | boolean |
-| **translator** (producer) | Translator. |  | String |
+| **artifactId** (producer) | The artifact ID of a pre-trained model in a DJL model zoo, as artifactId or groupId:artifactId, such as ai.djl.pytorch:resnet. The groupId selects the model zoo (ai.djl.zoo, ai.djl.pytorch, ai.djl.tensorflow, ai.djl.mxnet and so on); without it all model zoos on the classpath are searched. A version after a second colon is ignored. The model zoo and its engine must be on the classpath. The model is found with a DJL Criteria of the application and this artifact ID, downloaded to the DJL cache if needed and loaded when the producer is created, and closed when the producer stops. When set, the model and translator options are ignored. |  | String |
+| **model** (producer) | The name of the ai.djl.Model bean in the registry to use as a custom model, together with translator. Used, and required, when artifactId is not set. The bean is looked up at the first message, a new Predictor is created from it for each message, and Camel does not close the model. |  | String |
+| **showProgress** (producer) | Whether to print a DJL progress bar to standard output while the model zoo model is downloaded. Only used with artifactId. The DJL\_DISABLE\_PROGRESS\_BAR environment variable or the disableProgressBar system property set to true hides it even when this option is true. | false | boolean |
+| **translator** (producer) | The name of the ai.djl.translate.Translator bean in the registry that the Predictor of the custom model uses to turn the input into an NDList and the model output into the result. Its input and output types must match the application, such as Image and Classifications for cv/image\_classification, or String and NDList for nlp/word\_embedding. Used, and required, when artifactId is not set. |  | String |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 
 ## Message Headers
@@ -142,8 +142,8 @@ The Deep Java Library component supports the following message header(s), which 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelDjlInput** (producer) Constant: [`INPUT`](https://javadoc.io/doc/org.apache.camel/camel-djl/latest/org/apache/camel/component/djl/DJLConstants.html#INPUT) | The input data used for prediction. |  |  |
-| **CamelDjlFileType** (producer) Constant: [`FILE_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-djl/latest/org/apache/camel/component/djl/DJLConstants.html#FILE_TYPE) | The file type of the message body data. It is used when the body is converted to bytes. |  |  |
+| **CamelDjlInput** (producer) Constant: [`INPUT`](https://javadoc.io/doc/org.apache.camel/camel-djl/latest/org/apache/camel/component/djl/DJLConstants.html#INPUT) | The input that the model took for the prediction, set by the producer: the DJL Image or Audio, the String, the QAInput, the int\[\] of seeds, the TimeSeriesData or, for the tabular applications, the body. The type converter that turns a DetectedObject into an Image crops it from the Image in this header. |  |  |
+| **CamelDjlFileType** (producer) Constant: [`FILE_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-djl/latest/org/apache/camel/component/djl/DJLConstants.html#FILE_TYPE) | The image format, such as png or jpg, that the type converter writes when it converts a DJL Image (such as the result of cv/image\_enhancement, or one element of the Image\[\] of cv/image\_generation) to bytes. The conversion fails without this header. With the DJL BufferedImageFactory (used when the DJL OpenCV extension is not on the classpath) it is a javax.imageio format name, and a format that has no ImageIO writer gives an empty byte array. |  |  |
 
 ## Message Body
 

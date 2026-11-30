@@ -80,22 +80,22 @@ The TypeSafe AI component supports the following options which are listed below.
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **apiPath** (common) | The API path appended to baseUrl. A leading slash is optional. Must be a non-blank path without a scheme, authority, query or fragment. The service must implement the supported TypeSafe AI request and response schema. | /v1/systemone | String |
-| **baseUrl** (common) | The API base URL. The client appends apiPath, preserving any base path. Redirects are not followed. | [https://api.typesafe.ai](https://api.typesafe.ai) | String |
-| **configuration** (producer) | Default configuration shared by TypeSafe AI endpoints. |  | TypeSafeAiConfiguration |
-| **maxConcurrentRequests** (common) | Maximum concurrent evaluations per endpoint, shared by producers and predicates. Excess requests fail immediately with RejectedExecutionException without being queued or sent. Must be positive. | 64 | int |
-| **model** (common) | The model ID or alias. Use a versioned ID to pin decision behavior. | jev-latest | String |
-| **questions** (common) | A JSON object mapping question names to Noul, Choice or Score question objects. When set, producers evaluate the selected message state; otherwise the body must contain a complete request map. |  | String |
-| **questionsResource** (common) | Camel resource URI for a UTF-8 JSON object mapping question names to Noul, Choice or Score questions. Loaded and validated when the endpoint starts. Cannot be combined with questions. |  | String |
-| **requestTimeout** (common) | The timeout in milliseconds for the complete HTTP request and response body. Must be positive. | 30000 | long |
-| **state** (common) | The Simple expression selecting state for configured producer questions and the TypeSafe AI language. If not set, the message body is used. |  | String |
+| **apiPath** (common) | The path of the decision API, appended to baseUrl; the leading slash is optional. Only a path: no scheme, host, query or fragment. A service at another path must still accept the TypeSafe AI request and return its response format. | /v1/systemone | String |
+| **baseUrl** (common) | The base URL of the TypeSafe AI API: an http or https URL without user info, query or fragment. apiPath is appended to it, keeping any path the base URL has, for example of a gateway. HTTP redirects are not followed. | [https://api.typesafe.ai](https://api.typesafe.ai) | String |
+| **configuration** (producer) | The shared configuration: each endpoint starts from a copy of it, and its endpoint URI options override the copy. |  | TypeSafeAiConfiguration |
+| **maxConcurrentRequests** (common) | The maximum number of evaluations that run at the same time on this endpoint, shared by its producers and the typesafe-ai language expressions that use it. A further evaluation fails at once with a RejectedExecutionException; it is not queued and not sent. Must be positive. | 64 | int |
+| **model** (common) | The ID or alias of the TypeSafe AI model, sent in each request. A model entry in a request Map given as the message body takes precedence. Use a versioned ID instead of an alias such as jev-latest to keep the decisions stable. | jev-latest | String |
+| **questions** (common) | The questions as a JSON object: each key is a question name and each value a question object with a type of noul (yes/no), choice or score, optional instructions and the criteria. When set, the producer sends these questions with the state selected by the state option; when neither questions nor questionsResource is set, the message body must be the complete request Map. Validated when the endpoint starts. Cannot be combined with questionsResource. |  | String |
+| **questionsResource** (common) | The resource with the questions, in the same JSON format as the questions option, for example classpath:questions.json or file:questions.json (no prefix means the classpath). Read as UTF-8 and validated once when the endpoint starts; at most 4 MB. Cannot be combined with questions. |  | String |
+| **requestTimeout** (common) | The timeout in milliseconds for an evaluation: connecting, sending the request and reading the complete response body. On timeout the HTTP request is cancelled and a java.util.concurrent.TimeoutException is thrown. Must be positive. | 30000 | long |
+| **state** (common) | A Simple expression that selects the state to evaluate (the message body by default). Used by the producer when questions or questionsResource is set, and by the typesafe-ai language unless it sets its own state. The result must be text, or a Map or a List of JSON values; for bytes or a stream use $\\{bodyAs(String)}. Must not be null. |  | String |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **resultProperty** (producer) | Store the producer response in this exchange property, preserving the original message body. |  | String |
+| **resultProperty** (producer) | The name of the exchange property to store the response JsonObject in, leaving the message body unchanged. When not set, the response replaces the message body. |  | String |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **threshold** (advanced) | Default inclusive probability threshold for the TypeSafe AI language. Must be within \[0,1\]. | 0.5 | double |
-| **uncertainty** (advanced) | Default half-width of the inclusive uncertainty band for the TypeSafe AI language. Zero disables the band. | 0 | double |
+| **threshold** (advanced) | The default threshold of the typesafe-ai language: a predicate matches when the noul probability (of yes) is equal to or greater than this value. Between 0 and 1. Not used by the producer. | 0.5 | double |
+| **uncertainty** (advanced) | The default uncertainty band of the typesafe-ai language: a noul probability within threshold minus and plus this value (inclusive) is uncertain and handled by uncertaintyPolicy. 0 turns the band off. threshold minus uncertainty must not be below 0 and threshold plus uncertainty not above 1. Not used by the producer. | 0 | double |
 | **uncertaintyPolicy** (advanced) | 
-Default action for the TypeSafe AI language within the uncertainty band: NonMatch or Fail.
+The default for what the typesafe-ai language does when the noul probability is within the uncertainty band: NonMatch makes the predicate false, Fail throws a TypeSafeAiUncertainResultException. Not used by the producer.
 
 Enum values:
 
@@ -109,7 +109,7 @@ Enum values:
 
 
  | NonMatch | UncertaintyPolicy |
-| **apiKey** (security) | **Required** The API key used for Bearer authentication. |  | String |
+| **apiKey** (security) | **Required** The TypeSafe AI API key, sent as a Bearer token in the Authorization header. Only visible ASCII characters are allowed. |  | String |
 
 ## Endpoint Options
 
@@ -124,27 +124,27 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **name** (producer) | **Required** A logical name for the evaluation endpoint. |  | String |
+| **name** (producer) | **Required** A name that identifies the endpoint; it is not sent to the service. Each endpoint has its own HTTP client and maxConcurrentRequests limit, and the typesafe-ai language uses typesafe-ai:default unless it selects another endpoint. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **apiPath** (common) | The API path appended to baseUrl. A leading slash is optional. Must be a non-blank path without a scheme, authority, query or fragment. The service must implement the supported TypeSafe AI request and response schema. | /v1/systemone | String |
-| **baseUrl** (common) | The API base URL. The client appends apiPath, preserving any base path. Redirects are not followed. | [https://api.typesafe.ai](https://api.typesafe.ai) | String |
-| **maxConcurrentRequests** (common) | Maximum concurrent evaluations per endpoint, shared by producers and predicates. Excess requests fail immediately with RejectedExecutionException without being queued or sent. Must be positive. | 64 | int |
-| **model** (common) | The model ID or alias. Use a versioned ID to pin decision behavior. | jev-latest | String |
-| **questions** (common) | A JSON object mapping question names to Noul, Choice or Score question objects. When set, producers evaluate the selected message state; otherwise the body must contain a complete request map. |  | String |
-| **questionsResource** (common) | Camel resource URI for a UTF-8 JSON object mapping question names to Noul, Choice or Score questions. Loaded and validated when the endpoint starts. Cannot be combined with questions. |  | String |
-| **requestTimeout** (common) | The timeout in milliseconds for the complete HTTP request and response body. Must be positive. | 30000 | long |
-| **state** (common) | The Simple expression selecting state for configured producer questions and the TypeSafe AI language. If not set, the message body is used. |  | String |
-| **resultProperty** (producer) | Store the producer response in this exchange property, preserving the original message body. |  | String |
+| **apiPath** (common) | The path of the decision API, appended to baseUrl; the leading slash is optional. Only a path: no scheme, host, query or fragment. A service at another path must still accept the TypeSafe AI request and return its response format. | /v1/systemone | String |
+| **baseUrl** (common) | The base URL of the TypeSafe AI API: an http or https URL without user info, query or fragment. apiPath is appended to it, keeping any path the base URL has, for example of a gateway. HTTP redirects are not followed. | [https://api.typesafe.ai](https://api.typesafe.ai) | String |
+| **maxConcurrentRequests** (common) | The maximum number of evaluations that run at the same time on this endpoint, shared by its producers and the typesafe-ai language expressions that use it. A further evaluation fails at once with a RejectedExecutionException; it is not queued and not sent. Must be positive. | 64 | int |
+| **model** (common) | The ID or alias of the TypeSafe AI model, sent in each request. A model entry in a request Map given as the message body takes precedence. Use a versioned ID instead of an alias such as jev-latest to keep the decisions stable. | jev-latest | String |
+| **questions** (common) | The questions as a JSON object: each key is a question name and each value a question object with a type of noul (yes/no), choice or score, optional instructions and the criteria. When set, the producer sends these questions with the state selected by the state option; when neither questions nor questionsResource is set, the message body must be the complete request Map. Validated when the endpoint starts. Cannot be combined with questionsResource. |  | String |
+| **questionsResource** (common) | The resource with the questions, in the same JSON format as the questions option, for example classpath:questions.json or file:questions.json (no prefix means the classpath). Read as UTF-8 and validated once when the endpoint starts; at most 4 MB. Cannot be combined with questions. |  | String |
+| **requestTimeout** (common) | The timeout in milliseconds for an evaluation: connecting, sending the request and reading the complete response body. On timeout the HTTP request is cancelled and a java.util.concurrent.TimeoutException is thrown. Must be positive. | 30000 | long |
+| **state** (common) | A Simple expression that selects the state to evaluate (the message body by default). Used by the producer when questions or questionsResource is set, and by the typesafe-ai language unless it sets its own state. The result must be text, or a Map or a List of JSON values; for bytes or a stream use $\\{bodyAs(String)}. Must not be null. |  | String |
+| **resultProperty** (producer) | The name of the exchange property to store the response JsonObject in, leaving the message body unchanged. When not set, the response replaces the message body. |  | String |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **threshold** (advanced) | Default inclusive probability threshold for the TypeSafe AI language. Must be within \[0,1\]. | 0.5 | double |
-| **uncertainty** (advanced) | Default half-width of the inclusive uncertainty band for the TypeSafe AI language. Zero disables the band. | 0 | double |
+| **threshold** (advanced) | The default threshold of the typesafe-ai language: a predicate matches when the noul probability (of yes) is equal to or greater than this value. Between 0 and 1. Not used by the producer. | 0.5 | double |
+| **uncertainty** (advanced) | The default uncertainty band of the typesafe-ai language: a noul probability within threshold minus and plus this value (inclusive) is uncertain and handled by uncertaintyPolicy. 0 turns the band off. threshold minus uncertainty must not be below 0 and threshold plus uncertainty not above 1. Not used by the producer. | 0 | double |
 | **uncertaintyPolicy** (advanced) | 
-Default action for the TypeSafe AI language within the uncertainty band: NonMatch or Fail.
+The default for what the typesafe-ai language does when the noul probability is within the uncertainty band: NonMatch makes the predicate false, Fail throws a TypeSafeAiUncertainResultException. Not used by the producer.
 
 Enum values:
 
@@ -158,7 +158,7 @@ Enum values:
 
 
  | NonMatch | UncertaintyPolicy |
-| **apiKey** (security) | **Required** The API key used for Bearer authentication. |  | String |
+| **apiKey** (security) | **Required** The TypeSafe AI API key, sent as a Bearer token in the Authorization header. Only visible ASCII characters are allowed. |  | String |
 
 ## Message Body
 

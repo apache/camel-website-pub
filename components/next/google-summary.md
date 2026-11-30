@@ -32,7 +32,7 @@ Transcribe audio to text with the Google Cloud Speech-to-Text API.
 
 [Google Cloud Text To Speech](google-text-to-speech-component.md)
 
-Synthesize speech from text using the Google Cloud Text-to-Speech API
+Synthesize speech audio from text and list the available voices with Google Cloud Text-to-Speech.
 
 [Google Cloud Vision](google-vision-component.md)
 
@@ -76,4 +76,4 @@ Store and retrieve objects from Google Cloud Storage Service using the google-cl
 
 [Google Vertex AI](google-vertexai-component.md)
 
-Interact with Google Cloud Vertex AI generative models.
+Generate text, images and embeddings with Gemini, Imagen and partner models, such as Claude, on Google Cloud Vertex AI.

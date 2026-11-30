@@ -79,13 +79,13 @@ The Apicurio Registry component supports the following options which are listed 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **registryUrl** (common) | **Required** The Apicurio Registry base URL. |  | String |
+| **registryUrl** (common) | **Required** The URL of Apicurio Registry, such as [http://localhost:8080](http://localhost:8080). The client appends the path of the REST API v3 (/apis/registry/v3) unless the URL already ends with it, and adds http:// when the URL has no scheme. Not used when the endpoint has a registryClient. |  | String |
 | **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **fetchContent** (consumer) | Whether to fetch the content for each new version found by the consumer. | false | boolean |
-| **artifactType** (producer) | The default artifact type. | JSON | String |
-| **failOnValidation** (producer) | Whether to throw an exception on validation failure (validate operation). When false, sets result headers instead. | true | boolean |
+| **fetchContent** (consumer) | Whether the consumer fetches the content of each new artifact version and sets it as the message body (byte\[\]). If false, the body is the version metadata (a SearchedVersion of the Apicurio Registry Java SDK). If true, DISABLED versions are skipped, because the registry does not return their content. | false | boolean |
+| **artifactType** (producer) | The artifact type that createArtifact gives a new artifact, such as AVRO, PROTOBUF, JSON (JSON Schema), OPENAPI, ASYNCAPI, GRAPHQL, WSDL or XSD. The producer also uses it to choose the content type of PROTOBUF and GRAPHQL content when the CamelApicurioRegistryContentType header is not set. The CamelApicurioRegistryArtifactType header overrides it. | JSON | String |
+| **failOnValidation** (producer) | Whether the validate operation fails with an ApicurioRegistryValidationException when the content breaks a rule of the registry. If false, the exchange continues and the outcome is only in the CamelApicurioRegistryValidationResult and CamelApicurioRegistryValidationErrors headers. Does not apply to testCompatibility, which never fails on a rule violation. | true | boolean |
 | **ifExists** (producer) | 
-Behavior when artifact already exists.
+What createArtifact does when the artifact already exists: FAIL rejects the request (HTTP 409), CREATE\_VERSION adds the content as a new version, and FIND\_OR\_CREATE\_VERSION returns the existing version with the same content or adds a new version when there is none. The CamelApicurioRegistryIfExists header overrides it.
 
 Enum values:
 
@@ -104,7 +104,7 @@ Enum values:
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **operation** (producer) | 
 
-The operation to perform.
+The operation that the producer performs. The CamelApicurioRegistryOperation header overrides it.
 
 Enum values:
 
@@ -139,11 +139,11 @@ Enum values:
 | **vertx** (advanced) | **Autowired** To use an existing Vert.x instance for the registry clients. If not set, the component creates one shared Vert.x instance on first use and closes it when the component stops. |  | Vertx |
 | **proxyHost** (proxy) | The proxy host to use for registry (and OAuth2 token) requests. |  | String |
 | **proxyPassword** (proxy) | The password for proxy authentication. |  | String |
-| **proxyPort** (proxy) | The proxy port. |  | Integer |
+| **proxyPort** (proxy) | The port of the proxy set with proxyHost. If not set, Vert.x uses port 3128. |  | Integer |
 | **proxyUsername** (proxy) | The username for proxy authentication. |  | String |
 | **authType** (security) | 
 
-The authentication type to use.
+How the client authenticates to the registry: none, basic (HTTP Basic with username and password) or oidc (an OAuth2 access token from tokenEndpoint, obtained with the client credentials grant using clientId, clientSecret and scope).
 
 Enum values:
 
@@ -162,9 +162,9 @@ Enum values:
 | **clientId** (security) | OAuth2 client ID. |  | String |
 | **clientSecret** (security) | OAuth2 client secret. |  | String |
 | **password** (security) | Password for basic authentication. |  | String |
-| **scope** (security) | OAuth2 scope. |  | String |
+| **scope** (security) | The OAuth2 scope to request with the access token when authType is oidc. Separate several scopes with spaces. |  | String |
 | **sslContextParameters** (security) | To configure TLS, such as a trust store for a registry with a private CA or a client certificate (mTLS), using the Camel JSSE configuration. Also applies to the OAuth2 token endpoint. |  | SSLContextParameters |
-| **tokenEndpoint** (security) | OAuth2 token endpoint URL. |  | String |
+| **tokenEndpoint** (security) | The full URL of the OAuth2 token endpoint that issues the access token when authType is oidc. |  | String |
 | **username** (security) | Username for basic authentication. |  | String |
 
 ## Endpoint Options
@@ -180,16 +180,16 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **groupId** (common) | The artifact group ID. |  | String |
-| **artifactId** (common) | The artifact ID. |  | String |
+| **groupId** (common) | The ID of the group of the artifact. Required by the consumer and by every producer operation except searchArtifacts, which uses it as a filter. The CamelApicurioRegistryGroupId header overrides it on the producer. |  | String |
+| **artifactId** (common) | The ID of the artifact. Required by the consumer and by the producer operations that act on one artifact. It is optional for createArtifact, where the registry generates an ID when it is not set, and for searchArtifacts, which uses it as a filter. The CamelApicurioRegistryArtifactId header overrides it on the producer. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **registryUrl** (common) | **Required** The Apicurio Registry base URL. |  | String |
-| **fetchContent** (consumer) | Whether to fetch the content for each new version found by the consumer. | false | boolean |
+| **registryUrl** (common) | **Required** The URL of Apicurio Registry, such as [http://localhost:8080](http://localhost:8080). The client appends the path of the REST API v3 (/apis/registry/v3) unless the URL already ends with it, and adds http:// when the URL has no scheme. Not used when the endpoint has a registryClient. |  | String |
+| **fetchContent** (consumer) | Whether the consumer fetches the content of each new artifact version and sets it as the message body (byte\[\]). If false, the body is the version metadata (a SearchedVersion of the Apicurio Registry Java SDK). If true, DISABLED versions are skipped, because the registry does not return their content. | false | boolean |
 | **sendEmptyMessageWhenIdle** (consumer) | If the polling consumer did not poll any files, you can enable this option to send an empty message (no body) instead. | false | boolean |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
@@ -209,11 +209,11 @@ Enum values:
 
  |  | ExchangePattern |
 | **pollStrategy** (consumer (advanced)) | A pluggable org.apache.camel.PollingConsumerPollingStrategy allowing you to provide your custom implementation to control error handling usually occurred during the poll operation before an Exchange have been created and being routed in Camel. |  | PollingConsumerPollStrategy |
-| **artifactType** (producer) | The default artifact type. | JSON | String |
-| **failOnValidation** (producer) | Whether to throw an exception on validation failure (validate operation). When false, sets result headers instead. | true | boolean |
+| **artifactType** (producer) | The artifact type that createArtifact gives a new artifact, such as AVRO, PROTOBUF, JSON (JSON Schema), OPENAPI, ASYNCAPI, GRAPHQL, WSDL or XSD. The producer also uses it to choose the content type of PROTOBUF and GRAPHQL content when the CamelApicurioRegistryContentType header is not set. The CamelApicurioRegistryArtifactType header overrides it. | JSON | String |
+| **failOnValidation** (producer) | Whether the validate operation fails with an ApicurioRegistryValidationException when the content breaks a rule of the registry. If false, the exchange continues and the outcome is only in the CamelApicurioRegistryValidationResult and CamelApicurioRegistryValidationErrors headers. Does not apply to testCompatibility, which never fails on a rule violation. | true | boolean |
 | **ifExists** (producer) | 
 
-Behavior when artifact already exists.
+What createArtifact does when the artifact already exists: FAIL rejects the request (HTTP 409), CREATE\_VERSION adds the content as a new version, and FIND\_OR\_CREATE\_VERSION returns the existing version with the same content or adds a new version when there is none. The CamelApicurioRegistryIfExists header overrides it.
 
 Enum values:
 
@@ -231,7 +231,7 @@ Enum values:
  | FAIL | String |
 | **operation** (producer) | 
 
-The operation to perform.
+The operation that the producer performs. The CamelApicurioRegistryOperation header overrides it.
 
 Enum values:
 
@@ -262,10 +262,10 @@ Enum values:
 
  |  | String |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **registryClient** (advanced) | To use a pre-configured RegistryClient instance. |  | RegistryClient |
+| **registryClient** (advanced) | A RegistryClient of the Apicurio Registry Java SDK (REST API v3) to use instead of the one that the endpoint creates. The options registryUrl, authType, sslContextParameters and the proxy options do not apply to it, and the endpoint does not close it. |  | RegistryClient |
 | **proxyHost** (proxy) | The proxy host to use for registry (and OAuth2 token) requests. |  | String |
 | **proxyPassword** (proxy) | The password for proxy authentication. |  | String |
-| **proxyPort** (proxy) | The proxy port. |  | Integer |
+| **proxyPort** (proxy) | The port of the proxy set with proxyHost. If not set, Vert.x uses port 3128. |  | Integer |
 | **proxyUsername** (proxy) | The username for proxy authentication. |  | String |
 | **backoffErrorThreshold** (scheduler) | The number of subsequent error polls (failed due some error) that should happen before the backoffMultipler should kick-in. |  | int |
 | **backoffIdleThreshold** (scheduler) | The number of subsequent idle polls that should happen before the backoffMultipler should kick-in. |  | int |
@@ -332,7 +332,7 @@ Enum values:
 | **useFixedDelay** (scheduler) | Controls if fixed delay or fixed rate is used. See ScheduledExecutorService in JDK for details. | true | boolean |
 | **authType** (security) | 
 
-The authentication type to use.
+How the client authenticates to the registry: none, basic (HTTP Basic with username and password) or oidc (an OAuth2 access token from tokenEndpoint, obtained with the client credentials grant using clientId, clientSecret and scope).
 
 Enum values:
 
@@ -351,9 +351,9 @@ Enum values:
 | **clientId** (security) | OAuth2 client ID. |  | String |
 | **clientSecret** (security) | OAuth2 client secret. |  | String |
 | **password** (security) | Password for basic authentication. |  | String |
-| **scope** (security) | OAuth2 scope. |  | String |
+| **scope** (security) | The OAuth2 scope to request with the access token when authType is oidc. Separate several scopes with spaces. |  | String |
 | **sslContextParameters** (security) | To configure TLS, such as a trust store for a registry with a private CA or a client certificate (mTLS), using the Camel JSSE configuration. Also applies to the OAuth2 token endpoint. |  | SSLContextParameters |
-| **tokenEndpoint** (security) | OAuth2 token endpoint URL. |  | String |
+| **tokenEndpoint** (security) | The full URL of the OAuth2 token endpoint that issues the access token when authType is oidc. |  | String |
 | **username** (security) | Username for basic authentication. |  | String |
 
 ## Message Headers
@@ -363,18 +363,18 @@ The Apicurio Registry component supports the following message header(s), which 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelApicurioRegistryOperation** (common) Constant: [`HEADER_OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-apicurio-registry/latest/org/apache/camel/component/apicurioregistry/ApicurioRegistryConstants.html#HEADER_OPERATION) | The operation to perform. |  | String |
-| **CamelApicurioRegistryGroupId** (common) Constant: [`HEADER_GROUP_ID`](https://javadoc.io/doc/org.apache.camel/camel-apicurio-registry/latest/org/apache/camel/component/apicurioregistry/ApicurioRegistryConstants.html#HEADER_GROUP_ID) | The artifact group ID. |  | String |
-| **CamelApicurioRegistryArtifactId** (common) Constant: [`HEADER_ARTIFACT_ID`](https://javadoc.io/doc/org.apache.camel/camel-apicurio-registry/latest/org/apache/camel/component/apicurioregistry/ApicurioRegistryConstants.html#HEADER_ARTIFACT_ID) | The artifact ID. |  | String |
-| **CamelApicurioRegistryArtifactType** (common) Constant: [`HEADER_ARTIFACT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-apicurio-registry/latest/org/apache/camel/component/apicurioregistry/ApicurioRegistryConstants.html#HEADER_ARTIFACT_TYPE) | The artifact type (e.g. AVRO, PROTOBUF, JSON, OPENAPI). |  | String |
-| **CamelApicurioRegistryVersion** (common) Constant: [`HEADER_VERSION`](https://javadoc.io/doc/org.apache.camel/camel-apicurio-registry/latest/org/apache/camel/component/apicurioregistry/ApicurioRegistryConstants.html#HEADER_VERSION) | The artifact version expression. |  | String |
-| **CamelApicurioRegistryArtifactName** (common) Constant: [`HEADER_ARTIFACT_NAME`](https://javadoc.io/doc/org.apache.camel/camel-apicurio-registry/latest/org/apache/camel/component/apicurioregistry/ApicurioRegistryConstants.html#HEADER_ARTIFACT_NAME) | The artifact name. |  | String |
-| **CamelApicurioRegistryArtifactDescription** (common) Constant: [`HEADER_ARTIFACT_DESCRIPTION`](https://javadoc.io/doc/org.apache.camel/camel-apicurio-registry/latest/org/apache/camel/component/apicurioregistry/ApicurioRegistryConstants.html#HEADER_ARTIFACT_DESCRIPTION) | The artifact description. |  | String |
-| **CamelApicurioRegistryIfExists** (common) Constant: [`HEADER_IF_EXISTS`](https://javadoc.io/doc/org.apache.camel/camel-apicurio-registry/latest/org/apache/camel/component/apicurioregistry/ApicurioRegistryConstants.html#HEADER_IF_EXISTS) | Behavior when artifact already exists (FAIL, CREATE\_VERSION, FIND\_OR\_CREATE\_VERSION). |  | String |
-| **CamelApicurioRegistryContentType** (common) Constant: [`HEADER_CONTENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-apicurio-registry/latest/org/apache/camel/component/apicurioregistry/ApicurioRegistryConstants.html#HEADER_CONTENT_TYPE) | The content type of the artifact. |  | String |
-| **CamelApicurioRegistryGlobalId** (consumer) Constant: [`HEADER_GLOBAL_ID`](https://javadoc.io/doc/org.apache.camel/camel-apicurio-registry/latest/org/apache/camel/component/apicurioregistry/ApicurioRegistryConstants.html#HEADER_GLOBAL_ID) | The version global ID. |  | Long |
-| **CamelApicurioRegistryContentId** (consumer) Constant: [`HEADER_CONTENT_ID`](https://javadoc.io/doc/org.apache.camel/camel-apicurio-registry/latest/org/apache/camel/component/apicurioregistry/ApicurioRegistryConstants.html#HEADER_CONTENT_ID) | The content ID. |  | Long |
-| **CamelApicurioRegistryVersionState** (consumer) Constant: [`HEADER_VERSION_STATE`](https://javadoc.io/doc/org.apache.camel/camel-apicurio-registry/latest/org/apache/camel/component/apicurioregistry/ApicurioRegistryConstants.html#HEADER_VERSION_STATE) | The version state. |  | String |
+| **CamelApicurioRegistryOperation** (common) Constant: [`HEADER_OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-apicurio-registry/latest/org/apache/camel/component/apicurioregistry/ApicurioRegistryConstants.html#HEADER_OPERATION) | The operation that the producer performs. Overrides the operation endpoint option. |  | String |
+| **CamelApicurioRegistryGroupId** (common) Constant: [`HEADER_GROUP_ID`](https://javadoc.io/doc/org.apache.camel/camel-apicurio-registry/latest/org/apache/camel/component/apicurioregistry/ApicurioRegistryConstants.html#HEADER_GROUP_ID) | The ID of the group. The consumer sets it on every exchange. On the producer it overrides the group ID of the endpoint path. |  | String |
+| **CamelApicurioRegistryArtifactId** (common) Constant: [`HEADER_ARTIFACT_ID`](https://javadoc.io/doc/org.apache.camel/camel-apicurio-registry/latest/org/apache/camel/component/apicurioregistry/ApicurioRegistryConstants.html#HEADER_ARTIFACT_ID) | The ID of the artifact. The consumer sets it on every exchange. On the producer it overrides the artifact ID of the endpoint path. |  | String |
+| **CamelApicurioRegistryArtifactType** (common) Constant: [`HEADER_ARTIFACT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-apicurio-registry/latest/org/apache/camel/component/apicurioregistry/ApicurioRegistryConstants.html#HEADER_ARTIFACT_TYPE) | The artifact type, such as AVRO, PROTOBUF, JSON or OPENAPI. The consumer sets the type of the version. On the producer it overrides the artifactType option, and searchArtifacts filters by it. |  | String |
+| **CamelApicurioRegistryVersion** (common) Constant: [`HEADER_VERSION`](https://javadoc.io/doc/org.apache.camel/camel-apicurio-registry/latest/org/apache/camel/component/apicurioregistry/ApicurioRegistryConstants.html#HEADER_VERSION) | The version of the artifact. The consumer sets the version that it delivers. updateArtifact uses it as the version of the new version (the registry assigns one when it is not set), and getArtifactContent as the version expression to read: a version, or a branch such as branch=latest (the default). |  | String |
+| **CamelApicurioRegistryArtifactName** (common) Constant: [`HEADER_ARTIFACT_NAME`](https://javadoc.io/doc/org.apache.camel/camel-apicurio-registry/latest/org/apache/camel/component/apicurioregistry/ApicurioRegistryConstants.html#HEADER_ARTIFACT_NAME) | The name of the artifact. createArtifact sets it on the new artifact, and searchArtifacts filters by it. |  | String |
+| **CamelApicurioRegistryArtifactDescription** (common) Constant: [`HEADER_ARTIFACT_DESCRIPTION`](https://javadoc.io/doc/org.apache.camel/camel-apicurio-registry/latest/org/apache/camel/component/apicurioregistry/ApicurioRegistryConstants.html#HEADER_ARTIFACT_DESCRIPTION) | The description. createArtifact sets it on the new artifact and createGroup on the new group; searchArtifacts filters by it. |  | String |
+| **CamelApicurioRegistryIfExists** (common) Constant: [`HEADER_IF_EXISTS`](https://javadoc.io/doc/org.apache.camel/camel-apicurio-registry/latest/org/apache/camel/component/apicurioregistry/ApicurioRegistryConstants.html#HEADER_IF_EXISTS) | What createArtifact does when the artifact already exists: FAIL, CREATE\_VERSION or FIND\_OR\_CREATE\_VERSION. Overrides the ifExists option. |  | String |
+| **CamelApicurioRegistryContentType** (common) Constant: [`HEADER_CONTENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-apicurio-registry/latest/org/apache/camel/component/apicurioregistry/ApicurioRegistryConstants.html#HEADER_CONTENT_TYPE) | The content type of the content that createArtifact, updateArtifact, validate and testCompatibility send, such as application/json. If not set, the producer derives it from the content and the artifact type. |  | String |
+| **CamelApicurioRegistryGlobalId** (consumer) Constant: [`HEADER_GLOBAL_ID`](https://javadoc.io/doc/org.apache.camel/camel-apicurio-registry/latest/org/apache/camel/component/apicurioregistry/ApicurioRegistryConstants.html#HEADER_GLOBAL_ID) | The global ID of the artifact version, unique in the registry. |  | Long |
+| **CamelApicurioRegistryContentId** (consumer) Constant: [`HEADER_CONTENT_ID`](https://javadoc.io/doc/org.apache.camel/camel-apicurio-registry/latest/org/apache/camel/component/apicurioregistry/ApicurioRegistryConstants.html#HEADER_CONTENT_ID) | The ID of the content of the artifact version. Versions with the same content share it. |  | Long |
+| **CamelApicurioRegistryVersionState** (consumer) Constant: [`HEADER_VERSION_STATE`](https://javadoc.io/doc/org.apache.camel/camel-apicurio-registry/latest/org/apache/camel/component/apicurioregistry/ApicurioRegistryConstants.html#HEADER_VERSION_STATE) | The state of the artifact version, such as ENABLED, DEPRECATED, DISABLED or DRAFT. |  | String |
 | **CamelApicurioRegistryValidationResult** (common) Constant: [`HEADER_VALIDATION_RESULT`](https://javadoc.io/doc/org.apache.camel/camel-apicurio-registry/latest/org/apache/camel/component/apicurioregistry/ApicurioRegistryConstants.html#HEADER_VALIDATION_RESULT) | Whether the check passed. Set by validate and testCompatibility. |  | Boolean |
 | **CamelApicurioRegistryValidationErrors** (common) Constant: [`HEADER_VALIDATION_ERRORS`](https://javadoc.io/doc/org.apache.camel/camel-apicurio-registry/latest/org/apache/camel/component/apicurioregistry/ApicurioRegistryConstants.html#HEADER_VALIDATION_ERRORS) | Rule violation details from validate or testCompatibility. Cleared before each check. |  | String |
 | **CamelApicurioRegistryLabels** (producer) Constant: [`HEADER_LABELS`](https://javadoc.io/doc/org.apache.camel/camel-apicurio-registry/latest/org/apache/camel/component/apicurioregistry/ApicurioRegistryConstants.html#HEADER_LABELS) | Labels to filter searchArtifacts by, as key:value pairs. Either a comma-separated String or a collection. |  | String |

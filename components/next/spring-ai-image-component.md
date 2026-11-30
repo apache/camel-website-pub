@@ -74,15 +74,15 @@ The Spring AI Image component supports the following options which are listed be
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **configuration** (producer) | The configuration. |  | SpringAiImageConfiguration |
-| **height** (producer) | Image height in pixels. |  | Integer |
-| **imageModel** (producer) | **Autowired** **Required** The ImageModel to use for generating images. |  | ImageModel |
+| **configuration** (producer) | The configuration that each endpoint starts from. The options of an endpoint override it. |  | SpringAiImageConfiguration |
+| **height** (producer) | The height of the image in pixels. The accepted sizes depend on the provider and the model. OpenAI uses the height only together with the width, as the size WIDTHxHEIGHT (such as 1024x1024). |  | Integer |
+| **imageModel** (producer) | **Autowired** **Required** The Spring AI ImageModel that generates the images, such as OpenAiImageModel. When not set, the single ImageModel in the registry is used. |  | ImageModel |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **model** (producer) | The model to use for image generation. |  | String |
-| **n** (producer) | Number of images to generate. |  | Integer |
-| **responseFormat** (producer) | Response format: url or b64\_json. |  | String |
-| **style** (producer) | Image style (e.g., vivid, natural). |  | String |
-| **width** (producer) | Image width in pixels. |  | Integer |
+| **model** (producer) | The name of the model of the provider that generates the images, such as dall-e-3. When not set, the model of the default options of the ImageModel is used. |  | String |
+| **n** (producer) | The number of images to generate. When the model returns more than one image, the message body is a List of Image. When not set, the ImageModel uses its default. |  | Integer |
+| **responseFormat** (producer) | The format of the generated image: url (the Image has a URL to download the image from) or b64\_json (the Image has the base64-encoded image data, which converts to byte\[\]). When not set, the provider default applies. Support depends on the provider and the model. |  | String |
+| **style** (producer) | The style of the generated image, such as vivid or natural for the OpenAI dall-e-3 model. The accepted values depend on the provider and the model. |  | String |
+| **width** (producer) | The width of the image in pixels. The accepted sizes depend on the provider and the model. OpenAI uses the width only together with the height, as the size WIDTHxHEIGHT (such as 1024x1024). |  | Integer |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
 
 ## Endpoint Options
@@ -98,20 +98,20 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **imageId** (producer) | **Required** The id. |  | String |
+| **imageId** (producer) | **Required** Any name that identifies the endpoint. It is not sent to the image model. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **height** (producer) | Image height in pixels. |  | Integer |
-| **imageModel** (producer) | **Autowired** **Required** The ImageModel to use for generating images. |  | ImageModel |
-| **model** (producer) | The model to use for image generation. |  | String |
-| **n** (producer) | Number of images to generate. |  | Integer |
-| **responseFormat** (producer) | Response format: url or b64\_json. |  | String |
-| **style** (producer) | Image style (e.g., vivid, natural). |  | String |
-| **width** (producer) | Image width in pixels. |  | Integer |
+| **height** (producer) | The height of the image in pixels. The accepted sizes depend on the provider and the model. OpenAI uses the height only together with the width, as the size WIDTHxHEIGHT (such as 1024x1024). |  | Integer |
+| **imageModel** (producer) | **Autowired** **Required** The Spring AI ImageModel that generates the images, such as OpenAiImageModel. When not set, the single ImageModel in the registry is used. |  | ImageModel |
+| **model** (producer) | The name of the model of the provider that generates the images, such as dall-e-3. When not set, the model of the default options of the ImageModel is used. |  | String |
+| **n** (producer) | The number of images to generate. When the model returns more than one image, the message body is a List of Image. When not set, the ImageModel uses its default. |  | Integer |
+| **responseFormat** (producer) | The format of the generated image: url (the Image has a URL to download the image from) or b64\_json (the Image has the base64-encoded image data, which converts to byte\[\]). When not set, the provider default applies. Support depends on the provider and the model. |  | String |
+| **style** (producer) | The style of the generated image, such as vivid or natural for the OpenAI dall-e-3 model. The accepted values depend on the provider and the model. |  | String |
+| **width** (producer) | The width of the image in pixels. The accepted sizes depend on the provider and the model. OpenAI uses the width only together with the height, as the size WIDTHxHEIGHT (such as 1024x1024). |  | Integer |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 
 ## Message Headers
@@ -121,15 +121,15 @@ The Spring AI Image component supports the following message header(s), which is
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelSpringAiImageN** (producer) Constant: [`N`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-image/latest/org/apache/camel/component/springai/image/SpringAiImageHeaders.html#N) | Number of images to generate. |  | Integer |
-| **CamelSpringAiImageWidth** (producer) Constant: [`WIDTH`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-image/latest/org/apache/camel/component/springai/image/SpringAiImageHeaders.html#WIDTH) | Image width in pixels. |  | Integer |
-| **CamelSpringAiImageHeight** (producer) Constant: [`HEIGHT`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-image/latest/org/apache/camel/component/springai/image/SpringAiImageHeaders.html#HEIGHT) | Image height in pixels. |  | Integer |
-| **CamelSpringAiImageModel** (producer) Constant: [`MODEL`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-image/latest/org/apache/camel/component/springai/image/SpringAiImageHeaders.html#MODEL) | The model to use for image generation. |  | String |
-| **CamelSpringAiImageResponseFormat** (producer) Constant: [`RESPONSE_FORMAT`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-image/latest/org/apache/camel/component/springai/image/SpringAiImageHeaders.html#RESPONSE_FORMAT) | Response format: url or b64\_json. |  | String |
-| **CamelSpringAiImageStyle** (producer) Constant: [`STYLE`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-image/latest/org/apache/camel/component/springai/image/SpringAiImageHeaders.html#STYLE) | Image style (e.g., vivid, natural). |  | String |
-| **CamelSpringAiImageResponseMetadata** (producer) Constant: [`RESPONSE_METADATA`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-image/latest/org/apache/camel/component/springai/image/SpringAiImageHeaders.html#RESPONSE_METADATA) | The image response metadata. |  | ImageResponseMetadata |
-| **CamelSpringAiImageGeneration** (producer) Constant: [`IMAGE_GENERATION`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-image/latest/org/apache/camel/component/springai/image/SpringAiImageHeaders.html#IMAGE_GENERATION) | The ImageGeneration object for single image results. |  | ImageGeneration |
-| **CamelSpringAiImageGenerations** (producer) Constant: [`IMAGE_GENERATIONS`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-image/latest/org/apache/camel/component/springai/image/SpringAiImageHeaders.html#IMAGE_GENERATIONS) | List of ImageGeneration objects for multiple image results. |  | List |
+| **CamelSpringAiImageN** (producer) Constant: [`N`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-image/latest/org/apache/camel/component/springai/image/SpringAiImageHeaders.html#N) | The number of images to generate. Overrides the n option; an ImagePrompt body that sets n wins over both. |  | Integer |
+| **CamelSpringAiImageWidth** (producer) Constant: [`WIDTH`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-image/latest/org/apache/camel/component/springai/image/SpringAiImageHeaders.html#WIDTH) | The width of the image in pixels. Overrides the width option; an ImagePrompt body that sets the width wins over both. |  | Integer |
+| **CamelSpringAiImageHeight** (producer) Constant: [`HEIGHT`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-image/latest/org/apache/camel/component/springai/image/SpringAiImageHeaders.html#HEIGHT) | The height of the image in pixels. Overrides the height option; an ImagePrompt body that sets the height wins over both. |  | Integer |
+| **CamelSpringAiImageModel** (producer) Constant: [`MODEL`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-image/latest/org/apache/camel/component/springai/image/SpringAiImageHeaders.html#MODEL) | The name of the model of the provider that generates the images. Overrides the model option; an ImagePrompt body that sets the model wins over both. |  | String |
+| **CamelSpringAiImageResponseFormat** (producer) Constant: [`RESPONSE_FORMAT`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-image/latest/org/apache/camel/component/springai/image/SpringAiImageHeaders.html#RESPONSE_FORMAT) | The format of the generated image: url or b64\_json. Overrides the responseFormat option; an ImagePrompt body that sets the response format wins over both. |  | String |
+| **CamelSpringAiImageStyle** (producer) Constant: [`STYLE`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-image/latest/org/apache/camel/component/springai/image/SpringAiImageHeaders.html#STYLE) | The style of the generated image, such as vivid or natural. Overrides the style option; an ImagePrompt body that sets the style wins over both. |  | String |
+| **CamelSpringAiImageResponseMetadata** (producer) Constant: [`RESPONSE_METADATA`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-image/latest/org/apache/camel/component/springai/image/SpringAiImageHeaders.html#RESPONSE_METADATA) | The ImageResponseMetadata of the response, such as the creation time and, when the provider reports it, the usage. |  | ImageResponseMetadata |
+| **CamelSpringAiImageGeneration** (producer) Constant: [`IMAGE_GENERATION`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-image/latest/org/apache/camel/component/springai/image/SpringAiImageHeaders.html#IMAGE_GENERATION) | The ImageGeneration when the model returns one image: the Image and its ImageGenerationMetadata (such as the revised prompt of OpenAI). |  | ImageGeneration |
+| **CamelSpringAiImageGenerations** (producer) Constant: [`IMAGE_GENERATIONS`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-image/latest/org/apache/camel/component/springai/image/SpringAiImageHeaders.html#IMAGE_GENERATIONS) | The list of ImageGeneration when the model returns more than one image, in the order of the Image list in the message body. |  | List |
 
 ## Message Body
 
@@ -263,31 +263,26 @@ The `Image` → `byte[]` conversion decodes the base64 data automatically. Set `
 
 ### Using with Ollama (Local Image Generation)
 
-Ollama supports image generation models via its OpenAI-compatible API. Configure the Spring AI OpenAI `ImageModel` to point at Ollama:
+Ollama supports image generation models via its OpenAI-compatible API. Configure the Spring AI OpenAI `ImageModel` to point at Ollama. Since Spring AI 2.0 the OpenAI models are built on the official openai-java SDK, so the Ollama URL is set on the SDK client:
 
 _Java-only: Java Spring AI SDK configuration_
 
 ```java
-// Ollama returns application/x-ndjson — register a converter that handles it
-MappingJackson2HttpMessageConverter ndjsonConverter = new MappingJackson2HttpMessageConverter();
-ndjsonConverter.setSupportedMediaTypes(
-    List.of(MediaType.APPLICATION_JSON, MediaType.valueOf("application/x-ndjson")));
-
-RestClient.Builder restClientBuilder = RestClient.builder()
-    .messageConverters(converters -> converters.addFirst(ndjsonConverter));
-
-OpenAiImageApi imageApi = OpenAiImageApi.builder()
-    .baseUrl("http://localhost:11434")
-    .apiKey("unused")
-    .restClientBuilder(restClientBuilder)
-    .build();
+OpenAIClient openAiClient = new OpenAIClientImpl(
+    ClientOptions.builder()
+        .httpClient(SpringAiOpenAiHttpClient.builder().build())
+        .baseUrl("http://localhost:11434/v1")
+        .apiKey("unused")
+        .build());
 
 OpenAiImageOptions defaultOptions = OpenAiImageOptions.builder()
     .model("x/flux2-klein:4b")
     .build();
 
-ImageModel imageModel = new OpenAiImageModel(imageApi, defaultOptions,
-    RetryUtils.DEFAULT_RETRY_TEMPLATE);
+ImageModel imageModel = OpenAiImageModel.builder()
+    .openAiClient(openAiClient)
+    .options(defaultOptions)
+    .build();
 ```
 
 Then use the Camel endpoint to control resolution:

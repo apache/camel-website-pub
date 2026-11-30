@@ -114,7 +114,7 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **operation** (common) | 
-**Required** The specific action (typically is a CRUD action) to perform on Dropbox remote folder.
+**Required** The operation to perform: put uploads, get downloads, del deletes, move moves and search searches files and folders on Dropbox. The consumer supports only get and search, and runs it at each poll.
 
 Enum values:
 
@@ -140,9 +140,9 @@ Enum values:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **clientIdentifier** (common) | Name of the app registered to make API requests. |  | String |
-| **query** (common) | A space-separated list of sub-strings to search for. A file matches only if it contains all the sub-strings. If this option is not set, all files will be matched. |  | String |
-| **remotePath** (common) | Original file or folder to move. |  | String |
+| **clientIdentifier** (common) | The client identifier that the Dropbox SDK sends as the HTTP User-Agent header of each request (DbxRequestConfig), typically the name and version of the app such as MyApp/1.0. When not set, the value of the clientIdentifier key of the dropbox.properties file on the classpath is used. |  | String |
+| **query** (common) | The text to search for with the search operation, the query of the Dropbox search (files/search\_v2), at most 1000 characters. Required by search: without a query the search fails. The CamelDropboxQuery header overrides it for the producer. |  | String |
+| **remotePath** (common) | The path on Dropbox, starting with /. put: where to upload to, by default the localPath; when the path does not exist yet and ends with /, the name of the local file is appended (for the message body the CamelDropboxPutFileName or CamelFileName header, else the message id). get: the file to download, or the folder whose files are downloaded (only the files directly in it: the download fails when the folder has a subfolder). del: the file or folder to delete, a folder with all its content. move: the file or folder to move. search: the folder to search in, with its subfolders. The CamelDropboxRemotePath header overrides it for the producer. |  | String |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
 | **exchangePattern** (consumer (advanced)) | 
@@ -160,11 +160,11 @@ Enum values:
 
 
  |  | ExchangePattern |
-| **localPath** (producer) | Optional folder or file to upload on Dropbox from the local filesystem. If this option has not been configured then the message body is used as the content to upload. |  | String |
-| **newRemotePath** (producer) | Destination file or folder. |  | String |
+| **localPath** (producer) | A file or folder on the local file system that the put operation uploads to Dropbox; it must exist. A folder is uploaded with all the files in it and in its subfolders. When neither this option nor the CamelDropboxLocalPath header is set, put uploads the message body instead. When remotePath is not set, this path is the Dropbox path as well, so it must then be an absolute path with / as separator. The component only reads local files, it never writes them. |  | String |
+| **newRemotePath** (producer) | The path on Dropbox, starting with /, that the move operation moves the file or folder of remotePath to. Dropbox does not overwrite an existing file or folder at this path. The CamelDropboxNewRemotePath header overrides it. |  | String |
 | **uploadMode** (producer) | 
 
-Which mode to upload. in case of add the new file will be renamed if a file with the same name already exists on dropbox. in case of force if a file with the same name already exists on dropbox, this will be overwritten.
+How the put operation treats a file that already exists on Dropbox: force overwrites it (WriteMode.OVERWRITE); add (WriteMode.ADD, without autorename) never overwrites it: an upload from localPath fails when the remote path exists, and for the message body Dropbox rejects the upload and the result is KO. Required by put; the CamelDropboxUploadMode header overrides it.
 
 Enum values:
 
@@ -179,12 +179,12 @@ Enum values:
 
  |  | DropboxUploadMode |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **client** (advanced) | To use an existing DbxClient instance as Dropbox client. |  | DbxClientV2 |
-| **accessToken** (security) | **Required** The access token to make API requests for a specific Dropbox user. |  | String |
-| **apiKey** (security) | **Required** The apiKey to make API requests for a specific Dropbox user. |  | String |
-| **apiSecret** (security) | **Required** The apiSecret to make API requests for a specific Dropbox user. |  | String |
-| **expireIn** (security) | **Required** The expire time to access token for a specific Dropbox user. |  | Long |
-| **refreshToken** (security) | **Required** The refresh token to refresh the access token for a specific Dropbox user. |  | String |
+| **client** (advanced) | An existing Dropbox client (DbxClientV2) to use. The endpoint then does not create its own client from the token, app and clientIdentifier options, although these options must still be set. |  | DbxClientV2 |
+| **accessToken** (security) | **Required** The OAuth 2 access token of the Dropbox user, which the Dropbox SDK sends with each API request. Dropbox access tokens are short-lived: the SDK gets a new one with refreshToken, apiKey and apiSecret when it expires (see expireIn). |  | String |
+| **apiKey** (security) | **Required** The app key of the Dropbox app (from the Dropbox App Console), which the Dropbox SDK uses with apiSecret and refreshToken to refresh the access token. |  | String |
+| **apiSecret** (security) | **Required** The app secret of the Dropbox app (from the Dropbox App Console), which the Dropbox SDK uses with apiKey and refreshToken to refresh the access token. |  | String |
+| **expireIn** (security) | **Required** The time at which accessToken expires, in milliseconds since the epoch (1970-01-01 UTC), not a duration: it is the expiresAt of the Dropbox SDK DbxCredential. Before a request the SDK refreshes the access token when it expires in less than 5 minutes, so a time in the past (such as 1000) makes it refresh the token before the first request. Must be greater than 0. |  | Long |
+| **refreshToken** (security) | **Required** The OAuth 2 refresh token of the Dropbox user, which the Dropbox SDK uses with apiKey and apiSecret to get a new access token when accessToken expires. |  | String |
 
 ## Message Headers
 
@@ -193,19 +193,19 @@ The Dropbox component supports the following message header(s), which is/are lis
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelDropboxRemotePath** (all) Constant: [`HEADER_REMOTE_PATH`](https://javadoc.io/doc/org.apache.camel/camel-dropbox/latest/org/apache/camel/component/dropbox/util/DropboxConstants.html#HEADER_REMOTE_PATH) | The remote path. |  | String |
-| **CamelDropboxNewRemotePath** (move) Constant: [`HEADER_NEW_REMOTE_PATH`](https://javadoc.io/doc/org.apache.camel/camel-dropbox/latest/org/apache/camel/component/dropbox/util/DropboxConstants.html#HEADER_NEW_REMOTE_PATH) | The new remote path. |  | String |
-| **CamelDropboxLocalPath** (put) Constant: [`HEADER_LOCAL_PATH`](https://javadoc.io/doc/org.apache.camel/camel-dropbox/latest/org/apache/camel/component/dropbox/util/DropboxConstants.html#HEADER_LOCAL_PATH) | The local path. |  | String |
-| **CamelDropboxUploadMode** (put) Constant: [`HEADER_UPLOAD_MODE`](https://javadoc.io/doc/org.apache.camel/camel-dropbox/latest/org/apache/camel/component/dropbox/util/DropboxConstants.html#HEADER_UPLOAD_MODE) | The upload mode. |  | String |
-| **CamelDropboxQuery** (search) Constant: [`HEADER_QUERY`](https://javadoc.io/doc/org.apache.camel/camel-dropbox/latest/org/apache/camel/component/dropbox/util/DropboxConstants.html#HEADER_QUERY) | The query. |  | String |
-| **CamelDropboxPutFileName** (put) Constant: [`HEADER_PUT_FILE_NAME`](https://javadoc.io/doc/org.apache.camel/camel-dropbox/latest/org/apache/camel/component/dropbox/util/DropboxConstants.html#HEADER_PUT_FILE_NAME) | The name of the file to upload. |  | String |
-| **DOWNLOADED\_FILE** (get) Constant: [`DOWNLOADED_FILE`](https://javadoc.io/doc/org.apache.camel/camel-dropbox/latest/org/apache/camel/component/dropbox/util/DropboxConstants.html#DOWNLOADED_FILE) | In case of single file download, path of the remote file downloaded. |  | String |
-| **DOWNLOADED\_FILES** (get) Constant: [`DOWNLOADED_FILES`](https://javadoc.io/doc/org.apache.camel/camel-dropbox/latest/org/apache/camel/component/dropbox/util/DropboxConstants.html#DOWNLOADED_FILES) | In case of multiple files download, path of the remote files downloaded. |  | String |
-| **UPLOADED\_FILE** (put) Constant: [`UPLOADED_FILE`](https://javadoc.io/doc/org.apache.camel/camel-dropbox/latest/org/apache/camel/component/dropbox/util/DropboxConstants.html#UPLOADED_FILE) | In case of single file upload, path of the remote path uploaded. |  | String |
-| **UPLOADED\_FILES** (put) Constant: [`UPLOADED_FILES`](https://javadoc.io/doc/org.apache.camel/camel-dropbox/latest/org/apache/camel/component/dropbox/util/DropboxConstants.html#UPLOADED_FILES) | In case of multiple files upload, string with the remote paths uploaded. |  | String |
-| **FOUND\_FILES** (search) Constant: [`FOUND_FILES`](https://javadoc.io/doc/org.apache.camel/camel-dropbox/latest/org/apache/camel/component/dropbox/util/DropboxConstants.html#FOUND_FILES) | List of file path founded. |  | String |
-| **DELETED\_PATH** (del) Constant: [`DELETED_PATH`](https://javadoc.io/doc/org.apache.camel/camel-dropbox/latest/org/apache/camel/component/dropbox/util/DropboxConstants.html#DELETED_PATH) | Name of the path deleted on dropbox. |  | String |
-| **MOVED\_PATH** (move) Constant: [`MOVED_PATH`](https://javadoc.io/doc/org.apache.camel/camel-dropbox/latest/org/apache/camel/component/dropbox/util/DropboxConstants.html#MOVED_PATH) | Name of the path moved on dropbox. |  | String |
+| **CamelDropboxRemotePath** (all) Constant: [`HEADER_REMOTE_PATH`](https://javadoc.io/doc/org.apache.camel/camel-dropbox/latest/org/apache/camel/component/dropbox/util/DropboxConstants.html#HEADER_REMOTE_PATH) | The path on Dropbox, starting with /, to use instead of the remotePath option. |  | String |
+| **CamelDropboxNewRemotePath** (move) Constant: [`HEADER_NEW_REMOTE_PATH`](https://javadoc.io/doc/org.apache.camel/camel-dropbox/latest/org/apache/camel/component/dropbox/util/DropboxConstants.html#HEADER_NEW_REMOTE_PATH) | The path on Dropbox to move to, used instead of the newRemotePath option. |  | String |
+| **CamelDropboxLocalPath** (put) Constant: [`HEADER_LOCAL_PATH`](https://javadoc.io/doc/org.apache.camel/camel-dropbox/latest/org/apache/camel/component/dropbox/util/DropboxConstants.html#HEADER_LOCAL_PATH) | The file or folder on the local file system to upload, used instead of the localPath option. |  | String |
+| **CamelDropboxUploadMode** (put) Constant: [`HEADER_UPLOAD_MODE`](https://javadoc.io/doc/org.apache.camel/camel-dropbox/latest/org/apache/camel/component/dropbox/util/DropboxConstants.html#HEADER_UPLOAD_MODE) | The upload mode, add or force, used instead of the uploadMode option. |  | String |
+| **CamelDropboxQuery** (search) Constant: [`HEADER_QUERY`](https://javadoc.io/doc/org.apache.camel/camel-dropbox/latest/org/apache/camel/component/dropbox/util/DropboxConstants.html#HEADER_QUERY) | The text to search for, used instead of the query option. |  | String |
+| **CamelDropboxPutFileName** (put) Constant: [`HEADER_PUT_FILE_NAME`](https://javadoc.io/doc/org.apache.camel/camel-dropbox/latest/org/apache/camel/component/dropbox/util/DropboxConstants.html#HEADER_PUT_FILE_NAME) | The file name that put appends to a remote path that ends with / and does not exist yet, when it uploads the message body. When not set, the CamelFileName header is used, else the message id. |  | String |
+| **DOWNLOADED\_FILE** (get) Constant: [`DOWNLOADED_FILE`](https://javadoc.io/doc/org.apache.camel/camel-dropbox/latest/org/apache/camel/component/dropbox/util/DropboxConstants.html#DOWNLOADED_FILE) | The Dropbox path of the downloaded file, when get returns exactly one file (the body is then its content). |  | String |
+| **DOWNLOADED\_FILES** (get) Constant: [`DOWNLOADED_FILES`](https://javadoc.io/doc/org.apache.camel/camel-dropbox/latest/org/apache/camel/component/dropbox/util/DropboxConstants.html#DOWNLOADED_FILES) | The Dropbox paths of the downloaded files, one per line, when get returns no file or more than one file (the body is then a Map of path to content). |  | String |
+| **UPLOADED\_FILE** (put) Constant: [`UPLOADED_FILE`](https://javadoc.io/doc/org.apache.camel/camel-dropbox/latest/org/apache/camel/component/dropbox/util/DropboxConstants.html#UPLOADED_FILE) | The Dropbox path of the uploaded file, when put uploads exactly one file (the body is then its result, OK or KO). |  | String |
+| **UPLOADED\_FILES** (put) Constant: [`UPLOADED_FILES`](https://javadoc.io/doc/org.apache.camel/camel-dropbox/latest/org/apache/camel/component/dropbox/util/DropboxConstants.html#UPLOADED_FILES) | The Dropbox paths of the uploaded files, one per line, when put uploads a folder with more than one file (the body is then a Map of path to result). |  | String |
+| **FOUND\_FILES** (search) Constant: [`FOUND_FILES`](https://javadoc.io/doc/org.apache.camel/camel-dropbox/latest/org/apache/camel/component/dropbox/util/DropboxConstants.html#FOUND_FILES) | The files and folders found, one per line as the name, a dash and the Dropbox path. |  | String |
+| **DELETED\_PATH** (del) Constant: [`DELETED_PATH`](https://javadoc.io/doc/org.apache.camel/camel-dropbox/latest/org/apache/camel/component/dropbox/util/DropboxConstants.html#DELETED_PATH) | The Dropbox path that was deleted. |  | String |
+| **MOVED\_PATH** (move) Constant: [`MOVED_PATH`](https://javadoc.io/doc/org.apache.camel/camel-dropbox/latest/org/apache/camel/component/dropbox/util/DropboxConstants.html#MOVED_PATH) | The Dropbox path that was moved from; the body holds the new path. |  | String |
 
 ## Message Body
 
@@ -581,7 +581,7 @@ Below are listed the options for this operation:
   
 | Property | Mandatory | Description |
 | --- | --- | --- |
-| `uploadMode` | `true` | add or force this option specifies how a file should be saved on dropbox: in the case of `add`, the new file will be renamed if a file with the same name already exists on dropbox. In the case of `force`, if a file with the same name already exists on dropbox, this will be overwritten. |
+| `uploadMode` | `true` | add or force this option specifies how a file should be saved on dropbox: in the case of `add`, an existing file is not overwritten (and not renamed): the upload from `localPath` fails, and the upload of the message body gives KO. In the case of `force`, if a file with the same name already exists on dropbox, this will be overwritten. |
 | `localPath` | `false` | Folder or file to upload on Dropbox from the local filesystem. If this option has been configured, then it takes precedence over uploading as a single file with content from the Camel message body (the message body is converted into a byte array). |
 | `remotePath` | `false` | Folder destination on Dropbox. If the property is not set, the component will upload the file on a remote path equal to the local path. With Windows or without an absolute localPath you may run into an exception like the following: Caused by: java.lang.IllegalArgumentException: 'path': bad path: must start with "/": "C:/My/File"  
 OR  
@@ -749,7 +749,7 @@ Below are listed the options for this operation:
 | Property | Mandatory | Description |
 | --- | --- | --- |
 | `remotePath` | `true` | Folder on Dropbox where to search in. |
-| `query` | `true` | A space-separated list of sub-strings to search for. A file matches only if it contains all the sub-strings. If this option is not set, all files will be matched. The query is required to be provided in either the endpoint configuration or as a header `CamelDropboxQuery` on the Camel message. |
+| `query` | `true` | The text to search for, as the query of the Dropbox search (at most 1000 characters). The query is required to be provided in either the endpoint configuration or as a header `CamelDropboxQuery` on the Camel message. |
 
 Searching with a query in the URI
 

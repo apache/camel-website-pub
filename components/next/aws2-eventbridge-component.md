@@ -76,9 +76,9 @@ The AWS Eventbridge component supports the following options which are listed be
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **configuration** (common) | Component configuration. |  | EventbridgeConfiguration |
-| **eventPatternFile** (common) | EventPattern File. |  | String |
+| **eventPatternFile** (common) | The location of a JSON file with the event pattern of the rule, for the putRule operation, which reads the file on every call. It is loaded from the classpath by default; use the prefix file: or http: to load it from another location. The CamelAwsEventbridgeEventPattern header replaces it, and putRule fails when neither is set. |  | String |
 | **operation** (common) | 
-**Required** The operation to perform.
+**Required** The operation that the producer performs. The CamelAwsEventbridgeOperation header replaces this option.
 
 Enum values:
 
@@ -110,11 +110,11 @@ Enum values:
 
 
  | putRule | EventbridgeOperations |
-| **overrideEndpoint** (common) | Set the need for overriding the endpoint. This option needs to be used in combination with the uriEndpointOverride option. | false | boolean |
-| **pojoRequest** (common) | If we want to use a POJO request as body or not. | false | boolean |
+| **overrideEndpoint** (common) | Whether the EventBridge client sends the requests to the URI of the uriEndpointOverride option instead of the EventBridge endpoint of the region. The SQS client of the consumer then sends its requests to that URI too. It has no effect when uriEndpointOverride is not set. | false | boolean |
+| **pojoRequest** (common) | Whether the body is the request of the AWS SDK for the operation, such as a PutRuleRequest for putRule or a PutEventsRequest for putEvent. If true, the producer sends that request as it is, without the event bus of the endpoint, the eventPatternFile option or the headers, and a body of another type fails. If false, the producer builds the request from the event bus of the endpoint, the options and the headers. | false | boolean |
 | **region** (common) | 
 
-The region in which the Eventbridge client needs to work. When using this parameter, the configuration will expect the lowercase name of the region (for example, ap-east-1) You’ll need to use the name Region.EU\_WEST\_1.id().
+The ID of the AWS region of EventBridge, in lower case, for example eu-west-1 (the value of Region.EU\_WEST\_1.id()). The SQS client of the consumer uses this region too. If not set, the AWS SDK resolves the region itself, for example from the AWS\_REGION environment variable.
 
 Enum values:
 
@@ -208,25 +208,25 @@ Enum values:
 
 
  |  | String |
-| **uriEndpointOverride** (common) | Set the overriding uri endpoint. This option needs to be used in combination with overrideEndpoint option. |  | String |
-| **autoCreateQueue** (consumer) | Whether to auto-create an SQS queue and wire it as an EventBridge rule target. | true | boolean |
+| **uriEndpointOverride** (common) | The URI that the EventBridge client sends the requests to, for example [http://localhost:4566](http://localhost:4566) for a local emulator. The SQS client of the consumer uses it too, so it must serve SQS as well. It is used only when overrideEndpoint is true. |  | String |
+| **autoCreateQueue** (consumer) | Whether the consumer creates an SQS queue when it starts, if queueUrl is not set, with an access policy that lets only the rule send messages to it, and adds the queue as a target of the rule. If false, queueUrl is required. | true | boolean |
 | **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **deleteQueueOnShutdown** (consumer) | Whether to delete the auto-created SQS queue and remove the EventBridge target on shutdown. When false, the queue and its target are kept, so the queue collects the events while the consumer is stopped, and the queue name is derived from the event bus and the rule name, so the next start reuses the queue. | true | boolean |
-| **maxMessagesPerPoll** (consumer) | The maximum number of messages to receive per poll from SQS. | 10 | int |
-| **queueUrl** (consumer) | The URL of an existing SQS queue to use as EventBridge target. If not specified, a queue is auto-created when autoCreateQueue is true. |  | String |
-| **ruleName** (consumer) | The EventBridge rule name to consume events from. Required for consumer. |  | String |
-| **visibilityTimeout** (consumer) | The duration (in seconds) that received SQS messages are hidden from subsequent receive requests. | 30 | int |
-| **waitTimeSeconds** (consumer) | The duration (in seconds) for which the SQS receive call waits for messages (long polling). | 20 | int |
+| **maxMessagesPerPoll** (consumer) | The maximum number of messages that one poll receives from the SQS queue, from 1 to 10. SQS rejects a value out of this range, which fails every poll. | 10 | int |
+| **queueUrl** (consumer) | The URL of an existing SQS queue that the consumer adds as a target of the rule and receives the events from, instead of creating a queue. The consumer does not change the access policy of the queue, which must allow EventBridge (events.amazonaws.com) to send messages to it. The target stays on the rule on shutdown, so the queue keeps collecting the events. If set, autoCreateQueue is not used. |  | String |
+| **ruleName** (consumer) | The name of the rule, on the event bus of the endpoint, whose events the consumer receives: the consumer adds its SQS queue as a target of the rule, so the event pattern of the rule selects the events. The rule must exist. Required for the consumer; the producer takes the rule name from the CamelAwsEventbridgeRuleName header instead. |  | String |
+| **visibilityTimeout** (consumer) | How long, in seconds, the messages that a poll receives stay hidden from other receive requests, from 0 to 43200 (12 hours). The consumer deletes a message when its exchange completes. A message whose exchange fails, or is not done within this time, becomes visible again and is received again. | 30 | int |
+| **waitTimeSeconds** (consumer) | How long, in seconds, a poll waits for a message to arrive in an empty SQS queue (long polling), from 0 to 20. The poll returns as soon as a message is available, and 0 returns at once (short polling). | 20 | int |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **eventbridgeClient** (advanced) | **Autowired** To use an existing configured AWS Eventbridge client. |  | EventBridgeClient |
+| **eventbridgeClient** (advanced) | **Autowired** To use a custom software.amazon.awssdk.services.eventbridge.EventBridgeClient, which is autowired when the registry has a single one. When this option is set, the EventBridge client does not use the credentials, region, proxy, endpoint override and trustAllCertificates options, but the consumer still uses them for its SQS client. The endpoint does not close a client that is set or autowired. |  | EventBridgeClient |
 | **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
 | **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
-| **proxyHost** (proxy) | To define a proxy host when instantiating the Eventbridge client. |  | String |
-| **proxyPort** (proxy) | To define a proxy port when instantiating the Eventbridge client. |  | Integer |
+| **proxyHost** (proxy) | The host name of the proxy that the EventBridge client, and the SQS client of the consumer, use. The clients use a proxy only when the proxyPort option is set too. |  | String |
+| **proxyPort** (proxy) | The port of the proxy that the EventBridge client, and the SQS client of the consumer, use. The clients use a proxy only when the proxyHost option is set too. |  | Integer |
 | **proxyProtocol** (proxy) | 
 
-To define a proxy protocol when instantiating the Eventbridge client.
+The protocol of the proxy that the EventBridge client, and the SQS client of the consumer, use. It is used only when the proxyHost and proxyPort options are both set.
 
 Enum values:
 
@@ -240,14 +240,14 @@ Enum values:
 
 
  | HTTPS | Protocol |
-| **accessKey** (security) | Amazon AWS Access Key. |  | String |
-| **profileCredentialsName** (security) | If using a profile credentials provider this parameter will set the profile name. |  | String |
-| **secretKey** (security) | Amazon AWS Secret Key. |  | String |
-| **sessionToken** (security) | Amazon AWS Session Token used when the user needs to assume an IAM role. |  | String |
-| **trustAllCertificates** (security) | If we want to trust all certificates in case of overriding the endpoint. | false | boolean |
-| **useDefaultCredentialsProvider** (security) | Set whether the Eventbridge client should expect to load credentials through a default credentials provider or to expect static credentials to be passed in. | false | boolean |
-| **useProfileCredentialsProvider** (security) | Set whether the Eventbridge client should expect to load credentials through a profile credentials provider. | false | boolean |
-| **useSessionCredentials** (security) | Set whether the Eventbridge client should expect to use Session Credentials. This is useful in a situation in which the user needs to assume an IAM role for doing operations in Eventbridge. | false | boolean |
+| **accessKey** (security) | The access key ID of the AWS credentials, used together with the secretKey option. The endpoint requires it, unless eventbridgeClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also required when useSessionCredentials is true. |  | String |
+| **profileCredentialsName** (security) | The name of the profile in the AWS shared credentials and config files, used when useProfileCredentialsProvider is true. If not set, the AWS SDK uses its default profile, which the AWS\_PROFILE environment variable can change. |  | String |
+| **secretKey** (security) | The secret access key of the AWS credentials, used together with the accessKey option. The endpoint requires it, unless eventbridgeClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also required when useSessionCredentials is true. |  | String |
+| **sessionToken** (security) | The session token of temporary AWS credentials, for example of an assumed IAM role. It is used only when useSessionCredentials is true, together with the accessKey and secretKey options. All three are then required: if one of the three is missing, creating the client fails. |  | String |
+| **trustAllCertificates** (security) | Whether the EventBridge client, and the SQS client of the consumer, accept any TLS certificate of the server without checking it. It applies whether or not the endpoint is overridden. Use it only for tests, for example with a local emulator. | false | boolean |
+| **useDefaultCredentialsProvider** (security) | Whether to load the credentials with the default credentials provider chain of the AWS SDK, which looks in system properties, environment variables, the shared credentials and config files, and the container or instance role. It takes precedence over the other credentials options. | false | boolean |
+| **useProfileCredentialsProvider** (security) | Whether to load the credentials from a profile of the AWS shared credentials and config files, the one of the profileCredentialsName option. It is not used when useDefaultCredentialsProvider is true, and it takes precedence over the session and static credentials. | false | boolean |
+| **useSessionCredentials** (security) | Whether to use temporary credentials made of the accessKey, secretKey and sessionToken options, for example those of an assumed IAM role. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is true. | false | boolean |
 
 ## Endpoint Options
 
@@ -262,16 +262,16 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **eventbusNameOrArn** (common) | **Required** Event bus name or ARN. |  | String |
+| **eventbusNameOrArn** (common) | **Required** The name or ARN of the event bus, for example default for the default event bus of the AWS account. The producer uses it for every operation, except with pojoRequest, and the consumer for its rule. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **eventPatternFile** (common) | EventPattern File. |  | String |
+| **eventPatternFile** (common) | The location of a JSON file with the event pattern of the rule, for the putRule operation, which reads the file on every call. It is loaded from the classpath by default; use the prefix file: or http: to load it from another location. The CamelAwsEventbridgeEventPattern header replaces it, and putRule fails when neither is set. |  | String |
 | **operation** (common) | 
-**Required** The operation to perform.
+**Required** The operation that the producer performs. The CamelAwsEventbridgeOperation header replaces this option.
 
 Enum values:
 
@@ -303,11 +303,11 @@ Enum values:
 
 
  | putRule | EventbridgeOperations |
-| **overrideEndpoint** (common) | Set the need for overriding the endpoint. This option needs to be used in combination with the uriEndpointOverride option. | false | boolean |
-| **pojoRequest** (common) | If we want to use a POJO request as body or not. | false | boolean |
+| **overrideEndpoint** (common) | Whether the EventBridge client sends the requests to the URI of the uriEndpointOverride option instead of the EventBridge endpoint of the region. The SQS client of the consumer then sends its requests to that URI too. It has no effect when uriEndpointOverride is not set. | false | boolean |
+| **pojoRequest** (common) | Whether the body is the request of the AWS SDK for the operation, such as a PutRuleRequest for putRule or a PutEventsRequest for putEvent. If true, the producer sends that request as it is, without the event bus of the endpoint, the eventPatternFile option or the headers, and a body of another type fails. If false, the producer builds the request from the event bus of the endpoint, the options and the headers. | false | boolean |
 | **region** (common) | 
 
-The region in which the Eventbridge client needs to work. When using this parameter, the configuration will expect the lowercase name of the region (for example, ap-east-1) You’ll need to use the name Region.EU\_WEST\_1.id().
+The ID of the AWS region of EventBridge, in lower case, for example eu-west-1 (the value of Region.EU\_WEST\_1.id()). The SQS client of the consumer uses this region too. If not set, the AWS SDK resolves the region itself, for example from the AWS\_REGION environment variable.
 
 Enum values:
 
@@ -401,15 +401,15 @@ Enum values:
 
 
  |  | String |
-| **uriEndpointOverride** (common) | Set the overriding uri endpoint. This option needs to be used in combination with overrideEndpoint option. |  | String |
-| **autoCreateQueue** (consumer) | Whether to auto-create an SQS queue and wire it as an EventBridge rule target. | true | boolean |
+| **uriEndpointOverride** (common) | The URI that the EventBridge client sends the requests to, for example [http://localhost:4566](http://localhost:4566) for a local emulator. The SQS client of the consumer uses it too, so it must serve SQS as well. It is used only when overrideEndpoint is true. |  | String |
+| **autoCreateQueue** (consumer) | Whether the consumer creates an SQS queue when it starts, if queueUrl is not set, with an access policy that lets only the rule send messages to it, and adds the queue as a target of the rule. If false, queueUrl is required. | true | boolean |
 | **deleteQueueOnShutdown** (consumer) | Whether to delete the auto-created SQS queue and remove the EventBridge target on shutdown. When false, the queue and its target are kept, so the queue collects the events while the consumer is stopped, and the queue name is derived from the event bus and the rule name, so the next start reuses the queue. | true | boolean |
-| **maxMessagesPerPoll** (consumer) | The maximum number of messages to receive per poll from SQS. | 10 | int |
-| **queueUrl** (consumer) | The URL of an existing SQS queue to use as EventBridge target. If not specified, a queue is auto-created when autoCreateQueue is true. |  | String |
-| **ruleName** (consumer) | The EventBridge rule name to consume events from. Required for consumer. |  | String |
+| **maxMessagesPerPoll** (consumer) | The maximum number of messages that one poll receives from the SQS queue, from 1 to 10. SQS rejects a value out of this range, which fails every poll. | 10 | int |
+| **queueUrl** (consumer) | The URL of an existing SQS queue that the consumer adds as a target of the rule and receives the events from, instead of creating a queue. The consumer does not change the access policy of the queue, which must allow EventBridge (events.amazonaws.com) to send messages to it. The target stays on the rule on shutdown, so the queue keeps collecting the events. If set, autoCreateQueue is not used. |  | String |
+| **ruleName** (consumer) | The name of the rule, on the event bus of the endpoint, whose events the consumer receives: the consumer adds its SQS queue as a target of the rule, so the event pattern of the rule selects the events. The rule must exist. Required for the consumer; the producer takes the rule name from the CamelAwsEventbridgeRuleName header instead. |  | String |
 | **sendEmptyMessageWhenIdle** (consumer) | If the polling consumer did not poll any files, you can enable this option to send an empty message (no body) instead. | false | boolean |
-| **visibilityTimeout** (consumer) | The duration (in seconds) that received SQS messages are hidden from subsequent receive requests. | 30 | int |
-| **waitTimeSeconds** (consumer) | The duration (in seconds) for which the SQS receive call waits for messages (long polling). | 20 | int |
+| **visibilityTimeout** (consumer) | How long, in seconds, the messages that a poll receives stay hidden from other receive requests, from 0 to 43200 (12 hours). The consumer deletes a message when its exchange completes. A message whose exchange fails, or is not done within this time, becomes visible again and is received again. | 30 | int |
+| **waitTimeSeconds** (consumer) | How long, in seconds, a poll waits for a message to arrive in an empty SQS queue (long polling), from 0 to 20. The poll returns as soon as a message is available, and 0 returns at once (short polling). | 20 | int |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
 | **exchangePattern** (consumer (advanced)) | 
@@ -430,12 +430,12 @@ Enum values:
  |  | ExchangePattern |
 | **pollStrategy** (consumer (advanced)) | A pluggable org.apache.camel.PollingConsumerPollingStrategy allowing you to provide your custom implementation to control error handling usually occurred during the poll operation before an Exchange have been created and being routed in Camel. |  | PollingConsumerPollStrategy |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **eventbridgeClient** (advanced) | **Autowired** To use an existing configured AWS Eventbridge client. |  | EventBridgeClient |
-| **proxyHost** (proxy) | To define a proxy host when instantiating the Eventbridge client. |  | String |
-| **proxyPort** (proxy) | To define a proxy port when instantiating the Eventbridge client. |  | Integer |
+| **eventbridgeClient** (advanced) | **Autowired** To use a custom software.amazon.awssdk.services.eventbridge.EventBridgeClient, which is autowired when the registry has a single one. When this option is set, the EventBridge client does not use the credentials, region, proxy, endpoint override and trustAllCertificates options, but the consumer still uses them for its SQS client. The endpoint does not close a client that is set or autowired. |  | EventBridgeClient |
+| **proxyHost** (proxy) | The host name of the proxy that the EventBridge client, and the SQS client of the consumer, use. The clients use a proxy only when the proxyPort option is set too. |  | String |
+| **proxyPort** (proxy) | The port of the proxy that the EventBridge client, and the SQS client of the consumer, use. The clients use a proxy only when the proxyHost option is set too. |  | Integer |
 | **proxyProtocol** (proxy) | 
 
-To define a proxy protocol when instantiating the Eventbridge client.
+The protocol of the proxy that the EventBridge client, and the SQS client of the consumer, use. It is used only when the proxyHost and proxyPort options are both set.
 
 Enum values:
 
@@ -512,14 +512,14 @@ Enum values:
 
  | MILLISECONDS | TimeUnit |
 | **useFixedDelay** (scheduler) | Controls if fixed delay or fixed rate is used. See ScheduledExecutorService in JDK for details. | true | boolean |
-| **accessKey** (security) | Amazon AWS Access Key. |  | String |
-| **profileCredentialsName** (security) | If using a profile credentials provider this parameter will set the profile name. |  | String |
-| **secretKey** (security) | Amazon AWS Secret Key. |  | String |
-| **sessionToken** (security) | Amazon AWS Session Token used when the user needs to assume an IAM role. |  | String |
-| **trustAllCertificates** (security) | If we want to trust all certificates in case of overriding the endpoint. | false | boolean |
-| **useDefaultCredentialsProvider** (security) | Set whether the Eventbridge client should expect to load credentials through a default credentials provider or to expect static credentials to be passed in. | false | boolean |
-| **useProfileCredentialsProvider** (security) | Set whether the Eventbridge client should expect to load credentials through a profile credentials provider. | false | boolean |
-| **useSessionCredentials** (security) | Set whether the Eventbridge client should expect to use Session Credentials. This is useful in a situation in which the user needs to assume an IAM role for doing operations in Eventbridge. | false | boolean |
+| **accessKey** (security) | The access key ID of the AWS credentials, used together with the secretKey option. The endpoint requires it, unless eventbridgeClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also required when useSessionCredentials is true. |  | String |
+| **profileCredentialsName** (security) | The name of the profile in the AWS shared credentials and config files, used when useProfileCredentialsProvider is true. If not set, the AWS SDK uses its default profile, which the AWS\_PROFILE environment variable can change. |  | String |
+| **secretKey** (security) | The secret access key of the AWS credentials, used together with the accessKey option. The endpoint requires it, unless eventbridgeClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also required when useSessionCredentials is true. |  | String |
+| **sessionToken** (security) | The session token of temporary AWS credentials, for example of an assumed IAM role. It is used only when useSessionCredentials is true, together with the accessKey and secretKey options. All three are then required: if one of the three is missing, creating the client fails. |  | String |
+| **trustAllCertificates** (security) | Whether the EventBridge client, and the SQS client of the consumer, accept any TLS certificate of the server without checking it. It applies whether or not the endpoint is overridden. Use it only for tests, for example with a local emulator. | false | boolean |
+| **useDefaultCredentialsProvider** (security) | Whether to load the credentials with the default credentials provider chain of the AWS SDK, which looks in system properties, environment variables, the shared credentials and config files, and the container or instance role. It takes precedence over the other credentials options. | false | boolean |
+| **useProfileCredentialsProvider** (security) | Whether to load the credentials from a profile of the AWS shared credentials and config files, the one of the profileCredentialsName option. It is not used when useDefaultCredentialsProvider is true, and it takes precedence over the session and static credentials. | false | boolean |
+| **useSessionCredentials** (security) | Whether to use temporary credentials made of the accessKey, secretKey and sessionToken options, for example those of an assumed IAM role. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is true. | false | boolean |
 
 ## Message Headers
 
@@ -528,23 +528,23 @@ The AWS Eventbridge component supports the following message header(s), which is
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelAwsEventbridgeOperation** (common) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-aws2-eventbridge/latest/org/apache/camel/component/aws2/eventbridge/EventbridgeConstants.html#OPERATION) | The operation we want to perform. |  | String |
-| **CamelAwsEventbridgeRuleName** (common) Constant: [`RULE_NAME`](https://javadoc.io/doc/org.apache.camel/camel-aws2-eventbridge/latest/org/apache/camel/component/aws2/eventbridge/EventbridgeConstants.html#RULE_NAME) | The name of the rule. |  | String |
-| **CamelAwsEventbridgeRuleNamePrefix** (common) Constant: [`RULE_NAME_PREFIX`](https://javadoc.io/doc/org.apache.camel/camel-aws2-eventbridge/latest/org/apache/camel/component/aws2/eventbridge/EventbridgeConstants.html#RULE_NAME_PREFIX) | The prefix matching the rule name. |  | String |
-| **CamelAwsEventbridgeEventPattern** (common) Constant: [`EVENT_PATTERN`](https://javadoc.io/doc/org.apache.camel/camel-aws2-eventbridge/latest/org/apache/camel/component/aws2/eventbridge/EventbridgeConstants.html#EVENT_PATTERN) | The event pattern. |  | String |
-| **CamelAwsEventbridgeTargets** (common) Constant: [`TARGETS`](https://javadoc.io/doc/org.apache.camel/camel-aws2-eventbridge/latest/org/apache/camel/component/aws2/eventbridge/EventbridgeConstants.html#TARGETS) | The targets to update or add to the rule. |  | Collection |
-| **CamelAwsEventbridgeTargetsIds** (common) Constant: [`TARGETS_IDS`](https://javadoc.io/doc/org.apache.camel/camel-aws2-eventbridge/latest/org/apache/camel/component/aws2/eventbridge/EventbridgeConstants.html#TARGETS_IDS) | The IDs of the targets to remove from the rule. |  | Collection |
-| **CamelAwsEventbridgeTargetArn** (common) Constant: [`TARGET_ARN`](https://javadoc.io/doc/org.apache.camel/camel-aws2-eventbridge/latest/org/apache/camel/component/aws2/eventbridge/EventbridgeConstants.html#TARGET_ARN) | The Amazon Resource Name (ARN) of the target resource. |  | String |
-| **CamelAwsEventbridgeResourcesArn** (common) Constant: [`EVENT_RESOURCES_ARN`](https://javadoc.io/doc/org.apache.camel/camel-aws2-eventbridge/latest/org/apache/camel/component/aws2/eventbridge/EventbridgeConstants.html#EVENT_RESOURCES_ARN) | Comma separated list of Amazon Resource Names (ARN) of the resources related to Event. |  | String |
-| **CamelAwsEventbridgeSource** (common) Constant: [`EVENT_SOURCE`](https://javadoc.io/doc/org.apache.camel/camel-aws2-eventbridge/latest/org/apache/camel/component/aws2/eventbridge/EventbridgeConstants.html#EVENT_SOURCE) | The source related to Event. |  | String |
-| **CamelAwsEventbridgeDetailType** (common) Constant: [`EVENT_DETAIL_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-aws2-eventbridge/latest/org/apache/camel/component/aws2/eventbridge/EventbridgeConstants.html#EVENT_DETAIL_TYPE) | The detail type related to Event. |  | String |
-| **CamelAwsEventbridgeNextToken** (listRules listTargetsByRule listRuleNamesByTarget) Constant: [`NEXT_TOKEN`](https://javadoc.io/doc/org.apache.camel/camel-aws2-eventbridge/latest/org/apache/camel/component/aws2/eventbridge/EventbridgeConstants.html#NEXT_TOKEN) | The token for the next set of results. |  | String |
-| **CamelAwsEventbridgeLimit** (listRules listTargetsByRule listRuleNamesByTarget) Constant: [`LIMIT`](https://javadoc.io/doc/org.apache.camel/camel-aws2-eventbridge/latest/org/apache/camel/component/aws2/eventbridge/EventbridgeConstants.html#LIMIT) | The maximum number of results to return. |  | Integer |
-| **CamelAwsEventbridgeIsTruncated** (listRules listTargetsByRule listRuleNamesByTarget) Constant: [`IS_TRUNCATED`](https://javadoc.io/doc/org.apache.camel/camel-aws2-eventbridge/latest/org/apache/camel/component/aws2/eventbridge/EventbridgeConstants.html#IS_TRUNCATED) | Whether the response has more results (is truncated). |  | Boolean |
+| **CamelAwsEventbridgeOperation** (common) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-aws2-eventbridge/latest/org/apache/camel/component/aws2/eventbridge/EventbridgeConstants.html#OPERATION) | The operation to perform, which replaces the operation option. |  | String |
+| **CamelAwsEventbridgeRuleName** (common) Constant: [`RULE_NAME`](https://javadoc.io/doc/org.apache.camel/camel-aws2-eventbridge/latest/org/apache/camel/component/aws2/eventbridge/EventbridgeConstants.html#RULE_NAME) | The name of the rule, for the putRule, putTargets, removeTargets, deleteRule, enableRule, disableRule, describeRule and listTargetsByRule operations, which AWS rejects without it. putRule creates the rule, or updates the rule with this name. |  | String |
+| **CamelAwsEventbridgeRuleNamePrefix** (common) Constant: [`RULE_NAME_PREFIX`](https://javadoc.io/doc/org.apache.camel/camel-aws2-eventbridge/latest/org/apache/camel/component/aws2/eventbridge/EventbridgeConstants.html#RULE_NAME_PREFIX) | For listRules: list only the rules whose name starts with this prefix. If not set, all the rules of the event bus are listed. |  | String |
+| **CamelAwsEventbridgeEventPattern** (common) Constant: [`EVENT_PATTERN`](https://javadoc.io/doc/org.apache.camel/camel-aws2-eventbridge/latest/org/apache/camel/component/aws2/eventbridge/EventbridgeConstants.html#EVENT_PATTERN) | For putRule: the event pattern of the rule, as JSON text. It replaces the eventPatternFile option, and putRule fails when neither is set. |  | String |
+| **CamelAwsEventbridgeTargets** (common) Constant: [`TARGETS`](https://javadoc.io/doc/org.apache.camel/camel-aws2-eventbridge/latest/org/apache/camel/component/aws2/eventbridge/EventbridgeConstants.html#TARGETS) | For putTargets: the targets to add to the rule, as a collection of the Target of the AWS SDK. A target with the ID of a target of the rule replaces it. Required. |  | Collection |
+| **CamelAwsEventbridgeTargetsIds** (common) Constant: [`TARGETS_IDS`](https://javadoc.io/doc/org.apache.camel/camel-aws2-eventbridge/latest/org/apache/camel/component/aws2/eventbridge/EventbridgeConstants.html#TARGETS_IDS) | For removeTargets: the IDs of the targets to remove from the rule. Required. |  | Collection |
+| **CamelAwsEventbridgeTargetArn** (common) Constant: [`TARGET_ARN`](https://javadoc.io/doc/org.apache.camel/camel-aws2-eventbridge/latest/org/apache/camel/component/aws2/eventbridge/EventbridgeConstants.html#TARGET_ARN) | For listRuleNamesByTarget: the ARN of the target, such as an SQS queue, whose rules to list. AWS rejects the request without it. |  | String |
+| **CamelAwsEventbridgeResourcesArn** (common) Constant: [`EVENT_RESOURCES_ARN`](https://javadoc.io/doc/org.apache.camel/camel-aws2-eventbridge/latest/org/apache/camel/component/aws2/eventbridge/EventbridgeConstants.html#EVENT_RESOURCES_ARN) | For putEvent: the ARNs of the AWS resources that the event concerns, as a comma-separated list. Required. |  | String |
+| **CamelAwsEventbridgeSource** (common) Constant: [`EVENT_SOURCE`](https://javadoc.io/doc/org.apache.camel/camel-aws2-eventbridge/latest/org/apache/camel/component/aws2/eventbridge/EventbridgeConstants.html#EVENT_SOURCE) | For putEvent: the source of the event, which names the application that sends it, such as com.mycompany.myapp. Required. |  | String |
+| **CamelAwsEventbridgeDetailType** (common) Constant: [`EVENT_DETAIL_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-aws2-eventbridge/latest/org/apache/camel/component/aws2/eventbridge/EventbridgeConstants.html#EVENT_DETAIL_TYPE) | For putEvent: the detail type of the event, free-form text that tells, together with the source, what kind of event it is. Required. |  | String |
+| **CamelAwsEventbridgeNextToken** (listRules listTargetsByRule listRuleNamesByTarget) Constant: [`NEXT_TOKEN`](https://javadoc.io/doc/org.apache.camel/camel-aws2-eventbridge/latest/org/apache/camel/component/aws2/eventbridge/EventbridgeConstants.html#NEXT_TOKEN) | The token of the page of results to get, from this header of the previous response. The producer sets it to the token of the next page, or to null on the last page. |  | String |
+| **CamelAwsEventbridgeLimit** (listRules listTargetsByRule listRuleNamesByTarget) Constant: [`LIMIT`](https://javadoc.io/doc/org.apache.camel/camel-aws2-eventbridge/latest/org/apache/camel/component/aws2/eventbridge/EventbridgeConstants.html#LIMIT) | The maximum number of results on one page, from 1 to 100. |  | Integer |
+| **CamelAwsEventbridgeIsTruncated** (listRules listTargetsByRule listRuleNamesByTarget) Constant: [`IS_TRUNCATED`](https://javadoc.io/doc/org.apache.camel/camel-aws2-eventbridge/latest/org/apache/camel/component/aws2/eventbridge/EventbridgeConstants.html#IS_TRUNCATED) | Set by the producer: true when there are more results, which the CamelAwsEventbridgeNextToken header gets. |  | Boolean |
 | **CamelAwsEventbridgeRuleArn** (putRule describeRule) Constant: [`RULE_ARN`](https://javadoc.io/doc/org.apache.camel/camel-aws2-eventbridge/latest/org/apache/camel/component/aws2/eventbridge/EventbridgeConstants.html#RULE_ARN) | The Amazon Resource Name (ARN) of the rule. |  | String |
 | **CamelAwsEventbridgeFailedEntryCount** (putEvent putTargets removeTargets) Constant: [`FAILED_ENTRY_COUNT`](https://javadoc.io/doc/org.apache.camel/camel-aws2-eventbridge/latest/org/apache/camel/component/aws2/eventbridge/EventbridgeConstants.html#FAILED_ENTRY_COUNT) | The number of failed entries in the response. The putEvent operation fails the exchange when an entry failed. |  | Integer |
-| **CamelAwsEventbridgeMessageId** (consumer) Constant: [`MESSAGE_ID`](https://javadoc.io/doc/org.apache.camel/camel-aws2-eventbridge/latest/org/apache/camel/component/aws2/eventbridge/EventbridgeConstants.html#MESSAGE_ID) | The SQS message ID. |  | String |
-| **CamelAwsEventbridgeReceiptHandle** (consumer) Constant: [`RECEIPT_HANDLE`](https://javadoc.io/doc/org.apache.camel/camel-aws2-eventbridge/latest/org/apache/camel/component/aws2/eventbridge/EventbridgeConstants.html#RECEIPT_HANDLE) | The SQS receipt handle for message deletion. |  | String |
+| **CamelAwsEventbridgeMessageId** (consumer) Constant: [`MESSAGE_ID`](https://javadoc.io/doc/org.apache.camel/camel-aws2-eventbridge/latest/org/apache/camel/component/aws2/eventbridge/EventbridgeConstants.html#MESSAGE_ID) | The ID of the SQS message that carried the event. |  | String |
+| **CamelAwsEventbridgeReceiptHandle** (consumer) Constant: [`RECEIPT_HANDLE`](https://javadoc.io/doc/org.apache.camel/camel-aws2-eventbridge/latest/org/apache/camel/component/aws2/eventbridge/EventbridgeConstants.html#RECEIPT_HANDLE) | The receipt handle of the SQS message, with which the consumer deletes the message from the queue when the exchange completes. |  | String |
 
 ## Message Body
 
@@ -1231,6 +1231,7 @@ Use this when you manage the SQS queue and its policy yourself.
 ```java
 // First create the rule
 from("direct:setup")
+    .setHeader("CamelAwsEventbridgeRuleName", constant("my-rule"))
     .to("aws2-eventbridge://default?operation=putRule&eventPatternFile=file:eventpattern.json");
 
 // Consume events matching the rule
@@ -1243,6 +1244,9 @@ from("aws2-eventbridge://default?ruleName=my-rule&delay=2000")
 <!-- First create the rule -->
 <route>
   <from uri="direct:setup"/>
+  <setHeader name="CamelAwsEventbridgeRuleName">
+    <constant>my-rule</constant>
+  </setHeader>
   <to uri="aws2-eventbridge://default?operation=putRule&amp;eventPatternFile=file:eventpattern.json"/>
 </route>
 
@@ -1260,6 +1264,9 @@ from("aws2-eventbridge://default?ruleName=my-rule&delay=2000")
     from:
       uri: direct:setup
       steps:
+        - setHeader:
+            name: CamelAwsEventbridgeRuleName
+            constant: my-rule
         - to:
             uri: aws2-eventbridge://default
             parameters:
@@ -1288,9 +1295,9 @@ The consumer’s IAM principal needs the following permissions:
     
 -   `events:DescribeRule` on the EventBridge rule (if auto-creating)
     
--   `sqs:CreateQueue`, `sqs:DeleteQueue`, `sqs:SetQueueAttributes`, `sqs:GetQueueAttributes` (if auto-creating)
+-   `sqs:CreateQueue`, `sqs:DeleteQueue`, `sqs:SetQueueAttributes` (if auto-creating)
     
--   `sqs:ReceiveMessage`, `sqs:DeleteMessage` on the SQS queue
+-   `sqs:GetQueueAttributes`, `sqs:ReceiveMessage`, `sqs:DeleteMessage` on the SQS queue
     
 
 ## Dependencies

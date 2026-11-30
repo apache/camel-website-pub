@@ -99,18 +99,18 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **url** (producer) | **Required** Url to the SAP net-weaver gateway server. |  | String |
+| **url** (producer) | **Required** The URL of the SAP NetWeaver Gateway OData service, such as [https://host:port/sap/opu/odata/IWFND/RMTSAMPLEFLIGHT](https://host:port/sap/opu/odata/IWFND/RMTSAMPLEFLIGHT). The URL is resolved as a Camel endpoint URI, so an http or https URL uses the camel-http component, and the OData command of the CamelNetWeaverCommand header is appended to its path. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **flatternMap** (producer) | If the JSON Map contains only a single entry, then flattern by storing that single entry value as the message body. | true | boolean |
-| **json** (producer) | Whether to return data in JSON format. If this option is false, then XML is returned in Atom format. | true | boolean |
-| **jsonAsMap** (producer) | To transform the JSON from a String to a Map in the message body. | true | boolean |
-| **password** (producer) | **Required** Password for account. |  | String |
-| **username** (producer) | **Required** Username for account. |  | String |
+| **flatternMap** (producer) | Whether to set the value of the single entry as the message body, instead of the Map, when the JSON Map has only one entry (such as the d root of an OData V2 response). Only used when json and jsonAsMap are true. | true | boolean |
+| **json** (producer) | Whether to ask the service for JSON, by sending the HTTP header Accept: application/json. When false, no Accept header is sent and the service returns its default format (Atom XML for an OData V2 service of SAP NetWeaver Gateway), which is set as text in the message body. | true | boolean |
+| **jsonAsMap** (producer) | Whether to read the JSON response into a java.util.Map (with Jackson) and set it as the message body. When false, the JSON is set as text. Only used when json is true. | true | boolean |
+| **password** (producer) | **Required** The password to log in to SAP NetWeaver Gateway with HTTP Basic authentication. |  | String |
+| **username** (producer) | **Required** The user name to log in to SAP NetWeaver Gateway with HTTP Basic authentication. The credentials are sent when the server asks for them, and only to the host and port of the url. |  | String |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 
 ## Message Headers
@@ -120,9 +120,9 @@ The SAP NetWeaver component supports the following message header(s), which is/a
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelNetWeaverCommand** (producer) Constant: [`COMMAND`](https://javadoc.io/doc/org.apache.camel/camel-sap-netweaver/latest/org/apache/camel/component/sap/netweaver/NetWeaverConstants.html#COMMAND) | **Required** The command to execute in [MS ADO.Net Data Service](http://msdn.microsoft.com/en-us/library/cc956153.aspx) format. |  | String |
-| **CamelHttpPath** (producer) Constant: [`HTTP_PATH`](https://javadoc.io/doc/org.apache.camel/camel-sap-netweaver/latest/org/apache/camel/component/sap/netweaver/NetWeaverConstants.html#HTTP_PATH) | The http path. |  | String |
-| **Accept** (producer) Constant: [`ACCEPT`](https://javadoc.io/doc/org.apache.camel/camel-sap-netweaver/latest/org/apache/camel/component/sap/netweaver/NetWeaverConstants.html#ACCEPT) | The media type. |  | String |
+| **CamelNetWeaverCommand** (producer) Constant: [`COMMAND`](https://javadoc.io/doc/org.apache.camel/camel-sap-netweaver/latest/org/apache/camel/component/sap/netweaver/NetWeaverConstants.html#COMMAND) | **Required** The OData command to read: a resource path relative to the url of the endpoint, such as FlightCollection(carrid='AA',connid='0017',fldate=datetime'2016-04-20T00%3A00%3A00'), optionally followed by a query string with OData system query options such as $filter or $top. The producer appends it to the url and sends an HTTP GET request; the message body is not sent. |  | String |
+| **CamelHttpPath** (producer) Constant: [`HTTP_PATH`](https://javadoc.io/doc/org.apache.camel/camel-sap-netweaver/latest/org/apache/camel/component/sap/netweaver/NetWeaverConstants.html#HTTP_PATH) | Not read from the message: the producer sets this header on its own HTTP request to the value of the CamelNetWeaverCommand header, so that the command is appended to the path of the url. |  | String |
+| **Accept** (producer) Constant: [`ACCEPT`](https://javadoc.io/doc/org.apache.camel/camel-sap-netweaver/latest/org/apache/camel/component/sap/netweaver/NetWeaverConstants.html#ACCEPT) | Not read from the message: the producer sets this HTTP header on its own HTTP request to application/json when the json option is true. |  | String |
 
 ## Message Body
 

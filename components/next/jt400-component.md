@@ -92,7 +92,7 @@ The JT400 component supports the following options which are listed below.
 | **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **connectionPool** (advanced) | Default connection pool used by the component. Note that this pool is lazily initialized. This is because in a scenario where the user always provides a pool, it would be wasteful for Camel to initialize and keep an idle pool. |  | AS400ConnectionPool |
+| **connectionPool** (advanced) | The AS400ConnectionPool for the connections to the IBM i system. An endpoint can use another pool with the connectionPool URI parameter, a reference to a bean in the registry such as #myPool. When not set, the component creates a default pool on first use. The component closes this pool when it shuts down. |  | AS400ConnectionPool |
 | **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
 | **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
 
@@ -109,19 +109,19 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **userID** (security) | **Required** Returns the ID of the IBM i user. |  | String |
-| **password** (security) | **Required** Returns the password of the IBM i user. |  | String |
-| **systemName** (security) | **Required** Returns the name of the IBM i system. |  | String |
-| **objectPath** (common) | **Required** The integrated file system path of the target object, such as QSYS.LIB/MYLIB.LIB/MYQUEUE.DTAQ. The suffix of the object selects what the endpoint works with: .DTAQ a data queue, .MSGQ a message queue, .PGM a program call and .SRVPGM a service program call. |  | String |
+| **userID** (security) | **Required** The user profile to sign on to the IBM i system with. |  | String |
+| **password** (security) | **Required** The password of the user profile. |  | String |
+| **systemName** (security) | **Required** The host name or IP address of the IBM i system. |  | String |
+| **objectPath** (common) | **Required** The integrated file system path of the object on the IBM i system, such as /QSYS.LIB/MYLIB.LIB/MYQUEUE.DTAQ. The suffix of the object name (not case-sensitive) selects what the endpoint works with: .DTAQ a data queue, .MSGQ a message queue, .PGM a program call and .SRVPGM a service program call. A program or service program call is a producer only. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **ccsid** (common) | Sets the CCSID to use for the connection with the IBM i system. |  | int |
+| **ccsid** (common) | The CCSID that the connection to the IBM i system converts text with: the messages of a message queue, the text parameters of a program call and, unless dataQueueCcsid is set, the text entries and keys of a data queue. When not set, the CCSID of the user profile on the IBM i system is used. |  | int |
 | **format** (common) | 
-Sets the data format for sending messages.
+The data format of the entries and keys of a data queue, and of the output parameters of a program call: text for a String, binary for a byte array. A message queue always uses text.
 
 Enum values:
 
@@ -135,13 +135,13 @@ Enum values:
 
 
  | text | Format |
-| **guiAvailable** (common) | Sets whether IBM i prompting is enabled in the environment running Camel. | false | boolean |
-| **keyed** (common) | Whether to use keyed or non-keyed data queues. | false | boolean |
-| **searchKey** (common) | Search key for keyed data queues. |  | String |
-| **dataQueueCcsid** (consumer) | Sets the CCSID to use for the receiving data messages from the IBM i system. |  | int |
+| **guiAvailable** (common) | Whether the IBM Toolbox for Java may show GUI prompts when it signs on to the IBM i system, such as a sign-on dialog, a change password dialog or an error dialog. When false, an error or missing sign-on information causes an exception instead. | false | boolean |
+| **keyed** (common) | Whether the data queue is a keyed data queue (KeyedDataQueue) instead of a sequential data queue (DataQueue). The producer takes the key of each entry from the CamelJt400Key header, and the consumer reads the entries whose key matches searchKey and searchType. | false | boolean |
+| **searchKey** (common) | The key that the consumer of a keyed data queue compares the key of each entry with, using searchType. Required for the consumer of a keyed data queue. The key is converted with the CCSID of the data queue (also with format binary) and padded with zero bytes to the key length of the data queue. |  | String |
+| **dataQueueCcsid** (consumer) | The CCSID that the text entries and the keys of the data queue are converted with, when writing and when reading. When not set, the CCSID of the connection is used (see ccsid). |  | int |
 | **messageAction** (consumer) | 
 
-Action to be taken on messages when read from a message queue. Messages can be marked as old (OLD), removed from the queue (REMOVE), or neither (SAME).
+What happens to a message on the message queue when the consumer receives it: OLD keeps it and marks it as old, REMOVE removes it, and SAME keeps it without changing its new or old designation. With SAME the consumer remembers the key of the message it received, and receives the message after it on the next poll.
 
 Enum values:
 
@@ -157,10 +157,10 @@ Enum values:
 
 
  | OLD | MessageAction |
-| **readTimeout** (consumer) | Timeout in millis the consumer will wait while trying to read a new message of the data queue. | 30000 | int |
+| **readTimeout** (consumer) | How long, in milliseconds, each poll of the consumer waits for an entry on the data queue or a message on the message queue. The IBM Toolbox for Java waits in whole seconds, so the value is rounded down to seconds: a value below 1000 does not wait, and a negative value waits until an entry or message arrives. | 30000 | int |
 | **searchType** (consumer) | 
 
-Search type such as EQ for equal etc.
+How the consumer of a keyed data queue compares the key of each entry with searchKey: EQ (equal), NE (not equal), LT (less than), LE (less than or equal), GT (greater than) or GE (greater than or equal).
 
 Enum values:
 
@@ -183,7 +183,7 @@ Enum values:
 
  | EQ | SearchType |
 | **sendEmptyMessageWhenIdle** (consumer) | If the polling consumer did not poll any files, you can enable this option to send an empty message (no body) instead. | false | boolean |
-| **sendingReply** (consumer) | If true, the consumer endpoint will set the Jt400Constants.MESSAGE\_REPLYTO\_KEY header of the camel message for any IBM i inquiry messages received. If that message is then routed to a producer endpoint, the action will not be processed as sending a message to the queue, but rather a reply to the specific inquiry message. | true | boolean |
+| **sendingReply** (consumer) | Whether the consumer sets the CamelJt400MessageReplyToKey header for the inquiry messages it receives. When such a message is then sent to a producer of the same message queue, the producer replies to the inquiry message with the message body instead of sending a new message. The reply needs a valid message key, so it does not work with messageAction REMOVE. | true | boolean |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
 | **exchangePattern** (consumer (advanced)) | 
@@ -203,9 +203,9 @@ Enum values:
 
  |  | ExchangePattern |
 | **pollStrategy** (consumer (advanced)) | A pluggable org.apache.camel.PollingConsumerPollingStrategy allowing you to provide your custom implementation to control error handling usually occurred during the poll operation before an Exchange have been created and being routed in Camel. |  | PollingConsumerPollStrategy |
-| **fieldsLength** (producer) | Specifies the fields (program parameters) length as in the IBM i program definition, as a comma-separated list. |  | String |
-| **outputFieldsIdx** (producer) | Specifies which fields (program parameters) are output parameters, as a comma-separated list of 0-based indexes. |  | String |
-| **procedureName** (producer) | Procedure name from a service program to call. |  | String |
+| **fieldsLength** (producer) | The length in bytes of each program parameter as in the IBM i program definition, as a comma-separated list in parameter order. A length is needed for each output parameter and for each text or byte array input parameter; an int input parameter uses 4 bytes and a long input parameter 8 bytes. |  | String |
+| **outputFieldsIdx** (producer) | The 0-based indexes of the program parameters that are output parameters, as a comma-separated list in any order. An output parameter whose value in the message body is not null is also an input parameter. When not set, all parameters are input parameters. |  | String |
+| **procedureName** (producer) | The name of the procedure to call in the service program, when the object path ends with .SRVPGM. The name is case-sensitive. The return value of the procedure is not received. |  | String |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **backoffErrorThreshold** (scheduler) | The number of subsequent error polls (failed due some error) that should happen before the backoffMultipler should kick-in. |  | int |
 | **backoffIdleThreshold** (scheduler) | The number of subsequent idle polls that should happen before the backoffMultipler should kick-in. |  | int |
@@ -270,7 +270,7 @@ Enum values:
 
  | MILLISECONDS | TimeUnit |
 | **useFixedDelay** (scheduler) | Controls if fixed delay or fixed rate is used. See ScheduledExecutorService in JDK for details. | true | boolean |
-| **secured** (security) | Whether connections to IBM i are secured with SSL. | false | boolean |
+| **secured** (security) | Whether to connect to the IBM i system with SSL/TLS, using a secure connection (SecureAS400) from the AS400ConnectionPool. | false | boolean |
 
 ## Message Headers
 
@@ -279,15 +279,15 @@ The JT400 component supports the following message header(s), which is/are liste
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelJt400SenderInformation** (consumer) Constant: [`SENDER_INFORMATION`](https://javadoc.io/doc/org.apache.camel/camel-jt400/latest/org/apache/camel/component/jt400/Jt400Constants.html#SENDER_INFORMATION) | Data queues:\* Returns the sender information for this data queue entry, or an empty string if not available.\*Message queues: The job identifier of the sending job. |  | String |
-| **CamelJt400Key** (common) Constant: [`KEY`](https://javadoc.io/doc/org.apache.camel/camel-jt400/latest/org/apache/camel/component/jt400/Jt400Constants.html#KEY) | The data queue key. |  | String or byte\[\] |
-| **CamelJt400Message** (consumer) Constant: [`MESSAGE`](https://javadoc.io/doc/org.apache.camel/camel-jt400/latest/org/apache/camel/component/jt400/Jt400Constants.html#MESSAGE) | The message received. |  | QueuedMessage |
-| **CamelJt400MessageID** (consumer) Constant: [`MESSAGE_ID`](https://javadoc.io/doc/org.apache.camel/camel-jt400/latest/org/apache/camel/component/jt400/Jt400Constants.html#MESSAGE_ID) | The message identifier. |  | String |
-| **CamelJt400MessageFile** (consumer) Constant: [`MESSAGE_FILE`](https://javadoc.io/doc/org.apache.camel/camel-jt400/latest/org/apache/camel/component/jt400/Jt400Constants.html#MESSAGE_FILE) | The message file name. |  | String |
-| **CamelJt400MessageType** (consumer) Constant: [`MESSAGE_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-jt400/latest/org/apache/camel/component/jt400/Jt400Constants.html#MESSAGE_TYPE) | The message type (corresponds to constants defined in the AS400Message class). |  | Integer |
-| **CamelJt400MessageSeverity** (consumer) Constant: [`MESSAGE_SEVERITY`](https://javadoc.io/doc/org.apache.camel/camel-jt400/latest/org/apache/camel/component/jt400/Jt400Constants.html#MESSAGE_SEVERITY) | The message severity (Valid values are between 0 and 99, or -1 if it is not set). |  | Integer |
-| **CamelJt400MessageDefaultReply** (consumer) Constant: [`MESSAGE_DFT_RPY`](https://javadoc.io/doc/org.apache.camel/camel-jt400/latest/org/apache/camel/component/jt400/Jt400Constants.html#MESSAGE_DFT_RPY) | The default message reply, when the message is an inquiry message. |  | String |
-| **CamelJt400MessageReplyToKey** (common) Constant: [`MESSAGE_REPLYTO_KEY`](https://javadoc.io/doc/org.apache.camel/camel-jt400/latest/org/apache/camel/component/jt400/Jt400Constants.html#MESSAGE_REPLYTO_KEY) | Consumer:\* The key of the message that will be replied to (if the sendingReply parameter is set to true). **Producer:** If set, and if the message body is not empty, a new message will not be sent to the provided message queue. Instead, a response will be sent to the message identified by the given key. This is set automatically when reading from the message queue if the sendingReply parameter is set to true. |  | byte\[\] |
+| **CamelJt400SenderInformation** (consumer) Constant: [`SENDER_INFORMATION`](https://javadoc.io/doc/org.apache.camel/camel-jt400/latest/org/apache/camel/component/jt400/Jt400Constants.html#SENDER_INFORMATION) | For a data queue, the sender information of the entry, or an empty string when the data queue does not save sender information. For a message queue, the job that sent the message, as job number/user/job name. |  | String |
+| **CamelJt400Key** (common) Constant: [`KEY`](https://javadoc.io/doc/org.apache.camel/camel-jt400/latest/org/apache/camel/component/jt400/Jt400Constants.html#KEY) | The key of a keyed data queue entry: a String, or a byte array with format binary. The consumer sets it to the key of the entry it read, and the producer writes the entry with this key (required for a keyed data queue). |  | String or byte\[\] |
+| **CamelJt400Message** (consumer) Constant: [`MESSAGE`](https://javadoc.io/doc/org.apache.camel/camel-jt400/latest/org/apache/camel/component/jt400/Jt400Constants.html#MESSAGE) | The received message, as an IBM Toolbox for Java QueuedMessage. |  | QueuedMessage |
+| **CamelJt400MessageID** (consumer) Constant: [`MESSAGE_ID`](https://javadoc.io/doc/org.apache.camel/camel-jt400/latest/org/apache/camel/component/jt400/Jt400Constants.html#MESSAGE_ID) | The message identifier, such as CPF9898, when the message has one. |  | String |
+| **CamelJt400MessageFile** (consumer) Constant: [`MESSAGE_FILE`](https://javadoc.io/doc/org.apache.camel/camel-jt400/latest/org/apache/camel/component/jt400/Jt400Constants.html#MESSAGE_FILE) | The name of the message file of the message, when the message has one. |  | String |
+| **CamelJt400MessageType** (consumer) Constant: [`MESSAGE_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-jt400/latest/org/apache/camel/component/jt400/Jt400Constants.html#MESSAGE_TYPE) | The message type, as one of the message type constants of the AS400Message class, such as AS400Message.INQUIRY. |  | Integer |
+| **CamelJt400MessageSeverity** (consumer) Constant: [`MESSAGE_SEVERITY`](https://javadoc.io/doc/org.apache.camel/camel-jt400/latest/org/apache/camel/component/jt400/Jt400Constants.html#MESSAGE_SEVERITY) | The message severity, from 0 to 99, or -1 when it is not set. |  | Integer |
+| **CamelJt400MessageDefaultReply** (consumer) Constant: [`MESSAGE_DFT_RPY`](https://javadoc.io/doc/org.apache.camel/camel-jt400/latest/org/apache/camel/component/jt400/Jt400Constants.html#MESSAGE_DFT_RPY) | The default reply of an inquiry message, when it has one. |  | String |
+| **CamelJt400MessageReplyToKey** (common) Constant: [`MESSAGE_REPLYTO_KEY`](https://javadoc.io/doc/org.apache.camel/camel-jt400/latest/org/apache/camel/component/jt400/Jt400Constants.html#MESSAGE_REPLYTO_KEY) | The key of an inquiry message to reply to. The consumer sets it for each inquiry message it receives when sendingReply is true. When the producer gets this header and the message body is not empty, it replies to the inquiry message with this key, with the body as reply text, instead of sending a new informational message. |  | byte\[\] |
 
 ## Message Body
 
@@ -334,7 +334,7 @@ You can explicitly configure a connection pool on the Jt400Component, or as an u
 
 ### Program call
 
-This endpoint expects the input to be an `Object[]` (a `List` is converted to an array), whose object types are `int`, `long`, `CharSequence` (such as `String`), or `byte[]`. All other data types in the input array will be converted to `String`. For character inputs, CCSID handling is performed through the native jt400 library mechanisms. A parameter can be _omitted_ by passing null as the value in its position (the program has to support it). The `outputFieldsIdx` option lists the output parameters (in any order); when it is not set, all parameters are input-only. The `fieldsLength` option gives the length of each parameter. A length is needed for output parameters and for text and `byte[]` input parameters, but not for `int` and `long` inputs. After the program execution, the endpoint returns an `Object[]` in the message body. Depending on _format_, the returned array will be populated with `byte[]` or `String` objects representing the values as they were returned by the program. Input-only parameters will contain the same data as the beginning of the invocation. This endpoint does not implement a provider endpoint!
+This endpoint expects the input to be an `Object[]` (a `List` is converted to an array), whose object types are `int`, `long`, `CharSequence` (such as `String`), or `byte[]`. All other data types in the input array will be converted to `String`. For character inputs, CCSID handling is performed through the native jt400 library mechanisms. A parameter can be _omitted_ by passing null as the value in its position (the program has to support it). The `outputFieldsIdx` option lists the output parameters (in any order); when it is not set, all parameters are input-only. The `fieldsLength` option gives the length of each parameter. A length is needed for output parameters and for text and `byte[]` input parameters, but not for `int` and `long` inputs. After the program execution, the endpoint returns an `Object[]` in the message body. Depending on _format_, the returned array will be populated with `byte[]` or `String` objects representing the values as they were returned by the program. Input-only parameters will contain the same data as the beginning of the invocation. A program call endpoint can only be used as a producer.
 
 ## Example
 
@@ -393,13 +393,13 @@ In the snippet below, the data Exchange sent to the direct:work endpoint will co
     
 
 ```java
-from("direct:work").to("jt400://GRUPO:ATWORK@server/QSYS.LIB/assets.LIB/compute.PGM?fieldsLength=10,10,512&outputFieldsIdx=2,3").to("direct:play");
+from("direct:work").to("jt400://GRUPO:ATWORK@server/QSYS.LIB/assets.LIB/compute.PGM?fieldsLength=10,10,512&outputFieldsIdx=1,2").to("direct:play");
 ```
 
 ```xml
 <route>
   <from uri="direct:work"/>
-  <to uri="jt400://GRUPO:ATWORK@server/QSYS.LIB/assets.LIB/compute.PGM?fieldsLength=10,10,512&amp;outputFieldsIdx=2,3"/>
+  <to uri="jt400://GRUPO:ATWORK@server/QSYS.LIB/assets.LIB/compute.PGM?fieldsLength=10,10,512&amp;outputFieldsIdx=1,2"/>
   <to uri="direct:play"/>
 </route>
 ```
@@ -413,12 +413,12 @@ from("direct:work").to("jt400://GRUPO:ATWORK@server/QSYS.LIB/assets.LIB/compute.
             uri: jt400://GRUPO:ATWORK@server/QSYS.LIB/assets.LIB/compute.PGM
             parameters:
               fieldsLength: "10,10,512"
-              outputFieldsIdx: "2,3"
+              outputFieldsIdx: "1,2"
         - to:
             uri: direct:play
 ```
 
-In this example, the camel route will call the QUSRTVUS API to retrieve 16 bytes from data area “MYUSRSPACE” in the “MYLIB” library.
+In this example, the camel route will call the QUSRTVUS API to retrieve 16 bytes from the user space “MYUSRSPACE” in the “MYLIB” library.
 
 _Java-only: uses lambda Processor to set program call parameters_
 

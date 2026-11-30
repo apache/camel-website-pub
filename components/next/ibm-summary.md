@@ -12,7 +12,7 @@ Store and retrieve objects from IBM Cloud Object Storage.
 
 [IBM Secrets Manager](ibm-secrets-manager-component.md)
 
-Manage secrets in IBM Secrets Manager Service
+Create, get, update, list and delete secrets in IBM Cloud Secrets Manager.
 
 [IBM Watson Discovery](ibm-watson-discovery-component.md)
 

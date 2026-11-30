@@ -19,7 +19,7 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-thrift://service\[?options\]
+thrift://host:port/service\[?options\]
 
 ## Configuring Options
 
@@ -76,7 +76,7 @@ The Thrift component supports the following options which are listed below.
 | **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **useGlobalSslContextParameters** (security) | Determine if the thrift component is using global SSL context parameters. | false | boolean |
+| **useGlobalSslContextParameters** (security) | Whether an endpoint with negotiationType SSL and no sslParameters uses the global SSL context parameters of the CamelContext. | false | boolean |
 
 ## Endpoint Options
 
@@ -91,18 +91,18 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **host** (common) | **Required** The Thrift server host name. This is localhost or 0.0.0.0 (if not defined) when being a consumer or remote server host name when using producer. |  | String |
-| **port** (common) | **Required** The Thrift server port. |  | int |
-| **service** (common) | **Required** Fully qualified service name from the thrift descriptor file (package dot service definition name). |  | String |
+| **host** (common) | **Required** For a consumer, the local host name or IP address that the Thrift server binds to, such as localhost, or 0.0.0.0 for all the network interfaces. For a producer, the host name or IP address of the remote Thrift server. |  | String |
+| **port** (common) | **Required** For a consumer, the port that the Thrift server listens on (0 lets the operating system pick a free port). For a producer, the port of the remote Thrift server. |  | int |
+| **service** (common) | **Required** The fully qualified name of the Java class that the Thrift compiler generated for the service of the IDL (the Java namespace of the IDL, a dot and the name of the service), for example org.example.Calculator. It must be on the classpath, as its Client, AsyncClient, Iface and AsyncIface classes are used. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **clientTimeout** (common) | Socket timeout (SO\_TIMEOUT) in milliseconds. On a consumer it applies to the connections accepted from clients. On a producer it is only used when negotiationType is SSL. |  | int |
+| **clientTimeout** (common) | Socket timeout (SO\_TIMEOUT) in milliseconds, 0 for no timeout. On a consumer it is the read timeout of the client connections when the server uses blocking sockets, which is with synchronous=true and negotiationType SSL or compressionType ZLIB; the default non-blocking server ignores it. With SSL the consumer also applies it to the server socket, so an idle server logs a warning each time it waits that long for a new connection. On a producer it is only used when negotiationType is SSL. |  | int |
 | **compressionType** (common) | 
-Protocol compression mechanism type.
+Whether to compress the data with zlib (TZlibTransport). ZLIB only applies with synchronous=true and negotiationType PLAINTEXT, and the protocol is then always BINARY; it is ignored otherwise. The client and the server must use the same setting.
 
 Enum values:
 
@@ -118,7 +118,7 @@ Enum values:
  | NONE | ThriftCompressionType |
 | **exchangeProtocol** (common) | 
 
-Exchange protocol serialization type.
+The Thrift protocol (TProtocol) that the producer serializes the calls with: BINARY (TBinaryProtocol), JSON (TJSONProtocol), SJSON (TSimpleJSONProtocol, which can only write, so a call fails when it reads the reply) or COMPACT (TCompactProtocol). With negotiationType SSL or compressionType ZLIB the producer always uses BINARY. The consumer always uses BINARY and ignores this option.
 
 Enum values:
 
@@ -136,9 +136,9 @@ Enum values:
 
 
  | BINARY | ThriftExchangeProtocol |
-| **maxPoolSize** (consumer) | The Thrift server consumer max thread pool size. | 10 | int |
+| **maxPoolSize** (consumer) | The maximum number of threads of the thread pool of the Thrift server. The pool adds threads beyond poolSize only when its task queue (of the default thread pool profile of Camel) is full. | 10 | int |
 | **muteException** (consumer) | If enabled and an Exchange failed processing on the consumer side, the Thrift client receives a generic error that does not contain the exception’s message. An exception that the Thrift method declares in the IDL is still sent as it is. | true | boolean |
-| **poolSize** (consumer) | The Thrift server consumer initial thread pool size. | 1 | int |
+| **poolSize** (consumer) | The core number of threads of the thread pool of the Thrift server. With the default non-blocking server a thread runs one call at a time. With the blocking server (synchronous=true with negotiationType SSL or compressionType ZLIB) a thread serves one client connection for as long as it stays open, so this limits the clients served at the same time. | 1 | int |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
 | **exchangePattern** (consumer (advanced)) | 
@@ -157,12 +157,12 @@ Enum values:
 
 
  |  | ExchangePattern |
-| **method** (producer) | The Thrift invoked method name. |  | String |
+| **method** (producer) | The name of the service method to call, as defined in the IDL. The producer looks the method up by this name and by the types of the arguments in the message body. |  | String |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **synchronous** (advanced) | Sets whether synchronous processing should be strictly used. | false | boolean |
+| **synchronous** (advanced) | Whether to use the blocking Thrift client and server instead of the asynchronous ones. The producer then calls the method with the generated Client over a blocking socket and waits for the reply in the calling thread, instead of using the AsyncClient over a non-blocking socket. The consumer then implements the Iface interface of the service and routes the exchange in the server thread, instead of the AsyncIface interface. Required with negotiationType SSL, and for compressionType ZLIB to apply. | false | boolean |
 | **negotiationType** (security) | 
 
-Security negotiation type.
+How the connection is secured. PLAINTEXT sends the calls unencrypted and without authentication. SSL uses TLS, configured by sslParameters, and requires synchronous=true; the protocol is then always BINARY and compressionType is ignored. SASL is not supported, and an endpoint that uses it fails to start.
 
 Enum values:
 
@@ -178,7 +178,7 @@ Enum values:
 
 
  | PLAINTEXT | ThriftNegotiationType |
-| **sslParameters** (security) | Configuration parameters for SSL/TLS security negotiation. |  | SSLContextParameters |
+| **sslParameters** (security) | The SSL/TLS configuration used with negotiationType SSL. The consumer requires key managers with its certificate, and asks the clients for a certificate only as set by the clientAuthentication of the server parameters. The producer verifies the server certificate with the trust managers (the JVM default trust store when none are set) and checks that it matches the host name, and sends a client certificate when key managers are set. |  | SSLContextParameters |
 
 ## Message Headers
 
@@ -187,7 +187,7 @@ The Thrift component supports the following message header(s), which is/are list
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelThriftMethodName** (consumer) Constant: [`THRIFT_METHOD_NAME_HEADER`](https://javadoc.io/doc/org.apache.camel/camel-thrift/latest/org/apache/camel/component/thrift/ThriftConstants.html#THRIFT_METHOD_NAME_HEADER) | Method name handled by the consumer service. |  | String |
+| **CamelThriftMethodName** (consumer) Constant: [`THRIFT_METHOD_NAME_HEADER`](https://javadoc.io/doc/org.apache.camel/camel-thrift/latest/org/apache/camel/component/thrift/ThriftConstants.html#THRIFT_METHOD_NAME_HEADER) | The name of the Thrift method that the client called, as defined in the IDL. |  | String |
 
 ## Message Body
 

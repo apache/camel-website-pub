@@ -32,7 +32,7 @@ Sending metrics to AWS CloudWatch.
 
 [AWS Comprehend](aws2-comprehend-component.md)
 
-Perform natural language processing using AWS Comprehend and AWS SDK version 2.x.
+Analyze text with Amazon Comprehend: detect its dominant language, entities, key phrases, sentiment, syntax, personal data (PII) and toxic content, or classify it with a document classifier endpoint.
 
 [AWS Config Service](aws-config-component.md)
 
@@ -60,7 +60,7 @@ Manage AWS EKS cluster instances.
 
 [AWS Eventbridge](aws2-eventbridge-component.md)
 
-Manage AWS EventBridge cluster instances and consume events via SQS-backed polling.
+Send events to AWS EventBridge, manage the rules and targets of an event bus, and receive the events of a rule through an Amazon SQS queue.
 
 [AWS Identity and Access Management (IAM)](aws2-iam-component.md)
 
@@ -84,7 +84,7 @@ Manage and invoke AWS Lambda functions.
 
 [AWS Managed Streaming for Apache Kafka (MSK)](aws2-msk-component.md)
 
-Manage AWS MSK instances.
+Create, describe, delete and list clusters in Amazon Managed Streaming for Apache Kafka (MSK).
 
 [AWS MQ](aws2-mq-component.md)
 
@@ -104,7 +104,7 @@ Run SQL statements and read database metadata in Amazon Redshift through the Ama
 
 [AWS Rekognition](aws2-rekognition-component.md)
 
-Manage and invoke AWS Rekognition.
+Analyze images with Amazon Rekognition: detect faces, labels, moderation labels, text, celebrities and protective equipment, compare and search faces, and manage face collections, users and media analysis jobs.
 
 [AWS S3 Storage Service](aws2-s3-component.md)
 
@@ -128,7 +128,7 @@ Manage AWS STS cluster instances.
 
 [AWS Simple Email Service (SES)](aws2-ses-component.md)
 
-Send e-mails through AWS SES service.
+Send emails through Amazon Simple Email Service (SES).
 
 [AWS Simple Notification System (SNS)](aws2-sns-component.md)
 
@@ -144,7 +144,7 @@ Manage the state machines and activities of AWS Step Functions, and start, stop 
 
 [AWS Textract](aws2-textract-component.md)
 
-Extract text and data from documents using AWS Textract and AWS SDK version 2.x.
+Detect the text of documents and analyze their forms, tables, invoices and receipts with Amazon Textract.
 
 [AWS Timestream](aws2-timestream-component.md)
 

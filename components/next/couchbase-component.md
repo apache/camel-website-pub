@@ -92,32 +92,32 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **protocol** (common) | **Required** The protocol to use. |  | String |
-| **hostname** (common) | **Required** The hostname to use. |  | String |
-| **port** (common) | The port number to use. | 8091 | int |
+| **protocol** (common) | **Required** The scheme of the endpoint address, such as http, which is needed to parse the address. The connection to the cluster does not use it: the SDK connects to the hostname and the additionalHosts with its default ports, unless connectionString is set. |  | String |
+| **hostname** (common) | **Required** The host name of a node of the Couchbase cluster, which the SDK bootstraps the connection from, together with the additionalHosts. Not used when connectionString is set. |  | String |
+| **port** (common) | The port in the endpoint address. The connection to the cluster does not use it: the SDK connects to the hostname with its default ports (11210 for key-value operations). Set connectionString to connect to other ports. | 8091 | int |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **bucket** (common) | **Required** The bucket to use. |  | String |
-| **collection** (common) | The collection to use. |  | String |
+| **bucket** (common) | **Required** The name of the bucket that holds the documents. |  | String |
+| **collection** (common) | The name of the collection, in the scope option, that holds the documents. When not set, the default collection of the bucket is used. |  | String |
 | **key** (common) | The id of the document the producer puts, gets or deletes, when the message has no CamelCouchbaseId header. |  | String |
-| **scope** (common) | The scope to use. |  | String |
-| **consumerProcessedStrategy** (consumer) | Define the consumer Processed strategy to use. | none | String |
-| **consumerRetryPause** (consumer) | Define the consumer retry pause between different attempts. | 5000 | int |
-| **descending** (consumer) | Define if this operation is descending or not. | false | boolean |
-| **designDocumentName** (consumer) | **Deprecated** The design document name to use. Deprecated: use the statement option with SQL++ queries instead. | beer | String |
-| **fullDocument** (consumer) | If true consumer will return complete document instead data defined in view. | true | boolean |
-| **limit** (consumer) | The output limit to use. | \-1 | int |
-| **rangeEndKey** (consumer) | Define a range for the end key. |  | String |
-| **rangeStartKey** (consumer) | Define a range for the start key. |  | String |
+| **scope** (common) | The name of the scope of the collection option. When not set, the default scope. The consumer also runs its SQL++ queries on this scope. Without the collection option the documents are read from and written to the default collection of the bucket, whatever the scope. |  | String |
+| **consumerProcessedStrategy** (consumer) | What the consumer does with a document after its message is processed: delete removes it from the collection when the exchange completes (a failed exchange keeps it for the next poll); none and filter leave it in place, so the next poll reads it again. | none | String |
+| **consumerRetryPause** (consumer) | The delay in milliseconds between two tries when the consumer reads a document (fullDocument=true) or removes one (consumerProcessedStrategy=delete) and the SDK retries the failure. The read is not tried again after queryTimeout, the remove after the timeout of producerRetryAttempts. | 5000 | int |
+| **descending** (consumer) | If true, the built SQL query orders the documents by id in descending order (ORDER BY META().id DESC), and the view query returns its rows in descending key order. If false, the SQL query has no ORDER BY and the view query returns ascending order. Not used when statement is set. | false | boolean |
+| **designDocumentName** (consumer) | **Deprecated** The name of the design document that holds the view, with useView=true. Deprecated: use SQL++ queries, such as with the statement option, instead. | beer | String |
+| **fullDocument** (consumer) | If true, the consumer reads each document the query finds by its id, and the message body is the GetResult of the SDK. If false, no document is read: the body is the row of the SQL++ query as JSON text, or the value the view emits. A row of a reduce view has no id, so its value is the body in both cases. | true | boolean |
+| **limit** (consumer) | The most rows the built SQL++ query (LIMIT) or the view query returns in a poll; 0 or less means no limit. Not used when statement is set. | \-1 | int |
+| **rangeEndKey** (consumer) | The highest document id the built SQL++ query returns (META().id ⇐ value). With useView=true the end key of the view query, which is used only together with rangeStartKey. Not used when statement is set. |  | String |
+| **rangeStartKey** (consumer) | The lowest document id the built SQL++ query returns (META().id >= value). With useView=true the start key of the view query, which is used only together with rangeEndKey. Not used when statement is set. |  | String |
 | **sendEmptyMessageWhenIdle** (consumer) | If the polling consumer did not poll any files, you can enable this option to send an empty message (no body) instead. | false | boolean |
-| **skip** (consumer) | Define the skip to use. | \-1 | int |
-| **statement** (consumer) | A SQL (N1QL) query statement for consuming documents. When set, the consumer uses SQL queries instead of MapReduce views. The query should select META().id AS _id to identify documents. The query runs on the scope (the default scope when the scope option is not set), so a single name in FROM is a collection of that scope; use bucket.scope.collection for another one. Example: SELECT META().id AS_ id, \* FROM \_default WHERE type = 'order' LIMIT 100. If not set and useView is false, a SQL++ query is auto-generated from the bucket, scope, collection, limit, skip, descending, rangeStartKey, and rangeEndKey options. |  | String |
-| **useView** (consumer) | If true, use the deprecated MapReduce Views to query documents via designDocumentName and viewName. If false (default), use SQL++ queries instead. | false | boolean |
-| **viewName** (consumer) | **Deprecated** The view name to use. Deprecated: use the statement option with SQL++ queries instead. | brewery\_beers | String |
+| **skip** (consumer) | How many rows the built SQL++ query (OFFSET) or the view query skips; 0 or less skips none. Not used when statement is set. | \-1 | int |
+| **statement** (consumer) | The SQL++ (N1QL) query the consumer polls with, instead of a view query or the query it builds from the options. Each row must hold the document id as _id (SELECT META().id AS_ id, …​): a row without it is skipped. The query runs on the scope (the default scope when the scope option is not set), with request\_plus scan consistency, so a single name in FROM is a collection of that scope; use bucket.scope.collection for another one. Example: SELECT META().id AS \_\_id, \* FROM \_default WHERE type = 'order' LIMIT 100. When not set and useView is false, the query is built from the collection, limit, skip, descending, rangeStartKey and rangeEndKey options. |  | String |
+| **useView** (consumer) | If true, the consumer polls with the view query of designDocumentName and viewName (MapReduce views are deprecated by Couchbase). If false, it polls with a SQL++ query. Not used when statement is set. | false | boolean |
+| **viewName** (consumer) | **Deprecated** The name of the view in the design document, with useView=true. Deprecated: use SQL++ queries, such as with the statement option, instead. | brewery\_beers | String |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
 | **exchangePattern** (consumer (advanced)) | 
@@ -136,7 +136,7 @@ Enum values:
 
  |  | ExchangePattern |
 | **pollStrategy** (consumer (advanced)) | A pluggable org.apache.camel.PollingConsumerPollingStrategy allowing you to provide your custom implementation to control error handling usually occurred during the poll operation before an Exchange have been created and being routed in Camel. |  | PollingConsumerPollStrategy |
-| **autoStartIdForInserts** (producer) | Define if we want an autostart Id when we are doing an insert operation. | false | boolean |
+| **autoStartIdForInserts** (producer) | If true, the producer ignores the CamelCouchbaseId header and the key option, and uses a number as the document id, for every operation: startingIdForInsertsFrom for the first message, and one more for each next message. The counter is kept in memory, so it starts again from startingIdForInsertsFrom when the producer is created again. | false | boolean |
 | **operation** (producer) | 
 
 The operation to do: CCB\_PUT stores the message body as the document (upsert), CCB\_GET reads the document and CCB\_DEL removes it.
@@ -155,16 +155,16 @@ Enum values:
 
 
  | CCB\_PUT | String |
-| **persistTo** (producer) | Where to persist the data. | 0 | int |
-| **producerRetryAttempts** (producer) | Define the number of retry attempts. | 2 | int |
-| **producerRetryPause** (producer) | Define the producer retry pause between different attempts. | 5000 | int |
-| **replicateTo** (producer) | Where to replicate the data. | 0 | int |
-| **startingIdForInsertsFrom** (producer) | Define the starting Id where we are doing an insert operation. |  | long |
+| **persistTo** (producer) | On how many nodes CCB\_PUT waits for the document to be persisted to disk before it returns (the observe based durability of the SDK): 0 does not wait, 1 waits for the active node, and 2 to 4 for that many nodes, the active node and replicas. Other values fail when the producer is created, and the SDK fails the upsert when the bucket has fewer replicas configured. CCB\_DEL does not use it. | 0 | int |
+| **producerRetryAttempts** (producer) | Not a number of tries: producerRetryAttempts times producerRetryPause is the timeout of CCB\_PUT and CCB\_DEL (and of the remove of the consumer), or queryTimeout when that is longer. Within this timeout the SDK retries a failed operation that it considers retryable, with producerRetryPause between two tries. | 2 | int |
+| **producerRetryPause** (producer) | The delay in milliseconds between two tries of a producer operation that failed with an error the SDK retries. The operation is not tried again after its timeout: queryTimeout for CCB\_GET, and the one of producerRetryAttempts for CCB\_PUT and CCB\_DEL. | 5000 | int |
+| **replicateTo** (producer) | To how many replicas CCB\_PUT waits for the document to be replicated (in memory) before it returns (the observe based durability of the SDK): 0 does not wait, 1 to 3 waits for that many replicas. Other values fail when the producer is created, and the SDK fails the upsert when the bucket has fewer replicas configured. CCB\_DEL does not use it. | 0 | int |
+| **startingIdForInsertsFrom** (producer) | The document id of the first message with autoStartIdForInserts=true: each next message gets this number plus one. Not used otherwise. |  | long |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **additionalHosts** (advanced) | The additional hosts. |  | String |
-| **connectionString** (advanced) | The Couchbase SDK connection string to use (e.g., couchbase://hostname:11210). When set, this takes precedence over the hostname and port options for the SDK connection. This is useful when the KV port is not the default 11210, for example when connecting to a container with dynamic port mappings. |  | String |
-| **connectTimeout** (advanced) | Define the timeoutconnect in milliseconds. | 30000 | long |
-| **queryTimeout** (advanced) | Define the operation timeout in milliseconds. | 2500 | long |
+| **additionalHosts** (advanced) | More host names of nodes of the cluster to bootstrap the connection from, separated by commas. Not used when connectionString is set. |  | String |
+| **connectionString** (advanced) | The connection string of the Couchbase SDK, such as couchbase://host1,host2 or couchbases://host for TLS, with a port when the key-value port is not 11210. When set, it is used instead of the hostname, port and additionalHosts options. |  | String |
+| **connectTimeout** (advanced) | The connect timeout of the SDK in milliseconds: how long it waits to connect to a node and to open the bucket. | 30000 | long |
+| **queryTimeout** (advanced) | The timeout in milliseconds of CCB\_GET and of the read of a document by the consumer. It is also the shortest timeout of CCB\_PUT, CCB\_DEL and the remove of the consumer (see producerRetryAttempts). A value other than 2500 also sets the SQL++ query timeout of the SDK; with 2500 the SDK default of 75 seconds applies. View queries always use the SDK default. | 2500 | long |
 | **backoffErrorThreshold** (scheduler) | The number of subsequent error polls (failed due some error) that should happen before the backoffMultipler should kick-in. |  | int |
 | **backoffIdleThreshold** (scheduler) | The number of subsequent idle polls that should happen before the backoffMultipler should kick-in. |  | int |
 | **backoffMultiplier** (scheduler) | To let the scheduled polling consumer backoff if there has been a number of subsequent idles/errors in a row. The multiplier is then the number of polls that will be skipped before the next actual attempt is happening again. When this option is in use then backoffIdleThreshold and/or backoffErrorThreshold must also be configured. |  | int |
@@ -228,8 +228,8 @@ Enum values:
 
  | MILLISECONDS | TimeUnit |
 | **useFixedDelay** (scheduler) | Controls if fixed delay or fixed rate is used. See ScheduledExecutorService in JDK for details. | true | boolean |
-| **password** (security) | The password to use. |  | String |
-| **username** (security) | The username to use. |  | String |
+| **password** (security) | The password of the Couchbase user. The connection fails when it is not set. |  | String |
+| **username** (security) | The name of the Couchbase user that the SDK authenticates as. The connection fails when it is not set. |  | String |
 
 ## Message Headers
 
@@ -238,12 +238,12 @@ The Couchbase component supports the following message header(s), which is/are l
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelCouchbaseKey** (consumer) Constant: [`HEADER_KEY`](https://javadoc.io/doc/org.apache.camel/camel-couchbase/latest/org/apache/camel/component/couchbase/CouchbaseConstants.html#HEADER_KEY) | The key. |  | String |
-| **CamelCouchbaseId** (common) Constant: [`HEADER_ID`](https://javadoc.io/doc/org.apache.camel/camel-couchbase/latest/org/apache/camel/component/couchbase/CouchbaseConstants.html#HEADER_ID) | The document id. |  | String |
-| **CamelCouchbaseTtl** (producer) Constant: [`HEADER_TTL`](https://javadoc.io/doc/org.apache.camel/camel-couchbase/latest/org/apache/camel/component/couchbase/CouchbaseConstants.html#HEADER_TTL) | The expiry for the document in seconds. |  | String |
-| **CamelCouchbaseDesignDocumentName** (consumer) Constant: [`HEADER_DESIGN_DOCUMENT_NAME`](https://javadoc.io/doc/org.apache.camel/camel-couchbase/latest/org/apache/camel/component/couchbase/CouchbaseConstants.html#HEADER_DESIGN_DOCUMENT_NAME) | The design document name. |  | String |
-| **CamelCouchbaseViewName** (consumer) Constant: [`HEADER_VIEWNAME`](https://javadoc.io/doc/org.apache.camel/camel-couchbase/latest/org/apache/camel/component/couchbase/CouchbaseConstants.html#HEADER_VIEWNAME) | The view name. |  | String |
-| **CamelCqlResumeQuery** (consumer) Constant: [`COUCHBASE_RESUME_ACTION`](https://javadoc.io/doc/org.apache.camel/camel-couchbase/latest/org/apache/camel/component/couchbase/CouchbaseConstants.html#COUCHBASE_RESUME_ACTION) | The resume action to execute when resuming. |  | String |
+| **CamelCouchbaseKey** (consumer) Constant: [`HEADER_KEY`](https://javadoc.io/doc/org.apache.camel/camel-couchbase/latest/org/apache/camel/component/couchbase/CouchbaseConstants.html#HEADER_KEY) | The key of the view row, as text: a key that is not a string, such as the compound key \[2024, orders\], as its JSON text. Only with useView=true. |  | String |
+| **CamelCouchbaseId** (common) Constant: [`HEADER_ID`](https://javadoc.io/doc/org.apache.camel/camel-couchbase/latest/org/apache/camel/component/couchbase/CouchbaseConstants.html#HEADER_ID) | The id of the document. The consumer sets it on each message, except for a row of a reduce view. The producer works on the document with this id, else on the one of the key option, and leaves the header on the message. |  | String |
+| **CamelCouchbaseTtl** (producer) Constant: [`HEADER_TTL`](https://javadoc.io/doc/org.apache.camel/camel-couchbase/latest/org/apache/camel/component/couchbase/CouchbaseConstants.html#HEADER_TTL) | The expiry of the document that CCB\_PUT stores, in seconds. 0, the default, means the document does not expire. |  | String |
+| **CamelCouchbaseDesignDocumentName** (consumer) Constant: [`HEADER_DESIGN_DOCUMENT_NAME`](https://javadoc.io/doc/org.apache.camel/camel-couchbase/latest/org/apache/camel/component/couchbase/CouchbaseConstants.html#HEADER_DESIGN_DOCUMENT_NAME) | The name of the design document of the view query. Only with useView=true. |  | String |
+| **CamelCouchbaseViewName** (consumer) Constant: [`HEADER_VIEWNAME`](https://javadoc.io/doc/org.apache.camel/camel-couchbase/latest/org/apache/camel/component/couchbase/CouchbaseConstants.html#HEADER_VIEWNAME) | The name of the view of the view query. Only with useView=true. |  | String |
+| **CamelCqlResumeQuery** (consumer) Constant: [`COUCHBASE_RESUME_ACTION`](https://javadoc.io/doc/org.apache.camel/camel-couchbase/latest/org/apache/camel/component/couchbase/CouchbaseConstants.html#COUCHBASE_RESUME_ACTION) | Not a message header: the name of the ResumeAction bean that the consumer looks up in the registry when it starts with a resume strategy. |  | String |
 
 ## Message Body
 

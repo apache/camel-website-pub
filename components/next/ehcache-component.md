@@ -75,13 +75,13 @@ The Ehcache component supports the following options which are listed below.
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **cacheManager** (common) | The cache manager. |  | CacheManager |
-| **cacheManagerConfiguration** (common) | The cache manager configuration. |  | Configuration |
-| **configurationUri** (common) | URI pointing to the Ehcache XML configuration file’s location. |  | String |
-| **createCacheIfNotExist** (common) | Configure if a cache need to be created if it does exist or can’t be pre-configured. | true | boolean |
+| **cacheManager** (common) | The Ehcache CacheManager to use. It takes precedence over cacheManagerConfiguration and configurationUri. Camel neither initializes nor closes it, so it must be initialized before the routes start. |  | CacheManager |
+| **cacheManagerConfiguration** (common) | The Ehcache Configuration from which Camel creates the CacheManager, which Camel initializes and closes. Endpoints with the same Configuration share the CacheManager. Used when cacheManager is not set, and takes precedence over configurationUri. |  | Configuration |
+| **configurationUri** (common) | The location of an Ehcache XML configuration file from which Camel creates the CacheManager, which Camel initializes and closes. It is loaded from the classpath by default; use the file: or http: prefix for another location. Endpoints with the same file share the CacheManager. Used when neither cacheManager nor cacheManagerConfiguration is set. Without these three options, the endpoints share one CacheManager with the default settings of Ehcache. |  | String |
+| **createCacheIfNotExist** (common) | Whether to create the cache when the CacheManager has no cache of that name. The cache is created with its CacheConfiguration in configurations, else with the configuration option, else with an on-heap tier and no size limit. When false and the cache does not exist, the producer or consumer fails to start. | true | boolean |
 | **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **eventFiring** (consumer) | 
-Set the delivery mode (synchronous, asynchronous).
+How Ehcache fires the cache events to the consumer: ASYNCHRONOUS, so the thread that changed the cache does not wait, or SYNCHRONOUS, so the thread that changed the cache waits until the route has processed the event.
 
 Enum values:
 
@@ -97,7 +97,7 @@ Enum values:
  | ASYNCHRONOUS | EventFiring |
 | **eventOrdering** (consumer) | 
 
-Set the delivery mode (ordered, unordered).
+The ordering of the cache events that the consumer receives: ORDERED keeps the order in which the events of each key occurred, UNORDERED may deliver them out of order.
 
 Enum values:
 
@@ -113,7 +113,7 @@ Enum values:
  | ORDERED | EventOrdering |
 | **eventTypes** (consumer) | 
 
-Set the type of events to listen for (EVICTED,EXPIRED,REMOVED,CREATED,UPDATED). You can specify multiple entries separated by comma.
+The types of the cache events that the consumer receives, separated by comma. When not set, the consumer receives all of them.
 
 Enum values:
 
@@ -135,7 +135,7 @@ Enum values:
  |  | String |
 | **action** (producer) | 
 
-To configure the default cache action. If an action is set in the message header, then the operation from the header takes precedence.
+The default cache action of the producer. The CamelEhcacheAction header takes precedence. When neither is set, the exchange fails.
 
 Enum values:
 
@@ -163,13 +163,13 @@ Enum values:
 
 
  |  | String |
-| **key** (producer) | To configure the default action key. If a key is set in the message header, then the key from the header takes precedence. |  | Object |
+| **key** (producer) | The default key of the cache entry for PUT, PUT\_IF\_ABSENT, GET, REMOVE and REPLACE. The CamelEhcacheKey header takes precedence. Unlike the header, this key is used as it is, not converted to the keyType. |  | Object |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **configuration** (advanced) | The default cache configuration to be used to create caches. |  | CacheConfiguration |
-| **configurations** (advanced) | A map of cache configuration to be used to create caches. |  | Map |
-| **keyType** (advanced) | The cache key type, default java.lang.Object. |  | String |
-| **valueType** (advanced) | The cache value type, default java.lang.Object. |  | String |
+| **configuration** (advanced) | The CacheConfiguration (key and value types, ResourcePools, expiry) used to create a cache that the CacheManager does not have, when createCacheIfNotExist is true and configurations has no entry for the cache name. Its key and value types are used when keyType and valueType are not set. |  | CacheConfiguration |
+| **configurations** (advanced) | The CacheConfigurations by cache name, used to create a cache that the CacheManager does not have, when createCacheIfNotExist is true. The entry of the cache name takes precedence over the configuration option, and its key and value types are used when keyType and valueType are not set. |  | Map |
+| **keyType** (advanced) | The fully qualified class name of the keys of the cache, such as java.lang.String. The producer converts the CamelEhcacheKey header to this type. When not set, the key type of the CacheConfiguration of the cache is used, else java.lang.Object. The cache is looked up with this type: it must be the key type of a cache that the CacheManager already has, or the producer or consumer fails to start. |  | String |
+| **valueType** (advanced) | The fully qualified class name of the values of the cache, such as java.lang.String. The producer converts the message body to this type for PUT, PUT\_IF\_ABSENT and REPLACE. When not set, the value type of the CacheConfiguration of the cache is used, else java.lang.Object. The cache is looked up with this type: it must be the value type of a cache that the CacheManager already has, or the producer or consumer fails to start. |  | String |
 
 ## Endpoint Options
 
@@ -184,19 +184,19 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **cacheName** (common) | **Required** the cache name. |  | String |
+| **cacheName** (common) | **Required** The name (alias) of the cache in the CacheManager. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **cacheManager** (common) | The cache manager. |  | CacheManager |
-| **cacheManagerConfiguration** (common) | The cache manager configuration. |  | Configuration |
-| **configurationUri** (common) | URI pointing to the Ehcache XML configuration file’s location. |  | String |
-| **createCacheIfNotExist** (common) | Configure if a cache need to be created if it does exist or can’t be pre-configured. | true | boolean |
+| **cacheManager** (common) | The Ehcache CacheManager to use. It takes precedence over cacheManagerConfiguration and configurationUri. Camel neither initializes nor closes it, so it must be initialized before the routes start. |  | CacheManager |
+| **cacheManagerConfiguration** (common) | The Ehcache Configuration from which Camel creates the CacheManager, which Camel initializes and closes. Endpoints with the same Configuration share the CacheManager. Used when cacheManager is not set, and takes precedence over configurationUri. |  | Configuration |
+| **configurationUri** (common) | The location of an Ehcache XML configuration file from which Camel creates the CacheManager, which Camel initializes and closes. It is loaded from the classpath by default; use the file: or http: prefix for another location. Endpoints with the same file share the CacheManager. Used when neither cacheManager nor cacheManagerConfiguration is set. Without these three options, the endpoints share one CacheManager with the default settings of Ehcache. |  | String |
+| **createCacheIfNotExist** (common) | Whether to create the cache when the CacheManager has no cache of that name. The cache is created with its CacheConfiguration in configurations, else with the configuration option, else with an on-heap tier and no size limit. When false and the cache does not exist, the producer or consumer fails to start. | true | boolean |
 | **eventFiring** (consumer) | 
-Set the delivery mode (synchronous, asynchronous).
+How Ehcache fires the cache events to the consumer: ASYNCHRONOUS, so the thread that changed the cache does not wait, or SYNCHRONOUS, so the thread that changed the cache waits until the route has processed the event.
 
 Enum values:
 
@@ -212,7 +212,7 @@ Enum values:
  | ASYNCHRONOUS | EventFiring |
 | **eventOrdering** (consumer) | 
 
-Set the delivery mode (ordered, unordered).
+The ordering of the cache events that the consumer receives: ORDERED keeps the order in which the events of each key occurred, UNORDERED may deliver them out of order.
 
 Enum values:
 
@@ -228,7 +228,7 @@ Enum values:
  | ORDERED | EventOrdering |
 | **eventTypes** (consumer) | 
 
-Set the type of events to listen for (EVICTED,EXPIRED,REMOVED,CREATED,UPDATED). You can specify multiple entries separated by comma.
+The types of the cache events that the consumer receives, separated by comma. When not set, the consumer receives all of them.
 
 Enum values:
 
@@ -268,7 +268,7 @@ Enum values:
  |  | ExchangePattern |
 | **action** (producer) | 
 
-To configure the default cache action. If an action is set in the message header, then the operation from the header takes precedence.
+The default cache action of the producer. The CamelEhcacheAction header takes precedence. When neither is set, the exchange fails.
 
 Enum values:
 
@@ -296,12 +296,12 @@ Enum values:
 
 
  |  | String |
-| **key** (producer) | To configure the default action key. If a key is set in the message header, then the key from the header takes precedence. |  | Object |
+| **key** (producer) | The default key of the cache entry for PUT, PUT\_IF\_ABSENT, GET, REMOVE and REPLACE. The CamelEhcacheKey header takes precedence. Unlike the header, this key is used as it is, not converted to the keyType. |  | Object |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **configuration** (advanced) | The default cache configuration to be used to create caches. |  | CacheConfiguration |
-| **configurations** (advanced) | A map of cache configuration to be used to create caches. |  | Map |
-| **keyType** (advanced) | The cache key type, default java.lang.Object. |  | String |
-| **valueType** (advanced) | The cache value type, default java.lang.Object. |  | String |
+| **configuration** (advanced) | The CacheConfiguration (key and value types, ResourcePools, expiry) used to create a cache that the CacheManager does not have, when createCacheIfNotExist is true and configurations has no entry for the cache name. Its key and value types are used when keyType and valueType are not set. |  | CacheConfiguration |
+| **configurations** (advanced) | The CacheConfigurations by cache name, used to create a cache that the CacheManager does not have, when createCacheIfNotExist is true. The entry of the cache name takes precedence over the configuration option, and its key and value types are used when keyType and valueType are not set. |  | Map |
+| **keyType** (advanced) | The fully qualified class name of the keys of the cache, such as java.lang.String. The producer converts the CamelEhcacheKey header to this type. When not set, the key type of the CacheConfiguration of the cache is used, else java.lang.Object. The cache is looked up with this type: it must be the key type of a cache that the CacheManager already has, or the producer or consumer fails to start. |  | String |
+| **valueType** (advanced) | The fully qualified class name of the values of the cache, such as java.lang.String. The producer converts the message body to this type for PUT, PUT\_IF\_ABSENT and REPLACE. When not set, the value type of the CacheConfiguration of the cache is used, else java.lang.Object. The cache is looked up with this type: it must be the value type of a cache that the CacheManager already has, or the producer or consumer fails to start. |  | String |
 
 ## Message Headers
 
@@ -310,15 +310,15 @@ The Ehcache component supports the following message header(s), which is/are lis
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelEhcacheAction** (common) Constant: [`ACTION`](https://javadoc.io/doc/org.apache.camel/camel-ehcache/latest/org/apache/camel/component/ehcache/EhcacheConstants.html#ACTION) | The operation to be performed on the cache, valid options are: CLEAR PUT PUT\_ALL PUT\_IF\_ABSENT GET GET\_ALL REMOVE REMOVE\_ALL REPLACE. |  | String |
-| **CamelEhcacheActionHasResult** (common) Constant: [`ACTION_HAS_RESULT`](https://javadoc.io/doc/org.apache.camel/camel-ehcache/latest/org/apache/camel/component/ehcache/EhcacheConstants.html#ACTION_HAS_RESULT) | Set to true if the action has a result. |  | Boolean |
-| **CamelEhcacheActionSucceeded** (common) Constant: [`ACTION_SUCCEEDED`](https://javadoc.io/doc/org.apache.camel/camel-ehcache/latest/org/apache/camel/component/ehcache/EhcacheConstants.html#ACTION_SUCCEEDED) | Set to true if the action was successful. |  | Boolean |
-| **CamelEhcacheKey** (common) Constant: [`KEY`](https://javadoc.io/doc/org.apache.camel/camel-ehcache/latest/org/apache/camel/component/ehcache/EhcacheConstants.html#KEY) | The cache key used for an action. |  | Object |
-| **CamelEhcacheKeys** (common) Constant: [`KEYS`](https://javadoc.io/doc/org.apache.camel/camel-ehcache/latest/org/apache/camel/component/ehcache/EhcacheConstants.html#KEYS) | A list of keys, used in PUT\_ALL GET\_ALL REMOVE\_ALL. |  | Set |
-| **CamelEhcacheValue** (common) Constant: [`VALUE`](https://javadoc.io/doc/org.apache.camel/camel-ehcache/latest/org/apache/camel/component/ehcache/EhcacheConstants.html#VALUE) | The value to put in the cache or the result of an operation. |  | Object |
-| **CamelEhcacheOldValue** (common) Constant: [`OLD_VALUE`](https://javadoc.io/doc/org.apache.camel/camel-ehcache/latest/org/apache/camel/component/ehcache/EhcacheConstants.html#OLD_VALUE) | The old value associated to a key for actions like PUT\_IF\_ABSENT or the Object used for comparison for actions like REPLACE. |  | Object |
+| **CamelEhcacheAction** (common) Constant: [`ACTION`](https://javadoc.io/doc/org.apache.camel/camel-ehcache/latest/org/apache/camel/component/ehcache/EhcacheConstants.html#ACTION) | The cache action to perform: CLEAR, PUT, PUT\_ALL, PUT\_IF\_ABSENT, GET, GET\_ALL, REMOVE, REMOVE\_ALL or REPLACE. It takes precedence over the action option. |  | String |
+| **CamelEhcacheActionHasResult** (common) Constant: [`ACTION_HAS_RESULT`](https://javadoc.io/doc/org.apache.camel/camel-ehcache/latest/org/apache/camel/component/ehcache/EhcacheConstants.html#ACTION_HAS_RESULT) | Set by the producer: true when the action returned a value, which is the value of the key in the body for GET, the Map in the body for GET\_ALL (also when empty), and the previous value of the key in the CamelEhcacheOldValue header for PUT\_IF\_ABSENT and for REPLACE without that header. |  | Boolean |
+| **CamelEhcacheActionSucceeded** (common) Constant: [`ACTION_SUCCEEDED`](https://javadoc.io/doc/org.apache.camel/camel-ehcache/latest/org/apache/camel/component/ehcache/EhcacheConstants.html#ACTION_SUCCEEDED) | Set by the producer: false when a REMOVE or REPLACE with the CamelEhcacheOldValue header left the entry as it was, because the key was not mapped to that value; true otherwise, also when GET found no value or REPLACE without that header found no entry. |  | Boolean |
+| **CamelEhcacheKey** (common) Constant: [`KEY`](https://javadoc.io/doc/org.apache.camel/camel-ehcache/latest/org/apache/camel/component/ehcache/EhcacheConstants.html#KEY) | The key of the cache entry. The producer uses it for PUT, PUT\_IF\_ABSENT, GET, REMOVE and REPLACE, converted to the keyType when set, and it takes precedence over the key option. The consumer sets it to the key of the entry of the event. |  | Object |
+| **CamelEhcacheKeys** (common) Constant: [`KEYS`](https://javadoc.io/doc/org.apache.camel/camel-ehcache/latest/org/apache/camel/component/ehcache/EhcacheConstants.html#KEYS) | The keys for GET\_ALL and REMOVE\_ALL. When not set, these actions use no key. |  | Set |
+| **CamelEhcacheValue** (common) Constant: [`VALUE`](https://javadoc.io/doc/org.apache.camel/camel-ehcache/latest/org/apache/camel/component/ehcache/EhcacheConstants.html#VALUE) | The value to store for PUT, PUT\_IF\_ABSENT and REPLACE, or the Map of the entries for PUT\_ALL. It takes precedence over the message body, and is stored as it is, not converted to the valueType. |  | Object |
+| **CamelEhcacheOldValue** (common) Constant: [`OLD_VALUE`](https://javadoc.io/doc/org.apache.camel/camel-ehcache/latest/org/apache/camel/component/ehcache/EhcacheConstants.html#OLD_VALUE) | For REMOVE and REPLACE, the value that the key must be mapped to for the entry to be removed or replaced. The producer sets it to the value the key already had for PUT\_IF\_ABSENT (which then stores nothing), and to the replaced value for REPLACE without this header. The consumer sets it to the value of the entry before the event, null for CREATED. |  | Object |
 | **CamelEhcacheEventType** (common) Constant: [`EVENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-ehcache/latest/org/apache/camel/component/ehcache/EhcacheConstants.html#EVENT_TYPE) | 
-The type of event received.
+The type of the cache event that the consumer received: CREATED, UPDATED, REMOVED, EXPIRED or EVICTED.
 
 Enum values:
 

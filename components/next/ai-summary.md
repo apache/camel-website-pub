@@ -50,11 +50,11 @@ Expose a Camel route as a tool that a model calls through a Camel AI producer, o
 
 [ChatScript](chatscript-component.md)
 
-Chat with a ChatScript Server.
+Send a message to a bot on a ChatScript server and receive the reply of the bot.
 
 [Deep Java Library](djl-component.md)
 
-Infer Deep Learning models from message exchanges data using Deep Java Library (DJL).
+Run inference with a deep learning model on the message body using Deep Java Library (DJL).
 
 [Docling](docling-component.md)
 
@@ -70,7 +70,7 @@ Send a message to an AI agent of LangChain4j, which can call Camel routes and MC
 
 [LangChain4j Chat](langchain4j-chat-component.md)
 
-LangChain4j Chat component
+Send a message, a prompt template filled with variables, or a conversation to a chat model of LangChain4j and return its answer as text.
 
 [LangChain4j Embedding Store](langchain4j-embeddingstore-component.md)
 
@@ -82,7 +82,7 @@ LangChain4j Embeddings
 
 [LangChain4j Ingest](langchain4j-ingest-component.md)
 
-Ingest documents into a LangChain4j EmbeddingStore: split, embed and store the message body.
+Ingest documents into a LangChain4j EmbeddingStore: the message body is split into text segments, or taken whole as media, embedded with an EmbeddingModel and stored.
 
 [LangChain4j Web Search](langchain4j-web-search-component.md)
 
@@ -112,7 +112,7 @@ Perform operations on the Pinecone Vector Database.
 
 [Qdrant](qdrant-component.md)
 
-Perform operations on the Qdrant Vector Database.
+Create, inspect and delete collections, and upsert, retrieve, delete and search points in the Qdrant vector database.
 
 [Spring AI Chat](spring-ai-chat-component.md)
 
@@ -124,7 +124,7 @@ Spring AI Embeddings
 
 [Spring AI Image](spring-ai-image-component.md)
 
-Spring AI Image Generation
+Generate images from a text prompt with a Spring AI ImageModel.
 
 [Spring AI Vector Store](spring-ai-vector-store-component.md)
 
@@ -136,8 +136,8 @@ Run inference on the models of a TensorFlow Serving model server over gRPC, and 
 
 [TypeSafe AI](typesafe-ai-component.md)
 
-Evaluate text and structured state with the TypeSafe AI decision API.
+Ask the TypeSafe AI decision API yes/no, choice and score questions about text or JSON data.
 
 [weaviate](weaviate-component.md)
 
-Perform operations on the Weaviate Vector Database.
+Create and delete collections, and create, update, delete, fetch, search and count objects in a Weaviate vector database.

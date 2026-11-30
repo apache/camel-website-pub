@@ -94,7 +94,7 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **operation** (producer) | 
-**Required** Operation type.
+**Required** The operation to perform: create writes the text of the message body to a new PDF document; append writes the text of the message body on new pages at the end of the PDF document of the CamelPdfDocument header; extractText extracts the text of the PDF document in the message body with the PDFBox PDFTextStripper; merge merges the PDF files of the CamelPdfFilesToMerge header into one document.
 
 Enum values:
 
@@ -119,7 +119,7 @@ Enum values:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **font** (producer) | 
-One of the 14 standard fonts of PDF. These fonts cover only Latin text: to write other characters, such as Cyrillic, Greek or Chinese, use the fontFile option.
+The font to write the text with, for the create and append operations: one of the 14 standard Type 1 fonts of PDF (the PDFBox Standard14Fonts), which are not embedded in the document. The value is case-sensitive. All of them except SYMBOL and ZAPF\_DINGBATS use WinAnsiEncoding (Windows-1252), which has the Western European Latin characters only, not for example Polish, Cyrillic, Greek or Chinese characters; SYMBOL has Greek letters and mathematical symbols but no Latin letters, and ZAPF\_DINGBATS has dingbats. A character that the font does not have fails the operation: to write it, use the fontFile option, which replaces this option when it is set.
 
 Enum values:
 
@@ -157,15 +157,15 @@ Enum values:
 
 
  | HELVETICA | String |
-| **fontFile** (producer) | A TrueType font file (.ttf) to write the text with, instead of the standard font of the font option. Use it to write characters that the standard fonts do not have, such as Cyrillic, Greek or Chinese. The font is loaded as a resource: prefix with classpath:, file: or http: (classpath: is the default). The characters that are used are embedded in the PDF document. |  | String |
-| **fontSize** (producer) | Font size in pixels. | 14 | float |
-| **marginBottom** (producer) | Margin bottom in pixels. | 20 | int |
-| **marginLeft** (producer) | Margin left in pixels. | 20 | int |
-| **marginRight** (producer) | Margin right in pixels. | 40 | int |
-| **marginTop** (producer) | Margin top in pixels. | 20 | int |
+| **fontFile** (producer) | A TrueType font file to write the text with, for the create and append operations, instead of the standard font of the font option. Use it to write characters that the standard fonts do not have, such as Cyrillic, Greek or Chinese. The value is a resource URI, which can be prefixed with classpath: (the default), file:, http: or https:. The file is loaded once, when the endpoint is created, which fails when the file is missing or is not a font that PDFBox can load as a PDType0Font, such as an OpenType font with CFF outlines (most .otf files) or a font collection (.ttc). Only the characters that are written are embedded in the PDF document (a font subset). |  | String |
+| **fontSize** (producer) | The font size, in PDF points (1/72 inch), of the text that the create and append operations write. The space between lines is twice the height of the bounding box of the font at this size. | 14 | float |
+| **marginBottom** (producer) | The bottom margin of each page, in PDF points (1/72 inch), for the create and append operations: the text continues on a new page when the baseline of the next line would be closer than this distance to the bottom edge of the page. | 20 | int |
+| **marginLeft** (producer) | The left margin of each page, in PDF points (1/72 inch), for the create and append operations: the lines start at this distance from the left edge of the page. | 20 | int |
+| **marginRight** (producer) | The right margin of each page, in PDF points (1/72 inch), for the create and append operations. Only textProcessingFactory=autoFormatting uses it, to wrap the lines within the page width minus the left and right margins (at least 20 points must remain, or the operation fails); with lineTermination a long line runs past the right margin. | 40 | int |
+| **marginTop** (producer) | The top margin of each page, in PDF points (1/72 inch), for the create and append operations: the baseline of the first line of a page is at this distance below the top edge of the page. | 20 | int |
 | **pageSize** (producer) | 
 
-Page size: LETTER, LEGAL or A0 to A6. The older names PAGE\_SIZE\_A0 to PAGE\_SIZE\_A6 and PAGE\_SIZE\_LETTER are also accepted.
+The size of the pages that the create and append operations add, in portrait orientation: a PDFBox PDRectangle of LETTER (8.5 x 11 inch), LEGAL (8.5 x 14 inch) or the ISO sizes A0 to A6. The value is case-insensitive, and the older names with the PAGE\_SIZE\_ prefix, such as PAGE\_SIZE\_A4, are also accepted. An unknown value fails when the endpoint is created.
 
 Enum values:
 
@@ -195,7 +195,7 @@ Enum values:
  | A4 | String |
 | **textProcessingFactory** (producer) | 
 
-Text processing to use. autoFormatting: Text is getting sliced by words, then max amount of words that fits in the line will be written into pdf document. With this strategy all words that doesn’t fit in the line will be moved to the new line. lineTermination: Builds set of classes for line-termination writing strategy. Text getting sliced by line termination symbol and then it will be written regardless it fits in the line or not.
+How the create and append operations lay out the text of the message body. lineTermination writes each line of the text (ending at \\r\\n, \\r or \\n) as one line of the page, without wrapping, so a line that is longer than the page runs past its right edge; a tab is written as four spaces and other control characters are left out. autoFormatting splits the text into words at whitespace (so the line breaks of the text are not kept), and fills each line with as many words as fit between the left and right margins; a word that is longer than a line is broken across lines. Both start a new page when the bottom margin is reached.
 
 Enum values:
 
@@ -218,10 +218,10 @@ The PDF component supports the following message header(s), which is/are listed 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelPdfProtectionPolicy** (producer) Constant: [`PROTECTION_POLICY_HEADER_NAME`](https://javadoc.io/doc/org.apache.camel/camel-pdf/latest/org/apache/camel/component/pdf/PdfHeaderConstants.html#PROTECTION_POLICY_HEADER_NAME) | Expected type is [ProtectionPolicy](https://pdfbox.apache.org/docs/2.0.13/javadocs/org/apache/pdfbox/pdmodel/encryption/ProtectionPolicy.md). If specified then PDF document will be encrypted with it. |  | ProtectionPolicy |
-| **CamelPdfDocument** (producer) Constant: [`PDF_DOCUMENT_HEADER_NAME`](https://javadoc.io/doc/org.apache.camel/camel-pdf/latest/org/apache/camel/component/pdf/PdfHeaderConstants.html#PDF_DOCUMENT_HEADER_NAME) | Mandatory\* header for append operation and ignored in all other operations. Expected type is [PDDocument](https://pdfbox.apache.org/docs/2.0.13/javadocs/org/apache/pdfbox/pdmodel/PDDocument.md). Stores PDF document which will be used for append operation. |  | PDDocument |
-| **CamelPdfDecryptionMaterial** (producer) Constant: [`DECRYPTION_MATERIAL_HEADER_NAME`](https://javadoc.io/doc/org.apache.camel/camel-pdf/latest/org/apache/camel/component/pdf/PdfHeaderConstants.html#DECRYPTION_MATERIAL_HEADER_NAME) | **Deprecated** Expected type is [DecryptionMaterial](https://pdfbox.apache.org/docs/2.0.13/javadocs/org/apache/pdfbox/pdmodel/encryption/DecryptionMaterial.md). Deprecation note: No longer read by the component since Camel 2.21: PDFBox 2 decrypts at load time via Loader.loadPDF(bytes, password). The byte\[\] converter loads without a password. Decrypt in a Processor before the PDF endpoint instead. |  | DecryptionMaterial |
-| **CamelPdfFilesToMerge** (producer) Constant: [`FILES_TO_MERGE_HEADER_NAME`](https://javadoc.io/doc/org.apache.camel/camel-pdf/latest/org/apache/camel/component/pdf/PdfHeaderConstants.html#FILES_TO_MERGE_HEADER_NAME) | Mandatory\* header for merge operation and ignored in all other operations. The list of pdf files that will be merged, each given as a java.io.File or a java.nio.file.Path. |  | List |
+| **CamelPdfProtectionPolicy** (producer) Constant: [`PROTECTION_POLICY_HEADER_NAME`](https://javadoc.io/doc/org.apache.camel/camel-pdf/latest/org/apache/camel/component/pdf/PdfHeaderConstants.html#PROTECTION_POLICY_HEADER_NAME) | The PDFBox ProtectionPolicy to encrypt the PDF document of the create and append operations with, such as a StandardProtectionPolicy (owner password, user password and AccessPermission). The create operation uses only a StandardProtectionPolicy and ignores any other type; append also takes a PublicKeyProtectionPolicy (encryption for the certificates of the recipients). Not used by the extractText and merge operations. |  | ProtectionPolicy |
+| **CamelPdfDocument** (producer) Constant: [`PDF_DOCUMENT_HEADER_NAME`](https://javadoc.io/doc/org.apache.camel/camel-pdf/latest/org/apache/camel/component/pdf/PdfHeaderConstants.html#PDF_DOCUMENT_HEADER_NAME) | The PDF document that the append operation writes the text of the message body to, on new pages at the end. Required for append, and not used by the other operations. A PDFBox PDDocument, or a byte\[\], InputStream, File, Path or ByteArrayOutputStream with the PDF, which the type converter of this component loads without a password. The operation closes the document after it saves the result. When the document is encrypted, the result is not encrypted, unless the CamelPdfProtectionPolicy header is set. |  | PDDocument |
+| **CamelPdfDecryptionMaterial** (producer) Constant: [`DECRYPTION_MATERIAL_HEADER_NAME`](https://javadoc.io/doc/org.apache.camel/camel-pdf/latest/org/apache/camel/component/pdf/PdfHeaderConstants.html#DECRYPTION_MATERIAL_HEADER_NAME) | **Deprecated** Not used: a PDFBox DecryptionMaterial (such as a StandardDecryptionMaterial with the password) that was meant to decrypt the PDF document. The component never reads this header. Deprecation note: No longer read by the component since Camel 2.21: PDFBox decrypts a document when it loads it, with the password given to Loader.loadPDF(bytes, password) in PDFBox 3. The byte\[\] converter loads without a password. Decrypt in a Processor before the PDF endpoint instead. |  | DecryptionMaterial |
+| **CamelPdfFilesToMerge** (producer) Constant: [`FILES_TO_MERGE_HEADER_NAME`](https://javadoc.io/doc/org.apache.camel/camel-pdf/latest/org/apache/camel/component/pdf/PdfHeaderConstants.html#FILES_TO_MERGE_HEADER_NAME) | The PDF files that the merge operation merges into one document, in the order of the list: a java.util.List of at least two elements, each a java.io.File or a java.nio.file.Path. Required for merge, and not used by the other operations. |  | List |
 
 ## Message Body
 
@@ -313,7 +313,7 @@ The `pageSize` option takes `LETTER`, `LEGAL` or `A0` to `A6` (default `A4`). Th
 
 ### Fonts
 
-The `font` option selects one of the 14 standard fonts of PDF (default `HELVETICA`). These fonts are not embedded in the document, and cover only Latin text: a character they do not have, such as Cyrillic, Greek, Chinese or an emoji, fails the `create` or `append` operation with an `IllegalArgumentException` that names the character.
+The `font` option selects one of the 14 standard fonts of PDF (default `HELVETICA`). These fonts are not embedded in the document. All of them except `SYMBOL` and `ZAPF_DINGBATS` cover only the Western European Latin characters of `WinAnsiEncoding` (Windows-1252); `SYMBOL` has Greek letters and mathematical symbols, and `ZAPF_DINGBATS` has dingbats. A character the font does not have, such as Cyrillic, Chinese or an emoji, fails the `create` or `append` operation with an `IllegalArgumentException` that names the character.
 
 To write such characters, set the `fontFile` option to a TrueType font file (`.ttf`) that has them. The font file is loaded as a resource when the endpoint is created, so it can be prefixed with `classpath:` (the default), `file:` or `http:`, and the characters that are used are embedded in the document. When `fontFile` is set, the `font` option is not used. A character the font file does not have also fails the operation, rather than being left out.
 

@@ -21,7 +21,7 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-vertx:channelName\[?options\]
+vertx:address\[?options\]
 
 ## Configuring Options
 
@@ -75,15 +75,15 @@ The Vert.x component supports the following options which are listed below.
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **host** (common) | Hostname for creating an embedded clustered EventBus. |  | String |
-| **port** (common) | Port for creating an embedded clustered EventBus. |  | int |
-| **timeout** (common) | Timeout in seconds to wait for clustered Vertx EventBus to be ready. The default value is 60. | 60 | int |
-| **vertx** (common) | **Autowired** To use the given vertx EventBus instead of creating a new embedded EventBus. |  | Vertx |
-| **vertxOptions** (common) | Options to use for creating vertx. |  | VertxOptions |
+| **host** (common) | The host that the event bus binds to for the messages between the cluster nodes, when the component creates a clustered Vert.x instance. Setting it makes the component create a clustered instance, which needs a Vert.x cluster manager (such as vertx-hazelcast) on the classpath. When not set, the event bus binds to the host of the cluster manager. Not used when the vertx or vertxOptions option is set. |  | String |
+| **port** (common) | The port that the event bus listens on for the messages between the cluster nodes, when the component creates a clustered Vert.x instance. A port above 0 makes the component create a clustered instance, which needs a Vert.x cluster manager (such as vertx-hazelcast) on the classpath. When not set (0), a clustered event bus uses a random port. Not used when the vertx or vertxOptions option is set. |  | int |
+| **timeout** (common) | The time in seconds to wait for a clustered Vert.x instance, which the component creates, to be ready. The component fails to start when the instance is not ready in time. Must be a positive number. Not used for a non-clustered instance. | 60 | int |
+| **vertx** (common) | **Autowired** The Vert.x instance whose event bus the component uses, such as the instance the application already has. The component does not close it when it stops. When not set, the component creates its own Vert.x instance, which it closes when it stops; the host, port, timeout, vertxOptions and vertxFactory options only apply to an instance that the component creates. |  | Vertx |
+| **vertxOptions** (common) | The VertxOptions that the component creates its Vert.x instance with. When set, the host and port options are not used, and the component creates a non-clustered instance. Not used when the vertx or vertxFactory option is set. |  | VertxOptions |
 | **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **vertxFactory** (advanced) | To use a custom VertxFactory implementation. |  | VertxBuilder |
+| **vertxFactory** (advanced) | A custom Vert.x VertxBuilder that the component creates its Vert.x instance with, such as a builder with a cluster manager, metrics or tracing. The vertxOptions option is not applied to it. Setting host or port makes the component build a clustered instance with it, but their values are not passed to the builder. Not used when the vertx option is set. |  | VertxBuilder |
 
 ## Endpoint Options
 
@@ -98,14 +98,14 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **address** (common) | **Required** Sets the event bus address used to communicate. |  | String |
+| **address** (common) | **Required** The address on the Vert.x event bus. The producer sends, publishes or requests messages to it, and the consumer registers a message consumer on it, which receives the messages that are sent, published or requested to the address. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **pubSub** (common) | Whether to use publish/subscribe instead of point to point when sending to a vertx endpoint. This only applies when the exchange pattern is InOnly: an InOut exchange is sent as a request to one consumer, which replies. | false | Boolean |
+| **pubSub** (common) | Whether the producer publishes the message to all the consumers registered on the address (EventBus.publish), instead of sending it to one of them (EventBus.send). Only applies to an InOnly exchange: an InOut exchange is always sent as a request (EventBus.request) to one consumer, and waits for its reply for at most 30 seconds (the default timeout of the Vert.x DeliveryOptions). | false | Boolean |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
 | **exchangePattern** (consumer (advanced)) | 

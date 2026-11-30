@@ -4,7 +4,7 @@
 
 **Only producer is supported**
 
-[Schematron](http://www.schematron.com/index.md) is an XML-based language for validating XML instance documents. It is used to make assertions about data in an XML document, and it is also used to express operational and business rules. Schematron is an [ISO Standard](http://standards.iso.org/ittf/PubliclyAvailableStandards/index.md). The schematron component uses the leading [implementation](http://www.schematron.com/implementation.md) of ISO schematron. It is an XSLT based implementation. The schematron rules are run through [four XSLT pipelines](http://www.schematron.com/implementation.md), which generates a final XSLT which will be used as the basis for running the assertion against the XML document. The component is written in a way that Schematron rules are loaded at the start of the endpoint (only once) this is to minimize the overhead of instantiating a Java Templates object representing the rules.
+[Schematron](http://www.schematron.com/index.md) is an XML-based language for validating XML instance documents. It is used to make assertions about data in an XML document, and it is also used to express operational and business rules. Schematron is an [ISO Standard](http://standards.iso.org/ittf/PubliclyAvailableStandards/index.md). The schematron component uses the leading [implementation](http://www.schematron.com/implementation.md) of ISO schematron. It is an XSLT based implementation. The schematron rules are run through [three XSLT pipelines](http://www.schematron.com/implementation.md), which generates a final XSLT which will be used as the basis for running the assertion against the XML document. The component is written in a way that Schematron rules are loaded at the start of the endpoint (only once) this is to minimize the overhead of instantiating a Java Templates object representing the rules.
 
 ## URI format
 
@@ -78,17 +78,17 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **path** (producer) | **Required** The path to the schematron rules file. Can either be in class path or location in the file system. |  | String |
+| **path** (producer) | **Required** The location of the Schematron rules file, which is compiled to XSLT once, when the endpoint starts. It is loaded from the classpath by default; use the file:, http: or ref: prefix for another location. When it cannot be loaded that way, it is read as a path in the file system. Not used when the rules option is set. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **abort** (producer) | Flag to abort the route and throw a schematron validation exception. | false | boolean |
-| **rules** (producer) | To use the given schematron rules instead of loading from the path. |  | Templates |
+| **abort** (producer) | Whether to throw a SchematronValidationException, which fails the exchange, when the SVRL report has a failed assert (svrl:failed-assert). By default, the validation status and the report are set as headers and routing continues. A successful report (svrl:successful-report) is not a failure. | false | boolean |
+| **rules** (producer) | The compiled Schematron rules to use instead of loading the rules from the path: a javax.xml.transform.Templates of the XSLT stylesheet that the ISO Schematron pipeline produces from the rules, which must output an SVRL report. |  | Templates |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **uriResolver** (advanced) | Set the URIResolver to be used for resolving schematron includes in the rules file. |  | URIResolver |
+| **uriResolver** (advanced) | A custom javax.xml.transform.URIResolver that resolves the files referenced by the rules, such as sch:include, when the rules are compiled. The component first looks up each URI among the ISO Schematron XSLT stylesheets it ships, and calls this resolver for the others. The rules are read without a base URI, so an sch:include of another file fails unless this resolver resolves it. |  | URIResolver |
 
 ## Message Body
 
@@ -107,8 +107,8 @@ The bodies are the ones with the default options. A side that is not listed is n
    
 | Name | Description | Type | In/Out |
 | --- | --- | --- | --- |
-| CamelSchematronValidationStatus | The schematron validation status: SUCCESS / FAILED | String | IN |
-| CamelSchematronValidationReport | The schematron report body in XML format. See an example below | String | IN |
+| CamelSchematronValidationStatus | The schematron validation status: SUCCESS / FAILED | String | OUT |
+| CamelSchematronValidationReport | The schematron report body in XML format. See an example below | String | OUT |
 
 ## Message body
 
@@ -225,7 +225,7 @@ from("direct:start")
 > **Tip**
 > **Where to store schematron rules?**
 >
-> Schematron rules can change with business requirement, as such it is recommended to store these rules somewhere in a file system. When the schematron component endpoint is started, the rules are compiled into XSLT as a Java Templates Object. This is done only once to minimize the overhead of instantiating Java Templates object, which can be an expensive operation for a large set of rules and given that the process goes through four pipelines of [XSLT transformations](http://www.schematron.com/implementation.md). So if you happen to store the rules in the file system, in the event of an update, all you need is to restart the route or the component. No harm in storing these rules in the class path though, but you will have to build and deploy the component to pick up the changes.
+> Schematron rules can change with business requirement, as such it is recommended to store these rules somewhere in a file system. When the schematron component endpoint is started, the rules are compiled into XSLT as a Java Templates Object. This is done only once to minimize the overhead of instantiating Java Templates object, which can be an expensive operation for a large set of rules and given that the process goes through three pipelines of [XSLT transformations](http://www.schematron.com/implementation.md). So if you happen to store the rules in the file system, in the event of an update, all you need is to restart the route or the component. No harm in storing these rules in the class path though, but you will have to build and deploy the component to pick up the changes.
 
 ### Schematron rules and report examples
 

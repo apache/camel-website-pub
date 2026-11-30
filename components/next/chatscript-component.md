@@ -7,7 +7,7 @@
 The ChatScript component allows you to interact with [ChatScript Server](https://github.com/ChatScript/ChatScript) and have conversations. This component is stateless and relies on ChatScript to maintain chat history.
 
 > **Note**
-> Refer to the file [`ChatScriptMessage.java`](https://github.com/apache/camel/blob/main/components/camel-chatscript/src/main/java/org/apache/camel/component/chatscript/ChatScriptMessage.java) for details and samples.
+> Refer to the file [`ChatScriptMessage.java`](https://github.com/apache/camel/blob/main/components/camel-ai/camel-chatscript/src/main/java/org/apache/camel/component/chatscript/ChatScriptMessage.java) for details and samples.
 
 ## Configuring Options
 
@@ -77,17 +77,17 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **host** (producer) | **Required** Hostname or IP of the server on which CS server is running. |  | String |
-| **port** (producer) | Port on which ChatScript is listening to. | 1024 | int |
-| **botName** (producer) | **Required** Name of the Bot in CS to converse with. |  | String |
+| **host** (producer) | **Required** The hostname or IP address of the ChatScript server. |  | String |
+| **port** (producer) | The TCP port of the ChatScript server. The component opens a new connection for every message and waits up to 30 seconds to connect and 30 seconds for the reply. | 1024 | int |
+| **botName** (producer) | **Required** The name of the bot to talk to. It is sent as the bot name of every message, in place of the botname of the message body. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **chatUserName** (producer) | Username who initializes the CS conversation. To be set when chat is initialized from camel route. |  | String |
-| **resetChat** (producer) | Issues :reset command to start a new conversation every time. | false | boolean |
+| **chatUserName** (producer) | The user name of the conversation for a message that has no username of its own. When neither is set, the message is sent with an empty user name. |  | String |
+| **resetChat** (producer) | Whether to reset the conversation of the user of the message with the ChatScript :reset command before every message, so each message starts a new conversation with the bot. | false | boolean |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 
 ## Message Body

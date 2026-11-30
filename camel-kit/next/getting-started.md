@@ -1,6 +1,6 @@
 # Install and first project
 
-Camel Kit runs as a standalone command-line tool installed with JBang, or as a plugin of [Camel JBang](../../manual/camel-jbang.md). Both forms provide the same commands (`init`, `doctor`, `doc`, `graph`, `plan`, `nextId`, `ship`) and the same eight AI targets. The examples on this page use the standalone form, `camel-kit`; replace it with `camel kit` when you use the plugin.
+Camel Kit runs as a standalone command-line tool installed with JBang, or as a plugin of the Camel CLI (JBang or Camel Launcher). Both forms provide the same commands (`init`, `doctor`, `doc`, `graph`, `plan`, `nextId`, `ship`) and the same eight AI targets. The examples on this page use the standalone form, `camel-kit`; replace it with `camel kit` when you use the plugin.
 
 ## Prerequisites
 
@@ -8,14 +8,33 @@ Camel Kit runs as a standalone command-line tool installed with JBang, or as a p
 | Requirement | Purpose | Install |
 | --- | --- | --- |
 | Java 21 or later | Runtime for development Kit, Knowledge and the Aesh-based Camel JBang host | SDKMAN, Adoptium or your package manager |
-| [JBang](https://www.jbang.dev/) | Launcher for Camel Kit and for the MCP servers it configures | See the installation commands below |
+| [JBang](https://www.jbang.dev/) | Standalone Kit installation and MCP servers in JBang mode | See the installation commands below |
+| [Camel Launcher](../../manual/camel-jbang-launcher.md) | Alternative CLI for Kit and Main routes with a fixed Camel version | Extract the launcher distribution and use its `bin/camel.sh` or `bin\camel.bat` |
 | [Camel JBang](../../manual/camel-jbang.md) | `camel run` for route execution and runtime verification | `jbang app install camel@apache/camel` |
 | Camel JBang test plugin (optional) | Runs Citrus tests when its Citrus version matches the project. Otherwise verification uses the pinned JBang runner. | `camel plugin add test` |
 | Docker (conditional) | Environment probes for external services and full Citrus/Testcontainers verification | Docker Engine or Docker Desktop |
 
 Released Kit 0.4.1 and Knowledge 0.0.2 still support Java 17. Generated integrations have their own Java requirements, determined by their selected Camel runtime.
 
-Camel JBang is needed for checks that start a Camel CLI route. Citrus tests use a matching test plugin or the pinned Citrus JBang runner. When Docker is not available, the checks that need containers are reported as skipped; design, planning and the container-free checks still work. `camel-kit init` checks Java, JBang, Camel JBang and the test plugin and reports missing tools as warnings without stopping.
+Select the CLI used for Main routes during initialization. Spring Boot and Quarkus retain their Maven requirements. Container-free checks can run without Docker.
+
+## Initialize through Camel Launcher
+
+Backend selection is available in the development Kit. Install a full JDK 21 or later and build Kit using the instructions below. The Java source launcher requires the `jdk.compiler` module. The development plugin requires an Aesh-compatible Camel 4.24 host. Run these commands with that distribution’s script. In PowerShell, invoke `& 'C:\path to Camel\bin\camel.bat'` in place of the quoted Unix path.
+
+```bash
+"/path to Camel/bin/camel.sh" plugin add kit --gav org.apache.camel:camel-jbang-plugin-kit:0.4.2-SNAPSHOT
+"/path to Camel/bin/camel.sh" kit init orders --ai qwen --camel-cli=launcher --with-citrus-mcp
+```
+
+Doctor warns about a runtime version mismatch during planning. Once the workspace contains a Main project, a mismatch fails the check. Before running Doctor on a Main project, set `CAMEL_KIT_LAUNCHER` to the executable that matches the project Camel version. Camel 4.22.1 and the development Kit plugin use different plugin APIs. If you use both under one account, keep the 4.24 Kit host in your regular Java home and isolate the 4.22.1 runtime’s plugin registry. For example, save this executable script outside the project and point `CAMEL_KIT_LAUNCHER` at it. Set the JAR path to the one in your Launcher distribution.
+
+```sh
+#!/bin/sh
+exec java "-Duser.home=$HOME/.camel-4.22.1" -jar "/path to Camel 4.22.1/bin/camel-launcher-4.22.1.jar" "$@"
+```
+
+This confines the alternate Java home to the runtime process. The Kit host, agent, and MCP cache continue to use your usual home. An incompatible plugin in a shared registry can otherwise prevent even the runtime version check from starting. In environments with both CLIs, set this variable before standalone initialization to select the intended executable. For JBang select `--camel-cli=jbang` and use `CAMEL_KIT_JBANG` for a custom executable. See [Command reference](commands.md) for precedence and migration.
 
 ## Release channels
 

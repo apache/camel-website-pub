@@ -6,16 +6,16 @@ The result is a structured report embedded in `docs/camel-kit/<pipeline-id>/exec
 
 ## Environment check
 
-Before the phases run, the skill reads `project.runtime` from `.camel-kit/config.properties` (`main`, `spring-boot` or `quarkus`) and checks the tools: the Maven wrapper or a system `mvn` for Spring Boot and Quarkus, JBang for Camel Main and Citrus, the JDK, Docker, and any installed Camel test plugin. It prints what it found and which phases can run; nothing is skipped silently.
+Before the phases run, the skill reads `project.runtime` from `.camel-kit/config.properties` (`main`, `spring-boot` or `quarkus`) and checks the tools: the Maven wrapper or a system `mvn` for Spring Boot and Quarkus, the selected CLI for Camel Main, the JDK, Docker, and any installed Camel test plugin. It prints what it found and which phases can run; nothing is skipped silently.
 
   
 | Missing tool | Affected | Reported as |
 | --- | --- | --- |
 | Maven (no `./mvnw`, no `mvn`) | Phase 1 for Spring Boot and Quarkus | Build verification skipped |
 | JDK | Phase 1 for every runtime | Runtime verification skipped |
-| JBang | Phase 1 for Camel Main | Startup smoke verification skipped |
+| Selected CLI missing or fixed Launcher version differs | Phase 1 for Camel Main | Startup smoke verification skipped |
 | Docker | The tests that declare Testcontainers | Those tests skipped; container-free and mock-only tests still run |
-| Neither a version-matched Camel test plugin nor the pinned Citrus JBang runner | Phase 2 | Test verification skipped |
+| No version-matched Citrus runner for the selected backend | Phase 2 | Test verification skipped |
 
 ## Phase 1: build or startup smoke
 
@@ -29,9 +29,9 @@ Build attempt 3: PASS
 
 ## Phase 2: tests
 
-The skill discovers every `*.it.yaml` file in the project, validates each one against the configured Citrus version and the approved task and design, classifies the files that declare Testcontainers as Docker-dependent, and runs the runnable ones with the selected project’s Citrus version. The installed `camel-test/guides/test-runner.md` checks the installed test plugin’s resolved Citrus dependency. When it matches, the plugin can run the tests. For an absent, mismatched or unknown plugin binding, JBang runs the exact `org.citrusframework:citrus-jbang` version from the project. Each selected file is passed separately with its verified dependencies.
+The skill discovers every `*.it.yaml` file in the project, validates each one against the configured Citrus version and the approved task and design, classifies the files that declare Testcontainers as Docker-dependent, and runs the runnable ones with the selected project’s Citrus version. The installed `camel-test/guides/test-runner.md` uses the workspace Maven wrapper and Java in Launcher mode to run the project-pinned Citrus CLI. Start the route with the version-checked Main script before a test and stop it afterwards. On Linux the published Citrus versions 5.0.1, 5.0.2, 5.1.0 and 5.2.1 failed to run the embedded `camel:jbang:run` lifecycle with its Launcher adapter. The adapter was introduced for [Citrus #1602](https://github.com/citrusframework/citrus/issues/1602). Existing tests that depend on that action are reported as unverified. For JBang mode the guide checks the installed test plugin’s resolved Citrus dependency. When it matches, the plugin can run the tests. For an absent, mismatched or unknown plugin binding, JBang runs the exact `org.citrusframework:citrus-jbang` version from the project. Each selected file is passed separately with its verified dependencies.
 
-Citrus owns the test lifecycle: Testcontainers start and stop the required databases or brokers, the Camel integration is started through the JBang runner, and send and receive actions check the behaviour; external APIs are mocked. The phase is skipped, with the reason, when phase 1 failed, when no test file exists, when neither runner is available, or when Docker is unavailable and every discovered test needs it.
+In JBang mode Citrus owns the test lifecycle: Testcontainers start and stop the required databases or brokers, the Camel integration is started through the JBang runner, and send and receive actions check the behaviour; external APIs are mocked. The phase is skipped, with the reason, when phase 1 failed, when no test file exists, when neither runner is available, or when Docker is unavailable and every discovered test needs it.
 
 Failures are classified and routed, with the same 15-attempt ceiling and short-circuit rule as phase 1.
 

@@ -101,13 +101,13 @@ The ZooKeeper Master component supports the following options which are listed b
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **maximumConnectionTimeout** (consumer) | Timeout in millis to use when connecting to the zookeeper ensemble. | 10000 | int |
-| **zkRoot** (consumer) | The root path to use in zookeeper where information is stored which nodes are master/slave etc. Will by default use: /camel/zookeepermaster/clusters/master. | /camel/zookeepermaster/clusters/master | String |
-| **zooKeeperUrl** (consumer) | The url for the zookeeper ensemble. | localhost:2181 | String |
+| **maximumConnectionTimeout** (consumer) | The connection timeout, in milliseconds, of the CuratorFramework client that the component creates: how long a ZooKeeper operation waits for the connection to the ensemble before it fails with a connection loss. The session timeout is not set and stays at the Curator default (60 seconds). Not used when the curator option or a curator bean is used. | 10000 | int |
+| **zkRoot** (consumer) | The ZooKeeper path under which each group has its znode (zkRoot/groupName). Each node of the group creates an ephemeral sequential znode below it, and the node with the lowest sequence number is the master. Missing parent znodes are created. | /camel/zookeepermaster/clusters/master | String |
+| **zooKeeperUrl** (consumer) | The connect string of the ZooKeeper ensemble: a comma-separated list of host:port pairs, such as zk1:2181,zk2:2181,zk3:2181. When not set, the ZOOKEEPER\_URL environment variable, then the ZK\_CLIENT\_SERVICE\_HOST and ZK\_CLIENT\_SERVICE\_PORT environment variables, then the zookeeper.url system property are used, and localhost:2181 at last. Not used when the curator option or a curator bean is used. | localhost:2181 | String |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **containerIdFactory** (advanced) | To use a custom ContainerIdFactory for creating container ids. |  | ContainerIdFactory |
-| **curator** (advanced) | To use a custom configured CuratorFramework as connection to zookeeper ensemble. |  | CuratorFramework |
-| **zooKeeperPassword** (security) | The password to use when connecting to the zookeeper ensemble. |  | String |
+| **containerIdFactory** (advanced) | A custom factory of the container id: the id of this node in the group, which is stored in the znode of the node. The default factory uses the runtime.id system property, or a random UUID. The id must be unique among the nodes of a group: when several znodes of a group have the same container id, only the newest of them counts. |  | ContainerIdFactory |
+| **curator** (advanced) | A started CuratorFramework client to connect to ZooKeeper with, instead of the client that the component creates from zooKeeperUrl, zooKeeperPassword and maximumConnectionTimeout. When not set, a CuratorFramework bean named curator in the registry is used, if there is one. The component does not close a client it did not create. |  | CuratorFramework |
+| **zooKeeperPassword** (security) | The password that the client authenticates to ZooKeeper with, using the digest scheme and the user name fabric (auth info fabric:password). When not set, the zookeeper.password system property is used. The znodes the component creates get the open ACL of Curator (world:anyone), so the password does not protect them. Not used when the curator option or a curator bean is used. |  | String |
 
 ## Endpoint Options
 
@@ -122,8 +122,8 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **groupName** (consumer) | **Required** The name of the cluster group to use. |  | String |
-| **consumerEndpointUri** (consumer) | **Required** The consumer endpoint to use in master/slave mode. |  | String |
+| **groupName** (consumer) | **Required** The name of the group. The nodes that use the same group name (and zkRoot) form one group, and only its master runs the consumer. It is the name of the znode of the group under zkRoot. |  | String |
+| **consumerEndpointUri** (consumer) | **Required** The URI of the endpoint whose consumer only the master of the group runs, such as file:inbox. The other nodes stand by and take over when the ephemeral znode of the master is removed (the master stops, or its ZooKeeper session ends). The query parameters of the zookeeper-master URI are passed on to this endpoint. |  | String |
 
 ### Query Parameters
 
@@ -290,7 +290,7 @@ master.setZooKeeperUrl("myzookeeper:2181");
 However, you can also configure the url of the ZooKeeper ensemble using environment variables.
 
 ```bash
-export ZOOKEEPER_URL = "myzookeeper:2181"
+export ZOOKEEPER_URL="myzookeeper:2181"
 ```
 
 When no `zooKeeperPassword` is configured, the password can also be set with the `zookeeper.password` system property.

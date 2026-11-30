@@ -19,9 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-jslt:specName\[?options\]
+jslt:resourceUri\[?options\]
 
-Where **specName** is the classpath-local URI of the specification to invoke; or the complete URL of the remote specification (e.g.: `file://folder/myfile.vm`).
+Where **resourceUri** is the classpath-local URI of the JSLT expression to apply; or the complete URL of the remote JSLT expression (e.g.: `file://folder/myfile.json`).
 
 ## Configuring Options
 
@@ -75,12 +75,12 @@ The JSLT component supports the following options which are listed below.
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **allowTemplateFromHeader** (producer) | Whether to allow to use resource template from header or not (default false). Enabling this allows to specify dynamic templates via message header. However this can be seen as a potential security vulnerability if the header is coming from a malicious user, so use this with care. | false | boolean |
+| **allowTemplateFromHeader** (producer) | Whether the producer reads the CamelJsltString and CamelJsltResourceUri headers. If false, the producer ignores both headers. A JSLT expression from a header can do all that JSLT allows, such as calling the configured functions and importing modules from the classpath, and the CamelJsltResourceUri header can name any resource, such as a file or an http URL. Enable it only when the route sets these headers, not a message sender. | false | boolean |
 | **contentCache** (producer) | Sets whether to use resource content cache or not. | true | boolean |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **functions** (advanced) | JSLT can be extended by plugging in functions written in Java. |  | Collection |
-| **objectFilter** (advanced) | JSLT can be extended by plugging in a custom jslt object filter. |  | JsonFilter |
+| **functions** (advanced) | Custom JSLT functions, implementations of the JSLT Function interface, that the JSLT expressions of all endpoints of this component can call. |  | Collection |
+| **objectFilter** (advanced) | The JSLT JsonFilter that decides which key/value pairs the object constructors of the JSLT expression keep in the output. If not set, the DefaultJsonFilter of JSLT is used, which leaves out the pairs whose value is null, an empty object or an empty array. |  | JsonFilter |
 
 ## Endpoint Options
 
@@ -103,10 +103,10 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **allowContextMapAll** (producer) | Sets whether the context map should allow access to all details. By default only the message body and headers can be accessed. This option can be enabled for full access to the current Exchange and CamelContext. Doing so impose a potential security risk as this opens access to the full power of CamelContext API. | false | boolean |
-| **allowTemplateFromHeader** (producer) | Whether to allow to use resource template from header or not (default false). Enabling this allows to specify dynamic templates via message header. However this can be seen as a potential security vulnerability if the header is coming from a malicious user, so use this with care. | false | boolean |
+| **allowTemplateFromHeader** (producer) | Whether the producer reads the CamelJsltString and CamelJsltResourceUri headers. If false, the producer ignores both headers. A JSLT expression from a header can do all that JSLT allows, such as calling the configured functions and importing modules from the classpath, and the CamelJsltResourceUri header can name any resource, such as a file or an http URL. Enable it only when the route sets these headers, not a message sender. | false | boolean |
 | **contentCache** (producer) | Sets whether to use resource content cache or not. | true | boolean |
-| **mapBigDecimalAsFloats** (producer) | If true, the mapper will use the USE\_BIG\_DECIMAL\_FOR\_FLOATS in serialization features. | false | boolean |
-| **objectMapper** (producer) | Setting a custom JSON Object Mapper to be used. |  | ObjectMapper |
+| **mapBigDecimalAsFloats** (producer) | Whether to read the floating-point numbers of the input JSON as BigDecimal instead of Double (the Jackson DeserializationFeature USE\_BIG\_DECIMAL\_FOR\_FLOATS), so that the numbers the JSLT expression copies unchanged keep their exact decimal value. The arithmetic operators of JSLT still compute with double. If an objectMapper is configured, the feature is enabled on that ObjectMapper. | false | boolean |
+| **objectMapper** (producer) | The Jackson ObjectMapper that parses the message body into the input JSON of the JSLT expression. It is not used for the headers, variables or the result. If not set, a new ObjectMapper with the default settings is used for each message. |  | ObjectMapper |
 | **prettyPrint** (common) | If true, JSON in output message is pretty printed. | false | boolean |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 
@@ -117,8 +117,8 @@ The JSLT component supports the following message header(s), which is/are listed
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelJsltString** (producer) Constant: [`HEADER_JSLT_STRING`](https://javadoc.io/doc/org.apache.camel/camel-jslt/latest/org/apache/camel/component/jslt/JsltConstants.html#HEADER_JSLT_STRING) | The JSLT Template as String. |  | String |
-| **CamelJsltResourceUri** (producer) Constant: [`HEADER_JSLT_RESOURCE_URI`](https://javadoc.io/doc/org.apache.camel/camel-jslt/latest/org/apache/camel/component/jslt/JsltConstants.html#HEADER_JSLT_RESOURCE_URI) | The resource URI. |  | String |
+| **CamelJsltString** (producer) Constant: [`HEADER_JSLT_STRING`](https://javadoc.io/doc/org.apache.camel/camel-jslt/latest/org/apache/camel/component/jslt/JsltConstants.html#HEADER_JSLT_STRING) | The text of a JSLT expression that the producer applies in place of the one of resourceUri. Only used when allowTemplateFromHeader is true. The producer compiles the expression for each message and does not cache it. |  | String |
+| **CamelJsltResourceUri** (producer) Constant: [`HEADER_JSLT_RESOURCE_URI`](https://javadoc.io/doc/org.apache.camel/camel-jslt/latest/org/apache/camel/component/jslt/JsltConstants.html#HEADER_JSLT_RESOURCE_URI) | The URI of a JSLT expression that the producer applies in place of the one of resourceUri, in the same form as resourceUri. Only used when allowTemplateFromHeader is true. The producer removes the header and hands the exchange to the jslt endpoint of that URI, with the same options as this endpoint, which applies the text of a CamelJsltString header instead if one is set. |  | String |
 
 ## Message Body
 

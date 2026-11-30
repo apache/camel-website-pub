@@ -70,10 +70,10 @@ The AWS Textract component supports the following options which are listed below
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **configuration** (producer) | Component configuration. |  | Textract2Configuration |
+| **configuration** (producer) | The configuration that the endpoints of this component start from. Each endpoint gets a copy of it, and the options of the endpoint replace its values. |  | Textract2Configuration |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **operation** (producer) | 
-**Required** The operation to perform.
+**Required** The operation that the producer performs. The CamelAwsTextractOperation header replaces this option.
 
 Enum values:
 
@@ -101,11 +101,11 @@ Enum values:
 
 
  | detectDocumentText | Textract2Operations |
-| **overrideEndpoint** (producer) | Set the need for overriding the endpoint. This option needs to be used in combination with uriEndpointOverride option. | false | boolean |
-| **pojoRequest** (producer) | If we want to use a POJO request as body or not. | false | boolean |
+| **overrideEndpoint** (producer) | Whether the Textract client sends the requests to the URI of the uriEndpointOverride option instead of the Textract endpoint of the region. It has no effect when uriEndpointOverride is not set. | false | boolean |
+| **pojoRequest** (producer) | Whether the body is the request of the AWS SDK for the operation, such as a DetectDocumentTextRequest for detectDocumentText or a GetDocumentAnalysisRequest for getDocumentAnalysis. If true, the producer sends that request as it is, without the S3 options or the headers (the start operations still set the CamelAwsTextractJobId header), and a body of another type fails. If false, the producer builds the request from the options, the headers and the body. | false | boolean |
 | **region** (producer) | 
 
-The region in which Textract client needs to work. When using this parameter, the configuration will expect the lowercase name of the region (for example ap-east-1) You’ll need to use the name Region.EU\_WEST\_1.id().
+The ID of the AWS region of Amazon Textract, in lower case, for example eu-west-1 (the value of Region.EU\_WEST\_1.id()). If not set, the AWS SDK resolves the region itself, for example from the AWS\_REGION environment variable. An S3 document must be in a bucket of this region.
 
 Enum values:
 
@@ -199,19 +199,19 @@ Enum values:
 
 
  |  | String |
-| **s3Bucket** (producer) | The S3 bucket name for document location. |  | String |
-| **s3Object** (producer) | The S3 object name for document location. |  | String |
-| **s3ObjectVersion** (producer) | The S3 object version for document location. |  | String |
-| **uriEndpointOverride** (producer) | Set the overriding uri endpoint. This option needs to be used in combination with overrideEndpoint option. |  | String |
+| **s3Bucket** (producer) | The name of the S3 bucket of the document. When the bucket and the object (the s3Object option) are both known, the operation reads the document from that S3 object instead of the message body; the start operations need them. This option takes precedence over the CamelAwsTextractS3Bucket header. The bucket must be in the region of Amazon Textract. |  | String |
+| **s3Object** (producer) | The name (key) of the S3 object of the document in the bucket of the s3Bucket option, for example invoices/invoice-1.pdf. This option takes precedence over the CamelAwsTextractS3Object header. |  | String |
+| **s3ObjectVersion** (producer) | The version of the S3 object of the document, for a bucket with versioning enabled. If not set, the current version is read. It is used only when the document is an S3 object, and takes precedence over the CamelAwsTextractS3ObjectVersion header. |  | String |
+| **uriEndpointOverride** (producer) | The URI that the Textract client sends the requests to, for example [http://localhost:4566](http://localhost:4566) for a local emulator. It is used only when overrideEndpoint is true. |  | String |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **textractClient** (advanced) | **Autowired** To use an existing configured AWS Textract client. |  | TextractClient |
+| **textractClient** (advanced) | **Autowired** To use a custom software.amazon.awssdk.services.textract.TextractClient, which is autowired when the registry has a single one. When this option is set, the credentials, region, proxy, endpoint override and trustAllCertificates options are not used. The endpoint does not close a client that is set or autowired. |  | TextractClient |
 | **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
 | **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
-| **proxyHost** (proxy) | To define a proxy host when instantiating the Textract client. |  | String |
-| **proxyPort** (proxy) | To define a proxy port when instantiating the Textract client. |  | Integer |
+| **proxyHost** (proxy) | The host name of the proxy that the Textract client uses. The client uses a proxy only when the proxyPort option is set too. |  | String |
+| **proxyPort** (proxy) | The port of the proxy that the Textract client uses. The client uses a proxy only when the proxyHost option is set too. |  | Integer |
 | **proxyProtocol** (proxy) | 
 
-To define a proxy protocol when instantiating the Textract client.
+The protocol of the proxy that the Textract client uses. It is used only when the proxyHost and proxyPort options are both set.
 
 Enum values:
 
@@ -225,14 +225,14 @@ Enum values:
 
 
  | HTTPS | Protocol |
-| **accessKey** (security) | Amazon AWS Access Key. |  | String |
-| **profileCredentialsName** (security) | If using a profile credentials provider this parameter will set the profile name. |  | String |
-| **secretKey** (security) | Amazon AWS Secret Key. |  | String |
-| **sessionToken** (security) | Amazon AWS Session Token. |  | String |
-| **trustAllCertificates** (security) | If we want to trust all certificates in case of overriding the endpoint. | false | boolean |
-| **useDefaultCredentialsProvider** (security) | Set whether the Textract client should expect to load credentials through a default credentials provider or to expect static credentials to be passed in. | false | boolean |
-| **useProfileCredentialsProvider** (security) | Set whether the Textract client should expect to load credentials through a profile credentials provider. | false | boolean |
-| **useSessionCredentials** (security) | Set whether the Textract client should expect to use Session Credentials. This is useful in situation in which the user needs to assume a IAM role for doing operations in Textract. | false | boolean |
+| **accessKey** (security) | The access key ID of the AWS credentials, used together with the secretKey option. The endpoint requires it, unless textractClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also required when useSessionCredentials is true. |  | String |
+| **profileCredentialsName** (security) | The name of the profile in the AWS shared credentials and config files, used when useProfileCredentialsProvider is true. If not set, the AWS SDK uses its default profile, which the AWS\_PROFILE environment variable can change. |  | String |
+| **secretKey** (security) | The secret access key of the AWS credentials, used together with the accessKey option. The endpoint requires it, unless textractClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also required when useSessionCredentials is true. |  | String |
+| **sessionToken** (security) | The session token of temporary AWS credentials, for example of an assumed IAM role. It is used only when useSessionCredentials is true, together with the accessKey and secretKey options. All three are then required: if one of the three is missing, creating the client fails. |  | String |
+| **trustAllCertificates** (security) | Whether the Textract client accepts any TLS certificate of the server without checking it. It applies whether or not the endpoint is overridden. Use it only for tests, for example with a local emulator. | false | boolean |
+| **useDefaultCredentialsProvider** (security) | Whether to load the credentials with the default credentials provider chain of the AWS SDK, which looks in system properties, environment variables, the shared credentials and config files, and the container or instance role. It takes precedence over the other credentials options. | false | boolean |
+| **useProfileCredentialsProvider** (security) | Whether to load the credentials from a profile of the AWS shared credentials and config files, the one of the profileCredentialsName option. It is not used when useDefaultCredentialsProvider is true, and it takes precedence over the session and static credentials. | false | boolean |
+| **useSessionCredentials** (security) | Whether to use temporary credentials made of the accessKey, secretKey and sessionToken options, for example those of an assumed IAM role. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is true. | false | boolean |
 
 ## Endpoint Options
 
@@ -247,7 +247,7 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **label** (producer) | **Required** Logical name. |  | String |
+| **label** (producer) | **Required** A logical name of the endpoint, which you choose freely. The producer does not use it: the document comes from the message body or from S3. |  | String |
 
 ### Query Parameters
 
@@ -255,7 +255,7 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **operation** (producer) | 
-**Required** The operation to perform.
+**Required** The operation that the producer performs. The CamelAwsTextractOperation header replaces this option.
 
 Enum values:
 
@@ -283,11 +283,11 @@ Enum values:
 
 
  | detectDocumentText | Textract2Operations |
-| **overrideEndpoint** (producer) | Set the need for overriding the endpoint. This option needs to be used in combination with uriEndpointOverride option. | false | boolean |
-| **pojoRequest** (producer) | If we want to use a POJO request as body or not. | false | boolean |
+| **overrideEndpoint** (producer) | Whether the Textract client sends the requests to the URI of the uriEndpointOverride option instead of the Textract endpoint of the region. It has no effect when uriEndpointOverride is not set. | false | boolean |
+| **pojoRequest** (producer) | Whether the body is the request of the AWS SDK for the operation, such as a DetectDocumentTextRequest for detectDocumentText or a GetDocumentAnalysisRequest for getDocumentAnalysis. If true, the producer sends that request as it is, without the S3 options or the headers (the start operations still set the CamelAwsTextractJobId header), and a body of another type fails. If false, the producer builds the request from the options, the headers and the body. | false | boolean |
 | **region** (producer) | 
 
-The region in which Textract client needs to work. When using this parameter, the configuration will expect the lowercase name of the region (for example ap-east-1) You’ll need to use the name Region.EU\_WEST\_1.id().
+The ID of the AWS region of Amazon Textract, in lower case, for example eu-west-1 (the value of Region.EU\_WEST\_1.id()). If not set, the AWS SDK resolves the region itself, for example from the AWS\_REGION environment variable. An S3 document must be in a bucket of this region.
 
 Enum values:
 
@@ -381,17 +381,17 @@ Enum values:
 
 
  |  | String |
-| **s3Bucket** (producer) | The S3 bucket name for document location. |  | String |
-| **s3Object** (producer) | The S3 object name for document location. |  | String |
-| **s3ObjectVersion** (producer) | The S3 object version for document location. |  | String |
-| **uriEndpointOverride** (producer) | Set the overriding uri endpoint. This option needs to be used in combination with overrideEndpoint option. |  | String |
+| **s3Bucket** (producer) | The name of the S3 bucket of the document. When the bucket and the object (the s3Object option) are both known, the operation reads the document from that S3 object instead of the message body; the start operations need them. This option takes precedence over the CamelAwsTextractS3Bucket header. The bucket must be in the region of Amazon Textract. |  | String |
+| **s3Object** (producer) | The name (key) of the S3 object of the document in the bucket of the s3Bucket option, for example invoices/invoice-1.pdf. This option takes precedence over the CamelAwsTextractS3Object header. |  | String |
+| **s3ObjectVersion** (producer) | The version of the S3 object of the document, for a bucket with versioning enabled. If not set, the current version is read. It is used only when the document is an S3 object, and takes precedence over the CamelAwsTextractS3ObjectVersion header. |  | String |
+| **uriEndpointOverride** (producer) | The URI that the Textract client sends the requests to, for example [http://localhost:4566](http://localhost:4566) for a local emulator. It is used only when overrideEndpoint is true. |  | String |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **textractClient** (advanced) | **Autowired** To use an existing configured AWS Textract client. |  | TextractClient |
-| **proxyHost** (proxy) | To define a proxy host when instantiating the Textract client. |  | String |
-| **proxyPort** (proxy) | To define a proxy port when instantiating the Textract client. |  | Integer |
+| **textractClient** (advanced) | **Autowired** To use a custom software.amazon.awssdk.services.textract.TextractClient, which is autowired when the registry has a single one. When this option is set, the credentials, region, proxy, endpoint override and trustAllCertificates options are not used. The endpoint does not close a client that is set or autowired. |  | TextractClient |
+| **proxyHost** (proxy) | The host name of the proxy that the Textract client uses. The client uses a proxy only when the proxyPort option is set too. |  | String |
+| **proxyPort** (proxy) | The port of the proxy that the Textract client uses. The client uses a proxy only when the proxyHost option is set too. |  | Integer |
 | **proxyProtocol** (proxy) | 
 
-To define a proxy protocol when instantiating the Textract client.
+The protocol of the proxy that the Textract client uses. It is used only when the proxyHost and proxyPort options are both set.
 
 Enum values:
 
@@ -405,14 +405,14 @@ Enum values:
 
 
  | HTTPS | Protocol |
-| **accessKey** (security) | Amazon AWS Access Key. |  | String |
-| **profileCredentialsName** (security) | If using a profile credentials provider this parameter will set the profile name. |  | String |
-| **secretKey** (security) | Amazon AWS Secret Key. |  | String |
-| **sessionToken** (security) | Amazon AWS Session Token. |  | String |
-| **trustAllCertificates** (security) | If we want to trust all certificates in case of overriding the endpoint. | false | boolean |
-| **useDefaultCredentialsProvider** (security) | Set whether the Textract client should expect to load credentials through a default credentials provider or to expect static credentials to be passed in. | false | boolean |
-| **useProfileCredentialsProvider** (security) | Set whether the Textract client should expect to load credentials through a profile credentials provider. | false | boolean |
-| **useSessionCredentials** (security) | Set whether the Textract client should expect to use Session Credentials. This is useful in situation in which the user needs to assume a IAM role for doing operations in Textract. | false | boolean |
+| **accessKey** (security) | The access key ID of the AWS credentials, used together with the secretKey option. The endpoint requires it, unless textractClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also required when useSessionCredentials is true. |  | String |
+| **profileCredentialsName** (security) | The name of the profile in the AWS shared credentials and config files, used when useProfileCredentialsProvider is true. If not set, the AWS SDK uses its default profile, which the AWS\_PROFILE environment variable can change. |  | String |
+| **secretKey** (security) | The secret access key of the AWS credentials, used together with the accessKey option. The endpoint requires it, unless textractClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also required when useSessionCredentials is true. |  | String |
+| **sessionToken** (security) | The session token of temporary AWS credentials, for example of an assumed IAM role. It is used only when useSessionCredentials is true, together with the accessKey and secretKey options. All three are then required: if one of the three is missing, creating the client fails. |  | String |
+| **trustAllCertificates** (security) | Whether the Textract client accepts any TLS certificate of the server without checking it. It applies whether or not the endpoint is overridden. Use it only for tests, for example with a local emulator. | false | boolean |
+| **useDefaultCredentialsProvider** (security) | Whether to load the credentials with the default credentials provider chain of the AWS SDK, which looks in system properties, environment variables, the shared credentials and config files, and the container or instance role. It takes precedence over the other credentials options. | false | boolean |
+| **useProfileCredentialsProvider** (security) | Whether to load the credentials from a profile of the AWS shared credentials and config files, the one of the profileCredentialsName option. It is not used when useDefaultCredentialsProvider is true, and it takes precedence over the session and static credentials. | false | boolean |
+| **useSessionCredentials** (security) | Whether to use temporary credentials made of the accessKey, secretKey and sessionToken options, for example those of an assumed IAM role. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is true. | false | boolean |
 
 ## Message Headers
 
@@ -421,14 +421,14 @@ The AWS Textract component supports the following message header(s), which is/ar
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelAwsTextractOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-aws2-textract/latest/org/apache/camel/component/aws2/textract/Textract2Constants.html#OPERATION) | The operation we want to perform. |  | String |
-| **CamelAwsTextractS3Bucket** (producer) Constant: [`S3_BUCKET`](https://javadoc.io/doc/org.apache.camel/camel-aws2-textract/latest/org/apache/camel/component/aws2/textract/Textract2Constants.html#S3_BUCKET) | The S3 bucket name containing the document to process. |  | String |
-| **CamelAwsTextractS3Object** (producer) Constant: [`S3_OBJECT`](https://javadoc.io/doc/org.apache.camel/camel-aws2-textract/latest/org/apache/camel/component/aws2/textract/Textract2Constants.html#S3_OBJECT) | The S3 object name (key) of the document to process. |  | String |
-| **CamelAwsTextractS3ObjectVersion** (producer) Constant: [`S3_OBJECT_VERSION`](https://javadoc.io/doc/org.apache.camel/camel-aws2-textract/latest/org/apache/camel/component/aws2/textract/Textract2Constants.html#S3_OBJECT_VERSION) | The S3 object version of the document to process. |  | String |
-| **CamelAwsTextractJobId** (producer) Constant: [`JOB_ID`](https://javadoc.io/doc/org.apache.camel/camel-aws2-textract/latest/org/apache/camel/component/aws2/textract/Textract2Constants.html#JOB_ID) | The job ID of an async operation. It is set from the response of the startDocumentTextDetection, startDocumentAnalysis and startExpenseAnalysis operations, and it is the job ID of the getDocumentTextDetection, getDocumentAnalysis and getExpenseAnalysis operations (else the body is used as the job ID). |  | String |
-| **CamelAwsTextractMaxResults** (producer) Constant: [`MAX_RESULTS`](https://javadoc.io/doc/org.apache.camel/camel-aws2-textract/latest/org/apache/camel/component/aws2/textract/Textract2Constants.html#MAX_RESULTS) | The maximum number of results to return in paginated operations. |  | Integer |
-| **CamelAwsTextractNextToken** (producer) Constant: [`NEXT_TOKEN`](https://javadoc.io/doc/org.apache.camel/camel-aws2-textract/latest/org/apache/camel/component/aws2/textract/Textract2Constants.html#NEXT_TOKEN) | The next token for pagination in operations that return multiple pages. |  | String |
-| **CamelAwsTextractFeatureTypes** (producer) Constant: [`FEATURE_TYPES`](https://javadoc.io/doc/org.apache.camel/camel-aws2-textract/latest/org/apache/camel/component/aws2/textract/Textract2Constants.html#FEATURE_TYPES) | The feature types of the analyzeDocument and startDocumentAnalysis operations (TABLES, FORMS, QUERIES, SIGNATURES, LAYOUT): a list of FeatureType or String values, or a String with comma separated values. The String values are case-insensitive. Without this header TABLES and FORMS are used. |  | List |
+| **CamelAwsTextractOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-aws2-textract/latest/org/apache/camel/component/aws2/textract/Textract2Constants.html#OPERATION) | The operation to perform. It replaces the operation option. |  | String |
+| **CamelAwsTextractS3Bucket** (producer) Constant: [`S3_BUCKET`](https://javadoc.io/doc/org.apache.camel/camel-aws2-textract/latest/org/apache/camel/component/aws2/textract/Textract2Constants.html#S3_BUCKET) | The name of the S3 bucket of the document, used only when the s3Bucket option is not set. When the bucket and the object are both known, the operation reads the document from that S3 object instead of the message body. Not used with pojoRequest. |  | String |
+| **CamelAwsTextractS3Object** (producer) Constant: [`S3_OBJECT`](https://javadoc.io/doc/org.apache.camel/camel-aws2-textract/latest/org/apache/camel/component/aws2/textract/Textract2Constants.html#S3_OBJECT) | The name (key) of the S3 object of the document, used only when the s3Object option is not set. Not used with pojoRequest. |  | String |
+| **CamelAwsTextractS3ObjectVersion** (producer) Constant: [`S3_OBJECT_VERSION`](https://javadoc.io/doc/org.apache.camel/camel-aws2-textract/latest/org/apache/camel/component/aws2/textract/Textract2Constants.html#S3_OBJECT_VERSION) | The version of the S3 object of the document, used only when the s3ObjectVersion option is not set and the document is an S3 object. Not used with pojoRequest. |  | String |
+| **CamelAwsTextractJobId** (producer) Constant: [`JOB_ID`](https://javadoc.io/doc/org.apache.camel/camel-aws2-textract/latest/org/apache/camel/component/aws2/textract/Textract2Constants.html#JOB_ID) | The ID of the job of an asynchronous operation. The startDocumentTextDetection, startDocumentAnalysis and startExpenseAnalysis operations set it to the job ID of the response. The getDocumentTextDetection, getDocumentAnalysis and getExpenseAnalysis operations read the job ID from it, or else from the body as text (not with pojoRequest). |  | String |
+| **CamelAwsTextractMaxResults** (producer) Constant: [`MAX_RESULTS`](https://javadoc.io/doc/org.apache.camel/camel-aws2-textract/latest/org/apache/camel/component/aws2/textract/Textract2Constants.html#MAX_RESULTS) | The maximum number of results in one page of the getDocumentTextDetection, getDocumentAnalysis and getExpenseAnalysis operations. Amazon Textract returns at most 1000 (20 for getExpenseAnalysis), which is also its default. Not used with pojoRequest. |  | Integer |
+| **CamelAwsTextractNextToken** (producer) Constant: [`NEXT_TOKEN`](https://javadoc.io/doc/org.apache.camel/camel-aws2-textract/latest/org/apache/camel/component/aws2/textract/Textract2Constants.html#NEXT_TOKEN) | The pagination token to get the next page of results of the getDocumentTextDetection, getDocumentAnalysis and getExpenseAnalysis operations: the nextToken of the previous response, which the producer does not copy into this header itself. Not used with pojoRequest. |  | String |
+| **CamelAwsTextractFeatureTypes** (producer) Constant: [`FEATURE_TYPES`](https://javadoc.io/doc/org.apache.camel/camel-aws2-textract/latest/org/apache/camel/component/aws2/textract/Textract2Constants.html#FEATURE_TYPES) | The feature types of the analyzeDocument and startDocumentAnalysis operations (TABLES, FORMS, QUERIES, SIGNATURES, LAYOUT): a list or array of FeatureType or String values, or a String with comma separated values. The String values are case-insensitive, and an unknown value fails. Without this header TABLES and FORMS are used. QUERIES also needs a QueriesConfig with the queries, which the producer does not set: send an AnalyzeDocumentRequest or a StartDocumentAnalysisRequest with pojoRequest for that. Not used with pojoRequest. |  | List |
 
 ## Message Body
 

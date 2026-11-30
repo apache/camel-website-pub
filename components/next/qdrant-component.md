@@ -91,16 +91,16 @@ Enum values:
 
 
  |  | QdrantAction |
-| **configuration** (producer) | The configuration;. |  | QdrantConfiguration |
-| **host** (producer) | The host to connect to. | localhost | String |
+| **configuration** (producer) | The configuration that the endpoints of this component start from: each endpoint gets a copy of it, and its own options override the copy. |  | QdrantConfiguration |
+| **host** (producer) | The host name or IP address of the Qdrant server. Not used when a QdrantClient is set with QdrantConfiguration.setClient(). | localhost | String |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **maxResults** (producer) | Max results for similarity search. | 3 | int |
-| **port** (producer) | The port to connect to. | 6334 | int |
-| **timeout** (producer) | Sets a default timeout for all requests. |  | Duration |
+| **maxResults** (producer) | The maximum number of points that SIMILARITY\_SEARCH returns (the limit of the query). The CamelQdrantMaxResults header, when set, wins over this option. | 3 | int |
+| **port** (producer) | The gRPC port of the Qdrant server (the REST port 6333 does not work). Not used when a QdrantClient is set with QdrantConfiguration.setClient(). | 6334 | int |
+| **timeout** (producer) | The deadline of each gRPC request, such as 5s or PT5S (a plain number is milliseconds). A request that takes longer fails with DEADLINE\_EXCEEDED. If not set, the requests have no deadline. When a QdrantClient is set with QdrantConfiguration.setClient(), it applies only to SIMILARITY\_SEARCH. |  | Duration |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **filter** (advanced) | **Autowired** Filter for similarity search. |  | Filter |
-| **apiKey** (security) | Sets the API key to use for authentication. |  | String |
-| **tls** (security) | Whether the client uses Transport Layer Security (TLS) to secure communications. | false | boolean |
+| **filter** (advanced) | **Autowired** The Filter that the points must match in SIMILARITY\_SEARCH, such as conditions on payload fields. The other actions do not use it. If the registry has a single Filter bean, it is used automatically (autowired). |  | Filter |
+| **apiKey** (security) | The API key that the client sends in the api-key metadata of each gRPC request to authenticate with Qdrant. If not set, the client sends no credentials. Not used when a QdrantClient is set with QdrantConfiguration.setClient(). |  | String |
+| **tls** (security) | Whether to connect to the Qdrant server with TLS. The client trusts the certificate authorities of the JVM. If false, the connection is plaintext, and the API key is sent in clear text. Not used when a QdrantClient is set with QdrantConfiguration.setClient(). | false | boolean |
 
 ## Endpoint Options
 
@@ -115,7 +115,7 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **collection** (producer) | **Required** The collection Name. |  | String |
+| **collection** (producer) | **Required** The name of the collection that the action works on, or that CREATE\_COLLECTION creates. |  | String |
 
 ### Query Parameters
 
@@ -147,14 +147,14 @@ Enum values:
 
 
  |  | QdrantAction |
-| **host** (producer) | The host to connect to. | localhost | String |
-| **maxResults** (producer) | Max results for similarity search. | 3 | int |
-| **port** (producer) | The port to connect to. | 6334 | int |
-| **timeout** (producer) | Sets a default timeout for all requests. |  | Duration |
+| **host** (producer) | The host name or IP address of the Qdrant server. Not used when a QdrantClient is set with QdrantConfiguration.setClient(). | localhost | String |
+| **maxResults** (producer) | The maximum number of points that SIMILARITY\_SEARCH returns (the limit of the query). The CamelQdrantMaxResults header, when set, wins over this option. | 3 | int |
+| **port** (producer) | The gRPC port of the Qdrant server (the REST port 6333 does not work). Not used when a QdrantClient is set with QdrantConfiguration.setClient(). | 6334 | int |
+| **timeout** (producer) | The deadline of each gRPC request, such as 5s or PT5S (a plain number is milliseconds). A request that takes longer fails with DEADLINE\_EXCEEDED. If not set, the requests have no deadline. When a QdrantClient is set with QdrantConfiguration.setClient(), it applies only to SIMILARITY\_SEARCH. |  | Duration |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **filter** (advanced) | **Autowired** Filter for similarity search. |  | Filter |
-| **apiKey** (security) | Sets the API key to use for authentication. |  | String |
-| **tls** (security) | Whether the client uses Transport Layer Security (TLS) to secure communications. | false | boolean |
+| **filter** (advanced) | **Autowired** The Filter that the points must match in SIMILARITY\_SEARCH, such as conditions on payload fields. The other actions do not use it. If the registry has a single Filter bean, it is used automatically (autowired). |  | Filter |
+| **apiKey** (security) | The API key that the client sends in the api-key metadata of each gRPC request to authenticate with Qdrant. If not set, the client sends no credentials. Not used when a QdrantClient is set with QdrantConfiguration.setClient(). |  | String |
+| **tls** (security) | Whether to connect to the Qdrant server with TLS. The client trusts the certificate authorities of the JVM. If false, the connection is plaintext, and the API key is sent in clear text. Not used when a QdrantClient is set with QdrantConfiguration.setClient(). | false | boolean |
 
 ## Message Headers
 
@@ -164,7 +164,7 @@ The Qdrant component supports the following message header(s), which is/are list
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **CamelQdrantAction** (producer) Constant: [`ACTION`](https://javadoc.io/doc/org.apache.camel/camel-qdrant/latest/org/apache/camel/component/qdrant/QdrantHeaders.html#ACTION) | 
-The action to be performed.
+The action to perform. It wins over the action option.
 
 Enum values:
 
@@ -188,16 +188,16 @@ Enum values:
 
 
  |  | String |
-| **CamelQdrantPointsPayloadSelector** (producer) Constant: [`PAYLOAD_SELECTOR`](https://javadoc.io/doc/org.apache.camel/camel-qdrant/latest/org/apache/camel/component/qdrant/QdrantHeaders.html#PAYLOAD_SELECTOR) | Payload Selector. |  | Points$WithPayloadSelector |
-| **CamelQdrantOperationID** (producer) Constant: [`OPERATION_ID`](https://javadoc.io/doc/org.apache.camel/camel-qdrant/latest/org/apache/camel/component/qdrant/QdrantHeaders.html#OPERATION_ID) | Operation ID. |  | long |
-| **CamelQdrantOperationStatus** (producer) Constant: [`OPERATION_STATUS`](https://javadoc.io/doc/org.apache.camel/camel-qdrant/latest/org/apache/camel/component/qdrant/QdrantHeaders.html#OPERATION_STATUS) | Operation Status. |  | String |
-| **CamelQdrantOperationStatusValue** (producer) Constant: [`OPERATION_STATUS_VALUE`](https://javadoc.io/doc/org.apache.camel/camel-qdrant/latest/org/apache/camel/component/qdrant/QdrantHeaders.html#OPERATION_STATUS_VALUE) | Operation Status Value. |  | int |
-| **CamelQdrantReadConsistency** (producer) Constant: [`READ_CONSISTENCY`](https://javadoc.io/doc/org.apache.camel/camel-qdrant/latest/org/apache/camel/component/qdrant/QdrantHeaders.html#READ_CONSISTENCY) | Read Consistency. |  | Points$ReadConsistency |
-| **CamelQdrantWithPayload** (producer) Constant: [`INCLUDE_PAYLOAD`](https://javadoc.io/doc/org.apache.camel/camel-qdrant/latest/org/apache/camel/component/qdrant/QdrantHeaders.html#INCLUDE_PAYLOAD) | Include Payload. | true | boolean |
-| **CamelQdrantWithVectors** (producer) Constant: [`INCLUDE_VECTORS`](https://javadoc.io/doc/org.apache.camel/camel-qdrant/latest/org/apache/camel/component/qdrant/QdrantHeaders.html#INCLUDE_VECTORS) | Include Vectors. | false | boolean |
-| **CamelQdrantSize** (producer) Constant: [`SIZE`](https://javadoc.io/doc/org.apache.camel/camel-qdrant/latest/org/apache/camel/component/qdrant/QdrantHeaders.html#SIZE) | The number of elements. |  | int |
-| **CamelQdrantPointId** (producer) Constant: [`POINT_ID`](https://javadoc.io/doc/org.apache.camel/camel-qdrant/latest/org/apache/camel/component/qdrant/QdrantHeaders.html#POINT_ID) | The point id to use for operation. |  | int |
-| **CamelQdrantMaxResults** (producer) Constant: [`MAX_RESULTS`](https://javadoc.io/doc/org.apache.camel/camel-qdrant/latest/org/apache/camel/component/qdrant/QdrantHeaders.html#MAX_RESULTS) | The maximum number of results to return from a similarity search. |  | int |
+| **CamelQdrantPointsPayloadSelector** (producer) Constant: [`PAYLOAD_SELECTOR`](https://javadoc.io/doc/org.apache.camel/camel-qdrant/latest/org/apache/camel/component/qdrant/QdrantHeaders.html#PAYLOAD_SELECTOR) | The WithPayloadSelector that chooses which payload fields RETRIEVE and SIMILARITY\_SEARCH return, such as only some fields. When set, the CamelQdrantWithPayload header is not used. |  | Points$WithPayloadSelector |
+| **CamelQdrantOperationID** (producer) Constant: [`OPERATION_ID`](https://javadoc.io/doc/org.apache.camel/camel-qdrant/latest/org/apache/camel/component/qdrant/QdrantHeaders.html#OPERATION_ID) | The id of the update operation, from the UpdateResult of UPSERT and DELETE. |  | long |
+| **CamelQdrantOperationStatus** (producer) Constant: [`OPERATION_STATUS`](https://javadoc.io/doc/org.apache.camel/camel-qdrant/latest/org/apache/camel/component/qdrant/QdrantHeaders.html#OPERATION_STATUS) | The status of the update operation of UPSERT and DELETE, as the name of the UpdateStatus, such as Completed. The producer waits until the operation is applied. |  | String |
+| **CamelQdrantOperationStatusValue** (producer) Constant: [`OPERATION_STATUS_VALUE`](https://javadoc.io/doc/org.apache.camel/camel-qdrant/latest/org/apache/camel/component/qdrant/QdrantHeaders.html#OPERATION_STATUS_VALUE) | The status of the update operation of UPSERT and DELETE, as the number of the UpdateStatus (2 for Completed). |  | int |
+| **CamelQdrantReadConsistency** (producer) Constant: [`READ_CONSISTENCY`](https://javadoc.io/doc/org.apache.camel/camel-qdrant/latest/org/apache/camel/component/qdrant/QdrantHeaders.html#READ_CONSISTENCY) | The ReadConsistency of RETRIEVE: how many replicas must return the points (a type such as Majority, or a factor). If not set, Qdrant uses its default. SIMILARITY\_SEARCH does not use it. |  | Points$ReadConsistency |
+| **CamelQdrantWithPayload** (producer) Constant: [`INCLUDE_PAYLOAD`](https://javadoc.io/doc/org.apache.camel/camel-qdrant/latest/org/apache/camel/component/qdrant/QdrantHeaders.html#INCLUDE_PAYLOAD) | Whether RETRIEVE and SIMILARITY\_SEARCH return the payload of the points. Not used when the CamelQdrantPointsPayloadSelector header is set. | true | boolean |
+| **CamelQdrantWithVectors** (producer) Constant: [`INCLUDE_VECTORS`](https://javadoc.io/doc/org.apache.camel/camel-qdrant/latest/org/apache/camel/component/qdrant/QdrantHeaders.html#INCLUDE_VECTORS) | Whether RETRIEVE and SIMILARITY\_SEARCH return the vectors of the points. | false | boolean |
+| **CamelQdrantSize** (producer) Constant: [`SIZE`](https://javadoc.io/doc/org.apache.camel/camel-qdrant/latest/org/apache/camel/component/qdrant/QdrantHeaders.html#SIZE) | The number of points in the result of RETRIEVE or SIMILARITY\_SEARCH. |  | int |
+| **CamelQdrantPointId** (producer) Constant: [`POINT_ID`](https://javadoc.io/doc/org.apache.camel/camel-qdrant/latest/org/apache/camel/component/qdrant/QdrantHeaders.html#POINT_ID) | The id of the point that the qdrant:embeddings transformer builds: a PointId, a Long or a UUID. An Integer or a String is not converted, and the transformer then fails. If not set, the transformer uses a random UUID. The producer does not read it. |  | int |
+| **CamelQdrantMaxResults** (producer) Constant: [`MAX_RESULTS`](https://javadoc.io/doc/org.apache.camel/camel-qdrant/latest/org/apache/camel/component/qdrant/QdrantHeaders.html#MAX_RESULTS) | The maximum number of points that SIMILARITY\_SEARCH returns. It wins over the maxResults option. |  | int |
 
 ## Message Body
 

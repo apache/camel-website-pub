@@ -8,6 +8,8 @@ The server is developed in `knowledge/` in the Camel Kit repository, with its ow
 jbang io.github.luigidemasi:camel-kit-knowledge-mcp:0.0.2:runner
 ```
 
+Launcher workspaces start the same coordinate directly with Java. Use a real `camel_docs_search` request to populate and verify the local index before going offline. The runner cache and Knowledge data cache are separate. See [MCP servers](mcp.md).
+
 It speaks stdio and opens no HTTP port by default. For HTTP on localhost add `-Dquarkus.http.host-enabled=true -Dquarkus.http.host=127.0.0.1 -Dquarkus.http.port=9090` before the coordinate.
 
 ## Tools

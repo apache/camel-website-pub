@@ -139,22 +139,22 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **operation** (common) | **Required** The operation name. |  | String |
+| **operation** (common) | **Required** The operation to perform: synthesize turns the text of the message body into audio, listVoices lists the voices that the service supports. The CamelGoogleCloudTextToSpeechOperation header overrides it. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **serviceAccountKey** (common) | Service account key to authenticate an application as a service account. |  | String |
-| **audioEncoding** (producer) | The audio encoding of the output. Supported values: MP3, LINEAR16, OGG\_OPUS, MULAW, ALAW. | MP3 | String |
-| **languageCode** (producer) | The language code for the voice (e.g., en-US, fr-FR). The default applies to synthesize only: listVoices lists the voices of all languages unless this option is set. | en-US | String |
-| **pitch** (producer) | The pitch, from -20.0 to 20.0 semitones. Default is 0.0. |  | Double |
-| **pojoRequest** (producer) | Specifies if the request is a pojo request. | false | boolean |
-| **speakingRate** (producer) | The speaking rate, from 0.25 to 4.0. Default is 1.0. |  | Double |
-| **voiceName** (producer) | The name of the voice. If not set, the service selects a default voice for the specified language. |  | String |
+| **serviceAccountKey** (common) | The service account key file (JSON) used to create the TextToSpeechClient. It is loaded as a resource with the classpath:, file:, http: or https: prefix, or base64: followed by the Base64 encoded content of the file. A value without a prefix is looked up on the classpath first, then in the file system. When not set, the Application Default Credentials are used, for example from the GOOGLE\_APPLICATION\_CREDENTIALS environment variable. Not used when the client option is set. |  | String |
+| **audioEncoding** (producer) | The encoding of the audio that synthesize returns, as the name of an AudioEncoding constant (case-sensitive): MP3, OGG\_OPUS, LINEAR16, MULAW or ALAW (these three with a WAV header), PCM (16-bit linear PCM without a header) or M4A. | MP3 | String |
+| **languageCode** (producer) | The BCP-47 language tag of the voice, such as en-US or fr-FR. For synthesize it is the language code of the VoiceSelectionParams; the service may pick a voice of another region (or a close language) when it has no voice for this one. For listVoices it returns only the voices that can speak this language, and only when the option is set: the default en-US applies to synthesize, and without the option listVoices returns the voices of all languages. | en-US | String |
+| **pitch** (producer) | The change of the speaking pitch of synthesize, in semitones from -20.0 to 20.0. When not set (or 0.0), the native pitch of the voice is used. |  | Double |
+| **pojoRequest** (producer) | Whether the message body is the request of the Google Cloud SDK: a SynthesizeSpeechRequest for synthesize (for example to send SSML in the SynthesisInput) or a ListVoicesRequest for listVoices. The languageCode, voiceName, audioEncoding, speakingRate and pitch options are not used then. | false | boolean |
+| **speakingRate** (producer) | The speaking rate of synthesize, from 0.25 to 2.0: 1.0 is the native speed of the voice, 2.0 twice as fast and 0.5 half as fast. When not set (or 0.0), the native speed is used; other values outside the range fail the request. |  | Double |
+| **voiceName** (producer) | The name of the voice for synthesize, such as en-US-Wavenet-D, as returned by listVoices. When not set, the service chooses a voice for the language in the languageCode option. |  | String |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **client** (advanced) | **Autowired** The client to use during service invocation. |  | TextToSpeechClient |
+| **client** (advanced) | **Autowired** The TextToSpeechClient to use, instead of a client that the endpoint creates from the serviceAccountKey option. Camel does not close this client when the endpoint stops. |  | TextToSpeechClient |
 
 ## Message Headers
 
@@ -164,7 +164,7 @@ The Google Cloud Text To Speech component supports the following message header(
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **CamelGoogleCloudTextToSpeechOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-google-text-to-speech/latest/org/apache/camel/component/google/texttospeech/GoogleCloudTextToSpeechConstants.html#OPERATION) | 
-The operation to perform.
+The operation to perform, which overrides the operation of the endpoint URI.
 
 Enum values:
 
@@ -178,7 +178,7 @@ Enum values:
 
 
  |  | GoogleCloudTextToSpeechOperations |
-| **CamelGoogleCloudTextToSpeechResponseObject** (producer) Constant: [`RESPONSE_OBJECT`](https://javadoc.io/doc/org.apache.camel/camel-google-text-to-speech/latest/org/apache/camel/component/google/texttospeech/GoogleCloudTextToSpeechConstants.html#RESPONSE_OBJECT) | The response object resulting from the Google Cloud Text-to-Speech API invocation. |  | SynthesizeSpeechResponse |
+| **CamelGoogleCloudTextToSpeechResponseObject** (producer) Constant: [`RESPONSE_OBJECT`](https://javadoc.io/doc/org.apache.camel/camel-google-text-to-speech/latest/org/apache/camel/component/google/texttospeech/GoogleCloudTextToSpeechConstants.html#RESPONSE_OBJECT) | The SynthesizeSpeechResponse of the synthesize operation, whose audio content is also the message body. Not set by listVoices. |  | SynthesizeSpeechResponse |
 
 ## Message Body
 
