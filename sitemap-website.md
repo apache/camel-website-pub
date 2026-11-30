@@ -1,4 +1,4 @@
-urls[959]{loc,lastmod}:
+urls[958]{loc,lastmod}:
   https://camel.apache.org/security/CVE-2026-103873.md,2026-11-30T10:00:00+01:00
   https://camel.apache.org/security/CVE-2026-105966.md,2026-11-30T10:00:00+01:00
   https://camel.apache.org/security/CVE-2026-105968.md,2026-11-30T10:00:00+01:00
@@ -950,7 +950,6 @@ urls[959]{loc,lastmod}:
   https://camel.apache.org/misc/,
   https://camel.apache.org/sitemap/,
   https://camel.apache.org/community/sources/,
-  https://camel.apache.org/docs/sources/,
   https://camel.apache.org/community/support/,
   https://camel.apache.org/community/team/,
   https://camel.apache.org/tooling/,

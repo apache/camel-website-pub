@@ -8,9 +8,9 @@ This release supports only Spring Boot 1.5.x. Support for Spring Boot 2.0.x is c
 
 -   Upgraded to JAXB 2.3.0 which is more JDK9 compliant.
 -   Added better support for `javax.jms.StreamMessage` types in JMS component.
--   Optimised JMS to support ActiveMQ Artemis [http://activemq.apache.org/artemis/docs/latest/large-messages.html\[large](http://activemq.apache.org/artemis/docs/latest/large-messages.html[large) messages\] so you can send and receive big messages such as GB’s in size. There is an example demonstrating this in camel-example-artemis-large-messages.
+-   Optimised JMS to support ActiveMQ Artemis [large messages](https://artemis.apache.org/components/artemis/documentation/latest/large-messages.md) so you can send and receive big messages such as GB’s in size. There is an example demonstrating this in camel-example-artemis-large-messages.
 -   Added support for route coverage reports which allows 3rd party tooling via SPI to visualise route coverage to Camel developers.
--   Added route-coverage goal to the [https://github.com/apache/camel/blob/master/tooling/maven/camel-maven-plugin/src/main/docs/camel-maven-plugin.adoc\[Camel](https://github.com/apache/camel/blob/master/tooling/maven/camel-maven-plugin/src/main/docs/camel-maven-plugin.adoc[Camel) Maven Plugin\] so you can report route coverage from Maven command line.
+-   Added route-coverage goal to the [Camel Maven Plugin](https://github.com/apache/camel/blob/camel-2.21.0/tooling/maven/camel-maven-plugin/src/main/docs/camel-maven-plugin.adoc) so you can report route coverage from Maven command line.
 -   Added support for doing manual commits via Java code when using Kafka consumer.
 -   Vendor extensions in the swagger generated API docs is now disabled turned off, when using REST DSL (not all 3rd party API gateways/tooling support vendor extensions). You can turn this back-on via the apiVendorExtension option.
 -   The SFTP consumer now also supports the `useList` option which can be used to download a single known file without use LIST operation on the FTP server (which can be slow if the FTP server has many files in the LIST results)
@@ -73,7 +73,7 @@ Important changes to consider when upgrading
 
 -   Jetty has been upgraded to 9.4 by default, and camel-jetty is requring version 9.3 or 9.4 to run in OSGi.
 -   Direct component now blocks by default if sending to a consumer which is not yet ready, which may happen during startup (little window of opportunity). This avoids `DirectConsumerNotAvailableException` being thrown during startup etc. The old beavhaior can be turned on by setting `block=false` on the direct component level, or on endpoints where needed.
--   When using `camel-saxon` then the SaxonXpathFactory class is created in the [https://www.saxonica.com/html/documentation/xpath-api/jaxp-xpath/factory.html\[recommended](https://www.saxonica.com/html/documentation/xpath-api/jaxp-xpath/factory.html[recommended) way\] from Saxon. It will fallback and create the factory the old way if not possible.
+-   When using `camel-saxon` then the SaxonXpathFactory class is created in the [recommended way](https://www.saxonica.com/html/documentation12/xpath-api/jaxp-xpath/factory.md) from Saxon. It will fallback and create the factory the old way if not possible.
 -   The `camel-json-validator` component has switched from using Everit to NetworkNT JSon Schema validator library, as the former had ASF license implications and would not be allowed in future Camel releases. The NetworkNT supports v4 draft of JSon Schema as validation so make sure to use that draft version in your schemas.
 -   Reworked the `FileIdempotentRepository` so the internal in-memory cache is only used for quick lookup of the most frequent file names, and lookup from disk as well. See more details in the class javadoc of the file.
 -   The Karaf commands for routes is changed so the arguments for the camel context is first, and the route id is the 2nd argument. This allows the route completer to use the selected camel context name to only show route ids from that camel context, as otherwise it shows all the routes for every Camel application running in Karaf.

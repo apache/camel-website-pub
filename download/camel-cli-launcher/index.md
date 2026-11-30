@@ -9,7 +9,9 @@ The Camel CLI Launcher can be installed on a single machine without a package ma
 
 ## Quick install
 
-With no arguments the installer resolves and installs the latest published release. The latest release is not always an LTS release: to install an LTS release, pin its exact version (for example `4.22.2`) as shown below.
+With no arguments the installer resolves and installs the latest published release, currently 4.23.0. The latest release is not always an LTS release: to install the current LTS release, 4.22.3, pass its exact version as shown below.
+
+The installers published here accept an exact `X.Y.Z` version. The `--version LTS` and `--version X.Y` selectors described in the [Camel CLI manual](../../manual/camel-jbang-launcher-install.md) are not available in these installers yet.
 
 ### macOS and Linux
 
@@ -32,7 +34,7 @@ If you prefer not to pipe a script straight into a shell, download it, read it, 
 ```bash
 curl -fsSL https://camel.apache.org/install.sh -o install.sh
 less install.sh
-sh install.sh --version 4.21.0
+sh install.sh --version 4.22.3
 ```
 
 ### Windows (PowerShell)
@@ -40,7 +42,7 @@ sh install.sh --version 4.21.0
 ```powershell
 irm https://camel.apache.org/install.ps1 -OutFile install.ps1
 notepad install.ps1
-./install.ps1 -Version 4.21.0
+./install.ps1 -Version 4.22.3
 ```
 
 ## How the security works
@@ -51,7 +53,7 @@ The manifests live under `https://camel.apache.org/camel-cli/releases/`:
 
 | Manifest | Selects |
 | --- | --- |
-| `X.Y.Z.properties` (e.g. `4.22.2.properties`) | That exact release. It never changes once published. |
+| `X.Y.Z.properties` (e.g. `4.22.3.properties`) | That exact release. It never changes once published. |
 | `latest.properties` | The newest release. This is what the installer uses by default. |
 | `lts.properties` | The newest LTS release. |
 | `X.Y.properties` (e.g. `4.22.properties`) | The newest patch release of the `X.Y` line. |

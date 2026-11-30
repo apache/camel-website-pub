@@ -84,7 +84,7 @@ Camel implements the [Enterprise Integration Patterns](https://www.enterpriseint
 -   **Saga** — coordinate distributed transactions across services
 -   **Dead Letter Channel** — handle failures gracefully
 
-These aren’t theoretical — they’re production-tested patterns used by thousands of companies.
+These aren’t theoretical — they’re production-tested patterns used by [organizations in every industry](../community/user-stories/index.md).
 
 [See all patterns →](../components/next/eips/enterprise-integration-patterns.md)
 
@@ -96,7 +96,7 @@ The example that shipped with Camel 1.0 was `from("test-jms:queue:test.queue").t
 
 ## Trusted in production
 
-Apache Camel has been running in production for nearly two decades. Thousands of companies worldwide rely on it — from startups to governments, across financial services, healthcare, aviation, energy, logistics, telecom, and every industry in between. Processing billions of messages daily.
+Apache Camel has been running in production for nearly two decades. [Organizations worldwide](../community/user-stories/index.md) rely on it — from startups to governments, across financial services, healthcare, aviation, energy, logistics, telecom, and every industry in between. Processing billions of messages daily.
 
 [See who uses Apache Camel →](../community/user-stories/index.md)
 
@@ -113,10 +113,10 @@ Camel also provides an **MCP server** (Model Context Protocol) that connects AI 
 | **Connectors** | 350+ |
 | **Integration patterns** | 65+ |
 | **Contributors** | 1,500+ |
-| **Commits** | 83,000+ |
+| **Commits** | 88,000+ |
 | **Years in production** | Nearly two decades |
-| **Median bug fix time** | 1 day |
-| **Open bugs** | 6 in June 2026 (across 350+ connectors) |
+| **Bugs fixed** | 7,070 of 7,081 reported, 99.8% ([counted in June 2026](../blog/2026/06/camel-bug-fix-track-record/index.md)) |
+| **Median bug fix time** | 1 day (June 2026 count) |
 | **License** | Apache License 2.0 — free, no cost, forever |
 
 ## Try it in 60 seconds

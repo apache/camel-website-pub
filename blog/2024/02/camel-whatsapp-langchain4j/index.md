@@ -15,7 +15,7 @@ The objective is clear, but what about the implementation? Libraries like LangCh
 -   camel-whatsapp will take care of the integration with WhatsApp APIs and thanks to the camel-webhook feature the communication with the WhatsApp APIs is effortless.
 -   On the other hand, LangChain4j offers abstractions and toolkits that help developers interact with LLMs.
 
-In this example, the model [GPT-3.5 Turbo](https://platform.openai.com/docs/models/gpt-3-5-turbo) is used, and the [camel core contribution documentation](../../../../camel-core/contributing/index.md) is used as an embedding, in this way it will be possible to have clear conversations about camel contributions.
+In this example, the model [GPT-3.5 Turbo](https://developers.openai.com/api/docs/models/gpt-3.5-turbo) is used, and the [camel core contribution documentation](../../../../camel-core/contributing/index.md) is used as an embedding, in this way it will be possible to have clear conversations about camel contributions.
 
 # Set up
 

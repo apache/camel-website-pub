@@ -54,8 +54,8 @@ For more information about the compiled simple language and further break down o
 
 We have provided two small examples that demonstrate `csimple` as pre compiled and as runtime compiled during bootstrap. You can find these two examples from the official Apache Camel examples repository at:
 
--   [csimple pre compiled example](https://github.com/apache/camel-examples/tree/master/examples/camel-example-csimple)
--   [csimple runtime compiled example](https://github.com/apache/camel-examples/tree/master/examples/camel-example-csimple-joor)
+-   [csimple pre compiled example](https://github.com/apache/camel-examples/tree/camel-examples-3.7.0/examples/camel-example-csimple)
+-   [csimple runtime compiled example](https://github.com/apache/camel-examples/tree/camel-examples-3.7.0/examples/camel-example-csimple-joor)
 
 ### Optimized core
 

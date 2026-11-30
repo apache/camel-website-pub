@@ -26,7 +26,7 @@ The work on the supervising route controller is complete. When Camel starts up t
 
 The supervising route controller is a different strategy that allows to startup routes independent from Camel itself. This new controller will startup the routes using a background task that can reschedule routes that have failed to startup to retry starting (with backoff).
 
-We have provided an example using `camel-main` or `camel-spring-boot` which you can find [here](https://github.com/apache/camel-examples/tree/master/examples/camel-example-main-health) and [here](https://github.com/apache/camel-spring-boot-examples/tree/master/camel-example-spring-boot-health-checks).
+We have provided an example using `camel-main` or `camel-spring-boot` which you can find [here](https://github.com/apache/camel-examples/tree/main/main-health) and [here](https://github.com/apache/camel-spring-boot-examples/tree/main/health-checks).
 
 You can find more details in the [Route Controller](../../../../manual/route-controller.md) documentation.
 

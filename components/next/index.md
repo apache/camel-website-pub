@@ -57,7 +57,7 @@ Number of Non-Core Components: 398 in 324 JAR artifacts (11 deprecated)
 | [ActiveMQ 6.x](activemq6-component.md) | camel-activemq6 | Stable | 4.7 | Send messages to (or consume from) Apache ActiveMQ 6.x. This component extends the Camel JMS component. |
 | [AI](ai-summary.md) |  |  |  |  |
 | [AI Prompt](ai-prompt-component.md) | camel-ai-prompt | Preview | 4.24 | Expose a Camel route as a prompt that MCP clients list and get through the Camel MCP server. |
-| [AI Resource](ai-resource-component.md) | camel-ai-resource | Preview | 4.23 | Framework-agnostic consumer endpoint that registers a Camel route as a read-only AI resource in the shared AiResourceRegistry. |
+| [AI Resource](ai-resource-component.md) | camel-ai-resource | Preview | 4.23 | Expose a Camel route as a read-only resource that MCP clients list and read through the Camel MCP server. |
 | [AI Tool](ai-tool-component.md) | camel-ai-tool | Preview | 4.22 | Expose a Camel route as a tool that a model calls through a Camel AI producer, or that MCP clients call through the Camel MCP server. |
 | [Alibaba Cloud](alibaba-summary.md) |  |  |  |  |
 | [Alibaba EventBridge](alibaba-eventbridge-component.md) | camel-alibaba-eventbridge | Preview | 4.23 | Publish events to Alibaba Cloud EventBridge. |
@@ -131,8 +131,8 @@ Number of Non-Core Components: 398 in 324 JAR artifacts (11 deprecated)
 | [Bonita](bonita-component.md) | camel-bonita | Stable | 2.19 | Start cases of processes in a remote Bonita engine through its REST API. |
 | [Box](box-component.md) | camel-box | Stable | 2.14 | Upload, download and manage files, folders, groups, collaborations, etc. on box.com. |
 | [Braintree](braintree-component.md) | camel-braintree | Stable | 2.17 | Process payments using Braintree Payments. |
-| [Caffeine Cache](caffeine-cache-component.md) | camel-caffeine | Stable | 2.20 | Perform caching operations using Caffeine Cache. |
-| [Caffeine LoadCache](caffeine-loadcache-component.md) | camel-caffeine | Stable | 2.20 | Perform caching operations using Caffeine Cache with an attached CacheLoader. |
+| [Caffeine Cache](caffeine-cache-component.md) | camel-caffeine | Stable | 2.20 | Store, get and invalidate entries in a local Caffeine cache. |
+| [Caffeine LoadCache](caffeine-loadcache-component.md) | camel-caffeine | Stable | 2.20 | Store, get and invalidate entries in a local Caffeine LoadingCache, which loads missing entries with a CacheLoader. |
 | [Camunda](camunda-component.md) | camel-camunda | Preview | 4.19 | Interact with Camunda 8 Orchestration Clusters using the Camunda Java Client. |
 | [Cassandra CQL](cql-component.md) | camel-cassandraql | Stable | 2.15 | Query and update an Apache Cassandra database with CQL statements. |
 | [Cedar](cedar-component.md) | camel-cedar | Preview | 4.24 | Embedded Cedar authorization policies |
@@ -181,7 +181,7 @@ Number of Non-Core Components: 398 in 324 JAR artifacts (11 deprecated)
 | [Flink](flink-component.md) | camel-flink | Stable | 2.18 | Send DataSet jobs to an Apache Flink cluster. |
 | [Flowable](flowable-component.md) | camel-flowable | Stable | 4.9 | Send and receive messages from the Flowable BPMN and CMMN engines. |
 | [FOP](fop-component.md) | camel-fop | Stable | 2.10 | Render XSL-FO documents into PDF, PostScript, PNG and other output formats with Apache FOP. |
-| [Freemarker](freemarker-component.md) | camel-freemarker | Stable | 2.10 | Transform messages using FreeMarker templates. |
+| [Freemarker](freemarker-component.md) | camel-freemarker | Stable | 2.10 | Render a FreeMarker template with the data of the message and use the text it writes as the new message body. |
 | [FTP](ftp-component.md) | camel-ftp | Stable | 1.1 | Upload and download files to/from FTP servers. |
 | [FTPS](ftps-component.md) | camel-ftp | Stable | 2.2 | Upload and download files to/from FTP servers supporting the FTPS protocol. |
 | [Geocoder](geocoder-component.md) | camel-geocoder | Stable | 2.12 | Look up the latitude and longitude of an address, or the address of a latitude and longitude, with Google or a Nominatim server. |
@@ -195,7 +195,7 @@ Number of Non-Core Components: 398 in 324 JAR artifacts (11 deprecated)
 | [Google Cloud Functions](google-functions-component.md) | camel-google-functions | Stable | 3.9 | Manage and call functions in Google Cloud Functions. |
 | [Google Cloud Speech To Text](google-speech-to-text-component.md) | camel-google-speech-to-text | Stable | 4.19 | Transcribe audio to text with the Google Cloud Speech-to-Text API. |
 | [Google Cloud Text To Speech](google-text-to-speech-component.md) | camel-google-text-to-speech | Stable | 4.19 | Synthesize speech from text using the Google Cloud Text-to-Speech API |
-| [Google Cloud Vision](google-vision-component.md) | camel-google-vision | Stable | 4.19 | Detect labels, text, faces, logos and more on images through Google Cloud Vision API |
+| [Google Cloud Vision](google-vision-component.md) | camel-google-vision | Stable | 4.19 | Detect labels, text, faces, logos, objects and more in images with the Google Cloud Vision API. |
 | [Google Drive](google-drive-component.md) | camel-google-drive | Stable | 2.14 | Manage files in Google Drive. |
 | [Google Firestore](google-firestore-component.md) | camel-google-firestore | Stable | 4.19 | Store, retrieve and query documents in Google Cloud Firestore collections. |
 | [Google Mail](google-mail-component.md) | camel-google-mail | Stable | 2.15 | Manage messages in Google Mail. |
@@ -339,7 +339,7 @@ Number of Non-Core Components: 398 in 324 JAR artifacts (11 deprecated)
 | [OPC UA Server](milo-server-component.md) | camel-milo | Stable | 2.19 | Expose values as variable nodes of an embedded OPC UA server, which OPC UA clients can read and write. |
 | [OpenAI](openai-component.md) | camel-openai | Stable | 4.17 | LLM endpoint for chat completion, Responses API, embeddings, audio transcription, audio translation, and text-to-speech using OpenAI-compatible APIs. The openai scheme is a supported alias. |
 | [OpenFeature](openfeature-component.md) | camel-openfeature | Preview | 4.23 | Evaluate feature flags using the OpenFeature specification with flagd. |
-| [OpenFGA](openfga-component.md) | camel-openfga | Preview | 4.23 | Authorize an Exchange against an OpenFGA relationship graph, and maintain the relationship tuples it is authorized against. |
+| [OpenFGA](openfga-component.md) | camel-openfga | Preview | 4.23 | Check authorization against an OpenFGA store, list and read its relationships, and write or delete relationship tuples. |
 | [OpenSearch](opensearch-component.md) | camel-opensearch | Stable | 4.0 | Send requests to OpenSearch via Java Client API. |
 | [OpenShift Build Config](openshift-build-configs-component.md) | camel-kubernetes | Stable | 2.17 | Perform operations on OpenShift Build Configs. |
 | [OpenShift Builds](openshift-builds-component.md) | camel-kubernetes | Stable | 2.17 | Perform operations on OpenShift Builds. |
@@ -370,7 +370,7 @@ Number of Non-Core Components: 398 in 324 JAR artifacts (11 deprecated)
 | [Qdrant](qdrant-component.md) | camel-qdrant | Stable | 4.5 | Perform operations on the Qdrant Vector Database. |
 | [Quartz](quartz-component.md) | camel-quartz | Stable | 2.12 | Schedule sending of messages using the Quartz 2.x scheduler. |
 | [QuickFix](quickfix-component.md) | camel-quickfix | Stable | 2.1 | Open a Financial Interchange (FIX) session using an embedded QuickFix/J engine. |
-| [Reactive Streams](reactive-streams-component.md) | camel-reactive-streams | Stable | 2.19 | Exchange messages with reactive stream processing libraries compatible with the reactive streams standard. |
+| [Reactive Streams](reactive-streams-component.md) | camel-reactive-streams | Stable | 2.19 | Exchange messages with Reactive Streams Publishers and Subscribers, such as those of Reactor or RxJava, with backpressure. |
 | [REST OpenApi](rest-openapi-component.md) | camel-rest-openapi | Stable | 3.1 | To call and expose REST services using OpenAPI specification as contract. |
 | [REST Postman](rest-postman-component.md) | camel-rest-postman | Preview | 4.23 | Call the REST APIs described by a Postman Collection, or serve its requests as a contract-first REST service. |
 | [Robot Framework](robotframework-component.md) | camel-robotframework | Stable | 3.0 | Pass camel exchanges to acceptance test written in Robot DSL. |
@@ -396,7 +396,7 @@ Number of Non-Core Components: 398 in 324 JAR artifacts (11 deprecated)
 | [SPIFFE](spiffe-component.md) | camel-spiffe | Preview | 4.23 | Fetch and validate SPIFFE workload identity (X.509-SVID and JWT-SVID) from the SPIFFE Workload API. |
 | [Splunk HEC](splunk-hec-component.md) | camel-splunk-hec | Stable | 3.3 | The splunk component allows publishing events in Splunk using the HTTP Event Collector. |
 | [Spring](spring-summary.md) | camel-spring |  |  |  |
-| [Spring AI Chat](spring-ai-chat-component.md) | camel-spring-ai-chat | Stable | 4.17 | Perform chat operations using Spring AI. |
+| [Spring AI Chat](spring-ai-chat-component.md) | camel-spring-ai-chat | Stable | 4.17 | Send prompts to a chat model through the Spring AI ChatClient and return the answer of the model. |
 | [Spring AI Embeddings](spring-ai-embeddings-component.md) | camel-spring-ai-embeddings | Stable | 4.17 | Spring AI Embeddings |
 | [Spring AI Image](spring-ai-image-component.md) | camel-spring-ai-image | Stable | 4.19 | Spring AI Image Generation |
 | [Spring AI Vector Store](spring-ai-vector-store-component.md) | camel-spring-ai-vector-store | Stable | 4.17 | Store, delete and search documents in a vector database with Spring AI. |
@@ -436,7 +436,7 @@ Number of Non-Core Components: 398 in 324 JAR artifacts (11 deprecated)
 | [Vert.x WebSocket](vertx-websocket-component.md) | camel-vertx-websocket | Stable | 3.5 | Receive and send WebSocket messages with Vert.x, as a WebSocket server or as a client of a remote WebSocket server. |
 | [Weather](weather-component.md) | camel-weather | Stable | 2.12 | Query the current weather and weather forecasts from OpenWeatherMap. |
 | [weaviate](weaviate-component.md) | camel-weaviate | Stable | 4.12 | Perform operations on the Weaviate Vector Database. |
-| [Web3j Ethereum Blockchain](web3j-component.md) | camel-web3j | Stable | 2.22 | Interact with Ethereum nodes using web3j client API. |
+| [Web3j Ethereum Blockchain](web3j-component.md) | camel-web3j | Stable | 2.22 | Call the JSON-RPC API of an Ethereum node with web3j, and receive new blocks, transactions and logs from it. |
 | [Webhook](webhook-component.md) | camel-webhook | Stable | 3.0 | Receive the push notifications of a webhook provider over HTTP for a Camel component that supports webhooks. |
 | [WhatsApp](whatsapp-component.md) | camel-whatsapp | Stable | 3.19 | Send messages to WhatsApp, and receive its events in webhook mode. |
 | [WordPress](wordpress-component.md) | camel-wordpress | Stable | 2.21 | Manage posts and users using the WordPress API. |

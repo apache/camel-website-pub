@@ -56,7 +56,7 @@ A new `RoutesLoader` system was implemented which allows to plug in custom route
 
 As a start we ported over the Java loader from Camel K, and improved our own XML loader.
 
-An [example is provided](https://github.com/apache/camel-examples/tree/master/examples/camel-example-routeloader) that shows loading both Java and XML routes from the file system. The Java routes are compiled at runtime with the same system we used for compiling the CSimple language that was introduced in Camel 3.8.
+An [example is provided](https://github.com/apache/camel-examples/tree/main/routeloader) that shows loading both Java and XML routes from the file system. The Java routes are compiled at runtime with the same system we used for compiling the CSimple language that was introduced in Camel 3.8.
 
 We plan to port over support for more sources in Camel 3.9 such as JavaScript, Groovy, Kotlin etc. The YAML source is currently being worked on and to make it reflection free, so it can be optimized for modern runtimes such as Quarkus and GraalVM.
 
@@ -66,7 +66,7 @@ Speaking of YAML that brings us to the next feature - Kamelets.
 
 The `camel-kamelet` component has been stabilized as part of Camel K and is now ready and have been ported over to the main Camel project.
 
-There is a [little example here](https://github.com/apache/camel-examples/tree/master/examples/kamelet) of using Kamelet in vanilla Camel.
+There is a [little example here](https://github.com/apache/camel-examples/tree/main/kamelet) of using Kamelet in vanilla Camel.
 
 We have previously introduced Kamelet, which was created in Camel K. We foresee Kamelets play a bigger role and wanted to bring them out to the main Camel project.
 

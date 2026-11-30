@@ -22,7 +22,7 @@ How to run the migration from Camel 4.3.0 to Camel 4.5.0 from terminal:
 mvn -U org.openrewrite.maven:rewrite-maven-plugin:5.20.0:run -Drewrite.recipeArtifactCoordinates=org.apache.camel.upgrade:camel-upgrade-recipes:4.8.0  -DactiveRecipes=org.apache.camel.upgrade.camel44.CamelMigrationRecipe,org.apache.camel.upgrade.camel45.CamelMigrationRecipe
 ```
 
-In this example, the migration aims to assist with the upgrade from 4.3.0 to 4.5.0. Therefore, the command must include all recipes that are greater than 4.3.0 and less than or equal to 4.5.0 from the [Camel Upgrade Recipes’ recipes](https://github.com/apache/camel-upgrade-recipes/tree/main/src/main/resources/META-INF/rewrite). This ensures that all relevant transformations are applied during the migration process.
+In this example, the migration aims to assist with the upgrade from 4.3.0 to 4.5.0. Therefore, the command must include all recipes that are greater than 4.3.0 and less than or equal to 4.5.0 from the [Camel Upgrade Recipes’ recipes](https://github.com/apache/camel-upgrade-recipes/tree/main/camel-upgrade-recipes/src/main/resources/META-INF/rewrite). This ensures that all relevant transformations are applied during the migration process.
 
 # Technical explanations
 

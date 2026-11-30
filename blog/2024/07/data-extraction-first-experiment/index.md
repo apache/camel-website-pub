@@ -8,7 +8,7 @@ This blog is based on experiments done about extracting structured data into its
 
 # Introduction
 
-Reading articles like [this](https://www.perfect-memory.com/unlock-the-potential-of-unstructured-data/) over the net, it seems that folks have a lot of unstructured data at the disposal while not being able to take advantage on it. So probably, in the future we might expect to deal more and more with unstructured data extraction in integration flow.
+Reading articles like [this](https://web.archive.org/web/20240612222123/https://www.perfect-memory.com/unlock-the-potential-of-unstructured-data/) over the net, it seems that folks have a lot of unstructured data at the disposal while not being able to take advantage on it. So probably, in the future we might expect to deal more and more with unstructured data extraction in integration flow.
 
 From there, I started to experiment about ways to write such routes with Apache Camel. In this article, I don’t come up with full packaged examples but still can share some directions that could help one to start. Precisely, we’ll use the [LangChain4j](https://github.com/langchain4j/langchain4j) high level API in conjunction with camel bean binding capabilities.
 
@@ -54,7 +54,7 @@ See how we lower the temperature to `0.0` in order to reduce the variability of 
 
 # Define the extraction service
 
-LangChain4j offers [some examples](https://docs.langchain4j.dev/tutorials/structured-data-extraction/) about how to declare data extraction service with the high level API.
+LangChain4j offers [some examples](https://web.archive.org/web/20240518204212/https://docs.langchain4j.dev/tutorials/structured-data-extraction/) about how to declare data extraction service with the high level API.
 
 When extracting POJOs, we need to define the expected structure as a class like below:
 

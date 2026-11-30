@@ -309,7 +309,7 @@ Every release of every Camel project, newest first. Supported releases are on th
 | [1.4.0](../releases/q-1.4.0/) | 2020-12-01 |  |
 | [1.5.0](../releases/q-1.5.0/) | 2020-12-01 |  |
 
-## Releases of Apache Camel-K
+## Releases of Apache Camel K
 
 | Version | Release date | Description |
 | --- | --- | --- |

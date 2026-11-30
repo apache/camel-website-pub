@@ -218,7 +218,7 @@ The PII redaction example demonstrates how structured output with JSON schemas e
 For more information, check out:
 
 -   [Apache Camel OpenAI Component Documentation](../../../../components/next/openai-component.md)
--   [Camel OpenAI examples](https://github.com/apache/camel-jbang-examples/tree/main/openai/pii-redaction)
+-   [Camel OpenAI examples](https://github.com/apache/camel-jbang-examples/tree/main/ai/openai-pii-redaction)
 
 We’d love to hear about what you build with the OpenAI component. Share your experiences on the Apache Camel mailing list or join us on Zulip chat!
 

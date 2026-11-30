@@ -36,7 +36,7 @@ Synthesize speech from text using the Google Cloud Text-to-Speech API
 
 [Google Cloud Vision](google-vision-component.md)
 
-Detect labels, text, faces, logos and more on images through Google Cloud Vision API
+Detect labels, text, faces, logos, objects and more in images with the Google Cloud Vision API.
 
 [Google Drive](google-drive-component.md)
 

@@ -76,7 +76,7 @@ The Caffeine LoadCache component supports the following options which are listed
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **action** (producer) | 
-To configure the default cache action. If an action is set in the message header, then the operation from the header takes precedence.
+The action to perform when the message has no CamelCaffeineAction header. When neither sets an action, the exchange fails.
 
 Enum values:
 
@@ -102,10 +102,10 @@ Enum values:
 
 
  |  | String |
-| **createCacheIfNotExist** (producer) | Automatic create the Caffeine cache if none has been configured or exists in the registry. | true | boolean |
+| **createCacheIfNotExist** (producer) | Whether the component creates the cache when the registry has no cache bean with the cache name. The component keeps the caches it creates by name, so the endpoints with the same cache name share one cache, which the options of the first of these endpoints to start configure. The cache options (evictionType, maximumSize and the others) only apply to a cache that the component creates. When false and the registry has no such bean, the endpoint fails to start. | true | boolean |
 | **evictionType** (producer) | 
 
-Set the eviction Type for this cache.
+Which options configure the eviction of the cache: SIZE\_BASED uses initialCapacity and maximumSize, and TIME\_BASED uses expireAfterAccessTime and expireAfterWriteTime. The options of the other type are ignored.
 
 Enum values:
 
@@ -119,19 +119,19 @@ Enum values:
 
 
  | SIZE\_BASED | EvictionType |
-| **expireAfterAccessTime** (producer) | Specifies that each entry should be automatically removed from the cache once a fixed duration has elapsed after the entry’s creation, the most recent replacement of its value, or its last read. Access time is reset by all cache read and write operations. The unit is in seconds. | 300 | int |
-| **expireAfterWriteTime** (producer) | Specifies that each entry should be automatically removed from the cache once a fixed duration has elapsed after the entry’s creation, or the most recent replacement of its value. The unit is in seconds. | 300 | int |
-| **initialCapacity** (producer) | Sets the minimum total size for the internal data structures. Providing a large enough estimate at construction time avoids the need for expensive resizing operations later, but setting this value unnecessarily high wastes memory. |  | Integer |
-| **key** (producer) | To configure the default action key. If a key is set in the message header, then the key from the header takes precedence. |  | String |
+| **expireAfterAccessTime** (producer) | The time in seconds after the last read or write of an entry, or its creation, after which Caffeine removes the entry from the cache (Caffeine expireAfterAccess). With 0, entries expire right away. Only used when evictionType is TIME\_BASED, together with expireAfterWriteTime: an entry expires at the first of the two times. | 300 | int |
+| **expireAfterWriteTime** (producer) | The time in seconds after the creation of an entry, or the last replacement of its value, after which Caffeine removes the entry from the cache (Caffeine expireAfterWrite). With 0, entries expire right away. Only used when evictionType is TIME\_BASED, together with expireAfterAccessTime: an entry expires at the first of the two times. | 300 | int |
+| **initialCapacity** (producer) | The minimum total size of the internal data structures of the cache (Caffeine initialCapacity). A large enough estimate avoids resizing later, but a too large value wastes memory. Only used when evictionType is SIZE\_BASED; when not set, Caffeine uses its default. |  | Integer |
+| **key** (producer) | The key of the entry for the GET, PUT and INVALIDATE actions when the message has no CamelCaffeineKey header. When neither sets a key, these actions fail. |  | String |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **maximumSize** (producer) | Specifies the maximum number of entries the cache may contain. Note that the cache may evict an entry before this limit is exceeded or temporarily exceed the threshold while evicting. As the cache size grows close to the maximum, the cache evicts entries that are less likely to be used again. For example, the cache may evict an entry because it hasn’t been used recently or very often. When size is zero, elements will be evicted immediately after being loaded into the cache. This can be useful in testing or to disable caching temporarily without a code change. As eviction is scheduled on the configured executor, tests may instead prefer to configure the cache to execute tasks directly on the same thread. |  | Integer |
+| **maximumSize** (producer) | The maximum number of entries the cache may contain (Caffeine maximumSize). As the size grows close to the maximum, Caffeine evicts the entries that are less likely to be used again, and it may evict an entry before the limit is exceeded or exceed it for a short time while evicting. With 0, Caffeine evicts each entry right after it is stored. Only used when evictionType is SIZE\_BASED; when not set, the size of the cache has no limit. |  | Integer |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **cacheLoader** (advanced) | To configure a CacheLoader in case of a LoadCache use. |  | CacheLoader |
-| **configuration** (advanced) | Sets the global component configuration. |  | CaffeineConfiguration |
-| **removalListener** (advanced) | Set a specific removal Listener for the cache. |  | RemovalListener |
-| **statsCounter** (advanced) | Set a specific Stats Counter for the cache stats. |  | StatsCounter |
-| **statsEnabled** (advanced) | To enable stats on the cache. | false | boolean |
-| **valueType** (advanced) | The cache value type, default java.lang.Object. |  | String |
+| **cacheLoader** (advanced) | The Caffeine CacheLoader that loads the value of a key that is not in the cache, for the GET and GET\_ALL actions. Only used by caffeine-loadcache, which needs it to create the cache. |  | CacheLoader |
+| **configuration** (advanced) | The shared configuration that each endpoint of this component starts from; the options of the endpoint override it. |  | CaffeineConfiguration |
+| **removalListener** (advanced) | A Caffeine RemovalListener that the cache notifies each time an entry is removed, whether it was invalidated, replaced, evicted or expired. Caffeine calls it asynchronously after the removal, and only logs the exceptions it throws. |  | RemovalListener |
+| **statsCounter** (advanced) | A Caffeine StatsCounter that records the statistics of the cache instead of the default counter of Caffeine. Only used when statsEnabled is true. |  | StatsCounter |
+| **statsEnabled** (advanced) | Whether the cache records statistics (Caffeine recordStats), such as the hit and miss counts that Cache.stats() returns. Recording them costs some performance on each cache operation. | false | boolean |
+| **valueType** (advanced) | The fully qualified class name of the type that the PUT action converts the message body to before it stores it as the value. When not set, the body is stored as it is. Not used when the CamelCaffeineValue header gives the value. |  | String |
 
 ## Endpoint Options
 
@@ -146,7 +146,7 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **cacheName** (producer) | **Required** the cache name. |  | String |
+| **cacheName** (producer) | **Required** The name of the cache: a Caffeine LoadingCache bean with this name in the registry, or else the cache that the component creates with this name when createCacheIfNotExist is true. |  | String |
 
 ### Query Parameters
 
@@ -154,7 +154,7 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **action** (producer) | 
-To configure the default cache action. If an action is set in the message header, then the operation from the header takes precedence.
+The action to perform when the message has no CamelCaffeineAction header. When neither sets an action, the exchange fails.
 
 Enum values:
 
@@ -180,10 +180,10 @@ Enum values:
 
 
  |  | String |
-| **createCacheIfNotExist** (producer) | Automatic create the Caffeine cache if none has been configured or exists in the registry. | true | boolean |
+| **createCacheIfNotExist** (producer) | Whether the component creates the cache when the registry has no cache bean with the cache name. The component keeps the caches it creates by name, so the endpoints with the same cache name share one cache, which the options of the first of these endpoints to start configure. The cache options (evictionType, maximumSize and the others) only apply to a cache that the component creates. When false and the registry has no such bean, the endpoint fails to start. | true | boolean |
 | **evictionType** (producer) | 
 
-Set the eviction Type for this cache.
+Which options configure the eviction of the cache: SIZE\_BASED uses initialCapacity and maximumSize, and TIME\_BASED uses expireAfterAccessTime and expireAfterWriteTime. The options of the other type are ignored.
 
 Enum values:
 
@@ -197,17 +197,17 @@ Enum values:
 
 
  | SIZE\_BASED | EvictionType |
-| **expireAfterAccessTime** (producer) | Specifies that each entry should be automatically removed from the cache once a fixed duration has elapsed after the entry’s creation, the most recent replacement of its value, or its last read. Access time is reset by all cache read and write operations. The unit is in seconds. | 300 | int |
-| **expireAfterWriteTime** (producer) | Specifies that each entry should be automatically removed from the cache once a fixed duration has elapsed after the entry’s creation, or the most recent replacement of its value. The unit is in seconds. | 300 | int |
-| **initialCapacity** (producer) | Sets the minimum total size for the internal data structures. Providing a large enough estimate at construction time avoids the need for expensive resizing operations later, but setting this value unnecessarily high wastes memory. |  | Integer |
-| **key** (producer) | To configure the default action key. If a key is set in the message header, then the key from the header takes precedence. |  | String |
-| **maximumSize** (producer) | Specifies the maximum number of entries the cache may contain. Note that the cache may evict an entry before this limit is exceeded or temporarily exceed the threshold while evicting. As the cache size grows close to the maximum, the cache evicts entries that are less likely to be used again. For example, the cache may evict an entry because it hasn’t been used recently or very often. When size is zero, elements will be evicted immediately after being loaded into the cache. This can be useful in testing or to disable caching temporarily without a code change. As eviction is scheduled on the configured executor, tests may instead prefer to configure the cache to execute tasks directly on the same thread. |  | Integer |
+| **expireAfterAccessTime** (producer) | The time in seconds after the last read or write of an entry, or its creation, after which Caffeine removes the entry from the cache (Caffeine expireAfterAccess). With 0, entries expire right away. Only used when evictionType is TIME\_BASED, together with expireAfterWriteTime: an entry expires at the first of the two times. | 300 | int |
+| **expireAfterWriteTime** (producer) | The time in seconds after the creation of an entry, or the last replacement of its value, after which Caffeine removes the entry from the cache (Caffeine expireAfterWrite). With 0, entries expire right away. Only used when evictionType is TIME\_BASED, together with expireAfterAccessTime: an entry expires at the first of the two times. | 300 | int |
+| **initialCapacity** (producer) | The minimum total size of the internal data structures of the cache (Caffeine initialCapacity). A large enough estimate avoids resizing later, but a too large value wastes memory. Only used when evictionType is SIZE\_BASED; when not set, Caffeine uses its default. |  | Integer |
+| **key** (producer) | The key of the entry for the GET, PUT and INVALIDATE actions when the message has no CamelCaffeineKey header. When neither sets a key, these actions fail. |  | String |
+| **maximumSize** (producer) | The maximum number of entries the cache may contain (Caffeine maximumSize). As the size grows close to the maximum, Caffeine evicts the entries that are less likely to be used again, and it may evict an entry before the limit is exceeded or exceed it for a short time while evicting. With 0, Caffeine evicts each entry right after it is stored. Only used when evictionType is SIZE\_BASED; when not set, the size of the cache has no limit. |  | Integer |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **cacheLoader** (advanced) | To configure a CacheLoader in case of a LoadCache use. |  | CacheLoader |
-| **removalListener** (advanced) | Set a specific removal Listener for the cache. |  | RemovalListener |
-| **statsCounter** (advanced) | Set a specific Stats Counter for the cache stats. |  | StatsCounter |
-| **statsEnabled** (advanced) | To enable stats on the cache. | false | boolean |
-| **valueType** (advanced) | The cache value type, default java.lang.Object. |  | String |
+| **cacheLoader** (advanced) | The Caffeine CacheLoader that loads the value of a key that is not in the cache, for the GET and GET\_ALL actions. Only used by caffeine-loadcache, which needs it to create the cache. |  | CacheLoader |
+| **removalListener** (advanced) | A Caffeine RemovalListener that the cache notifies each time an entry is removed, whether it was invalidated, replaced, evicted or expired. Caffeine calls it asynchronously after the removal, and only logs the exceptions it throws. |  | RemovalListener |
+| **statsCounter** (advanced) | A Caffeine StatsCounter that records the statistics of the cache instead of the default counter of Caffeine. Only used when statsEnabled is true. |  | StatsCounter |
+| **statsEnabled** (advanced) | Whether the cache records statistics (Caffeine recordStats), such as the hit and miss counts that Cache.stats() returns. Recording them costs some performance on each cache operation. | false | boolean |
+| **valueType** (advanced) | The fully qualified class name of the type that the PUT action converts the message body to before it stores it as the value. When not set, the body is stored as it is. Not used when the CamelCaffeineValue header gives the value. |  | String |
 
 ## Message Headers
 
@@ -216,13 +216,13 @@ The Caffeine LoadCache component supports the following message header(s), which
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelCaffeineAction** (producer) Constant: [`ACTION`](https://javadoc.io/doc/org.apache.camel/camel-caffeine/latest/org/apache/camel/component/caffeine/CaffeineConstants.html#ACTION) | The action to execute. Possible values: CLEANUP PUT PUT\_ALL GET GET\_ALL INVALIDATE INVALIDATE\_ALL AS\_MAP. |  | String |
-| **CamelCaffeineActionHasResult** (producer) Constant: [`ACTION_HAS_RESULT`](https://javadoc.io/doc/org.apache.camel/camel-caffeine/latest/org/apache/camel/component/caffeine/CaffeineConstants.html#ACTION_HAS_RESULT) | The flag indicating whether the action has a result or not. |  | Boolean |
-| **CamelCaffeineActionSucceeded** (producer) Constant: [`ACTION_SUCCEEDED`](https://javadoc.io/doc/org.apache.camel/camel-caffeine/latest/org/apache/camel/component/caffeine/CaffeineConstants.html#ACTION_SUCCEEDED) | The flag indicating whether the action was successful or not. |  | Boolean |
-| **CamelCaffeineKey** (producer) Constant: [`KEY`](https://javadoc.io/doc/org.apache.camel/camel-caffeine/latest/org/apache/camel/component/caffeine/CaffeineConstants.html#KEY) | The key for all actions on a single entry. |  |  |
-| **CamelCaffeineKeys** (producer) Constant: [`KEYS`](https://javadoc.io/doc/org.apache.camel/camel-caffeine/latest/org/apache/camel/component/caffeine/CaffeineConstants.html#KEYS) | The keys to get (GET\_ALL), to invalidate (INVALIDATE\_ALL) or existing (AS\_MAP) according to the action. |  | Set |
-| **CamelCaffeineValue** (producer) Constant: [`VALUE`](https://javadoc.io/doc/org.apache.camel/camel-caffeine/latest/org/apache/camel/component/caffeine/CaffeineConstants.html#VALUE) | The value of key for all put actions (PUT or PUT\_ALL). |  |  |
-| **CamelCaffeineOldValue** (producer) Constant: [`OLD_VALUE`](https://javadoc.io/doc/org.apache.camel/camel-caffeine/latest/org/apache/camel/component/caffeine/CaffeineConstants.html#OLD_VALUE) | The old value returned according to the action. |  |  |
+| **CamelCaffeineAction** (producer) Constant: [`ACTION`](https://javadoc.io/doc/org.apache.camel/camel-caffeine/latest/org/apache/camel/component/caffeine/CaffeineConstants.html#ACTION) | The action to perform, which takes precedence over the action option. Possible values: CLEANUP PUT PUT\_ALL GET GET\_ALL INVALIDATE INVALIDATE\_ALL AS\_MAP. |  | String |
+| **CamelCaffeineActionHasResult** (producer) Constant: [`ACTION_HAS_RESULT`](https://javadoc.io/doc/org.apache.camel/camel-caffeine/latest/org/apache/camel/component/caffeine/CaffeineConstants.html#ACTION_HAS_RESULT) | Whether the action has put a result in the message body: true for GET when the key has a value, and for GET\_ALL and AS\_MAP; false for the other actions. |  | Boolean |
+| **CamelCaffeineActionSucceeded** (producer) Constant: [`ACTION_SUCCEEDED`](https://javadoc.io/doc/org.apache.camel/camel-caffeine/latest/org/apache/camel/component/caffeine/CaffeineConstants.html#ACTION_SUCCEEDED) | Set to true when the action has completed. A failing action fails the exchange instead. |  | Boolean |
+| **CamelCaffeineKey** (producer) Constant: [`KEY`](https://javadoc.io/doc/org.apache.camel/camel-caffeine/latest/org/apache/camel/component/caffeine/CaffeineConstants.html#KEY) | The key of the entry for GET, PUT and INVALIDATE, which takes precedence over the key option. The key is converted to a String. |  |  |
+| **CamelCaffeineKeys** (producer) Constant: [`KEYS`](https://javadoc.io/doc/org.apache.camel/camel-caffeine/latest/org/apache/camel/component/caffeine/CaffeineConstants.html#KEYS) | The Set of the keys to get for GET\_ALL, which gets no entries without it, and of the keys to invalidate for INVALIDATE\_ALL, which invalidates all the entries without it. AS\_MAP sets it to the keys of the cache. |  | Set |
+| **CamelCaffeineValue** (producer) Constant: [`VALUE`](https://javadoc.io/doc/org.apache.camel/camel-caffeine/latest/org/apache/camel/component/caffeine/CaffeineConstants.html#VALUE) | The value to store for PUT, or a Map of the entries to store for PUT\_ALL. When not set, the message body is used. |  |  |
+| **CamelCaffeineOldValue** (producer) Constant: [`OLD_VALUE`](https://javadoc.io/doc/org.apache.camel/camel-caffeine/latest/org/apache/camel/component/caffeine/CaffeineConstants.html#OLD_VALUE) | Not set by any action of this component. |  |  |
 
 ## Message Body
 

@@ -12,7 +12,7 @@ This release fixes the following 1 published vulnerability. See the [security ad
 
 This version supports Java 17 and 21.
 
-## Apache Camel-K
+## Apache Camel K
 
 | Download | Signature and checksum |
 | --- | --- |

@@ -8,7 +8,7 @@ This release is a minor update of the 1.3.x branch.
 
 This version supports Java 11.
 
-## Apache Camel-K
+## Apache Camel K
 
 | Download | Signature and checksum |
 | --- | --- |

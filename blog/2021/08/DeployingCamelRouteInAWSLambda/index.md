@@ -93,7 +93,7 @@ Either of these commands will compile and create a native executable image. You 
 
 It also generates a zip file target/function.zip. This zip file contains your native executable image renamed to bootstrap. This is a requirement of the AWS Lambda Custom (Provided) Runtime.
 
-If you want to learn more about building native executables, please consult [https://quarkus.io/guides/maven-tooling.html](https://quarkus.io/guides/maven-tooling.md).
+If you want to learn more about building native executables, please consult [https://quarkus.io/guides/maven-tooling](https://quarkus.io/guides/maven-tooling).
 
 ## Extra Build Generated Files
 

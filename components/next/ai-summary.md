@@ -42,7 +42,7 @@ Expose a Camel route as a prompt that MCP clients list and get through the Camel
 
 [AI Resource](ai-resource-component.md)
 
-Framework-agnostic consumer endpoint that registers a Camel route as a read-only AI resource in the shared AiResourceRegistry.
+Expose a Camel route as a read-only resource that MCP clients list and read through the Camel MCP server.
 
 [AI Tool](ai-tool-component.md)
 
@@ -116,7 +116,7 @@ Perform operations on the Qdrant Vector Database.
 
 [Spring AI Chat](spring-ai-chat-component.md)
 
-Perform chat operations using Spring AI.
+Send prompts to a chat model through the Spring AI ChatClient and return the answer of the model.
 
 [Spring AI Embeddings](spring-ai-embeddings-component.md)
 

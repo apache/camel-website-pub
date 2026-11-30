@@ -40,14 +40,14 @@
       <link>https://camel.apache.org/community/sources/</link>
       <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
       <guid>https://camel.apache.org/community/sources/</guid>
-      <description>Using GitHub The source code is mirrored to GitHub, so you can also check out the source code from GitHub, if you are familiar with using GitHub.&#xA;By using GitHub, you can submit pull requests to the project using the standard GitHub way.&#xA;https://github.com/apache/camel/Checking out from git git clone https://gitbox.apache.org/repos/asf/camel.gitOnly project developers can commit to git via this method. SSH must be installed on your client machine. Enter your site password when prompted.</description>
+      <description>Cloning from GitHub The Apache Camel source code is on GitHub. Clone it with:&#xA;git clone https://github.com/apache/camel.gitTo contribute, fork the repository on GitHub and open a pull request. The contributing guide explains how to build Camel and what a pull request needs.&#xA;Each Camel project has its own repository under the Apache organization on GitHub, for example camel-quarkus, camel-spring-boot, camel-k and camel-kamelets.&#xA;Apache GitBox GitHub and the Apache GitBox server hold the same repositories, kept in sync.</description>
     </item>
     <item>
       <title>Support</title>
       <link>https://camel.apache.org/community/support/</link>
       <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
       <guid>https://camel.apache.org/community/support/</guid>
-      <description>Getting help If you are experiencing problems using Camel, then please report your problem to our mailing list or the Zulip chat. This allows the entire community to help with your problem. If indeed a bug has been identified in the Camel software, then document the problem in our Issue Tracker. Please refrain from immediately opening a ticket in the issue tracker unless you are certain it&amp;rsquo;s a problem in the Camel software.</description>
+      <description>Getting help If you run into a problem with Camel, ask on the mailing list or in the Zulip chat. Questions there reach the whole community, so you usually get an answer faster than from any single person, and the answer helps the next person with the same question.&#xA;Many questions are already answered in the FAQ, the user manual and the component reference, and searching the mailing list archives often turns up an earlier discussion.</description>
     </item>
     <item>
       <title>Team</title>

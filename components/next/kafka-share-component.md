@@ -106,7 +106,7 @@ The Kafka Share component supports the following options which are listed below.
 | **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **checkCrcs** (consumer) | Automatically check the CRC32 of the records consumed. This ensures no on-the-wire or on-disk corruption to the messages occurred. | true | Boolean |
 | **commitMode** (consumer) | 
-How the acknowledgements of a poll are committed to the broker. SYNC commits them after the records of the poll are processed, and waits for the result, so a failure to commit is reported to the exception handler. ASYNC commits them without waiting, and a failure to commit is logged.
+How the acknowledgements of the records of a poll are committed to the broker, once all the records of the poll are processed. SYNC waits for the result, up to commitTimeoutMs, and a failure to commit is reported to the exception handler of the consumer. ASYNC does not wait, and a failure to commit is logged as a WARN. The broker delivers the records again when their acknowledgements are not committed.
 
 Enum values:
 
@@ -121,19 +121,19 @@ Enum values:
 
  | SYNC | KafkaShareCommitMode |
 | **commitTimeoutMs** (consumer) | The maximum time to wait for the acknowledgements to be committed, when commitMode is SYNC. | 5000 | Long |
-| **consumerRequestTimeoutMs** (consumer) | The configuration controls the maximum amount of time the client will wait for the response of a request. If the response is not received before the timeout elapses, the client will resend the request if necessary or fail the request if retries are exhausted. | 30000 | Integer |
-| **consumersCount** (consumer) | The number of consumers that connect to the Kafka server. Each consumer runs on its own thread and receives records, as the records of a partition are shared by all the consumers of a share group. Unlike a consumer group, the number of consumers is not limited by the number of partitions. | 1 | int |
+| **consumerRequestTimeoutMs** (consumer) | The maximum time in milliseconds that the share consumer waits for the response of a request to the broker (request.timeout.ms). When no response arrives in time, the client sends the request again or fails it. It is also the timeout to set the shareAutoOffsetReset group configuration with the Admin client. | 30000 | Integer |
+| **consumersCount** (consumer) | The number of share consumers (KafkaShareConsumer of the Kafka client) that the endpoint creates, each on its own thread. They all join the share group, and the broker shares the records of every partition among the consumers of the group, so unlike a consumer group, consumers beyond the number of partitions also receive records. | 1 | int |
 | **fetchMaxBytes** (consumer) | The maximum amount of data the server should return for a fetch request. This is not an absolute maximum: if the first record batch in the first non-empty partition of the fetch is larger than this value, the record batch will still be returned to ensure that the consumer can make progress. | 52428800 | Integer |
 | **fetchMinBytes** (consumer) | The minimum amount of data the server should return for a fetch request. If insufficient data is available, the request will wait for that much data to accumulate before answering the request. | 1 | Integer |
-| **fetchWaitMaxMs** (consumer) | The maximum amount of time the server will block before answering the fetch request if there isn’t enough data to immediately satisfy fetch.min.bytes. | 500 | Integer |
+| **fetchWaitMaxMs** (consumer) | The maximum time in milliseconds that the broker waits before answering a fetch request when it does not have the fetchMinBytes amount of data yet (fetch.max.wait.ms). | 500 | Integer |
 | **groupId** (consumer) | **Required** The name of the share group. All the consumers that use the same share group name share the records of the topics: each record is delivered to one of them. |  | String |
 | **headerDeserializer** (consumer) | To use a custom KafkaHeaderDeserializer to deserialize kafka headers values. |  | KafkaHeaderDeserializer |
 | **keyDeserializer** (consumer) | Deserializer class for the key that implements the Deserializer interface. | org.apache.kafka.common.serialization.StringDeserializer | String |
-| **maxPartitionFetchBytes** (consumer) | The maximum amount of data per-partition the server will return. | 1048576 | Integer |
+| **maxPartitionFetchBytes** (consumer) | The maximum amount of data per partition that the broker returns (max.partition.fetch.bytes). The share consumer of the Kafka client in use (4.4) reads this setting but does not send it in its fetch requests, so a fetch is limited by fetchMaxBytes and maxPollRecords only. | 1048576 | Integer |
 | **maxPollRecords** (consumer) | The maximum number of records returned in a single call to poll(). With the batch\_optimized acquire mode, a poll can return more records, to align with the batches of the topic. | 500 | Integer |
 | **onFailure** (consumer) | 
 
-How to acknowledge a record whose exchange failed or was rolled back. RELEASE makes the record available again, to this or another consumer, until the broker delivery count limit is reached. REJECT discards the record. ACCEPT marks the record as consumed.
+How to acknowledge a record whose exchange failed or was rolled back, unless the route set the CamelKafkaShareAcknowledge header. RELEASE makes the record available again, to this or another consumer of the share group, until the delivery count limit of the share group is reached. REJECT discards the record. ACCEPT marks the record as consumed.
 
 Enum values:
 
@@ -151,7 +151,7 @@ Enum values:
  | RELEASE | KafkaShareAcknowledgeType |
 | **pollOnError** (consumer) | 
 
-What to do if the share consumer throws an exception while polling for new records. DISCARD and RETRY log the exception and poll again: unlike the kafka component, there is no record to skip or to retry, as the poll itself failed, and the records that fail in the route are handled with onFailure. ERROR\_HANDLER lets the exception handler of the consumer handle the exception, and polls again. RECONNECT closes the share consumer and creates a new one. STOP stops consuming. An authentication or authorization failure always stops consuming.
+What to do when the poll() of the share consumer throws an exception. DISCARD and RETRY log the exception and poll again: unlike the kafka component, there is no record to skip or to retry, as the poll itself failed, and the records that fail in the route are acknowledged with onFailure. ERROR\_HANDLER logs the exception, passes it to the error handler of the route, and polls again. RECONNECT closes the share consumer and creates a new one. STOP stops the consumer thread. An authentication or authorization failure always stops the consumer thread.
 
 Enum values:
 
@@ -171,7 +171,7 @@ Enum values:
 
 
  | ERROR\_HANDLER | PollOnError |
-| **pollTimeoutMs** (consumer) | The timeout used when polling the share consumer. | 5000 | Long |
+| **pollTimeoutMs** (consumer) | The maximum time that a poll() of the share consumer waits for records. The poll returns at once when records are available, and returns no records when the time is up. | 5000 | Long |
 | **preValidateHostAndPort** (consumer) | Whether to eager validate that broker host:port is valid and can be DNS resolved to known host during starting this consumer. If the validation fails, then an exception is thrown, which makes Camel fail fast. Disabling this will postpone the validation after the consumer is started, and Camel will keep re-connecting in case of validation or DNS resolution error. | true | boolean |
 | **shareAutoOffsetReset** (consumer) | Sets the group configuration share.auto.offset.reset of the share group when the consumer starts, through the Kafka Admin client: earliest, latest, or by\_duration: followed by an ISO-8601 duration (such as by\_duration:PT1H). It decides where a share-partition starts when the group first consumes it, so earliest lets a new share group read the records already in the topic (a new share group starts at the latest records). It is a setting of the group, so it applies to all the consumers of the group, and it does not move a share-partition that the group already consumes. The principal of the consumer needs the ALTER\_CONFIGS permission on the group, and the consumer fails to start when the configuration cannot be set. When not set, the group configuration is left as it is. |  | String |
 | **specificAvroReader** (consumer) | This enables the use of a specific Avro reader for use with the in multiple Schema registries documentation with Avro Deserializers implementation. This option is only available externally (not standard Apache Kafka). When schemaRegistryVendor is set, it is set under the property of the vendor (for apicurio apicurio.registry.use-specific-avro-reader, for aws-glue avroRecordType=SPECIFIC\_RECORD). | false | boolean |
@@ -196,7 +196,7 @@ Enum values:
 | **createConsumerBackoffMaxAttempts** (consumer (advanced)) | Maximum attempts to create the kafka consumer (kafka-client), before eventually giving up and failing. Error during creating the consumer may be fatal due to invalid configuration and as such recovery is not possible. However, one part of the validation is DNS resolution of the bootstrap broker hostnames. This may be a temporary networking problem, and could potentially be recoverable. While other errors are fatal, such as some invalid kafka configurations. Unfortunately, kafka-client does not separate this kind of errors. Camel will by default retry forever, and therefore never give up. If you want to give up after many attempts then set this option and Camel will then when giving up terminate the consumer. To try again, you can manually restart the consumer by stopping, and starting the route. |  | int |
 | **pollExceptionStrategy** (consumer (advanced)) | **Autowired** To use a custom strategy with the consumer to control how to handle exceptions thrown from the Kafka broker while polling messages. |  | PollExceptionStrategy |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **kafkaShareClientFactory** (advanced) | **Autowired** Factory to use for creating org.apache.kafka.clients.consumer.KafkaShareConsumer instances. This allows configuring a custom factory to create instances with logic that extends the vanilla Kafka clients. |  | KafkaShareClientFactory |
+| **kafkaShareClientFactory** (advanced) | **Autowired** A custom factory that creates the Kafka ShareConsumer of each consumer thread, and the Admin client that sets the shareAutoOffsetReset group configuration, for example to create clients with logic that extends the Kafka clients. |  | KafkaShareClientFactory |
 | **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
 | **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
 | **schemaFormat** (schema) | 
@@ -343,7 +343,7 @@ With the following _path_ and _query_ parameters:
 | **shutdownTimeout** (common) | Timeout in milliseconds to wait gracefully for the consumer or producer to shut down and terminate its worker threads. | 30000 | int |
 | **checkCrcs** (consumer) | Automatically check the CRC32 of the records consumed. This ensures no on-the-wire or on-disk corruption to the messages occurred. | true | Boolean |
 | **commitMode** (consumer) | 
-How the acknowledgements of a poll are committed to the broker. SYNC commits them after the records of the poll are processed, and waits for the result, so a failure to commit is reported to the exception handler. ASYNC commits them without waiting, and a failure to commit is logged.
+How the acknowledgements of the records of a poll are committed to the broker, once all the records of the poll are processed. SYNC waits for the result, up to commitTimeoutMs, and a failure to commit is reported to the exception handler of the consumer. ASYNC does not wait, and a failure to commit is logged as a WARN. The broker delivers the records again when their acknowledgements are not committed.
 
 Enum values:
 
@@ -358,19 +358,19 @@ Enum values:
 
  | SYNC | KafkaShareCommitMode |
 | **commitTimeoutMs** (consumer) | The maximum time to wait for the acknowledgements to be committed, when commitMode is SYNC. | 5000 | Long |
-| **consumerRequestTimeoutMs** (consumer) | The configuration controls the maximum amount of time the client will wait for the response of a request. If the response is not received before the timeout elapses, the client will resend the request if necessary or fail the request if retries are exhausted. | 30000 | Integer |
-| **consumersCount** (consumer) | The number of consumers that connect to the Kafka server. Each consumer runs on its own thread and receives records, as the records of a partition are shared by all the consumers of a share group. Unlike a consumer group, the number of consumers is not limited by the number of partitions. | 1 | int |
+| **consumerRequestTimeoutMs** (consumer) | The maximum time in milliseconds that the share consumer waits for the response of a request to the broker (request.timeout.ms). When no response arrives in time, the client sends the request again or fails it. It is also the timeout to set the shareAutoOffsetReset group configuration with the Admin client. | 30000 | Integer |
+| **consumersCount** (consumer) | The number of share consumers (KafkaShareConsumer of the Kafka client) that the endpoint creates, each on its own thread. They all join the share group, and the broker shares the records of every partition among the consumers of the group, so unlike a consumer group, consumers beyond the number of partitions also receive records. | 1 | int |
 | **fetchMaxBytes** (consumer) | The maximum amount of data the server should return for a fetch request. This is not an absolute maximum: if the first record batch in the first non-empty partition of the fetch is larger than this value, the record batch will still be returned to ensure that the consumer can make progress. | 52428800 | Integer |
 | **fetchMinBytes** (consumer) | The minimum amount of data the server should return for a fetch request. If insufficient data is available, the request will wait for that much data to accumulate before answering the request. | 1 | Integer |
-| **fetchWaitMaxMs** (consumer) | The maximum amount of time the server will block before answering the fetch request if there isn’t enough data to immediately satisfy fetch.min.bytes. | 500 | Integer |
+| **fetchWaitMaxMs** (consumer) | The maximum time in milliseconds that the broker waits before answering a fetch request when it does not have the fetchMinBytes amount of data yet (fetch.max.wait.ms). | 500 | Integer |
 | **groupId** (consumer) | **Required** The name of the share group. All the consumers that use the same share group name share the records of the topics: each record is delivered to one of them. |  | String |
 | **headerDeserializer** (consumer) | To use a custom KafkaHeaderDeserializer to deserialize kafka headers values. |  | KafkaHeaderDeserializer |
 | **keyDeserializer** (consumer) | Deserializer class for the key that implements the Deserializer interface. | org.apache.kafka.common.serialization.StringDeserializer | String |
-| **maxPartitionFetchBytes** (consumer) | The maximum amount of data per-partition the server will return. | 1048576 | Integer |
+| **maxPartitionFetchBytes** (consumer) | The maximum amount of data per partition that the broker returns (max.partition.fetch.bytes). The share consumer of the Kafka client in use (4.4) reads this setting but does not send it in its fetch requests, so a fetch is limited by fetchMaxBytes and maxPollRecords only. | 1048576 | Integer |
 | **maxPollRecords** (consumer) | The maximum number of records returned in a single call to poll(). With the batch\_optimized acquire mode, a poll can return more records, to align with the batches of the topic. | 500 | Integer |
 | **onFailure** (consumer) | 
 
-How to acknowledge a record whose exchange failed or was rolled back. RELEASE makes the record available again, to this or another consumer, until the broker delivery count limit is reached. REJECT discards the record. ACCEPT marks the record as consumed.
+How to acknowledge a record whose exchange failed or was rolled back, unless the route set the CamelKafkaShareAcknowledge header. RELEASE makes the record available again, to this or another consumer of the share group, until the delivery count limit of the share group is reached. REJECT discards the record. ACCEPT marks the record as consumed.
 
 Enum values:
 
@@ -388,7 +388,7 @@ Enum values:
  | RELEASE | KafkaShareAcknowledgeType |
 | **pollOnError** (consumer) | 
 
-What to do if the share consumer throws an exception while polling for new records. DISCARD and RETRY log the exception and poll again: unlike the kafka component, there is no record to skip or to retry, as the poll itself failed, and the records that fail in the route are handled with onFailure. ERROR\_HANDLER lets the exception handler of the consumer handle the exception, and polls again. RECONNECT closes the share consumer and creates a new one. STOP stops consuming. An authentication or authorization failure always stops consuming.
+What to do when the poll() of the share consumer throws an exception. DISCARD and RETRY log the exception and poll again: unlike the kafka component, there is no record to skip or to retry, as the poll itself failed, and the records that fail in the route are acknowledged with onFailure. ERROR\_HANDLER logs the exception, passes it to the error handler of the route, and polls again. RECONNECT closes the share consumer and creates a new one. STOP stops the consumer thread. An authentication or authorization failure always stops the consumer thread.
 
 Enum values:
 
@@ -408,7 +408,7 @@ Enum values:
 
 
  | ERROR\_HANDLER | PollOnError |
-| **pollTimeoutMs** (consumer) | The timeout used when polling the share consumer. | 5000 | Long |
+| **pollTimeoutMs** (consumer) | The maximum time that a poll() of the share consumer waits for records. The poll returns at once when records are available, and returns no records when the time is up. | 5000 | Long |
 | **preValidateHostAndPort** (consumer) | Whether to eager validate that broker host:port is valid and can be DNS resolved to known host during starting this consumer. If the validation fails, then an exception is thrown, which makes Camel fail fast. Disabling this will postpone the validation after the consumer is started, and Camel will keep re-connecting in case of validation or DNS resolution error. | true | boolean |
 | **shareAutoOffsetReset** (consumer) | Sets the group configuration share.auto.offset.reset of the share group when the consumer starts, through the Kafka Admin client: earliest, latest, or by\_duration: followed by an ISO-8601 duration (such as by\_duration:PT1H). It decides where a share-partition starts when the group first consumes it, so earliest lets a new share group read the records already in the topic (a new share group starts at the latest records). It is a setting of the group, so it applies to all the consumers of the group, and it does not move a share-partition that the group already consumes. The principal of the consumer needs the ALTER\_CONFIGS permission on the group, and the consumer fails to start when the configuration cannot be set. When not set, the group configuration is left as it is. |  | String |
 | **specificAvroReader** (consumer) | This enables the use of a specific Avro reader for use with the in multiple Schema registries documentation with Avro Deserializers implementation. This option is only available externally (not standard Apache Kafka). When schemaRegistryVendor is set, it is set under the property of the vendor (for apicurio apicurio.registry.use-specific-avro-reader, for aws-glue avroRecordType=SPECIFIC\_RECORD). | false | boolean |
@@ -447,7 +447,7 @@ Enum values:
 
 
  |  | ExchangePattern |
-| **kafkaShareClientFactory** (advanced) | Factory to use for creating org.apache.kafka.clients.consumer.KafkaShareConsumer instances. This allows configuring a custom factory to create instances with logic that extends the vanilla Kafka clients. |  | KafkaShareClientFactory |
+| **kafkaShareClientFactory** (advanced) | A custom factory that creates the Kafka ShareConsumer of each consumer thread, and the Admin client that sets the shareAutoOffsetReset group configuration, for example to create clients with logic that extends the Kafka clients. |  | KafkaShareClientFactory |
 | **schemaFormat** (schema) | 
 
 The format of the record values in the schema registry, which selects the serializer and deserializer of the schemaRegistryVendor. Not every vendor supports every format: azure supports only avro. Only used when schemaRegistryVendor is set.
@@ -563,12 +563,12 @@ The Kafka Share component supports the following message header(s), which is/are
 | **CamelKafkaTopic** (consumer) Constant: [`TOPIC`](https://javadoc.io/doc/org.apache.camel/camel-kafka-share/latest/org/apache/camel/component/kafka/share/KafkaShareConstants.html#TOPIC) | The topic from where the message originated. |  | String |
 | **CamelKafkaPartition** (consumer) Constant: [`PARTITION`](https://javadoc.io/doc/org.apache.camel/camel-kafka-share/latest/org/apache/camel/component/kafka/share/KafkaShareConstants.html#PARTITION) | The partition where the message was stored. |  | Integer |
 | **CamelKafkaOffset** (consumer) Constant: [`OFFSET`](https://javadoc.io/doc/org.apache.camel/camel-kafka-share/latest/org/apache/camel/component/kafka/share/KafkaShareConstants.html#OFFSET) | The offset of the message. |  | Long |
-| **CamelKafkaKey** (consumer) Constant: [`KEY`](https://javadoc.io/doc/org.apache.camel/camel-kafka-share/latest/org/apache/camel/component/kafka/share/KafkaShareConstants.html#KEY) | The key of the message if configured. |  | Object |
-| **CamelKafkaTimestamp** (consumer) Constant: [`TIMESTAMP`](https://javadoc.io/doc/org.apache.camel/camel-kafka-share/latest/org/apache/camel/component/kafka/share/KafkaShareConstants.html#TIMESTAMP) | The timestamp of the message. |  | Long |
-| **CamelKafkaHeaders** (consumer) Constant: [`HEADERS`](https://javadoc.io/doc/org.apache.camel/camel-kafka-share/latest/org/apache/camel/component/kafka/share/KafkaShareConstants.html#HEADERS) | The record headers. |  | Headers |
-| **CamelKafkaShareDeliveryCount** (consumer) Constant: [`DELIVERY_COUNT`](https://javadoc.io/doc/org.apache.camel/camel-kafka-share/latest/org/apache/camel/component/kafka/share/KafkaShareConstants.html#DELIVERY_COUNT) | How many times the record has been delivered, this delivery included. The header is not set when the broker does not count the deliveries. |  | Short |
+| **CamelKafkaKey** (consumer) Constant: [`KEY`](https://javadoc.io/doc/org.apache.camel/camel-kafka-share/latest/org/apache/camel/component/kafka/share/KafkaShareConstants.html#KEY) | The key of the record. The header is not set when the record has no key. |  | Object |
+| **CamelKafkaTimestamp** (consumer) Constant: [`TIMESTAMP`](https://javadoc.io/doc/org.apache.camel/camel-kafka-share/latest/org/apache/camel/component/kafka/share/KafkaShareConstants.html#TIMESTAMP) | The timestamp of the record, in milliseconds since the epoch: the create time or the log append time, as configured on the topic. |  | Long |
+| **CamelKafkaHeaders** (consumer) Constant: [`HEADERS`](https://javadoc.io/doc/org.apache.camel/camel-kafka-share/latest/org/apache/camel/component/kafka/share/KafkaShareConstants.html#HEADERS) | The headers of the record, as the Kafka Headers object. The headers are also mapped one by one to message headers, through the headerFilterStrategy and the headerDeserializer. |  | Headers |
+| **CamelKafkaShareDeliveryCount** (consumer) Constant: [`DELIVERY_COUNT`](https://javadoc.io/doc/org.apache.camel/camel-kafka-share/latest/org/apache/camel/component/kafka/share/KafkaShareConstants.html#DELIVERY_COUNT) | How many times the share group has delivered the record, this delivery included (1 on the first delivery). |  | Short |
 | **CamelKafkaShareAcknowledge** (consumer) Constant: [`ACKNOWLEDGE`](https://javadoc.io/doc/org.apache.camel/camel-kafka-share/latest/org/apache/camel/component/kafka/share/KafkaShareConstants.html#ACKNOWLEDGE) | 
-How to acknowledge the record (ACCEPT, RELEASE or REJECT), instead of deriving it from the outcome of the exchange. Set it in the route, for example to REJECT a record that was delivered too many times.
+How to acknowledge the record (ACCEPT, RELEASE or REJECT, in any case), instead of deriving it from the outcome of the exchange. Set it in the route, for example to REJECT a record that was delivered too many times. An invalid value is ignored with a WARN log.
 
 Enum values:
 

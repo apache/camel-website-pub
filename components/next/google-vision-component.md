@@ -139,18 +139,18 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **operation** (common) | **Required** The operation name. |  | String |
+| **operation** (common) | **Required** The detection to run on the image, which selects the Feature.Type of the request: labelDetection, textDetection, documentTextDetection, faceDetection, landmarkDetection, logoDetection, safeSearchDetection, imagePropertiesDetection, webDetection, objectLocalization or cropHintsDetection. The name is case-sensitive, and an unknown name fails the exchange, not the start of the route. The CamelGoogleCloudVisionOperation header overrides it, and with pojoRequest=true it is ignored. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **serviceAccountKey** (common) | Service account key to authenticate an application as a service account. |  | String |
-| **maxResults** (producer) | The max number of results to return per feature type. Default is unset (API default). |  | Integer |
-| **pojoRequest** (producer) | Specifies if the request is a pojo request. | false | boolean |
+| **serviceAccountKey** (common) | The service account key file (JSON) used to create the ImageAnnotatorClient. It is loaded as a resource with the classpath:, file:, http: or https: prefix, and a value without a prefix is read from the classpath. When not set, the Application Default Credentials are used, for example from the GOOGLE\_APPLICATION\_CREDENTIALS environment variable. Not used when the client option is set. |  | String |
+| **maxResults** (producer) | The maximum number of results of the Feature, such as the number of labels of labelDetection. When not set (or 0), the service uses its own default. It does not apply to textDetection, documentTextDetection and cropHintsDetection, and is not used with pojoRequest=true. |  | Integer |
+| **pojoRequest** (producer) | Whether the message body is an AnnotateImageRequest of the Google Cloud SDK, which is sent as it is. The request then carries the image and its features, so the operation and maxResults options and the operation header are not used, and the body of the reply is the whole AnnotateImageResponse. | false | boolean |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **client** (advanced) | **Autowired** The client to use during service invocation. |  | ImageAnnotatorClient |
+| **client** (advanced) | **Autowired** The ImageAnnotatorClient to use for the calls. When not set, a single ImageAnnotatorClient in the registry is used, otherwise the endpoint creates one with the serviceAccountKey or the Application Default Credentials and closes it when it stops. A client that is set or autowired is not closed by the endpoint. |  | ImageAnnotatorClient |
 
 ## Message Headers
 
@@ -160,7 +160,7 @@ The Google Cloud Vision component supports the following message header(s), whic
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **CamelGoogleCloudVisionOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-google-vision/latest/org/apache/camel/component/google/vision/GoogleCloudVisionConstants.html#OPERATION) | 
-The operation to perform.
+The operation to perform, which overrides the operation of the endpoint URI. Not used with pojoRequest=true.
 
 Enum values:
 
@@ -192,7 +192,7 @@ Enum values:
 
 
  |  | GoogleCloudVisionOperations |
-| **CamelGoogleCloudVisionResponseObject** (producer) Constant: [`RESPONSE_OBJECT`](https://javadoc.io/doc/org.apache.camel/camel-google-vision/latest/org/apache/camel/component/google/vision/GoogleCloudVisionConstants.html#RESPONSE_OBJECT) | The response object resulting from the Google Cloud Vision API invocation. |  | AnnotateImageResponse |
+| **CamelGoogleCloudVisionResponseObject** (producer) Constant: [`RESPONSE_OBJECT`](https://javadoc.io/doc/org.apache.camel/camel-google-vision/latest/org/apache/camel/component/google/vision/GoogleCloudVisionConstants.html#RESPONSE_OBJECT) | The AnnotateImageResponse returned by the service, with all the annotations of the request. The message body holds only the annotations of the operation, unless pojoRequest=true. |  | AnnotateImageResponse |
 
 ## Message Body
 
@@ -284,7 +284,7 @@ Google Cloud Vision component provides the following operation on the producer s
 -   cropHintsDetection
     
 
-The operation is specified as part of the endpoint URI (e.g., `google-vision://labelDetection`). You can override the operation at runtime by setting the `GoogleCloudVisionOperation` message header.
+The operation is specified as part of the endpoint URI (e.g., `google-vision://labelDetection`). You can override the operation at runtime by setting the `CamelGoogleCloudVisionOperation` message header.
 
 ### Advanced component configuration
 

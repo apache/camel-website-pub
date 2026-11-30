@@ -47,7 +47,7 @@ The Camel Quarkus project is working on a new release with Camel 4 support, expe
 
 For users who just want to run Camel as a standalone application, we have `camel-main` which is constantly being improved. The core in `camel-main` is reused by Camel Spring Boot, Camel Quarkus, and Camel JBang as well.
 
-The inclusion of an embedded HTTP server is now made easy with the new `camel-platform-http-main` module. See more in the [camel-main](https://github.com/apache/camel-examples/tree/main/examples/main) example.
+The inclusion of an embedded HTTP server is now made easy with the new `camel-platform-http-main` module. See more in the [camel-main](https://github.com/apache/camel-examples/tree/main/main) example.
 
 ### 7) Camel JBang
 
