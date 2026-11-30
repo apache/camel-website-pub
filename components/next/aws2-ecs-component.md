@@ -212,14 +212,14 @@ Enum values:
 
 
  | HTTPS | Protocol |
-| **accessKey** (security) | The access key ID of the AWS credentials, used together with secretKey. It is required unless ecsClient is set or useDefaultCredentialsProvider, useProfileCredentialsProvider or useSessionCredentials is true. |  | String |
+| **accessKey** (security) | The access key ID of the AWS credentials, used together with secretKey. It is required unless ecsClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also required when useSessionCredentials is true. |  | String |
 | **profileCredentialsName** (security) | The name of the profile that useProfileCredentialsProvider loads. If not set, the AWS SDK uses its default profile: the one of the AWS\_PROFILE environment variable, or else default. |  | String |
-| **secretKey** (security) | The secret access key of the AWS credentials, used together with accessKey. It is required unless ecsClient is set or useDefaultCredentialsProvider, useProfileCredentialsProvider or useSessionCredentials is true. |  | String |
+| **secretKey** (security) | The secret access key of the AWS credentials, used together with accessKey. It is required unless ecsClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also required when useSessionCredentials is true. |  | String |
 | **sessionToken** (security) | The session token of temporary AWS credentials, for example from assuming an IAM role. It is used only when useSessionCredentials is true, together with accessKey and secretKey. |  | String |
 | **trustAllCertificates** (security) | Whether the ECS client accepts any TLS certificate without validating it, for example the self-signed certificate of a test endpoint set with uriEndpointOverride. It applies to every request of the client, not only to an overridden endpoint. | false | boolean |
 | **useDefaultCredentialsProvider** (security) | Whether the ECS client loads its credentials with the default credentials provider chain of the AWS SDK: system properties, environment variables, the profile files, and the credentials of the container or the EC2 instance. It takes precedence over the other credentials options. | false | boolean |
 | **useProfileCredentialsProvider** (security) | Whether the ECS client loads its credentials from a profile of the AWS config and credentials files, the one of profileCredentialsName. It is ignored when useDefaultCredentialsProvider is true. | false | boolean |
-| **useSessionCredentials** (security) | Whether the ECS client uses the temporary credentials made of accessKey, secretKey and sessionToken, for example after assuming an IAM role. If sessionToken is not set, accessKey and secretKey are used without it. It is ignored when useDefaultCredentialsProvider or useProfileCredentialsProvider is true. | false | boolean |
+| **useSessionCredentials** (security) | Whether the ECS client uses the temporary credentials made of accessKey, secretKey and sessionToken, for example after assuming an IAM role. All three are required: if one of the three is missing, creating the client fails. It is ignored when useDefaultCredentialsProvider or useProfileCredentialsProvider is true. | false | boolean |
 
 ## Endpoint Options
 
@@ -379,14 +379,14 @@ Enum values:
 
 
  | HTTPS | Protocol |
-| **accessKey** (security) | The access key ID of the AWS credentials, used together with secretKey. It is required unless ecsClient is set or useDefaultCredentialsProvider, useProfileCredentialsProvider or useSessionCredentials is true. |  | String |
+| **accessKey** (security) | The access key ID of the AWS credentials, used together with secretKey. It is required unless ecsClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also required when useSessionCredentials is true. |  | String |
 | **profileCredentialsName** (security) | The name of the profile that useProfileCredentialsProvider loads. If not set, the AWS SDK uses its default profile: the one of the AWS\_PROFILE environment variable, or else default. |  | String |
-| **secretKey** (security) | The secret access key of the AWS credentials, used together with accessKey. It is required unless ecsClient is set or useDefaultCredentialsProvider, useProfileCredentialsProvider or useSessionCredentials is true. |  | String |
+| **secretKey** (security) | The secret access key of the AWS credentials, used together with accessKey. It is required unless ecsClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also required when useSessionCredentials is true. |  | String |
 | **sessionToken** (security) | The session token of temporary AWS credentials, for example from assuming an IAM role. It is used only when useSessionCredentials is true, together with accessKey and secretKey. |  | String |
 | **trustAllCertificates** (security) | Whether the ECS client accepts any TLS certificate without validating it, for example the self-signed certificate of a test endpoint set with uriEndpointOverride. It applies to every request of the client, not only to an overridden endpoint. | false | boolean |
 | **useDefaultCredentialsProvider** (security) | Whether the ECS client loads its credentials with the default credentials provider chain of the AWS SDK: system properties, environment variables, the profile files, and the credentials of the container or the EC2 instance. It takes precedence over the other credentials options. | false | boolean |
 | **useProfileCredentialsProvider** (security) | Whether the ECS client loads its credentials from a profile of the AWS config and credentials files, the one of profileCredentialsName. It is ignored when useDefaultCredentialsProvider is true. | false | boolean |
-| **useSessionCredentials** (security) | Whether the ECS client uses the temporary credentials made of accessKey, secretKey and sessionToken, for example after assuming an IAM role. If sessionToken is not set, accessKey and secretKey are used without it. It is ignored when useDefaultCredentialsProvider or useProfileCredentialsProvider is true. | false | boolean |
+| **useSessionCredentials** (security) | Whether the ECS client uses the temporary credentials made of accessKey, secretKey and sessionToken, for example after assuming an IAM role. All three are required: if one of the three is missing, creating the client fails. It is ignored when useDefaultCredentialsProvider or useProfileCredentialsProvider is true. | false | boolean |
 
 ## Message Headers
 

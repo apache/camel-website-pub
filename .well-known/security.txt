@@ -1,5 +1,4 @@
-Canonical: https://camel.apache.com/.well-known/security.txt
+Canonical: https://camel.apache.org/.well-known/security.txt
 Contact: mailto:security@apache.org
-Encryption: https://www.apache.org/security/KEYS.txt
 Policy: https://www.apache.org/security/
-Expires: 2027-11-30T13:16:56Z
+Expires: 2027-11-30T14:23:02Z

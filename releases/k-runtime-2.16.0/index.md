@@ -16,7 +16,7 @@ This version supports Java 11.
 
 Release is tagged with `camel-k-runtime-parent-2.16.0` in the Git, to fetch it use:
 
-git clone https://git-wip-us.apache.org/repos/asf/camel-k-runtime.git
+git clone https://github.com/apache/camel-k-runtime.git
 cd camel-k-runtime
 git checkout camel-k-runtime-parent-2.16.0
 

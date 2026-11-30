@@ -83,8 +83,24 @@ The Azure CosmosDB component supports the following options which are listed bel
 | --- | --- | --- | --- |
 | **clientTelemetryEnabled** (common) | **Deprecated** Whether to enable client telemetry. Deprecation note: Has no effect: the azure-cosmos SDK ignores this flag, as it can no longer send client telemetry to the service. | false | boolean |
 | **configuration** (common) | The configuration of the component. Each endpoint that the component creates starts from a copy of it, to which the options of the endpoint are applied. |  | CosmosDbConfiguration |
+| **connectionMode** (common) | 
+The connection mode of the client: DIRECT, over TCP to the replicas of the account, or GATEWAY, over HTTPS through the gateway of the account. The gateway mode serves the clients that cannot open the connections of the direct mode, for example behind a firewall, and the emulators that serve the gateway mode only.
+
+Enum values:
+
+-   GATEWAY
+    
+-   DIRECT
+    
+
+
+
+
+
+ | DIRECT | ConnectionMode |
 | **connectionSharingAcrossClientsEnabled** (common) | Whether the client shares its connections in Direct mode with the other clients of the JVM that enable this option, such as the clients of other endpoints or of other accounts. The connection settings of the first of these clients, such as its timeouts, then apply to all of them. | false | boolean |
 | **consistencyLevel** (common) | 
+
 The default consistency level of the requests of the client. It must be the same as or weaker than the default consistency level of the account. From the strongest to the weakest: Strong, BoundedStaleness, Session, ConsistentPrefix and Eventual.
 
 Enum values:
@@ -107,7 +123,7 @@ Enum values:
  | Session | ConsistencyLevel |
 | **containerPartitionKeyPath** (common) | The partition key path of a container that the component creates, for example /myPartitionKey. A / is added in front when it is missing. Required by createContainer and when createContainerIfNotExists is true, and the CamelAzureCosmosDbContainerPartitionKeyPath header replaces it for the producer. |  | String |
 | **contentResponseOnWriteEnabled** (common) | Whether Cosmos DB returns the item in the response of createItem, upsertItem and replaceItem, which the producer then sets as the body. If false, the body is null after these operations, which saves network traffic. The consumer requires true: its change feed processor fails to start with false. | true | boolean |
-| **cosmosAsyncClient** (common) | **Autowired** To use a custom com.azure.cosmos.CosmosAsyncClient for all requests. When this option is set or autowired, the databaseEndpoint, accountKey, credentialType, consistencyLevel, preferredRegions, clientTelemetryEnabled, connectionSharingAcrossClientsEnabled, multipleWriteRegionsEnabled, readRequestsFallbackEnabled and contentResponseOnWriteEnabled options are not used. The endpoint does not close a client that is set or autowired. |  | CosmosAsyncClient |
+| **cosmosAsyncClient** (common) | **Autowired** To use a custom com.azure.cosmos.CosmosAsyncClient for all requests. When this option is set or autowired, the databaseEndpoint, accountKey, credentialType, consistencyLevel, preferredRegions, clientTelemetryEnabled, connectionSharingAcrossClientsEnabled, multipleWriteRegionsEnabled, readRequestsFallbackEnabled and contentResponseOnWriteEnabled options and the connectionMode option are not used. The endpoint does not close a client that is set or autowired. |  | CosmosAsyncClient |
 | **createContainerIfNotExists** (common) | Whether to create the container when it does not exist, with the containerPartitionKeyPath and throughputProperties options, and the indexingPolicy option for the producer. The consumer creates it when it starts, and the producer before replaceContainerThroughput and each operation on items except deleteItem. The CamelAzureCosmosDbCreateContainerIfNotExist header replaces it for the producer. | false | boolean |
 | **createDatabaseIfNotExists** (common) | Whether to create the database when it does not exist, with the throughputProperties option. The consumer creates it when it starts, and the producer before each operation on the database, its containers or their items, except deleteDatabase and deleteContainer. The CamelAzureCosmosDbCreateDatabaseIfNotExist header replaces it for the producer. | false | boolean |
 | **databaseEndpoint** (common) | The URI of the Azure Cosmos DB account, for example [https://myaccount.documents.azure.com:443/](https://myaccount.documents.azure.com:443/). Required unless the cosmosAsyncClient option is set, which replaces it. |  | String |
@@ -215,8 +231,24 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **clientTelemetryEnabled** (common) | **Deprecated** Whether to enable client telemetry. Deprecation note: Has no effect: the azure-cosmos SDK ignores this flag, as it can no longer send client telemetry to the service. | false | boolean |
+| **connectionMode** (common) | 
+The connection mode of the client: DIRECT, over TCP to the replicas of the account, or GATEWAY, over HTTPS through the gateway of the account. The gateway mode serves the clients that cannot open the connections of the direct mode, for example behind a firewall, and the emulators that serve the gateway mode only.
+
+Enum values:
+
+-   GATEWAY
+    
+-   DIRECT
+    
+
+
+
+
+
+ | DIRECT | ConnectionMode |
 | **connectionSharingAcrossClientsEnabled** (common) | Whether the client shares its connections in Direct mode with the other clients of the JVM that enable this option, such as the clients of other endpoints or of other accounts. The connection settings of the first of these clients, such as its timeouts, then apply to all of them. | false | boolean |
 | **consistencyLevel** (common) | 
+
 The default consistency level of the requests of the client. It must be the same as or weaker than the default consistency level of the account. From the strongest to the weakest: Strong, BoundedStaleness, Session, ConsistentPrefix and Eventual.
 
 Enum values:
@@ -239,7 +271,7 @@ Enum values:
  | Session | ConsistencyLevel |
 | **containerPartitionKeyPath** (common) | The partition key path of a container that the component creates, for example /myPartitionKey. A / is added in front when it is missing. Required by createContainer and when createContainerIfNotExists is true, and the CamelAzureCosmosDbContainerPartitionKeyPath header replaces it for the producer. |  | String |
 | **contentResponseOnWriteEnabled** (common) | Whether Cosmos DB returns the item in the response of createItem, upsertItem and replaceItem, which the producer then sets as the body. If false, the body is null after these operations, which saves network traffic. The consumer requires true: its change feed processor fails to start with false. | true | boolean |
-| **cosmosAsyncClient** (common) | **Autowired** To use a custom com.azure.cosmos.CosmosAsyncClient for all requests. When this option is set or autowired, the databaseEndpoint, accountKey, credentialType, consistencyLevel, preferredRegions, clientTelemetryEnabled, connectionSharingAcrossClientsEnabled, multipleWriteRegionsEnabled, readRequestsFallbackEnabled and contentResponseOnWriteEnabled options are not used. The endpoint does not close a client that is set or autowired. |  | CosmosAsyncClient |
+| **cosmosAsyncClient** (common) | **Autowired** To use a custom com.azure.cosmos.CosmosAsyncClient for all requests. When this option is set or autowired, the databaseEndpoint, accountKey, credentialType, consistencyLevel, preferredRegions, clientTelemetryEnabled, connectionSharingAcrossClientsEnabled, multipleWriteRegionsEnabled, readRequestsFallbackEnabled and contentResponseOnWriteEnabled options and the connectionMode option are not used. The endpoint does not close a client that is set or autowired. |  | CosmosAsyncClient |
 | **createContainerIfNotExists** (common) | Whether to create the container when it does not exist, with the containerPartitionKeyPath and throughputProperties options, and the indexingPolicy option for the producer. The consumer creates it when it starts, and the producer before replaceContainerThroughput and each operation on items except deleteItem. The CamelAzureCosmosDbCreateContainerIfNotExist header replaces it for the producer. | false | boolean |
 | **createDatabaseIfNotExists** (common) | Whether to create the database when it does not exist, with the throughputProperties option. The consumer creates it when it starts, and the producer before each operation on the database, its containers or their items, except deleteDatabase and deleteContainer. The CamelAzureCosmosDbCreateDatabaseIfNotExist header replaces it for the producer. | false | boolean |
 | **databaseEndpoint** (common) | The URI of the Azure Cosmos DB account, for example [https://myaccount.documents.azure.com:443/](https://myaccount.documents.azure.com:443/). Required unless the cosmosAsyncClient option is set, which replaces it. |  | String |
@@ -490,6 +522,10 @@ To use this component, you have two options to provide the required Azure authen
     
 -   Provide a [CosmosAsyncClient](https://docs.microsoft.com/en-us/java/api/com.azure.cosmos.cosmosasyncclient?view=azure-java-stable) instance which can be provided into `cosmosAsyncClient`.
     
+
+### Connection mode
+
+The client that the component builds from `databaseEndpoint` works in the direct mode by default: it connects over TCP to the replicas of the account. With `connectionMode=GATEWAY`, it sends its requests over HTTPS to the gateway of the account instead, as needed behind a firewall that lets HTTPS only through, or with an emulator that serves the gateway mode only. The option does not apply to a client set in `cosmosAsyncClient`.
 
 ### Async Consumer and Producer
 

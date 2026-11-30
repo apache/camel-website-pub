@@ -23,7 +23,7 @@ This version supports Java 11.
 
 Release is tagged with `v1.3.2` in the Git, to fetch it use:
 
-git clone https://git-wip-us.apache.org/repos/asf/camel-k.git
+git clone https://github.com/apache/camel-k.git
 cd camel-k
 git checkout v1.3.2
 

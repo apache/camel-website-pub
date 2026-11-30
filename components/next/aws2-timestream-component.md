@@ -283,10 +283,10 @@ Enum values:
 
 
  | HTTPS | Protocol |
-| **accessKey** (security) | The access key ID of the AWS credentials, used together with the secretKey option. It is required, unless the client option of the clientType (awsTimestreamWriteClient or awsTimestreamQueryClient) is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. |  | String |
-| **secretKey** (security) | The secret access key of the AWS credentials, used together with the accessKey option. It is required, unless the client option of the clientType (awsTimestreamWriteClient or awsTimestreamQueryClient) is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. |  | String |
-| **sessionToken** (security) | The session token of temporary AWS credentials, for example of an assumed IAM role. It is used only when useSessionCredentials is true, together with the accessKey and secretKey options. When it is not set, the accessKey and secretKey options are used without a session token. |  | String |
-| **useSessionCredentials** (security) | Whether to use temporary credentials made of the accessKey, secretKey and sessionToken options, for example those of an assumed IAM role. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is true. | false | boolean |
+| **accessKey** (security) | The access key ID of the AWS credentials, used together with the secretKey option. It is required, unless the client option of the clientType (awsTimestreamWriteClient or awsTimestreamQueryClient) is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also required when useSessionCredentials is true. |  | String |
+| **secretKey** (security) | The secret access key of the AWS credentials, used together with the accessKey option. It is required, unless the client option of the clientType (awsTimestreamWriteClient or awsTimestreamQueryClient) is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also required when useSessionCredentials is true. |  | String |
+| **sessionToken** (security) | The session token of temporary AWS credentials, for example of an assumed IAM role. It is used only when useSessionCredentials is true, together with the accessKey and secretKey options. All three are then required: if one of the three is missing, creating the client fails. |  | String |
+| **useSessionCredentials** (security) | Whether to use temporary credentials made of the accessKey, secretKey and sessionToken options, for example those of an assumed IAM role. All three are required: if one of the three is missing, creating the client fails. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is true. | false | boolean |
 
 ## Endpoint Options
 
@@ -509,10 +509,10 @@ Enum values:
 
 
  | HTTPS | Protocol |
-| **accessKey** (security) | The access key ID of the AWS credentials, used together with the secretKey option. It is required, unless the client option of the clientType (awsTimestreamWriteClient or awsTimestreamQueryClient) is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. |  | String |
-| **secretKey** (security) | The secret access key of the AWS credentials, used together with the accessKey option. It is required, unless the client option of the clientType (awsTimestreamWriteClient or awsTimestreamQueryClient) is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. |  | String |
-| **sessionToken** (security) | The session token of temporary AWS credentials, for example of an assumed IAM role. It is used only when useSessionCredentials is true, together with the accessKey and secretKey options. When it is not set, the accessKey and secretKey options are used without a session token. |  | String |
-| **useSessionCredentials** (security) | Whether to use temporary credentials made of the accessKey, secretKey and sessionToken options, for example those of an assumed IAM role. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is true. | false | boolean |
+| **accessKey** (security) | The access key ID of the AWS credentials, used together with the secretKey option. It is required, unless the client option of the clientType (awsTimestreamWriteClient or awsTimestreamQueryClient) is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also required when useSessionCredentials is true. |  | String |
+| **secretKey** (security) | The secret access key of the AWS credentials, used together with the accessKey option. It is required, unless the client option of the clientType (awsTimestreamWriteClient or awsTimestreamQueryClient) is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also required when useSessionCredentials is true. |  | String |
+| **sessionToken** (security) | The session token of temporary AWS credentials, for example of an assumed IAM role. It is used only when useSessionCredentials is true, together with the accessKey and secretKey options. All three are then required: if one of the three is missing, creating the client fails. |  | String |
+| **useSessionCredentials** (security) | Whether to use temporary credentials made of the accessKey, secretKey and sessionToken options, for example those of an assumed IAM role. All three are required: if one of the three is missing, creating the client fails. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is true. | false | boolean |
 
 ## Message Headers
 

@@ -16,7 +16,7 @@ This version supports Java 11.
 
 Release is tagged with `2.7.2` in the Git, to fetch it use:
 
-git clone https://git-wip-us.apache.org/repos/asf/camel-quarkus.git
+git clone https://github.com/apache/camel-quarkus.git
 cd camel-quarkus
 git checkout 2.7.2
 

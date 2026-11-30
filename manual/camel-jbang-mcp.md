@@ -354,6 +354,14 @@ camel\_catalog\_find takes term (required), kind, limit, camelVersion; got q
 | `camel_catalog_kamelets` | List available Kamelets from the Kamelet Catalog with filtering by name, description, and type (`source`, `sink`, `action`). Supports querying specific Kamelets catalog versions. |
 | `camel_catalog_kamelet_doc` | Get detailed documentation for a specific Kamelet including all properties/options, their types, defaults, examples, and the Kamelet’s Maven dependencies. For a Kamelet with data types, each data type with its data type transformer and the body it takes or gives (see [Message Body Types](body-types.md)). |
 
+These two tools use the Kamelets release of the Camel CLI unless they are given a `kameletsVersion`. A project that runs with another release sets it in `application.properties`, as `camel run` reads it:
+
+```properties
+camel.jbang.kameletsVersion=4.24.0
+```
+
+The checks of `camel_validate_source` and the file tools then look up the `kamelet:` endpoints of the project in that release, and so do `camel_catalog_doc` and `camel_catalog_find` when the client declares the project directory as its only root. A Kamelet that the release does not have is reported with the version that was looked at.
+
 ### Example Catalog
 
  

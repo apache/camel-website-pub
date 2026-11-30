@@ -234,7 +234,7 @@ Enum values:
 | **accessKey** (security) | The access key ID of the AWS credentials. The client uses it with secretKey as static credentials, or with secretKey and sessionToken when useSessionCredentials is true. |  | String |
 | **secretKey** (security) | The secret access key of the AWS credentials, which the client uses together with accessKey. |  | String |
 | **sessionToken** (security) | The session token of temporary AWS credentials, for example from assuming an IAM role. The client uses it only when useSessionCredentials is true, together with accessKey and secretKey. |  | String |
-| **useSessionCredentials** (security) | Whether the client uses temporary session credentials made of accessKey, secretKey and sessionToken, for example after assuming an IAM role. If sessionToken is not set, the client uses accessKey and secretKey as static credentials. | false | boolean |
+| **useSessionCredentials** (security) | Whether the client uses temporary session credentials made of accessKey, secretKey and sessionToken, for example after assuming an IAM role. All three are required: if one of the three is missing, creating the client fails. | false | boolean |
 
 ## Endpoint Options
 
@@ -413,7 +413,7 @@ Enum values:
 | **accessKey** (security) | The access key ID of the AWS credentials. The client uses it with secretKey as static credentials, or with secretKey and sessionToken when useSessionCredentials is true. |  | String |
 | **secretKey** (security) | The secret access key of the AWS credentials, which the client uses together with accessKey. |  | String |
 | **sessionToken** (security) | The session token of temporary AWS credentials, for example from assuming an IAM role. The client uses it only when useSessionCredentials is true, together with accessKey and secretKey. |  | String |
-| **useSessionCredentials** (security) | Whether the client uses temporary session credentials made of accessKey, secretKey and sessionToken, for example after assuming an IAM role. If sessionToken is not set, the client uses accessKey and secretKey as static credentials. | false | boolean |
+| **useSessionCredentials** (security) | Whether the client uses temporary session credentials made of accessKey, secretKey and sessionToken, for example after assuming an IAM role. All three are required: if one of the three is missing, creating the client fails. | false | boolean |
 
 ## Message Headers
 

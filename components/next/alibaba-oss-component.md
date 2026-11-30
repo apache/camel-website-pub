@@ -126,7 +126,7 @@ Enum values:
 
  |  | ExchangePattern |
 | **pollStrategy** (consumer (advanced)) | A pluggable org.apache.camel.PollingConsumerPollingStrategy allowing you to provide your custom implementation to control error handling usually occurred during the poll operation before an Exchange have been created and being routed in Camel. |  | PollingConsumerPollStrategy |
-| **maxKeys** (producer) | The maximum number of objects that the producer returns for listObjects, or all of them if no value is set. Object Storage Service accepts a value of at most 1000. The CamelAlibabaOssMaxKeys exchange property replaces this option, and a header of the same name replaces both. |  | Integer |
+| **maxKeys** (producer) | The maximum number of objects that the producer returns for listObjects, or all of them if no value is set. The producer asks for at most 999 objects per request. The CamelAlibabaOssMaxKeys exchange property replaces this option, and a header of the same name replaces both. |  | Integer |
 | **objectName** (producer) | The name of the object for the producer, or of the destination object for copyObject. The CamelAlibabaOssObjectName exchange property replaces this option, and a header of the same name replaces both. |  | String |
 | **operation** (producer) | 
 
@@ -260,7 +260,9 @@ Enum values:
 | **CamelAlibabaOssSourceBucketName** (producer) Constant: [`SOURCE_BUCKET_NAME`](https://javadoc.io/doc/org.apache.camel/camel-alibaba-oss/latest/org/apache/camel/component/alibaba/oss/constants/OSSHeaders.html#SOURCE_BUCKET_NAME) | The name of the source bucket for copyObject, which requires it. If this header is not set, the producer uses an exchange property of the same name. |  | String |
 | **CamelAlibabaOssSourceObjectName** (producer) Constant: [`SOURCE_OBJECT_NAME`](https://javadoc.io/doc/org.apache.camel/camel-alibaba-oss/latest/org/apache/camel/component/alibaba/oss/constants/OSSHeaders.html#SOURCE_OBJECT_NAME) | The name of the source object for copyObject, which requires it. If this header is not set, the producer uses an exchange property of the same name. |  | String |
 | **CamelAlibabaOssPrefix** (producer) Constant: [`PREFIX`](https://javadoc.io/doc/org.apache.camel/camel-alibaba-oss/latest/org/apache/camel/component/alibaba/oss/constants/OSSHeaders.html#PREFIX) | The prefix of the names of the objects that listObjects returns. An exchange property of the same name replaces the prefix option for the producer, and this header replaces both. |  | String |
-| **CamelAlibabaOssMaxKeys** (producer) Constant: [`MAX_KEYS`](https://javadoc.io/doc/org.apache.camel/camel-alibaba-oss/latest/org/apache/camel/component/alibaba/oss/constants/OSSHeaders.html#MAX_KEYS) | The maximum number of objects that listObjects returns. An exchange property of the same name replaces the maxKeys option, and this header replaces both. |  | Integer |
+| **CamelAlibabaOssMaxKeys** (producer) Constant: [`MAX_KEYS`](https://javadoc.io/doc/org.apache.camel/camel-alibaba-oss/latest/org/apache/camel/component/alibaba/oss/constants/OSSHeaders.html#MAX_KEYS) | The maximum number of objects that listObjects returns. The producer asks for at most 999 objects per request. An exchange property of the same name replaces the maxKeys option, and this header replaces both. |  | Integer |
+| **CamelAlibabaOssContinuationToken** (producer) Constant: [`CONTINUATION_TOKEN`](https://javadoc.io/doc/org.apache.camel/camel-alibaba-oss/latest/org/apache/camel/component/alibaba/oss/constants/OSSHeaders.html#CONTINUATION_TOKEN) | The continuation token from which listObjects starts. The CamelAlibabaOssNextContinuationToken header of an earlier listObjects holds it. If this header is not set, the producer uses an exchange property of the same name. |  | String |
+| **CamelAlibabaOssNextContinuationToken** (producer) Constant: [`NEXT_CONTINUATION_TOKEN`](https://javadoc.io/doc/org.apache.camel/camel-alibaba-oss/latest/org/apache/camel/component/alibaba/oss/constants/OSSHeaders.html#NEXT_CONTINUATION_TOKEN) | The continuation token for the next objects, to set as the CamelAlibabaOssContinuationToken header of the next listObjects. The producer sets it for listObjects when more objects match, and removes it otherwise. |  | String |
 | **CamelAlibabaOssObjectKey** (common) Constant: [`OBJECT_KEY`](https://javadoc.io/doc/org.apache.camel/camel-alibaba-oss/latest/org/apache/camel/component/alibaba/oss/constants/OSSHeaders.html#OBJECT_KEY) | The key that the object is stored under. |  | String |
 | **CamelAlibabaOssLastModified** (common) Constant: [`LAST_MODIFIED`](https://javadoc.io/doc/org.apache.camel/camel-alibaba-oss/latest/org/apache/camel/component/alibaba/oss/constants/OSSHeaders.html#LAST_MODIFIED) | The date and time that the object was last modified. |  | String |
 | **CamelAlibabaOssETag** (common) Constant: [`ETAG`](https://javadoc.io/doc/org.apache.camel/camel-alibaba-oss/latest/org/apache/camel/component/alibaba/oss/constants/OSSHeaders.html#ETAG) | The entity tag (ETag) of the object, which identifies its content. It is the MD5 hash of the content only for an object created by PutObject. |  | String |
@@ -337,6 +339,10 @@ The bodies are the ones with the default options. A side that is not listed is n
     
 -   headObject - `bucketName` and `objectName` parameters are **required**
     
+
+### Listing buckets and objects
+
+`listBuckets` returns every bucket, and `listObjects` returns every matching object, or at most `maxKeys` of them. When more objects match, `listObjects` sets the `CamelAlibabaOssNextContinuationToken` header. Set its value as the `CamelAlibabaOssContinuationToken` header of the next `listObjects` to list the next objects.
 
 ### Consumer
 
