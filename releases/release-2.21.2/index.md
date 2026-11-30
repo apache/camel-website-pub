@@ -4,6 +4,12 @@
 
 This release is a minor update of the 2.21.x branch.
 
+## Security fixes in this release
+
+This release fixes the following 1 published vulnerability. See the [security advisories](../../security/) for all advisories.
+
+-   [CVE-2018-8041](../../security/CVE-2018-8041.md) Medium Apache Camel's Mail is vulnerable to path traversal
+
 ## Supported Java version
 
 This version supports Java 8.

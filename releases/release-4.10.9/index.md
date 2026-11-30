@@ -4,6 +4,12 @@
 
 This release is the new Camel 4.10.9 release.
 
+## Security fixes in this release
+
+This release fixes the following 1 published vulnerability. See the [security advisories](../../security/) for all advisories.
+
+-   [CVE-2026-25747](../../security/CVE-2026-25747.md) High Apache Camel: Camel-LevelDB: Unsafe Deserialization from LevelDBAggregationRepository
+
 ## Supported Java version
 
 This version supports Java 17 and 21.

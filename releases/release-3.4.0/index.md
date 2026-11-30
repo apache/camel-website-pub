@@ -4,6 +4,12 @@
 
 This release is the new Camel 3.4.0 LTS release.
 
+## Security fixes in this release
+
+This release fixes the following 1 published vulnerability. See the [security advisories](../../security/) for all advisories.
+
+-   [CVE-2020-11994](../../security/CVE-2020-11994.md) Medium Server-Side Template Injection and arbitrary file disclosure on Camel templating components
+
 ## Supported Java version
 
 This version supports Java 8 and 11.

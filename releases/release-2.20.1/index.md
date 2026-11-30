@@ -4,6 +4,13 @@
 
 This release is a minor update of the 2.20.x branch.
 
+## Security fixes in this release
+
+This release fixes the following 2 published vulnerabilities. See the [security advisories](../../security/) for all advisories.
+
+-   [CVE-2017-12634](../../security/CVE-2017-12634.md) Medium Apache Camel's Castor unmarshalling operation is vulnerable to Remote Code Execution attacks
+-   [CVE-2017-12633](../../security/CVE-2017-12633.md) Medium Apache Camel's Hessian unmarshalling operation is vulnerable to Remote Code Execution attacks
+
 ## Supported Java version
 
 This version supports Java 8.

@@ -4,6 +4,18 @@
 
 This release is the new Camel 4.20.0 release.
 
+## Security fixes in this release
+
+This release fixes the following 7 published vulnerabilities. See the [security advisories](../../security/) for all advisories.
+
+-   [CVE-2026-40859](../../security/CVE-2026-40859.md) Medium Camel-Vertx-Http and Camel-Netty-Http: Unsafe Java deserialization of HTTP response bodies via a raw ObjectInputStream when transferException is enabled
+-   [CVE-2026-40860](../../security/CVE-2026-40860.md) High Unsafe Deserialization of JMS ObjectMessage in camel-jms, camel-sjms, camel-sjms2 and camel-amqp
+-   [CVE-2026-40858](../../security/CVE-2026-40858.md) High Camel-Infinispan: Unsafe Deserialization in ProtoStream Remote Aggregation Repository
+-   [CVE-2026-40473](../../security/CVE-2026-40473.md) Medium Camel-Mina: Unsafe Deserialization in MinaConverter.toObjectInput() via TCP/UDP
+-   [CVE-2026-40453](../../security/CVE-2026-40453.md) Medium Incomplete fix for CVE-2025-27636 in non-HTTP HeaderFilterStrategies (camel-jms, camel-sjms, camel-coap, camel-google-pubsub) allows case-variant header injection
+-   [CVE-2026-40048](../../security/CVE-2026-40048.md) High Camel-PQC: Unsafe Deserialization from FileBasedKeyLifecycleManager
+-   [CVE-2026-40022](../../security/CVE-2026-40022.md) Medium Camel-Platform-HTTP-Main: Authentication Bypass on Non-Root Context Paths in camel main runtime
+
 ## Supported Java version
 
 This version supports Java 17, 21 and 25.

@@ -4,6 +4,14 @@
 
 This release is the new Camel 4.18.6 LTS release.
 
+## Security fixes in this release
+
+This release fixes the following 3 published vulnerabilities. See the [security advisories](../../security/) for all advisories.
+
+-   [CVE-2026-105968](../../security/CVE-2026-105968.md) Medium Camel-Netty-HTTP: security-constraint roles are matched by substring instead of exact value, allowing an authorization bypass
+-   [CVE-2026-105966](../../security/CVE-2026-105966.md) High Camel-Undertow: the configured security provider and allowed roles are not enforced on WebSocket endpoints
+-   [CVE-2026-103873](../../security/CVE-2026-103873.md) Medium Camel-Spring-WS: the HeaderFilterStrategy is not applied to outbound SOAP responses, disclosing Camel-internal headers to the remote client
+
 ## Supported Java version
 
 This version supports Java 17 and 21.

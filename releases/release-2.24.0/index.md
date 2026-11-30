@@ -4,6 +4,12 @@
 
 This release is a minor update of the 2.24.x branch.
 
+## Security fixes in this release
+
+This release fixes the following 1 published vulnerability. See the [security advisories](../../security/) for all advisories.
+
+-   [CVE-2019-0188](../../security/CVE-2019-0188.md) Medium Apache Camel-XMLJson vulnerable to XML external entity injection (XXE)
+
 ## Supported Java version
 
 This version supports Java 8.

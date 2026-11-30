@@ -2,6 +2,12 @@
 
 ## New and Noteworthy
 
+## Security fixes in this release
+
+This release fixes the following 1 published vulnerability. See the [security advisories](../../security/) for all advisories.
+
+-   [CVE-2026-45760](../../security/CVE-2026-45760.md) High Camel K Cross-Namespace Build Deputy Attack
+
 ## Supported Java version
 
 This version supports Java 17 and 21.

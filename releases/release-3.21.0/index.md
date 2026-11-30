@@ -4,6 +4,12 @@
 
 This release is the new Camel 3.21.0 LTS release.
 
+## Security fixes in this release
+
+This release fixes the following 1 published vulnerability. See the [security advisories](../../security/) for all advisories.
+
+-   [CVE-2023-34442](../../security/CVE-2023-34442.md) Low Temporary File Local Information Disclosure in camel-jira
+
 ## Supported Java version
 
 This version supports Java 11 and 17.

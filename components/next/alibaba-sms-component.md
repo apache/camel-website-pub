@@ -160,7 +160,7 @@ The message body at each side of the Alibaba Short Message Service (SMS) compone
 | Side | Body | Description |
 | --- | --- | --- |
 | **Producer input** | `any` | Not used: sendSms takes the phone numbers, sign name, template code and template parameters from options or headers, such as CamelAlibabaSmsTemplateParam. |
-| **Producer output** | `map` | A Map of the response: the statusCode, and the code, message, bizId and requestId the service returns. |
+| **Producer output** | `map` | A Map of the response: the statusCode, and the code, message, bizId and requestId the service returns. The producer fails the exchange with a com.aliyun.tea.TeaException for a Code other than OK, or none. |
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
 
@@ -172,6 +172,10 @@ The component supports the following operations:
 
 -   `sendSms` - send an SMS message (producer)
     
+
+### Result of sendSms
+
+Only the `Code` `OK` means success, so the producer fails the exchange for any other `Code`, or none. It throws a `com.aliyun.tea.TeaException` in the form that the SDK throws for an HTTP status from 400 to 599. `getCode()` of the exception gives the `Code`, and `getData()` holds the fields of the response, such as `BizId` and `RequestId`.
 
 ### Producer example
 

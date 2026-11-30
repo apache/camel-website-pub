@@ -4,6 +4,12 @@
 
 This release is the new Camel 4.14.3 LTS release.
 
+## Security fixes in this release
+
+This release fixes the following 1 published vulnerability. See the [security advisories](../../security/) for all advisories.
+
+-   [CVE-2025-66169](../../security/CVE-2025-66169.md) Medium Cypher injection vulnerability in Camel-Neo4j component
+
 ## Supported Java version
 
 This version supports Java 17 and 21.

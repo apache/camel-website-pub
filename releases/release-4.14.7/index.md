@@ -4,6 +4,13 @@
 
 This release is the new Camel 4.14.7 LTS release.
 
+## Security fixes in this release
+
+This release fixes the following 2 published vulnerabilities. See the [security advisories](../../security/) for all advisories.
+
+-   [CVE-2026-40860](../../security/CVE-2026-40860.md) High Unsafe Deserialization of JMS ObjectMessage in camel-jms, camel-sjms, camel-sjms2 and camel-amqp
+-   [CVE-2026-40858](../../security/CVE-2026-40858.md) High Camel-Infinispan: Unsafe Deserialization in ProtoStream Remote Aggregation Repository
+
 ## Supported Java version
 
 This version supports Java 17 and 21.

@@ -4,6 +4,22 @@
 
 This release is the new Camel 4.22.2 LTS release.
 
+## Security fixes in this release
+
+This release fixes the following 11 published vulnerabilities. See the [security advisories](../../security/) for all advisories.
+
+-   [CVE-2026-105968](../../security/CVE-2026-105968.md) Medium Camel-Netty-HTTP: security-constraint roles are matched by substring instead of exact value, allowing an authorization bypass
+-   [CVE-2026-105966](../../security/CVE-2026-105966.md) High Camel-Undertow: the configured security provider and allowed roles are not enforced on WebSocket endpoints
+-   [CVE-2026-103873](../../security/CVE-2026-103873.md) Medium Camel-Spring-WS: the HeaderFilterStrategy is not applied to outbound SOAP responses, disclosing Camel-internal headers to the remote client
+-   [CVE-2026-71569](../../security/CVE-2026-71569.md) Medium Camel-A2A: Push notification webhook guard accepts IPv6 unique local addresses reached through a host name, enabling blind server-side request forgery
+-   [CVE-2026-95664](../../security/CVE-2026-95664.md) Medium Camel-AWS2-S3: The producer evaluated an object key taken from the CamelAwsS3Key header as a Simple expression, so a route forwarding objects between buckets evaluated object names chosen by anyone able to upload to the source bucket
+-   [CVE-2026-95663](../../security/CVE-2026-95663.md) Medium Camel-Keycloak: Security policy accepts expired access tokens because cached token introspection results are not bounded by the token expiry
+-   [CVE-2026-95629](../../security/CVE-2026-95629.md) Medium Camel-Docling: Unvalidated output path header enables writing conversion output to an arbitrary directory in DoclingProducer
+-   [CVE-2026-95628](../../security/CVE-2026-95628.md) Medium Camel-Docling: Custom CLI argument path validation does not reject absolute paths (incomplete fix of CVE-2026-40047)
+-   [CVE-2026-94386](../../security/CVE-2026-94386.md) Medium Camel-OAuth: Cross-scope token reuse via an under-keyed JVM-global client credentials token cache
+-   [CVE-2026-90885](../../security/CVE-2026-90885.md) High Camel-Saxon: XML external entity processing - XQueryBuilder parsed a message body that was already a javax.xml.transform.Source with Saxon's default parser settings, so an external entity declared in that body was resolved
+-   [CVE-2026-101259](../../security/CVE-2026-101259.md) Medium Camel-CoAP: information disclosure - when the consumer could not build its response once the route had completed, the exception's message was sent to the CoAP client as the payload of the 5.00 response, so an internal error message reached an external client
+
 ## Supported Java version
 
 This version supports Java 17, 21 and 25.

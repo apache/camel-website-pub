@@ -4,6 +4,14 @@
 
 This release is the new Camel 4.18.1 LTS release.
 
+## Security fixes in this release
+
+This release fixes the following 3 published vulnerabilities. See the [security advisories](../../security/) for all advisories.
+
+-   [CVE-2026-33453](../../security/CVE-2026-33453.md) High Apache Camel: Improperly Controlled Modification of Dynamically-Determined Object Attributes vulnerability in Camel-Coap component.
+-   [CVE-2026-33454](../../security/CVE-2026-33454.md) High Camel-Mail Message Header Injection via Improper Filtering
+-   [CVE-2026-27172](../../security/CVE-2026-27172.md) High Apache Camel: Unsafe Java deserialization in camel-consul ConsulRegistry allows arbitrary code execution via malicious values read from the Consul KV store
+
 ## Supported Java version
 
 This version supports Java 17 and 21.

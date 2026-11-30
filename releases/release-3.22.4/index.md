@@ -4,6 +4,13 @@
 
 This release is the new Camel 3.22.4 LTS release.
 
+## Security fixes in this release
+
+This release fixes the following 2 published vulnerabilities. See the [security advisories](../../security/) for all advisories.
+
+-   [CVE-2025-29891](../../security/CVE-2025-29891.md) High Camel Message Header Injection through request parameters
+-   [CVE-2025-27636](../../security/CVE-2025-27636.md) Medium Camel Message Header Injection via Improper Filtering
+
 ## Supported Java version
 
 This version supports Java 11 and 17.

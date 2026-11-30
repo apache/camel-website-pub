@@ -4,6 +4,14 @@
 
 This release is the new Camel 4.0.4 LTS patch release.
 
+## Security fixes in this release
+
+This release fixes the following 3 published vulnerabilities. See the [security advisories](../../security/) for all advisories.
+
+-   [CVE-2024-22371](../../security/CVE-2024-22371.md) Low Exposure of sensitive data by by crafting a malicious EventFactory and providing a custom ExchangeCreatedEvent that exposes sensitive data
+-   [CVE-2024-23114](../../security/CVE-2024-23114.md) High Apache Camel: Camel-CassandraQL: Unsafe Deserialization from CassandraAggregationRepository
+-   [CVE-2024-22369](../../security/CVE-2024-22369.md) High Apache Camel: Camel-SQL: Unsafe Deserialization from JDBCAggregationRepository
+
 ## Supported Java version
 
 This version supports Java 17.

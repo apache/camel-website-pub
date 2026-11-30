@@ -4,6 +4,16 @@
 
 This release is the new Camel 4.19.0 release.
 
+## Security fixes in this release
+
+This release fixes the following 5 published vulnerabilities. See the [security advisories](../../security/) for all advisories.
+
+-   [CVE-2026-40047](../../security/CVE-2026-40047.md) Medium Camel-Docling: Insufficient validation of custom CLI arguments enables argument injection and path traversal in DoclingProducer
+-   [CVE-2026-47323](../../security/CVE-2026-47323.md) Medium Camel-CXF and Camel-Knative Message Header Injection via Missing Inbound Filtering
+-   [CVE-2026-33453](../../security/CVE-2026-33453.md) High Apache Camel: Improperly Controlled Modification of Dynamically-Determined Object Attributes vulnerability in Camel-Coap component.
+-   [CVE-2026-33454](../../security/CVE-2026-33454.md) High Camel-Mail Message Header Injection via Improper Filtering
+-   [CVE-2026-27172](../../security/CVE-2026-27172.md) High Apache Camel: Unsafe Java deserialization in camel-consul ConsulRegistry allows arbitrary code execution via malicious values read from the Consul KV store
+
 ## Supported Java version
 
 This version supports Java 17 and 21.

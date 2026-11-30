@@ -4,6 +4,18 @@
 
 This release is the new Camel 4.14.9 LTS release.
 
+## Security fixes in this release
+
+This release fixes the following 7 published vulnerabilities. See the [security advisories](../../security/) for all advisories.
+
+-   [CVE-2026-78329](../../security/CVE-2026-78329.md) Medium Camel-Undertow: the endpoint discarded the undertow-specific header filter strategy in favour of the base HTTP one, so the undertow filtering never ran on endpoint-configured routes
+-   [CVE-2026-71300](../../security/CVE-2026-71300.md) Medium Camel-Atmosphere-Websocket: WebSocket dispatch header injection - the producer selected its target peers through Exchange headers whose names sat outside the filtered Camel namespace, so an external sender could take over the dispatch decision
+-   [CVE-2026-66907](../../security/CVE-2026-66907.md) Medium Camel-Google-Storage: the consumer appended the remote object name to the configured downloadFileName directory without constraining the result, so an object name containing traversal segments could write outside that directory
+-   [CVE-2026-66906](../../security/CVE-2026-66906.md) Medium Camel-Azure-Storage-Blob: the downloadBlobToFile operation built the local download target from the remote blob name without constraining it to the configured fileDir, so a name containing traversal segments could write outside that directory
+-   [CVE-2026-63621](../../security/CVE-2026-63621.md) Medium Camel-Knative: CloudEvent extension fields received in structured content mode were mapped onto message headers without applying any header filter strategy, so an untrusted sender could inject Camel-internal headers
+-   [CVE-2026-60093](../../security/CVE-2026-60093.md) Medium Camel-Azure-Storage-DataLake: the downloadToFile operation built the local download target from the remote path name without constraining it to the configured fileDir, so a name containing traversal segments could write outside that directory
+-   [CVE-2026-59230](../../security/CVE-2026-59230.md) Medium Camel-Mail: the MimeMultipart data format copied MIME headers onto the Camel message without a header filter strategy when unmarshalling with headersInline enabled, so a crafted message could inject Camel-internal headers
+
 ## Supported Java version
 
 This version supports Java 17 and 21.

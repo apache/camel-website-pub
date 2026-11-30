@@ -4,6 +4,12 @@
 
 This release is the new Camel 4.8.6 release.
 
+## Security fixes in this release
+
+This release fixes the following 1 published vulnerability. See the [security advisories](../../security/) for all advisories.
+
+-   [CVE-2025-30177](../../security/CVE-2025-30177.md) Medium Camel-Undertow Message Header Injection via Improper Filtering
+
 ## Supported Java version
 
 This version supports Java 17 and 21.

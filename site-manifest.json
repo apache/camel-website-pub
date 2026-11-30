@@ -1,6 +1,6 @@
 {
   "version": "3-dj.1",
-  "generated": 1796039749287,
+  "generated": 1796044577290,
   "url": "https://camel.apache.org",
   "components": [
     {
@@ -24405,6 +24405,12 @@
               "path": "alibaba-sms-component.adoc",
               "url": "/components/next/alibaba-sms-component.html",
               "title": "Alibaba Short Message Service (SMS)"
+            },
+            {
+              "module": "ROOT",
+              "path": "alibaba-summary.adoc",
+              "url": "/components/next/alibaba-summary.html",
+              "title": "Alibaba Cloud"
             },
             {
               "module": "ROOT",

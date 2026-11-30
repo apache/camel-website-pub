@@ -4,6 +4,13 @@
 
 This release is the new Camel 4.18.0 LTS release.
 
+## Security fixes in this release
+
+This release fixes the following 2 published vulnerabilities. See the [security advisories](../../security/) for all advisories.
+
+-   [CVE-2026-25747](../../security/CVE-2026-25747.md) High Apache Camel: Camel-LevelDB: Unsafe Deserialization from LevelDBAggregationRepository
+-   [CVE-2026-23552](../../security/CVE-2026-23552.md) High Apache Camel: Camel-Keycloak: Cross-Realm Token Acceptance in KeycloakSecurityPolicy
+
 ## Supported Java version
 
 This version supports Java 17 and 21.

@@ -4,6 +4,12 @@
 
 This release is a minor update of the 2.18.x branch.
 
+## Security fixes in this release
+
+This release fixes the following 1 published vulnerability. See the [security advisories](../../security/) for all advisories.
+
+-   [CVE-2017-5643](../../security/CVE-2017-5643.md) Medium Apache Camel's Validation Component is vulnerable against SSRF via remote DTDs and XXE
+
 ## Supported Java version
 
 This version supports Java 8.

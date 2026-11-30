@@ -4,6 +4,18 @@
 
 This release is the new Camel 4.14.6 LTS release.
 
+## Security fixes in this release
+
+This release fixes the following 7 published vulnerabilities. See the [security advisories](../../security/) for all advisories.
+
+-   [CVE-2026-47323](../../security/CVE-2026-47323.md) Medium Camel-CXF and Camel-Knative Message Header Injection via Missing Inbound Filtering
+-   [CVE-2026-33453](../../security/CVE-2026-33453.md) High Apache Camel: Improperly Controlled Modification of Dynamically-Determined Object Attributes vulnerability in Camel-Coap component.
+-   [CVE-2026-40473](../../security/CVE-2026-40473.md) Medium Camel-Mina: Unsafe Deserialization in MinaConverter.toObjectInput() via TCP/UDP
+-   [CVE-2026-40453](../../security/CVE-2026-40453.md) Medium Incomplete fix for CVE-2025-27636 in non-HTTP HeaderFilterStrategies (camel-jms, camel-sjms, camel-coap, camel-google-pubsub) allows case-variant header injection
+-   [CVE-2026-40022](../../security/CVE-2026-40022.md) Medium Camel-Platform-HTTP-Main: Authentication Bypass on Non-Root Context Paths in camel main runtime
+-   [CVE-2026-33454](../../security/CVE-2026-33454.md) High Camel-Mail Message Header Injection via Improper Filtering
+-   [CVE-2026-27172](../../security/CVE-2026-27172.md) High Apache Camel: Unsafe Java deserialization in camel-consul ConsulRegistry allows arbitrary code execution via malicious values read from the Consul KV store
+
 ## Supported Java version
 
 This version supports Java 17 and 21.

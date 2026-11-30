@@ -4,6 +4,13 @@
 
 This release is a minor update of the 2.18.x branch.
 
+## Security fixes in this release
+
+This release fixes the following 2 published vulnerabilities. See the [security advisories](../../security/) for all advisories.
+
+-   [CVE-2016-8749](../../security/CVE-2016-8749.md) Medium Apache Camel's Jackson and JacksonXML unmarshalling operation are vulnerable to Remote Code Execution attacks
+-   [CVE-2017-3159](../../security/CVE-2017-3159.md) Medium Apache Camel's Snakeyaml unmarshalling operation is vulnerable to Remote Code Execution attacks
+
 ## Supported Java version
 
 This version supports Java 8.

@@ -2,6 +2,14 @@
 
 ## New and Noteworthy
 
+## Security fixes in this release
+
+This release fixes the following 3 published vulnerabilities. See the [security advisories](../../security/) for all advisories.
+
+-   [CVE-2026-80354](../../security/CVE-2026-80354.md) Medium Camel K Builder trait mavenProfiles ValueSources resolve tenant-named secrets in operator namespace
+-   [CVE-2026-80352](../../security/CVE-2026-80352.md) Critical Camel K Master trait serviceAccountName YAML injection lets CR author apply arbitrary objects
+-   [CVE-2026-80351](../../security/CVE-2026-80351.md) Critical Camel K Tenant repositories reach Maven execution inside operator pod
+
 ## Supported Java version
 
 This version supports Java 17 and 21.

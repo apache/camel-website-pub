@@ -4,6 +4,12 @@
 
 This release is the new Camel 3.18.4 LTS patch release.
 
+## Security fixes in this release
+
+This release fixes the following 1 published vulnerability. See the [security advisories](../../security/) for all advisories.
+
+-   [CVE-2022-45046](../../security/CVE-2022-45046.md) Medium LDAP Injection in camel-ldap
+
 ## Supported Java version
 
 This version supports Java 11 and 17.

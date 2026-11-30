@@ -47,7 +47,7 @@ Number of Core Components: 29 in 26 JAR artifacts (0 deprecated)
 
 Below is the list of non-core components that are provided by Apache Camel.
 
-Number of Non-Core Components: 397 in 324 JAR artifacts (11 deprecated)
+Number of Non-Core Components: 398 in 324 JAR artifacts (11 deprecated)
 
     
 | Component | Artifact | Support Level | Since | Description |
@@ -59,6 +59,7 @@ Number of Non-Core Components: 397 in 324 JAR artifacts (11 deprecated)
 | [AI Prompt](ai-prompt-component.md) | camel-ai-prompt | Preview | 4.24 | Expose a Camel route as a prompt that MCP clients list and get through the Camel MCP server. |
 | [AI Resource](ai-resource-component.md) | camel-ai-resource | Preview | 4.23 | Framework-agnostic consumer endpoint that registers a Camel route as a read-only AI resource in the shared AiResourceRegistry. |
 | [AI Tool](ai-tool-component.md) | camel-ai-tool | Preview | 4.22 | Expose a Camel route as a tool that a model calls through a Camel AI producer, or that MCP clients call through the Camel MCP server. |
+| [Alibaba Cloud](alibaba-summary.md) |  |  |  |  |
 | [Alibaba EventBridge](alibaba-eventbridge-component.md) | camel-alibaba-eventbridge | Preview | 4.23 | Publish events to Alibaba Cloud EventBridge. |
 | [Alibaba Function Compute (FC)](alibaba-fc-component.md) | camel-alibaba-fc | Preview | 4.23 | Invoke serverless functions on Alibaba Cloud Function Compute (FC). |
 | [Alibaba Key Management Service (KMS)](alibaba-kms-component.md) | camel-alibaba-kms | Preview | 4.23 | Encrypt and decrypt data using Alibaba Cloud Key Management Service (KMS). |

@@ -4,6 +4,13 @@
 
 This release is the new Camel 2.25.1 patch release.
 
+## Security fixes in this release
+
+This release fixes the following 2 published vulnerabilities. See the [security advisories](../../security/) for all advisories.
+
+-   [CVE-2020-11973](../../security/CVE-2020-11973.md) Medium Apache Camel Netty enables Java deserialization by default
+-   [CVE-2020-11972](../../security/CVE-2020-11972.md) Medium Apache Camel RabbitMQ enables Java deserialization by default
+
 ## Supported Java version
 
 This version supports Java 8.

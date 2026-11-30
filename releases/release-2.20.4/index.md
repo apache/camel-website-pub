@@ -4,6 +4,13 @@
 
 This release is a minor update of the 2.20.x branch.
 
+## Security fixes in this release
+
+This release fixes the following 2 published vulnerabilities. See the [security advisories](../../security/) for all advisories.
+
+-   [CVE-2018-8041](../../security/CVE-2018-8041.md) Medium Apache Camel's Mail is vulnerable to path traversal
+-   [CVE-2018-8027](../../security/CVE-2018-8027.md) Medium Apache Camel's Core is vulnerable to XXE in XSD validation processor
+
 ## Supported Java version
 
 This version supports Java 8.
