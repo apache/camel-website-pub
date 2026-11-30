@@ -55,6 +55,8 @@ You can find the upgrade guide for each release in the following pages:
     
 -   [Upgrade guide 4.23 → 4.24](camel-4x-upgrade-guide-4_24.md)
     
+-   [Upgrade guide 4.24 → 4.25](camel-4x-upgrade-guide-4_25.md)
+    
 
 > **Note**
 > [The Camel Upgrade Recipes project](https://github.com/apache/camel-upgrade-recipes/) provides automated assistance for some common migration tasks. Note that manual migration is still required. See the [documentation](camel-upgrade-recipes-tool.md) page for details.

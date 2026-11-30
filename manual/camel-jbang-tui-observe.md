@@ -70,7 +70,9 @@ The Inspect tab lets you step through an exchange processor by processor —�
 
 ### History of Last Exchange
 
-When you open the Inspect tab, it shows the last completed exchange. The top panel lists every processing step with:
+When you open the Inspect tab, it shows the last completed message: the exchange that finished last, with the steps of the routes it reached downstream (over direct, seda, kafka, and so on). Only that one message is kept: the next one that completes replaces it. To see many recent exchanges, turn on tracing (see [Live Tracing](#_live_tracing)).
+
+The top panel lists every processing step with:
 
 -   **Step number** and direction (-→ or ←-)
     
@@ -129,13 +131,23 @@ This is especially powerful for understanding complex multi-route flows where me
 
 ### Live Tracing
 
-When you run your integration with tracing enabled:
+Run your integration with backlog tracing enabled:
 
 ```bash
-camel run my-route.yaml --trace
+camel run my-route.yaml --backlog-trace
 ```
 
-The Inspect tab gains a live trace panel showing every exchange as it flows through the system. Each exchange is listed with its timestamp, starting route, status (Processing/Done/Failed), elapsed time, and step count. Press **Enter** to drill into an exchange and see every processor step — the same step-by-step view and diagram replay work here too.
+Or turn tracing on (and off) for an integration that is already running:
+
+```bash
+camel trace --action=start
+camel trace --action=stop
+```
+
+> **Note**
+> `camel run --trace` is not the same: it only logs each step to the console, and the Inspect tab does not show those traces.
+
+The Inspect tab gains a live trace panel showing the recent exchanges as they flow through the system: many of them, not just the last one (up to 200 trace steps across them; the oldest go first). Each exchange is listed with its timestamp, starting route, status (Processing/Done/Failed), elapsed time, and step count. Press **Enter** to drill into an exchange and see every processor step — the same step-by-step view and diagram replay work here too.
 
 Use **s** to cycle sort order (time, route, elapsed, exchange) and **S** to reverse. Press **F5** to clear captured traces.
 

@@ -1,13 +1,13 @@
-# Alibaba Message Service (MNS)
+# Alibaba Simple Message Queue (SMQ)
 
 **Since Camel 4.23**
 
 **Both producer and consumer are supported**
 
-The Alibaba Cloud Message Service (MNS) component allows you to integrate with [Alibaba Cloud MNS](https://www.alibabacloud.com/product/mns) for queue and topic messaging.
+The Alibaba Cloud Simple Message Queue (SMQ, formerly MNS) component allows you to integrate with [Alibaba Cloud SMQ](https://www.alibabacloud.com/product/message-service) for queue and topic messaging.
 
 > **Note**
-> Alibaba Cloud recommends RocketMQ for new messaging workloads. MNS remains supported, but evaluate [RocketMQ](https://www.alibabacloud.com/product/rocketmq) or the Camel RocketMQ component for greenfield projects.
+> Alibaba Cloud recommends RocketMQ for new messaging workloads. SMQ remains supported, but evaluate [ApsaraMQ for RocketMQ](https://www.alibabacloud.com/product/mq) or the Camel RocketMQ component for greenfield projects.
 
 Maven users will need to add the following dependency to their `pom.xml` for this component:
 
@@ -81,7 +81,7 @@ The following two sections list all the options, firstly for the component follo
 
 ## Component Options
 
-The Alibaba Message Service (MNS) component supports the following options which are listed below.
+The Alibaba Simple Message Queue (SMQ) component supports the following options which are listed below.
 
    
 | Name | Description | Default | Type |
@@ -94,7 +94,7 @@ The Alibaba Message Service (MNS) component supports the following options which
 
 ## Endpoint Options
 
-The Alibaba Message Service (MNS) endpoint is configured using URI syntax:
+The Alibaba Simple Message Queue (SMQ) endpoint is configured using URI syntax:
 
 alibaba-mns:queueName
 
@@ -226,7 +226,7 @@ Enum values:
 
 ## Message Headers
 
-The Alibaba Message Service (MNS) component supports the following message header(s), which is/are listed below:
+The Alibaba Simple Message Queue (SMQ) component supports the following message header(s), which is/are listed below:
 
    
 | Name | Description | Default | Type |
@@ -262,7 +262,7 @@ Enum values:
 
 ## Message Body
 
-The message body at each side of the Alibaba Message Service (MNS) component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
+The message body at each side of the Alibaba Simple Message Queue (SMQ) component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
 
   
 | Side | Body | Description |

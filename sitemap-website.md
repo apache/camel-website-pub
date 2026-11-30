@@ -1,6 +1,10 @@
-urls[956]{loc,lastmod}:
+urls[959]{loc,lastmod}:
+  https://camel.apache.org/security/CVE-2026-103873.md,2026-11-30T10:00:00+01:00
+  https://camel.apache.org/security/CVE-2026-105966.md,2026-11-30T10:00:00+01:00
+  https://camel.apache.org/security/CVE-2026-105968.md,2026-11-30T10:00:00+01:00
+  https://camel.apache.org/,2026-11-30T10:00:00+01:00
+  https://camel.apache.org/security/,2026-11-30T10:00:00+01:00
   https://camel.apache.org/blog/,2026-11-29T00:00:00+00:00
-  https://camel.apache.org/,2026-11-29T00:00:00+00:00
   https://camel.apache.org/releases/release-4.18.6/,2026-11-29T00:00:00+00:00
   https://camel.apache.org/blog/2026/11/RELEASE-4.18.6/,2026-11-29T00:00:00+00:00
   https://camel.apache.org/categories/Releases/,2026-11-29T00:00:00+00:00
@@ -20,7 +24,6 @@ urls[956]{loc,lastmod}:
   https://camel.apache.org/categories/Camel/,2026-11-03T00:00:00+00:00
   https://camel.apache.org/blog/2026/11/camel-document-ingestion-rag/,2026-11-03T00:00:00+00:00
   https://camel.apache.org/security/CVE-2026-71569.md,2026-10-23T10:00:00+02:00
-  https://camel.apache.org/security/,2026-10-23T10:00:00+02:00
   https://camel.apache.org/blog/2026/10/agentic-rag-apache-camel/,2026-10-23T00:00:00+00:00
   https://camel.apache.org/releases/kamelets-4.23.0/,2026-10-23T00:00:00+00:00
   https://camel.apache.org/categories/Usecases/,2026-10-23T00:00:00+00:00

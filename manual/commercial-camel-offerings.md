@@ -2,6 +2,10 @@
 
 Apache Camel is a widely used project. As such, several companies have built products and services around Camel. This page is dedicated to providing descriptions of those offerings and links to more information. Companies are definitely encouraged to update this page directly or [send a mail](/community/mailing-list/) to the Camel PMC with a description of your offerings and we can update the page. The products and services listed on this page are provided for information use only to our users. The Camel PMC does not endorse or recommend any of the products or services on this page. See below for information about what is appropriate to add to the page.
 
+## [Camel Experts](https://camelexperts.com)
+
+[Camel Experts](https://camelexperts.com) provides independent Apache Camel consulting and support, including route design, migrations, upgrades, and production troubleshooting.
+
 ## [Cyberlogic Consulting](http://www.cyberlogic.ch)
 
 [Cyberlogic Consulting](http://www.cyberlogic.ch) is a Swiss based consultancy. We pride ourselves in providing Swiss quality services including enterprise consulting, coding, systems integration, training and support for Apache Camel and the related Apache Open Source Software. We specialize in helping our clients to realize new projects and support the delivery of the project from end to end.

@@ -1,6 +1,6 @@
 {
   "version": "3-dj.1",
-  "generated": 1796026275963,
+  "generated": 1796039749287,
   "url": "https://camel.apache.org",
   "components": [
     {
@@ -17110,7 +17110,7 @@
               "module": "ROOT",
               "path": "starters/alibaba-mns.adoc",
               "url": "/camel-spring-boot/next/starters/alibaba-mns.html",
-              "title": "Alibaba Message Service (MNS)"
+              "title": "Alibaba Simple Message Queue (SMQ)"
             },
             {
               "module": "ROOT",
@@ -24380,7 +24380,7 @@
               "module": "ROOT",
               "path": "alibaba-mns-component.adoc",
               "url": "/components/next/alibaba-mns-component.html",
-              "title": "Alibaba Message Service (MNS)"
+              "title": "Alibaba Simple Message Queue (SMQ)"
             },
             {
               "module": "ROOT",
@@ -35532,6 +35532,12 @@
               "module": "ROOT",
               "path": "camel-4x-upgrade-guide-4_24.adoc",
               "url": "/manual/camel-4x-upgrade-guide-4_24.html",
+              "title": "Apache Camel 4.x Upgrade Guide"
+            },
+            {
+              "module": "ROOT",
+              "path": "camel-4x-upgrade-guide-4_25.adoc",
+              "url": "/manual/camel-4x-upgrade-guide-4_25.html",
               "title": "Apache Camel 4.x Upgrade Guide"
             },
             {

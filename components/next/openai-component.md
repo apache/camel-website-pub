@@ -829,7 +829,7 @@ The bodies are the ones with the default options. A side that is not listed is n
 
 Set `baseUrl` to your providers endpoint (default: `[https://api.openai.com/v1](https://api.openai.com/v1)`).
 
-API key resolution order:
+API key resolution order (when no `oauthProfile` is set):
 
 -   Endpoint `apiKey`
     
@@ -839,6 +839,8 @@ API key resolution order:
     
 -   System property `openai.api.key`
     
+
+When `oauthProfile` is set, it takes precedence over all of the above and the API key is not used.
 
 > **Note**
 > The API key can be omitted for an OpenAI-compatible server that checks no key, such as a local Ollama, vLLM or LM Studio: when none of the above is set (and no `oauthProfile`), the requests are sent without an `Authorization` header. A server that needs a key then answers with HTTP 401 (`UnauthorizedException`).

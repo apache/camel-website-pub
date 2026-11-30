@@ -152,6 +152,7 @@ Enum values:
 | **CamelAlibabaFcQualifier** (producer) Constant: [`QUALIFIER`](https://javadoc.io/doc/org.apache.camel/camel-alibaba-fc/latest/org/apache/camel/component/alibaba/fc/constants/FCHeaders.html#QUALIFIER) | The version or alias of the service. This header replaces the qualifier option. If this header is not set, an exchange property of the same name replaces the qualifier option. |  | String |
 | **CamelAlibabaFcRequestId** (producer) Constant: [`REQUEST_ID`](https://javadoc.io/doc/org.apache.camel/camel-alibaba-fc/latest/org/apache/camel/component/alibaba/fc/constants/FCHeaders.html#REQUEST_ID) | The request ID that Function Compute returns in the response to invokeFunction. The producer sets it for invokeFunction, unless the exchange fails. |  | String |
 | **CamelAlibabaFcStatusCode** (producer) Constant: [`STATUS_CODE`](https://javadoc.io/doc/org.apache.camel/camel-alibaba-fc/latest/org/apache/camel/component/alibaba/fc/constants/FCHeaders.html#STATUS_CODE) | The HTTP status code of the response to the operation. The producer sets it, unless the exchange fails. |  | Integer |
+| **CamelAlibabaFcFunctionError** (producer) Constant: [`FUNCTION_ERROR`](https://javadoc.io/doc/org.apache.camel/camel-alibaba-fc/latest/org/apache/camel/component/alibaba/fc/constants/FCHeaders.html#FUNCTION_ERROR) | The error type that Function Compute returns with the status 200 for a function error, such as UnhandledInvocationError. The producer sets it for invokeFunction, or removes it if the response has none, unless the exchange fails. Such a function error does not fail the exchange, so a route detects it by this header. |  | String |
 
 ## Message Body
 
@@ -189,6 +190,10 @@ The component supports the following operations:
 ### Payload of invokeFunction
 
 The message body is the payload of the function. A `String` is sent in UTF-8, and a `byte[]`, an `InputStream` or a file is sent as its bytes, so binary data is kept. Without a body the function is invoked with an empty payload. A `Map` or a POJO does not convert to bytes and fails with an `InvalidPayloadException`, so marshal it first, for example to JSON with `marshal().json()`.
+
+### Function error
+
+A function error that Function Compute returns with the status 200 does not fail the exchange. The producer sets the `CamelAlibabaFcFunctionError` header to its error type, such as `UnhandledInvocationError`. A route detects such a function error by this header, for example in a choice.
 
 ### Endpoint of Function Compute
 

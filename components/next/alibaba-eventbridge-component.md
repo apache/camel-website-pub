@@ -124,10 +124,11 @@ Enum values:
 | **validateEventType** (producer) | Whether to check that the event bus exists and has a rule that matches the event source and event type. The producer calls listEventBuses and listRules to check this. The producer also checks that each event type that allowedEventSources lists for the event bus matches a rule. The CamelAlibabaEventBridgeValidateEventType header replaces this option for a request that the producer sends. If that header is not set, an exchange property of the same name replaces this option. | false | boolean |
 | **eventSourceCacheTtl** (producer (advanced)) | The time in milliseconds for which the producer caches the result of listEventBuses and listRules for an event bus. Only used when validateEventSource or validateEventType is true. Use 0 or less to cache nothing. The CamelAlibabaEventBridgeEventSourceCacheTtl header replaces this option for a request that the producer sends. If that header is not set, an exchange property of the same name replaces this option. | 300000 | long |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **eventBridgeClient** (advanced) | **Autowired** To use a custom com.aliyun.eventbridge.EventBridgeClient. The producer sends its requests with this client, and the region, endpoint, accessKey, secretKey and serviceKeys options are not used. If no client is set or autowired, the Camel endpoint creates an EventBridgeClient from these options. It creates this client when the producer processes its first message. |  | EventBridgeClient |
+| **eventBridgeClient** (advanced) | **Autowired** To use a custom com.aliyun.eventbridge.EventBridgeClient. The producer sends requests with this client, and the region, endpoint, tls, accessKey, secretKey and serviceKeys options are not used. If no client is set or autowired, the Camel endpoint creates an EventBridgeClient from these options. It creates this client when the producer processes its first message. |  | EventBridgeClient |
 | **accessKey** (security) | The AccessKey ID of the AccessKey pair for the requests that the producer sends to EventBridge. If not set, the accessKey of the serviceKeys option is used, and one of the two is required. Not used when the eventBridgeClient option is set or autowired. |  | String |
 | **secretKey** (security) | The AccessKey secret of the AccessKey pair for the requests that the producer sends to EventBridge. If not set, the secretKey of the serviceKeys option is used, and one of the two is required. Not used when the eventBridgeClient option is set or autowired. |  | String |
 | **serviceKeys** (security) | The AccessKey pair as an org.apache.camel.component.alibaba.common.models.ServiceKeys. Its accessKey is the AccessKey ID and its secretKey is the AccessKey secret. Each of the two is used when the option of the same name is not set. Not used when the eventBridgeClient option is set or autowired. |  | ServiceKeys |
+| **tls** (security) | Whether the producer sends its requests to EventBridge over HTTPS. If false, it sends them over HTTP. Not used when the eventBridgeClient option is set or autowired. | true | boolean |
 
 ## Message Headers
 
@@ -173,6 +174,12 @@ The message body at each side of the Alibaba EventBridge component: _Consumer_ i
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
 
 ## Usage
+
+### HTTPS
+
+The client that the Camel endpoint creates sends its requests over HTTPS by default. To use HTTP instead, set `tls=false`.
+
+A client set or autowired in the `eventBridgeClient` option keeps its own protocol. If its `Config` sets no protocol, that client uses HTTP.
 
 ### Message Headers and Properties
 

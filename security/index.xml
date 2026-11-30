@@ -6,8 +6,29 @@
     <description>Recent content in Security on Apache Camel</description>
     <generator>Hugo -- gohugo.io</generator>
     <language>en-us</language>
-    <lastBuildDate>Fri, 23 Oct 2026 10:00:00 +0200</lastBuildDate>
+    <lastBuildDate>Mon, 30 Nov 2026 10:00:00 +0100</lastBuildDate>
     <atom:link href="https://camel.apache.org/security/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Apache Camel Security Advisory - CVE-2026-103873</title>
+      <link>https://camel.apache.org/security/CVE-2026-103873.html</link>
+      <pubDate>Mon, 30 Nov 2026 10:00:00 +0100</pubDate>
+      <guid>https://camel.apache.org/security/CVE-2026-103873.html</guid>
+      <description>Camel-Spring-WS: the HeaderFilterStrategy is not applied to outbound SOAP responses, disclosing Camel-internal headers to the remote client</description>
+    </item>
+    <item>
+      <title>Apache Camel Security Advisory - CVE-2026-105966</title>
+      <link>https://camel.apache.org/security/CVE-2026-105966.html</link>
+      <pubDate>Mon, 30 Nov 2026 10:00:00 +0100</pubDate>
+      <guid>https://camel.apache.org/security/CVE-2026-105966.html</guid>
+      <description>Camel-Undertow: the configured security provider and allowed roles are not enforced on WebSocket endpoints</description>
+    </item>
+    <item>
+      <title>Apache Camel Security Advisory - CVE-2026-105968</title>
+      <link>https://camel.apache.org/security/CVE-2026-105968.html</link>
+      <pubDate>Mon, 30 Nov 2026 10:00:00 +0100</pubDate>
+      <guid>https://camel.apache.org/security/CVE-2026-105968.html</guid>
+      <description>Camel-Netty-HTTP: security-constraint roles are matched by substring instead of exact value, allowing an authorization bypass</description>
+    </item>
     <item>
       <title>Apache Camel Security Advisory - CVE-2026-71569</title>
       <link>https://camel.apache.org/security/CVE-2026-71569.html</link>

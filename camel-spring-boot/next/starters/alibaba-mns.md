@@ -1,10 +1,10 @@
-# Alibaba Message Service (MNS)
+# Alibaba Simple Message Queue (SMQ)
 
 Send and receive messages using Alibaba Cloud Simple Message Queue (SMQ, formerly MNS).
 
 ## What’s inside
 
--   [Alibaba Message Service (MNS) component](../../../components/next/alibaba-mns-component.md), URI syntax: `alibaba-mns:queueName`
+-   [Alibaba Simple Message Queue (SMQ) component](../../../components/next/alibaba-mns-component.md), URI syntax: `alibaba-mns:queueName`
     
 
 Please refer to the above links for usage and configuration details.
