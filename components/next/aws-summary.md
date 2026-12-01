@@ -44,7 +44,7 @@ Store and retrieve data from AWS DynamoDB.
 
 [AWS DynamoDB Streams](aws2-ddbstream-component.md)
 
-Receive messages from AWS DynamoDB Stream.
+Receive the change records of a table from AWS DynamoDB Streams.
 
 [AWS Elastic Compute Cloud (EC2)](aws2-ec2-component.md)
 
@@ -136,7 +136,7 @@ Publish messages to a topic of Amazon Simple Notification Service (SNS).
 
 [AWS Simple Queue Service (SQS)](aws2-sqs-component.md)
 
-Send and receive messages to/from AWS SQS.
+Send messages to and receive messages from a queue of Amazon Simple Queue Service (SQS).
 
 [AWS StepFunctions](aws2-step-functions-component.md)
 

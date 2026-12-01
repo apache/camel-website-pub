@@ -1,6 +1,6 @@
 # Google Cloud Text To Speech
 
-Synthesize speech from text using the Google Cloud Text-to-Speech API
+Synthesize speech audio from text and list the available voices with Google Cloud Text-to-Speech.
 
 ## What’s inside
 

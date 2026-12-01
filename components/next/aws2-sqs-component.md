@@ -14,7 +14,7 @@ You must have a valid Amazon Web Services developer account, and be signed up to
 
 aws2-sqs://queueNameOrArn\[?options\]
 
-The queue will be created if they don’t already exist.
+The endpoint creates the queue only when the `autoCreateQueue` option is true.
 
 You can append query options to the URI in the following format:
 
@@ -72,14 +72,14 @@ The AWS Simple Queue Service (SQS) component supports the following options whic
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **amazonAWSHost** (common) | The hostname of the Amazon AWS cloud. | amazonaws.com | String |
-| **autoCreateQueue** (common) | Setting the auto-creation of the queue. | false | boolean |
-| **configuration** (common) | The AWS SQS default configuration. |  | Sqs2Configuration |
-| **overrideEndpoint** (common) | Set the need for overriding the endpoint. This option needs to be used in combination with the uriEndpointOverride option. | false | boolean |
-| **protocol** (common) | The underlying protocol used to communicate with SQS. | https | String |
-| **queueOwnerAWSAccountId** (common) | Specify the queue owner aws account id when you need to connect the queue with a different account owner. |  | String |
+| **amazonAWSHost** (common) | The domain of Amazon SQS, to which the endpoint adds sqs and the region, as in sqs.eu-west-1.amazonaws.com, to build the queue URL when the region and queueOwnerAWSAccountId options are set. Any other value is a complete host name, for example of an SQS compatible server: the client then sends its requests to it, with the protocol of the protocol option, unless overrideEndpoint is true, and the queue URL is built with it. | amazonaws.com | String |
+| **autoCreateQueue** (common) | Whether the endpoint creates the queue when it starts and finds no queue with this name, with the queue attributes of the options of the queue group; a name that ends with .fifo creates a FIFO queue. The consumer also creates it when a receive request finds that it does not exist, and tries again 30 seconds later if it was deleted recently. The endpoint does not look for the queue at start when queueUrl is set, or when region and queueOwnerAWSAccountId are set, so it does not create it then. | false | boolean |
+| **configuration** (common) | The configuration that the endpoints of this component start from. Each endpoint gets a copy of it, and the options of the endpoint replace its values. |  | Sqs2Configuration |
+| **overrideEndpoint** (common) | Whether to send the requests to the URI of the uriEndpointOverride option instead of the endpoint of the region. It has no effect when uriEndpointOverride is not set. | false | boolean |
+| **protocol** (common) | The protocol, http or https, of the URLs that the endpoint builds from the amazonAWSHost option: the queue URL when region and queueOwnerAWSAccountId are set, and the endpoint of the client when amazonAWSHost is not amazonaws.com and overrideEndpoint is false. | https | String |
+| **queueOwnerAWSAccountId** (common) | The ID of the AWS account that owns the queue, to use a queue of another account. When the region option is set too, the endpoint builds the queue URL from both without calling Amazon SQS; otherwise it looks the URL up with GetQueueUrl for this account. A queue ARN in the path sets this option. |  | String |
 | **region** (common) | 
-The region in which SQS client needs to work. When using this parameter, the configuration will expect the lowercase name of the region (for example, ap-east-1) You’ll need to use the name Region.EU\_WEST\_1.id().
+The AWS region of Amazon SQS, as a region ID such as eu-west-1, which is the value of Region.EU\_WEST\_1.id(). If not set, the default region provider chain of the AWS SDK is used. When the queue is given as an ARN, its region replaces the region of the component, and this option on the endpoint replaces both.
 
 Enum values:
 
@@ -173,28 +173,28 @@ Enum values:
 
 
  |  | String |
-| **uriEndpointOverride** (common) | Set the overriding uri endpoint. This option needs to be used in combination with overrideEndpoint option. |  | String |
-| **attributeNames** (consumer) | A list of attribute names to receive when consuming. Multiple names can be separated by comma. |  | String |
+| **uriEndpointOverride** (common) | The URI of the endpoint to use instead of the endpoint of the region, for example [http://localhost:4566](http://localhost:4566) for a local emulator. It is used only when overrideEndpoint is true. |  | String |
+| **attributeNames** (consumer) | The comma separated names of the message system attributes that each receive request asks for, as Amazon SQS spells them, such as SentTimestamp, ApproximateReceiveCount, MessageGroupId or All. The consumer logs and skips an unknown name. Each received attribute is set as a header of its own name and in the CamelAwsSqsAttributes header. |  | String |
 | **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **concurrentConsumers** (consumer) | Allows you to use multiple threads to poll the sqs queue to increase throughput. | 1 | int |
-| **concurrentRequestLimit** (consumer) | The maximum number of concurrent receive request send to AWS in single consumer polling. | 50 | int |
-| **defaultVisibilityTimeout** (consumer) | The visibility timeout (in seconds) of the queue. When the endpoint starts, it sets the VisibilityTimeout attribute of the queue, which applies to every consumer of the queue that does not set its own visibilityTimeout. |  | Integer |
-| **deleteAfterRead** (consumer) | Delete the message from SQS when the exchange completes successfully. | true | boolean |
-| **deleteIfFiltered** (consumer) | Whether to send the DeleteMessage to the SQS queue if the exchange has property with key Sqs2Constants#SQS\_DELETE\_FILTERED (CamelAwsSqsDeleteFiltered) set to true. | true | boolean |
-| **extendMessageVisibility** (consumer) | If enabled, then a scheduled background task will keep extending the message visibility on SQS. This is needed if it takes a long time to process the message. If set to true visibilityTimeout must be set to at least 2 seconds; 10 seconds or more is recommended, as the visibility is extended when 80% of the visibility timeout has passed, which leaves only 1 to 2 seconds with a shorter timeout. See details at Amazon docs. | false | boolean |
-| **kmsDataKeyReusePeriodSeconds** (consumer) | The length of time, in seconds, for which Amazon SQS can reuse a data key to encrypt or decrypt messages before calling AWS KMS again. An integer representing seconds, between 60 seconds (1 minute) and 86,400 seconds (24 hours). Default: 300 (5 minutes). |  | Integer |
-| **kmsMasterKeyId** (consumer) | The ID of an AWS-managed customer master key (CMK) for Amazon SQS or a custom CMK. |  | String |
-| **messageAttributeNames** (consumer) | A list of message attribute names to receive when consuming. Multiple names can be separated by comma. |  | String |
-| **serverSideEncryptionEnabled** (consumer) | Define if Server Side Encryption is enabled or not on the queue. | false | boolean |
-| **sortAttributeName** (consumer) | The name of the message attribute used for sorting the messages. When specified, the messages polled by the consumer will be sorted by this attribute. This configuration may be of importance when you configure maxMessagesPerPoll parameter exceeding 10. In such cases, the messages will be fetched concurrently so the ordering is not guaranteed. |  | String |
-| **visibilityTimeout** (consumer) | The duration (in seconds) that the received messages are hidden from subsequent retrieve requests after being retrieved by a ReceiveMessage request. It is sent with each ReceiveMessage request and does not change the queue: use defaultVisibilityTimeout to set the visibility timeout attribute of the queue. extendMessageVisibility extends the visibility of a message by this duration, and requires at least 2 seconds; 10 seconds or more is recommended. |  | Integer |
-| **waitTimeSeconds** (consumer) | Duration in seconds (0 to 20) that the ReceiveMessage action call will wait until a message is in the queue to include in the response. |  | Integer |
-| **batchSeparator** (producer) | Set the separator when passing a String to send batch message operation. | , | String |
-| **delaySeconds** (producer) | Delay sending messages for a number of seconds. |  | Integer |
+| **concurrentConsumers** (consumer) | The number of threads that poll the queue at the same time, each one with its own receive requests, to increase the throughput. It applies only to the default scheduler of the consumer. | 1 | int |
+| **concurrentRequestLimit** (consumer) | The maximum number of receive requests that the consumer runs at the same time, when maxMessagesPerPoll is above 10 and a poll is split into requests of at most 10 messages. The other requests of the poll wait for one of them to finish. A value below 1 is used as 1. | 50 | int |
+| **defaultVisibilityTimeout** (consumer) | The VisibilityTimeout attribute of the queue in seconds, 0 to 43,200 (12 hours), which applies to every receive request that does not set its own, see visibilityTimeout. The endpoint sets it when it starts, on a queue it creates and on an existing queue, also for a producer. |  | Integer |
+| **deleteAfterRead** (consumer) | Whether the consumer deletes the message from the queue when its exchange completes successfully. A message whose exchange fails is not deleted, and Amazon SQS delivers it again when its visibility timeout runs out. When false, see deleteIfFiltered. | true | boolean |
+| **deleteIfFiltered** (consumer) | Whether the consumer deletes the message when its exchange completes successfully with the exchange property CamelAwsSqsDeleteFiltered set to true, for example by a Filter EIP that lets the message through. It applies only when deleteAfterRead is false, as the consumer otherwise deletes every message that completes successfully. | true | boolean |
+| **extendMessageVisibility** (consumer) | Whether a background task keeps the messages of a poll hidden until their exchange completes or fails, for a route that takes longer than the visibility timeout. Every half of visibilityTimeout, in whole seconds, the task calls ChangeMessageVisibilityBatch for the messages that have used 80% of their visibility timeout, and sets it to visibilityTimeout again. It requires a visibilityTimeout of at least 2 seconds; 10 seconds or more is recommended. | false | boolean |
+| **kmsDataKeyReusePeriodSeconds** (consumer) | How long in seconds, 60 to 86,400 (24 hours), Amazon SQS reuses a data key to encrypt or decrypt messages before it calls AWS KMS again; Amazon SQS uses 300 when it is not set. The endpoint sets it as the KmsDataKeyReusePeriodSeconds attribute of the queue when it starts, also on an existing queue, and only when serverSideEncryptionEnabled is true. |  | Integer |
+| **kmsMasterKeyId** (consumer) | The ID, alias or ARN of the AWS KMS key that encrypts the messages of the queue, for example alias/aws/sqs for the AWS managed key of Amazon SQS. The endpoint sets it as the KmsMasterKeyId attribute of the queue when it starts, also on an existing queue, and only when serverSideEncryptionEnabled is true. |  | String |
+| **messageAttributeNames** (consumer) | The comma separated names of the message attributes that each receive request asks for; All or .\* asks for all of them, and a name that ends with .\* for those with that prefix. Amazon SQS returns no message attributes when this option is not set. Each received message attribute is set as a header of its own name, unless the headerFilterStrategy filters it, and in the CamelAwsSqsMessageAttributes header. |  | String |
+| **serverSideEncryptionEnabled** (consumer) | Whether the endpoint sets the kmsMasterKeyId and kmsDataKeyReusePeriodSeconds options as attributes of the queue when it starts, on a queue it creates and on an existing queue, to encrypt the queue with AWS KMS. False does not turn off the encryption of an existing queue. | false | boolean |
+| **sortAttributeName** (consumer) | The name of a message system attribute, such as SentTimestamp, by which the consumer sorts the messages of a poll, comparing the values as text. It applies only when maxMessagesPerPoll is above 10, as the receive requests of a poll then run at the same time and return the messages in no particular order. The consumer asks for the attribute in each receive request. All and unknown names are logged and not used. |  | String |
+| **visibilityTimeout** (consumer) | The visibility timeout in seconds, 0 to 43,200 (12 hours), that each receive request sets on the messages it returns, so that they are hidden from other receive requests. If not set, the VisibilityTimeout attribute of the queue applies, see defaultVisibilityTimeout. It is required by extendMessageVisibility, which extends the visibility of a message by this duration. |  | Integer |
+| **waitTimeSeconds** (consumer) | The WaitTimeSeconds of each receive request: how long in seconds, 0 to 20, the request waits for a message to arrive when the queue is empty (long polling). If not set, the ReceiveMessageWaitTimeSeconds attribute of the queue applies, which is 0 by default. |  | Integer |
+| **batchSeparator** (producer) | The separator that splits a String body into the messages of the sendBatchMessage operation. It is a plain string, not a regular expression. | , | String |
+| **delaySeconds** (producer) | The delay in seconds, 0 to 900, before a sent message becomes visible to consumers. The producer sets it as the DelaySeconds of each message, and the CamelAwsSqsDelaySeconds header replaces it; it is not set for a FIFO queue, which supports only a delay of the queue. When delayQueue is true, the endpoint sets it as the DelaySeconds attribute of the queue instead. |  | Integer |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **messageDeduplicationIdStrategy** (producer) | 
 
-Only for FIFO queues. Strategy for setting the messageDeduplicationId on the message. It can be one of the following options: **useExchangeId**, **useContentBasedDeduplication**. For the **useContentBasedDeduplication** option, no messageDeduplicationId will be set on the message.
+How the producer sets the MessageDeduplicationId of a message to a FIFO queue: useExchangeId uses the ID of the exchange, followed by - and the position of the message for sendBatchMessage, and useContentBasedDeduplication sets none, so that Amazon SQS deduplicates by a hash of the body, which the queue must enable. A FIFO queue that the endpoint creates with useContentBasedDeduplication has content-based deduplication enabled. It is not used for a standard queue.
 
 Enum values:
 
@@ -210,7 +210,7 @@ Enum values:
  | useExchangeId | String |
 | **messageGroupIdStrategy** (producer) | 
 
-Only for FIFO queues. Strategy for setting the messageGroupId on the message. It can be one of the following options: **useConstant**, **useExchangeId**, **usePropertyValue**. For the **usePropertyValue** option, the value of property CamelAwsMessageGroupId will be used.
+How the producer sets the MessageGroupId of a message to a FIFO queue: useConstant puts all messages in the group CamelSingleMessageGroup, useExchangeId uses the ID of the exchange, so each message is a group of its own, and usePropertyValue uses the exchange property CamelAwsMessageGroupId. A FIFO queue requires it: without it the producer fails. It is not used for a standard queue.
 
 Enum values:
 
@@ -228,7 +228,7 @@ Enum values:
  |  | String |
 | **messageHeaderExceededLimit** (producer) | 
 
-What to do if sending to AWS SQS has more messages than AWS allows (currently only maximum 10 message headers are allowed). WARN will log a WARN about the limit is for each additional header, so the message can be sent to AWS. WARN\_ONCE will only log one time a WARN about the limit is hit, and drop additional headers, so the message can be sent to AWS. IGNORE will ignore (no logging) and drop additional headers, so the message can be sent to AWS. FAIL will cause an exception to be thrown and the message is not sent to AWS.
+What the producer does when the message has more headers to send as message attributes than the 10 that Amazon SQS accepts: WARN logs a warning for each extra header and drops it, WARN\_ONCE logs one warning and drops the extra headers, IGNORE drops them without a warning, and FAIL fails the exchange without sending the message. Only the headers that the headerFilterStrategy does not filter count.
 
 Enum values:
 
@@ -248,7 +248,7 @@ Enum values:
  | WARN | String |
 | **operation** (producer) | 
 
-The operation to do in case the user don’t want to send only a message.
+The operation of the producer. If not set, the producer sends the body as one message. The CamelAwsSqsOperation header replaces this option.
 
 Enum values:
 
@@ -268,16 +268,16 @@ Enum values:
 
 
  |  | Sqs2Operations |
-| **amazonSQSClient** (advanced) | **Autowired** To use the AmazonSQS client. |  | SqsClient |
+| **amazonSQSClient** (advanced) | **Autowired** To use a custom software.amazon.awssdk.services.sqs.SqsClient, which is autowired when the registry has a single one. When this option is set, the credentials, region, proxy, endpoint override, amazonAWSHost and trustAllCertificates options are not used to create a client. The endpoint does not close a client that is set or autowired. |  | SqsClient |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **delayQueue** (advanced) | Define if you want to apply delaySeconds option to the queue or on single messages. | false | boolean |
+| **delayQueue** (advanced) | Whether the delaySeconds option sets the DelaySeconds attribute of the queue when the endpoint starts, which delays every message of the queue, instead of the delay of each sent message. The CamelAwsSqsDelaySeconds header is not used then. | false | boolean |
 | **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
 | **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
-| **proxyHost** (proxy) | To define a proxy host when instantiating the SQS client. |  | String |
-| **proxyPort** (proxy) | To define a proxy port when instantiating the SQS client. |  | Integer |
+| **proxyHost** (proxy) | The host name of the proxy that the HTTP client of Amazon SQS connects through. The proxy is used only when the proxyPort option is set too. |  | String |
+| **proxyPort** (proxy) | The port of the proxy that the HTTP client of Amazon SQS connects through. The proxy is used only when the proxyHost option is set too. |  | Integer |
 | **proxyProtocol** (proxy) | 
 
-To define a proxy protocol when instantiating the SQS client.
+The protocol that the HTTP client of Amazon SQS uses to connect to the proxy. It is used only when the proxyHost and proxyPort options are set.
 
 Enum values:
 
@@ -291,20 +291,20 @@ Enum values:
 
 
  | HTTPS | Protocol |
-| **maximumMessageSize** (queue) | The maximumMessageSize (in bytes) an SQS message can contain for this queue. |  | Integer |
-| **messageRetentionPeriod** (queue) | The messageRetentionPeriod (in seconds) a message will be retained by SQS for this queue. |  | Integer |
-| **policy** (queue) | The policy for this queue. It can be loaded by default from classpath, but you can prefix with classpath:, file:, or http: to load the resource from different systems. |  | String |
-| **queueUrl** (queue) | To define the queueUrl explicitly. All other parameters, which would influence the queueUrl, are ignored. This parameter is intended to be used to connect to a mock implementation of SQS, for testing purposes. |  | String |
-| **receiveMessageWaitTimeSeconds** (queue) | If you do not specify WaitTimeSeconds in the request, the queue attribute ReceiveMessageWaitTimeSeconds is used to determine how long to wait. |  | Integer |
-| **redrivePolicy** (queue) | Specify the policy that send message to DeadLetter queue. See detail at Amazon docs. |  | String |
-| **accessKey** (security) | Amazon AWS Access Key. |  | String |
-| **profileCredentialsName** (security) | If using a profile credentials provider, this parameter will set the profile name. |  | String |
-| **secretKey** (security) | Amazon AWS Secret Key. |  | String |
-| **sessionToken** (security) | Amazon AWS Session Token used when the user needs to assume an IAM role. |  | String |
-| **trustAllCertificates** (security) | If we want to trust all certificates in case of overriding the endpoint. | false | boolean |
-| **useDefaultCredentialsProvider** (security) | Set whether the SQS client should expect to load credentials on an AWS infra instance or to expect static credentials to be passed in. | false | boolean |
-| **useProfileCredentialsProvider** (security) | Set whether the SQS client should expect to load credentials through a profile credentials provider. | false | boolean |
-| **useSessionCredentials** (security) | Set whether the SQS client should expect to use Session Credentials. This is useful in a situation in which the user needs to assume an IAM role for doing operations in SQS. | false | boolean |
+| **maximumMessageSize** (queue) | The MaximumMessageSize attribute of the queue: how many bytes, 1,024 to 1,048,576 (1 MiB), a message can contain before Amazon SQS rejects it. The endpoint sets it when it starts, on a queue it creates and on an existing queue. |  | Integer |
+| **messageRetentionPeriod** (queue) | The MessageRetentionPeriod attribute of the queue: how long in seconds, 60 to 1,209,600 (14 days), Amazon SQS keeps a message; 345,600 (4 days) by default. The endpoint sets it when it starts, on a queue it creates and on an existing queue. |  | Integer |
+| **policy** (queue) | The access policy of the queue, a JSON document that the endpoint sets as the Policy attribute of the queue when it starts, on a queue it creates and on an existing queue. It is loaded from the classpath by default; use the prefix file: or http: to load it from another location. |  | String |
+| **queueUrl** (queue) | The URL of the queue, to use instead of the URL that the endpoint looks up or builds from the queue name, region, queueOwnerAWSAccountId and amazonAWSHost options, for example for an SQS compatible server. The endpoint then does not look for the queue or create it when it starts. |  | String |
+| **receiveMessageWaitTimeSeconds** (queue) | The ReceiveMessageWaitTimeSeconds attribute of the queue: how long in seconds, 0 to 20, a receive request that does not set its own wait time waits for a message, see waitTimeSeconds. The endpoint sets it when it starts, on a queue it creates and on an existing queue. |  | Integer |
+| **redrivePolicy** (queue) | The RedrivePolicy attribute of the queue, a JSON object with the deadLetterTargetArn of the dead-letter queue and the maxReceiveCount after which Amazon SQS moves a message to it, for example \\{deadLetterTargetArn:arn:aws:sqs:us-east-1:123456789012:dlq,maxReceiveCount:5}. The endpoint sets it when it starts, on a queue it creates and on an existing queue. |  | String |
+| **accessKey** (security) | The access key ID of the AWS credentials, used together with the secretKey option. The endpoint requires it, unless amazonSQSClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also required when useSessionCredentials is true. |  | String |
+| **profileCredentialsName** (security) | The name of the profile in the AWS shared credentials and config files, used when useProfileCredentialsProvider is true. If not set, the AWS SDK uses its default profile, which the AWS\_PROFILE environment variable can change. |  | String |
+| **secretKey** (security) | The secret access key of the AWS credentials, used together with the accessKey option. The endpoint requires it, unless amazonSQSClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also required when useSessionCredentials is true. |  | String |
+| **sessionToken** (security) | The session token of temporary AWS credentials, for example of an assumed IAM role. It is used only when useSessionCredentials is true, together with the accessKey and secretKey options. All three are then required: if one of the three is missing, creating the client fails. |  | String |
+| **trustAllCertificates** (security) | Whether the HTTP client of Amazon SQS trusts every TLS certificate without checking it. It applies to any endpoint, not only to an overridden one, so use it only for testing, for example against a local emulator. | false | boolean |
+| **useDefaultCredentialsProvider** (security) | Whether to load the credentials with the default credentials provider chain of the AWS SDK, which looks in system properties, environment variables, the shared credentials and config files, and the container or instance role. It takes precedence over the other credentials options. | false | boolean |
+| **useProfileCredentialsProvider** (security) | Whether to load the credentials from a profile of the AWS shared credentials and config files, the one of the profileCredentialsName option. It is not used when useDefaultCredentialsProvider is true, and it takes precedence over the session and static credentials. | false | boolean |
+| **useSessionCredentials** (security) | Whether to use temporary credentials made of the accessKey, secretKey and sessionToken options, for example those of an assumed IAM role. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is true. | false | boolean |
 
 ## Endpoint Options
 
@@ -319,21 +319,21 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **queueNameOrArn** (common) | **Required** Queue name or ARN. |  | String |
+| **queueNameOrArn** (common) | **Required** The name of the queue, or its ARN in the form arn:aws:sqs:region:account:name, which also sets the region and queueOwnerAWSAccountId options. For a name, the endpoint looks up the URL of the queue when it starts, unless queueUrl is set, and creates the queue if autoCreateQueue is true and none exists. A queue whose name ends with .fifo is a FIFO queue. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **amazonAWSHost** (common) | The hostname of the Amazon AWS cloud. | amazonaws.com | String |
-| **autoCreateQueue** (common) | Setting the auto-creation of the queue. | false | boolean |
-| **headerFilterStrategy** (common) | To use a custom HeaderFilterStrategy to map headers to/from Camel. |  | HeaderFilterStrategy |
-| **overrideEndpoint** (common) | Set the need for overriding the endpoint. This option needs to be used in combination with the uriEndpointOverride option. | false | boolean |
-| **protocol** (common) | The underlying protocol used to communicate with SQS. | https | String |
-| **queueOwnerAWSAccountId** (common) | Specify the queue owner aws account id when you need to connect the queue with a different account owner. |  | String |
+| **amazonAWSHost** (common) | The domain of Amazon SQS, to which the endpoint adds sqs and the region, as in sqs.eu-west-1.amazonaws.com, to build the queue URL when the region and queueOwnerAWSAccountId options are set. Any other value is a complete host name, for example of an SQS compatible server: the client then sends its requests to it, with the protocol of the protocol option, unless overrideEndpoint is true, and the queue URL is built with it. | amazonaws.com | String |
+| **autoCreateQueue** (common) | Whether the endpoint creates the queue when it starts and finds no queue with this name, with the queue attributes of the options of the queue group; a name that ends with .fifo creates a FIFO queue. The consumer also creates it when a receive request finds that it does not exist, and tries again 30 seconds later if it was deleted recently. The endpoint does not look for the queue at start when queueUrl is set, or when region and queueOwnerAWSAccountId are set, so it does not create it then. | false | boolean |
+| **headerFilterStrategy** (common) | To use a custom HeaderFilterStrategy to choose which headers the producer sends as message attributes, and which received message attributes the consumer sets as headers. The default skips the names that start with Camel or camel, and the breadcrumbId header when sending. The producer sends a header only if its value is a non-empty String, a Number, Boolean, Date, byte\[\] or ByteBuffer. |  | HeaderFilterStrategy |
+| **overrideEndpoint** (common) | Whether to send the requests to the URI of the uriEndpointOverride option instead of the endpoint of the region. It has no effect when uriEndpointOverride is not set. | false | boolean |
+| **protocol** (common) | The protocol, http or https, of the URLs that the endpoint builds from the amazonAWSHost option: the queue URL when region and queueOwnerAWSAccountId are set, and the endpoint of the client when amazonAWSHost is not amazonaws.com and overrideEndpoint is false. | https | String |
+| **queueOwnerAWSAccountId** (common) | The ID of the AWS account that owns the queue, to use a queue of another account. When the region option is set too, the endpoint builds the queue URL from both without calling Amazon SQS; otherwise it looks the URL up with GetQueueUrl for this account. A queue ARN in the path sets this option. |  | String |
 | **region** (common) | 
-The region in which SQS client needs to work. When using this parameter, the configuration will expect the lowercase name of the region (for example, ap-east-1) You’ll need to use the name Region.EU\_WEST\_1.id().
+The AWS region of Amazon SQS, as a region ID such as eu-west-1, which is the value of Region.EU\_WEST\_1.id(). If not set, the default region provider chain of the AWS SDK is used. When the queue is given as an ARN, its region replaces the region of the component, and this option on the endpoint replaces both.
 
 Enum values:
 
@@ -427,23 +427,23 @@ Enum values:
 
 
  |  | String |
-| **uriEndpointOverride** (common) | Set the overriding uri endpoint. This option needs to be used in combination with overrideEndpoint option. |  | String |
-| **attributeNames** (consumer) | A list of attribute names to receive when consuming. Multiple names can be separated by comma. |  | String |
-| **concurrentConsumers** (consumer) | Allows you to use multiple threads to poll the sqs queue to increase throughput. | 1 | int |
-| **concurrentRequestLimit** (consumer) | The maximum number of concurrent receive request send to AWS in single consumer polling. | 50 | int |
-| **defaultVisibilityTimeout** (consumer) | The visibility timeout (in seconds) of the queue. When the endpoint starts, it sets the VisibilityTimeout attribute of the queue, which applies to every consumer of the queue that does not set its own visibilityTimeout. |  | Integer |
-| **deleteAfterRead** (consumer) | Delete the message from SQS when the exchange completes successfully. | true | boolean |
-| **deleteIfFiltered** (consumer) | Whether to send the DeleteMessage to the SQS queue if the exchange has property with key Sqs2Constants#SQS\_DELETE\_FILTERED (CamelAwsSqsDeleteFiltered) set to true. | true | boolean |
-| **extendMessageVisibility** (consumer) | If enabled, then a scheduled background task will keep extending the message visibility on SQS. This is needed if it takes a long time to process the message. If set to true visibilityTimeout must be set to at least 2 seconds; 10 seconds or more is recommended, as the visibility is extended when 80% of the visibility timeout has passed, which leaves only 1 to 2 seconds with a shorter timeout. See details at Amazon docs. | false | boolean |
-| **kmsDataKeyReusePeriodSeconds** (consumer) | The length of time, in seconds, for which Amazon SQS can reuse a data key to encrypt or decrypt messages before calling AWS KMS again. An integer representing seconds, between 60 seconds (1 minute) and 86,400 seconds (24 hours). Default: 300 (5 minutes). |  | Integer |
-| **kmsMasterKeyId** (consumer) | The ID of an AWS-managed customer master key (CMK) for Amazon SQS or a custom CMK. |  | String |
-| **maxMessagesPerPoll** (consumer) | The maximum number of messages to receive in each poll. A receive request returns at most 10 messages, so a value above 10 is split into several receive requests of at most 10 messages each, and 0 or a negative value receives one message per poll. The messages of a poll are routed one after the other, and the visibility timeout of each one runs from its receive: with a slow route, enable extendMessageVisibility together with visibilityTimeout, or use a visibility timeout that covers the whole batch. | 10 | int |
-| **messageAttributeNames** (consumer) | A list of message attribute names to receive when consuming. Multiple names can be separated by comma. |  | String |
+| **uriEndpointOverride** (common) | The URI of the endpoint to use instead of the endpoint of the region, for example [http://localhost:4566](http://localhost:4566) for a local emulator. It is used only when overrideEndpoint is true. |  | String |
+| **attributeNames** (consumer) | The comma separated names of the message system attributes that each receive request asks for, as Amazon SQS spells them, such as SentTimestamp, ApproximateReceiveCount, MessageGroupId or All. The consumer logs and skips an unknown name. Each received attribute is set as a header of its own name and in the CamelAwsSqsAttributes header. |  | String |
+| **concurrentConsumers** (consumer) | The number of threads that poll the queue at the same time, each one with its own receive requests, to increase the throughput. It applies only to the default scheduler of the consumer. | 1 | int |
+| **concurrentRequestLimit** (consumer) | The maximum number of receive requests that the consumer runs at the same time, when maxMessagesPerPoll is above 10 and a poll is split into requests of at most 10 messages. The other requests of the poll wait for one of them to finish. A value below 1 is used as 1. | 50 | int |
+| **defaultVisibilityTimeout** (consumer) | The VisibilityTimeout attribute of the queue in seconds, 0 to 43,200 (12 hours), which applies to every receive request that does not set its own, see visibilityTimeout. The endpoint sets it when it starts, on a queue it creates and on an existing queue, also for a producer. |  | Integer |
+| **deleteAfterRead** (consumer) | Whether the consumer deletes the message from the queue when its exchange completes successfully. A message whose exchange fails is not deleted, and Amazon SQS delivers it again when its visibility timeout runs out. When false, see deleteIfFiltered. | true | boolean |
+| **deleteIfFiltered** (consumer) | Whether the consumer deletes the message when its exchange completes successfully with the exchange property CamelAwsSqsDeleteFiltered set to true, for example by a Filter EIP that lets the message through. It applies only when deleteAfterRead is false, as the consumer otherwise deletes every message that completes successfully. | true | boolean |
+| **extendMessageVisibility** (consumer) | Whether a background task keeps the messages of a poll hidden until their exchange completes or fails, for a route that takes longer than the visibility timeout. Every half of visibilityTimeout, in whole seconds, the task calls ChangeMessageVisibilityBatch for the messages that have used 80% of their visibility timeout, and sets it to visibilityTimeout again. It requires a visibilityTimeout of at least 2 seconds; 10 seconds or more is recommended. | false | boolean |
+| **kmsDataKeyReusePeriodSeconds** (consumer) | How long in seconds, 60 to 86,400 (24 hours), Amazon SQS reuses a data key to encrypt or decrypt messages before it calls AWS KMS again; Amazon SQS uses 300 when it is not set. The endpoint sets it as the KmsDataKeyReusePeriodSeconds attribute of the queue when it starts, also on an existing queue, and only when serverSideEncryptionEnabled is true. |  | Integer |
+| **kmsMasterKeyId** (consumer) | The ID, alias or ARN of the AWS KMS key that encrypts the messages of the queue, for example alias/aws/sqs for the AWS managed key of Amazon SQS. The endpoint sets it as the KmsMasterKeyId attribute of the queue when it starts, also on an existing queue, and only when serverSideEncryptionEnabled is true. |  | String |
+| **maxMessagesPerPoll** (consumer) | The maximum number of messages to receive in each poll. A receive request returns at most 10 messages, so a value above 10 is split into several receive requests of at most 10 messages each, of which up to concurrentRequestLimit run at the same time, and 0 or a negative value receives one message per poll. The messages of a poll are routed one after the other, and the visibility timeout of each one runs from its receive: with a slow route, enable extendMessageVisibility together with visibilityTimeout, or use a visibility timeout that covers the whole poll. | 10 | int |
+| **messageAttributeNames** (consumer) | The comma separated names of the message attributes that each receive request asks for; All or .\* asks for all of them, and a name that ends with .\* for those with that prefix. Amazon SQS returns no message attributes when this option is not set. Each received message attribute is set as a header of its own name, unless the headerFilterStrategy filters it, and in the CamelAwsSqsMessageAttributes header. |  | String |
 | **sendEmptyMessageWhenIdle** (consumer) | If the polling consumer did not poll any files, you can enable this option to send an empty message (no body) instead. | false | boolean |
-| **serverSideEncryptionEnabled** (consumer) | Define if Server Side Encryption is enabled or not on the queue. | false | boolean |
-| **sortAttributeName** (consumer) | The name of the message attribute used for sorting the messages. When specified, the messages polled by the consumer will be sorted by this attribute. This configuration may be of importance when you configure maxMessagesPerPoll parameter exceeding 10. In such cases, the messages will be fetched concurrently so the ordering is not guaranteed. |  | String |
-| **visibilityTimeout** (consumer) | The duration (in seconds) that the received messages are hidden from subsequent retrieve requests after being retrieved by a ReceiveMessage request. It is sent with each ReceiveMessage request and does not change the queue: use defaultVisibilityTimeout to set the visibility timeout attribute of the queue. extendMessageVisibility extends the visibility of a message by this duration, and requires at least 2 seconds; 10 seconds or more is recommended. |  | Integer |
-| **waitTimeSeconds** (consumer) | Duration in seconds (0 to 20) that the ReceiveMessage action call will wait until a message is in the queue to include in the response. |  | Integer |
+| **serverSideEncryptionEnabled** (consumer) | Whether the endpoint sets the kmsMasterKeyId and kmsDataKeyReusePeriodSeconds options as attributes of the queue when it starts, on a queue it creates and on an existing queue, to encrypt the queue with AWS KMS. False does not turn off the encryption of an existing queue. | false | boolean |
+| **sortAttributeName** (consumer) | The name of a message system attribute, such as SentTimestamp, by which the consumer sorts the messages of a poll, comparing the values as text. It applies only when maxMessagesPerPoll is above 10, as the receive requests of a poll then run at the same time and return the messages in no particular order. The consumer asks for the attribute in each receive request. All and unknown names are logged and not used. |  | String |
+| **visibilityTimeout** (consumer) | The visibility timeout in seconds, 0 to 43,200 (12 hours), that each receive request sets on the messages it returns, so that they are hidden from other receive requests. If not set, the VisibilityTimeout attribute of the queue applies, see defaultVisibilityTimeout. It is required by extendMessageVisibility, which extends the visibility of a message by this duration. |  | Integer |
+| **waitTimeSeconds** (consumer) | The WaitTimeSeconds of each receive request: how long in seconds, 0 to 20, the request waits for a message to arrive when the queue is empty (long polling). If not set, the ReceiveMessageWaitTimeSeconds attribute of the queue applies, which is 0 by default. |  | Integer |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
 | **exchangePattern** (consumer (advanced)) | 
@@ -463,11 +463,11 @@ Enum values:
 
  |  | ExchangePattern |
 | **pollStrategy** (consumer (advanced)) | A pluggable org.apache.camel.PollingConsumerPollingStrategy allowing you to provide your custom implementation to control error handling usually occurred during the poll operation before an Exchange have been created and being routed in Camel. |  | PollingConsumerPollStrategy |
-| **batchSeparator** (producer) | Set the separator when passing a String to send batch message operation. | , | String |
-| **delaySeconds** (producer) | Delay sending messages for a number of seconds. |  | Integer |
+| **batchSeparator** (producer) | The separator that splits a String body into the messages of the sendBatchMessage operation. It is a plain string, not a regular expression. | , | String |
+| **delaySeconds** (producer) | The delay in seconds, 0 to 900, before a sent message becomes visible to consumers. The producer sets it as the DelaySeconds of each message, and the CamelAwsSqsDelaySeconds header replaces it; it is not set for a FIFO queue, which supports only a delay of the queue. When delayQueue is true, the endpoint sets it as the DelaySeconds attribute of the queue instead. |  | Integer |
 | **messageDeduplicationIdStrategy** (producer) | 
 
-Only for FIFO queues. Strategy for setting the messageDeduplicationId on the message. It can be one of the following options: **useExchangeId**, **useContentBasedDeduplication**. For the **useContentBasedDeduplication** option, no messageDeduplicationId will be set on the message.
+How the producer sets the MessageDeduplicationId of a message to a FIFO queue: useExchangeId uses the ID of the exchange, followed by - and the position of the message for sendBatchMessage, and useContentBasedDeduplication sets none, so that Amazon SQS deduplicates by a hash of the body, which the queue must enable. A FIFO queue that the endpoint creates with useContentBasedDeduplication has content-based deduplication enabled. It is not used for a standard queue.
 
 Enum values:
 
@@ -483,7 +483,7 @@ Enum values:
  | useExchangeId | String |
 | **messageGroupIdStrategy** (producer) | 
 
-Only for FIFO queues. Strategy for setting the messageGroupId on the message. It can be one of the following options: **useConstant**, **useExchangeId**, **usePropertyValue**. For the **usePropertyValue** option, the value of property CamelAwsMessageGroupId will be used.
+How the producer sets the MessageGroupId of a message to a FIFO queue: useConstant puts all messages in the group CamelSingleMessageGroup, useExchangeId uses the ID of the exchange, so each message is a group of its own, and usePropertyValue uses the exchange property CamelAwsMessageGroupId. A FIFO queue requires it: without it the producer fails. It is not used for a standard queue.
 
 Enum values:
 
@@ -501,7 +501,7 @@ Enum values:
  |  | String |
 | **messageHeaderExceededLimit** (producer) | 
 
-What to do if sending to AWS SQS has more messages than AWS allows (currently only maximum 10 message headers are allowed). WARN will log a WARN about the limit is for each additional header, so the message can be sent to AWS. WARN\_ONCE will only log one time a WARN about the limit is hit, and drop additional headers, so the message can be sent to AWS. IGNORE will ignore (no logging) and drop additional headers, so the message can be sent to AWS. FAIL will cause an exception to be thrown and the message is not sent to AWS.
+What the producer does when the message has more headers to send as message attributes than the 10 that Amazon SQS accepts: WARN logs a warning for each extra header and drops it, WARN\_ONCE logs one warning and drops the extra headers, IGNORE drops them without a warning, and FAIL fails the exchange without sending the message. Only the headers that the headerFilterStrategy does not filter count.
 
 Enum values:
 
@@ -521,7 +521,7 @@ Enum values:
  | WARN | String |
 | **operation** (producer) | 
 
-The operation to do in case the user don’t want to send only a message.
+The operation of the producer. If not set, the producer sends the body as one message. The CamelAwsSqsOperation header replaces this option.
 
 Enum values:
 
@@ -542,13 +542,13 @@ Enum values:
 
  |  | Sqs2Operations |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **amazonSQSClient** (advanced) | **Autowired** To use the AmazonSQS client. |  | SqsClient |
-| **delayQueue** (advanced) | Define if you want to apply delaySeconds option to the queue or on single messages. | false | boolean |
-| **proxyHost** (proxy) | To define a proxy host when instantiating the SQS client. |  | String |
-| **proxyPort** (proxy) | To define a proxy port when instantiating the SQS client. |  | Integer |
+| **amazonSQSClient** (advanced) | **Autowired** To use a custom software.amazon.awssdk.services.sqs.SqsClient, which is autowired when the registry has a single one. When this option is set, the credentials, region, proxy, endpoint override, amazonAWSHost and trustAllCertificates options are not used to create a client. The endpoint does not close a client that is set or autowired. |  | SqsClient |
+| **delayQueue** (advanced) | Whether the delaySeconds option sets the DelaySeconds attribute of the queue when the endpoint starts, which delays every message of the queue, instead of the delay of each sent message. The CamelAwsSqsDelaySeconds header is not used then. | false | boolean |
+| **proxyHost** (proxy) | The host name of the proxy that the HTTP client of Amazon SQS connects through. The proxy is used only when the proxyPort option is set too. |  | String |
+| **proxyPort** (proxy) | The port of the proxy that the HTTP client of Amazon SQS connects through. The proxy is used only when the proxyHost option is set too. |  | Integer |
 | **proxyProtocol** (proxy) | 
 
-To define a proxy protocol when instantiating the SQS client.
+The protocol that the HTTP client of Amazon SQS uses to connect to the proxy. It is used only when the proxyHost and proxyPort options are set.
 
 Enum values:
 
@@ -562,12 +562,12 @@ Enum values:
 
 
  | HTTPS | Protocol |
-| **maximumMessageSize** (queue) | The maximumMessageSize (in bytes) an SQS message can contain for this queue. |  | Integer |
-| **messageRetentionPeriod** (queue) | The messageRetentionPeriod (in seconds) a message will be retained by SQS for this queue. |  | Integer |
-| **policy** (queue) | The policy for this queue. It can be loaded by default from classpath, but you can prefix with classpath:, file:, or http: to load the resource from different systems. |  | String |
-| **queueUrl** (queue) | To define the queueUrl explicitly. All other parameters, which would influence the queueUrl, are ignored. This parameter is intended to be used to connect to a mock implementation of SQS, for testing purposes. |  | String |
-| **receiveMessageWaitTimeSeconds** (queue) | If you do not specify WaitTimeSeconds in the request, the queue attribute ReceiveMessageWaitTimeSeconds is used to determine how long to wait. |  | Integer |
-| **redrivePolicy** (queue) | Specify the policy that send message to DeadLetter queue. See detail at Amazon docs. |  | String |
+| **maximumMessageSize** (queue) | The MaximumMessageSize attribute of the queue: how many bytes, 1,024 to 1,048,576 (1 MiB), a message can contain before Amazon SQS rejects it. The endpoint sets it when it starts, on a queue it creates and on an existing queue. |  | Integer |
+| **messageRetentionPeriod** (queue) | The MessageRetentionPeriod attribute of the queue: how long in seconds, 60 to 1,209,600 (14 days), Amazon SQS keeps a message; 345,600 (4 days) by default. The endpoint sets it when it starts, on a queue it creates and on an existing queue. |  | Integer |
+| **policy** (queue) | The access policy of the queue, a JSON document that the endpoint sets as the Policy attribute of the queue when it starts, on a queue it creates and on an existing queue. It is loaded from the classpath by default; use the prefix file: or http: to load it from another location. |  | String |
+| **queueUrl** (queue) | The URL of the queue, to use instead of the URL that the endpoint looks up or builds from the queue name, region, queueOwnerAWSAccountId and amazonAWSHost options, for example for an SQS compatible server. The endpoint then does not look for the queue or create it when it starts. |  | String |
+| **receiveMessageWaitTimeSeconds** (queue) | The ReceiveMessageWaitTimeSeconds attribute of the queue: how long in seconds, 0 to 20, a receive request that does not set its own wait time waits for a message, see waitTimeSeconds. The endpoint sets it when it starts, on a queue it creates and on an existing queue. |  | Integer |
+| **redrivePolicy** (queue) | The RedrivePolicy attribute of the queue, a JSON object with the deadLetterTargetArn of the dead-letter queue and the maxReceiveCount after which Amazon SQS moves a message to it, for example \\{deadLetterTargetArn:arn:aws:sqs:us-east-1:123456789012:dlq,maxReceiveCount:5}. The endpoint sets it when it starts, on a queue it creates and on an existing queue. |  | String |
 | **backoffErrorThreshold** (scheduler) | The number of subsequent error polls (failed due some error) that should happen before the backoffMultipler should kick-in. |  | int |
 | **backoffIdleThreshold** (scheduler) | The number of subsequent idle polls that should happen before the backoffMultipler should kick-in. |  | int |
 | **backoffMultiplier** (scheduler) | To let the scheduled polling consumer backoff if there has been a number of subsequent idles/errors in a row. The multiplier is then the number of polls that will be skipped before the next actual attempt is happening again. When this option is in use then backoffIdleThreshold and/or backoffErrorThreshold must also be configured. |  | int |
@@ -631,14 +631,14 @@ Enum values:
 
  | MILLISECONDS | TimeUnit |
 | **useFixedDelay** (scheduler) | Controls if fixed delay or fixed rate is used. See ScheduledExecutorService in JDK for details. | true | boolean |
-| **accessKey** (security) | Amazon AWS Access Key. |  | String |
-| **profileCredentialsName** (security) | If using a profile credentials provider, this parameter will set the profile name. |  | String |
-| **secretKey** (security) | Amazon AWS Secret Key. |  | String |
-| **sessionToken** (security) | Amazon AWS Session Token used when the user needs to assume an IAM role. |  | String |
-| **trustAllCertificates** (security) | If we want to trust all certificates in case of overriding the endpoint. | false | boolean |
-| **useDefaultCredentialsProvider** (security) | Set whether the SQS client should expect to load credentials on an AWS infra instance or to expect static credentials to be passed in. | false | boolean |
-| **useProfileCredentialsProvider** (security) | Set whether the SQS client should expect to load credentials through a profile credentials provider. | false | boolean |
-| **useSessionCredentials** (security) | Set whether the SQS client should expect to use Session Credentials. This is useful in a situation in which the user needs to assume an IAM role for doing operations in SQS. | false | boolean |
+| **accessKey** (security) | The access key ID of the AWS credentials, used together with the secretKey option. The endpoint requires it, unless amazonSQSClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also required when useSessionCredentials is true. |  | String |
+| **profileCredentialsName** (security) | The name of the profile in the AWS shared credentials and config files, used when useProfileCredentialsProvider is true. If not set, the AWS SDK uses its default profile, which the AWS\_PROFILE environment variable can change. |  | String |
+| **secretKey** (security) | The secret access key of the AWS credentials, used together with the accessKey option. The endpoint requires it, unless amazonSQSClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also required when useSessionCredentials is true. |  | String |
+| **sessionToken** (security) | The session token of temporary AWS credentials, for example of an assumed IAM role. It is used only when useSessionCredentials is true, together with the accessKey and secretKey options. All three are then required: if one of the three is missing, creating the client fails. |  | String |
+| **trustAllCertificates** (security) | Whether the HTTP client of Amazon SQS trusts every TLS certificate without checking it. It applies to any endpoint, not only to an overridden one, so use it only for testing, for example against a local emulator. | false | boolean |
+| **useDefaultCredentialsProvider** (security) | Whether to load the credentials with the default credentials provider chain of the AWS SDK, which looks in system properties, environment variables, the shared credentials and config files, and the container or instance role. It takes precedence over the other credentials options. | false | boolean |
+| **useProfileCredentialsProvider** (security) | Whether to load the credentials from a profile of the AWS shared credentials and config files, the one of the profileCredentialsName option. It is not used when useDefaultCredentialsProvider is true, and it takes precedence over the session and static credentials. | false | boolean |
+| **useSessionCredentials** (security) | Whether to use temporary credentials made of the accessKey, secretKey and sessionToken options, for example those of an assumed IAM role. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is true. | false | boolean |
 
 ## Message Headers
 
@@ -647,21 +647,21 @@ The AWS Simple Queue Service (SQS) component supports the following message head
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelAwsSqsAttributes** (consumer) Constant: [`ATTRIBUTES`](https://javadoc.io/doc/org.apache.camel/camel-aws2-sqs/latest/org/apache/camel/component/aws2/sqs/Sqs2Constants.html#ATTRIBUTES) | A map of the attributes requested in ReceiveMessage to their respective values. |  | Map |
-| **CamelAwsSqsMessageAttributes** (consumer) Constant: [`MESSAGE_ATTRIBUTES`](https://javadoc.io/doc/org.apache.camel/camel-aws2-sqs/latest/org/apache/camel/component/aws2/sqs/Sqs2Constants.html#MESSAGE_ATTRIBUTES) | The Amazon SQS message attributes. |  | Map |
-| **CamelAwsSqsMD5OfBody** (common) Constant: [`MD5_OF_BODY`](https://javadoc.io/doc/org.apache.camel/camel-aws2-sqs/latest/org/apache/camel/component/aws2/sqs/Sqs2Constants.html#MD5_OF_BODY) | The MD5 checksum of the Amazon SQS message. |  | String |
-| **CamelAwsSqsMessageId** (common) Constant: [`MESSAGE_ID`](https://javadoc.io/doc/org.apache.camel/camel-aws2-sqs/latest/org/apache/camel/component/aws2/sqs/Sqs2Constants.html#MESSAGE_ID) | The Amazon SQS message ID. |  | String |
-| **CamelAwsSqsReceiptHandle** (common) Constant: [`RECEIPT_HANDLE`](https://javadoc.io/doc/org.apache.camel/camel-aws2-sqs/latest/org/apache/camel/component/aws2/sqs/Sqs2Constants.html#RECEIPT_HANDLE) | The Amazon SQS message receipt handle. |  | String |
-| **CamelAwsSqsDelaySeconds** (producer) Constant: [`DELAY_HEADER`](https://javadoc.io/doc/org.apache.camel/camel-aws2-sqs/latest/org/apache/camel/component/aws2/sqs/Sqs2Constants.html#DELAY_HEADER) | The delay seconds that the Amazon SQS message can be see by others. |  | Integer |
-| **CamelAwsSqsPrefix** (common) Constant: [`SQS_QUEUE_PREFIX`](https://javadoc.io/doc/org.apache.camel/camel-aws2-sqs/latest/org/apache/camel/component/aws2/sqs/Sqs2Constants.html#SQS_QUEUE_PREFIX) | A string to use for filtering the list results. |  | String |
-| **CamelAwsSqsOperation** (common) Constant: [`SQS_OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-aws2-sqs/latest/org/apache/camel/component/aws2/sqs/Sqs2Constants.html#SQS_OPERATION) | The operation we want to perform. |  | String |
-| **CamelAwsSqsNextToken** (listQueues) Constant: [`NEXT_TOKEN`](https://javadoc.io/doc/org.apache.camel/camel-aws2-sqs/latest/org/apache/camel/component/aws2/sqs/Sqs2Constants.html#NEXT_TOKEN) | The token for the next set of results. |  | String |
-| **CamelAwsSqsMaxResults** (listQueues) Constant: [`MAX_RESULTS`](https://javadoc.io/doc/org.apache.camel/camel-aws2-sqs/latest/org/apache/camel/component/aws2/sqs/Sqs2Constants.html#MAX_RESULTS) | The maximum number of results to return. |  | Integer |
-| **CamelAwsSqsIsTruncated** (listQueues) Constant: [`IS_TRUNCATED`](https://javadoc.io/doc/org.apache.camel/camel-aws2-sqs/latest/org/apache/camel/component/aws2/sqs/Sqs2Constants.html#IS_TRUNCATED) | Whether the response has more results (is truncated). |  | Boolean |
-| **CamelAwsSqsSequenceNumber** (producer) Constant: [`SEQUENCE_NUMBER`](https://javadoc.io/doc/org.apache.camel/camel-aws2-sqs/latest/org/apache/camel/component/aws2/sqs/Sqs2Constants.html#SEQUENCE_NUMBER) | The sequence number for FIFO queues. |  | String |
-| **CamelAwsSqsFailedMessageCount** (sendBatchMessage) Constant: [`FAILED_MESSAGE_COUNT`](https://javadoc.io/doc/org.apache.camel/camel-aws2-sqs/latest/org/apache/camel/component/aws2/sqs/Sqs2Constants.html#FAILED_MESSAGE_COUNT) | The number of failed messages in a batch send operation. |  | Integer |
-| **CamelAwsSqsSuccessfulMessageCount** (sendBatchMessage) Constant: [`SUCCESSFUL_MESSAGE_COUNT`](https://javadoc.io/doc/org.apache.camel/camel-aws2-sqs/latest/org/apache/camel/component/aws2/sqs/Sqs2Constants.html#SUCCESSFUL_MESSAGE_COUNT) | The number of successful messages in a batch send operation. |  | Integer |
-| **CamelAwsSqsQueueName** (consumer) Constant: [`QUEUE_NAME`](https://javadoc.io/doc/org.apache.camel/camel-aws2-sqs/latest/org/apache/camel/component/aws2/sqs/Sqs2Constants.html#QUEUE_NAME) | The name of the queue the message was received from. |  | String |
+| **CamelAwsSqsAttributes** (consumer) Constant: [`ATTRIBUTES`](https://javadoc.io/doc/org.apache.camel/camel-aws2-sqs/latest/org/apache/camel/component/aws2/sqs/Sqs2Constants.html#ATTRIBUTES) | The message system attributes of the received message that the attributeNames option asks for, as a map from the attribute name to its value. Each one is also set as a header of its own name, such as SentTimestamp. |  | Map |
+| **CamelAwsSqsMessageAttributes** (consumer) Constant: [`MESSAGE_ATTRIBUTES`](https://javadoc.io/doc/org.apache.camel/camel-aws2-sqs/latest/org/apache/camel/component/aws2/sqs/Sqs2Constants.html#MESSAGE_ATTRIBUTES) | The message attributes of the received message that the messageAttributeNames option asks for, as a map from the attribute name to the MessageAttributeValue of the AWS SDK. Each one is also set as a header of its own name, unless the headerFilterStrategy filters it. |  | Map |
+| **CamelAwsSqsMD5OfBody** (common) Constant: [`MD5_OF_BODY`](https://javadoc.io/doc/org.apache.camel/camel-aws2-sqs/latest/org/apache/camel/component/aws2/sqs/Sqs2Constants.html#MD5_OF_BODY) | The MD5 digest of the body, as a hex string: of the received message, or the one that Amazon SQS computed for the message that the producer sent. |  | String |
+| **CamelAwsSqsMessageId** (common) Constant: [`MESSAGE_ID`](https://javadoc.io/doc/org.apache.camel/camel-aws2-sqs/latest/org/apache/camel/component/aws2/sqs/Sqs2Constants.html#MESSAGE_ID) | The ID that Amazon SQS gave the message: the received message, or the message that the producer sent. |  | String |
+| **CamelAwsSqsReceiptHandle** (common) Constant: [`RECEIPT_HANDLE`](https://javadoc.io/doc/org.apache.camel/camel-aws2-sqs/latest/org/apache/camel/component/aws2/sqs/Sqs2Constants.html#RECEIPT_HANDLE) | The receipt handle of the received message, which identifies this receive of it to delete the message or change its visibility. The deleteMessage operation of the producer deletes the message of this receipt handle. |  | String |
+| **CamelAwsSqsDelaySeconds** (producer) Constant: [`DELAY_HEADER`](https://javadoc.io/doc/org.apache.camel/camel-aws2-sqs/latest/org/apache/camel/component/aws2/sqs/Sqs2Constants.html#DELAY_HEADER) | The delay in seconds, 0 to 900, before the sent message becomes visible to consumers. It replaces the delaySeconds option, and is not used for a FIFO queue or when delayQueue is true. |  | Integer |
+| **CamelAwsSqsPrefix** (common) Constant: [`SQS_QUEUE_PREFIX`](https://javadoc.io/doc/org.apache.camel/camel-aws2-sqs/latest/org/apache/camel/component/aws2/sqs/Sqs2Constants.html#SQS_QUEUE_PREFIX) | The prefix of the names of the queues that the listQueues operation returns. |  | String |
+| **CamelAwsSqsOperation** (common) Constant: [`SQS_OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-aws2-sqs/latest/org/apache/camel/component/aws2/sqs/Sqs2Constants.html#SQS_OPERATION) | The operation of the producer, which replaces the operation option. |  | String |
+| **CamelAwsSqsNextToken** (listQueues) Constant: [`NEXT_TOKEN`](https://javadoc.io/doc/org.apache.camel/camel-aws2-sqs/latest/org/apache/camel/component/aws2/sqs/Sqs2Constants.html#NEXT_TOKEN) | The pagination token of the listQueues operation: the token of the page to return, and after the operation the token of the next page, or null if there is none. |  | String |
+| **CamelAwsSqsMaxResults** (listQueues) Constant: [`MAX_RESULTS`](https://javadoc.io/doc/org.apache.camel/camel-aws2-sqs/latest/org/apache/camel/component/aws2/sqs/Sqs2Constants.html#MAX_RESULTS) | The maximum number of queue URLs, 1 to 1,000, that the listQueues operation returns. Amazon SQS returns a token for the next page only when it is set. |  | Integer |
+| **CamelAwsSqsIsTruncated** (listQueues) Constant: [`IS_TRUNCATED`](https://javadoc.io/doc/org.apache.camel/camel-aws2-sqs/latest/org/apache/camel/component/aws2/sqs/Sqs2Constants.html#IS_TRUNCATED) | Whether the listQueues operation has more queues to return, that is whether Amazon SQS returned a token for the next page. |  | Boolean |
+| **CamelAwsSqsSequenceNumber** (producer) Constant: [`SEQUENCE_NUMBER`](https://javadoc.io/doc/org.apache.camel/camel-aws2-sqs/latest/org/apache/camel/component/aws2/sqs/Sqs2Constants.html#SEQUENCE_NUMBER) | The sequence number that Amazon SQS gave the message that the producer sent to a FIFO queue; null for a standard queue. |  | String |
+| **CamelAwsSqsFailedMessageCount** (sendBatchMessage) Constant: [`FAILED_MESSAGE_COUNT`](https://javadoc.io/doc/org.apache.camel/camel-aws2-sqs/latest/org/apache/camel/component/aws2/sqs/Sqs2Constants.html#FAILED_MESSAGE_COUNT) | The number of messages of the sendBatchMessage operation that Amazon SQS did not accept, over all its requests. |  | Integer |
+| **CamelAwsSqsSuccessfulMessageCount** (sendBatchMessage) Constant: [`SUCCESSFUL_MESSAGE_COUNT`](https://javadoc.io/doc/org.apache.camel/camel-aws2-sqs/latest/org/apache/camel/component/aws2/sqs/Sqs2Constants.html#SUCCESSFUL_MESSAGE_COUNT) | The number of messages of the sendBatchMessage operation that Amazon SQS accepted, over all its requests. |  | Integer |
+| **CamelAwsSqsQueueName** (consumer) Constant: [`QUEUE_NAME`](https://javadoc.io/doc/org.apache.camel/camel-aws2-sqs/latest/org/apache/camel/component/aws2/sqs/Sqs2Constants.html#QUEUE_NAME) | The name of the queue the message was received from: the last part of the path of the queueUrl option when it is set, otherwise the queue name of the endpoint. |  | String |
 
 ## Message Body
 
@@ -854,7 +854,7 @@ as stated in the official documentation. If you want to specify a delay on singl
 
 ### Server Side Encryption
 
-There is a set of Server Side Encryption attributes for a queue. The related option are: `serverSideEncryptionEnabled`, `keyMasterKeyId` and `kmsDataKeyReusePeriod`. The SSE is disabled by default. You need to explicitly set the option to true and set the related parameters as queue attributes.
+There is a set of Server Side Encryption attributes for a queue. The related option are: `serverSideEncryptionEnabled`, `kmsMasterKeyId` and `kmsDataKeyReusePeriodSeconds`. The SSE is disabled by default. You need to explicitly set the option to true and set the related parameters as queue attributes.
 
 ### JMS-style Selectors
 
@@ -868,7 +868,7 @@ SQS does not allow selectors, but you can effectively achieve this by using the 
     
 
 ```java
-from("aws2-sqs://MyQueue?amazonSQSClient=#client&defaultVisibilityTimeout=5000&deleteIfFiltered=false&deleteAfterRead=false")
+from("aws2-sqs://MyQueue?amazonSQSClient=#client&defaultVisibilityTimeout=5&deleteIfFiltered=true&deleteAfterRead=false")
 .filter(simple("${header.login} == true"))
   .setProperty("CamelAwsSqsDeleteFiltered", constant(true))
   .to("mock:filter");
@@ -876,7 +876,7 @@ from("aws2-sqs://MyQueue?amazonSQSClient=#client&defaultVisibilityTimeout=5000&d
 
 ```xml
 <route>
-  <from uri="aws2-sqs://MyQueue?amazonSQSClient=#client&amp;defaultVisibilityTimeout=5000&amp;deleteIfFiltered=false&amp;deleteAfterRead=false"/>
+  <from uri="aws2-sqs://MyQueue?amazonSQSClient=#client&amp;defaultVisibilityTimeout=5&amp;deleteIfFiltered=true&amp;deleteAfterRead=false"/>
   <filter>
     <simple>${header.login} == true</simple>
     <setProperty name="CamelAwsSqsDeleteFiltered">
@@ -893,8 +893,8 @@ from("aws2-sqs://MyQueue?amazonSQSClient=#client&defaultVisibilityTimeout=5000&d
       uri: aws2-sqs://MyQueue
       parameters:
         amazonSQSClient: "#client"
-        defaultVisibilityTimeout: 5000
-        deleteIfFiltered: false
+        defaultVisibilityTimeout: 5
+        deleteIfFiltered: true
         deleteAfterRead: false
       steps:
         - filter:
@@ -910,7 +910,7 @@ from("aws2-sqs://MyQueue?amazonSQSClient=#client&defaultVisibilityTimeout=5000&d
 > **Tip**
 > In Java code, you can use the constant `Sqs2Constants.SQS_DELETE_FILTERED` for the property name.
 
-In the above code, if an exchange doesn’t have an appropriate header, it will not make it through the filter AND also not be deleted from the SQS queue. After 5000 milliseconds, the message will become visible to other consumers.
+In the above code, if an exchange doesn’t have an appropriate header, it will not make it through the filter AND also not be deleted from the SQS queue. After 5 seconds, the visibility timeout of the queue, the message will become visible to other consumers.
 
 Note we must set the property `CamelAwsSqsDeleteFiltered` to `true` to instruct Camel to send the DeleteMessage, if being filtered.
 
@@ -923,6 +923,10 @@ Note we must set the property `CamelAwsSqsDeleteFiltered` to `true` to instruct 
 -   deleteMessage
     
 -   listQueues
+    
+-   purgeQueue
+    
+-   deleteQueue
     
 
 ### Send Message
@@ -1143,7 +1147,7 @@ In case you’re using a SendBatchMessage Operation, you can set two different k
 
 The first one will use a ExchangeIdMessageDeduplicationIdStrategy, that will use the Exchange ID as parameter The other one will use a NullMessageDeduplicationIdStrategy, that will use the body as a deduplication element.
 
-In case of send batch message operation, you’ll need to use the `useContentBasedDeduplication` and on the Queue you’re pointing you’ll need to enable the `content based deduplication` option.
+With `useExchangeId`, each message of a send batch message operation gets the Exchange ID followed by `-` and its position in the batch, so that the messages of one batch are not duplicates of each other. With `useContentBasedDeduplication`, the queue must have the `content based deduplication` option enabled.
 
 ## Dependencies
 

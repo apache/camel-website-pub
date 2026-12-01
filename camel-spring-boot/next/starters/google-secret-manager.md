@@ -1,6 +1,6 @@
 # Google Secret Manager
 
-Manage Google Secret Manager Secrets
+Create, access, list and delete secrets in Google Cloud Secret Manager.
 
 ## What’s inside
 

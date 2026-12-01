@@ -159,7 +159,7 @@ The message body at each side of the Alibaba Short Message Service (SMS) compone
   
 | Side | Body | Description |
 | --- | --- | --- |
-| **Producer input** | `any` | Not used: sendSms takes the phone numbers, sign name, template code and template parameters from options or headers, such as CamelAlibabaSmsTemplateParam. |
+| **Producer input** | `any` | Not used: sendSms takes the phone numbers, sign name, template code, template parameters and external transaction ID from options, from headers such as CamelAlibabaSmsTemplateParam, or from exchange properties of the same names. |
 | **Producer output** | `map` | A Map of the response: the statusCode, and the code, message, bizId and requestId the service returns. The producer fails the exchange with a com.aliyun.tea.TeaException for a Code other than OK, or none. |
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).

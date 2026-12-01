@@ -1,6 +1,6 @@
 # HashiCorp Vault
 
-Manage secrets in HashiCorp Vault Service
+Create, read, delete and list secrets in a KV version 2 secrets engine of HashiCorp Vault.
 
 ## What’s inside
 

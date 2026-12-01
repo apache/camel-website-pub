@@ -1,6 +1,6 @@
 # Tika
 
-Parse documents and extract metadata and text using Apache Tika.
+Detect the media type of documents, or parse them to extract their content and metadata, using Apache Tika.
 
 ## What’s inside
 

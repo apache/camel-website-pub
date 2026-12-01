@@ -1,6 +1,6 @@
 # PostgreSQL Event
 
-Send and receive PostgreSQL events via LISTEN and NOTIFY commands.
+Send and receive notifications on a PostgreSQL channel with the LISTEN and NOTIFY commands.
 
 ## What’s inside
 

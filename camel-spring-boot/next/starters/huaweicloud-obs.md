@@ -1,6 +1,6 @@
 # Huawei Object Storage Service (OBS)
 
-To provide stable, secure, efficient, and easy-to-use cloud storage service on Huawei Cloud
+Upload, download and list objects and manage buckets of Huawei Cloud Object Storage Service (OBS).
 
 ## What’s inside
 

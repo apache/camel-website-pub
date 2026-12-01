@@ -1,6 +1,6 @@
 # IBM Secrets Manager
 
-Manage secrets in IBM Secrets Manager Service
+Create, get, update, list and delete secrets in IBM Cloud Secrets Manager.
 
 ## What’s inside
 

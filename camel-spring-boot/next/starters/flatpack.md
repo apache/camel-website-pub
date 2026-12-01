@@ -1,6 +1,6 @@
 # Flatpack
 
-Parse fixed width and delimited files using the FlatPack library.
+Parse fixed-length and delimited files with the FlatPack library, and send the rows to the consumers of the same endpoint.
 
 ## What’s inside
 

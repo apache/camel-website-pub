@@ -1,6 +1,6 @@
 # PLC4X
 
-Read and write to PLC devices
+Read tags from and write tags to Programmable Logic Controllers (PLC) with Apache PLC4X.
 
 ## What’s inside
 

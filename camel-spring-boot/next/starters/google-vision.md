@@ -1,6 +1,6 @@
 # Google Cloud Vision
 
-Detect labels, text, faces, logos and more on images through Google Cloud Vision API
+Detect labels, text, faces, logos, objects and more in images with the Google Cloud Vision API.
 
 ## What’s inside
 

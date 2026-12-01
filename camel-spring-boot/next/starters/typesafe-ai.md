@@ -1,6 +1,6 @@
 # TypeSafe AI
 
-Evaluate text and structured state with the TypeSafe AI decision API.
+Ask the TypeSafe AI decision API yes/no, choice and score questions about text or JSON data.
 
 ## What’s inside
 

@@ -1,6 +1,6 @@
 # Schematron
 
-Validate XML payload using the Schematron Library.
+Validate XML payloads against ISO Schematron rules and report the result in SVRL.
 
 ## What’s inside
 

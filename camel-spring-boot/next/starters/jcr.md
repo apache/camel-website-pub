@@ -1,6 +1,6 @@
 # JCR
 
-Read and write nodes to/from a JCR compliant content repository.
+Store and read nodes in a JCR (Java Content Repository) and receive its observation events.
 
 ## What’s inside
 

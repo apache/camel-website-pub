@@ -41,6 +41,8 @@ For Quarkus, set `target.applicationBom` to the full Camel platform BOM and `tar
 
 Run `camel-kit target --migration` to inspect the profile. For a new Maven application, `camel-kit target --migration --pom-template` prints the POM with the selected imports and plugin version. The workflow runs `help:effective-pom` on the leaf module and passes the output to `camel-kit target --migration --check-effective-pom <xml>`. It then checks the [required catalog](mcp.html#binding). A change to any profile field requires fresh evidence for the new selection.
 
+When migrating from Red Hat product sources (Fuse, Red Hat Build of Apache Camel), you are responsible for verifying version compatibility of non-Camel ecosystem dependencies such as ActiveMQ Classic, Artemis/AMQ, Apicurio and 3scale against the selected target Camel version. Direct migrations record these dependencies as assumptions in the generated `MIGRATION.md` note; planned migrations create a `MIG-#` row in `migration-analysis.md` with the detected dependency, its evidence and a validation requirement. Consult Red Hat product compatibility matrices at [https://access.redhat.com/](https://access.redhat.com/) when selecting compatible versions.
+
 ## Run the migration
 
 /camel-migrate

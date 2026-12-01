@@ -1,6 +1,6 @@
 # DataSet Test
 
-Extends the mock component by pulling messages from another endpoint on startup to set the expected message bodies.
+Check that the messages received match the expected bodies, which are polled from another endpoint on startup.
 
 ## What’s inside
 

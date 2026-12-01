@@ -1,6 +1,6 @@
 # ChatScript
 
-Chat with a ChatScript Server.
+Send a message to a bot on a ChatScript server and receive the reply of the bot.
 
 ## What’s inside
 

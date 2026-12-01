@@ -20,15 +20,15 @@ Number of Core Components: 29 in 26 JAR artifacts (0 deprecated)
 | [Data Format](dataformat-component.md) | camel-dataformat | Stable | 2.12 | Marshal or unmarshal the message body with a Camel data format, such as JAXB, CSV or JSON. |
 | [Dataset](dataset-component.md) | camel-dataset | Stable | 1.3 | Send the messages of a DataSet for load and soak testing, and check that the messages received match the DataSet. |
 | [DataSet Test](dataset-test-component.md) | camel-dataset | Stable | 1.3 | Check that the messages received match the expected bodies, which are polled from another endpoint on startup. |
-| [Direct](direct-component.md) | camel-direct | Stable | 1.0 | Call another endpoint from the same Camel Context synchronously. |
+| [Direct](direct-component.md) | camel-direct | Stable | 1.0 | Call another route in the same CamelContext synchronously. |
 | [Dynamic Router](dynamic-router-component.md) | camel-dynamic-router | Stable | 3.15 | Route exchanges to the subscribers of a channel whose predicates match, where the subscriptions can change at runtime. |
 | [Event](event-component.md) | camel-event | Stable | 4.19 | Receive the internal events of the CamelContext, such as a route that started or an exchange that failed. |
 | [Exec](exec-component.md) | camel-exec | Stable | 2.3 | Execute commands on the underlying operating system. |
 | [File](file-component.md) | camel-file | Stable | 1.0 | Read and write files. |
-| [Kamelet](kamelet-component.md) | camel-kamelet | Stable | 3.8 | To call Kamelets |
+| [Kamelet](kamelet-component.md) | camel-kamelet | Stable | 3.8 | Send messages to or consume messages from Kamelets, the route templates from which Camel creates a route for each use. |
 | [Language](language-component.md) | camel-language | Stable | 2.5 | Execute scripts in any of the languages supported by Camel. |
 | [Log Data](log-component.md) | camel-log | Stable | 1.1 | Log the exchanges that pass through a route, or their throughput, with an SLF4J logger. |
-| [Mock](mock-component.md) | camel-mock | Stable | 1.0 | Test routes and mediation rules using mocks. |
+| [Mock](mock-component.md) | camel-mock | Stable | 1.0 | Test routes by recording the messages sent to the endpoint and checking them against expectations. |
 | [Once](once-component.md) | camel-once | Stable | 4.17 | Send a single message to the route once, after the route starts, which is useful for development and testing. |
 | [Ref](ref-component.md) | camel-ref | Stable | 1.2 | Send messages to, or receive messages from, an endpoint that is looked up by name in the Camel registry. |
 | [REST](rest-component.md) | camel-rest | Stable | 2.14 | Expose REST services or call external REST services. |
@@ -86,7 +86,7 @@ Number of Non-Core Components: 398 in 324 JAR artifacts (11 deprecated)
 | [AWS Comprehend](aws2-comprehend-component.md) | camel-aws2-comprehend | Stable | 4.18 | Analyze text with Amazon Comprehend: detect its dominant language, entities, key phrases, sentiment, syntax, personal data (PII) and toxic content, or classify it with a document classifier endpoint. |
 | [AWS Config Service](aws-config-component.md) | camel-aws-config | Stable | 4.3 | Create, update and delete AWS Config rules and conformance packs, and describe the compliance of the rules. |
 | [AWS DynamoDB](aws2-ddb-component.md) | camel-aws2-ddb | Stable | 3.1 | Store and retrieve data from AWS DynamoDB. |
-| [AWS DynamoDB Streams](aws2-ddbstream-component.md) | camel-aws2-ddb | Stable | 3.1 | Receive messages from AWS DynamoDB Stream. |
+| [AWS DynamoDB Streams](aws2-ddbstream-component.md) | camel-aws2-ddb | Stable | 3.1 | Receive the change records of a table from AWS DynamoDB Streams. |
 | [AWS Elastic Compute Cloud (EC2)](aws2-ec2-component.md) | camel-aws2-ec2 | Stable | 3.1 | Launch, start, stop, reboot, terminate, describe, monitor and tag instances in AWS Elastic Compute Cloud (EC2). |
 | [AWS Elastic Container Service (ECS)](aws2-ecs-component.md) | camel-aws2-ecs | Stable | 3.1 | Create, describe, list and delete clusters of AWS Elastic Container Service (ECS). |
 | [AWS Elastic Kubernetes Service (EKS)](aws2-eks-component.md) | camel-aws2-eks | Stable | 3.1 | Create, describe, list and delete clusters of Amazon Elastic Kubernetes Service (EKS). |
@@ -109,7 +109,7 @@ Number of Non-Core Components: 398 in 324 JAR artifacts (11 deprecated)
 | [AWS Security Token Service (STS)](aws2-sts-component.md) | camel-aws2-sts | Stable | 3.5 | Get temporary AWS credentials from AWS Security Token Service (STS) by assuming an IAM role or with a session or federation token. |
 | [AWS Simple Email Service (SES)](aws2-ses-component.md) | camel-aws2-ses | Stable | 3.1 | Send emails through Amazon Simple Email Service (SES). |
 | [AWS Simple Notification System (SNS)](aws2-sns-component.md) | camel-aws2-sns | Stable | 3.1 | Publish messages to a topic of Amazon Simple Notification Service (SNS). |
-| [AWS Simple Queue Service (SQS)](aws2-sqs-component.md) | camel-aws2-sqs | Stable | 3.1 | Send and receive messages to/from AWS SQS. |
+| [AWS Simple Queue Service (SQS)](aws2-sqs-component.md) | camel-aws2-sqs | Stable | 3.1 | Send messages to and receive messages from a queue of Amazon Simple Queue Service (SQS). |
 | [AWS StepFunctions](aws2-step-functions-component.md) | camel-aws2-step-functions | Stable | 4.0 | Manage the state machines and activities of AWS Step Functions, and start, stop and inspect their executions. |
 | [AWS Textract](aws2-textract-component.md) | camel-aws2-textract | Stable | 4.15 | Detect the text of documents and analyze their forms, tables, invoices and receipts with Amazon Textract. |
 | [AWS Timestream](aws2-timestream-component.md) | camel-aws2-timestream | Stable | 4.1 | Write records to and query the time-series data of Amazon Timestream for LiveAnalytics, and manage its databases, tables, batch load tasks and scheduled queries. |
@@ -337,7 +337,7 @@ Number of Non-Core Components: 398 in 324 JAR artifacts (11 deprecated)
 | [OPC UA Browser](milo-browse-component.md) | camel-milo | Stable | 3.15 | Browse the nodes of an OPC UA server and the references between them. |
 | [OPC UA Client](milo-client-component.md) | camel-milo | Stable | 2.19 | Read, write and monitor the values of nodes, and call methods, on an OPC UA server. |
 | [OPC UA Server](milo-server-component.md) | camel-milo | Stable | 2.19 | Expose values as variable nodes of an embedded OPC UA server, which OPC UA clients can read and write. |
-| [OpenAI](openai-component.md) | camel-openai | Stable | 4.17 | LLM endpoint for chat completion, Responses API, embeddings, audio transcription, audio translation, and text-to-speech using OpenAI-compatible APIs. The openai scheme is a supported alias. |
+| [OpenAI](openai-component.md) | camel-openai | Stable | 4.17 | Send chat, Responses API, embeddings, audio, image, moderation and batch requests to OpenAI or an OpenAI-compatible server with the OpenAI Java SDK, and receive OpenAI webhook events. |
 | [OpenFeature](openfeature-component.md) | camel-openfeature | Preview | 4.23 | Evaluate feature flags through the OpenFeature API, with flagd or any other OpenFeature provider. |
 | [OpenFGA](openfga-component.md) | camel-openfga | Preview | 4.23 | Check authorization against an OpenFGA store, list and read its relationships, and write or delete relationship tuples. |
 | [OpenSearch](opensearch-component.md) | camel-opensearch | Stable | 4.0 | Send requests to OpenSearch via Java Client API. |
@@ -404,7 +404,7 @@ Number of Non-Core Components: 398 in 324 JAR artifacts (11 deprecated)
 | [Spring Event](spring-event-component.md) | camel-spring | Stable | 1.4 | Publish and receive the Spring ApplicationEvents of the Spring ApplicationContext. |
 | [Spring JDBC](spring-jdbc-component.md) | camel-spring-jdbc | Stable | 3.10 | Access databases through SQL and JDBC with Spring Transaction support. |
 | [Spring LDAP](spring-ldap-component.md) | camel-spring-ldap | Stable | 2.11 | Perform searches in LDAP servers using filters as the message payload. |
-| [Spring RabbitMQ](spring-rabbitmq-component.md) | camel-spring-rabbitmq | Stable | 3.8 | Send and receive messages from RabbitMQ using the Spring RabbitMQ client. |
+| [Spring RabbitMQ](spring-rabbitmq-component.md) | camel-spring-rabbitmq | Stable | 3.8 | Send and receive messages from RabbitMQ using Spring AMQP. |
 | [Spring Redis](spring-redis-component.md) | camel-spring-redis | Stable | 2.11 | Send commands to Redis and receive the messages of Redis Pub/Sub channels, using Spring Data Redis. |
 | [Spring WebService](spring-ws-component.md) | camel-spring-ws | Stable | 2.6 | Expose SOAP services, or send requests to SOAP services, using Spring Web Services. |
 | [SQL](sql-component.md) | camel-sql | Stable | 1.4 | Perform SQL queries using Spring JDBC. |

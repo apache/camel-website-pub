@@ -1,6 +1,6 @@
 # Huawei Cloud Face Recognition Service (FRS)
 
-Face Recognition Service (FRS) is an intelligent service that uses computers to process, analyze, and understand facial images based on human facial features.
+Detect faces in images, compare the faces in two images and check the liveness of a person in a video with Huawei Cloud Face Recognition Service (FRS).
 
 ## What’s inside
 

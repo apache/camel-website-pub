@@ -234,9 +234,9 @@ Configure the consumer to not delete files after reading and include specific fi
 
 This consumer will read PDF files but won’t delete them after processing.
 
-## Consumer with done file pattern
+## Consumer with done file
 
-Use a done file pattern to ensure files are completely uploaded before processing:
+Use a done file to consume the objects of the bucket only once they are all uploaded:
 
 -   Java
     
@@ -246,13 +246,13 @@ Use a done file pattern to ensure files are completely uploaded before processin
     
 
 ```java
-  from("aws2-s3://mycamelbucket?amazonS3Client=#amazonS3Client&doneFileName=*.done")
+  from("aws2-s3://mycamelbucket?amazonS3Client=#amazonS3Client&doneFileName=ready.done")
   .to("mock:result");
 ```
 
 ```xml
 <route>
-    <from uri="aws2-s3://mycamelbucket?amazonS3Client=#amazonS3Client&amp;doneFileName=*.done"/>
+    <from uri="aws2-s3://mycamelbucket?amazonS3Client=#amazonS3Client&amp;doneFileName=ready.done"/>
     <to uri="mock:result"/>
 </route>
 ```
@@ -263,10 +263,10 @@ Use a done file pattern to ensure files are completely uploaded before processin
       uri: aws2-s3://mycamelbucket
       parameters:
         amazonS3Client: "#amazonS3Client"
-        doneFileName: "*.done"
+        doneFileName: "ready.done"
       steps:
         - to:
             uri: mock:result
 ```
 
-This consumer will only process files when a corresponding .done file exists in the bucket.
+This consumer polls the bucket only when an object with the key `ready.done` exists in it. The done file name is one fixed key, not a pattern, and it is checked once for each poll, not for each object. The done file is listed and consumed like the other objects (and deleted with `deleteAfterRead`), unless the `prefix` option leaves it out.

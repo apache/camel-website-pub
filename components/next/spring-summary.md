@@ -22,7 +22,7 @@ Perform searches in LDAP servers using filters as the message payload.
 
 [Spring RabbitMQ](spring-rabbitmq-component.md)
 
-Send and receive messages from RabbitMQ using the Spring RabbitMQ client.
+Send and receive messages from RabbitMQ using Spring AMQP.
 
 [Spring Redis](spring-redis-component.md)
 

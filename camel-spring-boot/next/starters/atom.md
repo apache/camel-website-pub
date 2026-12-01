@@ -1,6 +1,6 @@
 # Atom
 
-Poll Atom RSS feeds.
+Poll an Atom feed and receive its entries.
 
 ## What’s inside
 

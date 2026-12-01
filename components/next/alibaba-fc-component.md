@@ -162,7 +162,7 @@ The message body at each side of the Alibaba Function Compute (FC) component: _C
 | Side | Body | Description |
 | --- | --- | --- |
 | **Producer input** | `any` | 
-invokeFunction sends the body as the payload of the function: text in UTF-8, bytes as they are, a stream or a file as its bytes, so binary data is kept, and no body as an empty payload. A Map or a POJO fails, as it does not convert to bytes, so marshal it first. getFunction does not use the body.
+invokeFunction sends the body as the payload of the function: text in UTF-8, bytes as they are, a stream or a file as its bytes, so binary data is kept, and no body as an empty payload. A body that does not convert to bytes, such as a Map or a POJO, fails, so marshal it first. getFunction does not use the body.
 
 -   With `operation=invokeFunction`: `text`, `bytes`, `stream`, `file` or `null`
     
@@ -172,7 +172,7 @@ invokeFunction sends the body as the payload of the function: text in UTF-8, byt
 
 
  |
-| **Producer output** | `map` (`java.util.Map`) | A Map: for invokeFunction the statusCode, the headers and the body of the response, which holds the payload the function returns as bytes, with the status code in the CamelAlibabaFcStatusCode header too; for getFunction the fields of the function, such as functionName, runtime and handler. |
+| **Producer output** | `map` (`java.util.Map`) | A Map: for invokeFunction the statusCode, the headers and the body of the response, which holds the payload the function returns as bytes; for getFunction the fields of the function, such as functionName, runtime and handler. The status code of both operations is in the CamelAlibabaFcStatusCode header, and not in the Map of getFunction. |
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
 
@@ -189,7 +189,7 @@ The component supports the following operations:
 
 ### Payload of invokeFunction
 
-The message body is the payload of the function. A `String` is sent in UTF-8, and a `byte[]`, an `InputStream` or a file is sent as its bytes, so binary data is kept. Without a body the function is invoked with an empty payload. A `Map` or a POJO does not convert to bytes and fails with an `InvalidPayloadException`, so marshal it first, for example to JSON with `marshal().json()`.
+The message body is the payload of the function. A `String` is sent in UTF-8, and a `byte[]`, an `InputStream` or a file is sent as its bytes, so binary data is kept. Without a body the function is invoked with an empty payload. A body that does not convert to bytes, such as a `Map` or a POJO, fails with an `InvalidPayloadException`, so marshal it first, for example to JSON with `marshal().json()`.
 
 ### Function error
 

@@ -100,7 +100,7 @@ Create, find and delete nodes in a Neo4j graph database, run Cypher queries, and
 
 [OpenAI](openai-component.md)
 
-LLM endpoint for chat completion, Responses API, embeddings, audio transcription, audio translation, and text-to-speech using OpenAI-compatible APIs. The openai scheme is a supported alias.
+Send chat, Responses API, embeddings, audio, image, moderation and batch requests to OpenAI or an OpenAI-compatible server with the OpenAI Java SDK, and receive OpenAI webhook events.
 
 [PGVector](pgvector-component.md)
 

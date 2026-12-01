@@ -1,6 +1,6 @@
 # PDF
 
-Create, modify or extract content from PDF documents.
+Create PDF documents from text, append text to PDF documents, merge PDF files or extract the text of PDF documents.
 
 ## What’s inside
 

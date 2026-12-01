@@ -1,6 +1,6 @@
 # Deep Java Library
 
-Infer Deep Learning models from message exchanges data using Deep Java Library (DJL).
+Run inference with a deep learning model on the message body using Deep Java Library (DJL).
 
 ## What’s inside
 

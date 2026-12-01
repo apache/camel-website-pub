@@ -168,7 +168,7 @@ Enum values:
 
  |  | String |
 | **CamelAlibabaKmsKeyId** (producer) Constant: [`KEY_ID`](https://javadoc.io/doc/org.apache.camel/camel-alibaba-kms/latest/org/apache/camel/component/alibaba/kms/constants/KMSHeaders.html#KEY_ID) | The ID, alias or ARN of the KMS key for encrypt and generateDataKey. This header replaces the keyId option. If this header is not set, an exchange property of the same name replaces the keyId option. |  | String |
-| **CamelAlibabaKmsPlaintext** (producer) Constant: [`PLAINTEXT`](https://javadoc.io/doc/org.apache.camel/camel-alibaba-kms/latest/org/apache/camel/component/alibaba/kms/constants/KMSHeaders.html#PLAINTEXT) | The plaintext for encrypt. The producer encodes it in UTF-8 and sends it to KMS in Base64. This header replaces the plaintext option. If this header is not set, an exchange property of the same name replaces the plaintext option. A Map or a POJO fails, as it does in the message body, since Camel reads it only as its toString(). |  | String |
+| **CamelAlibabaKmsPlaintext** (producer) Constant: [`PLAINTEXT`](https://javadoc.io/doc/org.apache.camel/camel-alibaba-kms/latest/org/apache/camel/component/alibaba/kms/constants/KMSHeaders.html#PLAINTEXT) | The plaintext for encrypt. The producer encodes it in UTF-8 and sends it to KMS in Base64. This header replaces the plaintext option. If this header is not set, an exchange property of the same name replaces the plaintext option. A Map or a POJO that Camel reads only as its toString() fails every operation, as the producer reads this header for each one. A UUID, a URI, a Date and a java.time Temporal or TemporalAmount do not fail. |  | String |
 | **CamelAlibabaKmsCiphertextBlob** (producer) Constant: [`CIPHERTEXT_BLOB`](https://javadoc.io/doc/org.apache.camel/camel-alibaba-kms/latest/org/apache/camel/component/alibaba/kms/constants/KMSHeaders.html#CIPHERTEXT_BLOB) | The ciphertext blob for decrypt, for example from the response to encrypt or generateDataKey. This header replaces the ciphertextBlob option. If this header is not set, an exchange property of the same name replaces the ciphertextBlob option. |  | String |
 | **CamelAlibabaKmsKeySpec** (producer) Constant: [`KEY_SPEC`](https://javadoc.io/doc/org.apache.camel/camel-alibaba-kms/latest/org/apache/camel/component/alibaba/kms/constants/KMSHeaders.html#KEY_SPEC) | 
 
@@ -196,20 +196,16 @@ The message body at each side of the Alibaba Key Management Service (KMS) compon
   
 | Side | Body | Description |
 | --- | --- | --- |
-| **Producer input** | `any` | 
-encrypt encrypts the body unless the plaintext option or header is set: text in UTF-8, bytes as they are, and a stream or a file as its bytes, so binary data is kept. A Map or a POJO fails, as it does not convert to bytes, so marshal it first. decrypt takes the ciphertext blob as text, unless the ciphertextBlob option or header is set. No body fails both; generateDataKey does not use the body.
-
+| **Producer input** | `any` | encrypt encrypts the body unless the plaintext option, header or exchange property is set: text in UTF-8, bytes as they are, and a stream or a file as its bytes, so binary data is kept. A body that does not convert to bytes, such as a Map or a POJO, fails, so marshal it first. decrypt reads the body as the text of the ciphertext blob, unless the ciphertextBlob option, header or exchange property is set. No body fails both; generateDataKey does not use the body.
 -   With `operation=encrypt`: `text`, `bytes`, `stream` or `file`
     
--   With `operation=decrypt`: `text`
+-   With `operation=decrypt`: `text`, `bytes`, `stream` or `file`
     
 
-
-
-
+Not known when `plaintext` or `ciphertextBlob` is set.
 
  |
-| **Producer output** | `map` (`java.util.Map`) | A Map with the statusCode and the fields of the response: the ciphertextBlob and keyId of encrypt, the plaintext of decrypt, which is Base64 when this component encrypted it, and the plaintext and ciphertextBlob of generateDataKey. The request id is in the CamelAlibabaKmsRequestId header too. |
+| **Producer output** | `map` (`java.util.Map`) | A Map with the statusCode and the fields of the response: the keyId, keyVersionId and requestId of each operation, the ciphertextBlob of encrypt, the plaintext of decrypt, which is Base64 when this component encrypted it, and the plaintext and ciphertextBlob of generateDataKey. The request id is in the CamelAlibabaKmsRequestId header too. |
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
 
@@ -228,7 +224,11 @@ The component supports the following operations:
 
 ### Plaintext of encrypt
 
-`encrypt` encrypts the `plaintext` option or the `CamelAlibabaKmsPlaintext` header when one is set, else the message body. A `String` is encrypted in UTF-8, and a `byte[]`, an `InputStream` or a file as its bytes, so binary data is kept. The component sends these bytes to KMS in Base64, so the `plaintext` that `decrypt` returns for them is Base64: decode it to get the original bytes back. A `Map` or a POJO fails instead of being encrypted as its `toString()`: in the body with an `InvalidPayloadException`, and in the header or in the exchange property of the same name with an `IllegalArgumentException`. Marshal such a value first, for example with `marshal().json()`. A value whose text is its `toString()`, such as a `UUID`, a `URI` or a `java.time` value, is encrypted as that text. A message without a body fails with an `IllegalArgumentException`.
+`encrypt` encrypts the `CamelAlibabaKmsPlaintext` header, the exchange property of the same name or the `plaintext` option when one is set, else the message body. The component sends the bytes of the plaintext to KMS in Base64. So the `plaintext` that `decrypt` returns for them is Base64: decode it to get these bytes back.
+
+In the body, a `String` is encrypted in UTF-8, and a `byte[]`, an `InputStream` or a file as its bytes, so binary data is kept. A body that does not convert to bytes, such as a `Map`, a POJO or a `UUID`, fails with an `InvalidPayloadException`. Marshal a `Map` or a POJO first, for example with `marshal().json()`, and convert a `UUID` to a `String`. A message without a body fails with an `IllegalArgumentException`.
+
+In the header or the exchange property, the producer reads the value as text, so binary data is not kept there. A `Map` or a POJO that Camel reads only as its `toString()` fails with an `IllegalArgumentException`. It fails `decrypt` and `generateDataKey` too, as the producer reads the header and the exchange property for every operation. A `UUID`, a `URI`, a `Date` and a `java.time` value that is a `Temporal` or a `TemporalAmount`, such as an `Instant`, do not fail: the producer encrypts their text. A `ZoneId` or a `MonthDay` is neither, so it fails.
 
 ### Producer example
 

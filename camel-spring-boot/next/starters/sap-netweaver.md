@@ -1,6 +1,6 @@
 # SAP NetWeaver
 
-Send requests to SAP NetWeaver Gateway using HTTP.
+Send HTTP GET requests to SAP NetWeaver Gateway OData services.
 
 ## What’s inside
 

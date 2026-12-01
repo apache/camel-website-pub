@@ -1,6 +1,6 @@
 # Workday
 
-Detect and parse documents using Workday.
+Read custom reports through Workday Report-as-a-Service (RaaS) and resources of the Workday REST API.
 
 ## What’s inside
 

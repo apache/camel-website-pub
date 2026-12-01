@@ -1,6 +1,6 @@
 # CM SMS Gateway
 
-Send SMS messages via CM SMS Gateway.
+Send SMS messages via the CM.com SMS Gateway.
 
 ## What’s inside
 

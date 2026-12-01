@@ -1,6 +1,6 @@
 # Dynamic Router
 
-The Dynamic Router component routes exchanges to recipients, and the recipients (and their rules) may change at runtime.
+Route exchanges to the subscribers of a channel whose predicates match, where the subscriptions can change at runtime.
 
 ## What’s inside
 
