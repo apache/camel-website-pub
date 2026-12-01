@@ -1,117 +1,122 @@
 <?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
-  <channel>
-    <title>Camel K on Apache Camel</title>
-    <link>https://camel.apache.org/categories/Camel-K/</link>
-    <description>Recent content in Camel K on Apache Camel</description>
-    <generator>Hugo -- gohugo.io</generator>
-    <language>en-us</language>
-    <lastBuildDate>Thu, 04 Jun 2026 00:00:00 +0000</lastBuildDate>
-    <atom:link href="https://camel.apache.org/categories/Camel-K/index.xml" rel="self" type="application/rss+xml" />
-    <item>
-      <title>Camel Monitor Operator</title>
-      <link>https://camel.apache.org/blog/2026/06/camel-monitor-operator/</link>
-      <pubDate>Thu, 04 Jun 2026 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2026/06/camel-monitor-operator/</guid>
-      <description>During the last years we&amp;rsquo;ve worked hard to bring cloud native operations capabilities for your Camel workloads on Kubernetes. Camel K was the first historic initiative and it gave us the possibility to experiment several features that we&amp;rsquo;ve decided to move off into a brand new project: Camel Monitor Operator (formerly known as Camel Dashboard operator).&#xA;Whilst Camel K will keep the focus and excel on the building and deploying part of a Camel application on the cloud, the goal of the new project is to focus on the monitoring part only.</description>
-    </item>
-    <item>
-      <title>Camel GitOps on Cloud</title>
-      <link>https://camel.apache.org/blog/2026/02/camel-k-gitops-apps/</link>
-      <pubDate>Tue, 24 Feb 2026 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2026/02/camel-k-gitops-apps/</guid>
-      <description>With Camel K version 2.9 we have enhanced the GitOps capability of the operator to run a builtin opinionated GitOps strategy. In this blog we are going to expand with a complete example and show how to enabled with a sample Camel application we build on an environment and we promote to another environment controlled with a gateway.&#xA;The process will be the following: a development team (the &amp;ldquo;citizen integrator&amp;rdquo;?) is in charge to develop and test a given Camel application on a development environment.</description>
-    </item>
-    <item>
-      <title>Camel K runtimes with Knative</title>
-      <link>https://camel.apache.org/blog/2024/04/sourceless-ck-springboot/</link>
-      <pubDate>Tue, 02 Apr 2024 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2024/04/sourceless-ck-springboot/</guid>
-      <description>In the last 2.2.0 version release, Camel K added an interesting feature that gave the users the possibility to build their Camel application externally and run via the operator with certain limitations. In this blog we&amp;rsquo;re trying to analyze those limitations and provide some example that will show you how to possibly leverage this feature.&#xA;What is a &amp;ldquo;sourceless&amp;rdquo; Integration? With a great effort of creativity (sarcasm), we have named this feature as &amp;ldquo;sourceless&amp;rdquo; Integration.</description>
-    </item>
-    <item>
-      <title>Camel 4 on Camel K</title>
-      <link>https://camel.apache.org/blog/2023/09/camel-4-on-camel-k/</link>
-      <pubDate>Tue, 19 Sep 2023 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2023/09/camel-4-on-camel-k/</guid>
-      <description>This blog announce the availability of Camel K Runtime version 3.2.0 which will gives you the possibility to run Camel 4 workloads on Kubernetes with Camel K.&#xA;Release details Apache Camel K Runtime 3.2.0 Apache Camel Quarkus 3.2.0 Apache Camel 4.0.0 How to run Camel 4 with Camel K If you are on Camel K 2.0, this is quite straightforward. If you recall, one of the major feature of version 2 is the ability to run any Camel K runtime.</description>
-    </item>
-    <item>
-      <title>Camel K Observability: Micrometer Metrics</title>
-      <link>https://camel.apache.org/blog/2023/08/camel-k-micrometer/</link>
-      <pubDate>Thu, 03 Aug 2023 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2023/08/camel-k-micrometer/</guid>
-      <description>We already explained how to take monitor your Integrations in the previous blog post about monitoring operations on Camel K. The good news is there are only a few changes with the move to Micrometer Metrics.&#xA;From Microprofile to Micrometer Camel K 2.0 was the occasion to move from one technology (Microprofile) to another (Micrometer) for the Prometheus trait configuration implementation.&#xA;The reason is the deprecation notice from Quarkus Microprile&amp;rsquo;s implementation in favor of using Micrometer Metrics.</description>
-    </item>
-    <item>
-      <title>Camel K GitOps</title>
-      <link>https://camel.apache.org/blog/2023/07/camel-k-gitops/</link>
-      <pubDate>Mon, 10 Jul 2023 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2023/07/camel-k-gitops/</guid>
-      <description>In this blog post we&amp;rsquo;ll be talking about GitOps and we&amp;rsquo;ll provide some approach that we hope can help you understand better how you can do such kind of operations togheter with Camel K. As we&amp;rsquo;re talking about processes, all the discussion we&amp;rsquo;re going to provide can be different in each company, environment and according the set of tools you&amp;rsquo;re using.&#xA;The idea of the blog is to show the possibilities offered by Camel K in order to help you understand better how you can adapt your own tools and process to Camel K deployment model.</description>
-    </item>
-    <item>
-      <title>How to configure a Maven proxy in Camel K</title>
-      <link>https://camel.apache.org/blog/2023/06/camel-k-maven-proxy/</link>
-      <pubDate>Mon, 12 Jun 2023 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2023/06/camel-k-maven-proxy/</guid>
-      <description>One of the main effort we&amp;rsquo;re putting in Camel K version 2 is to have a enterprise grade building system. Not that Camel K version 1 has not this capability, but some of the key features are not very explicit. So I thought that, while waiting for Camel K version 2 release, where we&amp;rsquo;re making all this configuration explicit, I can share some tip on how to improve the capacity to build and have a production enterprise ready environment also in Camel K 1.</description>
-    </item>
-    <item>
-      <title>Camel K Observability: Distributed Tracing</title>
-      <link>https://camel.apache.org/blog/2023/03/camel-k-telemetry/</link>
-      <pubDate>Thu, 09 Mar 2023 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2023/03/camel-k-telemetry/</guid>
-      <description>Tracing is an important approach for controlling and monitoring the experience of users, it allows us to gather more information about an integration&amp;rsquo;s performance.&#xA;Camel K has been providing support for distributed tracing using OpenTracing since long time. At the beginning of 2022, the CNCF announced that they were archiving the OpenTracing project in favor of the OpenTelemetry project. OpenTelemetry is the latest solution created by merging OpenTracing and OpenCensus. As a result, we decided in Camel K 1.</description>
-    </item>
-    <item>
-      <title>Testing Camel K with YAKS</title>
-      <link>https://camel.apache.org/blog/2023/01/camel-k-yaks/</link>
-      <pubDate>Tue, 31 Jan 2023 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2023/01/camel-k-yaks/</guid>
-      <description>This post describes the steps to test a Camel K integration with YAKS both locally and on the Kubernetes platform.&#xA;What is YAKS? YAKS is an Open Source test automation platform that leverages Behavior Driven Development concepts for running tests locally and on Cloud infrastructure (e.g. Kubernetes or OpenShift). This means that the testing tool is able to run your tests both as local tests and natively on Kubernetes. The framework is specifically designed to verify Serverless and Microservice applications and aims for integration testing with the application under test up and running in a production-like environment.</description>
-    </item>
-    <item>
-      <title>How to test an Integration for Camel K</title>
-      <link>https://camel.apache.org/blog/2022/11/camel-k-jbang/</link>
-      <pubDate>Thu, 24 Nov 2022 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2022/11/camel-k-jbang/</guid>
-      <description>Testing is probably one of those operations we use to repeat most of the time while building any application. Applications in Camel world are no difference. With the advent of Camel JBang, we have a unified place that can be used to perform our testing/fine tuning locally before moving to a higher environment.&#xA;During the last years of development, we have noticed that testing or fine tuning an integration directly connected to a Cloud Native environment can result a bit cumbersome.</description>
-    </item>
-    <item>
-      <title>Camel K CICD</title>
-      <link>https://camel.apache.org/blog/2022/10/camel-k-cicd/</link>
-      <pubDate>Thu, 06 Oct 2022 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2022/10/camel-k-cicd/</guid>
-      <description>In Camel K version 10, we&amp;rsquo;ve released the CLI `promote feature that provides Camel K an opinionated way of promoting an Integration through the stages of software development. This feature unlock the possibility to combine Camel K with external tooling and let the user develop according to any automated release process. We always ear about CI/CD (Continuous Integration/Continuous Delivery and/or Deployment), and in this blog we&amp;rsquo;re going to see how to make it for any Camel K integration.</description>
-    </item>
-    <item>
-      <title>Camel K Operations: monitoring</title>
-      <link>https://camel.apache.org/blog/2022/07/camel-k-monitoring-ops/</link>
-      <pubDate>Tue, 05 Jul 2022 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2022/07/camel-k-monitoring-ops/</guid>
-      <description>Camel K offers a wide list of operations you can execute once your Integration has been deployed (likely in a production environment). When we talk about operations, the most typical question we got is &amp;ldquo;How to monitor a Camel K Integration?&amp;rdquo;. Fortunately, we have all the ingredients needed to let you manage this operation as smooth as possible. I&amp;rsquo;ll walk you through the different tools and configuration needed in this blog post.</description>
-    </item>
-    <item>
-      <title>Optimizing Camel-K Integration Build Time</title>
-      <link>https://camel.apache.org/blog/2022/06/Optimizing-Camel-K-Integration-Build-Time/</link>
-      <pubDate>Tue, 28 Jun 2022 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2022/06/Optimizing-Camel-K-Integration-Build-Time/</guid>
-      <description>The Integration is the resource which represents the actual Camel application and building a container image that packages the integration within an elevated cloud platform (be it locally in a Minikube or K8s hosted cluster to Openshift clusters) takes ample amount of time.&#xA;Enhancing the Camel-K Integration build time Our goal was to reduce overhead and improve user experience. We were able to narrow down the major contributors that had a significant influence on the integration build time.</description>
-    </item>
-    <item>
-      <title>Camel meets KEDA</title>
-      <link>https://camel.apache.org/blog/2022/01/camel-keda/</link>
-      <pubDate>Fri, 21 Jan 2022 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2022/01/camel-keda/</guid>
-      <description>NOTE: this post has first appeared in the author&amp;rsquo;s blog.&#xA;KEDA (Kubernetes Event Driven Autoscalers) is a fantastic project (currently CNCF incubating) that provides Kubernetes-based autoscalers to help applications to scale out according to the number of incoming events when they are listening to several kinds of event sources. In Camel K we&amp;rsquo;ve long supported Knative for providing a similar functionality for integrations that are triggered by HTTP calls, so supporting KEDA was something planned since long time, because it enables full autoscaling from a wider collection of sources.</description>
-    </item>
-    <item>
-      <title>New Camel K Logging Features</title>
-      <link>https://camel.apache.org/blog/2021/05/new-camel-k-logging-features/</link>
-      <pubDate>Mon, 10 May 2021 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2021/05/new-camel-k-logging-features/</guid>
-      <description>New Camel K Logging Features for Camel K 1.5</description>
-    </item>
-  </channel>
+	<channel>
+		<title>Camel K on Apache Camel</title>
+		<link>https://camel.apache.org/categories/Camel-K/</link>
+		<description>Recent content in Camel K on Apache Camel</description>
+		<generator>Hugo</generator>
+		<language>en-us</language>
+		
+		
+		
+		
+			<lastBuildDate>Thu, 04 Jun 2026 00:00:00 +0000</lastBuildDate>
+		
+			<atom:link href="https://camel.apache.org/categories/Camel-K/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>Camel Monitor Operator</title>
+				<link>https://camel.apache.org/blog/2026/06/camel-monitor-operator/</link>
+				<pubDate>Thu, 04 Jun 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/06/camel-monitor-operator/</guid>
+				<description>&lt;p&gt;During the last years we&amp;rsquo;ve worked hard to bring cloud native operations capabilities for your Camel workloads on Kubernetes. Camel K was the first historic initiative and it gave us the possibility to experiment several features that we&amp;rsquo;ve decided to move off into a brand new project: &lt;a href=&#34;https://camel-tooling.github.io/camel-dashboard/docs/installation-guide/advanced/operator/&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;&lt;strong&gt;Camel Monitor Operator&lt;/strong&gt;&lt;/a&gt; (formerly known as Camel Dashboard operator).&lt;/p&gt;&#xA;&lt;p&gt;Whilst Camel K will keep the focus and excel on the building and deploying part of a Camel application on the cloud, the goal of the new project is to focus on the monitoring part only. Separating the two major concerns (build/deploy and monitor) will give us the possibility to better deliver and maintain the projects. It will also give you the possibility to use both projects (or any of the two) in combination with other technologies (i.e., cicd, pipelines, &amp;hellip;) and provide a full operational flexibility.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Camel GitOps on Cloud</title>
+				<link>https://camel.apache.org/blog/2026/02/camel-k-gitops-apps/</link>
+				<pubDate>Tue, 24 Feb 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/02/camel-k-gitops-apps/</guid>
+				<description>&lt;p&gt;With Camel K version 2.9 we have enhanced the GitOps capability of the operator to run a builtin opinionated &lt;a href=&#34;../../camel-k/next/running/gitops.html&#34;&gt;GitOps strategy&lt;/a&gt;. In this blog we are going to expand with a complete example and show how to enabled with a sample Camel application we build on an environment and we promote to another environment controlled with a gateway.&lt;/p&gt;&#xA;&lt;p&gt;The process will be the following: a development team (the &amp;ldquo;citizen integrator&amp;rdquo;?) is in charge to develop and test a given Camel application on a development environment. At every change, the operator will be in charge to create the GitOps structure that a CICD tool (&lt;a href=&#34;https://argo-cd.readthedocs.io&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;ArgoCD&lt;/a&gt; in our case) will be watching. The CICD is in charge to deploy on a production environment. A Pull Request is issued so that a release manager can control, verify and also change any configuration that has to be delivered in the production environment. When the new Integration is tested and ready to go, the release manager will merge the PR and the CICD pipeline will react consequently releasing the application changes on the production environment.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Camel K runtimes with Knative</title>
+				<link>https://camel.apache.org/blog/2024/04/sourceless-ck-springboot/</link>
+				<pubDate>Tue, 02 Apr 2024 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2024/04/sourceless-ck-springboot/</guid>
+				<description>&lt;p&gt;In the last 2.2.0 version release, Camel K added an interesting feature that gave the users the possibility to build their Camel application externally and run via the operator with certain limitations. In this blog we&amp;rsquo;re trying to analyze those limitations and provide some example that will show you how to possibly leverage this feature.&lt;/p&gt;&#xA;&lt;h2 id=&#34;what-is-a-sourceless-integration&#34;&gt;What is a &amp;ldquo;sourceless&amp;rdquo; Integration?&lt;/h2&gt;&#xA;&lt;p&gt;With a great effort of creativity (sarcasm), we have named this feature as &lt;strong&gt;&amp;ldquo;sourceless&amp;rdquo; Integration&lt;/strong&gt;. The idea is that these kind of Integrations don&amp;rsquo;t come with a source code as it happens with the regular Camel K Integrations because they have been built externally. Everything is already bundled into a container image. The operator cannot inspect the source code in order to perform certain operations (mostly build-time operations), however it can still offer its capability of deployment and monitoring. This is an example of these Integrations:&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Camel 4 on Camel K</title>
+				<link>https://camel.apache.org/blog/2023/09/camel-4-on-camel-k/</link>
+				<pubDate>Tue, 19 Sep 2023 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2023/09/camel-4-on-camel-k/</guid>
+				<description>&lt;p&gt;This blog announce the availability of Camel K Runtime version 3.2.0 which will gives you the possibility to run &lt;strong&gt;Camel 4 workloads on Kubernetes with Camel K&lt;/strong&gt;.&lt;/p&gt;&#xA;&lt;h1 id=&#34;release-details&#34;&gt;Release details&lt;/h1&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;Apache Camel K Runtime 3.2.0&lt;/li&gt;&#xA;&lt;li&gt;Apache Camel Quarkus 3.2.0&lt;/li&gt;&#xA;&lt;li&gt;Apache Camel 4.0.0&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;h1 id=&#34;how-to-run-camel-4-with-camel-k&#34;&gt;How to run Camel 4 with Camel K&lt;/h1&gt;&#xA;&lt;p&gt;If you are on Camel K 2.0, this is quite straightforward. If you recall, one of the major feature of version 2 is the ability to run any Camel K runtime. Here we are collecting the first fruits of that hard work of code refactoring.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Camel K Observability: Micrometer Metrics</title>
+				<link>https://camel.apache.org/blog/2023/08/camel-k-micrometer/</link>
+				<pubDate>Thu, 03 Aug 2023 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2023/08/camel-k-micrometer/</guid>
+				<description>&lt;p&gt;We already explained how to take monitor your Integrations in the previous blog post about &lt;a href=&#34;../../blog/2022/07/camel-k-monitoring-ops/&#34;&gt;monitoring&lt;/a&gt; operations on Camel K. The good news is there are only a few changes with the move to &lt;a href=&#34;https://micrometer.io/&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Micrometer Metrics&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;h2 id=&#34;from-microprofile-to-micrometer&#34;&gt;From Microprofile to Micrometer&lt;/h2&gt;&#xA;&lt;p&gt;Camel K 2.0 was the occasion to move from one technology (Microprofile) to another (Micrometer) for the &lt;a href=&#34;../../camel-k/next/traits/prometheus.html&#34;&gt;Prometheus trait configuration&lt;/a&gt; implementation.&lt;/p&gt;&#xA;&lt;p&gt;The reason is the deprecation notice from &lt;a href=&#34;https://web.archive.org/web/20230923004145/https://quarkus.io/guides/smallrye-metrics&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Quarkus Microprile&amp;rsquo;s implementation&lt;/a&gt; in favor of using &lt;a href=&#34;https://quarkus.io/guides/telemetry-micrometer&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Micrometer Metrics&lt;/a&gt;. This decision follows a &lt;a href=&#34;https://quarkus.io/blog/micrometer-metrics/&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;long period of transition&lt;/a&gt; from Quarkus project.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Camel K GitOps</title>
+				<link>https://camel.apache.org/blog/2023/07/camel-k-gitops/</link>
+				<pubDate>Mon, 10 Jul 2023 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2023/07/camel-k-gitops/</guid>
+				<description>&lt;p&gt;In this blog post we&amp;rsquo;ll be talking about &lt;strong&gt;GitOps&lt;/strong&gt; and we&amp;rsquo;ll provide some approach that we hope can help you understand better how you can do such kind of operations togheter with Camel K. As we&amp;rsquo;re talking about processes, all the discussion we&amp;rsquo;re going to provide can be different in each company, environment and according the set of tools you&amp;rsquo;re using.&lt;/p&gt;&#xA;&lt;p&gt;The idea of the blog is to show the possibilities offered by Camel K in order to help you understand better how you can adapt your own tools and process to Camel K deployment model.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>How to configure a Maven proxy in Camel K</title>
+				<link>https://camel.apache.org/blog/2023/06/camel-k-maven-proxy/</link>
+				<pubDate>Mon, 12 Jun 2023 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2023/06/camel-k-maven-proxy/</guid>
+				<description>&lt;p&gt;One of the main effort we&amp;rsquo;re putting in Camel K version 2 is to have a enterprise grade building system. Not that Camel K version 1 has not this capability, but some of the key features are not very explicit. So I thought that, while waiting for Camel K version 2 release, where we&amp;rsquo;re making all this configuration explicit, I can share some tip on how to improve the capacity to build and have a production enterprise ready environment also in Camel K 1.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Camel K Observability: Distributed Tracing</title>
+				<link>https://camel.apache.org/blog/2023/03/camel-k-telemetry/</link>
+				<pubDate>Thu, 09 Mar 2023 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2023/03/camel-k-telemetry/</guid>
+				<description>&lt;p&gt;Tracing is an important approach for controlling and monitoring the experience of users, it allows us to gather more information about an integration&amp;rsquo;s performance.&lt;/p&gt;&#xA;&lt;p&gt;Camel K has been providing support for distributed tracing using OpenTracing since long time. At the beginning of 2022, the &lt;a href=&#34;https://www.cncf.io&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;CNCF&lt;/a&gt; announced that they were &lt;a href=&#34;https://www.cncf.io/blog/2022/01/31/cncf-archives-the-opentracing-project/&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;archiving the OpenTracing project&lt;/a&gt; in favor of the &lt;a href=&#34;https://opentelemetry.io/&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;OpenTelemetry project&lt;/a&gt;. OpenTelemetry is the latest solution created by merging OpenTracing and OpenCensus. As a result, we decided in Camel K 1.12 to introduce the &lt;a href=&#34;../../camel-k/2.11.x/traits/telemetry.html&#34;&gt;&lt;code&gt;telemetry&lt;/code&gt; trait&lt;/a&gt; based on OpenTelemetry. At the same time we decided to deprecate the &lt;code&gt;tracing&lt;/code&gt; trait based on OpenTracing.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Testing Camel K with YAKS</title>
+				<link>https://camel.apache.org/blog/2023/01/camel-k-yaks/</link>
+				<pubDate>Tue, 31 Jan 2023 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2023/01/camel-k-yaks/</guid>
+				<description>&lt;p&gt;This post describes the steps to test a Camel K integration with YAKS both locally and on the Kubernetes platform.&lt;/p&gt;&#xA;&lt;h1 id=&#34;what-is-yaks&#34;&gt;What is YAKS?&lt;/h1&gt;&#xA;&lt;p&gt;&lt;a href=&#34;https://github.com/citrusframework/yaks&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;YAKS&lt;/a&gt; is an Open Source test automation platform that leverages Behavior Driven&#xA;Development concepts for running tests locally and on Cloud infrastructure (e.g. &lt;a href=&#34;https://kubernetes.io/&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Kubernetes&lt;/a&gt; or&#xA;&lt;a href=&#34;https://www.openshift.com/&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;OpenShift&lt;/a&gt;).&#xA;This means that the testing tool is able to run your tests both as local tests and natively on Kubernetes.&#xA;The framework is specifically designed to verify Serverless and Microservice applications and aims for integration testing&#xA;with the application under test up and running in a production-like environment.&#xA;A typical YAKS test uses the very same infrastructure as the application under test and exchanges data/events over different&#xA;messaging transports (e.g. Http REST, Knative eventing, Kafka, JMS and many more).&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>How to test an Integration for Camel K</title>
+				<link>https://camel.apache.org/blog/2022/11/camel-k-jbang/</link>
+				<pubDate>Thu, 24 Nov 2022 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2022/11/camel-k-jbang/</guid>
+				<description>&lt;p&gt;Testing is probably one of those operations we use to repeat most of the time while building any application. Applications in Camel world are no difference. With the advent of &lt;strong&gt;Camel JBang&lt;/strong&gt;, we have a unified place that can be used to perform our testing/fine tuning locally before moving to a higher environment.&lt;/p&gt;&#xA;&lt;p&gt;During the last years of development, we have noticed that testing or fine tuning an integration directly connected to a &lt;strong&gt;Cloud Native&lt;/strong&gt; environment can result a bit cumbersome. You need to be connected to the cluster, or alternatively you need a local Kubernetes cluster running on your machine (Minikube, Kind and the likes). Most of the time, the aspects inherent to the cluster fine tuning are coming very late in the development. Therefore, it would be nice to have a ligther way of testing our applications locally and, as soon as we&amp;rsquo;re happy with the result, move to a deployment stage where we can apply those tuning tipical of a cloud native environment.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Camel K CICD</title>
+				<link>https://camel.apache.org/blog/2022/10/camel-k-cicd/</link>
+				<pubDate>Thu, 06 Oct 2022 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2022/10/camel-k-cicd/</guid>
+				<description>&lt;p&gt;In Camel K version 10, we&amp;rsquo;ve released the CLI `promote feature that provides Camel K an opinionated way of promoting an Integration through the stages of software development. This feature unlock the possibility to combine Camel K with external tooling and let the user develop according to any automated release process. We always ear about CI/CD (Continuous Integration/Continuous Delivery and/or Deployment), and in this blog we&amp;rsquo;re going to see how to make it for any Camel K integration.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Camel K Operations: monitoring</title>
+				<link>https://camel.apache.org/blog/2022/07/camel-k-monitoring-ops/</link>
+				<pubDate>Tue, 05 Jul 2022 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2022/07/camel-k-monitoring-ops/</guid>
+				<description>&lt;p&gt;Camel K offers a wide list of operations you can execute once your Integration has been deployed (likely in a production environment). When we talk about operations, the most typical question we got is &amp;ldquo;How to monitor a Camel K Integration?&amp;rdquo;. Fortunately, we have all the ingredients needed to let you manage this operation as smooth as possible. I&amp;rsquo;ll walk you through the different tools and configuration needed in this blog post.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Optimizing Camel-K Integration Build Time</title>
+				<link>https://camel.apache.org/blog/2022/06/Optimizing-Camel-K-Integration-Build-Time/</link>
+				<pubDate>Tue, 28 Jun 2022 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2022/06/Optimizing-Camel-K-Integration-Build-Time/</guid>
+				<description>&lt;p&gt;The Integration is the resource which represents the actual Camel application and building a container image that packages the integration within an elevated cloud platform (be it locally in a Minikube or K8s hosted cluster to Openshift clusters) takes ample amount of time.&lt;/p&gt;&#xA;&lt;h3 id=&#34;enhancing-the-camel-k-integration-build-time&#34;&gt;Enhancing the Camel-K Integration build time&lt;/h3&gt;&#xA;&lt;p&gt;Our goal was to reduce overhead and improve user experience. We were able to narrow down the major contributors that had a significant influence on the integration build time.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Camel meets KEDA</title>
+				<link>https://camel.apache.org/blog/2022/01/camel-keda/</link>
+				<pubDate>Fri, 21 Jan 2022 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2022/01/camel-keda/</guid>
+				<description>&lt;p&gt;NOTE: this post has first appeared &lt;a href=&#34;https://www.nicolaferraro.me/2022/01/21/camel-meets-keda/&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;in the author&amp;rsquo;s blog&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;p&gt;&lt;a href=&#34;https://keda.sh&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;KEDA&lt;/a&gt; (Kubernetes Event Driven Autoscalers) is a fantastic project (currently &lt;a href=&#34;https://cncf.io&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;CNCF&lt;/a&gt; incubating) that provides Kubernetes-based autoscalers to help applications to scale out according to the number of incoming events when they are listening to several kinds of event sources. In Camel K we&amp;rsquo;ve long supported &lt;a href=&#34;https://knative.dev&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Knative&lt;/a&gt; for providing a similar functionality for integrations that are triggered by HTTP calls, so supporting KEDA was something planned since long time, because it enables full autoscaling from a wider collection of sources. The KEDA integration has now been merged and it will be available in &lt;strong&gt;Camel K 1.8.0&lt;/strong&gt;. This post highlights some details of the solution. If you want to see it in action, you can just jump to the end to see the &lt;a href=&#34;#demo&#34;&gt;demo recording&lt;/a&gt;.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>New Camel K Logging Features</title>
+				<link>https://camel.apache.org/blog/2021/05/new-camel-k-logging-features/</link>
+				<pubDate>Mon, 10 May 2021 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2021/05/new-camel-k-logging-features/</guid>
+				<description>New Camel K Logging Features for Camel K 1.5</description>
+			</item>
+	</channel>
 </rss>

@@ -72,14 +72,14 @@ The IBM Watson Discovery component supports the following options which are list
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **projectId** (common) | **Required** The Watson Discovery project ID. |  | String |
-| **serviceUrl** (common) | The service endpoint URL. If not specified, the default URL will be used. |  | String |
-| **version** (common) | The API version date (format: YYYY-MM-DD). | 2023-03-31 | String |
-| **collectionId** (producer) | The collection ID for operations that require it. |  | String |
-| **configuration** (producer) | The component configuration. |  | WatsonDiscoveryConfiguration |
+| **projectId** (common) | **Required** The ID of the IBM Watson Discovery project that every operation acts on, as shown on the Integrate and deploy page of the project. Starting the endpoint fails without it. |  | String |
+| **serviceUrl** (common) | The URL of the IBM Watson Discovery service instance, as shown in its service credentials, such as [https://api.us-south.discovery.watson.cloud.ibm.com/instances/{instance-id}](https://api.us-south.discovery.watson.cloud.ibm.com/instances/{instance-id}). When not set, the IBM Watson SDK takes it from its external configuration (such as the DISCOVERY\_URL environment variable), or else uses [https://api.us-south.discovery.watson.cloud.ibm.com](https://api.us-south.discovery.watson.cloud.ibm.com). |  | String |
+| **version** (common) | The version of the IBM Watson Discovery v2 API to use: a release date in YYYY-MM-DD format, sent as the version query parameter of every request. | 2023-03-31 | String |
+| **collectionId** (producer) | The ID of the collection to act on, used when the CamelIBMWatsonDiscoveryCollectionId header is not set. deleteCollection, addDocument, updateDocument and deleteDocument fail without one. query searches only this collection, or all the collections of the project when none is set. listCollections and createCollection do not use it. |  | String |
+| **configuration** (producer) | The configuration that the endpoints of this component start from. Each endpoint gets a copy of it, and the options of the endpoint replace its values. |  | WatsonDiscoveryConfiguration |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **operation** (producer) | 
-The operation to perform.
+The operation to perform. query runs a natural language query on the project, listCollections lists the collections of the project, createCollection creates the collection named by the CamelIBMWatsonDiscoveryCollectionName header, and deleteCollection deletes a collection. addDocument uploads the message body as a new document of a collection, updateDocument replaces the document of the CamelIBMWatsonDiscoveryDocumentId header (or adds one with that ID), and deleteDocument deletes that document. The CamelIBMWatsonDiscoveryOperation header overrides it, and processing a message fails when neither is set.
 
 Enum values:
 
@@ -104,7 +104,7 @@ Enum values:
 
  |  | WatsonDiscoveryOperations |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **apiKey** (security) | **Required** The IBM Cloud API key for authentication. |  | String |
+| **apiKey** (security) | **Required** The IBM Cloud API key to authenticate with. The IamAuthenticator of the IBM Cloud SDK exchanges it for an IAM access token. Starting the endpoint fails without it. |  | String |
 
 ## Endpoint Options
 
@@ -119,19 +119,19 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **label** (producer) | **Required** Logical name. |  | String |
+| **label** (producer) | **Required** A free-form name of the endpoint, which only identifies it in the endpoint URI. The producer does not use it. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **projectId** (common) | **Required** The Watson Discovery project ID. |  | String |
-| **serviceUrl** (common) | The service endpoint URL. If not specified, the default URL will be used. |  | String |
-| **version** (common) | The API version date (format: YYYY-MM-DD). | 2023-03-31 | String |
-| **collectionId** (producer) | The collection ID for operations that require it. |  | String |
+| **projectId** (common) | **Required** The ID of the IBM Watson Discovery project that every operation acts on, as shown on the Integrate and deploy page of the project. Starting the endpoint fails without it. |  | String |
+| **serviceUrl** (common) | The URL of the IBM Watson Discovery service instance, as shown in its service credentials, such as [https://api.us-south.discovery.watson.cloud.ibm.com/instances/{instance-id}](https://api.us-south.discovery.watson.cloud.ibm.com/instances/{instance-id}). When not set, the IBM Watson SDK takes it from its external configuration (such as the DISCOVERY\_URL environment variable), or else uses [https://api.us-south.discovery.watson.cloud.ibm.com](https://api.us-south.discovery.watson.cloud.ibm.com). |  | String |
+| **version** (common) | The version of the IBM Watson Discovery v2 API to use: a release date in YYYY-MM-DD format, sent as the version query parameter of every request. | 2023-03-31 | String |
+| **collectionId** (producer) | The ID of the collection to act on, used when the CamelIBMWatsonDiscoveryCollectionId header is not set. deleteCollection, addDocument, updateDocument and deleteDocument fail without one. query searches only this collection, or all the collections of the project when none is set. listCollections and createCollection do not use it. |  | String |
 | **operation** (producer) | 
-The operation to perform.
+The operation to perform. query runs a natural language query on the project, listCollections lists the collections of the project, createCollection creates the collection named by the CamelIBMWatsonDiscoveryCollectionName header, and deleteCollection deletes a collection. addDocument uploads the message body as a new document of a collection, updateDocument replaces the document of the CamelIBMWatsonDiscoveryDocumentId header (or adds one with that ID), and deleteDocument deletes that document. The CamelIBMWatsonDiscoveryOperation header overrides it, and processing a message fails when neither is set.
 
 Enum values:
 
@@ -156,7 +156,7 @@ Enum values:
 
  |  | WatsonDiscoveryOperations |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **apiKey** (security) | **Required** The IBM Cloud API key for authentication. |  | String |
+| **apiKey** (security) | **Required** The IBM Cloud API key to authenticate with. The IamAuthenticator of the IBM Cloud SDK exchanges it for an IAM access token. Starting the endpoint fails without it. |  | String |
 
 ## Message Headers
 
@@ -166,7 +166,7 @@ The IBM Watson Discovery component supports the following message header(s), whi
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **CamelIBMWatsonDiscoveryOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-discovery/latest/org/apache/camel/component/ibm/watson/discovery/WatsonDiscoveryConstants.html#OPERATION) | 
-The operation to perform.
+The operation to perform, which overrides the operation option.
 
 Enum values:
 
@@ -190,16 +190,16 @@ Enum values:
 
 
  |  | WatsonDiscoveryOperations |
-| **CamelIBMWatsonDiscoveryQuery** (producer) Constant: [`QUERY`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-discovery/latest/org/apache/camel/component/ibm/watson/discovery/WatsonDiscoveryConstants.html#QUERY) | The natural language query to execute. |  | String |
-| **CamelIBMWatsonDiscoveryCount** (producer) Constant: [`COUNT`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-discovery/latest/org/apache/camel/component/ibm/watson/discovery/WatsonDiscoveryConstants.html#COUNT) | The number of results to return. |  | Integer |
-| **CamelIBMWatsonDiscoveryFilter** (producer) Constant: [`FILTER`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-discovery/latest/org/apache/camel/component/ibm/watson/discovery/WatsonDiscoveryConstants.html#FILTER) | The filter to apply to the query. |  | String |
-| **CamelIBMWatsonDiscoveryCollectionId** (producer) Constant: [`COLLECTION_ID`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-discovery/latest/org/apache/camel/component/ibm/watson/discovery/WatsonDiscoveryConstants.html#COLLECTION_ID) | The collection ID. |  | String |
-| **CamelIBMWatsonDiscoveryCollectionName** (producer) Constant: [`COLLECTION_NAME`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-discovery/latest/org/apache/camel/component/ibm/watson/discovery/WatsonDiscoveryConstants.html#COLLECTION_NAME) | The collection name. |  | String |
-| **CamelIBMWatsonDiscoveryCollectionDescription** (producer) Constant: [`COLLECTION_DESCRIPTION`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-discovery/latest/org/apache/camel/component/ibm/watson/discovery/WatsonDiscoveryConstants.html#COLLECTION_DESCRIPTION) | The collection description. |  | String |
-| **CamelIBMWatsonDiscoveryDocumentId** (producer) Constant: [`DOCUMENT_ID`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-discovery/latest/org/apache/camel/component/ibm/watson/discovery/WatsonDiscoveryConstants.html#DOCUMENT_ID) | The document ID. |  | String |
-| **CamelIBMWatsonDiscoveryDocumentFile** (producer) Constant: [`DOCUMENT_FILE`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-discovery/latest/org/apache/camel/component/ibm/watson/discovery/WatsonDiscoveryConstants.html#DOCUMENT_FILE) | The document file. |  | InputStream |
-| **CamelIBMWatsonDiscoveryDocumentFilename** (producer) Constant: [`DOCUMENT_FILENAME`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-discovery/latest/org/apache/camel/component/ibm/watson/discovery/WatsonDiscoveryConstants.html#DOCUMENT_FILENAME) | The document filename. |  | String |
-| **CamelIBMWatsonDiscoveryDocumentContentType** (producer) Constant: [`DOCUMENT_CONTENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-discovery/latest/org/apache/camel/component/ibm/watson/discovery/WatsonDiscoveryConstants.html#DOCUMENT_CONTENT_TYPE) | The document content type. |  | String |
+| **CamelIBMWatsonDiscoveryQuery** (producer) Constant: [`QUERY`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-discovery/latest/org/apache/camel/component/ibm/watson/discovery/WatsonDiscoveryConstants.html#QUERY) | The natural language query of the query operation. When not set, the message body is the query; a blank query fails. |  | String |
+| **CamelIBMWatsonDiscoveryCount** (producer) Constant: [`COUNT`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-discovery/latest/org/apache/camel/component/ibm/watson/discovery/WatsonDiscoveryConstants.html#COUNT) | The number of results that the query operation returns. When not set, the default query settings of the project apply. |  | Integer |
+| **CamelIBMWatsonDiscoveryFilter** (producer) Constant: [`FILTER`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-discovery/latest/org/apache/camel/component/ibm/watson/discovery/WatsonDiscoveryConstants.html#FILTER) | A filter in the Discovery Query Language for the query operation, such as enriched\_text.entities.type:Company. It runs before the natural language query, so only the documents that match it are searched. |  | String |
+| **CamelIBMWatsonDiscoveryCollectionId** (producer) Constant: [`COLLECTION_ID`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-discovery/latest/org/apache/camel/component/ibm/watson/discovery/WatsonDiscoveryConstants.html#COLLECTION_ID) | The ID of the collection to act on, which overrides the collectionId option. The query operation then searches only this collection. |  | String |
+| **CamelIBMWatsonDiscoveryCollectionName** (producer) Constant: [`COLLECTION_NAME`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-discovery/latest/org/apache/camel/component/ibm/watson/discovery/WatsonDiscoveryConstants.html#COLLECTION_NAME) | The name of the collection that the createCollection operation creates. Required by createCollection. |  | String |
+| **CamelIBMWatsonDiscoveryCollectionDescription** (producer) Constant: [`COLLECTION_DESCRIPTION`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-discovery/latest/org/apache/camel/component/ibm/watson/discovery/WatsonDiscoveryConstants.html#COLLECTION_DESCRIPTION) | The description of the collection that the createCollection operation creates. |  | String |
+| **CamelIBMWatsonDiscoveryDocumentId** (producer) Constant: [`DOCUMENT_ID`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-discovery/latest/org/apache/camel/component/ibm/watson/discovery/WatsonDiscoveryConstants.html#DOCUMENT_ID) | The ID of the document that the updateDocument and deleteDocument operations act on; both fail without it. The addDocument operation sets it to the ID of the added document. |  | String |
+| **CamelIBMWatsonDiscoveryDocumentFile** (producer) Constant: [`DOCUMENT_FILE`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-discovery/latest/org/apache/camel/component/ibm/watson/discovery/WatsonDiscoveryConstants.html#DOCUMENT_FILE) | The content of the document that the addDocument and updateDocument operations upload, converted to an InputStream. When not set, the message body is uploaded. |  | InputStream |
+| **CamelIBMWatsonDiscoveryDocumentFilename** (producer) Constant: [`DOCUMENT_FILENAME`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-discovery/latest/org/apache/camel/component/ibm/watson/discovery/WatsonDiscoveryConstants.html#DOCUMENT_FILENAME) | The filename of the document that the addDocument and updateDocument operations upload, document when not set. |  | String |
+| **CamelIBMWatsonDiscoveryDocumentContentType** (producer) Constant: [`DOCUMENT_CONTENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-discovery/latest/org/apache/camel/component/ibm/watson/discovery/WatsonDiscoveryConstants.html#DOCUMENT_CONTENT_TYPE) | The content type of the document that the addDocument and updateDocument operations upload, such as application/pdf or application/json; application/octet-stream when not set. |  | String |
 
 ## Message Body
 

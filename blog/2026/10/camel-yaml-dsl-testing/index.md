@@ -81,7 +81,7 @@ actions:
       message:
         body:
           data: |
-            {"orderId":"ORD-001","customerId":"C-101","item":"Shipping Container","quantity":2,"status":"validated"}            
+            {"orderId":"ORD-001","customerId":"C-101","item":"Shipping Container","quantity":2,"status":"validated"}
 ```
 
 The received message includes a `"status":"validated"` field that the route added during processing — the test verifies that the route actually did something, not just that the message passed through unchanged.
@@ -245,7 +245,7 @@ actions:
       message:
         body:
           data: |
-            {"orderId":"ORD-004","customerId":"C-103","quantity":5,"status":"rejected","reason":"item must not be null"}            
+            {"orderId":"ORD-004","customerId":"C-103","quantity":5,"status":"rejected","reason":"item must not be null"}
 ```
 
 Each scenario follows the same pattern: `send` a message to the input topic, `receive` from the expected output topic. The `consumerGroup` parameter ensures Citrus uses a dedicated consumer group that does not interfere with the route’s own consumers. The `timeout: 20000` gives the route up to 20 seconds to process the message — if no message arrives on the expected topic within that window, the test fails.
@@ -344,7 +344,7 @@ actions:
       message:
         body:
           data: |
-            {"orderId":"ORD-002","item":"Pallet Jack","quantity":1,"status":"rejected","reason":"customerId must not be null"}            
+            {"orderId":"ORD-002","item":"Pallet Jack","quantity":1,"status":"rejected","reason":"customerId must not be null"}
 ```
 
 The test starts Kafka via `camel.infra.run`, launches the Camel route, verifies it started successfully, and then runs through the test scenarios — all in a single self-contained YAML file.

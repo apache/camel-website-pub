@@ -24,7 +24,7 @@ Then we worked on compiled simple.
 
 The [csimple language](../../../../components/4.22.x/languages/csimple-language.md) is parsed into regular Java source code and compiled together with all the other source code, or compiled once during bootstrap via jOOR.
 
-[![Compiled Simple Language](../../../../blog/2020/12/Camel37-Whatsnew/csimple-compiled_hu4d5e12aee96372297689a000f98965d9_15785_800x0_resize_q95_gaussian_3.png)](../../../../blog/2020/12/Camel37-Whatsnew/csimple-compiled.png "Compiled Simple Language (Click to enlarge)")
+[![Compiled Simple Language](../../../../blog/2020/12/Camel37-Whatsnew/csimple-compiled_hu_124ccb909605e15d.png)](../../../../blog/2020/12/Camel37-Whatsnew/csimple-compiled.png "Compiled Simple Language (Click to enlarge)")
 
 Compiled Simple Language (Click to enlarge)
 
@@ -46,7 +46,7 @@ with the equivalent csimple expression:
 
 yields a dramatic 100 times performance improvement in reduced cpu usage as shown in the screenshot:
 
-[![Simple vs Compiled Simple](../../../../blog/2020/12/Camel37-Whatsnew/simple-csimple-performance_hue939fbfb2fdb9eba5d45f8f876f55df3_59799_800x0_resize_q95_gaussian.jpg)](../../../../blog/2020/12/Camel37-Whatsnew/simple-csimple-performance.jpg "Simple vs Compiled Simple (Click to enlarge)")
+[![Simple vs Compiled Simple](../../../../blog/2020/12/Camel37-Whatsnew/simple-csimple-performance_hu_8e8483bf3fe3a2bd.jpg)](../../../../blog/2020/12/Camel37-Whatsnew/simple-csimple-performance.jpg "Simple vs Compiled Simple (Click to enlarge)")
 
 Simple vs Compiled Simple (Click to enlarge)
 

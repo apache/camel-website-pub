@@ -77,14 +77,14 @@ The ClickHouse component supports the following options which are listed below.
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **client** (producer) | **Autowired** The shared ClickHouse client to use for all endpoints, of type com.clickhouse.client.api.Client. When set, the endpoint-level connection options (serverUrl, username, password, ssl) are ignored. |  | Client |
-| **compression** (producer) | Whether to compress the insert request payload sent to the server (LZ4). | false | boolean |
+| **client** (producer) | **Autowired** The shared ClickHouse client (com.clickhouse.client.api.Client) that all the endpoints of this component use, for settings this component has no option for (such as a trust store or timeouts). An insert of a List body needs it, as the class of the objects must be registered on it with Client.register(Class, TableSchema). When set, the endpoints do not create their own client, and the serverUrl, username, password, ssl and compression options are not used. |  | Client |
+| **compression** (producer) | Whether the client compresses the body of each request it sends (the data of an insert, the SQL of a query) in the ClickHouse compressed block format, with ZSTD, the default compression method of the client. Not used when a shared client is set. | false | boolean |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **serverUrl** (producer) | The ClickHouse HTTP endpoint URL, e.g. [http://localhost:8123](http://localhost:8123). Can be overridden per endpoint. Required unless a shared Client bean is autowired or configured on the component. |  | String |
+| **serverUrl** (producer) | The URL of the ClickHouse HTTP interface, with scheme and port, such as [http://localhost:8123](http://localhost:8123) (the port is required). Used by every endpoint that does not set its own serverUrl. Not used when a shared client is set. |  | String |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **password** (security) | The password used to authenticate to ClickHouse. |  | String |
-| **ssl** (security) | Whether to connect to ClickHouse over a secure (HTTPS) connection. | false | boolean |
-| **username** (security) | The username used to authenticate to ClickHouse. | default | String |
+| **password** (security) | The password of the ClickHouse user. Empty when not set. Not used when a shared client is set. |  | String |
+| **ssl** (security) | Whether to connect over HTTPS: the http:// scheme of serverUrl (or a URL without scheme) is changed to https://, but the port is not, so serverUrl must give the HTTPS port of the server (such as 8443). A serverUrl that starts with https:// uses HTTPS also when this option is false. The client checks the server certificate and host name against the default trust store of the JVM. Not used when a shared client is set. | false | boolean |
+| **username** (security) | The name of the ClickHouse user. The client sends it with the password in HTTP basic authentication on each request. Not used when a shared client is set. | default | String |
 
 ## Endpoint Options
 
@@ -99,19 +99,19 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **database** (producer) | **Required** The ClickHouse database. A table may also be provided using the database.table syntax. |  | String |
+| **database** (producer) | **Required** The ClickHouse database that inserts and queries run in. A table may also be given in the path, as database.table. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **asyncInsert** (producer) | Whether to use ClickHouse server-side asynchronous inserts (async\_insert=1). | false | boolean |
+| **asyncInsert** (producer) | Whether an insert uses the asynchronous inserts of ClickHouse (the async\_insert setting): the server buffers the data and writes it to the table later, together with the data of other inserts. | false | boolean |
 | **batchSize** (producer) | The client-side batch size for insert operations when the message body is a List. When greater than 0, the list is split into batches of this size and each batch is sent as a separate insert. A value of 0 (default) inserts the whole list in a single call. | 0 | int |
-| **compression** (producer) | Whether to compress the insert request payload sent to the server (LZ4). | false | boolean |
-| **format** (producer) | The ClickHouse data format used for insert and query operations, e.g. JSONEachRow, RowBinary, CSV, TSV or Parquet. | JSONEachRow | String |
+| **compression** (producer) | Whether the client compresses the body of each request it sends (the data of an insert, the SQL of a query) in the ClickHouse compressed block format, with ZSTD, the default compression method of the client. Not used when a shared client is set on the component. | false | boolean |
+| **format** (producer) | The ClickHouse data format of the data that an insert sends and of the result of a query, such as JSONEachRow, CSV, TSV, RowBinary or Parquet. The value is the name of a constant of the ClickHouseFormat enum of the client, and is case-sensitive. Not used when the body of an insert is a List, as the client then sends the objects as RowBinary. | JSONEachRow | String |
 | **operation** (producer) | 
-The operation to perform: insert, query or ping.
+The operation to perform: insert writes the message body to the table, query runs the SQL statement of the message body and returns its result, and ping checks that the server answers.
 
 Enum values:
 
@@ -127,14 +127,14 @@ Enum values:
 
 
  | INSERT | ClickHouseOperation |
-| **serverUrl** (producer) | The ClickHouse HTTP endpoint URL, e.g. [http://localhost:8123](http://localhost:8123). Required unless a shared Client bean is autowired or configured on the component. |  | String |
-| **table** (producer) | The target table for insert operations. Can also be given in the path as database.table or overridden per message with the CamelClickHouseTable header when allowDatabaseAndTableFromHeaders is enabled. |  | String |
-| **waitForAsyncInsert** (producer) | When asyncInsert is enabled, whether the server should wait for the async insert to be flushed before acknowledging (wait\_for\_async\_insert). | true | boolean |
+| **serverUrl** (producer) | The URL of the ClickHouse HTTP interface, with scheme and port, such as [http://localhost:8123](http://localhost:8123) (the port is required). Required unless a shared client is set on the component (or autowired from the registry), which is then used instead. |  | String |
+| **table** (producer) | The table that an insert writes to. Can also be given in the path as database.table, or per message with the CamelClickHouseTable header when allowDatabaseAndTableFromHeaders is enabled. Not used by query and ping. |  | String |
+| **waitForAsyncInsert** (producer) | When asyncInsert is enabled, whether the server answers the insert only after the buffered data is written to the table (the wait\_for\_async\_insert setting). When false, the server answers as soon as the data is buffered, and does not report an error that happens when the data is written later. | true | boolean |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **allowDatabaseAndTableFromHeaders** (security) | Whether to allow overriding the database and the table of the endpoint with the CamelClickHouseDatabase and CamelClickHouseTable headers. Disabled by default; enable it only when the header source is trusted, since it lets a message choose the database that an insert or a query runs in and the table that an insert writes to. | false | boolean |
-| **password** (security) | The password used to authenticate to ClickHouse. |  | String |
-| **ssl** (security) | Whether to connect to ClickHouse over a secure (HTTPS) connection. | false | boolean |
-| **username** (security) | The username used to authenticate to ClickHouse. | default | String |
+| **password** (security) | The password of the ClickHouse user. Empty when not set. Not used when a shared client is set on the component. |  | String |
+| **ssl** (security) | Whether to connect over HTTPS: the http:// scheme of serverUrl (or a URL without scheme) is changed to https://, but the port is not, so serverUrl must give the HTTPS port of the server (such as 8443). A serverUrl that starts with https:// uses HTTPS also when this option is false. The client checks the server certificate and host name against the default trust store of the JVM. Not used when a shared client is set on the component. | false | boolean |
+| **username** (security) | The name of the ClickHouse user. The client sends it with the password in HTTP basic authentication on each request. Not used when a shared client is set on the component. | default | String |
 
 ## Message Headers
 
@@ -143,13 +143,13 @@ The ClickHouse component supports the following message header(s), which is/are 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelClickHouseOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-clickhouse/latest/org/apache/camel/component/clickhouse/ClickHouseConstants.html#OPERATION) | Overrides the operation configured on the endpoint (insert, query or ping). |  | String |
+| **CamelClickHouseOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-clickhouse/latest/org/apache/camel/component/clickhouse/ClickHouseConstants.html#OPERATION) | Overrides the operation configured on the endpoint: insert, query or ping (in any case). |  | String |
 | **CamelClickHouseDatabase** (producer) Constant: [`DATABASE`](https://javadoc.io/doc/org.apache.camel/camel-clickhouse/latest/org/apache/camel/component/clickhouse/ClickHouseConstants.html#DATABASE) | Overrides the target database configured on the endpoint. This header is ignored unless the endpoint enables allowDatabaseAndTableFromHeaders=true (disabled by default). |  | String |
 | **CamelClickHouseTable** (producer) Constant: [`TABLE`](https://javadoc.io/doc/org.apache.camel/camel-clickhouse/latest/org/apache/camel/component/clickhouse/ClickHouseConstants.html#TABLE) | Overrides the target table configured on the endpoint. This header is ignored unless the endpoint enables allowDatabaseAndTableFromHeaders=true (disabled by default). |  | String |
-| **CamelClickHouseFormat** (producer) Constant: [`FORMAT`](https://javadoc.io/doc/org.apache.camel/camel-clickhouse/latest/org/apache/camel/component/clickhouse/ClickHouseConstants.html#FORMAT) | Overrides the data format configured on the endpoint. |  | String |
-| **CamelClickHouseWrittenRows** (producer) Constant: [`WRITTEN_ROWS`](https://javadoc.io/doc/org.apache.camel/camel-clickhouse/latest/org/apache/camel/component/clickhouse/ClickHouseConstants.html#WRITTEN_ROWS) | The number of rows written by an insert operation. |  | long |
+| **CamelClickHouseFormat** (producer) Constant: [`FORMAT`](https://javadoc.io/doc/org.apache.camel/camel-clickhouse/latest/org/apache/camel/component/clickhouse/ClickHouseConstants.html#FORMAT) | Overrides the data format configured on the endpoint. The value is the name of a constant of the ClickHouseFormat enum of the client, such as JSONEachRow, and is case-sensitive. |  | String |
+| **CamelClickHouseWrittenRows** (producer) Constant: [`WRITTEN_ROWS`](https://javadoc.io/doc/org.apache.camel/camel-clickhouse/latest/org/apache/camel/component/clickhouse/ClickHouseConstants.html#WRITTEN_ROWS) | The number of rows that an insert wrote, as reported by the server. When batchSize splits a List body, the sum of all the batches. |  | long |
 | **CamelClickHouseReadRows** (producer) Constant: [`READ_ROWS`](https://javadoc.io/doc/org.apache.camel/camel-clickhouse/latest/org/apache/camel/component/clickhouse/ClickHouseConstants.html#READ_ROWS) | The number of rows the server read (scanned) to run a query operation. This is not the number of rows in the result: with a WHERE or a LIMIT it is usually more. |  | long |
-| **CamelClickHousePingOk** (producer) Constant: [`PING_OK`](https://javadoc.io/doc/org.apache.camel/camel-clickhouse/latest/org/apache/camel/component/clickhouse/ClickHouseConstants.html#PING_OK) | The boolean result of a ping operation. |  | boolean |
+| **CamelClickHousePingOk** (producer) Constant: [`PING_OK`](https://javadoc.io/doc/org.apache.camel/camel-clickhouse/latest/org/apache/camel/component/clickhouse/ClickHouseConstants.html#PING_OK) | The result of a ping, also set as the message body: true when the server answered a SELECT 1 query, false when the query failed for any reason (the ping does not throw an exception). |  | boolean |
 
 ## Message Body
 

@@ -84,7 +84,7 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **schemaUri** (producer) | **Required** The path to the DFDL schema file. |  | String |
+| **schemaUri** (producer) | **Required** The location of the DFDL schema (an XML Schema with DFDL annotations), loaded from the classpath by default (with the file system as fallback), or from the file system with the file: prefix. Apache Daffodil compiles the schema once, when the endpoint starts, and a schema error fails the start. |  | String |
 
 ### Query Parameters
 
@@ -92,7 +92,7 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **parseDirection** (producer) | 
-Transform direction. Either PARSE or UNPARSE.
+Whether to parse or unparse the message body. PARSE reads the body as bytes of the data the DFDL schema describes and sets the body to the XML infoset as a DOM Document. UNPARSE reads the body as the XML infoset, converted to a DOM Document, and sets the body to the data as a ByteArrayOutputStream. A diagnostic error fails the exchange with a DfdlParseException or DfdlUnparseException that holds the Daffodil diagnostics.
 
 Enum values:
 
@@ -107,8 +107,8 @@ Enum values:
 
  | PARSE | ParseDirection |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **rootElement** (advanced) | The root element name of the schema to use. If not specified, the first root element in the schema will be used. |  | String |
-| **rootNamespace** (advanced) | The root namespace of the schema to use. |  | String |
+| **rootElement** (advanced) | The name of the global element of the DFDL schema to use as the root of the infoset. It takes effect only when rootNamespace is set as well; otherwise Apache Daffodil uses the first global element declaration of the schema. |  | String |
+| **rootNamespace** (advanced) | The namespace of the root element set by rootElement. It takes effect only when rootElement is set as well, so a root element in no namespace cannot be selected. |  | String |
 
 ## Message Body
 

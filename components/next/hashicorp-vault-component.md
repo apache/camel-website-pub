@@ -85,18 +85,18 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **secretsEngine** (producer) | Vault Name to be used. |  | String |
+| **secretsEngine** (producer) | The path the KV secrets engine version 2 is mounted at in HashiCorp Vault, such as secret. The operations use the KV version 2 API of the engine (its data/ and metadata/ paths), so a KV version 1 engine is not supported. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **cloud** (producer) | Determine if the Hashicorp Vault is deployed on Hashicorp Cloud or not. | false | boolean |
-| **host** (producer) | Hashicorp Vault instance host to be used. |  | String |
-| **namespace** (producer) | If the Hashicorp Vault instance is deployed on Hashicorp Cloud, this field will determine the namespace. |  | String |
+| **cloud** (producer) | Whether HashiCorp Vault runs on the HashiCorp Cloud Platform (HCP Vault Dedicated), where the secrets engines and login methods are in a namespace. Only then is the namespace option used. | false | boolean |
+| **host** (producer) | The host name or IP address of the HashiCorp Vault server. Required, unless vaultTemplate is set. |  | String |
+| **namespace** (producer) | The HashiCorp Vault namespace of the secrets engine and of the login method, such as admin, when cloud is true (ignored otherwise). The operations then work on the path namespace/secretsEngine, and the login, and the renewal and revocation of its token, are sent to the namespace (the X-Vault-Namespace header). |  | String |
 | **operation** (producer) | 
-Operation to be performed.
+The operation to perform, createSecret when not set. createSecret writes the fields of the body as a new version of the secret, creating the secret when it does not exist; the new version replaces all fields. getSecret reads the latest version of the secret, or the version of the CamelHashicorpVaultSecretVersion header. deleteSecret deletes the latest version of the secret (a soft delete, which Vault can undo; the older versions and the metadata stay). listSecrets lists the names of the secrets at the top level of the secrets engine, where a name that ends with / is a folder. The CamelHashicorpVaultProducerOperation header overrides it.
 
 Enum values:
 
@@ -114,10 +114,10 @@ Enum values:
 
 
  |  | HashicorpVaultOperation |
-| **port** (producer) | Hashicorp Vault instance port to be used. | 8200 | String |
-| **scheme** (producer) | Hashicorp Vault instance scheme to be used. | https | String |
-| **secretPath** (producer) | Hashicorp Vault instance secret Path to be used. |  | String |
-| **vaultTemplate** (producer) | **Autowired** Instance of Vault template. |  | VaultTemplate |
+| **port** (producer) | The port of the HashiCorp Vault server, from 1 to 65535. | 8200 | String |
+| **scheme** (producer) | The scheme to connect to HashiCorp Vault with: https, or http for a Vault without TLS, such as a dev server. The value must be lowercase. The cert login needs https. | https | String |
+| **secretPath** (producer) | The path of the secret in the secrets engine, such as myapp/database, for the createSecret, getSecret and deleteSecret operations. The CamelHashicorpVaultSecretPath header overrides it. listSecrets does not use it. |  | String |
+| **vaultTemplate** (producer) | **Autowired** The Spring Vault VaultTemplate to access HashiCorp Vault with, instead of a template that the endpoint creates and logs in with itself. The host, port, scheme, TLS and login options are then not used, and the endpoint does not close the template. When the registry has a single VaultTemplate, it is used. |  | VaultTemplate |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **authentication** (security) | 
 
@@ -160,7 +160,7 @@ Enum values:
 | **role** (security) | The HashiCorp Vault role to log in as, for the kubernetes, jwt, cert, aws-iam, azure-msi and gcp-gce logins. The jwt login can leave it out when the login method has a default role, the aws-iam login to log in as the role named as the IAM principal, and the cert login to let Vault pick the certificate role that trusts the certificate. |  | String |
 | **roleId** (security) | The role ID of the AppRole, for the approle login. |  | String |
 | **secretId** (security) | The secret ID of the AppRole, for the approle login. |  | String |
-| **token** (security) | Token to be used, for the token login. |  | String |
+| **token** (security) | The HashiCorp Vault token, for the token login, sent with every request to Vault. A renewable token is renewed before it expires, but never revoked by the endpoint. |  | String |
 | **trustStore** (security) | The file with the certificates to trust for the TLS connection to HashiCorp Vault, such as the CA certificate of a private CA: a PKCS12 or JKS trust store, or PEM certificates. When not set, the JVM trusts the certificate as for any other TLS connection. |  | String |
 | **trustStorePassword** (security) | The password of the trust store, when it is a PKCS12 or JKS trust store. |  | String |
 
@@ -172,7 +172,7 @@ The HashiCorp Vault component supports the following message header(s), which is
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **CamelHashicorpVaultProducerOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-hashicorp-vault/latest/org/apache/camel/component/hashicorp/vault/HashicorpVaultConstants.html#OPERATION) | 
-Overrides the desired operation to be used in the producer.
+The operation to perform: createSecret, getSecret, deleteSecret or listSecrets. Overrides the operation option.
 
 Enum values:
 
@@ -190,8 +190,8 @@ Enum values:
 
 
  |  | HashicorpVaultOperation |
-| **CamelHashicorpVaultSecretPath** (producer) Constant: [`SECRET_PATH`](https://javadoc.io/doc/org.apache.camel/camel-hashicorp-vault/latest/org/apache/camel/component/hashicorp/vault/HashicorpVaultConstants.html#SECRET_PATH) | Set the desired secret path as header. |  | String |
-| **CamelHashicorpVaultSecretVersion** (producer) Constant: [`SECRET_VERSION`](https://javadoc.io/doc/org.apache.camel/camel-hashicorp-vault/latest/org/apache/camel/component/hashicorp/vault/HashicorpVaultConstants.html#SECRET_VERSION) | Set the desired secret version as header. |  | String |
+| **CamelHashicorpVaultSecretPath** (producer) Constant: [`SECRET_PATH`](https://javadoc.io/doc/org.apache.camel/camel-hashicorp-vault/latest/org/apache/camel/component/hashicorp/vault/HashicorpVaultConstants.html#SECRET_PATH) | The path of the secret in the secrets engine, which overrides the secretPath option. |  | String |
+| **CamelHashicorpVaultSecretVersion** (producer) Constant: [`SECRET_VERSION`](https://javadoc.io/doc/org.apache.camel/camel-hashicorp-vault/latest/org/apache/camel/component/hashicorp/vault/HashicorpVaultConstants.html#SECRET_VERSION) | The version of the secret that getSecret reads, as a number. 0, or no header, reads the latest version. |  | String |
 
 ## Message Body
 

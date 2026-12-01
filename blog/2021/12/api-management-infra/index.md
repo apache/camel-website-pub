@@ -18,7 +18,7 @@ Keycloak is an identity and access management OSS. As an OAuth 2.0 authorization
 
 As shown in the picture below, the API management infrastructure can perform reverse proxy, protocol conversion, data conversion, mash-up, flow control, API documentation publishing and metrics. Besides, it also can perform simple API authorization by token issuance & management that is provided by Keycloak.
 
-[![API management infrastructure](../../../../blog/2021/12/api-management-infra/API-management-infrastructure_huc0ee93010fc1d5b2506f3faa5094aa83_45184_800x0_resize_q95_gaussian.jpg)](../../../../blog/2021/12/api-management-infra/API-management-infrastructure.jpg "API management infrastructure (Click to enlarge)")
+[![API management infrastructure](../../../../blog/2021/12/api-management-infra/API-management-infrastructure_hu_e69a18d3dd71c5e.jpg)](../../../../blog/2021/12/api-management-infra/API-management-infrastructure.jpg "API management infrastructure (Click to enlarge)")
 
 API management infrastructure (Click to enlarge)
 
@@ -50,7 +50,7 @@ For overcoming the security drawbacks, we can use three mechanisms defined in OA
 
 ### Token introspection
 
-[![Token introspection](../../../../blog/2021/12/api-management-infra/Token-introspection_hu0a6c4d5d58cced4150d5ee6cb67c6c95_75104_800x0_resize_q95_gaussian_3.png)](../../../../blog/2021/12/api-management-infra/Token-introspection.png "Token introspection (Click to enlarge)")
+[![Token introspection](../../../../blog/2021/12/api-management-infra/Token-introspection_hu_34556c139a62dbc.png)](../../../../blog/2021/12/api-management-infra/Token-introspection.png "Token introspection (Click to enlarge)")
 
 Token introspection (Click to enlarge)
 
@@ -130,7 +130,7 @@ As a result of implementing token introspection, the API request with an inactiv
 
 ### Scope check
 
-[![Scope check](../../../../blog/2021/12/api-management-infra/Scope-check_hu76d481b0c2a4b5aa2fa81f58def534d7_76632_800x0_resize_q95_gaussian_3.png)](../../../../blog/2021/12/api-management-infra/Scope-check.png "Scope check (Click to enlarge)")
+[![Scope check](../../../../blog/2021/12/api-management-infra/Scope-check_hu_2117e876fa3e7719.png)](../../../../blog/2021/12/api-management-infra/Scope-check.png "Scope check (Click to enlarge)")
 
 Scope check (Click to enlarge)
 
@@ -181,7 +181,7 @@ As a result of implementing scope check, the API request without granted authori
 
 ### OAuth MTLS
 
-[![OAuth MTLS](../../../../blog/2021/12/api-management-infra/OAuth-MTLS_hua32759ba4269ba67055cd953b339570f_44453_800x0_resize_q95_gaussian.jpg)](../../../../blog/2021/12/api-management-infra/OAuth-MTLS.jpg "OAuth MTLS (Click to enlarge)")
+[![OAuth MTLS](../../../../blog/2021/12/api-management-infra/OAuth-MTLS_hu_2c178633cdb4277d.jpg)](../../../../blog/2021/12/api-management-infra/OAuth-MTLS.jpg "OAuth MTLS (Click to enlarge)")
 
 OAuth MTLS (Click to enlarge)
 

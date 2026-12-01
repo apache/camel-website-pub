@@ -160,7 +160,7 @@ KeyManagersParameters contain the following elements:
     
     keyManager
     
-    Reference to an existing KeyManager bean in the registry, to use instead of using KeyManagerFactory to get the KeyManager. This is useful when key material is managed outside Camel, for example by a runtime that exposes it as an `X509KeyManager`. When set, the keyPassword, provider, algorithm and keyStore are not used. The certAlias of the SSLContextParameters, if set, still applies to an `X509KeyManager`. Components that load the key store themselves, such as Kafka and CoAP over DTLS, do not support it and fail at startup.
+    Reference to an existing KeyManager bean in the registry, to use instead of using KeyManagerFactory to get the KeyManager. This is useful when key material is managed outside Camel, for example by a runtime that exposes it as an `X509KeyManager`. When set, the keyPassword, provider, algorithm and keyStore are not used. The certAlias of the SSLContextParameters, if set, still applies to an `X509KeyManager`. Components that load the key store themselves, such as CoAP over DTLS, do not support it and fail at startup.
     
     keyStore
     
@@ -481,9 +481,8 @@ The named groups, the signature schemes and the post-quantum preference are sett
 | Component | Applied | Not applied |
 | --- | --- | --- |
 | camel-platform-http-vertx, camel-vertx-http, camel-vertx-websocket, camel-vertx-mqtt, camel-apicurio-registry | The key and trust managers, the client authentication, the cipher suites, the protocols, and the named groups, including the post-quantum preference, as the key exchange groups of Vert.x | The signature schemes: Vert.x has no such setting, and a `WARN` says so when they are configured |
-| camel-kafka, camel-kafka-share | The protocol, the provider, the cipher suites, the enabled protocols and the key and trust stores, as `ssl.*` properties of the Kafka client | The named groups and the signature schemes, as the Kafka client has no such properties: a `WARN` says so when they are configured. The post-quantum preference is not applied either, and the client uses the named group order of the JVM; as this is not a setting of the user, a `DEBUG` message of `org.apache.camel.component.kafka.KafkaClientConfiguration` says so |
 
-To apply named groups or signature schemes to such a component anyway, set them for the whole JVM with the `jdk.tls.namedGroups`, `jdk.tls.client.SignatureSchemes` and `jdk.tls.server.SignatureSchemes` system properties of the JDK, which every TLS connection of the JVM uses. On a JDK that leads with a hybrid group by default, such as JDK 27, the post-quantum key exchange is preferred by these components as well, since that is the order of the JVM.
+For components that still cannot apply named groups or signature schemes from an `SSLContext`, set them for the whole JVM with the `jdk.tls.namedGroups`, `jdk.tls.client.SignatureSchemes` and `jdk.tls.server.SignatureSchemes` system properties of the JDK, which every TLS connection of the JVM uses.
 
 ### Explicit Configuration via application.properties
 

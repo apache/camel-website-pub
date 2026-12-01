@@ -70,11 +70,11 @@ The AWS Secrets Manager component supports the following options which are liste
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **binaryPayload** (producer) | Set if the secret is binary or not. When true, the createSecret, updateSecret and putSecretValue operations store the bytes of the message body as the binary of the secret. The getSecret and batchGetSecret operations give the value the secret has, whatever this option says: a byte\[\] for a binary secret, a String for a string secret. | false | boolean |
-| **configuration** (producer) | Component configuration. |  | SecretsManagerConfiguration |
+| **binaryPayload** (producer) | Whether the createSecret, updateSecret and putSecretValue operations store the bytes of the message body as the binary value of the secret (SecretBinary) instead of storing the body as text (SecretString). It does not change getSecret and batchGetSecret, which give a byte\[\] for a binary secret and a String for a string secret. | false | boolean |
+| **configuration** (producer) | The configuration that the endpoints of the component start from. Each endpoint uses a copy of it, in which its own URI options replace the values. |  | SecretsManagerConfiguration |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **operation** (producer) | 
-**Required** The operation to perform.
+**Required** The operation that the producer performs. The CamelAwsSecretsManagerOperation header replaces this option. If neither is set, the exchange fails.
 
 Enum values:
 
@@ -106,12 +106,12 @@ Enum values:
 
 
  |  | SecretsManagerOperations |
-| **overrideEndpoint** (producer) | Set the need for overriding the endpoint. This option needs to be used in combination with the uriEndpointOverride option. | false | boolean |
-| **pojoRequest** (producer) | If we want to use a POJO request as body or not. | false | boolean |
-| **profileCredentialsName** (producer) | If using a profile credentials provider, this parameter will set the profile name. |  | String |
+| **overrideEndpoint** (producer) | Whether to send the requests to the URI of the uriEndpointOverride option instead of the endpoint of the region. It has no effect when uriEndpointOverride is not set. | false | boolean |
+| **pojoRequest** (producer) | Whether the body is the request object of the AWS SDK for the operation, such as a CreateSecretRequest or a GetSecretValueRequest, which the producer sends as it is. The headers that give the input of the operation and the binaryPayload option are then not used, and an empty body or a body of another type fails the exchange. | false | boolean |
+| **profileCredentialsName** (producer) | The name of the profile in the AWS shared credentials and config files, used when useProfileCredentialsProvider is true. If not set, the AWS SDK uses its default profile, which the AWS\_PROFILE environment variable can change. |  | String |
 | **region** (producer) | 
 
-The region in which a Secrets Manager client needs to work. When using this parameter, the configuration will expect the lowercase name of the region (for example, ap-east-1) You’ll need to use the name Region.EU\_WEST\_1.id().
+The AWS region of the Secrets Manager client, as a region ID such as eu-west-1, which is the value of Region.EU\_WEST\_1.id(). When not set, the AWS SDK takes the region from its default region provider chain: the aws.region system property, the AWS\_REGION environment variable, the shared config file or the instance metadata.
 
 Enum values:
 
@@ -205,17 +205,17 @@ Enum values:
 
 
  |  | String |
-| **uriEndpointOverride** (producer) | Set the overriding uri endpoint. This option needs to be used in combination with overrideEndpoint option. |  | String |
-| **useProfileCredentialsProvider** (producer) | Set whether the Secrets Manager client should expect to load credentials through a profile credentials provider. | false | boolean |
+| **uriEndpointOverride** (producer) | The URI of the endpoint to use instead of the endpoint of the region, for example [http://localhost:4566](http://localhost:4566) for a local emulator. It is used only when overrideEndpoint is true. |  | String |
+| **useProfileCredentialsProvider** (producer) | Whether to load the credentials from a profile of the AWS shared credentials and config files, the one of the profileCredentialsName option. It is not used when useDefaultCredentialsProvider is true, and it takes precedence over the session and static credentials. | false | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **secretsManagerClient** (advanced) | **Autowired** To use an existing configured AWS Secrets Manager client. |  | SecretsManagerClient |
+| **secretsManagerClient** (advanced) | **Autowired** To use a custom software.amazon.awssdk.services.secretsmanager.SecretsManagerClient. When this option is set or autowired, the credentials, region, proxy, endpoint override and trustAllCertificates options are not used to build a client. The Camel endpoint does not close a client that is set or autowired. |  | SecretsManagerClient |
 | **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
 | **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
-| **proxyHost** (proxy) | To define a proxy host when instantiating the Secrets Manager client. |  | String |
-| **proxyPort** (proxy) | To define a proxy port when instantiating the Secrets Manager client. |  | Integer |
+| **proxyHost** (proxy) | The host name of the proxy that the HTTP client of Secrets Manager connects through. The proxy is used only when the proxyPort option is set too. |  | String |
+| **proxyPort** (proxy) | The port of the proxy that the HTTP client of Secrets Manager connects through. The proxy is used only when the proxyHost option is set too. |  | Integer |
 | **proxyProtocol** (proxy) | 
 
-To define a proxy protocol when instantiating the Secrets Manager client.
+The protocol that the HTTP client of Secrets Manager uses to connect to the proxy. It is used only when the proxyHost and proxyPort options are set.
 
 Enum values:
 
@@ -229,12 +229,12 @@ Enum values:
 
 
  | HTTPS | Protocol |
-| **accessKey** (security) | Amazon AWS Access Key. |  | String |
-| **secretKey** (security) | Amazon AWS Secret Key. |  | String |
-| **sessionToken** (security) | Amazon AWS Session Token used when the user needs to assume an IAM role. |  | String |
-| **trustAllCertificates** (security) | If we want to trust all certificates in case of overriding the endpoint. | false | boolean |
-| **useDefaultCredentialsProvider** (security) | Set whether the Secrets Manager client should expect to load credentials through a default credentials provider or to expect static credentials to be passed in. | false | boolean |
-| **useSessionCredentials** (security) | Set whether the Secrets Manager client should expect to use Session Credentials. This is useful in a situation in which the user needs to assume an IAM role for doing operations in Secrets Manager. | false | boolean |
+| **accessKey** (security) | The access key ID of the AWS credentials, used together with the secretKey option. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is true. |  | String |
+| **secretKey** (security) | The secret access key of the AWS credentials, used together with the accessKey option. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is true. |  | String |
+| **sessionToken** (security) | The session token of temporary AWS credentials, for example of an assumed IAM role. It is used only when useSessionCredentials is true, together with the accessKey and secretKey options. |  | String |
+| **trustAllCertificates** (security) | Whether the HTTP client of Secrets Manager trusts every TLS certificate without checking it. It applies to any endpoint, not only to an overridden one, so use it only for testing, for example against a local emulator. | false | boolean |
+| **useDefaultCredentialsProvider** (security) | Whether to load the credentials with the default credentials provider chain of the AWS SDK, which looks in system properties, environment variables, the shared credentials and config files, and the container or instance role. It takes precedence over the other credentials options. | false | boolean |
+| **useSessionCredentials** (security) | Whether to use temporary credentials made of the accessKey, secretKey and sessionToken options, for example those of an assumed IAM role. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is true. | false | boolean |
 
 ## Endpoint Options
 
@@ -249,16 +249,16 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **label** (producer) | **Required** Logical name. |  | String |
+| **label** (producer) | **Required** A logical name of your choice for the endpoint. The producer does not send it to Secrets Manager: the secret to work on comes from the headers. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **binaryPayload** (producer) | Set if the secret is binary or not. When true, the createSecret, updateSecret and putSecretValue operations store the bytes of the message body as the binary of the secret. The getSecret and batchGetSecret operations give the value the secret has, whatever this option says: a byte\[\] for a binary secret, a String for a string secret. | false | boolean |
+| **binaryPayload** (producer) | Whether the createSecret, updateSecret and putSecretValue operations store the bytes of the message body as the binary value of the secret (SecretBinary) instead of storing the body as text (SecretString). It does not change getSecret and batchGetSecret, which give a byte\[\] for a binary secret and a String for a string secret. | false | boolean |
 | **operation** (producer) | 
-**Required** The operation to perform.
+**Required** The operation that the producer performs. The CamelAwsSecretsManagerOperation header replaces this option. If neither is set, the exchange fails.
 
 Enum values:
 
@@ -290,12 +290,12 @@ Enum values:
 
 
  |  | SecretsManagerOperations |
-| **overrideEndpoint** (producer) | Set the need for overriding the endpoint. This option needs to be used in combination with the uriEndpointOverride option. | false | boolean |
-| **pojoRequest** (producer) | If we want to use a POJO request as body or not. | false | boolean |
-| **profileCredentialsName** (producer) | If using a profile credentials provider, this parameter will set the profile name. |  | String |
+| **overrideEndpoint** (producer) | Whether to send the requests to the URI of the uriEndpointOverride option instead of the endpoint of the region. It has no effect when uriEndpointOverride is not set. | false | boolean |
+| **pojoRequest** (producer) | Whether the body is the request object of the AWS SDK for the operation, such as a CreateSecretRequest or a GetSecretValueRequest, which the producer sends as it is. The headers that give the input of the operation and the binaryPayload option are then not used, and an empty body or a body of another type fails the exchange. | false | boolean |
+| **profileCredentialsName** (producer) | The name of the profile in the AWS shared credentials and config files, used when useProfileCredentialsProvider is true. If not set, the AWS SDK uses its default profile, which the AWS\_PROFILE environment variable can change. |  | String |
 | **region** (producer) | 
 
-The region in which a Secrets Manager client needs to work. When using this parameter, the configuration will expect the lowercase name of the region (for example, ap-east-1) You’ll need to use the name Region.EU\_WEST\_1.id().
+The AWS region of the Secrets Manager client, as a region ID such as eu-west-1, which is the value of Region.EU\_WEST\_1.id(). When not set, the AWS SDK takes the region from its default region provider chain: the aws.region system property, the AWS\_REGION environment variable, the shared config file or the instance metadata.
 
 Enum values:
 
@@ -389,15 +389,15 @@ Enum values:
 
 
  |  | String |
-| **uriEndpointOverride** (producer) | Set the overriding uri endpoint. This option needs to be used in combination with overrideEndpoint option. |  | String |
-| **useProfileCredentialsProvider** (producer) | Set whether the Secrets Manager client should expect to load credentials through a profile credentials provider. | false | boolean |
+| **uriEndpointOverride** (producer) | The URI of the endpoint to use instead of the endpoint of the region, for example [http://localhost:4566](http://localhost:4566) for a local emulator. It is used only when overrideEndpoint is true. |  | String |
+| **useProfileCredentialsProvider** (producer) | Whether to load the credentials from a profile of the AWS shared credentials and config files, the one of the profileCredentialsName option. It is not used when useDefaultCredentialsProvider is true, and it takes precedence over the session and static credentials. | false | boolean |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **secretsManagerClient** (advanced) | **Autowired** To use an existing configured AWS Secrets Manager client. |  | SecretsManagerClient |
-| **proxyHost** (proxy) | To define a proxy host when instantiating the Secrets Manager client. |  | String |
-| **proxyPort** (proxy) | To define a proxy port when instantiating the Secrets Manager client. |  | Integer |
+| **secretsManagerClient** (advanced) | **Autowired** To use a custom software.amazon.awssdk.services.secretsmanager.SecretsManagerClient. When this option is set or autowired, the credentials, region, proxy, endpoint override and trustAllCertificates options are not used to build a client. The Camel endpoint does not close a client that is set or autowired. |  | SecretsManagerClient |
+| **proxyHost** (proxy) | The host name of the proxy that the HTTP client of Secrets Manager connects through. The proxy is used only when the proxyPort option is set too. |  | String |
+| **proxyPort** (proxy) | The port of the proxy that the HTTP client of Secrets Manager connects through. The proxy is used only when the proxyHost option is set too. |  | Integer |
 | **proxyProtocol** (proxy) | 
 
-To define a proxy protocol when instantiating the Secrets Manager client.
+The protocol that the HTTP client of Secrets Manager uses to connect to the proxy. It is used only when the proxyHost and proxyPort options are set.
 
 Enum values:
 
@@ -411,12 +411,12 @@ Enum values:
 
 
  | HTTPS | Protocol |
-| **accessKey** (security) | Amazon AWS Access Key. |  | String |
-| **secretKey** (security) | Amazon AWS Secret Key. |  | String |
-| **sessionToken** (security) | Amazon AWS Session Token used when the user needs to assume an IAM role. |  | String |
-| **trustAllCertificates** (security) | If we want to trust all certificates in case of overriding the endpoint. | false | boolean |
-| **useDefaultCredentialsProvider** (security) | Set whether the Secrets Manager client should expect to load credentials through a default credentials provider or to expect static credentials to be passed in. | false | boolean |
-| **useSessionCredentials** (security) | Set whether the Secrets Manager client should expect to use Session Credentials. This is useful in a situation in which the user needs to assume an IAM role for doing operations in Secrets Manager. | false | boolean |
+| **accessKey** (security) | The access key ID of the AWS credentials, used together with the secretKey option. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is true. |  | String |
+| **secretKey** (security) | The secret access key of the AWS credentials, used together with the accessKey option. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is true. |  | String |
+| **sessionToken** (security) | The session token of temporary AWS credentials, for example of an assumed IAM role. It is used only when useSessionCredentials is true, together with the accessKey and secretKey options. |  | String |
+| **trustAllCertificates** (security) | Whether the HTTP client of Secrets Manager trusts every TLS certificate without checking it. It applies to any endpoint, not only to an overridden one, so use it only for testing, for example against a local emulator. | false | boolean |
+| **useDefaultCredentialsProvider** (security) | Whether to load the credentials with the default credentials provider chain of the AWS SDK, which looks in system properties, environment variables, the shared credentials and config files, and the container or instance role. It takes precedence over the other credentials options. | false | boolean |
+| **useSessionCredentials** (security) | Whether to use temporary credentials made of the accessKey, secretKey and sessionToken options, for example those of an assumed IAM role. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is true. | false | boolean |
 
 ## Message Headers
 
@@ -425,17 +425,17 @@ The AWS Secrets Manager component supports the following message header(s), whic
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelAwsSecretsManagerOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-aws-secrets-manager/latest/org/apache/camel/component/aws/secretsmanager/SecretsManagerConstants.html#OPERATION) | The operation we want to perform. |  | String |
-| **CamelAwsSecretsManagerMaxResults** (producer) Constant: [`MAX_RESULTS`](https://javadoc.io/doc/org.apache.camel/camel-aws-secrets-manager/latest/org/apache/camel/component/aws/secretsmanager/SecretsManagerConstants.html#MAX_RESULTS) | The number of results to include in the response. |  | Integer |
-| **CamelAwsSecretsManagerSecretName** (producer) Constant: [`SECRET_NAME`](https://javadoc.io/doc/org.apache.camel/camel-aws-secrets-manager/latest/org/apache/camel/component/aws/secretsmanager/SecretsManagerConstants.html#SECRET_NAME) | The name of the secret. |  | String |
-| **CamelAwsSecretsManagerSecretDescription** (producer) Constant: [`SECRET_DESCRIPTION`](https://javadoc.io/doc/org.apache.camel/camel-aws-secrets-manager/latest/org/apache/camel/component/aws/secretsmanager/SecretsManagerConstants.html#SECRET_DESCRIPTION) | The description of the secret. |  | String |
-| **CamelAwsSecretsManagerSecretId** (producer) Constant: [`SECRET_ID`](https://javadoc.io/doc/org.apache.camel/camel-aws-secrets-manager/latest/org/apache/camel/component/aws/secretsmanager/SecretsManagerConstants.html#SECRET_ID) | The ARN or name of the secret. |  | String |
-| **CamelAwsSecretsManagerSecretIds** (producer) Constant: [`SECRET_IDS`](https://javadoc.io/doc/org.apache.camel/camel-aws-secrets-manager/latest/org/apache/camel/component/aws/secretsmanager/SecretsManagerConstants.html#SECRET_IDS) | A comma separated list of the ARN or name of the secrets. |  | String |
-| **CamelAwsSecretsManagerLambdaRotationFunctionArn** (producer) Constant: [`LAMBDA_ROTATION_FUNCTION_ARN`](https://javadoc.io/doc/org.apache.camel/camel-aws-secrets-manager/latest/org/apache/camel/component/aws/secretsmanager/SecretsManagerConstants.html#LAMBDA_ROTATION_FUNCTION_ARN) | The ARN of the Lambda rotation function that can rotate the secret. |  | String |
-| **CamelAwsSecretsManagerSecretVersionId** (producer) Constant: [`SECRET_VERSION_ID`](https://javadoc.io/doc/org.apache.camel/camel-aws-secrets-manager/latest/org/apache/camel/component/aws/secretsmanager/SecretsManagerConstants.html#SECRET_VERSION_ID) | The unique identifier of the version of the secret. |  | String |
-| **CamelAwsSecretsManagerSecretVersionIds** (producer) Constant: [`SECRET_VERSION_IDS`](https://javadoc.io/doc/org.apache.camel/camel-aws-secrets-manager/latest/org/apache/camel/component/aws/secretsmanager/SecretsManagerConstants.html#SECRET_VERSION_IDS) | The version ids of the secrets in the batch operation, in the same order as the values in the message body (null for a secret with no version id). |  | List |
-| **CamelAwsSecretsManagerSecretReplicationRegions** (producer) Constant: [`SECRET_REPLICATION_REGIONS`](https://javadoc.io/doc/org.apache.camel/camel-aws-secrets-manager/latest/org/apache/camel/component/aws/secretsmanager/SecretsManagerConstants.html#SECRET_REPLICATION_REGIONS) | A comma separated list of Regions in which to replicate the secret. |  | String |
-| **CamelAwsSecretsManagerSecretForceDeletion** (producer) Constant: [`SECRET_FORCE_DELETION`](https://javadoc.io/doc/org.apache.camel/camel-aws-secrets-manager/latest/org/apache/camel/component/aws/secretsmanager/SecretsManagerConstants.html#SECRET_FORCE_DELETION) | If this header is set to true, the deleted secret won’t have any retention period. |  | Boolean |
+| **CamelAwsSecretsManagerOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-aws-secrets-manager/latest/org/apache/camel/component/aws/secretsmanager/SecretsManagerConstants.html#OPERATION) | The operation that the producer performs, as the name of one of the operations of the operation option, such as getSecret. It replaces the operation option. |  | String |
+| **CamelAwsSecretsManagerMaxResults** (producer) Constant: [`MAX_RESULTS`](https://javadoc.io/doc/org.apache.camel/camel-aws-secrets-manager/latest/org/apache/camel/component/aws/secretsmanager/SecretsManagerConstants.html#MAX_RESULTS) | The maximum number of secrets that listSecrets returns, from 1 to 100. The producer returns one page only: when there are more secrets, the ListSecretsResponse in the body has a next token, which the producer does not follow. |  | Integer |
+| **CamelAwsSecretsManagerSecretName** (producer) Constant: [`SECRET_NAME`](https://javadoc.io/doc/org.apache.camel/camel-aws-secrets-manager/latest/org/apache/camel/component/aws/secretsmanager/SecretsManagerConstants.html#SECRET_NAME) | The name of the secret to create, required by createSecret. Secrets Manager accepts up to 512 characters in a name: ASCII letters, digits, the characters /\_+=.- and the at sign. |  | String |
+| **CamelAwsSecretsManagerSecretDescription** (producer) Constant: [`SECRET_DESCRIPTION`](https://javadoc.io/doc/org.apache.camel/camel-aws-secrets-manager/latest/org/apache/camel/component/aws/secretsmanager/SecretsManagerConstants.html#SECRET_DESCRIPTION) | The description of the secret, for createSecret and updateSecret. |  | String |
+| **CamelAwsSecretsManagerSecretId** (producer) Constant: [`SECRET_ID`](https://javadoc.io/doc/org.apache.camel/camel-aws-secrets-manager/latest/org/apache/camel/component/aws/secretsmanager/SecretsManagerConstants.html#SECRET_ID) | The name or the ARN of the secret to work on, required by every operation but listSecrets, createSecret and batchGetSecret. |  | String |
+| **CamelAwsSecretsManagerSecretIds** (producer) Constant: [`SECRET_IDS`](https://javadoc.io/doc/org.apache.camel/camel-aws-secrets-manager/latest/org/apache/camel/component/aws/secretsmanager/SecretsManagerConstants.html#SECRET_IDS) | The names or ARNs of the secrets that batchGetSecret gets, separated by commas without spaces, up to 20 secrets. Required by batchGetSecret. |  | String |
+| **CamelAwsSecretsManagerLambdaRotationFunctionArn** (producer) Constant: [`LAMBDA_ROTATION_FUNCTION_ARN`](https://javadoc.io/doc/org.apache.camel/camel-aws-secrets-manager/latest/org/apache/camel/component/aws/secretsmanager/SecretsManagerConstants.html#LAMBDA_ROTATION_FUNCTION_ARN) | The ARN of the Lambda function that rotates the secret, for rotateSecret. If not set, Secrets Manager rotates the secret with the rotation that is already configured on it, and fails when there is none. |  | String |
+| **CamelAwsSecretsManagerSecretVersionId** (producer) Constant: [`SECRET_VERSION_ID`](https://javadoc.io/doc/org.apache.camel/camel-aws-secrets-manager/latest/org/apache/camel/component/aws/secretsmanager/SecretsManagerConstants.html#SECRET_VERSION_ID) | The version id of the secret value that getSecret returned. Without pojoRequest, getSecret gets the version with the AWSCURRENT staging label. The producer sets this header and does not read it. |  | String |
+| **CamelAwsSecretsManagerSecretVersionIds** (producer) Constant: [`SECRET_VERSION_IDS`](https://javadoc.io/doc/org.apache.camel/camel-aws-secrets-manager/latest/org/apache/camel/component/aws/secretsmanager/SecretsManagerConstants.html#SECRET_VERSION_IDS) | The version ids of the secret values that batchGetSecret returned, in the same order as the values in the message body. The producer sets this header and does not read it. |  | List |
+| **CamelAwsSecretsManagerSecretReplicationRegions** (producer) Constant: [`SECRET_REPLICATION_REGIONS`](https://javadoc.io/doc/org.apache.camel/camel-aws-secrets-manager/latest/org/apache/camel/component/aws/secretsmanager/SecretsManagerConstants.html#SECRET_REPLICATION_REGIONS) | The AWS regions to replicate the secret to, as region IDs such as eu-west-1 separated by commas without spaces. Required by replicateSecretToRegions. Each replica is encrypted with the AWS managed key aws/secretsmanager of its region. |  | String |
+| **CamelAwsSecretsManagerSecretForceDeletion** (producer) Constant: [`SECRET_FORCE_DELETION`](https://javadoc.io/doc/org.apache.camel/camel-aws-secrets-manager/latest/org/apache/camel/component/aws/secretsmanager/SecretsManagerConstants.html#SECRET_FORCE_DELETION) | Whether deleteSecret deletes the secret at once, without a recovery window, so that it cannot be restored. If not true, Secrets Manager schedules the deletion after a recovery window of 30 days, during which restoreSecret can cancel it. |  | Boolean |
 
 ## Message Body
 

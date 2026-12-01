@@ -113,27 +113,27 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **channel** (producer) | Channel for the Dynamic Router. For example, if the Dynamic Router URI is dynamic-router://test, then the channel is test. Channels are a way of keeping routing participants, their rules, and exchanges logically separate from the participants, rules, and exchanges on other channels. This can be seen as analogous to VLANs in networking. |  | String |
+| **channel** (producer) | The name of the channel. An exchange sent to this endpoint goes to the subscriptions made on this channel (the subscribeChannel of the dynamic-router-control endpoint), and channels keep their subscriptions apart. Only one endpoint URI per channel can be in use at a time, so that URI sets the options of the channel. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **aggregationStrategy** (common) | Refers to an AggregationStrategy to be used to assemble the replies from the multicasts, into a single outgoing message from the Multicast. By default, Camel will use the last reply as the outgoing message. You can also use a POJO as the AggregationStrategy. |  | String |
-| **aggregationStrategyBean** (common) | Refers to an AggregationStrategy to be used to assemble the replies from the multicasts, into a single outgoing message from the Multicast. By default, Camel will use the last reply as the outgoing message. You can also use a POJO as the AggregationStrategy. |  | AggregationStrategy |
-| **aggregationStrategyMethodAllowNull** (common) | If this option is false then the aggregate method is not used if there was no data to enrich. If this option is true then null values is used as the oldExchange (when no data to enrich), when using POJOs as the AggregationStrategy. | false | boolean |
-| **aggregationStrategyMethodName** (common) | You can use a POJO as the AggregationStrategy. This refers to the name of the method that aggregates the exchanges. |  | String |
-| **cacheSize** (common) | When caching producer endpoints, this is the size of the cache. Default is 100. | 100 | int |
-| **executorService** (common) | Refers to a custom Thread Pool to be used for parallel processing. Notice that, if you set this option, then parallel processing is automatically implied, and you do not have to enable that option in addition to this one. |  | String |
-| **executorServiceBean** (common) | Refers to a custom Thread Pool to be used for parallel processing. Notice that, if you set this option, then parallel processing is automatically implied, and you do not have to enable that option in addition to this one. |  | ExecutorService |
-| **ignoreInvalidEndpoints** (common) | Ignore the invalid endpoint exception when attempting to create a producer with an invalid endpoint. | false | boolean |
-| **onPrepare** (common) | Uses the Processor when preparing the org.apache.camel.Exchange to be sent. This can be used to deep-clone messages that should be sent, or to provide any custom logic that is needed before the exchange is sent. This is the name of a bean in the registry. |  | String |
-| **onPrepareProcessor** (common) | Uses the Processor when preparing the org.apache.camel.Exchange to be sent. This can be used to deep-clone messages that should be sent, or to provide any custom logic that is needed before the exchange is sent. This is a Processor instance. |  | Processor |
-| **parallelAggregate** (common) | If enabled then the aggregate method on AggregationStrategy can be called concurrently. Notice that this would require the implementation of AggregationStrategy to be implemented as thread-safe. By default, this is false, meaning that Camel synchronizes the call to the aggregate method. Though, in some use-cases, this can be used to archive higher performance when the AggregationStrategy is implemented as thread-safe. | false | boolean |
-| **parallelProcessing** (common) | If enabled, then sending via multicast occurs concurrently. Note that the caller thread will still wait until all messages have been fully processed before it continues. It is only the sending and processing of the replies from the multicast recipients that happens concurrently. When parallel processing is enabled, then the Camel routing engine will continue processing using the last used thread from the parallel thread pool. However, if you want to use the original thread that called the multicast, then make sure to enable the synchronous option as well. | false | boolean |
+| **aggregationStrategy** (common) | The name of the bean in the registry that combines the replies of the recipients into the outgoing message: an AggregationStrategy, a BiFunction that takes the old and the new exchange, or a POJO with an aggregate method (see aggregationStrategyMethodName). By default the reply of the last recipient is used. |  | String |
+| **aggregationStrategyBean** (common) | The AggregationStrategy that combines the replies of the recipients into the outgoing message, instead of aggregationStrategy. By default the reply of the last recipient is used. |  | AggregationStrategy |
+| **aggregationStrategyMethodAllowNull** (common) | Whether the aggregate method of a POJO or BiFunction aggregationStrategy is also called when the old exchange (for the first reply) or the new exchange is null. When disabled, the other exchange is used as the result without calling the method. | false | boolean |
+| **aggregationStrategyMethodName** (common) | The name of the method that aggregates the replies, when the aggregationStrategy bean is a POJO. When not set, Camel selects the method. |  | String |
+| **cacheSize** (common) | The maximum number of producers to cache and reuse for the destination URIs of the subscriptions. Use 0 for the default maximum cache size of the CamelContext, or -1 to turn the cache off. | 100 | int |
+| **executorService** (common) | The thread pool for parallelProcessing: the name of an ExecutorService bean in the registry, or else the ID of a thread pool profile to create one from. It is only used when parallelProcessing is enabled. By default a thread pool of the default thread pool profile is created. |  | String |
+| **executorServiceBean** (common) | The ExecutorService to use as the thread pool for parallelProcessing, instead of executorService. It is only used when parallelProcessing is enabled. |  | ExecutorService |
+| **ignoreInvalidEndpoints** (common) | Whether to skip a recipient whose destination URI cannot be resolved to an endpoint, such as one with an unknown component scheme, instead of failing the exchange. | false | boolean |
+| **onPrepare** (common) | The name of a Processor bean in the registry to call with the copy of the exchange for each recipient before it is sent, for example to deep-clone the message body. |  | String |
+| **onPrepareProcessor** (common) | A Processor to call with the copy of the exchange for each recipient before it is sent. The Dynamic Router currently ignores this option: set onPrepare to the name of a Processor bean instead. |  | Processor |
+| **parallelAggregate** (common) | Whether the aggregate method of the AggregationStrategy may be called concurrently for several replies, which requires a thread-safe AggregationStrategy. By default Camel calls it for one reply at a time. | false | boolean |
+| **parallelProcessing** (common) | Whether to send the exchange to the recipients concurrently, in a thread pool (see executorService). The route continues when all recipients are done, on the thread of the last reply unless synchronous is enabled. Only matters with recipientMode allMatch, where an exchange can have several recipients. | false | boolean |
 | **recipientMode** (common) | 
-Recipient mode: firstMatch or allMatch.
+How many subscriptions receive an exchange. firstMatch sends it to the first subscription whose predicate matches, evaluating the subscriptions in order of priority (the lowest number first). allMatch sends it to every subscription whose predicate matches, in order of priority.
 
 Enum values:
 
@@ -147,12 +147,12 @@ Enum values:
 
 
  | firstMatch | String |
-| **shareUnitOfWork** (common) | Shares the org.apache.camel.spi.UnitOfWork with the parent and each of the sub messages. Multicast will, by default, not share a unit of work between the parent exchange and each multicasted exchange. This means each sub exchange has its own individual unit of work. | false | boolean |
-| **stopOnException** (common) | Will stop further processing if an exception or failure occurred during processing of an org.apache.camel.Exchange and the caused exception will be thrown. Will also stop if processing the exchange failed (has a fault message), or an exception was thrown and handled by the error handler (such as using onException). In all situations, the multicast will stop further processing. This is the same behavior as in the pipeline that is used by the routing engine. The default behavior is to not stop, but to continue processing until the end. | false | boolean |
-| **streaming** (common) | If enabled, then Camel will process replies out-of-order (e.g., in the order they come back). If disabled, Camel will process replies in the same order as defined by the multicast. | false | boolean |
-| **synchronous** (common) | Sets whether synchronous processing should be strictly used. When enabled then the same thread is used to continue routing after the multicast is complete, even if parallel processing is enabled. | false | boolean |
-| **timeout** (common) | Sets a total timeout specified in millis, when using parallel processing. If the Dynamic Router hasn’t been able to send and process all replies within the given timeframe, then the timeout triggers and the Dynamic Router breaks out and continues. The timeout method is invoked before breaking out. If the timeout is reached with running tasks still remaining, certain tasks for which it is difficult for Camel to shut down in a graceful manner may continue to run. So use this option with a bit of care. | \-1 | long |
-| **warnDroppedMessage** (common) | Flag to log a warning if no predicates match for an exchange. | false | boolean |
+| **shareUnitOfWork** (common) | Whether the copies of the exchange sent to the recipients share the unit of work of the original exchange. By default each copy has its own unit of work. | false | boolean |
+| **stopOnException** (common) | Whether to stop sending the exchange to further recipients as soon as a recipient fails, also when the error handler handled the exception (such as with onException), and fail the exchange with that exception. By default all recipients get the exchange. | false | boolean |
+| **streaming** (common) | Whether to aggregate the replies in the order they come back, instead of the order of the recipients. Only has an effect with parallelProcessing. | false | boolean |
+| **synchronous** (common) | Whether to process the exchange synchronously: the calling thread waits until all recipients have processed the exchange and then continues the route, also with parallelProcessing enabled. | false | boolean |
+| **timeout** (common) | The total time in milliseconds to wait for the replies of all recipients, which requires parallelProcessing (otherwise the endpoint fails to start). When it expires, the Dynamic Router calls the timeout method of the AggregationStrategy and continues with the replies aggregated so far, while the recipients that are still running are not stopped. 0 or less means no timeout. | \-1 | long |
+| **warnDroppedMessage** (common) | Whether to log at WARN level, instead of DEBUG, when no subscription on the channel matches an exchange. Such an exchange goes to a log endpoint, with its body replaced by a text that says so and the original body in the originalBody header. | false | boolean |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **allowedSchemes** (security) | Sets an optional comma-separated allow-list of component schemes that a subscription destination may resolve to (e.g. http,https). When set, a subscription whose destination URI uses a scheme that is not in the list is rejected. By default (unset) any scheme is allowed. |  | String |
 
@@ -247,10 +247,10 @@ DynamicRouterControlMessage controlMessage = DynamicRouterControlMessage.newBuil
     .subscriptionId("orderProcessing")
     .destinationUri("direct:orders")
     .priority(5)
-    .predicate("{(headers.command == 'processOrder'}")
+    .predicate("${header.command} == 'processOrder'")
     .expressionLanguage("simple")
     .build();
-producerTemplate.sendBody("dynamic-router-control:subscribe", controlMessage);
+producerTemplate.sendBody("dynamic-router-control:subscribe?allowPredicateFromMessage=true", controlMessage);
 ```
 
 Inventory service subscription
@@ -261,10 +261,10 @@ DynamicRouterControlMessage controlMessage = DynamicRouterControlMessage.newBuil
     .subscriptionId("inventoryProcessing")
     .destinationUri("direct:orders")
     .priority(5)
-    .predicate("{headers.command == 'processOrder' or headers.command == 'processReturn'}")
+    .predicate("${header.command} == 'processOrder' || ${header.command} == 'processReturn'")
     .expressionLanguage("simple")
     .build();
-producerTemplate.sendBody("dynamic-router-control:subscribe", controlMessage);
+producerTemplate.sendBody("dynamic-router-control:subscribe?allowPredicateFromMessage=true", controlMessage);
 ```
 
 Returns processing service subscription
@@ -272,13 +272,13 @@ Returns processing service subscription
 ```java
 DynamicRouterControlMessage controlMessage = DynamicRouterControlMessage.newBuilder()
     .subscribeChannel("orders")
-    .subscriptionId("orderProcessing")
+    .subscriptionId("returnsProcessing")
     .destinationUri("direct:orders")
     .priority(5)
-    .predicate("{(headers.command == 'processReturn'}")
+    .predicate("${header.command} == 'processReturn'")
     .expressionLanguage("simple")
     .build();
-producerTemplate.sendBody("dynamic-router-control:subscribe", controlMessage);
+producerTemplate.sendBody("dynamic-router-control:subscribe?allowPredicateFromMessage=true", controlMessage);
 ```
 
 Above, we have the Orders service subscribing for all messages where the `command` header is "processOrder", and the Returns service subscribing for all messages where the `command` header is "processReturn". The Inventory service is interested in **both** types of messages, since it must deduct from the inventory when an order request comes through, and it must add to inventory counts when a return request comes through. So, for either type of message, two services will be notified.
@@ -297,14 +297,14 @@ Routing order/return request messages
 ```java
 from("direct:start")
     .process(myOrderProcessor)
-    .to("dynamic-router:orders");
+    .to("dynamic-router:orders?recipientMode=allMatch");
 ```
 
 ```xml
 <route>
   <from uri="direct:start"/>
   <to uri="bean:myOrderProcessor"/>
-  <to uri="dynamic-router:orders"/>
+  <to uri="dynamic-router:orders?recipientMode=allMatch"/>
 </route>
 ```
 
@@ -317,6 +317,8 @@ from("direct:start")
             uri: bean:myOrderProcessor
         - to:
             uri: dynamic-router:orders
+            parameters:
+              recipientMode: allMatch
 ```
 
 Note the `.process(myOrderProcessor)` step. If incoming messages need to be validated, enriched, transformed, or otherwise augmented, that can be done before the Dynamic Router receives the message. Then, when the Dynamic Router receives a message, it checks the `Exchange` against all subscriptions for the _orders_ channel to determine if it is suitable for any of the recipients. Orders should have a header (`command` → `processOrder`), so the message will be routed to the _orders_ service, and the inventory service. The system will process the order details, and then the inventory service will deduct from merchandize counts. Likewise, returns should have a header (`command` → `processReturn`), so the message will be routed to the returns service, where the return details will be processed, and the inventory service will increase the relevant merchandise counts.
@@ -339,7 +341,7 @@ DynamicRouterControlMessage controlMessage = DynamicRouterControlMessage.newBuil
     .subscriptionId("orderProcessing")
     .destinationUri("direct:orders")
     .priority(5)
-    .predicate("{(headers.command == 'processOrder'}")
+    .predicate("${header.command} == 'processOrder'")
     .expressionLanguage("simple")
     .build();
 ObjectMapper mapper = new ObjectMapper(new JsonFactory());
@@ -354,7 +356,7 @@ DynamicRouterControlMessage controlMessage = DynamicRouterControlMessage.newBuil
     .subscriptionId("inventoryProcessing")
     .destinationUri("direct:orders")
     .priority(5)
-    .predicate("{headers.command == 'processOrder' or headers.command == 'processReturn'}")
+    .predicate("${header.command} == 'processOrder' || ${header.command} == 'processReturn'")
     .expressionLanguage("simple")
     .build();
 ObjectMapper mapper = new ObjectMapper(new JsonFactory());
@@ -366,10 +368,10 @@ Returns processing service subscription
 ```java
 DynamicRouterControlMessage controlMessage = DynamicRouterControlMessage.newBuilder()
     .subscribeChannel("orders")
-    .subscriptionId("orderProcessing")
+    .subscriptionId("returnsProcessing")
     .destinationUri("direct:orders")
     .priority(5)
-    .predicate("{(headers.command == 'processReturn'}")
+    .predicate("${header.command} == 'processReturn'")
     .expressionLanguage("simple")
     .build();
 ObjectMapper mapper = new ObjectMapper(new JsonFactory());
@@ -436,7 +438,7 @@ Routing order/return request messages from Kafka to the Dynamic Router
 from("kafka://orders")
     .unmarshal().json(MyOrderMessage.class)
     .process(myOrderProcessor)
-    .to("dynamic-router:orders");
+    .to("dynamic-router:orders?recipientMode=allMatch");
 ```
 
 ```xml
@@ -446,7 +448,7 @@ from("kafka://orders")
     <json library="Jackson" unmarshalType="com.example.MyOrderMessage"/>
   </unmarshal>
   <to uri="bean:myOrderProcessor"/>
-  <to uri="dynamic-router:orders"/>
+  <to uri="dynamic-router:orders?recipientMode=allMatch"/>
 </route>
 ```
 
@@ -463,6 +465,8 @@ from("kafka://orders")
             uri: bean:myOrderProcessor
         - to:
             uri: dynamic-router:orders
+            parameters:
+              recipientMode: allMatch
 ```
 
 Note the `.process(myOrderProcessor)` step. If incoming messages need to be validated, enriched, transformed, or otherwise augmented, that can be done before the Dynamic Router receives the message. Then, when the Dynamic Router receives a message, it checks the `Exchange` against all subscriptions for the "orders" channel to determine if it is suitable for any of the recipients. Orders should have a header (`command` → `processOrder`), so the message will be routed to the orders service, and the inventory service. The system will process the order details, and then the inventory service will deduct from merchandise counts. Likewise, returns should have a header (`command` → `processReturn`), so the message will be routed to the returns service, where the return details will be processed, and the inventory service will increase the relevant merchandise counts.

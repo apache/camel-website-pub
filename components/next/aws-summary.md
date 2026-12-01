@@ -28,7 +28,7 @@ Receive the management events of an AWS account from Amazon CloudTrail.
 
 [AWS CloudWatch](aws2-cw-component.md)
 
-Sending metrics to AWS CloudWatch.
+Send metric data to Amazon CloudWatch, list metrics and describe alarms.
 
 [AWS Comprehend](aws2-comprehend-component.md)
 
@@ -36,7 +36,7 @@ Analyze text with Amazon Comprehend: detect its dominant language, entities, key
 
 [AWS Config Service](aws-config-component.md)
 
-Manage AWS Config service.
+Create, update and delete AWS Config rules and conformance packs, and describe the compliance of the rules.
 
 [AWS DynamoDB](aws2-ddb-component.md)
 
@@ -56,7 +56,7 @@ Create, describe, list and delete clusters of AWS Elastic Container Service (ECS
 
 [AWS Elastic Kubernetes Service (EKS)](aws2-eks-component.md)
 
-Manage AWS EKS cluster instances.
+Create, describe, list and delete clusters of Amazon Elastic Kubernetes Service (EKS).
 
 [AWS Eventbridge](aws2-eventbridge-component.md)
 
@@ -68,7 +68,7 @@ Manage users, groups, roles, managed policies, access keys and instance profiles
 
 [AWS Key Management Service (KMS)](aws2-kms-component.md)
 
-Manage keys stored in AWS KMS instances.
+Create, describe, list, enable, disable and schedule the deletion of keys in AWS Key Management Service (KMS).
 
 [AWS Kinesis](aws2-kinesis-component.md)
 
@@ -96,7 +96,7 @@ Manage parameters using AWS Systems Manager (SSM) Parameter Store.
 
 [AWS Polly](aws2-polly-component.md)
 
-Synthesize speech using AWS Polly and AWS SDK version 2.x.
+Synthesize speech from text or SSML with Amazon Polly, and manage its pronunciation lexicons and speech synthesis tasks.
 
 [AWS RedshiftData](aws2-redshift-data-component.md)
 
@@ -116,7 +116,7 @@ Store and query vector embeddings using AWS S3 Vectors with similarity search.
 
 [AWS Secrets Manager](aws-secrets-manager-component.md)
 
-Manage secrets using AWS Secrets Manager.
+Create, get, list, update, rotate, replicate, delete and restore secrets in AWS Secrets Manager.
 
 [AWS Security Hub](aws-security-hub-component.md)
 
@@ -124,7 +124,7 @@ Import, query and update security findings in AWS Security Hub.
 
 [AWS Security Token Service (STS)](aws2-sts-component.md)
 
-Manage AWS STS cluster instances.
+Get temporary AWS credentials from AWS Security Token Service (STS) by assuming an IAM role or with a session or federation token.
 
 [AWS Simple Email Service (SES)](aws2-ses-component.md)
 
@@ -156,4 +156,4 @@ Transcribe speech in audio and video files in S3 to text with Amazon Transcribe,
 
 [AWS Translate](aws2-translate-component.md)
 
-Translate texts using AWS Translate and AWS SDK version 2.x.
+Translate text from a source language into a target language with Amazon Translate.

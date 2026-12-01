@@ -78,15 +78,15 @@ The KServe component supports the following options which are listed below.
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **configuration** (producer) | The configuration. |  | KServeConfiguration |
-| **modelName** (common) | The name of the model used for inference. |  | String |
-| **modelVersion** (common) | The version of the model used for inference. |  | String |
-| **target** (common) | The target URI of the client. See: [https://grpc.github.io/grpc-java/javadoc/io/grpc/Grpc.html#newChannelBuilder%28java.lang.String,io.grpc.ChannelCredentials%29](https://grpc.github.io/grpc-java/javadoc/io/grpc/Grpc.html#newChannelBuilder%28java.lang.String,io.grpc.ChannelCredentials%29). | localhost:8001 | String |
+| **configuration** (producer) | The shared configuration of the endpoints: the target, credentials, model name and model version. Each endpoint gets a copy of it. |  | KServeConfiguration |
+| **modelName** (common) | The name of the model that the infer, model/ready and model/metadata apis call. The CamelKServeModelName header overrides it, and a model name set in the protobuf request of the body overrides both. The server apis do not use it. |  | String |
+| **modelVersion** (common) | The version of the model that the infer, model/ready and model/metadata apis call. When no version is given, the server chooses one by its own version policy. The CamelKServeModelVersion header overrides it, and a model version set in the protobuf request of the body overrides both. |  | String |
+| **target** (common) | The gRPC target of the model server that the channel connects to: host:port, which gRPC resolves with DNS, or a gRPC name resolver URI such as dns:///host:port. | localhost:8001 | String |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
 | **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
 | **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
-| **credentials** (security) | The credentials of the client. |  | ChannelCredentials |
+| **credentials** (security) | The gRPC ChannelCredentials of the channel to the model server, such as a TlsChannelCredentials for TLS or a CompositeChannelCredentials that adds CallCredentials with a token. When not set, the channel uses InsecureChannelCredentials: plaintext, without TLS. |  | ChannelCredentials |
 
 ## Endpoint Options
 
@@ -102,7 +102,7 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **api** (producer) | 
-**Required** The KServe API.
+**Required** The Open Inference Protocol v2 gRPC API of the GRPCInferenceService to call: infer (ModelInfer, run inference with a model), model/ready (ModelReady, whether a model is ready for inference), model/metadata (ModelMetadata, the versions, platform, inputs and outputs of a model), server/ready (ServerReady), server/live (ServerLive) or server/metadata (ServerMetadata, the name, version and extensions of the server).
 
 Enum values:
 
@@ -130,11 +130,11 @@ Enum values:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **modelName** (common) | The name of the model used for inference. |  | String |
-| **modelVersion** (common) | The version of the model used for inference. |  | String |
-| **target** (common) | The target URI of the client. See: [https://grpc.github.io/grpc-java/javadoc/io/grpc/Grpc.html#newChannelBuilder%28java.lang.String,io.grpc.ChannelCredentials%29](https://grpc.github.io/grpc-java/javadoc/io/grpc/Grpc.html#newChannelBuilder%28java.lang.String,io.grpc.ChannelCredentials%29). | localhost:8001 | String |
+| **modelName** (common) | The name of the model that the infer, model/ready and model/metadata apis call. The CamelKServeModelName header overrides it, and a model name set in the protobuf request of the body overrides both. The server apis do not use it. |  | String |
+| **modelVersion** (common) | The version of the model that the infer, model/ready and model/metadata apis call. When no version is given, the server chooses one by its own version policy. The CamelKServeModelVersion header overrides it, and a model version set in the protobuf request of the body overrides both. |  | String |
+| **target** (common) | The gRPC target of the model server that the channel connects to: host:port, which gRPC resolves with DNS, or a gRPC name resolver URI such as dns:///host:port. | localhost:8001 | String |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **credentials** (security) | The credentials of the client. |  | ChannelCredentials |
+| **credentials** (security) | The gRPC ChannelCredentials of the channel to the model server, such as a TlsChannelCredentials for TLS or a CompositeChannelCredentials that adds CallCredentials with a token. When not set, the channel uses InsecureChannelCredentials: plaintext, without TLS. |  | ChannelCredentials |
 
 ## Message Headers
 
@@ -143,8 +143,8 @@ The KServe component supports the following message header(s), which is/are list
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelKServeModelName** (producer) Constant: [`MODEL_NAME`](https://javadoc.io/doc/org.apache.camel/camel-kserve/latest/org/apache/camel/component/kserve/KServeConstants.html#MODEL_NAME) | The name of the model used for inference. |  | String |
-| **CamelKServeModelVersion** (producer) Constant: [`MODEL_VERSION`](https://javadoc.io/doc/org.apache.camel/camel-kserve/latest/org/apache/camel/component/kserve/KServeConstants.html#MODEL_VERSION) | The version of the model used for inference. |  | String |
+| **CamelKServeModelName** (producer) Constant: [`MODEL_NAME`](https://javadoc.io/doc/org.apache.camel/camel-kserve/latest/org/apache/camel/component/kserve/KServeConstants.html#MODEL_NAME) | The name of the model that the infer, model/ready and model/metadata apis call. It overrides the modelName option; a model name set in the protobuf request of the body overrides it. |  | String |
+| **CamelKServeModelVersion** (producer) Constant: [`MODEL_VERSION`](https://javadoc.io/doc/org.apache.camel/camel-kserve/latest/org/apache/camel/component/kserve/KServeConstants.html#MODEL_VERSION) | The version of the model that the infer, model/ready and model/metadata apis call. It overrides the modelVersion option; a model version set in the protobuf request of the body overrides it. |  | String |
 
 ## Message Body
 

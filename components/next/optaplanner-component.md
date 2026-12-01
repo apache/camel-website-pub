@@ -93,16 +93,16 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **problemName** (common) | **Required** Problem name. |  | String |
+| **problemName** (common) | **Required** A name of the endpoint. The component also takes this value as the default of the configFile option, so without the configFile option the path is read as the classpath resource of the solver config. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **configFile** (common) | If SolverManager is absent from the header OptaPlannerConstants.SOLVER\_MANAGER then a SolverManager will be created using this Optaplanner config file. The endpoint creates it once, on first use, and closes it when the endpoint stops. |  | String |
-| **problemId** (common) | In case of using SolverManager : the problem id. | 1 | long |
-| **solverId** (common) | Specifies the solverId to user for the solver instance key. | DEFAULT\_SOLVER | String |
+| **configFile** (common) | The classpath resource of the OptaPlanner solver config XML file (without a leading slash), for example org/foo/solverConfig.xml. When no SolverManager is given with the solverManager option or the CamelOptaPlannerSolverManager header, the endpoint creates a SolverManager from it once, on first use, and closes it when the endpoint stops. The solver config should set a termination, as the exchange waits until solving ends. Defaults to the path of the endpoint. |  | String |
+| **problemId** (common) | The problem id that the producer passes to the SolverManager to solve the problem or to add a ProblemChange to it, and of which the consumer receives the best solution events. A SolverManager solves only one problem per problem id at a time: solving a problem while another one with the same problem id is still being solved fails, and a ProblemChange fails when no problem with this problem id is being solved. | 1 | long |
+| **solverId** (common) | Not in use: the producer solves with a SolverManager, which builds a new Solver for each problem. | DEFAULT\_SOLVER | String |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
 | **exchangePattern** (consumer (advanced)) | 
@@ -120,10 +120,10 @@ Enum values:
 
 
  |  | ExchangePattern |
-| **async** (producer) | Specifies to perform operations in async mode. | false | boolean |
-| **threadPoolSize** (producer) | Specifies the thread pool size to use when async is true. | 10 | int |
+| **async** (producer) | Whether to wait for the final best solution on a thread of the producer’s thread pool instead of the calling thread, so the calling thread is released and the exchange continues once solving ends. The SolverManager solves on its own threads in both cases. The CamelOptaPlannerIsAsync header overrides it per exchange. | false | boolean |
+| **threadPoolSize** (producer) | The number of threads of the thread pool that the producer creates when async is true. Each async exchange holds a thread until its problem is solved. | 10 | int |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **solverManager** (advanced) | SolverManager. |  | SolverManager |
+| **solverManager** (advanced) | The SolverManager to solve the problems with. When set, the CamelOptaPlannerSolverManager header and the configFile option are not used. |  | SolverManager |
 
 ## Message Headers
 
@@ -132,11 +132,11 @@ The OptaPlanner component supports the following message header(s), which is/are
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelOptaPlannerSolverId** (producer) Constant: [`SOLVER_ID`](https://javadoc.io/doc/org.apache.camel/camel-optaplanner/latest/org/apache/camel/component/optaplanner/OptaPlannerConstants.html#SOLVER_ID) | Specifies the solverId to use. |  | String |
-| **CamelOptaPlannerIsAsync** (producer) Constant: [`IS_ASYNC`](https://javadoc.io/doc/org.apache.camel/camel-optaplanner/latest/org/apache/camel/component/optaplanner/OptaPlannerConstants.html#IS_ASYNC) | Specify whether to use another thread for submitting Solution instances rather than blocking the current thread. |  | Boolean |
-| **CamelOptaPlannerBestSolution** (consumer) Constant: [`BEST_SOLUTION`](https://javadoc.io/doc/org.apache.camel/camel-optaplanner/latest/org/apache/camel/component/optaplanner/OptaPlannerConstants.html#BEST_SOLUTION) | The best planning solution. |  | Object |
-| **CamelOptaPlannerIsSolving** (producer) Constant: [`IS_SOLVING`](https://javadoc.io/doc/org.apache.camel/camel-optaplanner/latest/org/apache/camel/component/optaplanner/OptaPlannerConstants.html#IS_SOLVING) | Is solving. |  | Boolean |
-| **CamelOptaPlannerSolverManager** (producer) Constant: [`SOLVER_MANAGER`](https://javadoc.io/doc/org.apache.camel/camel-optaplanner/latest/org/apache/camel/component/optaplanner/OptaPlannerConstants.html#SOLVER_MANAGER) | The Solver Manager. |  | SolverManager |
+| **CamelOptaPlannerSolverId** (producer) Constant: [`SOLVER_ID`](https://javadoc.io/doc/org.apache.camel/camel-optaplanner/latest/org/apache/camel/component/optaplanner/OptaPlannerConstants.html#SOLVER_ID) | Not in use: the producer solves with a SolverManager, which builds a new Solver for each problem. |  | String |
+| **CamelOptaPlannerIsAsync** (producer) Constant: [`IS_ASYNC`](https://javadoc.io/doc/org.apache.camel/camel-optaplanner/latest/org/apache/camel/component/optaplanner/OptaPlannerConstants.html#IS_ASYNC) | Whether to wait for the final best solution on a thread of the producer’s thread pool instead of the calling thread, overriding the async option for this exchange. The thread pool exists only when the async option is true. |  | Boolean |
+| **CamelOptaPlannerBestSolution** (consumer) Constant: [`BEST_SOLUTION`](https://javadoc.io/doc/org.apache.camel/camel-optaplanner/latest/org/apache/camel/component/optaplanner/OptaPlannerConstants.html#BEST_SOLUTION) | The new best solution that the solver found, an instance of the planning solution class. |  | Object |
+| **CamelOptaPlannerIsSolving** (producer) Constant: [`IS_SOLVING`](https://javadoc.io/doc/org.apache.camel/camel-optaplanner/latest/org/apache/camel/component/optaplanner/OptaPlannerConstants.html#IS_SOLVING) | Set to false by the producer when solving has ended, with the final best solution in the body. |  | Boolean |
+| **CamelOptaPlannerSolverManager** (producer) Constant: [`SOLVER_MANAGER`](https://javadoc.io/doc/org.apache.camel/camel-optaplanner/latest/org/apache/camel/component/optaplanner/OptaPlannerConstants.html#SOLVER_MANAGER) | The SolverManager to solve the problem with, used when the solverManager option is not set. |  | SolverManager |
 
 ## Message Body
 
@@ -211,13 +211,13 @@ Expose OptaPlanner as a REST service, passing the Solver configuration file:
 
 ```java
 from("cxfrs:bean:rsServer?bindingStyle=SimpleConsumer")
-    .to("optaplanner:problemName?configFile=/org/foo/barSolverConfig.xml");
+    .to("optaplanner:problemName?configFile=org/foo/barSolverConfig.xml");
 ```
 
 ```xml
 <route>
   <from uri="cxfrs:bean:rsServer?bindingStyle=SimpleConsumer"/>
-  <to uri="optaplanner:problemName?configFile=/org/foo/barSolverConfig.xml"/>
+  <to uri="optaplanner:problemName?configFile=org/foo/barSolverConfig.xml"/>
 </route>
 ```
 
@@ -231,5 +231,5 @@ from("cxfrs:bean:rsServer?bindingStyle=SimpleConsumer")
         - to:
             uri: optaplanner:problemName
             parameters:
-              configFile: /org/foo/barSolverConfig.xml
+              configFile: org/foo/barSolverConfig.xml
 ```

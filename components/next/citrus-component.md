@@ -100,7 +100,7 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **operation** (producer) | 
-**Required** The operation to perform. 'validate' validates exchanges without modifying them. 'receive' validates exchanges and returns a simulated response.
+**Required** The operation of the endpoint: validate checks the exchanges with the specs of validate() and validateAll(), receive simulates a service with the specs of when().receive(), whose then().respond() sets the body and headers of the response on the message. A failed validation of validate is recorded on the endpoint, reported by assertIsSatisfied() and removed from the exchange, so the route continues. A failed validation of receive stays on the exchange as its exception, so the error handler and onException of the route handle it, and assertIsSatisfied() does not report it.
 
 Enum values:
 
@@ -114,7 +114,7 @@ Enum values:
 
 
  |  | String |
-| **name** (producer) | A unique name to identify this endpoint. Allows multiple Citrus endpoints with different validation expectations in the same route. |  | String |
+| **name** (producer) | An optional name that makes this a separate endpoint with its own specs and message count, so a test can use several Citrus endpoints of the same operation, such as citrus:receive/orders and citrus:receive/payments. |  | String |
 
 ### Query Parameters
 
@@ -123,7 +123,7 @@ Enum values:
 | --- | --- | --- | --- |
 | **assertPeriod** (producer) | Sets a grace period after which the mock will re-assert to ensure the preliminary assertion is still valid. This is used, for example, to assert that exactly a number of messages arrive. For example, if the expected count was set to 5, then the assertion is satisfied when five or more messages arrive. To ensure that exactly 5 messages arrive, then you would need to wait a little period to ensure no further message arrives. This is what you can use this method for. By default, this period is disabled. |  | long |
 | **expectedCount** (producer) | Specifies the expected number of message exchanges that should be received by this mock. Beware: If you want to expect that 0 messages, then take extra care, as 0 matches when the tests starts, so you need to set a assert period time to let the test run for a while to make sure there are still no messages arrived; for that use the assertPeriod option. If you want to assert that exactly nth message arrives to this mock, then see also the assertPeriod option for further details. | \-1 | int |
-| **messageType** (producer) | The message type for validation. Determines which Citrus validation module is used. Supported values: json, xml, yaml, plaintext. |  | String |
+| **messageType** (producer) | The Citrus message type of the body, which selects the Citrus message validators: json, xml, yaml, plaintext, binary, binary\_base64, gzip or gzip\_base64 (case-insensitive). The binary and gzip types read the body as bytes, the others as text. When not set, the type is detected from the expected body of the spec (JSON, XML or YAML, else plaintext, also for a body set with a MessagePayloadBuilder). The Citrus validation module of the type, such as citrus-validation-json, must be on the classpath, otherwise Citrus logs a warning and compares the bodies as plain text. |  | String |
 | **copyOnExchange** (producer (advanced)) | Sets whether to make a deep copy of the incoming Exchange when received at this mock endpoint. | true | boolean |
 | **failFast** (producer (advanced)) | Sets whether assertIsSatisfied() should fail fast at the first detected failed expectation while it may otherwise wait for all expected messages to arrive before performing expectations verifications. Is by default true. Set to false to use behavior as in Camel 2.x. | true | boolean |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |

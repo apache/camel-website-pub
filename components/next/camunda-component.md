@@ -83,16 +83,16 @@ The Camunda component supports the following options which are listed below.
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **grpcAddress** (common) | gRPC address of the Camunda cluster (e.g. [http://localhost:26500](http://localhost:26500)). Used for self-managed connections when clusterId is not set. | [http://localhost:26500](http://localhost:26500) | String |
-| **restAddress** (common) | REST address of the Camunda cluster (e.g. [http://localhost:8080](http://localhost:8080)). Used for self-managed connections when clusterId is not set. | [http://localhost:8080](http://localhost:8080) | String |
+| **grpcAddress** (common) | The gRPC address of the Camunda gateway of a self-managed cluster, such as [http://localhost:26500](http://localhost:26500) (https:// for TLS). Ignored when clusterId is set. By default the Camunda client sends its commands over the REST API (restAddress) instead. With oAuthAPI, this address is also the audience of the token request. | [http://localhost:26500](http://localhost:26500) | String |
+| **restAddress** (common) | The REST API address of a self-managed cluster, such as [http://localhost:8080](http://localhost:8080) (https:// for TLS). Ignored when clusterId is set. By default the Camunda client sends its commands, and the job activation of the worker, over the REST API. | [http://localhost:8080](http://localhost:8080) | String |
 | **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **clientId** (security) | Client ID for OAuth / SaaS authentication. |  | String |
-| **clientSecret** (security) | Client secret for OAuth / SaaS authentication. |  | String |
-| **clusterId** (security) | Camunda SaaS cluster ID. When set, the client connects via the cloud builder. |  | String |
-| **oAuthAPI** (security) | OAuth authorization server URL for self-managed authentication. |  | String |
-| **region** (security) | Camunda SaaS region (default: bru-2). | bru-2 | String |
+| **clientId** (security) | The OAuth client ID. With clusterId, the client ID of the Camunda SaaS API client. Without clusterId, it is used only together with oAuthAPI; otherwise the client connects without credentials. |  | String |
+| **clientSecret** (security) | The OAuth client secret of clientId. |  | String |
+| **clusterId** (security) | The cluster ID of a Camunda 8 SaaS cluster. When set, the component connects to Camunda SaaS in the given region with clientId and clientSecret, and ignores grpcAddress, restAddress and oAuthAPI. |  | String |
+| **oAuthAPI** (security) | The URL of the token endpoint of the OAuth authorization server of a self-managed cluster, such as the token URL of the Keycloak realm. The client gets access tokens from it with the client credentials grant of clientId and clientSecret. Only used when clientId is also set and clusterId is not set. |  | String |
+| **region** (security) | The region of the Camunda 8 SaaS cluster, such as bru-2. Only used with clusterId. | bru-2 | String |
 
 ## Endpoint Options
 
@@ -108,7 +108,7 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **operationName** (common) | 
-**Required** The operation to use.
+**Required** The operation to perform. worker is the operation of the consumer, a job worker; the others are operations of the producer.
 
 Enum values:
 
@@ -142,9 +142,9 @@ Enum values:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **formatJSON** (common) | Format the result in the body as JSON. | false | boolean |
-| **jobType** (consumer) | Job type for the job worker. |  | String |
-| **timeout** (consumer) | Timeout for job worker in seconds. | 10 | int |
+| **formatJSON** (common) | Whether the body is JSON text instead of a Java object: the response of a producer operation, or the activated job (JobWorkerMessage) of the worker consumer. | false | boolean |
+| **jobType** (consumer) | The job type that the job worker activates jobs of: the type of the task definition of a service task in the BPMN process. Required for the worker operation. |  | String |
+| **timeout** (consumer) | The job timeout of the job worker, in seconds: how long an activated job is assigned to this worker only. When the route has not completed or failed the job in this time, the job can be activated again, by this or another worker. Must be greater than 0. | 10 | int |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
 | **exchangePattern** (consumer (advanced)) | 
@@ -172,13 +172,13 @@ The Camunda component supports the following message header(s), which is/are lis
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **CamelCamundaJobKey** (common) Constant: [`JOB_KEY`](https://javadoc.io/doc/org.apache.camel/camel-camunda/latest/org/apache/camel/component/camunda/CamundaConstants.html#JOB_KEY) | (consumer) Job key of the worker job that was activated. (producer) Job key of the job to act on, when the body does not carry one. |  | long |
-| **CamelCamundaResourceName** (producer) Constant: [`RESOURCE_NAME`](https://javadoc.io/doc/org.apache.camel/camel-camunda/latest/org/apache/camel/component/camunda/CamundaConstants.html#RESOURCE_NAME) | Resource name for deploy operation. |  | String |
-| **CamelCamundaIsSuccess** (producer) Constant: [`IS_SUCCESS`](https://javadoc.io/doc/org.apache.camel/camel-camunda/latest/org/apache/camel/component/camunda/CamundaConstants.html#IS_SUCCESS) | Indicates if the operation was successful. |  | boolean |
-| **CamelCamundaErrorMessage** (producer) Constant: [`ERROR_MESSAGE`](https://javadoc.io/doc/org.apache.camel/camel-camunda/latest/org/apache/camel/component/camunda/CamundaConstants.html#ERROR_MESSAGE) | Error message if operation failed. |  | String |
-| **CamelCamundaErrorCode** (producer) Constant: [`ERROR_CODE`](https://javadoc.io/doc/org.apache.camel/camel-camunda/latest/org/apache/camel/component/camunda/CamundaConstants.html#ERROR_CODE) | Error code if operation failed. |  | String |
-| **CamelCamundaBPMNProcessId** (producer) Constant: [`BPMN_PROCESS_ID`](https://javadoc.io/doc/org.apache.camel/camel-camunda/latest/org/apache/camel/component/camunda/CamundaConstants.html#BPMN_PROCESS_ID) | The process ID of a deployed process. |  | String |
-| **CamelCamundaVersion** (producer) Constant: [`VERSION`](https://javadoc.io/doc/org.apache.camel/camel-camunda/latest/org/apache/camel/component/camunda/CamundaConstants.html#VERSION) | The version of a deployed process. |  | int |
-| **CamelCamundaProcessDefinitionKey** (producer) Constant: [`PROCESS_DEFINITION_KEY`](https://javadoc.io/doc/org.apache.camel/camel-camunda/latest/org/apache/camel/component/camunda/CamundaConstants.html#PROCESS_DEFINITION_KEY) | The process definition key of a deployed process. |  | long |
+| **CamelCamundaResourceName** (producer) Constant: [`RESOURCE_NAME`](https://javadoc.io/doc/org.apache.camel/camel-camunda/latest/org/apache/camel/component/camunda/CamundaConstants.html#RESOURCE_NAME) | deployResource: the name of the resource to deploy, such as order.bpmn, when the body is the content of the resource (text, bytes or a stream); its extension, such as .bpmn or .dmn, tells Camunda the type of the resource. After the deployment of a BPMN process, the resource name of the deployed process. |  | String |
+| **CamelCamundaIsSuccess** (producer) Constant: [`IS_SUCCESS`](https://javadoc.io/doc/org.apache.camel/camel-camunda/latest/org/apache/camel/component/camunda/CamundaConstants.html#IS_SUCCESS) | deployResource: whether the deployment succeeded. When it failed, the exchange fails too. |  | boolean |
+| **CamelCamundaErrorMessage** (producer) Constant: [`ERROR_MESSAGE`](https://javadoc.io/doc/org.apache.camel/camel-camunda/latest/org/apache/camel/component/camunda/CamundaConstants.html#ERROR_MESSAGE) | failJob and throwError: the error message to send, read only when the job key comes from the CamelCamundaJobKey header (the body is a Map of variables or empty). deployResource: the error message when the deployment failed. |  | String |
+| **CamelCamundaErrorCode** (producer) Constant: [`ERROR_CODE`](https://javadoc.io/doc/org.apache.camel/camel-camunda/latest/org/apache/camel/component/camunda/CamundaConstants.html#ERROR_CODE) | throwError: the error code of the BPMN error to throw, which an error catch event with the same code catches. Read only when the job key comes from the CamelCamundaJobKey header (the body is a Map of variables or empty). |  | String |
+| **CamelCamundaBPMNProcessId** (producer) Constant: [`BPMN_PROCESS_ID`](https://javadoc.io/doc/org.apache.camel/camel-camunda/latest/org/apache/camel/component/camunda/CamundaConstants.html#BPMN_PROCESS_ID) | deployResource: the BPMN process id of the deployed process (the first one, when the deployment has several). |  | String |
+| **CamelCamundaVersion** (producer) Constant: [`VERSION`](https://javadoc.io/doc/org.apache.camel/camel-camunda/latest/org/apache/camel/component/camunda/CamundaConstants.html#VERSION) | deployResource: the version of the deployed process definition. |  | int |
+| **CamelCamundaProcessDefinitionKey** (producer) Constant: [`PROCESS_DEFINITION_KEY`](https://javadoc.io/doc/org.apache.camel/camel-camunda/latest/org/apache/camel/component/camunda/CamundaConstants.html#PROCESS_DEFINITION_KEY) | deployResource: the key of the deployed process definition. |  | long |
 
 ## Message Body
 

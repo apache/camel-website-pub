@@ -52,17 +52,17 @@ DataMapper gains powerful new capabilities for managing sophisticated data trans
 
 A completely redesigned rendering engine brings enterprise-level performance to DataMapper. Virtual scrolling and native browser rendering enable smooth navigation through extensive mappings and intricate schema structures.
 
-[YouTube Video](https://www.youtube-nocookie.com/embed/ZUuyfZd1C4E)
+[YouTube video](https://www.youtube-nocookie.com/embed/ZUuyfZd1C4E?autoplay=0&controls=1&end=0&loop=0&mute=0&start=0)
 
 **Advanced Schema Support**
 
 -   **Field Override** - Override document fields or types when schemas permit. DataMapper now leverages XML schema extensibility features like `Substitution Group` for element substitution and `xs:extension`/`xs:restriction` for type hierarchies
 
-[YouTube Video](https://www.youtube-nocookie.com/embed/G_O4BEXYqec)
+[YouTube video](https://www.youtube-nocookie.com/embed/G_O4BEXYqec?autoplay=0&controls=1&end=0&loop=0&mute=0&start=0)
 
 -   **Choice Improvements** - Better `xs:choice` handling with a dedicated context menu for selecting options. Navigate nested choices by drilling down to pick the precise branch at any depth
 
-[YouTube Video](https://www.youtube-nocookie.com/embed/2cQ2RC5G3l8)
+[YouTube video](https://www.youtube-nocookie.com/embed/2cQ2RC5G3l8?autoplay=0&controls=1&end=0&loop=0&mute=0&start=0)
 
 -   **Nillable Attributes** - Proper handling of `xs:element nillable` attributes for nullable fields defined in XML schemas
 
@@ -76,7 +76,7 @@ Drag-and-drop automation simplifies mapping creation:
 -   Press Delete to remove mappings quickly
 -   Add XSLT comments to document transformation logic
 
-[YouTube Video](https://www.youtube-nocookie.com/embed/CyD8PnidEm0)
+[YouTube video](https://www.youtube-nocookie.com/embed/CyD8PnidEm0?autoplay=0&controls=1&end=0&loop=0&mute=0&start=0)
 
 ### Additional Enhancements
 

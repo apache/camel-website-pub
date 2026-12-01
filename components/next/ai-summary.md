@@ -62,7 +62,7 @@ Process documents using Docling library for parsing and conversion.
 
 [KServe](kserve-component.md)
 
-Provide access to AI model servers with the KServe standard to run inference with remote models
+Send inference requests to an AI model server over the KServe Open Inference Protocol v2 gRPC API, and check the readiness, liveness and metadata of the server and its models.
 
 [LangChain4j Agent](langchain4j-agent-component.md)
 
@@ -74,11 +74,11 @@ Send a message, a prompt template filled with variables, or a conversation to a 
 
 [LangChain4j Embedding Store](langchain4j-embeddingstore-component.md)
 
-Perform operations on the LangChain4jEmbeddingStores.
+Add, remove and search embeddings in a LangChain4j embedding store (a vector database).
 
 [LangChain4j Embeddings](langchain4j-embeddings-component.md)
 
-LangChain4j Embeddings
+Compute the embedding of a text, or of a List of texts, with an embedding model of LangChain4j, to store in a vector database or to search one by similarity.
 
 [LangChain4j Ingest](langchain4j-ingest-component.md)
 
@@ -96,7 +96,7 @@ Create collections and indexes, and insert, upsert, delete, search and query ent
 
 [Neo4j](neo4j-component.md)
 
-Perform operations on the Neo4j Graph Database
+Create, find and delete nodes in a Neo4j graph database, run Cypher queries, and store and search vector embeddings in a Neo4j vector index.
 
 [OpenAI](openai-component.md)
 
@@ -108,7 +108,7 @@ Store, delete and search vector embeddings in a PostgreSQL table with the pgvect
 
 [Pinecone](pinecone-component.md)
 
-Perform operations on the Pinecone Vector Database.
+Create and delete indexes and collections, and upsert, update, fetch, query and delete vectors in the Pinecone vector database.
 
 [Qdrant](qdrant-component.md)
 
@@ -120,7 +120,7 @@ Send prompts to a chat model through the Spring AI ChatClient and return the ans
 
 [Spring AI Embeddings](spring-ai-embeddings-component.md)
 
-Spring AI Embeddings
+Compute embedding vectors of text with a Spring AI EmbeddingModel.
 
 [Spring AI Image](spring-ai-image-component.md)
 

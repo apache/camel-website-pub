@@ -106,14 +106,14 @@ The Twitter Search component supports the following options which are listed bel
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
 | **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
 | **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
-| **httpProxyHost** (proxy) | The http proxy host which can be used for the camel-twitter. |  | String |
-| **httpProxyPassword** (proxy) | The http proxy password which can be used for the camel-twitter. |  | String |
-| **httpProxyPort** (proxy) | The http proxy port which can be used for the camel-twitter. |  | int |
-| **httpProxyUser** (proxy) | The http proxy user which can be used for the camel-twitter. |  | String |
-| **accessToken** (security) | The access token. |  | String |
-| **accessTokenSecret** (security) | The access token secret. |  | String |
-| **consumerKey** (security) | The consumer key. |  | String |
-| **consumerSecret** (security) | The consumer secret. |  | String |
+| **httpProxyHost** (proxy) | The host name of an HTTP proxy to call the Twitter API through, for all endpoints of the component. When set, httpProxyPort must be set too. An endpoint can override it. |  | String |
+| **httpProxyPassword** (proxy) | The password of httpProxyUser on the HTTP proxy, for all endpoints of the component. An endpoint can override it. |  | String |
+| **httpProxyPort** (proxy) | The port of the HTTP proxy, required when httpProxyHost is set, for all endpoints of the component. An endpoint can override it. |  | int |
+| **httpProxyUser** (proxy) | The user name to authenticate on the HTTP proxy with, together with httpProxyPassword, for all endpoints of the component. An endpoint can override it. |  | String |
+| **accessToken** (security) | The OAuth access token of the Twitter account that the endpoints act as, for all endpoints of the component. An endpoint can override it. |  | String |
+| **accessTokenSecret** (security) | The OAuth access token secret that goes with accessToken, for all endpoints of the component. An endpoint can override it. |  | String |
+| **consumerKey** (security) | The OAuth consumer key (API key) of the Twitter app, for all endpoints of the component. An endpoint can override it. The four consumerKey, consumerSecret, accessToken and accessTokenSecret options are required, here or on the endpoint. |  | String |
+| **consumerSecret** (security) | The OAuth consumer secret (API key secret) of the Twitter app, for all endpoints of the component. An endpoint can override it. |  | String |
 
 ## Endpoint Options
 
@@ -128,7 +128,7 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **keywords** (common) | **Required** The search query, use the keywords AND, OR, - and () to narrow the search results. |  | String |
+| **keywords** (common) | **Required** The search query (the q of the Twitter search), which can use the search operators of Twitter such as OR and -. The CamelTwitterKeywords header overrides it for the producer. |  | String |
 
 ### Query Parameters
 
@@ -137,7 +137,7 @@ With the following _path_ and _query_ parameters:
 | --- | --- | --- | --- |
 | **sendEmptyMessageWhenIdle** (consumer) | If the polling consumer did not poll any files, you can enable this option to send an empty message (no body) instead. | false | boolean |
 | **type** (consumer) | 
-Endpoint type to use.
+How the consumer reads. With polling, each poll of the scheduler (see delay) reads the tweets or direct messages (sinceId and filterOld say which ones). With direct, the consumer also reads once when it starts, without a since id, and the scheduler then polls as well, without starting after sinceId. The producer does not use it.
 
 Enum values:
 
@@ -154,7 +154,7 @@ Enum values:
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **distanceMetric** (consumer (advanced)) | 
 
-Used by the geography search, to search by radius using the configured metrics. The unit can either be mi for miles, or km for kilometers. You need to configure all the following options: longitude, latitude, radius, and distanceMetric.
+The unit of radius in a geographic search: km for kilometers or mi for miles. Set it together with radius: the twitter-search consumer does not apply the default km, and the poll fails when it is not set.
 
 Enum values:
 
@@ -185,27 +185,27 @@ Enum values:
 
 
  |  | ExchangePattern |
-| **extendedMode** (consumer (advanced)) | Used for enabling full text from twitter (eg receive tweets that contains more than 140 characters). | true | boolean |
-| **latitude** (consumer (advanced)) | Used by the geography search to search by latitude. You need to configure all the following options: longitude, latitude, radius, and distanceMetric. |  | Double |
-| **locations** (consumer (advanced)) | Bounding boxes, created by pairs of lat/lons. Can be used for filter. A pair is defined as lat,lon. And multiple pairs can be separated by semicolon. |  | String |
-| **longitude** (consumer (advanced)) | Used by the geography search to search by longitude. You need to configure all the following options: longitude, latitude, radius, and distanceMetric. |  | Double |
+| **extendedMode** (consumer (advanced)) | Whether every Twitter API call of the endpoint asks for the extended mode of tweets (tweet\_mode=extended), so that getText() of a tweet returns its full text, also beyond 140 characters, instead of a truncated text. | true | boolean |
+| **latitude** (consumer (advanced)) | The latitude, in decimal degrees, of the center of the area of a geographic search. A twitter-search consumer sends the geocode of the search only when latitude, longitude and radius are all set. The twitter-search producer and the other schemes do not use it. |  | Double |
+| **locations** (consumer (advanced)) | Not used: no twitter-directmessage, twitter-search or twitter-timeline endpoint reads this option. |  | String |
+| **longitude** (consumer (advanced)) | The longitude, in decimal degrees, of the center of the area of a geographic search. A twitter-search consumer sends the geocode of the search only when latitude, longitude and radius are all set. The twitter-search producer and the other schemes do not use it. |  | Double |
 | **pollStrategy** (consumer (advanced)) | A pluggable org.apache.camel.PollingConsumerPollingStrategy allowing you to provide your custom implementation to control error handling usually occurred during the poll operation before an Exchange have been created and being routed in Camel. |  | PollingConsumerPollStrategy |
-| **radius** (consumer (advanced)) | Used by the geography search to search by radius. You need to configure all the following options: longitude, latitude, radius, and distanceMetric. |  | Double |
+| **radius** (consumer (advanced)) | The radius, in the unit of distanceMetric, of the area of a geographic search around latitude and longitude. A twitter-search consumer sends the geocode of the search only when latitude, longitude and radius are all set. The twitter-search producer and the other schemes do not use it. |  | Double |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **count** (filter) | Limiting number of results per page. | 5 | Integer |
-| **filterOld** (filter) | Filter out old tweets, that has previously been polled. This state is stored in memory only, and based on last tweet id. | true | boolean |
-| **lang** (filter) | The lang string ISO\_639-1 which will be used for searching. |  | String |
-| **numberOfPages** (filter) | The number of pages result which you want camel-twitter to consume. | 1 | Integer |
-| **sinceId** (filter) | The last tweet id which will be used for pulling the tweets. It is useful when the camel route is restarted after a long running. | 1 | long |
-| **userIds** (filter) | To filter by user ids for filter. Multiple values can be separated by comma. |  | String |
-| **httpProxyHost** (proxy) | The http proxy host which can be used for the camel-twitter. Can also be configured on the TwitterComponent level instead. |  | String |
-| **httpProxyPassword** (proxy) | The http proxy password which can be used for the camel-twitter. Can also be configured on the TwitterComponent level instead. |  | String |
-| **httpProxyPort** (proxy) | The http proxy port which can be used for the camel-twitter. Can also be configured on the TwitterComponent level instead. |  | Integer |
-| **httpProxyUser** (proxy) | The http proxy user which can be used for the camel-twitter. Can also be configured on the TwitterComponent level instead. |  | String |
+| **count** (filter) | The number of results to request per call (the count of the Twitter API): the tweets per page of a twitter-search search, the tweets per poll of a twitter-timeline polling consumer, and the direct messages per request of a twitter-directmessage consumer. It must be 1 or more. The CamelTwitterCount header overrides it for the twitter-search producer. | 5 | Integer |
+| **filterOld** (filter) | Whether to skip what an earlier poll already returned, by keeping the highest id seen (in memory only, starting from sinceId). A twitter-search consumer sends that id as the since id of the search, so each poll returns newer tweets only; without it each poll repeats the whole search. A twitter-directmessage consumer drops the direct messages up to that id. It has no effect on a twitter-timeline consumer, which always polls with the since id of the newest tweet seen, nor on the twitter-search producer, which always sends the sinceId option. | true | boolean |
+| **lang** (filter) | Restricts the search to tweets in this language, given as an ISO 639-1 code such as en (the lang of the Twitter search). Only twitter-search uses it; the CamelTwitterSearchLanguage header overrides it for the producer. |  | String |
+| **numberOfPages** (filter) | For twitter-search, the number of pages of results to read per poll or per producer call: each further page is one more search request, and the reading stops early when there is no next page. A twitter-timeline polling consumer sends it as the page of the timeline request, so it selects which page to read, not how many. The CamelTwitterNumberOfPages header overrides it for the twitter-search producer. twitter-directmessage does not use it. | 1 | Integer |
+| **sinceId** (filter) | The id to start after: only tweets or direct messages with a greater id are read (the since\_id of the Twitter API), for example to resume after a restart. A polling consumer starts from it and then moves on to the newest id it receives: twitter-search sends it as the since id when filterOld is on, twitter-timeline always sends it (it must be 1 or more), and twitter-directmessage drops the direct messages up to it when filterOld is on and it is above 1. The twitter-search producer sends it with every search unless the CamelTwitterSinceId header is set. A direct consumer does not use it. | 1 | long |
+| **userIds** (filter) | Not used: no twitter-directmessage, twitter-search or twitter-timeline endpoint reads this option. |  | String |
+| **httpProxyHost** (proxy) | The host name of an HTTP proxy to call the Twitter API through. When set, httpProxyPort must be set too. It overrides the httpProxyHost of the component. |  | String |
+| **httpProxyPassword** (proxy) | The password of httpProxyUser on the HTTP proxy. It overrides the httpProxyPassword of the component. |  | String |
+| **httpProxyPort** (proxy) | The port of the HTTP proxy, required when httpProxyHost is set. It overrides the httpProxyPort of the component. |  | Integer |
+| **httpProxyUser** (proxy) | The user name to authenticate on the HTTP proxy with, together with httpProxyPassword. It overrides the httpProxyUser of the component. |  | String |
 | **backoffErrorThreshold** (scheduler) | The number of subsequent error polls (failed due some error) that should happen before the backoffMultipler should kick-in. |  | int |
 | **backoffIdleThreshold** (scheduler) | The number of subsequent idle polls that should happen before the backoffMultipler should kick-in. |  | int |
 | **backoffMultiplier** (scheduler) | To let the scheduled polling consumer backoff if there has been a number of subsequent idles/errors in a row. The multiplier is then the number of polls that will be skipped before the next actual attempt is happening again. When this option is in use then backoffIdleThreshold and/or backoffErrorThreshold must also be configured. |  | int |
-| **delay** (scheduler) | Milliseconds before the next poll. | 30000 | long |
+| **delay** (scheduler) | Milliseconds between two polls of the consumer, or in the unit of the timeUnit option. The Twitter endpoints default to 30 seconds. | 30000 | long |
 | **greedy** (scheduler) | If greedy is enabled, then the ScheduledPollConsumer will run immediately again, if the previous run polled 1 or more messages. | false | boolean |
 | **healthCheckMaxPollDuration** (scheduler) | How long a poll may run before the health check of the consumer reports DOWN. The health check is otherwise based on the polls that are done, so it stays UP while a poll hangs, for example on a read without timeout from a connection that went silent. A poll includes routing the messages it polled, so set this above the longest poll you expect. The poll is not interrupted. The value is in millis (not affected by timeUnit). The default 0 turns this off. | 0 | long |
 | **initialDelay** (scheduler) | Milliseconds before the first poll starts. | 1000 | long |
@@ -265,11 +265,11 @@ Enum values:
 
  | MILLISECONDS | TimeUnit |
 | **useFixedDelay** (scheduler) | Controls if fixed delay or fixed rate is used. See ScheduledExecutorService in JDK for details. | true | boolean |
-| **accessToken** (security) | The access token. Can also be configured on the TwitterComponent level instead. |  | String |
-| **accessTokenSecret** (security) | The access secret. Can also be configured on the TwitterComponent level instead. |  | String |
-| **consumerKey** (security) | The consumer key. Can also be configured on the TwitterComponent level instead. |  | String |
-| **consumerSecret** (security) | The consumer secret. Can also be configured on the TwitterComponent level instead. |  | String |
-| **sortById** (sort) | Sorts by id, so the oldest are first, and newest last. | true | boolean |
+| **accessToken** (security) | The OAuth access token of the Twitter account that the endpoint acts as. It overrides the accessToken of the component. The four consumerKey, consumerSecret, accessToken and accessTokenSecret options are required. |  | String |
+| **accessTokenSecret** (security) | The OAuth access token secret that goes with accessToken. It overrides the accessTokenSecret of the component. |  | String |
+| **consumerKey** (security) | The OAuth consumer key (API key) of the Twitter app. It overrides the consumerKey of the component. The four consumerKey, consumerSecret, accessToken and accessTokenSecret options are required. |  | String |
+| **consumerSecret** (security) | The OAuth consumer secret (API key secret) of the Twitter app. It overrides the consumerSecret of the component. |  | String |
+| **sortById** (sort) | Whether a consumer sorts the tweets of each poll by id, so the oldest is routed first. It sorts the tweets of twitter-search and twitter-timeline consumers; the direct messages of twitter-directmessage keep the order of the Twitter API, newest first. The twitter-search producer does not sort its list. | true | boolean |
 
 ## Message Headers
 
@@ -278,13 +278,13 @@ The Twitter Search component supports the following message header(s), which is/
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelTwitterKeywords** (common) Constant: [`TWITTER_KEYWORDS`](https://javadoc.io/doc/org.apache.camel/camel-twitter/latest/org/apache/camel/component/twitter/TwitterConstants.html#TWITTER_KEYWORDS) | The keywords to search. |  | String |
-| **CamelTwitterSearchLanguage** (common) Constant: [`TWITTER_SEARCH_LANGUAGE`](https://javadoc.io/doc/org.apache.camel/camel-twitter/latest/org/apache/camel/component/twitter/TwitterConstants.html#TWITTER_SEARCH_LANGUAGE) | The lang string ISO\_639-1 which will be used for searching. |  | String |
-| **CamelTwitterCount** (common) Constant: [`TWITTER_COUNT`](https://javadoc.io/doc/org.apache.camel/camel-twitter/latest/org/apache/camel/component/twitter/TwitterConstants.html#TWITTER_COUNT) | Limiting number of results per page. |  | Integer |
-| **CamelTwitterNumberOfPages** (common) Constant: [`TWITTER_NUMBER_OF_PAGES`](https://javadoc.io/doc/org.apache.camel/camel-twitter/latest/org/apache/camel/component/twitter/TwitterConstants.html#TWITTER_NUMBER_OF_PAGES) | The number of pages result which you want camel-twitter to consume. |  | Integer |
-| **CamelTwitterSinceId** (common) Constant: [`TWITTER_SINCEID`](https://javadoc.io/doc/org.apache.camel/camel-twitter/latest/org/apache/camel/component/twitter/TwitterConstants.html#TWITTER_SINCEID) | The last tweet id which will be used for pulling the tweets. It is useful when the camel route is restarted after a long-running. |  | Long |
-| **CamelTwitterMaxId** (common) Constant: [`TWITTER_MAXID`](https://javadoc.io/doc/org.apache.camel/camel-twitter/latest/org/apache/camel/component/twitter/TwitterConstants.html#TWITTER_MAXID) | If specified, returns tweets with status ids less than the given id. |  | Long |
-| **CamelTwitterEventType** (common) Constant: [`TWITTER_EVENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-twitter/latest/org/apache/camel/component/twitter/TwitterConstants.html#TWITTER_EVENT_TYPE) | The type of event. The supported values are the values of the enum org.apache.camel.component.twitter.consumer.TwitterEventType. |  | String |
+| **CamelTwitterKeywords** (common) Constant: [`TWITTER_KEYWORDS`](https://javadoc.io/doc/org.apache.camel/camel-twitter/latest/org/apache/camel/component/twitter/TwitterConstants.html#TWITTER_KEYWORDS) | The search query that the producer uses instead of the keywords of the endpoint. |  | String |
+| **CamelTwitterSearchLanguage** (common) Constant: [`TWITTER_SEARCH_LANGUAGE`](https://javadoc.io/doc/org.apache.camel/camel-twitter/latest/org/apache/camel/component/twitter/TwitterConstants.html#TWITTER_SEARCH_LANGUAGE) | The language, as an ISO 639-1 code such as en, that the producer restricts the search to, instead of the lang option. |  | String |
+| **CamelTwitterCount** (common) Constant: [`TWITTER_COUNT`](https://javadoc.io/doc/org.apache.camel/camel-twitter/latest/org/apache/camel/component/twitter/TwitterConstants.html#TWITTER_COUNT) | The number of tweets per page of results that the producer requests, instead of the count option. |  | Integer |
+| **CamelTwitterNumberOfPages** (common) Constant: [`TWITTER_NUMBER_OF_PAGES`](https://javadoc.io/doc/org.apache.camel/camel-twitter/latest/org/apache/camel/component/twitter/TwitterConstants.html#TWITTER_NUMBER_OF_PAGES) | The number of pages of results that the producer reads, instead of the numberOfPages option. |  | Integer |
+| **CamelTwitterSinceId** (common) Constant: [`TWITTER_SINCEID`](https://javadoc.io/doc/org.apache.camel/camel-twitter/latest/org/apache/camel/component/twitter/TwitterConstants.html#TWITTER_SINCEID) | The since id of the search of the producer, instead of the sinceId option: only tweets with a greater id are returned. |  | Long |
+| **CamelTwitterMaxId** (common) Constant: [`TWITTER_MAXID`](https://javadoc.io/doc/org.apache.camel/camel-twitter/latest/org/apache/camel/component/twitter/TwitterConstants.html#TWITTER_MAXID) | The max id of the search of the producer: only tweets with an id up to this one are returned, for example to page back through older tweets. |  | Long |
+| **CamelTwitterEventType** (common) Constant: [`TWITTER_EVENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-twitter/latest/org/apache/camel/component/twitter/TwitterConstants.html#TWITTER_EVENT_TYPE) | What the consumer received: STATUS for a tweet of twitter-search or twitter-timeline, DIRECT\_MESSAGE for a direct message of twitter-directmessage. |  | String |
 
 ## Message Body
 

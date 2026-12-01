@@ -83,8 +83,8 @@ The Shell component supports the following options which are listed below.
 | --- | --- | --- | --- |
 | **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **bannerResource** (advanced) | Classpath resource path to a custom banner text file. | camel-shell-banner.txt | String |
-| **showBanner** (advanced) | Whether to print the Camel banner on startup. | true | boolean |
+| **bannerResource** (advanced) | The name of the classpath resource with the banner text, read as UTF-8, for example mybanner.txt. Only the classpath is searched: do not use a classpath: prefix or a leading slash. If the resource is not found, a WARN is logged and no banner is printed. | camel-shell-banner.txt | String |
+| **showBanner** (advanced) | Whether to print the banner (from bannerResource, in bold yellow) to the terminal when the component starts, before the first prompt. The terminal screen is cleared at startup either way. | true | boolean |
 
 ## Endpoint Options
 
@@ -99,14 +99,14 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **prompt** (consumer) | **Required** Shell prompt. |  | String |
+| **prompt** (consumer) | **Required** The text of the prompt, which the terminal shows followed by '> '; for example shell:myapp shows the prompt 'myapp> '. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **color** (consumer) | Prompt color: black, red, green, yellow, blue, magenta, cyan, white. | cyan | String |
+| **color** (consumer) | The color of the prompt text, which is shown in bold: black, red, green, yellow, blue, magenta, cyan or white. The name is not case sensitive, and an unknown name falls back to cyan. | cyan | String |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
 | **exchangePattern** (consumer (advanced)) | 

@@ -65,9 +65,9 @@ The MapStruct component supports the following options which are listed below.
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **mapperPackageName** (producer) | **Required** Package name(s) where Camel should discover MapStruct mapping classes. Multiple package names can be separated by comma. |  | String |
+| **mapperPackageName** (producer) | **Required** The packages (separated by comma, sub packages included) that Camel scans on startup for MapStruct mappers: only the interfaces and abstract classes whose name ends with Mapper are used. For each one, Camel gets the generated implementation with Mappers.getMapper and registers every public mapping method with one parameter and a non-primitive return type as a Camel type converter from the parameter type to the return type. |  | String |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **mapStructConverter** (advanced) | **Autowired** To use a custom MapStructConverter such as adapting to a special runtime. |  | MapStructMapperFinder |
+| **mapStructConverter** (advanced) | **Autowired** A custom MapStructMapperFinder that finds the MapStruct mappers and registers their mapping methods as Camel type converters, for example for a runtime where classpath scanning does not work. When set, the component does not create the default finder and does not pass the mapperPackageName option to it. |  | MapStructMapperFinder |
 
 ## Endpoint Options
 
@@ -82,14 +82,14 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **className** (producer) | **Required** The fully qualified class name of the POJO that mapstruct should convert to (target). |  | String |
+| **className** (producer) | **Required** The fully qualified class name of the type to convert the message body to. The class is loaded when the endpoint is created. The body is converted with the Camel type converters, which include a converter for each mapping method of the MapStruct mappers that the component found; a body that already is of this type is left as it is. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **mandatory** (producer) | Whether there must exist a mapstruct converter to convert to the POJO. | true | boolean |
+| **mandatory** (producer) | Whether the message body must be converted. When true, a body that no type converter can convert to the className type fails the exchange with an InvalidPayloadException. When false, such a body is replaced with null. A null body is never converted. | true | boolean |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 
 ## Message Body

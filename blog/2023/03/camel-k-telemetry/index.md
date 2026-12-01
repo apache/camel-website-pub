@@ -47,7 +47,7 @@ For more information see the [documentation](../../../../camel-k/next/installati
 
 For this installation, you should first ensure that ingress is available on your kubernetes. If you are working on minikube `minikube addons enable ingress` should be enough.
 
-If Jaeger is not already available on your kubernetes instance, an easy way to install it on a kubernetes is to install the Jaeger operator (see [https://www.jaegertracing.io/docs)](https://www.jaegertracing.io/docs%29).
+If Jaeger is not already available on your kubernetes instance, an easy way to install it on a kubernetes is to install the Jaeger operator (see [https://www.jaegertracing.io/docs](https://www.jaegertracing.io/docs)).
 
 In short, to install the Jaeger operator you should:
 

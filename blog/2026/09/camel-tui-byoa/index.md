@@ -44,7 +44,7 @@ I’m using IBM Bob for this walkthrough. It provides an ACP mode, and Camel Kit
 
 The video follows this workflow. The sections below walk through the project setup and the prompts used along the way.
 
-[YouTube Video](https://www.youtube-nocookie.com/embed/aoB3NYKNi5I)
+[YouTube video](https://www.youtube-nocookie.com/embed/aoB3NYKNi5I?autoplay=0&controls=1&end=0&loop=0&mute=0&start=0)
 
 ## Prepare a Camel Kit project for your agent
 

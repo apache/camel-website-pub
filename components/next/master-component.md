@@ -68,10 +68,10 @@ The Master component supports the following options which are listed below.
 | --- | --- | --- | --- |
 | **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **backOffDelay** (advanced) | When the master becomes leader then backoff is in use to repeat starting the consumer until the consumer is successfully started or max attempts reached. This option is the delay in millis between start attempts. |  | long |
-| **backOffMaxAttempts** (advanced) | When the master becomes leader then backoff is in use to repeat starting the consumer until the consumer is successfully started or max attempts reached. This option is the maximum number of attempts to try. |  | int |
-| **service** (advanced) | Inject the service to use. |  | CamelClusterService |
-| **serviceSelector** (advanced) | Inject the service selector used to lookup the CamelClusterService to use. |  | Selector |
+| **backOffDelay** (advanced) | The delay in millis between two attempts to start the consumer of the delegate endpoint after this node takes the leadership of the namespace. The first attempt is made 1 second after the leadership is taken. Must be greater than 0. The default is 5000. |  | long |
+| **backOffMaxAttempts** (advanced) | The number of attempts (the first one included) to start the consumer of the delegate endpoint after this node takes the leadership of the namespace. When they are all used up, the node keeps the leadership but consumes nothing until the leadership changes again. Use 0 or a negative number to retry for as long as the node is the leader. The default is 10. |  | int |
+| **service** (advanced) | The CamelClusterService that elects the leader of each namespace. When not set, it is looked up among the services of the CamelContext with the serviceSelector, and the component fails to start when none is found. |  | CamelClusterService |
+| **serviceSelector** (advanced) | The selector that picks the CamelClusterService among the services of the CamelContext, when the service option is not set. The default selector only picks a cluster service when exactly one is present: with more than one it logs a WARN and picks none. Other selectors, such as by order, type or attribute, are in ClusterServiceSelectors. |  | Selector |
 
 ## Endpoint Options
 
@@ -86,8 +86,8 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **namespace** (consumer) | **Required** The name of the cluster namespace to use. |  | String |
-| **delegateUri** (consumer) | **Required** The endpoint uri to use in master/slave mode. |  | String |
+| **namespace** (consumer) | **Required** The cluster namespace (the name of the CamelClusterView) whose leadership the nodes compete for: only the node that is the leader of this namespace runs the consumer of the delegate endpoint. It ends at the first colon of the URI. |  | String |
+| **delegateUri** (consumer) | **Required** The URI of the delegate endpoint to consume from: everything after master:namespace: in the URI. The query parameters of the master endpoint URI are passed on to the delegate endpoint. |  | String |
 
 ### Query Parameters
 
@@ -248,8 +248,6 @@ Camel provides the following ClusterService implementations:
 -   camel-infinispan
     
 -   camel-jgroups-raft
-    
--   camel-jgroups
     
 -   camel-kubernetes
     

@@ -75,9 +75,9 @@ The MVEL component supports the following options which are listed below.
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **allowContextMapAll** (producer) | Sets whether the context map should allow access to all details. By default only the message body and headers can be accessed. This option can be enabled for full access to the current Exchange and CamelContext. Doing so impose a potential security risk as this opens access to the full power of CamelContext API. | false | boolean |
-| **allowTemplateFromHeader** (producer) | Whether to allow to use resource template from header or not (default false). Enabling this allows to specify dynamic templates via message header. However this can be seen as a potential security vulnerability if the header is coming from a malicious user, so use this with care. | false | boolean |
-| **contentCache** (producer) | Sets whether to use resource content cache or not. | true | boolean |
+| **allowContextMapAll** (producer) | Whether the variables that the producer gives the MVEL template also include exchange, in, request, out, response, exchangeProperty, exchangeProperties and camelContext (out and response only when the exchange pattern is InOut). If false, the template gets only body, header, headers, variable, variables and exception. Enabling it gives the template the whole Exchange and CamelContext API. It does not limit MVEL itself, which can call any Java class in either case. The default for the endpoints of the component. | false | boolean |
+| **allowTemplateFromHeader** (producer) | Whether the producer reads the CamelMvelResourceUri and CamelMvelTemplate headers. If false, the producer ignores both headers. A template from a header can do all that MVEL allows, such as calling the methods of any Java class, for example System or Runtime, and the CamelMvelResourceUri header can name any resource, such as a file or an http URL. Enable it only when the route sets these headers, not a message sender. The default for the endpoints of the component. | false | boolean |
+| **contentCache** (producer) | Whether the endpoints of the component cache their template, unless the contentCache option of the endpoint says otherwise. If true, the producer reads the template of resourceUri once and keeps its content, so a change to the resource is only seen after the content cache is cleared, for example with the clearContentCache JMX operation. If false, the producer reads the resource on each exchange, and compiles it again only when its text changed. | true | boolean |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
 
@@ -102,9 +102,9 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **allowContextMapAll** (producer) | Sets whether the context map should allow access to all details. By default only the message body and headers can be accessed. This option can be enabled for full access to the current Exchange and CamelContext. Doing so impose a potential security risk as this opens access to the full power of CamelContext API. | false | boolean |
-| **allowTemplateFromHeader** (producer) | Whether to allow to use resource template from header or not (default false). Enabling this allows to specify dynamic templates via message header. However this can be seen as a potential security vulnerability if the header is coming from a malicious user, so use this with care. | false | boolean |
+| **allowTemplateFromHeader** (producer) | Whether the producer reads the CamelMvelResourceUri and CamelMvelTemplate headers. If false, the producer ignores both headers. A template from a header can do all that MVEL allows, such as calling the methods of any Java class, for example System or Runtime, and the CamelMvelResourceUri header can name any resource, such as a file or an http URL. Enable it only when the route sets these headers, not a message sender. | false | boolean |
 | **contentCache** (producer) | Sets whether to use resource content cache or not. | true | boolean |
-| **encoding** (producer) | Character encoding of the resource content. |  | String |
+| **encoding** (producer) | The name of the character encoding (charset) that the producer uses to read the template of resourceUri, for example UTF-8. If not set, the default charset of the JVM is used. Not used for the template of the CamelMvelTemplate header, which is already text. |  | String |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 
 ## Message Headers
@@ -114,8 +114,8 @@ The MVEL component supports the following message header(s), which is/are listed
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelMvelResourceUri** (producer) Constant: [`MVEL_RESOURCE_URI`](https://javadoc.io/doc/org.apache.camel/camel-mvel/latest/org/apache/camel/component/mvel/MvelConstants.html#MVEL_RESOURCE_URI) | A URI for the template resource to use instead of the endpoint configured. |  | String |
-| **CamelMvelTemplate** (producer) Constant: [`MVEL_TEMPLATE`](https://javadoc.io/doc/org.apache.camel/camel-mvel/latest/org/apache/camel/component/mvel/MvelConstants.html#MVEL_TEMPLATE) | The template to use instead of the endpoint configured. |  | String |
+| **CamelMvelResourceUri** (producer) Constant: [`MVEL_RESOURCE_URI`](https://javadoc.io/doc/org.apache.camel/camel-mvel/latest/org/apache/camel/component/mvel/MvelConstants.html#MVEL_RESOURCE_URI) | The URI of a template that the producer renders in place of the template of resourceUri, in the same form as resourceUri. Only used when allowTemplateFromHeader is true. The producer removes the header and hands the exchange to the mvel endpoint of that URI, with the same options as this endpoint, which renders the text of a CamelMvelTemplate header instead if one is set. |  | String |
+| **CamelMvelTemplate** (producer) Constant: [`MVEL_TEMPLATE`](https://javadoc.io/doc/org.apache.camel/camel-mvel/latest/org/apache/camel/component/mvel/MvelConstants.html#MVEL_TEMPLATE) | The text of an MVEL template that the producer renders in place of the template of resourceUri. Only used when allowTemplateFromHeader is true. The producer compiles it on each exchange, as it is not cached, and removes the header after reading it. |  | String |
 
 ## Message Body
 
@@ -139,9 +139,13 @@ Camel will provide exchange information in the MVEL context (just a `Map`). The 
 | key | value |
 | --- | --- |
 | `` `exchange` `` | The `Exchange` itself |
-| `` `exchange.properties` `` | The `Exchange` properties |
+| `` `exchangeProperty` `` | The `Exchange` properties |
+| `` `exchangeProperties` `` | The `Exchange` properties |
+| `` `variable` `` | The variables |
 | `` `variables` `` | The variables |
+| `` `header` `` | The headers of the message |
 | `` `headers` `` | The headers of the message |
+| `` `exception` `` | The exception of the exchange, if any |
 | `` `camelContext` `` | The `CamelContext` |
 | `` `request` `` | The message |
 | `` `in` `` | The message |
@@ -151,7 +155,7 @@ Camel will provide exchange information in the MVEL context (just a `Map`). The 
 
 ### Hot reloading
 
-The mvel template resource is, by default, hot reloadable for both file and classpath resources (expanded jar). If you set `contentCache=true`, Camel will only load the resource once, and thus hot reloading is not possible. This scenario can be used in production when the resource never changes.
+By default (`contentCache=true`), Camel loads the mvel template resource only once, and thus hot reloading is not possible. If you set `contentCache=false`, Camel reads the resource on each message, so changes to file and classpath resources (expanded jar) are picked up, and compiles the template again when its text changed.
 
 ### Dynamic templates
 
@@ -243,7 +247,7 @@ To specify a template directly as a header, the component should use dynamically
 
 ```java
 from("direct:in")
-    .setHeader("CamelMvelTemplate").constant("@{\"The result is \" + request.body * 3}\" }")
+    .setHeader("CamelMvelTemplate").constant("@{\"The result is \" + body * 3}")
     .to("mvel:dummy?allowTemplateFromHeader=true");
 ```
 
@@ -251,7 +255,7 @@ from("direct:in")
 <route>
   <from uri="direct:in"/>
   <setHeader name="CamelMvelTemplate">
-    <constant>@{"The result is " + request.body * 3}" }</constant>
+    <constant>@{"The result is " + body * 3}</constant>
   </setHeader>
   <to uri="mvel:dummy?allowTemplateFromHeader=true"/>
 </route>
@@ -266,7 +270,7 @@ from("direct:in")
             name: CamelMvelTemplate
             expression:
               constant:
-                expression: "@{\"The result is \" + request.body * 3}\" }"
+                expression: "@{\"The result is \" + body * 3}"
         - to:
             uri: mvel:dummy
             parameters:

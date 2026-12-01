@@ -10,7 +10,7 @@ The Pinecone Component provides support for interacting with the [Pinecone Vecto
 
 pinecone:collection\[?options\]
 
-Where **collection** represents a named set of points (vectors with a payload) defined in your database.
+Where **collection** is the name of the Pinecone collection, a static copy of an index, that CREATE\_COLLECTION creates and DELETE\_COLLECTION deletes. The other actions work on the index of the `indexName` option or the `CamelPineconeIndexName` header, and do not use it.
 
 ## Configuring Options
 
@@ -65,7 +65,7 @@ The Pinecone component supports the following options which are listed below.
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **action** (producer) | 
-Action to perform.
+The action to perform. The CamelPineconeAction header, when set, wins over this option.
 
 Enum values:
 
@@ -99,7 +99,7 @@ Enum values:
  |  | PineconeVectorDbAction |
 | **cloud** (producer) | 
 
-Sets the cloud type to use (aws/gcp/azure).
+The cloud provider that hosts the serverless index that CREATE\_SERVERLESS\_INDEX creates, which requires it. CREATE\_POD\_INDEX does not use it. The CamelPineconeCollectionCloud header, when set, wins over this option.
 
 Enum values:
 
@@ -115,18 +115,18 @@ Enum values:
 
 
  |  | String |
-| **cloudRegion** (producer) | Sets the cloud region. |  | String |
-| **collectionDimension** (producer) | Sets the Collection Dimension to use (1-1536). | 1536 | Integer |
-| **collectionSimilarityMetric** (producer) | Sets the Collection Similarity Metric to use (cosine/euclidean/dotproduct). |  | String |
-| **configuration** (producer) | The configuration;. |  | PineconeVectorDbConfiguration |
-| **host** (producer) | Sets a custom host URL to connect to. |  | String |
-| **indexName** (producer) | Sets the index name to use. |  | String |
+| **cloudRegion** (producer) | The region of the cloud provider that hosts the serverless index that CREATE\_SERVERLESS\_INDEX creates, such as us-east-1, which it requires. CREATE\_POD\_INDEX does not use it. The CamelPineconeCollectionCloudRegion header, when set, wins over this option. |  | String |
+| **collectionDimension** (producer) | The number of dimensions of the vectors in the index that CREATE\_SERVERLESS\_INDEX and CREATE\_POD\_INDEX create, which must match the embedding model, and be at least 1. The CamelPineconeCollectionDimension header, when set, wins over this option. | 1536 | Integer |
+| **collectionSimilarityMetric** (producer) | The similarity metric of the index that CREATE\_SERVERLESS\_INDEX and CREATE\_POD\_INDEX create: cosine, euclidean or dotproduct, in lower case. CREATE\_SERVERLESS\_INDEX requires it, CREATE\_POD\_INDEX uses cosine if not set. The CamelPineconeCollectionSimilarityMetric header, when set, wins over this option. |  | String |
+| **configuration** (producer) | The configuration that the endpoints of this component start from: each endpoint gets a copy of it, and its own options override the copy. |  | PineconeVectorDbConfiguration |
+| **host** (producer) | The base URL of the Pinecone control plane (REST), such as [http://localhost:5080](http://localhost:5080) for Pinecone Local. If not set, [https://api.pinecone.io](https://api.pinecone.io) is used. The data plane (gRPC) connects to the host that Pinecone returns for the index, not to this one. Not used when a Pinecone client is set with PineconeVectorDbConfiguration.setClient(). |  | String |
+| **indexName** (producer) | The name of the index that the action works on, the index that CREATE\_SERVERLESS\_INDEX and CREATE\_POD\_INDEX create, or the source index of CREATE\_COLLECTION. DELETE\_COLLECTION does not use it. The CamelPineconeIndexName header, when set, wins over this option. |  | String |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **proxyHost** (producer) | Set the proxy host. |  | String |
-| **proxyPort** (producer) | Set the proxy port. |  | Integer |
+| **proxyHost** (producer) | The host name or IP address of an HTTP proxy that the control plane (REST) and data plane (gRPC) requests go through. Only used together with proxyPort. Not used when a Pinecone client is set with PineconeVectorDbConfiguration.setClient(). |  | String |
+| **proxyPort** (producer) | The port of the HTTP proxy that the control plane (REST) and data plane (gRPC) requests go through. Only used together with proxyHost. Not used when a Pinecone client is set with PineconeVectorDbConfiguration.setClient(). |  | Integer |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **tls** (security) | Whether the client uses Transport Layer Security (TLS) to secure communications. | false | boolean |
-| **token** (security) | Sets the API key to use for authentication. |  | String |
+| **tls** (security) | Whether the data plane (gRPC) connection to the index uses TLS. Default false, unlike the Pinecone client, which enables TLS by default: with false, the vectors, and the API key in the api-key metadata, are sent in clear text. Set it to true for an index in the Pinecone cloud; false is for a local server such as Pinecone Local. The control plane (REST) uses the scheme of the host option instead. Not used when a Pinecone client is set with PineconeVectorDbConfiguration.setClient(). | false | boolean |
+| **token** (security) | The API key of the Pinecone project. The client sends it in the Api-Key header of the control plane (REST) requests and in the api-key metadata of the data plane (gRPC) requests. Required: without it, the producer fails to start. Not used when a Pinecone client is set with PineconeVectorDbConfiguration.setClient(). |  | String |
 
 ## Endpoint Options
 
@@ -141,7 +141,7 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **collection** (producer) | **Required** The collection Name. (Only used by some actions). |  | String |
+| **collection** (producer) | **Required** The name of the collection that CREATE\_COLLECTION creates and DELETE\_COLLECTION deletes. A Pinecone collection is a static copy of an index. The CamelPineconeCollectionName header, when set, wins over it. The other actions do not use it. |  | String |
 
 ### Query Parameters
 
@@ -149,7 +149,7 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **action** (producer) | 
-Action to perform.
+The action to perform. The CamelPineconeAction header, when set, wins over this option.
 
 Enum values:
 
@@ -183,7 +183,7 @@ Enum values:
  |  | PineconeVectorDbAction |
 | **cloud** (producer) | 
 
-Sets the cloud type to use (aws/gcp/azure).
+The cloud provider that hosts the serverless index that CREATE\_SERVERLESS\_INDEX creates, which requires it. CREATE\_POD\_INDEX does not use it. The CamelPineconeCollectionCloud header, when set, wins over this option.
 
 Enum values:
 
@@ -199,16 +199,16 @@ Enum values:
 
 
  |  | String |
-| **cloudRegion** (producer) | Sets the cloud region. |  | String |
-| **collectionDimension** (producer) | Sets the Collection Dimension to use (1-1536). | 1536 | Integer |
-| **collectionSimilarityMetric** (producer) | Sets the Collection Similarity Metric to use (cosine/euclidean/dotproduct). |  | String |
-| **host** (producer) | Sets a custom host URL to connect to. |  | String |
-| **indexName** (producer) | Sets the index name to use. |  | String |
-| **proxyHost** (producer) | Set the proxy host. |  | String |
-| **proxyPort** (producer) | Set the proxy port. |  | Integer |
+| **cloudRegion** (producer) | The region of the cloud provider that hosts the serverless index that CREATE\_SERVERLESS\_INDEX creates, such as us-east-1, which it requires. CREATE\_POD\_INDEX does not use it. The CamelPineconeCollectionCloudRegion header, when set, wins over this option. |  | String |
+| **collectionDimension** (producer) | The number of dimensions of the vectors in the index that CREATE\_SERVERLESS\_INDEX and CREATE\_POD\_INDEX create, which must match the embedding model, and be at least 1. The CamelPineconeCollectionDimension header, when set, wins over this option. | 1536 | Integer |
+| **collectionSimilarityMetric** (producer) | The similarity metric of the index that CREATE\_SERVERLESS\_INDEX and CREATE\_POD\_INDEX create: cosine, euclidean or dotproduct, in lower case. CREATE\_SERVERLESS\_INDEX requires it, CREATE\_POD\_INDEX uses cosine if not set. The CamelPineconeCollectionSimilarityMetric header, when set, wins over this option. |  | String |
+| **host** (producer) | The base URL of the Pinecone control plane (REST), such as [http://localhost:5080](http://localhost:5080) for Pinecone Local. If not set, [https://api.pinecone.io](https://api.pinecone.io) is used. The data plane (gRPC) connects to the host that Pinecone returns for the index, not to this one. Not used when a Pinecone client is set with PineconeVectorDbConfiguration.setClient(). |  | String |
+| **indexName** (producer) | The name of the index that the action works on, the index that CREATE\_SERVERLESS\_INDEX and CREATE\_POD\_INDEX create, or the source index of CREATE\_COLLECTION. DELETE\_COLLECTION does not use it. The CamelPineconeIndexName header, when set, wins over this option. |  | String |
+| **proxyHost** (producer) | The host name or IP address of an HTTP proxy that the control plane (REST) and data plane (gRPC) requests go through. Only used together with proxyPort. Not used when a Pinecone client is set with PineconeVectorDbConfiguration.setClient(). |  | String |
+| **proxyPort** (producer) | The port of the HTTP proxy that the control plane (REST) and data plane (gRPC) requests go through. Only used together with proxyHost. Not used when a Pinecone client is set with PineconeVectorDbConfiguration.setClient(). |  | Integer |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **tls** (security) | Whether the client uses Transport Layer Security (TLS) to secure communications. | false | boolean |
-| **token** (security) | Sets the API key to use for authentication. |  | String |
+| **tls** (security) | Whether the data plane (gRPC) connection to the index uses TLS. Default false, unlike the Pinecone client, which enables TLS by default: with false, the vectors, and the API key in the api-key metadata, are sent in clear text. Set it to true for an index in the Pinecone cloud; false is for a local server such as Pinecone Local. The control plane (REST) uses the scheme of the host option instead. Not used when a Pinecone client is set with PineconeVectorDbConfiguration.setClient(). | false | boolean |
+| **token** (security) | The API key of the Pinecone project. The client sends it in the Api-Key header of the control plane (REST) requests and in the api-key metadata of the data plane (gRPC) requests. Required: without it, the producer fails to start. Not used when a Pinecone client is set with PineconeVectorDbConfiguration.setClient(). |  | String |
 
 ## Message Headers
 
@@ -218,7 +218,7 @@ The Pinecone component supports the following message header(s), which is/are li
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **CamelPineconeAction** (producer) Constant: [`ACTION`](https://javadoc.io/doc/org.apache.camel/camel-pinecone/latest/org/apache/camel/component/pinecone/PineconeVectorDbHeaders.html#ACTION) | 
-The action to be performed.
+The action to perform. It wins over the action option.
 
 Enum values:
 
@@ -250,15 +250,15 @@ Enum values:
 
 
  |  | String |
-| **CamelPineconeTextFieldName** (producer) Constant: [`TEXT_FIELD_NAME`](https://javadoc.io/doc/org.apache.camel/camel-pinecone/latest/org/apache/camel/component/pinecone/PineconeVectorDbHeaders.html#TEXT_FIELD_NAME) | Text Field Name for Insert/Upsert operation. |  | String |
-| **CamelPineconeVectorFieldName** (producer) Constant: [`VECTOR_FIELD_NAME`](https://javadoc.io/doc/org.apache.camel/camel-pinecone/latest/org/apache/camel/component/pinecone/PineconeVectorDbHeaders.html#VECTOR_FIELD_NAME) | Vector Field Name for Insert/Upsert operation. |  | String |
-| **CamelPineconeIndexName** (producer) Constant: [`INDEX_NAME`](https://javadoc.io/doc/org.apache.camel/camel-pinecone/latest/org/apache/camel/component/pinecone/PineconeVectorDbHeaders.html#INDEX_NAME) | Index Name. |  | String |
-| **CamelPineconeIndexPodType** (producer) Constant: [`INDEX_POD_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-pinecone/latest/org/apache/camel/component/pinecone/PineconeVectorDbHeaders.html#INDEX_POD_TYPE) | Index Pod Type. |  | String |
-| **CamelPineconeIndexPodEnvironment** (producer) Constant: [`INDEX_POD_ENVIRONMENT`](https://javadoc.io/doc/org.apache.camel/camel-pinecone/latest/org/apache/camel/component/pinecone/PineconeVectorDbHeaders.html#INDEX_POD_ENVIRONMENT) | Index Pod Environment. |  | String |
-| **CamelPineconeCollectionName** (producer) Constant: [`COLLECTION_NAME`](https://javadoc.io/doc/org.apache.camel/camel-pinecone/latest/org/apache/camel/component/pinecone/PineconeVectorDbHeaders.html#COLLECTION_NAME) | Collection Name for Insert/Upsert operation. |  | String |
+| **CamelPineconeTextFieldName** (producer) Constant: [`TEXT_FIELD_NAME`](https://javadoc.io/doc/org.apache.camel/camel-pinecone/latest/org/apache/camel/component/pinecone/PineconeVectorDbHeaders.html#TEXT_FIELD_NAME) | Not used: neither the producer nor the data type transformers read this header. |  | String |
+| **CamelPineconeVectorFieldName** (producer) Constant: [`VECTOR_FIELD_NAME`](https://javadoc.io/doc/org.apache.camel/camel-pinecone/latest/org/apache/camel/component/pinecone/PineconeVectorDbHeaders.html#VECTOR_FIELD_NAME) | Not used: neither the producer nor the data type transformers read this header. |  | String |
+| **CamelPineconeIndexName** (producer) Constant: [`INDEX_NAME`](https://javadoc.io/doc/org.apache.camel/camel-pinecone/latest/org/apache/camel/component/pinecone/PineconeVectorDbHeaders.html#INDEX_NAME) | The name of the index that the action works on, the index that CREATE\_SERVERLESS\_INDEX and CREATE\_POD\_INDEX create, or the source index of CREATE\_COLLECTION. It wins over the indexName option. DELETE\_COLLECTION does not use it. |  | String |
+| **CamelPineconeIndexPodType** (producer) Constant: [`INDEX_POD_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-pinecone/latest/org/apache/camel/component/pinecone/PineconeVectorDbHeaders.html#INDEX_POD_TYPE) | The pod type of the index that CREATE\_POD\_INDEX creates, which requires it: s1, p1 or p2, then a dot and the size x1, x2, x4 or x8, such as p1.x1. |  | String |
+| **CamelPineconeIndexPodEnvironment** (producer) Constant: [`INDEX_POD_ENVIRONMENT`](https://javadoc.io/doc/org.apache.camel/camel-pinecone/latest/org/apache/camel/component/pinecone/PineconeVectorDbHeaders.html#INDEX_POD_ENVIRONMENT) | The environment (cloud region) that hosts the index that CREATE\_POD\_INDEX creates, which requires it, such as us-east4-gcp. |  | String |
+| **CamelPineconeCollectionName** (producer) Constant: [`COLLECTION_NAME`](https://javadoc.io/doc/org.apache.camel/camel-pinecone/latest/org/apache/camel/component/pinecone/PineconeVectorDbHeaders.html#COLLECTION_NAME) | The name of the collection that CREATE\_COLLECTION creates and DELETE\_COLLECTION deletes. It wins over the collection in the endpoint URI. |  | String |
 | **CamelPineconeCollectionSimilarityMetric** (producer) Constant: [`COLLECTION_SIMILARITY_METRIC`](https://javadoc.io/doc/org.apache.camel/camel-pinecone/latest/org/apache/camel/component/pinecone/PineconeVectorDbHeaders.html#COLLECTION_SIMILARITY_METRIC) | 
 
-Collection Similarity Metric.
+The similarity metric of the index that CREATE\_SERVERLESS\_INDEX and CREATE\_POD\_INDEX create, in lower case. It wins over the collectionSimilarityMetric option.
 
 Enum values:
 
@@ -274,10 +274,10 @@ Enum values:
 
 
  |  | String |
-| **CamelPineconeCollectionDimension** (producer) Constant: [`COLLECTION_DIMENSION`](https://javadoc.io/doc/org.apache.camel/camel-pinecone/latest/org/apache/camel/component/pinecone/PineconeVectorDbHeaders.html#COLLECTION_DIMENSION) | Collection Dimension. |  | int |
+| **CamelPineconeCollectionDimension** (producer) Constant: [`COLLECTION_DIMENSION`](https://javadoc.io/doc/org.apache.camel/camel-pinecone/latest/org/apache/camel/component/pinecone/PineconeVectorDbHeaders.html#COLLECTION_DIMENSION) | The number of dimensions of the vectors in the index that CREATE\_SERVERLESS\_INDEX and CREATE\_POD\_INDEX create. It wins over the collectionDimension option. |  | int |
 | **CamelPineconeCollectionCloud** (producer) Constant: [`COLLECTION_CLOUD`](https://javadoc.io/doc/org.apache.camel/camel-pinecone/latest/org/apache/camel/component/pinecone/PineconeVectorDbHeaders.html#COLLECTION_CLOUD) | 
 
-Collection Cloud Vendor.
+The cloud provider that hosts the serverless index that CREATE\_SERVERLESS\_INDEX creates. It wins over the cloud option.
 
 Enum values:
 
@@ -295,7 +295,7 @@ Enum values:
  |  | String |
 | **CamelPineconeCollectionCloudRegion** (producer) Constant: [`COLLECTION_CLOUD_REGION`](https://javadoc.io/doc/org.apache.camel/camel-pinecone/latest/org/apache/camel/component/pinecone/PineconeVectorDbHeaders.html#COLLECTION_CLOUD_REGION) | 
 
-Collection Cloud Vendor Region.
+The region of the cloud provider that hosts the serverless index that CREATE\_SERVERLESS\_INDEX creates, such as us-east-1. It wins over the cloudRegion option.
 
 Enum values:
 
@@ -311,12 +311,12 @@ Enum values:
 
 
  |  | String |
-| **CamelPineconeIndexId** (producer) Constant: [`INDEX_ID`](https://javadoc.io/doc/org.apache.camel/camel-pinecone/latest/org/apache/camel/component/pinecone/PineconeVectorDbHeaders.html#INDEX_ID) | The id of the vector for UPSERT, UPDATE and QUERY\_BY\_ID. Without it, UPSERT generates a random UUID and sets this header to it. |  | String |
+| **CamelPineconeIndexId** (producer) Constant: [`INDEX_ID`](https://javadoc.io/doc/org.apache.camel/camel-pinecone/latest/org/apache/camel/component/pinecone/PineconeVectorDbHeaders.html#INDEX_ID) | The id of the vector for UPSERT, UPDATE and QUERY\_BY\_ID, which UPDATE requires. Without it, UPSERT generates a random UUID and sets this header to it. |  | String |
 | **CamelPineconeQueryTopK** (producer) Constant: [`QUERY_TOP_K`](https://javadoc.io/doc/org.apache.camel/camel-pinecone/latest/org/apache/camel/component/pinecone/PineconeVectorDbHeaders.html#QUERY_TOP_K) | The number of matches QUERY and QUERY\_BY\_ID return. | 10 | Integer |
-| **CamelPineconeNamespace** (producer) Constant: [`NAMESPACE`](https://javadoc.io/doc/org.apache.camel/camel-pinecone/latest/org/apache/camel/component/pinecone/PineconeVectorDbHeaders.html#NAMESPACE) | Namespace for actions (query/upsert/etc). |  | String |
-| **CamelPineconeQueryFilter** (producer) Constant: [`QUERY_FILTER`](https://javadoc.io/doc/org.apache.camel/camel-pinecone/latest/org/apache/camel/component/pinecone/PineconeVectorDbHeaders.html#QUERY_FILTER) | Query Filter. |  | Struct |
-| **CamelPineconeQueryIncludeValues** (producer) Constant: [`QUERY_INCLUDE_VALUES`](https://javadoc.io/doc/org.apache.camel/camel-pinecone/latest/org/apache/camel/component/pinecone/PineconeVectorDbHeaders.html#QUERY_INCLUDE_VALUES) | Query Include Values. |  | boolean |
-| **CamelPineconeQueryIncludeMetadata** (producer) Constant: [`QUERY_INCLUDE_METADATA`](https://javadoc.io/doc/org.apache.camel/camel-pinecone/latest/org/apache/camel/component/pinecone/PineconeVectorDbHeaders.html#QUERY_INCLUDE_METADATA) | Query Include Metadata. |  | boolean |
+| **CamelPineconeNamespace** (producer) Constant: [`NAMESPACE`](https://javadoc.io/doc/org.apache.camel/camel-pinecone/latest/org/apache/camel/component/pinecone/PineconeVectorDbHeaders.html#NAMESPACE) | The namespace in the index that UPSERT, UPDATE, QUERY and QUERY\_BY\_ID work on. Without it, they work on the default namespace. FETCH and DELETE\_BY\_ID do not use it, and always work on the default namespace. |  | String |
+| **CamelPineconeQueryFilter** (producer) Constant: [`QUERY_FILTER`](https://javadoc.io/doc/org.apache.camel/camel-pinecone/latest/org/apache/camel/component/pinecone/PineconeVectorDbHeaders.html#QUERY_FILTER) | The metadata filter of QUERY and QUERY\_BY\_ID, as a Struct in the filter syntax of Pinecone (metadata fields with operators such as $eq or $in): only the vectors whose metadata matches it are returned. Without it, the query does not filter. |  | Struct |
+| **CamelPineconeQueryIncludeValues** (producer) Constant: [`QUERY_INCLUDE_VALUES`](https://javadoc.io/doc/org.apache.camel/camel-pinecone/latest/org/apache/camel/component/pinecone/PineconeVectorDbHeaders.html#QUERY_INCLUDE_VALUES) | Whether QUERY and QUERY\_BY\_ID return the values (the vector) of each match. Default false. |  | boolean |
+| **CamelPineconeQueryIncludeMetadata** (producer) Constant: [`QUERY_INCLUDE_METADATA`](https://javadoc.io/doc/org.apache.camel/camel-pinecone/latest/org/apache/camel/component/pinecone/PineconeVectorDbHeaders.html#QUERY_INCLUDE_METADATA) | Whether QUERY and QUERY\_BY\_ID return the metadata of each match, which the pinecone:rag data type transformer reads. Default false. |  | boolean |
 | **CamelPineconeMetadata** (producer) Constant: [`METADATA`](https://javadoc.io/doc/org.apache.camel/camel-pinecone/latest/org/apache/camel/component/pinecone/PineconeVectorDbHeaders.html#METADATA) | The metadata UPSERT stores with the vector, and the fields of the metadata UPDATE sets. The pinecone:embeddings data type transformer puts the text of the embedding in its text\_segment field, which the pinecone:rag data type transformer reads. |  | Struct |
 
 ## Message Body

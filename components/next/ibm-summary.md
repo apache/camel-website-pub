@@ -16,7 +16,7 @@ Create, get, update, list and delete secrets in IBM Cloud Secrets Manager.
 
 [IBM Watson Discovery](ibm-watson-discovery-component.md)
 
-Perform document understanding and search using IBM Watson Discovery
+Search an IBM Watson Discovery project with natural language queries and manage its collections and documents.
 
 [IBM Watson Language](ibm-watson-language-component.md)
 
@@ -28,7 +28,7 @@ Transcribe audio to text with IBM Watson Speech to Text, and list or get its spe
 
 [IBM Watson Text to Speech](ibm-watson-text-to-speech-component.md)
 
-Convert text to natural-sounding speech using IBM Watson Text to Speech
+Synthesize speech from text with IBM Watson Text to Speech, and list or get its voices, custom models and the pronunciation of words.
 
 [IBM watsonx.ai](ibm-watsonx-ai-component.md)
 

@@ -8,4 +8,4 @@ Karavan is an Integration Toolkit for Apache Camel, which makes integration easy
 
 This is a short Karavan introduction aimed to help to understand if this tool is right for your needs.
 
-[YouTube Video](https://www.youtube-nocookie.com/embed/RA8sH3AH8Gg)
+[YouTube video](https://www.youtube-nocookie.com/embed/RA8sH3AH8Gg?autoplay=0&controls=1&end=0&loop=0&mute=0&start=0)

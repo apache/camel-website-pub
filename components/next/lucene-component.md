@@ -86,13 +86,13 @@ The Lucene component supports the following options which are listed below.
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **analyzer** (producer) | An Analyzer builds TokenStreams, which analyze text. It thus represents a policy for extracting index terms from text. The value for analyzer can be any class that extends the abstract class org.apache.lucene.analysis.Analyzer. Lucene also offers a rich set of analyzers out of the box. |  | Analyzer |
-| **indexDir** (producer) | A file system directory in which index files are created upon analysis of the document by the specified analyzer. |  | File |
+| **analyzer** (producer) | The Lucene Analyzer that breaks text into terms: insert uses it to analyze the fields of the documents it adds, and query uses it to analyze the query text, so use the same analyzer for both. Refer to an org.apache.lucene.analysis.Analyzer bean in the registry, such as #myAnalyzer. When not set, the Lucene StandardAnalyzer is used. Set it on the endpoint: a value set on the component is not used. |  | Analyzer |
+| **indexDir** (producer) | The file system directory of the Lucene index: insert writes the index there (the directory is created when missing) and query searches the index there. Refer to a java.io.File bean in the registry, such as #myIndexDir: a plain path is looked up as a bean name. When not set, the relative path file:/indexDirectory is used, that is a directory named file: in the current working directory. Set it on the endpoint: a value set on the component is not used. |  | File |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **maxHits** (producer) | An integer value that limits the result set of the search operation. |  | int |
-| **srcDir** (producer) | An optional directory containing files to be used to be analyzed and added to the index at producer startup. |  | File |
+| **maxHits** (producer) | The maximum number of hits that the query operation returns, the documents with the highest score first. Must be greater than 0, otherwise each query fails. When not set, 10 hits are returned. Not used by the insert operation. Set it on the endpoint: a value set on the component is not used. |  | int |
+| **srcDir** (producer) | A directory of files that the insert operation adds to the index when the endpoint is created. Each file, also in subdirectories, is indexed as one Lucene document with the file text in the contents field and the file path in the path field; the document of a path that is already in the index is replaced. Not used by the query operation. Refer to a java.io.File bean in the registry, such as #mySourceDir: a plain path is looked up as a bean name. Set it on the endpoint: a value set on the component is not used. |  | File |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **config** (advanced) | To use a shared lucene configuration. |  | LuceneConfiguration |
+| **config** (advanced) | A shared configuration that each endpoint starts from. The endpoint sets all its options from its URI (an option missing in the URI gets its default), so the values set here are not used. |  | LuceneConfiguration |
 
 ## Endpoint Options
 
@@ -107,9 +107,9 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **host** (producer) | **Required** The URL to the lucene server. |  | String |
+| **host** (producer) | **Required** A name of your choice for the endpoint. Lucene runs embedded, so this is not a server address: the index is located by indexDir. |  | String |
 | **operation** (producer) | 
-**Required** Operation to do such as insert or query.
+**Required** The operation: insert adds the message to the index as a Lucene document, query searches the index with the query in the CamelLuceneQuery header.
 
 Enum values:
 
@@ -129,10 +129,10 @@ Enum values:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **analyzer** (producer) | An Analyzer builds TokenStreams, which analyze text. It thus represents a policy for extracting index terms from text. The value for analyzer can be any class that extends the abstract class org.apache.lucene.analysis.Analyzer. Lucene also offers a rich set of analyzers out of the box. |  | Analyzer |
-| **indexDir** (producer) | A file system directory in which index files are created upon analysis of the document by the specified analyzer. |  | File |
-| **maxHits** (producer) | An integer value that limits the result set of the search operation. |  | int |
-| **srcDir** (producer) | An optional directory containing files to be used to be analyzed and added to the index at producer startup. |  | File |
+| **analyzer** (producer) | The Lucene Analyzer that breaks text into terms: insert uses it to analyze the fields of the documents it adds, and query uses it to analyze the query text, so use the same analyzer for both. Refer to an org.apache.lucene.analysis.Analyzer bean in the registry, such as #myAnalyzer. When not set, the Lucene StandardAnalyzer is used. Set it on the endpoint: a value set on the component is not used. |  | Analyzer |
+| **indexDir** (producer) | The file system directory of the Lucene index: insert writes the index there (the directory is created when missing) and query searches the index there. Refer to a java.io.File bean in the registry, such as #myIndexDir: a plain path is looked up as a bean name. When not set, the relative path file:/indexDirectory is used, that is a directory named file: in the current working directory. Set it on the endpoint: a value set on the component is not used. |  | File |
+| **maxHits** (producer) | The maximum number of hits that the query operation returns, the documents with the highest score first. Must be greater than 0, otherwise each query fails. When not set, 10 hits are returned. Not used by the insert operation. Set it on the endpoint: a value set on the component is not used. |  | int |
+| **srcDir** (producer) | A directory of files that the insert operation adds to the index when the endpoint is created. Each file, also in subdirectories, is indexed as one Lucene document with the file text in the contents field and the file path in the path field; the document of a path that is already in the index is replaced. Not used by the query operation. Refer to a java.io.File bean in the registry, such as #mySourceDir: a plain path is looked up as a bean name. Set it on the endpoint: a value set on the component is not used. |  | File |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 
 ## Message Headers
@@ -142,8 +142,8 @@ The Lucene component supports the following message header(s), which is/are list
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelLuceneQuery** (producer) Constant: [`HEADER_QUERY`](https://javadoc.io/doc/org.apache.camel/camel-lucene/latest/org/apache/camel/component/lucene/LuceneConstants.html#HEADER_QUERY) | The Lucene Query to performed on the index. The query may include wildcards and phrases. |  | String |
-| **CamelLuceneReturnLuceneDocs** (producer) Constant: [`HEADER_RETURN_LUCENE_DOCS`](https://javadoc.io/doc/org.apache.camel/camel-lucene/latest/org/apache/camel/component/lucene/LuceneConstants.html#HEADER_RETURN_LUCENE_DOCS) | Set this header to true to include the actual Lucene documentation when returning hit information. |  | String |
+| **CamelLuceneQuery** (producer) Constant: [`HEADER_QUERY`](https://javadoc.io/doc/org.apache.camel/camel-lucene/latest/org/apache/camel/component/lucene/LuceneConstants.html#HEADER_QUERY) | The query that the query operation runs against the index, in the syntax of the Lucene classic QueryParser: terms, phrases in quotes, wildcards, boolean operators and field:term. A term without a field searches the contents field, and the query text is analyzed with the analyzer of the endpoint. Required by the query operation. |  | String |
+| **CamelLuceneReturnLuceneDocs** (producer) Constant: [`HEADER_RETURN_LUCENE_DOCS`](https://javadoc.io/doc/org.apache.camel/camel-lucene/latest/org/apache/camel/component/lucene/LuceneConstants.html#HEADER_RETURN_LUCENE_DOCS) | Set to true to include the Lucene Document of each hit, with all its stored fields, in the result of the query operation (the document of each Hit). Without it, a Hit holds only the score, the document number and the contents field. |  | String |
 
 ## Message Body
 

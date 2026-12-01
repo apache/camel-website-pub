@@ -1,320 +1,325 @@
 <?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
-  <channel>
-    <title>Tooling on Apache Camel</title>
-    <link>https://camel.apache.org/categories/Tooling/</link>
-    <description>Recent content in Tooling on Apache Camel</description>
-    <generator>Hugo -- gohugo.io</generator>
-    <language>en-us</language>
-    <lastBuildDate>Wed, 21 Oct 2026 00:00:00 +0000</lastBuildDate>
-    <atom:link href="https://camel.apache.org/categories/Tooling/index.xml" rel="self" type="application/rss+xml" />
-    <item>
-      <title>Round 4: making Camel work for any AI model, now with intermediate examples</title>
-      <link>https://camel.apache.org/blog/2026/10/camel-local-model-benchmark-round-4/</link>
-      <pubDate>Wed, 21 Oct 2026 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2026/10/camel-local-model-benchmark-round-4/</guid>
-      <description>This is the fourth post in a series about making Camel easy to use for any AI model: the frontier models in the cloud, and especially the models that are small enough to run on your own laptop or a mini PC. The first, second and third posts show how it works. A local model builds and changes Camel routes, with the camel-jbang-mcp server as its tools. A frontier model reads every step that failed.</description>
-    </item>
-    <item>
-      <title>Camel Integration Testing Pitfalls</title>
-      <link>https://camel.apache.org/blog/2026/10/camel-testing-pitfalls/</link>
-      <pubDate>Fri, 16 Oct 2026 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2026/10/camel-testing-pitfalls/</guid>
-      <description>Your integration tests keep failing for non-obvious reasons. Or even worse, the test suite reports success, but some of those green tests might be lying to you. The tests pass because the validations are too weak, because timing coincidences mask real problems, or because poor testability of routes makes an assertion trivially true.&#xA;Integration tests are especially prone to false confidence or flakiness because there are more moving parts — Kafka topics, multiple routes, multiple consumers, shared infrastructure, asynchronous processing.</description>
-    </item>
-    <item>
-      <title>Fast and easy integration testing with the Camel CLI Test Plugin</title>
-      <link>https://camel.apache.org/blog/2026/10/camel-yaml-dsl-testing/</link>
-      <pubDate>Wed, 14 Oct 2026 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2026/10/camel-yaml-dsl-testing/</guid>
-      <description>Camel&amp;rsquo;s YAML DSL lets you define integration routes without writing Java. Camel JBang lets you run them without a build tool. But how do you test them? Writing a Java test class with JUnit, @QuarkusTest, and Maven feels like overkill when the route itself is a single 20-line YAML file.&#xA;Citrus is an open-source integration testing framework that works natively with Apache Camel. It supports a YAML test DSL that mirrors the same declarative approach: you define your tests in *.</description>
-    </item>
-    <item>
-      <title>Round 3: making Kamelets AI-ready</title>
-      <link>https://camel.apache.org/blog/2026/10/camel-local-model-benchmark-round-3/</link>
-      <pubDate>Fri, 09 Oct 2026 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2026/10/camel-local-model-benchmark-round-3/</guid>
-      <description>This is the third post in a series. In the first a frontier model coached a small local model through thirteen beginner examples, and we fixed Camel between the runs. In the second the examples became a ladder of real-world ones, and the model worked step by step, the way developers do. Both rounds ended the same way: most of what the model tripped over was wrong or unclear for people too, and the fixes ship in Camel 4.</description>
-    </item>
-    <item>
-      <title>B.Y.O.A. — Bring Your Own Agent to Camel TUI and Build Integrations with Camel Kit</title>
-      <link>https://camel.apache.org/blog/2026/09/camel-tui-byoa/</link>
-      <pubDate>Tue, 22 Sep 2026 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2026/09/camel-tui-byoa/</guid>
-      <description>The next Apache Camel release, 4.23, is shaping up to be a great release, packed with new features. One I worked on is support for coding agents in Camel TUI through the Agent Client Protocol, or ACP.&#xA;It lets you use your coding agent directly in the TUI, with its existing setup and tools. The same agent can build an integration, inspect its live behaviour, fix a route, and verify the next message—all in one conversation.</description>
-    </item>
-    <item>
-      <title>Round 2: a real-world example set, a step-by-step benchmark, and 31 more Camel fixes</title>
-      <link>https://camel.apache.org/blog/2026/09/camel-local-model-benchmark-round-2/</link>
-      <pubDate>Tue, 22 Sep 2026 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2026/09/camel-local-model-benchmark-round-2/</guid>
-      <description>Two weeks ago we let a frontier model coach a small local model through Camel and fixed Camel between every run: twelve of thirteen beginner examples in the end, and 99 findings that were wrong for humans too. That post ended with a promise: the next runs use a different set of examples, so the fixes land in the parts of Camel the first thirteen did not reach.&#xA;This is that round.</description>
-    </item>
-    <item>
-      <title>CamelBee: Route Topology and Message Tracing for Deployed Camel Applications</title>
-      <link>https://camel.apache.org/blog/2026/09/camelbee-route-observability/</link>
-      <pubDate>Mon, 21 Sep 2026 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2026/09/camelbee-route-observability/</guid>
-      <description>Apache Camel keeps raising the floor of what ships in the box. Route topology diagrams and the Camel TUI both arrived in 4.21, and both are very good at what they are for: understanding a route while you write it, on the machine you write it on. As the TUI announcement puts it, it is &amp;ldquo;a development and troubleshooting tool, not a production monitoring solution.&amp;rdquo;&#xA;CamelBee is an open-source (Apache-2.0) library for the other side of that line: after a route has been deployed somewhere you cannot attach a terminal to.</description>
-    </item>
-    <item>
-      <title>We had a frontier AI coach a small local model through Camel. It found 99 things wrong for humans too</title>
-      <link>https://camel.apache.org/blog/2026/09/camel-local-model-benchmark/</link>
-      <pubDate>Tue, 15 Sep 2026 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2026/09/camel-local-model-benchmark/</guid>
-      <description>Everyone claims their tool &amp;ldquo;works with any LLM&amp;rdquo;. We wanted a number instead of a claim, so we measured two very different models on the same Camel tasks, on one Mac mini, with the same tooling. Then we did something more useful than reporting the score: we ran the weaker model twenty times over two days, and between every run we fixed whatever in Camel had made it fail.&#xA;The interesting result is not which model won.</description>
-    </item>
-    <item>
-      <title>Camel TUI: A Low-Code YAML Editor in Your Terminal</title>
-      <link>https://camel.apache.org/blog/2026/08/camel-tui-editor/</link>
-      <pubDate>Tue, 11 Aug 2026 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2026/08/camel-tui-editor/</guid>
-      <description>Two weeks ago we introduced the Camel TUI &amp;ndash; a terminal dashboard for monitoring and managing Apache Camel integrations. Since then, development has continued at a rapid pace. This post covers the latest additions landing in Camel 4.22.&#xA;Open Any Project You can now launch the TUI directly from any existing Camel project &amp;ndash; Spring Boot, Quarkus, or Camel Main &amp;ndash; by pointing it at the project directory:&#xA;camel tui .</description>
-    </item>
-    <item>
-      <title>Installing the Apache Camel CLI Launcher</title>
-      <link>https://camel.apache.org/blog/2026/07/camel-cli-launcher-installers/</link>
-      <pubDate>Mon, 20 Jul 2026 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2026/07/camel-cli-launcher-installers/</guid>
-      <description>Getting started with the Camel CLI used to mean installing a JDK, then jbang, then finally running jbang camel@apache/camel init for the first time. That friction is gone. install.sh and install.ps1 get the Camel CLI Launcher running on your machine with a single command, no package manager and no separate jbang install required.&#xA;One-line install On macOS and Linux:&#xA;curl -fsSL https://camel.apache.org/install.sh | shOn Windows, in PowerShell:&#xA;irm https://camel.apache.org/install.ps1 | iexUpdate (2026-07-25): A server configuration issue was briefly returning a 403 for the install.</description>
-    </item>
-    <item>
-      <title>Hawtio AI: Utilizing AI in the Operational Phase of Camel Integrations</title>
-      <link>https://camel.apache.org/blog/2026/07/hawtio-ai/</link>
-      <pubDate>Fri, 10 Jul 2026 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2026/07/hawtio-ai/</guid>
-      <description>Apache Camel and AI AI is a hot topic in the Apache Camel community. When thinking about how to leverage AI in the Apache Camel ecosystem, there are broadly two directions:&#xA;Incorporating AI services into Apache Camel integrations themselves Utilizing AI services in the development and operation of Apache Camel integrations Direction 1 includes the Apache Camel AI components. Combining the Wanaku MCP router, which has been featured on this blog several times, with Camel also falls into this category.</description>
-    </item>
-    <item>
-      <title>How Apache Camel elevates Citrus Integration Testing to next levels</title>
-      <link>https://camel.apache.org/blog/2026/07/camel-elevates-citrus/</link>
-      <pubDate>Mon, 06 Jul 2026 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2026/07/camel-elevates-citrus/</guid>
-      <description>Citrus is a powerful integration testing framework that orchestrates end-to-end test scenarios with clean, readable Java code. As a framework Citrus provides several ready-to-use components to connect to messaging systems, cloud services, and protocols such as Http, Kafka, Jms and many more — but when you combine Citrus with the power of Apache Camel, something remarkable happens.&#xA;Citrus gains the ability to speak every protocol Camel supports, transform test data with Camel&amp;rsquo;s rich data formats, and even reach into running Camel routes to trigger or verify business logic directly.</description>
-    </item>
-    <item>
-      <title>Kaoto v2.11 release</title>
-      <link>https://camel.apache.org/blog/2026/06/kaoto-release-2.11.0/</link>
-      <pubDate>Thu, 18 Jun 2026 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2026/06/kaoto-release-2.11.0/</guid>
-      <description>What&amp;rsquo;s New? Kaoto 2.11 delivers major improvements across three key areas: automated testing through Citrus framework support, enhanced DataMapper capabilities for handling complex schemas, and flexible runtime management options. Built on Apache Camel 4.20.0, this release strengthens Kaoto&amp;rsquo;s position as a powerful visual integration design tool.&#xA;Citrus Testing Capabilities The Citrus framework is now fully integrated into Kaoto 2.11, enabling you to create automated tests within the same visual environment where you design your integrations.</description>
-    </item>
-    <item>
-      <title>Camel Monitor Operator</title>
-      <link>https://camel.apache.org/blog/2026/06/camel-monitor-operator/</link>
-      <pubDate>Thu, 04 Jun 2026 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2026/06/camel-monitor-operator/</guid>
-      <description>During the last years we&amp;rsquo;ve worked hard to bring cloud native operations capabilities for your Camel workloads on Kubernetes. Camel K was the first historic initiative and it gave us the possibility to experiment several features that we&amp;rsquo;ve decided to move off into a brand new project: Camel Monitor Operator (formerly known as Camel Dashboard operator).&#xA;Whilst Camel K will keep the focus and excel on the building and deploying part of a Camel application on the cloud, the goal of the new project is to focus on the monitoring part only.</description>
-    </item>
-    <item>
-      <title>Apache Camel AI: Building an Email Triage Agent with OpenAI, Gmail Transformers, and Camel JBang</title>
-      <link>https://camel.apache.org/blog/2026/04/email-triage-agent/</link>
-      <pubDate>Thu, 16 Apr 2026 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2026/04/email-triage-agent/</guid>
-      <description>Recent Camel releases introduced several features that work well together for AI-powered integrations: the camel-openai component (4.17), the SimpleFunction interface, chain operator, and structured output with JSON Schema (4.18), and Gmail DataType Transformers (4.19).&#xA;To show how these pieces fit, I built an email triage agent that classifies Gmail messages using an LLM, moves them to labels, and drafts smart replies. The whole thing runs with Camel JBang. No Maven project, no framework setup.</description>
-    </item>
-    <item>
-      <title>Kaoto v2.10 release</title>
-      <link>https://camel.apache.org/blog/2026/03/kaoto-release-2.10.0/</link>
-      <pubDate>Wed, 25 Mar 2026 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2026/03/kaoto-release-2.10.0/</guid>
-      <description>What&amp;rsquo;s New in Kaoto 2.10? Kaoto 2.10 represents a major leap forward in visual integration design, now powered by Apache Camel 4.18.0. This release bridges the gap between API-first design and integration development with full REST DSL and OpenAPI support, while significantly expanding DataMapper capabilities to handle complex multi-file schemas. Combined with production-ready drag-and-drop functionality, building sophisticated integrations has never been more intuitive.&#xA;Here are the key highlights of this release: REST DSL Support with OpenAPI Integration Kaoto 2.</description>
-    </item>
-    <item>
-      <title>Apache Camel MCP Server: Bringing Camel Knowledge to AI Coding Assistants</title>
-      <link>https://camel.apache.org/blog/2026/02/camel-jbang-mcp/</link>
-      <pubDate>Tue, 10 Feb 2026 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2026/02/camel-jbang-mcp/</guid>
-      <description>Working with Apache Camel means dealing with over 300 components, dozens of Enterprise Integration Patterns, multiple DSL formats, and a rich set of configuration options. Keeping all of that in your head while writing integration routes is not trivial, and AI coding assistants have become a natural companion for this kind of work. The problem is that general-purpose LLMs lack deep, structured knowledge of Camel&amp;rsquo;s catalog, its component options, its URI syntax rules, and its security best practices.</description>
-    </item>
-    <item>
-      <title>Making Apache Camel Documentation Accessible to LLMs</title>
-      <link>https://camel.apache.org/blog/2025/11/camel-website-llmstxt/</link>
-      <pubDate>Wed, 12 Nov 2025 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2025/11/camel-website-llmstxt/</guid>
-      <description>The Apache Camel website now generates markdown versions of all documentation pages following the llms.txt specification. This makes our documentation easily accessible to Large Language Models (LLMs) and AI coding assistants.&#xA;What is llms.txt? The llms.txt specification is a standardized format that helps LLMs discover and consume website content efficiently. Similar to how robots.txt guides web crawlers and sitemap.xml helps search engines, llms.txt provides a structured entry point for AI systems to understand and access documentation.</description>
-    </item>
-    <item>
-      <title>Kaoto v2.8 release</title>
-      <link>https://camel.apache.org/blog/2025/11/kaoto-release-2.8.0/</link>
-      <pubDate>Tue, 11 Nov 2025 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2025/11/kaoto-release-2.8.0/</guid>
-      <description>What&amp;rsquo;s New in Kaoto 2.8? This release represents a major step forward in DataMapper maturity, with extensive XML Schema support improvements, better visual feedback, and numerous stability fixes. We&amp;rsquo;ve also enhanced the canvas experience with contextual menus and improved the forms system for better configuration management.&#xA;Here are the key highlights of this release: DataMapper XML Schema Support Enhancements Kaoto 2.8 brings improvements to XML Schema handling in the DataMapper:</description>
-    </item>
-    <item>
-      <title>Kaoto v2.7 release</title>
-      <link>https://camel.apache.org/blog/2025/09/kaoto-release-2.7.0/</link>
-      <pubDate>Fri, 05 Sep 2025 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2025/09/kaoto-release-2.7.0/</guid>
-      <description>What’s New in Kaoto 2.7? We&amp;rsquo;re excited to announce the release of Kaoto 2.7, bringing significant enhancements to the visual integration design experience for Apache Camel. This release focuses on expanding DataMapper capabilities, improving developer productivity, and delivering a more intuitive canvas experience.&#xA;Here are the key highlights of this release DataMapper JSON Support One of the most significant additions in Kaoto 2.7 is comprehensive JSON support for the DataMapper.</description>
-    </item>
-    <item>
-      <title>Connecting EDI to the Enterprise with Camel &amp; Smooks</title>
-      <link>https://camel.apache.org/blog/2025/02/connecting-edi-to-the-enterprise-with-camel-and-smooks/</link>
-      <pubDate>Wed, 19 Feb 2025 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2025/02/connecting-edi-to-the-enterprise-with-camel-and-smooks/</guid>
-      <description>Electronic Data Interchange (EDI) underpins the flow of information in numerous industries. From healthcare, retail, and aviation, to finance, manufacturing, and logistics, EDI is the workhorse carrying billions of transactions across applications in these industries.&#xA;Historically viewed as a long, complex and costly journey, connecting EDI to the enterprise is traditionally thought to belong in the realm of expensive proprietary software or organisations with sizeable in-house IT teams. The goal of this blog post is to dispel this perception.</description>
-    </item>
-    <item>
-      <title>Kaoto v2.3 release</title>
-      <link>https://camel.apache.org/blog/2024/12/kaoto-release-2.3.0/</link>
-      <pubDate>Tue, 10 Dec 2024 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2024/12/kaoto-release-2.3.0/</guid>
-      <description>Following the Apache Camel 4.9.0 release, we&amp;rsquo;re happy to announce the release of Kaoto 2.3.&#xA;What’s New in Kaoto 2.3? We&amp;rsquo;re thrilled to announce the release of Kaoto 2.3, bringing new features, improvements, and bug fixes to enhance your integration experience. This release also brings the first technical preview of a long awaited feature: the Kaoto DataMapper with the ability to perform data transformations using Camel.&#xA;Here are the key highlights of this release Kaoto DataMapper technical preview In this release, we are introducing the new Kaoto DataMapper, a graphical way of authoring data mappings inside your routes using Kaoto.</description>
-    </item>
-    <item>
-      <title>Karavan 4.8.0</title>
-      <link>https://camel.apache.org/blog/2024/09/camel-karavan-4.8.0/</link>
-      <pubDate>Mon, 30 Sep 2024 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2024/09/camel-karavan-4.8.0/</guid>
-      <description>We’re excited to announce the release of Apache Camel Karavan 4.8.0, the ultimate toolkit for efficient and accelerated integration development with Apache Camel. This version is fully synchronized with the latest Apache Camel Framework 4.8.0, ensuring seamless compatibility and allowing you to take advantage of the newest features for an optimized development experience.&#xA;What&amp;rsquo;s New in Apache Camel Karavan 4.8.0? Our latest release brings a slew of improvements aimed at making your integration development more efficient and intuitive.</description>
-    </item>
-    <item>
-      <title>Kaoto v2.2 release</title>
-      <link>https://camel.apache.org/blog/2024/09/kaoto-release-2.2.0/</link>
-      <pubDate>Fri, 20 Sep 2024 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2024/09/kaoto-release-2.2.0/</guid>
-      <description>Following the Apache Camel 4.8 release, we are happy to announce the release of Kaoto 2.2 with many improvements to enhance the user experience.&#xA;This time, the theme was to improve the visualizations and the user experience in the Canvas, as well as to provide more flexibility to the users. Read on to discover the key highlights of this release and how they can improve your workflow with Kaoto.</description>
-    </item>
-    <item>
-      <title>How to Camel Debug a Camel Spring Boot route deployed on OpenShift from VS Code</title>
-      <link>https://camel.apache.org/blog/2024/08/camel-springboot-remote-debug-to-openshift-from-vscode/</link>
-      <pubDate>Mon, 12 Aug 2024 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2024/08/camel-springboot-remote-debug-to-openshift-from-vscode/</guid>
-      <description>How to Camel Debug a Camel Spring Boot route deployed on OpenShift from VS Code&#xA;Requirements This how-to will not cover in details the following points, it is assumed that it is installed/preconfigured:&#xA;VS Code with the Extension Pack for Apache Camel with a folder opened Active connection to an OpenShift cluster JBang available on Command-Line Interface (CLI) Maven available on CLI Note that this tutorial was made with the following versions:</description>
-    </item>
-    <item>
-      <title>How to Camel Debug a Camel Quarkus route deployed on OpenShift from VS Code</title>
-      <link>https://camel.apache.org/blog/2024/08/camel-quarkus-remote-debug-to-openshift-from-vscode/</link>
-      <pubDate>Tue, 06 Aug 2024 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2024/08/camel-quarkus-remote-debug-to-openshift-from-vscode/</guid>
-      <description>How to Camel Debug a Camel Quarkus route deployed on OpenShift from VS Code&#xA;Requirements This how-to will not cover in details the following points, it is assumed that it is installed/preconfigured:&#xA;VS Code with the Extension Pack for Apache Camel with a folder opened Active connection to an OpenShift cluster JBang available on Command-Line Interface (CLI) Maven available on CLI Note that this tutorial was made with the following versions:</description>
-    </item>
-    <item>
-      <title>Karavan 4.7.0: Unleashing Flexibility</title>
-      <link>https://camel.apache.org/blog/2024/07/camel-karavan-4.7.0/</link>
-      <pubDate>Mon, 29 Jul 2024 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2024/07/camel-karavan-4.7.0/</guid>
-      <description>We&amp;rsquo;re thrilled to announce the release of Apache Camel Karavan 4.7.0, your ultimate toolkit for streamlined and expedited integration development using Apache Camel! This new version is meticulously aligned with the latest Apache Camel Framework 4.7.0, ensuring seamless compatibility and enabling you to leverage the newest features for an enhanced development experience.&#xA;What&amp;rsquo;s New in Apache Camel Karavan 4.7.0? Our latest release brings a slew of improvements aimed at making your integration development more efficient and intuitive.</description>
-    </item>
-    <item>
-      <title>Kaoto v2.1 release</title>
-      <link>https://camel.apache.org/blog/2024/07/kaoto-release-2.1.0/</link>
-      <pubDate>Tue, 16 Jul 2024 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2024/07/kaoto-release-2.1.0/</guid>
-      <description>After the previous 2.0 GA release, we are happy to announce the release of Kaoto 2.1, packed with exciting new features, bug fixes, and various improvements to enhance the user experience. This update introduces the capability to choose your preferred Runtime version among other notable upgrades. Read on to discover the key highlights of this release and how they can improve your workflow with Kaoto. New Features Catalog: Empower users to pick a runtime and specific version to display the right components with their precise configurations.</description>
-    </item>
-    <item>
-      <title>Kaoto v2.0 release</title>
-      <link>https://camel.apache.org/blog/2024/06/kaoto-release-2.0.0/</link>
-      <pubDate>Mon, 10 Jun 2024 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2024/06/kaoto-release-2.0.0/</guid>
-      <description>After previously releasing 3 technical previews, we are thrilled to finally announce the release of Kaoto 2.0, marking the first big release after the project aligned to be much closer to Apache Camel. What is Kaoto? Kaoto, short for Kamel Orchestration Tool, is a low-code and no-code integration designer that allows users to create and edit integrations based on Apache Camel. It is extendable, flexible, and adaptable to various use cases, making it a versatile tool for integration projects.</description>
-    </item>
-    <item>
-      <title>Karavan 4.6.0: Hidden gems</title>
-      <link>https://camel.apache.org/blog/2024/05/camel-karavan-4.6.0/</link>
-      <pubDate>Tue, 28 May 2024 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2024/05/camel-karavan-4.6.0/</guid>
-      <description>We&amp;rsquo;re announcing the release of Apache Camel Karavan 4.6.0, your ultimate toolkit for streamlined and expedited integration development using Apache Camel!&#xA;This new version is aligned with the latest Apache Camel Framework 4.6.0, ensuring compatibility and leveraging the newest features.&#xA;While this release may seem modest, it introduces a series of subtle enhancements aimed at simplifying the daily tasks of integrators. These improvements, though minor at first glance, are designed to reduce the need for frequent documentation lookups, thereby saving significant time and effort in larger projects.</description>
-    </item>
-    <item>
-      <title>Karavan 4.5.0: Hidden gems</title>
-      <link>https://camel.apache.org/blog/2024/04/camel-karavan-4.5.0/</link>
-      <pubDate>Thu, 18 Apr 2024 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2024/04/camel-karavan-4.5.0/</guid>
-      <description>We&amp;rsquo;re announcing the release of Apache Camel Karavan 4.5.0, your ultimate toolkit for streamlined and expedited integration development using Apache Camel!&#xA;This new version is aligned with the latest Apache Camel Framework 4.5.0, ensuring compatibility and leveraging the newest features.&#xA;While this release may seem modest, it introduces a series of subtle enhancements aimed at simplifying the daily tasks of integrators. These improvements, though minor at first glance, are designed to reduce the need for frequent documentation lookups, thereby saving significant time and effort in larger projects.</description>
-    </item>
-    <item>
-      <title>Karavan 4.4.0: Beauty is variable</title>
-      <link>https://camel.apache.org/blog/2024/03/camel-karavan-4.4.0/</link>
-      <pubDate>Mon, 04 Mar 2024 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2024/03/camel-karavan-4.4.0/</guid>
-      <description>There should have been an AI-generated image of animated camels in a setting vaguely related to the plot of this post. But I think we have already had enough of them ;-)&#xA;We are announcing the Apache Camel Karavan 4.4.0, your one-stop shop for simplified and accelerated integration development with Apache Camel! This release packs a punch with a plethora of improvements, making your integration journey smoother and more efficient than ever.</description>
-    </item>
-    <item>
-      <title>New release of VS Code Language Support for Apache Camel 0.16.0</title>
-      <link>https://camel.apache.org/blog/2024/03/language-support-release-0.16.0/</link>
-      <pubDate>Mon, 04 Mar 2024 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2024/03/language-support-release-0.16.0/</guid>
-      <description>There is a new release of VS Code extension Language Support for Apache Camel 0.16.0.&#xA;Available at Visual Studio Marketplace and Open VSX Registry.&#xA;This blog post is covering changes made during multiple releases. Latest blog posted changes were for Language Support for Apache Camel v0.9.0. But all listed below is available in latest published v0.16.0 extension release.&#xA;What&amp;rsquo;s changed Embedded Language Server for Apache Camel 1.18.0. Updated default Camel Quarkus Catalog from 2.</description>
-    </item>
-    <item>
-      <title>Hawtio v3 release and Camel CLI</title>
-      <link>https://camel.apache.org/blog/2024/01/hawtio-v3/</link>
-      <pubDate>Fri, 12 Jan 2024 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2024/01/hawtio-v3/</guid>
-      <description>The Hawtio development team is really excited to announce the general availability of Hawtio 3.0.0 to the Apache Camel community!&#xA;Hawtio is a classic tool for managing Java/JVM applications with a web UI. It has long been a core favourite among Java and Camel engineers as a web GUI management console for Java and Camel applications. However, it was based on stale JavaScript frameworks 1, which made further enhancements and maintenance difficult.</description>
-    </item>
-    <item>
-      <title>Karavan 4.1.0: We need more Kamelets</title>
-      <link>https://camel.apache.org/blog/2023/11/camel-karavan-4.1.0/</link>
-      <pubDate>Tue, 07 Nov 2023 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2023/11/camel-karavan-4.1.0/</guid>
-      <description>Apache Camel Karavan 4.1.0 has been launched!&#xA;Custom Kamelets Development With this release, Apache Camel Karavan is featuring the addition of Custom Kamelet Developmenet.&#xA;Kamelets allows users to connect to external systems via a simplified interface, hiding all the low level details about how those connections are implemented.&#xA;Furthermore, apart from simplifying connections, Kamelets can package reusable integration logic, making it easily deployable in various projects.&#xA;With this release, Karavan now offers full-fledged Kamelet development support right at your fingertips:</description>
-    </item>
-    <item>
-      <title>Three Apache Camel JBang Videos</title>
-      <link>https://camel.apache.org/blog/2023/10/jbang-video/</link>
-      <pubDate>Wed, 18 Oct 2023 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2023/10/jbang-video/</guid>
-      <description>For the past year, we have worked on Camel JBang, that is becoming ready to be more widespread known among Camel users.&#xA;In this blog I just want to quickly refer to a number of recent video recordings of Camel JBang in action.&#xA;Apache Camel 4.0 with Camel JBang MQTT demo - by Claus, How to quickly build a Camel prototype with MQTT using Docker Camel JBang - Run Camel as Script using JBang by Jasvinder, with first impressions of Camel JBang Apache Camel JBang - Reload quickly running Camel via copy/paste - by Claus, a poor man&amp;rsquo;s iPaaS with Apache Camel Karavan and Camel JBang </description>
-    </item>
-    <item>
-      <title>Karavan 4.0.0: One size fits all</title>
-      <link>https://camel.apache.org/blog/2023/09/camel-karavan-4.0.0/</link>
-      <pubDate>Mon, 25 Sep 2023 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2023/09/camel-karavan-4.0.0/</guid>
-      <description>We are delighted to unveil Apache Camel Karavan 4.0.0. This release introduces a range of new features, enhancements and updates, making integration development more versatile and user-friendly.&#xA;Here are the key highlights of this release:&#xA;Enhanced Platform Support With this release, Apache Camel Karavan expands its compatibility across multiple platforms, offering developers greater flexibility in integration deployment. Karavan 4.0.0 is now compatible with the following platforms:&#xA;Docker (New!) - The primary benefit of utilizing Docker is to reduce infrastructure complexity, thereby speed-up platform utilization and accelerating adoption.</description>
-    </item>
-    <item>
-      <title>Karavan Introduction in 4 minutes</title>
-      <link>https://camel.apache.org/blog/2023/01/karavan-intro/</link>
-      <pubDate>Mon, 09 Jan 2023 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2023/01/karavan-intro/</guid>
-      <description>Karavan is an Integration Toolkit for Apache Camel, which makes integration easy and fun through the visualization of pipelines, integration with runtimes and package, image build and deployment to kubernetes out-of-the-box.&#xA;This is a short Karavan introduction aimed to help to understand if this tool is right for your needs.</description>
-    </item>
-    <item>
-      <title>How to test an Integration for Camel K</title>
-      <link>https://camel.apache.org/blog/2022/11/camel-k-jbang/</link>
-      <pubDate>Thu, 24 Nov 2022 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2022/11/camel-k-jbang/</guid>
-      <description>Testing is probably one of those operations we use to repeat most of the time while building any application. Applications in Camel world are no difference. With the advent of Camel JBang, we have a unified place that can be used to perform our testing/fine tuning locally before moving to a higher environment.&#xA;During the last years of development, we have noticed that testing or fine tuning an integration directly connected to a Cloud Native environment can result a bit cumbersome.</description>
-    </item>
-    <item>
-      <title>Apache Camel IDEA Plugin 0.8.13 What&#39;s New</title>
-      <link>https://camel.apache.org/blog/2022/08/camel-idea-plugin-release-0.8.13/</link>
-      <pubDate>Wed, 17 Aug 2022 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2022/08/camel-idea-plugin-release-0.8.13/</guid>
-      <description>Apache Camel IDEA Plugin 0.8.13 has just been released.&#xA;In this release, we mainly focused on improving the Camel Debugger user experience thanks to a set of improvements that we will cover in this blog post.&#xA;Camel Debugger UX Enable the Camel Debugger seamlessly In this version, in the case of the Standalone/Main and Spring Boot runtimes, it is now possible to enable the Camel Debugger seamlessly when launching a Camel application or a test by using respectively the Java Launcher or the JUnit Launcher as shown below:</description>
-    </item>
-    <item>
-      <title>Camel Designer&#39;s new mapping system</title>
-      <link>https://camel.apache.org/blog/2022/07/camel-designer-jbang/</link>
-      <pubDate>Fri, 01 Jul 2022 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2022/07/camel-designer-jbang/</guid>
-      <description>\&#xA;A new input mapping system has been added to Camel Designer. But what that even means ?!?&#xA;Well, better to be seen, but if explained, it&amp;rsquo;s an effort to provide a more intuitive configuration system for Camel route steps. On one hand, it simplifies the view of a route by compacting route steps, and on the other hand, it provides an easy drag-and-drop mapping ability to map process variables to activity inputs.</description>
-    </item>
-    <item>
-      <title>Camel Debugger For IntelliJ</title>
-      <link>https://camel.apache.org/blog/2021/12/camelDebuggerForIntelliJ/</link>
-      <pubDate>Wed, 29 Dec 2021 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2021/12/camelDebuggerForIntelliJ/</guid>
-      <description>The recent release of the Apache Camel plugin for IntelliJ version v0.8.0 includes the first tech preview of the Camel Route Debugger. The debugger is currently available on Maven-based Camel projects and routes defined in the XML DSL. The minimum recommended Camel version is 3.15.0-SNAPSHOT (older versions also may work, but the functionality is limited).&#xA;Features The first tech preview includes the following features:&#xA;Breakpoints inside Camel routes in XML DSL;</description>
-    </item>
-    <item>
-      <title>Karavan Serverless mode</title>
-      <link>https://camel.apache.org/blog/2021/11/camel-karavan-release-0.0.8/</link>
-      <pubDate>Wed, 24 Nov 2021 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2021/11/camel-karavan-release-0.0.8/</guid>
-      <description>Karavan Serverless What&amp;rsquo;s new in Karavan preview release 0.0.8? In addition to VSCode extension and Standalone application, Karavan could be deployed in Serverless mode alongside Camel-K on Kubernetes. Karavan Serverless gets and applies Integration Custom Resources directly from/to Kubernetes.&#xA;Try Karavan Serverless mode on Minikube Install Minikube&#xA;Install Camel-K&#xA;Install Karavan serverless&#xA;git clone --depth 1 https://github.com/apache/camel-karavan cd camel-karavan/karavan-demo/serverless kubectl apply -k karavan -n default Get Karavan URL&#xA;minikube service camel-karavan --urlThe output should be like the following:</description>
-    </item>
-    <item>
-      <title>Diagramming Camel routes with PlantUML</title>
-      <link>https://camel.apache.org/blog/2021/05/plantuml-diagram/</link>
-      <pubDate>Fri, 14 May 2021 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2021/05/plantuml-diagram/</guid>
-      <description>Hello Camel riders!&#xA;I created a tool which allows to draw a PlantUML activity diagram from a running Camel context (not at design time).&#xA;The above image shows what kind of diagram you can expect.&#xA;I find it useful when I need to have a overall view of interactions between all the routes and endpoints, or to have a visual representation for better understanding and documentation.&#xA;You can find all the details on the public GitHub repository.</description>
-    </item>
-  </channel>
+	<channel>
+		<title>Tooling on Apache Camel</title>
+		<link>https://camel.apache.org/categories/Tooling/</link>
+		<description>Recent content in Tooling on Apache Camel</description>
+		<generator>Hugo</generator>
+		<language>en-us</language>
+		
+		
+		
+		
+			<lastBuildDate>Wed, 21 Oct 2026 00:00:00 +0000</lastBuildDate>
+		
+			<atom:link href="https://camel.apache.org/categories/Tooling/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>Round 4: making Camel work for any AI model, now with intermediate examples</title>
+				<link>https://camel.apache.org/blog/2026/10/camel-local-model-benchmark-round-4/</link>
+				<pubDate>Wed, 21 Oct 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/10/camel-local-model-benchmark-round-4/</guid>
+				<description>&lt;p&gt;This is the fourth post in a series about making Camel easy to use for any AI model: the frontier models in the cloud, and especially the models that are small enough to run on your own laptop or a mini PC. The &lt;a href=&#34;../../blog/2026/09/camel-local-model-benchmark/&#34;&gt;first&lt;/a&gt;, &lt;a href=&#34;../../blog/2026/09/camel-local-model-benchmark-round-2/&#34;&gt;second&lt;/a&gt; and &lt;a href=&#34;../../blog/2026/10/camel-local-model-benchmark-round-3/&#34;&gt;third&lt;/a&gt; posts show how it works. A local model builds and changes Camel routes, with the &lt;a href=&#34;../../manual/camel-jbang-mcp.html&#34;&gt;camel-jbang-mcp server&lt;/a&gt; as its tools. A frontier model reads every step that failed. We fix whatever in Camel made it fail, and run again. Most of what the model fails on is unclear or wrong for people too.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Camel Integration Testing Pitfalls</title>
+				<link>https://camel.apache.org/blog/2026/10/camel-testing-pitfalls/</link>
+				<pubDate>Fri, 16 Oct 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/10/camel-testing-pitfalls/</guid>
+				<description>&lt;p&gt;Your integration tests keep failing for non-obvious reasons.&#xA;Or even worse, the test suite reports success, but some of those green tests might be lying to you.&#xA;The tests pass because the validations are too weak, because timing coincidences mask real problems, or because poor testability of routes makes an assertion trivially true.&lt;/p&gt;&#xA;&lt;p&gt;Integration tests are especially prone to false confidence or flakiness because there are more moving parts — Kafka topics, multiple routes, multiple consumers, shared infrastructure, asynchronous processing.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Fast and easy integration testing with the Camel CLI Test Plugin</title>
+				<link>https://camel.apache.org/blog/2026/10/camel-yaml-dsl-testing/</link>
+				<pubDate>Wed, 14 Oct 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/10/camel-yaml-dsl-testing/</guid>
+				<description>&lt;p&gt;Camel&amp;rsquo;s YAML DSL lets you define integration routes without writing Java.&#xA;&lt;a href=&#34;../../manual/camel-jbang.html&#34;&gt;Camel JBang&lt;/a&gt; lets you run them without a build tool.&#xA;But how do you test them?&#xA;Writing a Java test class with JUnit, &lt;code&gt;@QuarkusTest&lt;/code&gt;, and Maven feels like overkill when the route itself is a single 20-line YAML file.&lt;/p&gt;&#xA;&lt;p&gt;&lt;a href=&#34;https://citrusframework.org&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Citrus&lt;/a&gt; is an open-source integration testing framework that works natively with Apache Camel.&#xA;It supports a YAML test DSL that mirrors the same declarative approach: you define your tests in &lt;code&gt;*.citrus.it.yaml&lt;/code&gt; files alongside your YAML routes and run them with &lt;code&gt;camel test&lt;/code&gt;.&#xA;No Java, no Maven, no build configuration.&#xA;Infrastructure starts automatically, messages flow through real Kafka topics, and validations run against actual output — all in YAML.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Round 3: making Kamelets AI-ready</title>
+				<link>https://camel.apache.org/blog/2026/10/camel-local-model-benchmark-round-3/</link>
+				<pubDate>Fri, 09 Oct 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/10/camel-local-model-benchmark-round-3/</guid>
+				<description>&lt;p&gt;This is the third post in a series. In the &lt;a href=&#34;../../blog/2026/09/camel-local-model-benchmark/&#34;&gt;first&lt;/a&gt; a frontier model coached a small local model through thirteen beginner examples, and we fixed Camel between the runs. In the &lt;a href=&#34;../../blog/2026/09/camel-local-model-benchmark-round-2/&#34;&gt;second&lt;/a&gt; the examples became a ladder of real-world ones, and the model worked step by step, the way developers do. Both rounds ended the same way: most of what the model tripped over was wrong or unclear for people too, and the fixes ship in Camel 4.23.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>B.Y.O.A. — Bring Your Own Agent to Camel TUI and Build Integrations with Camel Kit</title>
+				<link>https://camel.apache.org/blog/2026/09/camel-tui-byoa/</link>
+				<pubDate>Tue, 22 Sep 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/09/camel-tui-byoa/</guid>
+				<description>&lt;p&gt;The next Apache Camel release, 4.23, is shaping up to be a great release, packed with new features. One I worked on is support for coding agents in Camel TUI through the &lt;a href=&#34;https://agentclientprotocol.com/get-started/introduction&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Agent Client Protocol&lt;/a&gt;, or ACP.&lt;/p&gt;&#xA;&lt;p&gt;It lets you use your coding agent directly in the TUI, with its existing setup and tools. The same agent can build an integration, inspect its live behaviour, fix a route, and verify the next message—all in one conversation.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Round 2: a real-world example set, a step-by-step benchmark, and 31 more Camel fixes</title>
+				<link>https://camel.apache.org/blog/2026/09/camel-local-model-benchmark-round-2/</link>
+				<pubDate>Tue, 22 Sep 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/09/camel-local-model-benchmark-round-2/</guid>
+				<description>&lt;p&gt;Two weeks ago we &lt;a href=&#34;../../blog/2026/09/camel-local-model-benchmark/&#34;&gt;let a frontier model coach a small local model through Camel&lt;/a&gt; and fixed Camel between every run: twelve of thirteen beginner examples in the end, and 99 findings that were wrong for humans too. That post ended with a promise: the next runs use a different set of examples, so the fixes land in the parts of Camel the first thirteen did not reach.&lt;/p&gt;&#xA;&lt;p&gt;This is that round. Same Mac mini, same 22 GB local model (&lt;code&gt;qwen3.6:35b-a3b&lt;/code&gt; in Ollama), same frontier model running the harness and reading every failed attempt, Camel 4.23 on the main branch. What changed is the examples, the way the model is asked to work, and 31 more things in Camel.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>CamelBee: Route Topology and Message Tracing for Deployed Camel Applications</title>
+				<link>https://camel.apache.org/blog/2026/09/camelbee-route-observability/</link>
+				<pubDate>Mon, 21 Sep 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/09/camelbee-route-observability/</guid>
+				<description>&lt;p&gt;Apache Camel keeps raising the floor of what ships in the box. &lt;a href=&#34;../../blog/2026/06/camel-route-topology/&#34;&gt;Route topology&#xA;diagrams&lt;/a&gt; and the &lt;a href=&#34;../../blog/2026/07/camel-tui/&#34;&gt;Camel TUI&lt;/a&gt; both&#xA;arrived in 4.21, and both are very good at what they are for: understanding a route while you write&#xA;it, on the machine you write it on. As the TUI announcement puts it, it is &amp;ldquo;a development and&#xA;troubleshooting tool, not a production monitoring solution.&amp;rdquo;&lt;/p&gt;&#xA;&lt;p&gt;&lt;a href=&#34;https://github.com/camelbee/camelbee&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;CamelBee&lt;/a&gt; is an open-source (Apache-2.0) library for the other&#xA;side of that line: after a route has been deployed somewhere you cannot attach a terminal to. You add&#xA;it as a dependency, and the application itself serves a debugger UI over HTTP. There is no sidecar,&#xA;agent or collector to install. The UI shows the live route topology, a latency waterfall per hop, and&#xA;traced messages with their request and response bodies, whether the app runs on a laptop, in a test&#xA;environment or in a Kubernetes pod.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>We had a frontier AI coach a small local model through Camel. It found 99 things wrong for humans too</title>
+				<link>https://camel.apache.org/blog/2026/09/camel-local-model-benchmark/</link>
+				<pubDate>Tue, 15 Sep 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/09/camel-local-model-benchmark/</guid>
+				<description>&lt;p&gt;Everyone claims their tool &amp;ldquo;works with any LLM&amp;rdquo;. We wanted a number instead of a claim, so we measured two very different models on the same Camel tasks, on one Mac mini, with the same tooling. Then we did something more useful than reporting the score: we ran the weaker model twenty times over two days, and between every run we fixed whatever in Camel had made it fail.&lt;/p&gt;&#xA;&lt;p&gt;The interesting result is not which model won. It is that nearly everything the losing model tripped over was a problem in Camel, an unclear message or a tool that did not say what to write, that would have tripped up a person as well.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Camel TUI: A Low-Code YAML Editor in Your Terminal</title>
+				<link>https://camel.apache.org/blog/2026/08/camel-tui-editor/</link>
+				<pubDate>Tue, 11 Aug 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/08/camel-tui-editor/</guid>
+				<description>&lt;p&gt;Two weeks ago we &lt;a href=&#34;../../blog/2026/07/camel-tui/&#34;&gt;introduced the Camel TUI&lt;/a&gt; &amp;ndash; a terminal dashboard for&#xA;monitoring and managing Apache Camel integrations. Since then, development has continued at a rapid&#xA;pace. This post covers the latest additions landing in Camel 4.22.&lt;/p&gt;&#xA;&lt;h2 id=&#34;open-any-project&#34;&gt;Open Any Project&lt;/h2&gt;&#xA;&lt;p&gt;You can now launch the TUI directly from any existing Camel project &amp;ndash; Spring Boot, Quarkus,&#xA;or Camel Main &amp;ndash; by pointing it at the project directory:&lt;/p&gt;&#xA;&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code class=&#34;language-bash&#34; data-lang=&#34;bash&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;camel tui .&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;The TUI detects the project type from &lt;code&gt;pom.xml&lt;/code&gt;, opens it, runs it (via F10), and gives you the full dashboard&#xA;experience for troubleshooting or light development. No extra setup, no plugins to install &amp;ndash;&#xA;just point the TUI at your project and go.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Installing the Apache Camel CLI Launcher</title>
+				<link>https://camel.apache.org/blog/2026/07/camel-cli-launcher-installers/</link>
+				<pubDate>Mon, 20 Jul 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/07/camel-cli-launcher-installers/</guid>
+				<description>&lt;p&gt;Getting started with the Camel CLI used to mean installing a JDK, then jbang, then&#xA;finally running &lt;code&gt;jbang camel@apache/camel init&lt;/code&gt; for the first time. That friction&#xA;is gone. &lt;code&gt;install.sh&lt;/code&gt; and &lt;code&gt;install.ps1&lt;/code&gt; get the Camel CLI Launcher running on your&#xA;machine with a single command, no package manager and no separate jbang install&#xA;required.&lt;/p&gt;&#xA;&lt;h2 id=&#34;one-line-install&#34;&gt;One-line install&lt;/h2&gt;&#xA;&lt;p&gt;On macOS and Linux:&lt;/p&gt;&#xA;&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code class=&#34;language-bash&#34; data-lang=&#34;bash&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;curl -fsSL https://camel.apache.org/install.sh &lt;span class=&#34;p&#34;&gt;|&lt;/span&gt; sh&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;On Windows, in PowerShell:&lt;/p&gt;&#xA;&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code class=&#34;language-powershell&#34; data-lang=&#34;powershell&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;nb&#34;&gt;irm &lt;/span&gt;&lt;span class=&#34;n&#34;&gt;https&lt;/span&gt;&lt;span class=&#34;err&#34;&gt;:&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;//&lt;/span&gt;&lt;span class=&#34;n&#34;&gt;camel&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;.&lt;/span&gt;&lt;span class=&#34;py&#34;&gt;apache&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;.&lt;/span&gt;&lt;span class=&#34;n&#34;&gt;org&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;/&lt;/span&gt;&lt;span class=&#34;n&#34;&gt;install&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;.&lt;/span&gt;&lt;span class=&#34;py&#34;&gt;ps1&lt;/span&gt; &lt;span class=&#34;p&#34;&gt;|&lt;/span&gt; &lt;span class=&#34;n&#34;&gt;iex&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;&lt;strong&gt;Update (2026-07-25):&lt;/strong&gt; A server configuration issue was briefly returning a&#xA;403 for the &lt;code&gt;install.sh&lt;/code&gt;/&lt;code&gt;install.ps1&lt;/code&gt; downloads above. This has been fixed.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Hawtio AI: Utilizing AI in the Operational Phase of Camel Integrations</title>
+				<link>https://camel.apache.org/blog/2026/07/hawtio-ai/</link>
+				<pubDate>Fri, 10 Jul 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/07/hawtio-ai/</guid>
+				<description>&lt;h2 id=&#34;apache-camel-and-ai&#34;&gt;Apache Camel and AI&lt;/h2&gt;&#xA;&lt;p&gt;AI is a hot topic in the Apache Camel community.&#xA;When thinking about how to leverage AI in the Apache Camel ecosystem, there are broadly two directions:&lt;/p&gt;&#xA;&lt;ol&gt;&#xA;&lt;li&gt;Incorporating AI services into Apache Camel integrations themselves&lt;/li&gt;&#xA;&lt;li&gt;Utilizing AI services in the development and operation of Apache Camel integrations&lt;/li&gt;&#xA;&lt;/ol&gt;&#xA;&lt;p&gt;Direction 1 includes the &lt;a href=&#34;../../components/4.18.x/ai-summary.html&#34;&gt;Apache Camel AI components&lt;/a&gt;. Combining the &lt;a href=&#34;https://www.wanaku.ai/&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Wanaku MCP router&lt;/a&gt;, which has been featured on this blog several times, with Camel also falls into this category.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>How Apache Camel elevates Citrus Integration Testing to next levels</title>
+				<link>https://camel.apache.org/blog/2026/07/camel-elevates-citrus/</link>
+				<pubDate>Mon, 06 Jul 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/07/camel-elevates-citrus/</guid>
+				<description>&lt;p&gt;&lt;a href=&#34;https://citrusframework.org&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Citrus&lt;/a&gt; is a powerful integration testing framework that orchestrates end-to-end test scenarios with clean, readable Java code. As a framework Citrus provides several ready-to-use components to connect to messaging systems, cloud services, and protocols such as Http, Kafka, Jms and many more — but when you combine Citrus with the power of Apache Camel, something remarkable happens.&lt;/p&gt;&#xA;&lt;p&gt;Citrus gains the ability to speak every protocol Camel supports, transform test data with Camel&amp;rsquo;s rich data formats, and even reach into running Camel routes to trigger or verify business logic directly. In return, Camel gets a purpose-built test harness that can validate its routes in realistic, container-backed environments with proper message verification.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Kaoto v2.11 release</title>
+				<link>https://camel.apache.org/blog/2026/06/kaoto-release-2.11.0/</link>
+				<pubDate>Thu, 18 Jun 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/06/kaoto-release-2.11.0/</guid>
+				<description>&lt;h2 id=&#34;whats-new&#34;&gt;What&amp;rsquo;s New?&lt;/h2&gt;&#xA;&lt;p&gt;Kaoto 2.11 delivers major improvements across three key areas: automated testing through Citrus framework support, enhanced DataMapper capabilities for handling complex schemas, and flexible runtime management options. Built on Apache Camel 4.20.0, this release strengthens Kaoto&amp;rsquo;s position as a powerful visual integration design tool.&lt;/p&gt;&#xA;&lt;h3 id=&#34;citrus-testing-capabilities&#34;&gt;Citrus Testing Capabilities&lt;/h3&gt;&#xA;&lt;p&gt;The &lt;a href=&#34;http://citrusframework.org&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Citrus framework&lt;/a&gt; is now fully integrated into Kaoto 2.11, enabling you to create automated tests within the same visual environment where you design your integrations. You can develop and maintain Citrus tests right alongside your Camel routes, validating integration behavior through comprehensive testing.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Camel Monitor Operator</title>
+				<link>https://camel.apache.org/blog/2026/06/camel-monitor-operator/</link>
+				<pubDate>Thu, 04 Jun 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/06/camel-monitor-operator/</guid>
+				<description>&lt;p&gt;During the last years we&amp;rsquo;ve worked hard to bring cloud native operations capabilities for your Camel workloads on Kubernetes. Camel K was the first historic initiative and it gave us the possibility to experiment several features that we&amp;rsquo;ve decided to move off into a brand new project: &lt;a href=&#34;https://camel-tooling.github.io/camel-dashboard/docs/installation-guide/advanced/operator/&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;&lt;strong&gt;Camel Monitor Operator&lt;/strong&gt;&lt;/a&gt; (formerly known as Camel Dashboard operator).&lt;/p&gt;&#xA;&lt;p&gt;Whilst Camel K will keep the focus and excel on the building and deploying part of a Camel application on the cloud, the goal of the new project is to focus on the monitoring part only. Separating the two major concerns (build/deploy and monitor) will give us the possibility to better deliver and maintain the projects. It will also give you the possibility to use both projects (or any of the two) in combination with other technologies (i.e., cicd, pipelines, &amp;hellip;) and provide a full operational flexibility.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Apache Camel AI: Building an Email Triage Agent with OpenAI, Gmail Transformers, and Camel JBang</title>
+				<link>https://camel.apache.org/blog/2026/04/email-triage-agent/</link>
+				<pubDate>Thu, 16 Apr 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/04/email-triage-agent/</guid>
+				<description>&lt;p&gt;Recent Camel releases introduced several features that work well together for AI-powered integrations: the&#xA;&lt;code&gt;camel-openai&lt;/code&gt; component (4.17), the &lt;code&gt;SimpleFunction&lt;/code&gt; interface, chain operator, and structured output with JSON Schema&#xA;(4.18), and Gmail DataType Transformers (4.19).&lt;/p&gt;&#xA;&lt;p&gt;To show how these pieces fit, I built an email triage agent that classifies Gmail messages using an LLM, moves them to&#xA;labels, and drafts smart replies. The whole thing runs with Camel JBang. No Maven project, no framework setup.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Kaoto v2.10 release</title>
+				<link>https://camel.apache.org/blog/2026/03/kaoto-release-2.10.0/</link>
+				<pubDate>Wed, 25 Mar 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/03/kaoto-release-2.10.0/</guid>
+				<description>&lt;p&gt;&lt;img src=&#34;cover.jpg&#34; alt=&#34;Kaoto&#34; width=&#34;800&#34; height=&#34;429&#34; decoding=&#34;async&#34;&gt;&lt;/p&gt;&#xA;&lt;h2 id=&#34;whats-new-in-kaoto-210&#34;&gt;What&amp;rsquo;s New in Kaoto 2.10?&lt;/h2&gt;&#xA;&lt;p&gt;&lt;strong&gt;Kaoto 2.10&lt;/strong&gt; represents a major leap forward in visual integration design, now powered by Apache Camel 4.18.0. This release bridges the gap between API-first design and integration development with full REST DSL and OpenAPI support, while significantly expanding DataMapper capabilities to handle complex multi-file schemas. Combined with production-ready drag-and-drop functionality, building sophisticated integrations has never been more intuitive.&lt;/p&gt;&#xA;&lt;h2 id=&#34;here-are-the-key-highlights-of-this-release&#34;&gt;Here are the key highlights of this release:&lt;/h2&gt;&#xA;&lt;h3 id=&#34;rest-dsl-support-with-openapi-integration&#34;&gt;REST DSL Support with OpenAPI Integration&lt;/h3&gt;&#xA;&lt;p&gt;Kaoto 2.10 introduces comprehensive REST DSL support, enabling you to design and configure REST APIs visually within Apache Camel integrations:&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Apache Camel MCP Server: Bringing Camel Knowledge to AI Coding Assistants</title>
+				<link>https://camel.apache.org/blog/2026/02/camel-jbang-mcp/</link>
+				<pubDate>Tue, 10 Feb 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/02/camel-jbang-mcp/</guid>
+				<description>&lt;p&gt;Working with Apache Camel means dealing with over 300 components, dozens of Enterprise Integration Patterns, multiple DSL formats, and a rich set of configuration options. Keeping all of that in your head while writing integration routes is not trivial, and AI coding assistants have become a natural companion for this kind of work. The problem is that general-purpose LLMs lack deep, structured knowledge of Camel&amp;rsquo;s catalog, its component options, its URI syntax rules, and its security best practices.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Making Apache Camel Documentation Accessible to LLMs</title>
+				<link>https://camel.apache.org/blog/2025/11/camel-website-llmstxt/</link>
+				<pubDate>Wed, 12 Nov 2025 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2025/11/camel-website-llmstxt/</guid>
+				<description>&lt;p&gt;The Apache Camel website now generates markdown versions of all documentation pages following the &lt;a href=&#34;https://llmstxt.org/&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;llms.txt specification&lt;/a&gt;. This makes our documentation easily accessible to Large Language Models (LLMs) and AI coding assistants.&lt;/p&gt;&#xA;&lt;h2 id=&#34;what-is-llmstxt&#34;&gt;What is llms.txt?&lt;/h2&gt;&#xA;&lt;p&gt;The llms.txt specification is a standardized format that helps LLMs discover and consume website content efficiently. Similar to how &lt;code&gt;robots.txt&lt;/code&gt; guides web crawlers and &lt;code&gt;sitemap.xml&lt;/code&gt; helps search engines, &lt;code&gt;llms.txt&lt;/code&gt; provides a structured entry point for AI systems to understand and access documentation.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Kaoto v2.8 release</title>
+				<link>https://camel.apache.org/blog/2025/11/kaoto-release-2.8.0/</link>
+				<pubDate>Tue, 11 Nov 2025 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2025/11/kaoto-release-2.8.0/</guid>
+				<description>&lt;p&gt;&lt;img src=&#34;cover.jpg&#34; alt=&#34;Kaoto&#34; width=&#34;800&#34; height=&#34;533&#34; decoding=&#34;async&#34;&gt;&lt;/p&gt;&#xA;&lt;h2 id=&#34;whats-new-in-kaoto-28&#34;&gt;What&amp;rsquo;s New in Kaoto 2.8?&lt;/h2&gt;&#xA;&lt;p&gt;This release represents a major step forward in DataMapper maturity, with extensive XML Schema support improvements, better visual feedback, and numerous stability fixes. We&amp;rsquo;ve also enhanced the canvas experience with contextual menus and improved the forms system for better configuration management.&lt;/p&gt;&#xA;&lt;h2 id=&#34;here-are-the-key-highlights-of-this-release&#34;&gt;Here are the key highlights of this release:&lt;/h2&gt;&#xA;&lt;h3 id=&#34;datamapper-xml-schema-support-enhancements&#34;&gt;DataMapper XML Schema Support Enhancements&lt;/h3&gt;&#xA;&lt;p&gt;Kaoto 2.8 brings improvements to XML Schema handling in the DataMapper:&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Kaoto v2.7 release</title>
+				<link>https://camel.apache.org/blog/2025/09/kaoto-release-2.7.0/</link>
+				<pubDate>Fri, 05 Sep 2025 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2025/09/kaoto-release-2.7.0/</guid>
+				<description>&lt;p&gt;&lt;img src=&#34;cover.jpg&#34; alt=&#34;Kaoto&#34; width=&#34;720&#34; height=&#34;720&#34; decoding=&#34;async&#34;&gt;&lt;/p&gt;&#xA;&lt;h2 id=&#34;whats-new-in-kaoto-27&#34;&gt;What’s New in Kaoto 2.7?&lt;/h2&gt;&#xA;&lt;p&gt;We&amp;rsquo;re excited to announce the release of Kaoto 2.7, bringing significant enhancements to the visual integration design experience for Apache Camel. This release focuses on expanding DataMapper capabilities, improving developer productivity, and delivering a more intuitive canvas experience.&lt;/p&gt;&#xA;&lt;h2 id=&#34;here-are-the-key-highlights-of-this-release&#34;&gt;Here are the key highlights of this release&lt;/h2&gt;&#xA;&lt;h3 id=&#34;datamapper-json-support&#34;&gt;DataMapper JSON Support&lt;/h3&gt;&#xA;&lt;p&gt;One of the most significant additions in Kaoto 2.7 is comprehensive JSON support for the DataMapper. Building on the XML support introduced in previous releases, the DataMapper now enables you to:&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Connecting EDI to the Enterprise with Camel &amp; Smooks</title>
+				<link>https://camel.apache.org/blog/2025/02/connecting-edi-to-the-enterprise-with-camel-and-smooks/</link>
+				<pubDate>Wed, 19 Feb 2025 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2025/02/connecting-edi-to-the-enterprise-with-camel-and-smooks/</guid>
+				<description>&lt;p&gt;&lt;a href=&#34;https://en.wikipedia.org/wiki/Electronic_data_interchange&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Electronic Data Interchange (EDI)&lt;/a&gt; underpins the flow of information in numerous industries. From healthcare, retail, and aviation, to finance, manufacturing, and logistics, EDI is the workhorse carrying billions of transactions across applications in these industries.&lt;/p&gt;&#xA;&lt;p&gt;Historically viewed as a long, complex and costly journey, connecting EDI to the enterprise is traditionally thought to belong in the realm of expensive proprietary software or organisations with sizeable in-house IT teams. The goal of this blog post is to dispel this perception. I will illustrate how sustainable, mature open-source software can stand up the advanced infrastructure required to integrate EDI with an organisation’s downstream systems. Despite the complexities and nuances of EDI, the end result is a low-code flexible solution that can be run with a single keystroke thanks to &lt;a href=&#34;../../manual/camel-jbang.html&#34;&gt;Camel JBang&lt;/a&gt;.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Kaoto v2.3 release</title>
+				<link>https://camel.apache.org/blog/2024/12/kaoto-release-2.3.0/</link>
+				<pubDate>Tue, 10 Dec 2024 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2024/12/kaoto-release-2.3.0/</guid>
+				<description>&lt;p&gt;&lt;img src=&#34;cover.jpg&#34; alt=&#34;Kaoto&#34; width=&#34;800&#34; height=&#34;800&#34; decoding=&#34;async&#34;&gt;&lt;/p&gt;&#xA;&lt;p&gt;Following the Apache Camel 4.9.0 release, we&amp;rsquo;re happy to announce the release of Kaoto 2.3.&lt;/p&gt;&#xA;&lt;h2 id=&#34;whats-new-in-kaoto-23&#34;&gt;What’s New in Kaoto 2.3?&lt;/h2&gt;&#xA;&lt;p&gt;We&amp;rsquo;re thrilled to announce the release of Kaoto 2.3, bringing new features, improvements, and bug fixes to enhance your integration experience.&#xA;This release also brings the first technical preview of a long awaited feature: the Kaoto DataMapper with the ability to perform data transformations using Camel.&lt;/p&gt;&#xA;&lt;h2 id=&#34;here-are-the-key-highlights-of-this-release&#34;&gt;Here are the key highlights of this release&lt;/h2&gt;&#xA;&lt;h3 id=&#34;kaoto-datamapper-technical-preview&#34;&gt;Kaoto DataMapper technical preview&lt;/h3&gt;&#xA;&lt;p&gt;In this release, we are introducing the new &lt;strong&gt;Kaoto DataMapper&lt;/strong&gt;, a graphical way of authoring data mappings inside your routes using Kaoto. It&amp;rsquo;s available as a technical preview in VS Code.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Karavan 4.8.0</title>
+				<link>https://camel.apache.org/blog/2024/09/camel-karavan-4.8.0/</link>
+				<pubDate>Mon, 30 Sep 2024 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2024/09/camel-karavan-4.8.0/</guid>
+				<description>&lt;p&gt;We’re excited to announce the release of &lt;strong&gt;Apache Camel Karavan 4.8.0&lt;/strong&gt;, the ultimate toolkit for efficient and accelerated integration development with Apache Camel. This version is fully synchronized with the latest Apache Camel Framework 4.8.0, ensuring seamless compatibility and allowing you to take advantage of the newest features for an optimized development experience.&lt;/p&gt;&#xA;&lt;h2 id=&#34;whats-new-in-apache-camel-karavan-480&#34;&gt;What&amp;rsquo;s New in Apache Camel Karavan 4.8.0?&lt;/h2&gt;&#xA;&lt;p&gt;Our latest release brings a slew of improvements aimed at making your integration development more efficient and intuitive. Here are the key enhancements:&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Kaoto v2.2 release</title>
+				<link>https://camel.apache.org/blog/2024/09/kaoto-release-2.2.0/</link>
+				<pubDate>Fri, 20 Sep 2024 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2024/09/kaoto-release-2.2.0/</guid>
+				<description>&lt;p&gt;&lt;img src=&#34;cover.png&#34; alt=&#34;Kaoto&#34; width=&#34;800&#34; height=&#34;528&#34; decoding=&#34;async&#34;&gt;&lt;/p&gt;&#xA;&lt;p&gt;Following the Apache Camel 4.8 release, we are happy to announce the release of Kaoto 2.2 with many improvements to enhance the user experience.&lt;/p&gt;&#xA;&lt;p&gt;This time, the theme was to improve the visualizations and the user experience in the Canvas, as well as to provide more flexibility to the users. Read on to discover the key highlights of this release and how they can improve your workflow with Kaoto.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>How to Camel Debug a Camel Spring Boot route deployed on OpenShift from VS Code</title>
+				<link>https://camel.apache.org/blog/2024/08/camel-springboot-remote-debug-to-openshift-from-vscode/</link>
+				<pubDate>Mon, 12 Aug 2024 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2024/08/camel-springboot-remote-debug-to-openshift-from-vscode/</guid>
+				<description>&lt;p&gt;How to Camel Debug a Camel Spring Boot route deployed on OpenShift from VS Code&lt;/p&gt;&#xA;&lt;h2 id=&#34;requirements&#34;&gt;Requirements&lt;/h2&gt;&#xA;&lt;p&gt;This how-to will not cover in details the following points, it is assumed that it is installed/preconfigured:&lt;/p&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;&lt;a href=&#34;https://code.visualstudio.com/&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;VS Code&lt;/a&gt; with the &lt;a href=&#34;https://marketplace.visualstudio.com/items?itemName=redhat.apache-camel-extension-pack&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Extension Pack for Apache Camel&lt;/a&gt; with a folder opened&lt;/li&gt;&#xA;&lt;li&gt;Active connection to an OpenShift cluster&lt;/li&gt;&#xA;&lt;li&gt;&lt;a href=&#34;https://www.jbang.dev/&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;JBang&lt;/a&gt; available on Command-Line Interface (CLI)&lt;/li&gt;&#xA;&lt;li&gt;&lt;a href=&#34;https://maven.apache.org/&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Maven&lt;/a&gt; available on CLI&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;p&gt;Note that this tutorial was made with the following versions:&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>How to Camel Debug a Camel Quarkus route deployed on OpenShift from VS Code</title>
+				<link>https://camel.apache.org/blog/2024/08/camel-quarkus-remote-debug-to-openshift-from-vscode/</link>
+				<pubDate>Tue, 06 Aug 2024 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2024/08/camel-quarkus-remote-debug-to-openshift-from-vscode/</guid>
+				<description>&lt;p&gt;How to Camel Debug a Camel Quarkus route deployed on OpenShift from VS Code&lt;/p&gt;&#xA;&lt;h2 id=&#34;requirements&#34;&gt;Requirements&lt;/h2&gt;&#xA;&lt;p&gt;This how-to will not cover in details the following points, it is assumed that it is installed/preconfigured:&lt;/p&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;&lt;a href=&#34;https://code.visualstudio.com/&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;VS Code&lt;/a&gt; with the &lt;a href=&#34;https://marketplace.visualstudio.com/items?itemName=redhat.apache-camel-extension-pack&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Extension Pack for Apache Camel&lt;/a&gt; with a folder opened&lt;/li&gt;&#xA;&lt;li&gt;Active connection to an OpenShift cluster&lt;/li&gt;&#xA;&lt;li&gt;&lt;a href=&#34;https://www.jbang.dev/&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;JBang&lt;/a&gt; available on Command-Line Interface (CLI)&lt;/li&gt;&#xA;&lt;li&gt;&lt;a href=&#34;https://maven.apache.org/&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Maven&lt;/a&gt; available on CLI&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;p&gt;Note that this tutorial was made with the following versions:&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Karavan 4.7.0: Unleashing Flexibility</title>
+				<link>https://camel.apache.org/blog/2024/07/camel-karavan-4.7.0/</link>
+				<pubDate>Mon, 29 Jul 2024 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2024/07/camel-karavan-4.7.0/</guid>
+				<description>&lt;p&gt;We&amp;rsquo;re thrilled to announce the release of &lt;strong&gt;Apache Camel Karavan 4.7.0&lt;/strong&gt;, your ultimate toolkit for streamlined and expedited integration development using Apache Camel! This new version is meticulously aligned with the latest Apache Camel Framework 4.7.0, ensuring seamless compatibility and enabling you to leverage the newest features for an enhanced development experience.&lt;/p&gt;&#xA;&lt;h2 id=&#34;whats-new-in-apache-camel-karavan-470&#34;&gt;What&amp;rsquo;s New in Apache Camel Karavan 4.7.0?&lt;/h2&gt;&#xA;&lt;p&gt;Our latest release brings a slew of improvements aimed at making your integration development more efficient and intuitive. Here are the key enhancements:&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Kaoto v2.1 release</title>
+				<link>https://camel.apache.org/blog/2024/07/kaoto-release-2.1.0/</link>
+				<pubDate>Tue, 16 Jul 2024 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2024/07/kaoto-release-2.1.0/</guid>
+				<description>&lt;div style=&#34;text-align: center&#34;&gt;&#xA;  &lt;img src=&#34;cover.png&#34; alt=&#34;Tooling&#34; height=&#34;400&#34;/&gt;&#xA;&lt;/div&gt;&#xA;&lt;p&gt;&lt;br/&gt;&lt;strong&gt;&#xA;After the previous 2.0 GA release, we are happy to announce the release of Kaoto 2.1, packed with exciting new features, bug fixes, and various improvements to enhance the user experience.&#xA;&lt;/strong&gt;&lt;/p&gt;&#xA;&lt;p&gt;&lt;strong&gt;This update introduces the capability to choose your preferred Runtime version among other notable upgrades. Read on to discover the key highlights of this release and how they can improve your workflow with Kaoto.&#xA;&lt;/strong&gt;&lt;/p&gt;&#xA;&lt;h2 id=&#34;new-features&#34;&gt;New Features&lt;/h2&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;Catalog: Empower users to pick a runtime and specific version to display the right components with their precise configurations. This means you can tailor your catalog to fit your exact runtime version, ensuring compatibility. Additionally, the catalog can be generated dynamically, allowing you to show different runtimes in the Runtime selector, such as Quarkus and Spring Boot. This dynamic generation is the first step towards fully customizing the Apache Camel catalog used by Kaoto.&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;div style=&#34;text-align: center&#34;&gt;&#xA;  &lt;img src=&#34;runtime-selector.png&#34; alt=&#34;Runtime selector&#34;/&gt;&#xA;&lt;/div&gt;&#xA;&lt;div style=&#34;text-align: center&#34;&gt;&#xA;  &lt;img src=&#34;runtime-selector-expanded.png&#34; alt=&#34;Runtime selector expanded&#34;/&gt;&#xA;&lt;/div&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;Settings: Introduced a new settings screen to manage the catalog URL, for the VSCode extension, this setting is seamlessly integrated into the VSCode settings panel.&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;div style=&#34;text-align: center&#34;&gt;&#xA;  &lt;img src=&#34;dots-menu.png&#34; alt=&#34;3 Dots menu&#34;/&gt;&#xA;&lt;/div&gt;&#xA;&lt;div style=&#34;text-align: center&#34;&gt;&#xA;  &lt;img src=&#34;settings-page.png&#34; alt=&#34;Settings Page&#34;/&gt;&#xA;&lt;/div&gt;&#xA;&lt;div style=&#34;text-align: center&#34;&gt;&#xA;  &lt;img src=&#34;vscode-settings-page.png&#34; alt=&#34;VSCode Settings Page&#34;/&gt;&#xA;&lt;/div&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;Filter parameters in the Config form: Users can now filter parameters directly in the Canvas Form, allowing them to find parameters by name quickly.&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;div style=&#34;text-align: center&#34;&gt;&#xA;  &lt;img src=&#34;filter-parameters.png&#34; alt=&#34;Filter parameters&#34;/&gt;&#xA;&lt;/div&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;TypeaheadEditor: A new TypeaheadEditor has been introduced and integrated with the DataFormatEditor for better lookup.&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;div style=&#34;text-align: center&#34;&gt;&#xA;  &lt;img src=&#34;typeahead.png&#34; alt=&#34;Typeahead editor&#34;/&gt;&#xA;&lt;/div&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;Pipes: Introducing a new container to better organize and manage Pipes within the canvas.&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;div style=&#34;text-align: center&#34;&gt;&#xA;  &lt;img src=&#34;pipe-container.png&#34; alt=&#34;Pipe container&#34;/&gt;&#xA;&lt;/div&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;Kaoto Logo: The Kaoto logo has been updated to a more modern and sleek design.&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;div style=&#34;text-align: center&#34;&gt;&#xA;  &lt;img src=&#34;kaoto-logo.png&#34; alt=&#34;Kaoto logo&#34;/&gt;&#xA;&lt;/div&gt;&#xA;&lt;p&gt;This release brings a host of new features, bug fixes, and improvements to enhance your experience with Kaoto. Upgrade now to take advantage of these new capabilities!&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Kaoto v2.0 release</title>
+				<link>https://camel.apache.org/blog/2024/06/kaoto-release-2.0.0/</link>
+				<pubDate>Mon, 10 Jun 2024 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2024/06/kaoto-release-2.0.0/</guid>
+				<description>&lt;div style=&#34;text-align: center&#34;&gt;&#xA;  &lt;img src=&#34;CamelKaoto.jpg&#34; alt=&#34;Tooling&#34; height=&#34;400&#34;/&gt;&#xA;&lt;/div&gt;&#xA;&lt;p&gt;&lt;br/&gt;&lt;strong&gt;&#xA;After previously releasing 3 technical previews, we are thrilled to finally announce the release of Kaoto 2.0, marking the first big release after the project aligned to be much closer to Apache Camel.&#xA;&lt;/strong&gt;&lt;/p&gt;&#xA;&lt;h2 id=&#34;what-is-kaoto&#34;&gt;What is Kaoto?&lt;/h2&gt;&#xA;&lt;div style=&#34;text-align: center&#34;&gt;&#xA;  &lt;img src=&#34;logo-kaoto.png&#34; alt=&#34;Tooling&#34; height=&#34;70&#34;/&gt;&#xA;&lt;/div&gt;&#xA;&lt;p&gt;Kaoto, short for Kamel Orchestration Tool, is a low-code and no-code integration designer that allows users to create and edit integrations based on Apache Camel. It is extendable, flexible, and adaptable to various use cases, making it a versatile tool for integration projects. You can work both visually and also directly access the source code giving you a full round-trip editing experience.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Karavan 4.6.0: Hidden gems</title>
+				<link>https://camel.apache.org/blog/2024/05/camel-karavan-4.6.0/</link>
+				<pubDate>Tue, 28 May 2024 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2024/05/camel-karavan-4.6.0/</guid>
+				<description>&lt;p&gt;We&amp;rsquo;re announcing the release of Apache Camel Karavan 4.6.0, your ultimate toolkit for streamlined and expedited integration development using Apache Camel!&lt;/p&gt;&#xA;&lt;p&gt;This new version is aligned with the latest Apache Camel Framework 4.6.0, ensuring compatibility and leveraging the newest features.&lt;/p&gt;&#xA;&lt;p&gt;While this release may seem modest, it introduces a series of subtle enhancements aimed at simplifying the daily tasks of integrators. These improvements, though minor at first glance, are designed to reduce the need for frequent documentation lookups, thereby saving significant time and effort in larger projects.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Karavan 4.5.0: Hidden gems</title>
+				<link>https://camel.apache.org/blog/2024/04/camel-karavan-4.5.0/</link>
+				<pubDate>Thu, 18 Apr 2024 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2024/04/camel-karavan-4.5.0/</guid>
+				<description>&lt;p&gt;We&amp;rsquo;re announcing the release of Apache Camel Karavan 4.5.0, your ultimate toolkit for streamlined and expedited integration development using Apache Camel!&lt;/p&gt;&#xA;&lt;p&gt;This new version is aligned with the latest Apache Camel Framework 4.5.0, ensuring compatibility and leveraging the newest features.&lt;/p&gt;&#xA;&lt;p&gt;While this release may seem modest, it introduces a series of subtle enhancements aimed at simplifying the daily tasks of integrators. These improvements, though minor at first glance, are designed to reduce the need for frequent documentation lookups, thereby saving significant time and effort in larger projects.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Karavan 4.4.0: Beauty is variable</title>
+				<link>https://camel.apache.org/blog/2024/03/camel-karavan-4.4.0/</link>
+				<pubDate>Mon, 04 Mar 2024 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2024/03/camel-karavan-4.4.0/</guid>
+				<description>&lt;p&gt;&lt;em&gt;There should have been an AI-generated image of animated camels in a setting vaguely related to the plot of this post. But I think we have already had enough of them ;-)&lt;/em&gt;&lt;/p&gt;&#xA;&lt;p&gt;We are announcing the Apache Camel Karavan 4.4.0, your one-stop shop for simplified and accelerated integration development with Apache Camel! This release packs a punch with a plethora of improvements, making your integration journey smoother and more efficient than ever.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>New release of VS Code Language Support for Apache Camel 0.16.0</title>
+				<link>https://camel.apache.org/blog/2024/03/language-support-release-0.16.0/</link>
+				<pubDate>Mon, 04 Mar 2024 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2024/03/language-support-release-0.16.0/</guid>
+				<description>&lt;p&gt;There is a new release of VS Code extension &lt;a href=&#34;https://github.com/camel-tooling/camel-lsp-client-vscode/blob/0.16.0/Changelog.md#0160&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Language Support for Apache Camel&lt;/a&gt; 0.16.0.&lt;/p&gt;&#xA;&lt;p&gt;Available at &lt;a href=&#34;https://marketplace.visualstudio.com/items?itemName=redhat.vscode-apache-camel&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Visual Studio Marketplace&lt;/a&gt; and &lt;a href=&#34;https://open-vsx.org/extension/redhat/vscode-apache-camel&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Open VSX Registry&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;p&gt;This blog post is covering changes made during multiple releases. Latest blog posted changes were for Language Support for Apache Camel v0.9.0. But all listed below is available in latest published v0.16.0 extension release.&lt;/p&gt;&#xA;&lt;h2 id=&#34;whats-changed&#34;&gt;What&amp;rsquo;s changed&lt;/h2&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;Embedded Language Server for Apache Camel 1.18.0.&lt;/li&gt;&#xA;&lt;li&gt;Updated default Camel Quarkus Catalog from 2.16.0 to 3.7.0.&lt;/li&gt;&#xA;&lt;li&gt;Updated default Camel Catalog version from 4.0.0 to 4.3.0.&lt;/li&gt;&#xA;&lt;li&gt;Updated default Kamelet Catalog from 4.0.0 to 4.2.0.&lt;/li&gt;&#xA;&lt;li&gt;Updated default Camel JBang version from 4.0.0 to 4.3.0.&lt;/li&gt;&#xA;&lt;li&gt;Updated default Camel K trait Catalog from 1.7.0 to 2.0.1.&lt;/li&gt;&#xA;&lt;li&gt;Raised minimal version requirement to Java 17 for launching the embedded Camel Language Server.&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;h2 id=&#34;new-features&#34;&gt;New features&lt;/h2&gt;&#xA;&lt;h3 id=&#34;command-to-create-a-kamelet-with-yaml-dsl&#34;&gt;Command to create a Kamelet with YAML DSL&lt;/h3&gt;&#xA;&lt;p&gt;The newly added command to create a Kamelet with YAML DSL provides developers starting point for designing and implementing Kamelets within their Camel projects.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Hawtio v3 release and Camel CLI</title>
+				<link>https://camel.apache.org/blog/2024/01/hawtio-v3/</link>
+				<pubDate>Fri, 12 Jan 2024 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2024/01/hawtio-v3/</guid>
+				<description>&lt;p&gt;&lt;img src=&#34;hawtio-console.png&#34; alt=&#34;Hawtio&#34; width=&#34;800&#34; height=&#34;409&#34; decoding=&#34;async&#34;&gt;&lt;/p&gt;&#xA;&lt;p&gt;The Hawtio development team is really excited to announce the general availability of Hawtio 3.0.0 to the Apache Camel community!&lt;/p&gt;&#xA;&lt;p&gt;&lt;a href=&#34;https://hawt.io/&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Hawtio&lt;/a&gt; is a classic tool for managing Java/JVM applications with a web UI. It has long been a core favourite among Java and Camel engineers as a web GUI management console for Java and Camel applications. However, it was based on stale JavaScript frameworks &lt;sup id=&#34;fnref:1&#34;&gt;&lt;a href=&#34;#fn:1&#34; class=&#34;footnote-ref&#34; role=&#34;doc-noteref&#34;&gt;1&lt;/a&gt;&lt;/sup&gt;, which made further enhancements and maintenance difficult. Hawtio has been still indispensable for the developers as there is no good alternative to the web-based JMX management console and JConsole only allows for very elementary application monitoring and management.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Karavan 4.1.0: We need more Kamelets</title>
+				<link>https://camel.apache.org/blog/2023/11/camel-karavan-4.1.0/</link>
+				<pubDate>Tue, 07 Nov 2023 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2023/11/camel-karavan-4.1.0/</guid>
+				<description>&lt;p&gt;Apache Camel Karavan 4.1.0 has been launched!&lt;/p&gt;&#xA;&lt;h2 id=&#34;custom-kamelets-development&#34;&gt;Custom Kamelets Development&lt;/h2&gt;&#xA;&lt;p&gt;With this release, Apache Camel Karavan is featuring the addition of Custom Kamelet Developmenet.&lt;/p&gt;&#xA;&lt;p&gt;Kamelets allows users to connect to external systems via a simplified interface, hiding all the low level details about how those connections are implemented.&lt;/p&gt;&#xA;&lt;p&gt;Furthermore, apart from simplifying connections, Kamelets can package reusable integration logic, making it easily deployable in various projects.&lt;/p&gt;&#xA;&lt;p&gt;With this release, Karavan now offers full-fledged Kamelet development support right at your fingertips:&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Three Apache Camel JBang Videos</title>
+				<link>https://camel.apache.org/blog/2023/10/jbang-video/</link>
+				<pubDate>Wed, 18 Oct 2023 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2023/10/jbang-video/</guid>
+				<description>&lt;p&gt;For the past year, we have worked on &lt;a href=&#34;../../manual/camel-jbang.html&#34;&gt;Camel JBang&lt;/a&gt;, that is becoming ready to be more widespread known among Camel users.&lt;/p&gt;&#xA;&lt;p&gt;In this blog I just want to quickly refer to a number of recent video recordings of Camel JBang in action.&lt;/p&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;&lt;a href=&#34;https://www.youtube.com/watch?v=djtUQAppRuU&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Apache Camel 4.0 with Camel JBang MQTT demo&lt;/a&gt; - by Claus, How to quickly build a Camel prototype with MQTT using Docker&lt;/li&gt;&#xA;&lt;li&gt;&lt;a href=&#34;https://www.youtube.com/watch?v=q_GtnszqRyk&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Camel JBang - Run Camel as Script using JBang&lt;/a&gt; by Jasvinder, with first impressions of Camel JBang&lt;/li&gt;&#xA;&lt;li&gt;&lt;a href=&#34;https://www.youtube.com/watch?v=Sxr5qsKdx8E&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Apache Camel JBang - Reload quickly running Camel via copy/paste&lt;/a&gt; - by Claus, a poor man&amp;rsquo;s iPaaS with Apache Camel Karavan and Camel JBang&lt;/li&gt;&#xA;&lt;/ul&gt;</description>
+			</item>
+			<item>
+				<title>Karavan 4.0.0: One size fits all</title>
+				<link>https://camel.apache.org/blog/2023/09/camel-karavan-4.0.0/</link>
+				<pubDate>Mon, 25 Sep 2023 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2023/09/camel-karavan-4.0.0/</guid>
+				<description>&lt;p&gt;We are delighted to unveil Apache Camel Karavan 4.0.0. This release introduces a range of new features, enhancements and updates, making integration development more versatile and user-friendly.&lt;/p&gt;&#xA;&lt;p&gt;&lt;img src=&#34;karavan4.jpg&#34; alt=&#34;karavan4&#34; width=&#34;800&#34; height=&#34;799&#34; decoding=&#34;async&#34;&gt;&lt;/p&gt;&#xA;&lt;p&gt;Here are the key highlights of this release:&lt;/p&gt;&#xA;&lt;h2 id=&#34;enhanced-platform-support&#34;&gt;Enhanced Platform Support&lt;/h2&gt;&#xA;&lt;p&gt;With this release, Apache Camel Karavan expands its compatibility across multiple platforms, offering developers greater flexibility in integration deployment. Karavan 4.0.0 is now compatible with the following platforms:&lt;/p&gt;&#xA;&lt;ol&gt;&#xA;&lt;li&gt;&#xA;&lt;p&gt;&lt;strong&gt;Docker (New!)&lt;/strong&gt; - The primary benefit of utilizing Docker is to reduce infrastructure complexity, thereby speed-up platform utilization and accelerating adoption.&lt;/p&gt;&#xA;&lt;/li&gt;&#xA;&lt;li&gt;&#xA;&lt;p&gt;&lt;strong&gt;Kubernetes&lt;/strong&gt; - Harness the power of Kubernetes for orchestrating your integrations with simplicity, ensuring scalability and resilience.&lt;/p&gt;&#xA;&lt;/li&gt;&#xA;&lt;li&gt;&#xA;&lt;p&gt;&lt;strong&gt;OpenShift&lt;/strong&gt; - Benefit from the capabilities of OpenShift to securely manage and deploy your integrations in a enterprise environment.&lt;/p&gt;&#xA;&lt;/li&gt;&#xA;&lt;/ol&gt;</description>
+			</item>
+			<item>
+				<title>Karavan Introduction in 4 minutes</title>
+				<link>https://camel.apache.org/blog/2023/01/karavan-intro/</link>
+				<pubDate>Mon, 09 Jan 2023 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2023/01/karavan-intro/</guid>
+				<description>&lt;p&gt;Karavan is an Integration Toolkit for Apache Camel, which makes integration easy and fun through the visualization of pipelines, integration with runtimes and package, image build and deployment to kubernetes out-of-the-box.&lt;/p&gt;&#xA;&lt;p&gt;This is a short Karavan introduction aimed to help to understand if this tool is right for your needs.&lt;/p&gt;&#xA;&lt;div class=&#34;video&#34;&gt;&#xA;&#x9;&#x9;&#x9;&lt;iframe allow=&#34;accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen&#34; loading=&#34;eager&#34; referrerpolicy=&#34;strict-origin-when-cross-origin&#34; src=&#34;https://www.youtube-nocookie.com/embed/RA8sH3AH8Gg?autoplay=0&amp;amp;controls=1&amp;amp;end=0&amp;amp;loop=0&amp;amp;mute=0&amp;amp;start=0&#34; title=&#34;YouTube video&#34;&gt;&lt;/iframe&gt;&#xA;&#x9;&#x9;&lt;/div&gt;&#xA;&#xA;&lt;br/&gt;</description>
+			</item>
+			<item>
+				<title>How to test an Integration for Camel K</title>
+				<link>https://camel.apache.org/blog/2022/11/camel-k-jbang/</link>
+				<pubDate>Thu, 24 Nov 2022 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2022/11/camel-k-jbang/</guid>
+				<description>&lt;p&gt;Testing is probably one of those operations we use to repeat most of the time while building any application. Applications in Camel world are no difference. With the advent of &lt;strong&gt;Camel JBang&lt;/strong&gt;, we have a unified place that can be used to perform our testing/fine tuning locally before moving to a higher environment.&lt;/p&gt;&#xA;&lt;p&gt;During the last years of development, we have noticed that testing or fine tuning an integration directly connected to a &lt;strong&gt;Cloud Native&lt;/strong&gt; environment can result a bit cumbersome. You need to be connected to the cluster, or alternatively you need a local Kubernetes cluster running on your machine (Minikube, Kind and the likes). Most of the time, the aspects inherent to the cluster fine tuning are coming very late in the development. Therefore, it would be nice to have a ligther way of testing our applications locally and, as soon as we&amp;rsquo;re happy with the result, move to a deployment stage where we can apply those tuning tipical of a cloud native environment.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Apache Camel IDEA Plugin 0.8.13 What&#39;s New</title>
+				<link>https://camel.apache.org/blog/2022/08/camel-idea-plugin-release-0.8.13/</link>
+				<pubDate>Wed, 17 Aug 2022 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2022/08/camel-idea-plugin-release-0.8.13/</guid>
+				<description>&lt;p&gt;Apache Camel IDEA Plugin 0.8.13 has just been &lt;a href=&#34;https://plugins.jetbrains.com/plugin/9371-apache-camel/versions/stable/208227&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;released&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;p&gt;In this release, we mainly focused on improving the Camel Debugger user experience thanks to a set of improvements that we will cover in this blog post.&lt;/p&gt;&#xA;&lt;h2 id=&#34;camel-debugger-ux&#34;&gt;Camel Debugger UX&lt;/h2&gt;&#xA;&lt;h3 id=&#34;enable-the-camel-debugger-seamlessly&#34;&gt;Enable the Camel Debugger seamlessly&lt;/h3&gt;&#xA;&lt;p&gt;In this version, in the case of the Standalone/Main and Spring Boot runtimes, it is now possible to enable the Camel Debugger seamlessly when launching a Camel application or a test by using respectively the &lt;em&gt;Java Launcher&lt;/em&gt; or the &lt;em&gt;JUnit Launcher&lt;/em&gt; as shown below:&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Camel Designer&#39;s new mapping system</title>
+				<link>https://camel.apache.org/blog/2022/07/camel-designer-jbang/</link>
+				<pubDate>Fri, 01 Jul 2022 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2022/07/camel-designer-jbang/</guid>
+				<description>&lt;p&gt;\&lt;/p&gt;&#xA;&lt;p&gt;A new input mapping system has been added to &lt;em&gt;Camel Designer&lt;/em&gt;. But what that even means ?!?&lt;/p&gt;&#xA;&lt;p&gt;Well, better to be seen, but if explained, it&amp;rsquo;s an effort to provide a more intuitive configuration system for &lt;em&gt;Camel&lt;/em&gt; route steps. On one hand, it simplifies the view of a route by compacting route steps, and on the other hand, it provides an easy drag-and-drop mapping ability to map process variables to activity inputs.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Camel Debugger For IntelliJ</title>
+				<link>https://camel.apache.org/blog/2021/12/camelDebuggerForIntelliJ/</link>
+				<pubDate>Wed, 29 Dec 2021 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2021/12/camelDebuggerForIntelliJ/</guid>
+				<description>&lt;p&gt;The recent release of the &lt;a href=&#34;https://plugins.jetbrains.com/plugin/9371-apache-camel&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Apache Camel plugin for IntelliJ version v0.8.0&lt;/a&gt; includes the first tech preview of the Camel Route Debugger. The debugger is currently available on Maven-based Camel projects and routes defined in the XML DSL. The minimum recommended Camel version is 3.15.0-SNAPSHOT (older versions also may work, but the functionality is limited).&lt;/p&gt;&#xA;&lt;h1 id=&#34;features&#34;&gt;Features&lt;/h1&gt;&#xA;&lt;p&gt;The first tech preview includes the following features:&lt;/p&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;&#xA;&lt;p&gt;Breakpoints inside Camel routes in XML DSL;&lt;/p&gt;&#xA;&lt;/li&gt;&#xA;&lt;li&gt;&#xA;&lt;p&gt;Conditional breakpoints with Simple language predicates;&lt;/p&gt;&#xA;&lt;/li&gt;&#xA;&lt;li&gt;&#xA;&lt;p&gt;Message body, headers and Exchange properties preview;&#xA;&lt;img src=&#34;./headersProperties.gif&#34; alt=&#34;Message Body, Headers and Properties&#34; width=&#34;1920&#34; height=&#34;1080&#34; decoding=&#34;async&#34;&gt;&lt;/p&gt;&#xA;&lt;/li&gt;&#xA;&lt;li&gt;&#xA;&lt;p&gt;Camel expressions evaluator;&#xA;&lt;img src=&#34;./evaluateExpression.gif&#34; alt=&#34;Expression Evaluator&#34; width=&#34;1680&#34; height=&#34;1080&#34; loading=&#34;lazy&#34; decoding=&#34;async&#34;&gt;&lt;/p&gt;&#xA;&lt;/li&gt;&#xA;&lt;li&gt;&#xA;&lt;p&gt;Support for Simple and DataSonnet expression languages;&lt;/p&gt;&#xA;&lt;/li&gt;&#xA;&lt;li&gt;&#xA;&lt;p&gt;Message History and execution stack;&lt;/p&gt;&#xA;&lt;/li&gt;&#xA;&lt;li&gt;&#xA;&lt;p&gt;Step Over, Step Into and Step Out functionalities implemented;&#xA;&lt;img src=&#34;./stepOverIntoOut.gif&#34; alt=&#34;Stepping Over, Into and Out&#34; width=&#34;1920&#34; height=&#34;1080&#34; loading=&#34;lazy&#34; decoding=&#34;async&#34;&gt;&lt;/p&gt;&#xA;&lt;/li&gt;&#xA;&lt;li&gt;&#xA;&lt;p&gt;Run To Position implemented;&#xA;&lt;img src=&#34;./runToPosition.gif&#34; alt=&#34;Run to Position&#34; width=&#34;1920&#34; height=&#34;1080&#34; loading=&#34;lazy&#34; decoding=&#34;async&#34;&gt;&lt;/p&gt;&#xA;&lt;/li&gt;&#xA;&lt;li&gt;&#xA;&lt;p&gt;Camel and Camel SpringBoot run configurations.&lt;/p&gt;&#xA;&lt;/li&gt;&#xA;&lt;/ul&gt;</description>
+			</item>
+			<item>
+				<title>Karavan Serverless mode</title>
+				<link>https://camel.apache.org/blog/2021/11/camel-karavan-release-0.0.8/</link>
+				<pubDate>Wed, 24 Nov 2021 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2021/11/camel-karavan-release-0.0.8/</guid>
+				<description>&lt;h1 id=&#34;karavan-serverless&#34;&gt;Karavan Serverless&lt;/h1&gt;&#xA;&lt;p&gt;What&amp;rsquo;s new in Karavan preview release 0.0.8? In addition to VSCode extension and Standalone application, Karavan could be deployed in Serverless mode alongside Camel-K on Kubernetes.&#xA;Karavan Serverless gets and applies Integration Custom Resources directly from/to Kubernetes.&lt;/p&gt;&#xA;&lt;p&gt;&lt;img src=&#34;./screenshot.png&#34; alt=&#34;screenshot&#34; width=&#34;800&#34; height=&#34;500&#34; decoding=&#34;async&#34;&gt;&lt;/p&gt;&#xA;&lt;h1 id=&#34;try-karavan-serverless-mode-on-minikube&#34;&gt;Try Karavan Serverless mode on Minikube&lt;/h1&gt;&#xA;&lt;ol&gt;&#xA;&lt;li&gt;&#xA;&lt;p&gt;&lt;a href=&#34;https://github.com/kubernetes/minikube#installation&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Install Minikube&lt;/a&gt;&lt;/p&gt;&#xA;&lt;/li&gt;&#xA;&lt;li&gt;&#xA;&lt;p&gt;&lt;a href=&#34;../../camel-k/next/installation/installation.html&#34;&gt;Install Camel-K&lt;/a&gt;&lt;/p&gt;&#xA;&lt;/li&gt;&#xA;&lt;li&gt;&#xA;&lt;p&gt;Install Karavan serverless&lt;/p&gt;&#xA;&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code class=&#34;language-shell&#34; data-lang=&#34;shell&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;git clone --depth &lt;span class=&#34;m&#34;&gt;1&lt;/span&gt;  https://github.com/apache/camel-karavan&#xA;&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;nb&#34;&gt;cd&lt;/span&gt; camel-karavan/karavan-demo/serverless&#xA;&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;kubectl apply -k karavan -n default&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/li&gt;&#xA;&lt;li&gt;&#xA;&lt;p&gt;Get Karavan URL&lt;/p&gt;&#xA;&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code class=&#34;language-shell&#34; data-lang=&#34;shell&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;minikube service camel-karavan --url&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;The output should be like the following:&lt;/p&gt;&#xA;&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code class=&#34;language-shell&#34; data-lang=&#34;shell&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;🏃  Starting tunnel &lt;span class=&#34;k&#34;&gt;for&lt;/span&gt; service camel-karavan.&#xA;&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;p&#34;&gt;|&lt;/span&gt;-----------&lt;span class=&#34;p&#34;&gt;|&lt;/span&gt;---------------&lt;span class=&#34;p&#34;&gt;|&lt;/span&gt;-------------&lt;span class=&#34;p&#34;&gt;|&lt;/span&gt;------------------------&lt;span class=&#34;p&#34;&gt;|&lt;/span&gt;&#xA;&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;p&#34;&gt;|&lt;/span&gt; NAMESPACE &lt;span class=&#34;p&#34;&gt;|&lt;/span&gt;     NAME      &lt;span class=&#34;p&#34;&gt;|&lt;/span&gt; TARGET PORT &lt;span class=&#34;p&#34;&gt;|&lt;/span&gt;          URL           &lt;span class=&#34;p&#34;&gt;|&lt;/span&gt;&#xA;&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;p&#34;&gt;|&lt;/span&gt;-----------&lt;span class=&#34;p&#34;&gt;|&lt;/span&gt;---------------&lt;span class=&#34;p&#34;&gt;|&lt;/span&gt;-------------&lt;span class=&#34;p&#34;&gt;|&lt;/span&gt;------------------------&lt;span class=&#34;p&#34;&gt;|&lt;/span&gt;&#xA;&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;p&#34;&gt;|&lt;/span&gt; default   &lt;span class=&#34;p&#34;&gt;|&lt;/span&gt; camel-karavan &lt;span class=&#34;p&#34;&gt;|&lt;/span&gt;             &lt;span class=&#34;p&#34;&gt;|&lt;/span&gt; http://127.0.0.1:60708 &lt;span class=&#34;p&#34;&gt;|&lt;/span&gt;&#xA;&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;p&#34;&gt;|&lt;/span&gt;-----------&lt;span class=&#34;p&#34;&gt;|&lt;/span&gt;---------------&lt;span class=&#34;p&#34;&gt;|&lt;/span&gt;-------------&lt;span class=&#34;p&#34;&gt;|&lt;/span&gt;------------------------&lt;span class=&#34;p&#34;&gt;|&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/li&gt;&#xA;&lt;li&gt;&#xA;&lt;p&gt;Open Karavan URL in your browser, ex. &lt;code&gt;http://127.0.0.1:60708&lt;/code&gt;&lt;/p&gt;&#xA;&lt;/li&gt;&#xA;&lt;li&gt;&#xA;&lt;p&gt;Follow the video demonstration on YouTube&lt;/p&gt;&#xA;&lt;/li&gt;&#xA;&lt;/ol&gt;</description>
+			</item>
+			<item>
+				<title>Diagramming Camel routes with PlantUML</title>
+				<link>https://camel.apache.org/blog/2021/05/plantuml-diagram/</link>
+				<pubDate>Fri, 14 May 2021 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2021/05/plantuml-diagram/</guid>
+				<description>&lt;p&gt;Hello Camel riders!&lt;/p&gt;&#xA;&lt;p&gt;I created a tool which allows to draw a PlantUML activity diagram from a &lt;strong&gt;running&lt;/strong&gt; Camel context (not at design time).&lt;/p&gt;&#xA;&lt;p&gt;The above image shows what kind of diagram you can expect.&lt;/p&gt;&#xA;&lt;p&gt;I find it useful when I need to have a overall view of interactions between all the routes and endpoints,&#xA;or to have a visual representation for better understanding and documentation.&lt;/p&gt;&#xA;&lt;p&gt;You can find all the details on the public &lt;a href=&#34;https://github.com/ncasaux/camel-plantuml&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;GitHub repository&lt;/a&gt;.&lt;/p&gt;</description>
+			</item>
+	</channel>
 </rss>

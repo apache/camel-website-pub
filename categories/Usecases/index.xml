@@ -1,124 +1,129 @@
 <?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
-  <channel>
-    <title>Usecases on Apache Camel</title>
-    <link>https://camel.apache.org/categories/Usecases/</link>
-    <description>Recent content in Usecases on Apache Camel</description>
-    <generator>Hugo -- gohugo.io</generator>
-    <language>en-us</language>
-    <lastBuildDate>Fri, 23 Oct 2026 00:00:00 +0000</lastBuildDate>
-    <atom:link href="https://camel.apache.org/categories/Usecases/index.xml" rel="self" type="application/rss+xml" />
-    <item>
-      <title>Building an Agentic RAG Application with Apache Camel and LangChain4j</title>
-      <link>https://camel.apache.org/blog/2026/10/agentic-rag-apache-camel/</link>
-      <pubDate>Fri, 23 Oct 2026 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2026/10/agentic-rag-apache-camel/</guid>
-      <description>Introduction Large language models (LLMs) can reason about a question, but they do not know your organization&amp;rsquo;s past production incidents, and they cannot look up what changed in the world last week. Retrieval-Augmented Generation (RAG) addresses the first problem: relevant data is retrieved and handed to the model as context. Agentic RAG goes one step further. Instead of following a fixed retrieval pipeline, the model itself decides which tools to call to gather the information it needs.</description>
-    </item>
-    <item>
-      <title>Talk to Your CRM: Connecting Local AI to Business Systems with Apache Camel and MCP</title>
-      <link>https://camel.apache.org/blog/2026/10/camel-mcp-talk-to-your-crm/</link>
-      <pubDate>Mon, 12 Oct 2026 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2026/10/camel-mcp-talk-to-your-crm/</guid>
-      <description>What if your AI assistant could do more than answer questions—what if it could actually work with your business systems?&#xA;Imagine asking an AI assistant to summarize previous customer interactions, highlight open topics, or record a meeting note directly in your CRM. No switching between applications, no copying data between screens, and no need to develop a separate AI application for each business operation.&#xA;With Apache Camel and the Model Context Protocol (MCP), existing business capabilities can be exposed to AI assistants through lightweight integration routes.</description>
-    </item>
-    <item>
-      <title>Echonect: Fifteen Years on Apache Camel</title>
-      <link>https://camel.apache.org/blog/2026/07/echonect-fifteen-years-apache-camel/</link>
-      <pubDate>Fri, 24 Jul 2026 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2026/07/echonect-fifteen-years-apache-camel/</guid>
-      <description>By Andriy Andrunevchyn, CTO @Software Service &amp;amp; Innovation&#xA;A five-part story of building and running one of Europe&amp;rsquo;s larger SMS gateways.&#xA;In 2011, PayPal gave Echovox twelve months to walk away from the platform its business ran on. This is the story of the platform a small Swiss-Ukrainian team built to replace it, Echonect, and of the boring, durable engineering that has kept it running ever since. It was first published as a five-part series; the five parts are collected here as one.</description>
-    </item>
-    <item>
-      <title>Community Showcase: How to Rewrite 20&#43; Critical Banking ETL Applications</title>
-      <link>https://camel.apache.org/blog/2026/06/community-showcase-banking-etl-rewrite/</link>
-      <pubDate>Thu, 11 Jun 2026 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2026/06/community-showcase-banking-etl-rewrite/</guid>
-      <description>Rewriting critical banking ETL applications is risky because these systems handle business data that must stay accurate, stable, and traceable. In his JEurope 2025 talk, Dzmitry Paddubnik explains how his team rebuilt more than 20 banking ETL applications in Java without losing control of production risk.&#xA;The main lesson is simple: a rewrite is not just a coding project. It is a testing and validation project.&#xA;Key takeaways Legacy ETL systems often contain years of hidden business rules.</description>
-    </item>
-    <item>
-      <title>Apache Camel AI: Building an Email Triage Agent with OpenAI, Gmail Transformers, and Camel JBang</title>
-      <link>https://camel.apache.org/blog/2026/04/email-triage-agent/</link>
-      <pubDate>Thu, 16 Apr 2026 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2026/04/email-triage-agent/</guid>
-      <description>Recent Camel releases introduced several features that work well together for AI-powered integrations: the camel-openai component (4.17), the SimpleFunction interface, chain operator, and structured output with JSON Schema (4.18), and Gmail DataType Transformers (4.19).&#xA;To show how these pieces fit, I built an email triage agent that classifies Gmail messages using an LLM, moves them to labels, and drafts smart replies. The whole thing runs with Camel JBang. No Maven project, no framework setup.</description>
-    </item>
-    <item>
-      <title>Your REST APIs already speak MCP. They just don&#39;t know it yet.</title>
-      <link>https://camel.apache.org/blog/2026/03/CAPIGateway/</link>
-      <pubDate>Tue, 03 Mar 2026 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2026/03/CAPIGateway/</guid>
-      <description>Four years ago, I started writing an API Gateway. Not because I wanted to build a product — but because we needed more from the tools we had.&#xA;I was working inside a government institution running a complex hybrid environment — services spread across on-premises data centers and cloud, strict security and compliance requirements, and a growing number of APIs that all needed to be managed, secured, and observed.&#xA;We were using a well known API Gateway product, a capable and powerful platform, but for our use case, it was too heavy.</description>
-    </item>
-    <item>
-      <title>Building a Smart Log Analyzer with Apache Camel</title>
-      <link>https://camel.apache.org/blog/2026/01/log-analyzer/</link>
-      <pubDate>Wed, 28 Jan 2026 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2026/01/log-analyzer/</guid>
-      <description>In this blogpost, we&amp;rsquo;ll walk through a modern approach to developing Apache Camel applications. We&amp;rsquo;ll build a distributed log analyzer that automatically detects errors and uses an LLM for root cause analysis. Along the way, we&amp;rsquo;ll explore how tools like Camel JBang and Kaoto make development incredibly productive, and why Apache Camel&amp;rsquo;s YAML DSL is a perfect match for LLM-assisted development.&#xA;Why Apache Camel? Before diving into the implementation, let&amp;rsquo;s address why Apache Camel is an excellent choice for this kind of system.</description>
-    </item>
-    <item>
-      <title>Connecting EDI to the Enterprise with Camel &amp; Smooks</title>
-      <link>https://camel.apache.org/blog/2025/02/connecting-edi-to-the-enterprise-with-camel-and-smooks/</link>
-      <pubDate>Wed, 19 Feb 2025 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2025/02/connecting-edi-to-the-enterprise-with-camel-and-smooks/</guid>
-      <description>Electronic Data Interchange (EDI) underpins the flow of information in numerous industries. From healthcare, retail, and aviation, to finance, manufacturing, and logistics, EDI is the workhorse carrying billions of transactions across applications in these industries.&#xA;Historically viewed as a long, complex and costly journey, connecting EDI to the enterprise is traditionally thought to belong in the realm of expensive proprietary software or organisations with sizeable in-house IT teams. The goal of this blog post is to dispel this perception.</description>
-    </item>
-    <item>
-      <title>Integrate your AI models effortlessly with Apache Camel</title>
-      <link>https://camel.apache.org/blog/2024/02/camel-whatsapp-langchain4j/</link>
-      <pubDate>Mon, 19 Feb 2024 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2024/02/camel-whatsapp-langchain4j/</guid>
-      <description>This blog shows how Apache Camel can help integrate multiple systems with an AI model, in particular, the camel-whatsapp component is used to build a chat on WhatsApp; so that a user can easily communicate with the LLM (large Language Model) via WhatsApp.&#xA;Overview The objective is the following, I&amp;rsquo;d like to have specific conversations about some topic, in this case, how to contribute to Apache Camel, with an LLM via WhatsApp.</description>
-    </item>
-    <item>
-      <title>Content Based Routing with Camel, Drools, Quarkus, Kogito, AtlasMap and Apache Kafka!</title>
-      <link>https://camel.apache.org/blog/2022/10/ContentBasedRoutingWithCamelDroolsQuarkusKogitoAltasMapApacheKafka/</link>
-      <pubDate>Mon, 10 Oct 2022 11:56:35 +0200</pubDate>
-      <guid>https://camel.apache.org/blog/2022/10/ContentBasedRoutingWithCamelDroolsQuarkusKogitoAltasMapApacheKafka/</guid>
-      <description>In this post I want to share with you how to implement a complete, end-to-end **Content Based Routing** solution using [Apache Camel](/#apache-camel-projects), [AtlasMap](https://www.atlasmap.io/) and [Quarkus](https://quarkus.io/) as a developer platform, including: [Drools DMN Engine](https://www.drools.org/learn/dmn.html), [Kogito](https://kogito.kie.org/). Apache Kafka is used in this solution as a message broker. Content based routing overview Here is the Enterprise Integration Pattern (EIP) diagram of the flow, annotated with some details of the components used:&#xA;The focus of this solution is routing healthcare-related messages; for this demo example, messages are routed accordingly to the following decision table rules:</description>
-    </item>
-    <item>
-      <title>A high-security API management infrastructure using Apache Camel</title>
-      <link>https://camel.apache.org/blog/2021/12/api-management-infra/</link>
-      <pubDate>Tue, 14 Dec 2021 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2021/12/api-management-infra/</guid>
-      <description>I&amp;rsquo;m an engineer working at the OSS solution center of Hitachi, Ltd. Hitachi, Ltd. is a company that provides IT services &amp;amp; platforms in Japan and other countries. In our organization, OSS solution center, we are working on providing the IT services with the OSS. In my case, I&amp;rsquo;m working on Keycloak, 3scale and Camel, providing the technical support and considering the use cases of them. And I&amp;rsquo;m also an open source contributor for Keycloak.</description>
-    </item>
-    <item>
-      <title>Deploying a Camel Route in AWS Lambda using Quarkus</title>
-      <link>https://camel.apache.org/blog/2021/08/DeployingCamelRouteInAWSLambda/</link>
-      <pubDate>Thu, 26 Aug 2021 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2021/08/DeployingCamelRouteInAWSLambda/</guid>
-      <description>Do you fancy running camel route as functions in AWS Lambda. Well I did a small Proof Of Concept to test this and the results were interesting. Thanks to the Quarkus and Camel-Quarkus communities for their efforts to make this technically possible.&#xA;You can find the working sample in the Camel Quarkus Examples github repo&#xA;#Deploying a Camel Route in AWS Lambda : A Camel Quarkus example&#xA;This project uses the following framework</description>
-    </item>
-    <item>
-      <title>Routing multicast output after encountering partial failures</title>
-      <link>https://camel.apache.org/blog/2021/05/multicast-failure-routing/</link>
-      <pubDate>Mon, 10 May 2021 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2021/05/multicast-failure-routing/</guid>
-      <description>Problem description Multicast is a powerful EIP which supports parallel execution paths in asynchronous manner. There are various ways a Camel user can configure a multicast EIP. Check out the extensive documentation here&#xA;One can configure to execute all the child paths independently and continue routing the last reply as the outgoing message (default behavior unless you provide an aggregation strategy) Additionally, you can plug in an implementation of a Camel aggregation strategy with user-defined logic to aggregate the output from each of those child paths before continuing further downstream routing.</description>
-    </item>
-    <item>
-      <title>CDC with Camel and Debezium</title>
-      <link>https://camel.apache.org/blog/2020/05/CdcWithCamelAndDebezium/</link>
-      <pubDate>Mon, 04 May 2020 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2020/05/CdcWithCamelAndDebezium/</guid>
-      <description>Change Data Capture (CDC) is a well-established software design pattern for a system that monitors and captures data changes, so that other software can respond to those events.&#xA;Using a CDC engine like Debezium along with Camel integration framework, we can easily build data pipelines to bridge traditional data stores and new cloud-native event-driven architectures.&#xA;The advantages of CDC comparing to a simple poll-based or query-based process are:&#xA;All changes captured: intermediary changes (updates, deletes) between two runs of the poll loop may be missed.</description>
-    </item>
-    <item>
-      <title>Custom Web API Component</title>
-      <link>https://camel.apache.org/blog/2020/01/CustomWebApiComponent/</link>
-      <pubDate>Tue, 07 Jan 2020 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2020/01/CustomWebApiComponent/</guid>
-      <description>Have you built a new great Web API for your product? Wouldn&amp;rsquo;t be wonderful to have it available as a part of the great Apache Camel component family? We would love it.&#xA;The community just released Camel 3 which is more modular, lightweight and already includes lots of components (300+) to quickly integrate various systems consuming or producing data. All of these components can be used with the same integration domain specific language (DSL) based on the famous Enterprise Integration Patterns (EIPs).</description>
-    </item>
-    <item>
-      <title>CAPI Gateway: Using Apache Camel at the European Commission</title>
-      <link>https://camel.apache.org/blog/2020/01/capi-gateway/</link>
-      <pubDate>Thu, 02 Jan 2020 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2020/01/capi-gateway/</guid>
-      <description>I&amp;rsquo;ve been working at the European Commission for the last 4 years as a Software Architect, working for a unit responsible for developing reusable components, and advocating open source software. In this context, we organized already a couple of Hackathons and Bug bounties open to all the open source communities.&#xA;In the team, we worked already a couple of times with Apache Camel, and I like the elegance and performance compared with other integration frameworks.</description>
-    </item>
-  </channel>
+	<channel>
+		<title>Usecases on Apache Camel</title>
+		<link>https://camel.apache.org/categories/Usecases/</link>
+		<description>Recent content in Usecases on Apache Camel</description>
+		<generator>Hugo</generator>
+		<language>en-us</language>
+		
+		
+		
+		
+			<lastBuildDate>Fri, 23 Oct 2026 00:00:00 +0000</lastBuildDate>
+		
+			<atom:link href="https://camel.apache.org/categories/Usecases/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>Building an Agentic RAG Application with Apache Camel and LangChain4j</title>
+				<link>https://camel.apache.org/blog/2026/10/agentic-rag-apache-camel/</link>
+				<pubDate>Fri, 23 Oct 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/10/agentic-rag-apache-camel/</guid>
+				<description>&lt;h2 id=&#34;introduction&#34;&gt;Introduction&lt;/h2&gt;&#xA;&lt;p&gt;Large language models (LLMs) can reason about a question, but they do not know your organization&amp;rsquo;s past production incidents, and they cannot look up what changed in the world last week. Retrieval-Augmented Generation (RAG) addresses the first problem: relevant data is retrieved and handed to the model as context. &lt;strong&gt;Agentic RAG&lt;/strong&gt; goes one step further. Instead of following a fixed retrieval pipeline, the model itself decides which tools to call to gather the information it needs.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Talk to Your CRM: Connecting Local AI to Business Systems with Apache Camel and MCP</title>
+				<link>https://camel.apache.org/blog/2026/10/camel-mcp-talk-to-your-crm/</link>
+				<pubDate>Mon, 12 Oct 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/10/camel-mcp-talk-to-your-crm/</guid>
+				<description>&lt;p&gt;&lt;strong&gt;What if your AI assistant could do more than answer questions—what if it could actually work with your business systems?&lt;/strong&gt;&lt;/p&gt;&#xA;&lt;p&gt;Imagine asking an AI assistant to summarize previous customer interactions, highlight open topics, or record a meeting note directly in your CRM. No switching between applications, no copying data between screens, and no need to develop a separate AI application for each business operation.&lt;/p&gt;&#xA;&lt;p&gt;With &lt;strong&gt;Apache Camel and the Model Context Protocol (MCP)&lt;/strong&gt;, existing business capabilities can be exposed to AI assistants through lightweight integration routes. In our example, a locally running LLM retrieves customer information and writes new CRM notes through a natural-language conversation.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Echonect: Fifteen Years on Apache Camel</title>
+				<link>https://camel.apache.org/blog/2026/07/echonect-fifteen-years-apache-camel/</link>
+				<pubDate>Fri, 24 Jul 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/07/echonect-fifteen-years-apache-camel/</guid>
+				<description>&lt;p&gt;&lt;span style=&#34;font-size: 1.2em&#34;&gt;By Andriy Andrunevchyn, CTO @&lt;a href=&#34;https://soft-innovation.ch/&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Software Service &amp;amp; Innovation&lt;/a&gt;&lt;/span&gt;&lt;/p&gt;&#xA;&lt;p&gt;&lt;em&gt;A five-part story of building and running one of Europe&amp;rsquo;s larger SMS gateways.&lt;/em&gt;&lt;/p&gt;&#xA;&lt;p&gt;In 2011, PayPal gave Echovox twelve months to walk away from the platform its business ran on. This is the story of the platform a small Swiss-Ukrainian team built to replace it, Echonect, and of the boring, durable engineering that has kept it running ever since. It was first published as a five-part series; the five parts are collected here as one.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Community Showcase: How to Rewrite 20&#43; Critical Banking ETL Applications</title>
+				<link>https://camel.apache.org/blog/2026/06/community-showcase-banking-etl-rewrite/</link>
+				<pubDate>Thu, 11 Jun 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/06/community-showcase-banking-etl-rewrite/</guid>
+				<description>&lt;p&gt;Rewriting critical banking ETL applications is risky because these systems handle business data that must stay accurate, stable, and traceable. In his JEurope 2025 talk, Dzmitry Paddubnik explains how his team rebuilt more than 20 banking ETL applications in Java without losing control of production risk.&lt;/p&gt;&#xA;&lt;p&gt;The main lesson is simple: a rewrite is not just a coding project. It is a testing and validation project.&lt;/p&gt;&#xA;&lt;div class=&#34;video&#34;&gt;&#xA;&#x9;&#x9;&#x9;&lt;iframe allow=&#34;accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen&#34; loading=&#34;eager&#34; referrerpolicy=&#34;strict-origin-when-cross-origin&#34; src=&#34;https://www.youtube-nocookie.com/embed/dqOmWhUGd2A?autoplay=0&amp;amp;controls=1&amp;amp;end=0&amp;amp;loop=0&amp;amp;mute=0&amp;amp;start=0&#34; title=&#34;YouTube video&#34;&gt;&lt;/iframe&gt;&#xA;&#x9;&#x9;&lt;/div&gt;&#xA;&#xA;&lt;h2 id=&#34;key-takeaways&#34;&gt;Key takeaways&lt;/h2&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;Legacy ETL systems often contain years of hidden business rules.&lt;/li&gt;&#xA;&lt;li&gt;Unit tests alone are not enough for a large migration.&lt;/li&gt;&#xA;&lt;li&gt;The safest rewrite strategy is to compare old and new behavior side by side.&lt;/li&gt;&#xA;&lt;li&gt;Strong validation and rollout planning matter more than fancy architecture.&lt;/li&gt;&#xA;&lt;li&gt;In banking software, correctness is more important than speed.&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;h2 id=&#34;why-this-matters&#34;&gt;Why this matters&lt;/h2&gt;&#xA;&lt;p&gt;Many rewrite projects fail because teams try to replace too much at once. In critical banking systems, that creates a real risk of data mismatches and production issues.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Apache Camel AI: Building an Email Triage Agent with OpenAI, Gmail Transformers, and Camel JBang</title>
+				<link>https://camel.apache.org/blog/2026/04/email-triage-agent/</link>
+				<pubDate>Thu, 16 Apr 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/04/email-triage-agent/</guid>
+				<description>&lt;p&gt;Recent Camel releases introduced several features that work well together for AI-powered integrations: the&#xA;&lt;code&gt;camel-openai&lt;/code&gt; component (4.17), the &lt;code&gt;SimpleFunction&lt;/code&gt; interface, chain operator, and structured output with JSON Schema&#xA;(4.18), and Gmail DataType Transformers (4.19).&lt;/p&gt;&#xA;&lt;p&gt;To show how these pieces fit, I built an email triage agent that classifies Gmail messages using an LLM, moves them to&#xA;labels, and drafts smart replies. The whole thing runs with Camel JBang. No Maven project, no framework setup.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Your REST APIs already speak MCP. They just don&#39;t know it yet.</title>
+				<link>https://camel.apache.org/blog/2026/03/CAPIGateway/</link>
+				<pubDate>Tue, 03 Mar 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/03/CAPIGateway/</guid>
+				<description>&lt;p&gt;Four years ago, I started writing an API Gateway. Not because I wanted to build a product — but because we needed more from the tools we had.&lt;/p&gt;&#xA;&lt;p&gt;I was working inside a government institution running a complex hybrid environment — services spread across on-premises data centers and cloud, strict security and compliance requirements, and a growing number of APIs that all needed to be managed, secured, and observed.&lt;/p&gt;&#xA;&lt;p&gt;We were using a well known API Gateway product, a capable and powerful platform, but for our use case, it was too heavy. The footprint was large, the configuration management at scale was painful, and the licensing costs kept growing. A simple update was always a struggle — it felt like we were fighting the tool instead of using it.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Building a Smart Log Analyzer with Apache Camel</title>
+				<link>https://camel.apache.org/blog/2026/01/log-analyzer/</link>
+				<pubDate>Wed, 28 Jan 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/01/log-analyzer/</guid>
+				<description>&lt;p&gt;In this blogpost, we&amp;rsquo;ll walk through a modern approach to developing Apache Camel applications. We&amp;rsquo;ll build a distributed log analyzer that automatically detects errors and uses an LLM for root cause analysis. Along the way, we&amp;rsquo;ll explore how tools like Camel JBang and Kaoto make development incredibly productive, and why Apache Camel&amp;rsquo;s YAML DSL is a perfect match for LLM-assisted development.&lt;/p&gt;&#xA;&lt;h2 id=&#34;why-apache-camel&#34;&gt;Why Apache Camel?&lt;/h2&gt;&#xA;&lt;p&gt;Before diving into the implementation, let&amp;rsquo;s address why Apache Camel is an excellent choice for this kind of system.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Connecting EDI to the Enterprise with Camel &amp; Smooks</title>
+				<link>https://camel.apache.org/blog/2025/02/connecting-edi-to-the-enterprise-with-camel-and-smooks/</link>
+				<pubDate>Wed, 19 Feb 2025 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2025/02/connecting-edi-to-the-enterprise-with-camel-and-smooks/</guid>
+				<description>&lt;p&gt;&lt;a href=&#34;https://en.wikipedia.org/wiki/Electronic_data_interchange&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Electronic Data Interchange (EDI)&lt;/a&gt; underpins the flow of information in numerous industries. From healthcare, retail, and aviation, to finance, manufacturing, and logistics, EDI is the workhorse carrying billions of transactions across applications in these industries.&lt;/p&gt;&#xA;&lt;p&gt;Historically viewed as a long, complex and costly journey, connecting EDI to the enterprise is traditionally thought to belong in the realm of expensive proprietary software or organisations with sizeable in-house IT teams. The goal of this blog post is to dispel this perception. I will illustrate how sustainable, mature open-source software can stand up the advanced infrastructure required to integrate EDI with an organisation’s downstream systems. Despite the complexities and nuances of EDI, the end result is a low-code flexible solution that can be run with a single keystroke thanks to &lt;a href=&#34;../../manual/camel-jbang.html&#34;&gt;Camel JBang&lt;/a&gt;.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Integrate your AI models effortlessly with Apache Camel</title>
+				<link>https://camel.apache.org/blog/2024/02/camel-whatsapp-langchain4j/</link>
+				<pubDate>Mon, 19 Feb 2024 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2024/02/camel-whatsapp-langchain4j/</guid>
+				<description>&lt;p&gt;This blog shows how Apache Camel can help integrate multiple systems with an AI model, in particular, the camel-whatsapp component is used to build a chat on WhatsApp; so that a user can easily communicate with the LLM (large Language Model) via WhatsApp.&lt;/p&gt;&#xA;&lt;h1 id=&#34;overview&#34;&gt;Overview&lt;/h1&gt;&#xA;&lt;p&gt;The objective is the following, I&amp;rsquo;d like to have specific conversations about some topic, in this case, how to contribute to Apache Camel, with an LLM via WhatsApp. In this context WhatsApp is just an example, Apache Camel offers 300+ components that can be easily integrated!&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Content Based Routing with Camel, Drools, Quarkus, Kogito, AtlasMap and Apache Kafka!</title>
+				<link>https://camel.apache.org/blog/2022/10/ContentBasedRoutingWithCamelDroolsQuarkusKogitoAltasMapApacheKafka/</link>
+				<pubDate>Mon, 10 Oct 2022 11:56:35 +0200</pubDate>
+				<guid>https://camel.apache.org/blog/2022/10/ContentBasedRoutingWithCamelDroolsQuarkusKogitoAltasMapApacheKafka/</guid>
+				<description>&lt;div class=&#34;video&#34;&gt;&#xA;&#x9;&#x9;&#x9;&lt;iframe allow=&#34;accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen&#34; loading=&#34;eager&#34; referrerpolicy=&#34;strict-origin-when-cross-origin&#34; src=&#34;https://www.youtube-nocookie.com/embed/nXyKM-xds2M?autoplay=0&amp;amp;controls=1&amp;amp;end=0&amp;amp;loop=0&amp;amp;mute=0&amp;amp;start=0&#34; title=&#34;YouTube video&#34;&gt;&lt;/iframe&gt;&#xA;&#x9;&#x9;&lt;/div&gt;&#xA;&#xA;&lt;br/&gt;&#xA;In this post I want to share with you how to implement a complete, end-to-end **Content Based Routing** solution using [Apache Camel](/#apache-camel-projects), [AtlasMap](https://www.atlasmap.io/) and [Quarkus](https://quarkus.io/) as a developer platform, including: [Drools DMN Engine](https://www.drools.org/learn/dmn.html), [Kogito](https://kogito.kie.org/). Apache Kafka is used in this solution as a message broker.&#xA;&lt;h2 id=&#34;content-based-routing-overview&#34;&gt;Content based routing overview&lt;/h2&gt;&#xA;&lt;p&gt;Here is the Enterprise Integration Pattern (EIP) diagram of the flow, annotated with some details of the components used:&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>A high-security API management infrastructure using Apache Camel</title>
+				<link>https://camel.apache.org/blog/2021/12/api-management-infra/</link>
+				<pubDate>Tue, 14 Dec 2021 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2021/12/api-management-infra/</guid>
+				<description>&lt;p&gt;I&amp;rsquo;m an engineer working at the OSS solution center of Hitachi, Ltd. Hitachi, Ltd. is a company that provides IT services &amp;amp; platforms in Japan and other countries. In our organization, OSS solution center, we are working on providing the IT services with the OSS. In my case, I&amp;rsquo;m working on Keycloak, 3scale and Camel, providing the technical support and considering the use cases of them. And I&amp;rsquo;m also an open source contributor for Keycloak.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Deploying a Camel Route in AWS Lambda using Quarkus</title>
+				<link>https://camel.apache.org/blog/2021/08/DeployingCamelRouteInAWSLambda/</link>
+				<pubDate>Thu, 26 Aug 2021 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2021/08/DeployingCamelRouteInAWSLambda/</guid>
+				<description>&lt;p&gt;Do you fancy running camel route as functions in AWS Lambda. Well I did a small Proof Of Concept to test this and the results were interesting.&#xA;Thanks to the Quarkus and Camel-Quarkus communities for their efforts to make this technically possible.&lt;/p&gt;&#xA;&lt;p&gt;You can find the working sample in the Camel Quarkus Examples &lt;a href=&#34;https://github.com/apache/camel-quarkus-examples/tree/camel-quarkus-main/aws-lambda&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;github repo&lt;/a&gt;&lt;/p&gt;&#xA;&lt;p&gt;#Deploying a Camel Route in AWS Lambda : A Camel Quarkus example&lt;/p&gt;&#xA;&lt;p&gt;This project uses the following framework&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Routing multicast output after encountering partial failures</title>
+				<link>https://camel.apache.org/blog/2021/05/multicast-failure-routing/</link>
+				<pubDate>Mon, 10 May 2021 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2021/05/multicast-failure-routing/</guid>
+				<description>&lt;h2 id=&#34;problem-description&#34;&gt;Problem description&lt;/h2&gt;&#xA;&lt;p&gt;Multicast is a powerful EIP which supports parallel execution paths in asynchronous manner. There are various ways a Camel user can configure a multicast EIP. Check out the extensive documentation &lt;a href=&#34;../../components/next/eips/multicast-eip.html&#34;&gt;here&lt;/a&gt;&lt;/p&gt;&#xA;&lt;ol&gt;&#xA;&lt;li&gt;One can configure to execute all the child paths independently and continue routing the last reply as the outgoing message (default behavior unless you provide an aggregation strategy)&lt;/li&gt;&#xA;&lt;li&gt;Additionally, you can plug in an implementation of a &lt;a href=&#34;https://github.com/apache/camel/blob/main/core/camel-api/src/main/java/org/apache/camel/AggregationStrategy.java&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Camel aggregation strategy&lt;/a&gt; with user-defined logic to aggregate the output from each of those child paths before continuing further downstream routing.&lt;/li&gt;&#xA;&lt;/ol&gt;&#xA;&lt;p&gt;For the use case discussed below, the requirement is to aggregate the computed results from all child paths before it gets routed to the downstream processors in the flow. The idea is to keep routing the aggregated results if at least one child route completes successfully without an exception. We also want to stop routing further if all the child exchanges experienced failures.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>CDC with Camel and Debezium</title>
+				<link>https://camel.apache.org/blog/2020/05/CdcWithCamelAndDebezium/</link>
+				<pubDate>Mon, 04 May 2020 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2020/05/CdcWithCamelAndDebezium/</guid>
+				<description>&lt;p&gt;Change Data Capture (CDC) is a well-established software design pattern for a system that monitors and captures&#xA;data changes, so that other software can respond to those events.&lt;/p&gt;&#xA;&lt;p&gt;Using a CDC engine like &lt;a href=&#34;https://debezium.io&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Debezium&lt;/a&gt; along with &lt;a href=&#34;../../&#34;&gt;Camel&lt;/a&gt; integration&#xA;framework, we can easily build data pipelines to bridge traditional data stores and new cloud-native event-driven&#xA;architectures.&lt;/p&gt;&#xA;&lt;p&gt;The advantages of CDC comparing to a simple poll-based or query-based process are:&lt;/p&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;&lt;em&gt;All changes captured&lt;/em&gt;: intermediary changes (updates, deletes) between two runs of the poll loop may be missed.&lt;/li&gt;&#xA;&lt;li&gt;&lt;em&gt;Low overhead&lt;/em&gt;: near real-time reaction to data changes avoids increased CPU load due to frequent polling.&lt;/li&gt;&#xA;&lt;li&gt;&lt;em&gt;No data model impact&lt;/em&gt;: timestamp columns to determine the last update of data are not needed.&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;p&gt;There are two main aproaches for building a CDC pipeline:&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Custom Web API Component</title>
+				<link>https://camel.apache.org/blog/2020/01/CustomWebApiComponent/</link>
+				<pubDate>Tue, 07 Jan 2020 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2020/01/CustomWebApiComponent/</guid>
+				<description>&lt;p&gt;Have you built a new great Web API for your product? Wouldn&amp;rsquo;t be wonderful to have it available as a part of the great &lt;a href=&#34;../../components/next/&#34;&gt;Apache Camel component family&lt;/a&gt;? We would love it.&lt;/p&gt;&#xA;&lt;p&gt;The community just released &lt;a href=&#34;../../blog/2019/12/Camel3-Whatsnew/&#34;&gt;Camel 3&lt;/a&gt; which is more modular, lightweight and already includes lots of components (300+) to quickly integrate various systems consuming or producing data. All of these components can be used with the same integration domain specific language (DSL) based on the famous &lt;a href=&#34;https://www.enterpriseintegrationpatterns.com&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Enterprise Integration Patterns&lt;/a&gt; (EIPs).&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>CAPI Gateway: Using Apache Camel at the European Commission</title>
+				<link>https://camel.apache.org/blog/2020/01/capi-gateway/</link>
+				<pubDate>Thu, 02 Jan 2020 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2020/01/capi-gateway/</guid>
+				<description>&lt;p&gt;I&amp;rsquo;ve been working at the European Commission for the last 4 years as a Software Architect, working for a unit responsible for developing reusable components, and advocating open source software. In this context, we organized already a couple of Hackathons and Bug bounties open to all the open source communities.&lt;/p&gt;&#xA;&lt;p&gt;In the team, we worked already a couple of times with Apache Camel, and I like the elegance and performance compared with other integration frameworks.&lt;/p&gt;</description>
+			</item>
+	</channel>
 </rss>

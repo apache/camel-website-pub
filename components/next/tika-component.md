@@ -88,7 +88,7 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **operation** (producer) | 
-**Required** Operation type.
+**Required** The operation: detect to detect the media type (MIME type) of the document with the Tika detectors, or parse to parse the document with the Tika AutoDetectParser into its content and metadata.
 
 Enum values:
 
@@ -108,9 +108,9 @@ Enum values:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **tikaParseOutputEncoding** (producer) | The character encoding of the parsed output. Defaults to the default charset of the JVM. The parse operation sets this encoding as the charset of the exchange, so converting the output to text decodes it with this encoding. |  | String |
+| **tikaParseOutputEncoding** (producer) | The name of the character encoding (charset) that the parse operation writes its output in, such as UTF-8. Defaults to the default charset of the JVM (UTF-8 since Java 18). The xml output also declares this encoding in its XML declaration. The parse operation sets it as the charset of the exchange, so converting the output to text decodes it with this encoding. It is not the charset of the document that is parsed: Tika detects that. An encoding the JVM does not support fails the parse. |  | String |
 | **tikaParseOutputFormat** (producer) | 
-Tika Output Format. Supported output formats. xml: Returns Parsed Content as XML. html: Returns Parsed Content as HTML. text: Returns Parsed Content as Text.
+The format of the content that the parse operation outputs. xml writes the XHTML document of the Tika parser as XML: the metadata as meta elements in the head and the content in the body. html writes the same document as HTML. text writes only the plain text of the body, with Tika’s BodyContentHandler. The detect operation ignores this option.
 
 Enum values:
 
@@ -127,8 +127,8 @@ Enum values:
 
  | xml | TikaParseOutputFormat |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **tikaConfigFile** (advanced) | Path to a Tika JSON configuration file. |  | String |
-| **tikaLoader** (advanced) | Tika loader used to configure parsers and detectors. |  | TikaLoader |
+| **tikaConfigFile** (advanced) | The file system path of a Tika JSON configuration file (such as tika-config.json), which configures the parsers, the detectors, the AutoDetectParser and the parse context. When not set, Tika uses all the parsers and detectors found on the classpath. Ignored when tikaLoader is set. |  | String |
+| **tikaLoader** (advanced) | A custom Tika loader (org.apache.tika.config.loader.TikaLoader) that provides the detectors, the AutoDetectParser and the parse context. When set, tikaConfigFile is ignored. |  | TikaLoader |
 
 ## Message Body
 

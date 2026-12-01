@@ -92,25 +92,25 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **operation** (producer) | **Required** Operation to be performed. |  | String |
+| **operation** (producer) | **Required** The operation that the producer performs: listBuckets, createBucket, deleteBucket, checkBucketExists, getBucketMetadata, listObjects, getObject or putObject. The CamelHwCloudObsOperation exchange property replaces this option. The consumer does not use it. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **bucketName** (common) | Name of bucket to perform operation on. |  | String |
-| **endpoint** (common) | OBS url. Carries higher precedence than region parameter based client initialization. |  | String |
-| **objectName** (common) | Name of object to perform operation with. |  | String |
-| **region** (common) | **Required** OBS service region. This is lower precedence than endpoint based configuration. |  | String |
-| **deleteAfterRead** (consumer) | Determines if objects should be deleted after it has been retrieved. | false | boolean |
-| **delimiter** (consumer) | The character used for grouping object names. |  | String |
-| **destinationBucket** (consumer) | Name of destination bucket where objects will be moved when moveAfterRead is set to true. |  | String |
-| **fileName** (consumer) | Get the object from the bucket with the given file name. |  | String |
-| **includeFolders** (consumer) | If true, objects in folders will be consumed. Otherwise, they will be ignored and no Exchanges will be created for them. | true | boolean |
-| **maxMessagesPerPoll** (consumer) | The maximum number of messages to poll at each polling. | 10 | int |
-| **moveAfterRead** (consumer) | Determines whether objects should be moved to a different bucket after they have been retrieved. The destinationBucket option must also be set for this option to work. | false | boolean |
-| **prefix** (consumer) | The object name prefix used for filtering objects to be listed. |  | String |
+| **bucketName** (common) | The name of the bucket. The consumer requires it and consumes the objects of this bucket. The producer performs the bucket and object operations on it, and the CamelHwCloudObsBucketName exchange property replaces it. |  | String |
+| **endpoint** (common) | The endpoint of OBS, as a host name such as obs.cn-north-4.myhuaweicloud.com, optionally with http:// or https:// and a port. Without a scheme, HTTPS is used. When set, the region option is not used. |  | String |
+| **objectName** (common) | The name (key) of the object for the getObject and putObject operations. For putObject with a file in the body, the name of the file is used when this option is not set. The CamelHwCloudObsObjectName exchange property replaces this option. The consumer does not use it: see fileName. |  | String |
+| **region** (common) | **Required** The region ID of OBS, for example cn-north-1. When the endpoint option is not set, the client connects to the endpoint of the region, such as obs.cn-north-1.myhuaweicloud.com. Only these regions are accepted: af-south-1, ap-southeast-1, ap-southeast-2, ap-southeast-3, cn-east-2, cn-east-3, cn-north-1, cn-south-1, la-south-2, na-mexico-1, sa-argentina-1, sa-brazil-1, sa-chile-1 and sa-peru-1. For another region, set the endpoint option. |  | String |
+| **deleteAfterRead** (consumer) | Whether to delete each consumed object from the bucket once its exchange is complete. When the exchange fails, the object is not deleted. When false, the objects stay in the bucket and later polls consume them again. | false | boolean |
+| **delimiter** (consumer) | The delimiter, such as /, that groups the keys when the consumer lists the bucket: the objects whose key contains the delimiter after the prefix are grouped into common prefixes and are not consumed, so that only the objects directly under the prefix are consumed. It is not used when fileName is set. |  | String |
+| **destinationBucket** (consumer) | The bucket that moveAfterRead copies the consumed objects to, which is required with moveAfterRead. When the consumer starts, it creates this bucket in the location of the source bucket if it does not exist, and fails if it exists in another location. |  | String |
+| **fileName** (consumer) | The key of the one object to consume. The consumer then gets this object at each poll instead of listing the bucket, and does not use the prefix, delimiter and maxMessagesPerPoll options. Without deleteAfterRead, the same object is consumed again at each poll. |  | String |
+| **includeFolders** (consumer) | Whether to consume the folders too, which are the objects whose key ends with /. When false, the folders are skipped. The objects in a folder are consumed either way. | true | boolean |
+| **maxMessagesPerPoll** (consumer) | The maximum number of objects that each poll lists, which the consumer passes to OBS as the max-keys of the listing. OBS lists at most 1000 objects per request, and 1000 when this option is 0 or less. The folders that includeFolders=false skips, and the objects that a previous poll is still processing, count too. It is not used when fileName is set. | 10 | int |
+| **moveAfterRead** (consumer) | Whether to copy each consumed object, under the same key, to the bucket of the destinationBucket option once its exchange is complete. The object is only copied: set deleteAfterRead too, to remove it from the source bucket. When the exchange fails, the object is not copied. | false | boolean |
+| **prefix** (consumer) | Consume only the objects whose key starts with this prefix. It is not used when fileName is set. |  | String |
 | **sendEmptyMessageWhenIdle** (consumer) | If the polling consumer did not poll any files, you can enable this option to send an empty message (no body) instead. | false | boolean |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
@@ -130,12 +130,12 @@ Enum values:
 
  |  | ExchangePattern |
 | **pollStrategy** (consumer (advanced)) | A pluggable org.apache.camel.PollingConsumerPollingStrategy allowing you to provide your custom implementation to control error handling usually occurred during the poll operation before an Exchange have been created and being routed in Camel. |  | PollingConsumerPollStrategy |
-| **bucketLocation** (producer) | Location of bucket when creating a new bucket. |  | String |
+| **bucketLocation** (producer) | The location (region ID) of the bucket that the createBucket operation creates, and that putObject creates when the bucket does not exist. It defaults to cn-north-1 and must be one of the regions that the region option accepts. The CamelHwCloudObsBucketLocation exchange property replaces this option. createBucket does not use it when the body holds the request. |  | String |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **proxyHost** (proxy) | Proxy server ip/hostname. |  | String |
-| **proxyPassword** (proxy) | Proxy authentication password. |  | String |
-| **proxyPort** (proxy) | Proxy server port. |  | int |
-| **proxyUser** (proxy) | Proxy authentication user. |  | String |
+| **proxyHost** (proxy) | The host name or IP address of the HTTP proxy server. The client uses a proxy only when this option and the proxyPort option are both set. |  | String |
+| **proxyPassword** (proxy) | The password to authenticate with the proxy server. It is used only when the proxyUser option is set. |  | String |
+| **proxyPort** (proxy) | The port of the proxy server. The client uses a proxy only when this option and the proxyHost option are both set. |  | int |
+| **proxyUser** (proxy) | The user name to authenticate with the proxy server, with basic authentication. It is used only when a proxy is used. |  | String |
 | **backoffErrorThreshold** (scheduler) | The number of subsequent error polls (failed due some error) that should happen before the backoffMultipler should kick-in. |  | int |
 | **backoffIdleThreshold** (scheduler) | The number of subsequent idle polls that should happen before the backoffMultipler should kick-in. |  | int |
 | **backoffMultiplier** (scheduler) | To let the scheduled polling consumer backoff if there has been a number of subsequent idles/errors in a row. The multiplier is then the number of polls that will be skipped before the next actual attempt is happening again. When this option is in use then backoffIdleThreshold and/or backoffErrorThreshold must also be configured. |  | int |
@@ -199,10 +199,10 @@ Enum values:
 
  | MILLISECONDS | TimeUnit |
 | **useFixedDelay** (scheduler) | Controls if fixed delay or fixed rate is used. See ScheduledExecutorService in JDK for details. | true | boolean |
-| **accessKey** (security) | **Required** Access key for the cloud user. |  | String |
-| **ignoreSslVerification** (security) | Ignore SSL verification. | false | boolean |
-| **secretKey** (security) | **Required** Secret key for the cloud user. |  | String |
-| **serviceKeys** (security) | Configuration object for cloud service authentication. |  | ServiceKeys |
+| **accessKey** (security) | **Required** The access key ID (AK) of the Huawei Cloud credentials. It is not used when the serviceKeys option is set. |  | String |
+| **ignoreSslVerification** (security) | Whether to skip the verification of the TLS certificate of OBS, so that the client trusts any certificate. When false, the certificate is checked against the default trust store of the JVM. Skipping it makes the connection insecure: use it only for testing. | false | boolean |
+| **secretKey** (security) | **Required** The secret access key (SK) of the Huawei Cloud credentials. It is not used when the serviceKeys option is set. |  | String |
+| **serviceKeys** (security) | The AK/SK pair as an org.apache.camel.component.huaweicloud.common.models.ServiceKeys. When set, its accessKey and secretKey are used instead of the accessKey and secretKey options. |  | ServiceKeys |
 
 ## Message Headers
 
@@ -211,15 +211,15 @@ The Huawei Object Storage Service (OBS) component supports the following message
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelHwCloudObsBucketName** (consumer) Constant: [`BUCKET_NAME`](https://javadoc.io/doc/org.apache.camel/camel-huaweicloud-obs/latest/org/apache/camel/component/huaweicloud/obs/constants/OBSHeaders.html#BUCKET_NAME) | Name of the bucket where object is contained. |  | String |
+| **CamelHwCloudObsBucketName** (consumer) Constant: [`BUCKET_NAME`](https://javadoc.io/doc/org.apache.camel/camel-huaweicloud-obs/latest/org/apache/camel/component/huaweicloud/obs/constants/OBSHeaders.html#BUCKET_NAME) | The name of the bucket that holds the object. |  | String |
 | **CamelHwCloudObsObjectKey** (consumer) Constant: [`OBJECT_KEY`](https://javadoc.io/doc/org.apache.camel/camel-huaweicloud-obs/latest/org/apache/camel/component/huaweicloud/obs/constants/OBSHeaders.html#OBJECT_KEY) | The key that the object is stored under. |  | String |
 | **CamelHwCloudObsLastModified** (consumer) Constant: [`LAST_MODIFIED`](https://javadoc.io/doc/org.apache.camel/camel-huaweicloud-obs/latest/org/apache/camel/component/huaweicloud/obs/constants/OBSHeaders.html#LAST_MODIFIED) | The date and time that the object was last modified. |  | Date |
-| **CamelHwCloudObsETag** (consumer) Constant: [`ETAG`](https://javadoc.io/doc/org.apache.camel/camel-huaweicloud-obs/latest/org/apache/camel/component/huaweicloud/obs/constants/OBSHeaders.html#ETAG) | The 128-bit MD5 digest of the Base64 code of the object. This data is the unique identifier of the object content. |  | String |
-| **CamelHwCloudObsContentMD5** (consumer) Constant: [`CONTENT_MD5`](https://javadoc.io/doc/org.apache.camel/camel-huaweicloud-obs/latest/org/apache/camel/component/huaweicloud/obs/constants/OBSHeaders.html#CONTENT_MD5) | The 128-bit Base64-encoded digest used to decrypt the object. |  | String |
-| **CamelHwCloudObsObjectType** (consumer) Constant: [`OBJECT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-huaweicloud-obs/latest/org/apache/camel/component/huaweicloud/obs/constants/OBSHeaders.html#OBJECT_TYPE) | Shows whether the object is a file or a folder. |  | String |
+| **CamelHwCloudObsETag** (consumer) Constant: [`ETAG`](https://javadoc.io/doc/org.apache.camel/camel-huaweicloud-obs/latest/org/apache/camel/component/huaweicloud/obs/constants/OBSHeaders.html#ETAG) | The ETag of the object, which identifies its content. For an object that was not uploaded in parts, it is the MD5 digest of the content in hex, in double quotes as OBS returns it. |  | String |
+| **CamelHwCloudObsContentMD5** (consumer) Constant: [`CONTENT_MD5`](https://javadoc.io/doc/org.apache.camel/camel-huaweicloud-obs/latest/org/apache/camel/component/huaweicloud/obs/constants/OBSHeaders.html#CONTENT_MD5) | The MD5 digest of the content of the object in Base64, which the client derives from the ETag. Not set for an object that was uploaded in parts. |  | String |
+| **CamelHwCloudObsObjectType** (consumer) Constant: [`OBJECT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-huaweicloud-obs/latest/org/apache/camel/component/huaweicloud/obs/constants/OBSHeaders.html#OBJECT_TYPE) | Whether the object is a file or a folder, which is an object whose key ends with /. |  | String |
 | **Content-Length** (consumer) Constant: [`CONTENT_LENGTH`](https://javadoc.io/doc/org.apache.camel/camel-huaweicloud-obs/latest/org/apache/camel/component/huaweicloud/obs/constants/OBSHeaders.html#CONTENT_LENGTH) | The size of the object body in bytes. |  | Long |
 | **Content-Type** (consumer) Constant: [`CONTENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-huaweicloud-obs/latest/org/apache/camel/component/huaweicloud/obs/constants/OBSHeaders.html#CONTENT_TYPE) | The type of content stored in the object. |  | String |
-| **CamelFileName** (consumer) Constant: [`FILE_NAME`](https://javadoc.io/doc/org.apache.camel/camel-huaweicloud-obs/latest/org/apache/camel/component/huaweicloud/obs/constants/OBSHeaders.html#FILE_NAME) | Name of the object with which the operation is to be performed. |  | String |
+| **CamelFileName** (consumer) Constant: [`FILE_NAME`](https://javadoc.io/doc/org.apache.camel/camel-huaweicloud-obs/latest/org/apache/camel/component/huaweicloud/obs/constants/OBSHeaders.html#FILE_NAME) | The key of the object, the same as CamelHwCloudObsObjectKey. |  | String |
 
 ## Message Body
 
@@ -413,12 +413,12 @@ from("direct:triggerRoute")
 
 ### Using ServiceKey Configuration Bean
 
-Access key and secret keys are required to authenticate against the OBS cloud. You can avoid having them being exposed and scattered over in your endpoint uri by wrapping them inside a bean of class `org.apache.camel.component.huaweicloud.obs.models.ServiceKeys`. Add it to the registry and let Camel look it up by referring the object via endpoint query parameter `serviceKeys`.
+Access key and secret keys are required to authenticate against the OBS cloud. You can avoid having them being exposed and scattered over in your endpoint uri by wrapping them inside a bean of class `org.apache.camel.component.huaweicloud.common.models.ServiceKeys`. Add it to the registry and let Camel look it up by referring the object via endpoint query parameter `serviceKeys`.
 
 Check the following code snippets:
 
 ```xml
-<bean id="myServiceKeyConfig" class="org.apache.camel.component.huaweicloud.obs.models.ServiceKeys">
+<bean id="myServiceKeyConfig" class="org.apache.camel.component.huaweicloud.common.models.ServiceKeys">
    <property name="accessKey" value="your_access_key" />
    <property name="secretKey" value="your_secret_key" />
 </bean>

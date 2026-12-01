@@ -70,10 +70,10 @@ The AWS Elastic Kubernetes Service (EKS) component supports the following option
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **configuration** (producer) | Component configuration. |  | EKS2Configuration |
+| **configuration** (producer) | The shared configuration of the component. Each endpoint starts from a copy of it and then applies its own options. |  | EKS2Configuration |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **operation** (producer) | 
-**Required** The operation to perform.
+**Required** The operation that the producer performs. The CamelAwsEKSOperation header replaces this option.
 
 Enum values:
 
@@ -91,11 +91,11 @@ Enum values:
 
 
  |  | EKS2Operations |
-| **overrideEndpoint** (producer) | Set the need for overriding the endpoint. This option needs to be used in combination with the uriEndpointOverride option. | false | boolean |
-| **pojoRequest** (producer) | If we want to use a POJO request as body or not. | false | boolean |
+| **overrideEndpoint** (producer) | Whether the EKS client sends its requests to the URI of the uriEndpointOverride option instead of the AWS endpoint of the region. It has no effect when uriEndpointOverride is not set. | false | boolean |
+| **pojoRequest** (producer) | Whether the producer takes the request from the message body, as the AWS SDK request class of the operation, for example a CreateClusterRequest for createCluster. A body of another type fails. If false, the producer builds the request from the headers. | false | boolean |
 | **region** (producer) | 
 
-The region in which EKS client needs to work. When using this parameter, the configuration will expect the lowercase name of the region (for example, ap-east-1) You’ll need to use the name Region.EU\_WEST\_1.id().
+The AWS region of the EKS client, as the lowercase region ID, for example eu-west-1 (the value of Region.EU\_WEST\_1.id()). If not set, the AWS SDK takes the region from its default region provider chain, such as the AWS\_REGION environment variable.
 
 Enum values:
 
@@ -189,18 +189,18 @@ Enum values:
 
 
  |  | String |
-| **uriEndpointOverride** (producer) | Set the overriding uri endpoint. This option needs to be used in combination with overrideEndpoint option. |  | String |
-| **useDefaultCredentialsProvider** (producer) | Set whether the EKS client should expect to load credentials through a default credentials provider or to expect static credentials to be passed in. | false | boolean |
-| **useProfileCredentialsProvider** (producer) | Set whether the EKS client should expect to load credentials through a profile credentials provider. | false | boolean |
+| **uriEndpointOverride** (producer) | The URI of the endpoint that the EKS client uses instead of the AWS endpoint of the region, for example [http://localhost:4566](http://localhost:4566) for LocalStack. It is used only when overrideEndpoint is true. |  | String |
+| **useDefaultCredentialsProvider** (producer) | Whether the EKS client loads its credentials with the default credentials provider chain of the AWS SDK: system properties, environment variables, a web identity token, the profile files, and the credentials of the container or the EC2 instance. It takes precedence over the other credentials options. | false | boolean |
+| **useProfileCredentialsProvider** (producer) | Whether the EKS client loads its credentials from a profile of the AWS config and credentials files, the one of profileCredentialsName. It is ignored when useDefaultCredentialsProvider is true. | false | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **eksClient** (advanced) | **Autowired** To use an existing configured AWS EKS client. |  | EksClient |
+| **eksClient** (advanced) | **Autowired** To use a custom software.amazon.awssdk.services.eks.EksClient. When this option is set or autowired, the endpoint does not build a client from the credentials, proxy, region, overrideEndpoint, uriEndpointOverride and trustAllCertificates options, and it does not close the client when it stops. |  | EksClient |
 | **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
 | **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
-| **proxyHost** (proxy) | To define a proxy host when instantiating the EKS client. |  | String |
-| **proxyPort** (proxy) | To define a proxy port when instantiating the EKS client. |  | Integer |
+| **proxyHost** (proxy) | The host name of the proxy through which the EKS client sends its requests. The proxy is used only when proxyPort is set too. |  | String |
+| **proxyPort** (proxy) | The port of the proxy through which the EKS client sends its requests. The proxy is used only when proxyHost is set too. |  | Integer |
 | **proxyProtocol** (proxy) | 
 
-To define a proxy protocol when instantiating the EKS client.
+The protocol of the proxy through which the EKS client sends its requests. It is used only when proxyHost and proxyPort are set.
 
 Enum values:
 
@@ -214,12 +214,12 @@ Enum values:
 
 
  | HTTPS | Protocol |
-| **accessKey** (security) | Amazon AWS Access Key. |  | String |
-| **profileCredentialsName** (security) | If using a profile credentials provider, this parameter will set the profile name. |  | String |
-| **secretKey** (security) | Amazon AWS Secret Key. |  | String |
-| **sessionToken** (security) | Amazon AWS Session Token used when the user needs to assume an IAM role. |  | String |
-| **trustAllCertificates** (security) | If we want to trust all certificates in case of overriding the endpoint. | false | boolean |
-| **useSessionCredentials** (security) | Set whether the EKS client should expect to use Session Credentials. This is useful in a situation in which the user needs to assume an IAM role for doing operations in EKS. | false | boolean |
+| **accessKey** (security) | The access key ID of the AWS credentials, used together with secretKey. It is required unless eksClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also required when useSessionCredentials is true. |  | String |
+| **profileCredentialsName** (security) | The name of the profile that useProfileCredentialsProvider loads. If not set, the AWS SDK uses its default profile: the one of the aws.profile system property or the AWS\_PROFILE environment variable, or else default. |  | String |
+| **secretKey** (security) | The secret access key of the AWS credentials, used together with accessKey. It is required unless eksClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also required when useSessionCredentials is true. |  | String |
+| **sessionToken** (security) | The session token of temporary AWS credentials, for example from assuming an IAM role. It is used only when useSessionCredentials is true, together with accessKey and secretKey. |  | String |
+| **trustAllCertificates** (security) | Whether the EKS client accepts any TLS certificate without validating it, for example the self-signed certificate of a test endpoint set with uriEndpointOverride. It applies to every request of the client, not only to an overridden endpoint. | false | boolean |
+| **useSessionCredentials** (security) | Whether the EKS client uses the temporary credentials made of accessKey, secretKey and sessionToken, for example after assuming an IAM role. All three are required: if one of the three is missing, creating the client fails. It is ignored when useDefaultCredentialsProvider or useProfileCredentialsProvider is true. | false | boolean |
 
 ## Endpoint Options
 
@@ -234,7 +234,7 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **label** (producer) | **Required** Logical name. |  | String |
+| **label** (producer) | **Required** A logical name for the endpoint, which you can choose freely. The component does not use it. |  | String |
 
 ### Query Parameters
 
@@ -242,7 +242,7 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **operation** (producer) | 
-**Required** The operation to perform.
+**Required** The operation that the producer performs. The CamelAwsEKSOperation header replaces this option.
 
 Enum values:
 
@@ -260,11 +260,11 @@ Enum values:
 
 
  |  | EKS2Operations |
-| **overrideEndpoint** (producer) | Set the need for overriding the endpoint. This option needs to be used in combination with the uriEndpointOverride option. | false | boolean |
-| **pojoRequest** (producer) | If we want to use a POJO request as body or not. | false | boolean |
+| **overrideEndpoint** (producer) | Whether the EKS client sends its requests to the URI of the uriEndpointOverride option instead of the AWS endpoint of the region. It has no effect when uriEndpointOverride is not set. | false | boolean |
+| **pojoRequest** (producer) | Whether the producer takes the request from the message body, as the AWS SDK request class of the operation, for example a CreateClusterRequest for createCluster. A body of another type fails. If false, the producer builds the request from the headers. | false | boolean |
 | **region** (producer) | 
 
-The region in which EKS client needs to work. When using this parameter, the configuration will expect the lowercase name of the region (for example, ap-east-1) You’ll need to use the name Region.EU\_WEST\_1.id().
+The AWS region of the EKS client, as the lowercase region ID, for example eu-west-1 (the value of Region.EU\_WEST\_1.id()). If not set, the AWS SDK takes the region from its default region provider chain, such as the AWS\_REGION environment variable.
 
 Enum values:
 
@@ -358,16 +358,16 @@ Enum values:
 
 
  |  | String |
-| **uriEndpointOverride** (producer) | Set the overriding uri endpoint. This option needs to be used in combination with overrideEndpoint option. |  | String |
-| **useDefaultCredentialsProvider** (producer) | Set whether the EKS client should expect to load credentials through a default credentials provider or to expect static credentials to be passed in. | false | boolean |
-| **useProfileCredentialsProvider** (producer) | Set whether the EKS client should expect to load credentials through a profile credentials provider. | false | boolean |
+| **uriEndpointOverride** (producer) | The URI of the endpoint that the EKS client uses instead of the AWS endpoint of the region, for example [http://localhost:4566](http://localhost:4566) for LocalStack. It is used only when overrideEndpoint is true. |  | String |
+| **useDefaultCredentialsProvider** (producer) | Whether the EKS client loads its credentials with the default credentials provider chain of the AWS SDK: system properties, environment variables, a web identity token, the profile files, and the credentials of the container or the EC2 instance. It takes precedence over the other credentials options. | false | boolean |
+| **useProfileCredentialsProvider** (producer) | Whether the EKS client loads its credentials from a profile of the AWS config and credentials files, the one of profileCredentialsName. It is ignored when useDefaultCredentialsProvider is true. | false | boolean |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **eksClient** (advanced) | **Autowired** To use an existing configured AWS EKS client. |  | EksClient |
-| **proxyHost** (proxy) | To define a proxy host when instantiating the EKS client. |  | String |
-| **proxyPort** (proxy) | To define a proxy port when instantiating the EKS client. |  | Integer |
+| **eksClient** (advanced) | **Autowired** To use a custom software.amazon.awssdk.services.eks.EksClient. When this option is set or autowired, the endpoint does not build a client from the credentials, proxy, region, overrideEndpoint, uriEndpointOverride and trustAllCertificates options, and it does not close the client when it stops. |  | EksClient |
+| **proxyHost** (proxy) | The host name of the proxy through which the EKS client sends its requests. The proxy is used only when proxyPort is set too. |  | String |
+| **proxyPort** (proxy) | The port of the proxy through which the EKS client sends its requests. The proxy is used only when proxyHost is set too. |  | Integer |
 | **proxyProtocol** (proxy) | 
 
-To define a proxy protocol when instantiating the EKS client.
+The protocol of the proxy through which the EKS client sends its requests. It is used only when proxyHost and proxyPort are set.
 
 Enum values:
 
@@ -381,12 +381,12 @@ Enum values:
 
 
  | HTTPS | Protocol |
-| **accessKey** (security) | Amazon AWS Access Key. |  | String |
-| **profileCredentialsName** (security) | If using a profile credentials provider, this parameter will set the profile name. |  | String |
-| **secretKey** (security) | Amazon AWS Secret Key. |  | String |
-| **sessionToken** (security) | Amazon AWS Session Token used when the user needs to assume an IAM role. |  | String |
-| **trustAllCertificates** (security) | If we want to trust all certificates in case of overriding the endpoint. | false | boolean |
-| **useSessionCredentials** (security) | Set whether the EKS client should expect to use Session Credentials. This is useful in a situation in which the user needs to assume an IAM role for doing operations in EKS. | false | boolean |
+| **accessKey** (security) | The access key ID of the AWS credentials, used together with secretKey. It is required unless eksClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also required when useSessionCredentials is true. |  | String |
+| **profileCredentialsName** (security) | The name of the profile that useProfileCredentialsProvider loads. If not set, the AWS SDK uses its default profile: the one of the aws.profile system property or the AWS\_PROFILE environment variable, or else default. |  | String |
+| **secretKey** (security) | The secret access key of the AWS credentials, used together with accessKey. It is required unless eksClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also required when useSessionCredentials is true. |  | String |
+| **sessionToken** (security) | The session token of temporary AWS credentials, for example from assuming an IAM role. It is used only when useSessionCredentials is true, together with accessKey and secretKey. |  | String |
+| **trustAllCertificates** (security) | Whether the EKS client accepts any TLS certificate without validating it, for example the self-signed certificate of a test endpoint set with uriEndpointOverride. It applies to every request of the client, not only to an overridden endpoint. | false | boolean |
+| **useSessionCredentials** (security) | Whether the EKS client uses the temporary credentials made of accessKey, secretKey and sessionToken, for example after assuming an IAM role. All three are required: if one of the three is missing, creating the client fails. It is ignored when useDefaultCredentialsProvider or useProfileCredentialsProvider is true. | false | boolean |
 
 ## Message Headers
 
@@ -395,14 +395,14 @@ The AWS Elastic Kubernetes Service (EKS) component supports the following messag
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelAwsEKSOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-aws2-eks/latest/org/apache/camel/component/aws2/eks/EKS2Constants.html#OPERATION) | The operation we want to perform. |  | String |
-| **CamelAwsEKSMaxResults** (producer) Constant: [`MAX_RESULTS`](https://javadoc.io/doc/org.apache.camel/camel-aws2-eks/latest/org/apache/camel/component/aws2/eks/EKS2Constants.html#MAX_RESULTS) | The limit number of results while listing clusters. |  | Integer |
-| **CamelAwsEKSClusterName** (producer) Constant: [`CLUSTER_NAME`](https://javadoc.io/doc/org.apache.camel/camel-aws2-eks/latest/org/apache/camel/component/aws2/eks/EKS2Constants.html#CLUSTER_NAME) | The cluster name. |  | String |
-| **CamelAwsEKSRoleARN** (producer) Constant: [`ROLE_ARN`](https://javadoc.io/doc/org.apache.camel/camel-aws2-eks/latest/org/apache/camel/component/aws2/eks/EKS2Constants.html#ROLE_ARN) | The role ARN to use while creating the cluster. |  | String |
-| **CamelAwsEKSVPCConfig** (producer) Constant: [`VPC_CONFIG`](https://javadoc.io/doc/org.apache.camel/camel-aws2-eks/latest/org/apache/camel/component/aws2/eks/EKS2Constants.html#VPC_CONFIG) | The VPC config for the creations of an EKS cluster. |  | VpcConfigRequest |
-| **CamelAwsEKSNextToken** (listClusters) Constant: [`NEXT_TOKEN`](https://javadoc.io/doc/org.apache.camel/camel-aws2-eks/latest/org/apache/camel/component/aws2/eks/EKS2Constants.html#NEXT_TOKEN) | The token for the next set of results. |  | String |
-| **CamelAwsEKSIsTruncated** (listClusters) Constant: [`IS_TRUNCATED`](https://javadoc.io/doc/org.apache.camel/camel-aws2-eks/latest/org/apache/camel/component/aws2/eks/EKS2Constants.html#IS_TRUNCATED) | Whether the response has more results (is truncated). |  | Boolean |
-| **CamelAwsEKSClusterArn** (createCluster describeCluster deleteCluster) Constant: [`CLUSTER_ARN`](https://javadoc.io/doc/org.apache.camel/camel-aws2-eks/latest/org/apache/camel/component/aws2/eks/EKS2Constants.html#CLUSTER_ARN) | The ARN of the cluster. |  | String |
+| **CamelAwsEKSOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-aws2-eks/latest/org/apache/camel/component/aws2/eks/EKS2Constants.html#OPERATION) | The operation that the producer performs. It replaces the operation option. |  | String |
+| **CamelAwsEKSMaxResults** (producer) Constant: [`MAX_RESULTS`](https://javadoc.io/doc/org.apache.camel/camel-aws2-eks/latest/org/apache/camel/component/aws2/eks/EKS2Constants.html#MAX_RESULTS) | The maximum number of clusters that listClusters returns in one page, from 1 to 100. If not set, Amazon EKS returns up to 100. |  | Integer |
+| **CamelAwsEKSClusterName** (producer) Constant: [`CLUSTER_NAME`](https://javadoc.io/doc/org.apache.camel/camel-aws2-eks/latest/org/apache/camel/component/aws2/eks/EKS2Constants.html#CLUSTER_NAME) | The name of the cluster. describeCluster and deleteCluster require it, and createCluster takes it as the name of the new cluster, which must be unique in the region and the AWS account. |  | String |
+| **CamelAwsEKSRoleARN** (producer) Constant: [`ROLE_ARN`](https://javadoc.io/doc/org.apache.camel/camel-aws2-eks/latest/org/apache/camel/component/aws2/eks/EKS2Constants.html#ROLE_ARN) | The ARN of the IAM role that gives the Kubernetes control plane of the new cluster permission to call AWS API operations on your behalf (the cluster service role). Only createCluster uses it. |  | String |
+| **CamelAwsEKSVPCConfig** (producer) Constant: [`VPC_CONFIG`](https://javadoc.io/doc/org.apache.camel/camel-aws2-eks/latest/org/apache/camel/component/aws2/eks/EKS2Constants.html#VPC_CONFIG) | The VPC configuration of the control plane of the new cluster, such as its subnets (at least two) and security groups. Only createCluster uses it. A value of another type than VpcConfigRequest fails. |  | VpcConfigRequest |
+| **CamelAwsEKSNextToken** (listClusters) Constant: [`NEXT_TOKEN`](https://javadoc.io/doc/org.apache.camel/camel-aws2-eks/latest/org/apache/camel/component/aws2/eks/EKS2Constants.html#NEXT_TOKEN) | The token of the next page of listClusters. The producer reads it to request that page, and sets it from the response, or to null on the last page. |  | String |
+| **CamelAwsEKSIsTruncated** (listClusters) Constant: [`IS_TRUNCATED`](https://javadoc.io/doc/org.apache.camel/camel-aws2-eks/latest/org/apache/camel/component/aws2/eks/EKS2Constants.html#IS_TRUNCATED) | Whether more clusters follow the ones that listClusters returned, that is whether the response has a next token. The producer sets it. |  | Boolean |
+| **CamelAwsEKSClusterArn** (createCluster describeCluster deleteCluster) Constant: [`CLUSTER_ARN`](https://javadoc.io/doc/org.apache.camel/camel-aws2-eks/latest/org/apache/camel/component/aws2/eks/EKS2Constants.html#CLUSTER_ARN) | The ARN of the cluster that the operation created, described or deleted. The producer sets it. |  | String |
 
 ## Message Body
 
@@ -428,7 +428,7 @@ The bodies are the ones with the default options. A side that is not listed is n
 
 Required EKS component options
 
-You have to provide the amazonEKSClient in the Registry or your accessKey and secretKey to access the [Amazon EKS](https://aws.amazon.com/eks/) service.
+You have to provide the eksClient in the Registry or your accessKey and secretKey to access the [Amazon EKS](https://aws.amazon.com/eks/) service.
 
 ## Usage
 

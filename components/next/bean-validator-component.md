@@ -75,14 +75,14 @@ The Bean Validator component supports the following options which are listed bel
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **ignoreXmlConfiguration** (producer) | Whether to ignore data from the META-INF/validation.xml file. | false | boolean |
+| **ignoreXmlConfiguration** (producer) | Whether to ignore the META-INF/validation.xml file when the ValidatorFactory is built, so the provider, MessageInterpolator, TraversableResolver, ConstraintValidatorFactory, constraint mapping files and properties it configures are not used. Not used when a validatorFactory is set. | false | boolean |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **constraintValidatorFactory** (advanced) | To use a custom ConstraintValidatorFactory. |  | ConstraintValidatorFactory |
-| **messageInterpolator** (advanced) | To use a custom MessageInterpolator. |  | MessageInterpolator |
-| **traversableResolver** (advanced) | To use a custom TraversableResolver. |  | TraversableResolver |
-| **validationProviderResolver** (advanced) | To use a custom ValidationProviderResolver. |  | ValidationProviderResolver |
-| **validatorFactory** (advanced) | **Autowired** To use a custom ValidatorFactory. |  | ValidatorFactory |
+| **constraintValidatorFactory** (advanced) | The ConstraintValidatorFactory that creates the ConstraintValidator instances of the constraints, for example to inject dependencies into custom validators. When not set, the one of META-INF/validation.xml or the default of Hibernate Validator is used, which calls the no-argument constructor. Not used when a validatorFactory is set. |  | ConstraintValidatorFactory |
+| **messageInterpolator** (advanced) | The MessageInterpolator that turns the message templates of the violated constraints, such as \\{jakarta.validation.constraints.NotNull.message}, into the messages of the BeanValidationException. When not set, the one of META-INF/validation.xml or the ResourceBundleMessageInterpolator of Hibernate Validator is used. Not used when a validatorFactory is set. |  | MessageInterpolator |
+| **traversableResolver** (advanced) | The TraversableResolver that decides whether the validation may reach a property, and whether it may cascade into it. When not set, the one of META-INF/validation.xml or the default of Hibernate Validator is used: it reaches every property, but skips the properties that Jakarta Persistence has not loaded yet when Jakarta Persistence is on the classpath. Not used when a validatorFactory is set. |  | TraversableResolver |
+| **validationProviderResolver** (advanced) | The ValidationProviderResolver that returns the Jakarta Bean Validation providers. The first provider (or the default-provider of META-INF/validation.xml) builds the ValidatorFactory. When not set, the single ValidationProviderResolverFactory in the registry creates it, if there is one; otherwise the default resolver finds the providers with the Java ServiceLoader. Not used when a validatorFactory is set. |  | ValidationProviderResolver |
+| **validatorFactory** (advanced) | **Autowired** The ValidatorFactory that gives the Validator of all endpoints; a single ValidatorFactory in the registry is used automatically. When set, the ignoreXmlConfiguration, validationProviderResolver, messageInterpolator, traversableResolver and constraintValidatorFactory options of the component and of its endpoints are not used. When not set, each endpoint builds its own ValidatorFactory from these options. |  | ValidatorFactory |
 
 ## Endpoint Options
 
@@ -97,21 +97,21 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **label** (producer) | **Required** Where label is an arbitrary text value describing the endpoint. |  | String |
+| **label** (producer) | **Required** Any name for the endpoint, for example the purpose of the validation. It is not used to validate the message body. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **group** (producer) | To use a custom validation group. | jakarta.validation.groups.Default | String |
-| **ignoreXmlConfiguration** (producer) | Whether to ignore data from the META-INF/validation.xml file. | false | boolean |
+| **group** (producer) | The fully qualified class name of the validation group to validate, which can also be a group sequence. Only the constraints of this group (or of the groups in the sequence) are checked. When not set, the Default group (jakarta.validation.groups.Default) is validated. | jakarta.validation.groups.Default | String |
+| **ignoreXmlConfiguration** (producer) | Whether to ignore the META-INF/validation.xml file when the ValidatorFactory is built, so the provider, MessageInterpolator, TraversableResolver, ConstraintValidatorFactory, constraint mapping files and properties it configures are not used. Not used when a validatorFactory is set. | false | boolean |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **constraintValidatorFactory** (advanced) | To use a custom ConstraintValidatorFactory. |  | ConstraintValidatorFactory |
-| **messageInterpolator** (advanced) | To use a custom MessageInterpolator. |  | MessageInterpolator |
-| **traversableResolver** (advanced) | To use a custom TraversableResolver. |  | TraversableResolver |
-| **validationProviderResolver** (advanced) | To use a custom ValidationProviderResolver. |  | ValidationProviderResolver |
-| **validatorFactory** (advanced) | To use a custom ValidatorFactory. |  | ValidatorFactory |
+| **constraintValidatorFactory** (advanced) | The ConstraintValidatorFactory that creates the ConstraintValidator instances of the constraints, for example to inject dependencies into custom validators. When not set, the one of META-INF/validation.xml or the default of Hibernate Validator is used, which calls the no-argument constructor. Not used when a validatorFactory is set. |  | ConstraintValidatorFactory |
+| **messageInterpolator** (advanced) | The MessageInterpolator that turns the message templates of the violated constraints, such as \\{jakarta.validation.constraints.NotNull.message}, into the messages of the BeanValidationException. When not set, the one of META-INF/validation.xml or the ResourceBundleMessageInterpolator of Hibernate Validator is used. Not used when a validatorFactory is set. |  | MessageInterpolator |
+| **traversableResolver** (advanced) | The TraversableResolver that decides whether the validation may reach a property, and whether it may cascade into it. When not set, the one of META-INF/validation.xml or the default of Hibernate Validator is used: it reaches every property, but skips the properties that Jakarta Persistence has not loaded yet when Jakarta Persistence is on the classpath. Not used when a validatorFactory is set. |  | TraversableResolver |
+| **validationProviderResolver** (advanced) | The ValidationProviderResolver that returns the Jakarta Bean Validation providers. The first provider (or the default-provider of META-INF/validation.xml) builds the ValidatorFactory. When not set, the single ValidationProviderResolverFactory in the registry creates it, if there is one; otherwise the default resolver finds the providers with the Java ServiceLoader. Not used when a validatorFactory is set. |  | ValidationProviderResolver |
+| **validatorFactory** (advanced) | The ValidatorFactory that gives the Validator that validates the message body. When set, ignoreXmlConfiguration, validationProviderResolver, messageInterpolator, traversableResolver and constraintValidatorFactory are not used. When not set, a new ValidatorFactory is built from these options when the producer is created. |  | ValidatorFactory |
 
 ## Message Body
 
@@ -299,17 +299,17 @@ And if you have to provide your own message interpolator, traversable resolver a
 -   XML
     
 
-```xml
-<bean id="myMessageInterpolator" class="my.ConstraintValidatorFactory" />
-<bean id="myTraversableResolver" class="my.TraversableResolver" />
-<bean id="myConstraintValidatorFactory" class="my.ConstraintValidatorFactory" />
-```
-
 ```java
 from("direct:start")
-.to("bean-validator://x?group=AllChecks&messageInterpolator=#myMessageInterpolator
-&traversableResolver=#myTraversableResolver&constraintValidatorFactory=#myConstraintValidatorFactory")
-.to("mock:end")
+    .to("bean-validator://x?group=AllChecks&messageInterpolator=#myMessageInterpolator"
+        + "&traversableResolver=#myTraversableResolver&constraintValidatorFactory=#myConstraintValidatorFactory")
+    .to("mock:end");
+```
+
+```xml
+<bean id="myMessageInterpolator" class="my.MessageInterpolator" />
+<bean id="myTraversableResolver" class="my.TraversableResolver" />
+<bean id="myConstraintValidatorFactory" class="my.ConstraintValidatorFactory" />
 ```
 
 It’s also possible to describe your constraints as XML and not as Java annotations. In this case, you have to provide the files `META-INF/validation.xml` and `constraints-car.xml` which could look like this:

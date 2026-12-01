@@ -38,7 +38,7 @@ The component supports three main operations controlled by the `CamelLangchain4j
 langchain4j-embeddingstore:embeddingStoreId[?options]
 ```
 
-Where **embeddingStoreId** is a unique identifier for the embedding store instance.
+Where **embeddingStoreId** is a name of your choosing for the endpoint. The component does not use it to look up the store: the `EmbeddingStore` comes from the `embeddingStore` or `embeddingStoreFactory` option.
 
 ## Configuring Options
 
@@ -93,7 +93,7 @@ The LangChain4j Embedding Store component supports the following options which a
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **action** (producer) | 
-The operation to perform: ADD, REMOVE, or SEARCH.
+The operation to perform: ADD stores an embedding, REMOVE deletes embeddings by id or by Filter, and SEARCH returns the stored embeddings closest to a query embedding. The CamelLangchain4jEmbeddingStoreAction header overrides it, and one of the two is required.
 
 Enum values:
 
@@ -109,14 +109,14 @@ Enum values:
 
 
  |  | LangChain4jEmbeddingStoreAction |
-| **configuration** (producer) | The configuration;. |  | LangChain4jEmbeddingStoreConfiguration |
-| **embeddingModel** (producer) | **Autowired** Embedding model for auto-computing embeddings from message body text. When set, ADD and SEARCH operations can accept plain text body instead of requiring a pre-computed embedding in the CamelLangChain4jEmbeddingsEmbedding header. The header always takes precedence when present. |  | EmbeddingModel |
-| **embeddingStore** (producer) | **Autowired** Direct embedding store instance for vector operations. |  | EmbeddingStore |
-| **embeddingStoreFactory** (producer) | **Autowired** The embedding store factory to use for creating embedding stores if no embeddingstore is provided. |  | EmbeddingStoreFactory |
+| **configuration** (producer) | The shared configuration of the component. Each endpoint starts from a copy of it and then applies its own options. |  | LangChain4jEmbeddingStoreConfiguration |
+| **embeddingModel** (producer) | **Autowired** The LangChain4j EmbeddingModel that embeds the message body when the CamelLangChain4jEmbeddingsEmbedding header (for a batch ADD the CamelLangChain4jEmbeddingsEmbeddings header) is not set. ADD stores the body as a TextSegment with its embedding (a List of String or TextSegment as a batch), and SEARCH uses the embedding of the body as the query. When the CamelLangChain4jEmbeddingsTextSegment header is set, that TextSegment is embedded instead of the body. |  | EmbeddingModel |
+| **embeddingStore** (producer) | **Autowired** The LangChain4j EmbeddingStore of TextSegment that ADD, REMOVE and SEARCH work on. It is replaced by the store that the embeddingStoreFactory creates, when that option is set. |  | EmbeddingStore |
+| **embeddingStoreFactory** (producer) | **Autowired** A factory that creates the EmbeddingStore when the producer starts. When set, the store it creates is used instead of the embeddingStore option. |  | EmbeddingStoreFactory |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **maxResults** (producer) | Maximum number of results to return for SEARCH operation. | 5 | Integer |
-| **minScore** (producer) | Minimum similarity score threshold for SEARCH operation (0.0 to 1.0). |  | Double |
-| **returnTextContent** (producer) | When true, SEARCH returns a list of strings with the text content instead of a list of EmbeddingMatch objects. | false | boolean |
+| **maxResults** (producer) | The maximum number of matches that SEARCH returns (the maxResults of the LangChain4j EmbeddingSearchRequest); it must be greater than 0. The CamelLangchain4jEmbeddingStoreMaxResults header overrides it. | 5 | Integer |
+| **minScore** (producer) | The minimum relevance score, from 0.0 to 1.0, of the matches that SEARCH returns (the minScore of the LangChain4j EmbeddingSearchRequest). When it is not set, LangChain4j uses 0.0, so no match is left out by its score. The CamelLangchain4jEmbeddingStoreMinScore header overrides it. |  | Double |
+| **returnTextContent** (producer) | Whether SEARCH returns a List of the texts of the matched TextSegments instead of a List of EmbeddingMatch. A match that was stored without a TextSegment is left out of the list. | false | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
 
 ## Endpoint Options
@@ -132,7 +132,7 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **embeddingStoreId** (producer) | **Required** The id of the embedding store. |  | String |
+| **embeddingStoreId** (producer) | **Required** A name of your choosing for the endpoint. The component does not use it to look up the store: the EmbeddingStore comes from the embeddingStore or embeddingStoreFactory option. |  | String |
 
 ### Query Parameters
 
@@ -140,7 +140,7 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **action** (producer) | 
-The operation to perform: ADD, REMOVE, or SEARCH.
+The operation to perform: ADD stores an embedding, REMOVE deletes embeddings by id or by Filter, and SEARCH returns the stored embeddings closest to a query embedding. The CamelLangchain4jEmbeddingStoreAction header overrides it, and one of the two is required.
 
 Enum values:
 
@@ -156,12 +156,12 @@ Enum values:
 
 
  |  | LangChain4jEmbeddingStoreAction |
-| **embeddingModel** (producer) | **Autowired** Embedding model for auto-computing embeddings from message body text. When set, ADD and SEARCH operations can accept plain text body instead of requiring a pre-computed embedding in the CamelLangChain4jEmbeddingsEmbedding header. The header always takes precedence when present. |  | EmbeddingModel |
-| **embeddingStore** (producer) | **Autowired** Direct embedding store instance for vector operations. |  | EmbeddingStore |
-| **embeddingStoreFactory** (producer) | **Autowired** The embedding store factory to use for creating embedding stores if no embeddingstore is provided. |  | EmbeddingStoreFactory |
-| **maxResults** (producer) | Maximum number of results to return for SEARCH operation. | 5 | Integer |
-| **minScore** (producer) | Minimum similarity score threshold for SEARCH operation (0.0 to 1.0). |  | Double |
-| **returnTextContent** (producer) | When true, SEARCH returns a list of strings with the text content instead of a list of EmbeddingMatch objects. | false | boolean |
+| **embeddingModel** (producer) | **Autowired** The LangChain4j EmbeddingModel that embeds the message body when the CamelLangChain4jEmbeddingsEmbedding header (for a batch ADD the CamelLangChain4jEmbeddingsEmbeddings header) is not set. ADD stores the body as a TextSegment with its embedding (a List of String or TextSegment as a batch), and SEARCH uses the embedding of the body as the query. When the CamelLangChain4jEmbeddingsTextSegment header is set, that TextSegment is embedded instead of the body. |  | EmbeddingModel |
+| **embeddingStore** (producer) | **Autowired** The LangChain4j EmbeddingStore of TextSegment that ADD, REMOVE and SEARCH work on. It is replaced by the store that the embeddingStoreFactory creates, when that option is set. |  | EmbeddingStore |
+| **embeddingStoreFactory** (producer) | **Autowired** A factory that creates the EmbeddingStore when the producer starts. When set, the store it creates is used instead of the embeddingStore option. |  | EmbeddingStoreFactory |
+| **maxResults** (producer) | The maximum number of matches that SEARCH returns (the maxResults of the LangChain4j EmbeddingSearchRequest); it must be greater than 0. The CamelLangchain4jEmbeddingStoreMaxResults header overrides it. | 5 | Integer |
+| **minScore** (producer) | The minimum relevance score, from 0.0 to 1.0, of the matches that SEARCH returns (the minScore of the LangChain4j EmbeddingSearchRequest). When it is not set, LangChain4j uses 0.0, so no match is left out by its score. The CamelLangchain4jEmbeddingStoreMinScore header overrides it. |  | Double |
+| **returnTextContent** (producer) | Whether SEARCH returns a List of the texts of the matched TextSegments instead of a List of EmbeddingMatch. A match that was stored without a TextSegment is left out of the list. | false | boolean |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 
 ## Message Headers
@@ -172,7 +172,7 @@ The LangChain4j Embedding Store component supports the following message header(
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **CamelLangchain4jEmbeddingStoreAction** (producer) Constant: [`ACTION`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-embeddingstore/latest/org/apache/camel/component/langchain4j/embeddingstore/LangChain4jEmbeddingStoreHeaders.html#ACTION) | 
-The action to be performed.
+The operation to perform: ADD, REMOVE or SEARCH. It overrides the action option.
 
 Enum values:
 
@@ -188,11 +188,11 @@ Enum values:
 
 
  |  | String |
-| **CamelLangchain4jEmbeddingStoreMaxResults** (producer) Constant: [`MAX_RESULTS`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-embeddingstore/latest/org/apache/camel/component/langchain4j/embeddingstore/LangChain4jEmbeddingStoreHeaders.html#MAX_RESULTS) | Maximum number of search results to return. | 5 | Integer |
-| **CamelLangchain4jEmbeddingStoreMinScore** (producer) Constant: [`MIN_SCORE`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-embeddingstore/latest/org/apache/camel/component/langchain4j/embeddingstore/LangChain4jEmbeddingStoreHeaders.html#MIN_SCORE) | Minimum similarity score for search results. |  | Double |
-| **CamelLangchain4jEmbeddingStoreFilter** (producer) Constant: [`FILTER`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-embeddingstore/latest/org/apache/camel/component/langchain4j/embeddingstore/LangChain4jEmbeddingStoreHeaders.html#FILTER) | Filter for metadata-based constraints (used in SEARCH and REMOVE operations). |  | Filter |
-| **CamelLangchain4jEmbeddingStoreEmbeddingId** (producer) Constant: [`EMBEDDING_ID`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-embeddingstore/latest/org/apache/camel/component/langchain4j/embeddingstore/LangChain4jEmbeddingStoreHeaders.html#EMBEDDING_ID) | Caller-supplied embedding ID for single ADD operations. |  | String |
-| **CamelLangchain4jEmbeddingStoreEmbeddingIds** (producer) Constant: [`EMBEDDING_IDS`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-embeddingstore/latest/org/apache/camel/component/langchain4j/embeddingstore/LangChain4jEmbeddingStoreHeaders.html#EMBEDDING_IDS) | Caller-supplied embedding IDs for batch ADD operations. |  | List |
+| **CamelLangchain4jEmbeddingStoreMaxResults** (producer) Constant: [`MAX_RESULTS`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-embeddingstore/latest/org/apache/camel/component/langchain4j/embeddingstore/LangChain4jEmbeddingStoreHeaders.html#MAX_RESULTS) | The maximum number of matches that SEARCH returns; it must be greater than 0. It overrides the maxResults option. | 5 | Integer |
+| **CamelLangchain4jEmbeddingStoreMinScore** (producer) Constant: [`MIN_SCORE`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-embeddingstore/latest/org/apache/camel/component/langchain4j/embeddingstore/LangChain4jEmbeddingStoreHeaders.html#MIN_SCORE) | The minimum relevance score, from 0.0 to 1.0, of the matches that SEARCH returns. It overrides the minScore option. |  | Double |
+| **CamelLangchain4jEmbeddingStoreFilter** (producer) Constant: [`FILTER`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-embeddingstore/latest/org/apache/camel/component/langchain4j/embeddingstore/LangChain4jEmbeddingStoreHeaders.html#FILTER) | A LangChain4j Filter on the metadata of the embeddings, such as one built with MetadataFilterBuilder. SEARCH returns only the matches that the Filter accepts, and REMOVE deletes all the embeddings that it accepts and ignores the body. The value must be a Filter object: a String or another type is not converted and is ignored. |  | Filter |
+| **CamelLangchain4jEmbeddingStoreEmbeddingId** (producer) Constant: [`EMBEDDING_ID`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-embeddingstore/latest/org/apache/camel/component/langchain4j/embeddingstore/LangChain4jEmbeddingStoreHeaders.html#EMBEDDING_ID) | The id under which ADD stores a single embedding, instead of an id that the EmbeddingStore generates. ADD returns it as the body. |  | String |
+| **CamelLangchain4jEmbeddingStoreEmbeddingIds** (producer) Constant: [`EMBEDDING_IDS`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-embeddingstore/latest/org/apache/camel/component/langchain4j/embeddingstore/LangChain4jEmbeddingStoreHeaders.html#EMBEDDING_IDS) | The ids under which a batch ADD stores the embeddings, one per embedding and in the same order, instead of ids that the EmbeddingStore generates. The List must have as many ids as there are embeddings. |  | List |
 
 ## Message Body
 

@@ -100,11 +100,11 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **base** (producer) | The base DN for searches. | ou=system | String |
-| **pageSize** (producer) | When specified the ldap module uses paging to retrieve all results (most LDAP Servers throw an exception when trying to retrieve more than 1000 entries in one query). To be able to use this a LdapContext (subclass of DirContext) has to be passed in as ldapServerBean (otherwise an exception is thrown). |  | Integer |
-| **returnedAttributes** (producer) | Comma-separated list of attributes that should be set in each entry of the result. |  | String |
+| **base** (producer) | The search base: the DN of the entry where the search starts, passed as the name to DirContext.search(). It is relative to the DN of the DirContext, so it is the full DN, such as ou=users,dc=example,dc=com, when the provider URL of the DirContext has no DN. The default ou=system is the system partition of Apache Directory Server. | ou=system | String |
+| **pageSize** (producer) | The number of entries per page, to read the result in pages with the LDAP paged results control (PagedResultsControl, RFC 2696), for when the server limits the number of entries that one search returns (the size limit, such as 1000 entries in Active Directory). The producer reads all the pages and returns all the entries in one list. The control is sent as critical, so a server that does not support paging fails the search. Paging needs a DirContext bean that is an LdapContext, such as an InitialLdapContext; the DirContext that the component creates from a Hashtable or Map bean is not one, and the exchange fails with an IllegalArgumentException. When not set, the producer does one search without paging, which fails with a SizeLimitExceededException when the server size limit is reached. |  | Integer |
+| **returnedAttributes** (producer) | Comma-separated list of the attribute names to return in each entry of the result, such as uid,cn (the returning attributes of the SearchControls). Do not put spaces around the commas, as each name is sent to the server as given, and the server ignores a name it does not know. When not set, the server returns all the user attributes of each entry. |  | String |
 | **scope** (producer) | 
-Specifies how deeply to search the tree of entries, starting at the base DN.
+The search scope, which sets how deep the search goes from the search base: object searches the base entry only, onelevel searches the entries directly below the base entry (not the base entry itself), and subtree searches the base entry and all the entries below it.
 
 Enum values:
 

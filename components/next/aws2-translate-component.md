@@ -4,7 +4,7 @@
 
 **Only producer is supported**
 
-The AWS2 Translate component supports translate a text in multiple languages. [AWS Translate](https://aws.amazon.com/translate/) clusters instances.
+The AWS2 Translate component translates text from a source language into a target language with [Amazon Translate](https://aws.amazon.com/translate/).
 
 Prerequisites
 
@@ -70,11 +70,11 @@ The AWS Translate component supports the following options which are listed belo
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **autodetectSourceLanguage** (producer) | Being able to autodetect the source language. When enabled, the source language is auto, and the sourceLanguage option and the CamelAwsTranslateSourceLanguage header are not used. | false | boolean |
-| **configuration** (producer) | Component configuration. |  | Translate2Configuration |
+| **autodetectSourceLanguage** (producer) | Whether Amazon Translate detects the language of the text. The producer then sends auto as the source language code, and Amazon Translate detects the language with Amazon Comprehend, which must be available in the region; when the detection has a low confidence, the request fails with a DetectedLanguageLowConfidenceException. The sourceLanguage option and the CamelAwsTranslateSourceLanguage header are then not used, and the detected language is not returned. It is not used when pojoRequest is true. | false | boolean |
+| **configuration** (producer) | The configuration that the endpoints of this component start from. Each endpoint gets a copy of it, and the options of the endpoint replace its values. |  | Translate2Configuration |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **operation** (producer) | 
-**Required** The operation to perform.
+**Required** The operation that the producer performs. translateText is the only operation. The CamelAwsTranslateOperation header replaces this option.
 
 Enum values:
 
@@ -86,11 +86,11 @@ Enum values:
 
 
  | translateText | Translate2Operations |
-| **overrideEndpoint** (producer) | Set the need for overriding the endpoint. This option needs to be used in combination with the uriEndpointOverride option. | false | boolean |
-| **pojoRequest** (producer) | If we want to use a POJO request as body or not. | false | boolean |
+| **overrideEndpoint** (producer) | Whether to send the requests to the URI of the uriEndpointOverride option instead of the endpoint of the region. It has no effect when uriEndpointOverride is not set. | false | boolean |
+| **pojoRequest** (producer) | Whether the body is a TranslateTextRequest of the AWS SDK, for example to use the formality, profanity or brevity settings, which have no option. If true, the producer sends that request as it is, without the language options, autodetectSourceLanguage or the headers, and a body of another type fails. If false, the producer builds the request from the text of the body, the options and the headers. | false | boolean |
 | **region** (producer) | 
 
-The region in which the Translate client needs to work. When using this parameter, the configuration will expect the lowercase name of the region (for example, ap-east-1) You’ll need to use the name Region.EU\_WEST\_1.id().
+The AWS region of Amazon Translate, as a region ID such as eu-west-1, which is the value of Region.EU\_WEST\_1.id(). If not set, the default region provider chain of the AWS SDK is used. Amazon Translate is not available in every region.
 
 Enum values:
 
@@ -184,18 +184,18 @@ Enum values:
 
 
  |  | String |
-| **sourceLanguage** (producer) | Source language to use. When not set, the CamelAwsTranslateSourceLanguage header is used. It is not used when autodetectSourceLanguage is enabled. |  | String |
-| **targetLanguage** (producer) | Target language to use. When not set, the CamelAwsTranslateTargetLanguage header is used. |  | String |
-| **uriEndpointOverride** (producer) | Set the overriding uri endpoint. This option needs to be used in combination with overrideEndpoint option. |  | String |
+| **sourceLanguage** (producer) | The language code of the text to translate, such as en, fr-CA or zh-TW, from the supported languages of Amazon Translate, or auto to let Amazon Translate detect the language. If not set, the CamelAwsTranslateSourceLanguage header is used, and the producer fails when neither is set. It is not used when autodetectSourceLanguage or pojoRequest is true. |  | String |
+| **targetLanguage** (producer) | The language code of the language to translate the text into, such as de, fr-CA or zh-TW, from the supported languages of Amazon Translate. If not set, the CamelAwsTranslateTargetLanguage header is used, and the producer fails when neither is set. It is not used when pojoRequest is true. |  | String |
+| **uriEndpointOverride** (producer) | The URI of the endpoint to use instead of the endpoint of the region, for example [http://localhost:4566](http://localhost:4566) for a local emulator. It is used only when overrideEndpoint is true. |  | String |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **translateClient** (advanced) | **Autowired** To use an existing configured AWS Translate client. |  | TranslateClient |
+| **translateClient** (advanced) | **Autowired** To use a custom software.amazon.awssdk.services.translate.TranslateClient, which is autowired when the registry has a single one. When this option is set, the credentials, region, proxy, endpoint override and trustAllCertificates options are not used. The endpoint does not close a client that is set or autowired. |  | TranslateClient |
 | **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
 | **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
-| **proxyHost** (proxy) | To define a proxy host when instantiating the Translate client. |  | String |
-| **proxyPort** (proxy) | To define a proxy port when instantiating the Translate client. |  | Integer |
+| **proxyHost** (proxy) | The host name of the proxy that the HTTP client of Amazon Translate connects through. The proxy is used only when the proxyPort option is set too. |  | String |
+| **proxyPort** (proxy) | The port of the proxy that the HTTP client of Amazon Translate connects through. The proxy is used only when the proxyHost option is set too. |  | Integer |
 | **proxyProtocol** (proxy) | 
 
-To define a proxy protocol when instantiating the Translate client.
+The protocol that the HTTP client of Amazon Translate uses to connect to the proxy. It is used only when the proxyHost and proxyPort options are set.
 
 Enum values:
 
@@ -209,14 +209,14 @@ Enum values:
 
 
  | HTTPS | Protocol |
-| **accessKey** (security) | Amazon AWS Access Key. |  | String |
-| **profileCredentialsName** (security) | If using a profile credentials provider, this parameter will set the profile name. |  | String |
-| **secretKey** (security) | Amazon AWS Secret Key. |  | String |
-| **sessionToken** (security) | Amazon AWS Session Token used when the user needs to assume an IAM role. |  | String |
-| **trustAllCertificates** (security) | If we want to trust all certificates in case of overriding the endpoint. | false | boolean |
-| **useDefaultCredentialsProvider** (security) | Set whether the Translate client should expect to load credentials through a default credentials provider or to expect static credentials to be passed in. | false | boolean |
-| **useProfileCredentialsProvider** (security) | Set whether the Translate client should expect to load credentials through a profile credentials provider. | false | boolean |
-| **useSessionCredentials** (security) | Set whether the Translate client should expect to use Session Credentials. This is useful in a situation in which the user needs to assume an IAM role for doing operations in Translate. | false | boolean |
+| **accessKey** (security) | The access key ID of the AWS credentials, used together with the secretKey option. The endpoint requires it, unless translateClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also required when useSessionCredentials is true. |  | String |
+| **profileCredentialsName** (security) | The name of the profile in the AWS shared credentials and config files, used when useProfileCredentialsProvider is true. If not set, the AWS SDK uses its default profile, which the AWS\_PROFILE environment variable can change. |  | String |
+| **secretKey** (security) | The secret access key of the AWS credentials, used together with the accessKey option. The endpoint requires it, unless translateClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also required when useSessionCredentials is true. |  | String |
+| **sessionToken** (security) | The session token of temporary AWS credentials, for example of an assumed IAM role. It is used only when useSessionCredentials is true, together with the accessKey and secretKey options. All three are then required: if one of the three is missing, creating the client fails. |  | String |
+| **trustAllCertificates** (security) | Whether the HTTP client of Amazon Translate trusts every TLS certificate without checking it. It applies to any endpoint, not only to an overridden one, so use it only for testing, for example against a local emulator. | false | boolean |
+| **useDefaultCredentialsProvider** (security) | Whether to load the credentials with the default credentials provider chain of the AWS SDK, which looks in system properties, environment variables, the shared credentials and config files, and the container or instance role. It takes precedence over the other credentials options. | false | boolean |
+| **useProfileCredentialsProvider** (security) | Whether to load the credentials from a profile of the AWS shared credentials and config files, the one of the profileCredentialsName option. It is not used when useDefaultCredentialsProvider is true, and it takes precedence over the session and static credentials. | false | boolean |
+| **useSessionCredentials** (security) | Whether to use temporary credentials made of the accessKey, secretKey and sessionToken options, for example those of an assumed IAM role. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is true. | false | boolean |
 
 ## Endpoint Options
 
@@ -231,16 +231,16 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **label** (producer) | **Required** Logical name. |  | String |
+| **label** (producer) | **Required** A logical name of the endpoint, which you choose freely. The producer does not use it: the languages and the text are given by the options, the headers and the body. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **autodetectSourceLanguage** (producer) | Being able to autodetect the source language. When enabled, the source language is auto, and the sourceLanguage option and the CamelAwsTranslateSourceLanguage header are not used. | false | boolean |
+| **autodetectSourceLanguage** (producer) | Whether Amazon Translate detects the language of the text. The producer then sends auto as the source language code, and Amazon Translate detects the language with Amazon Comprehend, which must be available in the region; when the detection has a low confidence, the request fails with a DetectedLanguageLowConfidenceException. The sourceLanguage option and the CamelAwsTranslateSourceLanguage header are then not used, and the detected language is not returned. It is not used when pojoRequest is true. | false | boolean |
 | **operation** (producer) | 
-**Required** The operation to perform.
+**Required** The operation that the producer performs. translateText is the only operation. The CamelAwsTranslateOperation header replaces this option.
 
 Enum values:
 
@@ -252,11 +252,11 @@ Enum values:
 
 
  | translateText | Translate2Operations |
-| **overrideEndpoint** (producer) | Set the need for overriding the endpoint. This option needs to be used in combination with the uriEndpointOverride option. | false | boolean |
-| **pojoRequest** (producer) | If we want to use a POJO request as body or not. | false | boolean |
+| **overrideEndpoint** (producer) | Whether to send the requests to the URI of the uriEndpointOverride option instead of the endpoint of the region. It has no effect when uriEndpointOverride is not set. | false | boolean |
+| **pojoRequest** (producer) | Whether the body is a TranslateTextRequest of the AWS SDK, for example to use the formality, profanity or brevity settings, which have no option. If true, the producer sends that request as it is, without the language options, autodetectSourceLanguage or the headers, and a body of another type fails. If false, the producer builds the request from the text of the body, the options and the headers. | false | boolean |
 | **region** (producer) | 
 
-The region in which the Translate client needs to work. When using this parameter, the configuration will expect the lowercase name of the region (for example, ap-east-1) You’ll need to use the name Region.EU\_WEST\_1.id().
+The AWS region of Amazon Translate, as a region ID such as eu-west-1, which is the value of Region.EU\_WEST\_1.id(). If not set, the default region provider chain of the AWS SDK is used. Amazon Translate is not available in every region.
 
 Enum values:
 
@@ -350,16 +350,16 @@ Enum values:
 
 
  |  | String |
-| **sourceLanguage** (producer) | Source language to use. When not set, the CamelAwsTranslateSourceLanguage header is used. It is not used when autodetectSourceLanguage is enabled. |  | String |
-| **targetLanguage** (producer) | Target language to use. When not set, the CamelAwsTranslateTargetLanguage header is used. |  | String |
-| **uriEndpointOverride** (producer) | Set the overriding uri endpoint. This option needs to be used in combination with overrideEndpoint option. |  | String |
+| **sourceLanguage** (producer) | The language code of the text to translate, such as en, fr-CA or zh-TW, from the supported languages of Amazon Translate, or auto to let Amazon Translate detect the language. If not set, the CamelAwsTranslateSourceLanguage header is used, and the producer fails when neither is set. It is not used when autodetectSourceLanguage or pojoRequest is true. |  | String |
+| **targetLanguage** (producer) | The language code of the language to translate the text into, such as de, fr-CA or zh-TW, from the supported languages of Amazon Translate. If not set, the CamelAwsTranslateTargetLanguage header is used, and the producer fails when neither is set. It is not used when pojoRequest is true. |  | String |
+| **uriEndpointOverride** (producer) | The URI of the endpoint to use instead of the endpoint of the region, for example [http://localhost:4566](http://localhost:4566) for a local emulator. It is used only when overrideEndpoint is true. |  | String |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **translateClient** (advanced) | **Autowired** To use an existing configured AWS Translate client. |  | TranslateClient |
-| **proxyHost** (proxy) | To define a proxy host when instantiating the Translate client. |  | String |
-| **proxyPort** (proxy) | To define a proxy port when instantiating the Translate client. |  | Integer |
+| **translateClient** (advanced) | **Autowired** To use a custom software.amazon.awssdk.services.translate.TranslateClient, which is autowired when the registry has a single one. When this option is set, the credentials, region, proxy, endpoint override and trustAllCertificates options are not used. The endpoint does not close a client that is set or autowired. |  | TranslateClient |
+| **proxyHost** (proxy) | The host name of the proxy that the HTTP client of Amazon Translate connects through. The proxy is used only when the proxyPort option is set too. |  | String |
+| **proxyPort** (proxy) | The port of the proxy that the HTTP client of Amazon Translate connects through. The proxy is used only when the proxyHost option is set too. |  | Integer |
 | **proxyProtocol** (proxy) | 
 
-To define a proxy protocol when instantiating the Translate client.
+The protocol that the HTTP client of Amazon Translate uses to connect to the proxy. It is used only when the proxyHost and proxyPort options are set.
 
 Enum values:
 
@@ -373,14 +373,14 @@ Enum values:
 
 
  | HTTPS | Protocol |
-| **accessKey** (security) | Amazon AWS Access Key. |  | String |
-| **profileCredentialsName** (security) | If using a profile credentials provider, this parameter will set the profile name. |  | String |
-| **secretKey** (security) | Amazon AWS Secret Key. |  | String |
-| **sessionToken** (security) | Amazon AWS Session Token used when the user needs to assume an IAM role. |  | String |
-| **trustAllCertificates** (security) | If we want to trust all certificates in case of overriding the endpoint. | false | boolean |
-| **useDefaultCredentialsProvider** (security) | Set whether the Translate client should expect to load credentials through a default credentials provider or to expect static credentials to be passed in. | false | boolean |
-| **useProfileCredentialsProvider** (security) | Set whether the Translate client should expect to load credentials through a profile credentials provider. | false | boolean |
-| **useSessionCredentials** (security) | Set whether the Translate client should expect to use Session Credentials. This is useful in a situation in which the user needs to assume an IAM role for doing operations in Translate. | false | boolean |
+| **accessKey** (security) | The access key ID of the AWS credentials, used together with the secretKey option. The endpoint requires it, unless translateClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also required when useSessionCredentials is true. |  | String |
+| **profileCredentialsName** (security) | The name of the profile in the AWS shared credentials and config files, used when useProfileCredentialsProvider is true. If not set, the AWS SDK uses its default profile, which the AWS\_PROFILE environment variable can change. |  | String |
+| **secretKey** (security) | The secret access key of the AWS credentials, used together with the accessKey option. The endpoint requires it, unless translateClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also required when useSessionCredentials is true. |  | String |
+| **sessionToken** (security) | The session token of temporary AWS credentials, for example of an assumed IAM role. It is used only when useSessionCredentials is true, together with the accessKey and secretKey options. All three are then required: if one of the three is missing, creating the client fails. |  | String |
+| **trustAllCertificates** (security) | Whether the HTTP client of Amazon Translate trusts every TLS certificate without checking it. It applies to any endpoint, not only to an overridden one, so use it only for testing, for example against a local emulator. | false | boolean |
+| **useDefaultCredentialsProvider** (security) | Whether to load the credentials with the default credentials provider chain of the AWS SDK, which looks in system properties, environment variables, the shared credentials and config files, and the container or instance role. It takes precedence over the other credentials options. | false | boolean |
+| **useProfileCredentialsProvider** (security) | Whether to load the credentials from a profile of the AWS shared credentials and config files, the one of the profileCredentialsName option. It is not used when useDefaultCredentialsProvider is true, and it takes precedence over the session and static credentials. | false | boolean |
+| **useSessionCredentials** (security) | Whether to use temporary credentials made of the accessKey, secretKey and sessionToken options, for example those of an assumed IAM role. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is true. | false | boolean |
 
 ## Message Headers
 
@@ -389,10 +389,10 @@ The AWS Translate component supports the following message header(s), which is/a
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelAwsTranslateSourceLanguage** (producer) Constant: [`SOURCE_LANGUAGE`](https://javadoc.io/doc/org.apache.camel/camel-aws2-translate/latest/org/apache/camel/component/aws2/translate/Translate2Constants.html#SOURCE_LANGUAGE) | The text source language. |  | String |
-| **CamelAwsTranslateTargetLanguage** (producer) Constant: [`TARGET_LANGUAGE`](https://javadoc.io/doc/org.apache.camel/camel-aws2-translate/latest/org/apache/camel/component/aws2/translate/Translate2Constants.html#TARGET_LANGUAGE) | The text target language. |  | String |
-| **CamelAwsTranslateTerminologyNames** (producer) Constant: [`TERMINOLOGY_NAMES`](https://javadoc.io/doc/org.apache.camel/camel-aws2-translate/latest/org/apache/camel/component/aws2/translate/Translate2Constants.html#TERMINOLOGY_NAMES) | The terminologies to use. |  | Collection |
-| **CamelAwsTranslateOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-aws2-translate/latest/org/apache/camel/component/aws2/translate/Translate2Constants.html#OPERATION) | The operation we want to perform. |  | String |
+| **CamelAwsTranslateSourceLanguage** (producer) Constant: [`SOURCE_LANGUAGE`](https://javadoc.io/doc/org.apache.camel/camel-aws2-translate/latest/org/apache/camel/component/aws2/translate/Translate2Constants.html#SOURCE_LANGUAGE) | The language code of the text to translate, such as en or zh-TW, or auto to let Amazon Translate detect the language. It is used only when the sourceLanguage option is not set, and not when autodetectSourceLanguage or pojoRequest is true. |  | String |
+| **CamelAwsTranslateTargetLanguage** (producer) Constant: [`TARGET_LANGUAGE`](https://javadoc.io/doc/org.apache.camel/camel-aws2-translate/latest/org/apache/camel/component/aws2/translate/Translate2Constants.html#TARGET_LANGUAGE) | The language code of the language to translate the text into, such as de or zh-TW. It is used only when the targetLanguage option is not set, and not when pojoRequest is true. |  | String |
+| **CamelAwsTranslateTerminologyNames** (producer) Constant: [`TERMINOLOGY_NAMES`](https://javadoc.io/doc/org.apache.camel/camel-aws2-translate/latest/org/apache/camel/component/aws2/translate/Translate2Constants.html#TERMINOLOGY_NAMES) | The names of the custom terminologies that Amazon Translate applies to the translation, as a Collection of String or a String array; a single String is not converted and is ignored. Amazon Translate accepts one custom terminology per request. It is not used when pojoRequest is true. |  | Collection |
+| **CamelAwsTranslateOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-aws2-translate/latest/org/apache/camel/component/aws2/translate/Translate2Constants.html#OPERATION) | The operation that the producer performs, which replaces the operation option. The only value is translateText. |  | String |
 
 ## Message Body
 

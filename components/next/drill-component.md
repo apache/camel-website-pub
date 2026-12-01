@@ -93,17 +93,17 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **host** (producer) | **Required** Host name or IP address. |  | String |
+| **host** (producer) | **Required** The host name or IP address of the ZooKeeper server of the Drill cluster in ZK mode, or of the Drillbit in DRILLBIT mode. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **clusterId** (producer) | Cluster ID [https://drill.apache.org/docs/using-the-jdbc-driver/#determining-the-cluster-id](https://drill.apache.org/docs/using-the-jdbc-driver/#determining-the-cluster-id). |  | String |
-| **directory** (producer) | Drill directory. |  | String |
+| **clusterId** (producer) | The cluster id of the Drillbits in ZooKeeper (drill.exec.cluster-id in Drill, drillbits1 by default), which goes in the JDBC URL after directory. Set it together with directory: when only one of the two is set, the Drill JDBC driver takes it as a ZooKeeper chroot path and uses its own default root and cluster id. Only used in ZK mode. |  | String |
+| **directory** (producer) | The root directory of Drill in ZooKeeper (drill.exec.zk.root in Drill, drill by default), which goes in the JDBC URL as zk=host:port/directory/clusterId. Set it together with clusterId: when only one of the two is set, the Drill JDBC driver takes it as a ZooKeeper chroot path and uses its own default root and cluster id. Only used in ZK mode. |  | String |
 | **mode** (producer) | 
-Connection mode: zk: Zookeeper drillbit: Drillbit direct connection [https://drill.apache.org/docs/using-the-jdbc-driver/](https://drill.apache.org/docs/using-the-jdbc-driver/).
+How the Drill JDBC driver reaches the cluster. ZK looks up the Drillbits registered in ZooKeeper at host and port (JDBC URL jdbc:drill:zk=host:port/directory/clusterId). DRILLBIT connects directly to the Drillbit at host and port (jdbc:drill:drillbit=host:port), and ignores directory and clusterId.
 
 Enum values:
 
@@ -117,7 +117,7 @@ Enum values:
 
 
  | ZK | DrillConnectionMode |
-| **port** (producer) | Port number. | 2181 | Integer |
+| **port** (producer) | The port of the ZooKeeper server in ZK mode, or of the Drillbit in DRILLBIT mode. The default 2181 is the ZooKeeper client port: in DRILLBIT mode set the user port of the Drillbit instead, 31010 by default in Drill. | 2181 | Integer |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 
 ## Message Headers
@@ -127,7 +127,7 @@ The Drill component supports the following message header(s), which is/are liste
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelDrillQuery** (producer) Constant: [`DRILL_QUERY`](https://javadoc.io/doc/org.apache.camel/camel-drill/latest/org/apache/camel/component/drill/DrillConstants.html#DRILL_QUERY) | The drill query. |  | String |
+| **CamelDrillQuery** (producer) Constant: [`DRILL_QUERY`](https://javadoc.io/doc/org.apache.camel/camel-drill/latest/org/apache/camel/component/drill/DrillConstants.html#DRILL_QUERY) | The SQL query to run on Drill. The producer takes the query only from this header, not from the message body. |  | String |
 
 ## Message Body
 

@@ -18,10 +18,10 @@ Number of Core Components: 29 in 26 JAR artifacts (0 deprecated)
 | [Class](class-component.md) | camel-bean | Stable | 2.4 | Invoke a method of a Java bean given by its fully qualified class name. |
 | [Control Bus](controlbus-component.md) | camel-controlbus | Stable | 2.11 | Manage and monitor Camel routes. |
 | [Data Format](dataformat-component.md) | camel-dataformat | Stable | 2.12 | Marshal or unmarshal the message body with a Camel data format, such as JAXB, CSV or JSON. |
-| [Dataset](dataset-component.md) | camel-dataset | Stable | 1.3 | Provide data for load and soak testing of your Camel application. |
-| [DataSet Test](dataset-test-component.md) | camel-dataset | Stable | 1.3 | Extends the mock component by pulling messages from another endpoint on startup to set the expected message bodies. |
+| [Dataset](dataset-component.md) | camel-dataset | Stable | 1.3 | Send the messages of a DataSet for load and soak testing, and check that the messages received match the DataSet. |
+| [DataSet Test](dataset-test-component.md) | camel-dataset | Stable | 1.3 | Check that the messages received match the expected bodies, which are polled from another endpoint on startup. |
 | [Direct](direct-component.md) | camel-direct | Stable | 1.0 | Call another endpoint from the same Camel Context synchronously. |
-| [Dynamic Router](dynamic-router-component.md) | camel-dynamic-router | Stable | 3.15 | The Dynamic Router component routes exchanges to recipients, and the recipients (and their rules) may change at runtime. |
+| [Dynamic Router](dynamic-router-component.md) | camel-dynamic-router | Stable | 3.15 | Route exchanges to the subscribers of a channel whose predicates match, where the subscriptions can change at runtime. |
 | [Event](event-component.md) | camel-event | Stable | 4.19 | Receive the internal events of the CamelContext, such as a route that started or an exchange that failed. |
 | [Exec](exec-component.md) | camel-exec | Stable | 2.3 | Execute commands on the underlying operating system. |
 | [File](file-component.md) | camel-file | Stable | 1.0 | Read and write files. |
@@ -38,7 +38,7 @@ Number of Core Components: 29 in 26 JAR artifacts (0 deprecated)
 | [Stream](stream-component.md) | camel-stream | Stable | 1.3 | Read from System.in, a file or an HTTP URL, and write to System.out, System.err, a file or an output stream in a message header. |
 | [Stub](stub-component.md) | camel-stub | Stable | 2.10 | Replace any endpoint with an in-memory queue while developing or testing, by adding stub: in front of its URI. |
 | [Timer](timer-component.md) | camel-timer | Stable | 1.0 | Generate messages in specified intervals using java.util.Timer. |
-| [Validator](validator-component.md) | camel-validator | Stable | 1.1 | Validate the payload using XML Schema and JAXP Validation. |
+| [Validator](validator-component.md) | camel-validator | Stable | 1.1 | Validate the XML message body, or a header, against an XML schema with the JAXP Validation API. |
 | [Wasm](wasm-component.md) | camel-wasm | Experimental | 4.4 | Run Wasm programs (WASI Preview 1 command modules) with the message body as standard input. |
 | [XSLT](xslt-component.md) | camel-xslt | Stable | 1.3 | Transforms XML payload using an XSLT template. |
 | [XSLT Saxon](xslt-saxon-component.md) | camel-xslt-saxon | Stable | 3.0 | Transform XML payloads using an XSLT template using Saxon. |
@@ -74,7 +74,7 @@ Number of Non-Core Components: 398 in 324 JAR artifacts (11 deprecated)
 | [AS2](as2-component.md) | camel-as2 | Stable | 2.22 | Transfer data securely and reliably using the AS2 protocol (RFC4130). |
 | [Asterisk](asterisk-component.md) | camel-asterisk | Stable | 2.18 | Receive events from an Asterisk PBX server and send actions to it over the Asterisk Manager Interface (AMI). |
 | [Atmosphere Websocket](atmosphere-websocket-component.md) | camel-atmosphere-websocket | Stable | 2.14 | Expose WebSocket endpoints using the Atmosphere framework. |
-| [Atom](atom-component.md) | camel-atom | Stable | 1.2 | Poll Atom RSS feeds. |
+| [Atom](atom-component.md) | camel-atom | Stable | 1.2 | Poll an Atom feed and receive its entries. |
 | [Avro RPC](avro-component.md) | camel-avro-rpc | Stable | 2.10 | Call and expose Apache Avro RPC services over HTTP or Netty. |
 | [AWS](aws-summary.md) |  |  |  |  |
 | [AWS Athena](aws2-athena-component.md) | camel-aws2-athena | Stable | 3.4 | Access AWS Athena. |
@@ -82,31 +82,31 @@ Number of Non-Core Components: 398 in 324 JAR artifacts (11 deprecated)
 | [AWS Bedrock Agent](aws-bedrock-agent-component.md) | camel-aws-bedrock | Stable | 4.5 | Start and list the ingestion jobs that sync a data source into an Amazon Bedrock knowledge base, and poll the status of one. |
 | [AWS Bedrock Agent Runtime](aws-bedrock-agent-runtime-component.md) | camel-aws-bedrock | Stable | 4.5 | Query Amazon Bedrock knowledge bases, and invoke Amazon Bedrock agents, inline agents and flows. |
 | [AWS CloudTrail](aws-cloudtrail-component.md) | camel-aws-cloudtrail | Stable | 3.19 | Receive the management events of an AWS account from Amazon CloudTrail. |
-| [AWS CloudWatch](aws2-cw-component.md) | camel-aws2-cw | Stable | 3.1 | Sending metrics to AWS CloudWatch. |
+| [AWS CloudWatch](aws2-cw-component.md) | camel-aws2-cw | Stable | 3.1 | Send metric data to Amazon CloudWatch, list metrics and describe alarms. |
 | [AWS Comprehend](aws2-comprehend-component.md) | camel-aws2-comprehend | Stable | 4.18 | Analyze text with Amazon Comprehend: detect its dominant language, entities, key phrases, sentiment, syntax, personal data (PII) and toxic content, or classify it with a document classifier endpoint. |
-| [AWS Config Service](aws-config-component.md) | camel-aws-config | Stable | 4.3 | Manage AWS Config service. |
+| [AWS Config Service](aws-config-component.md) | camel-aws-config | Stable | 4.3 | Create, update and delete AWS Config rules and conformance packs, and describe the compliance of the rules. |
 | [AWS DynamoDB](aws2-ddb-component.md) | camel-aws2-ddb | Stable | 3.1 | Store and retrieve data from AWS DynamoDB. |
 | [AWS DynamoDB Streams](aws2-ddbstream-component.md) | camel-aws2-ddb | Stable | 3.1 | Receive messages from AWS DynamoDB Stream. |
 | [AWS Elastic Compute Cloud (EC2)](aws2-ec2-component.md) | camel-aws2-ec2 | Stable | 3.1 | Launch, start, stop, reboot, terminate, describe, monitor and tag instances in AWS Elastic Compute Cloud (EC2). |
 | [AWS Elastic Container Service (ECS)](aws2-ecs-component.md) | camel-aws2-ecs | Stable | 3.1 | Create, describe, list and delete clusters of AWS Elastic Container Service (ECS). |
-| [AWS Elastic Kubernetes Service (EKS)](aws2-eks-component.md) | camel-aws2-eks | Stable | 3.1 | Manage AWS EKS cluster instances. |
+| [AWS Elastic Kubernetes Service (EKS)](aws2-eks-component.md) | camel-aws2-eks | Stable | 3.1 | Create, describe, list and delete clusters of Amazon Elastic Kubernetes Service (EKS). |
 | [AWS Eventbridge](aws2-eventbridge-component.md) | camel-aws2-eventbridge | Stable | 3.6 | Send events to AWS EventBridge, manage the rules and targets of an event bus, and receive the events of a rule through an Amazon SQS queue. |
 | [AWS Identity and Access Management (IAM)](aws2-iam-component.md) | camel-aws2-iam | Stable | 3.1 | Manage users, groups, roles, managed policies, access keys and instance profiles in AWS Identity and Access Management (IAM). |
-| [AWS Key Management Service (KMS)](aws2-kms-component.md) | camel-aws2-kms | Stable | 3.1 | Manage keys stored in AWS KMS instances. |
+| [AWS Key Management Service (KMS)](aws2-kms-component.md) | camel-aws2-kms | Stable | 3.1 | Create, describe, list, enable, disable and schedule the deletion of keys in AWS Key Management Service (KMS). |
 | [AWS Kinesis](aws2-kinesis-component.md) | camel-aws2-kinesis | Stable | 3.2 | Consume and produce records from and to AWS Kinesis Streams. |
 | [AWS Kinesis Firehose](aws2-kinesis-firehose-component.md) | camel-aws2-kinesis | Stable | 3.2 | Produce data to AWS Kinesis Firehose streams. |
 | [AWS Lambda](aws2-lambda-component.md) | camel-aws2-lambda | Stable | 3.2 | Manage and invoke AWS Lambda functions. |
 | [AWS Managed Streaming for Apache Kafka (MSK)](aws2-msk-component.md) | camel-aws2-msk | Stable | 3.1 | Create, describe, delete and list clusters in Amazon Managed Streaming for Apache Kafka (MSK). |
 | [AWS MQ](aws2-mq-component.md) | camel-aws2-mq | Stable | 3.1 | Create, describe, update, reboot, delete and list brokers in Amazon MQ. |
 | [AWS Parameter Store](aws-parameter-store-component.md) | camel-aws-parameter-store | Stable | 4.17 | Manage parameters using AWS Systems Manager (SSM) Parameter Store. |
-| [AWS Polly](aws2-polly-component.md) | camel-aws2-polly | Stable | 4.18 | Synthesize speech using AWS Polly and AWS SDK version 2.x. |
+| [AWS Polly](aws2-polly-component.md) | camel-aws2-polly | Stable | 4.18 | Synthesize speech from text or SSML with Amazon Polly, and manage its pronunciation lexicons and speech synthesis tasks. |
 | [AWS RedshiftData](aws2-redshift-data-component.md) | camel-aws2-redshift | Stable | 4.1 | Run SQL statements and read database metadata in Amazon Redshift through the Amazon Redshift Data API. |
 | [AWS Rekognition](aws2-rekognition-component.md) | camel-aws2-rekognition | Stable | 4.17 | Analyze images with Amazon Rekognition: detect faces, labels, moderation labels, text, celebrities and protective equipment, compare and search faces, and manage face collections, users and media analysis jobs. |
 | [AWS S3 Storage Service](aws2-s3-component.md) | camel-aws2-s3 | Stable | 3.2 | Store and retrieve objects from AWS S3 Storage Service. |
 | [AWS S3 Vectors](aws2-s3-vectors-component.md) | camel-aws2-s3-vectors | Stable | 4.17 | Store and query vector embeddings using AWS S3 Vectors with similarity search. |
-| [AWS Secrets Manager](aws-secrets-manager-component.md) | camel-aws-secrets-manager | Stable | 3.9 | Manage secrets using AWS Secrets Manager. |
+| [AWS Secrets Manager](aws-secrets-manager-component.md) | camel-aws-secrets-manager | Stable | 3.9 | Create, get, list, update, rotate, replicate, delete and restore secrets in AWS Secrets Manager. |
 | [AWS Security Hub](aws-security-hub-component.md) | camel-aws-security-hub | Stable | 4.18 | Import, query and update security findings in AWS Security Hub. |
-| [AWS Security Token Service (STS)](aws2-sts-component.md) | camel-aws2-sts | Stable | 3.5 | Manage AWS STS cluster instances. |
+| [AWS Security Token Service (STS)](aws2-sts-component.md) | camel-aws2-sts | Stable | 3.5 | Get temporary AWS credentials from AWS Security Token Service (STS) by assuming an IAM role or with a session or federation token. |
 | [AWS Simple Email Service (SES)](aws2-ses-component.md) | camel-aws2-ses | Stable | 3.1 | Send emails through Amazon Simple Email Service (SES). |
 | [AWS Simple Notification System (SNS)](aws2-sns-component.md) | camel-aws2-sns | Stable | 3.1 | Publish messages to a topic of Amazon Simple Notification Service (SNS). |
 | [AWS Simple Queue Service (SQS)](aws2-sqs-component.md) | camel-aws2-sqs | Stable | 3.1 | Send and receive messages to/from AWS SQS. |
@@ -114,45 +114,45 @@ Number of Non-Core Components: 398 in 324 JAR artifacts (11 deprecated)
 | [AWS Textract](aws2-textract-component.md) | camel-aws2-textract | Stable | 4.15 | Detect the text of documents and analyze their forms, tables, invoices and receipts with Amazon Textract. |
 | [AWS Timestream](aws2-timestream-component.md) | camel-aws2-timestream | Stable | 4.1 | Write records to and query the time-series data of Amazon Timestream for LiveAnalytics, and manage its databases, tables, batch load tasks and scheduled queries. |
 | [AWS Transcribe](aws2-transcribe-component.md) | camel-aws2-transcribe | Stable | 4.15 | Transcribe speech in audio and video files in S3 to text with Amazon Transcribe, and manage its custom vocabularies, vocabulary filters and language models. |
-| [AWS Translate](aws2-translate-component.md) | camel-aws2-translate | Stable | 3.1 | Translate texts using AWS Translate and AWS SDK version 2.x. |
+| [AWS Translate](aws2-translate-component.md) | camel-aws2-translate | Stable | 3.1 | Translate text from a source language into a target language with Amazon Translate. |
 | [Azure](azure-summary.md) |  |  |  |  |
 | [Azure CosmosDB](azure-cosmosdb-component.md) | camel-azure-cosmosdb | Stable | 3.10 | Store, read and query items in Azure Cosmos DB, and receive the changes of a container from its change feed. |
 | [Azure Event Grid](azure-eventgrid-component.md) | camel-azure-eventgrid | Stable | 4.17 | Send events to Azure Event Grid topics. |
-| [Azure Event Hubs](azure-eventhubs-component.md) | camel-azure-eventhubs | Stable | 3.5 | Send and receive events to/from Azure Event Hubs using AMQP protocol. |
+| [Azure Event Hubs](azure-eventhubs-component.md) | camel-azure-eventhubs | Stable | 3.5 | Send events to and receive events from Azure Event Hubs over AMQP. |
 | [Azure Files](azure-files-component.md) | camel-azure-files | Preview | 3.22 | Read files from and write files to a file share in Azure Files. |
 | [Azure Functions](azure-functions-component.md) | camel-azure-functions | Stable | 4.19 | Invoke and manage Azure Functions. |
 | [Azure IoT Hub](azure-iothub-component.md) | camel-azure-iothub | Preview | 4.24 | Send device-to-cloud telemetry messages and device twin reported properties to Azure IoT Hub. |
 | [Azure Key Vault](azure-key-vault-component.md) | camel-azure-key-vault | Stable | 3.17 | Create, get, update, delete and purge secrets in Azure Key Vault. |
 | [Azure ServiceBus](azure-servicebus-component.md) | camel-azure-servicebus | Stable | 3.12 | Send and receive messages to/from Azure Service Bus. |
-| [Azure Storage Blob Service](azure-storage-blob-component.md) | camel-azure-storage-blob | Stable | 3.3 | Store and retrieve blobs from Azure Storage Blob Service. |
+| [Azure Storage Blob Service](azure-storage-blob-component.md) | camel-azure-storage-blob | Stable | 3.3 | Store, retrieve and manage blobs in Azure Blob Storage. |
 | [Azure Storage Data Lake Service](azure-storage-datalake-component.md) | camel-azure-storage-datalake | Stable | 3.8 | Sends and receives files to/from Azure Data Lake Storage. |
 | [Azure Storage Queue Service](azure-storage-queue-component.md) | camel-azure-storage-queue | Stable | 3.3 | Send messages to and receive messages from the queues of Azure Queue Storage. |
-| [Bean Validator](bean-validator-component.md) | camel-bean-validator | Stable | 2.3 | Validate the message body using the Java Bean Validation API. |
+| [Bean Validator](bean-validator-component.md) | camel-bean-validator | Stable | 2.3 | Validate the message body against its Jakarta Bean Validation constraints, failing with a BeanValidationException on a violation. |
 | [Bonita](bonita-component.md) | camel-bonita | Stable | 2.19 | Start cases of processes in a remote Bonita engine through its REST API. |
 | [Box](box-component.md) | camel-box | Stable | 2.14 | Upload, download and manage files, folders, groups, collaborations, etc. on box.com. |
 | [Braintree](braintree-component.md) | camel-braintree | Stable | 2.17 | Process payments using Braintree Payments. |
 | [Caffeine Cache](caffeine-cache-component.md) | camel-caffeine | Stable | 2.20 | Store, get and invalidate entries in a local Caffeine cache. |
 | [Caffeine LoadCache](caffeine-loadcache-component.md) | camel-caffeine | Stable | 2.20 | Store, get and invalidate entries in a local Caffeine LoadingCache, which loads missing entries with a CacheLoader. |
-| [Camunda](camunda-component.md) | camel-camunda | Preview | 4.19 | Interact with Camunda 8 Orchestration Clusters using the Camunda Java Client. |
+| [Camunda](camunda-component.md) | camel-camunda | Preview | 4.19 | Start process instances, publish messages, deploy resources and work on jobs of a Camunda 8 cluster. |
 | [Cassandra CQL](cql-component.md) | camel-cassandraql | Stable | 2.15 | Query and update an Apache Cassandra database with CQL statements. |
-| [Cedar](cedar-component.md) | camel-cedar | Preview | 4.24 | Embedded Cedar authorization policies |
+| [Cedar](cedar-component.md) | camel-cedar | Preview | 4.24 | Evaluate embedded Cedar policies to decide whether a principal may perform an action on a resource, and record the allow, deny or error outcome on the exchange. |
 | [ChatScript](chatscript-component.md) | camel-chatscript | Stable | 3.0 | Send a message to a bot on a ChatScript server and receive the reply of the bot. |
 | [Chunk](chunk-component.md) | camel-chunk | Stable | 2.15 | Transform a message into text with a Chunk template. |
-| [Citrus](citrus-component.md) | camel-test-citrus | Preview | 4.24 | Citrus message validation component for testing |
-| [ClickHouse](clickhouse-component.md) | camel-clickhouse | Preview | 4.22 | Interact with ClickHouse, the high-performance columnar OLAP database, for high-throughput ingestion and OLAP queries. |
+| [Citrus](citrus-component.md) | camel-test-citrus | Preview | 4.24 | Validate the exchanges a route sends against expected messages with Citrus message validation, and reply with simulated responses, in route tests. |
+| [ClickHouse](clickhouse-component.md) | camel-clickhouse | Preview | 4.22 | Insert data into tables of the ClickHouse columnar database and run SQL queries. |
 | [ClickUp](clickup-component.md) | camel-clickup | Preview | 4.9 | Receives events from ClickUp |
-| [CM SMS Gateway](cm-sms-component.md) | camel-cm-sms | Stable | 2.18 | Send SMS messages via CM SMS Gateway. |
+| [CM SMS Gateway](cm-sms-component.md) | camel-cm-sms | Stable | 2.18 | Send SMS messages via the CM.com SMS Gateway. |
 | [CoAP](coap-component.md) | camel-coap | Stable | 2.16 | Send and receive messages to/from CoAP (Constrained Application Protocol) capable devices. |
 | [CometD](cometd-component.md) | camel-cometd | Stable | 2.0 | Publish messages to web clients and receive their messages with the CometD/Bayeux protocol, through an embedded Jetty server. |
 | [Consul](consul-component.md) | camel-consul | Stable | 2.18 | Read, write and watch keys and events in Consul, and query or register its services, nodes, health checks and sessions. |
 | [Couchbase](couchbase-component.md) | camel-couchbase | Stable | 2.19 | Poll documents from a Couchbase bucket with SQL++ (N1QL) or view queries, and store, get or remove documents by id. |
-| [CouchDB](couchdb-component.md) | camel-couchdb | Stable | 2.11 | Consume changesets for inserts, updates and deletes in a CouchDB database, as well as get, save, update and delete documents from a CouchDB database. |
+| [CouchDB](couchdb-component.md) | camel-couchdb | Stable | 2.11 | Receive the changes of a CouchDB database from its \_changes feed, and save, get and delete documents in a CouchDB database. |
 | [Cron](cron-component.md) | camel-cron | Stable | 3.1 | Trigger events at the times of a cron expression, using a cron implementation such as camel-quartz or camel-spring. |
 | [Crypto (JCE)](crypto-component.md) | camel-crypto | Stable | 2.3 | Sign message bodies and verify their signatures with java.security.Signature of the Java Cryptography Architecture. |
 | [CXF](cxf-component.md) | camel-cxf-soap | Stable | 1.0 | Expose SOAP services, or invoke operations of SOAP services, using Apache CXF. |
 | [CXF-RS](cxfrs-component.md) | camel-cxf-rest | Stable | 2.0 | Expose REST services described by JAX-RS resource classes, or send requests to REST services, using Apache CXF. |
 | [CyberArk Vault](cyberark-vault-component.md) | camel-cyberark-vault | Stable | 4.17 | Retrieve and store secrets in CyberArk Conjur. |
-| [Dapr](dapr-component.md) | camel-dapr | Stable | 4.12 | Dapr component which interfaces with Dapr Building Blocks. |
+| [Dapr](dapr-component.md) | camel-dapr | Stable | 4.12 | Invoke services, manage state, publish and subscribe to events, and use the bindings, secrets, configuration, locks and workflows of the Dapr building blocks through the Dapr sidecar. |
 | [Debezium](debezium-summary.md) |  |  |  |  |
 | [Debezium DB2 Connector](debezium-db2-component.md) | camel-debezium-db2 | Stable | 3.17 | Capture the row changes of tables in an IBM Db2 database with the Debezium Db2 connector. |
 | [Debezium MongoDB Connector](debezium-mongodb-component.md) | camel-debezium-mongodb | Stable | 3.0 | Capture changes from a MongoDB database. |
@@ -161,24 +161,24 @@ Number of Non-Core Components: 398 in 324 JAR artifacts (11 deprecated)
 | [Debezium PostgreSQL Connector](debezium-postgres-component.md) | camel-debezium-postgres | Stable | 3.0 | Capture changes from a PostgreSQL database. |
 | [Debezium SQL Server Connector](debezium-sqlserver-component.md) | camel-debezium-sqlserver | Stable | 3.0 | Capture changes from an SQL Server database. |
 | [Deep Java Library](djl-component.md) | camel-djl | Stable | 3.3 | Run inference with a deep learning model on the message body using Deep Java Library (DJL). |
-| [DFDL](dfdl-component.md) | camel-dfdl | Stable | 4.11 | Transforms fixed format data such as EDI message from/to XML using a Data Format Description Language (DFDL). |
+| [DFDL](dfdl-component.md) | camel-dfdl | Stable | 4.11 | Transform fixed format data, such as EDI messages, to and from XML with a DFDL (Data Format Description Language) schema, using Apache Daffodil. |
 | [DHIS2](dhis2-component.md) | camel-dhis2 | Stable | 4.0 | Leverages the DHIS2 Java SDK to integrate Apache Camel with the DHIS2 Web API. |
-| [Disruptor](disruptor-component.md) | camel-disruptor | Stable | 2.12 | Provides asynchronous SEDA behavior using LMAX Disruptor. |
-| [Disruptor VM](disruptor-vm-component.md) | camel-disruptor | Stable | 2.12 | Provides asynchronous SEDA behavior using LMAX Disruptor. |
+| [Disruptor](disruptor-component.md) | camel-disruptor | Stable | 2.12 | Send and receive messages asynchronously between routes through an LMAX Disruptor ring buffer, within one CamelContext (disruptor) or between the CamelContexts of the JVM (disruptor-vm). |
+| [Disruptor VM](disruptor-vm-component.md) | camel-disruptor | Stable | 2.12 | Send and receive messages asynchronously between routes through an LMAX Disruptor ring buffer, within one CamelContext (disruptor) or between the CamelContexts of the JVM (disruptor-vm). |
 | [DNS](dns-component.md) | camel-dns | Stable | 2.7 | Query DNS records and resolve host names to IP addresses, using the dnsjava library. |
 | [Docker](docker-component.md) | camel-docker | Stable | 2.15 | Manage Docker containers. |
 | [Docling](docling-component.md) | camel-docling | Stable | 4.15 | Process documents using Docling library for parsing and conversion. |
 | [Drill](drill-component.md) | camel-drill | Stable | 2.19 | Perform queries against an Apache Drill cluster. |
 | [Dropbox](dropbox-component.md) | camel-dropbox | Stable | 2.14 | Upload, download, move, delete and search files and folders on Dropbox. |
 | [DuckDB](duckdb-component.md) | camel-duckdb | Preview | 4.22 | Interact with DuckDB, the in-process analytical SQL database, for embedded analytics workloads. |
-| [Dynamic Router Control](dynamic-router-control-component.md) | camel-dynamic-router | Stable | 4.4 | The Dynamic Router control endpoint for operations that allow routing participants to subscribe or unsubscribe to participate in dynamic message routing. |
+| [Dynamic Router Control](dynamic-router-control-component.md) | camel-dynamic-router | Stable | 4.4 | Add, update and remove the subscriptions of the channels of the Dynamic Router, and list them with their routing statistics. |
 | [Ehcache](ehcache-component.md) | camel-ehcache | Stable | 2.18 | Store, get and remove the entries of an Ehcache 3 cache, and receive the events of its entries. |
 | [Elasticsearch](elasticsearch-component.md) | camel-elasticsearch | Stable | 3.19 | Index, update, get, search and delete documents and indices in Elasticsearch with the Java API Client. |
 | [Elasticsearch Low level Rest Client](elasticsearch-rest-client-component.md) | camel-elasticsearch-rest-client | Stable | 4.3 | Perform queries and other operations on Elasticsearch or OpenSearch (uses low-level client). |
 | [FHIR](fhir-component.md) | camel-fhir | Stable | 2.23 | Exchange information in the healthcare domain using the FHIR (Fast Healthcare Interoperability Resources) standard. |
 | [File Watch](file-watch-component.md) | camel-file-watch | Stable | 3.0 | Receive an event when a file or directory is created, modified or deleted in a directory of the file system. |
-| [Flatpack](flatpack-component.md) | camel-flatpack | Stable | 1.4 | Parse fixed width and delimited files using the FlatPack library. |
-| [Flink](flink-component.md) | camel-flink | Stable | 2.18 | Send DataSet jobs to an Apache Flink cluster. |
+| [Flatpack](flatpack-component.md) | camel-flatpack | Stable | 1.4 | Parse fixed-length and delimited files with the FlatPack library, and send the rows to the consumers of the same endpoint. |
+| [Flink](flink-component.md) | camel-flink | Stable | 2.18 | Run Apache Flink DataStream and DataSet jobs, passing the message body to a callback that builds the job. |
 | [Flowable](flowable-component.md) | camel-flowable | Stable | 4.9 | Send and receive messages from the Flowable BPMN and CMMN engines. |
 | [FOP](fop-component.md) | camel-fop | Stable | 2.10 | Render XSL-FO documents into PDF, PostScript, PNG and other output formats with Apache FOP. |
 | [Freemarker](freemarker-component.md) | camel-freemarker | Stable | 2.10 | Render a FreeMarker template with the data of the message and use the text it writes as the new message body. |
@@ -186,7 +186,7 @@ Number of Non-Core Components: 398 in 324 JAR artifacts (11 deprecated)
 | [FTPS](ftps-component.md) | camel-ftp | Stable | 2.2 | Upload and download files to/from FTP servers supporting the FTPS protocol. |
 | [Geocoder](geocoder-component.md) | camel-geocoder | Stable | 2.12 | Look up the latitude and longitude of an address, or the address of a latitude and longitude, with Google or a Nominatim server. |
 | [Git](git-component.md) | camel-git | Stable | 2.16 | Run git operations, such as clone, commit, push and pull, on a local repository with JGit, and receive its commits, branches and tags. |
-| [GitHub2](github2-component.md) | camel-github2 | Stable | 4.18 | Interact with the GitHub API. |
+| [GitHub2](github2-component.md) | camel-github2 | Stable | 4.18 | Poll a GitHub repository for new commits, pull requests, comments, tags and events, and comment on and close pull requests, set commit statuses, read files and create issues. |
 | [Google](google-summary.md) |  |  |  |  |
 | [Google BigQuery](google-bigquery-component.md) | camel-google-bigquery | Stable | 2.20 | Insert rows into Google BigQuery tables. |
 | [Google BigQuery Standard SQL](google-bigquery-sql-component.md) | camel-google-bigquery | Stable | 2.23 | Run SQL queries and statements in Google BigQuery. |
@@ -201,14 +201,14 @@ Number of Non-Core Components: 398 in 324 JAR artifacts (11 deprecated)
 | [Google Mail](google-mail-component.md) | camel-google-mail | Stable | 2.15 | Manage messages in Google Mail. |
 | [Google Mail Stream](google-mail-stream-component.md) | camel-google-mail | Stable | 2.22 | Poll for incoming messages in Google Mail. |
 | [Google Pubsub](google-pubsub-component.md) | camel-google-pubsub | Stable | 2.19 | Send and receive messages to/from Google Cloud Platform PubSub Service. |
-| [Google Secret Manager](google-secret-manager-component.md) | camel-google-secret-manager | Stable | 3.16 | Manage Google Secret Manager Secrets |
+| [Google Secret Manager](google-secret-manager-component.md) | camel-google-secret-manager | Stable | 3.16 | Create, access, list and delete secrets in Google Cloud Secret Manager. |
 | [Google Sheets](google-sheets-component.md) | camel-google-sheets | Stable | 2.23 | Manage spreadsheets in Google Sheets. |
 | [Google Sheets Stream](google-sheets-stream-component.md) | camel-google-sheets | Stable | 2.23 | Poll for changes in Google Sheets. |
 | [Google Storage](google-storage-component.md) | camel-google-storage | Stable | 3.9 | Store and retrieve objects from Google Cloud Storage Service using the google-cloud-storage library. |
 | [Google Vertex AI](google-vertexai-component.md) | camel-google-vertexai | Stable | 4.17 | Generate text, images and embeddings with Gemini, Imagen and partner models, such as Claude, on Google Cloud Vertex AI. |
 | [GraphQL](graphql-component.md) | camel-graphql | Stable | 3.0 | Send GraphQL queries and mutations to external systems. |
 | [gRPC](grpc-component.md) | camel-grpc | Stable | 2.19 | Expose gRPC services and call remote gRPC services, with Protocol Buffers messages over HTTP/2. |
-| [HashiCorp Vault](hashicorp-vault-component.md) | camel-hashicorp-vault | Stable | 3.18 | Manage secrets in HashiCorp Vault Service |
+| [HashiCorp Vault](hashicorp-vault-component.md) | camel-hashicorp-vault | Stable | 3.18 | Create, read, delete and list secrets in a KV version 2 secrets engine of HashiCorp Vault. |
 | [Hazelcast](hazelcast-summary.md) | camel-hazelcast |  | 2.7 |  |
 | [Hazelcast Instance](hazelcast-instance-component.md) | camel-hazelcast | Stable | 2.7 | Consume join/leave events of a cache instance in a Hazelcast cluster. |
 | [Hazelcast List](hazelcast-list-component.md) | camel-hazelcast | Stable | 2.7 | Perform operations on Hazelcast distributed list. |
@@ -225,21 +225,21 @@ Number of Non-Core Components: 398 in 324 JAR artifacts (11 deprecated)
 | [HiveMQ](hivemq-component.md) | camel-hivemq | Preview | 4.23 | Send messages to and receive messages from an MQTT broker with the HiveMQ MQTT Client. |
 | [HTTP](http-component.md) | camel-http | Stable | 2.3 | Send requests to external HTTP servers using Apache HTTP Client 5.x. |
 | [Huawei Cloud](hwcloud-summary.md) |  |  |  |  |
-| [Huawei Cloud Face Recognition Service (FRS)](hwcloud-frs-component.md) | camel-huaweicloud-frs | Stable | 3.15 | Face Recognition Service (FRS) is an intelligent service that uses computers to process, analyze, and understand facial images based on human facial features. |
+| [Huawei Cloud Face Recognition Service (FRS)](hwcloud-frs-component.md) | camel-huaweicloud-frs | Stable | 3.15 | Detect faces in images, compare the faces in two images and check the liveness of a person in a video with Huawei Cloud Face Recognition Service (FRS). |
 | [Huawei Cloud Image Recognition](hwcloud-imagerecognition-component.md) | camel-huaweicloud-imagerecognition | Stable | 3.12 | Recognize celebrities and tag the objects, scenes and concepts in images with Huawei Cloud Image Recognition. |
 | [Huawei Distributed Message Service (DMS)](hwcloud-dms-component.md) | camel-huaweicloud-dms | Stable | 3.12 | Create, update, query, list and delete Kafka and RabbitMQ instances of Huawei Cloud Distributed Message Service (DMS). |
 | [Huawei FunctionGraph](hwcloud-functiongraph-component.md) | camel-huaweicloud-functiongraph | Stable | 3.11 | Invoke serverless functions in Huawei Cloud FunctionGraph. |
 | [Huawei Identity and Access Management (IAM)](hwcloud-iam-component.md) | camel-huaweicloud-iam | Stable | 3.11 | List, read and update the users and user groups of Huawei Cloud Identity and Access Management (IAM). |
-| [Huawei Object Storage Service (OBS)](hwcloud-obs-component.md) | camel-huaweicloud-obs | Stable | 3.12 | To provide stable, secure, efficient, and easy-to-use cloud storage service on Huawei Cloud |
+| [Huawei Object Storage Service (OBS)](hwcloud-obs-component.md) | camel-huaweicloud-obs | Stable | 3.12 | Upload, download and list objects and manage buckets of Huawei Cloud Object Storage Service (OBS). |
 | [Huawei Simple Message Notification (SMN)](hwcloud-smn-component.md) | camel-huaweicloud-smn | Stable | 3.8 | Publish messages to topics of Huawei Cloud Simple Message Notification (SMN). |
 | [Hugging Face](huggingface-component.md) | camel-huggingface | Stable | 4.19 | Run Hugging Face models for tasks such as text classification, summarization, chat and speech recognition, in a Python process of Deep Java Library (DJL). |
 | [IBM](ibm-summary.md) |  |  |  |  |
 | [IBM Cloud Object Storage](ibm-cos-component.md) | camel-ibm-cos | Stable | 4.16 | Store and retrieve objects from IBM Cloud Object Storage. |
 | [IBM Secrets Manager](ibm-secrets-manager-component.md) | camel-ibm-secrets-manager | Stable | 4.11 | Create, get, update, list and delete secrets in IBM Cloud Secrets Manager. |
-| [IBM Watson Discovery](ibm-watson-discovery-component.md) | camel-ibm-watson-discovery | Stable | 4.16 | Perform document understanding and search using IBM Watson Discovery |
+| [IBM Watson Discovery](ibm-watson-discovery-component.md) | camel-ibm-watson-discovery | Stable | 4.16 | Search an IBM Watson Discovery project with natural language queries and manage its collections and documents. |
 | [IBM Watson Language](ibm-watson-language-component.md) | camel-ibm-watson-language | Stable-deprecated | 4.16 | Analyze text and web pages with IBM Watson Natural Language Understanding. |
 | [IBM Watson Speech to Text](ibm-watson-speech-to-text-component.md) | camel-ibm-watson-speech-to-text | Stable | 4.17 | Transcribe audio to text with IBM Watson Speech to Text, and list or get its speech models and custom language models. |
-| [IBM Watson Text to Speech](ibm-watson-text-to-speech-component.md) | camel-ibm-watson-text-to-speech | Stable | 4.17 | Convert text to natural-sounding speech using IBM Watson Text to Speech |
+| [IBM Watson Text to Speech](ibm-watson-text-to-speech-component.md) | camel-ibm-watson-text-to-speech | Stable | 4.17 | Synthesize speech from text with IBM Watson Text to Speech, and list or get its voices, custom models and the pronunciation of words. |
 | [IBM watsonx.ai](ibm-watsonx-ai-component.md) | camel-ibm-watsonx-ai | Stable | 4.18 | Generate text, chat, embed, rerank and tokenize text, extract and classify documents, detect harmful content and forecast time series with the foundation models and deployments of IBM watsonx.ai. |
 | [IBM watsonx.data](ibm-watsonx-data-component.md) | camel-ibm-watsonx-data | Stable | 4.19 | Manage the catalogs, schemas, tables, engines and storage registrations of an IBM watsonx.data lakehouse. |
 | [Iggy](iggy-component.md) | camel-iggy | Preview | 4.17 | Send messages to and receive messages from topics of the Apache Iggy message streaming platform. |
@@ -255,9 +255,9 @@ Number of Non-Core Components: 398 in 324 JAR artifacts (11 deprecated)
 | [Infinispan Embedded](infinispan-embedded-component.md) | camel-infinispan-embedded | Stable | 2.13 | Read and write the entries of caches of an Infinispan cache manager embedded in the application, and receive their events. |
 | [InfluxDB](influxdb-component.md) | camel-influxdb | Stable | 2.18 | Write points to and run queries on InfluxDB v1, a time series database. |
 | [InfluxDB2](influxdb2-component.md) | camel-influxdb2 | Stable | 3.20 | Write time series data to InfluxDB 2.x. |
-| [JCache](jcache-component.md) | camel-jcache | Stable | 2.17 | Perform caching operations against JSR107/JCache. |
-| [JCR](jcr-component.md) | camel-jcr | Stable | 1.3 | Read and write nodes to/from a JCR compliant content repository. |
-| [JDBC](jdbc-component.md) | camel-jdbc | Stable | 1.2 | Access databases through SQL and JDBC. |
+| [JCache](jcache-component.md) | camel-jcache | Stable | 2.17 | Put, get and remove the entries of a JSR-107 (JCache) cache, and receive its cache entry events. |
+| [JCR](jcr-component.md) | camel-jcr | Stable | 1.3 | Store and read nodes in a JCR (Java Content Repository) and receive its observation events. |
+| [JDBC](jdbc-component.md) | camel-jdbc | Stable | 1.2 | Execute the SQL statement of the message body on a database through a JDBC DataSource. |
 | [Jetty](jetty-component.md) | camel-jetty | Stable | 1.2 | Expose HTTP endpoints using Jetty 12. |
 | [JGroups](jgroups-component.md) | camel-jgroups | Stable | 2.13 | Exchange messages with JGroups clusters. |
 | [JGroups raft](jgroups-raft-component.md) | camel-jgroups-raft | Stable | 2.24 | Append data to the replicated log of a JGroups-raft cluster, and receive the leader and follower role changes of the local member. |
@@ -277,7 +277,7 @@ Number of Non-Core Components: 398 in 324 JAR artifacts (11 deprecated)
 | [Keycloak](keycloak-component.md) | camel-keycloak | Stable | 4.15 | Manage Keycloak instances via Admin API. |
 | [Knative](knative-component.md) | camel-knative | Stable | 3.15 | Send and receive events from Knative. |
 | [Knative Http](knative-http-component.md) | camel-knative-http | Stable | 3.15 | Camel Knative HTTP |
-| [KServe](kserve-component.md) | camel-kserve | Stable | 4.10 | Provide access to AI model servers with the KServe standard to run inference with remote models |
+| [KServe](kserve-component.md) | camel-kserve | Stable | 4.10 | Send inference requests to an AI model server over the KServe Open Inference Protocol v2 gRPC API, and check the readiness, liveness and metadata of the server and its models. |
 | [Kubernetes](kubernetes-summary.md) | camel-kubernetes |  | 2.17 |  |
 | [Kubernetes ConfigMap](kubernetes-config-maps-component.md) | camel-kubernetes | Stable | 2.17 | Perform operations on Kubernetes ConfigMaps and get notified on ConfigMaps changes. |
 | [Kubernetes Cronjob](kubernetes-cronjob-component.md) | camel-kubernetes | Stable | 4.3 | Perform operations on Kubernetes CronJob. |
@@ -299,18 +299,18 @@ Number of Non-Core Components: 398 in 324 JAR artifacts (11 deprecated)
 | [Kudu](kudu-component.md) | camel-kudu | Stable | 3.0 | Insert, update, upsert, delete and scan rows of Apache Kudu tables, and create tables. |
 | [LangChain4j Agent](langchain4j-agent-component.md) | camel-langchain4j-agent | Preview | 4.14 | Send a message to an AI agent of LangChain4j, which can call Camel routes and MCP servers as tools, and return its answer. |
 | [LangChain4j Chat](langchain4j-chat-component.md) | camel-langchain4j-chat | Stable | 4.5 | Send a message, a prompt template filled with variables, or a conversation to a chat model of LangChain4j and return its answer as text. |
-| [LangChain4j Embedding Store](langchain4j-embeddingstore-component.md) | camel-langchain4j-embeddingstore | Stable | 4.14 | Perform operations on the LangChain4jEmbeddingStores. |
-| [LangChain4j Embeddings](langchain4j-embeddings-component.md) | camel-langchain4j-embeddings | Stable | 4.5 | LangChain4j Embeddings |
+| [LangChain4j Embedding Store](langchain4j-embeddingstore-component.md) | camel-langchain4j-embeddingstore | Stable | 4.14 | Add, remove and search embeddings in a LangChain4j embedding store (a vector database). |
+| [LangChain4j Embeddings](langchain4j-embeddings-component.md) | camel-langchain4j-embeddings | Stable | 4.5 | Compute the embedding of a text, or of a List of texts, with an embedding model of LangChain4j, to store in a vector database or to search one by similarity. |
 | [LangChain4j Ingest](langchain4j-ingest-component.md) | camel-langchain4j-ingest | Preview | 4.23 | Ingest documents into a LangChain4j EmbeddingStore: the message body is split into text segments, or taken whole as media, embedded with an EmbeddingModel and stored. |
 | [LangChain4j Web Search](langchain4j-web-search-component.md) | camel-langchain4j-web-search | Stable | 4.8 | Search the web with a LangChain4j web search engine, such as Tavily or Google Custom Search. |
 | [LDAP](ldap-component.md) | camel-ldap | Stable | 1.5 | Perform searches on LDAP servers. |
 | [LDIF](ldif-component.md) | camel-ldif | Stable | 2.20 | Apply the changes of an LDIF message body to an LDAP server. |
 | [LLM Integration Guide](ai-llm-integration-guide.md) |  |  |  |  |
-| [Lucene](lucene-component.md) | camel-lucene | Stable | 2.2 | Perform inserts or queries against Apache Lucene databases. |
+| [Lucene](lucene-component.md) | camel-lucene | Stable | 2.2 | Index messages into an Apache Lucene index and search the index with Lucene queries. |
 | [Lumberjack](lumberjack-component.md) | camel-lumberjack | Stable | 2.18 | Receive log events from Elastic Beats, such as Filebeat, and other clients of the Lumberjack protocol. |
 | [Mail](mail-component.md) | camel-mail | Stable | 1.0 | Send and receive emails using imap, pop3 and smtp protocols. |
-| [MapStruct](mapstruct-component.md) | camel-mapstruct | Stable | 3.19 | Type Conversion using MapStruct |
-| [Master](master-component.md) | camel-master | Stable | 2.20 | Have only a single consumer in a cluster consuming from a given endpoint; with automatic failover if the JVM dies. |
+| [MapStruct](mapstruct-component.md) | camel-mapstruct | Stable | 3.19 | Convert the message body to another Java type with the MapStruct mappers found on the classpath. |
+| [Master](master-component.md) | camel-master | Stable | 2.20 | Consume from an endpoint on only one node of a cluster at a time, with automatic failover to another node when that node loses the leadership. |
 | [Metrics](metrics-component.md) | camel-metrics | Stable | 2.14 | Update counters, gauges, histograms, meters and timers of a Dropwizard Metrics registry from Camel routes. |
 | [Micrometer](micrometer-component.md) | camel-micrometer | Stable | 2.22 | Collect various metrics directly from Camel routes using the Micrometer library. |
 | [Milvus](milvus-component.md) | camel-milvus | Stable | 4.5 | Create collections and indexes, and insert, upsert, delete, search and query entities in the Milvus vector database. |
@@ -326,14 +326,14 @@ Number of Non-Core Components: 398 in 324 JAR artifacts (11 deprecated)
 | [MyBatis](mybatis-component.md) | camel-mybatis | Stable | 2.7 | Query, insert, update or delete rows in a relational database, or poll it for rows, with MyBatis mapped statements. |
 | [MyBatis Bean](mybatis-bean-component.md) | camel-mybatis | Stable | 2.22 | Call a method of a MyBatis mapper interface to query, insert, update or delete rows in a relational database. |
 | [Nats](nats-component.md) | camel-nats | Stable | 2.17 | Send and receive messages from NATS messaging system. |
-| [Neo4j](neo4j-component.md) | camel-neo4j | Stable | 4.10 | Perform operations on the Neo4j Graph Database |
+| [Neo4j](neo4j-component.md) | camel-neo4j | Stable | 4.10 | Create, find and delete nodes in a Neo4j graph database, run Cypher queries, and store and search vector embeddings in a Neo4j vector index. |
 | [Netty](netty-component.md) | camel-netty | Stable | 2.14 | Socket level networking using TCP or UDP with Netty 4.x. |
 | [Netty HTTP](netty-http-component.md) | camel-netty-http | Stable | 2.14 | Netty HTTP server and client using the Netty 4.x. |
 | [OAI-PMH](oaipmh-component.md) | camel-oaipmh | Stable | 3.5 | Harvest metadata using OAI-PMH protocol |
 | [OData](odata-component.md) | camel-odata | Preview | 4.23 | Camel OData Component |
 | [Olingo2](olingo2-component.md) | camel-olingo2 | Stable-deprecated | 2.14 | Communicate with OData 2.0 services using Apache Olingo. |
 | [Olingo4](olingo4-component.md) | camel-olingo4 | Stable-deprecated | 2.19 | Communicate with OData 4.0 services using Apache Olingo OData API. |
-| [OPA](opa-component.md) | camel-opa | Preview | 4.23 | Evaluate Open Policy Agent (Rego) policies against an Exchange and record the allow/deny decision on it. |
+| [OPA](opa-component.md) | camel-opa | Preview | 4.23 | Evaluate an Open Policy Agent (OPA) policy decision for each message and set the allow or deny verdict in headers. |
 | [OPC UA Browser](milo-browse-component.md) | camel-milo | Stable | 3.15 | Browse the nodes of an OPC UA server and the references between them. |
 | [OPC UA Client](milo-client-component.md) | camel-milo | Stable | 2.19 | Read, write and monitor the values of nodes, and call methods, on an OPC UA server. |
 | [OPC UA Server](milo-server-component.md) | camel-milo | Stable | 2.19 | Expose values as variable nodes of an embedded OPC UA server, which OPC UA clients can read and write. |
@@ -353,14 +353,14 @@ Number of Non-Core Components: 398 in 324 JAR artifacts (11 deprecated)
 | [OpenStack Swift](openstack-swift-component.md) | camel-openstack | Stable-deprecated | 2.19 | Access OpenStack Swift object/blob store. |
 | [OpenTelemetry Metrics](opentelemetry-metrics-component.md) | camel-opentelemetry-metrics | Stable | 4.17 | Camel metrics based on the Camel Telemetry spec |
 | [OptaPlanner](optaplanner-component.md) | camel-optaplanner | Stable | 2.13 | Solve planning problems with OptaPlanner. |
-| [Paho](paho-component.md) | camel-paho | Stable-deprecated | 2.16 | Communicate with MQTT message brokers using Eclipse Paho MQTT Client. |
-| [Paho MQTT 5](paho-mqtt5-component.md) | camel-paho-mqtt5 | Stable | 3.8 | Communicate with MQTT message brokers using Eclipse Paho MQTT v5 Client. |
+| [Paho](paho-component.md) | camel-paho | Stable-deprecated | 2.16 | Send and receive messages to and from MQTT 3.1 and 3.1.1 brokers using the Eclipse Paho MQTT client. |
+| [Paho MQTT 5](paho-mqtt5-component.md) | camel-paho-mqtt5 | Stable | 3.8 | Send and receive messages to and from MQTT 5 brokers using the Eclipse Paho MQTT v5 client. |
 | [PDF](pdf-component.md) | camel-pdf | Stable | 2.16 | Create PDF documents from text, append text to PDF documents, merge PDF files or extract the text of PDF documents. |
 | [PGVector](pgvector-component.md) | camel-pgvector | Stable | 4.19 | Store, delete and search vector embeddings in a PostgreSQL table with the pgvector extension. |
-| [Pinecone](pinecone-component.md) | camel-pinecone | Stable | 4.6 | Perform operations on the Pinecone Vector Database. |
+| [Pinecone](pinecone-component.md) | camel-pinecone | Stable | 4.6 | Create and delete indexes and collections, and upsert, update, fetch, query and delete vectors in the Pinecone vector database. |
 | [Platform HTTP](platform-http-component.md) | camel-platform-http | Stable | 3.0 | Expose HTTP endpoints using the HTTP server available in the current platform. |
-| [PLC4X](plc4x-component.md) | camel-plc4x | Stable | 3.20 | Read and write to PLC devices |
-| [PostgreSQL Event](pgevent-component.md) | camel-pgevent | Stable | 2.15 | Send and receive PostgreSQL events via LISTEN and NOTIFY commands. |
+| [PLC4X](plc4x-component.md) | camel-plc4x | Stable | 3.20 | Read tags from and write tags to Programmable Logic Controllers (PLC) with Apache PLC4X. |
+| [PostgreSQL Event](pgevent-component.md) | camel-pgevent | Stable | 2.15 | Send and receive notifications on a PostgreSQL channel with the LISTEN and NOTIFY commands. |
 | [PostgreSQL Replication Slot](pg-replication-slot-component.md) | camel-pg-replication-slot | Stable | 3.0 | Receive the changes of a PostgreSQL database from a logical replication slot. |
 | [PQC Algorithms](pqc-component.md) | camel-pqc | Stable | 4.12 | Post Quantum Cryptography Signature and Verification component. |
 | [Printer](lpr-component.md) | camel-printer | Stable | 2.1 | Send documents as print jobs to local or network printers by using the Java Print Service API. |
@@ -368,12 +368,12 @@ Number of Non-Core Components: 398 in 324 JAR artifacts (11 deprecated)
 | [PubNub](pubnub-component.md) | camel-pubnub | Stable | 2.19 | Send and receive messages to/from PubNub data stream network for connected devices. |
 | [Pulsar](pulsar-component.md) | camel-pulsar | Stable | 2.24 | Send and receive messages from/to Apache Pulsar messaging system. |
 | [Qdrant](qdrant-component.md) | camel-qdrant | Stable | 4.5 | Create, inspect and delete collections, and upsert, retrieve, delete and search points in the Qdrant vector database. |
-| [Quartz](quartz-component.md) | camel-quartz | Stable | 2.12 | Schedule sending of messages using the Quartz 2.x scheduler. |
-| [QuickFix](quickfix-component.md) | camel-quickfix | Stable | 2.1 | Open a Financial Interchange (FIX) session using an embedded QuickFix/J engine. |
+| [Quartz](quartz-component.md) | camel-quartz | Stable | 2.12 | Generate messages on a schedule using the cron and simple triggers of the Quartz Scheduler. |
+| [QuickFix](quickfix-component.md) | camel-quickfix | Stable | 2.1 | Send and receive Financial Information eXchange (FIX) messages over the FIX sessions of an embedded QuickFIX/J engine. |
 | [Reactive Streams](reactive-streams-component.md) | camel-reactive-streams | Stable | 2.19 | Exchange messages with Reactive Streams Publishers and Subscribers, such as those of Reactor or RxJava, with backpressure. |
 | [REST OpenApi](rest-openapi-component.md) | camel-rest-openapi | Stable | 3.1 | To call and expose REST services using OpenAPI specification as contract. |
 | [REST Postman](rest-postman-component.md) | camel-rest-postman | Preview | 4.23 | Call the REST APIs described by a Postman Collection, or serve its requests as a contract-first REST service. |
-| [Robot Framework](robotframework-component.md) | camel-robotframework | Stable | 3.0 | Pass camel exchanges to acceptance test written in Robot DSL. |
+| [Robot Framework](robotframework-component.md) | camel-robotframework | Stable | 3.0 | Run Robot Framework test suites, passing the message body, headers and variables to the test cases as Robot Framework variables. |
 | [RocketMQ](rocketmq-component.md) | camel-rocketmq | Stable | 3.20 | Send messages to and receive messages from Apache RocketMQ topics. |
 | [RSS](rss-component.md) | camel-rss | Stable | 2.0 | Poll RSS feeds. |
 | [Saga](saga-component.md) | camel-saga | Stable | 2.21 | Complete or compensate the saga that an exchange takes part in through the Saga EIP. |
@@ -384,8 +384,8 @@ Number of Non-Core Components: 398 in 324 JAR artifacts (11 deprecated)
 | [ServiceNow](servicenow-component.md) | camel-servicenow | Stable | 2.18 | Query and change records, attachments, import sets and service catalog items of a ServiceNow instance through its REST API. |
 | [Servlet](servlet-component.md) | camel-servlet | Stable | 2.0 | Serve HTTP requests by a Servlet. |
 | [SFTP](sftp-component.md) | camel-ftp | Stable | 1.1 | Upload and download files to/from SFTP servers. |
-| [Shell](shell-component.md) | camel-shell | Stable | 4.21 | Camel Shell component |
-| [Simple JMS](sjms-component.md) | camel-sjms | Stable | 2.11 | Send and receive messages to/from a JMS Queue or Topic using plain JMS 1.x API. |
+| [Shell](shell-component.md) | camel-shell | Stable | 4.21 | Receive the lines a user types at an interactive terminal prompt and print the reply of the route to the terminal. |
+| [Simple JMS](sjms-component.md) | camel-sjms | Stable | 2.11 | Send messages to and receive messages from a JMS queue or topic using the plain JMS 1.1 API, without Spring JMS. |
 | [Simple JMS2](sjms2-component.md) | camel-sjms2 | Stable | 2.19 | Send messages to and receive messages from a JMS queue or topic using the plain JMS 2.x API, without Spring JMS. |
 | [Slack](slack-component.md) | camel-slack | Stable | 2.16 | Send messages to a Slack channel or user, and receive the new messages of a Slack conversation. |
 | [SMB](smb-component.md) | camel-smb | Stable | 4.3 | Read and write files to Server Message Block (SMB) file shares. |
@@ -394,10 +394,10 @@ Number of Non-Core Components: 398 in 324 JAR artifacts (11 deprecated)
 | [SNMP](snmp-component.md) | camel-snmp | Stable | 2.1 | Receive traps and poll SNMP (Simple Network Management Protocol) capable devices. |
 | [Solr](solr-component.md) | camel-solr | Stable | 4.8 | Index, search and delete documents in Apache Solr. |
 | [SPIFFE](spiffe-component.md) | camel-spiffe | Preview | 4.23 | Fetch and validate SPIFFE workload identity (X.509-SVID and JWT-SVID) from the SPIFFE Workload API. |
-| [Splunk HEC](splunk-hec-component.md) | camel-splunk-hec | Stable | 3.3 | The splunk component allows publishing events in Splunk using the HTTP Event Collector. |
+| [Splunk HEC](splunk-hec-component.md) | camel-splunk-hec | Stable | 3.3 | Send events to Splunk using the HTTP Event Collector (HEC). |
 | [Spring](spring-summary.md) | camel-spring |  |  |  |
 | [Spring AI Chat](spring-ai-chat-component.md) | camel-spring-ai-chat | Stable | 4.17 | Send prompts to a chat model through the Spring AI ChatClient and return the answer of the model. |
-| [Spring AI Embeddings](spring-ai-embeddings-component.md) | camel-spring-ai-embeddings | Stable | 4.17 | Spring AI Embeddings |
+| [Spring AI Embeddings](spring-ai-embeddings-component.md) | camel-spring-ai-embeddings | Stable | 4.17 | Compute embedding vectors of text with a Spring AI EmbeddingModel. |
 | [Spring AI Image](spring-ai-image-component.md) | camel-spring-ai-image | Stable | 4.19 | Generate images from a text prompt with a Spring AI ImageModel. |
 | [Spring AI Vector Store](spring-ai-vector-store-component.md) | camel-spring-ai-vector-store | Stable | 4.17 | Store, delete and search documents in a vector database with Spring AI. |
 | [Spring Batch](spring-batch-component.md) | camel-spring-batch | Stable | 2.10 | Launch Spring Batch jobs, with the message headers as the job parameters. |
@@ -413,7 +413,7 @@ Number of Non-Core Components: 398 in 324 JAR artifacts (11 deprecated)
 | [State Store](state-store-component.md) | camel-state-store | Preview | 4.23 | Store, get and delete key-value entries in a pluggable KeyValueRepository, such as an in-memory store or a shared cache. |
 | [StAX](stax-component.md) | camel-stax | Stable | 2.9 | Parse XML payloads with a StAX reader and send the parse events to a SAX ContentHandler. |
 | [Stitch](stitch-component.md) | camel-stitch | Stable | 3.8 | Send batches of records to the Stitch Import API, which loads them into a table of the destination data warehouse. |
-| [String Template](string-template-component.md) | camel-stringtemplate | Stable | 1.2 | Transform messages using StringTemplate engine. |
+| [String Template](string-template-component.md) | camel-stringtemplate | Stable | 1.2 | Render a StringTemplate (ST4) template with the data of the message and use the text it writes as the new message body. |
 | [Stripe](stripe-component.md) | camel-stripe | Preview | 4.17 | Interact with the Stripe payment platform. |
 | [Tahu](tahu-summary.md) | camel-tahu | Preview | 4.8 | Sparkplug B Edge Node and Host Application support over MQTT using Eclipse Tahu |
 | [Tahu Edge Node / Device](tahu-edge-component.md) | camel-tahu | Stable | 4.8 | Publish the Sparkplug B messages of Edge Nodes and Devices to MQTT servers using Eclipse Tahu. |
@@ -422,11 +422,11 @@ Number of Non-Core Components: 398 in 324 JAR artifacts (11 deprecated)
 | [TensorFlow Serving](tensorflow-serving-component.md) | camel-tensorflow-serving | Stable | 4.10 | Run inference on the models of a TensorFlow Serving model server over gRPC, and get their status and metadata. |
 | [Thrift](thrift-component.md) | camel-thrift | Stable | 2.20 | Call and expose remote procedures (RPC) of Apache Thrift services. |
 | [Thymeleaf](thymeleaf-component.md) | camel-thymeleaf | Stable | 4.1 | Transform messages using a Thymeleaf template. |
-| [Tika](tika-component.md) | camel-tika | Stable | 2.19 | Parse documents and extract metadata and text using Apache Tika. |
+| [Tika](tika-component.md) | camel-tika | Stable | 2.19 | Detect the media type of documents, or parse them to extract their content and metadata, using Apache Tika. |
 | [Twilio](twilio-component.md) | camel-twilio | Stable | 2.20 | Interact with Twilio REST APIs using Twilio Java SDK. |
 | [Twitter Direct Message](twitter-directmessage-component.md) | camel-twitter | Stable | 2.10 | Send and receive Twitter direct messages. |
-| [Twitter Search](twitter-search-component.md) | camel-twitter | Stable | 2.10 | Access Twitter Search. |
-| [Twitter Timeline](twitter-timeline-component.md) | camel-twitter | Stable | 2.10 | Send tweets and receive tweets from user’s timeline. |
+| [Twitter Search](twitter-search-component.md) | camel-twitter | Stable | 2.10 | Search for tweets with the Twitter search API. |
+| [Twitter Timeline](twitter-timeline-component.md) | camel-twitter | Stable | 2.10 | Post tweets and receive the tweets of a home, mentions, user or list timeline. |
 | [TypeSafe AI](typesafe-ai-component.md) | camel-typesafe-ai | Preview | 4.23 | Ask the TypeSafe AI decision API yes/no, choice and score questions about text or JSON data. |
 | [Undertow](undertow-component.md) | camel-undertow | Stable | 2.16 | Expose HTTP and WebSocket endpoints and access external HTTP/WebSocket servers. |
 | [Velocity](velocity-component.md) | camel-velocity | Stable | 1.2 | Render a Velocity template with the data of the message and use the text it writes as the new message body. |
@@ -448,5 +448,5 @@ Number of Non-Core Components: 398 in 324 JAR artifacts (11 deprecated)
 | [XMPP](xmpp-component.md) | camel-xmpp | Stable | 1.0 | Send and receive XMPP (Jabber) messages, in private chats and in multi-user chat rooms. |
 | [XQuery](xquery-component.md) | camel-saxon | Stable | 1.0 | Query and/or transform XML payloads using XQuery and Saxon. |
 | [Zendesk](zendesk-component.md) | camel-zendesk | Stable | 2.19 | Manage Zendesk tickets, users, organizations, etc. |
-| [ZooKeeper](zookeeper-component.md) | camel-zookeeper | Stable | 2.9 | Manage ZooKeeper clusters. |
+| [ZooKeeper](zookeeper-component.md) | camel-zookeeper | Stable | 2.9 | Read, write, delete and watch the znodes of an Apache ZooKeeper cluster. |
 | [ZooKeeper Master](zookeeper-master-component.md) | camel-zookeeper-master | Stable | 2.19 | Run the consumer of an endpoint on only one node of a cluster, the master elected with ZooKeeper, with failover to another node when the master goes away. |

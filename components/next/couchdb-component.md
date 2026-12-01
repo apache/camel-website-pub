@@ -4,7 +4,7 @@
 
 **Both producer and consumer are supported**
 
-The **couchdb:** component allows you to treat [CouchDB](http://couchdb.apache.org/) instances as a producer or consumer of messages. Using the lightweight LightCouch API, this camel component has the following features:
+The **couchdb:** component allows you to treat [CouchDB](http://couchdb.apache.org/) instances as a producer or consumer of messages. Using the IBM Cloudant SDK for Java, this camel component has the following features:
 
 -   As a consumer, monitors couch changesets for inserts, updates and deletes and publishes these as messages into camel routes.
     
@@ -16,9 +16,6 @@ The **couchdb:** component allows you to treat [CouchDB](http://couchdb.apache.o
     
 -   Headers set for sequenceId, document revision, document id, and HTTP method type.
     
-
-> **Note**
-> CouchDB 3.x is not supported.
 
 Maven users will need to add the following dependency to their `pom.xml` for this component:
 
@@ -107,7 +104,7 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **protocol** (common) | 
-**Required** The protocol to use for communicating with the database.
+**Required** The protocol of the CouchDB server URL: http, or https for TLS.
 
 Enum values:
 
@@ -121,21 +118,21 @@ Enum values:
 
 
  |  | String |
-| **hostname** (common) | **Required** Hostname of the running couchdb instance. |  | String |
-| **port** (common) | Port number for the running couchdb instance. | 5984 | int |
-| **database** (common) | **Required** Name of the database to use. |  | String |
+| **hostname** (common) | **Required** The host name or IP address of the CouchDB server. |  | String |
+| **port** (common) | The port of the CouchDB server. | 5984 | int |
+| **database** (common) | **Required** The name of the CouchDB database to read the changes of, or to save, get and delete the documents in. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **createDatabase** (common) | Creates the database if it does not already exist. | false | boolean |
-| **deletes** (consumer) | Document deletes are published as events. | true | boolean |
-| **heartbeat** (consumer) | How often to send an empty message to keep socket alive in millis. | 30000 | long |
-| **maxMessagesPerPoll** (consumer) | Gets the maximum number of messages as a limit to poll at each polling. The default value is 10. Use 0 or a negative number to set it as unlimited. | 10 | int |
+| **createDatabase** (common) | Whether to create the database when it does not exist, when the consumer or producer is created. The database is looked for in \_all\_dbs and created with a PUT request, which CouchDB allows only to a server admin user. | false | boolean |
+| **deletes** (consumer) | Whether the consumer sends a message for each change that deletes a document (a change with deleted set to true). When false, these changes are skipped. | true | boolean |
+| **heartbeat** (consumer) | The heartbeat of the \_changes feed, in milliseconds: how often CouchDB sends a newline to keep the connection of a longpoll or continuous feed open. Not used: the consumer reads the normal feed, which returns at once, and does not send a heartbeat in its \_changes request. | 30000 | long |
+| **maxMessagesPerPoll** (consumer) | The maximum number of changes that the consumer reads in one poll, sent as the limit of its \_changes request. Changes skipped by the deletes or updates options count too. 0 or a negative number sends no limit, so one poll reads all the changes since the last one. | 10 | int |
 | **style** (consumer) | 
-Specifies how many revisions are returned in the changes array. The default, main\_only, will only return the current winning revision; all\_docs will return all leaf revisions (including conflicts and deleted former conflicts.).
+The style of the \_changes feed: main\_only lists only the winning revision of the document in the changes of each change, all\_docs all its leaf revisions, conflicts and deleted conflicts included. Not used: the consumer does not send a style in its \_changes request, so CouchDB always uses main\_only.
 
 Enum values:
 
@@ -149,7 +146,7 @@ Enum values:
 
 
  | main\_only | String |
-| **updates** (consumer) | Document inserts/updates are published as events. | true | boolean |
+| **updates** (consumer) | Whether the consumer sends a message for each change that creates or updates a document. When false, these changes are skipped. | true | boolean |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
 | **exchangePattern** (consumer (advanced)) | 
@@ -169,8 +166,8 @@ Enum values:
 
  |  | ExchangePattern |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **password** (security) | Password for authenticated databases. |  | String |
-| **username** (security) | Username in case of authenticated databases. |  | String |
+| **password** (security) | The password for HTTP basic authentication with the CouchDB server. Used only with the username. |  | String |
+| **username** (security) | The user name for HTTP basic authentication with the CouchDB server, together with the password. Without it, the requests are sent without authentication. |  | String |
 
 ## Message Headers
 
@@ -179,12 +176,12 @@ The CouchDB component supports the following message header(s), which is/are lis
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelCouchDbDatabase** (consumer) Constant: [`HEADER_DATABASE`](https://javadoc.io/doc/org.apache.camel/camel-couchdb/latest/org/apache/camel/component/couchdb/CouchDbConstants.html#HEADER_DATABASE) | The database the message came from. |  | String |
-| **CamelCouchDbSeq** (consumer) Constant: [`HEADER_SEQ`](https://javadoc.io/doc/org.apache.camel/camel-couchdb/latest/org/apache/camel/component/couchdb/CouchDbConstants.html#HEADER_SEQ) | The couchdb changeset sequence number of the update / delete message. |  | String |
-| **CamelCouchDbId** (common) Constant: [`HEADER_DOC_ID`](https://javadoc.io/doc/org.apache.camel/camel-couchdb/latest/org/apache/camel/component/couchdb/CouchDbConstants.html#HEADER_DOC_ID) | The couchdb document id. |  | String |
-| **CamelCouchDbRev** (common) Constant: [`HEADER_DOC_REV`](https://javadoc.io/doc/org.apache.camel/camel-couchdb/latest/org/apache/camel/component/couchdb/CouchDbConstants.html#HEADER_DOC_REV) | The couchdb document revision. |  | String |
+| **CamelCouchDbDatabase** (consumer) Constant: [`HEADER_DATABASE`](https://javadoc.io/doc/org.apache.camel/camel-couchdb/latest/org/apache/camel/component/couchdb/CouchDbConstants.html#HEADER_DATABASE) | The name of the database the change came from. |  | String |
+| **CamelCouchDbSeq** (consumer) Constant: [`HEADER_SEQ`](https://javadoc.io/doc/org.apache.camel/camel-couchdb/latest/org/apache/camel/component/couchdb/CouchDbConstants.html#HEADER_SEQ) | The update sequence (seq) of the change in the \_changes feed of the database. |  | String |
+| **CamelCouchDbId** (common) Constant: [`HEADER_DOC_ID`](https://javadoc.io/doc/org.apache.camel/camel-couchdb/latest/org/apache/camel/component/couchdb/CouchDbConstants.html#HEADER_DOC_ID) | The document id. The consumer sets the id of the changed document. The producer reads it for the GET method, and sets the id of the document it saved or deleted. |  | String |
+| **CamelCouchDbRev** (common) Constant: [`HEADER_DOC_REV`](https://javadoc.io/doc/org.apache.camel/camel-couchdb/latest/org/apache/camel/component/couchdb/CouchDbConstants.html#HEADER_DOC_REV) | The new revision (\_rev) of the document that the producer saved or deleted. The consumer does not set it: the revisions of a change are in the changes field of its body. |  | String |
 | **CamelCouchDbMethod** (common) Constant: [`HEADER_METHOD`](https://javadoc.io/doc/org.apache.camel/camel-couchdb/latest/org/apache/camel/component/couchdb/CouchDbConstants.html#HEADER_METHOD) | The method. The consumer sets UPDATE for an insert or an update, and DELETE for a delete. The producer saves the document of the body without this header or with UPDATE, deletes it with DELETE, reads the document of the CamelCouchDbId header with GET, and fails with any other method. |  | String |
-| **CamelCouchDbResumeAction** (consumer) Constant: [`COUCHDB_RESUME_ACTION`](https://javadoc.io/doc/org.apache.camel/camel-couchdb/latest/org/apache/camel/component/couchdb/CouchDbConstants.html#COUCHDB_RESUME_ACTION) | The resume action to execute when resuming. |  | String |
+| **CamelCouchDbResumeAction** (consumer) Constant: [`COUCHDB_RESUME_ACTION`](https://javadoc.io/doc/org.apache.camel/camel-couchdb/latest/org/apache/camel/component/couchdb/CouchDbConstants.html#COUCHDB_RESUME_ACTION) | Not a message header: the name of the ResumeAction bean that the consumer looks up in the registry when it starts, for a resume strategy whose adapter is ResumeActionAware. |  | String |
 
 ## Message Body
 
@@ -218,7 +215,7 @@ The consumer creates one message per change of the database: the body is the cha
 
 ## Examples
 
-For example, if you wish to consume all inserts, updates and deletes from a CouchDB instance running locally, on port 9999, then you could use the following:
+For example, if you wish to consume all inserts, updates and deletes from the `mydb` database of a CouchDB instance running locally, on port 9999, then you could use the following:
 
 -   Java
     
@@ -228,12 +225,12 @@ For example, if you wish to consume all inserts, updates and deletes from a Couc
     
 
 ```java
-from("couchdb:http://localhost:9999").process(someProcessor);
+from("couchdb:http://localhost:9999/mydb").process(someProcessor);
 ```
 
 ```xml
 <route>
-    <from uri="couchdb:http://localhost:9999"/>
+    <from uri="couchdb:http://localhost:9999/mydb"/>
     <process ref="someProcessor"/>
 </route>
 ```
@@ -241,7 +238,7 @@ from("couchdb:http://localhost:9999").process(someProcessor);
 ```yaml
 - route:
     from:
-      uri: couchdb:http://localhost:9999
+      uri: couchdb:http://localhost:9999/mydb
       steps:
         - process:
             ref: someProcessor
@@ -257,12 +254,12 @@ If you were only interested in deleting, then you could use the following:
     
 
 ```java
-from("couchdb:http://localhost:9999?updates=false").process(someProcessor);
+from("couchdb:http://localhost:9999/mydb?updates=false").process(someProcessor);
 ```
 
 ```xml
 <route>
-    <from uri="couchdb:http://localhost:9999?updates=false"/>
+    <from uri="couchdb:http://localhost:9999/mydb?updates=false"/>
     <process ref="someProcessor"/>
 </route>
 ```
@@ -270,7 +267,7 @@ from("couchdb:http://localhost:9999?updates=false").process(someProcessor);
 ```yaml
 - route:
     from:
-      uri: couchdb:http://localhost:9999
+      uri: couchdb:http://localhost:9999/mydb
       parameters:
         updates: false
       steps:
@@ -288,14 +285,14 @@ If you want to insert a message as a document, then the body of the exchange is 
     
 
 ```java
-from("someProducingEndpoint").process(someProcessor).to("couchdb:http://localhost:9999")
+from("someProducingEndpoint").process(someProcessor).to("couchdb:http://localhost:9999/mydb")
 ```
 
 ```xml
 <route>
     <from uri="someProducingEndpoint"/>
     <process ref="someProcessor"/>
-    <to uri="couchdb:http://localhost:9999"/>
+    <to uri="couchdb:http://localhost:9999/mydb"/>
 </route>
 ```
 
@@ -307,16 +304,7 @@ from("someProducingEndpoint").process(someProcessor).to("couchdb:http://localhos
         - process:
             ref: someProcessor
         - to:
-            uri: couchdb:http://localhost:9999
+            uri: couchdb:http://localhost:9999/mydb
 ```
 
-To start tracking the changes immediately after an update sequence, implement a custom resume strategy. To do so, it is necessary to implement a CouchDbResumeStrategy and use the resumable to set the last (update) offset to start tracking the changes:
-
-```none
-public class CustomSequenceResumeStrategy implements CouchDbResumeStrategy {
-    @Override
-    public void resume(CouchDbResumable resumable) {
-        resumable.setLastOffset("custom-last-update");
-    }
-}
-```
+The consumer starts at the current update sequence of the database, which it reads when it is created, and receives only the changes made after it. It does not read the older changes of the database, nor the changes made while the application was not running.

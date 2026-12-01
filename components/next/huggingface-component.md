@@ -310,7 +310,10 @@ The producer writes a Python handler for the task into a temporary directory, wh
 
 ## OAuth Authentication
 
-When accessing private or gated models behind an OAuth-protected endpoint, set the `oauthProfile` parameter to acquire an access token via the OAuth 2.0 Client Credentials grant. The token is used as the `authToken`. This requires `camel-oauth` on the classpath.
+When accessing private or gated models behind an OAuth-protected endpoint, set the `oauthProfile` parameter to acquire an access token via the OAuth 2.0 Client Credentials grant. The token is used as the `authToken` at producer startup, before the DJL model loader runs. This requires `camel-oauth` on the classpath.
+
+> **Note**
+> The token is only needed during model download at startup. Once the model is loaded, inference runs locally and no further calls to Hugging Face are made, so a token that expires after the route starts does not affect inference.
 
 ```properties
 camel.oauth.hf.client-id=my-client

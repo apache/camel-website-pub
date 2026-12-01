@@ -104,7 +104,7 @@ The Java implementation can then be used like another Simple function:
 - setBody:
     simple: |
       Customer: ${cleanName(${header.customerName})}
-      Contact: ${maskEmail(${header.customerEmail})}      
+      Contact: ${maskEmail(${header.customerEmail})}
 ```
 
 From the route developer’s perspective, the two functions look almost identical even though one is composed entirely in Simple and the other is implemented in Java.
@@ -401,7 +401,7 @@ with the following content:
         - log:
             message: |
               Processed customer:
-              ${body}              
+              ${body}
 ```
 
 This route now demonstrates both approaches in the same Simple expression.
@@ -841,7 +841,7 @@ public class MaskEmailFunction implements SimpleFunction {
         - log:
             message: |
               Processed customer:
-              ${body}              
+              ${body}
 ```
 
 ### Run with Camel CLI

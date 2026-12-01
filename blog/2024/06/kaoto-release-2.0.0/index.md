@@ -17,7 +17,7 @@ Kaoto, short for Kamel Orchestration Tool, is a low-code and no-code integration
 
 ## Kaoto in Action
 
-[YouTube Video](https://www.youtube-nocookie.com/embed/S1WlAMos_64)
+[YouTube video](https://www.youtube-nocookie.com/embed/S1WlAMos_64?autoplay=0&controls=1&end=0&loop=0&mute=0&start=0)
 
 ## Where can I get Kaoto?
 

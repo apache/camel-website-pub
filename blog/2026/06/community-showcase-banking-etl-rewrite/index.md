@@ -8,7 +8,7 @@ Rewriting critical banking ETL applications is risky because these systems handl
 
 The main lesson is simple: a rewrite is not just a coding project. It is a testing and validation project.
 
-[YouTube Video](https://www.youtube-nocookie.com/embed/dqOmWhUGd2A)
+[YouTube video](https://www.youtube-nocookie.com/embed/dqOmWhUGd2A?autoplay=0&controls=1&end=0&loop=0&mute=0&start=0)
 
 ## Key takeaways
 

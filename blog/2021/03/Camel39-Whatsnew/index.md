@@ -20,13 +20,13 @@ If you have seen Java monitoring tools then they will show memory usage charts t
 
 The diagrams below illustrate the same example of using Camel 3.8 vs 3.9
 
-[![Camel 3.8](../../../../blog/2021/03/Camel39-Whatsnew/memory-camel38_hue939fbfb2fdb9eba5d45f8f876f55df3_83091_800x0_resize_q95_gaussian.jpg)](../../../../blog/2021/03/Camel39-Whatsnew/memory-camel38.jpg "Camel 3.8 (Click to enlarge)")
+[![Camel 3.8](../../../../blog/2021/03/Camel39-Whatsnew/memory-camel38_hu_6b683e3ba028918f.jpg)](../../../../blog/2021/03/Camel39-Whatsnew/memory-camel38.jpg "Camel 3.8 (Click to enlarge)")
 
 Camel 3.8 (Click to enlarge)
 
 In Camel 3.8 597mb of objects is allocated by Camel in total (running 10 minute).
 
-[![Camel 3.9](../../../../blog/2021/03/Camel39-Whatsnew/memory-camel39_hu1418fcb03999baf003713dc9ddbbd91a_167464_800x0_resize_q95_gaussian_3.png)](../../../../blog/2021/03/Camel39-Whatsnew/memory-camel39.png "Camel 3.9 (Click to enlarge)")
+[![Camel 3.9](../../../../blog/2021/03/Camel39-Whatsnew/memory-camel39_hu_99d782a95e7f9313.png)](../../../../blog/2021/03/Camel39-Whatsnew/memory-camel39.png "Camel 3.9 (Click to enlarge)")
 
 Camel 3.9 (Click to enlarge)
 

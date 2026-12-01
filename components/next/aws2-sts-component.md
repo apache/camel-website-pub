@@ -11,7 +11,7 @@ Prerequisites
 You must have a valid Amazon Web Services developer account, and be signed up to use Amazon STS. More information is available at [Amazon STS](https://aws.amazon.com/sts/).
 
 > **Note**
-> The AWS2 STS component works on the aws-global region, and it has aws-global as the default region.
+> The default region of the AWS2 STS component is aws-global, which sends the requests to the global endpoint `sts.amazonaws.com`. Set the `region` option, such as `eu-west-1`, to use the regional endpoint of STS in that region.
 
 ## URI Format
 
@@ -73,10 +73,10 @@ The AWS Security Token Service (STS) component supports the following options wh
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **configuration** (producer) | Component configuration. |  | STS2Configuration |
+| **configuration** (producer) | The configuration that the endpoints of the component start from. Each endpoint uses a copy of it, with the options of the endpoint URI applied. |  | STS2Configuration |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **operation** (producer) | 
-**Required** The operation to perform.
+**Required** The operation that the producer performs: assumeRole, getSessionToken or getFederationToken. The CamelAwsStsOperation header replaces this option. STS accepts getSessionToken and getFederationToken only with the long-term credentials of an IAM user, not with temporary credentials such as those of an assumed role.
 
 Enum values:
 
@@ -92,11 +92,11 @@ Enum values:
 
 
  | assumeRole | STS2Operations |
-| **overrideEndpoint** (producer) | Set the need for overriding the endpoint. This option needs to be used in combination with the uriEndpointOverride option. | false | boolean |
-| **pojoRequest** (producer) | If we want to use a POJO request as body or not. | false | boolean |
+| **overrideEndpoint** (producer) | Whether to send the requests to the URI of the uriEndpointOverride option instead of the endpoint of the region. It has no effect when uriEndpointOverride is not set. | false | boolean |
+| **pojoRequest** (producer) | Whether the body is the request object of the AWS SDK for the operation, such as an AssumeRoleRequest, which the producer sends as it is. The headers that give the input of the operation are then not used, the producer sets no headers from the response, and an empty body or a body of another type fails the exchange. | false | boolean |
 | **region** (producer) | 
 
-The region in which the STS client needs to work. When using this parameter, the configuration will expect the lowercase name of the region (for example, ap-east-1) You’ll need to use the name Region.EU\_WEST\_1.id().
+The AWS region of the STS client, as a region ID such as eu-west-1, which is the value of Region.EU\_WEST\_1.id(). The default aws-global sends the requests to the global endpoint sts.amazonaws.com, and another region ID to the regional endpoint of STS in that region, such as sts.eu-west-1.amazonaws.com. For the China and AWS GovCloud (US) partitions, use a region such as cn-north-1 or us-gov-west-1: the AWS SDK has no valid STS endpoint for aws-cn-global and aws-us-gov-global.
 
 Enum values:
 
@@ -186,14 +186,14 @@ Enum values:
 
 
  | aws-global | String |
-| **uriEndpointOverride** (producer) | Set the overriding uri endpoint. This option needs to be used in combination with overrideEndpoint option. |  | String |
+| **uriEndpointOverride** (producer) | The URI of the endpoint to use instead of the endpoint of the region, for example [http://localhost:4566](http://localhost:4566) for a local emulator. It is used only when overrideEndpoint is true. |  | String |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **stsClient** (advanced) | **Autowired** To use an existing configured AWS STS client. |  | StsClient |
-| **proxyHost** (proxy) | To define a proxy host when instantiating the STS client. |  | String |
-| **proxyPort** (proxy) | To define a proxy port when instantiating the STS client. |  | Integer |
+| **stsClient** (advanced) | **Autowired** To use a custom software.amazon.awssdk.services.sts.StsClient. When this option is set or autowired, the credentials, region, proxy, endpoint override and trustAllCertificates options are not used to build a client. The Camel endpoint does not close a client that is set or autowired. |  | StsClient |
+| **proxyHost** (proxy) | The host name of the proxy that the HTTP client of STS connects through. The proxy is used only when the proxyPort option is set too. |  | String |
+| **proxyPort** (proxy) | The port of the proxy that the HTTP client of STS connects through. The proxy is used only when the proxyHost option is set too. |  | Integer |
 | **proxyProtocol** (proxy) | 
 
-To define a proxy protocol when instantiating the STS client.
+The protocol that the HTTP client of STS uses to connect to the proxy. It is used only when the proxyHost and proxyPort options are set.
 
 Enum values:
 
@@ -207,12 +207,12 @@ Enum values:
 
 
  | HTTPS | Protocol |
-| **accessKey** (security) | Amazon AWS Access Key. |  | String |
-| **profileCredentialsName** (security) | If using a profile credentials provider, this parameter will set the profile name. |  | String |
-| **secretKey** (security) | Amazon AWS Secret Key. |  | String |
-| **trustAllCertificates** (security) | If we want to trust all certificates in case of overriding the endpoint. | false | boolean |
-| **useDefaultCredentialsProvider** (security) | Set whether the STS client should expect to load credentials through a default credentials provider or to expect static credentials to be passed in. | false | boolean |
-| **useProfileCredentialsProvider** (security) | Set whether the STS client should expect to load credentials through a profile credentials provider. | false | boolean |
+| **accessKey** (security) | The access key ID of the AWS credentials, used together with the secretKey option. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is true; otherwise, unless the stsClient option is set, both keys are required. |  | String |
+| **profileCredentialsName** (security) | The name of the profile in the AWS shared credentials and config files, used when useProfileCredentialsProvider is true. If not set, the AWS SDK uses its default profile, which the AWS\_PROFILE environment variable can change. |  | String |
+| **secretKey** (security) | The secret access key of the AWS credentials, used together with the accessKey option. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is true; otherwise, unless the stsClient option is set, both keys are required. |  | String |
+| **trustAllCertificates** (security) | Whether the HTTP client of STS trusts every TLS certificate without checking it. It applies to any endpoint, not only to an overridden one, so use it only for testing, for example against a local emulator. | false | boolean |
+| **useDefaultCredentialsProvider** (security) | Whether to load the credentials with the default credentials provider chain of the AWS SDK, which looks in system properties, environment variables, the shared credentials and config files, and the container or instance role. It takes precedence over the other credentials options. | false | boolean |
+| **useProfileCredentialsProvider** (security) | Whether to load the credentials from a profile of the AWS shared credentials and config files, the one of the profileCredentialsName option. It is not used when useDefaultCredentialsProvider is true, and it takes precedence over the accessKey and secretKey options. | false | boolean |
 
 ## Endpoint Options
 
@@ -227,7 +227,7 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **label** (producer) | **Required** Logical name. |  | String |
+| **label** (producer) | **Required** A logical name of your choice for the endpoint. The producer does not send it to STS. |  | String |
 
 ### Query Parameters
 
@@ -235,7 +235,7 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **operation** (producer) | 
-**Required** The operation to perform.
+**Required** The operation that the producer performs: assumeRole, getSessionToken or getFederationToken. The CamelAwsStsOperation header replaces this option. STS accepts getSessionToken and getFederationToken only with the long-term credentials of an IAM user, not with temporary credentials such as those of an assumed role.
 
 Enum values:
 
@@ -251,11 +251,11 @@ Enum values:
 
 
  | assumeRole | STS2Operations |
-| **overrideEndpoint** (producer) | Set the need for overriding the endpoint. This option needs to be used in combination with the uriEndpointOverride option. | false | boolean |
-| **pojoRequest** (producer) | If we want to use a POJO request as body or not. | false | boolean |
+| **overrideEndpoint** (producer) | Whether to send the requests to the URI of the uriEndpointOverride option instead of the endpoint of the region. It has no effect when uriEndpointOverride is not set. | false | boolean |
+| **pojoRequest** (producer) | Whether the body is the request object of the AWS SDK for the operation, such as an AssumeRoleRequest, which the producer sends as it is. The headers that give the input of the operation are then not used, the producer sets no headers from the response, and an empty body or a body of another type fails the exchange. | false | boolean |
 | **region** (producer) | 
 
-The region in which the STS client needs to work. When using this parameter, the configuration will expect the lowercase name of the region (for example, ap-east-1) You’ll need to use the name Region.EU\_WEST\_1.id().
+The AWS region of the STS client, as a region ID such as eu-west-1, which is the value of Region.EU\_WEST\_1.id(). The default aws-global sends the requests to the global endpoint sts.amazonaws.com, and another region ID to the regional endpoint of STS in that region, such as sts.eu-west-1.amazonaws.com. For the China and AWS GovCloud (US) partitions, use a region such as cn-north-1 or us-gov-west-1: the AWS SDK has no valid STS endpoint for aws-cn-global and aws-us-gov-global.
 
 Enum values:
 
@@ -345,14 +345,14 @@ Enum values:
 
 
  | aws-global | String |
-| **uriEndpointOverride** (producer) | Set the overriding uri endpoint. This option needs to be used in combination with overrideEndpoint option. |  | String |
+| **uriEndpointOverride** (producer) | The URI of the endpoint to use instead of the endpoint of the region, for example [http://localhost:4566](http://localhost:4566) for a local emulator. It is used only when overrideEndpoint is true. |  | String |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **stsClient** (advanced) | **Autowired** To use an existing configured AWS STS client. |  | StsClient |
-| **proxyHost** (proxy) | To define a proxy host when instantiating the STS client. |  | String |
-| **proxyPort** (proxy) | To define a proxy port when instantiating the STS client. |  | Integer |
+| **stsClient** (advanced) | **Autowired** To use a custom software.amazon.awssdk.services.sts.StsClient. When this option is set or autowired, the credentials, region, proxy, endpoint override and trustAllCertificates options are not used to build a client. The Camel endpoint does not close a client that is set or autowired. |  | StsClient |
+| **proxyHost** (proxy) | The host name of the proxy that the HTTP client of STS connects through. The proxy is used only when the proxyPort option is set too. |  | String |
+| **proxyPort** (proxy) | The port of the proxy that the HTTP client of STS connects through. The proxy is used only when the proxyHost option is set too. |  | Integer |
 | **proxyProtocol** (proxy) | 
 
-To define a proxy protocol when instantiating the STS client.
+The protocol that the HTTP client of STS uses to connect to the proxy. It is used only when the proxyHost and proxyPort options are set.
 
 Enum values:
 
@@ -366,12 +366,12 @@ Enum values:
 
 
  | HTTPS | Protocol |
-| **accessKey** (security) | Amazon AWS Access Key. |  | String |
-| **profileCredentialsName** (security) | If using a profile credentials provider, this parameter will set the profile name. |  | String |
-| **secretKey** (security) | Amazon AWS Secret Key. |  | String |
-| **trustAllCertificates** (security) | If we want to trust all certificates in case of overriding the endpoint. | false | boolean |
-| **useDefaultCredentialsProvider** (security) | Set whether the STS client should expect to load credentials through a default credentials provider or to expect static credentials to be passed in. | false | boolean |
-| **useProfileCredentialsProvider** (security) | Set whether the STS client should expect to load credentials through a profile credentials provider. | false | boolean |
+| **accessKey** (security) | The access key ID of the AWS credentials, used together with the secretKey option. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is true; otherwise, unless the stsClient option is set, both keys are required. |  | String |
+| **profileCredentialsName** (security) | The name of the profile in the AWS shared credentials and config files, used when useProfileCredentialsProvider is true. If not set, the AWS SDK uses its default profile, which the AWS\_PROFILE environment variable can change. |  | String |
+| **secretKey** (security) | The secret access key of the AWS credentials, used together with the accessKey option. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is true; otherwise, unless the stsClient option is set, both keys are required. |  | String |
+| **trustAllCertificates** (security) | Whether the HTTP client of STS trusts every TLS certificate without checking it. It applies to any endpoint, not only to an overridden one, so use it only for testing, for example against a local emulator. | false | boolean |
+| **useDefaultCredentialsProvider** (security) | Whether to load the credentials with the default credentials provider chain of the AWS SDK, which looks in system properties, environment variables, the shared credentials and config files, and the container or instance role. It takes precedence over the other credentials options. | false | boolean |
+| **useProfileCredentialsProvider** (security) | Whether to load the credentials from a profile of the AWS shared credentials and config files, the one of the profileCredentialsName option. It is not used when useDefaultCredentialsProvider is true, and it takes precedence over the accessKey and secretKey options. | false | boolean |
 
 ## Message Headers
 
@@ -380,16 +380,16 @@ The AWS Security Token Service (STS) component supports the following message he
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelAwsStsOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-aws2-sts/latest/org/apache/camel/component/aws2/sts/STS2Constants.html#OPERATION) | The operation we want to perform. |  | String |
-| **CamelAwsStsRoleArn** (producer) Constant: [`ROLE_ARN`](https://javadoc.io/doc/org.apache.camel/camel-aws2-sts/latest/org/apache/camel/component/aws2/sts/STS2Constants.html#ROLE_ARN) | The Amazon Resource Name (ARN) of the role to assume. |  | String |
-| **CamelAwsStsRoleSessionName** (producer) Constant: [`ROLE_SESSION_NAME`](https://javadoc.io/doc/org.apache.camel/camel-aws2-sts/latest/org/apache/camel/component/aws2/sts/STS2Constants.html#ROLE_SESSION_NAME) | An identifier for the assumed role session. |  | String |
-| **CamelAwsStsFederatedName** (producer) Constant: [`FEDERATED_NAME`](https://javadoc.io/doc/org.apache.camel/camel-aws2-sts/latest/org/apache/camel/component/aws2/sts/STS2Constants.html#FEDERATED_NAME) | The name of the federated user. |  | String |
-| **CamelAwsStsAssumeRoleDurationSeconds** (producer) Constant: [`ASSUME_ROLE_DURATION_SECONDS`](https://javadoc.io/doc/org.apache.camel/camel-aws2-sts/latest/org/apache/camel/component/aws2/sts/STS2Constants.html#ASSUME_ROLE_DURATION_SECONDS) | The duration, in seconds, of the role session. It could go from 900 seconds, to 1 to 12 hours (dependent on administrator settings. The default if not specified is 3600 seconds. |  | Integer |
-| **CamelAwsStsAccessKeyId** (assumeRole getSessionToken getFederationToken) Constant: [`ACCESS_KEY_ID`](https://javadoc.io/doc/org.apache.camel/camel-aws2-sts/latest/org/apache/camel/component/aws2/sts/STS2Constants.html#ACCESS_KEY_ID) | The temporary access key ID. |  | String |
+| **CamelAwsStsOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-aws2-sts/latest/org/apache/camel/component/aws2/sts/STS2Constants.html#OPERATION) | The operation to perform, which replaces the operation option: assumeRole, getSessionToken or getFederationToken. |  | String |
+| **CamelAwsStsRoleArn** (producer) Constant: [`ROLE_ARN`](https://javadoc.io/doc/org.apache.camel/camel-aws2-sts/latest/org/apache/camel/component/aws2/sts/STS2Constants.html#ROLE_ARN) | The Amazon Resource Name (ARN) of the role to assume, such as arn:aws:iam::123456789012:role/demo. The assumeRole operation requires it when pojoRequest is false. |  | String |
+| **CamelAwsStsRoleSessionName** (producer) Constant: [`ROLE_SESSION_NAME`](https://javadoc.io/doc/org.apache.camel/camel-aws2-sts/latest/org/apache/camel/component/aws2/sts/STS2Constants.html#ROLE_SESSION_NAME) | The role session name, an identifier of 2 to 64 characters for the assumed role session. It is part of the ARN of the assumed role user and appears in the AWS CloudTrail logs. The assumeRole operation requires it when pojoRequest is false. |  | String |
+| **CamelAwsStsFederatedName** (producer) Constant: [`FEDERATED_NAME`](https://javadoc.io/doc/org.apache.camel/camel-aws2-sts/latest/org/apache/camel/component/aws2/sts/STS2Constants.html#FEDERATED_NAME) | The name of the federated user, 2 to 32 characters, such as Bob. The getFederationToken operation requires it when pojoRequest is false. The producer passes no session policy, and without one the federated user session has no permissions except those that resource-based policies grant to the federated user: to pass a policy, set pojoRequest and send a GetFederationTokenRequest. |  | String |
+| **CamelAwsStsAssumeRoleDurationSeconds** (producer) Constant: [`ASSUME_ROLE_DURATION_SECONDS`](https://javadoc.io/doc/org.apache.camel/camel-aws2-sts/latest/org/apache/camel/component/aws2/sts/STS2Constants.html#ASSUME_ROLE_DURATION_SECONDS) | The duration, in seconds, of the role session of the assumeRole operation, from 900 up to the maximum session duration of the role (1 to 12 hours), and at most 3600 for role chaining. A higher value fails the operation. If not set, STS uses 3600 seconds. It is used only when pojoRequest is false. |  | Integer |
+| **CamelAwsStsAccessKeyId** (assumeRole getSessionToken getFederationToken) Constant: [`ACCESS_KEY_ID`](https://javadoc.io/doc/org.apache.camel/camel-aws2-sts/latest/org/apache/camel/component/aws2/sts/STS2Constants.html#ACCESS_KEY_ID) | The access key ID of the temporary credentials in the body. The producer sets it when pojoRequest is false. |  | String |
 | **CamelAwsStsSecretKey** (assumeRole getSessionToken getFederationToken) Constant: [`SECRET_KEY_ID`](https://javadoc.io/doc/org.apache.camel/camel-aws2-sts/latest/org/apache/camel/component/aws2/sts/STS2Constants.html#SECRET_KEY_ID) | **Deprecated** The temporary secret access key. Deprecation note: The producer no longer sets this header. Take the secret access key from the body, such as $\\{body.credentials().secretAccessKey()}. |  | String |
 | **CamelAwsStsSessionToken** (assumeRole getSessionToken getFederationToken) Constant: [`SESSION_TOKEN`](https://javadoc.io/doc/org.apache.camel/camel-aws2-sts/latest/org/apache/camel/component/aws2/sts/STS2Constants.html#SESSION_TOKEN) | **Deprecated** The temporary session token. Deprecation note: The producer no longer sets this header. Take the session token from the body, such as $\\{body.credentials().sessionToken()}. |  | String |
-| **CamelAwsStsExpiration** (assumeRole getSessionToken getFederationToken) Constant: [`EXPIRATION`](https://javadoc.io/doc/org.apache.camel/camel-aws2-sts/latest/org/apache/camel/component/aws2/sts/STS2Constants.html#EXPIRATION) | The expiration date and time of the credentials. |  | Instant |
-| **CamelAwsStsAssumedRoleArn** (assumeRole) Constant: [`ASSUMED_ROLE_ARN`](https://javadoc.io/doc/org.apache.camel/camel-aws2-sts/latest/org/apache/camel/component/aws2/sts/STS2Constants.html#ASSUMED_ROLE_ARN) | The Amazon Resource Name (ARN) of the assumed role. |  | String |
+| **CamelAwsStsExpiration** (assumeRole getSessionToken getFederationToken) Constant: [`EXPIRATION`](https://javadoc.io/doc/org.apache.camel/camel-aws2-sts/latest/org/apache/camel/component/aws2/sts/STS2Constants.html#EXPIRATION) | The date and time at which the temporary credentials in the body expire. The producer sets it when pojoRequest is false. |  | Instant |
+| **CamelAwsStsAssumedRoleArn** (assumeRole) Constant: [`ASSUMED_ROLE_ARN`](https://javadoc.io/doc/org.apache.camel/camel-aws2-sts/latest/org/apache/camel/component/aws2/sts/STS2Constants.html#ASSUMED_ROLE_ARN) | The ARN of the assumed role user of the session, such as arn:aws:sts::123456789012:assumed-role/demo/my-session, made of the role name and the role session name. The producer sets it when pojoRequest is false. |  | String |
 
 ## Message Body
 
@@ -415,7 +415,7 @@ The bodies are the ones with the default options. A side that is not listed is n
 
 Required STS component options
 
-You have to provide the `stsClient` option (an `StsClient` in the Registry) or your accessKey and secretKey to access the [Amazon STS](https://aws.amazon.com/sts/) service.
+You have to provide the `stsClient` option (an `StsClient` in the Registry), your accessKey and secretKey, or set useDefaultCredentialsProvider or useProfileCredentialsProvider to true, to access the [Amazon STS](https://aws.amazon.com/sts/) service.
 
 ## Usage
 

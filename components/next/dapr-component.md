@@ -64,19 +64,19 @@ The Dapr component supports the following options which are listed below.
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **client** (common) | **Autowired** The Dapr Client. |  | DaprClient |
-| **configKeys** (common) | List of keys for configuration operation. |  | String |
-| **configStore** (common) | The name of the Dapr configuration store to interact with, defined in statestore.yaml config. |  | String |
-| **configuration** (common) | The component configurations. |  | DaprConfiguration |
-| **contentType** (common) | The contentType for the Pub/Sub component to use. |  | String |
-| **previewClient** (common) | **Autowired** The Dapr Preview Client. |  | DaprPreviewClient |
-| **pubSubName** (common) | The name of the Dapr Pub/Sub component to use. This identifies which underlying messaging system Dapr will interact with for publishing or subscribing to events. |  | String |
-| **topic** (common) | The name of the topic to subscribe to. The topic must exist in the Pub/Sub component configured under the given pubsubName. |  | String |
+| **client** (common) | **Autowired** The DaprClient for service invocation, state, publishing to pub/sub, bindings, secrets and configuration (also the configuration consumer). When not set, the endpoint builds one with DaprClientBuilder, which connects to the Dapr sidecar given by the Dapr properties, such as DAPR\_SIDECAR\_IP and DAPR\_GRPC\_PORT. |  | DaprClient |
+| **configKeys** (common) | The keys of the configuration items to get (producer) or whose changes to receive (consumer) with the configuration operation, as a comma-separated list. Required for the configuration operation. |  | String |
+| **configStore** (common) | The name of the Dapr configuration store component of the configuration operation, to get configuration items (producer) or to subscribe to their changes (consumer). |  | String |
+| **configuration** (common) | The configuration shared by the endpoints of this component. |  | DaprConfiguration |
+| **contentType** (common) | The content type of the event data that the pubSub producer publishes. When not set, the Dapr client uses the content type of its serializer, application/json by default. |  | String |
+| **previewClient** (common) | **Autowired** The DaprPreviewClient for the lock operation and the pubSub consumer (streaming subscription to a topic). When not set, one is built with DaprClientBuilder from the Dapr properties. |  | DaprPreviewClient |
+| **pubSubName** (common) | The name of the Dapr pub/sub component to publish to (producer) or to subscribe to (consumer) with the pubSub operation. Required for the pubSub operation. |  | String |
+| **topic** (common) | The topic to publish to (producer) or to subscribe to (consumer) in the pub/sub component given by pubSubName. Required for the pubSub operation. |  | String |
 | **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **bindingName** (producer) | The name of the Dapr binding to invoke. |  | String |
-| **bindingOperation** (producer) | The operation to perform on the binding. |  | String |
+| **bindingName** (producer) | The name of the Dapr output binding component to call with the invokeBinding operation. |  | String |
+| **bindingOperation** (producer) | The operation of the output binding to call with the invokeBinding operation, such as create, get, delete or list. The supported operations depend on the binding component. |  | String |
 | **concurrency** (producer) | 
-Concurrency mode to use with state operations.
+The concurrency mode of the state save, get and delete operations: FIRST\_WRITE (first-write-wins) or LAST\_WRITE (last-write-wins). When not set, the state store applies its default, which is last-write-wins.
 
 Enum values:
 
@@ -92,7 +92,7 @@ Enum values:
  |  | Concurrency |
 | **consistency** (producer) | 
 
-Consistency level to use with state operations.
+The consistency level of the state save, get and delete operations: EVENTUAL or STRONG. When not set, the state store applies its default, which is eventual consistency.
 
 Enum values:
 
@@ -106,16 +106,16 @@ Enum values:
 
 
  |  | Consistency |
-| **eTag** (producer) | The eTag for optimistic concurrency during state save or delete operations. |  | String |
-| **eventName** (producer) | The name of the event. Event names are case-insensitive. |  | String |
-| **expiryInSeconds** (producer) | The expiry time in seconds for the lock. |  | Integer |
-| **getWorkflowIO** (producer) | Set true to fetch the workflow instance’s inputs, outputs, and custom status, or false to omit. | false | boolean |
-| **httpExtension** (producer) | **Autowired** HTTP method to use when invoking the service. Accepts verbs like GET, POST, PUT, DELETE, etc. Creates a minimal HttpExtension with no headers or query params. Takes precedence over verb. |  | HttpExtension |
-| **key** (producer) | The key used to identify the state/secret object within the specified state/secret store. |  | String |
+| **eTag** (producer) | The ETag of the value in the state store, for optimistic concurrency of the state save and delete operations: the state store applies the change only when the ETag matches the current ETag of the value. |  | String |
+| **eventName** (producer) | The name of the event to send to the workflow instance with the raiseEvent workflow operation. Event names are case-insensitive. |  | String |
+| **expiryInSeconds** (producer) | The time in seconds after which the lock expires, if not unlocked before. Required for the tryLock lock operation. |  | Integer |
+| **getWorkflowIO** (producer) | Whether the state, waitForInstanceStart and waitForInstanceCompletion workflow operations also fetch the inputs, outputs and custom status of the workflow instance. | false | boolean |
+| **httpExtension** (producer) | **Autowired** The HttpExtension (HTTP method, query parameters and HTTP headers) of the invokeService operation. A text value is converted to the HttpExtension constant of that HTTP method, without query parameters or HTTP headers: GET, POST, PUT, DELETE, HEAD, CONNECT, OPTIONS or TRACE (any case), and NONE for any other value. When set, the verb option and the CamelDaprVerb, CamelDaprQueryParameters and CamelDaprHttpHeaders headers are not used. |  | HttpExtension |
+| **key** (producer) | The key of the value in the state store for the state save, get and delete operations, or the name of the secret to get with the secret operation. When the secret operation has no key, it gets all the secrets of the secret store. |  | String |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **lockOperation** (producer) | 
 
-The lock operation to perform on the store. Required for DaprOperation.lock operation.
+The operation on the distributed lock: tryLock acquires the lock (the message body is then true when acquired, false otherwise), unlock releases it.
 
 Enum values:
 
@@ -129,16 +129,16 @@ Enum values:
 
 
  | tryLock | LockOperation |
-| **lockOwner** (producer) | The lock owner identifier for the lock. |  | String |
-| **metadata** (producer) | Additional key-value pairs to pass to the Dapr building block, such as metadata.namespace=production. The CamelDaprMetadata header takes the place of these for one message, except for the secret operation unless allowSecretStoreAndKeyFromHeaders is enabled. This is a multi-value option with prefix: metadata. |  | Map |
-| **methodToInvoke** (producer) | The name of the method or route to invoke on the target service. |  | String |
-| **reason** (producer) | Reason for suspending/resuming the workflow instance. |  | String |
-| **resourceId** (producer) | The resource Id for the lock. |  | String |
-| **secretStore** (producer) | The name of the Dapr secret store to interact with, defined in local-secret-store.yaml config. |  | String |
-| **serviceToInvoke** (producer) | Target service to invoke. Can be a Dapr App ID, a named HTTPEndpoint, or a FQDN/public URL. |  | String |
+| **lockOwner** (producer) | The ID of the owner of the lock: only the owner that acquired the lock can unlock it. Required for the lock operation. |  | String |
+| **metadata** (producer) | Additional key-value pairs to pass as metadata to the Dapr building block, such as metadata.namespace=production. Used by the state get, getBulk, delete and executeTransaction operations, pubSub, invokeBinding, secret and configuration; the state save and saveBulk, invokeService, lock and workflow operations and the consumers do not pass it. The CamelDaprMetadata header takes the place of these for one message, except for the secret operation unless allowSecretStoreAndKeyFromHeaders is enabled. This is a multi-value option with prefix: metadata. |  | Map |
+| **methodToInvoke** (producer) | The method to call on the service with the invokeService operation: the path that follows /method/ in the Dapr invocation URL, such as orders or api/orders. |  | String |
+| **reason** (producer) | The reason for suspending or resuming the workflow instance. Required for the suspend and resume workflow operations. |  | String |
+| **resourceId** (producer) | The ID of the resource to lock or unlock with the lock operation. Required for the lock operation. |  | String |
+| **secretStore** (producer) | The name of the Dapr secret store component of the secret operation. Required for the secret operation. |  | String |
+| **serviceToInvoke** (producer) | The service to call with the invokeService operation: the app ID of a Dapr application, the name of an HTTPEndpoint resource, or the URL of a non-Dapr endpoint. |  | String |
 | **stateOperation** (producer) | 
 
-The state operation to perform on the state store. Required for DaprOperation.state operation.
+The operation on the state store: save (one key), saveBulk (the states of the CamelDaprStates header), get (one key), getBulk (the keys of the CamelDaprKeys header), delete (one key) or executeTransaction (the operations of the CamelDaprTransactions header in one transaction).
 
 Enum values:
 
@@ -160,16 +160,16 @@ Enum values:
 
 
  | get | StateOperation |
-| **stateStore** (producer) | The name of the Dapr state store to interact with, defined in statestore.yaml config. |  | String |
-| **storeName** (producer) | The lock store name. |  | String |
-| **timeout** (producer) | The amount of time to wait for the workflow instance to start/complete. |  | Duration |
-| **verb** (producer) | The HTTP verb to use for invoking the method. | POST | String |
-| **workflowClass** (producer) | The FQCN of the class which implements io.dapr.workflows.Workflow. |  | String |
-| **workflowClient** (producer) | **Autowired** The Dapr Workflow Client. |  | DaprWorkflowClient |
-| **workflowInstanceId** (producer) | The instance ID of the workflow. |  | String |
+| **stateStore** (producer) | The name of the Dapr state store component of the state operation. Required for the state operation. |  | String |
+| **storeName** (producer) | The name of the Dapr lock store component of the lock operation. Required for the lock operation. |  | String |
+| **timeout** (producer) | How long the waitForInstanceStart and waitForInstanceCompletion workflow operations wait for the workflow instance to start or to complete, before they fail. Required for these operations. |  | Duration |
+| **verb** (producer) | The HTTP method of the invokeService operation, in upper case: GET, POST, PUT, DELETE, PATCH, HEAD, CONNECT, OPTIONS or TRACE. Not used when an HttpExtension is set with the httpExtension option or the CamelDaprHttpExtension header. | POST | String |
+| **workflowClass** (producer) | The fully qualified name of the workflow class to start with the scheduleNew workflow operation: a class that implements io.dapr.workflows.Workflow and is registered in the workflow runtime. Required for scheduleNew. |  | String |
+| **workflowClient** (producer) | **Autowired** The DaprWorkflowClient for the workflow operation. When not set, the endpoint creates one from the Dapr properties. |  | DaprWorkflowClient |
+| **workflowInstanceId** (producer) | The ID of the workflow instance. For scheduleNew it is the ID of the new instance, and the Dapr client generates a random UUID when it is not set; the other workflow operations require it. |  | String |
 | **workflowOperation** (producer) | 
 
-The workflow operation to perform. Required for DaprOperation.workflow operation.
+The operation of the workflow client: scheduleNew (start a new workflow instance), terminate, purge (delete the state of a completed or terminated instance), suspend, resume, state (get the state of an instance), waitForInstanceStart, waitForInstanceCompletion or raiseEvent (send an event to an instance).
 
 Enum values:
 
@@ -197,8 +197,8 @@ Enum values:
 
 
  | scheduleNew | WorkflowOperation |
-| **workflowStartTime** (producer) | The start time of the new workflow. |  | Instant |
-| **workflowVersion** (producer) | The version of the workflow to start. |  | String |
+| **workflowStartTime** (producer) | The time at which the scheduleNew workflow operation starts the new workflow instance. When not set, the instance starts right away. |  | Instant |
+| **workflowVersion** (producer) | The version of the workflow to start with the scheduleNew workflow operation. |  | String |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
 | **headerFilterStrategy** (advanced) | To use a custom HeaderFilterStrategy to filter header to and from Camel message. |  | HeaderFilterStrategy |
 | **allowSecretStoreAndKeyFromHeaders** (security) | Whether to allow overriding the secret store, the key and the metadata of the endpoint with the CamelDaprSecretStore, CamelDaprKey and CamelDaprMetadata headers for the secret operation. Disabled by default; enable it only when the header source is trusted, since it lets a message choose the secret store and the secret that the secret operation reads. | false | boolean |
@@ -217,7 +217,7 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **operation** (producer) | 
-**Required** The Dapr building block operation to perform with this component.
+**Required** The Dapr building block to use: invokeService (service invocation), state (state management), pubSub (publish and subscribe), invokeBinding (output bindings), secret (secrets), configuration, lock (distributed lock) or workflow. The consumer supports only pubSub (subscribe to a topic) and configuration (subscribe to configuration changes).
 
 Enum values:
 
@@ -249,13 +249,13 @@ Enum values:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **client** (common) | **Autowired** The Dapr Client. |  | DaprClient |
-| **configKeys** (common) | List of keys for configuration operation. |  | String |
-| **configStore** (common) | The name of the Dapr configuration store to interact with, defined in statestore.yaml config. |  | String |
-| **contentType** (common) | The contentType for the Pub/Sub component to use. |  | String |
-| **previewClient** (common) | **Autowired** The Dapr Preview Client. |  | DaprPreviewClient |
-| **pubSubName** (common) | The name of the Dapr Pub/Sub component to use. This identifies which underlying messaging system Dapr will interact with for publishing or subscribing to events. |  | String |
-| **topic** (common) | The name of the topic to subscribe to. The topic must exist in the Pub/Sub component configured under the given pubsubName. |  | String |
+| **client** (common) | **Autowired** The DaprClient for service invocation, state, publishing to pub/sub, bindings, secrets and configuration (also the configuration consumer). When not set, the endpoint builds one with DaprClientBuilder, which connects to the Dapr sidecar given by the Dapr properties, such as DAPR\_SIDECAR\_IP and DAPR\_GRPC\_PORT. |  | DaprClient |
+| **configKeys** (common) | The keys of the configuration items to get (producer) or whose changes to receive (consumer) with the configuration operation, as a comma-separated list. Required for the configuration operation. |  | String |
+| **configStore** (common) | The name of the Dapr configuration store component of the configuration operation, to get configuration items (producer) or to subscribe to their changes (consumer). |  | String |
+| **contentType** (common) | The content type of the event data that the pubSub producer publishes. When not set, the Dapr client uses the content type of its serializer, application/json by default. |  | String |
+| **previewClient** (common) | **Autowired** The DaprPreviewClient for the lock operation and the pubSub consumer (streaming subscription to a topic). When not set, one is built with DaprClientBuilder from the Dapr properties. |  | DaprPreviewClient |
+| **pubSubName** (common) | The name of the Dapr pub/sub component to publish to (producer) or to subscribe to (consumer) with the pubSub operation. Required for the pubSub operation. |  | String |
+| **topic** (common) | The topic to publish to (producer) or to subscribe to (consumer) in the pub/sub component given by pubSubName. Required for the pubSub operation. |  | String |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
 | **exchangePattern** (consumer (advanced)) | 
@@ -273,11 +273,11 @@ Enum values:
 
 
  |  | ExchangePattern |
-| **bindingName** (producer) | The name of the Dapr binding to invoke. |  | String |
-| **bindingOperation** (producer) | The operation to perform on the binding. |  | String |
+| **bindingName** (producer) | The name of the Dapr output binding component to call with the invokeBinding operation. |  | String |
+| **bindingOperation** (producer) | The operation of the output binding to call with the invokeBinding operation, such as create, get, delete or list. The supported operations depend on the binding component. |  | String |
 | **concurrency** (producer) | 
 
-Concurrency mode to use with state operations.
+The concurrency mode of the state save, get and delete operations: FIRST\_WRITE (first-write-wins) or LAST\_WRITE (last-write-wins). When not set, the state store applies its default, which is last-write-wins.
 
 Enum values:
 
@@ -293,7 +293,7 @@ Enum values:
  |  | Concurrency |
 | **consistency** (producer) | 
 
-Consistency level to use with state operations.
+The consistency level of the state save, get and delete operations: EVENTUAL or STRONG. When not set, the state store applies its default, which is eventual consistency.
 
 Enum values:
 
@@ -307,15 +307,15 @@ Enum values:
 
 
  |  | Consistency |
-| **eTag** (producer) | The eTag for optimistic concurrency during state save or delete operations. |  | String |
-| **eventName** (producer) | The name of the event. Event names are case-insensitive. |  | String |
-| **expiryInSeconds** (producer) | The expiry time in seconds for the lock. |  | Integer |
-| **getWorkflowIO** (producer) | Set true to fetch the workflow instance’s inputs, outputs, and custom status, or false to omit. | false | boolean |
-| **httpExtension** (producer) | **Autowired** HTTP method to use when invoking the service. Accepts verbs like GET, POST, PUT, DELETE, etc. Creates a minimal HttpExtension with no headers or query params. Takes precedence over verb. |  | HttpExtension |
-| **key** (producer) | The key used to identify the state/secret object within the specified state/secret store. |  | String |
+| **eTag** (producer) | The ETag of the value in the state store, for optimistic concurrency of the state save and delete operations: the state store applies the change only when the ETag matches the current ETag of the value. |  | String |
+| **eventName** (producer) | The name of the event to send to the workflow instance with the raiseEvent workflow operation. Event names are case-insensitive. |  | String |
+| **expiryInSeconds** (producer) | The time in seconds after which the lock expires, if not unlocked before. Required for the tryLock lock operation. |  | Integer |
+| **getWorkflowIO** (producer) | Whether the state, waitForInstanceStart and waitForInstanceCompletion workflow operations also fetch the inputs, outputs and custom status of the workflow instance. | false | boolean |
+| **httpExtension** (producer) | **Autowired** The HttpExtension (HTTP method, query parameters and HTTP headers) of the invokeService operation. A text value is converted to the HttpExtension constant of that HTTP method, without query parameters or HTTP headers: GET, POST, PUT, DELETE, HEAD, CONNECT, OPTIONS or TRACE (any case), and NONE for any other value. When set, the verb option and the CamelDaprVerb, CamelDaprQueryParameters and CamelDaprHttpHeaders headers are not used. |  | HttpExtension |
+| **key** (producer) | The key of the value in the state store for the state save, get and delete operations, or the name of the secret to get with the secret operation. When the secret operation has no key, it gets all the secrets of the secret store. |  | String |
 | **lockOperation** (producer) | 
 
-The lock operation to perform on the store. Required for DaprOperation.lock operation.
+The operation on the distributed lock: tryLock acquires the lock (the message body is then true when acquired, false otherwise), unlock releases it.
 
 Enum values:
 
@@ -329,16 +329,16 @@ Enum values:
 
 
  | tryLock | LockOperation |
-| **lockOwner** (producer) | The lock owner identifier for the lock. |  | String |
-| **metadata** (producer) | Additional key-value pairs to pass to the Dapr building block, such as metadata.namespace=production. The CamelDaprMetadata header takes the place of these for one message, except for the secret operation unless allowSecretStoreAndKeyFromHeaders is enabled. This is a multi-value option with prefix: metadata. |  | Map |
-| **methodToInvoke** (producer) | The name of the method or route to invoke on the target service. |  | String |
-| **reason** (producer) | Reason for suspending/resuming the workflow instance. |  | String |
-| **resourceId** (producer) | The resource Id for the lock. |  | String |
-| **secretStore** (producer) | The name of the Dapr secret store to interact with, defined in local-secret-store.yaml config. |  | String |
-| **serviceToInvoke** (producer) | Target service to invoke. Can be a Dapr App ID, a named HTTPEndpoint, or a FQDN/public URL. |  | String |
+| **lockOwner** (producer) | The ID of the owner of the lock: only the owner that acquired the lock can unlock it. Required for the lock operation. |  | String |
+| **metadata** (producer) | Additional key-value pairs to pass as metadata to the Dapr building block, such as metadata.namespace=production. Used by the state get, getBulk, delete and executeTransaction operations, pubSub, invokeBinding, secret and configuration; the state save and saveBulk, invokeService, lock and workflow operations and the consumers do not pass it. The CamelDaprMetadata header takes the place of these for one message, except for the secret operation unless allowSecretStoreAndKeyFromHeaders is enabled. This is a multi-value option with prefix: metadata. |  | Map |
+| **methodToInvoke** (producer) | The method to call on the service with the invokeService operation: the path that follows /method/ in the Dapr invocation URL, such as orders or api/orders. |  | String |
+| **reason** (producer) | The reason for suspending or resuming the workflow instance. Required for the suspend and resume workflow operations. |  | String |
+| **resourceId** (producer) | The ID of the resource to lock or unlock with the lock operation. Required for the lock operation. |  | String |
+| **secretStore** (producer) | The name of the Dapr secret store component of the secret operation. Required for the secret operation. |  | String |
+| **serviceToInvoke** (producer) | The service to call with the invokeService operation: the app ID of a Dapr application, the name of an HTTPEndpoint resource, or the URL of a non-Dapr endpoint. |  | String |
 | **stateOperation** (producer) | 
 
-The state operation to perform on the state store. Required for DaprOperation.state operation.
+The operation on the state store: save (one key), saveBulk (the states of the CamelDaprStates header), get (one key), getBulk (the keys of the CamelDaprKeys header), delete (one key) or executeTransaction (the operations of the CamelDaprTransactions header in one transaction).
 
 Enum values:
 
@@ -360,16 +360,16 @@ Enum values:
 
 
  | get | StateOperation |
-| **stateStore** (producer) | The name of the Dapr state store to interact with, defined in statestore.yaml config. |  | String |
-| **storeName** (producer) | The lock store name. |  | String |
-| **timeout** (producer) | The amount of time to wait for the workflow instance to start/complete. |  | Duration |
-| **verb** (producer) | The HTTP verb to use for invoking the method. | POST | String |
-| **workflowClass** (producer) | The FQCN of the class which implements io.dapr.workflows.Workflow. |  | String |
-| **workflowClient** (producer) | **Autowired** The Dapr Workflow Client. |  | DaprWorkflowClient |
-| **workflowInstanceId** (producer) | The instance ID of the workflow. |  | String |
+| **stateStore** (producer) | The name of the Dapr state store component of the state operation. Required for the state operation. |  | String |
+| **storeName** (producer) | The name of the Dapr lock store component of the lock operation. Required for the lock operation. |  | String |
+| **timeout** (producer) | How long the waitForInstanceStart and waitForInstanceCompletion workflow operations wait for the workflow instance to start or to complete, before they fail. Required for these operations. |  | Duration |
+| **verb** (producer) | The HTTP method of the invokeService operation, in upper case: GET, POST, PUT, DELETE, PATCH, HEAD, CONNECT, OPTIONS or TRACE. Not used when an HttpExtension is set with the httpExtension option or the CamelDaprHttpExtension header. | POST | String |
+| **workflowClass** (producer) | The fully qualified name of the workflow class to start with the scheduleNew workflow operation: a class that implements io.dapr.workflows.Workflow and is registered in the workflow runtime. Required for scheduleNew. |  | String |
+| **workflowClient** (producer) | **Autowired** The DaprWorkflowClient for the workflow operation. When not set, the endpoint creates one from the Dapr properties. |  | DaprWorkflowClient |
+| **workflowInstanceId** (producer) | The ID of the workflow instance. For scheduleNew it is the ID of the new instance, and the Dapr client generates a random UUID when it is not set; the other workflow operations require it. |  | String |
 | **workflowOperation** (producer) | 
 
-The workflow operation to perform. Required for DaprOperation.workflow operation.
+The operation of the workflow client: scheduleNew (start a new workflow instance), terminate, purge (delete the state of a completed or terminated instance), suspend, resume, state (get the state of an instance), waitForInstanceStart, waitForInstanceCompletion or raiseEvent (send an event to an instance).
 
 Enum values:
 
@@ -397,8 +397,8 @@ Enum values:
 
 
  | scheduleNew | WorkflowOperation |
-| **workflowStartTime** (producer) | The start time of the new workflow. |  | Instant |
-| **workflowVersion** (producer) | The version of the workflow to start. |  | String |
+| **workflowStartTime** (producer) | The time at which the scheduleNew workflow operation starts the new workflow instance. When not set, the instance starts right away. |  | Instant |
+| **workflowVersion** (producer) | The version of the workflow to start with the scheduleNew workflow operation. |  | String |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **headerFilterStrategy** (advanced) | To use a custom HeaderFilterStrategy to filter header to and from Camel message. |  | HeaderFilterStrategy |
 | **allowSecretStoreAndKeyFromHeaders** (security) | Whether to allow overriding the secret store, the key and the metadata of the endpoint with the CamelDaprSecretStore, CamelDaprKey and CamelDaprMetadata headers for the secret operation. Disabled by default; enable it only when the header source is trusted, since it lets a message choose the secret store and the secret that the secret operation reads. | false | boolean |
@@ -410,14 +410,14 @@ The Dapr component supports the following message header(s), which is/are listed
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelDaprServiceToInvoke** (producer) Constant: [`SERVICE_TO_INVOKE`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#SERVICE_TO_INVOKE) | Target service to invoke. Can be a Dapr App ID, a named HTTPEndpoint, or a FQDN/public URL. |  | String |
-| **CamelDaprMethodToInvoke** (producer) Constant: [`METHOD_TO_INVOKE`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#METHOD_TO_INVOKE) | The name of the method or route to invoke on the target service. |  | String |
-| **CamelDaprVerb** (producer) Constant: [`VERB`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#VERB) | The HTTP verb to use for service invocation. |  | String |
-| **CamelDaprQueryParameters** (producer) Constant: [`QUERY_PARAMETERS`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#QUERY_PARAMETERS) | The query parameters for HTTP requests. |  | Map |
-| **CamelDaprHttpHeaders** (producer) Constant: [`HTTP_HEADERS`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#HTTP_HEADERS) | The headers for HTTP requests. |  | Map |
-| **CamelDaprHttpExtension** (producer) Constant: [`HTTP_EXTENSION`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#HTTP_EXTENSION) | The HttpExtension object for service invocation. Takes precedence over verb. |  | HttpExtension |
+| **CamelDaprServiceToInvoke** (producer) Constant: [`SERVICE_TO_INVOKE`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#SERVICE_TO_INVOKE) | The service to call with the invokeService operation: the app ID of a Dapr application, the name of an HTTPEndpoint resource, or the URL of a non-Dapr endpoint. |  | String |
+| **CamelDaprMethodToInvoke** (producer) Constant: [`METHOD_TO_INVOKE`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#METHOD_TO_INVOKE) | The method to call on the service with the invokeService operation: the path that follows /method/ in the Dapr invocation URL. |  | String |
+| **CamelDaprVerb** (producer) Constant: [`VERB`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#VERB) | The HTTP method of the invokeService operation, in upper case, such as GET or POST. Not used when an HttpExtension is set. |  | String |
+| **CamelDaprQueryParameters** (producer) Constant: [`QUERY_PARAMETERS`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#QUERY_PARAMETERS) | The query parameters of the invokeService request. Not used when an HttpExtension is set. |  | Map |
+| **CamelDaprHttpHeaders** (producer) Constant: [`HTTP_HEADERS`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#HTTP_HEADERS) | The HTTP headers of the invokeService request. Not used when an HttpExtension is set. |  | Map |
+| **CamelDaprHttpExtension** (producer) Constant: [`HTTP_EXTENSION`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#HTTP_EXTENSION) | The HttpExtension (HTTP method, query parameters and HTTP headers) of the invokeService operation. Takes precedence over the httpExtension and verb options and the CamelDaprVerb, CamelDaprQueryParameters and CamelDaprHttpHeaders headers. |  | HttpExtension |
 | **CamelDaprStateOperation** (producer) Constant: [`STATE_OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#STATE_OPERATION) | 
-The state operation to perform on the state store. Required for DaprOperation.state operation.
+The operation on the state store, in place of the stateOperation option.
 
 Enum values:
 
@@ -439,14 +439,14 @@ Enum values:
 
 
  | get | StateOperation |
-| **CamelDaprStateStore** (producer) Constant: [`STATE_STORE`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#STATE_STORE) | The name of the Dapr state store to interact with, defined in statestore.yaml config. |  | String |
-| **CamelDaprSecretStore** (producer) Constant: [`SECRET_STORE`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#SECRET_STORE) | The name of the Dapr secret store to interact with, defined in local-secret-store.yaml config. For the secret operation, this header is ignored unless the endpoint enables allowSecretStoreAndKeyFromHeaders=true (disabled by default). |  | String |
-| **CamelDaprConfigStore** (producer) Constant: [`CONFIG_STORE`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#CONFIG_STORE) | The name of the Dapr config store to interact with, defined in statestore.yaml config. |  | String |
-| **CamelDaprKey** (producer) Constant: [`KEY`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#KEY) | The key used to identify the state/secret object within the specified state/secret store. For the secret operation, this header is ignored unless the endpoint enables allowSecretStoreAndKeyFromHeaders=true (disabled by default). |  | String |
-| **CamelDaprETag** (producer) Constant: [`E_TAG`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#E_TAG) | The eTag for optimistic concurrency during state save or delete operations. |  | String |
+| **CamelDaprStateStore** (producer) Constant: [`STATE_STORE`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#STATE_STORE) | The name of the Dapr state store component of the state operation. |  | String |
+| **CamelDaprSecretStore** (producer) Constant: [`SECRET_STORE`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#SECRET_STORE) | The name of the Dapr secret store component of the secret operation. This header is ignored unless the endpoint enables allowSecretStoreAndKeyFromHeaders=true (disabled by default). |  | String |
+| **CamelDaprConfigStore** (producer) Constant: [`CONFIG_STORE`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#CONFIG_STORE) | The name of the Dapr configuration store component of the configuration operation. |  | String |
+| **CamelDaprKey** (producer) Constant: [`KEY`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#KEY) | The key of the value in the state store for the state save, get and delete operations, or the name of the secret to get with the secret operation. For the secret operation, this header is ignored unless the endpoint enables allowSecretStoreAndKeyFromHeaders=true (disabled by default). |  | String |
+| **CamelDaprETag** (producer) Constant: [`E_TAG`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#E_TAG) | The ETag of the value in the state store, for optimistic concurrency of the state save and delete operations. |  | String |
 | **CamelDaprConcurrency** (producer) Constant: [`CONCURRENCY`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#CONCURRENCY) | 
 
-Concurrency mode to use with state operations.
+The concurrency mode of the state save, get and delete operations: FIRST\_WRITE or LAST\_WRITE.
 
 Enum values:
 
@@ -462,7 +462,7 @@ Enum values:
  |  | Concurrency |
 | **CamelDaprConsistency** (producer) Constant: [`CONSISTENCY`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#CONSISTENCY) | 
 
-Consistency level to use with state operations.
+The consistency level of the state save, get and delete operations: EVENTUAL or STRONG.
 
 Enum values:
 
@@ -477,29 +477,29 @@ Enum values:
 
  |  | Consistency |
 | **CamelDaprMetadata** (producer) Constant: [`METADATA`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#METADATA) | Additional key-value pairs to be passed to the Dapr building block, in place of the metadata option. For the secret operation, this header is ignored unless the endpoint enables allowSecretStoreAndKeyFromHeaders=true (disabled by default). |  | Map |
-| **CamelDaprStates** (producer) Constant: [`STATES`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#STATES) | List of states for bulk save operation. |  | List |
-| **CamelDaprKeys** (producer) Constant: [`KEYS`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#KEYS) | List of keys for bulk get operation. |  | List |
-| **CamelDaprTransactions** (producer) Constant: [`TRANSACTIONS`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#TRANSACTIONS) | List of transactions for execute transactions state operations. |  | List |
-| **CamelDaprPubSubName** (common) Constant: [`PUBSUB_NAME`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#PUBSUB_NAME) | The name of the Dapr Pub/Sub component to use. This identifies which underlying messaging system Dapr will interact with for publishing or subscribing to events. |  | String |
-| **CamelDaprTopic** (common) Constant: [`TOPIC`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#TOPIC) | The name of the topic to subscribe to. The topic must exist in the Pub/Sub component configured under the given pubsubName. |  | String |
-| **CamelDaprContentType** (common) Constant: [`CONTENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#CONTENT_TYPE) | The content type for the Pub/Sub component to use. |  | String |
-| **CamelDaprID** (consumer) Constant: [`ID`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#ID) | Gets the unique identifier for the event, used to distinguish it from other events. |  | String |
-| **CamelDaprSource** (consumer) Constant: [`SOURCE`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#SOURCE) | Gets the origin of the event, typically a URI indicating the component or service that generated the event. |  | String |
-| **CamelDaprType** (consumer) Constant: [`TYPE`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#TYPE) | Gets the string indicating the type of cloud event. |  | String |
-| **CamelDaprSpecificVersion** (consumer) Constant: [`SPECIFIC_VERSION`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#SPECIFIC_VERSION) | Gets the version of the CloudEvents specification that the event conforms to. |  | String |
-| **CamelDaprDataContentType** (consumer) Constant: [`DATA_CONTENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#DATA_CONTENT_TYPE) | Gets the content type of the event data. |  | String |
-| **CamelDaprBinaryData** (consumer) Constant: [`BINARY_DATA`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#BINARY_DATA) | Gets the raw binary data payload of the event, if present (for events where data\_base64 is used instead of data). |  | byte\[\] |
-| **CamelDaprTime** (consumer) Constant: [`TIME`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#TIME) | Gets the timestamp of when the event occurred. |  | OffsetDateTime |
-| **CamelDaprTraceParent** (consumer) Constant: [`TRACE_PARENT`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#TRACE_PARENT) | Gets tracing info for following the event across services (includes trace ID and span ID). |  | String |
-| **CamelDaprTraceState** (consumer) Constant: [`TRACE_STATE`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#TRACE_STATE) | Gets additional vendor-specific trace context. |  | String |
-| **CamelDaprBindingName** (producer) Constant: [`BINDING_NAME`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#BINDING_NAME) | The name of the Dapr binding to invoke. |  | String |
-| **CamelDaprBindingOperation** (producer) Constant: [`BINDING_OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#BINDING_OPERATION) | The operation to perform on the binding. |  | String |
-| **CamelDaprConfigKeys** (producer) Constant: [`CONFIG_KEYS`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#CONFIG_KEYS) | Keys for configuration operation, as a comma-separated String or a Collection of keys. |  | String |
-| **CamelDaprSubscriptionId** (consumer) Constant: [`SUBSCRIPTION_ID`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#SUBSCRIPTION_ID) | The id for configuration change subscription. |  | String |
-| **CamelDaprRawConfigResponse** (common) Constant: [`RAW_CONFIG_RESPONSE`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#RAW_CONFIG_RESPONSE) | The raw configuration update response. |  | ConfigurationItem |
+| **CamelDaprStates** (producer) Constant: [`STATES`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#STATES) | The states (key, value and optional ETag and options of each) to save with the state saveBulk operation. Required for saveBulk. |  | List |
+| **CamelDaprKeys** (producer) Constant: [`KEYS`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#KEYS) | The keys of the values to get with the state getBulk operation. Required for getBulk. |  | List |
+| **CamelDaprTransactions** (producer) Constant: [`TRANSACTIONS`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#TRANSACTIONS) | The operations (upsert or delete) to run in one transaction with the state executeTransaction operation. Required for executeTransaction. |  | List |
+| **CamelDaprPubSubName** (common) Constant: [`PUBSUB_NAME`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#PUBSUB_NAME) | The name of the Dapr pub/sub component to publish to with the pubSub operation. |  | String |
+| **CamelDaprTopic** (common) Constant: [`TOPIC`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#TOPIC) | The topic to publish to with the pubSub operation. |  | String |
+| **CamelDaprContentType** (common) Constant: [`CONTENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#CONTENT_TYPE) | The content type of the event data that the pubSub operation publishes. |  | String |
+| **CamelDaprID** (consumer) Constant: [`ID`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#ID) | The ID of the received CloudEvent. |  | String |
+| **CamelDaprSource** (consumer) Constant: [`SOURCE`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#SOURCE) | The source of the received CloudEvent: a URI that identifies the application that published the event. |  | String |
+| **CamelDaprType** (consumer) Constant: [`TYPE`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#TYPE) | The type of the received CloudEvent. |  | String |
+| **CamelDaprSpecificVersion** (consumer) Constant: [`SPECIFIC_VERSION`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#SPECIFIC_VERSION) | The version of the CloudEvents specification of the received event (specversion). |  | String |
+| **CamelDaprDataContentType** (consumer) Constant: [`DATA_CONTENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#DATA_CONTENT_TYPE) | The content type of the data of the received CloudEvent (datacontenttype). |  | String |
+| **CamelDaprBinaryData** (consumer) Constant: [`BINARY_DATA`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#BINARY_DATA) | The binary data of the received CloudEvent (data\_base64), if any. |  | byte\[\] |
+| **CamelDaprTime** (consumer) Constant: [`TIME`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#TIME) | The time at which the received CloudEvent occurred. |  | OffsetDateTime |
+| **CamelDaprTraceParent** (consumer) Constant: [`TRACE_PARENT`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#TRACE_PARENT) | The W3C traceparent of the received CloudEvent, with the trace ID and the span ID. |  | String |
+| **CamelDaprTraceState** (consumer) Constant: [`TRACE_STATE`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#TRACE_STATE) | The W3C tracestate of the received CloudEvent, with vendor-specific trace context. |  | String |
+| **CamelDaprBindingName** (producer) Constant: [`BINDING_NAME`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#BINDING_NAME) | The name of the Dapr output binding component to call with the invokeBinding operation. |  | String |
+| **CamelDaprBindingOperation** (producer) Constant: [`BINDING_OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#BINDING_OPERATION) | The operation of the output binding to call with the invokeBinding operation, such as create, get, delete or list. |  | String |
+| **CamelDaprConfigKeys** (producer) Constant: [`CONFIG_KEYS`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#CONFIG_KEYS) | The keys of the configuration items to get with the configuration operation, as a comma-separated String or a Collection of keys. |  | String |
+| **CamelDaprSubscriptionId** (consumer) Constant: [`SUBSCRIPTION_ID`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#SUBSCRIPTION_ID) | The ID of the subscription to configuration changes that received the change. |  | String |
+| **CamelDaprRawConfigResponse** (common) Constant: [`RAW_CONFIG_RESPONSE`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#RAW_CONFIG_RESPONSE) | The ConfigurationItem (value, version and metadata) of each key, as received from Dapr: the items read by the configuration producer, or the items changed for the configuration consumer. |  | ConfigurationItem |
 | **CamelDaprLockOperation** (producer) Constant: [`LOCK_OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#LOCK_OPERATION) | 
 
-The lock operation to perform on the store. Required for DaprOperation.lock operation.
+The operation on the distributed lock, in place of the lockOperation option.
 
 Enum values:
 
@@ -513,13 +513,13 @@ Enum values:
 
 
  | tryLock | LockOperation |
-| **CamelDaprStoreName** (producer) Constant: [`STORE_NAME`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#STORE_NAME) | The lock store name. |  | String |
-| **CamelDaprResourceId** (producer) Constant: [`RESOURCE_ID`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#RESOURCE_ID) | The resource Id for the lock. |  | String |
-| **CamelDaprLockOwner** (producer) Constant: [`LOCK_OWNER`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#LOCK_OWNER) | The lock owner identifier for the lock. |  | String |
-| **CamelDaprExpiryInSeconds** (producer) Constant: [`EXPIRY_IN_SECONDS`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#EXPIRY_IN_SECONDS) | The expiry time in seconds for the lock. |  | Integer |
+| **CamelDaprStoreName** (producer) Constant: [`STORE_NAME`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#STORE_NAME) | The name of the Dapr lock store component of the lock operation. |  | String |
+| **CamelDaprResourceId** (producer) Constant: [`RESOURCE_ID`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#RESOURCE_ID) | The ID of the resource to lock or unlock with the lock operation. |  | String |
+| **CamelDaprLockOwner** (producer) Constant: [`LOCK_OWNER`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#LOCK_OWNER) | The ID of the owner of the lock: only the owner that acquired the lock can unlock it. |  | String |
+| **CamelDaprExpiryInSeconds** (producer) Constant: [`EXPIRY_IN_SECONDS`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#EXPIRY_IN_SECONDS) | The time in seconds after which the lock expires, if not unlocked before. Required for tryLock. |  | Integer |
 | **CamelDaprWorkflowOperation** (producer) Constant: [`WORKFLOW_OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#WORKFLOW_OPERATION) | 
 
-The workflow operation to perform.Required for DaprOperation.workflow operation.
+The operation of the workflow client, in place of the workflowOperation option.
 
 Enum values:
 
@@ -547,23 +547,23 @@ Enum values:
 
 
  | scheduleNew | WorkflowOperation |
-| **CamelDaprWorkflowClass** (producer) Constant: [`WORKFLOW_CLASS`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#WORKFLOW_CLASS) | The FQCN of the class which implements io.dapr.workflows.Workflow. |  | String |
-| **CamelDaprWorkflowVersion** (producer) Constant: [`WORKFLOW_VERSION`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#WORKFLOW_VERSION) | The version of the workflow to start. |  | String |
-| **CamelDaprWorkflowInstanceId** (producer) Constant: [`WORKFLOW_INSTANCE_ID`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#WORKFLOW_INSTANCE_ID) | The instance ID of the workflow. |  | String |
-| **CamelDaprWorkflowStartTime** (producer) Constant: [`WORKFLOW_START_TIME`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#WORKFLOW_START_TIME) | The start time of the new workflow. |  | Instant |
-| **CamelDaprSuspendReason** (producer) Constant: [`REASON`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#REASON) | Reason for suspending/resuming the workflow instance. |  | String |
-| **CamelDaprNewWorkflowInstanceId** (producer) Constant: [`NEW_WORKFLOW_INSTANCE_ID`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#NEW_WORKFLOW_INSTANCE_ID) | The instance ID of the new scheduled workflow. |  | String |
-| **CamelDaprGetWorkflowIO** (producer) Constant: [`GET_WORKFLOW_IO`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#GET_WORKFLOW_IO) | Set true to fetch the workflow instance’s inputs, outputs, and custom status, or false to omit. |  | boolean |
-| **CamelDaprWorkflowName** (producer) Constant: [`WORKFLOW_NAME`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#WORKFLOW_NAME) | The workflow name. |  | String |
-| **CamelDaprWorkflowCreatedAt** (producer) Constant: [`WORKFLOW_CREATED_AT`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#WORKFLOW_CREATED_AT) | Gets the workflow instance’s creation time in UTC. |  | Instant |
-| **CamelDaprWorkflowUpdatedAt** (producer) Constant: [`WORKFLOW_UPDATED_AT`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#WORKFLOW_UPDATED_AT) | Gets the workflow instance’s last updated time in UTC. |  | Instant |
-| **CamelDaprWorkflowSerializedInput** (producer) Constant: [`WORKFLOW_SERIALIZED_INPUT`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#WORKFLOW_SERIALIZED_INPUT) | Gets the workflow instance’s serialized input, if any. |  | String |
-| **CamelDaprWorkflowSerializedOutput** (producer) Constant: [`WORKFLOW_SERIALIZED_OUTPUT`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#WORKFLOW_SERIALIZED_OUTPUT) | Gets the workflow instance’s serialized output, if any. |  | String |
-| **CamelDaprWorkflowFailureDetails** (producer) Constant: [`WORKFLOW_FAILURE_DETAILS`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#WORKFLOW_FAILURE_DETAILS) | The failure details of the failed workflow instance or null. |  | WorkflowFailureDetails |
-| **CamelDaprIsWorkflowRunning** (producer) Constant: [`IS_WORKFLOW_RUNNING`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#IS_WORKFLOW_RUNNING) | Set true if the workflow existed and was in a running state otherwise false. |  | boolean |
-| **CamelDaprIsWorkflowCompleted** (producer) Constant: [`IS_WORKFLOW_COMPLETED`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#IS_WORKFLOW_COMPLETED) | Set true if the workflow was in a terminal state; otherwise false. |  | boolean |
-| **CamelDaprTimeout** (producer) Constant: [`TIMEOUT`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#TIMEOUT) | The amount of time to wait for the workflow instance to start/complete. |  | Duration |
-| **CamelDaprEventName** (producer) Constant: [`EVENT_NAME`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#EVENT_NAME) | The name of the event. Event names are case-insensitive. |  | String |
+| **CamelDaprWorkflowClass** (producer) Constant: [`WORKFLOW_CLASS`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#WORKFLOW_CLASS) | The fully qualified name of the workflow class to start with the scheduleNew workflow operation: a class that implements io.dapr.workflows.Workflow. |  | String |
+| **CamelDaprWorkflowVersion** (producer) Constant: [`WORKFLOW_VERSION`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#WORKFLOW_VERSION) | The version of the workflow to start with the scheduleNew workflow operation. |  | String |
+| **CamelDaprWorkflowInstanceId** (producer) Constant: [`WORKFLOW_INSTANCE_ID`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#WORKFLOW_INSTANCE_ID) | The ID of the workflow instance of the workflow operation. The terminate, purge, suspend, resume and raiseEvent operations also set it on the result. |  | String |
+| **CamelDaprWorkflowStartTime** (producer) Constant: [`WORKFLOW_START_TIME`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#WORKFLOW_START_TIME) | The time at which the scheduleNew workflow operation starts the new workflow instance. |  | Instant |
+| **CamelDaprSuspendReason** (producer) Constant: [`REASON`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#REASON) | The reason for suspending or resuming the workflow instance. The suspend and resume operations also set it on the result. |  | String |
+| **CamelDaprNewWorkflowInstanceId** (producer) Constant: [`NEW_WORKFLOW_INSTANCE_ID`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#NEW_WORKFLOW_INSTANCE_ID) | The ID of the workflow instance that the scheduleNew workflow operation started. |  | String |
+| **CamelDaprGetWorkflowIO** (producer) Constant: [`GET_WORKFLOW_IO`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#GET_WORKFLOW_IO) | Whether the state, waitForInstanceStart and waitForInstanceCompletion workflow operations also fetch the inputs, outputs and custom status of the workflow instance. |  | boolean |
+| **CamelDaprWorkflowName** (producer) Constant: [`WORKFLOW_NAME`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#WORKFLOW_NAME) | The name of the workflow, set by the state, waitForInstanceStart and waitForInstanceCompletion workflow operations. |  | String |
+| **CamelDaprWorkflowCreatedAt** (producer) Constant: [`WORKFLOW_CREATED_AT`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#WORKFLOW_CREATED_AT) | The time in UTC at which the workflow instance was created, set by the state and wait workflow operations. |  | Instant |
+| **CamelDaprWorkflowUpdatedAt** (producer) Constant: [`WORKFLOW_UPDATED_AT`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#WORKFLOW_UPDATED_AT) | The time in UTC at which the workflow instance was last updated, set by the state and wait workflow operations. |  | Instant |
+| **CamelDaprWorkflowSerializedInput** (producer) Constant: [`WORKFLOW_SERIALIZED_INPUT`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#WORKFLOW_SERIALIZED_INPUT) | The serialized input of the workflow instance, if any, set by the state and wait workflow operations when the inputs and outputs are fetched. |  | String |
+| **CamelDaprWorkflowSerializedOutput** (producer) Constant: [`WORKFLOW_SERIALIZED_OUTPUT`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#WORKFLOW_SERIALIZED_OUTPUT) | The serialized output of the workflow instance, if any, set by the state and wait workflow operations when the inputs and outputs are fetched. |  | String |
+| **CamelDaprWorkflowFailureDetails** (producer) Constant: [`WORKFLOW_FAILURE_DETAILS`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#WORKFLOW_FAILURE_DETAILS) | The failure details of the workflow instance when it failed, otherwise null, set by the state and wait workflow operations. |  | WorkflowFailureDetails |
+| **CamelDaprIsWorkflowRunning** (producer) Constant: [`IS_WORKFLOW_RUNNING`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#IS_WORKFLOW_RUNNING) | Whether the workflow instance exists and is running, set by the state and wait workflow operations. |  | boolean |
+| **CamelDaprIsWorkflowCompleted** (producer) Constant: [`IS_WORKFLOW_COMPLETED`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#IS_WORKFLOW_COMPLETED) | Whether the workflow instance is in a terminal state (completed, failed or terminated), set by the state and wait workflow operations. |  | boolean |
+| **CamelDaprTimeout** (producer) Constant: [`TIMEOUT`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#TIMEOUT) | How long the waitForInstanceStart and waitForInstanceCompletion workflow operations wait for the workflow instance to start or to complete, before they fail. |  | Duration |
+| **CamelDaprEventName** (producer) Constant: [`EVENT_NAME`](https://javadoc.io/doc/org.apache.camel/camel-dapr/latest/org/apache/camel/component/dapr/DaprConstants.html#EVENT_NAME) | The name of the event to send to the workflow instance with the raiseEvent workflow operation. Event names are case-insensitive. The raiseEvent operation also sets it on the result. |  | String |
 
 ## Message Body
 

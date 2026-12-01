@@ -89,7 +89,7 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **name** (common) | **Required** Name of DataSet to lookup in the registry. |  | DataSet |
+| **name** (common) | **Required** The name of the DataSet bean to look up in the registry. The DataSet creates the messages that the consumer sends, and the messages that the producer expects to receive. |  | DataSet |
 
 ### Query Parameters
 
@@ -97,7 +97,7 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **dataSetIndex** (common) | 
-Controls the behaviour of the CamelDataSetIndex header. off (consumer) the header will not be set. strict (consumer) the header will be set. lenient (consumer) the header will be set. off (producer) the header value will not be verified, and will not be set if it is not present. strict (producer) the header value must be present and will be verified. lenient (producer) the header value will be verified if it is present, and will be set if it is not present.
+How the CamelDataSetIndex header (the index of the message in the DataSet, starting at 0) is used. The consumer sets the header on each message it sends, unless off. The producer, with strict, requires the header on each message and checks that it equals the number of messages received before; with lenient, it checks the header when present and sets it when missing; with off, it neither checks nor sets the header.
 
 Enum values:
 
@@ -113,10 +113,10 @@ Enum values:
 
 
  | lenient | String |
-| **initialDelay** (consumer) | Time period in millis to wait before starting sending messages. | 1000 | long |
-| **minRate** (consumer) | Wait until the DataSet contains at least this number of messages. | 0 | int |
-| **preloadSize** (consumer) | Sets how many messages should be preloaded (sent) before the route completes its initialization. | 0 | long |
-| **produceDelay** (consumer) | Allows a delay to be specified which causes a delay when a message is sent by the consumer (to simulate slow processing). | 3 | long |
+| **initialDelay** (consumer) | The time in milliseconds that the consumer waits after it started before it sends the messages of the DataSet. The preloaded messages (preloadSize) are sent before, without this delay. | 1000 | long |
+| **minRate** (consumer) | The minimum message rate, in messages per second, that keeps the assertions of the producer waiting: when not all the messages of the DataSet have arrived within resultWaitTime, assertIsSatisfied() keeps waiting in steps of 1 second as long as at least this number of messages arrived in the last second. 0 turns it off. | 0 | int |
+| **preloadSize** (consumer) | The number of messages that the consumer sends while it starts, so the start of the route waits until they are processed. The other messages of the DataSet are sent afterwards from a background thread, after initialDelay. | 0 | long |
+| **produceDelay** (consumer) | The time in milliseconds that the consumer waits after each message it sent (after the route has processed it), to set the rate of the messages. This also applies to the preloaded messages. 0 sends the messages without delay. | 3 | long |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
 | **exchangePattern** (consumer (advanced)) | 
@@ -136,7 +136,7 @@ Enum values:
 
  |  | ExchangePattern |
 | **assertPeriod** (producer) | Sets a grace period after which the mock will re-assert to ensure the preliminary assertion is still valid. This is used, for example, to assert that exactly a number of messages arrive. For example, if the expected count was set to 5, then the assertion is satisfied when five or more messages arrive. To ensure that exactly 5 messages arrive, then you would need to wait a little period to ensure no further message arrives. This is what you can use this method for. By default, this period is disabled. |  | long |
-| **consumeDelay** (producer) | Allows a delay to be specified which causes a delay when a message is consumed by the producer (to simulate slow processing). | 0 | long |
+| **consumeDelay** (producer) | The time in milliseconds that the producer waits after it has received and checked each message, to simulate slow processing. The thread that sent the message waits as well, and the endpoint receives one message at a time. 0 means no delay. | 0 | long |
 | **expectedCount** (producer) | Specifies the expected number of message exchanges that should be received by this mock. Beware: If you want to expect that 0 messages, then take extra care, as 0 matches when the tests starts, so you need to set a assert period time to let the test run for a while to make sure there are still no messages arrived; for that use the assertPeriod option. If you want to assert that exactly nth message arrives to this mock, then see also the assertPeriod option for further details. | \-1 | int |
 | **copyOnExchange** (producer (advanced)) | Sets whether to make a deep copy of the incoming Exchange when received at this mock endpoint. | true | boolean |
 | **failFast** (producer (advanced)) | Sets whether assertIsSatisfied() should fail fast at the first detected failed expectation while it may otherwise wait for all expected messages to arrive before performing expectations verifications. Is by default true. Set to false to use behavior as in Camel 2.x. | true | boolean |
@@ -157,7 +157,7 @@ The Dataset component supports the following message header(s), which is/are lis
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelDataSetIndex** (common) Constant: [`DATASET_INDEX`](https://javadoc.io/doc/org.apache.camel/camel-dataset/latest/org/apache/camel/component/dataset/DataSetConstants.html#DATASET_INDEX) | The dataset index. |  | Long |
+| **CamelDataSetIndex** (common) Constant: [`DATASET_INDEX`](https://javadoc.io/doc/org.apache.camel/camel-dataset/latest/org/apache/camel/component/dataset/DataSetConstants.html#DATASET_INDEX) | The index of the message in the DataSet, starting at 0. The consumer sets it on each message it sends (unless dataSetIndex is off). The producer checks it against the number of messages received before, depending on dataSetIndex. |  | Long |
 
 ## Message Body
 

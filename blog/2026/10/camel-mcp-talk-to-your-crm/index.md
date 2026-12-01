@@ -255,7 +255,7 @@ The essential parts of the route look like this:
               {
                 "success": true,
                 "customer_id": ${header.customer_id}
-              }              
+              }
 ```
 
 The database generates the note ID and creation timestamp. The model provides the content, but it does not construct the SQL statement or choose which table to modify.

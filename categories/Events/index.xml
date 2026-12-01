@@ -1,40 +1,45 @@
 <?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
-  <channel>
-    <title>Events on Apache Camel</title>
-    <link>https://camel.apache.org/categories/Events/</link>
-    <description>Recent content in Events on Apache Camel</description>
-    <generator>Hugo -- gohugo.io</generator>
-    <language>en-us</language>
-    <lastBuildDate>Mon, 12 Dec 2022 00:00:00 +0000</lastBuildDate>
-    <atom:link href="https://camel.apache.org/categories/Events/index.xml" rel="self" type="application/rss+xml" />
-    <item>
-      <title>Camel presented at Quarkus Insights</title>
-      <link>https://camel.apache.org/blog/2022/12/run2007today/</link>
-      <pubDate>Mon, 12 Dec 2022 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2022/12/run2007today/</guid>
-      <description>Apache Camel was recently showcased at the Quarkus Insights show (#110).&#xA;The session runs 1 hour and 10 minutes, where Peter first give an overview of Apache Camel, then Claus presents the latest update on Camel JBang, and with live demos. And the last 40 minutes is focused on Camel Quarkus where Zineb shows a live coded demo.&#xA;The recording can be watched from YouTube.</description>
-    </item>
-    <item>
-      <title>ApacheCon Asia 2022 Videos</title>
-      <link>https://camel.apache.org/blog/2022/08/ApacheCon-Asia-2022-videos/</link>
-      <pubDate>Mon, 22 Aug 2022 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2022/08/ApacheCon-Asia-2022-videos/</guid>
-      <description>Video recordings from ApacheCon Asia 2022 are now available for viewing on YouTube.&#xA;The five sessions on the Integration Track can also be viewed embedded here.&#xA;Enjoy!&#xA;Sharing the architecture of DevLake, a research and development performance data integration platform by 陈映初 (Chen Yingchu)&#xA;Citizen Streaming Engineer - A How To by Timothy Spann&#xA;Camel K goes Quarkus Native by Pasquale Congiusti&#xA;Integrating systems in the age of Quarkus, serverless and Kafka by Zineb Bendhiba</description>
-    </item>
-    <item>
-      <title>Recordings from ApacheCon @Home 2020</title>
-      <link>https://camel.apache.org/blog/2020/10/ApacheCon-at-Home-videos/</link>
-      <pubDate>Mon, 19 Oct 2020 11:27:14 +0200</pubDate>
-      <guid>https://camel.apache.org/blog/2020/10/ApacheCon-at-Home-videos/</guid>
-      <description>This year&amp;rsquo;s ApacheCon was an overwhelming success, with many tracks running in parallel. If you missed some of the talks on the Camel/Integration or would like to revisit your favorites, video recordings from ApacheCon @Home 2020 are now available on The Apache Software Foundation YouTube channel.&#xA;You can watch the content from all three days in one playlist, with over 10 hours of content.&#xA;For convenience, we listed the talks as they appear in the schedule here along with the slides shared by the speakers.</description>
-    </item>
-    <item>
-      <title>Camel at ApacheCon North America 2019</title>
-      <link>https://camel.apache.org/blog/2019/09/ApacheConNA-2019/</link>
-      <pubDate>Tue, 10 Sep 2019 16:45:32 +0200</pubDate>
-      <guid>https://camel.apache.org/blog/2019/09/ApacheConNA-2019/</guid>
-      <description>Apache Camel is part of ApacheCon 2019 in North America this year celebrating the 20th year anniversary of Apache Software Foundation.&#xA;On the Integration track you will find out all about the state of Apache Camel from Claus Ibsen, Sami Adranly will present Camel based data integration platform at Uber called Medley Nicola Ferraro and Andrea Tarocchi will be talking about Camel K and Camel K with Knative, Bob Paulin will make the cloud integration friendly in Configuring Apache Camel for the Cloud and Michael Costello will talk about serverless integration with Camel.</description>
-    </item>
-  </channel>
+	<channel>
+		<title>Events on Apache Camel</title>
+		<link>https://camel.apache.org/categories/Events/</link>
+		<description>Recent content in Events on Apache Camel</description>
+		<generator>Hugo</generator>
+		<language>en-us</language>
+		
+		
+		
+		
+			<lastBuildDate>Mon, 12 Dec 2022 00:00:00 +0000</lastBuildDate>
+		
+			<atom:link href="https://camel.apache.org/categories/Events/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>Camel presented at Quarkus Insights</title>
+				<link>https://camel.apache.org/blog/2022/12/run2007today/</link>
+				<pubDate>Mon, 12 Dec 2022 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2022/12/run2007today/</guid>
+				<description>&lt;p&gt;Apache Camel was recently showcased at the Quarkus Insights show (#110).&lt;/p&gt;&#xA;&lt;p&gt;The session runs 1 hour and 10 minutes, where Peter first&#xA;give an overview of Apache Camel, then Claus presents the latest update&#xA;on Camel JBang, and with live demos. And the last 40 minutes is focused&#xA;on Camel Quarkus where Zineb shows a live coded demo.&lt;/p&gt;&#xA;&lt;p&gt;The recording can be watched from &lt;a href=&#34;https://www.youtube.com/watch?v=stBjGMu73B0&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;YouTube&lt;/a&gt;.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>ApacheCon Asia 2022 Videos</title>
+				<link>https://camel.apache.org/blog/2022/08/ApacheCon-Asia-2022-videos/</link>
+				<pubDate>Mon, 22 Aug 2022 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2022/08/ApacheCon-Asia-2022-videos/</guid>
+				<description>&lt;p&gt;Video recordings from ApacheCon Asia 2022 are now available for viewing &lt;a href=&#34;https://youtube.com/playlist?list=PLU2OcwpQkYCxJscx7dlunTcb7pRXqZLFa&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;on YouTube&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;p&gt;The five sessions on the &lt;a href=&#34;https://apachecon.com/acasia2022/tracks/integration.html&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Integration Track&lt;/a&gt; can also be viewed embedded here.&lt;/p&gt;&#xA;&lt;p&gt;Enjoy!&lt;/p&gt;&#xA;&lt;h3 id=&#34;sharing-the-architecture-of-devlake-a-research-and-development-performance-data-integration-platform&#34;&gt;Sharing the architecture of DevLake, a research and development performance data integration platform&lt;/h3&gt;&#xA;&lt;p&gt;by 陈映初 (Chen Yingchu)&lt;/p&gt;&#xA;&lt;div class=&#34;video&#34;&gt;&#xA;&#x9;&#x9;&#x9;&lt;iframe allow=&#34;accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen&#34; loading=&#34;eager&#34; referrerpolicy=&#34;strict-origin-when-cross-origin&#34; src=&#34;https://www.youtube-nocookie.com/embed/-prMcpvbmcU?autoplay=0&amp;amp;controls=1&amp;amp;end=0&amp;amp;loop=0&amp;amp;mute=0&amp;amp;start=0&#34; title=&#34;YouTube video&#34;&gt;&lt;/iframe&gt;&#xA;&#x9;&#x9;&lt;/div&gt;&#xA;&#xA;&lt;h3 id=&#34;citizen-streaming-engineer---a-how-to&#34;&gt;Citizen Streaming Engineer - A How To&lt;/h3&gt;&#xA;&lt;p&gt;by &lt;a href=&#34;https://twitter.com/paasdev&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Timothy Spann&lt;/a&gt;&lt;/p&gt;&#xA;&lt;div class=&#34;video&#34;&gt;&#xA;&#x9;&#x9;&#x9;&lt;iframe allow=&#34;accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen&#34; loading=&#34;eager&#34; referrerpolicy=&#34;strict-origin-when-cross-origin&#34; src=&#34;https://www.youtube-nocookie.com/embed/hPZS1ocmWhM?autoplay=0&amp;amp;controls=1&amp;amp;end=0&amp;amp;loop=0&amp;amp;mute=0&amp;amp;start=0&#34; title=&#34;YouTube video&#34;&gt;&lt;/iframe&gt;&#xA;&#x9;&#x9;&lt;/div&gt;&#xA;&#xA;&lt;h3 id=&#34;camel-k-goes-quarkus-native&#34;&gt;Camel K goes Quarkus Native&lt;/h3&gt;&#xA;&lt;p&gt;by &lt;a href=&#34;https://twitter.com/Squ4k3&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Pasquale Congiusti&lt;/a&gt;&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Recordings from ApacheCon @Home 2020</title>
+				<link>https://camel.apache.org/blog/2020/10/ApacheCon-at-Home-videos/</link>
+				<pubDate>Mon, 19 Oct 2020 11:27:14 +0200</pubDate>
+				<guid>https://camel.apache.org/blog/2020/10/ApacheCon-at-Home-videos/</guid>
+				<description>&lt;p&gt;This year&amp;rsquo;s ApacheCon was an &lt;a href=&#34;https://blogs.apache.org/conferences/entry/apachecon-home-2020-was-a&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;overwhelming&#xA;success&lt;/a&gt;,&#xA;with many tracks running in parallel. If you missed some of the talks on&#xA;the Camel/Integration or would like to revisit your favorites, video&#xA;recordings from ApacheCon @Home 2020 are now available on &lt;a href=&#34;https://www.youtube.com/c/TheApacheFoundation&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;The Apache&#xA;Software Foundation YouTube&#xA;channel&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;p&gt;You can watch the content from all three days in &lt;a href=&#34;https://www.youtube.com/playlist?list=PLU2OcwpQkYCxv3E0e1UU6F_b-ceqotcnN&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;one&#xA;playlist&lt;/a&gt;,&#xA;with over 10 hours of content.&lt;/p&gt;&#xA;&lt;p&gt;For convenience, we listed the talks as they appear in the schedule here&#xA;along with the slides shared by the speakers.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Camel at ApacheCon North America 2019</title>
+				<link>https://camel.apache.org/blog/2019/09/ApacheConNA-2019/</link>
+				<pubDate>Tue, 10 Sep 2019 16:45:32 +0200</pubDate>
+				<guid>https://camel.apache.org/blog/2019/09/ApacheConNA-2019/</guid>
+				<description>&lt;p&gt;Apache Camel is part of ApacheCon 2019 in North America this year celebrating&#xA;the 20th year anniversary of Apache Software Foundation.&lt;/p&gt;&#xA;&lt;p&gt;On the Integration track you will find out all about the &lt;a href=&#34;https://www.apachecon.com/acna19/s/#/scheduledEvent/1141&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;state of Apache&#xA;Camel&lt;/a&gt; from Claus&#xA;Ibsen, Sami Adranly will present Camel based &lt;a href=&#34;https://www.apachecon.com/acna19/s/#/scheduledEvent/1034&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;data integration platform at Uber&#xA;called Medley&lt;/a&gt; Nicola&#xA;Ferraro and Andrea Tarocchi will be talking about &lt;a href=&#34;https://www.apachecon.com/acna19/s/#/scheduledEvent/1142&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Camel&#xA;K&lt;/a&gt; and &lt;a href=&#34;https://www.apachecon.com/acna19/s/#/scheduledEvent/1059&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Camel K with&#xA;Knative&lt;/a&gt;, Bob Paulin&#xA;will make the cloud integration friendly in &lt;a href=&#34;https://www.apachecon.com/acna19/s/#/scheduledEvent/1111&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Configuring Apache Camel for the&#xA;Cloud&lt;/a&gt; and Michael&#xA;Costello will talk about &lt;a href=&#34;https://www.apachecon.com/acna19/s/#/scheduledEvent/1130&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;serverless integration with&#xA;Camel&lt;/a&gt;.&lt;/p&gt;</description>
+			</item>
+	</channel>
 </rss>

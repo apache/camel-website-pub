@@ -82,15 +82,15 @@ The ZooKeeper component supports the following options which are listed below.
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **listChildren** (common) | Whether the children of the node should be listed. | false | boolean |
-| **timeout** (common) | The time interval to wait on connection before timing out. | 5000 | int |
-| **backoff** (consumer) | The time interval to backoff for after an error before retrying. | 5000 | long |
+| **listChildren** (common) | Whether to use the names of the child znodes (a List of String) instead of the data. The consumer sends the child names of the znode, and with repeat again each time a child is created or deleted. The producer, for an InOut exchange, sets the body to the child names of the endpoint path after the write or delete. | false | boolean |
+| **timeout** (common) | The ZooKeeper session timeout in milliseconds that the client asks for: when the servers hear nothing from the client for this long, the session expires and its ephemeral znodes are deleted. The server keeps the value within its bounds, by default 2 to 20 times its tickTime. The client also derives its connect timeout per server (this value divided by the number of servers) and its read timeout (two thirds of this value) from it. Camel waits without a time limit for the client to connect. | 5000 | int |
+| **backoff** (consumer) | The delay in milliseconds after the consumer failed to read or watch the znode (for example because the session expired) before it starts again: it opens a new session when the previous one can no longer be used, and reads the znode again. | 5000 | long |
 | **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **repeat** (consumer) | Should changes to the znode be 'watched' and repeatedly processed. Without it, the consumer emits the data (or the child listing) of the znode once and does not follow later changes. | false | boolean |
-| **sendEmptyMessageOnDelete** (consumer) | Upon the delete of a znode, should an empty message be send to the consumer. | true | boolean |
-| **create** (producer) | Should the endpoint create the node if it does not currently exist. | false | boolean |
+| **repeat** (consumer) | Whether the consumer keeps watching the znode: it sends the data (or the child list) again each time it changes, and after a delete it waits for the znode to be created again. Without it, the consumer sends the data (or the child list) once, waiting for the znode to be created if it does not exist yet; only a delete of the znode before its next change still sends a message (see sendEmptyMessageOnDelete). | false | boolean |
+| **sendEmptyMessageOnDelete** (consumer) | Whether the consumer sends a message without a body when the znode is deleted, with the CamelZookeeperEventType header set to NodeDeleted. Does not apply with listChildren. | true | boolean |
+| **create** (producer) | Whether the producer creates the znode when a write finds that it does not exist. The new znode gets the body as data, the create mode of the createMode option (or of the CamelZookeeperCreateMode header) and the ACL of the CamelZookeeperAcl header (by default OPEN\_ACL\_UNSAFE, which gives anyone all permissions). Missing parent znodes are created as PERSISTENT znodes with OPEN\_ACL\_UNSAFE. A DELETE never creates a znode. | false | boolean |
 | **createMode** (producer) | 
-The create mode that should be used for the newly created node.
+The create mode of a znode that the producer creates (see create). An EPHEMERAL znode is deleted when the session of the endpoint ends, such as when the route stops; with a SEQUENTIAL mode ZooKeeper appends a sequence number to the name, and each write creates a new znode. When this option is not set, the CamelZookeeperCreateMode header decides, and EPHEMERAL is used when there is no header either.
 
 Enum values:
 
@@ -110,7 +110,7 @@ Enum values:
  | EPHEMERAL | String |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **configuration** (advanced) | To use a shared ZooKeeperConfiguration. |  | ZooKeeperConfiguration |
+| **configuration** (advanced) | A shared ZooKeeperConfiguration with the default options of the endpoints; each endpoint uses a copy of it. |  | ZooKeeperConfiguration |
 
 ## Endpoint Options
 
@@ -125,19 +125,19 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **serverUrls** (common) | **Required** The zookeeper server hosts (multiple servers can be separated by comma). |  | String |
-| **path** (common) | **Required** The node in the ZooKeeper server (aka znode). |  | String |
+| **serverUrls** (common) | **Required** The ZooKeeper servers to connect to, as a comma-separated list of host:port, such as zk1:2181,zk2:2181. The ZooKeeper client uses port 2181 for a host without a port. |  | String |
+| **path** (common) | **Required** The absolute path of the znode, such as /camel/config. The consumer reads and watches this znode; the producer writes or deletes it, unless the CamelZooKeeperNode header names another path. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **listChildren** (common) | Whether the children of the node should be listed. | false | boolean |
-| **timeout** (common) | The time interval to wait on connection before timing out. | 5000 | int |
-| **backoff** (consumer) | The time interval to backoff for after an error before retrying. | 5000 | long |
-| **repeat** (consumer) | Should changes to the znode be 'watched' and repeatedly processed. Without it, the consumer emits the data (or the child listing) of the znode once and does not follow later changes. | false | boolean |
-| **sendEmptyMessageOnDelete** (consumer) | Upon the delete of a znode, should an empty message be send to the consumer. | true | boolean |
+| **listChildren** (common) | Whether to use the names of the child znodes (a List of String) instead of the data. The consumer sends the child names of the znode, and with repeat again each time a child is created or deleted. The producer, for an InOut exchange, sets the body to the child names of the endpoint path after the write or delete. | false | boolean |
+| **timeout** (common) | The ZooKeeper session timeout in milliseconds that the client asks for: when the servers hear nothing from the client for this long, the session expires and its ephemeral znodes are deleted. The server keeps the value within its bounds, by default 2 to 20 times its tickTime. The client also derives its connect timeout per server (this value divided by the number of servers) and its read timeout (two thirds of this value) from it. Camel waits without a time limit for the client to connect. | 5000 | int |
+| **backoff** (consumer) | The delay in milliseconds after the consumer failed to read or watch the znode (for example because the session expired) before it starts again: it opens a new session when the previous one can no longer be used, and reads the znode again. | 5000 | long |
+| **repeat** (consumer) | Whether the consumer keeps watching the znode: it sends the data (or the child list) again each time it changes, and after a delete it waits for the znode to be created again. Without it, the consumer sends the data (or the child list) once, waiting for the znode to be created if it does not exist yet; only a delete of the znode before its next change still sends a message (see sendEmptyMessageOnDelete). | false | boolean |
+| **sendEmptyMessageOnDelete** (consumer) | Whether the consumer sends a message without a body when the znode is deleted, with the CamelZookeeperEventType header set to NodeDeleted. Does not apply with listChildren. | true | boolean |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
 | **exchangePattern** (consumer (advanced)) | 
@@ -155,10 +155,10 @@ Enum values:
 
 
  |  | ExchangePattern |
-| **create** (producer) | Should the endpoint create the node if it does not currently exist. | false | boolean |
+| **create** (producer) | Whether the producer creates the znode when a write finds that it does not exist. The new znode gets the body as data, the create mode of the createMode option (or of the CamelZookeeperCreateMode header) and the ACL of the CamelZookeeperAcl header (by default OPEN\_ACL\_UNSAFE, which gives anyone all permissions). Missing parent znodes are created as PERSISTENT znodes with OPEN\_ACL\_UNSAFE. A DELETE never creates a znode. | false | boolean |
 | **createMode** (producer) | 
 
-The create mode that should be used for the newly created node.
+The create mode of a znode that the producer creates (see create). An EPHEMERAL znode is deleted when the session of the endpoint ends, such as when the route stops; with a SEQUENTIAL mode ZooKeeper appends a sequence number to the name, and each write creates a new znode. When this option is not set, the CamelZookeeperCreateMode header decides, and EPHEMERAL is used when there is no header either.
 
 Enum values:
 
@@ -185,13 +185,13 @@ The ZooKeeper component supports the following message header(s), which is/are l
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelZooKeeperNode** (common) Constant: [`ZOOKEEPER_NODE`](https://javadoc.io/doc/org.apache.camel/camel-zookeeper/latest/org/apache/camel/component/zookeeper/ZooKeeperMessage.html#ZOOKEEPER_NODE) | The node. |  | String |
-| **CamelZooKeeperVersion** (common) Constant: [`ZOOKEEPER_NODE_VERSION`](https://javadoc.io/doc/org.apache.camel/camel-zookeeper/latest/org/apache/camel/component/zookeeper/ZooKeeperMessage.html#ZOOKEEPER_NODE_VERSION) | The node version. | \-1 | Integer |
-| **CamelZookeeperAcl** (common) Constant: [`ZOOKEEPER_ACL`](https://javadoc.io/doc/org.apache.camel/camel-zookeeper/latest/org/apache/camel/component/zookeeper/ZooKeeperMessage.html#ZOOKEEPER_ACL) | The ACL. | Ids.OPEN\_ACL\_UNSAFE | List |
-| **CamelZookeeperCreateMode** (common) Constant: [`ZOOKEEPER_CREATE_MODE`](https://javadoc.io/doc/org.apache.camel/camel-zookeeper/latest/org/apache/camel/component/zookeeper/ZooKeeperMessage.html#ZOOKEEPER_CREATE_MODE) | The create mode. |  | CreateMode or String |
-| **CamelZookeeperStatistics** (common) Constant: [`ZOOKEEPER_STATISTICS`](https://javadoc.io/doc/org.apache.camel/camel-zookeeper/latest/org/apache/camel/component/zookeeper/ZooKeeperMessage.html#ZOOKEEPER_STATISTICS) | The statistics. |  | Stat |
+| **CamelZooKeeperNode** (common) Constant: [`ZOOKEEPER_NODE`](https://javadoc.io/doc/org.apache.camel/camel-zookeeper/latest/org/apache/camel/component/zookeeper/ZooKeeperMessage.html#ZOOKEEPER_NODE) | The path of the znode. The producer writes or deletes the znode of this path instead of the path of the endpoint. The consumer sets it to the path of the znode that the message comes from. |  | String |
+| **CamelZooKeeperVersion** (common) Constant: [`ZOOKEEPER_NODE_VERSION`](https://javadoc.io/doc/org.apache.camel/camel-zookeeper/latest/org/apache/camel/component/zookeeper/ZooKeeperMessage.html#ZOOKEEPER_NODE_VERSION) | The version that the znode must have for the producer to write or delete it; with another version the exchange fails with a BadVersionException. -1 matches any version. The consumer gives the version in the CamelZookeeperStatistics header instead. | \-1 | Integer |
+| **CamelZookeeperAcl** (common) Constant: [`ZOOKEEPER_ACL`](https://javadoc.io/doc/org.apache.camel/camel-zookeeper/latest/org/apache/camel/component/zookeeper/ZooKeeperMessage.html#ZOOKEEPER_ACL) | The ACL of a znode that the producer creates (see the create option). The default Ids.OPEN\_ACL\_UNSAFE gives anyone all permissions on the znode. Not used when the znode already exists, nor for the parent znodes that are created, which always get OPEN\_ACL\_UNSAFE. | Ids.OPEN\_ACL\_UNSAFE | List |
+| **CamelZookeeperCreateMode** (common) Constant: [`ZOOKEEPER_CREATE_MODE`](https://javadoc.io/doc/org.apache.camel/camel-zookeeper/latest/org/apache/camel/component/zookeeper/ZooKeeperMessage.html#ZOOKEEPER_CREATE_MODE) | The create mode of a znode that the producer creates (see the create option), as a CreateMode or its name, such as PERSISTENT. Only used when the createMode option is not set; an unknown name, or no header, means EPHEMERAL. |  | CreateMode or String |
+| **CamelZookeeperStatistics** (common) Constant: [`ZOOKEEPER_STATISTICS`](https://javadoc.io/doc/org.apache.camel/camel-zookeeper/latest/org/apache/camel/component/zookeeper/ZooKeeperMessage.html#ZOOKEEPER_STATISTICS) | The Stat of the znode that ZooKeeper returned for the read or write, with the metadata of the znode such as its version, data length, number of children and modification time. The consumer sets it for each message, and the producer for an InOut exchange. It is empty for a znode that the producer created, and not set after a delete. |  | Stat |
 | **CamelZookeeperEventType** (common) Constant: [`ZOOKEEPER_EVENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-zookeeper/latest/org/apache/camel/component/zookeeper/ZooKeeperMessage.html#ZOOKEEPER_EVENT_TYPE) | 
-The event type.
+The type of the ZooKeeper watch event that made the consumer send this message, such as NodeCreated, NodeDataChanged, NodeChildrenChanged or NodeDeleted. Not set when the consumer reads a znode that already existed when it started.
 
 Enum values:
 
@@ -217,7 +217,7 @@ Enum values:
 
 
  |  | EventType |
-| **CamelZookeeperOperation** (producer) Constant: [`ZOOKEEPER_OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-zookeeper/latest/org/apache/camel/component/zookeeper/ZooKeeperMessage.html#ZOOKEEPER_OPERATION) | The operation to perform. |  | String |
+| **CamelZookeeperOperation** (producer) Constant: [`ZOOKEEPER_OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-zookeeper/latest/org/apache/camel/component/zookeeper/ZooKeeperMessage.html#ZOOKEEPER_OPERATION) | The operation of the producer: DELETE deletes the znode, which fails with a NotEmptyException when it has child znodes. Any other value, or no header, writes the body as the data of the znode. |  | String |
 
 ## Message Body
 

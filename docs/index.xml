@@ -1,18 +1,22 @@
 <?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
-  <channel>
-    <title>Documentation on Apache Camel</title>
-    <link>https://camel.apache.org/docs/</link>
-    <description>Recent content in Documentation on Apache Camel</description>
-    <generator>Hugo -- gohugo.io</generator>
-    <language>en-us</language>
-    <atom:link href="https://camel.apache.org/docs/index.xml" rel="self" type="application/rss+xml" />
-    <item>
-      <title>Building</title>
-      <link>https://camel.apache.org/docs/building/</link>
-      <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/docs/building/</guid>
-      <description>To learn how to build Camel, please check the documentation specific to the project you want to build:&#xA;Camel Core Camel K Camel Kafka Connector Camel Karaf Camel Kit Camel Quarkus Camel Spring Boot </description>
-    </item>
-  </channel>
+	<channel>
+		<title>Documentation on Apache Camel</title>
+		<link>https://camel.apache.org/docs/</link>
+		<description>Recent content in Documentation on Apache Camel</description>
+		<generator>Hugo</generator>
+		<language>en-us</language>
+		
+		
+		
+		
+			<atom:link href="https://camel.apache.org/docs/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>Building</title>
+				<link>https://camel.apache.org/docs/building/</link>
+				<pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/docs/building/</guid>
+				<description>&lt;p&gt;To learn how to build Camel, please check the documentation specific to the project you want to build:&lt;/p&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;&lt;a href=&#34;../camel-core/contributing/&#34;&gt;Camel Core&lt;/a&gt;&lt;/li&gt;&#xA;&lt;li&gt;&lt;a href=&#34;../camel-k/latest/&#34;&gt;Camel K&lt;/a&gt;&lt;/li&gt;&#xA;&lt;li&gt;&lt;a href=&#34;../camel-kafka-connector/latest/&#34;&gt;Camel Kafka Connector&lt;/a&gt;&lt;/li&gt;&#xA;&lt;li&gt;&lt;a href=&#34;../camel-karaf/latest/&#34;&gt;Camel Karaf&lt;/a&gt;&lt;/li&gt;&#xA;&lt;li&gt;&lt;a href=&#34;../camel-kit/next/contributing.html#build&#34;&gt;Camel Kit&lt;/a&gt;&lt;/li&gt;&#xA;&lt;li&gt;&lt;a href=&#34;../camel-quarkus/latest&#34;&gt;Camel Quarkus&lt;/a&gt;&lt;/li&gt;&#xA;&lt;li&gt;&lt;a href=&#34;../camel-spring-boot/latest&#34;&gt;Camel Spring Boot&lt;/a&gt;&lt;/li&gt;&#xA;&lt;/ul&gt;</description>
+			</item>
+	</channel>
 </rss>

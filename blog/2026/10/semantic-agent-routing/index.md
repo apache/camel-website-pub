@@ -47,7 +47,7 @@ The routes keep both services configurable.
 
 The specialists use deliberately small, fixed demo facts. Lisbon has a Tuesday forecast of light rain and 18°C; an SUV costs €75 per day. They do not look up live weather or make bookings. That keeps the example focused on how Camel coordinates the work.
 
-[![Camel TUI listing the coordinator and four specialist applications](tui-overview.svg)](tui-overview.svg)
+[![Camel TUI listing the coordinator and four specialist applications](../../../../blog/2026/10/semantic-agent-routing/tui-overview.svg)](tui-overview.svg)
 
 **Five applications, all Camel.** The coordinator and four specialists running with Camel JBang. Click any screenshot to enlarge it.
 
@@ -110,7 +110,7 @@ Once the coordinator has the specialist list, the parallel work is a [Split EIP]
 
 Each branch generates and checks one specialist’s reply. Camel’s grouped-body aggregation collects the results when the branches finish. The merge waits for those results; it does not run alongside the specialists.
 
-[![Camel TUI showing the answer-trip route with two specialist exchanges through Split and one through the selected merge case](tui-fan-out.svg)](tui-fan-out.svg)
+[![Camel TUI showing the answer-trip route with two specialist exchanges through Split and one through the selected merge case](../../../../blog/2026/10/semantic-agent-routing/tui-fan-out.svg)](tui-fan-out.svg)
 
 **`answer-trip` in Camel TUI.** The Split sends two exchanges to the specialist routes. After their replies are collected, the Switch selects `merge` once. Its details are shown on the left.
 
@@ -140,7 +140,7 @@ Inside each branch, the [Switch EIP](../../../../components/next/eips/switch-eip
 
 This is a good fit for Switch: one value selects one destination from a fixed table. The model supplies a label; the route author supplies the endpoints.
 
-[![Camel TUI showing the specialist-dispatch Switch with the weather case selected and weather and cost called once each](tui-dispatch.svg)](tui-dispatch.svg)
+[![Camel TUI showing the specialist-dispatch Switch with the weather case selected and weather and cost called once each](../../../../blog/2026/10/semantic-agent-routing/tui-dispatch.svg)](tui-dispatch.svg)
 
 **`specialist-dispatch` in Camel TUI.** The Switch mirrors the destination table in the YAML. Weather and cost each receive one message; selecting the weather case reveals its counters and timing.
 
@@ -169,7 +169,7 @@ The other side of the A2A call is also Camel. Here is the weather specialist, wi
                 You are the weather specialist for a car rental demonstration.
                 Answer only the weather part of the request and label facts as demo data.
                 Demo forecast (not live): Lisbon, Tuesday, light rain, 18 C.
-                No forecast is available for other places or dates.                
+                No forecast is available for other places or dates.
 ```
 
 The A2A consumer exposes the agent and its card; the producer handles discovery and the protocol calls. The route can concentrate on preparing an answer. All servers bind to loopback, and authentication is disabled for this local demo.
@@ -200,7 +200,7 @@ Camel runs generation and checking in a [Loop EIP](../../../../components/next/e
 
 The checking route updates `generateAgain`: only a clear rejection with attempts remaining asks the Loop to run again.
 
-[![Camel TUI showing the answer-specialist Loop around generation and relevance checking, with two completed exchanges and no failures](tui-answer-specialist.svg)](tui-answer-specialist.svg)
+[![Camel TUI showing the answer-specialist Loop around generation and relevance checking, with two completed exchanges and no failures](../../../../blog/2026/10/semantic-agent-routing/tui-answer-specialist.svg)](tui-answer-specialist.svg)
 
 **`answer-specialist` in Camel TUI.** The Loop contains the same two calls as the YAML above. Both specialists passed on their first attempt in this capture, so the selected Loop reports two completed exchanges in total.
 

@@ -60,7 +60,7 @@ Send and receive messages to/from Google Cloud Platform PubSub Service.
 
 [Google Secret Manager](google-secret-manager-component.md)
 
-Manage Google Secret Manager Secrets
+Create, access, list and delete secrets in Google Cloud Secret Manager.
 
 [Google Sheets](google-sheets-component.md)
 

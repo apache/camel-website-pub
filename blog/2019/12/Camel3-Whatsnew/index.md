@@ -16,7 +16,7 @@ Apache Camel, is now a family of projects (3 at this time of writing).
 -   [Camel K](https://github.com/apache/camel-k/): **Lightweight Serverless Integration Platform** _Camel on Kubernetes & Knative_
 -   [Camel Quarkus](https://github.com/apache/camel-quarkus): **Camel extensions for Quarkus** _Optimized JVM & Native compiled Java (GraalVM)_
 
-[![Camel 3 projects](../../../../blog/2019/12/Camel3-Whatsnew/camel3-projects_hu531fb613a149a8ea7b11d056efe81fa5_77808_800x0_resize_q95_gaussian_3.png)](../../../../blog/2019/12/Camel3-Whatsnew/camel3-projects.png "Camel 3 projects (Click to enlarge)")
+[![Camel 3 projects](../../../../blog/2019/12/Camel3-Whatsnew/camel3-projects_hu_25c3e31c31c67f0c.png)](../../../../blog/2019/12/Camel3-Whatsnew/camel3-projects.png "Camel 3 projects (Click to enlarge)")
 
 Camel 3 projects (Click to enlarge)
 
@@ -24,7 +24,7 @@ The Camel code-base is very large, and we have setup sub-projects for new innova
 
 ### 2) New Website
 
-[![Camel 3 website](../../../../blog/2019/12/Camel3-Whatsnew/camel3-website_hu7dcb482fd0be2e1e23a5f3b83c67b624_40222_800x0_resize_q95_gaussian.jpg)](../../../../blog/2019/12/Camel3-Whatsnew/camel3-website.jpg "Camel 3 website (Click to enlarge)")
+[![Camel 3 website](../../../../blog/2019/12/Camel3-Whatsnew/camel3-website_hu_560ce71dfa36ae20.jpg)](../../../../blog/2019/12/Camel3-Whatsnew/camel3-website.jpg "Camel 3 website (Click to enlarge)")
 
 Camel 3 website (Click to enlarge)
 
@@ -100,7 +100,7 @@ Camel end users can then pick and choose exactly only what they need, or keep us
 
 Therefore we have `camel-core` and `camel-core-engine` as two starting dependencies. You can use `camel-core` which gives you all the JARs which is similar to Camel 2.x. When you use `camel-core-engine` you get the minimum set of JARs that makes a functional Camel.
 
-[![Camel 3 core vs engine](../../../../blog/2019/12/Camel3-Whatsnew/camel3-core-vs-engine_hu17184596c6b6bfe7ea1d5f52565342a8_22436_800x0_resize_q95_gaussian_3.png)](../../../../blog/2019/12/Camel3-Whatsnew/camel3-core-vs-engine.png "Camel 3 core vs engine (Click to enlarge)")
+[![Camel 3 core vs engine](../../../../blog/2019/12/Camel3-Whatsnew/camel3-core-vs-engine_hu_60d7569df1cd05d3.png)](../../../../blog/2019/12/Camel3-Whatsnew/camel3-core-vs-engine.png "Camel 3 core vs engine (Click to enlarge)")
 
 Camel 3 core vs engine (Click to enlarge)
 
@@ -120,7 +120,7 @@ We have also moved initialization logic to earlier phases when it was possible. 
 
 All this optimization improves the startup performance of Camel and reduces the memory overhead. With Camel Quarkus you can natively compile your Camel application and make it startup in 30 milli seconds and consume only 10mb of memory (RSS) with a full blown HTTP REST server and health-checks and metrics.
 
-[![Camel 3 Quarkus native compiled](../../../../blog/2019/12/Camel3-Whatsnew/camel3-quarkus_hu4706f4de5ae059d54737d75bc93cb6b4_98369_800x0_resize_q95_gaussian.jpg)](../../../../blog/2019/12/Camel3-Whatsnew/camel3-quarkus.jpg "Camel 3 Quarkus native compiled (Click to enlarge)")
+[![Camel 3 Quarkus native compiled](../../../../blog/2019/12/Camel3-Whatsnew/camel3-quarkus_hu_6527265a26d1aa65.jpg)](../../../../blog/2019/12/Camel3-Whatsnew/camel3-quarkus.jpg "Camel 3 Quarkus native compiled (Click to enlarge)")
 
 Camel 3 Quarkus native compiled (Click to enlarge)
 

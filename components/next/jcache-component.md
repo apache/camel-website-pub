@@ -62,11 +62,11 @@ The JCache component supports the following options which are listed below.
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **cacheConfiguration** (common) | A Configuration for the Cache. |  | Configuration |
-| **cacheConfigurationProperties** (common) | Properties to configure jcache. |  | Map |
-| **cacheConfigurationPropertiesRef** (common) | References to an existing Properties or Map to lookup in the registry to use for configuring jcache. |  | String |
-| **cachingProvider** (common) | The fully qualified class name of the javax.cache.spi.CachingProvider. |  | String |
-| **configurationUri** (common) | An implementation specific URI for the CacheManager. |  | String |
+| **cacheConfiguration** (common) | The default JCache Configuration of the endpoints, to create a cache with when it does not exist yet. When set, the cache options of the endpoint (such as readThrough and expiryPolicyFactory) are not used. |  | Configuration |
+| **cacheConfigurationProperties** (common) | The default provider specific properties of the endpoints, which the CachingProvider gets when it creates the CacheManager. The provider creates one CacheManager per configurationUri and reuses it, so only the properties of the first use count. Takes precedence over cacheConfigurationPropertiesRef. |  | Map |
+| **cacheConfigurationPropertiesRef** (common) | The name of a Map or Properties bean in the registry to use as cacheConfigurationProperties, when that option is not set. |  | String |
+| **cachingProvider** (common) | The default JCache CachingProvider of the endpoints: the fully qualified class name of a javax.cache.spi.CachingProvider, or one of the short names hazelcast, ehcache, caffeine and infinispan-embedded. When not set, the provider named by the javax.cache.spi.CachingProvider system property is used, or else the only CachingProvider on the classpath (it fails when there is none or more than one). |  | String |
+| **configurationUri** (common) | The default implementation specific URI of the CacheManager of the endpoints, such as the location of a configuration file of the provider. Property placeholders are resolved. When not set, the default URI of the provider is used. |  | String |
 | **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
@@ -91,16 +91,16 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **cacheConfigurationProperties** (common) | The Properties for the javax.cache.spi.CachingProvider to create the CacheManager. |  | Properties |
-| **cachingProvider** (common) | The fully qualified class name of the javax.cache.spi.CachingProvider. |  | String |
-| **configurationUri** (common) | An implementation specific URI for the CacheManager. |  | String |
-| **managementEnabled** (common) | Whether management gathering is enabled. | false | boolean |
-| **readThrough** (common) | If read-through caching should be used. | false | boolean |
-| **statisticsEnabled** (common) | Whether statistics gathering is enabled. | false | boolean |
-| **storeByValue** (common) | If cache should use store-by-value or store-by-reference semantics. | true | boolean |
-| **writeThrough** (common) | If write-through caching should be used. | false | boolean |
+| **cacheConfigurationProperties** (common) | The provider specific Properties that the CachingProvider gets when it creates the CacheManager. The provider creates one CacheManager per configurationUri and reuses it, so only the properties of the first use count. |  | Properties |
+| **cachingProvider** (common) | The JCache CachingProvider to use: the fully qualified class name of a javax.cache.spi.CachingProvider, or one of the short names hazelcast, ehcache, caffeine and infinispan-embedded. When not set, the provider named by the javax.cache.spi.CachingProvider system property is used, or else the only CachingProvider on the classpath (it fails when there is none or more than one). |  | String |
+| **configurationUri** (common) | The implementation specific URI of the CacheManager to get from the CachingProvider, such as the location of a configuration file of the provider. Property placeholders are resolved. When not set, the default URI of the provider is used. |  | String |
+| **managementEnabled** (common) | Whether management is enabled for the cache, which registers its CacheMXBean in JMX (javax.cache:type=CacheConfiguration). Applies only when the endpoint creates the cache (see createCacheIfNotExists) and cacheConfiguration is not set. | false | boolean |
+| **readThrough** (common) | Whether the cache is in read-through mode: a get of a key that is not in the cache loads its value with the CacheLoader of cacheLoaderFactory. Applies only when the endpoint creates the cache (see createCacheIfNotExists) and cacheConfiguration is not set. | false | boolean |
+| **statisticsEnabled** (common) | Whether the cache collects statistics, which the provider exposes as a CacheStatisticsMXBean in JMX (javax.cache:type=CacheStatistics). Applies only when the endpoint creates the cache (see createCacheIfNotExists) and cacheConfiguration is not set. | false | boolean |
+| **storeByValue** (common) | Whether the cache stores a copy of each key and value (store-by-value, usually serialized) instead of a reference to the objects (store-by-reference). Store-by-reference is an optional JCache feature that not every provider supports. Applies only when the endpoint creates the cache (see createCacheIfNotExists) and cacheConfiguration is not set. | true | boolean |
+| **writeThrough** (common) | Whether the cache is in write-through mode: a put or removal of an entry also calls the CacheWriter of cacheWriterFactory. Applies only when the endpoint creates the cache (see createCacheIfNotExists) and cacheConfiguration is not set. | false | boolean |
 | **filteredEvents** (consumer) | 
-Events a consumer should filter (multiple events can be separated by comma). If using filteredEvents option, then eventFilters one will be ignored.
+The cache entry event types that the consumer does not receive, separated by commas. Not used when eventFilters is set.
 
 Enum values:
 
@@ -118,10 +118,10 @@ Enum values:
 
 
  |  | String |
-| **oldValueRequired** (consumer) | if the old value is required for events. | false | boolean |
-| **synchronous** (consumer) | if the event listener should block the thread causing the event. | false | boolean |
+| **oldValueRequired** (consumer) | Whether the cache entry listener of the consumer requires the old value: the provider then gives the previous value of the entry with UPDATED, REMOVED and EXPIRED events, and the consumer puts it in the CamelJCacheOldValue header. When false, the provider may still give it. | false | boolean |
+| **synchronous** (consumer) | Whether the cache entry listener of the consumer is synchronous: the cache operation that caused an event does not return until the consumer has routed the event. When false, the provider delivers the events asynchronously. | false | boolean |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **eventFilters** (consumer (advanced)) | The CacheEntryEventFilter. If using eventFilters option, then filteredEvents one will be ignored. |  | List |
+| **eventFilters** (consumer (advanced)) | The CacheEntryEventFilter instances that decide which cache entry events the consumer receives: an event is received only when every filter accepts it. Given as references to beans in the registry, separated by commas (such as #myFilter), or a bean that is a List of filters. Takes precedence over filteredEvents. |  | List |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
 | **exchangePattern** (consumer (advanced)) | 
 
@@ -139,14 +139,14 @@ Enum values:
 
 
  |  | ExchangePattern |
-| **action** (producer) | To configure using a cache operation by default. If an operation in the message header, then the operation from the header takes precedence. |  | String |
+| **action** (producer) | The default cache operation of the producer: PUT, PUTALL, PUTIFABSENT, GET, GETALL, GETANDREMOVE, GETANDREPLACE, GETANDPUT, REPLACE, REMOVE, REMOVEALL, INVOKE or CLEAR (case insensitive). The CamelJCacheAction header takes precedence. A message fails when neither sets an operation. |  | String |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **cacheConfiguration** (advanced) | A Configuration for the Cache. |  | Configuration |
-| **cacheLoaderFactory** (advanced) | The CacheLoader factory. |  | Factory |
-| **cacheWriterFactory** (advanced) | The CacheWriter factory. |  | Factory |
-| **createCacheIfNotExists** (advanced) | Configure if a cache need to be created if it does exist or can’t be pre-configured. | true | boolean |
-| **expiryPolicyFactory** (advanced) | The ExpiryPolicy factory. |  | Factory |
-| **lookupProviders** (advanced) | Configure if a camel-cache should try to find implementations of jcache api in runtimes like OSGi. | false | boolean |
+| **cacheConfiguration** (advanced) | The JCache Configuration to create the cache with, when it does not exist yet (see createCacheIfNotExists). When set, the options cacheLoaderFactory, cacheWriterFactory, expiryPolicyFactory, readThrough, writeThrough, storeByValue, statisticsEnabled and managementEnabled are not used. |  | Configuration |
+| **cacheLoaderFactory** (advanced) | The Factory of the CacheLoader that loads an entry that is not in the cache, in read-through mode (see readThrough). Applies only when the endpoint creates the cache (see createCacheIfNotExists) and cacheConfiguration is not set. |  | Factory |
+| **cacheWriterFactory** (advanced) | The Factory of the CacheWriter that the cache passes its puts and removals to, in write-through mode (see writeThrough). Applies only when the endpoint creates the cache (see createCacheIfNotExists) and cacheConfiguration is not set. |  | Factory |
+| **createCacheIfNotExists** (advanced) | Whether to create the cache when the CacheManager has no cache of this name (and cannot create it from the configuration of the provider): with cacheConfiguration when set, else with the cache options of the endpoint. When false and the cache does not exist, the producer or consumer fails to start. | true | boolean |
+| **expiryPolicyFactory** (advanced) | The Factory of the ExpiryPolicy that decides when the entries of the cache expire. When not set, the entries never expire (EternalExpiryPolicy). Applies only when the endpoint creates the cache (see createCacheIfNotExists) and cacheConfiguration is not set. |  | Factory |
+| **lookupProviders** (advanced) | Not used: the component does not read this option, so it has no effect. The caching provider is chosen by cachingProvider. | false | boolean |
 
 ## Message Headers
 
@@ -155,14 +155,14 @@ The JCache component supports the following message header(s), which is/are list
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelJCacheAction** (producer) Constant: [`ACTION`](https://javadoc.io/doc/org.apache.camel/camel-jcache/latest/org/apache/camel/component/jcache/JCacheConstants.html#ACTION) | The cache operation to perform. |  | String |
-| **CamelJCacheResult** (producer) Constant: [`RESULT`](https://javadoc.io/doc/org.apache.camel/camel-jcache/latest/org/apache/camel/component/jcache/JCacheConstants.html#RESULT) | The result of the cache operation. |  | boolean |
-| **CamelJCacheEventType** (consumer) Constant: [`EVENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-jcache/latest/org/apache/camel/component/jcache/JCacheConstants.html#EVENT_TYPE) | The type of event received. |  | String |
-| **CamelJCacheKey** (common) Constant: [`KEY`](https://javadoc.io/doc/org.apache.camel/camel-jcache/latest/org/apache/camel/component/jcache/JCacheConstants.html#KEY) | The key of the cache entry. |  | Object |
-| **CamelJCacheKeys** (producer) Constant: [`KEYS`](https://javadoc.io/doc/org.apache.camel/camel-jcache/latest/org/apache/camel/component/jcache/JCacheConstants.html#KEYS) | The collection of keys against which the action should be performed. |  | Set |
-| **CamelJCacheOldValue** (consumer) Constant: [`OLD_VALUE`](https://javadoc.io/doc/org.apache.camel/camel-jcache/latest/org/apache/camel/component/jcache/JCacheConstants.html#OLD_VALUE) | The old value of the cache entry. |  | Object |
-| **CamelJCacheEntryProcessor** (producer) Constant: [`ENTRY_PROCESSOR`](https://javadoc.io/doc/org.apache.camel/camel-jcache/latest/org/apache/camel/component/jcache/JCacheConstants.html#ENTRY_PROCESSOR) | The EntryProcessor to invoke. |  | EntryProcessor |
-| **CamelJCacheEntryArgs** (producer) Constant: [`ARGUMENTS`](https://javadoc.io/doc/org.apache.camel/camel-jcache/latest/org/apache/camel/component/jcache/JCacheConstants.html#ARGUMENTS) | The additional arguments to pass to the EntryProcessor. |  | Collection |
+| **CamelJCacheAction** (producer) Constant: [`ACTION`](https://javadoc.io/doc/org.apache.camel/camel-jcache/latest/org/apache/camel/component/jcache/JCacheConstants.html#ACTION) | The cache operation to perform, such as PUT or GET (case insensitive). Takes precedence over the action option. |  | String |
+| **CamelJCacheResult** (producer) Constant: [`RESULT`](https://javadoc.io/doc/org.apache.camel/camel-jcache/latest/org/apache/camel/component/jcache/JCacheConstants.html#RESULT) | Whether the PUTIFABSENT, REPLACE or REMOVE operation changed the cache. |  | boolean |
+| **CamelJCacheEventType** (consumer) Constant: [`EVENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-jcache/latest/org/apache/camel/component/jcache/JCacheConstants.html#EVENT_TYPE) | The type of the cache entry event: CREATED, UPDATED, REMOVED or EXPIRED. |  | String |
+| **CamelJCacheKey** (common) Constant: [`KEY`](https://javadoc.io/doc/org.apache.camel/camel-jcache/latest/org/apache/camel/component/jcache/JCacheConstants.html#KEY) | The key of the cache entry: for the producer, the entry to operate on; for the consumer, the entry of the event. |  | Object |
+| **CamelJCacheKeys** (producer) Constant: [`KEYS`](https://javadoc.io/doc/org.apache.camel/camel-jcache/latest/org/apache/camel/component/jcache/JCacheConstants.html#KEYS) | The set of keys of the GETALL, REMOVEALL and INVOKE operations. REMOVEALL without it removes all the entries, and INVOKE with it invokes the EntryProcessor on these keys instead of the CamelJCacheKey header. |  | Set |
+| **CamelJCacheOldValue** (consumer) Constant: [`OLD_VALUE`](https://javadoc.io/doc/org.apache.camel/camel-jcache/latest/org/apache/camel/component/jcache/JCacheConstants.html#OLD_VALUE) | For the consumer, the previous value of the entry of an UPDATED, REMOVED or EXPIRED event, when the provider gives it (see oldValueRequired). For the producer, the value that the entry must have for REPLACE and REMOVE to change it. |  | Object |
+| **CamelJCacheEntryProcessor** (producer) Constant: [`ENTRY_PROCESSOR`](https://javadoc.io/doc/org.apache.camel/camel-jcache/latest/org/apache/camel/component/jcache/JCacheConstants.html#ENTRY_PROCESSOR) | The EntryProcessor that the INVOKE operation invokes on the entry of the CamelJCacheKey header, or on the entries of the CamelJCacheKeys header. |  | EntryProcessor |
+| **CamelJCacheEntryArgs** (producer) Constant: [`ARGUMENTS`](https://javadoc.io/doc/org.apache.camel/camel-jcache/latest/org/apache/camel/component/jcache/JCacheConstants.html#ARGUMENTS) | The arguments for the EntryProcessor of the INVOKE operation, as a Collection. The EntryProcessor gets the Collection itself as its only argument, not its elements. |  | Collection |
 
 ## Message Body
 

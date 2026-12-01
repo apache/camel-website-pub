@@ -21,7 +21,7 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 thymeleaf:templateName\[?options\]
 
-Where **templateName** is the classpath-local URI of the template to invoke; or the complete URL of the remote template (e.g.: `file://folder/myfile.html`).
+Where **templateName** is the name of the template, which the template resolver (the `resolver` option) turns into the template: a resource on the classpath by default.
 
 ## Configuring Options
 
@@ -75,8 +75,8 @@ The Thymeleaf component supports the following options which are listed below.
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **allowContextMapAll** (producer) | Sets whether the context map should allow access to all details. By default only the message body and headers can be accessed. This option can be enabled for full access to the current Exchange and CamelContext. Doing so impose a potential security risk as this opens access to the full power of CamelContext API. | false | boolean |
-| **allowTemplateFromHeader** (producer) | Whether to allow to use resource template from header or not (default false). Enabling this allows to specify dynamic templates via message header. However this can be seen as a potential security vulnerability if the header is coming from a malicious user, so use this with care. | false | boolean |
+| **allowContextMapAll** (producer) | Whether the template gets the whole Exchange in its context. The template always gets body, header, headers, variable, variables and exception; with true it also gets exchange, in and request (the message), out and response (the message, for InOut), exchangeProperty, exchangeProperties and camelContext. Use request rather than in, as in is a keyword of the OGNL expressions of Thymeleaf. This gives the template the full CamelContext API, which is a security risk when the template is not trusted. This is the default for all endpoints of the component. | false | boolean |
+| **allowTemplateFromHeader** (producer) | Whether the CamelThymeleafResourceUri and CamelThymeleafTemplate headers can replace the template of the endpoint. CamelThymeleafResourceUri gives another resource URI, which Camel renders with an endpoint of the same options; CamelThymeleafTemplate is passed to the template engine as the template, read as template text by the STRING and DEFAULT resolvers and as a template name by the others. Camel removes both headers. Enable it only when the message senders are trusted, as whoever sets these headers chooses the template that runs. This is the default for all endpoints of the component. | false | boolean |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
 
@@ -101,12 +101,12 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **allowContextMapAll** (producer) | Sets whether the context map should allow access to all details. By default only the message body and headers can be accessed. This option can be enabled for full access to the current Exchange and CamelContext. Doing so impose a potential security risk as this opens access to the full power of CamelContext API. | false | boolean |
-| **allowTemplateFromHeader** (producer) | Whether to allow to use resource template from header or not (default false). Enabling this allows to specify dynamic templates via message header. However this can be seen as a potential security vulnerability if the header is coming from a malicious user, so use this with care. | false | boolean |
-| **cacheable** (producer) | Whether templates have to be considered cacheable or not. |  | Boolean |
-| **cacheTimeToLive** (producer) | The cache Time To Live for templates, expressed in milliseconds. |  | Long |
-| **checkExistence** (producer) | Whether a template resources will be checked for existence before being returned. |  | Boolean |
+| **allowTemplateFromHeader** (producer) | Whether the CamelThymeleafResourceUri and CamelThymeleafTemplate headers can replace the template of the endpoint. CamelThymeleafResourceUri gives another resource URI, which Camel renders with an endpoint of the same options; CamelThymeleafTemplate is passed to the template engine as the template, read as template text by the STRING and DEFAULT resolvers and as a template name by the others. Camel removes both headers. Enable it only when the message senders are trusted, as whoever sets these headers chooses the template that runs. | false | boolean |
+| **cacheable** (producer) | Whether the template engine caches the resolved and parsed template. When not set, the Thymeleaf default applies: true for the CLASS\_LOADER, FILE, URL and WEB\_APP resolvers, false for STRING. Set it to false to read a changed template again on every message. The DEFAULT resolver always caches. |  | Boolean |
+| **cacheTimeToLive** (producer) | How long, in milliseconds, a cached template stays valid in the template cache of the template engine before it is resolved and parsed again. Only used when the template is cacheable. When not set, a cached template stays until the template cache (200 entries) evicts it as the least recently used one. Not used by the DEFAULT resolver. |  | Long |
+| **checkExistence** (producer) | Whether the template resolver checks that the template resource exists before it returns it. A missing template then fails with a template resolution error instead of an error when the template is read. Thymeleaf defaults to false. Not passed to the URL resolver, and the STRING and DEFAULT resolvers always find their template. |  | Boolean |
 | **templateMode** (producer) | 
-The template mode to be applied to templates.
+The Thymeleaf template mode: HTML, XML, TEXT, JAVASCRIPT, CSS, or RAW (outputs the template as it is, without processing). With the CLASS\_LOADER, FILE, URL and WEB\_APP resolvers, a resource name (with prefix and suffix) that ends with a known file extension sets the template mode and this option is ignored: .html, .htm and .xhtml for HTML; .xml, .rss and .atom for XML; .js and .json for JAVASCRIPT; .css for CSS; .txt for TEXT. An unknown value falls back to HTML.
 
 Enum values:
 
@@ -129,12 +129,12 @@ Enum values:
 
  | HTML | String |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **encoding** (advanced) | The character encoding to be used for reading template resources. |  | String |
-| **order** (advanced) | The order in which this template will be resolved as part of the resolver chain. |  | Integer |
-| **prefix** (advanced) | An optional prefix added to template names to convert them into resource names. |  | String |
+| **encoding** (advanced) | The character encoding, such as UTF-8, that the template resolver reads the template resource with. When not set, the JVM default charset is used. Used by the CLASS\_LOADER, FILE, URL and WEB\_APP resolvers; a template that Camel loads itself (resource URI with a scheme) is always read with the JVM default charset. |  | String |
+| **order** (advanced) | The order of the template resolver in the resolver chain of the template engine. The endpoint configures only one template resolver, so the order has no effect. |  | Integer |
+| **prefix** (advanced) | The prefix that the template resolver adds to the template name to build the resource name, such as templates/. Used by the CLASS\_LOADER, FILE, URL and WEB\_APP resolvers. |  | String |
 | **resolver** (advanced) | 
 
-The type of resolver to be used by the template engine.
+The Thymeleaf template resolver that turns the template name into the template: CLASS\_LOADER (ClassLoaderTemplateResolver) reads a resource from the classpath, FILE (FileTemplateResolver) reads a file, relative to the working directory or absolute, URL (UrlTemplateResolver) reads the template name as a URL, STRING (StringTemplateResolver) uses the template name itself as the template text, DEFAULT (DefaultTemplateResolver) uses the template of the first message for all messages, as the template engine is created on the first message, and WEB\_APP (WebApplicationTemplateResolver) reads a resource of a Jakarta Servlet web application, which needs a JakartaServletWebApplication set on the endpoint in Java. When the resource URI has a scheme such as classpath:, file: or ref: and the resolver is not URL, Camel loads the template text itself and passes the text as the template name, which only STRING and DEFAULT can use.
 
 Enum values:
 
@@ -156,7 +156,7 @@ Enum values:
 
 
  | CLASS\_LOADER | ThymeleafResolverType |
-| **suffix** (advanced) | An optional suffix added to template names to convert them into resource names. |  | String |
+| **suffix** (advanced) | The suffix that the template resolver adds to the template name to build the resource name, such as .html. It is not added when the template name already ends with a known file extension (.html, .htm, .xhtml, .xml, .rss, .atom, .js, .json, .css, .txt). Used by the CLASS\_LOADER, FILE, URL and WEB\_APP resolvers. |  | String |
 
 ## Message Headers
 
@@ -165,9 +165,9 @@ The Thymeleaf component supports the following message header(s), which is/are l
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelThymeleafResourceUri** (producer) Constant: [`THYMELEAF_RESOURCE_URI`](https://javadoc.io/doc/org.apache.camel/camel-thymeleaf/latest/org/apache/camel/component/thymeleaf/ThymeleafConstants.html#THYMELEAF_RESOURCE_URI) | The name of the Thymeleaf template. |  | String |
-| **CamelThymeleafTemplate** (producer) Constant: [`THYMELEAF_TEMPLATE`](https://javadoc.io/doc/org.apache.camel/camel-thymeleaf/latest/org/apache/camel/component/thymeleaf/ThymeleafConstants.html#THYMELEAF_TEMPLATE) | The content of the Thymeleaf template. |  | String |
-| **CamelThymeleafVariableMap** (producer) Constant: [`THYMELEAF_VARIABLE_MAP`](https://javadoc.io/doc/org.apache.camel/camel-thymeleaf/latest/org/apache/camel/component/thymeleaf/ThymeleafConstants.html#THYMELEAF_VARIABLE_MAP) | The value of this header should be a Map with key/values that will be override any existing key with the same name. This can be used to preconfigure common key/values you want to reuse in your Thymeleaf endpoints. |  | Map |
+| **CamelThymeleafResourceUri** (producer) Constant: [`THYMELEAF_RESOURCE_URI`](https://javadoc.io/doc/org.apache.camel/camel-thymeleaf/latest/org/apache/camel/component/thymeleaf/ThymeleafConstants.html#THYMELEAF_RESOURCE_URI) | A resource URI to render instead of the one of the endpoint. Camel gets an endpoint with this resource URI and the same options, and removes the header. Only read when allowTemplateFromHeader is true. |  | String |
+| **CamelThymeleafTemplate** (producer) Constant: [`THYMELEAF_TEMPLATE`](https://javadoc.io/doc/org.apache.camel/camel-thymeleaf/latest/org/apache/camel/component/thymeleaf/ThymeleafConstants.html#THYMELEAF_TEMPLATE) | The template to render instead of the resource of the endpoint, passed to the template engine as the template: the template text with the STRING and DEFAULT resolvers, a template name with the other resolvers. Camel removes the header. Only read when allowTemplateFromHeader is true. |  | String |
+| **CamelThymeleafVariableMap** (producer) Constant: [`THYMELEAF_VARIABLE_MAP`](https://javadoc.io/doc/org.apache.camel/camel-thymeleaf/latest/org/apache/camel/component/thymeleaf/ThymeleafConstants.html#THYMELEAF_VARIABLE_MAP) | A Map of extra variables for the template context. Camel adds its own entries (body, header, headers, variable, variables, exception and, with allowContextMapAll, the Exchange entries) to this Map, so they replace keys of the same name. Read even when allowTemplateFromHeader is false; Camel removes the header after use. |  | Map |
 | **CamelThymeleafServletContext** (producer) Constant: [`THYMELEAF_SERVLET_CONTEXT`](https://javadoc.io/doc/org.apache.camel/camel-thymeleaf/latest/org/apache/camel/component/thymeleaf/ThymeleafConstants.html#THYMELEAF_SERVLET_CONTEXT) | **Deprecated** The ServletContext for a web application. Deprecation note: Never read by the component: the web application template resolver is built from the JakartaServletWebApplication given to ThymeleafEndpoint.setJakartaServletWebApplication, which is not a URI option. |  | ServletContext |
 
 ## Message Body
@@ -182,13 +182,13 @@ The message body at each side of the Thymeleaf component: _Consumer_ is the body
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
 
-Headers set during the Thymeleaf evaluation are returned to the message and added as headers, thus making it possible to return values from Thymeleaf to the Message.
+Headers set during the Thymeleaf evaluation stay on the message, thus making it possible to return values from Thymeleaf to the Message.
 
-For example, to set the header value of `fruit` in the Thymeleaf template `fruit-template.html`:
+For example, to set the header value of `fruit` in the Thymeleaf template `fruit-template.html`, on an endpoint with `allowContextMapAll=true`:
 
-$in.setHeader("fruit", "Apple")
+\[(${request.setHeader('fruit', 'Apple')})\]
 
-The `fruit` header is now accessible from the `message.out.headers`.
+The `fruit` header is now on the message after the Thymeleaf endpoint.
 
 ## Usage
 
@@ -200,11 +200,11 @@ Camel will provide exchange information in the Thymeleaf context (just a `Map`).
 | key | value |
 | --- | --- |
 | `exchange` | The `Exchange` itself. |
-| `exchange.properties` | The `Exchange` properties. |
+| `exchangeProperty`, `exchangeProperties` | The `Exchange` properties. |
 | `headers` | The headers of the In message. |
 | `camelContext` | The Camel Context instance. |
 | `request` | The In message. |
-| `in` | The In message. |
+| `in` | The In message (`in` is a keyword of the OGNL expressions of Thymeleaf, so use `request`). |
 | `body` | The In message body. |
 | `out` | The Out message (only for InOut message exchange pattern). |
 | `response` | The Out message (only for InOut message exchange pattern). |
@@ -221,7 +221,7 @@ exchange.getIn().setHeader("CamelThymeleafVariableMap", variableMap);
 
 ### Hot reloading
 
-The Thymeleaf template resource is, by default, hot reloadable for both file and classpath resources (expanded jar). If you set `cacheable=true`, the template is only loaded once, and thus hot reloading is not possible. This scenario can be used in production when the resource never changes.
+Thymeleaf caches the template by default (`cacheable` is `true` for the `CLASS_LOADER`, `FILE`, `URL` and `WEB_APP` resolvers), so the template is only loaded once, and thus hot reloading is not possible. This scenario can be used in production when the resource never changes. If you set `cacheable=false`, the template is read again on every message, which makes it hot reloadable for both file and classpath resources (expanded jar).
 
 ### Dynamic templates
 
@@ -231,7 +231,7 @@ Camel provides two headers by which you can define a different resource location
 | Header | Type | Description |
 | --- | --- | --- |
 | `CamelThymeleafResourceUri` | `String` | A URI for the template resource to use instead of the endpoint configured. |
-| `CamelThymeleafTemplate` | `String` | The template to use instead of the endpoint configured. |
+| `CamelThymeleafTemplate` | `String` | The template to use instead of the endpoint configured. With the `STRING` and `DEFAULT` resolvers it is the template text, with the other resolvers a template name. |
 
 ## Examples
 
@@ -348,14 +348,14 @@ And a file-based resource:
 
 ```java
 from("activemq:My.Queue")
-    .to("thymeleaf:file://myfolder/MyResponse.html?cacheable=true")
+    .to("thymeleaf:myfolder/MyResponse.html?resolver=FILE&cacheable=true")
     .to("activemq:Another.Queue");
 ```
 
 ```xml
 <route>
   <from uri="activemq:My.Queue"/>
-  <to uri="thymeleaf:file://myfolder/MyResponse.html?cacheable=true"/>
+  <to uri="thymeleaf:myfolder/MyResponse.html?resolver=FILE&amp;cacheable=true"/>
   <to uri="activemq:Another.Queue"/>
 </route>
 ```
@@ -366,8 +366,9 @@ from("activemq:My.Queue")
       uri: activemq:My.Queue
       steps:
         - to:
-            uri: thymeleaf:file://myfolder/MyResponse.html
+            uri: thymeleaf:myfolder/MyResponse.html
             parameters:
+              resolver: FILE
               cacheable: true
         - to:
             uri: activemq:Another.Queue
@@ -414,7 +415,7 @@ from("direct:in")
               allowTemplateFromHeader: true
 ```
 
-It’s possible to specify a template directly as a header. The component should use it dynamically via a header, so, for example:
+It’s possible to specify a template directly as a header. The component should use it dynamically via a header, with the `STRING` resolver (the other resolvers read the header as a template name), so, for example:
 
 -   Java
     
@@ -425,17 +426,17 @@ It’s possible to specify a template directly as a header. The component should
 
 ```java
 from("direct:in")
-    .setHeader("CamelThymeleafTemplate").constant("Hi this is a thymeleaf template that can do templating ${body}")
-    .to("thymeleaf:dummy?allowTemplateFromHeader=true");
+    .setHeader("CamelThymeleafTemplate").constant("Hi this is a thymeleaf template that can do templating [(${body})]")
+    .to("thymeleaf:dummy?allowTemplateFromHeader=true&resolver=STRING");
 ```
 
 ```xml
 <route>
   <from uri="direct:in"/>
   <setHeader name="CamelThymeleafTemplate">
-    <constant>Hi this is a thymeleaf template that can do templating ${body}</constant>
+    <constant>Hi this is a thymeleaf template that can do templating [(${body})]</constant>
   </setHeader>
-  <to uri="thymeleaf:dummy?allowTemplateFromHeader=true"/>
+  <to uri="thymeleaf:dummy?allowTemplateFromHeader=true&amp;resolver=STRING"/>
 </route>
 ```
 
@@ -448,11 +449,12 @@ from("direct:in")
             name: CamelThymeleafTemplate
             expression:
               constant:
-                expression: "Hi this is a thymeleaf template that can do templating ${body}"
+                expression: "Hi this is a thymeleaf template that can do templating [(${body})]"
         - to:
             uri: thymeleaf:dummy
             parameters:
               allowTemplateFromHeader: true
+              resolver: STRING
 ```
 
 ### The Email Example

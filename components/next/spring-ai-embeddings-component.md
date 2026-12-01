@@ -78,8 +78,8 @@ The Spring AI Embeddings component supports the following options which are list
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **configuration** (producer) | The configuration. |  | SpringAiEmbeddingsConfiguration |
-| **embeddingModel** (producer) | **Autowired** **Required** The EmbeddingModel to use for generating embeddings. |  | EmbeddingModel |
+| **configuration** (producer) | The configuration that each endpoint starts from. The options of an endpoint override it. |  | SpringAiEmbeddingsConfiguration |
+| **embeddingModel** (producer) | **Autowired** **Required** The Spring AI EmbeddingModel that computes the embeddings, such as OllamaEmbeddingModel or OpenAiEmbeddingModel. The EmbeddingRequest carries empty EmbeddingOptions, so the model and the dimensions are those of the default options of the EmbeddingModel. When not set, the single EmbeddingModel in the registry is used. |  | EmbeddingModel |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
 
@@ -96,14 +96,14 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **embeddingId** (producer) | **Required** The id. |  | String |
+| **embeddingId** (producer) | **Required** Any name that identifies the endpoint. It is not sent to the embedding model. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **embeddingModel** (producer) | **Autowired** **Required** The EmbeddingModel to use for generating embeddings. |  | EmbeddingModel |
+| **embeddingModel** (producer) | **Autowired** **Required** The Spring AI EmbeddingModel that computes the embeddings, such as OllamaEmbeddingModel or OpenAiEmbeddingModel. The EmbeddingRequest carries empty EmbeddingOptions, so the model and the dimensions are those of the default options of the EmbeddingModel. When not set, the single EmbeddingModel in the registry is used. |  | EmbeddingModel |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 
 ## Message Headers
@@ -113,12 +113,12 @@ The Spring AI Embeddings component supports the following message header(s), whi
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelSpringAiEmbeddingMetadata** (producer) Constant: [`EMBEDDING_METADATA`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-embeddings/latest/org/apache/camel/component/springai/embeddings/SpringAiEmbeddingsHeaders.html#EMBEDDING_METADATA) | The embedding response metadata. |  | EmbeddingResponseMetadata |
-| **CamelSpringAiEmbeddingIndex** (producer) Constant: [`EMBEDDING_INDEX`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-embeddings/latest/org/apache/camel/component/springai/embeddings/SpringAiEmbeddingsHeaders.html#EMBEDDING_INDEX) | The index of the embedding in the response. |  | Integer |
-| **CamelSpringAiEmbedding** (producer) Constant: [`EMBEDDING`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-embeddings/latest/org/apache/camel/component/springai/embeddings/SpringAiEmbeddingsHeaders.html#EMBEDDING) | The Embedding object. |  | Embedding |
-| **CamelSpringAiEmbeddingInputText** (producer) Constant: [`INPUT_TEXT`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-embeddings/latest/org/apache/camel/component/springai/embeddings/SpringAiEmbeddingsHeaders.html#INPUT_TEXT) | The input text that was embedded. |  | String |
-| **CamelSpringAiEmbeddings** (producer) Constant: [`EMBEDDINGS`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-embeddings/latest/org/apache/camel/component/springai/embeddings/SpringAiEmbeddingsHeaders.html#EMBEDDINGS) | List of Embedding objects. |  | List |
-| **CamelSpringAiEmbeddingInputTexts** (producer) Constant: [`INPUT_TEXTS`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-embeddings/latest/org/apache/camel/component/springai/embeddings/SpringAiEmbeddingsHeaders.html#INPUT_TEXTS) | List of input texts that were embedded. |  | List |
+| **CamelSpringAiEmbeddingMetadata** (producer) Constant: [`EMBEDDING_METADATA`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-embeddings/latest/org/apache/camel/component/springai/embeddings/SpringAiEmbeddingsHeaders.html#EMBEDDING_METADATA) | The EmbeddingResponseMetadata of the response: the name of the model that computed the embeddings and, when the provider reports it, the usage (the token counts). Not set for an empty List body, as the model is not called. |  | EmbeddingResponseMetadata |
+| **CamelSpringAiEmbeddingIndex** (producer) Constant: [`EMBEDDING_INDEX`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-embeddings/latest/org/apache/camel/component/springai/embeddings/SpringAiEmbeddingsHeaders.html#EMBEDDING_INDEX) | The index of the Embedding in the EmbeddingResponse, which is 0 as one text is embedded. Only set when the body is one text, not a List. |  | Integer |
+| **CamelSpringAiEmbedding** (producer) Constant: [`EMBEDDING`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-embeddings/latest/org/apache/camel/component/springai/embeddings/SpringAiEmbeddingsHeaders.html#EMBEDDING) | The Spring AI Embedding of the text: the vector (the float\[\] of the message body), its index and its EmbeddingResultMetadata. Only set when the body is one text, not a List. |  | Embedding |
+| **CamelSpringAiEmbeddingInputText** (producer) Constant: [`INPUT_TEXT`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-embeddings/latest/org/apache/camel/component/springai/embeddings/SpringAiEmbeddingsHeaders.html#INPUT_TEXT) | The text that was embedded, such as the text of a Document body. Only set when the body is one text, not a List. spring-ai-vector-store reads it to store or search the text with the vector. |  | String |
+| **CamelSpringAiEmbeddings** (producer) Constant: [`EMBEDDINGS`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-embeddings/latest/org/apache/camel/component/springai/embeddings/SpringAiEmbeddingsHeaders.html#EMBEDDINGS) | The list of Embedding of a List body, in the order of the float\[\] list of the message body. Only set when the body is a List, and empty for an empty List. |  | List |
+| **CamelSpringAiEmbeddingInputTexts** (producer) Constant: [`INPUT_TEXTS`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-embeddings/latest/org/apache/camel/component/springai/embeddings/SpringAiEmbeddingsHeaders.html#INPUT_TEXTS) | The texts that were embedded of a List body, in the order of the List. Only set when the body is a List. spring-ai-vector-store reads it to store the texts with the vectors. |  | List |
 
 ## Message Body
 

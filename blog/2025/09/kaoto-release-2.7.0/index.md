@@ -21,7 +21,7 @@ One of the most significant additions in Kaoto 2.7 is comprehensive JSON support
 -   Create mappings between JSON and XML formats
 -   Choose root elements when working with schemas containing multiple root elements
 
-[YouTube Video](https://www.youtube-nocookie.com/embed/8O7guurF4B4)
+[YouTube video](https://www.youtube-nocookie.com/embed/8O7guurF4B4?autoplay=0&controls=1&end=0&loop=0&mute=0&start=0)
 
 ### Updating maven dependencies
 
@@ -36,7 +36,7 @@ We’ve made several improvements to make working with the canvas more productiv
 -   Copy and Paste Functionality
 -   Copy steps and entire containers across your routes
 
-[YouTube Video](https://www.youtube-nocookie.com/embed/xxe8Vh8fYps)
+[YouTube video](https://www.youtube-nocookie.com/embed/xxe8Vh8fYps?autoplay=0&controls=1&end=0&loop=0&mute=0&start=0)
 
 ### Drag and Drop Improvements
 
@@ -44,14 +44,14 @@ We’ve made several improvements to make working with the canvas more productiv
 -   Drag and drop across root containers for better route organization
 -   Enhanced visual feedback during move operations
 
-[YouTube Video](https://www.youtube-nocookie.com/embed/_Fk0oQQ2l1A)
+[YouTube video](https://www.youtube-nocookie.com/embed/_Fk0oQQ2l1A?autoplay=0&controls=1&end=0&loop=0&mute=0&start=0)
 
 ### Step Duplication
 
 -   Duplicate nodes with a single click to quickly replicate configured steps
 -   Preserve all configuration when duplicating complex containers
 
-[YouTube Video](https://www.youtube-nocookie.com/embed/OYjmhQOPkJI)
+[YouTube video](https://www.youtube-nocookie.com/embed/OYjmhQOPkJI?autoplay=0&controls=1&end=0&loop=0&mute=0&start=0)
 
 ### Undo/Redo Support
 
@@ -59,7 +59,7 @@ We’ve made several improvements to make working with the canvas more productiv
 -   Navigate through your design changes with confidence
 -   Recover from accidental modifications easily
 
-[YouTube Video](https://www.youtube-nocookie.com/embed/xxe8Vh8fYps)
+[YouTube video](https://www.youtube-nocookie.com/embed/xxe8Vh8fYps?autoplay=0&controls=1&end=0&loop=0&mute=0&start=0)
 
 ### Form and UI Enhancements
 
@@ -68,7 +68,7 @@ We’ve made several improvements to make working with the canvas more productiv
 -   Simple expression language suggestions for better expression authoring
 -   Application.properties suggestions with metadata-driven completions
 
-[YouTube Video](https://www.youtube-nocookie.com/embed/S9L8Epessao)
+[YouTube video](https://www.youtube-nocookie.com/embed/S9L8Epessao?autoplay=0&controls=1&end=0&loop=0&mute=0&start=0)
 
 ### Flexible Component Configuration
 

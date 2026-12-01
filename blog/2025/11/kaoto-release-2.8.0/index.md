@@ -52,7 +52,7 @@ Kaoto 2.8 brings improvements to XML Schema handling in the DataMapper:
 
 -   **Contextual Menu**: Right-click on canvas nodes to access relevant actions directly where you need them
     
-    [YouTube Video](https://www.youtube-nocookie.com/embed/92WqknAa7K4)
+    [YouTube video](https://www.youtube-nocookie.com/embed/92WqknAa7K4?autoplay=0&controls=1&end=0&loop=0&mute=0&start=0)
     
 -   **Keyboard Support**: Delete steps quickly by selecting them and pressing the Delete key
     

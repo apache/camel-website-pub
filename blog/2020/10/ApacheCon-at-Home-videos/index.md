@@ -20,19 +20,19 @@ by [Andrea Cosentino](https://twitter.com/oscerd2) and [Claus Ibsen](https://twi
 
 [Slides](Cosentino_Andrea,_Ibsen_Claus_Whats_new_with_Apache_Camel_3.pdf)
 
-[YouTube Video](https://www.youtube-nocookie.com/embed/MBTtRE_n5Ng)
+[YouTube video](https://www.youtube-nocookie.com/embed/MBTtRE_n5Ng?autoplay=0&controls=1&end=0&loop=0&mute=0&start=0)
 
 ### Making Enterprise Integration Patterns Work for You
 
 by [Justin Reock](https://twitter.com/jreock)
 
-[YouTube Video](https://www.youtube-nocookie.com/embed/reiIjLWaFg8)
+[YouTube video](https://www.youtube-nocookie.com/embed/reiIjLWaFg8?autoplay=0&controls=1&end=0&loop=0&mute=0&start=0)
 
 ### Getting started with Apache Camel on Quarkus
 
 by [Alexandre Gallice](https://twitter.com/AlexGallice)
 
-[YouTube Video](https://www.youtube-nocookie.com/embed/POWsZnGhVHM)
+[YouTube video](https://www.youtube-nocookie.com/embed/POWsZnGhVHM?autoplay=0&controls=1&end=0&loop=0&mute=0&start=0)
 
 ### Build and Deploy Cloud Native Camel Quarkus Routes With Tekton and Knative
 
@@ -40,7 +40,7 @@ by [Omar Al-Safi](https://twitter.com/omarsmak)
 
 [Slides](Omar_Al-Safi_Build_and_Deploy_Cloud_Native_Camel_Quarkus_Routes_With_Tekton_and_Knative.pptx)
 
-[YouTube Video](https://www.youtube-nocookie.com/embed/k8OFq6CnySE)
+[YouTube video](https://www.youtube-nocookie.com/embed/k8OFq6CnySE?autoplay=0&controls=1&end=0&loop=0&mute=0&start=0)
 
 ### Camel Kafka Connectors: when Camel meets Kafka
 
@@ -48,13 +48,13 @@ by [Andrea Tarocchi](https://twitter.com/valdar) and [Hugo Guerrero](https://twi
 
 [Slides](Tarocchi_Andrea,_Guerrero_Hugo_Camel_Kafka_Connectors_-_when_Camel_meets_Kafka.pdf)
 
-[YouTube Video](https://www.youtube-nocookie.com/embed/0THM_HFFWTI)
+[YouTube video](https://www.youtube-nocookie.com/embed/0THM_HFFWTI?autoplay=0&controls=1&end=0&loop=0&mute=0&start=0)
 
 ### Integrating Postgres with Apache Camel and ActiveMQ
 
 by [Justin Reock](https://twitter.com/jreock)
 
-[YouTube Video](https://www.youtube-nocookie.com/embed/QZdktRXet2k)
+[YouTube video](https://www.youtube-nocookie.com/embed/QZdktRXet2k?autoplay=0&controls=1&end=0&loop=0&mute=0&start=0)
 
 ### Camel API Gateway
 
@@ -62,7 +62,7 @@ by [Rodrigo Coelho](https://twitter.com/rcoelho)
 
 [Slides](Rodrigo_Coelho_Open_Source_light_API_Gateway_built_with_Apache_Camel.pptx)
 
-[YouTube Video](https://www.youtube-nocookie.com/embed/sEKCI8IBCfc)
+[YouTube video](https://www.youtube-nocookie.com/embed/sEKCI8IBCfc?autoplay=0&controls=1&end=0&loop=0&mute=0&start=0)
 
 ### How to contribute textual tooling for Apache Camel in several IDEs
 
@@ -70,13 +70,13 @@ by [Aurélien Pupier](https://twitter.com/apupier)
 
 [Slides](Pupier_Aurelien_How_to_contribute_textual_tooling_for_Apache_Camel_in_several_IDEs.pdf)
 
-[YouTube Video](https://www.youtube-nocookie.com/embed/gL3GIzPT36Y)
+[YouTube video](https://www.youtube-nocookie.com/embed/gL3GIzPT36Y?autoplay=0&controls=1&end=0&loop=0&mute=0&start=0)
 
 ### Serverless Integration Anatomy
 
 by [Christina Lin](https://twitter.com/Christina_wm)
 
-[YouTube Video](https://www.youtube-nocookie.com/embed/etSwmRP8-Eo)
+[YouTube video](https://www.youtube-nocookie.com/embed/etSwmRP8-Eo?autoplay=0&controls=1&end=0&loop=0&mute=0&start=0)
 
 ### Testing Camel K integrations with Cloud Native BDD
 
@@ -84,7 +84,7 @@ by [Christoph Deppisch](https://twitter.com/freaky_styley)
 
 [Slides](Deppisch_Christoph_Testing_CamelK_with_Cloud_Native_BDD.pdf)
 
-[YouTube Video](https://www.youtube-nocookie.com/embed/aYLLtj6TdjM)
+[YouTube video](https://www.youtube-nocookie.com/embed/aYLLtj6TdjM?autoplay=0&controls=1&end=0&loop=0&mute=0&start=0)
 
 ### “Cloud Native” My Camel
 
@@ -92,13 +92,13 @@ by [Michael Costello](https://mike-costello.github.io/) and [David Gordon](https
 
 [Slides](Costello_Michael_CloudNativeMyCamel.1.00.001.pdf)
 
-[YouTube Video](https://www.youtube-nocookie.com/embed/HEB8TMmsEDg)
+[YouTube video](https://www.youtube-nocookie.com/embed/HEB8TMmsEDg?autoplay=0&controls=1&end=0&loop=0&mute=0&start=0)
 
 ### Software Architecture and Architectors: useless VS valuable
 
 by [Andrei Shakirin](https://twitter.com/ashakirin)
 
-[YouTube Video](https://www.youtube-nocookie.com/embed/SI1WqGST1SI)
+[YouTube video](https://www.youtube-nocookie.com/embed/SI1WqGST1SI?autoplay=0&controls=1&end=0&loop=0&mute=0&start=0)
 
 ## Panel and lightning talks
 
@@ -110,7 +110,7 @@ Panelists: [Omar Al-Safi](https://twitter.com/omarsmak), [Christina Lin](https:/
 
 Moderated by [María Arias de Reyna](https://twitter.com/delawen/)
 
-[YouTube Video](https://www.youtube-nocookie.com/embed/6EQy1kw03Ig)
+[YouTube video](https://www.youtube-nocookie.com/embed/6EQy1kw03Ig?autoplay=0&controls=1&end=0&loop=0&mute=0&start=0)
 
 ### Lightning talks
 
@@ -130,4 +130,4 @@ Moderated by [María Arias de Reyna](https://twitter.com/delawen/)
 
 **Camel from an outsider: Insights on the way to adoption**, [Jose Raez Rodriguez](https://twitter.com/JoshiRaez)
 
-[YouTube Video](https://www.youtube-nocookie.com/embed/Y40ebvXbQmU)
+[YouTube video](https://www.youtube-nocookie.com/embed/Y40ebvXbQmU?autoplay=0&controls=1&end=0&loop=0&mute=0&start=0)

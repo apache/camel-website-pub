@@ -18,7 +18,7 @@ Kaoto 2.10 introduces comprehensive REST DSL support, enabling you to design and
 
 -   **OpenAPI Specification Import**: Import existing OpenAPI 3.0 specifications from multiple sources (file upload, remote URI, or Apicurio Registry) and automatically generate Camel REST DSL definitions with routes. Selectively choose which operations to import and create skeleton routes with `direct:` endpoints for each operation. This feature bridges the gap between API-first design and integration development, allowing you to leverage existing OpenAPI specifications directly in your Camel routes.
 
-[YouTube Video](https://www.youtube-nocookie.com/embed/_iUnDiqonIs)
+[YouTube video](https://www.youtube-nocookie.com/embed/_iUnDiqonIs?autoplay=0&controls=1&end=0&loop=0&mute=0&start=0)
 
 -   **Visual REST Configuration**: Configure REST endpoints, operations, and bindings through Kaoto’s intuitive tree-based interface. Define REST methods with parameters, security requirements, response messages, and content types while linking operations to Camel routes.
 
@@ -37,7 +37,7 @@ Real-world data transformations often involve complex schemas split across multi
 -   **Dependency Analysis**: Intelligent analysis of schema file dependencies
     
 
-[YouTube Video](https://www.youtube-nocookie.com/embed/mpRKcvvsWlI)
+[YouTube video](https://www.youtube-nocookie.com/embed/mpRKcvvsWlI?autoplay=0&controls=1&end=0&loop=0&mute=0&start=0)
 
 -   **JSON Schema References**: Automatic resolution of JSON `$ref` references across multiple files
 
@@ -45,7 +45,7 @@ Real-world data transformations often involve complex schemas split across multi
 
 -   **JSON Source Body**: Direct support for JSON source message body as a data source. In the previous version, the JSON source needed to be in a parameter.
 
-[YouTube Video](https://www.youtube-nocookie.com/embed/5O31R81FF3s)
+[YouTube video](https://www.youtube-nocookie.com/embed/5O31R81FF3s?autoplay=0&controls=1&end=0&loop=0&mute=0&start=0)
 
 #### DataMapper UI/UX Improvements
 
@@ -53,7 +53,7 @@ The DataMapper interface has been refined for better usability:
 
 -   **Expansion Panels**: Resizable, collapsible panels for better source data organization
 
-[YouTube Video](https://www.youtube-nocookie.com/embed/nuzl3p986Mc)
+[YouTube video](https://www.youtube-nocookie.com/embed/nuzl3p986Mc?autoplay=0&controls=1&end=0&loop=0&mute=0&start=0)
 
 -   **Field Type Icons**: Visual indicators for field cardinality with Carbon Design System icons and dark mode support
     
@@ -71,7 +71,7 @@ The DataMapper interface has been refined for better usability:
 
 -   **Zoom Controls**: Font size refinements and zoom controls for large schemas
 
-[YouTube Video](https://www.youtube-nocookie.com/embed/IZTKqbzGzVQ)
+[YouTube video](https://www.youtube-nocookie.com/embed/IZTKqbzGzVQ?autoplay=0&controls=1&end=0&loop=0&mute=0&start=0)
 
 -   **Disable DataMapper Step**: Option to temporarily disable DataMapper transformations
 
@@ -98,7 +98,7 @@ After extensive testing and refinement, drag and drop has graduated from experim
 -   **Enabled by Default**: Drag and drop is automatically enabled for all movable nodes (excluding top-level routes and from endpoints)
     
 
-[YouTube Video](https://www.youtube-nocookie.com/embed/j4sbHeXir4c)
+[YouTube video](https://www.youtube-nocookie.com/embed/j4sbHeXir4c?autoplay=0&controls=1&end=0&loop=0&mute=0&start=0)
 
 #### Layout and Rendering
 

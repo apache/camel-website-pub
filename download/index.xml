@@ -1,18 +1,22 @@
 <?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
-  <channel>
-    <title>Downloads on Apache Camel</title>
-    <link>https://camel.apache.org/download/</link>
-    <description>Recent content in Downloads on Apache Camel</description>
-    <generator>Hugo -- gohugo.io</generator>
-    <language>en-us</language>
-    <atom:link href="https://camel.apache.org/download/index.xml" rel="self" type="application/rss+xml" />
-    <item>
-      <title>Install the Camel CLI Launcher</title>
-      <link>https://camel.apache.org/download/camel-cli-launcher/</link>
-      <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/download/camel-cli-launcher/</guid>
-      <description>The Camel CLI Launcher can be installed on a single machine without a package manager. The installer scripts published on this site download the launcher from Maven Central and verify it against a SHA-256 checksum published here before running it. Installation is always per-user and never requires sudo or elevation.&#xA;Requirements A Java runtime discoverable on your system: Java 21 or newer for Camel 4.24 onwards, Java 17 or newer for older versions such as 4.</description>
-    </item>
-  </channel>
+	<channel>
+		<title>Downloads on Apache Camel</title>
+		<link>https://camel.apache.org/download/</link>
+		<description>Recent content in Downloads on Apache Camel</description>
+		<generator>Hugo</generator>
+		<language>en-us</language>
+		
+		
+		
+		
+			<atom:link href="https://camel.apache.org/download/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>Install the Camel CLI Launcher</title>
+				<link>https://camel.apache.org/download/camel-cli-launcher/</link>
+				<pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/download/camel-cli-launcher/</guid>
+				<description>&lt;p&gt;The Camel CLI Launcher can be installed on a single machine without a package&#xA;manager. The installer scripts published on this site download the launcher&#xA;from Maven Central and verify it against a SHA-256 checksum published here&#xA;before running it. Installation is always per-user and never requires &lt;code&gt;sudo&lt;/code&gt;&#xA;or elevation.&lt;/p&gt;&#xA;&lt;h2 id=&#34;requirements&#34;&gt;Requirements&lt;/h2&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;A Java runtime discoverable on your system: Java 21 or newer for Camel 4.24 onwards, Java 17 or newer&#xA;for older versions such as 4.22.x.&lt;/li&gt;&#xA;&lt;li&gt;&lt;code&gt;curl&lt;/code&gt; (macOS and Linux) or PowerShell 5.1+ (Windows).&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;h2 id=&#34;quick-install&#34;&gt;Quick install&lt;/h2&gt;&#xA;&lt;p&gt;With no arguments the installer resolves and installs the latest published&#xA;release, currently 4.23.0. The latest release is not always an LTS release: to&#xA;install the current LTS release, 4.22.3, pass its exact version as shown below.&lt;/p&gt;</description>
+			</item>
+	</channel>
 </rss>

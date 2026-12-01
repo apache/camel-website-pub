@@ -16,7 +16,7 @@ Send events to Azure Event Grid topics.
 
 [Azure Event Hubs](azure-eventhubs-component.md)
 
-Send and receive events to/from Azure Event Hubs using AMQP protocol.
+Send events to and receive events from Azure Event Hubs over AMQP.
 
 [Azure Files](azure-files-component.md)
 
@@ -40,7 +40,7 @@ Send and receive messages to/from Azure Service Bus.
 
 [Azure Storage Blob Service](azure-storage-blob-component.md)
 
-Store and retrieve blobs from Azure Storage Blob Service.
+Store, retrieve and manage blobs in Azure Blob Storage.
 
 [Azure Storage Data Lake Service](azure-storage-datalake-component.md)
 

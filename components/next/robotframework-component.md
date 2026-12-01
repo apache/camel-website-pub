@@ -18,9 +18,9 @@ This component will let you execute business logic of acceptance test cases in R
 
 ## URI format
 
-robotframework:templateName\[?options\]
+robotframework:resourceUri\[?options\]
 
-Where **templateName** is the classpath-local URI of the template to invoke; or the complete URL of the remote template (eg: file://folder/myfile.robot).
+Where **resourceUri** is the file system path of the test suite file (such as `folder/mytests.robot`) or directory to run. It is passed to Robot Framework as is, so a relative path is resolved against the current working directory. A scheme such as `classpath:` or `file:` is not supported.
 
 ## Configuring Options
 
@@ -74,57 +74,57 @@ The Robot Framework component supports the following options which are listed be
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **allowContextMapAll** (common) | Sets whether the context map should allow access to all details. By default only the message body and headers can be accessed. This option can be enabled for full access to the current Exchange and CamelContext. Doing so impose a potential security risk as this opens access to the full power of CamelContext API. | false | boolean |
-| **allowTemplateFromHeader** (common) | Whether to allow to use resource template from header or not (default false). Enabling this allows to specify dynamic templates via message header. However this can be seen as a potential security vulnerability if the header is coming from a malicious user, so use this with care. | false | boolean |
-| **argumentFiles** (common) | A text String to read more arguments from. |  | String |
-| **combinedTagStats** (common) | Creates combined statistics based on tags. Use the format tags:title. Multiple values can be separated by comma. |  | String |
-| **criticalTags** (common) | Tests that have the given tags are considered critical. Multiple values can be separated by comma. |  | String |
-| **debugFile** (common) | A debug String that is written during execution. |  | String |
-| **document** (common) | Sets the documentation of the top-level tests suites. |  | String |
-| **dryrun** (common) | Sets dryrun mode on use. In the dry run mode tests are run without executing keywords originating from test libraries. Useful for validating test data syntax. | false | boolean |
-| **excludes** (common) | Selects the tests cases by tags. Multiple values can be separated by comma. |  | String |
-| **exitOnFailure** (common) | Sets robot to stop execution immediately if a critical test fails. | false | boolean |
-| **includes** (common) | Selects the tests cases by tags. Multiple values can be separated by comma. |  | String |
-| **listener** (common) | Sets a single listener for monitoring tests execution. |  | String |
-| **listeners** (common) | Sets multiple listeners for monitoring tests execution. Use the format ListenerWithArgs:arg1:arg2 or simply ListenerWithoutArgs. Multiple values can be separated by comma. |  | String |
-| **log** (common) | Sets the path to the generated log String. |  | String |
-| **logLevel** (common) | Sets the threshold level for logging. |  | String |
-| **logTitle** (common) | Sets a title for the generated tests log. |  | String |
-| **metadata** (common) | Sets free metadata for the top level tests suites. Multiple values can be separated by comma. |  | String |
-| **monitorColors** (common) | Using ANSI colors in console. Normally colors work in unixes but not in Windows. Default is 'on'. 'on' - use colors in unixes but not in Windows 'off' - never use colors 'force' - always use colors (also in Windows). |  | String |
-| **monitorWidth** (common) | Width of the monitor output. Default is 78. | 78 | String |
-| **name** (common) | Sets the name of the top-level tests suites. |  | String |
-| **nonCriticalTags** (common) | Tests that have the given tags are not critical. Multiple values can be separated by comma. |  | String |
-| **noStatusReturnCode** (common) | If true, sets the return code to zero regardless of failures in test cases. Error codes are returned normally. | false | boolean |
-| **output** (common) | Sets the path to the generated output String. |  | String |
-| **outputDirectory** (common) | Configures where generated reports are to be placed. |  | String |
-| **randomize** (common) | Sets the test execution order to be randomized. Valid values are all, suite, and test. |  | String |
-| **report** (common) | Sets the path to the generated report String. |  | String |
-| **reportBackground** (common) | Sets background colors for the generated report and summary. |  | String |
-| **reportTitle** (common) | Sets a title for the generated tests report. |  | String |
-| **runEmptySuite** (common) | Executes tests also if the top level test suite is empty. Useful e.g. with --include/--exclude when it is not an error that no test matches the condition. | false | boolean |
-| **runFailed** (common) | Re-run failed tests, based on output.xml String. |  | String |
-| **runMode** (common) | Sets the execution mode for this tests run. Note that this setting has been deprecated in Robot Framework 2.8. Use separate dryryn, skipTeardownOnExit, exitOnFailure, and randomize settings instead. |  | String |
-| **skipTeardownOnExit** (common) | Sets whether the teardowns are skipped if the test execution is prematurely stopped. | false | boolean |
-| **splitOutputs** (common) | Splits output and log files. |  | String |
-| **suites** (common) | Selects the tests suites by name. Multiple values can be separated by comma. |  | String |
-| **suiteStatLevel** (common) | Defines how many levels to show in the Statistics by Suite table in outputs. |  | String |
-| **summaryTitle** (common) | Sets a title for the generated summary report. |  | String |
-| **tagDocs** (common) | Adds documentation to the specified tags. Multiple values can be separated by comma. |  | String |
-| **tags** (common) | Sets the tags(s) to all executed tests cases. Multiple values can be separated by comma. |  | String |
-| **tagStatExcludes** (common) | Excludes these tags from the Statistics by Tag and Test Details by Tag tables in outputs. Multiple values can be separated by comma. |  | String |
-| **tagStatIncludes** (common) | Includes only these tags in the Statistics by Tag and Test Details by Tag tables in outputs. Multiple values can be separated by comma. |  | String |
-| **tagStatLinks** (common) | Adds external links to the Statistics by Tag table in outputs. Use the format pattern:link:title. Multiple values can be separated by comma. |  | String |
-| **tests** (common) | Selects the tests cases by name. Multiple values can be separated by comma. |  | String |
-| **timestampOutputs** (common) | Adds a timestamp to all output files. | false | boolean |
-| **variableFiles** (common) | Sets variables using variables files. Use the format path:args. Multiple values can be separated by comma. |  | String |
-| **variables** (common) | Sets individual variables. Use the format name:value. Multiple values can be separated by comma. |  | String |
-| **warnOnSkippedFiles** (common) | Show a warning when an invalid String is skipped. | false | boolean |
-| **xunitFile** (common) | Sets the path to the generated XUnit compatible result String, relative to outputDirectory. The String is in xml format. By default, the String name is derived from the testCasesDirectory parameter, replacing blanks in the directory name by underscores. |  | String |
+| **allowContextMapAll** (common) | Whether to also pass the exchange properties to the test, as properties.name variables. By default only the message body, headers and exchange variables are passed. | false | boolean |
+| **allowTemplateFromHeader** (common) | Whether the CamelRobotResourceUri header can set the test suite file or directory to run instead of the resourceUri of the endpoint. Enabling this lets a message choose which tests run, which is a security risk if the header comes from an untrusted sender, so use this with care. | false | boolean |
+| **argumentFiles** (common) | The path of a text file to read more robot command line arguments from, one per line (the robot --argumentfile option). |  | String |
+| **combinedTagStats** (common) | Creates combined statistics based on tags, in the format tags:name, which are added to the Statistics by Tag table (the robot --tagstatcombine option). The tags can be combined with AND, OR and NOT, such as tag1ANDtag2:My\_name. Separate several entries with comma. |  | String |
+| **criticalTags** (common) | Deprecated since Robot Framework 4.0 (the robot --critical option): a test case that has none of these tags is marked as skipped instead of failed when it fails. Separate several tags with comma. |  | String |
+| **debugFile** (common) | The path of a debug file that Robot Framework writes during the execution (the robot --debugfile option), relative to outputDirectory unless absolute. Not written unless set. |  | String |
+| **document** (common) | The documentation of the top-level test suite (the robot --doc option). If the value is the path of an existing file, Robot Framework reads the documentation from that file. |  | String |
+| **dryrun** (common) | Whether to run in dry run mode (the robot --dryrun option): Robot Framework verifies the test data and runs the test cases without executing the keywords of test libraries. Useful to validate the syntax of the test data. | false | boolean |
+| **excludes** (common) | Selects the test cases not to run by tag (the robot --exclude option). These test cases are not run even if they match includes. Separate several tags with comma. |  | String |
+| **exitOnFailure** (common) | Whether to stop the test execution as soon as a test case fails (the robot --exitonfailure option). The remaining test cases are marked as failed without running. | false | boolean |
+| **includes** (common) | Selects the test cases to run by tag (the robot --include option). A tag can be a pattern, and tags can be combined with AND, OR and NOT, such as fooANDbar. Separate several tags with comma. |  | String |
+| **listener** (common) | A single listener that gets notified of the test execution (the robot --listener option), as a class name or the path of a listener file, with arguments after the name separated with colon. Use listeners for several. |  | String |
+| **listeners** (common) | Listeners that get notified of the test execution, such as when test cases start and end (the robot --listener option). A listener is a class name or the path of a listener file, and arguments can be given after the name separated with colon, such as MyListener:arg1:arg2. Separate several listeners with comma. |  | String |
+| **log** (common) | The path of the HTML log file (the robot --log option), relative to outputDirectory unless absolute. Robot Framework uses log.html by default; NONE disables it. |  | String |
+| **logLevel** (common) | The threshold level for logging (the robot --loglevel option): TRACE, DEBUG, INFO (the default of Robot Framework), WARN or NONE. Use LEVEL:DEFAULT, such as DEBUG:INFO, to also set the log level that the log file shows by default. |  | String |
+| **logTitle** (common) | The title of the HTML log file (the robot --logtitle option). By default the suite name followed by Test Log. |  | String |
+| **metadata** (common) | Metadata of the top-level test suite, in the format name:value (the robot --metadata option). Separate several entries with comma. |  | String |
+| **monitorColors** (common) | Passed as the robot --monitorcolors option, which the Robot Framework version of this component (4.1.2) does not have (it is now --consolecolors): setting it makes the run fail with return code 252. |  | String |
+| **monitorWidth** (common) | Passed as the robot --monitorwidth option, which the Robot Framework version of this component (4.1.2) does not have (it is now --consolewidth): setting it makes the run fail with return code 252. Not passed unless set. | 78 | String |
+| **name** (common) | The name of the top-level test suite (the robot --name option). By default Robot Framework derives it from the name of the test suite file or directory. |  | String |
+| **nonCriticalTags** (common) | Deprecated since Robot Framework 4.0 (the robot --noncritical option, an alias of --skiponfailure): a test case that has one of these tags is marked as skipped instead of failed when it fails. Separate several tags with comma. |  | String |
+| **noStatusReturnCode** (common) | Whether the return code in the CamelRobotReturnCode header is 0 even if test cases fail (the robot --nostatusrc option). Error codes, such as for invalid test data, are returned as usual. | false | boolean |
+| **output** (common) | The path of the XML output file (the robot --output option), relative to outputDirectory unless absolute. Robot Framework uses output.xml by default; NONE disables it, which also disables the log file. |  | String |
+| **outputDirectory** (common) | The directory where Robot Framework writes the output files (the robot --outputdir option). The relative paths of output, log, report, xunitFile and debugFile are resolved against it. By default the current working directory. |  | String |
+| **randomize** (common) | Randomizes the execution order (the robot --randomize option): all (suites and test cases), suites, tests or none. Add :seed to use a given integer random seed, such as tests:1234. |  | String |
+| **report** (common) | The path of the HTML report file (the robot --report option), relative to outputDirectory unless absolute. Robot Framework uses report.html by default; NONE disables it. |  | String |
+| **reportBackground** (common) | The background colors of the HTML report file, in the order passed:failed:skipped, where skipped can be omitted (the robot --reportbackground option). Color names and codes both work, such as green:red:yellow. |  | String |
+| **reportTitle** (common) | The title of the HTML report file (the robot --reporttitle option). By default the suite name followed by Test Report. |  | String |
+| **runEmptySuite** (common) | Whether to run the test suite even if it has no test cases, for example when includes or excludes match none (the robot --runemptysuite option). Otherwise an empty test suite is an error. | false | boolean |
+| **runFailed** (common) | The path of the XML output file of an earlier run, to run again only the test cases that failed in it (the robot --rerunfailed option). |  | String |
+| **runMode** (common) | Passed as the robot --runmode option, which the Robot Framework version of this component (4.1.2) no longer has: setting it makes the run fail with return code 252. Use dryrun, exitOnFailure, skipTeardownOnExit and randomize instead. |  | String |
+| **skipTeardownOnExit** (common) | Whether to skip the teardowns when the test execution is stopped prematurely, such as with exitOnFailure (the robot --skipteardownonexit option). | false | boolean |
+| **splitOutputs** (common) | Passed as the robot --splitoutputs option, which the Robot Framework version of this component (4.1.2) does not have: setting it makes the run fail with return code 252. |  | String |
+| **suites** (common) | Selects the test suites to run by name (the robot --suite option). The name can be a pattern and contain the parent suite name, such as Parent.Suite. Separate several names with comma. |  | String |
+| **suiteStatLevel** (common) | How many suite levels to show in the Statistics by Suite table of the log and report files (the robot --suitestatlevel option). By default all levels are shown. |  | String |
+| **summaryTitle** (common) | Passed as the robot --summarytitle option, which the Robot Framework version of this component (4.1.2) does not have: setting it makes the run fail with return code 252. |  | String |
+| **tagDocs** (common) | Adds documentation to the tags matching a pattern, in the format pattern:doc (the robot --tagdoc option). Separate several entries with comma. |  | String |
+| **tags** (common) | Tags that are set to all executed test cases (the robot --settag option). Separate several tags with comma. |  | String |
+| **tagStatExcludes** (common) | Excludes the matching tags from the Statistics by Tag table of the log and report files (the robot --tagstatexclude option). A tag can be a pattern. Separate several tags with comma. |  | String |
+| **tagStatIncludes** (common) | Includes only the matching tags in the Statistics by Tag table of the log and report files (the robot --tagstatinclude option). A tag can be a pattern. Separate several tags with comma. |  | String |
+| **tagStatLinks** (common) | Adds external links to the Statistics by Tag table, in the format pattern:link:title (the robot --tagstatlink option). Separate several entries with comma. |  | String |
+| **tests** (common) | Selects the test cases to run by name or long name, such as Parent.Test (the robot --test option). The name is case and space insensitive, and can be a pattern with \* and ? wildcards. Separate several names with comma. |  | String |
+| **timestampOutputs** (common) | Whether to add a timestamp in the format YYYYMMDD-hhmmss to the names of all output files, between the base name and the extension (the robot --timestampoutputs option). | false | boolean |
+| **variableFiles** (common) | Variable files to read variables from (the robot --variablefile option). Arguments to a variable file can be given after its path, separated with colon, such as vars.py:arg1. Separate several files with comma. |  | String |
+| **variables** (common) | Variables in the format name:value, which Robot Framework would get with the robot --variable option. Separate several variables with comma. Note that the component does not pass this option to Robot Framework: only the variables created from the message are passed. |  | String |
+| **warnOnSkippedFiles** (common) | Passed as the robot --warnonskippedfiles option, which the Robot Framework version of this component (4.1.2) does not have: enabling it makes the run fail with return code 252. | false | boolean |
+| **xunitFile** (common) | The path of the xUnit compatible XML result file (the robot --xunit option), relative to outputDirectory unless absolute. If not set, the component uses TEST-{resourceUri}.xml (the path of the test suite with its blanks replaced by underscores), so the file is always written. |  | String |
 | **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **configuration** (advanced) | The configuration. |  | RobotFrameworkCamelConfiguration |
+| **configuration** (advanced) | The shared configuration of the endpoints. Each endpoint gets a copy of it, which its own options then change. |  | RobotFrameworkCamelConfiguration |
 
 ## Endpoint Options
 
@@ -146,53 +146,53 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **allowContextMapAll** (common) | Sets whether the context map should allow access to all details. By default only the message body and headers can be accessed. This option can be enabled for full access to the current Exchange and CamelContext. Doing so impose a potential security risk as this opens access to the full power of CamelContext API. | false | boolean |
-| **allowTemplateFromHeader** (common) | Whether to allow to use resource template from header or not (default false). Enabling this allows to specify dynamic templates via message header. However this can be seen as a potential security vulnerability if the header is coming from a malicious user, so use this with care. | false | boolean |
-| **argumentFiles** (common) | A text String to read more arguments from. |  | String |
-| **combinedTagStats** (common) | Creates combined statistics based on tags. Use the format tags:title. Multiple values can be separated by comma. |  | String |
-| **criticalTags** (common) | Tests that have the given tags are considered critical. Multiple values can be separated by comma. |  | String |
-| **debugFile** (common) | A debug String that is written during execution. |  | String |
-| **document** (common) | Sets the documentation of the top-level tests suites. |  | String |
-| **dryrun** (common) | Sets dryrun mode on use. In the dry run mode tests are run without executing keywords originating from test libraries. Useful for validating test data syntax. | false | boolean |
-| **excludes** (common) | Selects the tests cases by tags. Multiple values can be separated by comma. |  | String |
-| **exitOnFailure** (common) | Sets robot to stop execution immediately if a critical test fails. | false | boolean |
-| **includes** (common) | Selects the tests cases by tags. Multiple values can be separated by comma. |  | String |
-| **listener** (common) | Sets a single listener for monitoring tests execution. |  | String |
-| **listeners** (common) | Sets multiple listeners for monitoring tests execution. Use the format ListenerWithArgs:arg1:arg2 or simply ListenerWithoutArgs. Multiple values can be separated by comma. |  | String |
-| **log** (common) | Sets the path to the generated log String. |  | String |
-| **logLevel** (common) | Sets the threshold level for logging. |  | String |
-| **logTitle** (common) | Sets a title for the generated tests log. |  | String |
-| **metadata** (common) | Sets free metadata for the top level tests suites. Multiple values can be separated by comma. |  | String |
-| **monitorColors** (common) | Using ANSI colors in console. Normally colors work in unixes but not in Windows. Default is 'on'. 'on' - use colors in unixes but not in Windows 'off' - never use colors 'force' - always use colors (also in Windows). |  | String |
-| **monitorWidth** (common) | Width of the monitor output. Default is 78. | 78 | String |
-| **name** (common) | Sets the name of the top-level tests suites. |  | String |
-| **nonCriticalTags** (common) | Tests that have the given tags are not critical. Multiple values can be separated by comma. |  | String |
-| **noStatusReturnCode** (common) | If true, sets the return code to zero regardless of failures in test cases. Error codes are returned normally. | false | boolean |
-| **output** (common) | Sets the path to the generated output String. |  | String |
-| **outputDirectory** (common) | Configures where generated reports are to be placed. |  | String |
-| **randomize** (common) | Sets the test execution order to be randomized. Valid values are all, suite, and test. |  | String |
-| **report** (common) | Sets the path to the generated report String. |  | String |
-| **reportBackground** (common) | Sets background colors for the generated report and summary. |  | String |
-| **reportTitle** (common) | Sets a title for the generated tests report. |  | String |
-| **runEmptySuite** (common) | Executes tests also if the top level test suite is empty. Useful e.g. with --include/--exclude when it is not an error that no test matches the condition. | false | boolean |
-| **runFailed** (common) | Re-run failed tests, based on output.xml String. |  | String |
-| **runMode** (common) | Sets the execution mode for this tests run. Note that this setting has been deprecated in Robot Framework 2.8. Use separate dryryn, skipTeardownOnExit, exitOnFailure, and randomize settings instead. |  | String |
-| **skipTeardownOnExit** (common) | Sets whether the teardowns are skipped if the test execution is prematurely stopped. | false | boolean |
-| **splitOutputs** (common) | Splits output and log files. |  | String |
-| **suites** (common) | Selects the tests suites by name. Multiple values can be separated by comma. |  | String |
-| **suiteStatLevel** (common) | Defines how many levels to show in the Statistics by Suite table in outputs. |  | String |
-| **summaryTitle** (common) | Sets a title for the generated summary report. |  | String |
-| **tagDocs** (common) | Adds documentation to the specified tags. Multiple values can be separated by comma. |  | String |
-| **tags** (common) | Sets the tags(s) to all executed tests cases. Multiple values can be separated by comma. |  | String |
-| **tagStatExcludes** (common) | Excludes these tags from the Statistics by Tag and Test Details by Tag tables in outputs. Multiple values can be separated by comma. |  | String |
-| **tagStatIncludes** (common) | Includes only these tags in the Statistics by Tag and Test Details by Tag tables in outputs. Multiple values can be separated by comma. |  | String |
-| **tagStatLinks** (common) | Adds external links to the Statistics by Tag table in outputs. Use the format pattern:link:title. Multiple values can be separated by comma. |  | String |
-| **tests** (common) | Selects the tests cases by name. Multiple values can be separated by comma. |  | String |
-| **timestampOutputs** (common) | Adds a timestamp to all output files. | false | boolean |
-| **variableFiles** (common) | Sets variables using variables files. Use the format path:args. Multiple values can be separated by comma. |  | String |
-| **variables** (common) | Sets individual variables. Use the format name:value. Multiple values can be separated by comma. |  | String |
-| **warnOnSkippedFiles** (common) | Show a warning when an invalid String is skipped. | false | boolean |
-| **xunitFile** (common) | Sets the path to the generated XUnit compatible result String, relative to outputDirectory. The String is in xml format. By default, the String name is derived from the testCasesDirectory parameter, replacing blanks in the directory name by underscores. |  | String |
+| **allowContextMapAll** (common) | Whether to also pass the exchange properties to the test, as properties.name variables. By default only the message body, headers and exchange variables are passed. | false | boolean |
+| **allowTemplateFromHeader** (common) | Whether the CamelRobotResourceUri header can set the test suite file or directory to run instead of the resourceUri of the endpoint. Enabling this lets a message choose which tests run, which is a security risk if the header comes from an untrusted sender, so use this with care. | false | boolean |
+| **argumentFiles** (common) | The path of a text file to read more robot command line arguments from, one per line (the robot --argumentfile option). |  | String |
+| **combinedTagStats** (common) | Creates combined statistics based on tags, in the format tags:name, which are added to the Statistics by Tag table (the robot --tagstatcombine option). The tags can be combined with AND, OR and NOT, such as tag1ANDtag2:My\_name. Separate several entries with comma. |  | String |
+| **criticalTags** (common) | Deprecated since Robot Framework 4.0 (the robot --critical option): a test case that has none of these tags is marked as skipped instead of failed when it fails. Separate several tags with comma. |  | String |
+| **debugFile** (common) | The path of a debug file that Robot Framework writes during the execution (the robot --debugfile option), relative to outputDirectory unless absolute. Not written unless set. |  | String |
+| **document** (common) | The documentation of the top-level test suite (the robot --doc option). If the value is the path of an existing file, Robot Framework reads the documentation from that file. |  | String |
+| **dryrun** (common) | Whether to run in dry run mode (the robot --dryrun option): Robot Framework verifies the test data and runs the test cases without executing the keywords of test libraries. Useful to validate the syntax of the test data. | false | boolean |
+| **excludes** (common) | Selects the test cases not to run by tag (the robot --exclude option). These test cases are not run even if they match includes. Separate several tags with comma. |  | String |
+| **exitOnFailure** (common) | Whether to stop the test execution as soon as a test case fails (the robot --exitonfailure option). The remaining test cases are marked as failed without running. | false | boolean |
+| **includes** (common) | Selects the test cases to run by tag (the robot --include option). A tag can be a pattern, and tags can be combined with AND, OR and NOT, such as fooANDbar. Separate several tags with comma. |  | String |
+| **listener** (common) | A single listener that gets notified of the test execution (the robot --listener option), as a class name or the path of a listener file, with arguments after the name separated with colon. Use listeners for several. |  | String |
+| **listeners** (common) | Listeners that get notified of the test execution, such as when test cases start and end (the robot --listener option). A listener is a class name or the path of a listener file, and arguments can be given after the name separated with colon, such as MyListener:arg1:arg2. Separate several listeners with comma. |  | String |
+| **log** (common) | The path of the HTML log file (the robot --log option), relative to outputDirectory unless absolute. Robot Framework uses log.html by default; NONE disables it. |  | String |
+| **logLevel** (common) | The threshold level for logging (the robot --loglevel option): TRACE, DEBUG, INFO (the default of Robot Framework), WARN or NONE. Use LEVEL:DEFAULT, such as DEBUG:INFO, to also set the log level that the log file shows by default. |  | String |
+| **logTitle** (common) | The title of the HTML log file (the robot --logtitle option). By default the suite name followed by Test Log. |  | String |
+| **metadata** (common) | Metadata of the top-level test suite, in the format name:value (the robot --metadata option). Separate several entries with comma. |  | String |
+| **monitorColors** (common) | Passed as the robot --monitorcolors option, which the Robot Framework version of this component (4.1.2) does not have (it is now --consolecolors): setting it makes the run fail with return code 252. |  | String |
+| **monitorWidth** (common) | Passed as the robot --monitorwidth option, which the Robot Framework version of this component (4.1.2) does not have (it is now --consolewidth): setting it makes the run fail with return code 252. Not passed unless set. | 78 | String |
+| **name** (common) | The name of the top-level test suite (the robot --name option). By default Robot Framework derives it from the name of the test suite file or directory. |  | String |
+| **nonCriticalTags** (common) | Deprecated since Robot Framework 4.0 (the robot --noncritical option, an alias of --skiponfailure): a test case that has one of these tags is marked as skipped instead of failed when it fails. Separate several tags with comma. |  | String |
+| **noStatusReturnCode** (common) | Whether the return code in the CamelRobotReturnCode header is 0 even if test cases fail (the robot --nostatusrc option). Error codes, such as for invalid test data, are returned as usual. | false | boolean |
+| **output** (common) | The path of the XML output file (the robot --output option), relative to outputDirectory unless absolute. Robot Framework uses output.xml by default; NONE disables it, which also disables the log file. |  | String |
+| **outputDirectory** (common) | The directory where Robot Framework writes the output files (the robot --outputdir option). The relative paths of output, log, report, xunitFile and debugFile are resolved against it. By default the current working directory. |  | String |
+| **randomize** (common) | Randomizes the execution order (the robot --randomize option): all (suites and test cases), suites, tests or none. Add :seed to use a given integer random seed, such as tests:1234. |  | String |
+| **report** (common) | The path of the HTML report file (the robot --report option), relative to outputDirectory unless absolute. Robot Framework uses report.html by default; NONE disables it. |  | String |
+| **reportBackground** (common) | The background colors of the HTML report file, in the order passed:failed:skipped, where skipped can be omitted (the robot --reportbackground option). Color names and codes both work, such as green:red:yellow. |  | String |
+| **reportTitle** (common) | The title of the HTML report file (the robot --reporttitle option). By default the suite name followed by Test Report. |  | String |
+| **runEmptySuite** (common) | Whether to run the test suite even if it has no test cases, for example when includes or excludes match none (the robot --runemptysuite option). Otherwise an empty test suite is an error. | false | boolean |
+| **runFailed** (common) | The path of the XML output file of an earlier run, to run again only the test cases that failed in it (the robot --rerunfailed option). |  | String |
+| **runMode** (common) | Passed as the robot --runmode option, which the Robot Framework version of this component (4.1.2) no longer has: setting it makes the run fail with return code 252. Use dryrun, exitOnFailure, skipTeardownOnExit and randomize instead. |  | String |
+| **skipTeardownOnExit** (common) | Whether to skip the teardowns when the test execution is stopped prematurely, such as with exitOnFailure (the robot --skipteardownonexit option). | false | boolean |
+| **splitOutputs** (common) | Passed as the robot --splitoutputs option, which the Robot Framework version of this component (4.1.2) does not have: setting it makes the run fail with return code 252. |  | String |
+| **suites** (common) | Selects the test suites to run by name (the robot --suite option). The name can be a pattern and contain the parent suite name, such as Parent.Suite. Separate several names with comma. |  | String |
+| **suiteStatLevel** (common) | How many suite levels to show in the Statistics by Suite table of the log and report files (the robot --suitestatlevel option). By default all levels are shown. |  | String |
+| **summaryTitle** (common) | Passed as the robot --summarytitle option, which the Robot Framework version of this component (4.1.2) does not have: setting it makes the run fail with return code 252. |  | String |
+| **tagDocs** (common) | Adds documentation to the tags matching a pattern, in the format pattern:doc (the robot --tagdoc option). Separate several entries with comma. |  | String |
+| **tags** (common) | Tags that are set to all executed test cases (the robot --settag option). Separate several tags with comma. |  | String |
+| **tagStatExcludes** (common) | Excludes the matching tags from the Statistics by Tag table of the log and report files (the robot --tagstatexclude option). A tag can be a pattern. Separate several tags with comma. |  | String |
+| **tagStatIncludes** (common) | Includes only the matching tags in the Statistics by Tag table of the log and report files (the robot --tagstatinclude option). A tag can be a pattern. Separate several tags with comma. |  | String |
+| **tagStatLinks** (common) | Adds external links to the Statistics by Tag table, in the format pattern:link:title (the robot --tagstatlink option). Separate several entries with comma. |  | String |
+| **tests** (common) | Selects the test cases to run by name or long name, such as Parent.Test (the robot --test option). The name is case and space insensitive, and can be a pattern with \* and ? wildcards. Separate several names with comma. |  | String |
+| **timestampOutputs** (common) | Whether to add a timestamp in the format YYYYMMDD-hhmmss to the names of all output files, between the base name and the extension (the robot --timestampoutputs option). | false | boolean |
+| **variableFiles** (common) | Variable files to read variables from (the robot --variablefile option). Arguments to a variable file can be given after its path, separated with colon, such as vars.py:arg1. Separate several files with comma. |  | String |
+| **variables** (common) | Variables in the format name:value, which Robot Framework would get with the robot --variable option. Separate several variables with comma. Note that the component does not pass this option to Robot Framework: only the variables created from the message are passed. |  | String |
+| **warnOnSkippedFiles** (common) | Passed as the robot --warnonskippedfiles option, which the Robot Framework version of this component (4.1.2) does not have: enabling it makes the run fail with return code 252. | false | boolean |
+| **xunitFile** (common) | The path of the xUnit compatible XML result file (the robot --xunit option), relative to outputDirectory unless absolute. If not set, the component uses TEST-{resourceUri}.xml (the path of the test suite with its blanks replaced by underscores), so the file is always written. |  | String |
 | **sendEmptyMessageWhenIdle** (consumer) | If the polling consumer did not poll any files, you can enable this option to send an empty message (no body) instead. | false | boolean |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
@@ -284,9 +284,9 @@ The Robot Framework component supports the following message header(s), which is
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelRobotVariables** (common) Constant: [`CAMEL_ROBOT_VARIABLES`](https://javadoc.io/doc/org.apache.camel/camel-robotframework/latest/org/apache/camel/component/robotframework/RobotFrameworkCamelConstants.html#CAMEL_ROBOT_VARIABLES) | The robot variables. |  | List |
-| **CamelRobotReturnCode** (common) Constant: [`CAMEL_ROBOT_RETURN_CODE`](https://javadoc.io/doc/org.apache.camel/camel-robotframework/latest/org/apache/camel/component/robotframework/RobotFrameworkCamelConstants.html#CAMEL_ROBOT_RETURN_CODE) | The return code. |  | Integer |
-| **CamelRobotResourceUri** (common) Constant: [`CAMEL_ROBOT_RESOURCE_URI`](https://javadoc.io/doc/org.apache.camel/camel-robotframework/latest/org/apache/camel/component/robotframework/RobotFrameworkCamelConstants.html#CAMEL_ROBOT_RESOURCE_URI) | The new resource URI. |  | String |
+| **CamelRobotVariables** (common) Constant: [`CAMEL_ROBOT_VARIABLES`](https://javadoc.io/doc/org.apache.camel/camel-robotframework/latest/org/apache/camel/component/robotframework/RobotFrameworkCamelConstants.html#CAMEL_ROBOT_VARIABLES) | The Robot Framework variables that the component passed to the test run, as name:value strings, created from the message body, headers, exchange variables and (with allowContextMapAll) exchange properties. |  | List |
+| **CamelRobotReturnCode** (common) Constant: [`CAMEL_ROBOT_RETURN_CODE`](https://javadoc.io/doc/org.apache.camel/camel-robotframework/latest/org/apache/camel/component/robotframework/RobotFrameworkCamelConstants.html#CAMEL_ROBOT_RETURN_CODE) | The return code of the Robot Framework run: 0 when all test cases passed, otherwise the number of failed test cases (at most 250), or 251 to 255 for errors, such as 252 for invalid test data or command line options. A failed run does not fail the exchange. |  | Integer |
+| **CamelRobotResourceUri** (common) Constant: [`CAMEL_ROBOT_RESOURCE_URI`](https://javadoc.io/doc/org.apache.camel/camel-robotframework/latest/org/apache/camel/component/robotframework/RobotFrameworkCamelConstants.html#CAMEL_ROBOT_RESOURCE_URI) | The path of the test suite file or directory to run instead of the resourceUri of the endpoint. Only used when allowTemplateFromHeader is enabled, and removed from the message then. |  | String |
 
 ## Message Body
 
@@ -296,7 +296,7 @@ The message body at each side of the Robot Framework component: _Consumer_ is th
 | Side | Body | Description |
 | --- | --- | --- |
 | **Consumer** | `null` | No body: each poll runs the test, and the outcome is in the CamelRobotReturnCode header (0 when all tests pass). |
-| **Producer input** | `any` | The test gets the body converted to a String as the body variable, and the headers and exchange properties as headers.name and properties.name; a null body, header or property is not passed. |
+| **Producer input** | `any` | The test gets the body converted to a String as the body variable, the headers as headers.name, the exchange variables as variables.name and, with allowContextMapAll, the exchange properties as properties.name; a null value is not passed. |
 | **Producer output** | `unchanged` | The body is left as it is. The CamelRobotReturnCode header has the return code of the run (0 when all tests pass, non-zero otherwise), and CamelRobotVariables the variables passed to it; a failed test does not fail the exchange. |
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).

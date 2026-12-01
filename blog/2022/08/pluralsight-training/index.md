@@ -14,4 +14,4 @@ You can also find source code for the course in the [GitHub repository](https://
 
 ## Course Preview
 
-[YouTube Video](https://www.youtube-nocookie.com/embed/JKoeDDBEvFc)
+[YouTube video](https://www.youtube-nocookie.com/embed/JKoeDDBEvFc?autoplay=0&controls=1&end=0&loop=0&mute=0&start=0)

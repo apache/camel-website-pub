@@ -79,7 +79,7 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **controlAction** (producer) | 
-**Required** Control action.
+**Required** The control action to perform: subscribe adds a subscription, update replaces the subscription with the same subscriptionId, unsubscribe removes a subscription, list returns the subscriptions of a channel, and statistics returns their routing statistics. The CamelDynamicRouterControlAction header overrides it.
 
 Enum values:
 
@@ -106,13 +106,13 @@ Enum values:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **destinationUri** (control) | The destination URI for exchanges that match. |  | String |
-| **expressionLanguage** (control) | The subscription predicate language. | simple | String |
-| **predicate** (control) | The subscription predicate. |  | String |
-| **predicateBean** (control) | A Predicate instance in the registry. |  | Predicate |
-| **priority** (control) | The subscription priority. |  | Integer |
-| **subscribeChannel** (control) | The channel to subscribe to. |  | String |
-| **subscriptionId** (control) | The subscription ID; if unspecified, one will be assigned and returned. |  | String |
+| **destinationUri** (control) | The endpoint URI that the Dynamic Router sends the exchanges that match the predicate of the subscription to. The CamelDynamicRouterDestinationUri header overrides it. |  | String |
+| **expressionLanguage** (control) | The name of the language that compiles the predicate expression, such as simple or groovy. | simple | String |
+| **predicate** (control) | The predicate expression of the subscription, in the language of expressionLanguage, which the Dynamic Router evaluates against each exchange on the channel. Without a predicate and without the CamelDynamicRouterPredicateBean header, the message body must be the Predicate. |  | String |
+| **predicateBean** (control) | The name of a Predicate bean in the registry to use as the predicate of the subscription. It is only applied when the endpoint is called with toD, which passes it on as the CamelDynamicRouterPredicateBean header; with to, set that header instead. |  | Predicate |
+| **priority** (control) | The priority of the subscription, required for subscribe and update. The Dynamic Router evaluates the subscriptions of a channel in order of priority, the lowest number first (and by subscriptionId for the same priority), so with recipientMode firstMatch the matching subscription with the lowest number gets the exchange. The CamelDynamicRouterPriority header overrides it. |  | Integer |
+| **subscribeChannel** (control) | The channel of the subscription, which is the channel of the dynamic-router endpoint that routes to it. For list and statistics, the channel whose subscriptions to return. For unsubscribe, when not set, the subscription is looked up on all channels. The CamelDynamicRouterSubscribeChannel header overrides it. |  | String |
+| **subscriptionId** (control) | The ID of the subscription to add, update or remove, unique within its channel. Subscribe and update return it as the message body. The CamelDynamicRouterSubscriptionId header overrides it. |  | String |
 | **allowPredicateFromMessage** (security) | Whether the subscription predicate, and the language used to compile it, may be taken from the incoming control message. When disabled, the predicate and expressionLanguage configured on this endpoint are used instead. Enabling this lets the sender of a control message choose both the expression language and the expression that the Dynamic Router compiles into a live predicate, so only enable it when control messages come from a trusted source. | false | boolean |
 
 ## Message Headers
@@ -122,14 +122,14 @@ The Dynamic Router Control component supports the following message header(s), w
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelDynamicRouterControlAction** (producer) Constant: [`CONTROL_ACTION_HEADER`](https://javadoc.io/doc/org.apache.camel/camel-dynamic-router/latest/org/apache/camel/component/dynamicrouter/control/DynamicRouterControlConstants.html#CONTROL_ACTION_HEADER) | The control action header. |  | String |
-| **CamelDynamicRouterSubscribeChannel** (producer) Constant: [`CONTROL_SUBSCRIBE_CHANNEL`](https://javadoc.io/doc/org.apache.camel/camel-dynamic-router/latest/org/apache/camel/component/dynamicrouter/control/DynamicRouterControlConstants.html#CONTROL_SUBSCRIBE_CHANNEL) | The Dynamic Router channel that the subscriber is subscribing on. |  | String |
-| **CamelDynamicRouterSubscriptionId** (producer) Constant: [`CONTROL_SUBSCRIPTION_ID`](https://javadoc.io/doc/org.apache.camel/camel-dynamic-router/latest/org/apache/camel/component/dynamicrouter/control/DynamicRouterControlConstants.html#CONTROL_SUBSCRIPTION_ID) | The subscription ID. |  | String |
-| **CamelDynamicRouterDestinationUri** (producer) Constant: [`CONTROL_DESTINATION_URI`](https://javadoc.io/doc/org.apache.camel/camel-dynamic-router/latest/org/apache/camel/component/dynamicrouter/control/DynamicRouterControlConstants.html#CONTROL_DESTINATION_URI) | The URI on which the routing participant wants to receive matching exchanges. |  | String |
-| **CamelDynamicRouterPriority** (producer) Constant: [`CONTROL_PRIORITY`](https://javadoc.io/doc/org.apache.camel/camel-dynamic-router/latest/org/apache/camel/component/dynamicrouter/control/DynamicRouterControlConstants.html#CONTROL_PRIORITY) | The priority of this subscription. |  | String |
-| **CamelDynamicRouterPredicate** (producer) Constant: [`CONTROL_PREDICATE`](https://javadoc.io/doc/org.apache.camel/camel-dynamic-router/latest/org/apache/camel/component/dynamicrouter/control/DynamicRouterControlConstants.html#CONTROL_PREDICATE) | The predicate to evaluate exchanges for this subscription. |  | String |
-| **CamelDynamicRouterPredicateBean** (producer) Constant: [`CONTROL_PREDICATE_BEAN`](https://javadoc.io/doc/org.apache.camel/camel-dynamic-router/latest/org/apache/camel/component/dynamicrouter/control/DynamicRouterControlConstants.html#CONTROL_PREDICATE_BEAN) | The name of the bean in the registry that identifies the subscription predicate. |  | String |
-| **CamelDynamicRouterExpressionLanguage** (producer) Constant: [`CONTROL_EXPRESSION_LANGUAGE`](https://javadoc.io/doc/org.apache.camel/camel-dynamic-router/latest/org/apache/camel/component/dynamicrouter/control/DynamicRouterControlConstants.html#CONTROL_EXPRESSION_LANGUAGE) | The language for the predicate when supplied as a string. |  | String |
+| **CamelDynamicRouterControlAction** (producer) Constant: [`CONTROL_ACTION_HEADER`](https://javadoc.io/doc/org.apache.camel/camel-dynamic-router/latest/org/apache/camel/component/dynamicrouter/control/DynamicRouterControlConstants.html#CONTROL_ACTION_HEADER) | The control action to perform: subscribe, unsubscribe, update, list or statistics. It overrides the controlAction of the endpoint URI. |  | String |
+| **CamelDynamicRouterSubscribeChannel** (producer) Constant: [`CONTROL_SUBSCRIBE_CHANNEL`](https://javadoc.io/doc/org.apache.camel/camel-dynamic-router/latest/org/apache/camel/component/dynamicrouter/control/DynamicRouterControlConstants.html#CONTROL_SUBSCRIBE_CHANNEL) | The channel of the subscription, or for list and statistics the channel whose subscriptions to return. It overrides the subscribeChannel option. |  | String |
+| **CamelDynamicRouterSubscriptionId** (producer) Constant: [`CONTROL_SUBSCRIPTION_ID`](https://javadoc.io/doc/org.apache.camel/camel-dynamic-router/latest/org/apache/camel/component/dynamicrouter/control/DynamicRouterControlConstants.html#CONTROL_SUBSCRIPTION_ID) | The ID of the subscription to add, update or remove. It overrides the subscriptionId option. |  | String |
+| **CamelDynamicRouterDestinationUri** (producer) Constant: [`CONTROL_DESTINATION_URI`](https://javadoc.io/doc/org.apache.camel/camel-dynamic-router/latest/org/apache/camel/component/dynamicrouter/control/DynamicRouterControlConstants.html#CONTROL_DESTINATION_URI) | The endpoint URI that the Dynamic Router sends the exchanges that match the predicate of the subscription to. It overrides the destinationUri option. |  | String |
+| **CamelDynamicRouterPriority** (producer) Constant: [`CONTROL_PRIORITY`](https://javadoc.io/doc/org.apache.camel/camel-dynamic-router/latest/org/apache/camel/component/dynamicrouter/control/DynamicRouterControlConstants.html#CONTROL_PRIORITY) | The priority of the subscription, where the lowest number is evaluated first. It overrides the priority option. |  | String |
+| **CamelDynamicRouterPredicate** (producer) Constant: [`CONTROL_PREDICATE`](https://javadoc.io/doc/org.apache.camel/camel-dynamic-router/latest/org/apache/camel/component/dynamicrouter/control/DynamicRouterControlConstants.html#CONTROL_PREDICATE) | The predicate expression of the subscription. It is rejected unless the endpoint has allowPredicateFromMessage enabled. |  | String |
+| **CamelDynamicRouterPredicateBean** (producer) Constant: [`CONTROL_PREDICATE_BEAN`](https://javadoc.io/doc/org.apache.camel/camel-dynamic-router/latest/org/apache/camel/component/dynamicrouter/control/DynamicRouterControlConstants.html#CONTROL_PREDICATE_BEAN) | The name of a Predicate bean in the registry to use as the predicate of the subscription. It takes precedence over a predicate expression. |  | String |
+| **CamelDynamicRouterExpressionLanguage** (producer) Constant: [`CONTROL_EXPRESSION_LANGUAGE`](https://javadoc.io/doc/org.apache.camel/camel-dynamic-router/latest/org/apache/camel/component/dynamicrouter/control/DynamicRouterControlConstants.html#CONTROL_EXPRESSION_LANGUAGE) | The name of the language of the predicate expression. It is rejected unless the endpoint has allowPredicateFromMessage enabled. |  | String |
 
 ## Message Body
 
@@ -273,7 +273,7 @@ DynamicRouterControlMessage controlMessage = DynamicRouterControlMessage.newBuil
     .predicate("true")
     .expressionLanguage("simple")
     .build();
-producerTemplate.sendBody("dynamic-router-control:subscribe", controlMessage);
+producerTemplate.sendBody("dynamic-router-control:subscribe?allowPredicateFromMessage=true", controlMessage);
 ```
 
 ## Unsubscribing

@@ -87,11 +87,11 @@ The GitHub2 component supports the following options which are listed below.
 | --- | --- | --- | --- |
 | **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **apiUrl** (advanced) | GitHub API URL for GitHub Enterprise. Leave empty for github.com. |  | String |
+| **apiUrl** (advanced) | The URL of the GitHub REST API. Set it for GitHub Enterprise Server, such as [https://github.example.com/api/v3](https://github.example.com/api/v3). If not set, [https://api.github.com](https://api.github.com) is used. |  | String |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
 | **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
 | **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
-| **oauthToken** (security) | GitHub OAuth token. Must be configured on either component or endpoint. |  | String |
+| **oauthToken** (security) | The GitHub token that authenticates the API requests, sent in the Authorization header: a personal access token (classic or fine-grained), an OAuth app token or a GitHub App installation token. Required, on the component or on the endpoint. |  | String |
 
 ## Endpoint Options
 
@@ -107,7 +107,7 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **type** (common) | 
-**Required** What git operation to execute.
+**Required** What the consumer polls (commit, pullRequest, pullRequestComment, tag or event) or what the producer does (pullRequestComment, closePullRequest, pullRequestState, pullRequestFiles, getCommitFile or createIssue).
 
 Enum values:
 
@@ -137,20 +137,20 @@ Enum values:
 
 
  |  | GitHub2Type |
-| **branchName** (consumer) | Name of branch. |  | String |
+| **branchName** (consumer) | The branch whose commits the commit consumer polls, such as main. Required for the commit consumer, and not used by the other types. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **repoName** (common) | **Required** GitHub repository name. |  | String |
-| **repoOwner** (common) | **Required** GitHub repository owner (organization). |  | String |
-| **commitMessageAsBody** (consumer) | Whether the commit consumer should store the commit message or the raw org.kohsuke.github.GHCommit object as the message body. | true | boolean |
+| **repoName** (common) | **Required** The name of the repository, without the owner. |  | String |
+| **repoOwner** (common) | **Required** The owner of the repository: the login of a user or of an organization. |  | String |
+| **commitMessageAsBody** (consumer) | Whether the commit consumer sets the commit message as the body (true), or the org.kohsuke.github.GHCommit (false). | true | boolean |
 | **sendEmptyMessageWhenIdle** (consumer) | If the polling consumer did not poll any files, you can enable this option to send an empty message (no body) instead. | false | boolean |
-| **startingSha** (consumer) | The starting sha to use for polling commits with the commit consumer. The value can either be a sha for the sha to start from, or use beginning to start from the beginning, or last to start from the last commit. | last | String |
+| **startingSha** (consumer) | Where the commit consumer starts: last routes only the commits that are pushed after the consumer started, beginning routes up to the 100 newest commits of the branch on the first poll, and a commit SHA routes the commits that come after that commit on the branch. Applies again each time the consumer starts. | last | String |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **eventFetchStrategy** (consumer (advanced)) | To specify a custom strategy that configures how the EventsConsumer fetches events. |  | GitHub2EventFetchStrategy |
+| **eventFetchStrategy** (consumer (advanced)) | A custom strategy that fetches the events for the event consumer. By default the consumer lists the events of the repository (GET /repos/{owner}/{repo}/events). |  | GitHub2EventFetchStrategy |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
 | **exchangePattern** (consumer (advanced)) | 
 Sets the exchange pattern when the consumer creates an exchange.
@@ -171,7 +171,7 @@ Enum values:
 | **encoding** (producer) | The charset of the content of the file for the getCommitFile producer (the default charset of the JVM if not set). |  | String |
 | **state** (producer) | 
 
-To set git commit status state.
+The state of the commit status that the pullRequestState producer creates. GitHub rejects the request when it is not set.
 
 Enum values:
 
@@ -189,9 +189,9 @@ Enum values:
 
 
  |  | String |
-| **targetUrl** (producer) | To set git commit status target url. |  | String |
+| **targetUrl** (producer) | The URL that the commit status of the pullRequestState producer links to, such as the page of a build. |  | String |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **apiUrl** (advanced) | GitHub API URL for GitHub Enterprise. Leave empty for github.com. |  | String |
+| **apiUrl** (advanced) | The URL of the GitHub REST API. Set it for GitHub Enterprise Server, such as [https://github.example.com/api/v3](https://github.example.com/api/v3). If not set, [https://api.github.com](https://api.github.com) is used. |  | String |
 | **backoffErrorThreshold** (scheduler) | The number of subsequent error polls (failed due some error) that should happen before the backoffMultipler should kick-in. |  | int |
 | **backoffIdleThreshold** (scheduler) | The number of subsequent idle polls that should happen before the backoffMultipler should kick-in. |  | int |
 | **backoffMultiplier** (scheduler) | To let the scheduled polling consumer backoff if there has been a number of subsequent idles/errors in a row. The multiplier is then the number of polls that will be skipped before the next actual attempt is happening again. When this option is in use then backoffIdleThreshold and/or backoffErrorThreshold must also be configured. |  | int |
@@ -255,7 +255,7 @@ Enum values:
 
  | MILLISECONDS | TimeUnit |
 | **useFixedDelay** (scheduler) | Controls if fixed delay or fixed rate is used. See ScheduledExecutorService in JDK for details. | true | boolean |
-| **oauthToken** (security) | GitHub OAuth token. Must be configured on either component or endpoint. |  | String |
+| **oauthToken** (security) | The GitHub token that authenticates the API requests, sent in the Authorization header: a personal access token (classic or fine-grained), an OAuth app token or a GitHub App installation token. Required, on the component or on the endpoint. |  | String |
 
 ## Message Headers
 
@@ -264,16 +264,16 @@ The GitHub2 component supports the following message header(s), which is/are lis
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelGitHubPullRequest** (common) Constant: [`GITHUB_PULLREQUEST`](https://javadoc.io/doc/org.apache.camel/camel-github2/latest/org/apache/camel/component/github2/GitHub2Constants.html#GITHUB_PULLREQUEST) | The pull request. |  | GHPullRequest or Integer |
-| **CamelGitHubInResponseTo** (producer) Constant: [`GITHUB_INRESPONSETO`](https://javadoc.io/doc/org.apache.camel/camel-github2/latest/org/apache/camel/component/github2/GitHub2Constants.html#GITHUB_INRESPONSETO) | The id of the comment to reply to. |  | Long |
-| **CamelGitHubPullRequestHeadCommitSha** (common) Constant: [`GITHUB_PULLREQUEST_HEAD_COMMIT_SHA`](https://javadoc.io/doc/org.apache.camel/camel-github2/latest/org/apache/camel/component/github2/GitHub2Constants.html#GITHUB_PULLREQUEST_HEAD_COMMIT_SHA) | The sha of the head of the pull request. |  | String |
-| **CamelGitHubIssueTitle** (producer) Constant: [`GITHUB_ISSUE_TITLE`](https://javadoc.io/doc/org.apache.camel/camel-github2/latest/org/apache/camel/component/github2/GitHub2Constants.html#GITHUB_ISSUE_TITLE) | The title of the issue. |  | String |
-| **CamelGitHubCommitAuthor** (consumer) Constant: [`GITHUB_COMMIT_AUTHOR`](https://javadoc.io/doc/org.apache.camel/camel-github2/latest/org/apache/camel/component/github2/GitHub2Constants.html#GITHUB_COMMIT_AUTHOR) | The commit author. |  | String |
-| **CamelGitHubCommitCommitter** (consumer) Constant: [`GITHUB_COMMIT_COMMITTER`](https://javadoc.io/doc/org.apache.camel/camel-github2/latest/org/apache/camel/component/github2/GitHub2Constants.html#GITHUB_COMMIT_COMMITTER) | The committer name. |  | String |
-| **CamelGitHubCommitSha** (common) Constant: [`GITHUB_COMMIT_SHA`](https://javadoc.io/doc/org.apache.camel/camel-github2/latest/org/apache/camel/component/github2/GitHub2Constants.html#GITHUB_COMMIT_SHA) | The commit sha. The getCommitFile producer reads the file at this commit (a commit id of 40 hexadecimal characters). |  | String |
+| **CamelGitHubPullRequest** (common) Constant: [`GITHUB_PULLREQUEST`](https://javadoc.io/doc/org.apache.camel/camel-github2/latest/org/apache/camel/component/github2/GitHub2Constants.html#GITHUB_PULLREQUEST) | The number of the pull request. Set by the pullRequest and pullRequestComment consumers, and required by the pullRequestComment, closePullRequest and pullRequestFiles producers. |  | GHPullRequest or Integer |
+| **CamelGitHubInResponseTo** (producer) Constant: [`GITHUB_INRESPONSETO`](https://javadoc.io/doc/org.apache.camel/camel-github2/latest/org/apache/camel/component/github2/GitHub2Constants.html#GITHUB_INRESPONSETO) | The id of a comment to reply to. Not used: the pullRequestComment producer always adds a new comment to the conversation of the pull request. |  | Long |
+| **CamelGitHubPullRequestHeadCommitSha** (common) Constant: [`GITHUB_PULLREQUEST_HEAD_COMMIT_SHA`](https://javadoc.io/doc/org.apache.camel/camel-github2/latest/org/apache/camel/component/github2/GitHub2Constants.html#GITHUB_PULLREQUEST_HEAD_COMMIT_SHA) | The SHA of the head commit of the pull request. Set by the pullRequest consumer, and required by the pullRequestState producer, which creates the commit status on this commit. |  | String |
+| **CamelGitHubIssueTitle** (producer) Constant: [`GITHUB_ISSUE_TITLE`](https://javadoc.io/doc/org.apache.camel/camel-github2/latest/org/apache/camel/component/github2/GitHub2Constants.html#GITHUB_ISSUE_TITLE) | The title of the issue that the createIssue producer creates (required). |  | String |
+| **CamelGitHubCommitAuthor** (consumer) Constant: [`GITHUB_COMMIT_AUTHOR`](https://javadoc.io/doc/org.apache.camel/camel-github2/latest/org/apache/camel/component/github2/GitHub2Constants.html#GITHUB_COMMIT_AUTHOR) | The name in the GitHub profile of the author of the commit, or the author name that git recorded when the user cannot be looked up. Not set when the author has no GitHub account. |  | String |
+| **CamelGitHubCommitCommitter** (consumer) Constant: [`GITHUB_COMMIT_COMMITTER`](https://javadoc.io/doc/org.apache.camel/camel-github2/latest/org/apache/camel/component/github2/GitHub2Constants.html#GITHUB_COMMIT_COMMITTER) | The name in the GitHub profile of the committer of the commit, or the committer name that git recorded when the user cannot be looked up. Not set when the committer has no GitHub account. |  | String |
+| **CamelGitHubCommitSha** (common) Constant: [`GITHUB_COMMIT_SHA`](https://javadoc.io/doc/org.apache.camel/camel-github2/latest/org/apache/camel/component/github2/GitHub2Constants.html#GITHUB_COMMIT_SHA) | The SHA of the commit. Set by the commit consumer, and required by the getCommitFile producer, which reads the file at this commit: a full SHA of 40 hexadecimal characters, not a branch or tag name. |  | String |
 | **CamelGitHubFilePath** (producer) Constant: [`GITHUB_FILE_PATH`](https://javadoc.io/doc/org.apache.camel/camel-github2/latest/org/apache/camel/component/github2/GitHub2Constants.html#GITHUB_FILE_PATH) | The path of the file in the repository for the getCommitFile producer. If not set, the body is the path. |  | String |
-| **CamelGitHubCommitUrl** (consumer) Constant: [`GITHUB_COMMIT_URL`](https://javadoc.io/doc/org.apache.camel/camel-github2/latest/org/apache/camel/component/github2/GitHub2Constants.html#GITHUB_COMMIT_URL) | The commit URL. |  | String |
-| **CamelGitHubEventPayload** (consumer) Constant: [`GITHUB_EVENT_PAYLOAD`](https://javadoc.io/doc/org.apache.camel/camel-github2/latest/org/apache/camel/component/github2/GitHub2Constants.html#GITHUB_EVENT_PAYLOAD) | The event payload. |  | GHEventPayload |
+| **CamelGitHubCommitUrl** (consumer) Constant: [`GITHUB_COMMIT_URL`](https://javadoc.io/doc/org.apache.camel/camel-github2/latest/org/apache/camel/component/github2/GitHub2Constants.html#GITHUB_COMMIT_URL) | The URL of the web page of the commit on GitHub. |  | String |
+| **CamelGitHubEventPayload** (consumer) Constant: [`GITHUB_EVENT_PAYLOAD`](https://javadoc.io/doc/org.apache.camel/camel-github2/latest/org/apache/camel/component/github2/GitHub2Constants.html#GITHUB_EVENT_PAYLOAD) | The org.kohsuke.github.GHEventInfo of the event, with its actor, repository and creation time; getPayload(Class) gives the payload of the event. |  | GHEventPayload |
 
 ## Message Body
 
@@ -409,7 +409,7 @@ from("github2:commit/main?repoOwner=myorg&repoName=myrepo&apiUrl=https://github.
   
 | Endpoint | Body | Message Headers |
 | --- | --- | --- |
-| pullRequestComment | String (comment text) | \- `CamelGitHubPullRequest` (integer) (REQUIRED): Pull request number. - `CamelGitHubInResponseTo` (integer): Required if responding to another inline comment on the pull request diff. If left off, a general comment on the pull request discussion is assumed. |
+| pullRequestComment | String (comment text) | \- `CamelGitHubPullRequest` (integer) (REQUIRED): Pull request number. The comment is always added to the conversation of the pull request: the `CamelGitHubInResponseTo` header is not used. |
 | closePullRequest | none | \- `CamelGitHubPullRequest` (integer) (REQUIRED): Pull request number. |
 | createIssue | String (issue body text) | \- `CamelGitHubIssueTitle` (String) (REQUIRED): Issue Title. |
 | pullRequestState | String (description of the status) | \- `CamelGitHubPullRequestHeadCommitSha` (String) (REQUIRED): The sha of the commit to set the status on. Sets the commit status on a pull request. |

@@ -107,15 +107,15 @@ With the following _path_ and _query_ parameters:
 | **assetType** (common) | The asset type to read, such as CuttingTool or File: the standard’s type parameter of the assets request, for the producer’s assets operation and the consumer’s asset messages. Without it assets of every type are read. |  | String |
 | **connectTimeout** (common) | The time in milliseconds to establish the connection to the agent. | 5000 | long |
 | **count** (common) | The maximum number of observations in one part of the consumer’s stream, in each sample request of the polling consumer and in the producer’s sample reply, lowered to the agent’s buffer size from the probe; also the maximum number of assets in the producer’s assets reply. | 1000 | int |
-| **device** (common) | The device name or uuid. Without it the consumer receives every device the agent serves. |  | String |
+| **device** (common) | The device name or uuid the probe, current, sample and assets requests are limited to: the first three add it to the request path, the assets request sends it as the device parameter. Without it the requests cover every device the agent serves. |  | String |
 | **readTimeout** (common) | The time in milliseconds within which the agent’s response headers must arrive after a request, and the longest silence while the rest of a document arrives. The parts of the streaming consumer’s sample stream are bounded by two heartbeats instead. | 5000 | long |
-| **path** (common (advanced)) | An MTConnect XPath filter the agent applies to the current and sample requests, passed unchanged, such as //Axes//Linear to receive the linear axes only. |  | String |
-| **assets** (consumer) | Whether the consumer also sends asset messages: every asset the agent holds, removed ones included, after the current values and after each resynchronisation or agent restart, and the asset of each AssetChanged or AssetRemoved observation. The body is the asset element as a standalone XML document. | false | boolean |
-| **heartbeat** (consumer) | Streaming only: the time in milliseconds after which the agent sends an empty part when nothing changed. A stream without a part for two heartbeats counts as a failure. | 10000 | long |
-| **interval** (consumer) | Streaming only: the minimum time in milliseconds between two parts of the agent’s sample stream. | 500 | long |
+| **path** (common (advanced)) | An XPath filter the agent applies to the current and sample requests, sent unchanged as their path parameter, such as //Axes//Linear to receive the linear axes only. With it, the Bad messages of a consumer outage cover only the data items the consumer received. |  | String |
+| **assets** (consumer) | Whether the consumer also sends asset messages: every asset the agent holds, removed ones included and up to the asset buffer size from the probe, after the current values and after each resynchronisation or agent restart, and the asset of each AssetChanged or AssetRemoved observation. The body is the asset element as a standalone XML document. | false | boolean |
+| **heartbeat** (consumer) | Streaming only: the heartbeat parameter of the streaming sample request, the time in milliseconds after which the agent sends a part without observations when nothing changed. A stream without a part for two heartbeats counts as a failure. | 10000 | long |
+| **interval** (consumer) | Streaming only: the interval parameter of the streaming sample request, the minimum time in milliseconds between two parts of the agent’s sample stream; 0 asks the agent to send the changes as fast as it can. | 500 | long |
 | **reconnectDelay** (consumer) | Streaming only: the time in milliseconds to wait after a failed request, a failed or ended stream or an agent error before the next attempt. | 10000 | long |
 | **sendEmptyMessageWhenIdle** (consumer) | If the polling consumer did not poll any files, you can enable this option to send an empty message (no body) instead. | false | boolean |
-| **streaming** (consumer) | Whether the consumer reads the agent’s streaming sample request. When false, it polls the agent on Camel’s scheduler with one probe, current or sample request per poll, for agents behind a proxy or firewall that cuts long-lived responses; the scheduler options such as delay, initialDelay and greedy apply only then, and the delay is also the wait after a failure. | true | boolean |
+| **streaming** (consumer) | Whether the consumer reads the agent’s streaming sample request. When false, it polls the agent on Camel’s scheduler with one step per poll: the probe, the current, the assets read or one sample request from the next sequence, for agents behind a proxy or firewall that cuts long-lived responses; the scheduler options such as delay, initialDelay and greedy apply only then, and the delay is also the wait after a failure. | true | boolean |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
 | **exchangePattern** (consumer (advanced)) | 
@@ -138,7 +138,7 @@ Enum values:
 | **from** (producer) | The first sequence of the sample request. Without it the agent starts at the oldest sequence it buffers. |  | Long |
 | **operation** (producer) | 
 
-The request the producer sends: probe returns the agent’s device model document, current the latest observations, sample a range of observations, assets the agent’s asset document. The CamelMTConnectOperation header overrides it; with neither, the exchange fails.
+The request the producer sends. probe sets the agent’s MTConnectDevices document as a String body; current (the latest observations) and sample (a range of observations) set a List of maps, one per observation, with the header names without the CamelMTConnect prefix and the value under value; assets sets the agent’s MTConnectAssets document as a String body, of the assets that the CamelMTConnectAssetId header names when it is set. The CamelMTConnectOperation header overrides it; with neither, the exchange fails.
 
 Enum values:
 
@@ -222,7 +222,7 @@ Enum values:
 
  | MILLISECONDS | TimeUnit |
 | **useFixedDelay** (scheduler) | Controls if fixed delay or fixed rate is used. See ScheduledExecutorService in JDK for details. | true | boolean |
-| **sslContextParameters** (security) | The TLS configuration for an https agent, such as a trust store with a private certificate authority. Without it, and without the component’s global SSL context parameters, the runtime’s default trust applies. |  | SSLContextParameters |
+| **sslContextParameters** (security) | The TLS configuration for an https agent, such as a trust store with a private certificate authority. Without it, and without the global SSL context parameters (useGlobalSslContextParameters on the component), the default trust store of the JVM applies. |  | SSLContextParameters |
 
 ## Message Headers
 

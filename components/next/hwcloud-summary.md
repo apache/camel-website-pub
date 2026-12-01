@@ -8,7 +8,7 @@ See the following for usage of each component:
 
 [Huawei Cloud Face Recognition Service (FRS)](hwcloud-frs-component.md)
 
-Face Recognition Service (FRS) is an intelligent service that uses computers to process, analyze, and understand facial images based on human facial features.
+Detect faces in images, compare the faces in two images and check the liveness of a person in a video with Huawei Cloud Face Recognition Service (FRS).
 
 [Huawei Cloud Image Recognition](hwcloud-imagerecognition-component.md)
 
@@ -28,7 +28,7 @@ List, read and update the users and user groups of Huawei Cloud Identity and Acc
 
 [Huawei Object Storage Service (OBS)](hwcloud-obs-component.md)
 
-To provide stable, secure, efficient, and easy-to-use cloud storage service on Huawei Cloud
+Upload, download and list objects and manage buckets of Huawei Cloud Object Storage Service (OBS).
 
 [Huawei Simple Message Notification (SMN)](hwcloud-smn-component.md)
 

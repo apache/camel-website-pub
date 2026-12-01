@@ -88,19 +88,19 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **name** (producer) | **Required** Name of endpoint to lookup in the registry to use for polling messages used for testing. |  | String |
+| **name** (producer) | **Required** The URI of the endpoint to poll the expected message bodies from when this endpoint starts, for example file:src/test/data?noop=true. The URI parameters that this endpoint does not use are passed on to that endpoint. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **anyOrder** (producer) | Whether the expected messages should arrive in the same order or can be in any order. | false | boolean |
+| **anyOrder** (producer) | Whether the messages can arrive in any order. By default, they must arrive in the order in which the expected bodies were polled. | false | boolean |
 | **assertPeriod** (producer) | Sets a grace period after which the mock will re-assert to ensure the preliminary assertion is still valid. This is used, for example, to assert that exactly a number of messages arrive. For example, if the expected count was set to 5, then the assertion is satisfied when five or more messages arrive. To ensure that exactly 5 messages arrive, then you would need to wait a little period to ensure no further message arrives. This is what you can use this method for. By default, this period is disabled. |  | long |
-| **delimiter** (producer) | The split delimiter to use when split is enabled. By default the delimiter is new line based. The delimiter can be a regular expression. |  | String |
+| **delimiter** (producer) | The regular expression that splits the polled bodies when split is enabled. The default splits at each line break (a newline or carriage return), and empty parts are skipped. Only a body that is a String or a file (read as text) is split by it; a collection or array body is split into its elements. |  | String |
 | **expectedCount** (producer) | Specifies the expected number of message exchanges that should be received by this mock. Beware: If you want to expect that 0 messages, then take extra care, as 0 matches when the tests starts, so you need to set a assert period time to let the test run for a while to make sure there are still no messages arrived; for that use the assertPeriod option. If you want to assert that exactly nth message arrives to this mock, then see also the assertPeriod option for further details. | \-1 | int |
-| **split** (producer) | If enabled the messages loaded from the test endpoint will be split using new line delimiters so each line is an expected message. For example to use a file endpoint to load a file where each line is an expected message. | false | boolean |
-| **timeout** (producer) | The timeout to use when polling for message bodies from the URI. | 2000 | long |
+| **split** (producer) | Whether to split each polled body into several expected bodies by the delimiter option (by default, one expected body per line), for example to load a file in which each line is an expected message. | false | boolean |
+| **timeout** (producer) | The time in milliseconds to wait for the next message when polling the expected bodies on startup: the polling stops when no message arrives within this time. | 2000 | long |
 | **copyOnExchange** (producer (advanced)) | Sets whether to make a deep copy of the incoming Exchange when received at this mock endpoint. | true | boolean |
 | **failFast** (producer (advanced)) | Sets whether assertIsSatisfied() should fail fast at the first detected failed expectation while it may otherwise wait for all expected messages to arrive before performing expectations verifications. Is by default true. Set to false to use behavior as in Camel 2.x. | true | boolean |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |

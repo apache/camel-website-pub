@@ -4,7 +4,7 @@
 
 **Both producer and consumer are supported**
 
-This is a component for Apache Camel that allows for Producing/Consuming PostgreSQL events related to the LISTEN/NOTIFY commands added since PostgreSQL 8.3.
+This is a component for Apache Camel that allows for Producing/Consuming PostgreSQL notifications with the LISTEN/NOTIFY commands. It needs PostgreSQL 9.0 or newer, as the producer calls `pg_notify`.
 
 Maven users will need to add the following dependency to their `pom.xml` for this component:
 
@@ -21,8 +21,10 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 The pgevent component uses the following two styles of endpoint URI notation:
 
-pgevent:datasource\[?parameters\]
 pgevent://host:port/database/channel\[?parameters\]
+pgevent:///database/channel?datasource=#myDataSource\[&parameters\]
+
+The port can be left out (`pgevent://host/database/channel`) and is then 5432. With the `datasource` option, the connection comes from the data source, and the host and port are not used.
 
 ## Configuring Options
 
@@ -93,10 +95,10 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **host** (common) | To connect using hostname and port to the database. | localhost | String |
-| **port** (common) | To connect using hostname and port to the database. | 5432 | Integer |
-| **database** (common) | **Required** The database name. The database name can take any characters because it is sent as a quoted identifier. It is part of the endpoint URI, so diacritical marks and non-Latin letters have to be URL encoded. |  | String |
-| **channel** (common) | **Required** The channel name. |  | String |
+| **host** (common) | The host name or IP address of the PostgreSQL server. Not used when datasource is set. | localhost | String |
+| **port** (common) | The TCP port of the PostgreSQL server. Not used when datasource is set. | 5432 | Integer |
+| **database** (common) | **Required** The name of the database to connect to. Not used when datasource is set. |  | String |
+| **channel** (common) | **Required** The name of the channel that the consumer listens on (LISTEN) and that the producer sends the notifications to (pg\_notify). The consumer accepts only letters, digits and underscores, not starting with a digit, and PostgreSQL folds the name to lower case when it listens; the producer sends to the name as it is given, so use a lower case name. |  | String |
 
 ### Query Parameters
 
@@ -120,14 +122,14 @@ Enum values:
 
 
  |  | ExchangePattern |
-| **reconnectDelay** (consumer (advanced)) | When the consumer unexpected lose connection to the database, then this specifies the interval (millis) between re-connection attempts to establish a new connection. | 5000 | int |
-| **workerPool** (consumer (advanced)) | To use a custom worker pool for processing the events from the database. |  | ExecutorService |
-| **workerPoolCoreSize** (consumer (advanced)) | Number of core threads in the worker pool for processing the events from the database. | 1 | int |
-| **workerPoolMaxSize** (consumer (advanced)) | Maximum number of threads in the worker pool for processing the events from the database. | 10 | int |
+| **reconnectDelay** (consumer (advanced)) | The interval in milliseconds between the attempts of the consumer to connect again after the driver reports that the connection to the database is lost. The first attempt is made after one second, and the attempts go on until one succeeds or the consumer stops. Notifications sent while the consumer is not connected are lost. A failure to connect when the consumer starts is not retried. | 5000 | int |
+| **workerPool** (consumer (advanced)) | A custom thread pool to process the received notifications, instead of the pool that the consumer creates. Camel does not shut it down when the consumer stops. |  | ExecutorService |
+| **workerPoolCoreSize** (consumer (advanced)) | The number of core threads of the worker pool that the consumer creates to process the received notifications. Not used when workerPool is set. | 1 | int |
+| **workerPoolMaxSize** (consumer (advanced)) | The maximum number of threads of the worker pool that the consumer creates. Threads above the core size are only added when the task queue of the pool (1000 tasks with the default thread pool profile) is full. Not used when workerPool is set. | 10 | int |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **datasource** (advanced) | To connect using the given javax.sql.DataSource instead of using hostname and port. |  | DataSource |
-| **pass** (security) | Password for login. |  | String |
-| **user** (security) | Username for login. | postgres | String |
+| **datasource** (advanced) | The DataSource to get the database connection from, instead of connecting to host, port and database with user and pass. It must hand out connections of the pgjdbc-ng driver (com.impossibl.postgres.api.jdbc.PGConnection, or a wrapper of one); connections of the PostgreSQL JDBC driver (org.postgresql) are not supported. The consumer and the producer each keep one connection while they run. |  | DataSource |
+| **pass** (security) | The password of the user. Not used when datasource is set. |  | String |
+| **user** (security) | The user name to log in to PostgreSQL with. Not used when datasource is set. | postgres | String |
 
 ## Message Headers
 
@@ -136,7 +138,7 @@ The PostgreSQL Event component supports the following message header(s), which i
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **channel** (consumer) Constant: [`HEADER_CHANNEL`](https://javadoc.io/doc/org.apache.camel/camel-pgevent/latest/org/apache/camel/component/pgevent/PgEventConstants.html#HEADER_CHANNEL) | The name of the channel. |  | String |
+| **channel** (consumer) Constant: [`HEADER_CHANNEL`](https://javadoc.io/doc/org.apache.camel/camel-pgevent/latest/org/apache/camel/component/pgevent/PgEventConstants.html#HEADER_CHANNEL) | The name of the channel that the notification was received on, as PostgreSQL reports it. |  | String |
 
 ## Message Body
 

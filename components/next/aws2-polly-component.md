@@ -70,9 +70,9 @@ The AWS Polly component supports the following options which are listed below.
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **configuration** (producer) | Component configuration. |  | Polly2Configuration |
+| **configuration** (producer) | The configuration that the endpoints of this component start from. Each endpoint gets a copy of it, and the options of the endpoint replace its values. |  | Polly2Configuration |
 | **engine** (producer) | 
-The engine to use for synthesis (standard, neural, long-form, generative).
+The engine that synthesizes the speech: standard, neural, long-form or generative. The voice must support it. For synthesizeSpeech and startSpeechSynthesisTask, Amazon Polly uses the standard engine when neither this option nor the CamelAwsPollyEngine header is set; for describeVoices it only lists the voices that support this engine. The header is used only when this option is not set, and neither is used when pojoRequest is true.
 
 Enum values:
 
@@ -92,14 +92,14 @@ Enum values:
 
 
  |  | Engine |
-| **languageCode** (producer) | The language code for the synthesis. |  | String |
+| **languageCode** (producer) | A language code such as en-US or hi-IN. For synthesizeSpeech and startSpeechSynthesisTask, it selects the language of a bilingual voice, such as Aditi for en-IN or hi-IN, and if not set the voice speaks its default language; for describeVoices, it only lists the voices of this language. The CamelAwsPollyLanguageCode header is used only when this option is not set, and neither is used when pojoRequest is true. |  | String |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **lexiconContent** (producer) | The content of the lexicon in PLS format for putLexicon operation. |  | String |
-| **lexiconName** (producer) | The name of the lexicon to use for getLexicon, putLexicon, or deleteLexicon operations. |  | String |
-| **lexiconNames** (producer) | Lexicon names to apply during synthesis. |  | String |
+| **lexiconContent** (producer) | The pronunciation lexicon that putLexicon stores, as a PLS (Pronunciation Lexicon Specification) XML document. A lexicon with the same name in the region is replaced. When neither this option nor the CamelAwsPollyLexiconContent header is set, the body is used. It is not used when pojoRequest is true. |  | String |
+| **lexiconName** (producer) | The name of the pronunciation lexicon for getLexicon, putLexicon and deleteLexicon, which fail when neither this option nor the CamelAwsPollyLexiconName header is set. The name is a case-sensitive alphanumeric string of up to 20 characters. The header is used only when this option is not set, and neither is used when pojoRequest is true. |  | String |
+| **lexiconNames** (producer) | A comma-separated list of up to 5 names of pronunciation lexicons, stored with putLexicon, that Amazon Polly applies during synthesizeSpeech and startSpeechSynthesisTask. A lexicon applies only when its language is the language of the voice. The CamelAwsPollyLexiconNames header is used only when this option is not set, and neither is used when pojoRequest is true. |  | String |
 | **operation** (producer) | 
 
-**Required** The operation to perform.
+**Required** The operation that the producer performs. The CamelAwsPollyOperation header replaces this option.
 
 Enum values:
 
@@ -129,7 +129,7 @@ Enum values:
  | synthesizeSpeech | Polly2Operations |
 | **outputFormat** (producer) | 
 
-The audio output format. When neither this option nor the CamelAwsPollyOutputFormat header is set, MP3 is used.
+The format of the output of synthesizeSpeech and startSpeechSynthesisTask: mp3, ogg\_vorbis, ogg\_opus, pcm (signed 16-bit, mono, little-endian), mulaw or alaw for audio, or json for speech marks. The component cannot set the speech mark types that json needs, so use a request of the AWS SDK with pojoRequest=true for speech marks. When neither this option nor the CamelAwsPollyOutputFormat header is set, mp3 is used. The header is used only when this option is not set, and neither is used when pojoRequest is true.
 
 Enum values:
 
@@ -155,11 +155,11 @@ Enum values:
 
 
  |  | OutputFormat |
-| **overrideEndpoint** (producer) | Set the need for overriding the endpoint. This option needs to be used in combination with the uriEndpointOverride option. | false | boolean |
-| **pojoRequest** (producer) | If we want to use a POJO request as body or not. | false | boolean |
+| **overrideEndpoint** (producer) | Whether to send the requests to the URI of the uriEndpointOverride option instead of the endpoint of the region. It has no effect when uriEndpointOverride is not set. | false | boolean |
+| **pojoRequest** (producer) | Whether the body is the request of the AWS SDK for the operation, such as a SynthesizeSpeechRequest for synthesizeSpeech. If true, the producer sends that request as it is, without the options and headers of the operation, and a body of another type fails. Use it for the request fields that the component does not set, such as the speech mark types. If false, the producer builds the request from the options, the headers and the body. | false | boolean |
 | **region** (producer) | 
 
-The region in which the Polly client needs to work. When using this parameter, the configuration will expect the lowercase name of the region (for example, ap-east-1) You’ll need to use the name Region.EU\_WEST\_1.id().
+The AWS region of Amazon Polly, as a region ID such as eu-west-1, which is the value of Region.EU\_WEST\_1.id(). If not set, the default region provider chain of the AWS SDK is used. Lexicons and speech synthesis tasks are kept per region, and Amazon Polly is not available in every region.
 
 Enum values:
 
@@ -253,14 +253,14 @@ Enum values:
 
 
  |  | String |
-| **s3Bucket** (producer) | The S3 bucket name for startSpeechSynthesisTask operation output. |  | String |
-| **s3KeyPrefix** (producer) | The S3 key prefix for startSpeechSynthesisTask operation output. |  | String |
-| **sampleRate** (producer) | The sample rate in Hz for the audio output. |  | String |
-| **snsTopicArn** (producer) | The SNS topic ARN for startSpeechSynthesisTask notifications. |  | String |
-| **taskId** (producer) | The task ID for getSpeechSynthesisTask operation. |  | String |
+| **s3Bucket** (producer) | The name of the Amazon S3 bucket in which startSpeechSynthesisTask stores the output file, which fails when neither this option nor the CamelAwsPollyS3Bucket header is set. The header is used only when this option is not set, and neither is used when pojoRequest is true. |  | String |
+| **s3KeyPrefix** (producer) | The prefix of the Amazon S3 key of the output file of startSpeechSynthesisTask, to which Amazon Polly adds the task ID and the file extension: the output URI of the returned task gives the full location. The CamelAwsPollyS3KeyPrefix header is used only when this option is not set, and neither is used when pojoRequest is true. |  | String |
+| **sampleRate** (producer) | The sample rate of the audio in Hz, as a string, for synthesizeSpeech and startSpeechSynthesisTask: 8000, 16000, 22050 or 24000 for mp3 and ogg\_vorbis (also 44100 and 48000 for synthesizeSpeech), 8000 or 16000 for pcm, 48000 for ogg\_opus and 8000 for mulaw and alaw. If not set, Amazon Polly uses 22050 for the standard engine and 24000 for the other engines with mp3 and ogg\_vorbis, and 16000 with pcm. The CamelAwsPollySampleRate header is used only when this option is not set, and neither is used when pojoRequest is true. |  | String |
+| **snsTopicArn** (producer) | The ARN of the Amazon SNS topic to which Amazon Polly sends the status notifications of a task of startSpeechSynthesisTask. If not set, no notification is sent. The CamelAwsPollySnsTopicArn header is used only when this option is not set, and neither is used when pojoRequest is true. |  | String |
+| **taskId** (producer) | The ID of the speech synthesis task to get with getSpeechSynthesisTask, which fails when neither this option nor the CamelAwsPollyTaskId header is set. startSpeechSynthesisTask sets that header, but this option, when set, is used instead of it. Amazon Polly keeps a task for 72 hours. It is not used when pojoRequest is true. |  | String |
 | **textType** (producer) | 
 
-The type of text input (text or ssml). When neither this option nor the CamelAwsPollyTextType header is set, TEXT is used.
+Whether the text of the body is plain text (text) or SSML (ssml), for synthesizeSpeech and startSpeechSynthesisTask. SSML must be valid, well-formed SSML in a speak element. When neither this option nor the CamelAwsPollyTextType header is set, text is used. The header is used only when this option is not set, and neither is used when pojoRequest is true.
 
 Enum values:
 
@@ -276,10 +276,10 @@ Enum values:
 
 
  |  | TextType |
-| **uriEndpointOverride** (producer) | Set the overriding uri endpoint. This option needs to be used in combination with overrideEndpoint option. |  | String |
+| **uriEndpointOverride** (producer) | The URI of the endpoint to use instead of the endpoint of the region, for example [http://localhost:4566](http://localhost:4566) for a local emulator. It is used only when overrideEndpoint is true. |  | String |
 | **voiceId** (producer) | 
 
-The voice ID to use for synthesis.
+The ID of the voice that speaks the text, such as Joanna or Matthew, for synthesizeSpeech and startSpeechSynthesisTask, which fail when neither this option nor the CamelAwsPollyVoiceId header is set. The voice must support the engine of the request: describeVoices lists the voices and their engines. The header is used only when this option is not set, and neither is used when pojoRequest is true.
 
 Enum values:
 
@@ -524,14 +524,14 @@ Enum values:
 
  |  | VoiceId |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **pollyClient** (advanced) | **Autowired** To use an existing configured AWS Polly client. |  | PollyClient |
+| **pollyClient** (advanced) | **Autowired** To use a custom software.amazon.awssdk.services.polly.PollyClient, which is autowired when the registry has a single one. When this option is set, the credentials, region, proxy, endpoint override and trustAllCertificates options are not used. The endpoint does not close a client that is set or autowired. |  | PollyClient |
 | **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
 | **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
-| **proxyHost** (proxy) | To define a proxy host when instantiating the Polly client. |  | String |
-| **proxyPort** (proxy) | To define a proxy port when instantiating the Polly client. |  | Integer |
+| **proxyHost** (proxy) | The host name of the proxy that the HTTP client of Amazon Polly connects through. The proxy is used only when the proxyPort option is set too. |  | String |
+| **proxyPort** (proxy) | The port of the proxy that the HTTP client of Amazon Polly connects through. The proxy is used only when the proxyHost option is set too. |  | Integer |
 | **proxyProtocol** (proxy) | 
 
-To define a proxy protocol when instantiating the Polly client.
+The protocol that the HTTP client of Amazon Polly uses to connect to the proxy. It is used only when the proxyHost and proxyPort options are set.
 
 Enum values:
 
@@ -545,14 +545,14 @@ Enum values:
 
 
  | HTTPS | Protocol |
-| **accessKey** (security) | Amazon AWS Access Key. |  | String |
-| **profileCredentialsName** (security) | If using a profile credentials provider, this parameter will set the profile name. |  | String |
-| **secretKey** (security) | Amazon AWS Secret Key. |  | String |
-| **sessionToken** (security) | Amazon AWS Session Token used when the user needs to assume an IAM role. |  | String |
-| **trustAllCertificates** (security) | If we want to trust all certificates in case of overriding the endpoint. | false | boolean |
-| **useDefaultCredentialsProvider** (security) | Set whether the Polly client should expect to load credentials through a default credentials provider or to expect static credentials to be passed in. | false | boolean |
-| **useProfileCredentialsProvider** (security) | Set whether the Polly client should expect to load credentials through a profile credentials provider. | false | boolean |
-| **useSessionCredentials** (security) | Set whether the Polly client should expect to use Session Credentials. This is useful in a situation in which the user needs to assume an IAM role for doing operations in Polly. | false | boolean |
+| **accessKey** (security) | The access key ID of the AWS credentials, used together with the secretKey option. The endpoint requires it, unless pollyClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also required when useSessionCredentials is true. |  | String |
+| **profileCredentialsName** (security) | The name of the profile in the AWS shared credentials and config files, used when useProfileCredentialsProvider is true. If not set, the AWS SDK uses its default profile, which the AWS\_PROFILE environment variable can change. |  | String |
+| **secretKey** (security) | The secret access key of the AWS credentials, used together with the accessKey option. The endpoint requires it, unless pollyClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also required when useSessionCredentials is true. |  | String |
+| **sessionToken** (security) | The session token of temporary AWS credentials, for example of an assumed IAM role. It is used only when useSessionCredentials is true, together with the accessKey and secretKey options. All three are then required: if one of the three is missing, creating the client fails. |  | String |
+| **trustAllCertificates** (security) | Whether the HTTP client of Amazon Polly trusts every TLS certificate without checking it. It applies to any endpoint, not only to an overridden one, so use it only for testing, for example against a local emulator. | false | boolean |
+| **useDefaultCredentialsProvider** (security) | Whether to load the credentials with the default credentials provider chain of the AWS SDK, which looks in system properties, environment variables, the shared credentials and config files, and the container or instance role. It takes precedence over the other credentials options. | false | boolean |
+| **useProfileCredentialsProvider** (security) | Whether to load the credentials from a profile of the AWS shared credentials and config files, the one of the profileCredentialsName option. It is not used when useDefaultCredentialsProvider is true, and it takes precedence over the session and static credentials. | false | boolean |
+| **useSessionCredentials** (security) | Whether to use temporary credentials made of the accessKey, secretKey and sessionToken options, for example those of an assumed IAM role. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is true. | false | boolean |
 
 ## Endpoint Options
 
@@ -567,7 +567,7 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **label** (producer) | **Required** Logical name. |  | String |
+| **label** (producer) | **Required** A logical name of the endpoint, which you choose freely. The producer does not use it: the operation and its input are given by the options, the headers and the body. |  | String |
 
 ### Query Parameters
 
@@ -575,7 +575,7 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **engine** (producer) | 
-The engine to use for synthesis (standard, neural, long-form, generative).
+The engine that synthesizes the speech: standard, neural, long-form or generative. The voice must support it. For synthesizeSpeech and startSpeechSynthesisTask, Amazon Polly uses the standard engine when neither this option nor the CamelAwsPollyEngine header is set; for describeVoices it only lists the voices that support this engine. The header is used only when this option is not set, and neither is used when pojoRequest is true.
 
 Enum values:
 
@@ -595,13 +595,13 @@ Enum values:
 
 
  |  | Engine |
-| **languageCode** (producer) | The language code for the synthesis. |  | String |
-| **lexiconContent** (producer) | The content of the lexicon in PLS format for putLexicon operation. |  | String |
-| **lexiconName** (producer) | The name of the lexicon to use for getLexicon, putLexicon, or deleteLexicon operations. |  | String |
-| **lexiconNames** (producer) | Lexicon names to apply during synthesis. |  | String |
+| **languageCode** (producer) | A language code such as en-US or hi-IN. For synthesizeSpeech and startSpeechSynthesisTask, it selects the language of a bilingual voice, such as Aditi for en-IN or hi-IN, and if not set the voice speaks its default language; for describeVoices, it only lists the voices of this language. The CamelAwsPollyLanguageCode header is used only when this option is not set, and neither is used when pojoRequest is true. |  | String |
+| **lexiconContent** (producer) | The pronunciation lexicon that putLexicon stores, as a PLS (Pronunciation Lexicon Specification) XML document. A lexicon with the same name in the region is replaced. When neither this option nor the CamelAwsPollyLexiconContent header is set, the body is used. It is not used when pojoRequest is true. |  | String |
+| **lexiconName** (producer) | The name of the pronunciation lexicon for getLexicon, putLexicon and deleteLexicon, which fail when neither this option nor the CamelAwsPollyLexiconName header is set. The name is a case-sensitive alphanumeric string of up to 20 characters. The header is used only when this option is not set, and neither is used when pojoRequest is true. |  | String |
+| **lexiconNames** (producer) | A comma-separated list of up to 5 names of pronunciation lexicons, stored with putLexicon, that Amazon Polly applies during synthesizeSpeech and startSpeechSynthesisTask. A lexicon applies only when its language is the language of the voice. The CamelAwsPollyLexiconNames header is used only when this option is not set, and neither is used when pojoRequest is true. |  | String |
 | **operation** (producer) | 
 
-**Required** The operation to perform.
+**Required** The operation that the producer performs. The CamelAwsPollyOperation header replaces this option.
 
 Enum values:
 
@@ -631,7 +631,7 @@ Enum values:
  | synthesizeSpeech | Polly2Operations |
 | **outputFormat** (producer) | 
 
-The audio output format. When neither this option nor the CamelAwsPollyOutputFormat header is set, MP3 is used.
+The format of the output of synthesizeSpeech and startSpeechSynthesisTask: mp3, ogg\_vorbis, ogg\_opus, pcm (signed 16-bit, mono, little-endian), mulaw or alaw for audio, or json for speech marks. The component cannot set the speech mark types that json needs, so use a request of the AWS SDK with pojoRequest=true for speech marks. When neither this option nor the CamelAwsPollyOutputFormat header is set, mp3 is used. The header is used only when this option is not set, and neither is used when pojoRequest is true.
 
 Enum values:
 
@@ -657,11 +657,11 @@ Enum values:
 
 
  |  | OutputFormat |
-| **overrideEndpoint** (producer) | Set the need for overriding the endpoint. This option needs to be used in combination with the uriEndpointOverride option. | false | boolean |
-| **pojoRequest** (producer) | If we want to use a POJO request as body or not. | false | boolean |
+| **overrideEndpoint** (producer) | Whether to send the requests to the URI of the uriEndpointOverride option instead of the endpoint of the region. It has no effect when uriEndpointOverride is not set. | false | boolean |
+| **pojoRequest** (producer) | Whether the body is the request of the AWS SDK for the operation, such as a SynthesizeSpeechRequest for synthesizeSpeech. If true, the producer sends that request as it is, without the options and headers of the operation, and a body of another type fails. Use it for the request fields that the component does not set, such as the speech mark types. If false, the producer builds the request from the options, the headers and the body. | false | boolean |
 | **region** (producer) | 
 
-The region in which the Polly client needs to work. When using this parameter, the configuration will expect the lowercase name of the region (for example, ap-east-1) You’ll need to use the name Region.EU\_WEST\_1.id().
+The AWS region of Amazon Polly, as a region ID such as eu-west-1, which is the value of Region.EU\_WEST\_1.id(). If not set, the default region provider chain of the AWS SDK is used. Lexicons and speech synthesis tasks are kept per region, and Amazon Polly is not available in every region.
 
 Enum values:
 
@@ -755,14 +755,14 @@ Enum values:
 
 
  |  | String |
-| **s3Bucket** (producer) | The S3 bucket name for startSpeechSynthesisTask operation output. |  | String |
-| **s3KeyPrefix** (producer) | The S3 key prefix for startSpeechSynthesisTask operation output. |  | String |
-| **sampleRate** (producer) | The sample rate in Hz for the audio output. |  | String |
-| **snsTopicArn** (producer) | The SNS topic ARN for startSpeechSynthesisTask notifications. |  | String |
-| **taskId** (producer) | The task ID for getSpeechSynthesisTask operation. |  | String |
+| **s3Bucket** (producer) | The name of the Amazon S3 bucket in which startSpeechSynthesisTask stores the output file, which fails when neither this option nor the CamelAwsPollyS3Bucket header is set. The header is used only when this option is not set, and neither is used when pojoRequest is true. |  | String |
+| **s3KeyPrefix** (producer) | The prefix of the Amazon S3 key of the output file of startSpeechSynthesisTask, to which Amazon Polly adds the task ID and the file extension: the output URI of the returned task gives the full location. The CamelAwsPollyS3KeyPrefix header is used only when this option is not set, and neither is used when pojoRequest is true. |  | String |
+| **sampleRate** (producer) | The sample rate of the audio in Hz, as a string, for synthesizeSpeech and startSpeechSynthesisTask: 8000, 16000, 22050 or 24000 for mp3 and ogg\_vorbis (also 44100 and 48000 for synthesizeSpeech), 8000 or 16000 for pcm, 48000 for ogg\_opus and 8000 for mulaw and alaw. If not set, Amazon Polly uses 22050 for the standard engine and 24000 for the other engines with mp3 and ogg\_vorbis, and 16000 with pcm. The CamelAwsPollySampleRate header is used only when this option is not set, and neither is used when pojoRequest is true. |  | String |
+| **snsTopicArn** (producer) | The ARN of the Amazon SNS topic to which Amazon Polly sends the status notifications of a task of startSpeechSynthesisTask. If not set, no notification is sent. The CamelAwsPollySnsTopicArn header is used only when this option is not set, and neither is used when pojoRequest is true. |  | String |
+| **taskId** (producer) | The ID of the speech synthesis task to get with getSpeechSynthesisTask, which fails when neither this option nor the CamelAwsPollyTaskId header is set. startSpeechSynthesisTask sets that header, but this option, when set, is used instead of it. Amazon Polly keeps a task for 72 hours. It is not used when pojoRequest is true. |  | String |
 | **textType** (producer) | 
 
-The type of text input (text or ssml). When neither this option nor the CamelAwsPollyTextType header is set, TEXT is used.
+Whether the text of the body is plain text (text) or SSML (ssml), for synthesizeSpeech and startSpeechSynthesisTask. SSML must be valid, well-formed SSML in a speak element. When neither this option nor the CamelAwsPollyTextType header is set, text is used. The header is used only when this option is not set, and neither is used when pojoRequest is true.
 
 Enum values:
 
@@ -778,10 +778,10 @@ Enum values:
 
 
  |  | TextType |
-| **uriEndpointOverride** (producer) | Set the overriding uri endpoint. This option needs to be used in combination with overrideEndpoint option. |  | String |
+| **uriEndpointOverride** (producer) | The URI of the endpoint to use instead of the endpoint of the region, for example [http://localhost:4566](http://localhost:4566) for a local emulator. It is used only when overrideEndpoint is true. |  | String |
 | **voiceId** (producer) | 
 
-The voice ID to use for synthesis.
+The ID of the voice that speaks the text, such as Joanna or Matthew, for synthesizeSpeech and startSpeechSynthesisTask, which fail when neither this option nor the CamelAwsPollyVoiceId header is set. The voice must support the engine of the request: describeVoices lists the voices and their engines. The header is used only when this option is not set, and neither is used when pojoRequest is true.
 
 Enum values:
 
@@ -1026,12 +1026,12 @@ Enum values:
 
  |  | VoiceId |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **pollyClient** (advanced) | **Autowired** To use an existing configured AWS Polly client. |  | PollyClient |
-| **proxyHost** (proxy) | To define a proxy host when instantiating the Polly client. |  | String |
-| **proxyPort** (proxy) | To define a proxy port when instantiating the Polly client. |  | Integer |
+| **pollyClient** (advanced) | **Autowired** To use a custom software.amazon.awssdk.services.polly.PollyClient, which is autowired when the registry has a single one. When this option is set, the credentials, region, proxy, endpoint override and trustAllCertificates options are not used. The endpoint does not close a client that is set or autowired. |  | PollyClient |
+| **proxyHost** (proxy) | The host name of the proxy that the HTTP client of Amazon Polly connects through. The proxy is used only when the proxyPort option is set too. |  | String |
+| **proxyPort** (proxy) | The port of the proxy that the HTTP client of Amazon Polly connects through. The proxy is used only when the proxyHost option is set too. |  | Integer |
 | **proxyProtocol** (proxy) | 
 
-To define a proxy protocol when instantiating the Polly client.
+The protocol that the HTTP client of Amazon Polly uses to connect to the proxy. It is used only when the proxyHost and proxyPort options are set.
 
 Enum values:
 
@@ -1045,14 +1045,14 @@ Enum values:
 
 
  | HTTPS | Protocol |
-| **accessKey** (security) | Amazon AWS Access Key. |  | String |
-| **profileCredentialsName** (security) | If using a profile credentials provider, this parameter will set the profile name. |  | String |
-| **secretKey** (security) | Amazon AWS Secret Key. |  | String |
-| **sessionToken** (security) | Amazon AWS Session Token used when the user needs to assume an IAM role. |  | String |
-| **trustAllCertificates** (security) | If we want to trust all certificates in case of overriding the endpoint. | false | boolean |
-| **useDefaultCredentialsProvider** (security) | Set whether the Polly client should expect to load credentials through a default credentials provider or to expect static credentials to be passed in. | false | boolean |
-| **useProfileCredentialsProvider** (security) | Set whether the Polly client should expect to load credentials through a profile credentials provider. | false | boolean |
-| **useSessionCredentials** (security) | Set whether the Polly client should expect to use Session Credentials. This is useful in a situation in which the user needs to assume an IAM role for doing operations in Polly. | false | boolean |
+| **accessKey** (security) | The access key ID of the AWS credentials, used together with the secretKey option. The endpoint requires it, unless pollyClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also required when useSessionCredentials is true. |  | String |
+| **profileCredentialsName** (security) | The name of the profile in the AWS shared credentials and config files, used when useProfileCredentialsProvider is true. If not set, the AWS SDK uses its default profile, which the AWS\_PROFILE environment variable can change. |  | String |
+| **secretKey** (security) | The secret access key of the AWS credentials, used together with the accessKey option. The endpoint requires it, unless pollyClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also required when useSessionCredentials is true. |  | String |
+| **sessionToken** (security) | The session token of temporary AWS credentials, for example of an assumed IAM role. It is used only when useSessionCredentials is true, together with the accessKey and secretKey options. All three are then required: if one of the three is missing, creating the client fails. |  | String |
+| **trustAllCertificates** (security) | Whether the HTTP client of Amazon Polly trusts every TLS certificate without checking it. It applies to any endpoint, not only to an overridden one, so use it only for testing, for example against a local emulator. | false | boolean |
+| **useDefaultCredentialsProvider** (security) | Whether to load the credentials with the default credentials provider chain of the AWS SDK, which looks in system properties, environment variables, the shared credentials and config files, and the container or instance role. It takes precedence over the other credentials options. | false | boolean |
+| **useProfileCredentialsProvider** (security) | Whether to load the credentials from a profile of the AWS shared credentials and config files, the one of the profileCredentialsName option. It is not used when useDefaultCredentialsProvider is true, and it takes precedence over the session and static credentials. | false | boolean |
+| **useSessionCredentials** (security) | Whether to use temporary credentials made of the accessKey, secretKey and sessionToken options, for example those of an assumed IAM role. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is true. | false | boolean |
 
 ## Message Headers
 
@@ -1061,9 +1061,9 @@ The AWS Polly component supports the following message header(s), which is/are l
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelAwsPollyOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-aws2-polly/latest/org/apache/camel/component/aws2/polly/Polly2Constants.html#OPERATION) | The operation we want to perform. |  | String |
+| **CamelAwsPollyOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-aws2-polly/latest/org/apache/camel/component/aws2/polly/Polly2Constants.html#OPERATION) | The operation to perform. It replaces the operation option. |  | String |
 | **CamelAwsPollyVoiceId** (producer) Constant: [`VOICE_ID`](https://javadoc.io/doc/org.apache.camel/camel-aws2-polly/latest/org/apache/camel/component/aws2/polly/Polly2Constants.html#VOICE_ID) | 
-The voice ID to use for synthesis.
+The ID of the voice that speaks the text, such as Joanna, for synthesizeSpeech and startSpeechSynthesisTask. It is used only when the voiceId option is not set.
 
 Enum values:
 
@@ -1309,7 +1309,7 @@ Enum values:
  |  | VoiceId |
 | **CamelAwsPollyOutputFormat** (producer) Constant: [`OUTPUT_FORMAT`](https://javadoc.io/doc/org.apache.camel/camel-aws2-polly/latest/org/apache/camel/component/aws2/polly/Polly2Constants.html#OUTPUT_FORMAT) | 
 
-The output format for the audio stream.
+The output format of synthesizeSpeech and startSpeechSynthesisTask: mp3, ogg\_vorbis, ogg\_opus, pcm, mulaw, alaw, or json for speech marks. It is used only when the outputFormat option is not set; when neither is set, mp3 is used.
 
 Enum values:
 
@@ -1337,7 +1337,7 @@ Enum values:
  |  | OutputFormat |
 | **CamelAwsPollyTextType** (producer) Constant: [`TEXT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-aws2-polly/latest/org/apache/camel/component/aws2/polly/Polly2Constants.html#TEXT_TYPE) | 
 
-The type of text input (text or ssml).
+Whether the text of the body is plain text (text) or SSML (ssml), for synthesizeSpeech and startSpeechSynthesisTask. It is used only when the textType option is not set; when neither is set, text is used.
 
 Enum values:
 
@@ -1353,10 +1353,10 @@ Enum values:
 
 
  |  | TextType |
-| **CamelAwsPollySampleRate** (producer) Constant: [`SAMPLE_RATE`](https://javadoc.io/doc/org.apache.camel/camel-aws2-polly/latest/org/apache/camel/component/aws2/polly/Polly2Constants.html#SAMPLE_RATE) | The sample rate in Hz. |  | String |
+| **CamelAwsPollySampleRate** (producer) Constant: [`SAMPLE_RATE`](https://javadoc.io/doc/org.apache.camel/camel-aws2-polly/latest/org/apache/camel/component/aws2/polly/Polly2Constants.html#SAMPLE_RATE) | The sample rate of the audio in Hz, such as 16000, for synthesizeSpeech and startSpeechSynthesisTask. It is used only when the sampleRate option is not set. |  | String |
 | **CamelAwsPollyEngine** (producer) Constant: [`ENGINE`](https://javadoc.io/doc/org.apache.camel/camel-aws2-polly/latest/org/apache/camel/component/aws2/polly/Polly2Constants.html#ENGINE) | 
 
-The engine to use (standard, neural, long-form, generative).
+The engine: standard, neural, long-form or generative. It is the engine of synthesizeSpeech and startSpeechSynthesisTask, and the filter of describeVoices. It is used only when the engine option is not set.
 
 Enum values:
 
@@ -1376,16 +1376,16 @@ Enum values:
 
 
  |  | Engine |
-| **CamelAwsPollyLanguageCode** (producer) Constant: [`LANGUAGE_CODE`](https://javadoc.io/doc/org.apache.camel/camel-aws2-polly/latest/org/apache/camel/component/aws2/polly/Polly2Constants.html#LANGUAGE_CODE) | The language code. |  | String |
-| **CamelAwsPollyLexiconNames** (producer) Constant: [`LEXICON_NAMES`](https://javadoc.io/doc/org.apache.camel/camel-aws2-polly/latest/org/apache/camel/component/aws2/polly/Polly2Constants.html#LEXICON_NAMES) | Comma-separated list of lexicon names. |  | String |
-| **CamelAwsPollyLexiconName** (producer) Constant: [`LEXICON_NAME`](https://javadoc.io/doc/org.apache.camel/camel-aws2-polly/latest/org/apache/camel/component/aws2/polly/Polly2Constants.html#LEXICON_NAME) | The name of the lexicon. |  | String |
-| **CamelAwsPollyLexiconContent** (producer) Constant: [`LEXICON_CONTENT`](https://javadoc.io/doc/org.apache.camel/camel-aws2-polly/latest/org/apache/camel/component/aws2/polly/Polly2Constants.html#LEXICON_CONTENT) | The content of the lexicon in PLS format. |  | String |
-| **CamelAwsPollyTaskId** (producer) Constant: [`TASK_ID`](https://javadoc.io/doc/org.apache.camel/camel-aws2-polly/latest/org/apache/camel/component/aws2/polly/Polly2Constants.html#TASK_ID) | The task ID for speech synthesis task. |  | String |
-| **CamelAwsPollyS3Bucket** (producer) Constant: [`S3_BUCKET`](https://javadoc.io/doc/org.apache.camel/camel-aws2-polly/latest/org/apache/camel/component/aws2/polly/Polly2Constants.html#S3_BUCKET) | The S3 bucket name for output. |  | String |
-| **CamelAwsPollyS3KeyPrefix** (producer) Constant: [`S3_KEY_PREFIX`](https://javadoc.io/doc/org.apache.camel/camel-aws2-polly/latest/org/apache/camel/component/aws2/polly/Polly2Constants.html#S3_KEY_PREFIX) | The S3 key prefix for output. |  | String |
-| **CamelAwsPollySnsTopicArn** (producer) Constant: [`SNS_TOPIC_ARN`](https://javadoc.io/doc/org.apache.camel/camel-aws2-polly/latest/org/apache/camel/component/aws2/polly/Polly2Constants.html#SNS_TOPIC_ARN) | The SNS topic ARN for notifications. |  | String |
-| **CamelAwsPollyContentType** (producer) Constant: [`CONTENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-aws2-polly/latest/org/apache/camel/component/aws2/polly/Polly2Constants.html#CONTENT_TYPE) | The content type of the audio stream. |  | String |
-| **CamelAwsPollyRequestCharacters** (producer) Constant: [`REQUEST_CHARACTERS`](https://javadoc.io/doc/org.apache.camel/camel-aws2-polly/latest/org/apache/camel/component/aws2/polly/Polly2Constants.html#REQUEST_CHARACTERS) | Number of characters synthesized. |  | Integer |
+| **CamelAwsPollyLanguageCode** (producer) Constant: [`LANGUAGE_CODE`](https://javadoc.io/doc/org.apache.camel/camel-aws2-polly/latest/org/apache/camel/component/aws2/polly/Polly2Constants.html#LANGUAGE_CODE) | A language code such as en-US: the language of a bilingual voice for synthesizeSpeech and startSpeechSynthesisTask, and the filter of describeVoices. It is used only when the languageCode option is not set. |  | String |
+| **CamelAwsPollyLexiconNames** (producer) Constant: [`LEXICON_NAMES`](https://javadoc.io/doc/org.apache.camel/camel-aws2-polly/latest/org/apache/camel/component/aws2/polly/Polly2Constants.html#LEXICON_NAMES) | A comma-separated list of up to 5 names of pronunciation lexicons to apply during synthesizeSpeech and startSpeechSynthesisTask. It is used only when the lexiconNames option is not set. |  | String |
+| **CamelAwsPollyLexiconName** (producer) Constant: [`LEXICON_NAME`](https://javadoc.io/doc/org.apache.camel/camel-aws2-polly/latest/org/apache/camel/component/aws2/polly/Polly2Constants.html#LEXICON_NAME) | The name of the pronunciation lexicon for getLexicon, putLexicon and deleteLexicon. It is used only when the lexiconName option is not set. |  | String |
+| **CamelAwsPollyLexiconContent** (producer) Constant: [`LEXICON_CONTENT`](https://javadoc.io/doc/org.apache.camel/camel-aws2-polly/latest/org/apache/camel/component/aws2/polly/Polly2Constants.html#LEXICON_CONTENT) | The pronunciation lexicon that putLexicon stores, as a PLS XML document. It is used only when the lexiconContent option is not set; when neither is set, the body is used. |  | String |
+| **CamelAwsPollyTaskId** (producer) Constant: [`TASK_ID`](https://javadoc.io/doc/org.apache.camel/camel-aws2-polly/latest/org/apache/camel/component/aws2/polly/Polly2Constants.html#TASK_ID) | The ID of a speech synthesis task. startSpeechSynthesisTask sets it to the ID of the task it started, and getSpeechSynthesisTask reads it when the taskId option is not set. |  | String |
+| **CamelAwsPollyS3Bucket** (producer) Constant: [`S3_BUCKET`](https://javadoc.io/doc/org.apache.camel/camel-aws2-polly/latest/org/apache/camel/component/aws2/polly/Polly2Constants.html#S3_BUCKET) | The name of the Amazon S3 bucket in which startSpeechSynthesisTask stores the output file. It is used only when the s3Bucket option is not set. |  | String |
+| **CamelAwsPollyS3KeyPrefix** (producer) Constant: [`S3_KEY_PREFIX`](https://javadoc.io/doc/org.apache.camel/camel-aws2-polly/latest/org/apache/camel/component/aws2/polly/Polly2Constants.html#S3_KEY_PREFIX) | The prefix of the Amazon S3 key of the output file of startSpeechSynthesisTask. It is used only when the s3KeyPrefix option is not set. |  | String |
+| **CamelAwsPollySnsTopicArn** (producer) Constant: [`SNS_TOPIC_ARN`](https://javadoc.io/doc/org.apache.camel/camel-aws2-polly/latest/org/apache/camel/component/aws2/polly/Polly2Constants.html#SNS_TOPIC_ARN) | The ARN of the Amazon SNS topic for the status notifications of a task of startSpeechSynthesisTask. It is used only when the snsTopicArn option is not set. |  | String |
+| **CamelAwsPollyContentType** (producer) Constant: [`CONTENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-aws2-polly/latest/org/apache/camel/component/aws2/polly/Polly2Constants.html#CONTENT_TYPE) | The content type of the output that synthesizeSpeech returns, such as audio/mpeg for mp3, audio/ogg for ogg\_vorbis and ogg\_opus, audio/pcm for pcm, or application/x-json-stream for speech marks. |  | String |
+| **CamelAwsPollyRequestCharacters** (producer) Constant: [`REQUEST_CHARACTERS`](https://javadoc.io/doc/org.apache.camel/camel-aws2-polly/latest/org/apache/camel/component/aws2/polly/Polly2Constants.html#REQUEST_CHARACTERS) | The number of characters that Amazon Polly synthesized for synthesizeSpeech. |  | Integer |
 | **CamelAwsPollyNextToken** (producer) Constant: [`NEXT_TOKEN`](https://javadoc.io/doc/org.apache.camel/camel-aws2-polly/latest/org/apache/camel/component/aws2/polly/Polly2Constants.html#NEXT_TOKEN) | The token of the next page for the describeVoices, listLexicons and listSpeechSynthesisTasks operations. It is in and out: when set, it is sent as the next token of the request, and after the call it holds the next token of the response, or it is removed when the response has none, which is the last page. Remove it before calling a different list operation. |  | String |
 
 ## Message Body

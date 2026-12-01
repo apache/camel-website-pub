@@ -7,11 +7,33 @@ This document is for helping you upgrade your Apache Camel application from Came
 
 ## Upgrading Camel 4.24 to 4.25
 
+### camel-kafka, camel-kafka-share - sslContextParameters now configures the complete TLS engine
+
+The Kafka components now create their TLS engines from the complete `SSLContext` produced by Camel’s `sslContextParameters`, rather than translating a subset of the parameters into Kafka `ssl.*` properties. This applies whether the parameters are configured on the endpoint or supplied through the global SSL context (`useGlobalSslContextParameters`). Key and trust managers, cipher suites, enabled protocols, named groups, signature schemes and Camel’s post-quantum named-group preference (when available) are now applied. A `KeyManager` supplied directly through `KeyManagersParameters` is supported.
+
+This changes the precedence of SSL options. When `sslContextParameters` is configured, all Kafka-specific SSL endpoint options other than `sslEndpointAlgorithm`, and `additionalProperties` entries whose names start with `ssl.`, are ignored. Camel logs a warning listing non-default SSL endpoint option names and ignored additional-property names, without logging their values. The `sslEndpointAlgorithm` option continues to control broker hostname verification. Applications that previously overrode SSL settings from `sslContextParameters` with Kafka SSL endpoint options or `additionalProperties` must move those settings into the endpoint’s own `sslContextParameters`. This is especially important when a global SSL context is used and an endpoint previously selected a different trust store.
+
+Because Kafka now uses the Camel-created `SSLContext`, explicit `namedGroups` and `signatureSchemes` are applied. A broker that cannot negotiate one of the explicitly configured named groups may no longer connect. The automatic post-quantum named-group preference is also applied when supported by the JVM. The `jdk.tls.namedGroups`, `jdk.tls.client.SignatureSchemes` and `jdk.tls.server.SignatureSchemes` system-property workaround documented for Kafka in the 4.24 upgrade guide is no longer needed when using `sslContextParameters`; those JVM-wide properties may still be relevant to other TLS clients.
+
+Without `sslContextParameters`, the existing Kafka `ssl.*` endpoint options and `additionalProperties` behavior is unchanged.
+
 ### camel-openai - oauthProfile takes precedence over apiKey
 
 When both `oauthProfile` and `apiKey` are set on a `camel-openai` endpoint, `oauthProfile` now takes precedence and the `apiKey` is ignored. Before, `apiKey` took precedence over `oauthProfile`. This reversal matches the option descriptions and the behaviour of the other AI components. Applications that intentionally configured both options relying on `apiKey` taking precedence must remove the `oauthProfile` option or set it to empty to restore the previous resolution order.
 
 Additionally, a misconfigured `oauthProfile` on the OpenAI API client (the `oauthProfile` option on the endpoint itself, not on a nested `mcpServer.*`) will only be reported on the first exchange rather than at route startup. This is an intentional trade-off that enables short-lived token refresh.
+
+### camel-docling - the OAuth token of oauthProfile is resolved per request
+
+With `oauthProfile`, the endpoint used to resolve the access token once at startup and bake it into the docling-serve client. The token is now resolved from the camel-oauth cache on every outbound request so that short-lived tokens are automatically renewed when they expire without restarting the route. The identity provider must issue tokens that docling-serve accepts as `Bearer` credentials.
+
+The trade-off: a misconfigured profile name, a missing `camel-oauth` dependency, or an unreachable identity provider used to fail the route at startup and now causes an exception on the first exchange. The exception is handled by the route’s error handler like any other exchange failure.
+
+If `authenticationScheme=API_KEY` and `authenticationToken` are also set together with `oauthProfile`, the OAuth token is now sent as `Authorization: Bearer` while the static token is sent as `X-Api-Key`. Previously the OAuth token was resolved once at startup and also sent as `X-Api-Key`. Both headers are sent when both are configured; use `oauthProfile` alone (without `authenticationScheme` or `authenticationToken`) to send only the Bearer token.
+
+### Camel CLI - the Azure Storage Queue dev service runs on Floci AZ
+
+`camel infra run azure storage-queue` now starts the Queue service of [Floci AZ](https://github.com/floci-io/floci-az) instead of Azurite, as the other Azure dev services already did. Floci AZ serves all its services on port `4577`, and the Queue service of the `devstoreaccount1` account under `/devstoreaccount1-queue`. A client of the dev service, such as a `QueueServiceClient` set in the `serviceClient` option of `azure-storage-queue`, needs the address `[http://localhost:4577/devstoreaccount1-queue](http://localhost:4577/devstoreaccount1-queue)` instead of `[http://localhost:10001/devstoreaccount1](http://localhost:10001/devstoreaccount1)`. The account name and key do not change. The Blob dev service still runs on Azurite.
 
 ### camel-alibaba-eventbridge - the client that the endpoint creates sends its requests over HTTPS
 
@@ -40,3 +62,9 @@ Without `maxKeys`, the producer now asks for 999 objects per request. Before, it
 When `XMLSecurityDataFormat` is configured with an AES-GCM `xmlCipherAlgorithm` (including the default `AES_256_GCM`), `unmarshal()` now rejects incoming XML payloads encrypted with non-GCM data ciphers (such as AES-CBC or 3DES). Previously, `unmarshal()` accepted any data cipher declared in the incoming `EncryptedData` element regardless of the configured `xmlCipherAlgorithm`.
 
 Routes that intentionally decrypt non-GCM payloads must explicitly configure a non-GCM `xmlCipherAlgorithm` (for example `AES_128` or `AES_256`) on the receiving `XMLSecurityDataFormat`.
+
+### camel-seda - a non-empty queue is retained when its last producer stops
+
+When all producers of a SEDA endpoint stop, the endpoint’s queue reference is now kept as long as it still holds messages — it is only removed when the queue is empty. Previously, the queue reference was always removed on the last producer stop, so a consumer that started afterwards received a fresh empty queue and lost the buffered messages. The empty-queue case is unaffected: a queue that holds no messages when its last producer stops is still removed as before.
+
+A retained queue is released once a consumer has drained it and its endpoint shuts down, or when the SEDA component (or the CamelContext) itself stops. While the queue holds undelivered messages, any attempt to create a new SEDA endpoint for the same key with different queue parameters (for example a different `size` or `multipleConsumers` setting) will raise an `IllegalArgumentException` ("Cannot use existing queue …​") when its producer or consumer starts, the same error that was already raised when the endpoint was still active. Before this change, the released queue was silently replaced with a fresh one, which caused the buffered messages to be discarded.

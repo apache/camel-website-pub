@@ -47,7 +47,7 @@ The POC is available, and currently being tested, already working with Apache Ca
 
 ## Architecture Overview
 
-[![Architecture Overview](../../../../blog/2020/01/capi-gateway/CAPI-Gateway_hud73b9e573d7701a7aa181343335ed036_101110_800x0_resize_q95_gaussian_3.png)](../../../../blog/2020/01/capi-gateway/CAPI-Gateway.png "Architecture Overview (Click to enlarge)")
+[![Architecture Overview](../../../../blog/2020/01/capi-gateway/CAPI-Gateway_hu_51b251ef450111ef.png)](../../../../blog/2020/01/capi-gateway/CAPI-Gateway.png "Architecture Overview (Click to enlarge)")
 
 Architecture Overview (Click to enlarge)
 

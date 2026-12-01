@@ -1,96 +1,101 @@
 <?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
-  <channel>
-    <title>Roadmap on Apache Camel</title>
-    <link>https://camel.apache.org/categories/Roadmap/</link>
-    <description>Recent content in Roadmap on Apache Camel</description>
-    <generator>Hugo -- gohugo.io</generator>
-    <language>en-us</language>
-    <lastBuildDate>Mon, 13 Apr 2026 00:00:00 +0000</lastBuildDate>
-    <atom:link href="https://camel.apache.org/categories/Roadmap/index.xml" rel="self" type="application/rss+xml" />
-    <item>
-      <title>Camel K 2.10.0</title>
-      <link>https://camel.apache.org/blog/2026/04/camel-k-2-10/</link>
-      <pubDate>Mon, 13 Apr 2026 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2026/04/camel-k-2-10/</guid>
-      <description>© Smithsonian Magazine&#xA;Here a new fresh release of Camel K: version 2.10.0 is ready to go. We&amp;rsquo;ve worked to several improvements around the GitOps and Git features introduced lately. We&amp;rsquo;ve stabilized a few bugs discovered and upgraded dependencies as well.&#xA;GitOps Pipe We&amp;rsquo;ve worked to make sure the Camel GitOps is available not only for Integrations but also for Pipes. The principle is exactly the same. You need to configure the gitops trait on the Pipe you want to include in your GitOps flow and the operator will be in charge to provide a PR on the Git repository with the Pipe custom resource.</description>
-    </item>
-    <item>
-      <title>Apache Camel 2025 Download Statistics</title>
-      <link>https://camel.apache.org/blog/2026/02/2025-downloads/</link>
-      <pubDate>Mon, 09 Feb 2026 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2026/02/2025-downloads/</guid>
-      <description>In 2025, Apache Camel&amp;rsquo;s adoption continued to surge, as shown by monthly download statistics from Maven Central.&#xA;The graph below tracks downloads over the last 12 months (December 2024 to December 2025). It starts at approximately 29 million downloads in December 2024 and shows steady overall growth, with some fluctuations along the way. Monthly figures rose progressively, reaching peaks around 47 million in July and over 50 million in October, before settling at about 44.</description>
-    </item>
-    <item>
-      <title>Camel 2025 in Numbers</title>
-      <link>https://camel.apache.org/blog/2026/01/2025-numbers/</link>
-      <pubDate>Thu, 01 Jan 2026 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2026/01/2025-numbers/</guid>
-      <description>It&amp;rsquo;s the time of the year when we take a look back at 2025, and compile a brief summary (by numbers) of the Apache Camel project(s).&#xA;You can find previous year 2024 numbers here.&#xA;Camel 2025 in Numbers Number of Camel Core / Camel Spring Boot releases in 2025: 25&#xA;Number of Camel Quarkus releases in 2025: 18&#xA;Number of Camel Karavan releases in 2025: 3&#xA;Number of Camel K releases in 2025: 5</description>
-    </item>
-    <item>
-      <title>Camel K 2.9.0</title>
-      <link>https://camel.apache.org/blog/2025/12/camel-k-2-9/</link>
-      <pubDate>Tue, 23 Dec 2025 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2025/12/camel-k-2-9/</guid>
-      <description>© ‘Camel Caravan’ by D.Damdinsuren&#xA;Last release of 2025! A present just in time for those celebrating Christmas. And this time, a very big package you&amp;rsquo;ll be happy to open! Camel K version 2.9.0 is bringing a lot of new features, improved traits and a new shiny GitOps operator assisted strategy. Let&amp;rsquo;s unfold it together.&#xA;GitOps operator side During 2025 we have introduced several enhancements around GitOps. We had introduced the possibility to use a Kustomize based overlay structure already in the kamel promote CLI.</description>
-    </item>
-    <item>
-      <title>Camel K 2.8.0</title>
-      <link>https://camel.apache.org/blog/2025/09/camel-k-2-8/</link>
-      <pubDate>Mon, 22 Sep 2025 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2025/09/camel-k-2-8/</guid>
-      <description>© Paul Klee - Kunstsammlung Nordrhein-Westfalen&#xA;Here we are with Camel K 2.8.0. We are please to announce the general availability of a new Camel K version. There are a few new exciting features we want to share within this release.&#xA;Git branch/tag/commit In version 2.7.0 we announced the possibility to build a Camel application directly from Git source. We have worked in this release to include the possibility to specify a branch, tag or generically a commit to the configuration.</description>
-    </item>
-    <item>
-      <title>Camel 2024 in Numbers</title>
-      <link>https://camel.apache.org/blog/2025/01/2024-numbers/</link>
-      <pubDate>Wed, 01 Jan 2025 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2025/01/2024-numbers/</guid>
-      <description>It&amp;rsquo;s the time of the year when we take a look back at 2024, and compile a brief summary (by numbers) of the Apache Camel project(s).&#xA;You can find previous year 2023 numbers here.&#xA;Camel 2024 in Numbers Number of Camel Core / Camel Spring Boot releases in 2024: 20&#xA;Number of Camel Quarkus releases in 2024: 16&#xA;Number of Camel Karavan releases in 2024: 5&#xA;Number of Camel K releases in 2024: 7</description>
-    </item>
-    <item>
-      <title>Apache Camel 3 - End of Life</title>
-      <link>https://camel.apache.org/blog/2024/12/camel3-eol/</link>
-      <pubDate>Mon, 23 Dec 2024 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2024/12/camel3-eol/</guid>
-      <description>Apache Camel is officially end of life by end of 2024.&#xA;We have just released the last Apache Camel 3.22.3 release of Camel 3.x. There will be NO further releases, and support for Camel 3 has officially reached its end of life.&#xA;There will not be any new releases of Camel 3.x, and users are encouraged to start new development on Camel 4, and plan to migrate existing applications to Camel 4.</description>
-    </item>
-    <item>
-      <title>Camel 2023 in Numbers</title>
-      <link>https://camel.apache.org/blog/2024/01/2023-numbers/</link>
-      <pubDate>Mon, 01 Jan 2024 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2024/01/2023-numbers/</guid>
-      <description>It&amp;rsquo;s the time of the year when we take a look back at 2023, and compile a brief summary (by numbers) of the Apache Camel project(s).&#xA;You can find previous year 2022 numbers here.&#xA;Camel 2023 in Numbers Number of Camel Core releases in 2023: 33&#xA;Number of Camel Quarkus releases in 2023: 13&#xA;Number of Camel K releases in 2023: 7&#xA;Number of Camel Kafka Connector releases in 2023: 5</description>
-    </item>
-    <item>
-      <title>Apache Camel 3 - Last year of support</title>
-      <link>https://camel.apache.org/blog/2023/12/camel3ending/</link>
-      <pubDate>Wed, 27 Dec 2023 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2023/12/camel3ending/</guid>
-      <description>We have just released Apache Camel 3.22 as the last new minor release of Camel 3.x.&#xA;This marks the end of new development of Camel 3, and there are no more releases planned.&#xA;Camel 3.14 and 3.20 reached end of life by end of 2023. And therefore, the only supported releases of Camel 3.x are as follows:&#xA;Version Supported Until 3.21.x Jun 2024 3.22.x Dec 2024 Camel 3.21.x is supported first half of 2024, and Camel 3.</description>
-    </item>
-    <item>
-      <title>Camel 4 on Camel K</title>
-      <link>https://camel.apache.org/blog/2023/09/camel-4-on-camel-k/</link>
-      <pubDate>Tue, 19 Sep 2023 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2023/09/camel-4-on-camel-k/</guid>
-      <description>This blog announce the availability of Camel K Runtime version 3.2.0 which will gives you the possibility to run Camel 4 workloads on Kubernetes with Camel K.&#xA;Release details Apache Camel K Runtime 3.2.0 Apache Camel Quarkus 3.2.0 Apache Camel 4.0.0 How to run Camel 4 with Camel K If you are on Camel K 2.0, this is quite straightforward. If you recall, one of the major feature of version 2 is the ability to run any Camel K runtime.</description>
-    </item>
-    <item>
-      <title>Camel 2022 in Numbers</title>
-      <link>https://camel.apache.org/blog/2023/01/2022-Numbers/</link>
-      <pubDate>Tue, 03 Jan 2023 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2023/01/2022-Numbers/</guid>
-      <description>It&amp;rsquo;s the time of the year when we take a look back at 2022, and compile a brief summary (by numbers) of the Apache Camel project(s).&#xA;Camel 2022 in Numbers Number of Camel Core releases in 2022: 19&#xA;Number of Camel Quarkus releases in 2022: 15&#xA;Number of Camel K releases in 2022: 11&#xA;Number of Camel Kafka Connector releases in 2022: 4&#xA;Number of commits in 2022: 6162 [1]</description>
-    </item>
-    <item>
-      <title>Camel 2019 in Numbers</title>
-      <link>https://camel.apache.org/blog/2019/12/2019-Numbers/</link>
-      <pubDate>Tue, 31 Dec 2019 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2019/12/2019-Numbers/</guid>
-      <description>It&amp;rsquo;s the time of the year where we take a look back at 2019, and compile a brief summary of the Apache Camel project.&#xA;The big news of 2019 was the much anticipated release of Apache Camel 3.&#xA;Family of projects It was also in 2019 that the Camel project became a family of projects by introducing:&#xA;Camel K Camel Quarkus Making Apache Camel a trilogy. But it does not stop there; in early 2020 three will become five when we release:</description>
-    </item>
-  </channel>
+	<channel>
+		<title>Roadmap on Apache Camel</title>
+		<link>https://camel.apache.org/categories/Roadmap/</link>
+		<description>Recent content in Roadmap on Apache Camel</description>
+		<generator>Hugo</generator>
+		<language>en-us</language>
+		
+		
+		
+		
+			<lastBuildDate>Mon, 13 Apr 2026 00:00:00 +0000</lastBuildDate>
+		
+			<atom:link href="https://camel.apache.org/categories/Roadmap/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>Camel K 2.10.0</title>
+				<link>https://camel.apache.org/blog/2026/04/camel-k-2-10/</link>
+				<pubDate>Mon, 13 Apr 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/04/camel-k-2-10/</guid>
+				<description>&lt;p&gt;&lt;em&gt;© Smithsonian Magazine&lt;/em&gt;&lt;/p&gt;&#xA;&lt;p&gt;Here a new fresh release of Camel K: version 2.10.0 is ready to go. We&amp;rsquo;ve worked to several improvements around the GitOps and Git features introduced lately. We&amp;rsquo;ve stabilized a few bugs discovered and upgraded dependencies as well.&lt;/p&gt;&#xA;&lt;h2 id=&#34;gitops-pipe&#34;&gt;GitOps Pipe&lt;/h2&gt;&#xA;&lt;p&gt;We&amp;rsquo;ve worked to make sure the &lt;strong&gt;Camel GitOps&lt;/strong&gt; is available not only for Integrations but also for Pipes. The principle is exactly the same. You need to configure the &lt;code&gt;gitops&lt;/code&gt; trait on the Pipe you want to include in your GitOps flow and the operator will be in charge to provide a PR on the Git repository with the Pipe custom resource.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Apache Camel 2025 Download Statistics</title>
+				<link>https://camel.apache.org/blog/2026/02/2025-downloads/</link>
+				<pubDate>Mon, 09 Feb 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/02/2025-downloads/</guid>
+				<description>&lt;p&gt;In 2025, Apache Camel&amp;rsquo;s adoption continued to surge, as shown by monthly download statistics from Maven Central.&lt;/p&gt;&#xA;&lt;p&gt;The graph below tracks downloads over the last 12 months (December 2024 to December 2025).&#xA;It starts at approximately 29 million downloads in December 2024 and shows steady overall growth,&#xA;with some fluctuations along the way. Monthly figures rose progressively, reaching peaks around 47 million in July and&#xA;over 50 million in October, before settling at about 44.8 million by December 2025. Year-over-year growth&#xA;from December 2024 to December 2025 was roughly 54%, while peak months demonstrated even stronger increases—highlighting&#xA;robust demand. The total comes roughly to half a billion (500 million) downloads across 2025.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Camel 2025 in Numbers</title>
+				<link>https://camel.apache.org/blog/2026/01/2025-numbers/</link>
+				<pubDate>Thu, 01 Jan 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/01/2025-numbers/</guid>
+				<description>&lt;p&gt;It&amp;rsquo;s the time of the year when we take a look back at 2025, and compile a brief summary (by numbers) of the Apache Camel project(s).&lt;/p&gt;&#xA;&lt;p&gt;You can find previous year &lt;a href=&#34;../../blog/2025/01/2024-numbers/&#34;&gt;2024 numbers here&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;h2 id=&#34;camel-2025-in-numbers&#34;&gt;Camel 2025 in Numbers&lt;/h2&gt;&#xA;&lt;p&gt;Number of Camel Core / Camel Spring Boot releases in 2025: &lt;strong&gt;25&lt;/strong&gt;&lt;/p&gt;&#xA;&lt;p&gt;Number of Camel Quarkus releases in 2025: &lt;strong&gt;18&lt;/strong&gt;&lt;/p&gt;&#xA;&lt;p&gt;Number of Camel Karavan releases in 2025: &lt;strong&gt;3&lt;/strong&gt;&lt;/p&gt;&#xA;&lt;p&gt;Number of Camel K releases in 2025: &lt;strong&gt;5&lt;/strong&gt;&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Camel K 2.9.0</title>
+				<link>https://camel.apache.org/blog/2025/12/camel-k-2-9/</link>
+				<pubDate>Tue, 23 Dec 2025 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2025/12/camel-k-2-9/</guid>
+				<description>&lt;p&gt;&lt;em&gt;© ‘Camel Caravan’ by D.Damdinsuren&lt;/em&gt;&lt;/p&gt;&#xA;&lt;p&gt;Last release of 2025! A present just in time for those celebrating Christmas. And this time, a very big package you&amp;rsquo;ll be happy to open! &lt;strong&gt;Camel K version 2.9.0&lt;/strong&gt; is bringing a lot of new features, improved traits and a new shiny &lt;strong&gt;GitOps&lt;/strong&gt; operator assisted strategy. Let&amp;rsquo;s unfold it together.&lt;/p&gt;&#xA;&lt;h2 id=&#34;gitops-operator-side&#34;&gt;GitOps operator side&lt;/h2&gt;&#xA;&lt;p&gt;During 2025 we have introduced several enhancements around &lt;strong&gt;GitOps&lt;/strong&gt;. We had introduced the possibility to use a &lt;strong&gt;Kustomize based overlay structure&lt;/strong&gt; already in the &lt;code&gt;kamel promote&lt;/code&gt; CLI. In 2.9.0 we&amp;rsquo;re closing the circle and add some automation on the operator side, in order to transfer to the operator the responsibility to create the Integration overlay structure and push to a Git repository of your choice. We believe this is the definitive step to have a complete &lt;strong&gt;GitOps&lt;/strong&gt; strategy driven by Camel K.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Camel K 2.8.0</title>
+				<link>https://camel.apache.org/blog/2025/09/camel-k-2-8/</link>
+				<pubDate>Mon, 22 Sep 2025 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2025/09/camel-k-2-8/</guid>
+				<description>&lt;p&gt;&lt;em&gt;© Paul Klee - Kunstsammlung Nordrhein-Westfalen&lt;/em&gt;&lt;/p&gt;&#xA;&lt;p&gt;Here we are with &lt;strong&gt;Camel K 2.8.0&lt;/strong&gt;. We are please to announce the general availability of a new Camel K version. There are a few new exciting features we want to share within this release.&lt;/p&gt;&#xA;&lt;h2 id=&#34;git-branchtagcommit&#34;&gt;Git branch/tag/commit&lt;/h2&gt;&#xA;&lt;p&gt;In version 2.7.0 we announced the possibility to build a Camel application directly &lt;strong&gt;from Git source&lt;/strong&gt;. We have worked in this release to include the possibility to specify a branch, tag or generically a commit to the configuration. This should improve your GitOps experience, or, more in general the deployment of Camel in Kubernetes via Git operations.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Camel 2024 in Numbers</title>
+				<link>https://camel.apache.org/blog/2025/01/2024-numbers/</link>
+				<pubDate>Wed, 01 Jan 2025 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2025/01/2024-numbers/</guid>
+				<description>&lt;p&gt;It&amp;rsquo;s the time of the year when we take a look back at 2024, and compile a brief summary (by numbers) of the Apache Camel project(s).&lt;/p&gt;&#xA;&lt;p&gt;You can find previous year &lt;a href=&#34;../../blog/2024/01/2023-numbers/&#34;&gt;2023 numbers here&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;h2 id=&#34;camel-2024-in-numbers&#34;&gt;Camel 2024 in Numbers&lt;/h2&gt;&#xA;&lt;p&gt;Number of Camel Core / Camel Spring Boot releases in 2024: &lt;strong&gt;20&lt;/strong&gt;&lt;/p&gt;&#xA;&lt;p&gt;Number of Camel Quarkus releases in 2024: &lt;strong&gt;16&lt;/strong&gt;&lt;/p&gt;&#xA;&lt;p&gt;Number of Camel Karavan releases in 2024: &lt;strong&gt;5&lt;/strong&gt;&lt;/p&gt;&#xA;&lt;p&gt;Number of Camel K releases in 2024: &lt;strong&gt;7&lt;/strong&gt;&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Apache Camel 3 - End of Life</title>
+				<link>https://camel.apache.org/blog/2024/12/camel3-eol/</link>
+				<pubDate>Mon, 23 Dec 2024 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2024/12/camel3-eol/</guid>
+				<description>&lt;p&gt;Apache Camel is officially end of life by end of 2024.&lt;/p&gt;&#xA;&lt;p&gt;We have just released the last Apache Camel 3.22.3 release of Camel 3.x.&#xA;There will be NO further releases, and support for Camel 3 has officially reached its end of life.&lt;/p&gt;&#xA;&lt;p&gt;There will not be any new releases of Camel 3.x, and users are encouraged to start new development&#xA;on Camel 4, and plan to &lt;a href=&#34;../../blog/2023/10/migrate4/&#34;&gt;migrate existing applications&lt;/a&gt; to Camel 4.x.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Camel 2023 in Numbers</title>
+				<link>https://camel.apache.org/blog/2024/01/2023-numbers/</link>
+				<pubDate>Mon, 01 Jan 2024 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2024/01/2023-numbers/</guid>
+				<description>&lt;p&gt;It&amp;rsquo;s the time of the year when we take a look back at 2023, and compile a brief summary (by numbers) of the Apache Camel project(s).&lt;/p&gt;&#xA;&lt;p&gt;You can find previous year &lt;a href=&#34;../../blog/2023/01/2022-Numbers/&#34;&gt;2022 numbers here&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;h2 id=&#34;camel-2023-in-numbers&#34;&gt;Camel 2023 in Numbers&lt;/h2&gt;&#xA;&lt;p&gt;Number of Camel Core releases in 2023: &lt;strong&gt;33&lt;/strong&gt;&lt;/p&gt;&#xA;&lt;p&gt;Number of Camel Quarkus releases in 2023: &lt;strong&gt;13&lt;/strong&gt;&lt;/p&gt;&#xA;&lt;p&gt;Number of Camel K releases in 2023: &lt;strong&gt;7&lt;/strong&gt;&lt;/p&gt;&#xA;&lt;p&gt;Number of Camel Kafka Connector releases in 2023: &lt;strong&gt;5&lt;/strong&gt;&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Apache Camel 3 - Last year of support</title>
+				<link>https://camel.apache.org/blog/2023/12/camel3ending/</link>
+				<pubDate>Wed, 27 Dec 2023 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2023/12/camel3ending/</guid>
+				<description>&lt;p&gt;We have just released Apache Camel 3.22 as the last new minor release of Camel 3.x.&lt;/p&gt;&#xA;&lt;p&gt;This marks the end of new development of Camel 3, and there are no more releases planned.&lt;/p&gt;&#xA;&lt;p&gt;Camel 3.14 and 3.20 reached end of life by end of 2023.&#xA;And therefore, the only supported releases of Camel 3.x are as follows:&lt;/p&gt;&#xA;&lt;table&gt;&#xA;&#x9;&lt;thead&gt;&#xA;&#x9;&#x9;&#x9;&lt;tr&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;th&gt;Version&lt;/th&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;th&gt;Supported Until&lt;/th&gt;&#xA;&#x9;&#x9;&#x9;&lt;/tr&gt;&#xA;&#x9;&lt;/thead&gt;&#xA;&#x9;&lt;tbody&gt;&#xA;&#x9;&#x9;&#x9;&lt;tr&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;3.21.x&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;Jun 2024&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&lt;/tr&gt;&#xA;&#x9;&#x9;&#x9;&lt;tr&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;3.22.x&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;Dec 2024&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&lt;/tr&gt;&#xA;&#x9;&lt;/tbody&gt;&#xA;&lt;/table&gt;&#xA;&lt;p&gt;Camel 3.21.x is supported first half of 2024, and Camel 3.22.x until end of 2024.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Camel 4 on Camel K</title>
+				<link>https://camel.apache.org/blog/2023/09/camel-4-on-camel-k/</link>
+				<pubDate>Tue, 19 Sep 2023 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2023/09/camel-4-on-camel-k/</guid>
+				<description>&lt;p&gt;This blog announce the availability of Camel K Runtime version 3.2.0 which will gives you the possibility to run &lt;strong&gt;Camel 4 workloads on Kubernetes with Camel K&lt;/strong&gt;.&lt;/p&gt;&#xA;&lt;h1 id=&#34;release-details&#34;&gt;Release details&lt;/h1&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;Apache Camel K Runtime 3.2.0&lt;/li&gt;&#xA;&lt;li&gt;Apache Camel Quarkus 3.2.0&lt;/li&gt;&#xA;&lt;li&gt;Apache Camel 4.0.0&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;h1 id=&#34;how-to-run-camel-4-with-camel-k&#34;&gt;How to run Camel 4 with Camel K&lt;/h1&gt;&#xA;&lt;p&gt;If you are on Camel K 2.0, this is quite straightforward. If you recall, one of the major feature of version 2 is the ability to run any Camel K runtime. Here we are collecting the first fruits of that hard work of code refactoring.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Camel 2022 in Numbers</title>
+				<link>https://camel.apache.org/blog/2023/01/2022-Numbers/</link>
+				<pubDate>Tue, 03 Jan 2023 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2023/01/2022-Numbers/</guid>
+				<description>&lt;p&gt;It&amp;rsquo;s the time of the year when we take a look back at 2022, and compile a brief summary (by numbers) of the Apache Camel project(s).&lt;/p&gt;&#xA;&lt;h2 id=&#34;camel-2022-in-numbers&#34;&gt;Camel 2022 in Numbers&lt;/h2&gt;&#xA;&lt;p&gt;Number of Camel Core releases in 2022: &lt;strong&gt;19&lt;/strong&gt;&lt;/p&gt;&#xA;&lt;p&gt;Number of Camel Quarkus releases in 2022: &lt;strong&gt;15&lt;/strong&gt;&lt;/p&gt;&#xA;&lt;p&gt;Number of Camel K releases in 2022: &lt;strong&gt;11&lt;/strong&gt;&lt;/p&gt;&#xA;&lt;p&gt;Number of Camel Kafka Connector releases in 2022: &lt;strong&gt;4&lt;/strong&gt;&lt;/p&gt;&#xA;&lt;p&gt;Number of commits in 2022: &lt;strong&gt;6162&lt;/strong&gt; [1]&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Camel 2019 in Numbers</title>
+				<link>https://camel.apache.org/blog/2019/12/2019-Numbers/</link>
+				<pubDate>Tue, 31 Dec 2019 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2019/12/2019-Numbers/</guid>
+				<description>&lt;p&gt;It&amp;rsquo;s the time of the year where we take a look back at 2019, and compile a brief summary of the Apache Camel project.&lt;/p&gt;&#xA;&lt;p&gt;The big news of 2019 was the much anticipated release of Apache Camel 3.&lt;/p&gt;&#xA;&lt;h2 id=&#34;family-of-projects&#34;&gt;Family of projects&lt;/h2&gt;&#xA;&lt;p&gt;It was also in 2019 that the Camel project became a family of projects by introducing:&lt;/p&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;Camel K&lt;/li&gt;&#xA;&lt;li&gt;Camel Quarkus&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;p&gt;Making Apache Camel a trilogy. But it does not stop there; in early 2020 three will become five when we release:&lt;/p&gt;</description>
+			</item>
+	</channel>
 </rss>

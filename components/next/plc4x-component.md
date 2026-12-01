@@ -81,17 +81,17 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **driver** (common) | **Required** PLC4X connection string for the connection to the target. |  | String |
+| **driver** (common) | **Required** The PLC4X connection string of the PLC, such as s7://192.168.0.10 or modbus-tcp://192.168.0.10:502. Its scheme is the code of the PLC4X driver that connects to the PLC, whose jar must be on the classpath. The query parameters that are not options of this endpoint are passed to the driver as its configuration parameters. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **autoReconnect** (common) | Whether to reconnect when no connection is present upon doing a request. | false | boolean |
-| **period** (consumer) | Interval on which the Trigger should be checked. |  | int |
-| **tags** (consumer) | Tags as key/values from the Map to use in query. This is a multi-value option with prefix: tag. |  | Map |
-| **trigger** (consumer) | Query to a trigger. On a rising edge of the trigger, the tags will be read once. |  | String |
+| **autoReconnect** (common) | Whether to open a new connection to the PLC before a read or write request, when the connection is lost or could not be opened when starting. When false, a lost connection stops the endpoint and the later requests fail, and a connection that could not be opened when starting is not tried again. | false | boolean |
+| **period** (consumer) | The delay in milliseconds between two reads of the trigger. It is required, and must be positive, when a trigger is set, and it is not used without a trigger. |  | int |
+| **tags** (consumer) | The tags to read, as tag names to PLC4X tag addresses, such as tag.counter=holding-register:2:INT for Modbus. The syntax of a tag address depends on the driver. The tags are read in one read request, and the body is a Map of the tag names to the values read. The producer does not use them: it writes the tags in the message body. This is a multi-value option with prefix: tag. |  | Map |
+| **trigger** (consumer) | The PLC4X tag address of a Boolean tag that triggers the reading of the tags, such as coil:1 for Modbus. The consumer reads the trigger together with the tags every period milliseconds, and sends one message on each rising edge of the trigger: from false, or from no value read yet, to true. Without a trigger, the consumer reads the tags once, shortly after it starts. The polling consumer does not use it. |  | String |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
 | **exchangePattern** (consumer (advanced)) | 

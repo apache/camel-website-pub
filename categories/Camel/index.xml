@@ -1,446 +1,451 @@
 <?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
-  <channel>
-    <title>Camel on Apache Camel</title>
-    <link>https://camel.apache.org/categories/Camel/</link>
-    <description>Recent content in Camel on Apache Camel</description>
-    <generator>Hugo -- gohugo.io</generator>
-    <language>en-us</language>
-    <lastBuildDate>Tue, 03 Nov 2026 00:00:00 +0000</lastBuildDate>
-    <atom:link href="https://camel.apache.org/categories/Camel/index.xml" rel="self" type="application/rss+xml" />
-    <item>
-      <title>Document Ingestion for RAG in Camel 4.23: From Folder to Vector Store</title>
-      <link>https://camel.apache.org/blog/2026/11/camel-document-ingestion-rag/</link>
-      <pubDate>Tue, 03 Nov 2026 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2026/11/camel-document-ingestion-rag/</guid>
-      <description>Camel 4.23 can turn a folder of documents into a knowledge base for retrieval-augmented generation (RAG). The new camel-langchain4j-ingest component splits a message body, embeds the segments and writes them to a LangChain4j EmbeddingStore. Four new Kamelets in camel-kamelets 4.23 add the rest of the pipeline: a directory source, two parsers and a sink.&#xA;All of it runs from the Java DSL, the YAML DSL and Camel Main. Camel JBang runs it too, once you define the store and the model as beans in a small Java file (how to define beans).</description>
-    </item>
-    <item>
-      <title>Apache Camel 4.23 What&#39;s New</title>
-      <link>https://camel.apache.org/blog/2026/10/camel423-whatsnew/</link>
-      <pubDate>Thu, 15 Oct 2026 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2026/10/camel423-whatsnew/</guid>
-      <description>Apache Camel 4.23 has just been released.&#xA;This is the biggest Camel release in a long time. Since 4.22 we have resolved 1030 JIRA tickets (nearly twice as many as in 4.22): 503 bug fixes, 362 improvements and 53 new features, made in over 2000 commits by 63 contributors.&#xA;As in Camel 4.22, AI-assisted development is now the norm rather than the exception: almost 90% of the commits that were not made by bots were made with an AI coding assistant.</description>
-    </item>
-    <item>
-      <title>Authorizing what an AI agent may do in Apache Camel</title>
-      <link>https://camel.apache.org/blog/2026/09/securing-ai-agent-tools/</link>
-      <pubDate>Thu, 17 Sep 2026 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2026/09/securing-ai-agent-tools/</guid>
-      <description>Camel can expose a route as a tool an AI agent can call, and it can run the agent that calls it. Camel 4.22 added camel-ai-tool, a way to register a route as a tool once and use it from LangChain4j, Spring AI or OpenAI, and over MCP (see Camel Routes as AI Tools). The agent reads a request, picks the tools it needs and calls them.&#xA;That last part is the one I want to talk about.</description>
-    </item>
-    <item>
-      <title>Workload identity in Apache Camel with SPIFFE and SPIRE</title>
-      <link>https://camel.apache.org/blog/2026/09/camel-spiffe-workload-identity/</link>
-      <pubDate>Mon, 07 Sep 2026 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2026/09/camel-spiffe-workload-identity/</guid>
-      <description>Camel 4.23 is planned for October and it adds a new component, camel-spiffe. The problem it solves is not obvious if you have never looked at SPIFFE, so I want to explain what it is for, what it does, and point at the example I wrote for it.&#xA;The problem Two services that talk to each other need to know who is on the other side. The usual answer is a credential that one side stores and the other side checks: an API key in a properties file, a password in a Kubernetes secret, a client certificate that somebody generated years ago.</description>
-    </item>
-    <item>
-      <title>Apache Camel 4.22 What&#39;s New</title>
-      <link>https://camel.apache.org/blog/2026/08/camel422-whatsnew/</link>
-      <pubDate>Tue, 11 Aug 2026 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2026/08/camel422-whatsnew/</guid>
-      <description>Apache Camel 4.22 LTS has just been released.&#xA;This is a Long Term Support (LTS) release, which means it will receive patch releases with bug fixes and security updates for approximately one year. The supported LTS lines are now 4.18.x and 4.22.x (4.14.x reaches end of life with this release).&#xA;This release introduces a large set of new features and noticeable improvements that we will cover in this blog post.</description>
-    </item>
-    <item>
-      <title>Camel Routes as AI Tools: Unified Tooling and MCP Server in Camel 4.22</title>
-      <link>https://camel.apache.org/blog/2026/08/camel-ai-tools-mcp-422/</link>
-      <pubDate>Fri, 07 Aug 2026 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2026/08/camel-ai-tools-mcp-422/</guid>
-      <description>Camel 4.22 brings two features that change how Camel integrates with AI: a unified tool abstraction (camel-ai-tool) and a built-in MCP server (camel-mcp-server). Together, they let you turn any Camel route into an AI tool that works across frameworks and protocols.&#xA;This post covers both features.&#xA;The Problem: Fragmented Tool Definitions Before 4.22, defining AI tools in Camel meant picking a framework and committing to it. Want to expose a route as a tool for LangChain4j?</description>
-    </item>
-    <item>
-      <title>Apache Camel 4.21 What&#39;s New</title>
-      <link>https://camel.apache.org/blog/2026/07/camel421-whatsnew/</link>
-      <pubDate>Thu, 02 Jul 2026 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2026/07/camel421-whatsnew/</guid>
-      <description>Apache Camel 4.21 has just been released.&#xA;This release introduces a large set of new features and noticeable improvements that we will cover in this blog post.&#xA;Camel Core Error Registry The Error Registry has been enhanced to capture rich exchange data snapshots at error time, following the same pattern as BacklogTracer. This includes the message body, headers, exchange properties, and variables — giving you a complete picture of what was happening when the error occurred.</description>
-    </item>
-    <item>
-      <title>Apache Camel 4.20 What&#39;s New</title>
-      <link>https://camel.apache.org/blog/2026/04/camel420-whatsnew/</link>
-      <pubDate>Mon, 27 Apr 2026 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2026/04/camel420-whatsnew/</guid>
-      <description>Apache Camel 4.20 has just been released.&#xA;This release is an expedited security fix release on top of the previous 4.19 release.&#xA;JDK25 compatibility This is the first release supporting JDK25.&#xA;However, there are a few 3rd party libraries that does not yet fully support JDK25, see more in CAMEL-22114.&#xA;Camel JBang You can now easier configure HTTPS for development purposes with self-signed certificates, so you can host services via HTTPS locally in Camel.</description>
-    </item>
-    <item>
-      <title>Apache Camel 4.19 What&#39;s New</title>
-      <link>https://camel.apache.org/blog/2026/04/camel419-whatsnew/</link>
-      <pubDate>Fri, 17 Apr 2026 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2026/04/camel419-whatsnew/</guid>
-      <description>Apache Camel 4.19 has just been released.&#xA;This release introduces a set of new features and noticeable improvements that we will cover in this blog post.&#xA;Camel Spring Boot This is our first release that supports Spring Boot v4. Spring Boot v3 is no longer supported.&#xA;Camel Jackson 3 Components Four new components have been added which provide Jackson 3 support - they are named similarly to the previously existing camel-jackson components.</description>
-    </item>
-    <item>
-      <title>Apache Camel 4.18 What&#39;s New</title>
-      <link>https://camel.apache.org/blog/2026/02/camel418-whatsnew/</link>
-      <pubDate>Thu, 19 Feb 2026 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2026/02/camel418-whatsnew/</guid>
-      <description>Apache Camel 4.18 LTS has just been released.&#xA;This release introduces a set of new features and noticeable improvements that we will cover in this blog post.&#xA;Camel Core Added the possibility to add note(s) to EIPs. This is intended for developer notes or other kind of notes, that is convention to have at the source code. The note has no impaction on the running Camel. Another use case is to build tutorials with half complete code, and have note(s) that describe what to do.</description>
-    </item>
-    <item>
-      <title>Apache Camel 4.17 What&#39;s New</title>
-      <link>https://camel.apache.org/blog/2026/01/camel417-whatsnew/</link>
-      <pubDate>Tue, 13 Jan 2026 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2026/01/camel417-whatsnew/</guid>
-      <description>Apache Camel 4.17 has just been released.&#xA;This release introduces a set of new features and noticeable improvements that we will cover in this blog post.&#xA;Camel Core We have marked up important headers in various EIPs and components for tooling and troubleshooting assistance.&#xA;If you have the need to trigger only once and are using a timer such as timer:tick?repeatCount=1, then we have added the once component to trigger only once on startup, and made it much easier to pre configure the message body and headers as needed.</description>
-    </item>
-    <item>
-      <title>Apache Camel 4.16 What&#39;s New</title>
-      <link>https://camel.apache.org/blog/2025/11/camel416-whatsnew/</link>
-      <pubDate>Thu, 06 Nov 2025 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2025/11/camel416-whatsnew/</guid>
-      <description>Apache Camel 4.16 has just been released.&#xA;This release introduces a set of new features and noticeable improvements that we will cover in this blog post.&#xA;Camel Core You can now add note(s) to EIPs in the DSL. The notes have no impact on running Camel, but makes it consistent to include code comments or other notes that are valuable for developers for maintaining. You can of course still use code comments, but note make them available for Camel tooling.</description>
-    </item>
-    <item>
-      <title>Apache Camel 4.15 What&#39;s New</title>
-      <link>https://camel.apache.org/blog/2025/10/camel415-whatsnew/</link>
-      <pubDate>Thu, 09 Oct 2025 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2025/10/camel415-whatsnew/</guid>
-      <description>Apache Camel 4.15 has just been released.&#xA;This release introduces a set of new features and noticeable improvements that we will cover in this blog post.&#xA;Camel Core You can now easier extend Camel via 3d-party dependencies via Java ServiceLoader using the ContextServicePlugin SPI.&#xA;You can add custom sensitive keys to camel.main.additionalSensitiveKeywords which Camel will mask in logging.&#xA;Camel JBang camel debug now also supports debugging Camel Quarkus applications, by executing camel debug pom.</description>
-    </item>
-    <item>
-      <title>Apache Camel 4.14 What&#39;s New</title>
-      <link>https://camel.apache.org/blog/2025/08/camel414-whatsnew/</link>
-      <pubDate>Wed, 20 Aug 2025 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2025/08/camel414-whatsnew/</guid>
-      <description>Apache Camel 4.14 LTS has just been released.&#xA;This release introduces a set of new features and noticeable improvements that we will cover in this blog post.&#xA;Camel Core Camel consumers will now eagerly setup MDC logging which makes it possible to include details such as routeId in logs while the consumer is being created and started up.&#xA;The Intercept EIP now includes more details where the message was intercepted (node id and other information).</description>
-    </item>
-    <item>
-      <title>Apache Camel 4.13 What&#39;s New</title>
-      <link>https://camel.apache.org/blog/2025/07/camel413-whatsnew/</link>
-      <pubDate>Tue, 08 Jul 2025 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2025/07/camel413-whatsnew/</guid>
-      <description>Apache Camel 4.13 has just been released.&#xA;This release introduces a set of new features and noticeable improvements that we will cover in this blog post.&#xA;Camel Core We have made management possible for BackOff, ForegroundTask, and BackgroundTask which are used as internal tasks to perform repetitive tasks, usually related to re-connection or recovery. Some of the Came components uses these features, and other components has native recovery built-in from the underlying library.</description>
-    </item>
-    <item>
-      <title>Apache Camel 4.12 What&#39;s New</title>
-      <link>https://camel.apache.org/blog/2025/05/camel412-whatsnew/</link>
-      <pubDate>Fri, 30 May 2025 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2025/05/camel412-whatsnew/</guid>
-      <description>Apache Camel 4.12 has just been released.&#xA;This release introduces a set of new features and noticeable improvements that we will cover in this blog post.&#xA;Camel Core The camel-xml-io XML DSL now has a generated XSD Schema that is independent of the classic Camel Spring XSD. This allows tooling and end users to use this schema instead and ensure the schema matches exactly the capabilities of the camel-ml-io XML DSL.</description>
-    </item>
-    <item>
-      <title>Apache Camel 4.11 What&#39;s New</title>
-      <link>https://camel.apache.org/blog/2025/04/camel411-whatsnew/</link>
-      <pubDate>Sat, 05 Apr 2025 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2025/04/camel411-whatsnew/</guid>
-      <description>Apache Camel 4.11 has just been released.&#xA;This release introduces a set of new features and noticeable improvements that we will cover in this blog post.&#xA;Camel Core The component verifier extension has been deprecated. This functionality has not been in use for many years, and we will start to deprecate more of these unused features in camel-core going forward.&#xA;Recipient List, Split and Multicast EIP In parallel processing mode, you can also enable synchronous=true to force these EIPs to process the sub-tasks using the upper bounds of the thread-pool.</description>
-    </item>
-    <item>
-      <title>Apache Camel 4.10 What&#39;s New</title>
-      <link>https://camel.apache.org/blog/2025/02/camel410-whatsnew/</link>
-      <pubDate>Wed, 12 Feb 2025 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2025/02/camel410-whatsnew/</guid>
-      <description>Apache Camel 4.10 LTS has just been released.&#xA;This release introduces a set of new features and noticeable improvements that we will cover in this blog post.&#xA;Camel Core Added customize to RouteBuilder to make it easier to configure a specific Camel component / dataformat, service in a Java lambda style, such as follows:&#xA;@Override public void configure() throws Exception { customize(KServeComponent.class, k -&amp;gt; { k.getConfiguration().setTarget(&amp;#34;localhost:8888&amp;#34;); }); from(&amp;#34;timer:kserve?repeatCount=1&amp;#34;) .to(&amp;#34;kserve:model/metadata?modelName=myModel&amp;#34;) .log(&amp;#34;${body}&amp;#34;); }This makes it possible for low-code users that want to have a single Java file with the Camel route and all the Java based configuration done entirely from the same configure method.</description>
-    </item>
-    <item>
-      <title>Apache Camel 4.9 What&#39;s New</title>
-      <link>https://camel.apache.org/blog/2024/12/camel49-whatsnew/</link>
-      <pubDate>Thu, 05 Dec 2024 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2024/12/camel49-whatsnew/</guid>
-      <description>Apache Camel 4.9 has just been released.&#xA;This release introduces a set of new features and noticeable improvements that we will cover in this blog post.&#xA;Camel Core Added startup condition feature to let Camel perform some checks on startup, before continuing. For example to check if a specific ENV exists, or wait for a specific file to be created etc.&#xA;The supervised route controller now emits RouteRestartingEvent when routes are attempted to be started again after a previous failure.</description>
-    </item>
-    <item>
-      <title>Apache Camel 4.8 What&#39;s New</title>
-      <link>https://camel.apache.org/blog/2024/09/camel48-whatsnew/</link>
-      <pubDate>Mon, 16 Sep 2024 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2024/09/camel48-whatsnew/</guid>
-      <description>Apache Camel 4.8 LTS has just been released.&#xA;This release introduces a set of new features and noticeable improvements that we will cover in this blog post.&#xA;Camel Core The simple language has new functions such as a iif (ternary if). The @BindToRegistry now supports init/destroy methods, and can be declared as lazy as well.&#xA;The log EIP can more easily configure its logger name using dynamic patterns.&#xA;Add poll EIP as an easier and simpler version of pollEnrich EIP which is also more tooling friendly.</description>
-    </item>
-    <item>
-      <title>Apache Camel 4.7 What&#39;s New</title>
-      <link>https://camel.apache.org/blog/2024/07/camel47-whatsnew/</link>
-      <pubDate>Mon, 15 Jul 2024 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2024/07/camel47-whatsnew/</guid>
-      <description>Apache Camel 4.7 has just been released.&#xA;This release introduces a set of new features and noticeable improvements that we will cover in this blog post.&#xA;Camel Core The route template has some fixes and improvements, such as that a full local copy of the template is created when creating routes from the template; this prevents unforeseen side effects when the same template is used later to create new routes.</description>
-    </item>
-    <item>
-      <title>Apache Camel 4.6 What&#39;s New</title>
-      <link>https://camel.apache.org/blog/2024/05/camel46-whatsnew/</link>
-      <pubDate>Fri, 10 May 2024 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2024/05/camel46-whatsnew/</guid>
-      <description>Apache Camel 4.6 has just been released.&#xA;This release introduces a set of new features and noticeable improvements that we will cover in this blog post.&#xA;Camel JBang We fixed some issues using Camel JBang with Windows, but we would still like more feedback from Windows users.&#xA;Camel JBang is primary intended to be Camel standalone only. However, we added support for running with Spring Boot or Quarkus directly.&#xA;You use the --runtime option to specify which platform to use, as shown below:</description>
-    </item>
-    <item>
-      <title>Apache Camel 4.5 What&#39;s New</title>
-      <link>https://camel.apache.org/blog/2024/03/camel45-whatsnew/</link>
-      <pubDate>Thu, 28 Mar 2024 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2024/03/camel45-whatsnew/</guid>
-      <description>Apache Camel 4.5 has just been released.&#xA;This release introduces a set of new features and noticeable improvements that we will cover in this blog post.&#xA;Camel Core When using Kamelets and/or Rest DSL then Camel will now hide their intermediate routes and only show user routes. The number of routes that Camel logs on startup is thus only the number of user routes. This also avoids cluttering up the list of routes in monitoring and management tools.</description>
-    </item>
-    <item>
-      <title>Apache Camel 4.4 What&#39;s New</title>
-      <link>https://camel.apache.org/blog/2024/02/camel44-whatsnew/</link>
-      <pubDate>Mon, 19 Feb 2024 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2024/02/camel44-whatsnew/</guid>
-      <description>Apache Camel 4.4 (LTS) has just been released.&#xA;This release introduces a set of new features and noticeable improvements that we will cover in this blog post.&#xA;Camel Core The simple language has been improved with hash function, and further improved the embedded functions for jsonpath, jq and xpath making it easier to grab data from JSon or XML within your simple expression or predicates.&#xA;We have optimized data formats to avoid converting payload to byte[] when unmarshalling, but allowing each data format to unmarshal the payload as-is.</description>
-    </item>
-    <item>
-      <title>Apache Camel 4.3 What&#39;s New</title>
-      <link>https://camel.apache.org/blog/2023/12/camel43-whatsnew/</link>
-      <pubDate>Mon, 18 Dec 2023 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2023/12/camel43-whatsnew/</guid>
-      <description>Apache Camel 4.3 (non LTS) has just been released.&#xA;This release introduces a set of new features and noticeable improvements that we will cover in this blog post.&#xA;Camel Core Added basic support for Java 21 virtual threads. Note this is experimental and there is more work to complete to have full support for virtual threads. More details at threading model.&#xA;The simple language can now work better with JSon and XML with inlined jq/jsonpath/xpath functions.</description>
-    </item>
-    <item>
-      <title>The Rise and Fall of the Performance Monsters</title>
-      <link>https://camel.apache.org/blog/2023/11/camel-4-performance-improvements-2/</link>
-      <pubDate>Sun, 26 Nov 2023 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2023/11/camel-4-performance-improvements-2/</guid>
-      <description>Introduction Apache Camel has always been committed to delivering top-notch performance. As the development of Camel 4 progressed, so did the dedication to enhancing its performance. In this blog post, we&amp;rsquo;ll explore the advances made in the pursuit of efficiency, focusing on key improvements introduced between Camel 4.1 and 4.2, with a few important improvements for the upcoming 4.3.&#xA;Camel 4.1: A Leap Forward in Type Conversion One of the notable enhancements in Camel 4.</description>
-    </item>
-    <item>
-      <title>Apache Camel 4.2 What&#39;s New</title>
-      <link>https://camel.apache.org/blog/2023/11/camel42-whatsnew/</link>
-      <pubDate>Wed, 15 Nov 2023 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2023/11/camel42-whatsnew/</guid>
-      <description>Apache Camel 4.2 (non LTS) has just been released.&#xA;This release introduces a set of new features and noticeable improvements that we will cover in this blog post.&#xA;Java 21 This is the first release that officially supports running on Java 21.&#xA;Camel Core We continue to fine-tune the new type converter that was introduced on Camel 4.1.0. This version brings a few cleanups to the code, some fixes to the type converter resolution logic, caching improvements and micro optimizations to the type matching algorithm.</description>
-    </item>
-    <item>
-      <title>Apache Camel 4.1 What&#39;s New</title>
-      <link>https://camel.apache.org/blog/2023/10/camel41-whatsnew/</link>
-      <pubDate>Thu, 12 Oct 2023 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2023/10/camel41-whatsnew/</guid>
-      <description>Apache Camel 4.1 (non LTS) has just been released.&#xA;This release introduces a set of new features and noticeable improvements that we will cover in this blog post.&#xA;Camel Core We continue with our performance optimizations in the core.&#xA;This release brings an optimized type converter, that works around JDK issue 8180450, and can bring improved performance for many scenarios, such as the content-based router and filter.&#xA;DSL The XML and YAML DSL now have better support for defining bean which can be configured with properties, and references to other beans.</description>
-    </item>
-    <item>
-      <title>Apache Camel 4 What&#39;s New (top 10)</title>
-      <link>https://camel.apache.org/blog/2023/08/camel4-whatsnew/</link>
-      <pubDate>Tue, 15 Aug 2023 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2023/08/camel4-whatsnew/</guid>
-      <description>After 10 months of development, with 3 milestones, and 2 RC releases, we are releasing Apache Camel v4 today as LTS release. The Camel 4.0.x is a LTS release, and we will support it for 1 year.&#xA;This blog post highlights some noteworthy new features and improvements in Camel v4.&#xA;The features are based on work since January 2023, which was the time when we switched main branch to be Camel v4 based.</description>
-    </item>
-    <item>
-      <title>Change Data Capture with Apache Camel and Debezium</title>
-      <link>https://camel.apache.org/blog/2023/05/camel-debezium-quarkus/</link>
-      <pubDate>Wed, 31 May 2023 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2023/05/camel-debezium-quarkus/</guid>
-      <description>In this article, we will explore how to use Debezium and Apache Camel in conjunction with Quarkus to build a reactive application efficiently and send real-time changes from a database to a destination, such as webservice or message queue or another database.&#xA;What is Debezium? Debezium is a distributed, event-driven data change platform used to capture data changes in database systems and send them to other systems in real time so that applications can respond to all database insertions, updates and deletions made by other applications.</description>
-    </item>
-    <item>
-      <title>Hunting performance monsters on the back of a Camel</title>
-      <link>https://camel.apache.org/blog/2023/05/camel-4-performance-improvements/</link>
-      <pubDate>Thu, 25 May 2023 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2023/05/camel-4-performance-improvements/</guid>
-      <description>Introduction We are thrilled to share the remarkable advancements in the performance of Apache Camel 4, achieved through our diligent efforts in addressing a critical JVM issue (JDK-8180450). In this article, we will delve into the details of our investigation, the tools employed, and the subsequent optimizations that have propelled Apache Camel 4 to new heights of speed and efficiency.&#xA;Identifying the Performance Challenge The JVM issue JDK-8180450, known for its potential performance penalties during type checking, became our focal point.</description>
-    </item>
-    <item>
-      <title>Apache Camel 3.20 What&#39;s New</title>
-      <link>https://camel.apache.org/blog/2022/12/camel320-whatsnew/</link>
-      <pubDate>Wed, 21 Dec 2022 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2022/12/camel320-whatsnew/</guid>
-      <description>Apache Camel 3.20 has just been released.&#xA;This release introduces a set of new features and noticeable improvements that we will cover in this blog post.&#xA;Camel Core The Split EIP has been optimized to perform faster and reduced overhead when splitting by a String literal or a regular expression.&#xA;When working with EIPs you may want to temporarily disable one or more EIPs. Today you have to comment out code, or remove the EIPs.</description>
-    </item>
-    <item>
-      <title>Load properties from Vault/Secrets cloud services: introducing Camel Context automatic refresh on secrets updates</title>
-      <link>https://camel.apache.org/blog/2022/12/camel-context-reloading-secret-refresh/</link>
-      <pubDate>Tue, 20 Dec 2022 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2022/12/camel-context-reloading-secret-refresh/</guid>
-      <description>Starting from Camel 3.19.0 we have four cloud services supported for loading properties as secrets:&#xA;AWS Secret Manager Google Cloud Secret Manager Azure Key Vault Hashicorp Vault One of the problems we faced in the development was related to finding a way to automatically refresh the secret value on the secrets update.&#xA;The main players in the cloud game are providing solutions based on their services: AWS provides multiple ways to be notified about secret updates and secret rotations through AWS Cloudtrail or AWS Cloud events, GCP leverages Google Pubsub to deliver messages with events related to secret, while Azure provides multiple ways of getting notified about events related to a vault in the Azure Key Vault service, mostly by using Azure Eventgrid as an intermediate service.</description>
-    </item>
-    <item>
-      <title>Apache Camel 3.19 What&#39;s New</title>
-      <link>https://camel.apache.org/blog/2022/10/camel319-whatsnew/</link>
-      <pubDate>Mon, 10 Oct 2022 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2022/10/camel319-whatsnew/</guid>
-      <description>Apache Camel 3.19 has just been released.&#xA;This release introduces a set of new features and noticeable improvements that we will cover in this blog post.&#xA;Camel JBang (Camel CLI) In this release we continue the expansion of Camel CLI.&#xA;You can now easily manage local running Camel integrations.&#xA;For example to list all running Camel processes:&#xA;camel ps PID NAME READY STATUS AGE 61818 sample.camel.MyCamelApplica… 1/1 Running 26m38s 62506 dude 1/1 Running 4m34s To see a bit more information, you can use camel get.</description>
-    </item>
-    <item>
-      <title>Load properties from Vault/Secrets cloud services: an update</title>
-      <link>https://camel.apache.org/blog/2022/07/secrets-properties-functions-part-2/</link>
-      <pubDate>Tue, 26 Jul 2022 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2022/07/secrets-properties-functions-part-2/</guid>
-      <description>In Camel 3.16.0 we introduced the ability to load properties from vault and use them in the Camel context.&#xA;This post aims to show the updates and improvements we&amp;rsquo;ve done in the last two releases.&#xA;Supported Services In 3.16.0 we&amp;rsquo;re supporting two of the main services available in the cloud space:&#xA;AWS Secret Manager Google Cloud Secret Manager In 3.19.0, to be released, we&amp;rsquo;re going to have four services available:</description>
-    </item>
-    <item>
-      <title>Top 10 features of Camel 3.x</title>
-      <link>https://camel.apache.org/blog/2022/06/camel3x-top10-features/</link>
-      <pubDate>Thu, 16 Jun 2022 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2022/06/camel3x-top10-features/</guid>
-      <description>At the end of 2019 Camel 3 arrived. Some main features were modularization of the core and support for Java 11. A bunch of other changes were mentioned in Claus Ibsen&amp;rsquo;s blog:&#xA;Apache Camel 3 What&amp;rsquo;s New (top 10)&#xA;In this blog, we focus on the top 10 of features that arrived since the 3.0 release. As an overview, but also to give some attention to features not everyone is aware of.</description>
-    </item>
-    <item>
-      <title>Apache Camel 3.17 What&#39;s New</title>
-      <link>https://camel.apache.org/blog/2022/05/camel317-whatsnew/</link>
-      <pubDate>Thu, 19 May 2022 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2022/05/camel317-whatsnew/</guid>
-      <description>Apache Camel 3.17 has just been released.&#xA;This release introduces a set of new features and noticeable improvements that we will cover in this blog post.&#xA;Java 17 (runtime) support Camel 3.17 is the first release where we have official support for Java 17, really easy to remember :) That said, the Java 17 support is runtime only, meaning that we do not add special support for new Java 17 language features such as Java records.</description>
-    </item>
-    <item>
-      <title>Apache Camel 3.16 What&#39;s New</title>
-      <link>https://camel.apache.org/blog/2022/03/camel316-whatsnew/</link>
-      <pubDate>Mon, 28 Mar 2022 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2022/03/camel316-whatsnew/</guid>
-      <description>Apache Camel 3.16 has just been released.&#xA;This release introduces a set of new features and noticeable improvements that we will cover in this blog post.&#xA;Resume from Offset This release brings a new API to simplify consuming data at scale: the resume API V2. Please check the blog post we wrote to introduce it to our community.&#xA;Load properties from valut/secrets cloud services This release brings a new feature: the ability to retrieve properties values from a Vault/Secrets cloud services.</description>
-    </item>
-    <item>
-      <title>Camel 3.16.0 new feature: Load properties from Vault/Secrets cloud services</title>
-      <link>https://camel.apache.org/blog/2022/03/secrets-properties-functions/</link>
-      <pubDate>Thu, 24 Mar 2022 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2022/03/secrets-properties-functions/</guid>
-      <description>In the last weeks, together with Claus, we&amp;rsquo;ve been working on a new feature: loading properties from Vault/Secrets cloud services.&#xA;It will arrive with Camel 3.16.0, currently on vote and to be released by the end of this week (24/3).&#xA;This post introduces the new features and provide some examples.&#xA;Secrets Management in Camel In the past there were many discussions around the possibility of managing secrets in Camel through Vault Services.</description>
-    </item>
-    <item>
-      <title>Camel 3 Release Stats</title>
-      <link>https://camel.apache.org/blog/2022/03/camel-release-stats/</link>
-      <pubDate>Wed, 23 Mar 2022 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2022/03/camel-release-stats/</guid>
-      <description>Many developers know that Apache Camel is one of the most active Apache projects. Consider the top 3 Apache Code Authors in 2021:&#xA;Andrea Cosentino: 4,447 commits (352,346 insertions, 399,815 deletions) Claus Ibsen: 2,974 commits (555,245 insertions, 567,896 deletions) Mark Thomas: 2,509 commits (186,889 insertions, 117,182 deletions) The first two places are occupied by Camel committers. In 2021 the Camel project also reached the second place when it&amp;rsquo;s about the number of commits (9541), just behind Superset.</description>
-    </item>
-    <item>
-      <title>Introducing the Resume API v2</title>
-      <link>https://camel.apache.org/blog/2022/03/resume-api-v2/</link>
-      <pubDate>Tue, 22 Mar 2022 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2022/03/resume-api-v2/</guid>
-      <description>The need to process larger quantities of data has been a growing concern and necessity within our community. For the last few releases we have been working to create mechanisms to simplify how our users can consume data at scale.&#xA;Although Camel is no stranger to consuming data at scale, recent trends in computing and systems architecture introduce the need for behaviors that improve agility, speed and scalability when doing so.</description>
-    </item>
-    <item>
-      <title>Good bye camel-testcontainers! Hello Camel&#39;s test-infra</title>
-      <link>https://camel.apache.org/blog/2022/02/camel-test-infra/</link>
-      <pubDate>Wed, 16 Feb 2022 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2022/02/camel-test-infra/</guid>
-      <description>For Camel 3.16.0 we are removing the deprecated container-based test modules and replacing them with a new set of modules called Camel test-infra.&#xA;They continue to support container-based tests via TestContainers, however they abstract the underlying test infrastructure.&#xA;One of the great benefits for our project is that they allow us to more easily switch from container-based tests, to external instances. Previously, we would need to create a new test or implement a more complex design if we wanted to test both a container instance and an external service instance (i.</description>
-    </item>
-    <item>
-      <title>Apache Camel 3.15 What&#39;s New</title>
-      <link>https://camel.apache.org/blog/2022/02/camel315-whatsnew/</link>
-      <pubDate>Fri, 04 Feb 2022 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2022/02/camel315-whatsnew/</guid>
-      <description>Apache Camel 3.15 has just been released.&#xA;This release has dropped support for Java 8, and therefore Java 11 is required.&#xA;Because this is first release where we upgrade from Java 8 to 11, then some effort has been made to migrate various Maven plugins and settings to make this upgrade possible.&#xA;This release introduces a set of new features and noticeable improvements that we will cover in this blog post.</description>
-    </item>
-    <item>
-      <title>Camel Dynamic Router EIP Component</title>
-      <link>https://camel.apache.org/blog/2022/01/dynamic-router-eip-component/</link>
-      <pubDate>Fri, 14 Jan 2022 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2022/01/dynamic-router-eip-component/</guid>
-      <description>Apache Camel 3.15.0 introduces a new Dynamic Router EIP component. Although Camel core includes a Dynamic Router processor, I wanted a Dynamic Router implementation that was much closer, and more adherent, to the EIP specification.&#xA;The Dynamic Router as a &amp;ldquo;glue&amp;rdquo; component, not a messaging server It is important to note that, while this implementation of the Dynamic Router is a component, it is not meant to be a component for some type of messaging system (like JMS, etc.</description>
-    </item>
-    <item>
-      <title>Apache Camel 3.14 What&#39;s New</title>
-      <link>https://camel.apache.org/blog/2021/12/camel314-whatsnew/</link>
-      <pubDate>Fri, 17 Dec 2021 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2021/12/camel314-whatsnew/</guid>
-      <description>Apache Camel 3.14 has just been released.&#xA;This is the last LTS release supporting Java 8, and therefore we have extended the support period from 1 to 2 years.&#xA;This blog post first details the noteworthy changes since the last 3.11 LTS release from 6 months ago.&#xA;So what&amp;rsquo;s in this release (6 months of work) This release introduces a set of new features and noticeable improvements that we will cover in this blog post.</description>
-    </item>
-    <item>
-      <title>Upcoming changes to the consumer on Kafka component</title>
-      <link>https://camel.apache.org/blog/2021/09/camel-kafka-consumer-changes/</link>
-      <pubDate>Fri, 24 Sep 2021 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2021/09/camel-kafka-consumer-changes/</guid>
-      <description>We recently started to review, investigate and fix reliability issues with the Kafka component. As part of that, we refactored the code to avoid problematic concurrency patterns, remove calls to deprecated Kafka client code and simplify the overall maintainability of the code. This led to many changes in the internal implementation of the component, which we will talk about in this blog post.&#xA;Motivation The ground work related to these changes can be traced back to the following set of issues reported on our Jira.</description>
-    </item>
-    <item>
-      <title>Camel &#43; JBang: bringing the world of Java scripting to Camel</title>
-      <link>https://camel.apache.org/blog/2021/07/camel-jbang/</link>
-      <pubDate>Mon, 26 Jul 2021 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2021/07/camel-jbang/</guid>
-      <description>Bringing the world of Java scripting to Camel</description>
-    </item>
-    <item>
-      <title>Apache Camel 3.11 What&#39;s New</title>
-      <link>https://camel.apache.org/blog/2021/06/Camel311-Whatsnew/</link>
-      <pubDate>Tue, 29 Jun 2021 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2021/06/Camel311-Whatsnew/</guid>
-      <description>Apache Camel 3.11 has just been released.&#xA;This is a LTS release which will be supported for 1 year with regular patch and security releases.&#xA;This blog post first details the noteworthy changes since the last 3.10 release from last month. For readers that are upgrading from the last 3.7 LTS release then we have added a summary section that highlights all the important new features and changes (3.7 to 3.</description>
-    </item>
-    <item>
-      <title>Apache Camel 3.10 What&#39;s New</title>
-      <link>https://camel.apache.org/blog/2021/05/Camel310-Whatsnew/</link>
-      <pubDate>Fri, 21 May 2021 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2021/05/Camel310-Whatsnew/</guid>
-      <description>Apache Camel 3.10 has just been released.&#xA;This is a non-LTS release which means we will not provide patch releases. The next planned LTS release is 3.11 scheduled for June/July 2021.&#xA;So what&amp;rsquo;s in this release This release introduces a set of new features and noticeable improvements that we will cover in this blog post.&#xA;Reduced object allocations We have optimized the remainder of the most complex EIPs to avoid excessive object allocations, and also to support exchange pooling.</description>
-    </item>
-    <item>
-      <title>Camel-AWS-S3 - New Streaming upload feature</title>
-      <link>https://camel.apache.org/blog/2021/04/s3-streaming-upload-3.10.0/</link>
-      <pubDate>Tue, 20 Apr 2021 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2021/04/s3-streaming-upload-3.10.0/</guid>
-      <description>The S3 Streaming upload feature will arrive on Camel 3.10.0</description>
-    </item>
-    <item>
-      <title>Apache Camel 3.9 What&#39;s New</title>
-      <link>https://camel.apache.org/blog/2021/03/Camel39-Whatsnew/</link>
-      <pubDate>Mon, 29 Mar 2021 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2021/03/Camel39-Whatsnew/</guid>
-      <description>Apache Camel 3.9 has just been released.&#xA;This is a non-LTS release which means we will not provide patch releases. The next planned LTS release is 3.11 scheduled for June 2021.&#xA;So what&amp;rsquo;s in this release This release introduces a set of new features and noticeable improvements that we will cover in this blog post.&#xA;Reduced object allocations We have optimized the core by dramatically reducing object allocations - in fact the routing engine will produce ZERO or little objects during routing.</description>
-    </item>
-    <item>
-      <title>Apache Camel 3.8 What&#39;s New</title>
-      <link>https://camel.apache.org/blog/2021/02/Camel38-Whatsnew/</link>
-      <pubDate>Mon, 15 Feb 2021 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2021/02/Camel38-Whatsnew/</guid>
-      <description>Apache Camel 3.8 has just been released.&#xA;This is a non-LTS release which means we will not provide patch releases. The next planned LTS release is 3.10 scheduled for June 2021.&#xA;So what&amp;rsquo;s in this release This release introduces a set of new features and noticeable improvements that we will cover in this blog post.&#xA;Startup and Shutdown Logging A noticeable difference is we changed the logging noise during startup and shutdown of Camel.</description>
-    </item>
-    <item>
-      <title>Apache Camel 3.7 What&#39;s New</title>
-      <link>https://camel.apache.org/blog/2020/12/Camel37-Whatsnew/</link>
-      <pubDate>Wed, 16 Dec 2020 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2020/12/Camel37-Whatsnew/</guid>
-      <description>Apache Camel 3.7 LTS has just been released.&#xA;This is a LTS release which means we will provide patch releases for one year. The next planned LTS release is 3.10 scheduled towards summer 2021.&#xA;So what&amp;rsquo;s in this release This release introduces a set of new features and noticeable improvements that we will cover in this blog post.&#xA;Pre compiled languages We continued our avenue of making Camel faster and smaller.</description>
-    </item>
-    <item>
-      <title>Apache Camel 3.6 What&#39;s New</title>
-      <link>https://camel.apache.org/blog/2020/10/Camel36-Whatsnew/</link>
-      <pubDate>Wed, 21 Oct 2020 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2020/10/Camel36-Whatsnew/</guid>
-      <description>Apache Camel 3.6 has just been released.&#xA;This is a non-LTS release which means we will not provide patch releases but use the release as-is. The next planned LTS release is 3.7 scheduled towards the end of the year.&#xA;So what&amp;rsquo;s in this release? This release introduces a set of new features and noticeable improvements that we will cover in this blog post.&#xA;Spring Boot We have upgraded to the latest release at this time which is Spring Boot 2.</description>
-    </item>
-    <item>
-      <title>Introducing Camel-AWS2-Eventbridge component</title>
-      <link>https://camel.apache.org/blog/2020/10/camel-aws2-eventbridge-intro/</link>
-      <pubDate>Sat, 17 Oct 2020 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2020/10/camel-aws2-eventbridge-intro/</guid>
-      <description>In Camel 3.6.0 we will introduce the camel-aws2-eventbridge among others new cool components. The aim of this blog post is showing what you can do with the Eventbridge AWS Service and the related camel component.&#xA;What is AWS Eventbridge? The definition from the AWS official website is the following:&#xA;Amazon EventBridge is a serverless event bus that makes it easy to connect applications together using data from your own applications, integrated Software-as-a-Service (SaaS) applications, and AWS services.</description>
-    </item>
-    <item>
-      <title>Apache Camel 3.5 What&#39;s New</title>
-      <link>https://camel.apache.org/blog/2020/09/Camel35-Whatsnew/</link>
-      <pubDate>Mon, 07 Sep 2020 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2020/09/Camel35-Whatsnew/</guid>
-      <description>Apache Camel 3.5 has just been released.&#xA;This is a non-LTS release which means we will not provide patch releases, but use the release as-is. The next planned LTS release is 3.7 scheduled towards end of the year.&#xA;So what&amp;rsquo;s in this release? This release introduces new set of features and noticeable improvements that will we cover in this blog post.&#xA;Java 14 This is the first release that supports Java 14.</description>
-    </item>
-    <item>
-      <title>Apache Camel 3.4 What&#39;s New</title>
-      <link>https://camel.apache.org/blog/2020/06/camel34-whatsnew/</link>
-      <pubDate>Thu, 18 Jun 2020 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2020/06/camel34-whatsnew/</guid>
-      <description>Apache Camel 3.4 is the first LTS (Long Term Support) release of Camel 3.&#xA;This release will be actively supported with regular patch releases containing important bug and security fixes for 1-year.&#xA;For more details about LTS vs non-LTS releases see this blog post.&#xA;So what&amp;rsquo;s in this release? This release is mostly about robustness and bug fixes.&#xA;We have also continued the work to make Camel more modular and lighter.</description>
-    </item>
-    <item>
-      <title>Apache Camel 3.3 What&#39;s New</title>
-      <link>https://camel.apache.org/blog/2020/05/Camel33-Whatsnew/</link>
-      <pubDate>Sat, 16 May 2020 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2020/05/Camel33-Whatsnew/</guid>
-      <description>A few days ago Apache Camel 3.3 was released. This is a continuation of the work we are doing on Camel leading up to the first long term support release (LTS) that will be the next release v3.4.&#xA;In case you have missed this, the release model in Camel 3.x is following the principe of LTS and non-LTS releases (like Java JDKs). For more details see this blog post.&#xA;What this means is that we will not do patch releases for Camel 3.</description>
-    </item>
-    <item>
-      <title>Apache Camel 3.2 What&#39;s New</title>
-      <link>https://camel.apache.org/blog/2020/04/Camel32-Whatsnew/</link>
-      <pubDate>Thu, 09 Apr 2020 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2020/04/Camel32-Whatsnew/</guid>
-      <description>A few days ago Apache Camel 3.2 was released. This is a continuation of the work we are doing on Camel leading up to the first long term support release (LTS) that would be either Camel 3.3 or 3.4.&#xA;In case you have missed this, the release model in Camel 3.x is following the principe of LTS and non-LTS releases (like Java JDKs). For more details see this blog post.</description>
-    </item>
-    <item>
-      <title>Camel AWS2 Components are here: what are the changes for end users?</title>
-      <link>https://camel.apache.org/blog/2020/03/Camel3-AWS2-Whatsnew/</link>
-      <pubDate>Fri, 06 Mar 2020 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2020/03/Camel3-AWS2-Whatsnew/</guid>
-      <description>In Camel 3.2.0 we&amp;rsquo;ll release the complete set of Camel AWS2 components. In Camel 3.1.0 we already have a bunch of AWS2 components living together with the original AWS components. The aim of this post is giving a full perspective of what will change for the end users and the roadmap for new features.&#xA;New components Except camel-aws-xray, which is a particular component needing much more work to be migrated, all the original AWS components have been migrated to AWS SDK v2.</description>
-    </item>
-    <item>
-      <title>Apache Camel 3 What&#39;s New (top 10)</title>
-      <link>https://camel.apache.org/blog/2019/12/Camel3-Whatsnew/</link>
-      <pubDate>Mon, 02 Dec 2019 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2019/12/Camel3-Whatsnew/</guid>
-      <description>Apache Camel 3 was released last thursday November 28th 2019, which also happens to be the day of the US Thanksgiving. This was not intentionally but we can say its a big thanks from us to the community with a brand new major version of Camel - this does not come often by. In fact, its 10 years since Camel 2 hit the streets. So this 3rd generation is long overdue.</description>
-    </item>
-    <item>
-      <title>Apache Camel on top-5 in the ASF annual 2019 report</title>
-      <link>https://camel.apache.org/blog/2019/11/ASF-Report-2019/</link>
-      <pubDate>Fri, 01 Nov 2019 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2019/11/ASF-Report-2019/</guid>
-      <description>The ASF Annual 2019 Report includes 25 highlights where Apache Camel is referred twice as a top-5 project:&#xA;Top 5 Apache repositories by number of commits: Camel, Hadoop, HBase, Beam, and Flink; GitHub traffic: Top 5 most active Apache sources &amp;ndash;visits: Spark, Camel, Flink, Kafka, and Airflow; </description>
-    </item>
-  </channel>
+	<channel>
+		<title>Camel on Apache Camel</title>
+		<link>https://camel.apache.org/categories/Camel/</link>
+		<description>Recent content in Camel on Apache Camel</description>
+		<generator>Hugo</generator>
+		<language>en-us</language>
+		
+		
+		
+		
+			<lastBuildDate>Tue, 03 Nov 2026 00:00:00 +0000</lastBuildDate>
+		
+			<atom:link href="https://camel.apache.org/categories/Camel/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>Document Ingestion for RAG in Camel 4.23: From Folder to Vector Store</title>
+				<link>https://camel.apache.org/blog/2026/11/camel-document-ingestion-rag/</link>
+				<pubDate>Tue, 03 Nov 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/11/camel-document-ingestion-rag/</guid>
+				<description>&lt;p&gt;Camel 4.23 can turn a folder of documents into a knowledge base for retrieval-augmented generation (RAG). The new &lt;code&gt;camel-langchain4j-ingest&lt;/code&gt; component splits a message body, embeds the segments and writes them to a LangChain4j &lt;code&gt;EmbeddingStore&lt;/code&gt;. Four new Kamelets in &lt;code&gt;camel-kamelets&lt;/code&gt; 4.23 add the rest of the pipeline: a directory source, two parsers and a sink.&lt;/p&gt;&#xA;&lt;p&gt;All of it runs from the Java DSL, the YAML DSL and Camel Main. Camel JBang runs it too, once you define the store and the model as beans in a small Java file (&lt;a href=&#34;../../manual/camel-jbang-beans.html#_using_camel_dependency_injection&#34;&gt;how to define beans&lt;/a&gt;). Camel Quarkus declares a pipeline in a few properties: text only in 3.x, all of it in 4.0.0 (not released yet).&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Apache Camel 4.23 What&#39;s New</title>
+				<link>https://camel.apache.org/blog/2026/10/camel423-whatsnew/</link>
+				<pubDate>Thu, 15 Oct 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/10/camel423-whatsnew/</guid>
+				<description>&lt;p&gt;Apache Camel 4.23 has just been &lt;a href=&#34;../../blog/2026/10/RELEASE-4.23.0/&#34;&gt;released&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;p&gt;This is the biggest Camel release in a long time. Since 4.22 we have resolved &lt;strong&gt;1030 JIRA tickets&lt;/strong&gt;&#xA;(nearly twice as many as in 4.22): 503 bug fixes, 362 improvements and 53 new features,&#xA;made in over 2000 commits by 63 contributors.&lt;/p&gt;&#xA;&lt;p&gt;As in Camel 4.22, AI-assisted development is now the norm rather than the exception:&#xA;almost 90% of the commits that were not made by bots were made with an AI coding assistant. Every change&#xA;still went through the usual Apache process &amp;ndash; JIRA, pull request, CI and review by the Camel committers &amp;ndash;&#xA;but having AI coding assistants on the team has allowed us to go much deeper on bug fixing, security hardening&#xA;and documentation than we could before, and still have time for new features.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Authorizing what an AI agent may do in Apache Camel</title>
+				<link>https://camel.apache.org/blog/2026/09/securing-ai-agent-tools/</link>
+				<pubDate>Thu, 17 Sep 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/09/securing-ai-agent-tools/</guid>
+				<description>&lt;p&gt;Camel can expose a route as a tool an AI agent can call, and it can run the agent that calls it. Camel 4.22 added&#xA;&lt;code&gt;camel-ai-tool&lt;/code&gt;, a way to register a route as a tool once and use it from LangChain4j, Spring AI or OpenAI, and over&#xA;MCP (see &lt;a href=&#34;../../blog/2026/08/camel-ai-tools-mcp-422/&#34;&gt;Camel Routes as AI Tools&lt;/a&gt;). The agent reads a request, picks the&#xA;tools it needs and calls them.&lt;/p&gt;&#xA;&lt;p&gt;That last part is the one I want to talk about. A tool does something. It refunds an order, it reads a customer&#xA;record, it writes to a system of record. The agent chooses to call it based on what a language model produced, and a&#xA;language model can be wrong, or can be steered. So the question is not only what the agent can do, it is what the&#xA;agent is allowed to do, and who decides.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Workload identity in Apache Camel with SPIFFE and SPIRE</title>
+				<link>https://camel.apache.org/blog/2026/09/camel-spiffe-workload-identity/</link>
+				<pubDate>Mon, 07 Sep 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/09/camel-spiffe-workload-identity/</guid>
+				<description>&lt;p&gt;Camel 4.23 is planned for &lt;a href=&#34;../../blog/2026/08/camel422-whatsnew/&#34;&gt;October&lt;/a&gt; and it adds a new component,&#xA;&lt;code&gt;camel-spiffe&lt;/code&gt;. The problem it solves is not obvious if you have never looked at SPIFFE, so I want to explain what&#xA;it is for, what it does, and point at the example I wrote for it.&lt;/p&gt;&#xA;&lt;h2 id=&#34;the-problem&#34;&gt;The problem&lt;/h2&gt;&#xA;&lt;p&gt;Two services that talk to each other need to know who is on the other side. The usual answer is a credential that&#xA;one side stores and the other side checks: an API key in a properties file, a password in a Kubernetes secret, a&#xA;client certificate that somebody generated years ago. It works, but the credential only proves that the caller has&#xA;the credential. It says nothing about who the caller is, it has to be delivered to the workload somehow, and rotating&#xA;it is manual work that tends not to happen.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Apache Camel 4.22 What&#39;s New</title>
+				<link>https://camel.apache.org/blog/2026/08/camel422-whatsnew/</link>
+				<pubDate>Tue, 11 Aug 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/08/camel422-whatsnew/</guid>
+				<description>&lt;p&gt;Apache Camel 4.22 LTS has just been &lt;a href=&#34;../../blog/2026/08/RELEASE-4.22.0/&#34;&gt;released&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;p&gt;This is a &lt;strong&gt;Long Term Support (LTS)&lt;/strong&gt; release, which means it will receive patch releases with&#xA;bug fixes and security updates for approximately one year. The supported LTS lines are now&#xA;&lt;strong&gt;4.18.x&lt;/strong&gt; and &lt;strong&gt;4.22.x&lt;/strong&gt; (4.14.x reaches end of life with this release).&lt;/p&gt;&#xA;&lt;p&gt;This release introduces a large set of new features and noticeable improvements that we will cover in this blog post.&lt;/p&gt;&#xA;&lt;p&gt;The headline features in this release are:&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Camel Routes as AI Tools: Unified Tooling and MCP Server in Camel 4.22</title>
+				<link>https://camel.apache.org/blog/2026/08/camel-ai-tools-mcp-422/</link>
+				<pubDate>Fri, 07 Aug 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/08/camel-ai-tools-mcp-422/</guid>
+				<description>&lt;p&gt;Camel 4.22 brings two features that change how Camel integrates with AI: a unified tool abstraction (&lt;code&gt;camel-ai-tool&lt;/code&gt;) and a built-in MCP server (&lt;code&gt;camel-mcp-server&lt;/code&gt;). Together, they let you turn any Camel route into an AI tool that works across frameworks and protocols.&lt;/p&gt;&#xA;&lt;p&gt;This post covers both features.&lt;/p&gt;&#xA;&lt;h2 id=&#34;the-problem-fragmented-tool-definitions&#34;&gt;The Problem: Fragmented Tool Definitions&lt;/h2&gt;&#xA;&lt;p&gt;Before 4.22, defining AI tools in Camel meant picking a framework and committing to it. Want to expose a route as a tool for LangChain4j? Use &lt;code&gt;camel-langchain4j-tools&lt;/code&gt;. For Spring AI? Use &lt;code&gt;camel-spring-ai-tools&lt;/code&gt;. Each had its own consumer, its own registry, its own way of describing parameters.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Apache Camel 4.21 What&#39;s New</title>
+				<link>https://camel.apache.org/blog/2026/07/camel421-whatsnew/</link>
+				<pubDate>Thu, 02 Jul 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/07/camel421-whatsnew/</guid>
+				<description>&lt;p&gt;Apache Camel 4.21 has just been &lt;a href=&#34;../../blog/2026/07/RELEASE-4.21.0/&#34;&gt;released&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;p&gt;This release introduces a large set of new features and noticeable improvements that we will cover in this blog post.&lt;/p&gt;&#xA;&lt;h2 id=&#34;camel-core&#34;&gt;Camel Core&lt;/h2&gt;&#xA;&lt;h3 id=&#34;error-registry&#34;&gt;Error Registry&lt;/h3&gt;&#xA;&lt;p&gt;The Error Registry has been enhanced to capture rich exchange data snapshots at error time,&#xA;following the same pattern as BacklogTracer. This includes the message body, headers, exchange properties,&#xA;and variables — giving you a complete picture of what was happening when the error occurred.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Apache Camel 4.20 What&#39;s New</title>
+				<link>https://camel.apache.org/blog/2026/04/camel420-whatsnew/</link>
+				<pubDate>Mon, 27 Apr 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/04/camel420-whatsnew/</guid>
+				<description>&lt;p&gt;Apache Camel 4.20 has just been &lt;a href=&#34;../../blog/2026/04/RELEASE-4.20.0/&#34;&gt;released&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;p&gt;This release is an expedited security fix release on top of the previous &lt;a href=&#34;../../blog/2026/04/camel419-whatsnew&#34;&gt;4.19 release&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;h2 id=&#34;jdk25-compatibility&#34;&gt;JDK25 compatibility&lt;/h2&gt;&#xA;&lt;p&gt;This is the first release supporting JDK25.&lt;/p&gt;&#xA;&lt;p&gt;However, there are a few 3rd party libraries that does not yet fully support JDK25,&#xA;see more in &lt;a href=&#34;https://issues.apache.org/jira/browse/CAMEL-22114&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;CAMEL-22114&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;h2 id=&#34;camel-jbang&#34;&gt;Camel JBang&lt;/h2&gt;&#xA;&lt;p&gt;You can now easier configure HTTPS for development purposes with self-signed certificates, so you can host services&#xA;via HTTPS locally in Camel.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Apache Camel 4.19 What&#39;s New</title>
+				<link>https://camel.apache.org/blog/2026/04/camel419-whatsnew/</link>
+				<pubDate>Fri, 17 Apr 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/04/camel419-whatsnew/</guid>
+				<description>&lt;p&gt;Apache Camel 4.19 has just been &lt;a href=&#34;../../blog/2026/04/RELEASE-4.19.0/&#34;&gt;released&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;p&gt;This release introduces a set of new features and noticeable improvements that we will cover in this blog post.&lt;/p&gt;&#xA;&lt;h2 id=&#34;camel-spring-boot&#34;&gt;Camel Spring Boot&lt;/h2&gt;&#xA;&lt;p&gt;This is our first release that supports Spring Boot v4.&#xA;Spring Boot v3 is no longer supported.&lt;/p&gt;&#xA;&lt;h3 id=&#34;camel-jackson-3-components&#34;&gt;Camel Jackson 3 Components&lt;/h3&gt;&#xA;&lt;p&gt;Four new components have been added which provide Jackson 3 support - they are named similarly to the previously existing camel-jackson components.&#xA;Jackson 3 operates under a different package name (&lt;code&gt;tools.jackson.*&lt;/code&gt; vs &lt;code&gt;com.fasterxml.jackson&lt;/code&gt;) and there are a number of&#xA;API changes between Jackson 2 and Jackson 3.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Apache Camel 4.18 What&#39;s New</title>
+				<link>https://camel.apache.org/blog/2026/02/camel418-whatsnew/</link>
+				<pubDate>Thu, 19 Feb 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/02/camel418-whatsnew/</guid>
+				<description>&lt;p&gt;Apache Camel 4.18 LTS has just been &lt;a href=&#34;../../blog/2026/02/RELEASE-4.18.0/&#34;&gt;released&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;p&gt;This release introduces a set of new features and noticeable improvements that we will cover in this blog post.&lt;/p&gt;&#xA;&lt;h2 id=&#34;camel-core&#34;&gt;Camel Core&lt;/h2&gt;&#xA;&lt;p&gt;Added the possibility to add &lt;code&gt;note&lt;/code&gt;(s) to EIPs. This is intended for developer notes or other kind of notes,&#xA;that is convention to have at the source code. The note has no impaction on the running Camel. Another use case is&#xA;to build tutorials with half complete code, and have note(s) that describe what to do.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Apache Camel 4.17 What&#39;s New</title>
+				<link>https://camel.apache.org/blog/2026/01/camel417-whatsnew/</link>
+				<pubDate>Tue, 13 Jan 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/01/camel417-whatsnew/</guid>
+				<description>&lt;p&gt;Apache Camel 4.17 has just been &lt;a href=&#34;../../blog/2026/01/RELEASE-4.17.0/&#34;&gt;released&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;p&gt;This release introduces a set of new features and noticeable improvements that we will cover in this blog post.&lt;/p&gt;&#xA;&lt;h2 id=&#34;camel-core&#34;&gt;Camel Core&lt;/h2&gt;&#xA;&lt;p&gt;We have marked up important headers in various EIPs and components for tooling and troubleshooting assistance.&lt;/p&gt;&#xA;&lt;p&gt;If you have the need to trigger only once and are using a timer such as &lt;code&gt;timer:tick?repeatCount=1&lt;/code&gt;,&#xA;then we have added the &lt;code&gt;once&lt;/code&gt; component to trigger only once on startup, and made it much easier to pre configure&#xA;the message body and headers as needed.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Apache Camel 4.16 What&#39;s New</title>
+				<link>https://camel.apache.org/blog/2025/11/camel416-whatsnew/</link>
+				<pubDate>Thu, 06 Nov 2025 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2025/11/camel416-whatsnew/</guid>
+				<description>&lt;p&gt;Apache Camel 4.16 has just been &lt;a href=&#34;../../blog/2025/11/RELEASE-4.16.0/&#34;&gt;released&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;p&gt;This release introduces a set of new features and noticeable improvements that we will cover in this blog post.&lt;/p&gt;&#xA;&lt;h2 id=&#34;camel-core&#34;&gt;Camel Core&lt;/h2&gt;&#xA;&lt;p&gt;You can now add note(s) to EIPs in the DSL. The notes have no impact on running Camel, but makes it&#xA;consistent to include code comments or other notes that are valuable for developers for maintaining.&#xA;You can of course still use code comments, but &lt;code&gt;note&lt;/code&gt; make them available for Camel tooling.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Apache Camel 4.15 What&#39;s New</title>
+				<link>https://camel.apache.org/blog/2025/10/camel415-whatsnew/</link>
+				<pubDate>Thu, 09 Oct 2025 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2025/10/camel415-whatsnew/</guid>
+				<description>&lt;p&gt;Apache Camel 4.15 has just been &lt;a href=&#34;../../blog/2025/10/RELEASE-4.15.0/&#34;&gt;released&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;p&gt;This release introduces a set of new features and noticeable improvements that we will cover in this blog post.&lt;/p&gt;&#xA;&lt;h2 id=&#34;camel-core&#34;&gt;Camel Core&lt;/h2&gt;&#xA;&lt;p&gt;You can now easier extend Camel via 3d-party dependencies via Java ServiceLoader using the &lt;code&gt;ContextServicePlugin&lt;/code&gt; SPI.&lt;/p&gt;&#xA;&lt;p&gt;You can add custom sensitive keys to &lt;code&gt;camel.main.additionalSensitiveKeywords&lt;/code&gt; which Camel will mask in logging.&lt;/p&gt;&#xA;&lt;h2 id=&#34;camel-jbang&#34;&gt;Camel JBang&lt;/h2&gt;&#xA;&lt;p&gt;&lt;code&gt;camel debug&lt;/code&gt; now also supports debugging Camel Quarkus applications, by executing &lt;code&gt;camel debug pom.xml&lt;/code&gt; which will&#xA;detect that it&amp;rsquo;s a Camel Quarkus Maven project, and then startup Quarkus via &lt;code&gt;mvn quarkus:dev&lt;/code&gt; and attach&#xA;the Camel route debugger automatically.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Apache Camel 4.14 What&#39;s New</title>
+				<link>https://camel.apache.org/blog/2025/08/camel414-whatsnew/</link>
+				<pubDate>Wed, 20 Aug 2025 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2025/08/camel414-whatsnew/</guid>
+				<description>&lt;p&gt;Apache Camel 4.14 LTS has just been &lt;a href=&#34;../../blog/2025/08/RELEASE-4.14.0/&#34;&gt;released&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;p&gt;This release introduces a set of new features and noticeable improvements that we will cover in this blog post.&lt;/p&gt;&#xA;&lt;h2 id=&#34;camel-core&#34;&gt;Camel Core&lt;/h2&gt;&#xA;&lt;p&gt;Camel consumers will now eagerly setup MDC logging which makes it possible to include details such as &lt;code&gt;routeId&lt;/code&gt; in logs while the consumer&#xA;is being created and started up.&lt;/p&gt;&#xA;&lt;p&gt;The Intercept EIP now includes more details where the message was intercepted (node id and other information).&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Apache Camel 4.13 What&#39;s New</title>
+				<link>https://camel.apache.org/blog/2025/07/camel413-whatsnew/</link>
+				<pubDate>Tue, 08 Jul 2025 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2025/07/camel413-whatsnew/</guid>
+				<description>&lt;p&gt;Apache Camel 4.13 has just been released.&lt;/p&gt;&#xA;&lt;p&gt;This release introduces a set of new features and noticeable improvements that we will cover in this blog post.&lt;/p&gt;&#xA;&lt;h2 id=&#34;camel-core&#34;&gt;Camel Core&lt;/h2&gt;&#xA;&lt;p&gt;We have made management possible for &lt;code&gt;BackOff&lt;/code&gt;, &lt;code&gt;ForegroundTask&lt;/code&gt;, and &lt;code&gt;BackgroundTask&lt;/code&gt; which&#xA;are used as internal tasks to perform repetitive tasks, usually related to re-connection or recovery.&#xA;Some of the Came components uses these features, and other components has native recovery built-in from&#xA;the underlying library. However, those that uses these Camel tasks, is now exposed as JMX management,&#xA;and also provide more logging details during activity. All together it&amp;rsquo;s easier to follow what is happening.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Apache Camel 4.12 What&#39;s New</title>
+				<link>https://camel.apache.org/blog/2025/05/camel412-whatsnew/</link>
+				<pubDate>Fri, 30 May 2025 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2025/05/camel412-whatsnew/</guid>
+				<description>&lt;p&gt;Apache Camel 4.12 has just been released.&lt;/p&gt;&#xA;&lt;p&gt;This release introduces a set of new features and noticeable improvements that we will cover in this blog post.&lt;/p&gt;&#xA;&lt;h2 id=&#34;camel-core&#34;&gt;Camel Core&lt;/h2&gt;&#xA;&lt;p&gt;The &lt;code&gt;camel-xml-io&lt;/code&gt; XML DSL now has a generated XSD Schema that is independent of the classic Camel Spring XSD.&#xA;This allows tooling and end users to use this schema instead and ensure the schema matches exactly the capabilities&#xA;of the &lt;code&gt;camel-ml-io&lt;/code&gt; XML DSL.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Apache Camel 4.11 What&#39;s New</title>
+				<link>https://camel.apache.org/blog/2025/04/camel411-whatsnew/</link>
+				<pubDate>Sat, 05 Apr 2025 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2025/04/camel411-whatsnew/</guid>
+				<description>&lt;p&gt;Apache Camel 4.11 has just been released.&lt;/p&gt;&#xA;&lt;p&gt;This release introduces a set of new features and noticeable improvements that we will cover in this blog post.&lt;/p&gt;&#xA;&lt;h2 id=&#34;camel-core&#34;&gt;Camel Core&lt;/h2&gt;&#xA;&lt;p&gt;The component &lt;em&gt;verifier extension&lt;/em&gt; has been deprecated. This functionality has not been in use for many years,&#xA;and we will start to deprecate more of these unused features in camel-core going forward.&lt;/p&gt;&#xA;&lt;h3 id=&#34;recipient-list-split-and-multicast-eip&#34;&gt;Recipient List, Split and Multicast EIP&lt;/h3&gt;&#xA;&lt;p&gt;In parallel processing mode, you can also enable &lt;code&gt;synchronous=true&lt;/code&gt; to force these EIPs to process&#xA;the sub-tasks using the upper bounds of the thread-pool. If using &lt;code&gt;synchronous=false&lt;/code&gt; then Camel&#xA;will allow its reactive routing engine to use as many threads as possible, which may be available&#xA;due to sub-tasks using other thread-pools such as &lt;code&gt;CompletableFuture.runAsync&lt;/code&gt; or others.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Apache Camel 4.10 What&#39;s New</title>
+				<link>https://camel.apache.org/blog/2025/02/camel410-whatsnew/</link>
+				<pubDate>Wed, 12 Feb 2025 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2025/02/camel410-whatsnew/</guid>
+				<description>&lt;p&gt;Apache Camel 4.10 LTS has just been released.&lt;/p&gt;&#xA;&lt;p&gt;This release introduces a set of new features and noticeable improvements that we will cover in this blog post.&lt;/p&gt;&#xA;&lt;h2 id=&#34;camel-core&#34;&gt;Camel Core&lt;/h2&gt;&#xA;&lt;p&gt;Added &lt;code&gt;customize&lt;/code&gt; to &lt;code&gt;RouteBuilder&lt;/code&gt; to make it easier to configure a specific Camel component / dataformat, service&#xA;in a Java lambda style, such as follows:&lt;/p&gt;&#xA;&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code class=&#34;language-java&#34; data-lang=&#34;java&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;nd&#34;&gt;@Override&lt;/span&gt;&lt;span class=&#34;w&#34;&gt;&#xA;&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;kd&#34;&gt;public&lt;/span&gt;&lt;span class=&#34;w&#34;&gt; &lt;/span&gt;&lt;span class=&#34;kt&#34;&gt;void&lt;/span&gt;&lt;span class=&#34;w&#34;&gt; &lt;/span&gt;&lt;span class=&#34;nf&#34;&gt;configure&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;()&lt;/span&gt;&lt;span class=&#34;w&#34;&gt; &lt;/span&gt;&lt;span class=&#34;kd&#34;&gt;throws&lt;/span&gt;&lt;span class=&#34;w&#34;&gt; &lt;/span&gt;&lt;span class=&#34;n&#34;&gt;Exception&lt;/span&gt;&lt;span class=&#34;w&#34;&gt; &lt;/span&gt;&lt;span class=&#34;p&#34;&gt;{&lt;/span&gt;&lt;span class=&#34;w&#34;&gt;&#xA;&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;w&#34;&gt;    &lt;/span&gt;&lt;span class=&#34;n&#34;&gt;customize&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;(&lt;/span&gt;&lt;span class=&#34;n&#34;&gt;KServeComponent&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;.&lt;/span&gt;&lt;span class=&#34;na&#34;&gt;class&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;,&lt;/span&gt;&lt;span class=&#34;w&#34;&gt; &lt;/span&gt;&lt;span class=&#34;n&#34;&gt;k&lt;/span&gt;&lt;span class=&#34;w&#34;&gt; &lt;/span&gt;&lt;span class=&#34;o&#34;&gt;-&amp;gt;&lt;/span&gt;&lt;span class=&#34;w&#34;&gt; &lt;/span&gt;&lt;span class=&#34;p&#34;&gt;{&lt;/span&gt;&lt;span class=&#34;w&#34;&gt;&#xA;&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;w&#34;&gt;        &lt;/span&gt;&lt;span class=&#34;n&#34;&gt;k&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;.&lt;/span&gt;&lt;span class=&#34;na&#34;&gt;getConfiguration&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;().&lt;/span&gt;&lt;span class=&#34;na&#34;&gt;setTarget&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;(&lt;/span&gt;&lt;span class=&#34;s&#34;&gt;&amp;#34;localhost:8888&amp;#34;&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;);&lt;/span&gt;&lt;span class=&#34;w&#34;&gt;&#xA;&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;w&#34;&gt;    &lt;/span&gt;&lt;span class=&#34;p&#34;&gt;});&lt;/span&gt;&lt;span class=&#34;w&#34;&gt;&#xA;&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;w&#34;&gt;&#xA;&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;w&#34;&gt;    &lt;/span&gt;&lt;span class=&#34;n&#34;&gt;from&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;(&lt;/span&gt;&lt;span class=&#34;s&#34;&gt;&amp;#34;timer:kserve?repeatCount=1&amp;#34;&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;)&lt;/span&gt;&lt;span class=&#34;w&#34;&gt;&#xA;&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;w&#34;&gt;        &lt;/span&gt;&lt;span class=&#34;p&#34;&gt;.&lt;/span&gt;&lt;span class=&#34;na&#34;&gt;to&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;(&lt;/span&gt;&lt;span class=&#34;s&#34;&gt;&amp;#34;kserve:model/metadata?modelName=myModel&amp;#34;&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;)&lt;/span&gt;&lt;span class=&#34;w&#34;&gt;&#xA;&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;w&#34;&gt;        &lt;/span&gt;&lt;span class=&#34;p&#34;&gt;.&lt;/span&gt;&lt;span class=&#34;na&#34;&gt;log&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;(&lt;/span&gt;&lt;span class=&#34;s&#34;&gt;&amp;#34;${body}&amp;#34;&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;);&lt;/span&gt;&lt;span class=&#34;w&#34;&gt;&#xA;&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;p&#34;&gt;}&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;This makes it possible for low-code users that want to have a single Java file with the Camel route&#xA;and all the Java based configuration done entirely from the same &lt;code&gt;configure&lt;/code&gt; method.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Apache Camel 4.9 What&#39;s New</title>
+				<link>https://camel.apache.org/blog/2024/12/camel49-whatsnew/</link>
+				<pubDate>Thu, 05 Dec 2024 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2024/12/camel49-whatsnew/</guid>
+				<description>&lt;p&gt;Apache Camel 4.9 has just been released.&lt;/p&gt;&#xA;&lt;p&gt;This release introduces a set of new features and noticeable improvements that we will cover in this blog post.&lt;/p&gt;&#xA;&lt;h2 id=&#34;camel-core&#34;&gt;Camel Core&lt;/h2&gt;&#xA;&lt;p&gt;Added &lt;em&gt;startup condition&lt;/em&gt; feature to let Camel perform some checks on startup,&#xA;before continuing. For example to check if a specific ENV exists, or wait&#xA;for a specific file to be created etc.&lt;/p&gt;&#xA;&lt;p&gt;The supervised route controller now emits &lt;code&gt;RouteRestartingEvent&lt;/code&gt; when routes are attempted to be&#xA;started again after a previous failure. This allows to have &lt;em&gt;fined grained&lt;/em&gt; events for what happens.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Apache Camel 4.8 What&#39;s New</title>
+				<link>https://camel.apache.org/blog/2024/09/camel48-whatsnew/</link>
+				<pubDate>Mon, 16 Sep 2024 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2024/09/camel48-whatsnew/</guid>
+				<description>&lt;p&gt;Apache Camel 4.8 LTS has just been released.&lt;/p&gt;&#xA;&lt;p&gt;This release introduces a set of new features and noticeable improvements that we will cover in this blog post.&lt;/p&gt;&#xA;&lt;h2 id=&#34;camel-core&#34;&gt;Camel Core&lt;/h2&gt;&#xA;&lt;p&gt;The simple language has new functions such as a &lt;code&gt;iif&lt;/code&gt; (ternary if).&#xA;The &lt;code&gt;@BindToRegistry&lt;/code&gt; now supports init/destroy methods, and can be declared as lazy as well.&lt;/p&gt;&#xA;&lt;p&gt;The &lt;code&gt;log&lt;/code&gt; EIP can more easily configure its logger name using dynamic patterns.&lt;/p&gt;&#xA;&lt;p&gt;Add &lt;code&gt;poll&lt;/code&gt; EIP as an easier and simpler version of &lt;code&gt;pollEnrich&lt;/code&gt; EIP which is also more tooling friendly.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Apache Camel 4.7 What&#39;s New</title>
+				<link>https://camel.apache.org/blog/2024/07/camel47-whatsnew/</link>
+				<pubDate>Mon, 15 Jul 2024 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2024/07/camel47-whatsnew/</guid>
+				<description>&lt;p&gt;Apache Camel 4.7 has just been released.&lt;/p&gt;&#xA;&lt;p&gt;This release introduces a set of new features and noticeable improvements that we will cover in this blog post.&lt;/p&gt;&#xA;&lt;h2 id=&#34;camel-core&#34;&gt;Camel Core&lt;/h2&gt;&#xA;&lt;p&gt;The &lt;em&gt;route template&lt;/em&gt; has some fixes and improvements, such as that a full local copy&#xA;of the template is created when creating routes from the template; this prevents &lt;em&gt;unforeseen side effects&lt;/em&gt;&#xA;when the same template is used later to create new routes.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Apache Camel 4.6 What&#39;s New</title>
+				<link>https://camel.apache.org/blog/2024/05/camel46-whatsnew/</link>
+				<pubDate>Fri, 10 May 2024 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2024/05/camel46-whatsnew/</guid>
+				<description>&lt;p&gt;Apache Camel 4.6 has just been released.&lt;/p&gt;&#xA;&lt;p&gt;This release introduces a set of new features and noticeable improvements that we will cover in this blog post.&lt;/p&gt;&#xA;&lt;h2 id=&#34;camel-jbang&#34;&gt;Camel JBang&lt;/h2&gt;&#xA;&lt;p&gt;We fixed some issues using Camel JBang with Windows, but we would still like more feedback from Windows users.&lt;/p&gt;&#xA;&lt;p&gt;Camel JBang is &lt;strong&gt;primary&lt;/strong&gt; intended to be Camel standalone only. However, we added&#xA;support for running with Spring Boot or Quarkus directly.&lt;/p&gt;&#xA;&lt;p&gt;You use the &lt;code&gt;--runtime&lt;/code&gt; option to specify which platform to use, as shown below:&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Apache Camel 4.5 What&#39;s New</title>
+				<link>https://camel.apache.org/blog/2024/03/camel45-whatsnew/</link>
+				<pubDate>Thu, 28 Mar 2024 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2024/03/camel45-whatsnew/</guid>
+				<description>&lt;p&gt;Apache Camel 4.5 has just been released.&lt;/p&gt;&#xA;&lt;p&gt;This release introduces a set of new features and noticeable improvements that we will cover in this blog post.&lt;/p&gt;&#xA;&lt;h2 id=&#34;camel-core&#34;&gt;Camel Core&lt;/h2&gt;&#xA;&lt;p&gt;When using Kamelets and/or Rest DSL then Camel will now hide their intermediate routes and only show user routes.&#xA;The number of routes that Camel logs on startup is thus only the number of &lt;em&gt;user&lt;/em&gt; routes. This also avoids cluttering&#xA;up the list of routes in monitoring and management tools.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Apache Camel 4.4 What&#39;s New</title>
+				<link>https://camel.apache.org/blog/2024/02/camel44-whatsnew/</link>
+				<pubDate>Mon, 19 Feb 2024 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2024/02/camel44-whatsnew/</guid>
+				<description>&lt;p&gt;Apache Camel 4.4 (LTS) has just been released.&lt;/p&gt;&#xA;&lt;p&gt;This release introduces a set of new features and noticeable improvements that we will cover in this blog post.&lt;/p&gt;&#xA;&lt;h2 id=&#34;camel-core&#34;&gt;Camel Core&lt;/h2&gt;&#xA;&lt;p&gt;The simple language has been improved with &lt;code&gt;hash&lt;/code&gt; function, and further improved the embedded functions for &lt;code&gt;jsonpath&lt;/code&gt;, &lt;code&gt;jq&lt;/code&gt; and &lt;code&gt;xpath&lt;/code&gt;&#xA;making it easier to grab data from JSon or XML within your simple expression or predicates.&lt;/p&gt;&#xA;&lt;p&gt;We have optimized data formats to avoid converting payload to &lt;code&gt;byte[]&lt;/code&gt; when unmarshalling, but allowing each data format&#xA;to unmarshal the payload &lt;em&gt;as-is&lt;/em&gt;.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Apache Camel 4.3 What&#39;s New</title>
+				<link>https://camel.apache.org/blog/2023/12/camel43-whatsnew/</link>
+				<pubDate>Mon, 18 Dec 2023 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2023/12/camel43-whatsnew/</guid>
+				<description>&lt;p&gt;Apache Camel 4.3 (non LTS) has just been released.&lt;/p&gt;&#xA;&lt;p&gt;This release introduces a set of new features and noticeable improvements that we will cover in this blog post.&lt;/p&gt;&#xA;&lt;h2 id=&#34;camel-core&#34;&gt;Camel Core&lt;/h2&gt;&#xA;&lt;p&gt;Added basic support for Java 21 virtual threads. Note this is experimental and there is more work to complete&#xA;to have full support for virtual threads. More details at &lt;a href=&#34;../../manual/threading-model.html&#34;&gt;threading model&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;p&gt;The simple language can now work better with JSon and XML with inlined jq/jsonpath/xpath functions. This&#xA;can be used for basic message transformation. You can find an examples at:&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>The Rise and Fall of the Performance Monsters</title>
+				<link>https://camel.apache.org/blog/2023/11/camel-4-performance-improvements-2/</link>
+				<pubDate>Sun, 26 Nov 2023 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2023/11/camel-4-performance-improvements-2/</guid>
+				<description>&lt;h1 id=&#34;introduction&#34;&gt;Introduction&lt;/h1&gt;&#xA;&lt;p&gt;Apache Camel has &lt;a href=&#34;../../blog/2023/05/camel-4-performance-improvements/&#34;&gt;always been committed to delivering top-notch performance&lt;/a&gt;. As the development of Camel 4 progressed, so did the dedication to enhancing its performance. In this blog post, we&amp;rsquo;ll explore the advances made in the pursuit of efficiency, focusing on key improvements introduced between Camel 4.1 and 4.2, with a few important improvements for the upcoming 4.3.&lt;/p&gt;&#xA;&lt;h1 id=&#34;camel-41-a-leap-forward-in-type-conversion&#34;&gt;Camel 4.1: A Leap Forward in Type Conversion&lt;/h1&gt;&#xA;&lt;p&gt;One of the notable enhancements in Camel 4.1 was the introduction of a new type converter. While being slightly more strict, this converter proved to be simpler to maintain and offered a modest boost in speed. This change was not without its challenges, as some minor issues and bugs surfaced in the wake of these adjustments. However, the development community swiftly addressed these concerns, ensuring a smoother experience for users.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Apache Camel 4.2 What&#39;s New</title>
+				<link>https://camel.apache.org/blog/2023/11/camel42-whatsnew/</link>
+				<pubDate>Wed, 15 Nov 2023 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2023/11/camel42-whatsnew/</guid>
+				<description>&lt;p&gt;Apache Camel 4.2 (non LTS) has just been released.&lt;/p&gt;&#xA;&lt;p&gt;This release introduces a set of new features and noticeable improvements that we will cover in this blog post.&lt;/p&gt;&#xA;&lt;h2 id=&#34;java-21&#34;&gt;Java 21&lt;/h2&gt;&#xA;&lt;p&gt;This is the first release that officially supports running on Java 21.&lt;/p&gt;&#xA;&lt;h2 id=&#34;camel-core&#34;&gt;Camel Core&lt;/h2&gt;&#xA;&lt;p&gt;We continue to fine-tune the new type converter that was introduced on Camel 4.1.0. This version brings a few cleanups to the code, some fixes to the type converter resolution logic, caching improvements and micro optimizations to the type matching algorithm.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Apache Camel 4.1 What&#39;s New</title>
+				<link>https://camel.apache.org/blog/2023/10/camel41-whatsnew/</link>
+				<pubDate>Thu, 12 Oct 2023 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2023/10/camel41-whatsnew/</guid>
+				<description>&lt;p&gt;Apache Camel 4.1 (non LTS) has just been released.&lt;/p&gt;&#xA;&lt;p&gt;This release introduces a set of new features and noticeable improvements that we will cover in this blog post.&lt;/p&gt;&#xA;&lt;h2 id=&#34;camel-core&#34;&gt;Camel Core&lt;/h2&gt;&#xA;&lt;p&gt;We continue with our &lt;a href=&#34;../../blog/2023/05/camel-4-performance-improvements/&#34;&gt;performance optimizations&lt;/a&gt; in the core.&lt;/p&gt;&#xA;&lt;p&gt;This release brings an optimized type converter, that works around JDK issue 8180450,&#xA;and can bring improved performance for many scenarios, such as the content-based router and filter.&lt;/p&gt;&#xA;&lt;h2 id=&#34;dsl&#34;&gt;DSL&lt;/h2&gt;&#xA;&lt;p&gt;The XML and YAML DSL now have better support for defining bean which can be configured with properties, and&#xA;references to other beans. We have added support for easier configuration to specify constructor arguments,&#xA;factory beans and methods, and inlined script or java code that gives full power for creating the bean.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Apache Camel 4 What&#39;s New (top 10)</title>
+				<link>https://camel.apache.org/blog/2023/08/camel4-whatsnew/</link>
+				<pubDate>Tue, 15 Aug 2023 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2023/08/camel4-whatsnew/</guid>
+				<description>&lt;p&gt;After 10 months of development, with 3 milestones, and 2 RC releases, we are releasing Apache Camel v4&#xA;today as LTS release. The Camel &lt;code&gt;4.0.x&lt;/code&gt; is a LTS release, and we will support it for 1 year.&lt;/p&gt;&#xA;&lt;p&gt;This blog post highlights some noteworthy new features and improvements in Camel v4.&lt;/p&gt;&#xA;&lt;p&gt;The features are based on work since January 2023, which was the time when we switched &lt;code&gt;main&lt;/code&gt; branch to&#xA;be Camel v4 based. Since then, we focused our effort primarily on Camel v4.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Change Data Capture with Apache Camel and Debezium</title>
+				<link>https://camel.apache.org/blog/2023/05/camel-debezium-quarkus/</link>
+				<pubDate>Wed, 31 May 2023 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2023/05/camel-debezium-quarkus/</guid>
+				<description>&lt;p&gt;&lt;img src=&#34;header-image.svg&#34; alt=&#34;header&#34; decoding=&#34;async&#34;&gt;&lt;/p&gt;&#xA;&lt;p&gt;In this article, we will explore how to use Debezium and Apache Camel in conjunction with Quarkus to build a reactive application efficiently and send real-time changes from a database to a destination, such as webservice or message queue or another database.&lt;/p&gt;&#xA;&lt;h1 id=&#34;what-is-debezium&#34;&gt;What is Debezium?&lt;/h1&gt;&#xA;&lt;p&gt;Debezium is a distributed, event-driven data change platform used to capture data changes in database systems and send them to other systems in real time so that applications can respond to all database insertions, updates and deletions made by other applications. Debezium can connect to a variety of database systems, including MySQL, PostgreSQL, MongoDB, SQL Server and Oracle.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Hunting performance monsters on the back of a Camel</title>
+				<link>https://camel.apache.org/blog/2023/05/camel-4-performance-improvements/</link>
+				<pubDate>Thu, 25 May 2023 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2023/05/camel-4-performance-improvements/</guid>
+				<description>&lt;h1 id=&#34;introduction&#34;&gt;Introduction&lt;/h1&gt;&#xA;&lt;p&gt;We are thrilled to share the remarkable advancements in the performance of Apache Camel 4, achieved through our diligent efforts in addressing a critical JVM issue (JDK-8180450). In this article, we will delve into the details of our investigation, the tools employed, and the subsequent optimizations that have propelled Apache Camel 4 to new heights of speed and efficiency.&lt;/p&gt;&#xA;&lt;h1 id=&#34;identifying-the-performance-challenge&#34;&gt;Identifying the Performance Challenge&lt;/h1&gt;&#xA;&lt;p&gt;The JVM issue &lt;a href=&#34;https://bugs.openjdk.org/browse/JDK-8180450&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;JDK-8180450&lt;/a&gt;, known for its potential performance penalties during type checking, became our focal point. To gain a comprehensive understanding of the issue, we extensively utilized diagnostic tools such as perf stat, perf c2c, the async-profiler, and the type-pollution-agent, as recommended in the &lt;a href=&#34;https://github.com/RedHatPerf/type-pollution-agent/blob/master/benchmarks/WHATIF.md&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;JDK-8180450 troubleshooting documentation&lt;/a&gt;.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Apache Camel 3.20 What&#39;s New</title>
+				<link>https://camel.apache.org/blog/2022/12/camel320-whatsnew/</link>
+				<pubDate>Wed, 21 Dec 2022 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2022/12/camel320-whatsnew/</guid>
+				<description>&lt;p&gt;Apache Camel 3.20 has just been released.&lt;/p&gt;&#xA;&lt;p&gt;This release introduces a set of new features and noticeable improvements that we will cover in this blog post.&lt;/p&gt;&#xA;&lt;h2 id=&#34;camel-core&#34;&gt;Camel Core&lt;/h2&gt;&#xA;&lt;p&gt;The Split EIP has been optimized to perform faster and reduced overhead when splitting by a String literal or a regular expression.&lt;/p&gt;&#xA;&lt;p&gt;When working with EIPs you may want to temporarily disable one or more EIPs. Today you have to comment out code, or remove the EIPs.&#xA;We have now introduced the &lt;code&gt;disabled&lt;/code&gt; option which you quickly can enable on EIPs to turn off.&#xA;The Rest DSL also has the new &lt;code&gt;disabled&lt;/code&gt; option to quickly turn off specific Rest endpoints/verbs.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Load properties from Vault/Secrets cloud services: introducing Camel Context automatic refresh on secrets updates</title>
+				<link>https://camel.apache.org/blog/2022/12/camel-context-reloading-secret-refresh/</link>
+				<pubDate>Tue, 20 Dec 2022 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2022/12/camel-context-reloading-secret-refresh/</guid>
+				<description>&lt;p&gt;Starting from Camel 3.19.0 we have four cloud services supported for loading properties as secrets:&lt;/p&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;AWS Secret Manager&lt;/li&gt;&#xA;&lt;li&gt;Google Cloud Secret Manager&lt;/li&gt;&#xA;&lt;li&gt;Azure Key Vault&lt;/li&gt;&#xA;&lt;li&gt;Hashicorp Vault&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;p&gt;One of the problems we faced in the development was related to finding a way to automatically refresh the secret value on the secrets update.&lt;/p&gt;&#xA;&lt;p&gt;The main players in the cloud game are providing solutions based on their services:&#xA;AWS provides multiple ways to be notified about secret updates and secret rotations through AWS Cloudtrail or AWS Cloud events, GCP leverages Google Pubsub to deliver messages with events related to secret,&#xA;while Azure provides multiple ways of getting notified about events related to a vault in the Azure Key Vault service, mostly by using Azure Eventgrid as an intermediate service.&#xA;Hashicorp Vault as of today doesn&amp;rsquo;t provide an API to get secrets notification.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Apache Camel 3.19 What&#39;s New</title>
+				<link>https://camel.apache.org/blog/2022/10/camel319-whatsnew/</link>
+				<pubDate>Mon, 10 Oct 2022 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2022/10/camel319-whatsnew/</guid>
+				<description>&lt;p&gt;Apache Camel 3.19 has just been released.&lt;/p&gt;&#xA;&lt;p&gt;This release introduces a set of new features and noticeable improvements that we will cover in this blog post.&lt;/p&gt;&#xA;&lt;h2 id=&#34;camel-jbang-camel-cli&#34;&gt;Camel JBang (Camel CLI)&lt;/h2&gt;&#xA;&lt;p&gt;In this release we continue the expansion of Camel CLI.&lt;/p&gt;&#xA;&lt;p&gt;You can now easily manage local running Camel integrations.&lt;/p&gt;&#xA;&lt;p&gt;For example to list all running Camel processes:&lt;/p&gt;&#xA;&lt;pre&gt;&lt;code&gt;camel ps&#xA;PID   NAME                          READY  STATUS    AGE&#xA;61818  sample.camel.MyCamelApplica…   1/1   Running  26m38s&#xA;62506  dude                           1/1   Running   4m34s&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;To see a bit more information, you can use &lt;code&gt;camel get&lt;/code&gt;.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Load properties from Vault/Secrets cloud services: an update</title>
+				<link>https://camel.apache.org/blog/2022/07/secrets-properties-functions-part-2/</link>
+				<pubDate>Tue, 26 Jul 2022 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2022/07/secrets-properties-functions-part-2/</guid>
+				<description>&lt;p&gt;In Camel 3.16.0 we introduced the ability to load properties from vault and use them in the Camel context.&lt;/p&gt;&#xA;&lt;p&gt;This post aims to show the updates and improvements we&amp;rsquo;ve done in the last two releases.&lt;/p&gt;&#xA;&lt;h3 id=&#34;supported-services&#34;&gt;Supported Services&lt;/h3&gt;&#xA;&lt;p&gt;In 3.16.0 we&amp;rsquo;re supporting two of the main services available in the cloud space:&lt;/p&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;AWS Secret Manager&lt;/li&gt;&#xA;&lt;li&gt;Google Cloud Secret Manager&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;p&gt;In 3.19.0, to be released, we&amp;rsquo;re going to have four services available:&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Top 10 features of Camel 3.x</title>
+				<link>https://camel.apache.org/blog/2022/06/camel3x-top10-features/</link>
+				<pubDate>Thu, 16 Jun 2022 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2022/06/camel3x-top10-features/</guid>
+				<description>&lt;p&gt;At the end of 2019 Camel 3 arrived. Some main features were modularization of the core and support for Java 11. A bunch of other changes were mentioned in Claus Ibsen&amp;rsquo;s blog:&lt;/p&gt;&#xA;&lt;p&gt;&lt;a href=&#34;../../blog/2019/12/Camel3-Whatsnew/&#34;&gt;Apache Camel 3 What&amp;rsquo;s New (top 10)&lt;/a&gt;&lt;/p&gt;&#xA;&lt;p&gt;In this blog, we focus on the top 10 of features that arrived since the 3.0 release. As an overview, but also to give some attention to features not everyone is aware of. Just in case you missed them :)&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Apache Camel 3.17 What&#39;s New</title>
+				<link>https://camel.apache.org/blog/2022/05/camel317-whatsnew/</link>
+				<pubDate>Thu, 19 May 2022 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2022/05/camel317-whatsnew/</guid>
+				<description>&lt;p&gt;Apache Camel 3.17 has just been released.&lt;/p&gt;&#xA;&lt;p&gt;This release introduces a set of new features and noticeable improvements that we will cover in this blog post.&lt;/p&gt;&#xA;&lt;h3 id=&#34;java-17-runtime-support&#34;&gt;Java 17 (runtime) support&lt;/h3&gt;&#xA;&lt;p&gt;Camel 3.17 is the first release where we have official support for Java 17, really easy to remember :) That said, the Java 17 support&#xA;is runtime only, meaning that we do not add special support for new Java 17 language features such as Java records.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Apache Camel 3.16 What&#39;s New</title>
+				<link>https://camel.apache.org/blog/2022/03/camel316-whatsnew/</link>
+				<pubDate>Mon, 28 Mar 2022 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2022/03/camel316-whatsnew/</guid>
+				<description>&lt;p&gt;Apache Camel 3.16 has just been released.&lt;/p&gt;&#xA;&lt;p&gt;This release introduces a set of new features and noticeable improvements that we will cover in this blog post.&lt;/p&gt;&#xA;&lt;h3 id=&#34;resume-from-offset&#34;&gt;Resume from Offset&lt;/h3&gt;&#xA;&lt;p&gt;This release brings a new API to simplify consuming data at scale: the resume API V2. Please check the &lt;a href=&#34;../../blog/2022/03/resume-api-v2/&#34;&gt;blog post&lt;/a&gt; we wrote to introduce it to our community.&lt;/p&gt;&#xA;&lt;h3 id=&#34;load-properties-from-valutsecrets-cloud-services&#34;&gt;Load properties from valut/secrets cloud services&lt;/h3&gt;&#xA;&lt;p&gt;This release brings a new feature: the ability to retrieve properties values from a Vault/Secrets cloud services.&#xA;We are currently supporting AWS Secret manager service and Google Secret Manager, but we are planning to add more.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Camel 3.16.0 new feature: Load properties from Vault/Secrets cloud services</title>
+				<link>https://camel.apache.org/blog/2022/03/secrets-properties-functions/</link>
+				<pubDate>Thu, 24 Mar 2022 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2022/03/secrets-properties-functions/</guid>
+				<description>&lt;p&gt;In the last weeks, together with Claus, we&amp;rsquo;ve been working on a new feature: loading properties from Vault/Secrets cloud services.&lt;/p&gt;&#xA;&lt;p&gt;It will arrive with Camel 3.16.0, currently on vote and to be released by the end of this week (24/3).&lt;/p&gt;&#xA;&lt;p&gt;This post introduces the new features and provide some examples.&lt;/p&gt;&#xA;&lt;h2 id=&#34;secrets-management-in-camel&#34;&gt;Secrets Management in Camel&lt;/h2&gt;&#xA;&lt;p&gt;In the past there were many discussions around the possibility of managing secrets in Camel through Vault Services.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Camel 3 Release Stats</title>
+				<link>https://camel.apache.org/blog/2022/03/camel-release-stats/</link>
+				<pubDate>Wed, 23 Mar 2022 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2022/03/camel-release-stats/</guid>
+				<description>&lt;p&gt;Many developers know that Apache Camel is one of the most active &lt;a href=&#34;https://apache.org/&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Apache&lt;/a&gt; projects. Consider the top 3 Apache Code Authors in 2021:&lt;/p&gt;&#xA;&lt;ol&gt;&#xA;&lt;li&gt;Andrea Cosentino: 4,447 commits (352,346 insertions, 399,815 deletions)&lt;/li&gt;&#xA;&lt;li&gt;Claus Ibsen: 2,974 commits (555,245 insertions, 567,896 deletions)&lt;/li&gt;&#xA;&lt;li&gt;Mark Thomas: 2,509 commits (186,889 insertions, 117,182 deletions)&lt;/li&gt;&#xA;&lt;/ol&gt;&#xA;&lt;p&gt;The first two places are occupied by Camel committers. In 2021 the Camel project also reached the second place when it&amp;rsquo;s about the number of commits (9541), just behind &lt;a href=&#34;https://superset.apache.org/&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Superset&lt;/a&gt;.&#xA;But there are other stats that goes beyond lines of code and deeper than just the number of commits.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Introducing the Resume API v2</title>
+				<link>https://camel.apache.org/blog/2022/03/resume-api-v2/</link>
+				<pubDate>Tue, 22 Mar 2022 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2022/03/resume-api-v2/</guid>
+				<description>&lt;p&gt;The need to process larger quantities of data has been a growing concern and necessity within our community. For the last few releases we have been working to create mechanisms to simplify how our users can consume data at scale.&lt;/p&gt;&#xA;&lt;p&gt;Although Camel is no stranger to consuming data at scale, recent trends in computing and systems architecture introduce the need for behaviors that improve agility, speed and scalability when doing so. That&amp;rsquo;s why, starting with Camel 3.11, we included in the Kafka component the ability to restart data consumption at specific offsets in the topics. Subsequent releases of Camel expanded this feature to other components and opened up the API to give the users more flexibility.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Good bye camel-testcontainers! Hello Camel&#39;s test-infra</title>
+				<link>https://camel.apache.org/blog/2022/02/camel-test-infra/</link>
+				<pubDate>Wed, 16 Feb 2022 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2022/02/camel-test-infra/</guid>
+				<description>&lt;p&gt;For Camel 3.16.0 we are removing the deprecated container-based test modules and&#xA;replacing them with a new set of modules called Camel &lt;a href=&#34;../../manual/test-infra.html&#34;&gt;test-infra&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;p&gt;They continue to support container-based tests via TestContainers, however they abstract the underlying test infrastructure.&lt;/p&gt;&#xA;&lt;p&gt;One of the great benefits for our project is that they allow us to more easily switch from container-based tests, to external instances. Previously, we would need to create a new test or implement a more complex design if we wanted to test both a container instance and an external service instance (i.e.: one for a JMS broker container and another test for a remote JMS instance, one for a LocalStack container and another for the Amazon Web Services, etc). This new design helps us to reduce the maintenance effort for Camel, while also extending our ability to test for edge scenarios.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Apache Camel 3.15 What&#39;s New</title>
+				<link>https://camel.apache.org/blog/2022/02/camel315-whatsnew/</link>
+				<pubDate>Fri, 04 Feb 2022 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2022/02/camel315-whatsnew/</guid>
+				<description>&lt;p&gt;Apache Camel 3.15 has just been released.&lt;/p&gt;&#xA;&lt;p&gt;This release has &lt;strong&gt;dropped&lt;/strong&gt; support for Java 8, and therefore Java 11 is required.&lt;/p&gt;&#xA;&lt;p&gt;Because this is first release where we upgrade from Java 8 to 11, then some effort has been made&#xA;to migrate various Maven plugins and settings to make this upgrade possible.&lt;/p&gt;&#xA;&lt;p&gt;This release introduces a set of new features and noticeable improvements that we will cover in this blog post.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Camel Dynamic Router EIP Component</title>
+				<link>https://camel.apache.org/blog/2022/01/dynamic-router-eip-component/</link>
+				<pubDate>Fri, 14 Jan 2022 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2022/01/dynamic-router-eip-component/</guid>
+				<description>&lt;p&gt;Apache Camel 3.15.0 introduces a new Dynamic Router EIP component.  Although Camel core includes a Dynamic Router processor, I wanted a Dynamic Router implementation that was much closer, and more adherent, to the EIP specification.&lt;/p&gt;&#xA;&lt;h3 id=&#34;the-dynamic-router-as-a-glue-component-not-a-messaging-server&#34;&gt;The Dynamic Router as a &amp;ldquo;glue&amp;rdquo; component, not a messaging server&lt;/h3&gt;&#xA;&lt;p&gt;It is important to note that, while this implementation of the Dynamic Router is a component, it is not meant to be a component for some type of messaging system (like JMS, etc.), or to act as a server for a new type of messaging system.  It could have been implemented as a part of Camel Core, but since it does not need to introduce elements into the Camel DSL, it is better as a component.  Even as a component, it is still intended to provide useful &amp;ldquo;glue&amp;rdquo; between sources and destinations of potentially different types.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Apache Camel 3.14 What&#39;s New</title>
+				<link>https://camel.apache.org/blog/2021/12/camel314-whatsnew/</link>
+				<pubDate>Fri, 17 Dec 2021 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2021/12/camel314-whatsnew/</guid>
+				<description>&lt;p&gt;Apache Camel 3.14 has just been released.&lt;/p&gt;&#xA;&lt;p&gt;This is the &lt;strong&gt;last&lt;/strong&gt; LTS release supporting Java 8, and therefore we have&#xA;extended the support period from 1 to 2 years.&lt;/p&gt;&#xA;&lt;p&gt;This blog post first details the noteworthy changes since the last 3.11 LTS release from 6 months ago.&lt;/p&gt;&#xA;&lt;h2 id=&#34;so-whats-in-this-release-6-months-of-work&#34;&gt;So what&amp;rsquo;s in this release (6 months of work)&lt;/h2&gt;&#xA;&lt;p&gt;This release introduces a set of new features and noticeable improvements that we will cover in this blog post.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Upcoming changes to the consumer on Kafka component</title>
+				<link>https://camel.apache.org/blog/2021/09/camel-kafka-consumer-changes/</link>
+				<pubDate>Fri, 24 Sep 2021 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2021/09/camel-kafka-consumer-changes/</guid>
+				<description>&lt;p&gt;We recently started to review, investigate and fix reliability issues with the &lt;a href=&#34;../../components/next/kafka-component.html&#34;&gt;Kafka&lt;/a&gt; component. As part of that, we refactored the code to avoid problematic concurrency patterns, remove calls to deprecated Kafka client code and simplify the overall maintainability of the code. This led to many changes in the internal implementation of the component, which we will talk about in this blog post.&lt;/p&gt;&#xA;&lt;h2 id=&#34;motivation&#34;&gt;Motivation&lt;/h2&gt;&#xA;&lt;p&gt;The ground work related to these changes can be traced back to the following set of issues reported on our Jira. Some of these issues were relatively new, but some have been reported for some time. In no particular order, we have:&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Camel &#43; JBang: bringing the world of Java scripting to Camel</title>
+				<link>https://camel.apache.org/blog/2021/07/camel-jbang/</link>
+				<pubDate>Mon, 26 Jul 2021 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2021/07/camel-jbang/</guid>
+				<description>Bringing the world of Java scripting to Camel</description>
+			</item>
+			<item>
+				<title>Apache Camel 3.11 What&#39;s New</title>
+				<link>https://camel.apache.org/blog/2021/06/Camel311-Whatsnew/</link>
+				<pubDate>Tue, 29 Jun 2021 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2021/06/Camel311-Whatsnew/</guid>
+				<description>&lt;p&gt;Apache Camel 3.11 has just been released.&lt;/p&gt;&#xA;&lt;p&gt;This is a LTS release which will be supported for 1 year with regular patch and security releases.&lt;/p&gt;&#xA;&lt;p&gt;This blog post first details the noteworthy changes since the last 3.10 release from last month.&#xA;For readers that are upgrading from the last 3.7 LTS release then we have added a summary section that highlights&#xA;all the important new features and changes (3.7 to 3.11).&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Apache Camel 3.10 What&#39;s New</title>
+				<link>https://camel.apache.org/blog/2021/05/Camel310-Whatsnew/</link>
+				<pubDate>Fri, 21 May 2021 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2021/05/Camel310-Whatsnew/</guid>
+				<description>&lt;p&gt;Apache Camel 3.10 has just been released.&lt;/p&gt;&#xA;&lt;p&gt;This is a non-LTS release which means we will not provide patch releases.&#xA;The next planned LTS release is 3.11 scheduled for June/July 2021.&lt;/p&gt;&#xA;&lt;h2 id=&#34;so-whats-in-this-release&#34;&gt;So what&amp;rsquo;s in this release&lt;/h2&gt;&#xA;&lt;p&gt;This release introduces a set of new features and noticeable improvements that we will cover in this blog post.&lt;/p&gt;&#xA;&lt;h3 id=&#34;reduced-object-allocations&#34;&gt;Reduced object allocations&lt;/h3&gt;&#xA;&lt;p&gt;We have optimized the remainder of the most complex EIPs to avoid excessive object allocations,&#xA;and also to support &lt;a href=&#34;../../manual/exchange-pooling.html&#34;&gt;exchange pooling&lt;/a&gt;.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Camel-AWS-S3 - New Streaming upload feature</title>
+				<link>https://camel.apache.org/blog/2021/04/s3-streaming-upload-3.10.0/</link>
+				<pubDate>Tue, 20 Apr 2021 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2021/04/s3-streaming-upload-3.10.0/</guid>
+				<description>The S3 Streaming upload feature will arrive on Camel 3.10.0</description>
+			</item>
+			<item>
+				<title>Apache Camel 3.9 What&#39;s New</title>
+				<link>https://camel.apache.org/blog/2021/03/Camel39-Whatsnew/</link>
+				<pubDate>Mon, 29 Mar 2021 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2021/03/Camel39-Whatsnew/</guid>
+				<description>&lt;p&gt;Apache Camel 3.9 has just been released.&lt;/p&gt;&#xA;&lt;p&gt;This is a non-LTS release which means we will not provide patch releases.&#xA;The next planned LTS release is 3.11 scheduled for June 2021.&lt;/p&gt;&#xA;&lt;h2 id=&#34;so-whats-in-this-release&#34;&gt;So what&amp;rsquo;s in this release&lt;/h2&gt;&#xA;&lt;p&gt;This release introduces a set of new features and noticeable improvements that we will cover in this blog post.&lt;/p&gt;&#xA;&lt;h3 id=&#34;reduced-object-allocations&#34;&gt;Reduced object allocations&lt;/h3&gt;&#xA;&lt;p&gt;We have optimized the core by dramatically reducing object allocations - in fact&#xA;the routing engine will produce ZERO or little objects during routing.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Apache Camel 3.8 What&#39;s New</title>
+				<link>https://camel.apache.org/blog/2021/02/Camel38-Whatsnew/</link>
+				<pubDate>Mon, 15 Feb 2021 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2021/02/Camel38-Whatsnew/</guid>
+				<description>&lt;p&gt;Apache Camel 3.8 has just been released.&lt;/p&gt;&#xA;&lt;p&gt;This is a non-LTS release which means we will not provide patch releases.&#xA;The next planned LTS release is 3.10 scheduled for June 2021.&lt;/p&gt;&#xA;&lt;h2 id=&#34;so-whats-in-this-release&#34;&gt;So what&amp;rsquo;s in this release&lt;/h2&gt;&#xA;&lt;p&gt;This release introduces a set of new features and noticeable improvements that we will cover in this blog post.&lt;/p&gt;&#xA;&lt;h3 id=&#34;startup-and-shutdown-logging&#34;&gt;Startup and Shutdown Logging&lt;/h3&gt;&#xA;&lt;p&gt;A noticeable difference is we changed the logging noise during startup and shutdown of Camel.&#xA;The logging better reflect that Camel is a tiny framework that has a low footprint.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Apache Camel 3.7 What&#39;s New</title>
+				<link>https://camel.apache.org/blog/2020/12/Camel37-Whatsnew/</link>
+				<pubDate>Wed, 16 Dec 2020 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2020/12/Camel37-Whatsnew/</guid>
+				<description>&lt;p&gt;Apache Camel 3.7 LTS has just been released.&lt;/p&gt;&#xA;&lt;p&gt;This is a LTS release which means we will provide patch releases for one year. The next planned LTS release is 3.10&#xA;scheduled towards summer 2021.&lt;/p&gt;&#xA;&lt;h2 id=&#34;so-whats-in-this-release&#34;&gt;So what&amp;rsquo;s in this release&lt;/h2&gt;&#xA;&lt;p&gt;This release introduces a set of new features and noticeable improvements that we will cover in this blog post.&lt;/p&gt;&#xA;&lt;h3 id=&#34;pre-compiled-languages&#34;&gt;Pre compiled languages&lt;/h3&gt;&#xA;&lt;p&gt;We continued our avenue of making Camel faster and smaller. This time we focused on the built-in Simple scripting&#xA;language.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Apache Camel 3.6 What&#39;s New</title>
+				<link>https://camel.apache.org/blog/2020/10/Camel36-Whatsnew/</link>
+				<pubDate>Wed, 21 Oct 2020 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2020/10/Camel36-Whatsnew/</guid>
+				<description>&lt;p&gt;Apache Camel 3.6 has just been released.&lt;/p&gt;&#xA;&lt;p&gt;This is a non-LTS release which means we will not provide patch releases but use the release &lt;em&gt;as-is&lt;/em&gt;.&#xA;The next planned LTS release is 3.7 scheduled towards the end of the year.&lt;/p&gt;&#xA;&lt;h2 id=&#34;so-whats-in-this-release&#34;&gt;So what&amp;rsquo;s in this release?&lt;/h2&gt;&#xA;&lt;p&gt;This release introduces a set of new features and noticeable improvements that we will cover in this blog post.&lt;/p&gt;&#xA;&lt;h3 id=&#34;spring-boot&#34;&gt;Spring Boot&lt;/h3&gt;&#xA;&lt;p&gt;We have upgraded to the latest release at this time which is Spring Boot 2.3.4.&#xA;Support for Spring Boot 2.4 is planned for Camel 3.7.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Introducing Camel-AWS2-Eventbridge component</title>
+				<link>https://camel.apache.org/blog/2020/10/camel-aws2-eventbridge-intro/</link>
+				<pubDate>Sat, 17 Oct 2020 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2020/10/camel-aws2-eventbridge-intro/</guid>
+				<description>&lt;p&gt;In Camel 3.6.0 we will introduce the camel-aws2-eventbridge among others new cool components.&#xA;The aim of this blog post is showing what you can do with the Eventbridge AWS Service and the related camel component.&lt;/p&gt;&#xA;&lt;h3 id=&#34;what-is-aws-eventbridge&#34;&gt;What is AWS Eventbridge?&lt;/h3&gt;&#xA;&lt;p&gt;The definition from the &lt;a href=&#34;https://aws.amazon.com/eventbridge/?nc1=h_ls&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;AWS official website&lt;/a&gt; is the following:&lt;/p&gt;&#xA;&lt;p&gt;&lt;em&gt;Amazon EventBridge is a serverless event bus that makes it easy to connect applications together using data from your own applications, integrated Software-as-a-Service (SaaS) applications, and AWS services. EventBridge delivers a stream of real-time data from event sources, such as Zendesk, Datadog, or Pagerduty, and routes that data to targets like AWS Lambda. You can set up routing rules to determine where to send your data to build application architectures that react in real time to all of your data sources.&lt;/em&gt;&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Apache Camel 3.5 What&#39;s New</title>
+				<link>https://camel.apache.org/blog/2020/09/Camel35-Whatsnew/</link>
+				<pubDate>Mon, 07 Sep 2020 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2020/09/Camel35-Whatsnew/</guid>
+				<description>&lt;p&gt;Apache Camel 3.5 has just been released.&lt;/p&gt;&#xA;&lt;p&gt;This is a non-LTS release which means we will not provide patch releases, but use the release &lt;em&gt;as-is&lt;/em&gt;.&#xA;The next planned LTS release is 3.7 scheduled towards end of the year.&lt;/p&gt;&#xA;&lt;h2 id=&#34;so-whats-in-this-release&#34;&gt;So what&amp;rsquo;s in this release?&lt;/h2&gt;&#xA;&lt;p&gt;This release introduces new set of features and noticeable improvements that will we cover in this blog post.&lt;/p&gt;&#xA;&lt;h3 id=&#34;java-14&#34;&gt;Java 14&lt;/h3&gt;&#xA;&lt;p&gt;This is the first release that supports Java 14.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Apache Camel 3.4 What&#39;s New</title>
+				<link>https://camel.apache.org/blog/2020/06/camel34-whatsnew/</link>
+				<pubDate>Thu, 18 Jun 2020 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2020/06/camel34-whatsnew/</guid>
+				<description>&lt;p&gt;Apache Camel 3.4 is the first LTS (Long Term Support) release of Camel 3.&lt;/p&gt;&#xA;&lt;p&gt;This release will be actively supported with regular patch releases containing important bug and security fixes for 1-year.&lt;/p&gt;&#xA;&lt;p&gt;For more details about LTS vs non-LTS releases see this blog post.&lt;/p&gt;&#xA;&lt;h3 id=&#34;so-whats-in-this-release&#34;&gt;So what&amp;rsquo;s in this release?&lt;/h3&gt;&#xA;&lt;p&gt;This release is mostly about robustness and bug fixes.&lt;/p&gt;&#xA;&lt;p&gt;We have also continued the work to make Camel more modular and lighter.&#xA;This time we removed the dependency on JAXB in the Swagger and OpenAPI modules.&#xA;This helps Camel on GraalVM and native compilation as JAXB is a heavy piece of stack,&#xA;allowing GraalVM to eliminate it more easily.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Apache Camel 3.3 What&#39;s New</title>
+				<link>https://camel.apache.org/blog/2020/05/Camel33-Whatsnew/</link>
+				<pubDate>Sat, 16 May 2020 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2020/05/Camel33-Whatsnew/</guid>
+				<description>&lt;p&gt;A few days ago Apache Camel 3.3 was released. This is a continuation of the work we are doing on Camel leading up to the first long term support release (LTS) that will be the next release v3.4.&lt;/p&gt;&#xA;&lt;p&gt;In case you have missed this, the release model in Camel 3.x is following the principe of LTS and non-LTS releases (like Java JDKs). For more details see this blog post.&lt;/p&gt;&#xA;&lt;p&gt;What this means is that we will not do patch releases for Camel 3.3.x, but move ahead for Camel 3.4.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Apache Camel 3.2 What&#39;s New</title>
+				<link>https://camel.apache.org/blog/2020/04/Camel32-Whatsnew/</link>
+				<pubDate>Thu, 09 Apr 2020 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2020/04/Camel32-Whatsnew/</guid>
+				<description>&lt;p&gt;A few days ago Apache Camel 3.2 was released. This is a continuation of the work we are doing on Camel leading up to the first long term support release (LTS) that would be either Camel 3.3 or 3.4.&lt;/p&gt;&#xA;&lt;p&gt;In case you have missed this, the release model in Camel 3.x is following the principe of LTS and non-LTS releases (like Java JDKs). For more details see this blog post.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Camel AWS2 Components are here: what are the changes for end users?</title>
+				<link>https://camel.apache.org/blog/2020/03/Camel3-AWS2-Whatsnew/</link>
+				<pubDate>Fri, 06 Mar 2020 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2020/03/Camel3-AWS2-Whatsnew/</guid>
+				<description>&lt;p&gt;In Camel 3.2.0 we&amp;rsquo;ll release the complete set of Camel AWS2 components. In Camel 3.1.0 we already have a bunch of AWS2 components living together with the original AWS components.&#xA;The aim of this post is giving a full perspective of what will change for the end users and the roadmap for new features.&lt;/p&gt;&#xA;&lt;h3 id=&#34;new-components&#34;&gt;New components&lt;/h3&gt;&#xA;&lt;p&gt;Except camel-aws-xray, which is a particular component needing much more work to be migrated, all the original AWS components have been migrated to AWS SDK v2.&#xA;The original set of supported components was:&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Apache Camel 3 What&#39;s New (top 10)</title>
+				<link>https://camel.apache.org/blog/2019/12/Camel3-Whatsnew/</link>
+				<pubDate>Mon, 02 Dec 2019 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2019/12/Camel3-Whatsnew/</guid>
+				<description>&lt;p&gt;Apache Camel 3 was released last thursday November 28th 2019, which also happens to be the day of the US Thanksgiving. This was not intentionally but we can say its a big thanks from us to the community with a brand new major version of Camel - this does not come often by. In fact, its 10 years since Camel 2 hit the streets. So this 3rd generation is long overdue.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Apache Camel on top-5 in the ASF annual 2019 report</title>
+				<link>https://camel.apache.org/blog/2019/11/ASF-Report-2019/</link>
+				<pubDate>Fri, 01 Nov 2019 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2019/11/ASF-Report-2019/</guid>
+				<description>&lt;p&gt;The &lt;a href=&#34;https://blogs.apache.org/foundation/entry/the-apache-software-foundation-announces55&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;ASF Annual 2019 Report&lt;/a&gt; includes 25 highlights where Apache Camel is referred twice as a top-5 project:&lt;/p&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;&#xA;&lt;ol start=&#34;10&#34;&gt;&#xA;&lt;li&gt;Top 5 Apache repositories by number of commits: Camel, Hadoop, HBase, Beam, and Flink;&lt;/li&gt;&#xA;&lt;/ol&gt;&#xA;&lt;/li&gt;&#xA;&lt;li&gt;&#xA;&lt;ol start=&#34;20&#34;&gt;&#xA;&lt;li&gt;GitHub traffic: Top 5 most active Apache sources &amp;ndash;visits: Spark, Camel, Flink, Kafka, and Airflow;&lt;/li&gt;&#xA;&lt;/ol&gt;&#xA;&lt;/li&gt;&#xA;&lt;/ul&gt;</description>
+			</item>
+	</channel>
 </rss>

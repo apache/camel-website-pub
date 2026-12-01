@@ -26,7 +26,7 @@ Camel is now capable of capturing “work steps” during startup that can be re
 
 The screenshot below shows a recording that has captured a Camel application that takes about 3 seconds to startup. It’s a very tiny application so we expected it to be faster.
 
-[![JDK Mission Control](../../../../blog/2021/02/Camel38-Whatsnew/jdk-mission-control_hud4d9ceba3848833919a441e706a6a21b_76319_800x0_resize_q95_gaussian_3.png)](../../../../blog/2021/02/Camel38-Whatsnew/jdk-mission-control.png "JDK Mission Control (Click to enlarge)")
+[![JDK Mission Control](../../../../blog/2021/02/Camel38-Whatsnew/jdk-mission-control_hu_90242b126d168843.png)](../../../../blog/2021/02/Camel38-Whatsnew/jdk-mission-control.png "JDK Mission Control (Click to enlarge)")
 
 JDK Mission Control (Click to enlarge)
 

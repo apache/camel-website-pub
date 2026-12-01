@@ -85,7 +85,7 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **type** (common) | 
-Whether to use fixed or delimiter.
+The FlatPack parser to use: fixed for fixed-length records, where the PZMAP mapping file gives the length of each column, or delim for delimited records, such as CSV. It is the first part of the path, such as flatpack:fixed:people.pzmap.xml. A path that starts with neither fixed: nor delim:, such as flatpack:foo, is a delimited endpoint without a mapping file, where foo is only a name.
 
 Enum values:
 
@@ -99,19 +99,19 @@ Enum values:
 
 
  | delim | FlatpackType |
-| **resourceUri** (common) | **Required** URL for loading the flatpack mapping file from classpath or file system. |  | String |
+| **resourceUri** (common) | **Required** The PZMAP mapping file (FlatPack XML) that defines the records and columns, read again for every message. It is loaded as a Camel resource: from the classpath by default, or with a prefix such as file: or http:. Required for fixed. For delim it can be left out, and the first line of the data then gives the column names. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **allowShortLines** (common) | Allows for lines to be shorter than expected and ignores the extra characters. | false | boolean |
-| **delimiter** (common) | The default character delimiter for delimited files. | , | char |
-| **ignoreExtraColumns** (common) | Allows for lines to be longer than expected and ignores the extra characters. | false | boolean |
-| **ignoreFirstRecord** (common) | Whether the first line is ignored for delimited files (for the column headers). | true | boolean |
-| **splitRows** (common) | Sets the Component to send each row as a separate exchange once parsed. | true | boolean |
-| **textQualifier** (common) | The text qualifier for delimited files. |  | char |
+| **allowShortLines** (common) | Whether a line that is shorter than the mapping defines is padded instead of being a parse error: a fixed-length line is padded with spaces to the record length, and a delimited line gets empty values for the missing columns. On a parse error the producer fails with a FlatpackException before it sends any row. Enabling it also sets ignoreParseWarnings of the FlatPack parser, so a delimited line with an odd number of text qualifiers is then left out without failing. | false | boolean |
+| **delimiter** (common) | The character between the columns of a delimited record, such as a comma or a semicolon. Not used for fixed. | , | char |
+| **ignoreExtraColumns** (common) | Whether a line that is longer than the mapping defines is truncated instead of being a parse error: a fixed-length line is cut to the record length, and the extra columns of a delimited line are dropped. On a parse error the producer fails with a FlatpackException before it sends any row. Enabling it also sets ignoreParseWarnings of the FlatPack parser, so a delimited line with an odd number of text qualifiers is then left out without failing. | false | boolean |
+| **ignoreFirstRecord** (common) | Whether to skip the first line of delimited data, such as a line of column names, when a PZMAP mapping file defines the columns. Without a mapping file the first line always gives the column names, and this option is not used. Not used for fixed. | true | boolean |
+| **splitRows** (common) | Whether to send each parsed row to the consumer as a separate message, with a DataSet of that one row in the body (it converts to a Map) and the index of the row, starting at 0, in the CamelFlatpackCounter header. If false, the consumer gets one message with the whole DataSet (it converts to a List of Maps), and the header holds the number of rows. Header and trailer records are rows too. | true | boolean |
+| **textQualifier** (common) | The text qualifier: the character around a delimited value that contains the delimiter, a line break or the qualifier itself (written twice). The default is the double quote. Not used for fixed. |  | char |
 | **sendEmptyMessageWhenIdle** (consumer) | If the polling consumer did not poll any files, you can enable this option to send an empty message (no body) instead. | false | boolean |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
@@ -203,7 +203,7 @@ The Flatpack component supports the following message header(s), which is/are li
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelFlatpackCounter** (producer) Constant: [`FLATPACK_COUNTER`](https://javadoc.io/doc/org.apache.camel/camel-flatpack/latest/org/apache/camel/component/flatpack/FlatpackConstants.html#FLATPACK_COUNTER) | The current row index. For splitRows=false the counter is the total number of rows. |  | int |
+| **CamelFlatpackCounter** (producer) Constant: [`FLATPACK_COUNTER`](https://javadoc.io/doc/org.apache.camel/camel-flatpack/latest/org/apache/camel/component/flatpack/FlatpackConstants.html#FLATPACK_COUNTER) | The index of the row, starting at 0, in each message the consumer receives with splitRows=true. With splitRows=false, the number of rows in the DataSet. |  | int |
 
 ## Message Body
 
@@ -353,8 +353,8 @@ The data format has the following options:
 | `textQualifier` | `"` | If the text is qualified with a char such as `"`. |
 | `delimiter` | `,` | The delimiter char (could be `;` `,` or similar) |
 | `parserFactory` | `null` | Uses the default Flatpack parser factory. |
-| `allowShortLines` | `false` | Allows for lines to be shorter than expected and ignores the extra characters. |
-| `ignoreExtraColumns` | `false` | Allows for lines to be longer than expected and ignores the extra characters. |
+| `allowShortLines` | `false` | Whether unmarshal pads a line that is shorter than the definition defines, instead of leaving it out. |
+| `ignoreExtraColumns` | `false` | Whether unmarshal truncates a line that is longer than the definition defines, instead of leaving it out. |
 
 ### Using the data format
 
@@ -364,9 +364,9 @@ _Java-only: programmatic FlatpackDataFormat configuration and unmarshal_
 
 ```java
   FlatpackDataFormat fp = new FlatpackDataFormat();
-  fp.setDefinition(new ClassPathResource("INVENTORY-Delimited.pzmap.xml"));
+  fp.setDefinition("INVENTORY-Delimited.pzmap.xml");
   ...
-  from("file:order/in").unmarshal(df).to("seda:queue:neworder");
+  from("file:order/in").unmarshal(fp).to("seda:queue:neworder");
 ```
 
 The sample above will read files from the `order/in` folder and unmarshal the input using the Flatpack configuration file `INVENTORY-Delimited.pzmap.xml` that configures the structure of the files. The result is a `DataSetList` object we store on the SEDA queue.
@@ -375,7 +375,7 @@ _Java-only: programmatic FlatpackDataFormat configuration and marshal_
 
 ```java
 FlatpackDataFormat df = new FlatpackDataFormat();
-df.setDefinition(new ClassPathResource("PEOPLE-FixedLength.pzmap.xml"));
+df.setDefinition("PEOPLE-FixedLength.pzmap.xml");
 df.setFixed(true);
 df.setIgnoreFirstRecord(false);
 

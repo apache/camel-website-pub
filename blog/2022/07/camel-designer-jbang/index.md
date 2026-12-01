@@ -24,7 +24,7 @@ In the blog above, this new functionality is covered in great detail. Furthermor
 
 If you’re not that interested in the nitty-gritty details, here’s a video recording showcasing _Camel Designer_ and _Camel JBang_, walking you through the process of building and running one of the examples included in the blog article.
 
-[YouTube Video](https://www.youtube-nocookie.com/embed/JP2fslD704w)
+[YouTube video](https://www.youtube-nocookie.com/embed/JP2fslD704w?autoplay=0&controls=1&end=0&loop=0&mute=0&start=0)
 
   
 

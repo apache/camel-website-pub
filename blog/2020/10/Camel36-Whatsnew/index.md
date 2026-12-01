@@ -32,11 +32,11 @@ We identified on spring runtimes that Camel would query the spring bean registry
 
 Another related problem is that in Camel 3 due to the modularization then some of the languages (bean, simple, and others) have been changed from being a singleton to prototype scoped. This is one of the biggest problems and we had a Camel user report a problem with thread contention in a high concurrent use-case would race for resolving languages (they are prototype scoped). So you would have this problem, and because the language resolver would query the registry first then Spring would throw `NoSuchBeanDefinitionException`, and then Camel would resolve the language via its own classpath resolver. So all together this cost performance. We can see this in the screenshots from the profiler in the following.
 
-[![Camel 3.5 Blocked Threads](../../../../blog/2020/10/Camel36-Whatsnew/350-blocked_hue939fbfb2fdb9eba5d45f8f876f55df3_70528_800x0_resize_q95_gaussian.jpg)](../../../../blog/2020/10/Camel36-Whatsnew/350-blocked.jpg "Camel 3.5 Blocked Threads (Click to enlarge)")
+[![Camel 3.5 Blocked Threads](../../../../blog/2020/10/Camel36-Whatsnew/350-blocked_hu_be92e00ade8e0800.jpg)](../../../../blog/2020/10/Camel36-Whatsnew/350-blocked.jpg "Camel 3.5 Blocked Threads (Click to enlarge)")
 
 Camel 3.5 Blocked Threads (Click to enlarge)
 
-[![Camel 3.6 Blocked Threads](../../../../blog/2020/10/Camel36-Whatsnew/360-blocked_hue939fbfb2fdb9eba5d45f8f876f55df3_59295_800x0_resize_q95_gaussian.jpg)](../../../../blog/2020/10/Camel36-Whatsnew/360-blocked.jpg "Camel 3.6 Blocked Threads (Click to enlarge)")
+[![Camel 3.6 Blocked Threads](../../../../blog/2020/10/Camel36-Whatsnew/360-blocked_hu_6c66dc64097b56e0.jpg)](../../../../blog/2020/10/Camel36-Whatsnew/360-blocked.jpg "Camel 3.6 Blocked Threads (Click to enlarge)")
 
 Camel 3.6 Blocked Threads (Click to enlarge)
 
@@ -46,11 +46,11 @@ The top screenshot is using Camel 3.5 and the bottom 3.6. At the top, we can see
 
 The next screenshots are showing a sample of the object allocations.
 
-[![Camel 3.5 Average Object Allocations Per Seconds](../../../../blog/2020/10/Camel36-Whatsnew/350-allocations_huea62a5e9c5408c1c7413e762715769e3_98194_800x0_resize_q95_gaussian_3.png)](../../../../blog/2020/10/Camel36-Whatsnew/350-allocations.png "Camel 3.5 Average Object Allocations Per Seconds (Click to enlarge)")
+[![Camel 3.5 Average Object Allocations Per Seconds](../../../../blog/2020/10/Camel36-Whatsnew/350-allocations_hu_357f30c16ab9f9cc.png)](../../../../blog/2020/10/Camel36-Whatsnew/350-allocations.png "Camel 3.5 Average Object Allocations Per Seconds (Click to enlarge)")
 
 Camel 3.5 Average Object Allocations Per Seconds (Click to enlarge)
 
-[![Camel 3.6 Average Object Allocations Per Seconds](../../../../blog/2020/10/Camel36-Whatsnew/360-allocations_hue939fbfb2fdb9eba5d45f8f876f55df3_43819_800x0_resize_q95_gaussian.jpg)](../../../../blog/2020/10/Camel36-Whatsnew/360-allocations.jpg "Camel 3.6 Average Object Allocations Per Seconds (Click to enlarge)")
+[![Camel 3.6 Average Object Allocations Per Seconds](../../../../blog/2020/10/Camel36-Whatsnew/360-allocations_hu_94b713fbbac6dfa3.jpg)](../../../../blog/2020/10/Camel36-Whatsnew/360-allocations.jpg "Camel 3.6 Average Object Allocations Per Seconds (Click to enlarge)")
 
 Camel 3.6 Average Object Allocations Per Seconds (Click to enlarge)
 
@@ -68,11 +68,11 @@ We also improved the simple language to be a bit smarter in its binary operators
 
 The screenshots below show a chart with the CPU, object allocations, and thrown exceptions.
 
-[![Camel 3.5 Performance Charts](../../../../blog/2020/10/Camel36-Whatsnew/350-performance_hue939fbfb2fdb9eba5d45f8f876f55df3_45522_800x0_resize_q95_gaussian.jpg)](../../../../blog/2020/10/Camel36-Whatsnew/350-performance.jpg "Camel 3.5 Performance Charts (Click to enlarge)")
+[![Camel 3.5 Performance Charts](../../../../blog/2020/10/Camel36-Whatsnew/350-performance_hu_f106d9aa287214d1.jpg)](../../../../blog/2020/10/Camel36-Whatsnew/350-performance.jpg "Camel 3.5 Performance Charts (Click to enlarge)")
 
 Camel 3.5 Performance Charts (Click to enlarge)
 
-[![Camel 3.6 Performance Charts](../../../../blog/2020/10/Camel36-Whatsnew/360-performance_hua70d94a24837cdeb2f5cee8505a8f3f2_82313_800x0_resize_q95_gaussian_3.png)](../../../../blog/2020/10/Camel36-Whatsnew/360-performance.png "Camel 3.6 Performance Charts (Click to enlarge)")
+[![Camel 3.6 Performance Charts](../../../../blog/2020/10/Camel36-Whatsnew/360-performance_hu_be83dee37678a95d.png)](../../../../blog/2020/10/Camel36-Whatsnew/360-performance.png "Camel 3.6 Performance Charts (Click to enlarge)")
 
 Camel 3.6 Performance Charts (Click to enlarge)
 

@@ -1,236 +1,241 @@
 <?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
-  <channel>
-    <title>Howtos on Apache Camel</title>
-    <link>https://camel.apache.org/categories/Howtos/</link>
-    <description>Recent content in Howtos on Apache Camel</description>
-    <generator>Hugo -- gohugo.io</generator>
-    <language>en-us</language>
-    <lastBuildDate>Fri, 16 Oct 2026 00:00:00 +0000</lastBuildDate>
-    <atom:link href="https://camel.apache.org/categories/Howtos/index.xml" rel="self" type="application/rss+xml" />
-    <item>
-      <title>Camel Integration Testing Pitfalls</title>
-      <link>https://camel.apache.org/blog/2026/10/camel-testing-pitfalls/</link>
-      <pubDate>Fri, 16 Oct 2026 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2026/10/camel-testing-pitfalls/</guid>
-      <description>Your integration tests keep failing for non-obvious reasons. Or even worse, the test suite reports success, but some of those green tests might be lying to you. The tests pass because the validations are too weak, because timing coincidences mask real problems, or because poor testability of routes makes an assertion trivially true.&#xA;Integration tests are especially prone to false confidence or flakiness because there are more moving parts — Kafka topics, multiple routes, multiple consumers, shared infrastructure, asynchronous processing.</description>
-    </item>
-    <item>
-      <title>Fast and easy integration testing with the Camel CLI Test Plugin</title>
-      <link>https://camel.apache.org/blog/2026/10/camel-yaml-dsl-testing/</link>
-      <pubDate>Wed, 14 Oct 2026 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2026/10/camel-yaml-dsl-testing/</guid>
-      <description>Camel&amp;rsquo;s YAML DSL lets you define integration routes without writing Java. Camel JBang lets you run them without a build tool. But how do you test them? Writing a Java test class with JUnit, @QuarkusTest, and Maven feels like overkill when the route itself is a single 20-line YAML file.&#xA;Citrus is an open-source integration testing framework that works natively with Apache Camel. It supports a YAML test DSL that mirrors the same declarative approach: you define your tests in *.</description>
-    </item>
-    <item>
-      <title>Extending Apache Camel Simple with Your Own Functions</title>
-      <link>https://camel.apache.org/blog/2026/09/camel-simple-customfunction/</link>
-      <pubDate>Sun, 20 Sep 2026 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2026/09/camel-simple-customfunction/</guid>
-      <description>Apache Camel&amp;rsquo;s Simple language is surprisingly powerful. It can access message bodies, headers, variables and exchange properties, work with strings and numbers, evaluate conditions, process dates, access JSON and XML data, and combine multiple functions into transformation pipelines. (Apache Camel – Simple Language)&#xA;For a large part of the logic required inside an integration route, this means that no Java code is necessary. Simple goes another step further: existing functions can even be composed into local custom functions directly inside an expression.</description>
-    </item>
-    <item>
-      <title>GenAI Observability with Spring Boot and the Camel Observability Stack</title>
-      <link>https://camel.apache.org/blog/2026/09/camel-genai-observability-spring-boot/</link>
-      <pubDate>Tue, 01 Sep 2026 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2026/09/camel-genai-observability-spring-boot/</guid>
-      <description>In Part 1 we prototyped GenAI observability with the Camel CLI and TUI. This follow-up — Phase 3 (Operate) — shows the same gen_ai.* telemetry in a Spring Boot application wired to the observability stack Camel ships for local development: Prometheus, VictoriaTraces, and Perses.&#xA;The runnable sample lives in the camel-spring-boot-examples repository at genai-observability (reworked in PR #192).&#xA;Architecture Terminal 1: ollama serve Terminal 2: camel infra run observability Terminal 3: mvn spring-boot:run ┌─────────────────┐ scrape :9876/observe/metrics ┌──────────────┐ │ Spring Boot │ ───────────────────────────────► │ Prometheus │ │ Camel + 2 LLMs │ │ :9090 │ │ app :8080 │ └──────┬───────┘ │ mgmt :9876 │ │ └────────┬────────┘ ▼ │ OTLP (Micrometer Tracing) ┌──────────────┐ ▼ │ Perses │ ┌─────────────────┐ dashboards │ :3000 │ │ VictoriaTraces │ ◄────────────────────────────────└──────────────┘ │ :10428 │ └─────────────────┘Two timer routes call two small Ollama models (llama3.</description>
-    </item>
-    <item>
-      <title>Observe Your Camel AI Routes with GenAI OpenTelemetry</title>
-      <link>https://camel.apache.org/blog/2026/09/camel-genai-observability-jbang/</link>
-      <pubDate>Tue, 01 Sep 2026 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2026/09/camel-genai-observability-jbang/</guid>
-      <description>Once LLMs live inside Camel routes, the next question is always the same: how much are we spending, and where is latency coming from? Apache Camel 4.23 introduces GenAI observability — OpenTelemetry spans and Micrometer metrics for LLM producers, aligned with the OpenTelemetry GenAI semantic conventions.&#xA;This is Blog 1 in a two-part series. We start with the fastest path to visible AI telemetry: the Camel CLI, a LangChain4j chat route, Ollama, and the Camel TUI — no Spring Boot required.</description>
-    </item>
-    <item>
-      <title>Real-Time Analytics with Apache Camel and ClickHouse</title>
-      <link>https://camel.apache.org/blog/2026/08/camel-clickhouse-analytics/</link>
-      <pubDate>Wed, 12 Aug 2026 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2026/08/camel-clickhouse-analytics/</guid>
-      <description>If you are building event pipelines, metrics dashboards, or log analytics, there is a good chance ClickHouse sits at the end of the line. It is fast, column-oriented, and built for append-heavy workloads. The question for Camel users is usually not whether to use ClickHouse, but how to connect to it cleanly from routes.&#xA;You can already reach ClickHouse through JDBC or the generic SQL component. That works — but you miss native format streaming, server-side async inserts, and the tuning knobs that make ClickHouse fast at scale.</description>
-    </item>
-    <item>
-      <title>How Apache Camel elevates Citrus Integration Testing to next levels</title>
-      <link>https://camel.apache.org/blog/2026/07/camel-elevates-citrus/</link>
-      <pubDate>Mon, 06 Jul 2026 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2026/07/camel-elevates-citrus/</guid>
-      <description>Citrus is a powerful integration testing framework that orchestrates end-to-end test scenarios with clean, readable Java code. As a framework Citrus provides several ready-to-use components to connect to messaging systems, cloud services, and protocols such as Http, Kafka, Jms and many more — but when you combine Citrus with the power of Apache Camel, something remarkable happens.&#xA;Citrus gains the ability to speak every protocol Camel supports, transform test data with Camel&amp;rsquo;s rich data formats, and even reach into running Camel routes to trigger or verify business logic directly.</description>
-    </item>
-    <item>
-      <title>Camel Monitor Operator</title>
-      <link>https://camel.apache.org/blog/2026/06/camel-monitor-operator/</link>
-      <pubDate>Thu, 04 Jun 2026 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2026/06/camel-monitor-operator/</guid>
-      <description>During the last years we&amp;rsquo;ve worked hard to bring cloud native operations capabilities for your Camel workloads on Kubernetes. Camel K was the first historic initiative and it gave us the possibility to experiment several features that we&amp;rsquo;ve decided to move off into a brand new project: Camel Monitor Operator (formerly known as Camel Dashboard operator).&#xA;Whilst Camel K will keep the focus and excel on the building and deploying part of a Camel application on the cloud, the goal of the new project is to focus on the monitoring part only.</description>
-    </item>
-    <item>
-      <title>Camel GitOps on Cloud</title>
-      <link>https://camel.apache.org/blog/2026/02/camel-k-gitops-apps/</link>
-      <pubDate>Tue, 24 Feb 2026 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2026/02/camel-k-gitops-apps/</guid>
-      <description>With Camel K version 2.9 we have enhanced the GitOps capability of the operator to run a builtin opinionated GitOps strategy. In this blog we are going to expand with a complete example and show how to enabled with a sample Camel application we build on an environment and we promote to another environment controlled with a gateway.&#xA;The process will be the following: a development team (the &amp;ldquo;citizen integrator&amp;rdquo;?) is in charge to develop and test a given Camel application on a development environment.</description>
-    </item>
-    <item>
-      <title>Prototyping E2E scenarios with Apache Camel</title>
-      <link>https://camel.apache.org/blog/2025/07/camel-jbang-infra/</link>
-      <pubDate>Mon, 21 Jul 2025 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2025/07/camel-jbang-infra/</guid>
-      <description>Introduction In this blog post, we&amp;rsquo;ll explore how Apache Camel JBang&amp;rsquo;s Infrastructure Command can help you rapidly prototype end-to-end integration scenarios and adapt to changing requirements. We&amp;rsquo;ll walk through a realistic development scenario where requirements evolve over time, demonstrating how Camel&amp;rsquo;s flexibility makes it an ideal choice for proof-of-concept development.&#xA;Camel JBang Infrastructure: Your Prototyping Toolkit We already know and love Camel JBang (if you don&amp;rsquo;t, check out Claus Ibsen&amp;rsquo;s YouTube channel for excellent tutorials).</description>
-    </item>
-    <item>
-      <title>Camel Observability Services</title>
-      <link>https://camel.apache.org/blog/2025/03/camel-observability/</link>
-      <pubDate>Wed, 05 Mar 2025 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2025/03/camel-observability/</guid>
-      <description>Observability is a pillar of any distributed Microservices oriented architecture. As the number of services to govern may rise in number, it&amp;rsquo;s very important to have a clear and easy way to understand (observe) what&amp;rsquo;s going on in a distributed system at any time. And this feature become even more important when you&amp;rsquo;re running your application in the cloud.&#xA;What is Observability from Camel perspective The term Observability is often used with a wide perspective and may provide misunderstanding about what it really encompass.</description>
-    </item>
-    <item>
-      <title>Connecting EDI to the Enterprise with Camel &amp; Smooks</title>
-      <link>https://camel.apache.org/blog/2025/02/connecting-edi-to-the-enterprise-with-camel-and-smooks/</link>
-      <pubDate>Wed, 19 Feb 2025 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2025/02/connecting-edi-to-the-enterprise-with-camel-and-smooks/</guid>
-      <description>Electronic Data Interchange (EDI) underpins the flow of information in numerous industries. From healthcare, retail, and aviation, to finance, manufacturing, and logistics, EDI is the workhorse carrying billions of transactions across applications in these industries.&#xA;Historically viewed as a long, complex and costly journey, connecting EDI to the enterprise is traditionally thought to belong in the realm of expensive proprietary software or organisations with sizeable in-house IT teams. The goal of this blog post is to dispel this perception.</description>
-    </item>
-    <item>
-      <title>Modernizing Camel&#39;s Test Support Code: How To</title>
-      <link>https://camel.apache.org/blog/2024/10/modernizing-test-code-how-to/</link>
-      <pubDate>Thu, 24 Oct 2024 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2024/10/modernizing-test-code-how-to/</guid>
-      <description>Earlier I wrote a blog post about a multi-release effort to clean up some of the legacy test code for Camel 4. In this blog post, I will dive into more details about how to adjust your code to use the modernized interfaces.&#xA;New Interfaces Camel 4.9 will introduce two new interfaces to CamelTestSupport that will help users adjust their code and will help us with future maintenance of the test support code.</description>
-    </item>
-    <item>
-      <title>Easier migration with Apache Camel</title>
-      <link>https://camel.apache.org/blog/2024/10/camel-upgrade-recipes-release-4.8.0/</link>
-      <pubDate>Fri, 04 Oct 2024 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2024/10/camel-upgrade-recipes-release-4.8.0/</guid>
-      <description>This blog post introduces a Camel Upgrade Recipes project and shows an example of its usage.&#xA;Introduction Migrating Apache Camel code can often be a tedious and error-prone process, especially when it involves repetitive tasks like renaming classes, updating method signatures, or adapting to new Camel API changes. To address this need, Camel Upgrade Recipes project based on OpenRewrite was developed. The project is not designed to provide fully automated migration but rather to assist with manual migrations, making them more efficient and less error-prone.</description>
-    </item>
-    <item>
-      <title>Modernizing Camel&#39;s Test Support Code: What You Need to Know</title>
-      <link>https://camel.apache.org/blog/2024/09/modernizing-test-support/</link>
-      <pubDate>Wed, 11 Sep 2024 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2024/09/modernizing-test-support/</guid>
-      <description>The first law of software complexity says that &amp;ldquo;a well-designed system will degrade into a badly designed system over time&amp;rdquo;. This law can be ruthless for open source projects receiving hundreds of contributions every month.&#xA;That&amp;rsquo;s why projects must refactor code, evaluate APIs, review tests, and modernize code to leverage the latest and greatest features from Java.&#xA;Camel Test Support One area in Camel that has had little attention until recently was our test support code.</description>
-    </item>
-    <item>
-      <title>Camel K runtimes with Knative</title>
-      <link>https://camel.apache.org/blog/2024/04/sourceless-ck-springboot/</link>
-      <pubDate>Tue, 02 Apr 2024 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2024/04/sourceless-ck-springboot/</guid>
-      <description>In the last 2.2.0 version release, Camel K added an interesting feature that gave the users the possibility to build their Camel application externally and run via the operator with certain limitations. In this blog we&amp;rsquo;re trying to analyze those limitations and provide some example that will show you how to possibly leverage this feature.&#xA;What is a &amp;ldquo;sourceless&amp;rdquo; Integration? With a great effort of creativity (sarcasm), we have named this feature as &amp;ldquo;sourceless&amp;rdquo; Integration.</description>
-    </item>
-    <item>
-      <title>Camel 4 Data Types</title>
-      <link>https://camel.apache.org/blog/2023/12/camel-data-types/</link>
-      <pubDate>Mon, 04 Dec 2023 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2023/12/camel-data-types/</guid>
-      <description>Since Camel 4, users are able to apply data types to their individual Camel routes in order to transform the processed message content in a declarative way. The data type functionality has been added on top of the well-known Transformer EIP that is a part of Apache Camel since the beginning.&#xA;This post gives a short introduction to the concept of data types and continues with several examples that show how to use those data types in Camel for instance as a form of Camel route contracts.</description>
-    </item>
-    <item>
-      <title>Migrating to Apache Camel 4</title>
-      <link>https://camel.apache.org/blog/2023/10/migrate4/</link>
-      <pubDate>Tue, 10 Oct 2023 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2023/10/migrate4/</guid>
-      <description>Apache Camel 4 was released a few months back. This blog post is a general guideline for Camel users that are seeking information how to migrate from Camel 2 or 3.&#xA;We plan to launch a series of blog posts in the near future with more specific details on migrating, such as migrating from Camel Karaf to Camel 4 on Spring Boot or Quarkus.&#xA;Apache Camel 4.0 is a fork of Camel 3.</description>
-    </item>
-    <item>
-      <title>Camel K Observability: Micrometer Metrics</title>
-      <link>https://camel.apache.org/blog/2023/08/camel-k-micrometer/</link>
-      <pubDate>Thu, 03 Aug 2023 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2023/08/camel-k-micrometer/</guid>
-      <description>We already explained how to take monitor your Integrations in the previous blog post about monitoring operations on Camel K. The good news is there are only a few changes with the move to Micrometer Metrics.&#xA;From Microprofile to Micrometer Camel K 2.0 was the occasion to move from one technology (Microprofile) to another (Micrometer) for the Prometheus trait configuration implementation.&#xA;The reason is the deprecation notice from Quarkus Microprile&amp;rsquo;s implementation in favor of using Micrometer Metrics.</description>
-    </item>
-    <item>
-      <title>Camel K GitOps</title>
-      <link>https://camel.apache.org/blog/2023/07/camel-k-gitops/</link>
-      <pubDate>Mon, 10 Jul 2023 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2023/07/camel-k-gitops/</guid>
-      <description>In this blog post we&amp;rsquo;ll be talking about GitOps and we&amp;rsquo;ll provide some approach that we hope can help you understand better how you can do such kind of operations togheter with Camel K. As we&amp;rsquo;re talking about processes, all the discussion we&amp;rsquo;re going to provide can be different in each company, environment and according the set of tools you&amp;rsquo;re using.&#xA;The idea of the blog is to show the possibilities offered by Camel K in order to help you understand better how you can adapt your own tools and process to Camel K deployment model.</description>
-    </item>
-    <item>
-      <title>How to configure a Maven proxy in Camel K</title>
-      <link>https://camel.apache.org/blog/2023/06/camel-k-maven-proxy/</link>
-      <pubDate>Mon, 12 Jun 2023 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2023/06/camel-k-maven-proxy/</guid>
-      <description>One of the main effort we&amp;rsquo;re putting in Camel K version 2 is to have a enterprise grade building system. Not that Camel K version 1 has not this capability, but some of the key features are not very explicit. So I thought that, while waiting for Camel K version 2 release, where we&amp;rsquo;re making all this configuration explicit, I can share some tip on how to improve the capacity to build and have a production enterprise ready environment also in Camel K 1.</description>
-    </item>
-    <item>
-      <title>Camel Micrometer Observation: Observability with Micrometer</title>
-      <link>https://camel.apache.org/blog/2023/04/camel-observation/</link>
-      <pubDate>Tue, 04 Apr 2023 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2023/04/camel-observation/</guid>
-      <description>The Spring Observability Team has added native observability support for Spring Applications with Spring Framework 6 and Spring Boot 3. You can read more about the feature in the Spring blog where the Micrometer team explains what Observability and Micrometer Observation projects are. This blog post will explain how to set up Micrometer Observation and how you can add observability to your Camel projects.&#xA;Setting up the ObservationRegistry The following snippet of code shows how to set up basic metrics and tracing capabilities for an ObservationRegistry.</description>
-    </item>
-    <item>
-      <title>Camel K Observability: Distributed Tracing</title>
-      <link>https://camel.apache.org/blog/2023/03/camel-k-telemetry/</link>
-      <pubDate>Thu, 09 Mar 2023 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2023/03/camel-k-telemetry/</guid>
-      <description>Tracing is an important approach for controlling and monitoring the experience of users, it allows us to gather more information about an integration&amp;rsquo;s performance.&#xA;Camel K has been providing support for distributed tracing using OpenTracing since long time. At the beginning of 2022, the CNCF announced that they were archiving the OpenTracing project in favor of the OpenTelemetry project. OpenTelemetry is the latest solution created by merging OpenTracing and OpenCensus. As a result, we decided in Camel K 1.</description>
-    </item>
-    <item>
-      <title>Testing Camel K with YAKS</title>
-      <link>https://camel.apache.org/blog/2023/01/camel-k-yaks/</link>
-      <pubDate>Tue, 31 Jan 2023 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2023/01/camel-k-yaks/</guid>
-      <description>This post describes the steps to test a Camel K integration with YAKS both locally and on the Kubernetes platform.&#xA;What is YAKS? YAKS is an Open Source test automation platform that leverages Behavior Driven Development concepts for running tests locally and on Cloud infrastructure (e.g. Kubernetes or OpenShift). This means that the testing tool is able to run your tests both as local tests and natively on Kubernetes. The framework is specifically designed to verify Serverless and Microservice applications and aims for integration testing with the application under test up and running in a production-like environment.</description>
-    </item>
-    <item>
-      <title>How to quickly run 16 years old Camel 1.0 route today</title>
-      <link>https://camel.apache.org/blog/2022/12/quarkus-insights/</link>
-      <pubDate>Fri, 16 Dec 2022 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2022/12/quarkus-insights/</guid>
-      <description>A few weeks ago I presented Camel JBang at the Quarkus Insights show and one of the demos I did was to quickly run Camel 1.0 route copied with the latest Camel.&#xA;This is a 4-minute recording of that demo.&#xA;If you want to see more, then I recommend to watch the Quarkus Insight session.</description>
-    </item>
-    <item>
-      <title>How to test an Integration for Camel K</title>
-      <link>https://camel.apache.org/blog/2022/11/camel-k-jbang/</link>
-      <pubDate>Thu, 24 Nov 2022 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2022/11/camel-k-jbang/</guid>
-      <description>Testing is probably one of those operations we use to repeat most of the time while building any application. Applications in Camel world are no difference. With the advent of Camel JBang, we have a unified place that can be used to perform our testing/fine tuning locally before moving to a higher environment.&#xA;During the last years of development, we have noticed that testing or fine tuning an integration directly connected to a Cloud Native environment can result a bit cumbersome.</description>
-    </item>
-    <item>
-      <title>Camel K CICD</title>
-      <link>https://camel.apache.org/blog/2022/10/camel-k-cicd/</link>
-      <pubDate>Thu, 06 Oct 2022 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2022/10/camel-k-cicd/</guid>
-      <description>In Camel K version 10, we&amp;rsquo;ve released the CLI `promote feature that provides Camel K an opinionated way of promoting an Integration through the stages of software development. This feature unlock the possibility to combine Camel K with external tooling and let the user develop according to any automated release process. We always ear about CI/CD (Continuous Integration/Continuous Delivery and/or Deployment), and in this blog we&amp;rsquo;re going to see how to make it for any Camel K integration.</description>
-    </item>
-    <item>
-      <title>Author-led Training on Apache Camel</title>
-      <link>https://camel.apache.org/blog/2022/08/pluralsight-training/</link>
-      <pubDate>Wed, 31 Aug 2022 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2022/08/pluralsight-training/</guid>
-      <description>Announcing Author-led Training on Camel I&amp;rsquo;m happy to announce the release of a new course on Apache Camel at Pluralsight. The course, &amp;ldquo;Fundamentals of Integration with Apache Camel&amp;rdquo;, by Michael Hoffman, is intended to help you learn the foundations of Camel as well as how to apply it at an enterprise scale. Demonstrations are provided for implementing ETL, Event-Driven Architecture with RabbitMQ and Kafka, and finally, serverless with Camel-K. Please note, Pluralsight is a paid subscription service.</description>
-    </item>
-    <item>
-      <title>Apache Camel and CVE-2021-44228 (log4j)</title>
-      <link>https://camel.apache.org/blog/2021/12/log4j2/</link>
-      <pubDate>Mon, 13 Dec 2021 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2021/12/log4j2/</guid>
-      <description>Apache Camel is NOT using log4j for production Apache Camel does not directly depend on Log4j 2, so we are not affected by CVE-2021-44228.&#xA;If you explicitly added the Log4j 2 dependency to your own applications, make sure to upgrade.&#xA;Apache Camel is using log4j for testing itself Apache Camel does use log4j during testing itself, and therefore you can find that we have been using log4j v2.13.3 release in our latest LTS releases Camel 3.</description>
-    </item>
-    <item>
-      <title>Karavan Serverless mode</title>
-      <link>https://camel.apache.org/blog/2021/11/camel-karavan-release-0.0.8/</link>
-      <pubDate>Wed, 24 Nov 2021 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2021/11/camel-karavan-release-0.0.8/</guid>
-      <description>Karavan Serverless What&amp;rsquo;s new in Karavan preview release 0.0.8? In addition to VSCode extension and Standalone application, Karavan could be deployed in Serverless mode alongside Camel-K on Kubernetes. Karavan Serverless gets and applies Integration Custom Resources directly from/to Kubernetes.&#xA;Try Karavan Serverless mode on Minikube Install Minikube&#xA;Install Camel-K&#xA;Install Karavan serverless&#xA;git clone --depth 1 https://github.com/apache/camel-karavan cd camel-karavan/karavan-demo/serverless kubectl apply -k karavan -n default Get Karavan URL&#xA;minikube service camel-karavan --urlThe output should be like the following:</description>
-    </item>
-    <item>
-      <title>The Camel: mocking more than ever helped by Quarkus friend</title>
-      <link>https://camel.apache.org/blog/2020/10/mocking-beans-with-camel-quarkus/</link>
-      <pubDate>Sat, 31 Oct 2020 17:02:10 +0200</pubDate>
-      <guid>https://camel.apache.org/blog/2020/10/mocking-beans-with-camel-quarkus/</guid>
-      <description>Even implementing a simple stateless micro-service, one could face situations where testing becomes hard. A lot of tools and techniques could help, but having something at hand quickly is very handy. In this post, I&amp;rsquo;m introducing a Quarkus feature that plays nice with Camel in order to mock beans for test purpose.&#xA;Camel and Quarkus together for mocking beans It&amp;rsquo;s long known that Camel offers great support for Java beans. Every time a developer needs custom code, this feature comes to the rescue.</description>
-    </item>
-    <item>
-      <title>Command line utility with Camel Quarkus</title>
-      <link>https://camel.apache.org/blog/2020/07/command-line-utility-with-camel-quarkus/</link>
-      <pubDate>Wed, 15 Jul 2020 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2020/07/command-line-utility-with-camel-quarkus/</guid>
-      <description>Camel and Camel Quarkus are typically used to create integration applications that run as long living processes, a.k.a. daemons or services. In this blog post, we are going to explain a slightly different use case: using Camel Quarkus in programs that exit by themselves after performing some desired tasks.&#xA;Where can this be useful? The enterprise is full of scheduled batch processing. Say, some system exports some sort of reports daily at 4 a.</description>
-    </item>
-  </channel>
+	<channel>
+		<title>Howtos on Apache Camel</title>
+		<link>https://camel.apache.org/categories/Howtos/</link>
+		<description>Recent content in Howtos on Apache Camel</description>
+		<generator>Hugo</generator>
+		<language>en-us</language>
+		
+		
+		
+		
+			<lastBuildDate>Fri, 16 Oct 2026 00:00:00 +0000</lastBuildDate>
+		
+			<atom:link href="https://camel.apache.org/categories/Howtos/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>Camel Integration Testing Pitfalls</title>
+				<link>https://camel.apache.org/blog/2026/10/camel-testing-pitfalls/</link>
+				<pubDate>Fri, 16 Oct 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/10/camel-testing-pitfalls/</guid>
+				<description>&lt;p&gt;Your integration tests keep failing for non-obvious reasons.&#xA;Or even worse, the test suite reports success, but some of those green tests might be lying to you.&#xA;The tests pass because the validations are too weak, because timing coincidences mask real problems, or because poor testability of routes makes an assertion trivially true.&lt;/p&gt;&#xA;&lt;p&gt;Integration tests are especially prone to false confidence or flakiness because there are more moving parts — Kafka topics, multiple routes, multiple consumers, shared infrastructure, asynchronous processing.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Fast and easy integration testing with the Camel CLI Test Plugin</title>
+				<link>https://camel.apache.org/blog/2026/10/camel-yaml-dsl-testing/</link>
+				<pubDate>Wed, 14 Oct 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/10/camel-yaml-dsl-testing/</guid>
+				<description>&lt;p&gt;Camel&amp;rsquo;s YAML DSL lets you define integration routes without writing Java.&#xA;&lt;a href=&#34;../../manual/camel-jbang.html&#34;&gt;Camel JBang&lt;/a&gt; lets you run them without a build tool.&#xA;But how do you test them?&#xA;Writing a Java test class with JUnit, &lt;code&gt;@QuarkusTest&lt;/code&gt;, and Maven feels like overkill when the route itself is a single 20-line YAML file.&lt;/p&gt;&#xA;&lt;p&gt;&lt;a href=&#34;https://citrusframework.org&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Citrus&lt;/a&gt; is an open-source integration testing framework that works natively with Apache Camel.&#xA;It supports a YAML test DSL that mirrors the same declarative approach: you define your tests in &lt;code&gt;*.citrus.it.yaml&lt;/code&gt; files alongside your YAML routes and run them with &lt;code&gt;camel test&lt;/code&gt;.&#xA;No Java, no Maven, no build configuration.&#xA;Infrastructure starts automatically, messages flow through real Kafka topics, and validations run against actual output — all in YAML.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Extending Apache Camel Simple with Your Own Functions</title>
+				<link>https://camel.apache.org/blog/2026/09/camel-simple-customfunction/</link>
+				<pubDate>Sun, 20 Sep 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/09/camel-simple-customfunction/</guid>
+				<description>&lt;p&gt;Apache Camel&amp;rsquo;s Simple language is surprisingly powerful. It can access message bodies, headers, variables and exchange properties, work with strings and numbers, evaluate conditions, process dates, access JSON and XML data, and combine multiple functions into transformation pipelines. (&lt;a href=&#34;../../components/next/languages/simple-language.html&#34; title=&#34;Apache Camel - Simple Language&#34;&gt;Apache Camel – Simple Language&lt;/a&gt;)&lt;/p&gt;&#xA;&lt;p&gt;For a large part of the logic required inside an integration route, this means that no Java code is necessary. Simple goes another step further: existing functions can even be composed into local custom functions directly inside an expression. (&lt;a href=&#34;../../components/next/languages/simple-advanced.html&#34; title=&#34;Apache Camel - Simple Advanced Features&#34;&gt;Apache Camel – Simple Advanced Features&lt;/a&gt;)&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>GenAI Observability with Spring Boot and the Camel Observability Stack</title>
+				<link>https://camel.apache.org/blog/2026/09/camel-genai-observability-spring-boot/</link>
+				<pubDate>Tue, 01 Sep 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/09/camel-genai-observability-spring-boot/</guid>
+				<description>&lt;p&gt;In &lt;a href=&#34;../../blog/2026/09/camel-genai-observability-jbang/&#34;&gt;Part 1&lt;/a&gt; we prototyped GenAI observability with the&#xA;Camel CLI and TUI. This follow-up — &lt;strong&gt;Phase 3 (Operate)&lt;/strong&gt; — shows the same &lt;code&gt;gen_ai.*&lt;/code&gt; telemetry in a&#xA;&lt;strong&gt;Spring Boot&lt;/strong&gt; application wired to the observability stack Camel ships for local development:&#xA;&lt;strong&gt;Prometheus&lt;/strong&gt;, &lt;strong&gt;VictoriaTraces&lt;/strong&gt;, and &lt;strong&gt;Perses&lt;/strong&gt;.&lt;/p&gt;&#xA;&lt;p&gt;The runnable sample lives in the &lt;a href=&#34;https://github.com/apache/camel-spring-boot-examples&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;camel-spring-boot-examples&lt;/a&gt;&#xA;repository at &lt;a href=&#34;https://github.com/apache/camel-spring-boot-examples/tree/main/genai-observability&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;&lt;code&gt;genai-observability&lt;/code&gt;&lt;/a&gt;&#xA;(reworked in &lt;a href=&#34;https://github.com/apache/camel-spring-boot-examples/pull/192&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;PR #192&lt;/a&gt;).&lt;/p&gt;&#xA;&lt;h2 id=&#34;architecture&#34;&gt;Architecture&lt;/h2&gt;&#xA;&lt;pre tabindex=&#34;0&#34;&gt;&lt;code&gt;Terminal 1: ollama serve&#xA;Terminal 2: camel infra run observability&#xA;Terminal 3: mvn spring-boot:run&#xA;&#xA;┌─────────────────┐   scrape :9876/observe/metrics   ┌──────────────┐&#xA;│  Spring Boot    │ ───────────────────────────────► │  Prometheus  │&#xA;│  Camel + 2 LLMs │                                  │  :9090       │&#xA;│  app :8080      │                                  └──────┬───────┘&#xA;│  mgmt :9876     │                                         │&#xA;└────────┬────────┘                                         ▼&#xA;         │ OTLP (Micrometer Tracing)                  ┌──────────────┐&#xA;         ▼                                            │   Perses     │&#xA;┌─────────────────┐         dashboards               │   :3000      │&#xA;│ VictoriaTraces  │ ◄────────────────────────────────└──────────────┘&#xA;│ :10428          │&#xA;└─────────────────┘&lt;/code&gt;&lt;/pre&gt;&lt;p&gt;Two timer routes call two small Ollama models (&lt;code&gt;llama3.2:1b&lt;/code&gt; and &lt;code&gt;qwen3:0.6b&lt;/code&gt;), so every GenAI metric&#xA;and span carries a distinct &lt;code&gt;gen_ai.request.model&lt;/code&gt; tag — ideal for Perses dashboards that compare&#xA;latency and token cost per model.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Observe Your Camel AI Routes with GenAI OpenTelemetry</title>
+				<link>https://camel.apache.org/blog/2026/09/camel-genai-observability-jbang/</link>
+				<pubDate>Tue, 01 Sep 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/09/camel-genai-observability-jbang/</guid>
+				<description>&lt;p&gt;Once LLMs live inside Camel routes, the next question is always the same: &lt;em&gt;how much are we spending, and&#xA;where is latency coming from?&lt;/em&gt; Apache Camel &lt;strong&gt;4.23&lt;/strong&gt; introduces &lt;strong&gt;GenAI observability&lt;/strong&gt; — OpenTelemetry spans&#xA;and Micrometer metrics for LLM producers, aligned with the&#xA;&lt;a href=&#34;https://opentelemetry.io/docs/specs/semconv/gen-ai/&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;OpenTelemetry GenAI semantic conventions&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;p&gt;This is &lt;strong&gt;Blog 1&lt;/strong&gt; in a two-part series. We start with the fastest path to visible AI telemetry: the&#xA;&lt;a href=&#34;../../manual/camel-jbang.html&#34;&gt;Camel CLI&lt;/a&gt;, a LangChain4j chat route, &lt;a href=&#34;https://ollama.com/&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Ollama&lt;/a&gt;,&#xA;and the Camel TUI — no Spring Boot required.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Real-Time Analytics with Apache Camel and ClickHouse</title>
+				<link>https://camel.apache.org/blog/2026/08/camel-clickhouse-analytics/</link>
+				<pubDate>Wed, 12 Aug 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/08/camel-clickhouse-analytics/</guid>
+				<description>&lt;p&gt;If you are building event pipelines, metrics dashboards, or log analytics, there is a good chance ClickHouse sits at the&#xA;end of the line. It is fast, column-oriented, and built for append-heavy workloads. The question for Camel users is&#xA;usually not &lt;em&gt;whether&lt;/em&gt; to use ClickHouse, but &lt;em&gt;how&lt;/em&gt; to connect to it cleanly from routes.&lt;/p&gt;&#xA;&lt;p&gt;You can already reach ClickHouse through JDBC or the generic SQL component. That works — but you miss native format&#xA;streaming, server-side async inserts, and the tuning knobs that make ClickHouse fast at scale. Apache Camel &lt;strong&gt;4.22&lt;/strong&gt;&#xA;introduces &lt;code&gt;camel-clickhouse&lt;/code&gt;, a producer-only component built on the official ClickHouse Java client (v2).&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>How Apache Camel elevates Citrus Integration Testing to next levels</title>
+				<link>https://camel.apache.org/blog/2026/07/camel-elevates-citrus/</link>
+				<pubDate>Mon, 06 Jul 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/07/camel-elevates-citrus/</guid>
+				<description>&lt;p&gt;&lt;a href=&#34;https://citrusframework.org&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Citrus&lt;/a&gt; is a powerful integration testing framework that orchestrates end-to-end test scenarios with clean, readable Java code. As a framework Citrus provides several ready-to-use components to connect to messaging systems, cloud services, and protocols such as Http, Kafka, Jms and many more — but when you combine Citrus with the power of Apache Camel, something remarkable happens.&lt;/p&gt;&#xA;&lt;p&gt;Citrus gains the ability to speak every protocol Camel supports, transform test data with Camel&amp;rsquo;s rich data formats, and even reach into running Camel routes to trigger or verify business logic directly. In return, Camel gets a purpose-built test harness that can validate its routes in realistic, container-backed environments with proper message verification.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Camel Monitor Operator</title>
+				<link>https://camel.apache.org/blog/2026/06/camel-monitor-operator/</link>
+				<pubDate>Thu, 04 Jun 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/06/camel-monitor-operator/</guid>
+				<description>&lt;p&gt;During the last years we&amp;rsquo;ve worked hard to bring cloud native operations capabilities for your Camel workloads on Kubernetes. Camel K was the first historic initiative and it gave us the possibility to experiment several features that we&amp;rsquo;ve decided to move off into a brand new project: &lt;a href=&#34;https://camel-tooling.github.io/camel-dashboard/docs/installation-guide/advanced/operator/&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;&lt;strong&gt;Camel Monitor Operator&lt;/strong&gt;&lt;/a&gt; (formerly known as Camel Dashboard operator).&lt;/p&gt;&#xA;&lt;p&gt;Whilst Camel K will keep the focus and excel on the building and deploying part of a Camel application on the cloud, the goal of the new project is to focus on the monitoring part only. Separating the two major concerns (build/deploy and monitor) will give us the possibility to better deliver and maintain the projects. It will also give you the possibility to use both projects (or any of the two) in combination with other technologies (i.e., cicd, pipelines, &amp;hellip;) and provide a full operational flexibility.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Camel GitOps on Cloud</title>
+				<link>https://camel.apache.org/blog/2026/02/camel-k-gitops-apps/</link>
+				<pubDate>Tue, 24 Feb 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/02/camel-k-gitops-apps/</guid>
+				<description>&lt;p&gt;With Camel K version 2.9 we have enhanced the GitOps capability of the operator to run a builtin opinionated &lt;a href=&#34;../../camel-k/next/running/gitops.html&#34;&gt;GitOps strategy&lt;/a&gt;. In this blog we are going to expand with a complete example and show how to enabled with a sample Camel application we build on an environment and we promote to another environment controlled with a gateway.&lt;/p&gt;&#xA;&lt;p&gt;The process will be the following: a development team (the &amp;ldquo;citizen integrator&amp;rdquo;?) is in charge to develop and test a given Camel application on a development environment. At every change, the operator will be in charge to create the GitOps structure that a CICD tool (&lt;a href=&#34;https://argo-cd.readthedocs.io&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;ArgoCD&lt;/a&gt; in our case) will be watching. The CICD is in charge to deploy on a production environment. A Pull Request is issued so that a release manager can control, verify and also change any configuration that has to be delivered in the production environment. When the new Integration is tested and ready to go, the release manager will merge the PR and the CICD pipeline will react consequently releasing the application changes on the production environment.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Prototyping E2E scenarios with Apache Camel</title>
+				<link>https://camel.apache.org/blog/2025/07/camel-jbang-infra/</link>
+				<pubDate>Mon, 21 Jul 2025 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2025/07/camel-jbang-infra/</guid>
+				<description>&lt;h2 id=&#34;introduction&#34;&gt;Introduction&lt;/h2&gt;&#xA;&lt;p&gt;In this blog post, we&amp;rsquo;ll explore how &lt;a href=&#34;../../manual/camel-jbang-dev-services.html&#34;&gt;Apache Camel JBang&amp;rsquo;s Infrastructure Command&lt;/a&gt; can help you rapidly prototype end-to-end integration scenarios and adapt to changing requirements. We&amp;rsquo;ll walk through a realistic development scenario where requirements evolve over time, demonstrating how Camel&amp;rsquo;s flexibility makes it an ideal choice for proof-of-concept development.&lt;/p&gt;&#xA;&lt;h2 id=&#34;camel-jbang-infrastructure-your-prototyping-toolkit&#34;&gt;Camel JBang Infrastructure: Your Prototyping Toolkit&lt;/h2&gt;&#xA;&lt;p&gt;We already know and love &lt;a href=&#34;../../manual/camel-jbang.html&#34;&gt;Camel JBang&lt;/a&gt; (if you don&amp;rsquo;t, check out &lt;a href=&#34;https://www.youtube.com/@ClausIbsen/videos&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Claus Ibsen&amp;rsquo;s YouTube channel&lt;/a&gt; for excellent tutorials). One of recent additions is the infra command, which can list and run external services like brokers, databases, FTP servers, and more.&#xA;To see available services, simply run:&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Camel Observability Services</title>
+				<link>https://camel.apache.org/blog/2025/03/camel-observability/</link>
+				<pubDate>Wed, 05 Mar 2025 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2025/03/camel-observability/</guid>
+				<description>&lt;p&gt;Observability is a pillar of any distributed Microservices oriented architecture. As the number of services to govern may rise in number, it&amp;rsquo;s very important to have a clear and easy way to understand (observe) what&amp;rsquo;s going on in a distributed system at any time. And this feature become even more important when you&amp;rsquo;re running your application in the cloud.&lt;/p&gt;&#xA;&lt;h2 id=&#34;what-is-observability-from-camel-perspective&#34;&gt;What is Observability from Camel perspective&lt;/h2&gt;&#xA;&lt;p&gt;The term &lt;em&gt;Observability&lt;/em&gt; is often used with a wide perspective and may provide misunderstanding about what it really encompass. When we talk about observability in Camel we typically refer to four main areas: &lt;em&gt;metrics&lt;/em&gt;, &lt;em&gt;health&lt;/em&gt;, &lt;em&gt;logs&lt;/em&gt; and &lt;em&gt;traces&lt;/em&gt;.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Connecting EDI to the Enterprise with Camel &amp; Smooks</title>
+				<link>https://camel.apache.org/blog/2025/02/connecting-edi-to-the-enterprise-with-camel-and-smooks/</link>
+				<pubDate>Wed, 19 Feb 2025 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2025/02/connecting-edi-to-the-enterprise-with-camel-and-smooks/</guid>
+				<description>&lt;p&gt;&lt;a href=&#34;https://en.wikipedia.org/wiki/Electronic_data_interchange&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Electronic Data Interchange (EDI)&lt;/a&gt; underpins the flow of information in numerous industries. From healthcare, retail, and aviation, to finance, manufacturing, and logistics, EDI is the workhorse carrying billions of transactions across applications in these industries.&lt;/p&gt;&#xA;&lt;p&gt;Historically viewed as a long, complex and costly journey, connecting EDI to the enterprise is traditionally thought to belong in the realm of expensive proprietary software or organisations with sizeable in-house IT teams. The goal of this blog post is to dispel this perception. I will illustrate how sustainable, mature open-source software can stand up the advanced infrastructure required to integrate EDI with an organisation’s downstream systems. Despite the complexities and nuances of EDI, the end result is a low-code flexible solution that can be run with a single keystroke thanks to &lt;a href=&#34;../../manual/camel-jbang.html&#34;&gt;Camel JBang&lt;/a&gt;.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Modernizing Camel&#39;s Test Support Code: How To</title>
+				<link>https://camel.apache.org/blog/2024/10/modernizing-test-code-how-to/</link>
+				<pubDate>Thu, 24 Oct 2024 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2024/10/modernizing-test-code-how-to/</guid>
+				<description>&lt;p&gt;Earlier &lt;a href=&#34;../../blog/2024/09/modernizing-test-support&#34;&gt;I wrote a blog post&lt;/a&gt; about a multi-release effort to clean up some of the legacy&#xA;test code for Camel 4. In this blog post, I will dive into more details about how to adjust your code to use the modernized interfaces.&lt;/p&gt;&#xA;&lt;h1 id=&#34;new-interfaces&#34;&gt;New Interfaces&lt;/h1&gt;&#xA;&lt;p&gt;Camel 4.9 will introduce two new interfaces to &lt;code&gt;CamelTestSupport&lt;/code&gt; that will help users adjust their code and will help us&#xA;with future maintenance of the test support code.&#xA;These interfaces provide a stable APIs for code needing to configure the test behavior and the context configuration. The new&#xA;interfaces are:&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Easier migration with Apache Camel</title>
+				<link>https://camel.apache.org/blog/2024/10/camel-upgrade-recipes-release-4.8.0/</link>
+				<pubDate>Fri, 04 Oct 2024 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2024/10/camel-upgrade-recipes-release-4.8.0/</guid>
+				<description>&lt;p&gt;This blog post introduces a &lt;a href=&#34;https://github.com/apache/camel-upgrade-recipes/&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Camel Upgrade Recipes project&lt;/a&gt; and shows an example of its usage.&lt;/p&gt;&#xA;&lt;h1 id=&#34;introduction&#34;&gt;Introduction&lt;/h1&gt;&#xA;&lt;p&gt;Migrating Apache Camel code can often be a tedious and error-prone process, especially when it involves repetitive tasks like renaming classes, updating method signatures, or adapting to new Camel API changes.&#xA;To address this need, &lt;a href=&#34;https://github.com/apache/camel-upgrade-recipes/&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Camel Upgrade Recipes project&lt;/a&gt; based on OpenRewrite was developed.&#xA;The project is not designed to provide fully automated migration but rather to assist with manual migrations, making them more efficient and less error-prone.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Modernizing Camel&#39;s Test Support Code: What You Need to Know</title>
+				<link>https://camel.apache.org/blog/2024/09/modernizing-test-support/</link>
+				<pubDate>Wed, 11 Sep 2024 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2024/09/modernizing-test-support/</guid>
+				<description>&lt;p&gt;The &lt;a href=&#34;https://maheshba.bitbucket.io/blog/2024/05/08/2024-ThreeLaws.html&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;first law of software complexity&lt;/a&gt; says that &lt;em&gt;&amp;ldquo;a well-designed system will degrade into a badly designed system over time&amp;rdquo;&lt;/em&gt;.&#xA;This law can be ruthless for open source projects receiving hundreds of contributions every month.&lt;/p&gt;&#xA;&lt;p&gt;That&amp;rsquo;s why projects must refactor code, evaluate APIs, review tests, and modernize code to leverage the latest and greatest features from Java.&lt;/p&gt;&#xA;&lt;h1 id=&#34;camel-test-support&#34;&gt;Camel Test Support&lt;/h1&gt;&#xA;&lt;p&gt;One area in Camel that has had little attention until recently was our test support code.&#xA;This code is typically associated with two base classes used for testing: &lt;code&gt;CamelTestSupport&lt;/code&gt; and &lt;code&gt;CamelSpringTestSupport&lt;/code&gt;).&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Camel K runtimes with Knative</title>
+				<link>https://camel.apache.org/blog/2024/04/sourceless-ck-springboot/</link>
+				<pubDate>Tue, 02 Apr 2024 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2024/04/sourceless-ck-springboot/</guid>
+				<description>&lt;p&gt;In the last 2.2.0 version release, Camel K added an interesting feature that gave the users the possibility to build their Camel application externally and run via the operator with certain limitations. In this blog we&amp;rsquo;re trying to analyze those limitations and provide some example that will show you how to possibly leverage this feature.&lt;/p&gt;&#xA;&lt;h2 id=&#34;what-is-a-sourceless-integration&#34;&gt;What is a &amp;ldquo;sourceless&amp;rdquo; Integration?&lt;/h2&gt;&#xA;&lt;p&gt;With a great effort of creativity (sarcasm), we have named this feature as &lt;strong&gt;&amp;ldquo;sourceless&amp;rdquo; Integration&lt;/strong&gt;. The idea is that these kind of Integrations don&amp;rsquo;t come with a source code as it happens with the regular Camel K Integrations because they have been built externally. Everything is already bundled into a container image. The operator cannot inspect the source code in order to perform certain operations (mostly build-time operations), however it can still offer its capability of deployment and monitoring. This is an example of these Integrations:&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Camel 4 Data Types</title>
+				<link>https://camel.apache.org/blog/2023/12/camel-data-types/</link>
+				<pubDate>Mon, 04 Dec 2023 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2023/12/camel-data-types/</guid>
+				<description>&lt;p&gt;Since Camel 4, users are able to apply data types to their individual Camel routes in order to transform the processed message content in a declarative way.&#xA;The data type functionality has been added on top of the well-known &lt;a href=&#34;../../manual/transformer.html&#34;&gt;Transformer EIP&lt;/a&gt; that is a part of Apache Camel since the beginning.&lt;/p&gt;&#xA;&lt;p&gt;This post gives a short introduction to the concept of data types and continues with several examples that show how to use those data types in Camel for instance as a form of Camel route contracts.&#xA;The post closes with the usage of data types in Pipe definitions to specify the input/output behavior of Kamelets.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Migrating to Apache Camel 4</title>
+				<link>https://camel.apache.org/blog/2023/10/migrate4/</link>
+				<pubDate>Tue, 10 Oct 2023 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2023/10/migrate4/</guid>
+				<description>&lt;p&gt;Apache Camel 4 was released a few months back. This blog post is a general guideline for Camel users&#xA;that are seeking information how to migrate from Camel 2 or 3.&lt;/p&gt;&#xA;&lt;p&gt;We plan to launch a series of blog posts in the near future with more specific details on migrating, such as migrating from Camel Karaf&#xA;to Camel 4 on Spring Boot or Quarkus.&lt;/p&gt;&#xA;&lt;p&gt;Apache Camel 4.0 is a fork of Camel 3.20. In other words, after the 3.20.0 release, we shifted the &lt;code&gt;main&lt;/code&gt;&#xA;code branch to be Camel 4. This affects how to migrate to Camel 4, as you essentially need to migrate to Camel 3.20 first.&#xA;And then afterward you can migrate to Camel 4.x.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Camel K Observability: Micrometer Metrics</title>
+				<link>https://camel.apache.org/blog/2023/08/camel-k-micrometer/</link>
+				<pubDate>Thu, 03 Aug 2023 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2023/08/camel-k-micrometer/</guid>
+				<description>&lt;p&gt;We already explained how to take monitor your Integrations in the previous blog post about &lt;a href=&#34;../../blog/2022/07/camel-k-monitoring-ops/&#34;&gt;monitoring&lt;/a&gt; operations on Camel K. The good news is there are only a few changes with the move to &lt;a href=&#34;https://micrometer.io/&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Micrometer Metrics&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;h2 id=&#34;from-microprofile-to-micrometer&#34;&gt;From Microprofile to Micrometer&lt;/h2&gt;&#xA;&lt;p&gt;Camel K 2.0 was the occasion to move from one technology (Microprofile) to another (Micrometer) for the &lt;a href=&#34;../../camel-k/next/traits/prometheus.html&#34;&gt;Prometheus trait configuration&lt;/a&gt; implementation.&lt;/p&gt;&#xA;&lt;p&gt;The reason is the deprecation notice from &lt;a href=&#34;https://web.archive.org/web/20230923004145/https://quarkus.io/guides/smallrye-metrics&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Quarkus Microprile&amp;rsquo;s implementation&lt;/a&gt; in favor of using &lt;a href=&#34;https://quarkus.io/guides/telemetry-micrometer&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Micrometer Metrics&lt;/a&gt;. This decision follows a &lt;a href=&#34;https://quarkus.io/blog/micrometer-metrics/&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;long period of transition&lt;/a&gt; from Quarkus project.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Camel K GitOps</title>
+				<link>https://camel.apache.org/blog/2023/07/camel-k-gitops/</link>
+				<pubDate>Mon, 10 Jul 2023 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2023/07/camel-k-gitops/</guid>
+				<description>&lt;p&gt;In this blog post we&amp;rsquo;ll be talking about &lt;strong&gt;GitOps&lt;/strong&gt; and we&amp;rsquo;ll provide some approach that we hope can help you understand better how you can do such kind of operations togheter with Camel K. As we&amp;rsquo;re talking about processes, all the discussion we&amp;rsquo;re going to provide can be different in each company, environment and according the set of tools you&amp;rsquo;re using.&lt;/p&gt;&#xA;&lt;p&gt;The idea of the blog is to show the possibilities offered by Camel K in order to help you understand better how you can adapt your own tools and process to Camel K deployment model.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>How to configure a Maven proxy in Camel K</title>
+				<link>https://camel.apache.org/blog/2023/06/camel-k-maven-proxy/</link>
+				<pubDate>Mon, 12 Jun 2023 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2023/06/camel-k-maven-proxy/</guid>
+				<description>&lt;p&gt;One of the main effort we&amp;rsquo;re putting in Camel K version 2 is to have a enterprise grade building system. Not that Camel K version 1 has not this capability, but some of the key features are not very explicit. So I thought that, while waiting for Camel K version 2 release, where we&amp;rsquo;re making all this configuration explicit, I can share some tip on how to improve the capacity to build and have a production enterprise ready environment also in Camel K 1.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Camel Micrometer Observation: Observability with Micrometer</title>
+				<link>https://camel.apache.org/blog/2023/04/camel-observation/</link>
+				<pubDate>Tue, 04 Apr 2023 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2023/04/camel-observation/</guid>
+				<description>&lt;p&gt;The Spring Observability Team has added native observability support for Spring Applications with Spring Framework 6 and Spring Boot 3. You can read more about the feature in &lt;a href=&#34;https://spring.io/blog/2022/10/12/observability-with-spring-boot-3&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;the Spring blog&lt;/a&gt; where the Micrometer team explains what Observability and &lt;a href=&#34;https://docs.micrometer.io/micrometer/reference/observation.html&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Micrometer Observation&lt;/a&gt; projects are. This blog post will explain  how to set up Micrometer Observation and how you can add observability to your Camel projects.&lt;/p&gt;&#xA;&lt;h2 id=&#34;setting-up-the-observationregistry&#34;&gt;Setting up the ObservationRegistry&lt;/h2&gt;&#xA;&lt;p&gt;The following snippet of code shows how to set up basic metrics and tracing capabilities for an &lt;code&gt;ObservationRegistry&lt;/code&gt;.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Camel K Observability: Distributed Tracing</title>
+				<link>https://camel.apache.org/blog/2023/03/camel-k-telemetry/</link>
+				<pubDate>Thu, 09 Mar 2023 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2023/03/camel-k-telemetry/</guid>
+				<description>&lt;p&gt;Tracing is an important approach for controlling and monitoring the experience of users, it allows us to gather more information about an integration&amp;rsquo;s performance.&lt;/p&gt;&#xA;&lt;p&gt;Camel K has been providing support for distributed tracing using OpenTracing since long time. At the beginning of 2022, the &lt;a href=&#34;https://www.cncf.io&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;CNCF&lt;/a&gt; announced that they were &lt;a href=&#34;https://www.cncf.io/blog/2022/01/31/cncf-archives-the-opentracing-project/&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;archiving the OpenTracing project&lt;/a&gt; in favor of the &lt;a href=&#34;https://opentelemetry.io/&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;OpenTelemetry project&lt;/a&gt;. OpenTelemetry is the latest solution created by merging OpenTracing and OpenCensus. As a result, we decided in Camel K 1.12 to introduce the &lt;a href=&#34;../../camel-k/2.11.x/traits/telemetry.html&#34;&gt;&lt;code&gt;telemetry&lt;/code&gt; trait&lt;/a&gt; based on OpenTelemetry. At the same time we decided to deprecate the &lt;code&gt;tracing&lt;/code&gt; trait based on OpenTracing.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Testing Camel K with YAKS</title>
+				<link>https://camel.apache.org/blog/2023/01/camel-k-yaks/</link>
+				<pubDate>Tue, 31 Jan 2023 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2023/01/camel-k-yaks/</guid>
+				<description>&lt;p&gt;This post describes the steps to test a Camel K integration with YAKS both locally and on the Kubernetes platform.&lt;/p&gt;&#xA;&lt;h1 id=&#34;what-is-yaks&#34;&gt;What is YAKS?&lt;/h1&gt;&#xA;&lt;p&gt;&lt;a href=&#34;https://github.com/citrusframework/yaks&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;YAKS&lt;/a&gt; is an Open Source test automation platform that leverages Behavior Driven&#xA;Development concepts for running tests locally and on Cloud infrastructure (e.g. &lt;a href=&#34;https://kubernetes.io/&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Kubernetes&lt;/a&gt; or&#xA;&lt;a href=&#34;https://www.openshift.com/&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;OpenShift&lt;/a&gt;).&#xA;This means that the testing tool is able to run your tests both as local tests and natively on Kubernetes.&#xA;The framework is specifically designed to verify Serverless and Microservice applications and aims for integration testing&#xA;with the application under test up and running in a production-like environment.&#xA;A typical YAKS test uses the very same infrastructure as the application under test and exchanges data/events over different&#xA;messaging transports (e.g. Http REST, Knative eventing, Kafka, JMS and many more).&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>How to quickly run 16 years old Camel 1.0 route today</title>
+				<link>https://camel.apache.org/blog/2022/12/quarkus-insights/</link>
+				<pubDate>Fri, 16 Dec 2022 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2022/12/quarkus-insights/</guid>
+				<description>&lt;p&gt;A few weeks ago I presented Camel JBang at the Quarkus Insights show&#xA;and one of the demos I did was to quickly run Camel 1.0 route copied with the latest Camel.&lt;/p&gt;&#xA;&lt;p&gt;This is a &lt;a href=&#34;https://www.youtube.com/watch?v=VTak5jC9Oko&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;4-minute recording&lt;/a&gt; of that demo.&lt;/p&gt;&#xA;&lt;p&gt;If you want to see more, then I recommend to watch the &lt;a href=&#34;https://www.youtube.com/watch?v=stBjGMu73B0&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Quarkus Insight session&lt;/a&gt;.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>How to test an Integration for Camel K</title>
+				<link>https://camel.apache.org/blog/2022/11/camel-k-jbang/</link>
+				<pubDate>Thu, 24 Nov 2022 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2022/11/camel-k-jbang/</guid>
+				<description>&lt;p&gt;Testing is probably one of those operations we use to repeat most of the time while building any application. Applications in Camel world are no difference. With the advent of &lt;strong&gt;Camel JBang&lt;/strong&gt;, we have a unified place that can be used to perform our testing/fine tuning locally before moving to a higher environment.&lt;/p&gt;&#xA;&lt;p&gt;During the last years of development, we have noticed that testing or fine tuning an integration directly connected to a &lt;strong&gt;Cloud Native&lt;/strong&gt; environment can result a bit cumbersome. You need to be connected to the cluster, or alternatively you need a local Kubernetes cluster running on your machine (Minikube, Kind and the likes). Most of the time, the aspects inherent to the cluster fine tuning are coming very late in the development. Therefore, it would be nice to have a ligther way of testing our applications locally and, as soon as we&amp;rsquo;re happy with the result, move to a deployment stage where we can apply those tuning tipical of a cloud native environment.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Camel K CICD</title>
+				<link>https://camel.apache.org/blog/2022/10/camel-k-cicd/</link>
+				<pubDate>Thu, 06 Oct 2022 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2022/10/camel-k-cicd/</guid>
+				<description>&lt;p&gt;In Camel K version 10, we&amp;rsquo;ve released the CLI `promote feature that provides Camel K an opinionated way of promoting an Integration through the stages of software development. This feature unlock the possibility to combine Camel K with external tooling and let the user develop according to any automated release process. We always ear about CI/CD (Continuous Integration/Continuous Delivery and/or Deployment), and in this blog we&amp;rsquo;re going to see how to make it for any Camel K integration.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Author-led Training on Apache Camel</title>
+				<link>https://camel.apache.org/blog/2022/08/pluralsight-training/</link>
+				<pubDate>Wed, 31 Aug 2022 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2022/08/pluralsight-training/</guid>
+				<description>&lt;h2 id=&#34;announcing-author-led-training-on-camel&#34;&gt;Announcing Author-led Training on Camel&lt;/h2&gt;&#xA;&lt;p&gt;I&amp;rsquo;m happy to announce the release of a new course on Apache Camel at Pluralsight. The course, &amp;ldquo;Fundamentals of Integration with Apache Camel&amp;rdquo;, by Michael Hoffman, is intended to help you learn the foundations of Camel as well as how to apply it at an enterprise scale. Demonstrations are provided for implementing ETL, Event-Driven Architecture with RabbitMQ and Kafka, and finally, serverless with Camel-K. Please note, Pluralsight is a paid subscription service.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Apache Camel and CVE-2021-44228 (log4j)</title>
+				<link>https://camel.apache.org/blog/2021/12/log4j2/</link>
+				<pubDate>Mon, 13 Dec 2021 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2021/12/log4j2/</guid>
+				<description>&lt;h3 id=&#34;apache-camel-is-not-using-log4j-for-production&#34;&gt;Apache Camel is NOT using log4j for production&lt;/h3&gt;&#xA;&lt;p&gt;Apache Camel does not directly depend on Log4j 2,&#xA;so we are not affected by CVE-2021-44228.&lt;/p&gt;&#xA;&lt;p&gt;If you explicitly added the Log4j 2 dependency to your own applications,&#xA;make sure to upgrade.&lt;/p&gt;&#xA;&lt;h3 id=&#34;apache-camel-is-using-log4j-for-testing-itself&#34;&gt;Apache Camel is using log4j for testing itself&lt;/h3&gt;&#xA;&lt;p&gt;Apache Camel does use log4j during testing itself, and therefore you&#xA;can find that we have been using log4j v2.13.3 release in our latest LTS releases&#xA;Camel 3.7.6, 3.11.4.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Karavan Serverless mode</title>
+				<link>https://camel.apache.org/blog/2021/11/camel-karavan-release-0.0.8/</link>
+				<pubDate>Wed, 24 Nov 2021 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2021/11/camel-karavan-release-0.0.8/</guid>
+				<description>&lt;h1 id=&#34;karavan-serverless&#34;&gt;Karavan Serverless&lt;/h1&gt;&#xA;&lt;p&gt;What&amp;rsquo;s new in Karavan preview release 0.0.8? In addition to VSCode extension and Standalone application, Karavan could be deployed in Serverless mode alongside Camel-K on Kubernetes.&#xA;Karavan Serverless gets and applies Integration Custom Resources directly from/to Kubernetes.&lt;/p&gt;&#xA;&lt;p&gt;&lt;img src=&#34;./screenshot.png&#34; alt=&#34;screenshot&#34; width=&#34;800&#34; height=&#34;500&#34; decoding=&#34;async&#34;&gt;&lt;/p&gt;&#xA;&lt;h1 id=&#34;try-karavan-serverless-mode-on-minikube&#34;&gt;Try Karavan Serverless mode on Minikube&lt;/h1&gt;&#xA;&lt;ol&gt;&#xA;&lt;li&gt;&#xA;&lt;p&gt;&lt;a href=&#34;https://github.com/kubernetes/minikube#installation&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Install Minikube&lt;/a&gt;&lt;/p&gt;&#xA;&lt;/li&gt;&#xA;&lt;li&gt;&#xA;&lt;p&gt;&lt;a href=&#34;../../camel-k/next/installation/installation.html&#34;&gt;Install Camel-K&lt;/a&gt;&lt;/p&gt;&#xA;&lt;/li&gt;&#xA;&lt;li&gt;&#xA;&lt;p&gt;Install Karavan serverless&lt;/p&gt;&#xA;&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code class=&#34;language-shell&#34; data-lang=&#34;shell&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;git clone --depth &lt;span class=&#34;m&#34;&gt;1&lt;/span&gt;  https://github.com/apache/camel-karavan&#xA;&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;nb&#34;&gt;cd&lt;/span&gt; camel-karavan/karavan-demo/serverless&#xA;&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;kubectl apply -k karavan -n default&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/li&gt;&#xA;&lt;li&gt;&#xA;&lt;p&gt;Get Karavan URL&lt;/p&gt;&#xA;&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code class=&#34;language-shell&#34; data-lang=&#34;shell&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;minikube service camel-karavan --url&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;The output should be like the following:&lt;/p&gt;&#xA;&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code class=&#34;language-shell&#34; data-lang=&#34;shell&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;🏃  Starting tunnel &lt;span class=&#34;k&#34;&gt;for&lt;/span&gt; service camel-karavan.&#xA;&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;p&#34;&gt;|&lt;/span&gt;-----------&lt;span class=&#34;p&#34;&gt;|&lt;/span&gt;---------------&lt;span class=&#34;p&#34;&gt;|&lt;/span&gt;-------------&lt;span class=&#34;p&#34;&gt;|&lt;/span&gt;------------------------&lt;span class=&#34;p&#34;&gt;|&lt;/span&gt;&#xA;&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;p&#34;&gt;|&lt;/span&gt; NAMESPACE &lt;span class=&#34;p&#34;&gt;|&lt;/span&gt;     NAME      &lt;span class=&#34;p&#34;&gt;|&lt;/span&gt; TARGET PORT &lt;span class=&#34;p&#34;&gt;|&lt;/span&gt;          URL           &lt;span class=&#34;p&#34;&gt;|&lt;/span&gt;&#xA;&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;p&#34;&gt;|&lt;/span&gt;-----------&lt;span class=&#34;p&#34;&gt;|&lt;/span&gt;---------------&lt;span class=&#34;p&#34;&gt;|&lt;/span&gt;-------------&lt;span class=&#34;p&#34;&gt;|&lt;/span&gt;------------------------&lt;span class=&#34;p&#34;&gt;|&lt;/span&gt;&#xA;&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;p&#34;&gt;|&lt;/span&gt; default   &lt;span class=&#34;p&#34;&gt;|&lt;/span&gt; camel-karavan &lt;span class=&#34;p&#34;&gt;|&lt;/span&gt;             &lt;span class=&#34;p&#34;&gt;|&lt;/span&gt; http://127.0.0.1:60708 &lt;span class=&#34;p&#34;&gt;|&lt;/span&gt;&#xA;&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;p&#34;&gt;|&lt;/span&gt;-----------&lt;span class=&#34;p&#34;&gt;|&lt;/span&gt;---------------&lt;span class=&#34;p&#34;&gt;|&lt;/span&gt;-------------&lt;span class=&#34;p&#34;&gt;|&lt;/span&gt;------------------------&lt;span class=&#34;p&#34;&gt;|&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/li&gt;&#xA;&lt;li&gt;&#xA;&lt;p&gt;Open Karavan URL in your browser, ex. &lt;code&gt;http://127.0.0.1:60708&lt;/code&gt;&lt;/p&gt;&#xA;&lt;/li&gt;&#xA;&lt;li&gt;&#xA;&lt;p&gt;Follow the video demonstration on YouTube&lt;/p&gt;&#xA;&lt;/li&gt;&#xA;&lt;/ol&gt;</description>
+			</item>
+			<item>
+				<title>The Camel: mocking more than ever helped by Quarkus friend</title>
+				<link>https://camel.apache.org/blog/2020/10/mocking-beans-with-camel-quarkus/</link>
+				<pubDate>Sat, 31 Oct 2020 17:02:10 +0200</pubDate>
+				<guid>https://camel.apache.org/blog/2020/10/mocking-beans-with-camel-quarkus/</guid>
+				<description>&lt;p&gt;Even implementing a simple stateless micro-service, one could face situations where testing becomes hard.&#xA;A lot of tools and techniques could help, but having something at hand quickly is very handy.&#xA;In this post, I&amp;rsquo;m introducing a Quarkus feature that plays nice with Camel in order to mock beans for test purpose.&lt;/p&gt;&#xA;&lt;h2 id=&#34;camel-and-quarkus-together-for-mocking-beans&#34;&gt;Camel and Quarkus together for mocking beans&lt;/h2&gt;&#xA;&lt;p&gt;It&amp;rsquo;s long known that Camel offers great support for Java beans. Every time a developer needs custom code, this feature comes to the rescue.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Command line utility with Camel Quarkus</title>
+				<link>https://camel.apache.org/blog/2020/07/command-line-utility-with-camel-quarkus/</link>
+				<pubDate>Wed, 15 Jul 2020 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2020/07/command-line-utility-with-camel-quarkus/</guid>
+				<description>&lt;p&gt;&lt;a href=&#34;../../&#34;&gt;Camel&lt;/a&gt; and &lt;a href=&#34;../../camel-quarkus/next/index.html&#34;&gt;Camel Quarkus&lt;/a&gt; are&#xA;typically used to create integration applications that run as long living processes, a.k.a. daemons or services.&#xA;In this blog post, we are going to explain a slightly different use case: using Camel Quarkus in programs that exit by&#xA;themselves after performing some desired tasks.&lt;/p&gt;&#xA;&lt;h2 id=&#34;where-can-this-be-useful&#34;&gt;Where can this be useful?&lt;/h2&gt;&#xA;&lt;p&gt;The enterprise is full of scheduled batch processing. Say, some system exports some sort of reports daily at 4 a.m.&#xA;Those need to be transformed (e.g. XML -&amp;gt; Excel) and transferred somewhere else (e.g. via mail, FTP or similar).&lt;/p&gt;</description>
+			</item>
+	</channel>
 </rss>

@@ -79,9 +79,9 @@ The Flink component supports the following options which are listed below.
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **dataSetCallback** (producer) | **Deprecated** Function performing action against a DataSet. |  | DataSetCallback |
-| **dataStream** (producer) | DataStream to compute against. |  | DataStream |
-| **dataStreamCallback** (producer) | Function performing action against a DataStream. |  | DataStreamCallback |
+| **dataSetCallback** (producer) | **Deprecated** The callback that flink endpoints of the dataset type use when they set no dataSetCallback. The DataSet API is deprecated in Apache Flink. |  | DataSetCallback |
+| **dataStream** (producer) | The DataStream that flink endpoints of the datastream type use when they set no dataStream. |  | DataStream |
+| **dataStreamCallback** (producer) | The callback that flink endpoints of the datastream type use when they set no dataStreamCallback. |  | DataStreamCallback |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
 
@@ -99,7 +99,7 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **endpointType** (producer) | 
-**Required** Type of the endpoint (dataset, datastream).
+**Required** The type of the endpoint: dataset calls the dataSetCallback with a DataSet (the DataSet API is deprecated in Apache Flink), datastream calls the dataStreamCallback with a DataStream.
 
 Enum values:
 
@@ -119,13 +119,13 @@ Enum values:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **collect** (producer) | Indicates if results should be collected or counted. A DataStream returned by a datastream callback cannot be collected: it is returned as is, unless collect is explicitly set to true, which fails. | true | boolean |
-| **dataSet** (producer) | DataSet to compute against. |  | DataSet |
-| **dataSetCallback** (producer) | Function performing action against a DataSet. |  | DataSetCallback |
-| **dataStream** (producer) | DataStream to compute against. |  | DataStream |
-| **dataStreamCallback** (producer) | Function performing action against a DataStream. |  | DataStreamCallback |
+| **collect** (producer) | Whether a DataSet returned by the dataSetCallback is collected into a List with DataSet.collect(), which executes the job; the List is the message body. When false, the DataSet itself is the message body and the CamelFlinkDataSet header. A DataStream returned by the dataStreamCallback is never collected: it is the message body and the CamelFlinkDataStream header, and setting collect to true explicitly fails the exchange. | true | boolean |
+| **dataSet** (producer) | The DataSet to compute on, for the dataset endpoint type. The CamelFlinkDataSet header overrides it; when not set, the dataSet of the component is used. The DataSet API is deprecated in Apache Flink. |  | DataSet |
+| **dataSetCallback** (producer) | The callback that the dataset endpoint type calls with the DataSet and the message body as payload (a List body gives one payload per element). What it returns is the message body; a DataSet it returns is collected unless collect is false. The CamelFlinkDataSetCallback header overrides it; when not set, the dataSetCallback of the component is used. |  | DataSetCallback |
+| **dataStream** (producer) | The DataStream to compute on, for the datastream endpoint type. The CamelFlinkDataStream header overrides it; when not set, the dataStream of the component is used. |  | DataStream |
+| **dataStreamCallback** (producer) | The callback that the datastream endpoint type calls with the DataStream and the message body as payload (a List body gives one payload per element). The component does not run the job: the callback builds it and calls execute() on the StreamExecutionEnvironment. What the callback returns is the message body. The CamelFlinkDataStreamCallback header overrides it; when not set, the dataStreamCallback of the component is used. |  | DataStreamCallback |
 | **checkpointingMode** (producer (advanced)) | 
-Checkpointing mode: EXACTLY\_ONCE (default) or AT\_LEAST\_ONCE. EXACTLY\_ONCE provides stronger guarantees but may have higher overhead.
+The checkpointing mode: EXACTLY\_ONCE, or AT\_LEAST\_ONCE (lower latency, but records can be processed more than once after a recovery). When not set, Flink uses EXACTLY\_ONCE. An invalid value is logged and ignored. Only applies when checkpointInterval is set. Only for the datastream endpoint type; set on the StreamExecutionEnvironment of the DataStream when the first message is processed.
 
 Enum values:
 
@@ -139,11 +139,11 @@ Enum values:
 
 
  |  | String |
-| **checkpointInterval** (producer (advanced)) | Interval in milliseconds between checkpoints. Enables checkpointing when set. Recommended for streaming jobs to ensure fault tolerance. |  | Long |
-| **checkpointTimeout** (producer (advanced)) | Timeout in milliseconds for checkpoints. Checkpoints that take longer will be aborted. |  | Long |
+| **checkpointInterval** (producer (advanced)) | The interval in milliseconds between checkpoints. A value of 10 or more enables checkpointing, a value from 1 to 9 fails, and 0 or a negative value leaves checkpointing as the environment has it. checkpointingMode, checkpointTimeout and minPauseBetweenCheckpoints apply only when checkpointing is enabled by this option. Only for the datastream endpoint type; set on the StreamExecutionEnvironment of the DataStream when the first message is processed. |  | Long |
+| **checkpointTimeout** (producer (advanced)) | The time in milliseconds after which a checkpoint in progress is discarded, at least 10. When not set, Flink uses 10 minutes. Only applies when checkpointInterval is set. Only for the datastream endpoint type; set on the StreamExecutionEnvironment of the DataStream when the first message is processed. |  | Long |
 | **executionMode** (producer (advanced)) | 
 
-Execution mode for the Flink job. Options: STREAMING (default), BATCH, AUTOMATIC. BATCH mode is recommended for bounded streams (batch processing).
+The runtime execution mode of the job: STREAMING, BATCH (for bounded streams) or AUTOMATIC (BATCH when all sources are bounded). When not set, the environment keeps its own mode, STREAMING by default. An invalid value is logged and ignored. Only for the datastream endpoint type; set on the StreamExecutionEnvironment of the DataStream when the first message is processed.
 
 Enum values:
 
@@ -159,11 +159,11 @@ Enum values:
 
 
  |  | String |
-| **jobName** (producer (advanced)) | Name for the Flink job. Useful for identification in the Flink UI and logs. |  | String |
+| **jobName** (producer (advanced)) | A name for the Flink job. The component does not use this option: the dataStreamCallback names the job when it calls execute(jobName) on the StreamExecutionEnvironment. |  | String |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **maxParallelism** (producer (advanced)) | Maximum parallelism for the Flink job. Defines the upper bound for dynamic scaling and the number of key groups for stateful operators. |  | Integer |
-| **minPauseBetweenCheckpoints** (producer (advanced)) | Minimum pause in milliseconds between consecutive checkpoints. Helps prevent checkpoint storms under heavy load. |  | Long |
-| **parallelism** (producer (advanced)) | Parallelism for the Flink job. If not set, uses the default parallelism of the execution environment. |  | Integer |
+| **maxParallelism** (producer (advanced)) | The maximum parallelism of the job, from 1 to 32768: the upper limit for rescaling and the number of key groups of keyed state. When not set, Flink derives it from the parallelism (at least 128). Only for the datastream endpoint type; set on the StreamExecutionEnvironment of the DataStream when the first message is processed. |  | Integer |
+| **minPauseBetweenCheckpoints** (producer (advanced)) | The minimum time in milliseconds between the end of a checkpoint and the start of the next one, 0 or more. When not set, Flink uses 0. Only applies when checkpointInterval is set. Only for the datastream endpoint type; set on the StreamExecutionEnvironment of the DataStream when the first message is processed. |  | Long |
+| **parallelism** (producer (advanced)) | The default parallelism of the operators of the job: at least 1, or -1 for the default of the Flink configuration. When not set, the environment keeps its own parallelism. Only for the datastream endpoint type; set on the StreamExecutionEnvironment of the DataStream when the first message is processed. |  | Integer |
 
 ## Message Headers
 
@@ -172,10 +172,10 @@ The Flink component supports the following message header(s), which is/are liste
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelFlinkDataSet** (producer) Constant: [`FLINK_DATASET_HEADER`](https://javadoc.io/doc/org.apache.camel/camel-flink/latest/org/apache/camel/component/flink/FlinkConstants.html#FLINK_DATASET_HEADER) | The dataset. |  | Object |
-| **CamelFlinkDataSetCallback** (producer) Constant: [`FLINK_DATASET_CALLBACK_HEADER`](https://javadoc.io/doc/org.apache.camel/camel-flink/latest/org/apache/camel/component/flink/FlinkConstants.html#FLINK_DATASET_CALLBACK_HEADER) | The dataset callback. |  | DataSetCallback |
-| **CamelFlinkDataStream** (producer) Constant: [`FLINK_DATASTREAM_HEADER`](https://javadoc.io/doc/org.apache.camel/camel-flink/latest/org/apache/camel/component/flink/FlinkConstants.html#FLINK_DATASTREAM_HEADER) | The data stream. |  | Object |
-| **CamelFlinkDataStreamCallback** (producer) Constant: [`FLINK_DATASTREAM_CALLBACK_HEADER`](https://javadoc.io/doc/org.apache.camel/camel-flink/latest/org/apache/camel/component/flink/FlinkConstants.html#FLINK_DATASTREAM_CALLBACK_HEADER) | The data stream callback. |  | DataStreamCallback |
+| **CamelFlinkDataSet** (producer) Constant: [`FLINK_DATASET_HEADER`](https://javadoc.io/doc/org.apache.camel/camel-flink/latest/org/apache/camel/component/flink/FlinkConstants.html#FLINK_DATASET_HEADER) | The DataSet to compute on, which overrides the dataSet option. When collect is false and the dataSetCallback returns a DataSet, the producer sets this header to that DataSet. |  | Object |
+| **CamelFlinkDataSetCallback** (producer) Constant: [`FLINK_DATASET_CALLBACK_HEADER`](https://javadoc.io/doc/org.apache.camel/camel-flink/latest/org/apache/camel/component/flink/FlinkConstants.html#FLINK_DATASET_CALLBACK_HEADER) | The callback to call with the DataSet, which overrides the dataSetCallback option. |  | DataSetCallback |
+| **CamelFlinkDataStream** (producer) Constant: [`FLINK_DATASTREAM_HEADER`](https://javadoc.io/doc/org.apache.camel/camel-flink/latest/org/apache/camel/component/flink/FlinkConstants.html#FLINK_DATASTREAM_HEADER) | The DataStream to compute on, which overrides the dataStream option. When the dataStreamCallback returns a DataStream, the producer sets this header to that DataStream. |  | Object |
+| **CamelFlinkDataStreamCallback** (producer) Constant: [`FLINK_DATASTREAM_CALLBACK_HEADER`](https://javadoc.io/doc/org.apache.camel/camel-flink/latest/org/apache/camel/component/flink/FlinkConstants.html#FLINK_DATASTREAM_CALLBACK_HEADER) | The callback to call with the DataStream, which overrides the dataStreamCallback option. |  | DataStreamCallback |
 
 ## Message Body
 
@@ -450,8 +450,8 @@ from("direct:streamProcess")
 | checkpointTimeout | Long | 10 minutes | Maximum time in milliseconds that a checkpoint may take. |
 | minPauseBetweenCheckpoints | Long | 0 | Minimum time in milliseconds between consecutive checkpoints. |
 | parallelism | Integer | Default parallelism | Parallelism for the Flink job operations. |
-| maxParallelism | Integer | 128 | Maximum parallelism, which defines the upper bound for dynamic scaling. |
-| jobName | String | null | Name for the Flink job, useful for identification in Flink UI. |
+| maxParallelism | Integer | Derived from the parallelism (at least 128) | Maximum parallelism, which defines the upper bound for dynamic scaling. |
+| jobName | String | null | Name for the Flink job. Not used by the component: the callback names the job when it calls `execute(jobName)`. |
 | collect | Boolean | true | Whether to collect the DataSet returned by a dataset callback into a List. A DataStream returned by a datastream callback is not collected: it is the message body and the `CamelFlinkDataStream` header, and an explicit `collect=true` fails. |
 
 ### Common Patterns

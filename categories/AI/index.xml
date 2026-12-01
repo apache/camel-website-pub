@@ -1,278 +1,283 @@
 <?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
-  <channel>
-    <title>AI on Apache Camel</title>
-    <link>https://camel.apache.org/categories/AI/</link>
-    <description>Recent content in AI on Apache Camel</description>
-    <generator>Hugo -- gohugo.io</generator>
-    <language>en-us</language>
-    <lastBuildDate>Fri, 20 Nov 2026 00:00:00 +0000</lastBuildDate>
-    <atom:link href="https://camel.apache.org/categories/AI/index.xml" rel="self" type="application/rss+xml" />
-    <item>
-      <title>Wanaku 0.3.0: Semantic Routing with Apache Camel</title>
-      <link>https://camel.apache.org/blog/2026/11/wanaku-0.3.0/</link>
-      <pubDate>Fri, 20 Nov 2026 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2026/11/wanaku-0.3.0/</guid>
-      <description>Apache Camel connects applications, services, and data. As AI agents become another client of those integrations, developers need a way to expose business actions and control how agents call them.&#xA;Wanaku 0.3.0 brings the first stable release using its new routing engine based on Praxis. For Camel developers, a central addition is the workflow around the Wanaku Semantic Router (WSR): build actions with Kamelets, route messages by meaning, and expose the resulting Camel integration through the Model Context Protocol (MCP).</description>
-    </item>
-    <item>
-      <title>Document Ingestion for RAG in Camel 4.23: From Folder to Vector Store</title>
-      <link>https://camel.apache.org/blog/2026/11/camel-document-ingestion-rag/</link>
-      <pubDate>Tue, 03 Nov 2026 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2026/11/camel-document-ingestion-rag/</guid>
-      <description>Camel 4.23 can turn a folder of documents into a knowledge base for retrieval-augmented generation (RAG). The new camel-langchain4j-ingest component splits a message body, embeds the segments and writes them to a LangChain4j EmbeddingStore. Four new Kamelets in camel-kamelets 4.23 add the rest of the pipeline: a directory source, two parsers and a sink.&#xA;All of it runs from the Java DSL, the YAML DSL and Camel Main. Camel JBang runs it too, once you define the store and the model as beans in a small Java file (how to define beans).</description>
-    </item>
-    <item>
-      <title>Building an Agentic RAG Application with Apache Camel and LangChain4j</title>
-      <link>https://camel.apache.org/blog/2026/10/agentic-rag-apache-camel/</link>
-      <pubDate>Fri, 23 Oct 2026 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2026/10/agentic-rag-apache-camel/</guid>
-      <description>Introduction Large language models (LLMs) can reason about a question, but they do not know your organization&amp;rsquo;s past production incidents, and they cannot look up what changed in the world last week. Retrieval-Augmented Generation (RAG) addresses the first problem: relevant data is retrieved and handed to the model as context. Agentic RAG goes one step further. Instead of following a fixed retrieval pipeline, the model itself decides which tools to call to gather the information it needs.</description>
-    </item>
-    <item>
-      <title>Round 4: making Camel work for any AI model, now with intermediate examples</title>
-      <link>https://camel.apache.org/blog/2026/10/camel-local-model-benchmark-round-4/</link>
-      <pubDate>Wed, 21 Oct 2026 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2026/10/camel-local-model-benchmark-round-4/</guid>
-      <description>This is the fourth post in a series about making Camel easy to use for any AI model: the frontier models in the cloud, and especially the models that are small enough to run on your own laptop or a mini PC. The first, second and third posts show how it works. A local model builds and changes Camel routes, with the camel-jbang-mcp server as its tools. A frontier model reads every step that failed.</description>
-    </item>
-    <item>
-      <title>Talk to Your CRM: Connecting Local AI to Business Systems with Apache Camel and MCP</title>
-      <link>https://camel.apache.org/blog/2026/10/camel-mcp-talk-to-your-crm/</link>
-      <pubDate>Mon, 12 Oct 2026 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2026/10/camel-mcp-talk-to-your-crm/</guid>
-      <description>What if your AI assistant could do more than answer questions—what if it could actually work with your business systems?&#xA;Imagine asking an AI assistant to summarize previous customer interactions, highlight open topics, or record a meeting note directly in your CRM. No switching between applications, no copying data between screens, and no need to develop a separate AI application for each business operation.&#xA;With Apache Camel and the Model Context Protocol (MCP), existing business capabilities can be exposed to AI assistants through lightweight integration routes.</description>
-    </item>
-    <item>
-      <title>Round 3: making Kamelets AI-ready</title>
-      <link>https://camel.apache.org/blog/2026/10/camel-local-model-benchmark-round-3/</link>
-      <pubDate>Fri, 09 Oct 2026 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2026/10/camel-local-model-benchmark-round-3/</guid>
-      <description>This is the third post in a series. In the first a frontier model coached a small local model through thirteen beginner examples, and we fixed Camel between the runs. In the second the examples became a ladder of real-world ones, and the model worked step by step, the way developers do. Both rounds ended the same way: most of what the model tripped over was wrong or unclear for people too, and the fixes ship in Camel 4.</description>
-    </item>
-    <item>
-      <title>One request, several agents: semantic routing with Apache Camel and Jev</title>
-      <link>https://camel.apache.org/blog/2026/10/semantic-agent-routing/</link>
-      <pubDate>Fri, 02 Oct 2026 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2026/10/semantic-agent-routing/</guid>
-      <description>“Will it rain in Lisbon on Tuesday, and how much is an SUV for five days?”&#xA;It is one customer message, but it needs two answers. A weather specialist can handle the first part. A pricing specialist can handle the second. Something still has to select both, call them, check their contributions, and return one useful reply.&#xA;That sounds like an integration problem to me.&#xA;Think of this as part two of my earlier post on semantic decisions in Camel.</description>
-    </item>
-    <item>
-      <title>Thirty years of command-line tools, and nobody knew them all</title>
-      <link>https://camel.apache.org/blog/2026/10/thirty-years-of-cli/</link>
-      <pubDate>Fri, 02 Oct 2026 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2026/10/thirty-years-of-cli/</guid>
-      <description>It&amp;rsquo;s Friday afternoon, so allow me a small story and an opinion.&#xA;My Mac mini felt warm today. Not hot, just warmer than a computer doing nothing has any right to be. In the old days I would have opened Activity Monitor, squinted at it, killed something that looked suspicious, and hoped for the best. Today I typed one sentence to my AI assistant: my mac mini is warm, what is it doing?</description>
-    </item>
-    <item>
-      <title>TypeSafe Jev meets Apache Camel: semantic decisions in Camel routes</title>
-      <link>https://camel.apache.org/blog/2026/09/semantic-evaluation-system-one/</link>
-      <pubDate>Thu, 24 Sep 2026 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2026/09/semantic-evaluation-system-one/</guid>
-      <description>Jev is gaining momentum, and there is a reason why: it addresses a practical problem in automation. Many workflows need a model to make a small, specific judgment:&#xA;Which team should handle this request? How severe is this reported issue? Does this action fit the approved task? TypeSafe AI built Jev as a System One model, designed for fast, structured decisions. Give it the relevant state and a question, and it returns a category, a score or a probability that your application can use directly.</description>
-    </item>
-    <item>
-      <title>B.Y.O.A. — Bring Your Own Agent to Camel TUI and Build Integrations with Camel Kit</title>
-      <link>https://camel.apache.org/blog/2026/09/camel-tui-byoa/</link>
-      <pubDate>Tue, 22 Sep 2026 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2026/09/camel-tui-byoa/</guid>
-      <description>The next Apache Camel release, 4.23, is shaping up to be a great release, packed with new features. One I worked on is support for coding agents in Camel TUI through the Agent Client Protocol, or ACP.&#xA;It lets you use your coding agent directly in the TUI, with its existing setup and tools. The same agent can build an integration, inspect its live behaviour, fix a route, and verify the next message—all in one conversation.</description>
-    </item>
-    <item>
-      <title>Round 2: a real-world example set, a step-by-step benchmark, and 31 more Camel fixes</title>
-      <link>https://camel.apache.org/blog/2026/09/camel-local-model-benchmark-round-2/</link>
-      <pubDate>Tue, 22 Sep 2026 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2026/09/camel-local-model-benchmark-round-2/</guid>
-      <description>Two weeks ago we let a frontier model coach a small local model through Camel and fixed Camel between every run: twelve of thirteen beginner examples in the end, and 99 findings that were wrong for humans too. That post ended with a promise: the next runs use a different set of examples, so the fixes land in the parts of Camel the first thirteen did not reach.&#xA;This is that round.</description>
-    </item>
-    <item>
-      <title>Authorizing what an AI agent may do in Apache Camel</title>
-      <link>https://camel.apache.org/blog/2026/09/securing-ai-agent-tools/</link>
-      <pubDate>Thu, 17 Sep 2026 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2026/09/securing-ai-agent-tools/</guid>
-      <description>Camel can expose a route as a tool an AI agent can call, and it can run the agent that calls it. Camel 4.22 added camel-ai-tool, a way to register a route as a tool once and use it from LangChain4j, Spring AI or OpenAI, and over MCP (see Camel Routes as AI Tools). The agent reads a request, picks the tools it needs and calls them.&#xA;That last part is the one I want to talk about.</description>
-    </item>
-    <item>
-      <title>We had a frontier AI coach a small local model through Camel. It found 99 things wrong for humans too</title>
-      <link>https://camel.apache.org/blog/2026/09/camel-local-model-benchmark/</link>
-      <pubDate>Tue, 15 Sep 2026 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2026/09/camel-local-model-benchmark/</guid>
-      <description>Everyone claims their tool &amp;ldquo;works with any LLM&amp;rdquo;. We wanted a number instead of a claim, so we measured two very different models on the same Camel tasks, on one Mac mini, with the same tooling. Then we did something more useful than reporting the score: we ran the weaker model twenty times over two days, and between every run we fixed whatever in Camel had made it fail.&#xA;The interesting result is not which model won.</description>
-    </item>
-    <item>
-      <title>GenAI Observability with Spring Boot and the Camel Observability Stack</title>
-      <link>https://camel.apache.org/blog/2026/09/camel-genai-observability-spring-boot/</link>
-      <pubDate>Tue, 01 Sep 2026 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2026/09/camel-genai-observability-spring-boot/</guid>
-      <description>In Part 1 we prototyped GenAI observability with the Camel CLI and TUI. This follow-up — Phase 3 (Operate) — shows the same gen_ai.* telemetry in a Spring Boot application wired to the observability stack Camel ships for local development: Prometheus, VictoriaTraces, and Perses.&#xA;The runnable sample lives in the camel-spring-boot-examples repository at genai-observability (reworked in PR #192).&#xA;Architecture Terminal 1: ollama serve Terminal 2: camel infra run observability Terminal 3: mvn spring-boot:run ┌─────────────────┐ scrape :9876/observe/metrics ┌──────────────┐ │ Spring Boot │ ───────────────────────────────► │ Prometheus │ │ Camel + 2 LLMs │ │ :9090 │ │ app :8080 │ └──────┬───────┘ │ mgmt :9876 │ │ └────────┬────────┘ ▼ │ OTLP (Micrometer Tracing) ┌──────────────┐ ▼ │ Perses │ ┌─────────────────┐ dashboards │ :3000 │ │ VictoriaTraces │ ◄────────────────────────────────└──────────────┘ │ :10428 │ └─────────────────┘Two timer routes call two small Ollama models (llama3.</description>
-    </item>
-    <item>
-      <title>Observe Your Camel AI Routes with GenAI OpenTelemetry</title>
-      <link>https://camel.apache.org/blog/2026/09/camel-genai-observability-jbang/</link>
-      <pubDate>Tue, 01 Sep 2026 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2026/09/camel-genai-observability-jbang/</guid>
-      <description>Once LLMs live inside Camel routes, the next question is always the same: how much are we spending, and where is latency coming from? Apache Camel 4.23 introduces GenAI observability — OpenTelemetry spans and Micrometer metrics for LLM producers, aligned with the OpenTelemetry GenAI semantic conventions.&#xA;This is Blog 1 in a two-part series. We start with the fastest path to visible AI telemetry: the Camel CLI, a LangChain4j chat route, Ollama, and the Camel TUI — no Spring Boot required.</description>
-    </item>
-    <item>
-      <title>Camel Routes as AI Tools: Unified Tooling and MCP Server in Camel 4.22</title>
-      <link>https://camel.apache.org/blog/2026/08/camel-ai-tools-mcp-422/</link>
-      <pubDate>Fri, 07 Aug 2026 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2026/08/camel-ai-tools-mcp-422/</guid>
-      <description>Camel 4.22 brings two features that change how Camel integrates with AI: a unified tool abstraction (camel-ai-tool) and a built-in MCP server (camel-mcp-server). Together, they let you turn any Camel route into an AI tool that works across frameworks and protocols.&#xA;This post covers both features.&#xA;The Problem: Fragmented Tool Definitions Before 4.22, defining AI tools in Camel meant picking a framework and committing to it. Want to expose a route as a tool for LangChain4j?</description>
-    </item>
-    <item>
-      <title>Apache Camel Is Not Afraid of AI</title>
-      <link>https://camel.apache.org/blog/2026/07/camel-not-afraid-of-ai/</link>
-      <pubDate>Mon, 20 Jul 2026 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2026/07/camel-not-afraid-of-ai/</guid>
-      <description>The Apache Camel project pointed a frontier AI model at 19 years of integration code and said: find what we missed.&#xA;It found 165 bugs for the upcoming 4.22 LTS release. Not cosmetic issues — concurrency races, silent data loss scenarios, security gaps, and edge cases buried deep in 350+ connectors. We fixed all of them — every single one — with a median fix time of 1 day, the same pace this project has maintained for 17 of the last 19 years.</description>
-    </item>
-    <item>
-      <title>Hawtio AI: Utilizing AI in the Operational Phase of Camel Integrations</title>
-      <link>https://camel.apache.org/blog/2026/07/hawtio-ai/</link>
-      <pubDate>Fri, 10 Jul 2026 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2026/07/hawtio-ai/</guid>
-      <description>Apache Camel and AI AI is a hot topic in the Apache Camel community. When thinking about how to leverage AI in the Apache Camel ecosystem, there are broadly two directions:&#xA;Incorporating AI services into Apache Camel integrations themselves Utilizing AI services in the development and operation of Apache Camel integrations Direction 1 includes the Apache Camel AI components. Combining the Wanaku MCP router, which has been featured on this blog several times, with Camel also falls into this category.</description>
-    </item>
-    <item>
-      <title>Why AI Already Knows Apache Camel</title>
-      <link>https://camel.apache.org/blog/2026/06/camel-ai-trained/</link>
-      <pubDate>Fri, 19 Jun 2026 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2026/06/camel-ai-trained/</guid>
-      <description>Ask an AI coding assistant to write an Apache Camel route and you will likely get working code on the first try. Ask it to configure a Kafka consumer, wire up an error handler, or transform a message with the Simple language, and the result is usually correct — often surprisingly so.&#xA;This is not because AI models were specifically trained on Camel. It is because Camel&amp;rsquo;s 19-year track record has produced exactly the kind of public, high-quality, consistent data that large language models learn best from.</description>
-    </item>
-    <item>
-      <title>Wanaku 0.1.1: Bringing Apache Camel Integration Capabilities to AI Agents via MCP</title>
-      <link>https://camel.apache.org/blog/2026/05/wanaku-0.1.1/</link>
-      <pubDate>Sun, 31 May 2026 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2026/05/wanaku-0.1.1/</guid>
-      <description>We&amp;rsquo;re excited to announce Wanaku 0.1.1, a significant milestone that showcases how Apache Camel&amp;rsquo;s powerful integration capabilities can be seamlessly exposed to AI agents through the Model Context Protocol (MCP). This release introduces Service Catalogs and Service Templates — features that leverage Apache Camel as the integration runtime to bridge the gap between AI and enterprise systems.&#xA;What is Wanaku? Wanaku is an open-source MCP router and capability management platform that acts as a smart intermediary between AI agents and integration capabilities.</description>
-    </item>
-    <item>
-      <title>Apache Camel AI: Building an Email Triage Agent with OpenAI, Gmail Transformers, and Camel JBang</title>
-      <link>https://camel.apache.org/blog/2026/04/email-triage-agent/</link>
-      <pubDate>Thu, 16 Apr 2026 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2026/04/email-triage-agent/</guid>
-      <description>Recent Camel releases introduced several features that work well together for AI-powered integrations: the camel-openai component (4.17), the SimpleFunction interface, chain operator, and structured output with JSON Schema (4.18), and Gmail DataType Transformers (4.19).&#xA;To show how these pieces fit, I built an email triage agent that classifies Gmail messages using an LLM, moves them to labels, and drafts smart replies. The whole thing runs with Camel JBang. No Maven project, no framework setup.</description>
-    </item>
-    <item>
-      <title>Apache Camel MCP Server: Bringing Camel Knowledge to AI Coding Assistants</title>
-      <link>https://camel.apache.org/blog/2026/02/camel-jbang-mcp/</link>
-      <pubDate>Tue, 10 Feb 2026 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2026/02/camel-jbang-mcp/</guid>
-      <description>Working with Apache Camel means dealing with over 300 components, dozens of Enterprise Integration Patterns, multiple DSL formats, and a rich set of configuration options. Keeping all of that in your head while writing integration routes is not trivial, and AI coding assistants have become a natural companion for this kind of work. The problem is that general-purpose LLMs lack deep, structured knowledge of Camel&amp;rsquo;s catalog, its component options, its URI syntax rules, and its security best practices.</description>
-    </item>
-    <item>
-      <title>Building a Smart Log Analyzer with Apache Camel</title>
-      <link>https://camel.apache.org/blog/2026/01/log-analyzer/</link>
-      <pubDate>Wed, 28 Jan 2026 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2026/01/log-analyzer/</guid>
-      <description>In this blogpost, we&amp;rsquo;ll walk through a modern approach to developing Apache Camel applications. We&amp;rsquo;ll build a distributed log analyzer that automatically detects errors and uses an LLM for root cause analysis. Along the way, we&amp;rsquo;ll explore how tools like Camel JBang and Kaoto make development incredibly productive, and why Apache Camel&amp;rsquo;s YAML DSL is a perfect match for LLM-assisted development.&#xA;Why Apache Camel? Before diving into the implementation, let&amp;rsquo;s address why Apache Camel is an excellent choice for this kind of system.</description>
-    </item>
-    <item>
-      <title>Simple LLM Integration with Camel OpenAI Component</title>
-      <link>https://camel.apache.org/blog/2026/01/camel-openai/</link>
-      <pubDate>Wed, 14 Jan 2026 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2026/01/camel-openai/</guid>
-      <description>The integration of Large Language Models (LLMs) into enterprise applications has become increasingly important. Whether you&amp;rsquo;re building intelligent document processing pipelines, automated customer support systems, or data privacy solutions, the ability to seamlessly connect your integration flows with AI capabilities is essential.&#xA;Apache Camel 4.17 introduces the new camel-openai component, providing native integration with OpenAI and OpenAI-compatible APIs for chat completion. In this post, we&amp;rsquo;ll explore the component&amp;rsquo;s features and demonstrate a practical use case: Personal Identifiable Information (PII) redaction using structured output.</description>
-    </item>
-    <item>
-      <title>Apache Camel Meets MCP: Securely Exposing Your Enterprise Routes as MCP Tools with Wanaku</title>
-      <link>https://camel.apache.org/blog/2025/10/wanaku-and-camel/</link>
-      <pubDate>Wed, 22 Oct 2025 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2025/10/wanaku-and-camel/</guid>
-      <description>The biggest challenge for enterprises in the rapidly evolving world of Generative AI isn&amp;rsquo;t just building &amp;ldquo;smarter&amp;rdquo; LLMs or agents — it&amp;rsquo;s securely connecting that AI to the decades of business logic and data locked away in enterprise systems. How do you let an AI agent interact with your Salesforce data, your Kafka topics, or your internal databases without rewriting everything or creating a massive security hole?&#xA;It turns out the answer may already be running in your organization.</description>
-    </item>
-    <item>
-      <title>Building Intelligent Document Processing with Apache Camel: Docling meets LangChain4j</title>
-      <link>https://camel.apache.org/blog/2025/10/camel-docling/</link>
-      <pubDate>Wed, 15 Oct 2025 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2025/10/camel-docling/</guid>
-      <description>In the rapidly evolving landscape of AI-powered applications, the ability to process and understand documents has become increasingly crucial. Whether you&amp;rsquo;re dealing with PDFs, Word documents, or PowerPoint presentations, extracting meaningful insights from unstructured data is a challenge many developers face daily.&#xA;In this post, we&amp;rsquo;ll explore how Apache Camel&amp;rsquo;s new AI components enable developers to build sophisticated RAG (Retrieval Augmented Generation) pipelines with minimal code. We&amp;rsquo;ll combine the power of Docling for document conversion with LangChain4j for AI orchestration, all orchestrated through Camel&amp;rsquo;s YAML DSL.</description>
-    </item>
-    <item>
-      <title>Apache Camel AI: Inference via Model Serving #3: KServe</title>
-      <link>https://camel.apache.org/blog/2025/04/camel-kserve/</link>
-      <pubDate>Wed, 02 Apr 2025 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2025/04/camel-kserve/</guid>
-      <description>Introduction In the previous blog posts (camel-tensorflow-serving and camel-torchserve), we discussed the recent release of Apache Camel 4.10 LTS, which introduced three new AI model serving components. 1&#xA;TorchServe component TensorFlow Serving component KServe component We previously wrote about the TorchServe and TensorFlow Serving components. This post introduces the KServe component, concluding the series.&#xA;KServe Component KServe is a platform for serving AI models on Kubernetes. KServe defines an API protocol enabling clients to perform health checks, retrieve metadata, and run inference on model servers.</description>
-    </item>
-    <item>
-      <title>Apache Camel AI: Inference via Model Serving #2: TensorFlow Serving</title>
-      <link>https://camel.apache.org/blog/2025/02/camel-tensorflow-serving/</link>
-      <pubDate>Mon, 24 Feb 2025 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2025/02/camel-tensorflow-serving/</guid>
-      <description>Introduction As noted in the previous article, the recent release of Apache Camel 4.10 LTS introduced three new AI model serving components into its supported component family. 1&#xA;TorchServe component TensorFlow Serving component KServe component Previously we wrote about the TorchServe component, this time we introduce the TensorFlow Serving component.&#xA;TensorFlow Serving component TensorFlow Serving is the serving feature provided by the popular machine learning framework TensorFlow. By using the Camel TensorFlow Serving component, you can invoke AI models deployed on the TensorFlow Serving model servers through their gRPC Client APIs.</description>
-    </item>
-    <item>
-      <title>Toward better data extraction with structured output</title>
-      <link>https://camel.apache.org/blog/2025/02/langchain-structured-output/</link>
-      <pubDate>Fri, 14 Feb 2025 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2025/02/langchain-structured-output/</guid>
-      <description>Introduction This has been several blog posts now where we have learned about how to use generative AI for data extraction from a Camel route. Starting from the initial inception, we have then focused a lot on how to best combine Camel and Quarkus LangChain4j. In this blog post, we will reap the benefit of this great combination to improve the accuracy of our data extraction almost for free. Almost for free really?</description>
-    </item>
-    <item>
-      <title>Apache Camel AI: Inference via Model Serving #1: TorchServe</title>
-      <link>https://camel.apache.org/blog/2025/02/camel-torchserve/</link>
-      <pubDate>Thu, 13 Feb 2025 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2025/02/camel-torchserve/</guid>
-      <description>Introduction In the just released Apache Camel 4.10 LTS, AI-related components have been further enhanced. Among others, three new components related to AI model serving have been added. 1&#xA;TorchServe component TensorFlow Serving component KServe component My previous article Apache Camel AI: Leverage power of AI with DJL component demonstrated how the DJL component can be used to perform AI model inference within the Camel routes. Starting from 4.10, in addition to the in-route inference by DJL, these new components will allow the Camel routes to invoke external model servers to perform inference.</description>
-    </item>
-    <item>
-      <title>Resolving LangChain4j AI services by name</title>
-      <link>https://camel.apache.org/blog/2025/01/langchain4j-bean-name/</link>
-      <pubDate>Fri, 17 Jan 2025 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2025/01/langchain4j-bean-name/</guid>
-      <description>Introduction In a previous blog post related to Artificial Intelligence with Camel, we introduced the resolution of AI services by interface. This feature brings Camel and Quarkus LangChain4j closer than ever so that it takes less code to invoke a LangChain4j AI service from a route. In this blog post, we would like to introduce a related feature that should be released in the next Camel Quarkus version. This time, we&amp;rsquo;ll do the same kind of operation, except that we will resolve the bean by its name.</description>
-    </item>
-    <item>
-      <title>Resolving LangChain4j AI services by interface</title>
-      <link>https://camel.apache.org/blog/2024/12/langchain4j-bean-interface/</link>
-      <pubDate>Fri, 20 Dec 2024 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2024/12/langchain4j-bean-interface/</guid>
-      <description>Introduction In a recent series of Artificial Intelligence related blog posts, we have learned about the Camel Quarkus LangChain4j extension. It offers possibilities to implement new AI related scenarios like data extraction. The underlying implementation of Quarkus LangChain4j seems to offer interesting abstractions that, for instance make it possible to switch between Large Language Models quite simply. We have also started to see some improvements when it comes to invoking AI services thanks to camel bean binding and annotations.</description>
-    </item>
-    <item>
-      <title>Avoiding model lock in while building an AI Camel route</title>
-      <link>https://camel.apache.org/blog/2024/11/langchain4j-granite3/</link>
-      <pubDate>Fri, 15 Nov 2024 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2024/11/langchain4j-granite3/</guid>
-      <description>Introduction In a previous blog post, we have seen how Camel parameter binding annotations could be used in conjunction with LangChain4J AI services to easily create Camel routes using Large Language Models. All this work is best reflected in a Camel Quarkus example. While building this example, poor care was taken about the choice of the LLM as this was not the initial priority. Thinking a bit more, this situation is a great opportunity to experience the switch of an LLM inside of a Camel application.</description>
-    </item>
-    <item>
-      <title>Unstructured data extraction with Apache Camel Quarkus and LangChain4j</title>
-      <link>https://camel.apache.org/blog/2024/09/data-extraction-example/</link>
-      <pubDate>Mon, 16 Sep 2024 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2024/09/data-extraction-example/</guid>
-      <description>This blog post shows a concrete example of transforming raw unstructured text into structured Java objects with Camel Quarkus and Quarkus LangChain4j.&#xA;Introduction Following previous experiments about unstructured data extraction, some directions were given about how a large language model could be setup to transform unstructured data into its structured counterpart. In this blog post, we will see a ready to use example that could serve as a starting point to create your own Camel route performing data extraction.</description>
-    </item>
-    <item>
-      <title>Unlocking Efficient Data Processing with the Chunking DSL</title>
-      <link>https://camel.apache.org/blog/2024/09/chunking-dsl/</link>
-      <pubDate>Fri, 06 Sep 2024 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2024/09/chunking-dsl/</guid>
-      <description>Chunking is a crucial aspect of data processing that can significantly impact retrieval quality, query latency, costs, and even the accuracy of Large Language Model (LLM) outputs. In this blog post, we&amp;rsquo;ll explore what chunking is, its importance, and how the new Chunking DSL in Apache Camel 4.8.0 improves data processing workflows.&#xA;The Problem with Traditional Chunking Approaches Before Camel 4.8.0, applications using Camel would have to implement custom chunking logic or rely on external libraries.</description>
-    </item>
-    <item>
-      <title>Apache Camel AI: Leverage power of AI with DJL component</title>
-      <link>https://camel.apache.org/blog/2024/09/camel-ai-examples/</link>
-      <pubDate>Wed, 04 Sep 2024 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2024/09/camel-ai-examples/</guid>
-      <description>Apache Camel AI is a set of components that allow various AI-related technologies to be integrated with Camel.&#xA;Nowadays, LLMs such as OpenAI ChatGPT and Meta Llama are gaining a lot of attention, and many frameworks and tools are exploring ways to utilise them. Camel AI also includes the LangChain4j component suite, and there are already blog posts about how you can utilise LLMs using LangChain4j in the Camel Blog:</description>
-    </item>
-    <item>
-      <title>Experimenting extraction from unstructured data with Apache Camel and LangChain4j</title>
-      <link>https://camel.apache.org/blog/2024/07/data-extraction-first-experiment/</link>
-      <pubDate>Fri, 19 Jul 2024 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2024/07/data-extraction-first-experiment/</guid>
-      <description>This blog is based on experiments done about extracting structured data into its structured counterpart. More precisely, in this post, we&amp;rsquo;ll give directions about how to convert a conversation transcript into a Java object.&#xA;Introduction Reading articles like this over the net, it seems that folks have a lot of unstructured data at the disposal while not being able to take advantage on it. So probably, in the future we might expect to deal more and more with unstructured data extraction in integration flow.</description>
-    </item>
-    <item>
-      <title>Integrate your AI models effortlessly with Apache Camel</title>
-      <link>https://camel.apache.org/blog/2024/02/camel-whatsapp-langchain4j/</link>
-      <pubDate>Mon, 19 Feb 2024 00:00:00 +0000</pubDate>
-      <guid>https://camel.apache.org/blog/2024/02/camel-whatsapp-langchain4j/</guid>
-      <description>This blog shows how Apache Camel can help integrate multiple systems with an AI model, in particular, the camel-whatsapp component is used to build a chat on WhatsApp; so that a user can easily communicate with the LLM (large Language Model) via WhatsApp.&#xA;Overview The objective is the following, I&amp;rsquo;d like to have specific conversations about some topic, in this case, how to contribute to Apache Camel, with an LLM via WhatsApp.</description>
-    </item>
-  </channel>
+	<channel>
+		<title>AI on Apache Camel</title>
+		<link>https://camel.apache.org/categories/AI/</link>
+		<description>Recent content in AI on Apache Camel</description>
+		<generator>Hugo</generator>
+		<language>en-us</language>
+		
+		
+		
+		
+			<lastBuildDate>Fri, 20 Nov 2026 00:00:00 +0000</lastBuildDate>
+		
+			<atom:link href="https://camel.apache.org/categories/AI/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>Wanaku 0.3.0: Semantic Routing with Apache Camel</title>
+				<link>https://camel.apache.org/blog/2026/11/wanaku-0.3.0/</link>
+				<pubDate>Fri, 20 Nov 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/11/wanaku-0.3.0/</guid>
+				<description>&lt;p&gt;Apache Camel connects applications, services, and data. As AI agents become another client of those integrations, developers need a way to expose business actions and control how agents call them.&lt;/p&gt;&#xA;&lt;p&gt;Wanaku 0.3.0 brings the first stable release using its new routing engine based on Praxis. For Camel developers, a central addition is the workflow around the &lt;strong&gt;Wanaku Semantic Router (WSR)&lt;/strong&gt;: build actions with Kamelets, route messages by meaning, and expose the resulting Camel integration through the Model Context Protocol (MCP). &lt;a href=&#34;https://wanaku.ai/docs/latest/&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Explore Wanaku 0.3.0&lt;/a&gt;.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Document Ingestion for RAG in Camel 4.23: From Folder to Vector Store</title>
+				<link>https://camel.apache.org/blog/2026/11/camel-document-ingestion-rag/</link>
+				<pubDate>Tue, 03 Nov 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/11/camel-document-ingestion-rag/</guid>
+				<description>&lt;p&gt;Camel 4.23 can turn a folder of documents into a knowledge base for retrieval-augmented generation (RAG). The new &lt;code&gt;camel-langchain4j-ingest&lt;/code&gt; component splits a message body, embeds the segments and writes them to a LangChain4j &lt;code&gt;EmbeddingStore&lt;/code&gt;. Four new Kamelets in &lt;code&gt;camel-kamelets&lt;/code&gt; 4.23 add the rest of the pipeline: a directory source, two parsers and a sink.&lt;/p&gt;&#xA;&lt;p&gt;All of it runs from the Java DSL, the YAML DSL and Camel Main. Camel JBang runs it too, once you define the store and the model as beans in a small Java file (&lt;a href=&#34;../../manual/camel-jbang-beans.html#_using_camel_dependency_injection&#34;&gt;how to define beans&lt;/a&gt;). Camel Quarkus declares a pipeline in a few properties: text only in 3.x, all of it in 4.0.0 (not released yet).&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Building an Agentic RAG Application with Apache Camel and LangChain4j</title>
+				<link>https://camel.apache.org/blog/2026/10/agentic-rag-apache-camel/</link>
+				<pubDate>Fri, 23 Oct 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/10/agentic-rag-apache-camel/</guid>
+				<description>&lt;h2 id=&#34;introduction&#34;&gt;Introduction&lt;/h2&gt;&#xA;&lt;p&gt;Large language models (LLMs) can reason about a question, but they do not know your organization&amp;rsquo;s past production incidents, and they cannot look up what changed in the world last week. Retrieval-Augmented Generation (RAG) addresses the first problem: relevant data is retrieved and handed to the model as context. &lt;strong&gt;Agentic RAG&lt;/strong&gt; goes one step further. Instead of following a fixed retrieval pipeline, the model itself decides which tools to call to gather the information it needs.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Round 4: making Camel work for any AI model, now with intermediate examples</title>
+				<link>https://camel.apache.org/blog/2026/10/camel-local-model-benchmark-round-4/</link>
+				<pubDate>Wed, 21 Oct 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/10/camel-local-model-benchmark-round-4/</guid>
+				<description>&lt;p&gt;This is the fourth post in a series about making Camel easy to use for any AI model: the frontier models in the cloud, and especially the models that are small enough to run on your own laptop or a mini PC. The &lt;a href=&#34;../../blog/2026/09/camel-local-model-benchmark/&#34;&gt;first&lt;/a&gt;, &lt;a href=&#34;../../blog/2026/09/camel-local-model-benchmark-round-2/&#34;&gt;second&lt;/a&gt; and &lt;a href=&#34;../../blog/2026/10/camel-local-model-benchmark-round-3/&#34;&gt;third&lt;/a&gt; posts show how it works. A local model builds and changes Camel routes, with the &lt;a href=&#34;../../manual/camel-jbang-mcp.html&#34;&gt;camel-jbang-mcp server&lt;/a&gt; as its tools. A frontier model reads every step that failed. We fix whatever in Camel made it fail, and run again. Most of what the model fails on is unclear or wrong for people too.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Talk to Your CRM: Connecting Local AI to Business Systems with Apache Camel and MCP</title>
+				<link>https://camel.apache.org/blog/2026/10/camel-mcp-talk-to-your-crm/</link>
+				<pubDate>Mon, 12 Oct 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/10/camel-mcp-talk-to-your-crm/</guid>
+				<description>&lt;p&gt;&lt;strong&gt;What if your AI assistant could do more than answer questions—what if it could actually work with your business systems?&lt;/strong&gt;&lt;/p&gt;&#xA;&lt;p&gt;Imagine asking an AI assistant to summarize previous customer interactions, highlight open topics, or record a meeting note directly in your CRM. No switching between applications, no copying data between screens, and no need to develop a separate AI application for each business operation.&lt;/p&gt;&#xA;&lt;p&gt;With &lt;strong&gt;Apache Camel and the Model Context Protocol (MCP)&lt;/strong&gt;, existing business capabilities can be exposed to AI assistants through lightweight integration routes. In our example, a locally running LLM retrieves customer information and writes new CRM notes through a natural-language conversation.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Round 3: making Kamelets AI-ready</title>
+				<link>https://camel.apache.org/blog/2026/10/camel-local-model-benchmark-round-3/</link>
+				<pubDate>Fri, 09 Oct 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/10/camel-local-model-benchmark-round-3/</guid>
+				<description>&lt;p&gt;This is the third post in a series. In the &lt;a href=&#34;../../blog/2026/09/camel-local-model-benchmark/&#34;&gt;first&lt;/a&gt; a frontier model coached a small local model through thirteen beginner examples, and we fixed Camel between the runs. In the &lt;a href=&#34;../../blog/2026/09/camel-local-model-benchmark-round-2/&#34;&gt;second&lt;/a&gt; the examples became a ladder of real-world ones, and the model worked step by step, the way developers do. Both rounds ended the same way: most of what the model tripped over was wrong or unclear for people too, and the fixes ship in Camel 4.23.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>One request, several agents: semantic routing with Apache Camel and Jev</title>
+				<link>https://camel.apache.org/blog/2026/10/semantic-agent-routing/</link>
+				<pubDate>Fri, 02 Oct 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/10/semantic-agent-routing/</guid>
+				<description>&lt;blockquote&gt;&#xA;&lt;p&gt;“Will it rain in Lisbon on Tuesday, and how much is an SUV for five days?”&lt;/p&gt;&#xA;&lt;/blockquote&gt;&#xA;&lt;p&gt;It is one customer message, but it needs two answers. A weather specialist can handle the first part. A pricing specialist can handle the second. Something still has to select both, call them, check their contributions, and return one useful reply.&lt;/p&gt;&#xA;&lt;p&gt;That sounds like an integration problem to me.&lt;/p&gt;&#xA;&lt;p&gt;Think of this as part two of my &lt;a href=&#34;../../blog/2026/09/semantic-evaluation-system-one/&#34;&gt;earlier post on semantic decisions in Camel&lt;/a&gt;. That post introduced &lt;code&gt;camel-semantic&lt;/code&gt; with Jev for routing and validation. Here, I use those decisions to coordinate a team of specialist agents: choosing who should answer, calling them in parallel, and checking their replies.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Thirty years of command-line tools, and nobody knew them all</title>
+				<link>https://camel.apache.org/blog/2026/10/thirty-years-of-cli/</link>
+				<pubDate>Fri, 02 Oct 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/10/thirty-years-of-cli/</guid>
+				<description>&lt;p&gt;It&amp;rsquo;s Friday afternoon, so allow me a small story and an opinion.&lt;/p&gt;&#xA;&lt;p&gt;My Mac mini felt warm today. Not hot, just warmer than a computer doing nothing has any right to be. In the old days I would have opened Activity Monitor, squinted at it, killed something that looked suspicious, and hoped for the best. Today I typed one sentence to my AI assistant: &lt;em&gt;my mac mini is warm, what is it doing?&lt;/em&gt;&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>TypeSafe Jev meets Apache Camel: semantic decisions in Camel routes</title>
+				<link>https://camel.apache.org/blog/2026/09/semantic-evaluation-system-one/</link>
+				<pubDate>Thu, 24 Sep 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/09/semantic-evaluation-system-one/</guid>
+				<description>&lt;p&gt;Jev is gaining momentum, and there is a reason why: it addresses a practical problem in automation. Many workflows need a model to make a small, specific judgment:&lt;/p&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;&lt;em&gt;Which team should handle this request?&lt;/em&gt;&lt;/li&gt;&#xA;&lt;li&gt;&lt;em&gt;How severe is this reported issue?&lt;/em&gt;&lt;/li&gt;&#xA;&lt;li&gt;&lt;em&gt;Does this action fit the approved task?&lt;/em&gt;&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;p&gt;&lt;a href=&#34;https://typesafe.ai/blog/introducing-system-one-models-and-jev&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;TypeSafe AI built Jev as a System One model&lt;/a&gt;, designed for &lt;strong&gt;fast, structured decisions&lt;/strong&gt;. Give it the relevant state and a question, and it returns a category, a score or a probability that your application can use directly.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>B.Y.O.A. — Bring Your Own Agent to Camel TUI and Build Integrations with Camel Kit</title>
+				<link>https://camel.apache.org/blog/2026/09/camel-tui-byoa/</link>
+				<pubDate>Tue, 22 Sep 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/09/camel-tui-byoa/</guid>
+				<description>&lt;p&gt;The next Apache Camel release, 4.23, is shaping up to be a great release, packed with new features. One I worked on is support for coding agents in Camel TUI through the &lt;a href=&#34;https://agentclientprotocol.com/get-started/introduction&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Agent Client Protocol&lt;/a&gt;, or ACP.&lt;/p&gt;&#xA;&lt;p&gt;It lets you use your coding agent directly in the TUI, with its existing setup and tools. The same agent can build an integration, inspect its live behaviour, fix a route, and verify the next message—all in one conversation.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Round 2: a real-world example set, a step-by-step benchmark, and 31 more Camel fixes</title>
+				<link>https://camel.apache.org/blog/2026/09/camel-local-model-benchmark-round-2/</link>
+				<pubDate>Tue, 22 Sep 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/09/camel-local-model-benchmark-round-2/</guid>
+				<description>&lt;p&gt;Two weeks ago we &lt;a href=&#34;../../blog/2026/09/camel-local-model-benchmark/&#34;&gt;let a frontier model coach a small local model through Camel&lt;/a&gt; and fixed Camel between every run: twelve of thirteen beginner examples in the end, and 99 findings that were wrong for humans too. That post ended with a promise: the next runs use a different set of examples, so the fixes land in the parts of Camel the first thirteen did not reach.&lt;/p&gt;&#xA;&lt;p&gt;This is that round. Same Mac mini, same 22 GB local model (&lt;code&gt;qwen3.6:35b-a3b&lt;/code&gt; in Ollama), same frontier model running the harness and reading every failed attempt, Camel 4.23 on the main branch. What changed is the examples, the way the model is asked to work, and 31 more things in Camel.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Authorizing what an AI agent may do in Apache Camel</title>
+				<link>https://camel.apache.org/blog/2026/09/securing-ai-agent-tools/</link>
+				<pubDate>Thu, 17 Sep 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/09/securing-ai-agent-tools/</guid>
+				<description>&lt;p&gt;Camel can expose a route as a tool an AI agent can call, and it can run the agent that calls it. Camel 4.22 added&#xA;&lt;code&gt;camel-ai-tool&lt;/code&gt;, a way to register a route as a tool once and use it from LangChain4j, Spring AI or OpenAI, and over&#xA;MCP (see &lt;a href=&#34;../../blog/2026/08/camel-ai-tools-mcp-422/&#34;&gt;Camel Routes as AI Tools&lt;/a&gt;). The agent reads a request, picks the&#xA;tools it needs and calls them.&lt;/p&gt;&#xA;&lt;p&gt;That last part is the one I want to talk about. A tool does something. It refunds an order, it reads a customer&#xA;record, it writes to a system of record. The agent chooses to call it based on what a language model produced, and a&#xA;language model can be wrong, or can be steered. So the question is not only what the agent can do, it is what the&#xA;agent is allowed to do, and who decides.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>We had a frontier AI coach a small local model through Camel. It found 99 things wrong for humans too</title>
+				<link>https://camel.apache.org/blog/2026/09/camel-local-model-benchmark/</link>
+				<pubDate>Tue, 15 Sep 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/09/camel-local-model-benchmark/</guid>
+				<description>&lt;p&gt;Everyone claims their tool &amp;ldquo;works with any LLM&amp;rdquo;. We wanted a number instead of a claim, so we measured two very different models on the same Camel tasks, on one Mac mini, with the same tooling. Then we did something more useful than reporting the score: we ran the weaker model twenty times over two days, and between every run we fixed whatever in Camel had made it fail.&lt;/p&gt;&#xA;&lt;p&gt;The interesting result is not which model won. It is that nearly everything the losing model tripped over was a problem in Camel, an unclear message or a tool that did not say what to write, that would have tripped up a person as well.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>GenAI Observability with Spring Boot and the Camel Observability Stack</title>
+				<link>https://camel.apache.org/blog/2026/09/camel-genai-observability-spring-boot/</link>
+				<pubDate>Tue, 01 Sep 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/09/camel-genai-observability-spring-boot/</guid>
+				<description>&lt;p&gt;In &lt;a href=&#34;../../blog/2026/09/camel-genai-observability-jbang/&#34;&gt;Part 1&lt;/a&gt; we prototyped GenAI observability with the&#xA;Camel CLI and TUI. This follow-up — &lt;strong&gt;Phase 3 (Operate)&lt;/strong&gt; — shows the same &lt;code&gt;gen_ai.*&lt;/code&gt; telemetry in a&#xA;&lt;strong&gt;Spring Boot&lt;/strong&gt; application wired to the observability stack Camel ships for local development:&#xA;&lt;strong&gt;Prometheus&lt;/strong&gt;, &lt;strong&gt;VictoriaTraces&lt;/strong&gt;, and &lt;strong&gt;Perses&lt;/strong&gt;.&lt;/p&gt;&#xA;&lt;p&gt;The runnable sample lives in the &lt;a href=&#34;https://github.com/apache/camel-spring-boot-examples&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;camel-spring-boot-examples&lt;/a&gt;&#xA;repository at &lt;a href=&#34;https://github.com/apache/camel-spring-boot-examples/tree/main/genai-observability&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;&lt;code&gt;genai-observability&lt;/code&gt;&lt;/a&gt;&#xA;(reworked in &lt;a href=&#34;https://github.com/apache/camel-spring-boot-examples/pull/192&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;PR #192&lt;/a&gt;).&lt;/p&gt;&#xA;&lt;h2 id=&#34;architecture&#34;&gt;Architecture&lt;/h2&gt;&#xA;&lt;pre tabindex=&#34;0&#34;&gt;&lt;code&gt;Terminal 1: ollama serve&#xA;Terminal 2: camel infra run observability&#xA;Terminal 3: mvn spring-boot:run&#xA;&#xA;┌─────────────────┐   scrape :9876/observe/metrics   ┌──────────────┐&#xA;│  Spring Boot    │ ───────────────────────────────► │  Prometheus  │&#xA;│  Camel + 2 LLMs │                                  │  :9090       │&#xA;│  app :8080      │                                  └──────┬───────┘&#xA;│  mgmt :9876     │                                         │&#xA;└────────┬────────┘                                         ▼&#xA;         │ OTLP (Micrometer Tracing)                  ┌──────────────┐&#xA;         ▼                                            │   Perses     │&#xA;┌─────────────────┐         dashboards               │   :3000      │&#xA;│ VictoriaTraces  │ ◄────────────────────────────────└──────────────┘&#xA;│ :10428          │&#xA;└─────────────────┘&lt;/code&gt;&lt;/pre&gt;&lt;p&gt;Two timer routes call two small Ollama models (&lt;code&gt;llama3.2:1b&lt;/code&gt; and &lt;code&gt;qwen3:0.6b&lt;/code&gt;), so every GenAI metric&#xA;and span carries a distinct &lt;code&gt;gen_ai.request.model&lt;/code&gt; tag — ideal for Perses dashboards that compare&#xA;latency and token cost per model.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Observe Your Camel AI Routes with GenAI OpenTelemetry</title>
+				<link>https://camel.apache.org/blog/2026/09/camel-genai-observability-jbang/</link>
+				<pubDate>Tue, 01 Sep 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/09/camel-genai-observability-jbang/</guid>
+				<description>&lt;p&gt;Once LLMs live inside Camel routes, the next question is always the same: &lt;em&gt;how much are we spending, and&#xA;where is latency coming from?&lt;/em&gt; Apache Camel &lt;strong&gt;4.23&lt;/strong&gt; introduces &lt;strong&gt;GenAI observability&lt;/strong&gt; — OpenTelemetry spans&#xA;and Micrometer metrics for LLM producers, aligned with the&#xA;&lt;a href=&#34;https://opentelemetry.io/docs/specs/semconv/gen-ai/&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;OpenTelemetry GenAI semantic conventions&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;p&gt;This is &lt;strong&gt;Blog 1&lt;/strong&gt; in a two-part series. We start with the fastest path to visible AI telemetry: the&#xA;&lt;a href=&#34;../../manual/camel-jbang.html&#34;&gt;Camel CLI&lt;/a&gt;, a LangChain4j chat route, &lt;a href=&#34;https://ollama.com/&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Ollama&lt;/a&gt;,&#xA;and the Camel TUI — no Spring Boot required.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Camel Routes as AI Tools: Unified Tooling and MCP Server in Camel 4.22</title>
+				<link>https://camel.apache.org/blog/2026/08/camel-ai-tools-mcp-422/</link>
+				<pubDate>Fri, 07 Aug 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/08/camel-ai-tools-mcp-422/</guid>
+				<description>&lt;p&gt;Camel 4.22 brings two features that change how Camel integrates with AI: a unified tool abstraction (&lt;code&gt;camel-ai-tool&lt;/code&gt;) and a built-in MCP server (&lt;code&gt;camel-mcp-server&lt;/code&gt;). Together, they let you turn any Camel route into an AI tool that works across frameworks and protocols.&lt;/p&gt;&#xA;&lt;p&gt;This post covers both features.&lt;/p&gt;&#xA;&lt;h2 id=&#34;the-problem-fragmented-tool-definitions&#34;&gt;The Problem: Fragmented Tool Definitions&lt;/h2&gt;&#xA;&lt;p&gt;Before 4.22, defining AI tools in Camel meant picking a framework and committing to it. Want to expose a route as a tool for LangChain4j? Use &lt;code&gt;camel-langchain4j-tools&lt;/code&gt;. For Spring AI? Use &lt;code&gt;camel-spring-ai-tools&lt;/code&gt;. Each had its own consumer, its own registry, its own way of describing parameters.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Apache Camel Is Not Afraid of AI</title>
+				<link>https://camel.apache.org/blog/2026/07/camel-not-afraid-of-ai/</link>
+				<pubDate>Mon, 20 Jul 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/07/camel-not-afraid-of-ai/</guid>
+				<description>&lt;p&gt;The Apache Camel project pointed a frontier AI model at 19 years of integration code&#xA;and said: &lt;em&gt;find what we missed&lt;/em&gt;.&lt;/p&gt;&#xA;&lt;p&gt;It found &lt;strong&gt;165 bugs&lt;/strong&gt; for the upcoming 4.22 LTS release. Not cosmetic issues —&#xA;concurrency races, silent data loss scenarios, security gaps, and edge cases buried deep in&#xA;350+ connectors. We fixed all of them — every single one — with a median fix time of 1 day,&#xA;the same pace this project has maintained for&#xA;&lt;a href=&#34;../../blog/2026/06/camel-bug-fix-track-record/&#34;&gt;17 of the last 19 years&lt;/a&gt;.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Hawtio AI: Utilizing AI in the Operational Phase of Camel Integrations</title>
+				<link>https://camel.apache.org/blog/2026/07/hawtio-ai/</link>
+				<pubDate>Fri, 10 Jul 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/07/hawtio-ai/</guid>
+				<description>&lt;h2 id=&#34;apache-camel-and-ai&#34;&gt;Apache Camel and AI&lt;/h2&gt;&#xA;&lt;p&gt;AI is a hot topic in the Apache Camel community.&#xA;When thinking about how to leverage AI in the Apache Camel ecosystem, there are broadly two directions:&lt;/p&gt;&#xA;&lt;ol&gt;&#xA;&lt;li&gt;Incorporating AI services into Apache Camel integrations themselves&lt;/li&gt;&#xA;&lt;li&gt;Utilizing AI services in the development and operation of Apache Camel integrations&lt;/li&gt;&#xA;&lt;/ol&gt;&#xA;&lt;p&gt;Direction 1 includes the &lt;a href=&#34;../../components/4.18.x/ai-summary.html&#34;&gt;Apache Camel AI components&lt;/a&gt;. Combining the &lt;a href=&#34;https://www.wanaku.ai/&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Wanaku MCP router&lt;/a&gt;, which has been featured on this blog several times, with Camel also falls into this category.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Why AI Already Knows Apache Camel</title>
+				<link>https://camel.apache.org/blog/2026/06/camel-ai-trained/</link>
+				<pubDate>Fri, 19 Jun 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/06/camel-ai-trained/</guid>
+				<description>&lt;p&gt;Ask an AI coding assistant to write an Apache Camel route and you will likely get working code&#xA;on the first try. Ask it to configure a Kafka consumer, wire up an error handler, or transform&#xA;a message with the Simple language, and the result is usually correct — often surprisingly so.&lt;/p&gt;&#xA;&lt;p&gt;This is not because AI models were specifically trained on Camel. It is because Camel&amp;rsquo;s&#xA;19-year track record has produced exactly the kind of public, high-quality, consistent data&#xA;that large language models learn best from. Most integration frameworks cannot say this.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Wanaku 0.1.1: Bringing Apache Camel Integration Capabilities to AI Agents via MCP</title>
+				<link>https://camel.apache.org/blog/2026/05/wanaku-0.1.1/</link>
+				<pubDate>Sun, 31 May 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/05/wanaku-0.1.1/</guid>
+				<description>&lt;p&gt;We&amp;rsquo;re excited to announce Wanaku 0.1.1, a significant milestone that showcases how Apache Camel&amp;rsquo;s powerful integration capabilities can be seamlessly exposed to AI agents through the Model Context Protocol (MCP). This release introduces &lt;strong&gt;Service Catalogs&lt;/strong&gt; and &lt;strong&gt;Service Templates&lt;/strong&gt; — features that leverage Apache Camel as the integration runtime to bridge the gap between AI and enterprise systems.&lt;/p&gt;&#xA;&lt;h2 id=&#34;what-is-wanaku&#34;&gt;What is Wanaku?&lt;/h2&gt;&#xA;&lt;p&gt;Wanaku is an open-source MCP router and capability management platform that acts as a smart intermediary between AI agents and integration capabilities. Think of it as a gateway that allows AI systems to discover and invoke enterprise integrations as if they were native tools, all through a unified MCP interface.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Apache Camel AI: Building an Email Triage Agent with OpenAI, Gmail Transformers, and Camel JBang</title>
+				<link>https://camel.apache.org/blog/2026/04/email-triage-agent/</link>
+				<pubDate>Thu, 16 Apr 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/04/email-triage-agent/</guid>
+				<description>&lt;p&gt;Recent Camel releases introduced several features that work well together for AI-powered integrations: the&#xA;&lt;code&gt;camel-openai&lt;/code&gt; component (4.17), the &lt;code&gt;SimpleFunction&lt;/code&gt; interface, chain operator, and structured output with JSON Schema&#xA;(4.18), and Gmail DataType Transformers (4.19).&lt;/p&gt;&#xA;&lt;p&gt;To show how these pieces fit, I built an email triage agent that classifies Gmail messages using an LLM, moves them to&#xA;labels, and drafts smart replies. The whole thing runs with Camel JBang. No Maven project, no framework setup.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Apache Camel MCP Server: Bringing Camel Knowledge to AI Coding Assistants</title>
+				<link>https://camel.apache.org/blog/2026/02/camel-jbang-mcp/</link>
+				<pubDate>Tue, 10 Feb 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/02/camel-jbang-mcp/</guid>
+				<description>&lt;p&gt;Working with Apache Camel means dealing with over 300 components, dozens of Enterprise Integration Patterns, multiple DSL formats, and a rich set of configuration options. Keeping all of that in your head while writing integration routes is not trivial, and AI coding assistants have become a natural companion for this kind of work. The problem is that general-purpose LLMs lack deep, structured knowledge of Camel&amp;rsquo;s catalog, its component options, its URI syntax rules, and its security best practices.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Building a Smart Log Analyzer with Apache Camel</title>
+				<link>https://camel.apache.org/blog/2026/01/log-analyzer/</link>
+				<pubDate>Wed, 28 Jan 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/01/log-analyzer/</guid>
+				<description>&lt;p&gt;In this blogpost, we&amp;rsquo;ll walk through a modern approach to developing Apache Camel applications. We&amp;rsquo;ll build a distributed log analyzer that automatically detects errors and uses an LLM for root cause analysis. Along the way, we&amp;rsquo;ll explore how tools like Camel JBang and Kaoto make development incredibly productive, and why Apache Camel&amp;rsquo;s YAML DSL is a perfect match for LLM-assisted development.&lt;/p&gt;&#xA;&lt;h2 id=&#34;why-apache-camel&#34;&gt;Why Apache Camel?&lt;/h2&gt;&#xA;&lt;p&gt;Before diving into the implementation, let&amp;rsquo;s address why Apache Camel is an excellent choice for this kind of system.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Simple LLM Integration with Camel OpenAI Component</title>
+				<link>https://camel.apache.org/blog/2026/01/camel-openai/</link>
+				<pubDate>Wed, 14 Jan 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/01/camel-openai/</guid>
+				<description>&lt;p&gt;The integration of Large Language Models (LLMs) into enterprise applications has become increasingly important. Whether&#xA;you&amp;rsquo;re building intelligent document processing pipelines, automated customer support systems, or data privacy&#xA;solutions, the ability to seamlessly connect your integration flows with AI capabilities is essential.&lt;/p&gt;&#xA;&lt;p&gt;Apache Camel 4.17 introduces the new &lt;code&gt;camel-openai&lt;/code&gt; component, providing native integration with OpenAI and&#xA;OpenAI-compatible APIs for chat completion. In this post, we&amp;rsquo;ll explore the component&amp;rsquo;s features and demonstrate a&#xA;practical use case: Personal Identifiable Information (PII) redaction using structured output.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Apache Camel Meets MCP: Securely Exposing Your Enterprise Routes as MCP Tools with Wanaku</title>
+				<link>https://camel.apache.org/blog/2025/10/wanaku-and-camel/</link>
+				<pubDate>Wed, 22 Oct 2025 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2025/10/wanaku-and-camel/</guid>
+				<description>&lt;p&gt;The biggest challenge for enterprises in the rapidly evolving world of Generative AI isn&amp;rsquo;t just building &amp;ldquo;smarter&amp;rdquo; LLMs or agents — it&amp;rsquo;s securely connecting that AI to the decades of business logic and data locked away in enterprise systems. How do you let an AI agent interact with your Salesforce data, your Kafka topics, or your internal databases without rewriting everything or creating a massive security hole?&lt;/p&gt;&#xA;&lt;p&gt;It turns out the answer may already be running in your organization.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Building Intelligent Document Processing with Apache Camel: Docling meets LangChain4j</title>
+				<link>https://camel.apache.org/blog/2025/10/camel-docling/</link>
+				<pubDate>Wed, 15 Oct 2025 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2025/10/camel-docling/</guid>
+				<description>&lt;p&gt;In the rapidly evolving landscape of AI-powered applications, the ability to process and understand documents has become increasingly crucial. Whether you&amp;rsquo;re dealing with PDFs, Word documents, or PowerPoint presentations, extracting meaningful insights from unstructured data is a challenge many developers face daily.&lt;/p&gt;&#xA;&lt;p&gt;In this post, we&amp;rsquo;ll explore how Apache Camel&amp;rsquo;s new AI components enable developers to build sophisticated RAG (Retrieval Augmented Generation) pipelines with minimal code. We&amp;rsquo;ll combine the power of Docling for document conversion with LangChain4j for AI orchestration, all orchestrated through Camel&amp;rsquo;s YAML DSL.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Apache Camel AI: Inference via Model Serving #3: KServe</title>
+				<link>https://camel.apache.org/blog/2025/04/camel-kserve/</link>
+				<pubDate>Wed, 02 Apr 2025 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2025/04/camel-kserve/</guid>
+				<description>&lt;h2 id=&#34;introduction&#34;&gt;Introduction&lt;/h2&gt;&#xA;&lt;p&gt;In the previous blog posts (&lt;a href=&#34;../../blog/2025/02/camel-tensorflow-serving/&#34;&gt;camel-tensorflow-serving&lt;/a&gt; and &lt;a href=&#34;../../blog/2025/02/camel-torchserve/&#34;&gt;camel-torchserve&lt;/a&gt;), we discussed the recent release of &lt;a href=&#34;../../blog/2025/02/camel410-whatsnew/&#34;&gt;Apache Camel 4.10 LTS&lt;/a&gt;, which introduced three new AI model serving components. &lt;sup id=&#34;fnref:1&#34;&gt;&lt;a href=&#34;#fn:1&#34; class=&#34;footnote-ref&#34; role=&#34;doc-noteref&#34;&gt;1&lt;/a&gt;&lt;/sup&gt;&lt;/p&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;TorchServe component&lt;/li&gt;&#xA;&lt;li&gt;TensorFlow Serving component&lt;/li&gt;&#xA;&lt;li&gt;KServe component&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;p&gt;We previously wrote about the &lt;a href=&#34;../../blog/2025/02/camel-torchserve/&#34;&gt;TorchServe&lt;/a&gt; and &lt;a href=&#34;../../blog/2025/02/camel-tensorflow-serving/&#34;&gt;TensorFlow Serving&lt;/a&gt; components. This post introduces the KServe component, concluding the series.&lt;/p&gt;&#xA;&lt;h2 id=&#34;kserve-component&#34;&gt;KServe Component&lt;/h2&gt;&#xA;&lt;p&gt;&lt;a href=&#34;https://kserve.github.io/website/&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;KServe&lt;/a&gt; is a platform for serving AI models on Kubernetes. KServe defines an API protocol enabling clients to perform health checks, retrieve metadata, and run inference on model servers. This KServe API &lt;sup id=&#34;fnref:2&#34;&gt;&lt;a href=&#34;#fn:2&#34; class=&#34;footnote-ref&#34; role=&#34;doc-noteref&#34;&gt;2&lt;/a&gt;&lt;/sup&gt; allows you to interact uniformly with KServe-compliant model servers. The &lt;a href=&#34;../../components/next/kserve-component.html&#34;&gt;Camel KServe&lt;/a&gt; component enables you to request inference from a Camel route to model servers via the KServe API.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Apache Camel AI: Inference via Model Serving #2: TensorFlow Serving</title>
+				<link>https://camel.apache.org/blog/2025/02/camel-tensorflow-serving/</link>
+				<pubDate>Mon, 24 Feb 2025 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2025/02/camel-tensorflow-serving/</guid>
+				<description>&lt;h2 id=&#34;introduction&#34;&gt;Introduction&lt;/h2&gt;&#xA;&lt;p&gt;As noted in the &lt;a href=&#34;../../blog/2025/02/camel-torchserve/&#34;&gt;previous article&lt;/a&gt;, the recent release of &lt;a href=&#34;../../blog/2025/02/camel410-whatsnew/&#34;&gt;Apache Camel 4.10 LTS&lt;/a&gt; introduced three new AI model serving components into its supported component family. &lt;sup id=&#34;fnref:1&#34;&gt;&lt;a href=&#34;#fn:1&#34; class=&#34;footnote-ref&#34; role=&#34;doc-noteref&#34;&gt;1&lt;/a&gt;&lt;/sup&gt;&lt;/p&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;TorchServe component&lt;/li&gt;&#xA;&lt;li&gt;TensorFlow Serving component&lt;/li&gt;&#xA;&lt;li&gt;KServe component&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;p&gt;Previously we &lt;a href=&#34;../../blog/2025/02/camel-torchserve/&#34;&gt;wrote about the TorchServe component&lt;/a&gt;, this time we introduce the TensorFlow Serving component.&lt;/p&gt;&#xA;&lt;h2 id=&#34;tensorflow-serving-component&#34;&gt;TensorFlow Serving component&lt;/h2&gt;&#xA;&lt;p&gt;&lt;a href=&#34;https://www.tensorflow.org/tfx/guide/serving&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;TensorFlow Serving&lt;/a&gt; is the serving feature provided by the popular machine learning framework TensorFlow. By using the &lt;a href=&#34;../../components/next/tensorflow-serving-component.html&#34;&gt;Camel TensorFlow Serving&lt;/a&gt; component, you can invoke AI models deployed on the TensorFlow Serving model servers through their &lt;a href=&#34;https://github.com/tensorflow/serving/blob/2.18.0/tensorflow_serving/apis/prediction_service.proto&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;gRPC Client APIs&lt;/a&gt;.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Toward better data extraction with structured output</title>
+				<link>https://camel.apache.org/blog/2025/02/langchain-structured-output/</link>
+				<pubDate>Fri, 14 Feb 2025 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2025/02/langchain-structured-output/</guid>
+				<description>&lt;h1 id=&#34;introduction&#34;&gt;Introduction&lt;/h1&gt;&#xA;&lt;p&gt;This has been several &lt;a href=&#34;../../categories/AI/&#34;&gt;blog posts&lt;/a&gt; now where we have learned about how to use generative AI for data extraction from a Camel route.&#xA;Starting from the initial inception, we have then focused a lot on how to best combine Camel and &lt;a href=&#34;https://docs.quarkiverse.io/quarkus-langchain4j/dev/index.html&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Quarkus LangChain4j&lt;/a&gt;.&#xA;In this blog post, we will reap the benefit of this great combination to improve the accuracy of our data extraction almost for free.&#xA;Almost for free really?&#xA;Let&amp;rsquo;s explain what it means throughout this article.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Apache Camel AI: Inference via Model Serving #1: TorchServe</title>
+				<link>https://camel.apache.org/blog/2025/02/camel-torchserve/</link>
+				<pubDate>Thu, 13 Feb 2025 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2025/02/camel-torchserve/</guid>
+				<description>&lt;h2 id=&#34;introduction&#34;&gt;Introduction&lt;/h2&gt;&#xA;&lt;p&gt;In the just released Apache Camel 4.10 LTS, AI-related components have been further enhanced. Among others, three new components related to AI model serving have been added. &lt;sup id=&#34;fnref:1&#34;&gt;&lt;a href=&#34;#fn:1&#34; class=&#34;footnote-ref&#34; role=&#34;doc-noteref&#34;&gt;1&lt;/a&gt;&lt;/sup&gt;&lt;/p&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;TorchServe component&lt;/li&gt;&#xA;&lt;li&gt;TensorFlow Serving component&lt;/li&gt;&#xA;&lt;li&gt;KServe component&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;p&gt;My previous article &lt;a href=&#34;../../blog/2024/09/camel-ai-examples/&#34;&gt;Apache Camel AI: Leverage power of AI with DJL component&lt;/a&gt; demonstrated how the DJL component can be used to perform AI model inference within the Camel routes. Starting from 4.10, in addition to the in-route inference by DJL, these new components will allow the Camel routes to invoke external model servers to perform inference.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Resolving LangChain4j AI services by name</title>
+				<link>https://camel.apache.org/blog/2025/01/langchain4j-bean-name/</link>
+				<pubDate>Fri, 17 Jan 2025 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2025/01/langchain4j-bean-name/</guid>
+				<description>&lt;h1 id=&#34;introduction&#34;&gt;Introduction&lt;/h1&gt;&#xA;&lt;p&gt;In a previous blog post related to Artificial Intelligence with Camel, we introduced the &lt;a href=&#34;../../blog/2024/12/langchain4j-bean-interface/&#34;&gt;resolution of AI services by interface&lt;/a&gt;.&#xA;This feature brings Camel and Quarkus LangChain4j closer than ever so that it takes less code to invoke a &lt;a href=&#34;https://docs.langchain4j.dev/tutorials/ai-services/&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;LangChain4j AI service&lt;/a&gt; from a route.&#xA;In this blog post, we would like to introduce a related feature that should be released in the next Camel Quarkus version.&#xA;This time, we&amp;rsquo;ll do the same kind of operation, except that we will resolve the bean by its name.&#xA;Let&amp;rsquo;s see more details following in this blog post.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Resolving LangChain4j AI services by interface</title>
+				<link>https://camel.apache.org/blog/2024/12/langchain4j-bean-interface/</link>
+				<pubDate>Fri, 20 Dec 2024 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2024/12/langchain4j-bean-interface/</guid>
+				<description>&lt;h1 id=&#34;introduction&#34;&gt;Introduction&lt;/h1&gt;&#xA;&lt;p&gt;In a recent series &lt;a href=&#34;../../categories/AI/&#34;&gt;of Artificial Intelligence related blog posts&lt;/a&gt;, we have learned about the Camel Quarkus LangChain4j extension.&#xA;It offers possibilities to implement new AI related scenarios like data extraction.&#xA;The underlying implementation of Quarkus LangChain4j seems to offer interesting abstractions that, for instance make it possible to switch between Large Language Models quite simply.&#xA;We have also started to see some improvements when it comes to invoking AI services thanks to camel bean binding and annotations.&#xA;That&amp;rsquo;s a good start, still after experimentation, there is room for more improvement, especially when it comes to AI service resolution from Camel.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Avoiding model lock in while building an AI Camel route</title>
+				<link>https://camel.apache.org/blog/2024/11/langchain4j-granite3/</link>
+				<pubDate>Fri, 15 Nov 2024 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2024/11/langchain4j-granite3/</guid>
+				<description>&lt;h1 id=&#34;introduction&#34;&gt;Introduction&lt;/h1&gt;&#xA;&lt;p&gt;In a previous blog post, we have seen how Camel parameter binding annotations could be used in conjunction with LangChain4J AI services to easily create Camel routes using Large Language Models. All this work is best reflected in a &lt;a href=&#34;https://github.com/apache/camel-quarkus-examples/tree/camel-quarkus-main/data-extract-langchain4j&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Camel Quarkus example&lt;/a&gt;. While building this example, poor care was taken about the choice of the LLM as this was not the initial priority. Thinking a bit more, this situation is a great opportunity to experience the switch of an LLM inside of a Camel application. Let&amp;rsquo;s discover this story together.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Unstructured data extraction with Apache Camel Quarkus and LangChain4j</title>
+				<link>https://camel.apache.org/blog/2024/09/data-extraction-example/</link>
+				<pubDate>Mon, 16 Sep 2024 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2024/09/data-extraction-example/</guid>
+				<description>&lt;p&gt;This blog post shows a concrete example of transforming raw unstructured text into structured Java objects with Camel Quarkus and &lt;a href=&#34;https://docs.quarkiverse.io/quarkus-langchain4j/dev/index.html&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Quarkus LangChain4j&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;h1 id=&#34;introduction&#34;&gt;Introduction&lt;/h1&gt;&#xA;&lt;p&gt;Following previous &lt;a href=&#34;../../blog/2024/07/data-extraction-first-experiment/&#34;&gt;experiments about unstructured data extraction&lt;/a&gt;, some directions were given about how a large language model could be setup to transform unstructured data into its structured counterpart. In this blog post, we will see a ready to use example that could serve as a starting point to create your own Camel route performing data extraction.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Unlocking Efficient Data Processing with the Chunking DSL</title>
+				<link>https://camel.apache.org/blog/2024/09/chunking-dsl/</link>
+				<pubDate>Fri, 06 Sep 2024 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2024/09/chunking-dsl/</guid>
+				<description>&lt;p&gt;Chunking is a crucial aspect of data processing that can significantly impact retrieval quality, query latency, costs, and even the accuracy of Large Language Model (LLM) outputs. In this blog post, we&amp;rsquo;ll explore what chunking is, its importance, and how the new Chunking DSL in Apache Camel 4.8.0 improves data processing workflows.&lt;/p&gt;&#xA;&lt;h2 id=&#34;the-problem-with-traditional-chunking-approaches&#34;&gt;The Problem with Traditional Chunking Approaches&lt;/h2&gt;&#xA;&lt;p&gt;Before Camel 4.8.0, applications using Camel would have to implement custom chunking logic or rely on external libraries. This approach not only added complexity but also made it challenging to handle data cleaning, deduplication, and other tasks. Developers had to write code to tokenize, which involved implementing their own chunking logic or using features like Document Splitters (from LangChain4J) via Camel Processors.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Apache Camel AI: Leverage power of AI with DJL component</title>
+				<link>https://camel.apache.org/blog/2024/09/camel-ai-examples/</link>
+				<pubDate>Wed, 04 Sep 2024 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2024/09/camel-ai-examples/</guid>
+				<description>&lt;p&gt;&lt;a href=&#34;../../components/next/ai-summary.html&#34;&gt;Apache Camel AI&lt;/a&gt; is a set of components that allow various AI-related technologies to be integrated with Camel.&lt;/p&gt;&#xA;&lt;p&gt;Nowadays, LLMs such as OpenAI ChatGPT and Meta Llama are gaining a lot of attention, and many frameworks and tools are exploring ways to utilise them. Camel AI also includes the LangChain4j component suite, and there are already blog posts about how you can utilise LLMs using &lt;a href=&#34;https://docs.langchain4j.dev/&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;LangChain4j&lt;/a&gt; in the Camel Blog:&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Experimenting extraction from unstructured data with Apache Camel and LangChain4j</title>
+				<link>https://camel.apache.org/blog/2024/07/data-extraction-first-experiment/</link>
+				<pubDate>Fri, 19 Jul 2024 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2024/07/data-extraction-first-experiment/</guid>
+				<description>&lt;p&gt;This blog is based on experiments done about extracting structured data into its structured counterpart. More precisely, in this post, we&amp;rsquo;ll give&#xA;directions about how to convert a conversation transcript into a Java object.&lt;/p&gt;&#xA;&lt;h1 id=&#34;introduction&#34;&gt;Introduction&lt;/h1&gt;&#xA;&lt;p&gt;Reading articles like &lt;a href=&#34;https://web.archive.org/web/20240612222123/https://www.perfect-memory.com/unlock-the-potential-of-unstructured-data/&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;this&lt;/a&gt; over the net, it seems that folks have a lot of unstructured data at the disposal while not being able to take advantage on it. So probably, in the future we might expect to deal more and more with unstructured data extraction in integration flow.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Integrate your AI models effortlessly with Apache Camel</title>
+				<link>https://camel.apache.org/blog/2024/02/camel-whatsapp-langchain4j/</link>
+				<pubDate>Mon, 19 Feb 2024 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2024/02/camel-whatsapp-langchain4j/</guid>
+				<description>&lt;p&gt;This blog shows how Apache Camel can help integrate multiple systems with an AI model, in particular, the camel-whatsapp component is used to build a chat on WhatsApp; so that a user can easily communicate with the LLM (large Language Model) via WhatsApp.&lt;/p&gt;&#xA;&lt;h1 id=&#34;overview&#34;&gt;Overview&lt;/h1&gt;&#xA;&lt;p&gt;The objective is the following, I&amp;rsquo;d like to have specific conversations about some topic, in this case, how to contribute to Apache Camel, with an LLM via WhatsApp. In this context WhatsApp is just an example, Apache Camel offers 300+ components that can be easily integrated!&lt;/p&gt;</description>
+			</item>
+	</channel>
 </rss>
