@@ -503,7 +503,7 @@ The fhir/ofType API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType, preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be null | Map |
+| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml and prettyPrint (a Boolean), cacheControlDirective (a CacheControlDirective), subsetElements (a String array), encodingEnum (an EncodingEnum), preferredResponseType (a resource class), preferredResponseTypes (a List of resource classes) and summaryEnum (a SummaryEnum). A producer also takes each of them from a header CamelFhir.<name>, such as CamelFhir.encodeJson, whose value must have that Java type. May be null | Map |
 | **type** | The capability statement class of the FHIR version, such as org.hl7.fhir.r4.model.CapabilityStatement | Class |
 
 In addition to the parameters above, the fhir API can also use any of the [Query Parameters](#_query_parameters).
@@ -541,7 +541,7 @@ The fhir/resource API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType, preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be null | Map |
+| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml and prettyPrint (a Boolean), cacheControlDirective (a CacheControlDirective), subsetElements (a String array), encodingEnum (an EncodingEnum), preferredResponseType (a resource class), preferredResponseTypes (a List of resource classes) and summaryEnum (a SummaryEnum). A producer also takes each of them from a header CamelFhir.<name>, such as CamelFhir.encodeJson, whose value must have that Java type. May be null | Map |
 | **preferReturn** | The value of the Prefer header, which asks the server what to return: REPRESENTATION (the resource, then available from MethodOutcome.getResource()), MINIMAL (nothing) or OPERATION\_OUTCOME (an OperationOutcome), or null to send no Prefer header | PreferReturnEnum |
 | **resource** | The resource to create | IBaseResource |
 | **resourceAsString** | The resource to create, as JSON or XML text | String |
@@ -582,7 +582,7 @@ The fhir/resource API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType, preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be null | Map |
+| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml and prettyPrint (a Boolean), cacheControlDirective (a CacheControlDirective), subsetElements (a String array), encodingEnum (an EncodingEnum), preferredResponseType (a resource class), preferredResponseTypes (a List of resource classes) and summaryEnum (a SummaryEnum). A producer also takes each of them from a header CamelFhir.<name>, such as CamelFhir.encodeJson, whose value must have that Java type. May be null | Map |
 | **resource** | The resource to delete, which must have an ID | IBaseResource |
 
 #### Method resourceById
@@ -599,7 +599,7 @@ The fhir/resourceById API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType, preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be null | Map |
+| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml and prettyPrint (a Boolean), cacheControlDirective (a CacheControlDirective), subsetElements (a String array), encodingEnum (an EncodingEnum), preferredResponseType (a resource class), preferredResponseTypes (a List of resource classes) and summaryEnum (a SummaryEnum). A producer also takes each of them from a header CamelFhir.<name>, such as CamelFhir.encodeJson, whose value must have that Java type. May be null | Map |
 | **id** | The ID of the resource, with its resource type, such as Patient/123 | IIdType |
 | **stringId** | The ID of the resource, such as 123 | String |
 | **type** | The resource type, such as Patient | String |
@@ -616,7 +616,7 @@ The fhir/resourceConditionalByUrl API method has the parameters listed in the ta
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType, preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be null | Map |
+| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml and prettyPrint (a Boolean), cacheControlDirective (a CacheControlDirective), subsetElements (a String array), encodingEnum (an EncodingEnum), preferredResponseType (a resource class), preferredResponseTypes (a List of resource classes) and summaryEnum (a SummaryEnum). A producer also takes each of them from a header CamelFhir.<name>, such as CamelFhir.encodeJson, whose value must have that Java type. May be null | Map |
 | **url** | The search URL of the resources to delete, of the form \[ResourceType\]?\[Parameters\], such as Patient?identifier=123 | String |
 
 In addition to the parameters above, the fhir API can also use any of the [Query Parameters](#_query_parameters).
@@ -656,7 +656,7 @@ The fhir/onInstance API method has the parameters listed in the table below:
 | --- | --- | --- |
 | **count** | The maximum number of resource versions to return (the \_count parameter), or null to let the server decide | Integer |
 | **cutoff** | The time from which to return the resource versions: only those created at or after it (the \_since parameter), or null for all versions | Date |
-| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType, preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be null | Map |
+| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml and prettyPrint (a Boolean), cacheControlDirective (a CacheControlDirective), subsetElements (a String array), encodingEnum (an EncodingEnum), preferredResponseType (a resource class), preferredResponseTypes (a List of resource classes) and summaryEnum (a SummaryEnum). A producer also takes each of them from a header CamelFhir.<name>, such as CamelFhir.encodeJson, whose value must have that Java type. May be null | Map |
 | **iCutoff** | The same as cutoff, as a FHIR instant or dateTime type, or null | IPrimitiveType |
 | **id** | The ID of the resource, with its resource type, such as Patient/123 | IIdType |
 | **returnType** | The Bundle class of the FHIR version to return the history in, such as org.hl7.fhir.r4.model.Bundle | Class |
@@ -675,7 +675,7 @@ The fhir/onServer API method has the parameters listed in the table below:
 | --- | --- | --- |
 | **count** | The maximum number of resource versions to return (the \_count parameter), or null to let the server decide | Integer |
 | **cutoff** | The time from which to return the resource versions: only those created at or after it (the \_since parameter), or null for all versions | Date |
-| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType, preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be null | Map |
+| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml and prettyPrint (a Boolean), cacheControlDirective (a CacheControlDirective), subsetElements (a String array), encodingEnum (an EncodingEnum), preferredResponseType (a resource class), preferredResponseTypes (a List of resource classes) and summaryEnum (a SummaryEnum). A producer also takes each of them from a header CamelFhir.<name>, such as CamelFhir.encodeJson, whose value must have that Java type. May be null | Map |
 | **iCutoff** | The same as cutoff, as a FHIR instant or dateTime type, or null | IPrimitiveType |
 | **returnType** | The Bundle class of the FHIR version to return the history in, such as org.hl7.fhir.r4.model.Bundle | Class |
 
@@ -693,7 +693,7 @@ The fhir/onType API method has the parameters listed in the table below:
 | --- | --- | --- |
 | **count** | The maximum number of resource versions to return (the \_count parameter), or null to let the server decide | Integer |
 | **cutoff** | The time from which to return the resource versions: only those created at or after it (the \_since parameter), or null for all versions | Date |
-| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType, preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be null | Map |
+| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml and prettyPrint (a Boolean), cacheControlDirective (a CacheControlDirective), subsetElements (a String array), encodingEnum (an EncodingEnum), preferredResponseType (a resource class), preferredResponseTypes (a List of resource classes) and summaryEnum (a SummaryEnum). A producer also takes each of them from a header CamelFhir.<name>, such as CamelFhir.encodeJson, whose value must have that Java type. May be null | Map |
 | **iCutoff** | The same as cutoff, as a FHIR instant or dateTime type, or null | IPrimitiveType |
 | **resourceType** | The resource type, as a class such as org.hl7.fhir.r4.model.Patient | Class |
 | **returnType** | The Bundle class of the FHIR version to return the history in, such as org.hl7.fhir.r4.model.Bundle | Class |
@@ -733,7 +733,7 @@ The fhir/byUrl API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType, preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be null | Map |
+| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml and prettyPrint (a Boolean), cacheControlDirective (a CacheControlDirective), subsetElements (a String array), encodingEnum (an EncodingEnum), preferredResponseType (a resource class), preferredResponseTypes (a List of resource classes) and summaryEnum (a SummaryEnum). A producer also takes each of them from a header CamelFhir.<name>, such as CamelFhir.encodeJson, whose value must have that Java type. May be null | Map |
 | **returnType** | The Bundle class of the FHIR version to return, such as org.hl7.fhir.r4.model.Bundle | Class |
 | **url** | The URL of the page to load, such as a next link of a Bundle | String |
 
@@ -750,7 +750,7 @@ The fhir/next API method has the parameters listed in the table below:
 | Parameter | Description | Type |
 | --- | --- | --- |
 | **bundle** | The Bundle of the current page | IBaseBundle |
-| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType, preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be null | Map |
+| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml and prettyPrint (a Boolean), cacheControlDirective (a CacheControlDirective), subsetElements (a String array), encodingEnum (an EncodingEnum), preferredResponseType (a resource class), preferredResponseTypes (a List of resource classes) and summaryEnum (a SummaryEnum). A producer also takes each of them from a header CamelFhir.<name>, such as CamelFhir.encodeJson, whose value must have that Java type. May be null | Map |
 
 #### Method previous
 
@@ -765,7 +765,7 @@ The fhir/previous API method has the parameters listed in the table below:
 | Parameter | Description | Type |
 | --- | --- | --- |
 | **bundle** | The Bundle of the current page | IBaseBundle |
-| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType, preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be null | Map |
+| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml and prettyPrint (a Boolean), cacheControlDirective (a CacheControlDirective), subsetElements (a String array), encodingEnum (an EncodingEnum), preferredResponseType (a resource class), preferredResponseTypes (a List of resource classes) and summaryEnum (a SummaryEnum). A producer also takes each of them from a header CamelFhir.<name>, such as CamelFhir.encodeJson, whose value must have that Java type. May be null | Map |
 
 In addition to the parameters above, the fhir API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -804,7 +804,7 @@ The fhir/add API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType, preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be null | Map |
+| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml and prettyPrint (a Boolean), cacheControlDirective (a CacheControlDirective), subsetElements (a String array), encodingEnum (an EncodingEnum), preferredResponseType (a resource class), preferredResponseTypes (a List of resource classes) and summaryEnum (a SummaryEnum). A producer also takes each of them from a header CamelFhir.<name>, such as CamelFhir.encodeJson, whose value must have that Java type. May be null | Map |
 | **id** | The ID of the resource, with its resource type, such as Patient/123 | IIdType |
 | **meta** | The meta with the tags, profiles and security labels to add | IBaseMetaType |
 
@@ -820,7 +820,7 @@ The fhir/delete API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType, preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be null | Map |
+| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml and prettyPrint (a Boolean), cacheControlDirective (a CacheControlDirective), subsetElements (a String array), encodingEnum (an EncodingEnum), preferredResponseType (a resource class), preferredResponseTypes (a List of resource classes) and summaryEnum (a SummaryEnum). A producer also takes each of them from a header CamelFhir.<name>, such as CamelFhir.encodeJson, whose value must have that Java type. May be null | Map |
 | **id** | The ID of the resource, with its resource type, such as Patient/123 | IIdType |
 | **meta** | The meta with the tags, profiles and security labels to remove | IBaseMetaType |
 
@@ -836,7 +836,7 @@ The fhir/getFromResource API method has the parameters listed in the table below
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType, preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be null | Map |
+| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml and prettyPrint (a Boolean), cacheControlDirective (a CacheControlDirective), subsetElements (a String array), encodingEnum (an EncodingEnum), preferredResponseType (a resource class), preferredResponseTypes (a List of resource classes) and summaryEnum (a SummaryEnum). A producer also takes each of them from a header CamelFhir.<name>, such as CamelFhir.encodeJson, whose value must have that Java type. May be null | Map |
 | **id** | The ID of the resource, with its resource type, such as Patient/123 | IIdType |
 | **metaType** | The Meta class of the FHIR version, such as org.hl7.fhir.r4.model.Meta | Class |
 
@@ -852,7 +852,7 @@ The fhir/getFromServer API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType, preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be null | Map |
+| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml and prettyPrint (a Boolean), cacheControlDirective (a CacheControlDirective), subsetElements (a String array), encodingEnum (an EncodingEnum), preferredResponseType (a resource class), preferredResponseTypes (a List of resource classes) and summaryEnum (a SummaryEnum). A producer also takes each of them from a header CamelFhir.<name>, such as CamelFhir.encodeJson, whose value must have that Java type. May be null | Map |
 | **metaType** | The Meta class of the FHIR version, such as org.hl7.fhir.r4.model.Meta | Class |
 
 #### Method getFromType
@@ -867,7 +867,7 @@ The fhir/getFromType API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType, preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be null | Map |
+| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml and prettyPrint (a Boolean), cacheControlDirective (a CacheControlDirective), subsetElements (a String array), encodingEnum (an EncodingEnum), preferredResponseType (a resource class), preferredResponseTypes (a List of resource classes) and summaryEnum (a SummaryEnum). A producer also takes each of them from a header CamelFhir.<name>, such as CamelFhir.encodeJson, whose value must have that Java type. May be null | Map |
 | **metaType** | The Meta class of the FHIR version, such as org.hl7.fhir.r4.model.Meta | Class |
 | **resourceType** | The resource type, such as Patient | String |
 
@@ -908,7 +908,7 @@ The fhir/onInstance API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType, preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be null | Map |
+| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml and prettyPrint (a Boolean), cacheControlDirective (a CacheControlDirective), subsetElements (a String array), encodingEnum (an EncodingEnum), preferredResponseType (a resource class), preferredResponseTypes (a List of resource classes) and summaryEnum (a SummaryEnum). A producer also takes each of them from a header CamelFhir.<name>, such as CamelFhir.encodeJson, whose value must have that Java type. May be null | Map |
 | **id** | The ID of the resource, with its resource type, such as Patient/123 | IIdType |
 | **name** | The name of the operation, such as $everything (the $ is added when missing) | String |
 | **outputParameterType** | The Parameters class of the FHIR version, such as org.hl7.fhir.r4.model.Parameters, to invoke the operation without input parameters. When set, parameters is not used. May be null | Class |
@@ -928,7 +928,7 @@ The fhir/onInstanceVersion API method has the parameters listed in the table bel
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType, preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be null | Map |
+| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml and prettyPrint (a Boolean), cacheControlDirective (a CacheControlDirective), subsetElements (a String array), encodingEnum (an EncodingEnum), preferredResponseType (a resource class), preferredResponseTypes (a List of resource classes) and summaryEnum (a SummaryEnum). A producer also takes each of them from a header CamelFhir.<name>, such as CamelFhir.encodeJson, whose value must have that Java type. May be null | Map |
 | **id** | The ID of the resource, with its resource type and version, such as Patient/123/\_history/2 | IIdType |
 | **name** | The name of the operation, such as $everything (the $ is added when missing) | String |
 | **outputParameterType** | The Parameters class of the FHIR version, such as org.hl7.fhir.r4.model.Parameters, to invoke the operation without input parameters. When set, parameters is not used. May be null | Class |
@@ -948,7 +948,7 @@ The fhir/onServer API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType, preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be null | Map |
+| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml and prettyPrint (a Boolean), cacheControlDirective (a CacheControlDirective), subsetElements (a String array), encodingEnum (an EncodingEnum), preferredResponseType (a resource class), preferredResponseTypes (a List of resource classes) and summaryEnum (a SummaryEnum). A producer also takes each of them from a header CamelFhir.<name>, such as CamelFhir.encodeJson, whose value must have that Java type. May be null | Map |
 | **name** | The name of the operation, such as $everything (the $ is added when missing) | String |
 | **outputParameterType** | The Parameters class of the FHIR version, such as org.hl7.fhir.r4.model.Parameters, to invoke the operation without input parameters. When set, parameters is not used. May be null | Class |
 | **parameters** | The input parameters, as a Parameters resource of the FHIR version. Required unless outputParameterType is set | IBaseParameters |
@@ -967,7 +967,7 @@ The fhir/onType API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType, preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be null | Map |
+| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml and prettyPrint (a Boolean), cacheControlDirective (a CacheControlDirective), subsetElements (a String array), encodingEnum (an EncodingEnum), preferredResponseType (a resource class), preferredResponseTypes (a List of resource classes) and summaryEnum (a SummaryEnum). A producer also takes each of them from a header CamelFhir.<name>, such as CamelFhir.encodeJson, whose value must have that Java type. May be null | Map |
 | **name** | The name of the operation, such as $everything (the $ is added when missing) | String |
 | **outputParameterType** | The Parameters class of the FHIR version, such as org.hl7.fhir.r4.model.Parameters, to invoke the operation without input parameters. When set, parameters is not used. May be null | Class |
 | **parameters** | The input parameters, as a Parameters resource of the FHIR version. Required unless outputParameterType is set | IBaseParameters |
@@ -988,7 +988,7 @@ The fhir/processMessage API method has the parameters listed in the table below:
 | Parameter | Description | Type |
 | --- | --- | --- |
 | **asynchronous** | Whether to ask the server to process the message asynchronously (the async parameter), rather than synchronously | Boolean |
-| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType, preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be null | Map |
+| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml and prettyPrint (a Boolean), cacheControlDirective (a CacheControlDirective), subsetElements (a String array), encodingEnum (an EncodingEnum), preferredResponseType (a resource class), preferredResponseTypes (a List of resource classes) and summaryEnum (a SummaryEnum). A producer also takes each of them from a header CamelFhir.<name>, such as CamelFhir.encodeJson, whose value must have that Java type. May be null | Map |
 | **msgBundle** | The message Bundle to send | IBaseBundle |
 | **respondToUri** | The URL that the server sends the response to, in the response-url parameter. May be null | String |
 | **responseClass** | The Bundle class of the FHIR version to return the response in, such as org.hl7.fhir.r4.model.Bundle | Class |
@@ -1029,7 +1029,7 @@ The fhir/patchById API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType, preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be null | Map |
+| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml and prettyPrint (a Boolean), cacheControlDirective (a CacheControlDirective), subsetElements (a String array), encodingEnum (an EncodingEnum), preferredResponseType (a resource class), preferredResponseTypes (a List of resource classes) and summaryEnum (a SummaryEnum). A producer also takes each of them from a header CamelFhir.<name>, such as CamelFhir.encodeJson, whose value must have that Java type. May be null | Map |
 | **id** | The ID of the resource, with its resource type, such as Patient/123 | IIdType |
 | **patchBody** | The patch document: a JSON Patch (RFC 6902) array or an XML Patch (RFC 5261) document; the type is detected from the text | String |
 | **preferReturn** | The value of the Prefer header, which asks the server what to return: REPRESENTATION (the resource, then available from MethodOutcome.getResource()), MINIMAL (nothing) or OPERATION\_OUTCOME (an OperationOutcome), or null to send no Prefer header | PreferReturnEnum |
@@ -1047,7 +1047,7 @@ The fhir/patchByUrl API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType, preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be null | Map |
+| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml and prettyPrint (a Boolean), cacheControlDirective (a CacheControlDirective), subsetElements (a String array), encodingEnum (an EncodingEnum), preferredResponseType (a resource class), preferredResponseTypes (a List of resource classes) and summaryEnum (a SummaryEnum). A producer also takes each of them from a header CamelFhir.<name>, such as CamelFhir.encodeJson, whose value must have that Java type. May be null | Map |
 | **patchBody** | The patch document: a JSON Patch (RFC 6902) array or an XML Patch (RFC 5261) document; the type is detected from the text | String |
 | **preferReturn** | The value of the Prefer header, which asks the server what to return: REPRESENTATION (the resource, then available from MethodOutcome.getResource()), MINIMAL (nothing) or OPERATION\_OUTCOME (an OperationOutcome), or null to send no Prefer header | PreferReturnEnum |
 | **url** | The search URL of the resource to patch, of the form \[ResourceType\]?\[Parameters\], such as Patient?identifier=123 | String |
@@ -1096,7 +1096,7 @@ The fhir/resourceById API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType, preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be null | Map |
+| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml and prettyPrint (a Boolean), cacheControlDirective (a CacheControlDirective), subsetElements (a String array), encodingEnum (an EncodingEnum), preferredResponseType (a resource class), preferredResponseTypes (a List of resource classes) and summaryEnum (a SummaryEnum). A producer also takes each of them from a header CamelFhir.<name>, such as CamelFhir.encodeJson, whose value must have that Java type. May be null | Map |
 | **id** | The ID of the resource, such as Patient/123 | IIdType |
 | **ifVersionMatches** | The version to send in an If-None-Match header. When it is the newest version on the server, the server answers 304 Not Modified and the result depends on returnNull, returnResource and throwError; when none of them is set, ifVersionMatches is ignored. May be null | String |
 | **longId** | The ID of the resource, as a number | Long |
@@ -1126,7 +1126,7 @@ The fhir/resourceByUrl API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType, preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be null | Map |
+| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml and prettyPrint (a Boolean), cacheControlDirective (a CacheControlDirective), subsetElements (a String array), encodingEnum (an EncodingEnum), preferredResponseType (a resource class), preferredResponseTypes (a List of resource classes) and summaryEnum (a SummaryEnum). A producer also takes each of them from a header CamelFhir.<name>, such as CamelFhir.encodeJson, whose value must have that Java type. May be null | Map |
 | **iUrl** | The absolute URL of the resource, such as [http://example.com/fhir/Patient/123](http://example.com/fhir/Patient/123), as an IIdType | IIdType |
 | **ifVersionMatches** | The version to send in an If-None-Match header. When it is the newest version on the server, the server answers 304 Not Modified and the result depends on returnNull, returnResource and throwError; when none of them is set, ifVersionMatches is ignored. May be null | String |
 | **resource** | The resource type to read, as a class such as org.hl7.fhir.r4.model.Patient | Class |
@@ -1170,7 +1170,7 @@ The fhir/searchByResource API method has the parameters listed in the table belo
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType, preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be null | Map |
+| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml and prettyPrint (a Boolean), cacheControlDirective (a CacheControlDirective), subsetElements (a String array), encodingEnum (an EncodingEnum), preferredResponseType (a resource class), preferredResponseTypes (a List of resource classes) and summaryEnum (a SummaryEnum). A producer also takes each of them from a header CamelFhir.<name>, such as CamelFhir.encodeJson, whose value must have that Java type. May be null | Map |
 | **resourceName** | The resource type to search for, such as Patient | String |
 | **searchParameters** | The search parameters, as a map from the name of a parameter to its values, such as family to Simpson, or null for none | Map |
 | **searchStyle** | How the search is sent: GET (the parameters in the URL), GET\_WITH\_SEARCH (a GET to \[type\]/\_search) or POST (a POST to \[type\]/\_search with the parameters in the body). Null means POST | SearchStyleEnum |
@@ -1187,8 +1187,8 @@ The fhir/searchByUrl API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType, preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be null | Map |
-| **url** | The URL to search for. Note that this URL may be complete (e.g. [http://example.com/base/Patient?name=foo](http://example.com/base/Patient?name=foo)) in which case the client’s base URL will be ignored. Or it can be relative (e.g. Patient?name=foo) in which case the client’s base URL will be used. | String |
+| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml and prettyPrint (a Boolean), cacheControlDirective (a CacheControlDirective), subsetElements (a String array), encodingEnum (an EncodingEnum), preferredResponseType (a resource class), preferredResponseTypes (a List of resource classes) and summaryEnum (a SummaryEnum). A producer also takes each of them from a header CamelFhir.<name>, such as CamelFhir.encodeJson, whose value must have that Java type. May be null | Map |
+| **url** | The search URL, either relative to the server URL, such as Patient?name=foo, or absolute, such as [http://example.com/fhir/Patient?name=foo](http://example.com/fhir/Patient?name=foo), in which case the serverUrl of the endpoint is not used | String |
 
 In addition to the parameters above, the fhir API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -1227,7 +1227,7 @@ The fhir/withBundle API method has the parameters listed in the table below:
 | Parameter | Description | Type |
 | --- | --- | --- |
 | **bundle** | The transaction Bundle to send | IBaseBundle |
-| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType, preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be null | Map |
+| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml and prettyPrint (a Boolean), cacheControlDirective (a CacheControlDirective), subsetElements (a String array), encodingEnum (an EncodingEnum), preferredResponseType (a resource class), preferredResponseTypes (a List of resource classes) and summaryEnum (a SummaryEnum). A producer also takes each of them from a header CamelFhir.<name>, such as CamelFhir.encodeJson, whose value must have that Java type. May be null | Map |
 | **stringBundle** | The transaction Bundle to send, as JSON or XML text. The response is then returned as text | String |
 
 #### Method withResources
@@ -1242,7 +1242,7 @@ The fhir/withResources API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType, preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be null | Map |
+| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml and prettyPrint (a Boolean), cacheControlDirective (a CacheControlDirective), subsetElements (a String array), encodingEnum (an EncodingEnum), preferredResponseType (a resource class), preferredResponseTypes (a List of resource classes) and summaryEnum (a SummaryEnum). A producer also takes each of them from a header CamelFhir.<name>, such as CamelFhir.encodeJson, whose value must have that Java type. May be null | Map |
 | **resources** | The resources of the transaction | List |
 
 In addition to the parameters above, the fhir API can also use any of the [Query Parameters](#_query_parameters).
@@ -1285,7 +1285,7 @@ The fhir/resource API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType, preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be null | Map |
+| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml and prettyPrint (a Boolean), cacheControlDirective (a CacheControlDirective), subsetElements (a String array), encodingEnum (an EncodingEnum), preferredResponseType (a resource class), preferredResponseTypes (a List of resource classes) and summaryEnum (a SummaryEnum). A producer also takes each of them from a header CamelFhir.<name>, such as CamelFhir.encodeJson, whose value must have that Java type. May be null | Map |
 | **id** | The ID of the resource to update, such as Patient/123, or null to use the ID of the resource | IIdType |
 | **preferReturn** | The value of the Prefer header, which asks the server what to return: REPRESENTATION (the resource, then available from MethodOutcome.getResource()), MINIMAL (nothing) or OPERATION\_OUTCOME (an OperationOutcome), or null to send no Prefer header | PreferReturnEnum |
 | **resource** | The resource to update | IBaseResource |
@@ -1306,7 +1306,7 @@ The fhir/resourceBySearchUrl API method has the parameters listed in the table b
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType, preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be null | Map |
+| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml and prettyPrint (a Boolean), cacheControlDirective (a CacheControlDirective), subsetElements (a String array), encodingEnum (an EncodingEnum), preferredResponseType (a resource class), preferredResponseTypes (a List of resource classes) and summaryEnum (a SummaryEnum). A producer also takes each of them from a header CamelFhir.<name>, such as CamelFhir.encodeJson, whose value must have that Java type. May be null | Map |
 | **preferReturn** | The value of the Prefer header, which asks the server what to return: REPRESENTATION (the resource, then available from MethodOutcome.getResource()), MINIMAL (nothing) or OPERATION\_OUTCOME (an OperationOutcome), or null to send no Prefer header | PreferReturnEnum |
 | **resource** | The resource to update | IBaseResource |
 | **resourceAsString** | The resource to update, as JSON or XML text | String |
@@ -1347,7 +1347,7 @@ The fhir/resource API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType, preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be null | Map |
+| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml and prettyPrint (a Boolean), cacheControlDirective (a CacheControlDirective), subsetElements (a String array), encodingEnum (an EncodingEnum), preferredResponseType (a resource class), preferredResponseTypes (a List of resource classes) and summaryEnum (a SummaryEnum). A producer also takes each of them from a header CamelFhir.<name>, such as CamelFhir.encodeJson, whose value must have that Java type. May be null | Map |
 | **resource** | The resource to validate | IBaseResource |
 | **resourceAsString** | The resource to validate, as JSON or XML text | String |
 

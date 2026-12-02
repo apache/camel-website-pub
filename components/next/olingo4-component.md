@@ -263,7 +263,7 @@ The 9 method(s) is(are) listed in the table below, followed by detailed syntax f
 | [**batch**](#_api_DEFAULT_method_batch) |  | Sends several requests in one OData batch request and returns one response per request |
 | [**create**](#_api_DEFAULT_method_create) |  | Creates an OData entity with HTTP POST to its entity set and returns the entity that the service created |
 | [**delete**](#_api_DEFAULT_method_delete) |  | Deletes an OData entity with HTTP DELETE, with the ETag of the entity in an If-Match header when it has one, and returns the HTTP status code of the response |
-| [**merge**](#_api_DEFAULT_method_merge) |  | Updates the given properties of an OData entity with the HTTP MERGE method, with the ETag of the entity in an If-Match header when it has one |
+| [**merge**](#_api_DEFAULT_method_merge) |  | Updates the given properties of an OData entity with the HTTP MERGE method, with the ETag of the entity in an If-Match header when it has one. MERGE is from OData 2.0 and not part of OData 4.0, which uses PATCH: use patch unless the service still accepts MERGE |
 | [**patch**](#_api_DEFAULT_method_patch) |  | Updates the given properties of an OData entity with HTTP PATCH, with the ETag of the entity in an If-Match header when it has one |
 | [**read**](#_api_DEFAULT_method_read) |  | Reads an OData resource, such as an entity set, an entity, a property, $count or $metadata, and returns it as an Olingo client object |
 | [**update**](#_api_DEFAULT_method_update) |  | Replaces an OData entity with HTTP PUT, with the ETag of the entity in an If-Match header when it has one |
@@ -299,7 +299,7 @@ The olingo4/batch API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **data** | The requests to send, in this order, as a List of Olingo4BatchRequest: Olingo4BatchQueryRequest to read and Olingo4BatchChangeRequest to create, update, patch, merge or delete. | Object |
+| **data** | The requests to send, in this order, as a List of Olingo4BatchRequest: Olingo4BatchQueryRequest to read and Olingo4BatchChangeRequest to create, update, patch, merge or delete. Each request is its own part of the batch, not in a change set, so the changes are not applied as one atomic unit | Object |
 | **edm** | The Edm (entity data model) of the service. The component sets it: it reads $metadata of the service once and uses it for every call, so a value given here is replaced. | Edm |
 | **endpointHttpHeaders** | HTTP headers to add to this request. They replace the headers of the same name from the httpHeaders option and those that the component sets, such as Accept. | Map |
 | **responseHandler** | The callback that receives the list of Olingo4BatchResponse. The producer and the consumer set it, so a value given here is replaced. | Olingo4ResponseHandler |
@@ -388,7 +388,7 @@ The olingo4/read API method has the parameters listed in the table below:
 | --- | --- | --- |
 | **edm** | The Edm (entity data model) of the service. The component sets it: it reads $metadata of the service once and uses it for every call, so a value given here is replaced. | Edm |
 | **endpointHttpHeaders** | HTTP headers to add to this request. They replace the headers of the same name from the httpHeaders option and those that the component sets, such as Accept. | Map |
-| **queryParams** | The OData query options to add to the request URL, such as $filter, $top or $expand. Endpoint options and CamelOlingo4.\* headers that are not options of the component are added to them as well. | Map |
+| **queryParams** | The OData query options to add to the request URL, such as $filter, $top or $expand. The values are sent as they are, except that spaces are encoded as %20, so encode other reserved characters yourself. Endpoint options and CamelOlingo4.\* headers that are not options of the component are added to them as well | Map |
 | **resourcePath** | The OData resource path, relative to the serviceUri, for example People or People('russellwhyte')/Trips. When keyPredicate is set, it is appended in parentheses. | String |
 | **responseHandler** | The callback that receives the result. The producer and the consumer set it, so a value given here is replaced. | Olingo4ResponseHandler |
 
@@ -424,7 +424,7 @@ The olingo4/uread API method has the parameters listed in the table below:
 | --- | --- | --- |
 | **edm** | The Edm (entity data model) of the service. The component sets it: it reads $metadata of the service once and uses it for every call, so a value given here is replaced. | Edm |
 | **endpointHttpHeaders** | HTTP headers to add to this request. They replace the headers of the same name from the httpHeaders option and those that the component sets, such as Accept. | Map |
-| **queryParams** | The OData query options to add to the request URL, such as $filter, $top or $expand. Endpoint options and CamelOlingo4.\* headers that are not options of the component are added to them as well. | Map |
+| **queryParams** | The OData query options to add to the request URL, such as $filter, $top or $expand. The values are sent as they are, except that spaces are encoded as %20, so encode other reserved characters yourself. Endpoint options and CamelOlingo4.\* headers that are not options of the component are added to them as well | Map |
 | **resourcePath** | The OData resource path, relative to the serviceUri, for example People or People('russellwhyte')/Trips. When keyPredicate is set, it is appended in parentheses. | String |
 | **responseHandler** | The callback that receives the response body. The producer and the consumer set it, so a value given here is replaced. | Olingo4ResponseHandler |
 

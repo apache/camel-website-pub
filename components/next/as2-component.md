@@ -463,7 +463,7 @@ The 1 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**send**](#_api_client_method_send) |  | Send ediMessage to trading partner |
+| [**send**](#_api_client_method_send) |  | Sends an EDI message to the trading partner as an AS2 message with HTTP POST, signed, compressed and encrypted as as2MessageStructure says; the body of the message becomes the receipt (MDN) of the response, if any, and an HTTP status outside 2xx fails the exchange |
 
 #### Method send
 
@@ -478,26 +478,26 @@ The as2/send API method has the parameters listed in the table below:
 | Parameter | Description | Type |
 | --- | --- | --- |
 | **accessToken** | The access token for bearer authentication, used when userName and password are not both set | String |
-| **as2From** | The AS2 name of the sender, sent in the AS2-From header | String |
-| **as2MessageStructure** | The structure of the message: whether, and in which order, it is signed, compressed and encrypted; see AS2MessageStructure | AS2MessageStructure |
-| **as2To** | The AS2 name of the recipient, sent in the AS2-To header | String |
+| **as2From** | The AS2 name of the sender, sent in the AS2-From header: 1 to 128 printable US-ASCII characters, in double quotes when it has spaces | String |
+| **as2MessageStructure** | The structure of the message: whether, and in which order, the EDI message is signed, compressed and encrypted | AS2MessageStructure |
+| **as2To** | The AS2 name of the recipient, sent in the AS2-To header: 1 to 128 printable US-ASCII characters, in double quotes when it has spaces | String |
 | **attachedFileName** | The file name put in the Content-Disposition header of the EDI message, or null to send no Content-Disposition header | String |
-| **compressionAlgorithm** | The algorithm used to compress the message or null if sending EDI message uncompressed | AS2CompressionAlgorithm |
+| **compressionAlgorithm** | The algorithm that compresses the EDI message; required when as2MessageStructure compresses it, and not used otherwise | AS2CompressionAlgorithm |
 | **dispositionNotificationTo** | The value of the Disposition-Notification-To header, usually an RFC 2822 address, which requests a receipt (MDN), or null if no receipt is requested | String |
-| **ediMessage** | The EDI message to send: a String, an InputStream or a byte array | Object |
+| **ediMessage** | The EDI message to send: a String, an InputStream or a byte array. The producer converts another body, such as a file, to bytes | Object |
 | **ediMessageCharset** | The charset of the EDI message, added to its content type and used to encode a String message, or null to encode it as US-ASCII | String |
 | **ediMessageContentType** | The content type of the EDI message, such as application/edifact, application/edi-x12, application/edi-consent or application/xml | String |
 | **ediMessageTransferEncoding** | The Content-Transfer-Encoding of the EDI message: 7bit, 8bit, binary, base64 or quoted-printable, or null to not encode it | String |
-| **encryptingAlgorithm** | The algorithm used to encrypt the message or null if sending EDI message unencrypted | AS2EncryptionAlgorithm |
-| **encryptingCertificateChain** | The certificate chain of the recipient, whose first certificate is used to encrypt the message, or null if sending EDI message unencrypted | Certificate\[\] |
+| **encryptingAlgorithm** | The algorithm that encrypts the EDI message; required when as2MessageStructure encrypts it, and not used otherwise | AS2EncryptionAlgorithm |
+| **encryptingCertificateChain** | The certificate chain of the recipient, whose first certificate encrypts the EDI message; required when as2MessageStructure encrypts it, and not used otherwise | Certificate\[\] |
 | **from** | The value of the From header of the message: the RFC 2822 address of the sender | String |
 | **password** | The password for basic authentication | String |
-| **receiptDeliveryOption** | The URL that the partner is asked to send the receipt (MDN) to asynchronously, in the Receipt-Delivery-Option header, or null for a receipt in the response | String |
-| **requestUri** | The request URI (path) on the partner that the message is posted to | String |
-| **signedReceiptMicAlgorithms** | The MIC algorithms, in order of preference and separated by commas, that the partner is asked to use for a signed receipt, or null to request an unsigned receipt | String |
-| **signingAlgorithm** | The algorithm used to sign the message or null if sending EDI message unsigned | AS2SignatureAlgorithm |
-| **signingCertificateChain** | The chain of certificates used to sign the message or null if sending EDI message unsigned | Certificate\[\] |
-| **signingPrivateKey** | The private key used to sign EDI message | PrivateKey |
+| **receiptDeliveryOption** | The URL that the partner is asked to send the receipt (MDN) to asynchronously, in the Receipt-Delivery-Option header, or null for a receipt in the response. A receipt is requested only when dispositionNotificationTo is set | String |
+| **requestUri** | The request URI (path) on the partner that the message is posted to. The endpoint uses / when it is not set | String |
+| **signedReceiptMicAlgorithms** | The MIC algorithms, in order of preference and separated by commas (for example sha256,sha1), that the partner is asked to use for a signed receipt, or null to request an unsigned receipt. Used only when dispositionNotificationTo is set | String |
+| **signingAlgorithm** | The algorithm that signs the EDI message; required when as2MessageStructure signs it, and not used otherwise | AS2SignatureAlgorithm |
+| **signingCertificateChain** | The certificate chain of the signer, whose first certificate belongs to signingPrivateKey; required when as2MessageStructure signs the EDI message, and not used otherwise | Certificate\[\] |
+| **signingPrivateKey** | The private key that signs the EDI message; required when as2MessageStructure signs it, and not used otherwise | PrivateKey |
 | **subject** | The value of the Subject header of the message | String |
 | **userName** | The user name for basic authentication, used when the password is also set | String |
 
@@ -520,7 +520,7 @@ The 1 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**receive**](#_api_receipt_method_receive) |  | Receives the asynchronous receipts (MDNs) whose request URI matches requestUriPattern |
+| [**receive**](#_api_receipt_method_receive) |  | Receives the asynchronous receipts (MDNs), on the asyncMdnPortNumber port, whose request URI matches requestUriPattern |
 
 #### Method receive
 
@@ -555,7 +555,7 @@ The 1 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**listen**](#_api_server_method_listen) |  | Receives the AS2 messages whose request URI matches requestUriPattern |
+| [**listen**](#_api_server_method_listen) |  | Receives the AS2 messages, on the serverPortNumber port, whose request URI matches requestUriPattern, and sends a receipt (MDN) for each one whose sender asks for it |
 
 #### Method listen
 
@@ -569,7 +569,7 @@ The as2/listen API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **requestUriPattern** | The request URI pattern of the messages to receive: a path such as /receiver, or a pattern with \* at its start or end | String |
+| **requestUriPattern** | The request URI pattern of the messages to receive: a path such as /receiver, or a pattern with \* at its start or end. The endpoint uses / when it is not set | String |
 
 In addition to the parameters above, the as2 API can also use any of the [Query Parameters](#_query_parameters).
 

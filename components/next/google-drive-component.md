@@ -324,7 +324,7 @@ The 3 method(s) is(are) listed in the table below, followed by detailed syntax f
 | Method | Alias | Description |
 | --- | --- | --- |
 | [**getStartPageToken**](#_api_drive-changes_method_getStartPageToken) |  | Gets the starting pageToken for listing future changes |
-| [**list**](#_api_drive-changes_method_list) |  | Lists the changes for a user or shared drive |
+| [**list**](#_api_drive-changes_method_list) |  | Lists the changes for a user or shared drive, one page per call |
 | [**watch**](#_api_drive-changes_method_watch) |  | Subscribes to changes for a user |
 
 #### Method getStartPageToken
@@ -360,13 +360,13 @@ The google-drive/list API method has the parameters listed in the table below:
 | **includeCorpusRemovals** | Whether changes should include the file resource if the file is still accessible by the user at the time of the request, even when a file was removed from the list of changes and there will be no further change entries for this file | Boolean |
 | **includeItemsFromAllDrives** | Whether both My Drive and shared drive items should be included in results | Boolean |
 | **includeLabels** | A comma-separated list of IDs of labels to include in the labelInfo part of the response | String |
-| **includePermissionsForView** | Specifies which additional view’s permissions to include in the response | String |
+| **includePermissionsForView** | Specifies which additional view’s permissions to include in the response; only published is supported | String |
 | **includeRemoved** | Whether to include changes indicating that items have been removed from the list of changes, for example by deletion or loss of access | Boolean |
 | **includeTeamDriveItems** | Deprecated: Use includeItemsFromAllDrives instead | Boolean |
-| **pageSize** | The maximum number of changes to return per page | Integer |
+| **pageSize** | The maximum number of changes to return per page, default 100, at most 1000 | Integer |
 | **pageToken** | The token for continuing a previous list request on the next page. This should be set to the value of 'nextPageToken' from the previous response or to the response from the getStartPageToken method. | String |
 | **restrictToMyDrive** | Whether to restrict the results to changes inside the My Drive hierarchy | Boolean |
-| **spaces** | A comma-separated list of spaces to query within the corpora | String |
+| **spaces** | A comma-separated list of spaces to query within the corpora: drive or appDataFolder, default drive | String |
 | **supportsAllDrives** | Whether the requesting application supports both My Drives and shared drives | Boolean |
 | **supportsTeamDrives** | Deprecated: Use supportsAllDrives instead | Boolean |
 | **teamDriveId** | Deprecated: Use driveId instead | String |
@@ -383,18 +383,18 @@ The google-drive/watch API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **contentChannel** | The com.google.api.services.drive.model.Channel | Channel |
+| **contentChannel** | The notification channel to create, with its id, the type web\_hook and the address of the HTTPS URL that receives the notifications | Channel |
 | **driveId** | The shared drive from which changes will be returned | String |
 | **includeCorpusRemovals** | Whether changes should include the file resource if the file is still accessible by the user at the time of the request, even when a file was removed from the list of changes and there will be no further change entries for this file | Boolean |
 | **includeItemsFromAllDrives** | Whether both My Drive and shared drive items should be included in results | Boolean |
 | **includeLabels** | A comma-separated list of IDs of labels to include in the labelInfo part of the response | String |
-| **includePermissionsForView** | Specifies which additional view’s permissions to include in the response | String |
+| **includePermissionsForView** | Specifies which additional view’s permissions to include in the response; only published is supported | String |
 | **includeRemoved** | Whether to include changes indicating that items have been removed from the list of changes, for example by deletion or loss of access | Boolean |
 | **includeTeamDriveItems** | Deprecated: Use includeItemsFromAllDrives instead | Boolean |
-| **pageSize** | The maximum number of changes to return per page | Integer |
+| **pageSize** | The maximum number of changes to return per page, default 100, at most 1000 | Integer |
 | **pageToken** | The token for continuing a previous list request on the next page. This should be set to the value of 'nextPageToken' from the previous response or to the response from the getStartPageToken method. | String |
 | **restrictToMyDrive** | Whether to restrict the results to changes inside the My Drive hierarchy | Boolean |
-| **spaces** | A comma-separated list of spaces to query within the corpora | String |
+| **spaces** | A comma-separated list of spaces to query within the corpora: drive or appDataFolder, default drive | String |
 | **supportsAllDrives** | Whether the requesting application supports both My Drives and shared drives | Boolean |
 | **supportsTeamDrives** | Deprecated: Use supportsAllDrives instead | Boolean |
 | **teamDriveId** | Deprecated: Use driveId instead | String |
@@ -432,7 +432,7 @@ The google-drive/stop API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **contentChannel** | The com.google.api.services.drive.model.Channel | Channel |
+| **contentChannel** | The channel to stop, with the id and resourceId of the channel that the watch method returned | Channel |
 
 In addition to the parameters above, the google-drive API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -453,11 +453,11 @@ The 5 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**create**](#_api_drive-comments_method_create) |  | Creates a comment on a file |
+| [**create**](#_api_drive-comments_method_create) |  | Creates a comment on a file; the Drive API requires the fields parameter, set as the header CamelGoogleDrive.fields, for example \* |
 | [**delete**](#_api_drive-comments_method_delete) |  | Deletes a comment |
-| [**get**](#_api_drive-comments_method_get) |  | Gets a comment by ID |
-| [**list**](#_api_drive-comments_method_list) |  | Lists a file’s comments |
-| [**update**](#_api_drive-comments_method_update) |  | Updates a comment with patch semantics |
+| [**get**](#_api_drive-comments_method_get) |  | Gets a comment by ID; the Drive API requires the fields parameter, set as the header CamelGoogleDrive.fields, for example \* |
+| [**list**](#_api_drive-comments_method_list) |  | Lists a file’s comments, one page per call; the Drive API requires the fields parameter, set as the header CamelGoogleDrive.fields, for example \* |
+| [**update**](#_api_drive-comments_method_update) |  | Updates a comment with patch semantics; the Drive API requires the fields parameter, set as the header CamelGoogleDrive.fields, for example \* |
 
 #### Method create
 
@@ -471,7 +471,7 @@ The google-drive/create API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **content** | The com.google.api.services.drive.model.Comment | Comment |
+| **content** | The comment to create, with its content as plain text | Comment |
 | **fileId** | The ID of the file | String |
 
 #### Method delete
@@ -519,7 +519,7 @@ The google-drive/list API method has the parameters listed in the table below:
 | --- | --- | --- |
 | **fileId** | The ID of the file | String |
 | **includeDeleted** | Whether to include deleted comments | Boolean |
-| **pageSize** | The maximum number of comments to return per page | Integer |
+| **pageSize** | The maximum number of comments to return per page, default 20, at most 100 | Integer |
 | **pageToken** | The token for continuing a previous list request on the next page | String |
 | **startModifiedTime** | The minimum value of 'modifiedTime' for the result comments (RFC 3339 date-time) | String |
 
@@ -536,7 +536,7 @@ The google-drive/update API method has the parameters listed in the table below:
 | Parameter | Description | Type |
 | --- | --- | --- |
 | **commentId** | The ID of the comment | String |
-| **content** | The com.google.api.services.drive.model.Comment | Comment |
+| **content** | The comment fields to change, such as its content | Comment |
 | **fileId** | The ID of the file | String |
 
 In addition to the parameters above, the google-drive API can also use any of the [Query Parameters](#_query_parameters).
@@ -562,7 +562,7 @@ The 7 method(s) is(are) listed in the table below, followed by detailed syntax f
 | [**delete**](#_api_drive-drives_method_delete) |  | Permanently deletes a shared drive for which the user is an organizer |
 | [**get**](#_api_drive-drives_method_get) |  | Gets a shared drive’s metadata by ID |
 | [**hide**](#_api_drive-drives_method_hide) |  | Hides a shared drive from the default view |
-| [**list**](#_api_drive-drives_method_list) |  | Lists the user’s shared drives |
+| [**list**](#_api_drive-drives_method_list) |  | Lists the user’s shared drives, one page per call |
 | [**unhide**](#_api_drive-drives_method_unhide) |  | Restores a shared drive to the default view |
 | [**update**](#_api_drive-drives_method_update) |  | Updates the metadata for a shared drive |
 
@@ -578,8 +578,8 @@ The google-drive/create API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **content** | The com.google.api.services.drive.model.Drive | Drive |
-| **requestId** | Required. An ID, such as a random UUID, which uniquely identifies this user’s request for idempotent creation of a shared drive. A repeated request by the same user and with the same request ID will avoid creating duplicates by attempting to create the same shared drive. If the shared drive already exists a 409 error will be returned. | String |
+| **content** | The shared drive to create, with its name | Drive |
+| **requestId** | An ID, such as a random UUID, that identifies this request for the idempotent creation of a shared drive; a repeated request with the same ID returns a 409 error instead of a duplicate | String |
 
 #### Method delete
 
@@ -593,7 +593,7 @@ The google-drive/delete API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **allowItemDeletion** | Whether any items inside the shared drive should also be deleted | Boolean |
+| **allowItemDeletion** | Whether any items inside the shared drive should also be deleted; only supported when useDomainAdminAccess is also true | Boolean |
 | **driveId** | The ID of the shared drive | String |
 | **useDomainAdminAccess** | Issue the request as a domain administrator; if set to true, then the requester will be granted access if they are an administrator of the domain to which the shared drive belongs | Boolean |
 
@@ -638,7 +638,7 @@ The google-drive/list API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pageSize** | Maximum number of shared drives to return per page | Integer |
+| **pageSize** | Maximum number of shared drives to return per page, default 10, at most 100 | Integer |
 | **pageToken** | Page token for shared drives | String |
 | **q** | Query string for searching shared drives | String |
 | **useDomainAdminAccess** | Issue the request as a domain administrator; if set to true, then all shared drives of the domain in which the requester is an administrator are returned | Boolean |
@@ -669,7 +669,7 @@ The google-drive/update API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **content** | The com.google.api.services.drive.model.Drive | Drive |
+| **content** | The shared drive fields to change, with patch semantics | Drive |
 | **driveId** | The ID of the shared drive | String |
 | **useDomainAdminAccess** | Issue the request as a domain administrator; if set to true, then the requester will be granted access if they are an administrator of the domain to which the shared drive belongs | Boolean |
 
@@ -695,13 +695,13 @@ The 13 method(s) is(are) listed in the table below, followed by detailed syntax 
 | [**copy**](#_api_drive-files_method_copy) |  | Creates a copy of a file and applies any requested updates with patch semantics |
 | [**create**](#_api_drive-files_method_create) |  | Creates a file |
 | [**delete**](#_api_drive-files_method_delete) |  | Permanently deletes a file owned by the user without moving it to the trash |
-| [**download**](#_api_drive-files_method_download) |  | Downloads the content of a file |
+| [**download**](#_api_drive-files_method_download) |  | Starts a download of the content of a file as a long-running operation, valid for 24 hours; the endpoint returns the Operation, whose response has the downloadUri when done is true |
 | [**emptyTrash**](#_api_drive-files_method_emptyTrash) |  | Permanently deletes all of the user’s trashed files |
-| [**export**](#_api_drive-files_method_export) |  | Exports a Google Workspace document to the requested MIME type and returns exported byte content |
+| [**export**](#_api_drive-files_method_export) |  | Exports a Google Workspace document to the requested MIME type; the endpoint returns the content as an InputStream, at most 10 MB |
 | [**generateIds**](#_api_drive-files_method_generateIds) |  | Generates a set of file IDs which can be provided in create or copy requests |
-| [**get**](#_api_drive-files_method_get) |  | Gets a file’s metadata or content by ID |
-| [**list**](#_api_drive-files_method_list) |  | Lists the user’s files |
-| [**listLabels**](#_api_drive-files_method_listLabels) |  | Lists the labels on a file |
+| [**get**](#_api_drive-files_method_get) |  | Gets a file’s metadata by ID, or its content as an InputStream when the header CamelGoogleDrive.alt is media |
+| [**list**](#_api_drive-files_method_list) |  | Lists the user’s files, one page per call |
+| [**listLabels**](#_api_drive-files_method_listLabels) |  | Lists the labels on a file, one page per call |
 | [**modifyLabels**](#_api_drive-files_method_modifyLabels) |  | Modifies the set of labels applied to a file |
 | [**update**](#_api_drive-files_method_update) |  | Updates a file’s metadata, content, or both |
 | [**watch**](#_api_drive-files_method_watch) |  | Subscribes to changes to a file |
@@ -719,11 +719,11 @@ The google-drive/copy API method has the parameters listed in the table below:
 | Parameter | Description | Type |
 | --- | --- | --- |
 | **enforceSingleParent** | Deprecated: Copying files into multiple folders is no longer supported | Boolean |
-| **file** | The com.google.api.services.drive.model.File | File |
+| **file** | The metadata to apply to the copy with patch semantics, such as a new name or parents; may be an empty File | File |
 | **fileId** | The ID of the file | String |
 | **ignoreDefaultVisibility** | Whether to ignore the domain’s default visibility settings for the created file | Boolean |
 | **includeLabels** | A comma-separated list of IDs of labels to include in the labelInfo part of the response | String |
-| **includePermissionsForView** | Specifies which additional view’s permissions to include in the response | String |
+| **includePermissionsForView** | Specifies which additional view’s permissions to include in the response; only published is supported | String |
 | **keepRevisionForever** | Whether to set the keepForever field in the new head revision | Boolean |
 | **ocrLanguage** | A language hint for OCR processing during image import (ISO 639-1 code) | String |
 | **supportsAllDrives** | Whether the requesting application supports both My Drives and shared drives | Boolean |
@@ -743,13 +743,13 @@ The google-drive/create API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **content** | The com.google.api.services.drive.model.File media metadata or null if none | File |
+| **content** | The metadata of the file to create, such as its name, mimeType and parents | File |
 | **enforceSingleParent** | Deprecated: Creating files in multiple folders is no longer supported | Boolean |
 | **ignoreDefaultVisibility** | Whether to ignore the domain’s default visibility settings for the created file | Boolean |
 | **includeLabels** | A comma-separated list of IDs of labels to include in the labelInfo part of the response | String |
-| **includePermissionsForView** | Specifies which additional view’s permissions to include in the response | String |
+| **includePermissionsForView** | Specifies which additional view’s permissions to include in the response; only published is supported | String |
 | **keepRevisionForever** | Whether to set the keepForever field in the new head revision | Boolean |
-| **mediaContent** | The media HTTP content | AbstractInputStreamContent |
+| **mediaContent** | The content of the file to upload, such as a FileContent; without it only the metadata is created, for example a folder | AbstractInputStreamContent |
 | **ocrLanguage** | A language hint for OCR processing during image import (ISO 639-1 code) | String |
 | **supportsAllDrives** | Whether the requesting application supports both My Drives and shared drives | Boolean |
 | **supportsTeamDrives** | Deprecated: Use supportsAllDrives instead | Boolean |
@@ -784,9 +784,9 @@ The google-drive/download API method has the parameters listed in the table belo
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **fileId** | Required. The ID of the file to download. | String |
-| **mimeType** | Optional | String |
-| **revisionId** | Optional | String |
+| **fileId** | The ID of the file to download | String |
+| **mimeType** | The MIME type to download a Google Workspace document as; if not set, a default MIME type is used | String |
+| **revisionId** | The ID of the revision to download; only for blob files, Google Docs and Google Sheets | String |
 
 #### Method emptyTrash
 
@@ -816,7 +816,7 @@ The google-drive/export API method has the parameters listed in the table below:
 | Parameter | Description | Type |
 | --- | --- | --- |
 | **fileId** | The ID of the file | String |
-| **mimeType** | Required. The MIME type of the format requested for this export. For a list of supported MIME types, see \[Export MIME types for Google Workspace documents\](/workspace/drive/api/guides/ref- export-formats). | String |
+| **mimeType** | The MIME type to export the document to, such as text/plain or application/pdf; required | String |
 
 #### Method generateIds
 
@@ -830,9 +830,9 @@ The google-drive/generateIds API method has the parameters listed in the table b
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **count** | The number of IDs to return | Integer |
-| **space** | The space in which the IDs can be used to create files | String |
-| **type** | The type of items which the IDs can be used for | String |
+| **count** | The number of IDs to return, default 10, at most 1000 | Integer |
+| **space** | The space in which the IDs can be used to create files: drive or appDataFolder, default drive | String |
+| **type** | The type of items which the IDs can be used for: files or shortcuts, default files; shortcuts only in the drive space | String |
 
 #### Method get
 
@@ -846,10 +846,10 @@ The google-drive/get API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **acknowledgeAbuse** | Whether the user is acknowledging the risk of downloading known malware or other abusive files | Boolean |
+| **acknowledgeAbuse** | Whether the user is acknowledging the risk of downloading known malware or other abusive files; only applies when the header CamelGoogleDrive.alt is media | Boolean |
 | **fileId** | The ID of the file | String |
 | **includeLabels** | A comma-separated list of IDs of labels to include in the labelInfo part of the response | String |
-| **includePermissionsForView** | Specifies which additional view’s permissions to include in the response | String |
+| **includePermissionsForView** | Specifies which additional view’s permissions to include in the response; only published is supported | String |
 | **supportsAllDrives** | Whether the requesting application supports both My Drives and shared drives | Boolean |
 | **supportsTeamDrives** | Deprecated: Use supportsAllDrives instead | Boolean |
 
@@ -865,18 +865,18 @@ The google-drive/list API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **corpora** | Bodies of items (files or documents) to which the query applies | String |
-| **corpus** | Deprecated: The source of files to list | String |
+| **corpora** | The collections of items to which the query applies: user, domain, drive or allDrives, default user | String |
+| **corpus** | Deprecated: use corpora instead | String |
 | **driveId** | ID of the shared drive to search | String |
 | **includeItemsFromAllDrives** | Whether both My Drive and shared drive items should be included in results | Boolean |
 | **includeLabels** | A comma-separated list of IDs of labels to include in the labelInfo part of the response | String |
-| **includePermissionsForView** | Specifies which additional view’s permissions to include in the response | String |
+| **includePermissionsForView** | Specifies which additional view’s permissions to include in the response; only published is supported | String |
 | **includeTeamDriveItems** | Deprecated: Use includeItemsFromAllDrives instead | Boolean |
-| **orderBy** | A comma-separated list of sort keys | String |
-| **pageSize** | The maximum number of files to return per page | Integer |
+| **orderBy** | A comma-separated list of sort keys, such as folder, modifiedTime, name or createdTime, each optionally followed by desc for descending order | String |
+| **pageSize** | The maximum number of files to return per page, default 100, at most 1000 | Integer |
 | **pageToken** | The token for continuing a previous list request on the next page | String |
-| **q** | A query for filtering the file results | String |
-| **spaces** | A comma-separated list of spaces to query within the corpora | String |
+| **q** | A query for filtering the file results, in the Drive search syntax, for example name contains 'report' and trashed = false | String |
+| **spaces** | A comma-separated list of spaces to query within the corpora: drive or appDataFolder, default drive | String |
 | **supportsAllDrives** | Whether the requesting application supports both My Drives and shared drives | Boolean |
 | **supportsTeamDrives** | Deprecated: Use supportsAllDrives instead | Boolean |
 | **teamDriveId** | Deprecated: Use driveId instead | String |
@@ -894,7 +894,7 @@ The google-drive/listLabels API method has the parameters listed in the table be
 | Parameter | Description | Type |
 | --- | --- | --- |
 | **fileId** | The ID for the file | String |
-| **maxResults** | The maximum number of labels to return per page | Integer |
+| **maxResults** | The maximum number of labels to return per page, default and at most 100 | Integer |
 | **pageToken** | The token for continuing a previous list request on the next page | String |
 
 #### Method modifyLabels
@@ -910,7 +910,7 @@ The google-drive/modifyLabels API method has the parameters listed in the table 
 | Parameter | Description | Type |
 | --- | --- | --- |
 | **fileId** | The ID of the file to which the labels belong | String |
-| **modifyLabelsRequest** | The com.google.api.services.drive.model.ModifyLabelsRequest | ModifyLabelsRequest |
+| **modifyLabelsRequest** | The label modifications to apply to the file | ModifyLabelsRequest |
 
 #### Method update
 
@@ -928,12 +928,12 @@ The google-drive/update API method has the parameters listed in the table below:
 | --- | --- | --- |
 | **addParents** | A comma-separated list of parent IDs to add | String |
 | **enforceSingleParent** | Deprecated: Adding files to multiple folders is no longer supported | Boolean |
-| **file** | The com.google.api.services.drive.model.File media metadata or null if none | File |
+| **file** | The file metadata to change, with patch semantics: only the fields that are set are changed | File |
 | **fileId** | The ID of the file | String |
 | **includeLabels** | A comma-separated list of IDs of labels to include in the labelInfo part of the response | String |
-| **includePermissionsForView** | Specifies which additional view’s permissions to include in the response | String |
+| **includePermissionsForView** | Specifies which additional view’s permissions to include in the response; only published is supported | String |
 | **keepRevisionForever** | Whether to set the keepForever field in the new head revision | Boolean |
-| **mediaContent** | The media HTTP content | AbstractInputStreamContent |
+| **mediaContent** | The new content of the file; without it only the metadata is updated | AbstractInputStreamContent |
 | **ocrLanguage** | A language hint for OCR processing during image import (ISO 639-1 code) | String |
 | **removeParents** | A comma-separated list of parent IDs to remove | String |
 | **supportsAllDrives** | Whether the requesting application supports both My Drives and shared drives | Boolean |
@@ -952,11 +952,11 @@ The google-drive/watch API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **acknowledgeAbuse** | Whether the user is acknowledging the risk of downloading known malware or other abusive files | Boolean |
-| **channel** | The com.google.api.services.drive.model.Channel | Channel |
+| **acknowledgeAbuse** | Whether the user is acknowledging the risk of downloading known malware or other abusive files; only applies when the header CamelGoogleDrive.alt is media | Boolean |
+| **channel** | The notification channel to create, with its id, the type web\_hook and the address of the HTTPS URL that receives the notifications | Channel |
 | **fileId** | The ID of the file | String |
 | **includeLabels** | A comma-separated list of IDs of labels to include in the labelInfo part of the response | String |
-| **includePermissionsForView** | Specifies which additional view’s permissions to include in the response | String |
+| **includePermissionsForView** | Specifies which additional view’s permissions to include in the response; only published is supported | String |
 | **supportsAllDrives** | Whether the requesting application supports both My Drives and shared drives | Boolean |
 | **supportsTeamDrives** | Deprecated: Use supportsAllDrives instead | Boolean |
 
@@ -982,7 +982,7 @@ The 5 method(s) is(are) listed in the table below, followed by detailed syntax f
 | [**create**](#_api_drive-permissions_method_create) |  | Creates a permission for a file or shared drive |
 | [**delete**](#_api_drive-permissions_method_delete) |  | Deletes a permission |
 | [**get**](#_api_drive-permissions_method_get) |  | Gets a permission by ID |
-| [**list**](#_api_drive-permissions_method_list) |  | Lists a file’s or shared drive’s permissions |
+| [**list**](#_api_drive-permissions_method_list) |  | Lists a file’s or shared drive’s permissions, one page per call |
 | [**update**](#_api_drive-permissions_method_update) |  | Updates a permission with patch semantics |
 
 #### Method create
@@ -997,16 +997,16 @@ The google-drive/create API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **content** | The com.google.api.services.drive.model.Permission | Permission |
+| **content** | The permission to create, with its role, its type and the emailAddress or domain of the grantee | Permission |
 | **emailMessage** | A plain text custom message to include in the notification email | String |
-| **enforceExpansiveAccess** | Whether the request should enforce expansive access rules | Boolean |
+| **enforceExpansiveAccess** | Whether the request should enforce expansive access rules; deprecated by Google, all requests use the expansive access rules | Boolean |
 | **enforceSingleParent** | Deprecated: See moveToNewOwnersRoot for details | Boolean |
 | **fileId** | The ID of the file or shared drive | String |
-| **moveToNewOwnersRoot** | This parameter only takes effect if the item isn’t in a shared drive and the request is attempting to transfer the ownership of the item | Boolean |
-| **sendNotificationEmail** | Whether to send a notification email when sharing to users or groups | Boolean |
+| **moveToNewOwnersRoot** | Whether to move the item to the My Drive root of the new owner and remove its prior parents when the ownership is transferred; only for items not in a shared drive | Boolean |
+| **sendNotificationEmail** | Whether to send a notification email when sharing to users or groups; default true for users and groups, and not allowed for other requests | Boolean |
 | **supportsAllDrives** | Whether the requesting application supports both My Drives and shared drives | Boolean |
 | **supportsTeamDrives** | Deprecated: Use supportsAllDrives instead | Boolean |
-| **transferOwnership** | Whether to transfer ownership to the specified user and downgrade the current owner to a writer | Boolean |
+| **transferOwnership** | Whether to transfer ownership to the specified user and downgrade the current owner to a writer; must be true when giving the owner role | Boolean |
 | **useDomainAdminAccess** | Issue the request as a domain administrator | Boolean |
 
 #### Method delete
@@ -1021,7 +1021,7 @@ The google-drive/delete API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **enforceExpansiveAccess** | Whether the request should enforce expansive access rules | Boolean |
+| **enforceExpansiveAccess** | Whether the request should enforce expansive access rules; deprecated by Google, all requests use the expansive access rules | Boolean |
 | **fileId** | The ID of the file or shared drive | String |
 | **permissionId** | The ID of the permission | String |
 | **supportsAllDrives** | Whether the requesting application supports both My Drives and shared drives | Boolean |
@@ -1059,7 +1059,7 @@ The google-drive/list API method has the parameters listed in the table below:
 | Parameter | Description | Type |
 | --- | --- | --- |
 | **fileId** | The ID of the file or shared drive | String |
-| **includePermissionsForView** | Specifies which additional view’s permissions to include in the response | String |
+| **includePermissionsForView** | Specifies which additional view’s permissions to include in the response; only published is supported | String |
 | **pageSize** | The maximum number of permissions to return per page | Integer |
 | **pageToken** | The token for continuing a previous list request on the next page | String |
 | **supportsAllDrives** | Whether the requesting application supports both My Drives and shared drives | Boolean |
@@ -1078,14 +1078,14 @@ The google-drive/update API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **content** | The com.google.api.services.drive.model.Permission | Permission |
-| **enforceExpansiveAccess** | Whether the request should enforce expansive access rules | Boolean |
+| **content** | The permission fields to change, such as the role | Permission |
+| **enforceExpansiveAccess** | Whether the request should enforce expansive access rules; deprecated by Google, all requests use the expansive access rules | Boolean |
 | **fileId** | The ID of the file or shared drive | String |
 | **permissionId** | The ID of the permission | String |
 | **removeExpiration** | Whether to remove the expiration date | Boolean |
 | **supportsAllDrives** | Whether the requesting application supports both My Drives and shared drives | Boolean |
 | **supportsTeamDrives** | Deprecated: Use supportsAllDrives instead | Boolean |
-| **transferOwnership** | Whether to transfer ownership to the specified user and downgrade the current owner to a writer | Boolean |
+| **transferOwnership** | Whether to transfer ownership to the specified user and downgrade the current owner to a writer; must be true when giving the owner role | Boolean |
 | **useDomainAdminAccess** | Issue the request as a domain administrator | Boolean |
 
 In addition to the parameters above, the google-drive API can also use any of the [Query Parameters](#_query_parameters).
@@ -1107,11 +1107,11 @@ The 5 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**create**](#_api_drive-replies_method_create) |  | Creates a reply to a comment |
+| [**create**](#_api_drive-replies_method_create) |  | Creates a reply to a comment; the Drive API requires the fields parameter, set as the header CamelGoogleDrive.fields, for example \* |
 | [**delete**](#_api_drive-replies_method_delete) |  | Deletes a reply |
-| [**get**](#_api_drive-replies_method_get) |  | Gets a reply by ID |
-| [**list**](#_api_drive-replies_method_list) |  | Lists a comment’s replies |
-| [**update**](#_api_drive-replies_method_update) |  | Updates a reply with patch semantics |
+| [**get**](#_api_drive-replies_method_get) |  | Gets a reply by ID; the Drive API requires the fields parameter, set as the header CamelGoogleDrive.fields, for example \* |
+| [**list**](#_api_drive-replies_method_list) |  | Lists a comment’s replies, one page per call; the Drive API requires the fields parameter, set as the header CamelGoogleDrive.fields, for example \* |
+| [**update**](#_api_drive-replies_method_update) |  | Updates a reply with patch semantics; the Drive API requires the fields parameter, set as the header CamelGoogleDrive.fields, for example \* |
 
 #### Method create
 
@@ -1126,7 +1126,7 @@ The google-drive/create API method has the parameters listed in the table below:
 | Parameter | Description | Type |
 | --- | --- | --- |
 | **commentId** | The ID of the comment | String |
-| **content** | The com.google.api.services.drive.model.Reply | Reply |
+| **content** | The reply to create, with its content as plain text, or an action such as resolve | Reply |
 | **fileId** | The ID of the file | String |
 
 #### Method delete
@@ -1177,7 +1177,7 @@ The google-drive/list API method has the parameters listed in the table below:
 | **commentId** | The ID of the comment | String |
 | **fileId** | The ID of the file | String |
 | **includeDeleted** | Whether to include deleted replies | Boolean |
-| **pageSize** | The maximum number of replies to return per page | Integer |
+| **pageSize** | The maximum number of replies to return per page, default 20, at most 100 | Integer |
 | **pageToken** | The token for continuing a previous list request on the next page | String |
 
 #### Method update
@@ -1193,7 +1193,7 @@ The google-drive/update API method has the parameters listed in the table below:
 | Parameter | Description | Type |
 | --- | --- | --- |
 | **commentId** | The ID of the comment | String |
-| **content** | The com.google.api.services.drive.model.Reply | Reply |
+| **content** | The reply fields to change, such as its content | Reply |
 | **fileId** | The ID of the file | String |
 | **replyId** | The ID of the reply | String |
 
@@ -1217,8 +1217,8 @@ The 4 method(s) is(are) listed in the table below, followed by detailed syntax f
 | Method | Alias | Description |
 | --- | --- | --- |
 | [**delete**](#_api_drive-revisions_method_delete) |  | Permanently deletes a file version |
-| [**get**](#_api_drive-revisions_method_get) |  | Gets a revision’s metadata or content by ID |
-| [**list**](#_api_drive-revisions_method_list) |  | Lists a file’s revisions |
+| [**get**](#_api_drive-revisions_method_get) |  | Gets a revision’s metadata by ID, or its content as an InputStream when the header CamelGoogleDrive.alt is media |
+| [**list**](#_api_drive-revisions_method_list) |  | Lists a file’s revisions, one page per call |
 | [**update**](#_api_drive-revisions_method_update) |  | Updates a revision with patch semantics |
 
 #### Method delete
@@ -1248,7 +1248,7 @@ The google-drive/get API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **acknowledgeAbuse** | Whether the user is acknowledging the risk of downloading known malware or other abusive files | Boolean |
+| **acknowledgeAbuse** | Whether the user is acknowledging the risk of downloading known malware or other abusive files; only applies when the header CamelGoogleDrive.alt is media | Boolean |
 | **fileId** | The ID of the file | String |
 | **revisionId** | The ID of the revision | String |
 
@@ -1265,7 +1265,7 @@ The google-drive/list API method has the parameters listed in the table below:
 | Parameter | Description | Type |
 | --- | --- | --- |
 | **fileId** | The ID of the file | String |
-| **pageSize** | The maximum number of revisions to return per page | Integer |
+| **pageSize** | The maximum number of revisions to return per page, default 200, at most 1000 | Integer |
 | **pageToken** | The token for continuing a previous list request on the next page | String |
 
 #### Method update
@@ -1280,7 +1280,7 @@ The google-drive/update API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **content** | The com.google.api.services.drive.model.Revision | Revision |
+| **content** | The revision fields to change, such as keepForever or published | Revision |
 | **fileId** | The ID of the file | String |
 | **revisionId** | The ID of the revision | String |
 
@@ -1303,11 +1303,11 @@ The 5 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**create**](#_api_drive-teamdrives_method_create) |  | Deprecated: Use drives |
-| [**delete**](#_api_drive-teamdrives_method_delete) |  | Deprecated: Use drives |
-| [**get**](#_api_drive-teamdrives_method_get) |  | Deprecated: Use drives |
-| [**list**](#_api_drive-teamdrives_method_list) |  | Deprecated: Use drives |
-| [**update**](#_api_drive-teamdrives_method_update) |  | Deprecated: Use drives |
+| [**create**](#_api_drive-teamdrives_method_create) |  | Deprecated: use drive-drives/create instead |
+| [**delete**](#_api_drive-teamdrives_method_delete) |  | Deprecated: use drive-drives/delete instead |
+| [**get**](#_api_drive-teamdrives_method_get) |  | Deprecated: use drive-drives/get instead |
+| [**list**](#_api_drive-teamdrives_method_list) |  | Deprecated: use drive-drives/list instead |
+| [**update**](#_api_drive-teamdrives_method_update) |  | Deprecated: use drive-drives/update instead |
 
 #### Method create
 
@@ -1321,8 +1321,8 @@ The google-drive/create API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **content** | The com.google.api.services.drive.model.TeamDrive | TeamDrive |
-| **requestId** | Required. An ID, such as a random UUID, which uniquely identifies this user’s request for idempotent creation of a Team Drive. A repeated request by the same user and with the same request ID will avoid creating duplicates by attempting to create the same Team Drive. If the Team Drive already exists a 409 error will be returned. | String |
+| **content** | The Team Drive to create, with its name | TeamDrive |
+| **requestId** | An ID, such as a random UUID, that identifies this request for the idempotent creation of a Team Drive; a repeated request with the same ID returns a 409 error instead of a duplicate | String |
 
 #### Method delete
 
@@ -1365,7 +1365,7 @@ The google-drive/list API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pageSize** | Maximum number of Team Drives to return | Integer |
+| **pageSize** | Maximum number of Team Drives to return, default 10, at most 100 | Integer |
 | **pageToken** | Page token for Team Drives | String |
 | **q** | Query string for searching Team Drives | String |
 | **useDomainAdminAccess** | Issue the request as a domain administrator; if set to true, then all Team Drives of the domain in which the requester is an administrator are returned | Boolean |
@@ -1382,7 +1382,7 @@ The google-drive/update API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **content** | The com.google.api.services.drive.model.TeamDrive | TeamDrive |
+| **content** | The Team Drive fields to change, with patch semantics | TeamDrive |
 | **teamDriveId** | The ID of the Team Drive | String |
 | **useDomainAdminAccess** | Issue the request as a domain administrator; if set to true, then the requester will be granted access if they are an administrator of the domain to which the Team Drive belongs | Boolean |
 

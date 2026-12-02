@@ -267,12 +267,12 @@ The 8 method(s) is(are) listed in the table below, followed by detailed syntax f
 | --- | --- | --- |
 | [**batch**](#_api_DEFAULT_method_batch) |  | Sends a batch request, with its query and change set parts, to the $batch resource of the service |
 | [**create**](#_api_DEFAULT_method_create) |  | Creates an OData resource, such as an entry in an entity set, with HTTP POST |
-| [**delete**](#_api_DEFAULT_method_delete) |  | Deletes an OData resource and invokes the callback with the HTTP status code of the response |
-| [**merge**](#_api_DEFAULT_method_merge) |  | Updates an OData resource with HTTP MERGE, sending only the properties that are in the data |
-| [**patch**](#_api_DEFAULT_method_patch) |  | Updates an OData resource with HTTP PATCH |
-| [**read**](#_api_DEFAULT_method_read) |  | Reads an OData resource and invokes the callback with the parsed result |
-| [**update**](#_api_DEFAULT_method_update) |  | Replaces an OData resource with HTTP PUT |
-| [**uread**](#_api_DEFAULT_method_uread) |  | Reads an OData resource and invokes the callback with the unparsed response body as an InputStream |
+| [**delete**](#_api_DEFAULT_method_delete) |  | Deletes an OData resource with HTTP DELETE, with the ETag of the entry in an If-Match header when it has one, and returns the HTTP status code of the response |
+| [**merge**](#_api_DEFAULT_method_merge) |  | Updates an OData resource with HTTP MERGE, sending only the properties that are in the data, with the ETag of the entry in an If-Match header when it has one |
+| [**patch**](#_api_DEFAULT_method_patch) |  | Updates an OData resource with HTTP PATCH, with the ETag of the entry in an If-Match header when it has one |
+| [**read**](#_api_DEFAULT_method_read) |  | Reads an OData resource, such as a feed, an entry, a property, $count, $links or $metadata, and returns the parsed result |
+| [**update**](#_api_DEFAULT_method_update) |  | Replaces an OData resource with HTTP PUT, with the ETag of the entry in an If-Match header when it has one |
+| [**uread**](#_api_DEFAULT_method_uread) |  | Reads an OData resource and returns the response body unparsed, as an InputStream |
 
 #### Method batch
 
@@ -375,7 +375,7 @@ The olingo2/read API method has the parameters listed in the table below:
 | --- | --- | --- |
 | **edm** | The Edm (entity data model) of the service, as read from its $metadata; the endpoint reads it once and sets it itself | Edm |
 | **endpointHttpHeaders** | The HTTP headers to add to this request, as a Map of header names to values; they override the headers of the same name in httpHeaders | Map |
-| **queryParams** | The query options of the request, as a Map of names to values, such as $filter, $orderby, $top, $skip, $expand and $select, or custom query options; the values are URL encoded | Map |
+| **queryParams** | The query options of the request, as a Map of names to values, such as $filter, $orderby, $top, $skip, $expand and $select, or custom query options; the values are URL encoded. Endpoint options and CamelOlingo2.\* headers that are not options of the component are added to them as well | Map |
 | **resourcePath** | The path of the resource to read, such as $metadata, an entity set, an entry, a property, $value, $count or $links, relative to serviceUri; a keyPredicate option or header is appended to it in parentheses | String |
 | **responseHandler** | The callback that receives the parsed result, or the failure; the consumer and producer of the component set their own | Olingo2ResponseHandler |
 
@@ -411,7 +411,7 @@ The olingo2/uread API method has the parameters listed in the table below:
 | --- | --- | --- |
 | **edm** | The Edm (entity data model) of the service, as read from its $metadata; the endpoint reads it once and sets it itself | Edm |
 | **endpointHttpHeaders** | The HTTP headers to add to this request, as a Map of header names to values; they override the headers of the same name in httpHeaders | Map |
-| **queryParams** | The query options of the request, as a Map of names to values, such as $filter, $orderby, $top, $skip, $expand and $select, or custom query options; the values are URL encoded | Map |
+| **queryParams** | The query options of the request, as a Map of names to values, such as $filter, $orderby, $top, $skip, $expand and $select, or custom query options; the values are URL encoded. Endpoint options and CamelOlingo2.\* headers that are not options of the component are added to them as well | Map |
 | **resourcePath** | The path of the resource to read, such as $metadata, an entity set, an entry, a property, $value, $count or $links, relative to serviceUri; a keyPredicate option or header is appended to it in parentheses | String |
 | **responseHandler** | The callback that receives the response body as an InputStream, or the failure; the consumer and producer of the component set their own | Olingo2ResponseHandler |
 

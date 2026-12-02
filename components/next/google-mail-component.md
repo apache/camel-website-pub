@@ -312,7 +312,7 @@ The 1 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**get**](#_api_attachments_method_get) |  | Gets the specified message attachment |
+| [**get**](#_api_attachments_method_get) |  | Gets the specified message attachment, whose data is base64url-encoded |
 
 #### Method get
 
@@ -328,7 +328,7 @@ The google-mail/get API method has the parameters listed in the table below:
 | --- | --- | --- |
 | **id** | The ID of the attachment | String |
 | **messageId** | The ID of the message containing the attachment | String |
-| **userId** | The user’s email address. The special value me can be used to indicate the authenticated user. \[default: me\] | String |
+| **userId** | The user’s email address, or the special value me for the authenticated user | String |
 
 In addition to the parameters above, the google-mail API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -352,8 +352,8 @@ The 6 method(s) is(are) listed in the table below, followed by detailed syntax f
 | [**create**](#_api_drafts_method_create) |  | Creates a new draft with the DRAFT label |
 | [**delete**](#_api_drafts_method_delete) |  | Immediately and permanently deletes the specified draft |
 | [**get**](#_api_drafts_method_get) |  | Gets the specified draft |
-| [**list**](#_api_drafts_method_list) |  | Lists the drafts in the user’s mailbox |
-| [**send**](#_api_drafts_method_send) |  | Sends the specified, existing draft to the recipients in the To, Cc, and Bcc headers |
+| [**list**](#_api_drafts_method_list) |  | Lists the drafts in the user’s mailbox, one page per call |
+| [**send**](#_api_drafts_method_send) |  | Sends the specified, existing draft to the recipients in the To, Cc and Bcc headers of the email |
 | [**update**](#_api_drafts_method_update) |  | Replaces a draft’s content |
 
 #### Method create
@@ -370,9 +370,9 @@ The google-mail/create API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **content** | The com.google.api.services.gmail.model.Draft media metadata or null if none | Draft |
-| **mediaContent** | The media HTTP content | AbstractInputStreamContent |
-| **userId** | The user’s email address. The special value me can be used to indicate the authenticated user. \[default: me\] | String |
+| **content** | The draft to create, whose message holds the email as a base64url-encoded RFC 2822 string in its raw field | Draft |
+| **mediaContent** | The email as an RFC 2822 message to upload, with a message content type such as message/rfc822, instead of the raw field of the content | AbstractInputStreamContent |
+| **userId** | The user’s email address, or the special value me for the authenticated user | String |
 
 #### Method delete
 
@@ -387,7 +387,7 @@ The google-mail/delete API method has the parameters listed in the table below:
 | Parameter | Description | Type |
 | --- | --- | --- |
 | **id** | The ID of the draft to delete | String |
-| **userId** | The user’s email address. The special value me can be used to indicate the authenticated user. \[default: me\] | String |
+| **userId** | The user’s email address, or the special value me for the authenticated user | String |
 
 #### Method get
 
@@ -401,9 +401,9 @@ The google-mail/get API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **format** | The format to return the draft in | String |
+| **format** | The format to return the draft in: minimal, full, raw or metadata, default full | String |
 | **id** | The ID of the draft to retrieve | String |
-| **userId** | The user’s email address. The special value me can be used to indicate the authenticated user. \[default: me\] | String |
+| **userId** | The user’s email address, or the special value me for the authenticated user | String |
 
 #### Method list
 
@@ -418,10 +418,10 @@ The google-mail/list API method has the parameters listed in the table below:
 | Parameter | Description | Type |
 | --- | --- | --- |
 | **includeSpamTrash** | Include drafts from SPAM and TRASH in the results | Boolean |
-| **maxResults** | Maximum number of drafts to return | Long |
+| **maxResults** | Maximum number of drafts to return, default 100, at most 500 | Long |
 | **pageToken** | Page token to retrieve a specific page of results in the list | String |
 | **q** | Only return draft messages matching the specified query | String |
-| **userId** | The user’s email address. The special value me can be used to indicate the authenticated user. \[default: me\] | String |
+| **userId** | The user’s email address, or the special value me for the authenticated user | String |
 
 #### Method send
 
@@ -437,9 +437,9 @@ The google-mail/send API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **content** | The com.google.api.services.gmail.model.Draft media metadata or null if none | Draft |
-| **mediaContent** | The media HTTP content | AbstractInputStreamContent |
-| **userId** | The user’s email address. The special value me can be used to indicate the authenticated user. \[default: me\] | String |
+| **content** | The draft to send, identified by its id | Draft |
+| **mediaContent** | The email as an RFC 2822 message to upload, with a message content type such as message/rfc822, instead of the raw field of the content | AbstractInputStreamContent |
+| **userId** | The user’s email address, or the special value me for the authenticated user | String |
 
 #### Method update
 
@@ -455,11 +455,10 @@ The google-mail/update API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **content** | The com.google.api.services.gmail.model.Draft media metadata or null if none | Draft |
-| **id** | 
- | String |
-| **mediaContent** | The media HTTP content | AbstractInputStreamContent |
-| **userId** | The user’s email address. The special value me can be used to indicate the authenticated user. \[default: me\] | String |
+| **content** | The new content of the draft, whose message holds the email as a base64url-encoded RFC 2822 string in its raw field | Draft |
+| **id** | The ID of the draft to update | String |
+| **mediaContent** | The email as an RFC 2822 message to upload, with a message content type such as message/rfc822, instead of the raw field of the content | AbstractInputStreamContent |
+| **userId** | The user’s email address, or the special value me for the authenticated user | String |
 
 In addition to the parameters above, the google-mail API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -480,7 +479,7 @@ The 1 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**list**](#_api_history_method_list) |  | Lists the history of all changes to the given mailbox |
+| [**list**](#_api_history_method_list) |  | Lists the history of all changes to the given mailbox, one page per call |
 
 #### Method list
 
@@ -494,12 +493,12 @@ The google-mail/list API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **historyTypes** | History types to be returned by the function | List |
+| **historyTypes** | The history types to return: messageAdded, messageDeleted, labelAdded or labelRemoved | List |
 | **labelId** | Only return messages with a label matching the ID | String |
-| **maxResults** | Maximum number of history records to return | Long |
+| **maxResults** | Maximum number of history records to return, default 100, at most 500 | Long |
 | **pageToken** | Page token to retrieve a specific page of results in the list | String |
-| **startHistoryId** | Required | BigInteger |
-| **userId** | The user’s email address. The special value me can be used to indicate the authenticated user. \[default: me\] | String |
+| **startHistoryId** | Required: returns the history records after this ID, taken from the historyId of a message, a thread or a previous response; an outdated ID gives an HTTP 404 error | BigInteger |
+| **userId** | The user’s email address, or the special value me for the authenticated user | String |
 
 In addition to the parameters above, the google-mail API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -524,7 +523,7 @@ The 6 method(s) is(are) listed in the table below, followed by detailed syntax f
 | [**delete**](#_api_labels_method_delete) |  | Immediately and permanently deletes the specified label and removes it from any messages and threads that it is applied to |
 | [**get**](#_api_labels_method_get) |  | Gets the specified label |
 | [**list**](#_api_labels_method_list) |  | Lists all labels in the user’s mailbox |
-| [**patch**](#_api_labels_method_patch) |  | Patch the specified label |
+| [**patch**](#_api_labels_method_patch) |  | Patches the specified label, changing only the fields that are set |
 | [**update**](#_api_labels_method_update) |  | Updates the specified label |
 
 #### Method create
@@ -539,8 +538,8 @@ The google-mail/create API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **content** | The com.google.api.services.gmail.model.Label | Label |
-| **userId** | The user’s email address. The special value me can be used to indicate the authenticated user. \[default: me\] | String |
+| **content** | The label to create, with its name and optionally its visibility and color | Label |
+| **userId** | The user’s email address, or the special value me for the authenticated user | String |
 
 #### Method delete
 
@@ -555,7 +554,7 @@ The google-mail/delete API method has the parameters listed in the table below:
 | Parameter | Description | Type |
 | --- | --- | --- |
 | **id** | The ID of the label to delete | String |
-| **userId** | The user’s email address. The special value me can be used to indicate the authenticated user. \[default: me\] | String |
+| **userId** | The user’s email address, or the special value me for the authenticated user | String |
 
 #### Method get
 
@@ -570,7 +569,7 @@ The google-mail/get API method has the parameters listed in the table below:
 | Parameter | Description | Type |
 | --- | --- | --- |
 | **id** | The ID of the label to retrieve | String |
-| **userId** | The user’s email address. The special value me can be used to indicate the authenticated user. \[default: me\] | String |
+| **userId** | The user’s email address, or the special value me for the authenticated user | String |
 
 #### Method list
 
@@ -584,7 +583,7 @@ The google-mail/list API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **userId** | The user’s email address. The special value me can be used to indicate the authenticated user. \[default: me\] | String |
+| **userId** | The user’s email address, or the special value me for the authenticated user | String |
 
 #### Method patch
 
@@ -598,9 +597,9 @@ The google-mail/patch API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **content** | The com.google.api.services.gmail.model.Label | Label |
+| **content** | The label fields to change | Label |
 | **id** | The ID of the label to update | String |
-| **userId** | The user’s email address. The special value me can be used to indicate the authenticated user. \[default: me\] | String |
+| **userId** | The user’s email address, or the special value me for the authenticated user | String |
 
 #### Method update
 
@@ -614,9 +613,9 @@ The google-mail/update API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **content** | The com.google.api.services.gmail.model.Label | Label |
+| **content** | The new label, which replaces all the fields of the label | Label |
 | **id** | The ID of the label to update | String |
-| **userId** | The user’s email address. The special value me can be used to indicate the authenticated user. \[default: me\] | String |
+| **userId** | The user’s email address, or the special value me for the authenticated user | String |
 
 In addition to the parameters above, the google-mail API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -643,9 +642,9 @@ The 11 method(s) is(are) listed in the table below, followed by detailed syntax 
 | [**get**](#_api_messages_method_get) |  | Gets the specified message |
 | [**gmailImport**](#_api_messages_method_gmailImport) |  | Imports a message into only this user’s mailbox, with standard email delivery scanning and classification similar to receiving via SMTP |
 | [**insert**](#_api_messages_method_insert) |  | Directly inserts a message into only this user’s mailbox similar to IMAP APPEND, bypassing most scanning and classification |
-| [**list**](#_api_messages_method_list) |  | Lists the messages in the user’s mailbox |
+| [**list**](#_api_messages_method_list) |  | Lists the messages in the user’s mailbox, one page per call |
 | [**modify**](#_api_messages_method_modify) |  | Modifies the labels on the specified message |
-| [**send**](#_api_messages_method_send) |  | Sends the specified message to the recipients in the To, Cc, and Bcc headers |
+| [**send**](#_api_messages_method_send) |  | Sends the specified message to the recipients in the To, Cc and Bcc headers of the email |
 | [**trash**](#_api_messages_method_trash) |  | Moves the specified message to the trash |
 | [**untrash**](#_api_messages_method_untrash) |  | Removes the specified message from the trash |
 
@@ -661,8 +660,8 @@ The google-mail/batchDelete API method has the parameters listed in the table be
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **batchDeleteMessagesRequest** | The com.google.api.services.gmail.model.BatchDeleteMessagesRequest | BatchDeleteMessagesRequest |
-| **userId** | The user’s email address. The special value me can be used to indicate the authenticated user. \[default: me\] | String |
+| **batchDeleteMessagesRequest** | The request with the IDs of the messages to delete | BatchDeleteMessagesRequest |
+| **userId** | The user’s email address, or the special value me for the authenticated user | String |
 
 #### Method batchModify
 
@@ -676,8 +675,8 @@ The google-mail/batchModify API method has the parameters listed in the table be
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **batchModifyMessagesRequest** | The com.google.api.services.gmail.model.BatchModifyMessagesRequest | BatchModifyMessagesRequest |
-| **userId** | The user’s email address. The special value me can be used to indicate the authenticated user. \[default: me\] | String |
+| **batchModifyMessagesRequest** | The request with the IDs of the messages and the IDs of the labels to add and to remove | BatchModifyMessagesRequest |
+| **userId** | The user’s email address, or the special value me for the authenticated user | String |
 
 #### Method delete
 
@@ -692,7 +691,7 @@ The google-mail/delete API method has the parameters listed in the table below:
 | Parameter | Description | Type |
 | --- | --- | --- |
 | **id** | The ID of the message to delete | String |
-| **userId** | The user’s email address. The special value me can be used to indicate the authenticated user. \[default: me\] | String |
+| **userId** | The user’s email address, or the special value me for the authenticated user | String |
 
 #### Method get
 
@@ -706,10 +705,10 @@ The google-mail/get API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **format** | The format to return the message in | String |
-| **id** | The ID of the message to retrieve. This ID is usually retrieved using messages.list. The ID is also contained in the result when a message is inserted (messages.insert) or imported (messages.import). | String |
+| **format** | The format to return the message in: minimal, full, raw or metadata, default full | String |
+| **id** | The ID of the message to retrieve, as returned by messages/list, messages/insert or messages/gmailImport | String |
 | **metadataHeaders** | When given and format is METADATA, only include headers specified | List |
-| **userId** | The user’s email address. The special value me can be used to indicate the authenticated user. \[default: me\] | String |
+| **userId** | The user’s email address, or the special value me for the authenticated user | String |
 
 #### Method gmailImport
 
@@ -725,13 +724,13 @@ The google-mail/gmailImport API method has the parameters listed in the table be
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **content** | The com.google.api.services.gmail.model.Message media metadata or null if none | Message |
+| **content** | The message to import, with the email as a base64url-encoded RFC 2822 string in its raw field | Message |
 | **deleted** | Mark the email as permanently deleted (not TRASH) and only visible in Google Vault to a Vault administrator | Boolean |
-| **internalDateSource** | Source for Gmail’s internal date of the message | String |
-| **mediaContent** | The media HTTP content | AbstractInputStreamContent |
+| **internalDateSource** | Source for Gmail’s internal date of the message: receivedTime or dateHeader, default dateHeader | String |
+| **mediaContent** | The email as an RFC 2822 message to upload, with a message content type such as message/rfc822, instead of the raw field of the content | AbstractInputStreamContent |
 | **neverMarkSpam** | Ignore the Gmail spam classifier decision and never mark this email as SPAM in the mailbox | Boolean |
 | **processForCalendar** | Process calendar invites in the email and add any extracted meetings to the Google Calendar for this user | Boolean |
-| **userId** | The user’s email address. The special value me can be used to indicate the authenticated user. \[default: me\] | String |
+| **userId** | The user’s email address, or the special value me for the authenticated user | String |
 
 #### Method insert
 
@@ -747,11 +746,11 @@ The google-mail/insert API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **content** | The com.google.api.services.gmail.model.Message media metadata or null if none | Message |
+| **content** | The message to insert, with the email as a base64url-encoded RFC 2822 string in its raw field | Message |
 | **deleted** | Mark the email as permanently deleted (not TRASH) and only visible in Google Vault to a Vault administrator | Boolean |
-| **internalDateSource** | Source for Gmail’s internal date of the message | String |
-| **mediaContent** | The media HTTP content | AbstractInputStreamContent |
-| **userId** | The user’s email address. The special value me can be used to indicate the authenticated user. \[default: me\] | String |
+| **internalDateSource** | Source for Gmail’s internal date of the message: receivedTime or dateHeader, default receivedTime | String |
+| **mediaContent** | The email as an RFC 2822 message to upload, with a message content type such as message/rfc822, instead of the raw field of the content | AbstractInputStreamContent |
+| **userId** | The user’s email address, or the special value me for the authenticated user | String |
 
 #### Method list
 
@@ -767,10 +766,10 @@ The google-mail/list API method has the parameters listed in the table below:
 | --- | --- | --- |
 | **includeSpamTrash** | Include messages from SPAM and TRASH in the results | Boolean |
 | **labelIds** | Only return messages with labels that match all of the specified label IDs | List |
-| **maxResults** | Maximum number of messages to return | Long |
+| **maxResults** | Maximum number of messages to return, default 100, at most 500 | Long |
 | **pageToken** | Page token to retrieve a specific page of results in the list | String |
 | **q** | Only return messages matching the specified query | String |
-| **userId** | The user’s email address. The special value me can be used to indicate the authenticated user. \[default: me\] | String |
+| **userId** | The user’s email address, or the special value me for the authenticated user | String |
 
 #### Method modify
 
@@ -785,8 +784,8 @@ The google-mail/modify API method has the parameters listed in the table below:
 | Parameter | Description | Type |
 | --- | --- | --- |
 | **id** | The ID of the message to modify | String |
-| **modifyMessageRequest** | The com.google.api.services.gmail.model.ModifyMessageRequest | ModifyMessageRequest |
-| **userId** | The user’s email address. The special value me can be used to indicate the authenticated user. \[default: me\] | String |
+| **modifyMessageRequest** | The IDs of the labels to add to and to remove from the message | ModifyMessageRequest |
+| **userId** | The user’s email address, or the special value me for the authenticated user | String |
 
 #### Method send
 
@@ -802,9 +801,9 @@ The google-mail/send API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **content** | The com.google.api.services.gmail.model.Message media metadata or null if none | Message |
-| **mediaContent** | The media HTTP content | AbstractInputStreamContent |
-| **userId** | The user’s email address. The special value me can be used to indicate the authenticated user. \[default: me\] | String |
+| **content** | The message to send, with the email as a base64url-encoded RFC 2822 string in its raw field | Message |
+| **mediaContent** | The email as an RFC 2822 message to upload, with a message content type such as message/rfc822, instead of the raw field of the content | AbstractInputStreamContent |
+| **userId** | The user’s email address, or the special value me for the authenticated user | String |
 
 #### Method trash
 
@@ -819,7 +818,7 @@ The google-mail/trash API method has the parameters listed in the table below:
 | Parameter | Description | Type |
 | --- | --- | --- |
 | **id** | The ID of the message to Trash | String |
-| **userId** | The user’s email address. The special value me can be used to indicate the authenticated user. \[default: me\] | String |
+| **userId** | The user’s email address, or the special value me for the authenticated user | String |
 
 #### Method untrash
 
@@ -834,7 +833,7 @@ The google-mail/untrash API method has the parameters listed in the table below:
 | Parameter | Description | Type |
 | --- | --- | --- |
 | **id** | The ID of the message to remove from Trash | String |
-| **userId** | The user’s email address. The special value me can be used to indicate the authenticated user. \[default: me\] | String |
+| **userId** | The user’s email address, or the special value me for the authenticated user | String |
 
 In addition to the parameters above, the google-mail API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -857,7 +856,7 @@ The 6 method(s) is(are) listed in the table below, followed by detailed syntax f
 | --- | --- | --- |
 | [**delete**](#_api_threads_method_delete) |  | Immediately and permanently deletes the specified thread |
 | [**get**](#_api_threads_method_get) |  | Gets the specified thread |
-| [**list**](#_api_threads_method_list) |  | Lists the threads in the user’s mailbox |
+| [**list**](#_api_threads_method_list) |  | Lists the threads in the user’s mailbox, one page per call |
 | [**modify**](#_api_threads_method_modify) |  | Modifies the labels applied to the thread |
 | [**trash**](#_api_threads_method_trash) |  | Moves the specified thread to the trash |
 | [**untrash**](#_api_threads_method_untrash) |  | Removes the specified thread from the trash |
@@ -875,7 +874,7 @@ The google-mail/delete API method has the parameters listed in the table below:
 | Parameter | Description | Type |
 | --- | --- | --- |
 | **id** | ID of the Thread to delete | String |
-| **userId** | The user’s email address. The special value me can be used to indicate the authenticated user. \[default: me\] | String |
+| **userId** | The user’s email address, or the special value me for the authenticated user | String |
 
 #### Method get
 
@@ -889,10 +888,10 @@ The google-mail/get API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **format** | The format to return the messages in | String |
+| **format** | The format to return the messages in: full, metadata or minimal, default full | String |
 | **id** | The ID of the thread to retrieve | String |
 | **metadataHeaders** | When given and format is METADATA, only include headers specified | List |
-| **userId** | The user’s email address. The special value me can be used to indicate the authenticated user. \[default: me\] | String |
+| **userId** | The user’s email address, or the special value me for the authenticated user | String |
 
 #### Method list
 
@@ -908,10 +907,10 @@ The google-mail/list API method has the parameters listed in the table below:
 | --- | --- | --- |
 | **includeSpamTrash** | Include threads from SPAM and TRASH in the results | Boolean |
 | **labelIds** | Only return threads with labels that match all of the specified label IDs | List |
-| **maxResults** | Maximum number of threads to return | Long |
+| **maxResults** | Maximum number of threads to return, default 100, at most 500 | Long |
 | **pageToken** | Page token to retrieve a specific page of results in the list | String |
 | **q** | Only return threads matching the specified query | String |
-| **userId** | The user’s email address. The special value me can be used to indicate the authenticated user. \[default: me\] | String |
+| **userId** | The user’s email address, or the special value me for the authenticated user | String |
 
 #### Method modify
 
@@ -925,9 +924,9 @@ The google-mail/modify API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **content** | The com.google.api.services.gmail.model.ModifyThreadRequest | ModifyThreadRequest |
+| **content** | The IDs of the labels to add to and to remove from the thread | ModifyThreadRequest |
 | **id** | The ID of the thread to modify | String |
-| **userId** | The user’s email address. The special value me can be used to indicate the authenticated user. \[default: me\] | String |
+| **userId** | The user’s email address, or the special value me for the authenticated user | String |
 
 #### Method trash
 
@@ -942,7 +941,7 @@ The google-mail/trash API method has the parameters listed in the table below:
 | Parameter | Description | Type |
 | --- | --- | --- |
 | **id** | The ID of the thread to Trash | String |
-| **userId** | The user’s email address. The special value me can be used to indicate the authenticated user. \[default: me\] | String |
+| **userId** | The user’s email address, or the special value me for the authenticated user | String |
 
 #### Method untrash
 
@@ -957,7 +956,7 @@ The google-mail/untrash API method has the parameters listed in the table below:
 | Parameter | Description | Type |
 | --- | --- | --- |
 | **id** | The ID of the thread to remove from Trash | String |
-| **userId** | The user’s email address. The special value me can be used to indicate the authenticated user. \[default: me\] | String |
+| **userId** | The user’s email address, or the special value me for the authenticated user | String |
 
 In addition to the parameters above, the google-mail API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -979,8 +978,8 @@ The 3 method(s) is(are) listed in the table below, followed by detailed syntax f
 | Method | Alias | Description |
 | --- | --- | --- |
 | [**getProfile**](#_api_users_method_getProfile) |  | Gets the current user’s Gmail profile |
-| [**stop**](#_api_users_method_stop) |  | Stop receiving push notifications for the given user mailbox |
-| [**watch**](#_api_users_method_watch) |  | Set up or update a push notification watch on the given user mailbox |
+| [**stop**](#_api_users_method_stop) |  | Stops receiving push notifications for the given user mailbox |
+| [**watch**](#_api_users_method_watch) |  | Sets up or updates a push notification watch on the given user mailbox |
 
 #### Method getProfile
 
@@ -994,7 +993,7 @@ The google-mail/getProfile API method has the parameters listed in the table bel
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **userId** | The user’s email address. The special value me can be used to indicate the authenticated user. \[default: me\] | String |
+| **userId** | The user’s email address, or the special value me for the authenticated user | String |
 
 #### Method stop
 
@@ -1008,7 +1007,7 @@ The google-mail/stop API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **userId** | The user’s email address. The special value me can be used to indicate the authenticated user. \[default: me\] | String |
+| **userId** | The user’s email address, or the special value me for the authenticated user | String |
 
 #### Method watch
 
@@ -1022,8 +1021,8 @@ The google-mail/watch API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **content** | The com.google.api.services.gmail.model.WatchRequest | WatchRequest |
-| **userId** | The user’s email address. The special value me can be used to indicate the authenticated user. \[default: me\] | String |
+| **content** | The watch request, with the Cloud Pub/Sub topicName that receives the notifications and optionally the labelIds to watch | WatchRequest |
+| **userId** | The user’s email address, or the special value me for the authenticated user | String |
 
 In addition to the parameters above, the google-mail API can also use any of the [Query Parameters](#_query_parameters).
 

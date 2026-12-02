@@ -264,7 +264,7 @@ The dhis2/resource API method has the parameters listed in the table below:
 | --- | --- | --- |
 | **path** | The path of the resource, relative to the base API URL, such as organisationUnits/jUb8gELQApl. | String |
 | **queryParams** | Extra query parameters to add to the request URL. Each value is a String, or a List of String to repeat the parameter with each value. | Map |
-| **resource** | An optional resource to send as the JSON body of the request: a String with the JSON as it is, or an object that is serialized to JSON. The message body is used only when inBody is set to resource; by default the request has an empty body. | Object |
+| **resource** | An optional resource to send as the JSON body of the request: a String, byte array, stream or file with the JSON as it is, or an object that is serialized to JSON. The message body is used only when inBody is set to resource; by default the request has an empty body | Object |
 
 In addition to the parameters above, the dhis2 API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -285,8 +285,8 @@ The 2 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**collection**](#_api_get_method_collection) |  | Fetch the items of a DHIS2 collection, one Dhis2Resource per item |
-| [**resource**](#_api_get_method_resource) |  | Fetch a resource from DHIS2 as JSON |
+| [**collection**](#_api_get_method_collection) |  | Fetches the items of a DHIS2 collection as an Iterator of Dhis2Resource, a Map of the JSON fields of each item; a consumer creates one exchange per item |
+| [**resource**](#_api_get_method_resource) |  | Fetches a resource from DHIS2 as a JSON stream; the request always has paging=false, so a collection path returns all its items in one response |
 
 #### Method collection
 
@@ -361,7 +361,7 @@ The dhis2/resource API method has the parameters listed in the table below:
 | --- | --- | --- |
 | **path** | The path of the resource, relative to the base API URL, such as dataValueSets. | String |
 | **queryParams** | Extra query parameters to add to the request URL. Each value is a String, or a List of String to repeat the parameter with each value. | Map |
-| **resource** | The resource to send as the JSON body of the request: a String with the JSON as it is, or an object, such as a DHIS2 model class or a Map, that is serialized to JSON. When not set, the producer sends the message body. An empty body is sent when there is none. | Object |
+| **resource** | The resource to send as the JSON body of the request: a String, byte array, stream or file with the JSON as it is, or an object, such as a DHIS2 model class or a Map, that is serialized to JSON. When not set, the producer sends the message body; an empty body when there is none | Object |
 
 In addition to the parameters above, the dhis2 API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -398,7 +398,7 @@ The dhis2/resource API method has the parameters listed in the table below:
 | --- | --- | --- |
 | **path** | The path of the resource, relative to the base API URL, such as organisationUnits/jUb8gELQApl. | String |
 | **queryParams** | Extra query parameters to add to the request URL. Each value is a String, or a List of String to repeat the parameter with each value. | Map |
-| **resource** | The resource to send as the JSON body of the request: a String with the JSON as it is, or an object, such as a DHIS2 model class or a Map, that is serialized to JSON. When not set, the producer sends the message body. An empty body is sent when there is none. | Object |
+| **resource** | The resource to send as the JSON body of the request: a String, byte array, stream or file with the JSON as it is, or an object, such as a DHIS2 model class or a Map, that is serialized to JSON. When not set, the producer sends the message body; an empty body when there is none | Object |
 
 In addition to the parameters above, the dhis2 API can also use any of the [Query Parameters](#_query_parameters).
 

@@ -1000,829 +1000,294 @@ The 288 method(s) is(are) listed in the table below, followed by detailed syntax
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**addTagToOrganisations**](#_api_DEFAULT_method_addTagToOrganisations) |  | 
- |
-| [**addTagToTicket**](#_api_DEFAULT_method_addTagToTicket) |  | 
-
- |
-| [**addTagToTopics**](#_api_DEFAULT_method_addTagToTopics) |  | 
-
- |
-| [**associateAttachmentsToArticle**](#_api_DEFAULT_method_associateAttachmentsToArticle) |  | 
-
- |
-| [**changeUserPassword**](#_api_DEFAULT_method_changeUserPassword) |  | 
-
- |
-| [**createArticle**](#_api_DEFAULT_method_createArticle) |  | 
-
- |
-| [**createArticleTranslation**](#_api_DEFAULT_method_createArticleTranslation) |  | 
-
- |
-| [**createAutomation**](#_api_DEFAULT_method_createAutomation) |  | 
-
- |
-| [**createCategory**](#_api_DEFAULT_method_createCategory) |  | 
-
- |
-| [**createCategoryTranslation**](#_api_DEFAULT_method_createCategoryTranslation) |  | 
-
- |
-| [**createComment**](#_api_DEFAULT_method_createComment) |  | 
-
- |
-| [**createContentTag**](#_api_DEFAULT_method_createContentTag) |  | 
-
- |
-| [**createDynamicContentItem**](#_api_DEFAULT_method_createDynamicContentItem) |  | 
-
- |
-| [**createDynamicContentItemVariant**](#_api_DEFAULT_method_createDynamicContentItemVariant) |  | 
-
- |
-| [**createForum**](#_api_DEFAULT_method_createForum) |  | 
-
- |
-| [**createGroup**](#_api_DEFAULT_method_createGroup) |  | 
-
- |
-| [**createGroupMembership**](#_api_DEFAULT_method_createGroupMembership) |  | 
-
- |
-| [**createMacro**](#_api_DEFAULT_method_createMacro) |  | 
-
- |
-| [**createOrUpdateOrganization**](#_api_DEFAULT_method_createOrUpdateOrganization) |  | 
-
- |
-| [**createOrUpdateUser**](#_api_DEFAULT_method_createOrUpdateUser) |  | 
-
- |
-| [**createOrUpdateUsers**](#_api_DEFAULT_method_createOrUpdateUsers) |  | 
-
- |
-| [**createOrUpdateUsersAsync**](#_api_DEFAULT_method_createOrUpdateUsersAsync) |  | 
-
- |
-| [**createOrganization**](#_api_DEFAULT_method_createOrganization) |  | 
-
- |
-| [**createOrganizationMembership**](#_api_DEFAULT_method_createOrganizationMembership) |  | 
-
- |
-| [**createOrganizationMemberships**](#_api_DEFAULT_method_createOrganizationMemberships) |  | 
-
- |
-| [**createOrganizationMembershipsAsync**](#_api_DEFAULT_method_createOrganizationMembershipsAsync) |  | 
-
- |
-| [**createOrganizations**](#_api_DEFAULT_method_createOrganizations) |  | 
-
- |
-| [**createOrganizationsAsync**](#_api_DEFAULT_method_createOrganizationsAsync) |  | 
-
- |
-| [**createPermissionGroup**](#_api_DEFAULT_method_createPermissionGroup) |  | Create permission group |
-| [**createRequest**](#_api_DEFAULT_method_createRequest) |  | 
-
- |
-| [**createSatisfactionRating**](#_api_DEFAULT_method_createSatisfactionRating) |  | 
-
- |
-| [**createSection**](#_api_DEFAULT_method_createSection) |  | 
-
- |
-| [**createSectionTranslation**](#_api_DEFAULT_method_createSectionTranslation) |  | 
-
- |
-| [**createTarget**](#_api_DEFAULT_method_createTarget) |  | 
-
- |
-| [**createTicket**](#_api_DEFAULT_method_createTicket) |  | 
-
- |
-| [**createTicketAsync**](#_api_DEFAULT_method_createTicketAsync) |  | 
-
- |
-| [**createTicketField**](#_api_DEFAULT_method_createTicketField) |  | 
-
- |
-| [**createTicketForm**](#_api_DEFAULT_method_createTicketForm) |  | 
-
- |
-| [**createTicketFromTweet**](#_api_DEFAULT_method_createTicketFromTweet) |  | 
-
- |
-| [**createTicketIdempotent**](#_api_DEFAULT_method_createTicketIdempotent) |  | 
-
- |
-| [**createTicketIdempotentAsync**](#_api_DEFAULT_method_createTicketIdempotentAsync) |  | 
-
- |
-| [**createTickets**](#_api_DEFAULT_method_createTickets) |  | 
-
- |
-| [**createTicketsAsync**](#_api_DEFAULT_method_createTicketsAsync) |  | 
-
- |
-| [**createTopic**](#_api_DEFAULT_method_createTopic) |  | 
-
- |
-| [**createTrigger**](#_api_DEFAULT_method_createTrigger) |  | 
-
- |
-| [**createUpload**](#_api_DEFAULT_method_createUpload) |  | 
-
- |
-| [**createUploadArticle**](#_api_DEFAULT_method_createUploadArticle) |  | 
-
- |
-| [**createUser**](#_api_DEFAULT_method_createUser) |  | 
-
- |
-| [**createUserIdentity**](#_api_DEFAULT_method_createUserIdentity) |  | 
-
- |
-| [**createUserSegment**](#_api_DEFAULT_method_createUserSegment) |  | Create User Segment |
-| [**createUsers**](#_api_DEFAULT_method_createUsers) |  | 
-
- |
-| [**createUsersAsync**](#_api_DEFAULT_method_createUsersAsync) |  | 
-
- |
-| [**deleteArticle**](#_api_DEFAULT_method_deleteArticle) |  | 
-
- |
-| [**deleteArticleAttachment**](#_api_DEFAULT_method_deleteArticleAttachment) |  | Delete attachment from article |
-| [**deleteAttachment**](#_api_DEFAULT_method_deleteAttachment) |  | 
-
- |
-| [**deleteAutomation**](#_api_DEFAULT_method_deleteAutomation) |  | 
-
- |
-| [**deleteCategory**](#_api_DEFAULT_method_deleteCategory) |  | 
-
- |
-| [**deleteContentTag**](#_api_DEFAULT_method_deleteContentTag) |  | 
-
- |
-| [**deleteDynamicContentItem**](#_api_DEFAULT_method_deleteDynamicContentItem) |  | 
-
- |
-| [**deleteDynamicContentItemVariant**](#_api_DEFAULT_method_deleteDynamicContentItemVariant) |  | 
-
- |
-| [**deleteForum**](#_api_DEFAULT_method_deleteForum) |  | 
-
- |
-| [**deleteGroup**](#_api_DEFAULT_method_deleteGroup) |  | 
-
- |
-| [**deleteGroupMembership**](#_api_DEFAULT_method_deleteGroupMembership) |  | 
-
- |
-| [**deleteOrganization**](#_api_DEFAULT_method_deleteOrganization) |  | 
-
- |
-| [**deleteOrganizationMembership**](#_api_DEFAULT_method_deleteOrganizationMembership) |  | 
-
- |
-| [**deleteOrganizationMemberships**](#_api_DEFAULT_method_deleteOrganizationMemberships) |  | 
-
- |
-| [**deleteOrganizations**](#_api_DEFAULT_method_deleteOrganizations) |  | 
-
- |
-| [**deletePermissionGroup**](#_api_DEFAULT_method_deletePermissionGroup) |  | Delete permission group |
-| [**deleteSection**](#_api_DEFAULT_method_deleteSection) |  | 
-
- |
-| [**deleteSuspendedTicket**](#_api_DEFAULT_method_deleteSuspendedTicket) |  | 
-
- |
-| [**deleteTarget**](#_api_DEFAULT_method_deleteTarget) |  | 
-
- |
-| [**deleteTicket**](#_api_DEFAULT_method_deleteTicket) |  | 
-
- |
-| [**deleteTicketField**](#_api_DEFAULT_method_deleteTicketField) |  | 
-
- |
-| [**deleteTicketForm**](#_api_DEFAULT_method_deleteTicketForm) |  | 
-
- |
-| [**deleteTickets**](#_api_DEFAULT_method_deleteTickets) |  | 
-
- |
-| [**deleteTopic**](#_api_DEFAULT_method_deleteTopic) |  | 
-
- |
-| [**deleteTranslation**](#_api_DEFAULT_method_deleteTranslation) |  | Delete translation |
-| [**deleteTrigger**](#_api_DEFAULT_method_deleteTrigger) |  | 
-
- |
-| [**deleteUpload**](#_api_DEFAULT_method_deleteUpload) |  | 
-
- |
-| [**deleteUser**](#_api_DEFAULT_method_deleteUser) |  | 
-
- |
-| [**deleteUserIdentity**](#_api_DEFAULT_method_deleteUserIdentity) |  | 
-
- |
-| [**deleteUserSegment**](#_api_DEFAULT_method_deleteUserSegment) |  | Delete User Segment |
-| [**deleteUsers**](#_api_DEFAULT_method_deleteUsers) |  | 
-
- |
-| [**downloadAttachment**](#_api_DEFAULT_method_downloadAttachment) |  | Downloads an attachment using freshly retrieved metadata |
-| [**executeView**](#_api_DEFAULT_method_executeView) |  | 
-
- |
-| [**getActiveTriggers**](#_api_DEFAULT_method_getActiveTriggers) |  | 
-
- |
-| [**getArticle**](#_api_DEFAULT_method_getArticle) |  | 
-
- |
-| [**getArticleFromSearch**](#_api_DEFAULT_method_getArticleFromSearch) |  | 
-
- |
-| [**getArticleSubscriptions**](#_api_DEFAULT_method_getArticleSubscriptions) |  | 
-
- |
-| [**getArticleTranslations**](#_api_DEFAULT_method_getArticleTranslations) |  | 
-
- |
-| [**getArticles**](#_api_DEFAULT_method_getArticles) |  | Get all articles from help center |
-| [**getArticlesFromAllLabels**](#_api_DEFAULT_method_getArticlesFromAllLabels) |  | 
-
- |
-| [**getArticlesFromAnyLabels**](#_api_DEFAULT_method_getArticlesFromAnyLabels) |  | 
-
- |
-| [**getArticlesFromPage**](#_api_DEFAULT_method_getArticlesFromPage) |  | 
-
- |
-| [**getArticlesIncrementally**](#_api_DEFAULT_method_getArticlesIncrementally) |  | 
-
- |
-| [**getAssignableGroupMemberships**](#_api_DEFAULT_method_getAssignableGroupMemberships) |  | 
-
- |
-| [**getAssignableGroups**](#_api_DEFAULT_method_getAssignableGroups) |  | 
-
- |
-| [**getAssignedTicketsCountForUser**](#_api_DEFAULT_method_getAssignedTicketsCountForUser) |  | 
-
- |
-| [**getAttachment**](#_api_DEFAULT_method_getAttachment) |  | 
-
- |
-| [**getAttachmentsFromArticle**](#_api_DEFAULT_method_getAttachmentsFromArticle) |  | 
-
- |
-| [**getAuthenticatedUser**](#_api_DEFAULT_method_getAuthenticatedUser) |  | 
-
- |
-| [**getAutoCompleteOrganizations**](#_api_DEFAULT_method_getAutoCompleteOrganizations) |  | 
-
- |
-| [**getAutomation**](#_api_DEFAULT_method_getAutomation) |  | 
-
- |
-| [**getAutomations**](#_api_DEFAULT_method_getAutomations) |  | 
-
- |
-| [**getBrands**](#_api_DEFAULT_method_getBrands) |  | 
-
- |
-| [**getCCRequests**](#_api_DEFAULT_method_getCCRequests) |  | 
-
- |
-| [**getCategories**](#_api_DEFAULT_method_getCategories) |  | 
-
- |
-| [**getCategory**](#_api_DEFAULT_method_getCategory) |  | 
-
- |
-| [**getCategoryTranslations**](#_api_DEFAULT_method_getCategoryTranslations) |  | 
-
- |
-| [**getCcdTicketsCountForUser**](#_api_DEFAULT_method_getCcdTicketsCountForUser) |  | 
-
- |
-| [**getComplianceDeletionStatuses**](#_api_DEFAULT_method_getComplianceDeletionStatuses) |  | 
-
- |
-| [**getContentTag**](#_api_DEFAULT_method_getContentTag) |  | 
-
- |
-| [**getContentTags**](#_api_DEFAULT_method_getContentTags) |  | 
-
- |
-| [**getCurrentUser**](#_api_DEFAULT_method_getCurrentUser) |  | 
-
- |
-| [**getCustomAgentRoles**](#_api_DEFAULT_method_getCustomAgentRoles) |  | 
-
- |
-| [**getCustomTicketStatuses**](#_api_DEFAULT_method_getCustomTicketStatuses) |  | 
-
- |
-| [**getDeletedTickets**](#_api_DEFAULT_method_getDeletedTickets) |  | 
-
- |
-| [**getDynamicContentItem**](#_api_DEFAULT_method_getDynamicContentItem) |  | 
-
- |
-| [**getDynamicContentItemVariant**](#_api_DEFAULT_method_getDynamicContentItemVariant) |  | 
-
- |
-| [**getDynamicContentItemVariants**](#_api_DEFAULT_method_getDynamicContentItemVariants) |  | 
-
- |
-| [**getDynamicContentItems**](#_api_DEFAULT_method_getDynamicContentItems) |  | 
-
- |
-| [**getForum**](#_api_DEFAULT_method_getForum) |  | 
-
- |
-| [**getForums**](#_api_DEFAULT_method_getForums) |  | 
-
- |
-| [**getGroup**](#_api_DEFAULT_method_getGroup) |  | 
-
- |
-| [**getGroupMembership**](#_api_DEFAULT_method_getGroupMembership) |  | 
-
- |
-| [**getGroupMembershipByUser**](#_api_DEFAULT_method_getGroupMembershipByUser) |  | 
-
- |
-| [**getGroupMemberships**](#_api_DEFAULT_method_getGroupMemberships) |  | 
-
- |
-| [**getGroupOrganization**](#_api_DEFAULT_method_getGroupOrganization) |  | 
-
- |
-| [**getGroupUsers**](#_api_DEFAULT_method_getGroupUsers) |  | 
-
- |
-| [**getGroups**](#_api_DEFAULT_method_getGroups) |  | 
-
- |
-| [**getHelpCenterLocales**](#_api_DEFAULT_method_getHelpCenterLocales) |  | 
-
- |
-| [**getHolidaysForSchedule**](#_api_DEFAULT_method_getHolidaysForSchedule) |  | 
-
- |
-| [**getIncrementalTicketsResult**](#_api_DEFAULT_method_getIncrementalTicketsResult) |  | 
-
- |
-| [**getJiraLinks**](#_api_DEFAULT_method_getJiraLinks) |  | 
-
- |
-| [**getJobStatus**](#_api_DEFAULT_method_getJobStatus) |  | 
-
- |
-| [**getJobStatusAsync**](#_api_DEFAULT_method_getJobStatusAsync) |  | 
-
- |
-| [**getJobStatuses**](#_api_DEFAULT_method_getJobStatuses) |  | 
-
- |
-| [**getJobStatusesAsync**](#_api_DEFAULT_method_getJobStatusesAsync) |  | 
-
- |
-| [**getLocales**](#_api_DEFAULT_method_getLocales) |  | 
-
- |
-| [**getMacro**](#_api_DEFAULT_method_getMacro) |  | 
-
- |
-| [**getMacros**](#_api_DEFAULT_method_getMacros) |  | 
-
- |
-| [**getOpenRequests**](#_api_DEFAULT_method_getOpenRequests) |  | 
-
- |
-| [**getOrganization**](#_api_DEFAULT_method_getOrganization) |  | 
-
- |
-| [**getOrganizationFields**](#_api_DEFAULT_method_getOrganizationFields) |  | 
-
- |
-| [**getOrganizationMembership**](#_api_DEFAULT_method_getOrganizationMembership) |  | 
-
- |
-| [**getOrganizationMembershipByUser**](#_api_DEFAULT_method_getOrganizationMembershipByUser) |  | 
-
- |
-| [**getOrganizationMembershipForUser**](#_api_DEFAULT_method_getOrganizationMembershipForUser) |  | 
-
- |
-| [**getOrganizationMemberships**](#_api_DEFAULT_method_getOrganizationMemberships) |  | 
-
- |
-| [**getOrganizationMembershipsForOrg**](#_api_DEFAULT_method_getOrganizationMembershipsForOrg) |  | 
-
- |
-| [**getOrganizationMembershipsForUser**](#_api_DEFAULT_method_getOrganizationMembershipsForUser) |  | 
-
- |
-| [**getOrganizationRequests**](#_api_DEFAULT_method_getOrganizationRequests) |  | 
-
- |
-| [**getOrganizationTickets**](#_api_DEFAULT_method_getOrganizationTickets) |  | 
-
- |
-| [**getOrganizationUsers**](#_api_DEFAULT_method_getOrganizationUsers) |  | 
-
- |
-| [**getOrganizations**](#_api_DEFAULT_method_getOrganizations) |  | 
-
- |
-| [**getOrganizationsIncrementally**](#_api_DEFAULT_method_getOrganizationsIncrementally) |  | 
-
- |
-| [**getPermissionGroup**](#_api_DEFAULT_method_getPermissionGroup) |  | Get permission group by id |
-| [**getPermissionGroups**](#_api_DEFAULT_method_getPermissionGroups) |  | Get all permission groups |
-| [**getRecentTickets**](#_api_DEFAULT_method_getRecentTickets) |  | 
-
- |
-| [**getRequest**](#_api_DEFAULT_method_getRequest) |  | 
-
- |
-| [**getRequestComment**](#_api_DEFAULT_method_getRequestComment) |  | 
-
- |
-| [**getRequestComments**](#_api_DEFAULT_method_getRequestComments) |  | 
-
- |
-| [**getRequests**](#_api_DEFAULT_method_getRequests) |  | 
-
- |
-| [**getSatisfactionRating**](#_api_DEFAULT_method_getSatisfactionRating) |  | 
-
- |
-| [**getSatisfactionRatings**](#_api_DEFAULT_method_getSatisfactionRatings) |  | 
-
- |
-| [**getSchedule**](#_api_DEFAULT_method_getSchedule) |  | 
-
- |
-| [**getSchedules**](#_api_DEFAULT_method_getSchedules) |  | Get a list of the current business hours schedules |
-| [**getSearchTicketResults**](#_api_DEFAULT_method_getSearchTicketResults) |  | Ticket Search API implementation with pagination support |
-| [**getSection**](#_api_DEFAULT_method_getSection) |  | 
-
- |
-| [**getSectionSubscriptions**](#_api_DEFAULT_method_getSectionSubscriptions) |  | 
-
- |
-| [**getSectionTranslations**](#_api_DEFAULT_method_getSectionTranslations) |  | 
-
- |
-| [**getSections**](#_api_DEFAULT_method_getSections) |  | List Sections using a User Segment |
-| [**getSolvedRequests**](#_api_DEFAULT_method_getSolvedRequests) |  | 
-
- |
-| [**getSuspendedTickets**](#_api_DEFAULT_method_getSuspendedTickets) |  | 
-
- |
-| [**getTarget**](#_api_DEFAULT_method_getTarget) |  | 
-
- |
-| [**getTargets**](#_api_DEFAULT_method_getTargets) |  | 
-
- |
-| [**getTicket**](#_api_DEFAULT_method_getTicket) |  | 
-
- |
-| [**getTicketAudit**](#_api_DEFAULT_method_getTicketAudit) |  | 
-
- |
-| [**getTicketAudits**](#_api_DEFAULT_method_getTicketAudits) |  | 
-
- |
-| [**getTicketCollaborators**](#_api_DEFAULT_method_getTicketCollaborators) |  | 
-
- |
-| [**getTicketComments**](#_api_DEFAULT_method_getTicketComments) |  | 
-
- |
-| [**getTicketField**](#_api_DEFAULT_method_getTicketField) |  | 
-
- |
-| [**getTicketFields**](#_api_DEFAULT_method_getTicketFields) |  | 
-
- |
-| [**getTicketForm**](#_api_DEFAULT_method_getTicketForm) |  | 
-
- |
-| [**getTicketForms**](#_api_DEFAULT_method_getTicketForms) |  | 
-
- |
-| [**getTicketFromSearchWithExport**](#_api_DEFAULT_method_getTicketFromSearchWithExport) |  | 
-
- |
-| [**getTicketIncidents**](#_api_DEFAULT_method_getTicketIncidents) |  | 
-
- |
-| [**getTicketMetric**](#_api_DEFAULT_method_getTicketMetric) |  | 
-
- |
-| [**getTicketMetricByTicket**](#_api_DEFAULT_method_getTicketMetricByTicket) |  | 
-
- |
-| [**getTicketMetrics**](#_api_DEFAULT_method_getTicketMetrics) |  | 
-
- |
-| [**getTickets**](#_api_DEFAULT_method_getTickets) |  | 
-
- |
-| [**getTicketsByExternalId**](#_api_DEFAULT_method_getTicketsByExternalId) |  | 
-
- |
-| [**getTicketsCount**](#_api_DEFAULT_method_getTicketsCount) |  | 
-
- |
-| [**getTicketsCountForOrganization**](#_api_DEFAULT_method_getTicketsCountForOrganization) |  | 
-
- |
-| [**getTicketsFromSearch**](#_api_DEFAULT_method_getTicketsFromSearch) |  | 
-
- |
-| [**getTicketsIncrementally**](#_api_DEFAULT_method_getTicketsIncrementally) |  | 
-
- |
-| [**getTimeZones**](#_api_DEFAULT_method_getTimeZones) |  | 
-
- |
-| [**getTopic**](#_api_DEFAULT_method_getTopic) |  | 
-
- |
-| [**getTopics**](#_api_DEFAULT_method_getTopics) |  | List Topics using a User Segment |
-| [**getTopicsByUser**](#_api_DEFAULT_method_getTopicsByUser) |  | 
-
- |
-| [**getTrigger**](#_api_DEFAULT_method_getTrigger) |  | 
-
- |
-| [**getTriggers**](#_api_DEFAULT_method_getTriggers) |  | 
-
- |
-| [**getTwitterMonitors**](#_api_DEFAULT_method_getTwitterMonitors) |  | 
-
- |
-| [**getUser**](#_api_DEFAULT_method_getUser) |  | 
-
- |
-| [**getUserCCDTickets**](#_api_DEFAULT_method_getUserCCDTickets) |  | 
-
- |
-| [**getUserFields**](#_api_DEFAULT_method_getUserFields) |  | 
-
- |
-| [**getUserIdentities**](#_api_DEFAULT_method_getUserIdentities) |  | 
-
- |
-| [**getUserIdentity**](#_api_DEFAULT_method_getUserIdentity) |  | 
-
- |
-| [**getUserRelatedInfo**](#_api_DEFAULT_method_getUserRelatedInfo) |  | 
-
- |
-| [**getUserRequestedTickets**](#_api_DEFAULT_method_getUserRequestedTickets) |  | 
-
- |
-| [**getUserRequests**](#_api_DEFAULT_method_getUserRequests) |  | 
-
- |
-| [**getUserSegment**](#_api_DEFAULT_method_getUserSegment) |  | Get user segment by id |
-| [**getUserSegments**](#_api_DEFAULT_method_getUserSegments) |  | Returns the list of user segments that a particular user belongs to |
-| [**getUserSegmentsApplicable**](#_api_DEFAULT_method_getUserSegmentsApplicable) |  | Request only user segments applicable on the account’s current Guide plan |
-| [**getUserSubscriptions**](#_api_DEFAULT_method_getUserSubscriptions) |  | 
-
- |
-| [**getUsers**](#_api_DEFAULT_method_getUsers) |  | 
-
- |
-| [**getUsersByExternalIds**](#_api_DEFAULT_method_getUsersByExternalIds) |  | 
-
- |
-| [**getUsersByRole**](#_api_DEFAULT_method_getUsersByRole) |  | 
-
- |
-| [**getUsersIncrementally**](#_api_DEFAULT_method_getUsersIncrementally) |  | 
-
- |
-| [**getView**](#_api_DEFAULT_method_getView) |  | 
-
- |
-| [**getViews**](#_api_DEFAULT_method_getViews) |  | 
-
- |
-| [**importTicket**](#_api_DEFAULT_method_importTicket) |  | 
-
- |
-| [**importTopic**](#_api_DEFAULT_method_importTopic) |  | 
-
- |
-| [**listHelpCenterLocales**](#_api_DEFAULT_method_listHelpCenterLocales) |  | 
-
- |
-| [**lookupOrganizationsByExternalId**](#_api_DEFAULT_method_lookupOrganizationsByExternalId) |  | 
-
- |
-| [**lookupUserByEmail**](#_api_DEFAULT_method_lookupUserByEmail) |  | 
-
- |
-| [**lookupUserByExternalId**](#_api_DEFAULT_method_lookupUserByExternalId) |  | 
-
- |
-| [**macrosShowChangesToTicket**](#_api_DEFAULT_method_macrosShowChangesToTicket) |  | 
-
- |
-| [**macrosShowTicketAfterChanges**](#_api_DEFAULT_method_macrosShowTicketAfterChanges) |  | 
-
- |
-| [**makePrivateTicketAudit**](#_api_DEFAULT_method_makePrivateTicketAudit) |  | 
-
- |
-| [**markTicketAsSpam**](#_api_DEFAULT_method_markTicketAsSpam) |  | 
-
- |
-| [**mergeUsers**](#_api_DEFAULT_method_mergeUsers) |  | 
-
- |
-| [**notifyApp**](#_api_DEFAULT_method_notifyApp) |  | 
-
- |
-| [**permanentlyDeleteTicket**](#_api_DEFAULT_method_permanentlyDeleteTicket) |  | 
-
- |
-| [**permanentlyDeleteTickets**](#_api_DEFAULT_method_permanentlyDeleteTickets) |  | 
-
- |
-| [**permanentlyDeleteUser**](#_api_DEFAULT_method_permanentlyDeleteUser) |  | 
-
- |
-| [**queueCreateTicketAsync**](#_api_DEFAULT_method_queueCreateTicketAsync) |  | 
-
- |
-| [**removeTagFromOrganisations**](#_api_DEFAULT_method_removeTagFromOrganisations) |  | 
-
- |
-| [**removeTagFromTicket**](#_api_DEFAULT_method_removeTagFromTicket) |  | 
-
- |
-| [**removeTagFromTopics**](#_api_DEFAULT_method_removeTagFromTopics) |  | 
-
- |
-| [**requestVerifyUserIdentity**](#_api_DEFAULT_method_requestVerifyUserIdentity) |  | 
-
- |
-| [**resetUserPassword**](#_api_DEFAULT_method_resetUserPassword) |  | 
-
- |
-| [**searchTriggers**](#_api_DEFAULT_method_searchTriggers) |  | 
-
- |
-| [**setGroupMembershipAsDefault**](#_api_DEFAULT_method_setGroupMembershipAsDefault) |  | 
-
- |
-| [**setOrganizationMembershipAsDefault**](#_api_DEFAULT_method_setOrganizationMembershipAsDefault) |  | 
-
- |
-| [**setTagOnOrganisations**](#_api_DEFAULT_method_setTagOnOrganisations) |  | 
-
- |
-| [**setTagOnTicket**](#_api_DEFAULT_method_setTagOnTicket) |  | 
-
- |
-| [**setTagOnTopics**](#_api_DEFAULT_method_setTagOnTopics) |  | 
-
- |
-| [**setUserPrimaryIdentity**](#_api_DEFAULT_method_setUserPrimaryIdentity) |  | 
-
- |
-| [**showArticleTranslation**](#_api_DEFAULT_method_showArticleTranslation) |  | 
-
- |
-| [**showCategoryTranslation**](#_api_DEFAULT_method_showCategoryTranslation) |  | 
-
- |
-| [**showSectionTranslation**](#_api_DEFAULT_method_showSectionTranslation) |  | 
-
- |
-| [**suspendUser**](#_api_DEFAULT_method_suspendUser) |  | 
-
- |
-| [**trustTicketAudit**](#_api_DEFAULT_method_trustTicketAudit) |  | 
-
- |
-| [**unassignOrganizationMembership**](#_api_DEFAULT_method_unassignOrganizationMembership) |  | 
-
- |
-| [**unsuspendUser**](#_api_DEFAULT_method_unsuspendUser) |  | 
-
- |
-| [**updateArticle**](#_api_DEFAULT_method_updateArticle) |  | 
-
- |
-| [**updateArticleTranslation**](#_api_DEFAULT_method_updateArticleTranslation) |  | 
-
- |
-| [**updateAutomation**](#_api_DEFAULT_method_updateAutomation) |  | 
-
- |
-| [**updateCategory**](#_api_DEFAULT_method_updateCategory) |  | 
-
- |
-| [**updateCategoryTranslation**](#_api_DEFAULT_method_updateCategoryTranslation) |  | 
-
- |
-| [**updateContentTag**](#_api_DEFAULT_method_updateContentTag) |  | 
-
- |
-| [**updateDynamicContentItem**](#_api_DEFAULT_method_updateDynamicContentItem) |  | 
-
- |
-| [**updateDynamicContentItemVariant**](#_api_DEFAULT_method_updateDynamicContentItemVariant) |  | 
-
- |
-| [**updateForum**](#_api_DEFAULT_method_updateForum) |  | 
-
- |
-| [**updateGroup**](#_api_DEFAULT_method_updateGroup) |  | 
-
- |
-| [**updateInstallation**](#_api_DEFAULT_method_updateInstallation) |  | 
-
- |
-| [**updateMacro**](#_api_DEFAULT_method_updateMacro) |  | 
-
- |
-| [**updateOrganization**](#_api_DEFAULT_method_updateOrganization) |  | 
-
- |
-| [**updateOrganizations**](#_api_DEFAULT_method_updateOrganizations) |  | 
-
- |
-| [**updateOrganizationsAsync**](#_api_DEFAULT_method_updateOrganizationsAsync) |  | 
-
- |
-| [**updatePermissionGroup**](#_api_DEFAULT_method_updatePermissionGroup) |  | Update permission group |
-| [**updateRequest**](#_api_DEFAULT_method_updateRequest) |  | 
-
- |
-| [**updateSection**](#_api_DEFAULT_method_updateSection) |  | 
-
- |
-| [**updateSectionTranslation**](#_api_DEFAULT_method_updateSectionTranslation) |  | 
-
- |
-| [**updateTicket**](#_api_DEFAULT_method_updateTicket) |  | 
-
- |
-| [**updateTicketField**](#_api_DEFAULT_method_updateTicketField) |  | 
-
- |
-| [**updateTicketForm**](#_api_DEFAULT_method_updateTicketForm) |  | 
-
- |
-| [**updateTickets**](#_api_DEFAULT_method_updateTickets) |  | 
-
- |
-| [**updateTicketsAsync**](#_api_DEFAULT_method_updateTicketsAsync) |  | 
-
- |
-| [**updateTopic**](#_api_DEFAULT_method_updateTopic) |  | 
-
- |
-| [**updateTrigger**](#_api_DEFAULT_method_updateTrigger) |  | 
-
- |
-| [**updateUser**](#_api_DEFAULT_method_updateUser) |  | 
-
- |
-| [**updateUserIdentity**](#_api_DEFAULT_method_updateUserIdentity) |  | 
-
- |
-| [**updateUserSegment**](#_api_DEFAULT_method_updateUserSegment) |  | Update User Segment |
-| [**updateUsers**](#_api_DEFAULT_method_updateUsers) |  | 
-
- |
-| [**updateUsersAsync**](#_api_DEFAULT_method_updateUsersAsync) |  | 
-
- |
-| [**verifyUserIdentity**](#_api_DEFAULT_method_verifyUserIdentity) |  | 
-
- |
-| [**warmUp**](#_api_DEFAULT_method_warmUp) |  | Prepares authentication up front, so the first request does not pay for it: a client using a TokenProvider asks it for a token here, which mints one if none is cached |
+| [**addTagToOrganisations**](#_api_DEFAULT_method_addTagToOrganisations) |  | Adds tags to an organization, and returns all the tags of the organization |
+| [**addTagToTicket**](#_api_DEFAULT_method_addTagToTicket) |  | Adds tags to a ticket, and returns all the tags of the ticket |
+| [**addTagToTopics**](#_api_DEFAULT_method_addTagToTopics) |  | Adds tags to a forum topic, and returns all the tags of the topic |
+| [**associateAttachmentsToArticle**](#_api_DEFAULT_method_associateAttachmentsToArticle) |  | Associates attachments with a Help Center article, up to 20 per call |
+| [**changeUserPassword**](#_api_DEFAULT_method_changeUserPassword) |  | Changes the password of a user, given the current password; users can change only their own password |
+| [**createArticle**](#_api_DEFAULT_method_createArticle) |  | Creates a Help Center article in the section given by the section ID of the article |
+| [**createArticleTranslation**](#_api_DEFAULT_method_createArticleTranslation) |  | Creates a translation of a Help Center article |
+| [**createAutomation**](#_api_DEFAULT_method_createAutomation) |  | Creates an automation |
+| [**createCategory**](#_api_DEFAULT_method_createCategory) |  | Creates a Help Center category |
+| [**createCategoryTranslation**](#_api_DEFAULT_method_createCategoryTranslation) |  | Creates a translation of a Help Center category |
+| [**createComment**](#_api_DEFAULT_method_createComment) |  | Adds a comment to a ticket, and returns the updated ticket |
+| [**createContentTag**](#_api_DEFAULT_method_createContentTag) |  | Creates a Help Center content tag |
+| [**createDynamicContentItem**](#_api_DEFAULT_method_createDynamicContentItem) |  | Creates a dynamic content item |
+| [**createDynamicContentItemVariant**](#_api_DEFAULT_method_createDynamicContentItemVariant) |  | Creates a variant of a dynamic content item |
+| [**createForum**](#_api_DEFAULT_method_createForum) |  | Creates a forum |
+| [**createGroup**](#_api_DEFAULT_method_createGroup) |  | Creates a group |
+| [**createGroupMembership**](#_api_DEFAULT_method_createGroupMembership) |  | Creates a group membership, which adds an agent to a group |
+| [**createMacro**](#_api_DEFAULT_method_createMacro) |  | Creates a macro |
+| [**createOrUpdateOrganization**](#_api_DEFAULT_method_createOrUpdateOrganization) |  | Creates an organization, or updates it when an organization with the same ID or external ID exists |
+| [**createOrUpdateUser**](#_api_DEFAULT_method_createOrUpdateUser) |  | Creates a user, or updates it when a user with the same email address or external ID exists |
+| [**createOrUpdateUsers**](#_api_DEFAULT_method_createOrUpdateUsers) |  | Creates or updates users in a background job, and returns the job status |
+| [**createOrUpdateUsersAsync**](#_api_DEFAULT_method_createOrUpdateUsersAsync) |  | Creates or updates users in a background job, and returns a future of the job status |
+| [**createOrganization**](#_api_DEFAULT_method_createOrganization) |  | Creates an organization |
+| [**createOrganizationMembership**](#_api_DEFAULT_method_createOrganizationMembership) |  | Creates an organization membership, which adds a user to an organization |
+| [**createOrganizationMemberships**](#_api_DEFAULT_method_createOrganizationMemberships) |  | Creates organization memberships in a background job, and returns the job status |
+| [**createOrganizationMembershipsAsync**](#_api_DEFAULT_method_createOrganizationMembershipsAsync) |  | Creates organization memberships in a background job, and returns a future of the job status |
+| [**createOrganizations**](#_api_DEFAULT_method_createOrganizations) |  | Creates organizations in a background job, and returns the job status |
+| [**createOrganizationsAsync**](#_api_DEFAULT_method_createOrganizationsAsync) |  | Creates organizations in a background job, and returns a future of the job status |
+| [**createPermissionGroup**](#_api_DEFAULT_method_createPermissionGroup) |  | Creates a Help Center permission group, which defines which agents can edit and publish articles |
+| [**createRequest**](#_api_DEFAULT_method_createRequest) |  | Creates a request, which is a ticket as the end user who requests it sees it |
+| [**createSatisfactionRating**](#_api_DEFAULT_method_createSatisfactionRating) |  | Creates a satisfaction rating of a solved ticket, as the requester of the ticket |
+| [**createSection**](#_api_DEFAULT_method_createSection) |  | Creates a Help Center section in the category given by the category ID of the section |
+| [**createSectionTranslation**](#_api_DEFAULT_method_createSectionTranslation) |  | Creates a translation of a Help Center section |
+| [**createTarget**](#_api_DEFAULT_method_createTarget) |  | Creates a target; Zendesk no longer supports URL and branded targets since October 2024 (use Zendesk webhooks instead), only email targets |
+| [**createTicket**](#_api_DEFAULT_method_createTicket) |  | Creates a ticket |
+| [**createTicketAsync**](#_api_DEFAULT_method_createTicketAsync) |  | Creates a ticket, and returns a future of the created ticket |
+| [**createTicketField**](#_api_DEFAULT_method_createTicketField) |  | Creates a ticket field |
+| [**createTicketForm**](#_api_DEFAULT_method_createTicketForm) |  | Creates a ticket form |
+| [**createTicketFromTweet**](#_api_DEFAULT_method_createTicketFromTweet) |  | Creates a ticket from a tweet received by a monitored X (formerly Twitter) handle |
+| [**createTicketIdempotent**](#_api_DEFAULT_method_createTicketIdempotent) |  | Creates a ticket with an idempotency key, and returns the ticket together with whether the request was a duplicate of an earlier one |
+| [**createTicketIdempotentAsync**](#_api_DEFAULT_method_createTicketIdempotentAsync) |  | Creates a ticket with an idempotency key, and returns a future of the ticket together with whether the request was a duplicate of an earlier one |
+| [**createTickets**](#_api_DEFAULT_method_createTickets) |  | Creates tickets in a background job, up to 100 per call, and returns the job status |
+| [**createTicketsAsync**](#_api_DEFAULT_method_createTicketsAsync) |  | Creates tickets in a background job, up to 100 per call, and returns a future of the job status |
+| [**createTopic**](#_api_DEFAULT_method_createTopic) |  | Creates a forum topic |
+| [**createTrigger**](#_api_DEFAULT_method_createTrigger) |  | Creates a ticket trigger |
+| [**createUpload**](#_api_DEFAULT_method_createUpload) |  | Uploads a file, and returns the upload with the token to attach the file to a ticket comment |
+| [**createUploadArticle**](#_api_DEFAULT_method_createUploadArticle) |  | Uploads a file as an attachment of a Help Center article |
+| [**createUser**](#_api_DEFAULT_method_createUser) |  | Creates a user |
+| [**createUserIdentity**](#_api_DEFAULT_method_createUserIdentity) |  | Adds an identity, such as an email address or phone number, to a user |
+| [**createUserSegment**](#_api_DEFAULT_method_createUserSegment) |  | Creates a Help Center user segment, which defines who can view Help Center content |
+| [**createUsers**](#_api_DEFAULT_method_createUsers) |  | Creates users in a background job, and returns the job status |
+| [**createUsersAsync**](#_api_DEFAULT_method_createUsersAsync) |  | Creates users in a background job, and returns a future of the job status |
+| [**deleteArticle**](#_api_DEFAULT_method_deleteArticle) |  | Deletes a Help Center article |
+| [**deleteArticleAttachment**](#_api_DEFAULT_method_deleteArticleAttachment) |  | Deletes an attachment of a Help Center article |
+| [**deleteAttachment**](#_api_DEFAULT_method_deleteAttachment) |  | Deletes an attachment |
+| [**deleteAutomation**](#_api_DEFAULT_method_deleteAutomation) |  | Deletes an automation |
+| [**deleteCategory**](#_api_DEFAULT_method_deleteCategory) |  | Deletes a Help Center category |
+| [**deleteContentTag**](#_api_DEFAULT_method_deleteContentTag) |  | Deletes a Help Center content tag |
+| [**deleteDynamicContentItem**](#_api_DEFAULT_method_deleteDynamicContentItem) |  | Deletes a dynamic content item |
+| [**deleteDynamicContentItemVariant**](#_api_DEFAULT_method_deleteDynamicContentItemVariant) |  | Deletes a variant of a dynamic content item |
+| [**deleteForum**](#_api_DEFAULT_method_deleteForum) |  | Deletes a forum |
+| [**deleteGroup**](#_api_DEFAULT_method_deleteGroup) |  | Deletes a group |
+| [**deleteGroupMembership**](#_api_DEFAULT_method_deleteGroupMembership) |  | Deletes a group membership, which removes an agent from a group |
+| [**deleteOrganization**](#_api_DEFAULT_method_deleteOrganization) |  | Deletes an organization |
+| [**deleteOrganizationMembership**](#_api_DEFAULT_method_deleteOrganizationMembership) |  | Deletes an organization membership, which removes a user from an organization |
+| [**deleteOrganizationMemberships**](#_api_DEFAULT_method_deleteOrganizationMemberships) |  | Deletes organization memberships |
+| [**deleteOrganizations**](#_api_DEFAULT_method_deleteOrganizations) |  | Deletes organizations in a background job, and returns the job status |
+| [**deletePermissionGroup**](#_api_DEFAULT_method_deletePermissionGroup) |  | Deletes a Help Center permission group |
+| [**deleteSection**](#_api_DEFAULT_method_deleteSection) |  | Deletes a Help Center section |
+| [**deleteSuspendedTicket**](#_api_DEFAULT_method_deleteSuspendedTicket) |  | Deletes a suspended ticket |
+| [**deleteTarget**](#_api_DEFAULT_method_deleteTarget) |  | Deletes a target |
+| [**deleteTicket**](#_api_DEFAULT_method_deleteTicket) |  | Deletes a ticket; a deleted ticket can be restored until it is deleted permanently |
+| [**deleteTicketField**](#_api_DEFAULT_method_deleteTicketField) |  | Deletes a ticket field |
+| [**deleteTicketForm**](#_api_DEFAULT_method_deleteTicketForm) |  | Deletes a ticket form |
+| [**deleteTickets**](#_api_DEFAULT_method_deleteTickets) |  | Deletes tickets in a background job, up to 100 per call, and returns the job status |
+| [**deleteTopic**](#_api_DEFAULT_method_deleteTopic) |  | Deletes a forum topic |
+| [**deleteTranslation**](#_api_DEFAULT_method_deleteTranslation) |  | Deletes a Help Center translation of an article, section or category; the only translation of an item cannot be deleted |
+| [**deleteTrigger**](#_api_DEFAULT_method_deleteTrigger) |  | Deletes a ticket trigger |
+| [**deleteUpload**](#_api_DEFAULT_method_deleteUpload) |  | Deletes an upload that is not attached to a ticket comment yet |
+| [**deleteUser**](#_api_DEFAULT_method_deleteUser) |  | Deletes a user; a deleted user can be deleted permanently afterwards |
+| [**deleteUserIdentity**](#_api_DEFAULT_method_deleteUserIdentity) |  | Deletes an identity of a user |
+| [**deleteUserSegment**](#_api_DEFAULT_method_deleteUserSegment) |  | Deletes a Help Center user segment |
+| [**deleteUsers**](#_api_DEFAULT_method_deleteUsers) |  | Deletes users in a background job, and returns the job status |
+| [**downloadAttachment**](#_api_DEFAULT_method_downloadAttachment) |  | Downloads the content of an attachment to a local file, and returns the path of the file |
+| [**executeView**](#_api_DEFAULT_method_executeView) |  | Executes a view, and returns the first page of its rows with the columns of the view, as an Optional of an ExecutedViewPage |
+| [**getActiveTriggers**](#_api_DEFAULT_method_getActiveTriggers) |  | Gets the active ticket triggers |
+| [**getArticle**](#_api_DEFAULT_method_getArticle) |  | Gets a Help Center article |
+| [**getArticleFromSearch**](#_api_DEFAULT_method_getArticleFromSearch) |  | Searches the Help Center articles |
+| [**getArticleSubscriptions**](#_api_DEFAULT_method_getArticleSubscriptions) |  | Gets the subscriptions to a Help Center article |
+| [**getArticleTranslations**](#_api_DEFAULT_method_getArticleTranslations) |  | Gets the translations of a Help Center article |
+| [**getArticles**](#_api_DEFAULT_method_getArticles) |  | Gets the Help Center articles: all of them, or those of a locale, a category or a section |
+| [**getArticlesFromAllLabels**](#_api_DEFAULT_method_getArticlesFromAllLabels) |  | Gets the Help Center articles of the en-us locale that have all the given labels |
+| [**getArticlesFromAnyLabels**](#_api_DEFAULT_method_getArticlesFromAnyLabels) |  | Searches the Help Center articles that have any of the given labels |
+| [**getArticlesFromPage**](#_api_DEFAULT_method_getArticlesFromPage) |  | Gets one page of the Help Center articles |
+| [**getArticlesIncrementally**](#_api_DEFAULT_method_getArticlesIncrementally) |  | Gets the Help Center articles changed since a given time |
+| [**getAssignableGroupMemberships**](#_api_DEFAULT_method_getAssignableGroupMemberships) |  | Gets the assignable group memberships, of all the groups or of one group |
+| [**getAssignableGroups**](#_api_DEFAULT_method_getAssignableGroups) |  | Gets the groups that tickets can be assigned to |
+| [**getAssignedTicketsCountForUser**](#_api_DEFAULT_method_getAssignedTicketsCountForUser) |  | Gets the approximate number of tickets assigned to a user |
+| [**getAttachment**](#_api_DEFAULT_method_getAttachment) |  | Gets the details of an attachment, with the URL of its content |
+| [**getAttachmentsFromArticle**](#_api_DEFAULT_method_getAttachmentsFromArticle) |  | Gets the attachments of a Help Center article |
+| [**getAuthenticatedUser**](#_api_DEFAULT_method_getAuthenticatedUser) |  | Gets the user that the component authenticates as |
+| [**getAutoCompleteOrganizations**](#_api_DEFAULT_method_getAutoCompleteOrganizations) |  | Gets the organizations whose names start with the given text |
+| [**getAutomation**](#_api_DEFAULT_method_getAutomation) |  | Gets an automation |
+| [**getAutomations**](#_api_DEFAULT_method_getAutomations) |  | Gets all the automations |
+| [**getBrands**](#_api_DEFAULT_method_getBrands) |  | Gets all the brands |
+| [**getCCRequests**](#_api_DEFAULT_method_getCCRequests) |  | Gets the requests on which the authenticated user is CC’d |
+| [**getCategories**](#_api_DEFAULT_method_getCategories) |  | Gets all the Help Center categories |
+| [**getCategory**](#_api_DEFAULT_method_getCategory) |  | Gets a Help Center category |
+| [**getCategoryTranslations**](#_api_DEFAULT_method_getCategoryTranslations) |  | Gets the translations of a Help Center category |
+| [**getCcdTicketsCountForUser**](#_api_DEFAULT_method_getCcdTicketsCountForUser) |  | Gets the approximate number of tickets on which a user is CC’d |
+| [**getComplianceDeletionStatuses**](#_api_DEFAULT_method_getComplianceDeletionStatuses) |  | Gets the statuses of the compliance (GDPR) deletion of a user |
+| [**getContentTag**](#_api_DEFAULT_method_getContentTag) |  | Gets a Help Center content tag |
+| [**getContentTags**](#_api_DEFAULT_method_getContentTags) |  | Gets the Help Center content tags |
+| [**getCurrentUser**](#_api_DEFAULT_method_getCurrentUser) |  | Gets the user that the component authenticates as |
+| [**getCustomAgentRoles**](#_api_DEFAULT_method_getCustomAgentRoles) |  | Gets the custom agent roles |
+| [**getCustomTicketStatuses**](#_api_DEFAULT_method_getCustomTicketStatuses) |  | Gets the custom ticket statuses |
+| [**getDeletedTickets**](#_api_DEFAULT_method_getDeletedTickets) |  | Gets the deleted tickets that are not deleted permanently yet |
+| [**getDynamicContentItem**](#_api_DEFAULT_method_getDynamicContentItem) |  | Gets a dynamic content item |
+| [**getDynamicContentItemVariant**](#_api_DEFAULT_method_getDynamicContentItemVariant) |  | Gets a variant of a dynamic content item |
+| [**getDynamicContentItemVariants**](#_api_DEFAULT_method_getDynamicContentItemVariants) |  | Gets the variants of a dynamic content item |
+| [**getDynamicContentItems**](#_api_DEFAULT_method_getDynamicContentItems) |  | Gets all the dynamic content items |
+| [**getForum**](#_api_DEFAULT_method_getForum) |  | Gets a forum |
+| [**getForums**](#_api_DEFAULT_method_getForums) |  | Gets all the forums, or the forums of a category |
+| [**getGroup**](#_api_DEFAULT_method_getGroup) |  | Gets a group |
+| [**getGroupMembership**](#_api_DEFAULT_method_getGroupMembership) |  | Gets a group membership |
+| [**getGroupMembershipByUser**](#_api_DEFAULT_method_getGroupMembershipByUser) |  | Gets the group memberships of a user |
+| [**getGroupMemberships**](#_api_DEFAULT_method_getGroupMemberships) |  | Gets all the group memberships, or the memberships of a group |
+| [**getGroupOrganization**](#_api_DEFAULT_method_getGroupOrganization) |  | Gets an organization membership of a user |
+| [**getGroupUsers**](#_api_DEFAULT_method_getGroupUsers) |  | Gets the users of a group |
+| [**getGroups**](#_api_DEFAULT_method_getGroups) |  | Gets all the groups |
+| [**getHelpCenterLocales**](#_api_DEFAULT_method_getHelpCenterLocales) |  | Gets the locales enabled in the Help Center; deprecated in the SDK, use listHelpCenterLocales instead |
+| [**getHolidaysForSchedule**](#_api_DEFAULT_method_getHolidaysForSchedule) |  | Gets the holidays of a business hours schedule |
+| [**getIncrementalTicketsResult**](#_api_DEFAULT_method_getIncrementalTicketsResult) |  | Exports the tickets changed since a given time with the older ticket export endpoint, and returns the JSON response as a Map; prefer getTicketsIncrementally |
+| [**getJiraLinks**](#_api_DEFAULT_method_getJiraLinks) |  | Gets the links between Zendesk tickets and Jira issues |
+| [**getJobStatus**](#_api_DEFAULT_method_getJobStatus) |  | Gets the current state of a background job, such as one started by createTickets |
+| [**getJobStatusAsync**](#_api_DEFAULT_method_getJobStatusAsync) |  | Gets the current state of a background job, and returns a future of the job status |
+| [**getJobStatuses**](#_api_DEFAULT_method_getJobStatuses) |  | Gets the current state of several background jobs |
+| [**getJobStatusesAsync**](#_api_DEFAULT_method_getJobStatusesAsync) |  | Gets the current state of several background jobs, and returns a future of the job statuses |
+| [**getLocales**](#_api_DEFAULT_method_getLocales) |  | Gets the translation locales available for the account |
+| [**getMacro**](#_api_DEFAULT_method_getMacro) |  | Gets a macro |
+| [**getMacros**](#_api_DEFAULT_method_getMacros) |  | Gets all the macros |
+| [**getOpenRequests**](#_api_DEFAULT_method_getOpenRequests) |  | Gets the open requests of the authenticated user |
+| [**getOrganization**](#_api_DEFAULT_method_getOrganization) |  | Gets an organization |
+| [**getOrganizationFields**](#_api_DEFAULT_method_getOrganizationFields) |  | Gets the custom organization fields |
+| [**getOrganizationMembership**](#_api_DEFAULT_method_getOrganizationMembership) |  | Gets an organization membership |
+| [**getOrganizationMembershipByUser**](#_api_DEFAULT_method_getOrganizationMembershipByUser) |  | Gets the organization memberships of a user |
+| [**getOrganizationMembershipForUser**](#_api_DEFAULT_method_getOrganizationMembershipForUser) |  | Gets an organization membership of a user |
+| [**getOrganizationMemberships**](#_api_DEFAULT_method_getOrganizationMemberships) |  | Gets all the organization memberships |
+| [**getOrganizationMembershipsForOrg**](#_api_DEFAULT_method_getOrganizationMembershipsForOrg) |  | Gets the memberships of an organization |
+| [**getOrganizationMembershipsForUser**](#_api_DEFAULT_method_getOrganizationMembershipsForUser) |  | Gets the organization memberships of a user |
+| [**getOrganizationRequests**](#_api_DEFAULT_method_getOrganizationRequests) |  | Gets the requests of an organization |
+| [**getOrganizationTickets**](#_api_DEFAULT_method_getOrganizationTickets) |  | Gets the tickets of an organization |
+| [**getOrganizationUsers**](#_api_DEFAULT_method_getOrganizationUsers) |  | Gets the users of an organization |
+| [**getOrganizations**](#_api_DEFAULT_method_getOrganizations) |  | Gets all the organizations, or the organizations with the given IDs |
+| [**getOrganizationsIncrementally**](#_api_DEFAULT_method_getOrganizationsIncrementally) |  | Gets the organizations changed since a given time |
+| [**getPermissionGroup**](#_api_DEFAULT_method_getPermissionGroup) |  | Gets a Help Center permission group |
+| [**getPermissionGroups**](#_api_DEFAULT_method_getPermissionGroups) |  | Gets all the Help Center permission groups |
+| [**getRecentTickets**](#_api_DEFAULT_method_getRecentTickets) |  | Gets the tickets that the authenticated user viewed recently |
+| [**getRequest**](#_api_DEFAULT_method_getRequest) |  | Gets a request |
+| [**getRequestComment**](#_api_DEFAULT_method_getRequestComment) |  | Gets a comment of a request |
+| [**getRequestComments**](#_api_DEFAULT_method_getRequestComments) |  | Gets the comments of a request |
+| [**getRequests**](#_api_DEFAULT_method_getRequests) |  | Gets the requests of the authenticated user |
+| [**getSatisfactionRating**](#_api_DEFAULT_method_getSatisfactionRating) |  | Gets a satisfaction rating |
+| [**getSatisfactionRatings**](#_api_DEFAULT_method_getSatisfactionRatings) |  | Gets all the satisfaction ratings |
+| [**getSchedule**](#_api_DEFAULT_method_getSchedule) |  | Gets a business hours schedule |
+| [**getSchedules**](#_api_DEFAULT_method_getSchedules) |  | Gets all the business hours schedules |
+| [**getSearchTicketResults**](#_api_DEFAULT_method_getSearchTicketResults) |  | Searches the tickets, and returns one page of results with the total count and the URL of the next page, as an Optional of a TicketPage |
+| [**getSection**](#_api_DEFAULT_method_getSection) |  | Gets a Help Center section |
+| [**getSectionSubscriptions**](#_api_DEFAULT_method_getSectionSubscriptions) |  | Gets the subscriptions to a Help Center section |
+| [**getSectionTranslations**](#_api_DEFAULT_method_getSectionTranslations) |  | Gets the translations of a Help Center section |
+| [**getSections**](#_api_DEFAULT_method_getSections) |  | Gets the Help Center sections: all of them, or those of a category or a user segment |
+| [**getSolvedRequests**](#_api_DEFAULT_method_getSolvedRequests) |  | Gets the solved requests of the authenticated user |
+| [**getSuspendedTickets**](#_api_DEFAULT_method_getSuspendedTickets) |  | Gets the suspended tickets |
+| [**getTarget**](#_api_DEFAULT_method_getTarget) |  | Gets a target |
+| [**getTargets**](#_api_DEFAULT_method_getTargets) |  | Gets all the targets; Zendesk no longer supports URL and branded targets since October 2024, only email targets |
+| [**getTicket**](#_api_DEFAULT_method_getTicket) |  | Gets a ticket |
+| [**getTicketAudit**](#_api_DEFAULT_method_getTicketAudit) |  | Gets an audit of a ticket |
+| [**getTicketAudits**](#_api_DEFAULT_method_getTicketAudits) |  | Gets the audits of a ticket, which record the changes of the ticket |
+| [**getTicketCollaborators**](#_api_DEFAULT_method_getTicketCollaborators) |  | Gets the users CC’d on a ticket |
+| [**getTicketComments**](#_api_DEFAULT_method_getTicketComments) |  | Gets the comments of a ticket |
+| [**getTicketField**](#_api_DEFAULT_method_getTicketField) |  | Gets a ticket field |
+| [**getTicketFields**](#_api_DEFAULT_method_getTicketFields) |  | Gets all the ticket fields |
+| [**getTicketForm**](#_api_DEFAULT_method_getTicketForm) |  | Gets a ticket form |
+| [**getTicketForms**](#_api_DEFAULT_method_getTicketForms) |  | Gets all the ticket forms |
+| [**getTicketFromSearchWithExport**](#_api_DEFAULT_method_getTicketFromSearchWithExport) |  | Searches the tickets with the export search, which is not limited to 1000 results |
+| [**getTicketIncidents**](#_api_DEFAULT_method_getTicketIncidents) |  | Gets the incidents linked to a problem ticket |
+| [**getTicketMetric**](#_api_DEFAULT_method_getTicketMetric) |  | Gets a ticket metric |
+| [**getTicketMetricByTicket**](#_api_DEFAULT_method_getTicketMetricByTicket) |  | Gets the metrics of a ticket |
+| [**getTicketMetrics**](#_api_DEFAULT_method_getTicketMetrics) |  | Gets the metrics of all the tickets |
+| [**getTickets**](#_api_DEFAULT_method_getTickets) |  | Gets all the tickets, or the tickets with the given IDs |
+| [**getTicketsByExternalId**](#_api_DEFAULT_method_getTicketsByExternalId) |  | Gets the tickets with an external ID |
+| [**getTicketsCount**](#_api_DEFAULT_method_getTicketsCount) |  | Gets the approximate number of tickets |
+| [**getTicketsCountForOrganization**](#_api_DEFAULT_method_getTicketsCountForOrganization) |  | Gets the approximate number of tickets of an organization |
+| [**getTicketsFromSearch**](#_api_DEFAULT_method_getTicketsFromSearch) |  | Searches the tickets, up to 1000 results; use getTicketFromSearchWithExport for more |
+| [**getTicketsIncrementally**](#_api_DEFAULT_method_getTicketsIncrementally) |  | Gets the tickets changed since a given time; the overload with endTime is deprecated in the SDK |
+| [**getTimeZones**](#_api_DEFAULT_method_getTimeZones) |  | Gets the time zones available for the account |
+| [**getTopic**](#_api_DEFAULT_method_getTopic) |  | Gets a forum topic |
+| [**getTopics**](#_api_DEFAULT_method_getTopics) |  | Gets topics: all the forum topics, those of a forum or with the given IDs, or the community topics of a user segment |
+| [**getTopicsByUser**](#_api_DEFAULT_method_getTopicsByUser) |  | Gets the forum topics of a user |
+| [**getTrigger**](#_api_DEFAULT_method_getTrigger) |  | Gets a ticket trigger |
+| [**getTriggers**](#_api_DEFAULT_method_getTriggers) |  | Gets the ticket triggers |
+| [**getTwitterMonitors**](#_api_DEFAULT_method_getTwitterMonitors) |  | Gets the monitored X (formerly Twitter) handles |
+| [**getUser**](#_api_DEFAULT_method_getUser) |  | Gets a user |
+| [**getUserCCDTickets**](#_api_DEFAULT_method_getUserCCDTickets) |  | Gets the tickets on which a user is CC’d |
+| [**getUserFields**](#_api_DEFAULT_method_getUserFields) |  | Gets the custom user fields |
+| [**getUserIdentities**](#_api_DEFAULT_method_getUserIdentities) |  | Gets the identities of a user, such as email addresses and phone numbers |
+| [**getUserIdentity**](#_api_DEFAULT_method_getUserIdentity) |  | Gets an identity of a user |
+| [**getUserRelatedInfo**](#_api_DEFAULT_method_getUserRelatedInfo) |  | Gets information related to a user, such as the numbers of tickets the user requested, is assigned or is CC’d on |
+| [**getUserRequestedTickets**](#_api_DEFAULT_method_getUserRequestedTickets) |  | Gets the tickets requested by a user |
+| [**getUserRequests**](#_api_DEFAULT_method_getUserRequests) |  | Gets the requests of a user |
+| [**getUserSegment**](#_api_DEFAULT_method_getUserSegment) |  | Gets a Help Center user segment |
+| [**getUserSegments**](#_api_DEFAULT_method_getUserSegments) |  | Gets all the Help Center user segments, or the user segments that a user belongs to |
+| [**getUserSegmentsApplicable**](#_api_DEFAULT_method_getUserSegmentsApplicable) |  | Gets the Help Center user segments that apply to the current Guide plan of the account |
+| [**getUserSubscriptions**](#_api_DEFAULT_method_getUserSubscriptions) |  | Gets the Help Center subscriptions of a user |
+| [**getUsers**](#_api_DEFAULT_method_getUsers) |  | Gets all the users, or the users with the given IDs |
+| [**getUsersByExternalIds**](#_api_DEFAULT_method_getUsersByExternalIds) |  | Gets the users with the given external IDs |
+| [**getUsersByRole**](#_api_DEFAULT_method_getUsersByRole) |  | Gets the users with any of the given roles |
+| [**getUsersIncrementally**](#_api_DEFAULT_method_getUsersIncrementally) |  | Gets the users changed since a given time |
+| [**getView**](#_api_DEFAULT_method_getView) |  | Gets the tickets of a view |
+| [**getViews**](#_api_DEFAULT_method_getViews) |  | Gets all the views |
+| [**importTicket**](#_api_DEFAULT_method_importTicket) |  | Imports a ticket, with its comments and its original timestamps, without running triggers |
+| [**importTopic**](#_api_DEFAULT_method_importTopic) |  | Imports a forum topic |
+| [**listHelpCenterLocales**](#_api_DEFAULT_method_listHelpCenterLocales) |  | Gets the locales enabled in the Help Center and its default locale |
+| [**lookupOrganizationsByExternalId**](#_api_DEFAULT_method_lookupOrganizationsByExternalId) |  | Gets the organizations with an external ID |
+| [**lookupUserByEmail**](#_api_DEFAULT_method_lookupUserByEmail) |  | Searches the users by email address |
+| [**lookupUserByExternalId**](#_api_DEFAULT_method_lookupUserByExternalId) |  | Gets the users with an external ID |
+| [**macrosShowChangesToTicket**](#_api_DEFAULT_method_macrosShowChangesToTicket) |  | Shows the changes a macro would make to a new ticket, without saving anything |
+| [**macrosShowTicketAfterChanges**](#_api_DEFAULT_method_macrosShowTicketAfterChanges) |  | Shows a ticket as it would be after applying a macro, without saving the changes |
+| [**makePrivateTicketAudit**](#_api_DEFAULT_method_makePrivateTicketAudit) |  | Makes the comment of an audit of a ticket private |
+| [**markTicketAsSpam**](#_api_DEFAULT_method_markTicketAsSpam) |  | Marks a ticket as spam and suspends its requester |
+| [**mergeUsers**](#_api_DEFAULT_method_mergeUsers) |  | Merges an end user into another end user, and returns the user that remains |
+| [**notifyApp**](#_api_DEFAULT_method_notifyApp) |  | Sends a notification to an installed Zendesk app |
+| [**permanentlyDeleteTicket**](#_api_DEFAULT_method_permanentlyDeleteTicket) |  | Permanently deletes a deleted ticket in a background job, and returns the job status; this cannot be undone |
+| [**permanentlyDeleteTickets**](#_api_DEFAULT_method_permanentlyDeleteTickets) |  | Permanently deletes deleted tickets in a background job, up to 100 per call, and returns the job status; this cannot be undone |
+| [**permanentlyDeleteUser**](#_api_DEFAULT_method_permanentlyDeleteUser) |  | Permanently deletes a deleted user; this cannot be undone |
+| [**queueCreateTicketAsync**](#_api_DEFAULT_method_queueCreateTicketAsync) |  | Creates a ticket in a background job of Zendesk, and returns a future of the job status |
+| [**removeTagFromOrganisations**](#_api_DEFAULT_method_removeTagFromOrganisations) |  | Removes tags from an organization, and returns the remaining tags of the organization |
+| [**removeTagFromTicket**](#_api_DEFAULT_method_removeTagFromTicket) |  | Removes tags from a ticket, and returns the remaining tags of the ticket |
+| [**removeTagFromTopics**](#_api_DEFAULT_method_removeTagFromTopics) |  | Removes tags from a forum topic, and returns the remaining tags of the topic |
+| [**requestVerifyUserIdentity**](#_api_DEFAULT_method_requestVerifyUserIdentity) |  | Sends a verification email to an email identity of a user |
+| [**resetUserPassword**](#_api_DEFAULT_method_resetUserPassword) |  | Sets a new password for a user, as an admin |
+| [**searchTriggers**](#_api_DEFAULT_method_searchTriggers) |  | Searches the ticket triggers by title |
+| [**setGroupMembershipAsDefault**](#_api_DEFAULT_method_setGroupMembershipAsDefault) |  | Makes a group membership the default group of the agent |
+| [**setOrganizationMembershipAsDefault**](#_api_DEFAULT_method_setOrganizationMembershipAsDefault) |  | Makes an organization membership the default organization of the user |
+| [**setTagOnOrganisations**](#_api_DEFAULT_method_setTagOnOrganisations) |  | Sets the tags of an organization, replacing all its tags |
+| [**setTagOnTicket**](#_api_DEFAULT_method_setTagOnTicket) |  | Sets the tags of a ticket, replacing all its tags |
+| [**setTagOnTopics**](#_api_DEFAULT_method_setTagOnTopics) |  | Sets the tags of a forum topic, replacing all its tags |
+| [**setUserPrimaryIdentity**](#_api_DEFAULT_method_setUserPrimaryIdentity) |  | Makes an identity the primary identity of a user, and returns all the identities of the user |
+| [**showArticleTranslation**](#_api_DEFAULT_method_showArticleTranslation) |  | Gets the translation of a Help Center article in a locale |
+| [**showCategoryTranslation**](#_api_DEFAULT_method_showCategoryTranslation) |  | Gets the translation of a Help Center category in a locale |
+| [**showSectionTranslation**](#_api_DEFAULT_method_showSectionTranslation) |  | Gets the translation of a Help Center section in a locale |
+| [**suspendUser**](#_api_DEFAULT_method_suspendUser) |  | Suspends a user, who can then no longer sign in |
+| [**trustTicketAudit**](#_api_DEFAULT_method_trustTicketAudit) |  | Marks an audit of a ticket as trusted; this endpoint is no longer in the Zendesk API reference and may fail |
+| [**unassignOrganizationMembership**](#_api_DEFAULT_method_unassignOrganizationMembership) |  | Removes a user from an organization |
+| [**unsuspendUser**](#_api_DEFAULT_method_unsuspendUser) |  | Lifts the suspension of a user |
+| [**updateArticle**](#_api_DEFAULT_method_updateArticle) |  | Updates a Help Center article |
+| [**updateArticleTranslation**](#_api_DEFAULT_method_updateArticleTranslation) |  | Updates the translation of a Help Center article in a locale |
+| [**updateAutomation**](#_api_DEFAULT_method_updateAutomation) |  | Updates an automation |
+| [**updateCategory**](#_api_DEFAULT_method_updateCategory) |  | Updates a Help Center category |
+| [**updateCategoryTranslation**](#_api_DEFAULT_method_updateCategoryTranslation) |  | Updates the translation of a Help Center category in a locale |
+| [**updateContentTag**](#_api_DEFAULT_method_updateContentTag) |  | Updates a Help Center content tag |
+| [**updateDynamicContentItem**](#_api_DEFAULT_method_updateDynamicContentItem) |  | Updates a dynamic content item |
+| [**updateDynamicContentItemVariant**](#_api_DEFAULT_method_updateDynamicContentItemVariant) |  | Updates a variant of a dynamic content item |
+| [**updateForum**](#_api_DEFAULT_method_updateForum) |  | Updates a forum |
+| [**updateGroup**](#_api_DEFAULT_method_updateGroup) |  | Updates a group |
+| [**updateInstallation**](#_api_DEFAULT_method_updateInstallation) |  | Updates the installation of a Zendesk app, such as its settings |
+| [**updateMacro**](#_api_DEFAULT_method_updateMacro) |  | Updates a macro |
+| [**updateOrganization**](#_api_DEFAULT_method_updateOrganization) |  | Updates an organization |
+| [**updateOrganizations**](#_api_DEFAULT_method_updateOrganizations) |  | Updates organizations in a background job, and returns the job status |
+| [**updateOrganizationsAsync**](#_api_DEFAULT_method_updateOrganizationsAsync) |  | Updates organizations in a background job, and returns a future of the job status |
+| [**updatePermissionGroup**](#_api_DEFAULT_method_updatePermissionGroup) |  | Updates a Help Center permission group |
+| [**updateRequest**](#_api_DEFAULT_method_updateRequest) |  | Updates a request, such as adding a comment as the end user |
+| [**updateSection**](#_api_DEFAULT_method_updateSection) |  | Updates a Help Center section |
+| [**updateSectionTranslation**](#_api_DEFAULT_method_updateSectionTranslation) |  | Updates the translation of a Help Center section in a locale |
+| [**updateTicket**](#_api_DEFAULT_method_updateTicket) |  | Updates a ticket |
+| [**updateTicketField**](#_api_DEFAULT_method_updateTicketField) |  | Updates a ticket field |
+| [**updateTicketForm**](#_api_DEFAULT_method_updateTicketForm) |  | Updates a ticket form |
+| [**updateTickets**](#_api_DEFAULT_method_updateTickets) |  | Updates tickets in a background job, up to 100 per call, and returns the job status |
+| [**updateTicketsAsync**](#_api_DEFAULT_method_updateTicketsAsync) |  | Updates tickets in a background job, up to 100 per call, and returns a future of the job status |
+| [**updateTopic**](#_api_DEFAULT_method_updateTopic) |  | Updates a forum topic |
+| [**updateTrigger**](#_api_DEFAULT_method_updateTrigger) |  | Updates a ticket trigger |
+| [**updateUser**](#_api_DEFAULT_method_updateUser) |  | Updates a user |
+| [**updateUserIdentity**](#_api_DEFAULT_method_updateUserIdentity) |  | Updates an identity of a user |
+| [**updateUserSegment**](#_api_DEFAULT_method_updateUserSegment) |  | Updates a Help Center user segment |
+| [**updateUsers**](#_api_DEFAULT_method_updateUsers) |  | Updates users in a background job, and returns the job status |
+| [**updateUsersAsync**](#_api_DEFAULT_method_updateUsersAsync) |  | Updates users in a background job, and returns a future of the job status |
+| [**verifyUserIdentity**](#_api_DEFAULT_method_verifyUserIdentity) |  | Marks an identity of a user as verified |
+| [**warmUp**](#_api_DEFAULT_method_warmUp) |  | Asks the OAuth token provider of the client for a token up front; does nothing for the client that the component builds from its options, only for a custom zendesk client with a token provider |
 
 #### Method addTagToOrganisations
 
@@ -1836,11 +1301,8 @@ The zendesk/addTagToOrganisations API method has the parameters listed in the ta
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **id** | 
- | Long |
-| **tags** | 
-
- | String\[\] |
+| **id** | The ID of the organization | Long |
+| **tags** | The tags to add | String\[\] |
 
 #### Method addTagToTicket
 
@@ -1854,11 +1316,8 @@ The zendesk/addTagToTicket API method has the parameters listed in the table bel
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **id** | 
- | Long |
-| **tags** | 
-
- | String\[\] |
+| **id** | The ID of the ticket | Long |
+| **tags** | The tags to add | String\[\] |
 
 #### Method addTagToTopics
 
@@ -1872,11 +1331,8 @@ The zendesk/addTagToTopics API method has the parameters listed in the table bel
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **id** | 
- | Long |
-| **tags** | 
-
- | String\[\] |
+| **id** | The ID of the topic | Long |
+| **tags** | The tags to add | String\[\] |
 
 #### Method associateAttachmentsToArticle
 
@@ -1890,11 +1346,8 @@ The zendesk/associateAttachmentsToArticle API method has the parameters listed i
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **attachments** | 
- | List |
-| **idArticle** | 
-
- | String |
+| **attachments** | The attachments, uploaded before as article attachments that are not associated with an article; only their IDs are used | List |
+| **idArticle** | The ID of the article | String |
 
 #### Method changeUserPassword
 
@@ -1908,14 +1361,9 @@ The zendesk/changeUserPassword API method has the parameters listed in the table
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **newPassword** | 
- | String |
-| **oldPassword** | 
-
- | String |
-| **user** | 
-
- | User |
+| **newPassword** | The new password | String |
+| **oldPassword** | The current password of the user | String |
+| **user** | The user; only its ID is used | User |
 
 #### Method createArticle
 
@@ -1931,11 +1379,8 @@ The zendesk/createArticle API method has the parameters listed in the table belo
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **article** | 
- | Article |
-| **notifySubscribers** | 
-
- | Boolean |
+| **article** | The article to create, with the ID of its section | Article |
+| **notifySubscribers** | Whether Zendesk sends email notifications about the new article to the subscribers of the section | Boolean |
 
 #### Method createArticleTranslation
 
@@ -1949,11 +1394,8 @@ The zendesk/createArticleTranslation API method has the parameters listed in the
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **articleId** | 
- | Long |
-| **translation** | 
-
- | Translation |
+| **articleId** | The ID of the article | Long |
+| **translation** | The translation to create, with its locale, title and body | Translation |
 
 #### Method createAutomation
 
@@ -1967,8 +1409,7 @@ The zendesk/createAutomation API method has the parameters listed in the table b
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **automation** | 
- | Automation |
+| **automation** | The automation to create | Automation |
 
 #### Method createCategory
 
@@ -1982,8 +1423,7 @@ The zendesk/createCategory API method has the parameters listed in the table bel
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **category** | 
- | Category |
+| **category** | The category to create | Category |
 
 #### Method createCategoryTranslation
 
@@ -1997,11 +1437,8 @@ The zendesk/createCategoryTranslation API method has the parameters listed in th
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **categoryId** | 
- | Long |
-| **translation** | 
-
- | Translation |
+| **categoryId** | The ID of the category | Long |
+| **translation** | The translation to create, with its locale and title | Translation |
 
 #### Method createComment
 
@@ -2015,11 +1452,8 @@ The zendesk/createComment API method has the parameters listed in the table belo
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **comment** | 
- | Comment |
-| **ticketId** | 
-
- | Long |
+| **comment** | The comment to add | Comment |
+| **ticketId** | The ID of the ticket | Long |
 
 #### Method createContentTag
 
@@ -2033,8 +1467,7 @@ The zendesk/createContentTag API method has the parameters listed in the table b
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **contentTag** | 
- | ContentTag |
+| **contentTag** | The content tag to create | ContentTag |
 
 #### Method createDynamicContentItem
 
@@ -2048,8 +1481,7 @@ The zendesk/createDynamicContentItem API method has the parameters listed in the
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **item** | 
- | DynamicContentItem |
+| **item** | The dynamic content item to create, with its variants | DynamicContentItem |
 
 #### Method createDynamicContentItemVariant
 
@@ -2063,11 +1495,8 @@ The zendesk/createDynamicContentItemVariant API method has the parameters listed
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **itemId** | 
- | Long |
-| **variant** | 
-
- | DynamicContentItemVariant |
+| **itemId** | The ID of the dynamic content item | Long |
+| **variant** | The variant to create | DynamicContentItemVariant |
 
 #### Method createForum
 
@@ -2081,8 +1510,7 @@ The zendesk/createForum API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **forum** | 
- | Forum |
+| **forum** | The forum to create | Forum |
 
 #### Method createGroup
 
@@ -2096,8 +1524,7 @@ The zendesk/createGroup API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **group** | 
- | Group |
+| **group** | The group to create | Group |
 
 #### Method createGroupMembership
 
@@ -2113,11 +1540,8 @@ The zendesk/createGroupMembership API method has the parameters listed in the ta
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **groupMembership** | 
- | GroupMembership |
-| **user\_id** | 
-
- | Long |
+| **groupMembership** | The group membership to create, with the IDs of the user and the group | GroupMembership |
+| **user\_id** | The ID of the agent to add to the group | Long |
 
 #### Method createMacro
 
@@ -2131,8 +1555,7 @@ The zendesk/createMacro API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **macro** | 
- | Macro |
+| **macro** | The macro to create | Macro |
 
 #### Method createOrUpdateOrganization
 
@@ -2146,8 +1569,7 @@ The zendesk/createOrUpdateOrganization API method has the parameters listed in t
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **organization** | 
- | Organization |
+| **organization** | The organization to create or update | Organization |
 
 #### Method createOrUpdateUser
 
@@ -2161,8 +1583,7 @@ The zendesk/createOrUpdateUser API method has the parameters listed in the table
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **user** | 
- | User |
+| **user** | The user to create or update | User |
 
 #### Method createOrUpdateUsers
 
@@ -2178,11 +1599,8 @@ The zendesk/createOrUpdateUsers API method has the parameters listed in the tabl
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **users** | 
- | User\[\] |
-| **usersList** | 
-
- | List |
+| **users** | The users to create or update | User\[\] |
+| **usersList** | The users to create or update | List |
 
 #### Method createOrUpdateUsersAsync
 
@@ -2196,8 +1614,7 @@ The zendesk/createOrUpdateUsersAsync API method has the parameters listed in the
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **usersList** | 
- | List |
+| **usersList** | The users to create or update | List |
 
 #### Method createOrganization
 
@@ -2211,8 +1628,7 @@ The zendesk/createOrganization API method has the parameters listed in the table
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **organization** | 
- | Organization |
+| **organization** | The organization to create | Organization |
 
 #### Method createOrganizationMembership
 
@@ -2228,11 +1644,8 @@ The zendesk/createOrganizationMembership API method has the parameters listed in
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **organizationMembership** | 
- | OrganizationMembership |
-| **user\_id** | 
-
- | Long |
+| **organizationMembership** | The organization membership to create, with the IDs of the user and the organization | OrganizationMembership |
+| **user\_id** | The ID of the user to add to the organization | Long |
 
 #### Method createOrganizationMemberships
 
@@ -2248,11 +1661,8 @@ The zendesk/createOrganizationMemberships API method has the parameters listed i
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **organizationMembershipList** | 
- | List |
-| **organizationMemberships** | 
-
- | OrganizationMembership\[\] |
+| **organizationMembershipList** | The organization memberships to create | List |
+| **organizationMemberships** | The organization memberships to create | OrganizationMembership\[\] |
 
 #### Method createOrganizationMembershipsAsync
 
@@ -2266,8 +1676,7 @@ The zendesk/createOrganizationMembershipsAsync API method has the parameters lis
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **organizationMembershipList** | 
- | List |
+| **organizationMembershipList** | The organization memberships to create | List |
 
 #### Method createOrganizations
 
@@ -2283,11 +1692,8 @@ The zendesk/createOrganizations API method has the parameters listed in the tabl
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **organizationList** | 
- | List |
-| **organizations** | 
-
- | Organization\[\] |
+| **organizationList** | The organizations to create | List |
+| **organizations** | The organizations to create | Organization\[\] |
 
 #### Method createOrganizationsAsync
 
@@ -2301,8 +1707,7 @@ The zendesk/createOrganizationsAsync API method has the parameters listed in the
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **organizationList** | 
- | List |
+| **organizationList** | The organizations to create | List |
 
 #### Method createPermissionGroup
 
@@ -2316,8 +1721,7 @@ The zendesk/createPermissionGroup API method has the parameters listed in the ta
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **permissionGroup** | 
- | PermissionGroup |
+| **permissionGroup** | The permission group to create | PermissionGroup |
 
 #### Method createRequest
 
@@ -2331,8 +1735,7 @@ The zendesk/createRequest API method has the parameters listed in the table belo
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **request** | 
- | Request |
+| **request** | The request to create | Request |
 
 #### Method createSatisfactionRating
 
@@ -2348,14 +1751,9 @@ The zendesk/createSatisfactionRating API method has the parameters listed in the
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **satisfactionRating** | 
- | SatisfactionRating |
-| **ticket** | 
-
- | Ticket |
-| **ticketId** | 
-
- | Long |
+| **satisfactionRating** | The satisfaction rating to create, with its score and comment | SatisfactionRating |
+| **ticket** | The ticket; only its ID is used | Ticket |
+| **ticketId** | The ID of the ticket | Long |
 
 #### Method createSection
 
@@ -2369,8 +1767,7 @@ The zendesk/createSection API method has the parameters listed in the table belo
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **section** | 
- | Section |
+| **section** | The section to create, with the ID of its category | Section |
 
 #### Method createSectionTranslation
 
@@ -2384,11 +1781,8 @@ The zendesk/createSectionTranslation API method has the parameters listed in the
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **sectionId** | 
- | Long |
-| **translation** | 
-
- | Translation |
+| **sectionId** | The ID of the section | Long |
+| **translation** | The translation to create, with its locale and title | Translation |
 
 #### Method createTarget
 
@@ -2402,8 +1796,7 @@ The zendesk/createTarget API method has the parameters listed in the table below
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **target** | 
- | Target |
+| **target** | The target to create | Target |
 
 #### Method createTicket
 
@@ -2417,8 +1810,7 @@ The zendesk/createTicket API method has the parameters listed in the table below
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **ticket** | 
- | Ticket |
+| **ticket** | The ticket to create | Ticket |
 
 #### Method createTicketAsync
 
@@ -2432,8 +1824,7 @@ The zendesk/createTicketAsync API method has the parameters listed in the table 
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **ticket** | 
- | Ticket |
+| **ticket** | The ticket to create | Ticket |
 
 #### Method createTicketField
 
@@ -2447,8 +1838,7 @@ The zendesk/createTicketField API method has the parameters listed in the table 
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **field** | 
- | Field |
+| **field** | The ticket field to create | Field |
 
 #### Method createTicketForm
 
@@ -2462,8 +1852,7 @@ The zendesk/createTicketForm API method has the parameters listed in the table b
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **ticketForm** | 
- | TicketForm |
+| **ticketForm** | The ticket form to create | TicketForm |
 
 #### Method createTicketFromTweet
 
@@ -2477,11 +1866,8 @@ The zendesk/createTicketFromTweet API method has the parameters listed in the ta
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **monitorId** | 
- | Long |
-| **tweetId** | 
-
- | Long |
+| **monitorId** | The ID of the monitored X handle that received the tweet | Long |
+| **tweetId** | The ID of the tweet to create the ticket from | Long |
 
 #### Method createTicketIdempotent
 
@@ -2495,11 +1881,8 @@ The zendesk/createTicketIdempotent API method has the parameters listed in the t
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **idempotencyKey** | 
- | String |
-| **ticket** | 
-
- | Ticket |
+| **idempotencyKey** | The idempotency key, sent as the Idempotency-Key header: a repeated request with the same key returns the ticket of the first request instead of creating another one | String |
+| **ticket** | The ticket to create | Ticket |
 
 #### Method createTicketIdempotentAsync
 
@@ -2513,11 +1896,8 @@ The zendesk/createTicketIdempotentAsync API method has the parameters listed in 
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **idempotencyKey** | 
- | String |
-| **ticket** | 
-
- | Ticket |
+| **idempotencyKey** | The idempotency key, sent as the Idempotency-Key header: a repeated request with the same key returns the ticket of the first request instead of creating another one | String |
+| **ticket** | The ticket to create | Ticket |
 
 #### Method createTickets
 
@@ -2533,11 +1913,8 @@ The zendesk/createTickets API method has the parameters listed in the table belo
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **ticketList** | 
- | List |
-| **tickets** | 
-
- | Ticket\[\] |
+| **ticketList** | The tickets to create | List |
+| **tickets** | The tickets to create | Ticket\[\] |
 
 #### Method createTicketsAsync
 
@@ -2551,8 +1928,7 @@ The zendesk/createTicketsAsync API method has the parameters listed in the table
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **ticketList** | 
- | List |
+| **ticketList** | The tickets to create | List |
 
 #### Method createTopic
 
@@ -2566,8 +1942,7 @@ The zendesk/createTopic API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **topic** | 
- | Topic |
+| **topic** | The topic to create | Topic |
 
 #### Method createTrigger
 
@@ -2581,8 +1956,7 @@ The zendesk/createTrigger API method has the parameters listed in the table belo
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **trigger** | 
- | Trigger |
+| **trigger** | The trigger to create | Trigger |
 
 #### Method createUpload
 
@@ -2600,17 +1974,10 @@ The zendesk/createUpload API method has the parameters listed in the table below
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **content** | 
- | byte\[\] |
-| **contentType** | 
-
- | String |
-| **fileName** | 
-
- | String |
-| **token** | 
-
- | String |
+| **content** | The content of the file | byte\[\] |
+| **contentType** | The media type of the file; application/binary when not set | String |
+| **fileName** | The name of the file | String |
+| **token** | The token of an earlier upload, to add this file to the same upload; a new upload is started when not set | String |
 
 #### Method createUploadArticle
 
@@ -2626,14 +1993,9 @@ The zendesk/createUploadArticle API method has the parameters listed in the tabl
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **articleId0** | 
- | Long |
-| **file** | 
-
- | File |
-| **inline** | 
-
- | Boolean |
+| **articleId0** | The ID of the article | Long |
+| **file** | The file to upload | File |
+| **inline** | Whether the file is an inline attachment, which the HTML body of the article can show, instead of an attachment listed with the article; false when not set | Boolean |
 
 #### Method createUser
 
@@ -2647,8 +2009,7 @@ The zendesk/createUser API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **user** | 
- | User |
+| **user** | The user to create | User |
 
 #### Method createUserIdentity
 
@@ -2664,14 +2025,9 @@ The zendesk/createUserIdentity API method has the parameters listed in the table
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **identity** | 
- | Identity |
-| **user** | 
-
- | User |
-| **userId** | 
-
- | Long |
+| **identity** | The identity to add | Identity |
+| **user** | The user; only its ID is used | User |
+| **userId** | The ID of the user | Long |
 
 #### Method createUserSegment
 
@@ -2685,8 +2041,7 @@ The zendesk/createUserSegment API method has the parameters listed in the table 
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **userSegment** | 
- | UserSegment |
+| **userSegment** | The user segment to create | UserSegment |
 
 #### Method createUsers
 
@@ -2702,11 +2057,8 @@ The zendesk/createUsers API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **userList** | 
- | List |
-| **users** | 
-
- | User\[\] |
+| **userList** | The users to create | List |
+| **users** | The users to create | User\[\] |
 
 #### Method createUsersAsync
 
@@ -2720,8 +2072,7 @@ The zendesk/createUsersAsync API method has the parameters listed in the table b
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **userList** | 
- | List |
+| **userList** | The users to create | List |
 
 #### Method deleteArticle
 
@@ -2735,8 +2086,7 @@ The zendesk/deleteArticle API method has the parameters listed in the table belo
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **article** | 
- | Article |
+| **article** | The article to delete; only its ID is used | Article |
 
 #### Method deleteArticleAttachment
 
@@ -2752,9 +2102,8 @@ The zendesk/deleteArticleAttachment API method has the parameters listed in the 
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **articleAttachments** | 
- | ArticleAttachments |
-| **id** | Attachment identifier | Long |
+| **articleAttachments** | The article attachment to delete; only its ID is used | ArticleAttachments |
+| **id** | The ID of the article attachment | Long |
 
 #### Method deleteAttachment
 
@@ -2770,11 +2119,8 @@ The zendesk/deleteAttachment API method has the parameters listed in the table b
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **attachment** | 
- | Attachment |
-| **id** | 
-
- | Long |
+| **attachment** | The attachment; only its ID is used | Attachment |
+| **id** | The ID of the attachment | Long |
 
 #### Method deleteAutomation
 
@@ -2788,8 +2134,7 @@ The zendesk/deleteAutomation API method has the parameters listed in the table b
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **automationId0** | 
- | Long |
+| **automationId0** | The ID of the automation | Long |
 
 #### Method deleteCategory
 
@@ -2803,8 +2148,7 @@ The zendesk/deleteCategory API method has the parameters listed in the table bel
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **category** | 
- | Category |
+| **category** | The category to delete; only its ID is used | Category |
 
 #### Method deleteContentTag
 
@@ -2818,8 +2162,7 @@ The zendesk/deleteContentTag API method has the parameters listed in the table b
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **contentTag** | 
- | ContentTag |
+| **contentTag** | The content tag to delete; only its ID is used | ContentTag |
 
 #### Method deleteDynamicContentItem
 
@@ -2833,8 +2176,7 @@ The zendesk/deleteDynamicContentItem API method has the parameters listed in the
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **item** | 
- | DynamicContentItem |
+| **item** | The dynamic content item to delete; only its ID is used | DynamicContentItem |
 
 #### Method deleteDynamicContentItemVariant
 
@@ -2848,11 +2190,8 @@ The zendesk/deleteDynamicContentItemVariant API method has the parameters listed
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **itemId** | 
- | Long |
-| **variant** | 
-
- | DynamicContentItemVariant |
+| **itemId** | The ID of the dynamic content item | Long |
+| **variant** | The variant to delete; only its ID is used | DynamicContentItemVariant |
 
 #### Method deleteForum
 
@@ -2866,8 +2205,7 @@ The zendesk/deleteForum API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **forum** | 
- | Forum |
+| **forum** | The forum to delete; only its ID is used | Forum |
 
 #### Method deleteGroup
 
@@ -2883,11 +2221,8 @@ The zendesk/deleteGroup API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **group** | 
- | Group |
-| **id** | 
-
- | Long |
+| **group** | The group to delete; only its ID is used | Group |
+| **id** | The ID of the group | Long |
 
 #### Method deleteGroupMembership
 
@@ -2907,17 +2242,10 @@ The zendesk/deleteGroupMembership API method has the parameters listed in the ta
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **groupMembership** | 
- | GroupMembership |
-| **group\_membership\_id** | 
-
- | Long |
-| **id** | 
-
- | Long |
-| **user\_id** | 
-
- | Long |
+| **groupMembership** | The group membership to delete; only its ID is used | GroupMembership |
+| **group\_membership\_id** | The ID of the group membership | Long |
+| **id** | The ID of the group membership | Long |
+| **user\_id** | The ID of the user | Long |
 
 #### Method deleteOrganization
 
@@ -2933,11 +2261,8 @@ The zendesk/deleteOrganization API method has the parameters listed in the table
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **id** | 
- | Long |
-| **organization** | 
-
- | Organization |
+| **id** | The ID of the organization | Long |
+| **organization** | The organization to delete; only its ID is used | Organization |
 
 #### Method deleteOrganizationMembership
 
@@ -2955,17 +2280,10 @@ The zendesk/deleteOrganizationMembership API method has the parameters listed in
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **id** | 
- | Long |
-| **organizationMembership** | 
-
- | OrganizationMembership |
-| **organization\_membership\_id** | 
-
- | Long |
-| **user\_id** | 
-
- | Long |
+| **id** | The ID of the organization membership | Long |
+| **organizationMembership** | The organization membership to delete; only its ID is used | OrganizationMembership |
+| **organization\_membership\_id** | The ID of the organization membership | Long |
+| **user\_id** | The ID of the user | Long |
 
 #### Method deleteOrganizationMemberships
 
@@ -2979,11 +2297,8 @@ The zendesk/deleteOrganizationMemberships API method has the parameters listed i
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **id** | 
- | Long |
-| **ids** | 
-
- | long\[\] |
+| **id** | The ID of the first organization membership to delete | Long |
+| **ids** | The IDs of more organization memberships to delete | long\[\] |
 
 #### Method deleteOrganizations
 
@@ -2997,8 +2312,7 @@ The zendesk/deleteOrganizations API method has the parameters listed in the tabl
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **ids** | 
- | long\[\] |
+| **ids** | The IDs of the organizations to delete | long\[\] |
 
 #### Method deletePermissionGroup
 
@@ -3014,11 +2328,8 @@ The zendesk/deletePermissionGroup API method has the parameters listed in the ta
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **id** | 
- | Long |
-| **permissionGroup** | 
-
- | PermissionGroup |
+| **id** | The ID of the permission group | Long |
+| **permissionGroup** | The permission group to delete; only its ID is used | PermissionGroup |
 
 #### Method deleteSection
 
@@ -3032,8 +2343,7 @@ The zendesk/deleteSection API method has the parameters listed in the table belo
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **section** | 
- | Section |
+| **section** | The section to delete; only its ID is used | Section |
 
 #### Method deleteSuspendedTicket
 
@@ -3049,11 +2359,8 @@ The zendesk/deleteSuspendedTicket API method has the parameters listed in the ta
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **id** | 
- | Long |
-| **suspendedTicket** | 
-
- | SuspendedTicket |
+| **id** | The ID of the suspended ticket | Long |
+| **suspendedTicket** | The suspended ticket to delete; only its ID is used | SuspendedTicket |
 
 #### Method deleteTarget
 
@@ -3067,8 +2374,7 @@ The zendesk/deleteTarget API method has the parameters listed in the table below
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **targetId** | 
- | Long |
+| **targetId** | The ID of the target | Long |
 
 #### Method deleteTicket
 
@@ -3084,11 +2390,8 @@ The zendesk/deleteTicket API method has the parameters listed in the table below
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **id** | 
- | Long |
-| **ticket** | 
-
- | Ticket |
+| **id** | The ID of the ticket | Long |
+| **ticket** | The ticket to delete; only its ID is used | Ticket |
 
 #### Method deleteTicketField
 
@@ -3104,11 +2407,8 @@ The zendesk/deleteTicketField API method has the parameters listed in the table 
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **field** | 
- | Field |
-| **id** | 
-
- | Long |
+| **field** | The ticket field to delete; only its ID is used | Field |
+| **id** | The ID of the ticket field | Long |
 
 #### Method deleteTicketForm
 
@@ -3124,11 +2424,8 @@ The zendesk/deleteTicketForm API method has the parameters listed in the table b
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **id** | 
- | Long |
-| **ticketForm** | 
-
- | TicketForm |
+| **id** | The ID of the ticket form | Long |
+| **ticketForm** | The ticket form to delete; only its ID is used | TicketForm |
 
 #### Method deleteTickets
 
@@ -3142,11 +2439,8 @@ The zendesk/deleteTickets API method has the parameters listed in the table belo
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **id** | 
- | Long |
-| **ids** | 
-
- | long\[\] |
+| **id** | The ID of the first ticket to delete | Long |
+| **ids** | The IDs of more tickets to delete | long\[\] |
 
 #### Method deleteTopic
 
@@ -3160,8 +2454,7 @@ The zendesk/deleteTopic API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **topic** | 
- | Topic |
+| **topic** | The topic to delete; only its ID is used | Topic |
 
 #### Method deleteTranslation
 
@@ -3177,11 +2470,8 @@ The zendesk/deleteTranslation API method has the parameters listed in the table 
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **translation** | 
- | Translation |
-| **translationId** | 
-
- | Long |
+| **translation** | The translation to delete; only its ID is used | Translation |
+| **translationId** | The ID of the translation | Long |
 
 #### Method deleteTrigger
 
@@ -3195,8 +2485,7 @@ The zendesk/deleteTrigger API method has the parameters listed in the table belo
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **triggerId** | 
- | Long |
+| **triggerId** | The ID of the trigger | Long |
 
 #### Method deleteUpload
 
@@ -3212,11 +2501,8 @@ The zendesk/deleteUpload API method has the parameters listed in the table below
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **token** | 
- | String |
-| **upload** | 
-
- | Upload |
+| **token** | The token of the upload | String |
+| **upload** | The upload to delete; only its token is used | Upload |
 
 #### Method deleteUser
 
@@ -3232,11 +2518,8 @@ The zendesk/deleteUser API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **id** | 
- | Long |
-| **user** | 
-
- | User |
+| **id** | The ID of the user | Long |
+| **user** | The user; only its ID is used | User |
 
 #### Method deleteUserIdentity
 
@@ -3254,17 +2537,10 @@ The zendesk/deleteUserIdentity API method has the parameters listed in the table
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **identity** | 
- | Identity |
-| **identityId** | 
-
- | Long |
-| **user** | 
-
- | User |
-| **userId** | 
-
- | Long |
+| **identity** | The identity of the user; only its ID is used | Identity |
+| **identityId** | The ID of the identity of the user | Long |
+| **user** | The user; only its ID is used | User |
+| **userId** | The ID of the user | Long |
 
 #### Method deleteUserSegment
 
@@ -3280,11 +2556,8 @@ The zendesk/deleteUserSegment API method has the parameters listed in the table 
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **id** | 
- | Long |
-| **userSegment** | 
-
- | UserSegment |
+| **id** | The ID of the user segment | Long |
+| **userSegment** | The user segment to delete; only its ID is used | UserSegment |
 
 #### Method deleteUsers
 
@@ -3298,8 +2571,7 @@ The zendesk/deleteUsers API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **ids** | 
- | long\[\] |
+| **ids** | The IDs of the users to delete | long\[\] |
 
 #### Method downloadAttachment
 
@@ -3315,9 +2587,9 @@ The zendesk/downloadAttachment API method has the parameters listed in the table
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **attachment** | Attachment with a positive id; its cached content URL is not used | Attachment |
-| **attachmentId** | Positive attachment id | Long |
-| **destination** | Destination file, not null | Path |
+| **attachment** | The attachment; only its ID is used, and its details are fetched again to get the URL of the content | Attachment |
+| **attachmentId** | The ID of the attachment | Long |
+| **destination** | The local file to write the content to; an existing file is overwritten and missing parent directories are created | Path |
 
 #### Method executeView
 
@@ -3331,11 +2603,8 @@ The zendesk/executeView API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **clazz** | 
- | Class |
-| **id** | 
-
- | Long |
+| **clazz** | The class to read each row of the view into: ViewRow or a subclass of it | Class |
+| **id** | The ID of the view | Long |
 
 #### Method getActiveTriggers
 
@@ -3362,8 +2631,7 @@ The zendesk/getArticle API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **id** | 
- | Long |
+| **id** | The ID of the article | Long |
 
 #### Method getArticleFromSearch
 
@@ -3379,11 +2647,8 @@ The zendesk/getArticleFromSearch API method has the parameters listed in the tab
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **searchTerm** | 
- | String |
-| **sectionId** | 
-
- | Long |
+| **searchTerm** | The text to search for | String |
+| **sectionId** | The ID of the section to search in | Long |
 
 #### Method getArticleSubscriptions
 
@@ -3399,11 +2664,8 @@ The zendesk/getArticleSubscriptions API method has the parameters listed in the 
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **articleId** | 
- | Long |
-| **locale** | 
-
- | String |
+| **articleId** | The ID of the article | Long |
+| **locale** | The locale of the article, such as en-us | String |
 
 #### Method getArticleTranslations
 
@@ -3417,8 +2679,7 @@ The zendesk/getArticleTranslations API method has the parameters listed in the t
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **articleId** | 
- | Long |
+| **articleId** | The ID of the article | Long |
 
 #### Method getArticles
 
@@ -3442,14 +2703,9 @@ The zendesk/getArticles API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **category** | 
- | Category |
-| **locale** | 
-
- | String |
-| **section** | 
-
- | Section |
+| **category** | The category whose articles to get; only its ID is used | Category |
+| **locale** | The locale of the articles to get, such as en-us | String |
+| **section** | The section whose articles to get; only its ID is used | Section |
 
 #### Method getArticlesFromAllLabels
 
@@ -3463,8 +2719,7 @@ The zendesk/getArticlesFromAllLabels API method has the parameters listed in the
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **labels** | 
- | List |
+| **labels** | The labels that the articles must all have, up to 10 | List |
 
 #### Method getArticlesFromAnyLabels
 
@@ -3478,8 +2733,7 @@ The zendesk/getArticlesFromAnyLabels API method has the parameters listed in the
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **labels** | 
- | List |
+| **labels** | The labels to search the articles by | List |
 
 #### Method getArticlesFromPage
 
@@ -3493,8 +2747,7 @@ The zendesk/getArticlesFromPage API method has the parameters listed in the tabl
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **page** | 
- | Integer |
+| **page** | The number of the page, starting at 1 | Integer |
 
 #### Method getArticlesIncrementally
 
@@ -3508,8 +2761,7 @@ The zendesk/getArticlesIncrementally API method has the parameters listed in the
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **startTime** | 
- | Date |
+| **startTime** | The time to start the export from: only the items changed since then are returned | Date |
 
 #### Method getAssignableGroupMemberships
 
@@ -3525,8 +2777,7 @@ The zendesk/getAssignableGroupMemberships API method has the parameters listed i
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **group\_id** | 
- | Long |
+| **group\_id** | The ID of the group | Long |
 
 #### Method getAssignableGroups
 
@@ -3553,8 +2804,7 @@ The zendesk/getAssignedTicketsCountForUser API method has the parameters listed 
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **id** | 
- | Long |
+| **id** | The ID of the user | Long |
 
 #### Method getAttachment
 
@@ -3570,11 +2820,8 @@ The zendesk/getAttachment API method has the parameters listed in the table belo
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **attachment** | 
- | Attachment |
-| **id** | 
-
- | Long |
+| **attachment** | The attachment; only its ID is used | Attachment |
+| **id** | The ID of the attachment | Long |
 
 #### Method getAttachmentsFromArticle
 
@@ -3588,8 +2835,7 @@ The zendesk/getAttachmentsFromArticle API method has the parameters listed in th
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **articleId** | 
- | Long |
+| **articleId** | The ID of the article | Long |
 
 #### Method getAuthenticatedUser
 
@@ -3616,8 +2862,7 @@ The zendesk/getAutoCompleteOrganizations API method has the parameters listed in
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **name** | 
- | String |
+| **name** | The start of the organization name, at least 2 characters | String |
 
 #### Method getAutomation
 
@@ -3631,8 +2876,7 @@ The zendesk/getAutomation API method has the parameters listed in the table belo
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **id** | 
- | Long |
+| **id** | The ID of the automation | Long |
 
 #### Method getAutomations
 
@@ -3698,8 +2942,7 @@ The zendesk/getCategory API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **id** | 
- | Long |
+| **id** | The ID of the category | Long |
 
 #### Method getCategoryTranslations
 
@@ -3713,8 +2956,7 @@ The zendesk/getCategoryTranslations API method has the parameters listed in the 
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **categoryId** | 
- | Long |
+| **categoryId** | The ID of the category | Long |
 
 #### Method getCcdTicketsCountForUser
 
@@ -3728,8 +2970,7 @@ The zendesk/getCcdTicketsCountForUser API method has the parameters listed in th
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **id** | 
- | Long |
+| **id** | The ID of the user | Long |
 
 #### Method getComplianceDeletionStatuses
 
@@ -3743,8 +2984,7 @@ The zendesk/getComplianceDeletionStatuses API method has the parameters listed i
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **userId** | 
- | Long |
+| **userId** | The ID of the user | Long |
 
 #### Method getContentTag
 
@@ -3758,8 +2998,7 @@ The zendesk/getContentTag API method has the parameters listed in the table belo
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **contentTagId** | 
- | String |
+| **contentTagId** | The ID of the content tag | String |
 
 #### Method getContentTags
 
@@ -3777,11 +3016,8 @@ The zendesk/getContentTags API method has the parameters listed in the table bel
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **namePrefix** | 
- | String |
-| **pageSize** | 
-
- | Integer |
+| **namePrefix** | Only the content tags whose names start with this prefix are returned | String |
+| **pageSize** | The number of content tags per page; 10 when not set | Integer |
 
 #### Method getCurrentUser
 
@@ -3836,11 +3072,8 @@ The zendesk/getDeletedTickets API method has the parameters listed in the table 
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **sortBy** | 
- | String |
-| **sortOrder** | 
-
- | SortOrder |
+| **sortBy** | The field to sort by: id, subject, deleted\_at, created\_at, updated\_at, status, requester, requester.name, group, assignee or assignee.name | String |
+| **sortOrder** | The sort order, ASCENDING or DESCENDING | SortOrder |
 
 #### Method getDynamicContentItem
 
@@ -3854,8 +3087,7 @@ The zendesk/getDynamicContentItem API method has the parameters listed in the ta
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **id** | 
- | Long |
+| **id** | The ID of the dynamic content item | Long |
 
 #### Method getDynamicContentItemVariant
 
@@ -3869,11 +3101,8 @@ The zendesk/getDynamicContentItemVariant API method has the parameters listed in
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **id** | 
- | Long |
-| **itemId** | 
-
- | Long |
+| **id** | The ID of the variant | Long |
+| **itemId** | The ID of the dynamic content item | Long |
 
 #### Method getDynamicContentItemVariants
 
@@ -3887,8 +3116,7 @@ The zendesk/getDynamicContentItemVariants API method has the parameters listed i
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **item** | 
- | DynamicContentItem |
+| **item** | The dynamic content item; only its ID is used | DynamicContentItem |
 
 #### Method getDynamicContentItems
 
@@ -3915,8 +3143,7 @@ The zendesk/getForum API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **id** | 
- | Long |
+| **id** | The ID of the forum | Long |
 
 #### Method getForums
 
@@ -3932,8 +3159,7 @@ The zendesk/getForums API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **category\_id** | 
- | Long |
+| **category\_id** | The ID of the category of the forums | Long |
 
 #### Method getGroup
 
@@ -3947,8 +3173,7 @@ The zendesk/getGroup API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **id** | 
- | Long |
+| **id** | The ID of the group | Long |
 
 #### Method getGroupMembership
 
@@ -3964,14 +3189,9 @@ The zendesk/getGroupMembership API method has the parameters listed in the table
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **group\_membership\_id** | 
- | Long |
-| **id** | 
-
- | Long |
-| **user\_id** | 
-
- | Long |
+| **group\_membership\_id** | The ID of the group membership | Long |
+| **id** | The ID of the group membership | Long |
+| **user\_id** | The ID of the user | Long |
 
 #### Method getGroupMembershipByUser
 
@@ -3985,8 +3205,7 @@ The zendesk/getGroupMembershipByUser API method has the parameters listed in the
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **user\_id** | 
- | Long |
+| **user\_id** | The ID of the user | Long |
 
 #### Method getGroupMemberships
 
@@ -4002,8 +3221,7 @@ The zendesk/getGroupMemberships API method has the parameters listed in the tabl
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **group\_id** | 
- | Long |
+| **group\_id** | The ID of the group | Long |
 
 #### Method getGroupOrganization
 
@@ -4017,11 +3235,8 @@ The zendesk/getGroupOrganization API method has the parameters listed in the tab
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **organization\_membership\_id** | 
- | Long |
-| **user\_id** | 
-
- | Long |
+| **organization\_membership\_id** | The ID of the organization membership | Long |
+| **user\_id** | The ID of the user | Long |
 
 #### Method getGroupUsers
 
@@ -4035,8 +3250,7 @@ The zendesk/getGroupUsers API method has the parameters listed in the table belo
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **id** | 
- | Long |
+| **id** | The ID of the group | Long |
 
 #### Method getGroups
 
@@ -4078,11 +3292,8 @@ The zendesk/getHolidaysForSchedule API method has the parameters listed in the t
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **schedule** | 
- | Schedule |
-| **scheduleId** | 
-
- | Long |
+| **schedule** | The business hours schedule; only its ID is used | Schedule |
+| **scheduleId** | The ID of the business hours schedule | Long |
 
 #### Method getIncrementalTicketsResult
 
@@ -4096,8 +3307,7 @@ The zendesk/getIncrementalTicketsResult API method has the parameters listed in 
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **unixEpochTime** | 
- | Long |
+| **unixEpochTime** | The time to start the export from, in seconds since the Unix epoch | Long |
 
 #### Method getJiraLinks
 
@@ -4124,8 +3334,7 @@ The zendesk/getJobStatus API method has the parameters listed in the table below
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **status** | 
- | JobStatus |
+| **status** | The job status, as returned by a bulk or async method; only its ID is used | JobStatus |
 
 #### Method getJobStatusAsync
 
@@ -4139,8 +3348,7 @@ The zendesk/getJobStatusAsync API method has the parameters listed in the table 
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **status** | 
- | JobStatus |
+| **status** | The job status, as returned by a bulk or async method; only its ID is used | JobStatus |
 
 #### Method getJobStatuses
 
@@ -4154,8 +3362,7 @@ The zendesk/getJobStatuses API method has the parameters listed in the table bel
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **statuses** | 
- | List |
+| **statuses** | The job statuses, as returned by bulk or async methods; only their IDs are used | List |
 
 #### Method getJobStatusesAsync
 
@@ -4169,8 +3376,7 @@ The zendesk/getJobStatusesAsync API method has the parameters listed in the tabl
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **statuses** | 
- | List |
+| **statuses** | The job statuses, as returned by bulk or async methods; only their IDs are used | List |
 
 #### Method getLocales
 
@@ -4197,8 +3403,7 @@ The zendesk/getMacro API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **macroId** | 
- | Long |
+| **macroId** | The ID of the macro | Long |
 
 #### Method getMacros
 
@@ -4238,8 +3443,7 @@ The zendesk/getOrganization API method has the parameters listed in the table be
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **id** | 
- | Long |
+| **id** | The ID of the organization | Long |
 
 #### Method getOrganizationFields
 
@@ -4266,8 +3470,7 @@ The zendesk/getOrganizationMembership API method has the parameters listed in th
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **id** | 
- | Long |
+| **id** | The ID of the organization membership | Long |
 
 #### Method getOrganizationMembershipByUser
 
@@ -4281,8 +3484,7 @@ The zendesk/getOrganizationMembershipByUser API method has the parameters listed
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **user\_id** | 
- | Long |
+| **user\_id** | The ID of the user | Long |
 
 #### Method getOrganizationMembershipForUser
 
@@ -4296,11 +3498,8 @@ The zendesk/getOrganizationMembershipForUser API method has the parameters liste
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **id** | 
- | Long |
-| **user\_id** | 
-
- | Long |
+| **id** | The ID of the organization membership | Long |
+| **user\_id** | The ID of the user | Long |
 
 #### Method getOrganizationMemberships
 
@@ -4327,8 +3526,7 @@ The zendesk/getOrganizationMembershipsForOrg API method has the parameters liste
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **organization\_id** | 
- | Long |
+| **organization\_id** | The ID of the organization | Long |
 
 #### Method getOrganizationMembershipsForUser
 
@@ -4342,8 +3540,7 @@ The zendesk/getOrganizationMembershipsForUser API method has the parameters list
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **user\_id** | 
- | Long |
+| **user\_id** | The ID of the user | Long |
 
 #### Method getOrganizationRequests
 
@@ -4357,8 +3554,7 @@ The zendesk/getOrganizationRequests API method has the parameters listed in the 
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **organizationId** | 
- | Long |
+| **organizationId** | The ID of the organization | Long |
 
 #### Method getOrganizationTickets
 
@@ -4372,8 +3568,7 @@ The zendesk/getOrganizationTickets API method has the parameters listed in the t
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **organizationId** | 
- | Long |
+| **organizationId** | The ID of the organization | Long |
 
 #### Method getOrganizationUsers
 
@@ -4387,8 +3582,7 @@ The zendesk/getOrganizationUsers API method has the parameters listed in the tab
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **id** | 
- | Long |
+| **id** | The ID of the organization | Long |
 
 #### Method getOrganizations
 
@@ -4404,11 +3598,8 @@ The zendesk/getOrganizations API method has the parameters listed in the table b
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **id** | 
- | Long |
-| **ids** | 
-
- | long\[\] |
+| **id** | The ID of the first organization to get | Long |
+| **ids** | The IDs of more organizations to get | long\[\] |
 
 #### Method getOrganizationsIncrementally
 
@@ -4422,8 +3613,7 @@ The zendesk/getOrganizationsIncrementally API method has the parameters listed i
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **startTime** | 
- | Date |
+| **startTime** | The time to start the export from: only the items changed since then are returned | Date |
 
 #### Method getPermissionGroup
 
@@ -4437,8 +3627,7 @@ The zendesk/getPermissionGroup API method has the parameters listed in the table
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **id** | 
- | Long |
+| **id** | The ID of the permission group | Long |
 
 #### Method getPermissionGroups
 
@@ -4478,8 +3667,7 @@ The zendesk/getRequest API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **id** | 
- | Long |
+| **id** | The ID of the request | Long |
 
 #### Method getRequestComment
 
@@ -4497,17 +3685,10 @@ The zendesk/getRequestComment API method has the parameters listed in the table 
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **comment** | 
- | Comment |
-| **commentId** | 
-
- | Long |
-| **request** | 
-
- | Request |
-| **requestId** | 
-
- | Long |
+| **comment** | The comment; only its ID is used | Comment |
+| **commentId** | The ID of the comment | Long |
+| **request** | The request; only its ID is used | Request |
+| **requestId** | The ID of the request | Long |
 
 #### Method getRequestComments
 
@@ -4523,11 +3704,8 @@ The zendesk/getRequestComments API method has the parameters listed in the table
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **id** | 
- | Long |
-| **request** | 
-
- | Request |
+| **id** | The ID of the request | Long |
+| **request** | The request; only its ID is used | Request |
 
 #### Method getRequests
 
@@ -4554,8 +3732,7 @@ The zendesk/getSatisfactionRating API method has the parameters listed in the ta
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **id** | 
- | Long |
+| **id** | The ID of the satisfaction rating | Long |
 
 #### Method getSatisfactionRatings
 
@@ -4584,11 +3761,8 @@ The zendesk/getSchedule API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **schedule** | 
- | Schedule |
-| **scheduleId** | 
-
- | Long |
+| **schedule** | The business hours schedule; only its ID is used | Schedule |
+| **scheduleId** | The ID of the business hours schedule | Long |
 
 #### Method getSchedules
 
@@ -4615,10 +3789,10 @@ The zendesk/getSearchTicketResults API method has the parameters listed in the t
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **query** | String used filter a type given by searchType | String |
-| **queryParams** | Additional parameters other than filter string like per\_page, page etc | Map |
-| **sortBy** | Name of any field of the searchType | String |
-| **sortOrder** | Sort order | SortOrder |
+| **query** | The search query; type:ticket is added to it | String |
+| **queryParams** | More query parameters of the search, such as page and per\_page | Map |
+| **sortBy** | The field to sort by, such as created\_at, updated\_at, priority, status or ticket\_type; used only when sortOrder is set too | String |
+| **sortOrder** | The sort order, ASCENDING or DESCENDING; used only when sortBy is set too | SortOrder |
 
 #### Method getSection
 
@@ -4632,8 +3806,7 @@ The zendesk/getSection API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **id** | 
- | Long |
+| **id** | The ID of the section | Long |
 
 #### Method getSectionSubscriptions
 
@@ -4649,11 +3822,8 @@ The zendesk/getSectionSubscriptions API method has the parameters listed in the 
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **locale** | 
- | String |
-| **sectionId** | 
-
- | Long |
+| **locale** | The locale of the section, such as en-us | String |
+| **sectionId** | The ID of the section | Long |
 
 #### Method getSectionTranslations
 
@@ -4667,8 +3837,7 @@ The zendesk/getSectionTranslations API method has the parameters listed in the t
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **sectionId** | 
- | Long |
+| **sectionId** | The ID of the section | Long |
 
 #### Method getSections
 
@@ -4686,11 +3855,8 @@ The zendesk/getSections API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **category** | 
- | Category |
-| **userSegment** | 
-
- | UserSegment |
+| **category** | The category whose sections to get; only its ID is used | Category |
+| **userSegment** | The user segment whose sections to get; only its ID is used | UserSegment |
 
 #### Method getSolvedRequests
 
@@ -4730,8 +3896,7 @@ The zendesk/getTarget API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **id** | 
- | Long |
+| **id** | The ID of the target | Long |
 
 #### Method getTargets
 
@@ -4758,8 +3923,7 @@ The zendesk/getTicket API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **id** | 
- | Long |
+| **id** | The ID of the ticket | Long |
 
 #### Method getTicketAudit
 
@@ -4777,20 +3941,11 @@ The zendesk/getTicketAudit API method has the parameters listed in the table bel
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **audit** | 
- | Audit |
-| **auditId** | 
-
- | Long |
-| **id** | 
-
- | Long |
-| **ticket** | 
-
- | Ticket |
-| **ticketId** | 
-
- | Long |
+| **audit** | The audit of the ticket; only its ID is used | Audit |
+| **auditId** | The ID of the audit of the ticket | Long |
+| **id** | The ID of the audit | Long |
+| **ticket** | The ticket; only its ID is used | Ticket |
+| **ticketId** | The ID of the ticket | Long |
 
 #### Method getTicketAudits
 
@@ -4806,11 +3961,8 @@ The zendesk/getTicketAudits API method has the parameters listed in the table be
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **ticket** | 
- | Ticket |
-| **ticketId0** | 
-
- | Long |
+| **ticket** | The ticket; only its ID is used | Ticket |
+| **ticketId0** | The ID of the ticket | Long |
 
 #### Method getTicketCollaborators
 
@@ -4824,8 +3976,7 @@ The zendesk/getTicketCollaborators API method has the parameters listed in the t
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **id** | 
- | Long |
+| **id** | The ID of the ticket | Long |
 
 #### Method getTicketComments
 
@@ -4841,11 +3992,8 @@ The zendesk/getTicketComments API method has the parameters listed in the table 
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **id** | 
- | Long |
-| **order** | 
-
- | SortOrder |
+| **id** | The ID of the ticket | Long |
+| **order** | The sort order of the comments by creation time, ASCENDING or DESCENDING | SortOrder |
 
 #### Method getTicketField
 
@@ -4859,8 +4007,7 @@ The zendesk/getTicketField API method has the parameters listed in the table bel
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **id** | 
- | Long |
+| **id** | The ID of the ticket field | Long |
 
 #### Method getTicketFields
 
@@ -4887,8 +4034,7 @@ The zendesk/getTicketForm API method has the parameters listed in the table belo
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **id** | 
- | Long |
+| **id** | The ID of the ticket form | Long |
 
 #### Method getTicketForms
 
@@ -4917,11 +4063,8 @@ The zendesk/getTicketFromSearchWithExport API method has the parameters listed i
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pageSize** | 
- | Integer |
-| **searchTerm** | 
-
- | String |
+| **pageSize** | The number of tickets per page, at most 1000; 100 when not set | Integer |
+| **searchTerm** | The search query; only tickets are searched | String |
 
 #### Method getTicketIncidents
 
@@ -4935,8 +4078,7 @@ The zendesk/getTicketIncidents API method has the parameters listed in the table
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **id** | 
- | Long |
+| **id** | The ID of the problem ticket | Long |
 
 #### Method getTicketMetric
 
@@ -4950,8 +4092,7 @@ The zendesk/getTicketMetric API method has the parameters listed in the table be
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **id** | 
- | Long |
+| **id** | The ID of the ticket metric | Long |
 
 #### Method getTicketMetricByTicket
 
@@ -4965,8 +4106,7 @@ The zendesk/getTicketMetricByTicket API method has the parameters listed in the 
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **id** | 
- | Long |
+| **id** | The ID of the ticket | Long |
 
 #### Method getTicketMetrics
 
@@ -4995,11 +4135,8 @@ The zendesk/getTickets API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **id** | 
- | Long |
-| **ids** | 
-
- | long\[\] |
+| **id** | The ID of the first ticket to get | Long |
+| **ids** | The IDs of more tickets to get, up to 100 in all | long\[\] |
 
 #### Method getTicketsByExternalId
 
@@ -5015,11 +4152,8 @@ The zendesk/getTicketsByExternalId API method has the parameters listed in the t
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **externalId** | 
- | String |
-| **includeArchived** | 
-
- | Boolean |
+| **externalId** | The external ID of the tickets | String |
+| **includeArchived** | Whether to search the archived tickets too when no ticket has the external ID; false when not set | Boolean |
 
 #### Method getTicketsCount
 
@@ -5046,8 +4180,7 @@ The zendesk/getTicketsCountForOrganization API method has the parameters listed 
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **id** | 
- | Long |
+| **id** | The ID of the organization | Long |
 
 #### Method getTicketsFromSearch
 
@@ -5061,8 +4194,7 @@ The zendesk/getTicketsFromSearch API method has the parameters listed in the tab
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **searchTerm** | 
- | String |
+| **searchTerm** | The search query; only tickets are searched | String |
 
 #### Method getTicketsIncrementally
 
@@ -5078,11 +4210,8 @@ The zendesk/getTicketsIncrementally API method has the parameters listed in the 
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **endTime** | 
- | Date |
-| **startTime** | 
-
- | Date |
+| **endTime** | Deprecated: Zendesk has no end time for the incremental export and ignores it | Date |
+| **startTime** | The time to start the export from: only the items changed since then are returned | Date |
 
 #### Method getTimeZones
 
@@ -5109,8 +4238,7 @@ The zendesk/getTopic API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **id** | 
- | Long |
+| **id** | The ID of the topic | Long |
 
 #### Method getTopics
 
@@ -5130,17 +4258,10 @@ The zendesk/getTopics API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **forum\_id** | 
- | Long |
-| **id** | 
-
- | Long |
-| **ids** | 
-
- | long\[\] |
-| **userSegment** | 
-
- | UserSegment |
+| **forum\_id** | The ID of the forum whose topics to get | Long |
+| **id** | The ID of the first topic to get | Long |
+| **ids** | The IDs of more topics to get | long\[\] |
+| **userSegment** | The user segment whose topics to get; only its ID is used | UserSegment |
 
 #### Method getTopicsByUser
 
@@ -5154,8 +4275,7 @@ The zendesk/getTopicsByUser API method has the parameters listed in the table be
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **user\_id** | 
- | Long |
+| **user\_id** | The ID of the user | Long |
 
 #### Method getTrigger
 
@@ -5169,8 +4289,7 @@ The zendesk/getTrigger API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **id** | 
- | Long |
+| **id** | The ID of the trigger | Long |
 
 #### Method getTriggers
 
@@ -5186,17 +4305,10 @@ The zendesk/getTriggers API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **active** | 
- | Boolean |
-| **categoryId0** | 
-
- | String |
-| **sortBy** | 
-
- | String |
-| **sortOrder** | 
-
- | SortOrder |
+| **active** | Whether to return only the active triggers (true) or only the inactive triggers (false) | Boolean |
+| **categoryId0** | The ID of the trigger category to filter by | String |
+| **sortBy** | The field to sort by: alphabetical, created\_at, updated\_at, usage\_1h, usage\_24h or usage\_7d; by position when not set | String |
+| **sortOrder** | The sort order, ASCENDING or DESCENDING | SortOrder |
 
 #### Method getTwitterMonitors
 
@@ -5223,8 +4335,7 @@ The zendesk/getUser API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **id** | 
- | Long |
+| **id** | The ID of the user | Long |
 
 #### Method getUserCCDTickets
 
@@ -5238,8 +4349,7 @@ The zendesk/getUserCCDTickets API method has the parameters listed in the table 
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **userId** | 
- | Long |
+| **userId** | The ID of the user | Long |
 
 #### Method getUserFields
 
@@ -5268,11 +4378,8 @@ The zendesk/getUserIdentities API method has the parameters listed in the table 
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **user** | 
- | User |
-| **userId** | 
-
- | Long |
+| **user** | The user; only its ID is used | User |
+| **userId** | The ID of the user | Long |
 
 #### Method getUserIdentity
 
@@ -5290,17 +4397,10 @@ The zendesk/getUserIdentity API method has the parameters listed in the table be
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **identity** | 
- | Identity |
-| **identityId** | 
-
- | Long |
-| **user** | 
-
- | User |
-| **userId** | 
-
- | Long |
+| **identity** | The identity of the user; only its ID is used | Identity |
+| **identityId** | The ID of the identity of the user | Long |
+| **user** | The user; only its ID is used | User |
+| **userId** | The ID of the user | Long |
 
 #### Method getUserRelatedInfo
 
@@ -5314,8 +4414,7 @@ The zendesk/getUserRelatedInfo API method has the parameters listed in the table
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **userId** | 
- | Long |
+| **userId** | The ID of the user | Long |
 
 #### Method getUserRequestedTickets
 
@@ -5329,8 +4428,7 @@ The zendesk/getUserRequestedTickets API method has the parameters listed in the 
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **userId** | 
- | Long |
+| **userId** | The ID of the user | Long |
 
 #### Method getUserRequests
 
@@ -5346,11 +4444,8 @@ The zendesk/getUserRequests API method has the parameters listed in the table be
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **id** | 
- | Long |
-| **user** | 
-
- | User |
+| **id** | The ID of the user | Long |
+| **user** | The user; only its ID is used | User |
 
 #### Method getUserSegment
 
@@ -5364,8 +4459,7 @@ The zendesk/getUserSegment API method has the parameters listed in the table bel
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **id** | 
- | Long |
+| **id** | The ID of the user segment | Long |
 
 #### Method getUserSegments
 
@@ -5381,8 +4475,7 @@ The zendesk/getUserSegments API method has the parameters listed in the table be
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **id** | 
- | Long |
+| **id** | The ID of the user | Long |
 
 #### Method getUserSegmentsApplicable
 
@@ -5411,11 +4504,8 @@ The zendesk/getUserSubscriptions API method has the parameters listed in the tab
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **user** | 
- | User |
-| **userId0** | 
-
- | Long |
+| **user** | The user; only its ID is used | User |
+| **userId0** | The ID of the user | Long |
 
 #### Method getUsers
 
@@ -5431,11 +4521,8 @@ The zendesk/getUsers API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **id** | 
- | Long |
-| **ids** | 
-
- | long\[\] |
+| **id** | The ID of the first user to get | Long |
+| **ids** | The IDs of more users to get, up to 100 in all | long\[\] |
 
 #### Method getUsersByExternalIds
 
@@ -5451,17 +4538,10 @@ The zendesk/getUsersByExternalIds API method has the parameters listed in the ta
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **externalId** | 
- | String |
-| **externalId0** | 
-
- | Long |
-| **externalId0s** | 
-
- | long\[\] |
-| **externalIds** | 
-
- | String\[\] |
+| **externalId** | The external ID of the first user to get | String |
+| **externalId0** | The external ID of the first user to get | Long |
+| **externalId0s** | The external IDs of more users to get | long\[\] |
+| **externalIds** | The external IDs of more users to get | String\[\] |
 
 #### Method getUsersByRole
 
@@ -5475,11 +4555,8 @@ The zendesk/getUsersByRole API method has the parameters listed in the table bel
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **role** | 
- | String |
-| **roles** | 
-
- | String\[\] |
+| **role** | The role of the users to get: end-user, agent or admin | String |
+| **roles** | More roles of the users to get | String\[\] |
 
 #### Method getUsersIncrementally
 
@@ -5493,8 +4570,7 @@ The zendesk/getUsersIncrementally API method has the parameters listed in the ta
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **startTime** | 
- | Date |
+| **startTime** | The time to start the export from: only the items changed since then are returned | Date |
 
 #### Method getView
 
@@ -5508,8 +4584,7 @@ The zendesk/getView API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **id** | 
- | Long |
+| **id** | The ID of the view | Long |
 
 #### Method getViews
 
@@ -5536,8 +4611,7 @@ The zendesk/importTicket API method has the parameters listed in the table below
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **ticketImport** | 
- | TicketImport |
+| **ticketImport** | The ticket to import | TicketImport |
 
 #### Method importTopic
 
@@ -5551,8 +4625,7 @@ The zendesk/importTopic API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **topic** | 
- | Topic |
+| **topic** | The topic to import | Topic |
 
 #### Method listHelpCenterLocales
 
@@ -5579,8 +4652,7 @@ The zendesk/lookupOrganizationsByExternalId API method has the parameters listed
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **externalId** | 
- | String |
+| **externalId** | The external ID of the organizations | String |
 
 #### Method lookupUserByEmail
 
@@ -5594,8 +4666,7 @@ The zendesk/lookupUserByEmail API method has the parameters listed in the table 
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **email** | 
- | String |
+| **email** | The email address to search for | String |
 
 #### Method lookupUserByExternalId
 
@@ -5609,8 +4680,7 @@ The zendesk/lookupUserByExternalId API method has the parameters listed in the t
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **externalId** | 
- | String |
+| **externalId** | The external ID of the users | String |
 
 #### Method macrosShowChangesToTicket
 
@@ -5624,8 +4694,7 @@ The zendesk/macrosShowChangesToTicket API method has the parameters listed in th
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **macroId** | 
- | Long |
+| **macroId** | The ID of the macro | Long |
 
 #### Method macrosShowTicketAfterChanges
 
@@ -5639,11 +4708,8 @@ The zendesk/macrosShowTicketAfterChanges API method has the parameters listed in
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **macroId** | 
- | Long |
-| **ticketId** | 
-
- | Long |
+| **macroId** | The ID of the macro | Long |
+| **ticketId** | The ID of the ticket | Long |
 
 #### Method makePrivateTicketAudit
 
@@ -5661,20 +4727,11 @@ The zendesk/makePrivateTicketAudit API method has the parameters listed in the t
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **audit** | 
- | Audit |
-| **auditId** | 
-
- | Long |
-| **id** | 
-
- | Long |
-| **ticket** | 
-
- | Ticket |
-| **ticketId** | 
-
- | Long |
+| **audit** | The audit of the ticket; only its ID is used | Audit |
+| **auditId** | The ID of the audit of the ticket | Long |
+| **id** | The ID of the audit | Long |
+| **ticket** | The ticket; only its ID is used | Ticket |
+| **ticketId** | The ID of the ticket | Long |
 
 #### Method markTicketAsSpam
 
@@ -5690,11 +4747,8 @@ The zendesk/markTicketAsSpam API method has the parameters listed in the table b
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **id** | 
- | Long |
-| **ticket** | 
-
- | Ticket |
+| **id** | The ID of the ticket | Long |
+| **ticket** | The ticket; only its ID is used | Ticket |
 
 #### Method mergeUsers
 
@@ -5708,11 +4762,8 @@ The zendesk/mergeUsers API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **userIdThatWillBeMerged** | 
- | Long |
-| **userIdThatWillRemain** | 
-
- | Long |
+| **userIdThatWillBeMerged** | The ID of the end user to merge into the other one | Long |
+| **userIdThatWillRemain** | The ID of the end user that remains | Long |
 
 #### Method notifyApp
 
@@ -5726,8 +4777,7 @@ The zendesk/notifyApp API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **json** | 
- | String |
+| **json** | The JSON body of the notification, with the app ID, the event and the body | String |
 
 #### Method permanentlyDeleteTicket
 
@@ -5743,11 +4793,8 @@ The zendesk/permanentlyDeleteTicket API method has the parameters listed in the 
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **id** | 
- | Long |
-| **ticket** | 
-
- | Ticket |
+| **id** | The ID of the deleted ticket | Long |
+| **ticket** | The ticket; only its ID is used | Ticket |
 
 #### Method permanentlyDeleteTickets
 
@@ -5761,11 +4808,8 @@ The zendesk/permanentlyDeleteTickets API method has the parameters listed in the
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **id** | 
- | Long |
-| **ids** | 
-
- | long\[\] |
+| **id** | The ID of the first deleted ticket | Long |
+| **ids** | The IDs of more deleted tickets | long\[\] |
 
 #### Method permanentlyDeleteUser
 
@@ -5781,11 +4825,8 @@ The zendesk/permanentlyDeleteUser API method has the parameters listed in the ta
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **id** | 
- | Long |
-| **user** | 
-
- | User |
+| **id** | The ID of the deleted user | Long |
+| **user** | The user; only its ID is used | User |
 
 #### Method queueCreateTicketAsync
 
@@ -5799,8 +4840,7 @@ The zendesk/queueCreateTicketAsync API method has the parameters listed in the t
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **ticket** | 
- | Ticket |
+| **ticket** | The ticket to create | Ticket |
 
 #### Method removeTagFromOrganisations
 
@@ -5814,11 +4854,8 @@ The zendesk/removeTagFromOrganisations API method has the parameters listed in t
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **id** | 
- | Long |
-| **tags** | 
-
- | String\[\] |
+| **id** | The ID of the organization | Long |
+| **tags** | The tags to remove | String\[\] |
 
 #### Method removeTagFromTicket
 
@@ -5832,11 +4869,8 @@ The zendesk/removeTagFromTicket API method has the parameters listed in the tabl
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **id** | 
- | Long |
-| **tags** | 
-
- | String\[\] |
+| **id** | The ID of the ticket | Long |
+| **tags** | The tags to remove | String\[\] |
 
 #### Method removeTagFromTopics
 
@@ -5850,11 +4884,8 @@ The zendesk/removeTagFromTopics API method has the parameters listed in the tabl
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **id** | 
- | Long |
-| **tags** | 
-
- | String\[\] |
+| **id** | The ID of the topic | Long |
+| **tags** | The tags to remove | String\[\] |
 
 #### Method requestVerifyUserIdentity
 
@@ -5872,17 +4903,10 @@ The zendesk/requestVerifyUserIdentity API method has the parameters listed in th
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **identity** | 
- | Identity |
-| **identityId** | 
-
- | Long |
-| **user** | 
-
- | User |
-| **userId** | 
-
- | Long |
+| **identity** | The identity of the user; only its ID is used | Identity |
+| **identityId** | The ID of the identity of the user | Long |
+| **user** | The user; only its ID is used | User |
+| **userId** | The ID of the user | Long |
 
 #### Method resetUserPassword
 
@@ -5898,14 +4922,9 @@ The zendesk/resetUserPassword API method has the parameters listed in the table 
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **id** | 
- | Long |
-| **password** | 
-
- | String |
-| **user** | 
-
- | User |
+| **id** | The ID of the user | Long |
+| **password** | The new password | String |
+| **user** | The user; only its ID is used | User |
 
 #### Method searchTriggers
 
@@ -5921,17 +4940,10 @@ The zendesk/searchTriggers API method has the parameters listed in the table bel
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **active** | 
- | Boolean |
-| **query** | 
-
- | String |
-| **sortBy** | 
-
- | String |
-| **sortOrder** | 
-
- | SortOrder |
+| **active** | Whether to return only the active triggers (true) or only the inactive triggers (false) | Boolean |
+| **query** | The text to search for in the titles of the triggers | String |
+| **sortBy** | The field to sort by: alphabetical, created\_at, updated\_at, usage\_1h, usage\_24h or usage\_7d; by position when not set | String |
+| **sortOrder** | The sort order, ASCENDING or DESCENDING | SortOrder |
 
 #### Method setGroupMembershipAsDefault
 
@@ -5945,11 +4957,8 @@ The zendesk/setGroupMembershipAsDefault API method has the parameters listed in 
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **groupMembership** | 
- | GroupMembership |
-| **user\_id** | 
-
- | Long |
+| **groupMembership** | The group membership to make the default; only its ID is used | GroupMembership |
+| **user\_id** | The ID of the user | Long |
 
 #### Method setOrganizationMembershipAsDefault
 
@@ -5963,11 +4972,8 @@ The zendesk/setOrganizationMembershipAsDefault API method has the parameters lis
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **organizationMembership** | 
- | OrganizationMembership |
-| **user\_id** | 
-
- | Long |
+| **organizationMembership** | The organization membership to make the default; only its ID is used | OrganizationMembership |
+| **user\_id** | The ID of the user | Long |
 
 #### Method setTagOnOrganisations
 
@@ -5981,11 +4987,8 @@ The zendesk/setTagOnOrganisations API method has the parameters listed in the ta
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **id** | 
- | Long |
-| **tags** | 
-
- | String\[\] |
+| **id** | The ID of the organization | Long |
+| **tags** | The tags of the organization | String\[\] |
 
 #### Method setTagOnTicket
 
@@ -5999,11 +5002,8 @@ The zendesk/setTagOnTicket API method has the parameters listed in the table bel
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **id** | 
- | Long |
-| **tags** | 
-
- | String\[\] |
+| **id** | The ID of the ticket | Long |
+| **tags** | The tags of the ticket | String\[\] |
 
 #### Method setTagOnTopics
 
@@ -6017,11 +5017,8 @@ The zendesk/setTagOnTopics API method has the parameters listed in the table bel
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **id** | 
- | Long |
-| **tags** | 
-
- | String\[\] |
+| **id** | The ID of the topic | Long |
+| **tags** | The tags of the topic | String\[\] |
 
 #### Method setUserPrimaryIdentity
 
@@ -6039,17 +5036,10 @@ The zendesk/setUserPrimaryIdentity API method has the parameters listed in the t
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **identity** | 
- | Identity |
-| **identityId** | 
-
- | Long |
-| **user** | 
-
- | User |
-| **userId** | 
-
- | Long |
+| **identity** | The identity of the user; only its ID is used | Identity |
+| **identityId** | The ID of the identity of the user | Long |
+| **user** | The user; only its ID is used | User |
+| **userId** | The ID of the user | Long |
 
 #### Method showArticleTranslation
 
@@ -6063,11 +5053,8 @@ The zendesk/showArticleTranslation API method has the parameters listed in the t
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **articleId0** | 
- | Long |
-| **locale** | 
-
- | String |
+| **articleId0** | The ID of the article | Long |
+| **locale** | The locale of the translation, such as en-us | String |
 
 #### Method showCategoryTranslation
 
@@ -6081,11 +5068,8 @@ The zendesk/showCategoryTranslation API method has the parameters listed in the 
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **categoryId1** | 
- | Long |
-| **locale** | 
-
- | String |
+| **categoryId1** | The ID of the category | Long |
+| **locale** | The locale of the translation, such as en-us | String |
 
 #### Method showSectionTranslation
 
@@ -6099,11 +5083,8 @@ The zendesk/showSectionTranslation API method has the parameters listed in the t
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **locale** | 
- | String |
-| **sectionId0** | 
-
- | Long |
+| **locale** | The locale of the translation, such as en-us | String |
+| **sectionId0** | The ID of the section | Long |
 
 #### Method suspendUser
 
@@ -6117,8 +5098,7 @@ The zendesk/suspendUser API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **id** | 
- | Long |
+| **id** | The ID of the user | Long |
 
 #### Method trustTicketAudit
 
@@ -6136,20 +5116,11 @@ The zendesk/trustTicketAudit API method has the parameters listed in the table b
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **audit** | 
- | Audit |
-| **auditId** | 
-
- | Long |
-| **id** | 
-
- | Long |
-| **ticket** | 
-
- | Ticket |
-| **ticketId** | 
-
- | Long |
+| **audit** | The audit of the ticket; only its ID is used | Audit |
+| **auditId** | The ID of the audit of the ticket | Long |
+| **id** | The ID of the audit | Long |
+| **ticket** | The ticket; only its ID is used | Ticket |
+| **ticketId** | The ID of the ticket | Long |
 
 #### Method unassignOrganizationMembership
 
@@ -6163,11 +5134,8 @@ The zendesk/unassignOrganizationMembership API method has the parameters listed 
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **organization\_id** | 
- | Long |
-| **user\_id** | 
-
- | Long |
+| **organization\_id** | The ID of the organization | Long |
+| **user\_id** | The ID of the user | Long |
 
 #### Method unsuspendUser
 
@@ -6181,8 +5149,7 @@ The zendesk/unsuspendUser API method has the parameters listed in the table belo
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **id** | 
- | Long |
+| **id** | The ID of the user | Long |
 
 #### Method updateArticle
 
@@ -6196,8 +5163,7 @@ The zendesk/updateArticle API method has the parameters listed in the table belo
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **article** | 
- | Article |
+| **article** | The article to update, with its ID | Article |
 
 #### Method updateArticleTranslation
 
@@ -6211,14 +5177,9 @@ The zendesk/updateArticleTranslation API method has the parameters listed in the
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **articleId** | 
- | Long |
-| **locale** | 
-
- | String |
-| **translation** | 
-
- | Translation |
+| **articleId** | The ID of the article | Long |
+| **locale** | The locale of the translation, such as en-us | String |
+| **translation** | The translation with the new values | Translation |
 
 #### Method updateAutomation
 
@@ -6232,11 +5193,8 @@ The zendesk/updateAutomation API method has the parameters listed in the table b
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **automation** | 
- | Automation |
-| **automationId** | 
-
- | Long |
+| **automation** | The automation with the new values | Automation |
+| **automationId** | The ID of the automation | Long |
 
 #### Method updateCategory
 
@@ -6250,8 +5208,7 @@ The zendesk/updateCategory API method has the parameters listed in the table bel
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **category** | 
- | Category |
+| **category** | The category to update, with its ID | Category |
 
 #### Method updateCategoryTranslation
 
@@ -6265,14 +5222,9 @@ The zendesk/updateCategoryTranslation API method has the parameters listed in th
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **categoryId** | 
- | Long |
-| **locale** | 
-
- | String |
-| **translation** | 
-
- | Translation |
+| **categoryId** | The ID of the category | Long |
+| **locale** | The locale of the translation, such as en-us | String |
+| **translation** | The translation with the new values | Translation |
 
 #### Method updateContentTag
 
@@ -6286,8 +5238,7 @@ The zendesk/updateContentTag API method has the parameters listed in the table b
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **contentTag** | 
- | ContentTag |
+| **contentTag** | The content tag to update, with its ID | ContentTag |
 
 #### Method updateDynamicContentItem
 
@@ -6301,8 +5252,7 @@ The zendesk/updateDynamicContentItem API method has the parameters listed in the
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **item** | 
- | DynamicContentItem |
+| **item** | The dynamic content item to update, with its ID | DynamicContentItem |
 
 #### Method updateDynamicContentItemVariant
 
@@ -6316,11 +5266,8 @@ The zendesk/updateDynamicContentItemVariant API method has the parameters listed
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **itemId** | 
- | Long |
-| **variant** | 
-
- | DynamicContentItemVariant |
+| **itemId** | The ID of the dynamic content item | Long |
+| **variant** | The variant to update, with its ID | DynamicContentItemVariant |
 
 #### Method updateForum
 
@@ -6334,8 +5281,7 @@ The zendesk/updateForum API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **forum** | 
- | Forum |
+| **forum** | The forum to update, with its ID | Forum |
 
 #### Method updateGroup
 
@@ -6349,8 +5295,7 @@ The zendesk/updateGroup API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **group** | 
- | Group |
+| **group** | The group to update, with its ID | Group |
 
 #### Method updateInstallation
 
@@ -6364,11 +5309,8 @@ The zendesk/updateInstallation API method has the parameters listed in the table
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **installationId** | 
- | Integer |
-| **json** | 
-
- | String |
+| **installationId** | The ID of the app installation | Integer |
+| **json** | The JSON body with the new values of the installation | String |
 
 #### Method updateMacro
 
@@ -6382,11 +5324,8 @@ The zendesk/updateMacro API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **macro** | 
- | Macro |
-| **macroId0** | 
-
- | Long |
+| **macro** | The macro with the new values | Macro |
+| **macroId0** | The ID of the macro to update | Long |
 
 #### Method updateOrganization
 
@@ -6400,8 +5339,7 @@ The zendesk/updateOrganization API method has the parameters listed in the table
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **organization** | 
- | Organization |
+| **organization** | The organization to update, with its ID | Organization |
 
 #### Method updateOrganizations
 
@@ -6417,11 +5355,8 @@ The zendesk/updateOrganizations API method has the parameters listed in the tabl
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **organizationList** | 
- | List |
-| **organizations** | 
-
- | Organization\[\] |
+| **organizationList** | The organizations to update, with their IDs | List |
+| **organizations** | The organizations to update, with their IDs | Organization\[\] |
 
 #### Method updateOrganizationsAsync
 
@@ -6435,8 +5370,7 @@ The zendesk/updateOrganizationsAsync API method has the parameters listed in the
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **organizationList** | 
- | List |
+| **organizationList** | The organizations to update, with their IDs | List |
 
 #### Method updatePermissionGroup
 
@@ -6450,8 +5384,7 @@ The zendesk/updatePermissionGroup API method has the parameters listed in the ta
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **permissionGroup** | 
- | PermissionGroup |
+| **permissionGroup** | The permission group to update, with its ID | PermissionGroup |
 
 #### Method updateRequest
 
@@ -6465,8 +5398,7 @@ The zendesk/updateRequest API method has the parameters listed in the table belo
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **request** | 
- | Request |
+| **request** | The request to update, with its ID | Request |
 
 #### Method updateSection
 
@@ -6480,8 +5412,7 @@ The zendesk/updateSection API method has the parameters listed in the table belo
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **section** | 
- | Section |
+| **section** | The section to update, with its ID | Section |
 
 #### Method updateSectionTranslation
 
@@ -6495,14 +5426,9 @@ The zendesk/updateSectionTranslation API method has the parameters listed in the
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **locale** | 
- | String |
-| **sectionId** | 
-
- | Long |
-| **translation** | 
-
- | Translation |
+| **locale** | The locale of the translation, such as en-us | String |
+| **sectionId** | The ID of the section | Long |
+| **translation** | The translation with the new values | Translation |
 
 #### Method updateTicket
 
@@ -6516,8 +5442,7 @@ The zendesk/updateTicket API method has the parameters listed in the table below
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **ticket** | 
- | Ticket |
+| **ticket** | The ticket to update, with its ID | Ticket |
 
 #### Method updateTicketField
 
@@ -6531,8 +5456,7 @@ The zendesk/updateTicketField API method has the parameters listed in the table 
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **field** | 
- | Field |
+| **field** | The ticket field to update, with its ID | Field |
 
 #### Method updateTicketForm
 
@@ -6546,8 +5470,7 @@ The zendesk/updateTicketForm API method has the parameters listed in the table b
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **ticketForm** | 
- | TicketForm |
+| **ticketForm** | The ticket form to update, with its ID | TicketForm |
 
 #### Method updateTickets
 
@@ -6563,11 +5486,8 @@ The zendesk/updateTickets API method has the parameters listed in the table belo
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **ticketList** | 
- | List |
-| **tickets** | 
-
- | Ticket\[\] |
+| **ticketList** | The tickets to update, with their IDs | List |
+| **tickets** | The tickets to update, with their IDs | Ticket\[\] |
 
 #### Method updateTicketsAsync
 
@@ -6581,8 +5501,7 @@ The zendesk/updateTicketsAsync API method has the parameters listed in the table
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **ticketList** | 
- | List |
+| **ticketList** | The tickets to update, with their IDs | List |
 
 #### Method updateTopic
 
@@ -6596,8 +5515,7 @@ The zendesk/updateTopic API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **topic** | 
- | Topic |
+| **topic** | The topic to update, with its ID | Topic |
 
 #### Method updateTrigger
 
@@ -6611,11 +5529,8 @@ The zendesk/updateTrigger API method has the parameters listed in the table belo
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **trigger** | 
- | Trigger |
-| **triggerId0** | 
-
- | Long |
+| **trigger** | The trigger with the new values | Trigger |
+| **triggerId0** | The ID of the trigger | Long |
 
 #### Method updateUser
 
@@ -6629,8 +5544,7 @@ The zendesk/updateUser API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **user** | 
- | User |
+| **user** | The user to update, with its ID | User |
 
 #### Method updateUserIdentity
 
@@ -6646,14 +5560,9 @@ The zendesk/updateUserIdentity API method has the parameters listed in the table
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **identity** | 
- | Identity |
-| **user** | 
-
- | User |
-| **userId** | 
-
- | Long |
+| **identity** | The identity to update, with its ID | Identity |
+| **user** | The user; only its ID is used | User |
+| **userId** | The ID of the user | Long |
 
 #### Method updateUserSegment
 
@@ -6667,8 +5576,7 @@ The zendesk/updateUserSegment API method has the parameters listed in the table 
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **userSegment** | 
- | UserSegment |
+| **userSegment** | The user segment to update, with its ID | UserSegment |
 
 #### Method updateUsers
 
@@ -6684,11 +5592,8 @@ The zendesk/updateUsers API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **users** | 
- | User\[\] |
-| **usersList** | 
-
- | List |
+| **users** | The users to update, with their IDs | User\[\] |
+| **usersList** | The users to update, with their IDs | List |
 
 #### Method updateUsersAsync
 
@@ -6702,8 +5607,7 @@ The zendesk/updateUsersAsync API method has the parameters listed in the table b
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **usersList** | 
- | List |
+| **usersList** | The users to update, with their IDs | List |
 
 #### Method verifyUserIdentity
 
@@ -6721,17 +5625,10 @@ The zendesk/verifyUserIdentity API method has the parameters listed in the table
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **identity** | 
- | Identity |
-| **identityId** | 
-
- | Long |
-| **user** | 
-
- | User |
-| **userId** | 
-
- | Long |
+| **identity** | The identity of the user; only its ID is used | Identity |
+| **identityId** | The ID of the identity of the user | Long |
+| **user** | The user; only its ID is used | User |
+| **userId** | The ID of the user | Long |
 
 #### Method warmUp
 

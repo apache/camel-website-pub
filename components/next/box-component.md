@@ -355,7 +355,7 @@ The box/updateCollaborationInfo API method has the parameters listed in the tabl
 | Parameter | Description | Type |
 | --- | --- | --- |
 | **collaborationId** | The id of collaboration | String |
-| **info** | Collaboration information to update | Info |
+| **info** | The Info object with the new values of the fields to change: only the fields set on it are sent to Box | Info |
 
 In addition to the parameters above, the box API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -376,7 +376,7 @@ The 6 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**addFileComment**](#_api_comments_method_addFileComment) | add | Add comment to file |
+| [**addFileComment**](#_api_comments_method_addFileComment) | add | Adds a comment to a file; the result is the BoxFile, not the new comment |
 | [**changeCommentMessage**](#_api_comments_method_changeCommentMessage) | updateMessage | Change comment message |
 | [**deleteComment**](#_api_comments_method_deleteComment) | delete | Delete comment |
 | [**getCommentInfo**](#_api_comments_method_getCommentInfo) | info | Get comment information |
@@ -489,7 +489,7 @@ The 1 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**getEnterpriseEvents**](#_api_event-logs_method_getEnterpriseEvents) | events | Get the enterprise events created between the after and before dates, optionally of the given event types and from a stream position |
+| [**getEnterpriseEvents**](#_api_event-logs_method_getEnterpriseEvents) | events | Gets the enterprise events created between the after and before dates, optionally of the given event types and from a stream position; all the chunks of the event log are read into one list, so use a narrow time window for a large event log |
 
 #### Method getEnterpriseEvents
 
@@ -527,7 +527,7 @@ The 1 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**listen**](#_api_events_method_listen) |  | Receive the events of the event stream of the Box user, from the given stream position or from now on |
+| [**listen**](#_api_events_method_listen) |  | Receives the events of the event stream of the Box user, from the given stream position or from now on; the consumer routes one message per event, a BoxEvent, and listens again from the last position when the event stream fails |
 
 #### Method listen
 
@@ -569,8 +569,8 @@ The 21 method(s) is(are) listed in the table below, followed by detailed syntax 
 | [**deleteFile**](#_api_files_method_deleteFile) | delete | Delete the file |
 | [**deleteFileMetadata**](#_api_files_method_deleteFileMetadata) | delete | Delete the metadata of the properties template of a file |
 | [**deleteFileVersion**](#_api_files_method_deleteFileVersion) | delete | Delete a file version |
-| [**downloadFile**](#_api_files_method_downloadFile) | download | Download a file |
-| [**downloadPreviousFileVersion**](#_api_files_method_downloadPreviousFileVersion) | downloadVersion | Download a previous version of file |
+| [**downloadFile**](#_api_files_method_downloadFile) | download | Downloads the content of a file, or of a byte range of it, into the OutputStream of the output parameter; the result is that OutputStream, not the content |
+| [**downloadPreviousFileVersion**](#_api_files_method_downloadPreviousFileVersion) | downloadVersion | Downloads the content of a previous version of a file into the OutputStream of the output parameter; the result is that OutputStream, not the content |
 | [**getDownloadURL**](#_api_files_method_getDownloadURL) | url | Get an expiring URL for downloading a file directly from Box |
 | [**getFileInfo**](#_api_files_method_getFileInfo) | info | Get file information |
 | [**getFileMetadata**](#_api_files_method_getFileMetadata) | metadata | Gets the metadata of a file, of the properties template or of the given template |
@@ -581,7 +581,7 @@ The 21 method(s) is(are) listed in the table below, followed by detailed syntax 
 | [**renameFile**](#_api_files_method_renameFile) | rename | Rename file giving it the name newName |
 | [**updateFileInfo**](#_api_files_method_updateFileInfo) | updateInfo | Update file information |
 | [**updateFileMetadata**](#_api_files_method_updateFileMetadata) | updateMetadata | Update the metadata of a file, of the template that the metadata names |
-| [**uploadFile**](#_api_files_method_uploadFile) | upload | Upload a new file to parent folder |
+| [**uploadFile**](#_api_files_method_uploadFile) | upload | Uploads a new file to a folder; when check is true and the folder has a file of that name already, uploads the content as a new version of that file |
 | [**uploadNewFileVersion**](#_api_files_method_uploadNewFileVersion) | uploadVersion | Upload a new version of file |
 
 #### Method checkUpload
@@ -858,7 +858,7 @@ The box/updateFileInfo API method has the parameters listed in the table below:
 | Parameter | Description | Type |
 | --- | --- | --- |
 | **fileId** | The id of file to update | String |
-| **info** | The updated information | Info |
+| **info** | The Info object with the new values of the fields to change: only the fields set on it are sent to Box | Info |
 
 #### Method updateFileMetadata
 
@@ -934,12 +934,12 @@ The 11 method(s) is(are) listed in the table below, followed by detailed syntax 
 | Method | Alias | Description |
 | --- | --- | --- |
 | [**copyFolder**](#_api_folders_method_copyFolder) | copy | Copy folder to destination folder while optionally giving it a new name |
-| [**createFolder**](#_api_folders_method_createFolder) | create | Create a folder specified by path from parent folder with given parentFolderId, creating intermediate directories as required |
+| [**createFolder**](#_api_folders_method_createFolder) | create | Creates a folder of the given name in the parent folder, or the folders of the given path below the parent folder, creating only the folders that do not exist yet |
 | [**createFolderSharedLink**](#_api_folders_method_createFolderSharedLink) | create | Create a shared link to folder |
 | [**deleteFolder**](#_api_folders_method_deleteFolder) | delete | Delete folder and all its content |
-| [**getFolder**](#_api_folders_method_getFolder) | folder | Return the Box folder referenced by path |
+| [**getFolder**](#_api_folders_method_getFolder) | folder | Gets the folder at the given path of folder names below the root folder, or null when a folder of the path does not exist |
 | [**getFolderInfo**](#_api_folders_method_getFolderInfo) | folder | Get folder information |
-| [**getFolderItems**](#_api_folders_method_getFolderItems) | folder | Returns a specific range of child items in folder and specifies which fields of each item to retrieve |
+| [**getFolderItems**](#_api_folders_method_getFolderItems) | folder | Gets the child items of a folder, all of them or the range given by offset and limit, with the given fields of each item |
 | [**getRootFolder**](#_api_folders_method_getRootFolder) | root | Return the root folder of authenticated user |
 | [**moveFolder**](#_api_folders_method_moveFolder) | move | Move folder to destination folder while optionally giving it a new name |
 | [**renameFolder**](#_api_folders_method_renameFolder) | rename | Rename folder giving it the name newName |
@@ -975,9 +975,9 @@ The box/createFolder API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **folderName** | The name of created folder | String |
+| **folderName** | The name of the folder to create; use path instead to create several levels of folders | String |
 | **parentFolderId** | The id of parent folder | String |
-| **path** | Sequence of Box folder names from parent folder to returned folder; the folders that do not exist yet are created. | String\[\] |
+| **path** | The folder names of the path from the parent folder to the folder to return, used instead of folderName; the folders that do not exist yet are created | String\[\] |
 
 #### Method createFolderSharedLink
 
@@ -1113,7 +1113,7 @@ The box/updateFolderInfo API method has the parameters listed in the table below
 | Parameter | Description | Type |
 | --- | --- | --- |
 | **folderId** | The id of folder to update | String |
-| **info** | The updated information | Info |
+| **info** | The Info object with the new values of the fields to change: only the fields set on it are sent to Box | Info |
 
 In addition to the parameters above, the box API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -1138,10 +1138,10 @@ The 10 method(s) is(are) listed in the table below, followed by detailed syntax 
 | [**createGroup**](#_api_groups_method_createGroup) | create | Create a new group with a specified name and optional additional parameters |
 | [**deleteGroup**](#_api_groups_method_deleteGroup) | delete | Delete group |
 | [**deleteGroupMembership**](#_api_groups_method_deleteGroupMembership) | delete | Delete group membership |
-| [**getAllGroups**](#_api_groups_method_getAllGroups) | groups | Get all the groups in the enterprise |
+| [**getAllGroups**](#_api_groups_method_getAllGroups) | groups | Gets all the groups of the enterprise, as BoxGroup objects that carry only the id of the group: use getGroupInfo for the name and the other fields |
 | [**getGroupInfo**](#_api_groups_method_getGroupInfo) | info | Get group information |
 | [**getGroupMembershipInfo**](#_api_groups_method_getGroupMembershipInfo) | membershipInfo | Get group membership information |
-| [**getGroupMemberships**](#_api_groups_method_getGroupMemberships) | memberships | Get information about all of the group memberships for this group |
+| [**getGroupMemberships**](#_api_groups_method_getGroupMemberships) | memberships | Gets the memberships of a group |
 | [**updateGroupInfo**](#_api_groups_method_updateGroupInfo) |  | Update group information |
 | [**updateGroupMembershipInfo**](#_api_groups_method_updateGroupMembershipInfo) | updateMembershipInfo | Update group membership information |
 
@@ -1276,7 +1276,7 @@ The box/updateGroupInfo API method has the parameters listed in the table below:
 | Parameter | Description | Type |
 | --- | --- | --- |
 | **groupId** | The id of group to update | String |
-| **groupInfo** | The updated information | Info |
+| **groupInfo** | The Info object with the new values of the fields to change: only the fields set on it are sent to Box | Info |
 
 #### Method updateGroupMembershipInfo
 
@@ -1291,7 +1291,7 @@ The box/updateGroupMembershipInfo API method has the parameters listed in the ta
 | Parameter | Description | Type |
 | --- | --- | --- |
 | **groupMembershipId** | The id of group membership to update | String |
-| **info** | The updated information | Info |
+| **info** | The Info object with the new values of the fields to change: only the fields set on it are sent to Box | Info |
 
 In addition to the parameters above, the box API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -1312,7 +1312,7 @@ The 1 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**searchFolder**](#_api_search_method_searchFolder) | search | Search folder and all descendant folders using the given query |
+| [**searchFolder**](#_api_search_method_searchFolder) | search | Searches a folder and all its subfolders with the given query; all the result pages are read, and the result is a collection of BoxItem objects that carry only the id and type of the item |
 
 #### Method searchFolder
 
@@ -1348,7 +1348,7 @@ The 9 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**addAssignmentToTask**](#_api_tasks_method_addAssignmentToTask) | addAssignment | Add assignment for task |
+| [**addAssignmentToTask**](#_api_tasks_method_addAssignmentToTask) | addAssignment | Assigns a task to a user; the result is the BoxTask, not the new assignment |
 | [**addFileTask**](#_api_tasks_method_addFileTask) | add | Add task to file |
 | [**deleteTask**](#_api_tasks_method_deleteTask) | delete | Delete task |
 | [**deleteTaskAssignment**](#_api_tasks_method_deleteTaskAssignment) | delete | Delete task assignment |
@@ -1486,7 +1486,7 @@ The box/updateTaskInfo API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **info** | The updated information | Info |
+| **info** | The Info object with the new values of the fields to change: only the fields set on it are sent to Box | Info |
 | **taskId** | The id of task | String |
 
 In addition to the parameters above, the box API can also use any of the [Query Parameters](#_query_parameters).
@@ -1509,11 +1509,11 @@ The 11 method(s) is(are) listed in the table below, followed by detailed syntax 
 | Method | Alias | Description |
 | --- | --- | --- |
 | [**addUserEmailAlias**](#_api_users_method_addUserEmailAlias) | addEmailAlias | Add a new email alias to user’s account |
-| [**createAppUser**](#_api_users_method_createAppUser) | create | Provision a new app user in an enterprise with additional user information using Box Developer Edition |
+| [**createAppUser**](#_api_users_method_createAppUser) | create | Creates an app user in the enterprise of the application: a user that has no Box login and is used only through the API |
 | [**createEnterpriseUser**](#_api_users_method_createEnterpriseUser) | create | Provision a new user in an enterprise with additional user information |
 | [**deleteUser**](#_api_users_method_deleteUser) | delete | Delete user from an enterprise account |
 | [**deleteUserEmailAlias**](#_api_users_method_deleteUserEmailAlias) | delete | Delete an email alias from user’s account |
-| [**getAllEnterpriseOrExternalUsers**](#_api_users_method_getAllEnterpriseOrExternalUsers) | users | Get the managed users of the enterprise whose name or login starts with the filter term, or all of them when no filter term is given |
+| [**getAllEnterpriseOrExternalUsers**](#_api_users_method_getAllEnterpriseOrExternalUsers) | users | Gets the users of the enterprise whose name or login starts with the filter term, or all of them when no filter term is given; an external user is returned only when the filter term is its full login |
 | [**getCurrentUser**](#_api_users_method_getCurrentUser) | currentUser | Get current user |
 | [**getUserEmailAlias**](#_api_users_method_getUserEmailAlias) | emailAlias | Get a collection of all the email aliases for user |
 | [**getUserInfo**](#_api_users_method_getUserInfo) | info | Get user information |
@@ -1548,7 +1548,7 @@ The box/createAppUser API method has the parameters listed in the table below:
 | Parameter | Description | Type |
 | --- | --- | --- |
 | **name** | The name of the user | String |
-| **params** | Additional user information | CreateUserParams |
+| **params** | The additional fields of the new user, such as its role, language, timezone or space amount; if not set, Box applies its defaults | CreateUserParams |
 
 #### Method createEnterpriseUser
 
@@ -1564,7 +1564,7 @@ The box/createEnterpriseUser API method has the parameters listed in the table b
 | --- | --- | --- |
 | **login** | The email address the user will use to login | String |
 | **name** | The name of the user | String |
-| **params** | Additional user information | CreateUserParams |
+| **params** | The additional fields of the new user, such as its role, language, timezone or space amount; if not set, Box applies its defaults | CreateUserParams |
 
 #### Method deleteUser
 
@@ -1609,7 +1609,7 @@ The box/getAllEnterpriseOrExternalUsers API method has the parameters listed in 
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **fields** | The fields to retrieve; if null the standard fields are retrieved. Used only with filterTerm. | String\[\] |
+| **fields** | The fields to retrieve for each user, used only with filterTerm; set it whenever filterTerm is set, to an empty array for the standard fields, else the method fails | String\[\] |
 | **filterTerm** | The text that the name or login of the users starts with; if null all managed users are returned. | String |
 
 #### Method getCurrentUser
@@ -1680,7 +1680,7 @@ The box/updateUserInfo API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **info** | The updated information | Info |
+| **info** | The Info object with the new values of the fields to change: only the fields set on it are sent to Box | Info |
 | **userId** | The id of user to update | String |
 
 In addition to the parameters above, the box API can also use any of the [Query Parameters](#_query_parameters).

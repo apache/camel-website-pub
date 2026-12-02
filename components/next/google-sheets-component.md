@@ -298,11 +298,11 @@ The 10 method(s) is(are) listed in the table below, followed by detailed syntax 
 | --- | --- | --- |
 | [**append**](#_api_data_method_append) |  | Appends values to a spreadsheet |
 | [**batchClear**](#_api_data_method_batchClear) |  | Clears one or more ranges of values from a spreadsheet |
-| [**batchClearByDataFilter**](#_api_data_method_batchClearByDataFilter) |  | Clears one or more ranges of values from a spreadsheet |
+| [**batchClearByDataFilter**](#_api_data_method_batchClearByDataFilter) |  | Clears the ranges of values that match the given data filters; formatting and data validation are kept |
 | [**batchGet**](#_api_data_method_batchGet) |  | Returns one or more ranges of values from a spreadsheet |
 | [**batchGetByDataFilter**](#_api_data_method_batchGetByDataFilter) |  | Returns one or more ranges of values that match the specified data filters |
 | [**batchUpdate**](#_api_data_method_batchUpdate) |  | Sets values in one or more ranges of a spreadsheet |
-| [**batchUpdateByDataFilter**](#_api_data_method_batchUpdateByDataFilter) |  | Sets values in one or more ranges of a spreadsheet |
+| [**batchUpdateByDataFilter**](#_api_data_method_batchUpdateByDataFilter) |  | Sets values in the ranges that match the given data filters |
 | [**clear**](#_api_data_method_clear) |  | Clears values from a spreadsheet |
 | [**get**](#_api_data_method_get) |  | Returns a range of values from a spreadsheet |
 | [**update**](#_api_data_method_update) |  | Sets values in a range of a spreadsheet |
@@ -319,14 +319,14 @@ The google-sheets/append API method has the parameters listed in the table below
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **includeValuesInResponse** | Determines if the update response should include the values of the cells that were appended | Boolean |
-| **insertDataOption** | How the input data should be inserted | String |
-| **range** | The \[A1 notation\]([https://developers.google.com/workspace/sheets/api/guides/concepts#cell](https://developers.google.com/workspace/sheets/api/guides/concepts#cell)) of a range to search for a logical table of data. Values are appended after the last row of the table. | String |
-| **responseDateTimeRenderOption** | Determines how dates, times, and durations in the response should be rendered | String |
-| **responseValueRenderOption** | Determines how values in the response should be rendered | String |
+| **includeValuesInResponse** | Whether the response includes the values of the written cells, false by default | Boolean |
+| **insertDataOption** | How the input data is inserted: OVERWRITE (the default) writes over the cells after the table, INSERT\_ROWS inserts new rows | String |
+| **range** | The range in A1 notation, such as Sheet1!A1:C1, to search for a table of data; the values are appended after the last row of the table | String |
+| **responseDateTimeRenderOption** | How dates, times and durations are rendered in the response: SERIAL\_NUMBER (the default) or FORMATTED\_STRING; ignored when responseValueRenderOption is FORMATTED\_VALUE | String |
+| **responseValueRenderOption** | How values are rendered in the response: FORMATTED\_VALUE (the default), UNFORMATTED\_VALUE or FORMULA | String |
 | **spreadsheetId** | The ID of the spreadsheet to update | String |
-| **valueInputOption** | How the input data should be interpreted | String |
-| **values** | The com.google.api.services.sheets.v4.model.ValueRange | ValueRange |
+| **valueInputOption** | How the input data is interpreted: RAW (stored as is) or USER\_ENTERED (parsed as if typed into the Sheets UI); Google requires it, set it as an endpoint option or the CamelGoogleSheets.valueInputOption header | String |
+| **values** | The values to append, as a ValueRange with the rows in values | ValueRange |
 
 #### Method batchClear
 
@@ -340,7 +340,7 @@ The google-sheets/batchClear API method has the parameters listed in the table b
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **batchClearValuesRequest** | The com.google.api.services.sheets.v4.model.BatchClearValuesRequest | BatchClearValuesRequest |
+| **batchClearValuesRequest** | The request with the ranges to clear | BatchClearValuesRequest |
 | **spreadsheetId** | The ID of the spreadsheet to update | String |
 
 #### Method batchClearByDataFilter
@@ -355,7 +355,7 @@ The google-sheets/batchClearByDataFilter API method has the parameters listed in
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **content** | The com.google.api.services.sheets.v4.model.BatchClearValuesByDataFilterRequest | BatchClearValuesByDataFilterRequest |
+| **content** | The request with the data filters of the ranges to clear | BatchClearValuesByDataFilterRequest |
 | **spreadsheetId** | The ID of the spreadsheet to update | String |
 
 #### Method batchGet
@@ -370,11 +370,11 @@ The google-sheets/batchGet API method has the parameters listed in the table bel
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **dateTimeRenderOption** | How dates, times, and durations should be represented in the output | String |
-| **majorDimension** | The major dimension that results should use | String |
-| **ranges** | The \[A1 notation or R1C1 notation\]([https://developers](https://developers) | List |
+| **dateTimeRenderOption** | How dates, times and durations are rendered in the output: SERIAL\_NUMBER (the default) or FORMATTED\_STRING; ignored when valueRenderOption is FORMATTED\_VALUE | String |
+| **majorDimension** | The major dimension of the result: ROWS (the default) or COLUMNS | String |
+| **ranges** | The ranges to read, in A1 or R1C1 notation, such as Sheet1!A1:C10 | List |
 | **spreadsheetId** | The ID of the spreadsheet to retrieve data from | String |
-| **valueRenderOption** | How values should be represented in the output | String |
+| **valueRenderOption** | How values are rendered in the output: FORMATTED\_VALUE (the default), UNFORMATTED\_VALUE or FORMULA | String |
 
 #### Method batchGetByDataFilter
 
@@ -388,7 +388,7 @@ The google-sheets/batchGetByDataFilter API method has the parameters listed in t
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **batchGetValuesByDataFilterRequest** | The com.google.api.services.sheets.v4.model.BatchGetValuesByDataFilterRequest | BatchGetValuesByDataFilterRequest |
+| **batchGetValuesByDataFilterRequest** | The request with the data filters of the ranges to read and the render options | BatchGetValuesByDataFilterRequest |
 | **spreadsheetId** | The ID of the spreadsheet to retrieve data from | String |
 
 #### Method batchUpdate
@@ -403,7 +403,7 @@ The google-sheets/batchUpdate API method has the parameters listed in the table 
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **batchUpdateValuesRequest** | The com.google.api.services.sheets.v4.model.BatchUpdateValuesRequest | BatchUpdateValuesRequest |
+| **batchUpdateValuesRequest** | The request with the valueInputOption and the value ranges to write | BatchUpdateValuesRequest |
 | **spreadsheetId** | The ID of the spreadsheet to update | String |
 
 #### Method batchUpdateByDataFilter
@@ -418,7 +418,7 @@ The google-sheets/batchUpdateByDataFilter API method has the parameters listed i
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **batchUpdateValuesByDataFilterRequest** | The com.google.api.services.sheets.v4.model.BatchUpdateValuesByDataFilterRequest | BatchUpdateValuesByDataFilterRequest |
+| **batchUpdateValuesByDataFilterRequest** | The request with the valueInputOption and the values to write to the ranges that match its data filters | BatchUpdateValuesByDataFilterRequest |
 | **spreadsheetId** | The ID of the spreadsheet to update | String |
 
 #### Method clear
@@ -433,8 +433,8 @@ The google-sheets/clear API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **clearValuesRequest** | The com.google.api.services.sheets.v4.model.ClearValuesRequest | ClearValuesRequest |
-| **range** | The \[A1 notation or R1C1 notation\]([https://developers.google.com/workspace/sheets/api/guides/concepts#cell](https://developers.google.com/workspace/sheets/api/guides/concepts#cell)) of the values to clear. | String |
+| **clearValuesRequest** | The body of the request, an empty ClearValuesRequest | ClearValuesRequest |
+| **range** | The range to clear, in A1 or R1C1 notation, such as Sheet1!A1:C10 | String |
 | **spreadsheetId** | The ID of the spreadsheet to update | String |
 
 #### Method get
@@ -449,11 +449,11 @@ The google-sheets/get API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **dateTimeRenderOption** | How dates, times, and durations should be represented in the output | String |
-| **majorDimension** | The major dimension that results should use | String |
-| **range** | The \[A1 notation or R1C1 notation\]([https://developers.google.com/workspace/sheets/api/guides/concepts#cell](https://developers.google.com/workspace/sheets/api/guides/concepts#cell)) of the range to retrieve values from. | String |
+| **dateTimeRenderOption** | How dates, times and durations are rendered in the output: SERIAL\_NUMBER (the default) or FORMATTED\_STRING; ignored when valueRenderOption is FORMATTED\_VALUE | String |
+| **majorDimension** | The major dimension of the result: ROWS (the default) or COLUMNS | String |
+| **range** | The range to read, in A1 or R1C1 notation, such as Sheet1!A1:C10 | String |
 | **spreadsheetId** | The ID of the spreadsheet to retrieve data from | String |
-| **valueRenderOption** | How values should be represented in the output | String |
+| **valueRenderOption** | How values are rendered in the output: FORMATTED\_VALUE (the default), UNFORMATTED\_VALUE or FORMULA | String |
 
 #### Method update
 
@@ -467,13 +467,13 @@ The google-sheets/update API method has the parameters listed in the table below
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **includeValuesInResponse** | Determines if the update response should include the values of the cells that were updated | Boolean |
-| **range** | The \[A1 notation\]([https://developers.google.com/workspace/sheets/api/guides/concepts#cell](https://developers.google.com/workspace/sheets/api/guides/concepts#cell)) of the values to update. | String |
-| **responseDateTimeRenderOption** | Determines how dates, times, and durations in the response should be rendered | String |
-| **responseValueRenderOption** | Determines how values in the response should be rendered | String |
+| **includeValuesInResponse** | Whether the response includes the values of the written cells, false by default | Boolean |
+| **range** | The range to write, in A1 notation, such as Sheet1!A1:C10 | String |
+| **responseDateTimeRenderOption** | How dates, times and durations are rendered in the response: SERIAL\_NUMBER (the default) or FORMATTED\_STRING; ignored when responseValueRenderOption is FORMATTED\_VALUE | String |
+| **responseValueRenderOption** | How values are rendered in the response: FORMATTED\_VALUE (the default), UNFORMATTED\_VALUE or FORMULA | String |
 | **spreadsheetId** | The ID of the spreadsheet to update | String |
-| **valueInputOption** | How the input data should be interpreted | String |
-| **values** | The com.google.api.services.sheets.v4.model.ValueRange | ValueRange |
+| **valueInputOption** | How the input data is interpreted: RAW (stored as is) or USER\_ENTERED (parsed as if typed into the Sheets UI); Google requires it, set it as an endpoint option or the CamelGoogleSheets.valueInputOption header | String |
+| **values** | The values to write, as a ValueRange with the rows in values; its range must be the same as or within range | ValueRange |
 
 In addition to the parameters above, the google-sheets API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -497,7 +497,7 @@ The 4 method(s) is(are) listed in the table below, followed by detailed syntax f
 | [**batchUpdate**](#_api_spreadsheets_method_batchUpdate) |  | Applies one or more updates to the spreadsheet |
 | [**create**](#_api_spreadsheets_method_create) |  | Creates a spreadsheet, returning the newly created spreadsheet |
 | [**get**](#_api_spreadsheets_method_get) |  | Returns the spreadsheet at the given ID |
-| [**getByDataFilter**](#_api_spreadsheets_method_getByDataFilter) |  | Returns the spreadsheet at the given ID |
+| [**getByDataFilter**](#_api_spreadsheets_method_getByDataFilter) |  | Returns the parts of a spreadsheet that match the given data filters |
 
 #### Method batchUpdate
 
@@ -511,7 +511,7 @@ The google-sheets/batchUpdate API method has the parameters listed in the table 
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **batchUpdateSpreadsheetRequest** | The com.google.api.services.sheets.v4.model.BatchUpdateSpreadsheetRequest | BatchUpdateSpreadsheetRequest |
+| **batchUpdateSpreadsheetRequest** | The request with the list of updates to apply, such as addSheet, updateCells or repeatCell; they are applied together or not at all | BatchUpdateSpreadsheetRequest |
 | **spreadsheetId** | The spreadsheet to apply the updates to | String |
 
 #### Method create
@@ -526,7 +526,7 @@ The google-sheets/create API method has the parameters listed in the table below
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **content** | The com.google.api.services.sheets.v4.model.Spreadsheet | Spreadsheet |
+| **content** | The spreadsheet to create, such as its properties with the title and its sheets | Spreadsheet |
 
 #### Method get
 
@@ -541,8 +541,8 @@ The google-sheets/get API method has the parameters listed in the table below:
 | Parameter | Description | Type |
 | --- | --- | --- |
 | **excludeTablesInBandedRanges** | True if tables should be excluded in the banded ranges | Boolean |
-| **includeGridData** | True if grid data should be returned | Boolean |
-| **ranges** | The ranges to retrieve from the spreadsheet | List |
+| **includeGridData** | Whether to return the grid data, false by default; ignored when a field mask is set | Boolean |
+| **ranges** | The ranges to retrieve from the spreadsheet, in A1 notation, such as Sheet1!A1:C10 | List |
 | **spreadsheetId** | The spreadsheet to request | String |
 
 #### Method getByDataFilter
@@ -557,7 +557,7 @@ The google-sheets/getByDataFilter API method has the parameters listed in the ta
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **getSpreadsheetByDataFilterRequest** | The com.google.api.services.sheets.v4.model.GetSpreadsheetByDataFilterRequest | GetSpreadsheetByDataFilterRequest |
+| **getSpreadsheetByDataFilterRequest** | The request with the data filters of the data to return and whether to include the grid data | GetSpreadsheetByDataFilterRequest |
 | **spreadsheetId** | The spreadsheet to request | String |
 
 In addition to the parameters above, the google-sheets API can also use any of the [Query Parameters](#_query_parameters).
@@ -620,7 +620,7 @@ The consumer calls the method on every poll and sends one message with the resul
 
 ## ValueInputOption
 
-Many of the APIs with Google sheets require including the following header, with one of the enum values:
+The `data/append` and `data/update` APIs require the value input option, set as the following header (or the `valueInputOption` endpoint option), with one of the enum values. The `data/batchUpdate` API carries it in the request body (`BatchUpdateValuesRequest`) instead:
 
 <table class="tableblock frame-all grid-all stretch"><colgroup><col> <col> <col></colgroup><tbody><tr><td class="tableblock halign-left valign-top"><strong>Header</strong></td><td class="tableblock halign-left valign-top"><strong>Enum</strong></td><td class="tableblock halign-left valign-top"><strong>Description</strong></td></tr><tr><td class="tableblock halign-left valign-top"><code>CamelGoogleSheets.valueInputOption</code></td><td class="tableblock halign-left valign-top"><code>RAW</code></td><td class="tableblock halign-left valign-top">The values the user has entered will not be parsed and will be stored as-is.</td></tr><tr><td class="tableblock halign-left valign-top"><code>CamelGoogleSheets.valueInputOption</code></td><td class="tableblock halign-left valign-top"><code>USER_ENTERED</code></td><td class="tableblock halign-left valign-top">The values will be parsed as if the user typed them into the UI. Numbers will stay as numbers, but strings may be converted to numbers, dates, etc. following the same rules that are applied when entering text into a cell via the Google Sheets UI.</td></tr></tbody></table>
 

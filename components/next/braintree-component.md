@@ -322,7 +322,7 @@ The braintree/create API method has the parameters listed in the table below:
 | Parameter | Description | Type |
 | --- | --- | --- |
 | **customerId** | The id of the Customer | String |
-| **request** | The request object | AddressRequest |
+| **request** | The request with the attributes of the address, such as the street address, the locality and the postal code | AddressRequest |
 
 #### Method delete
 
@@ -368,7 +368,7 @@ The braintree/update API method has the parameters listed in the table below:
 | --- | --- | --- |
 | **customerId** | The id of the Customer | String |
 | **id** | The id of the Address | String |
-| **request** | The request object containing the AddressRequest parameters | AddressRequest |
+| **request** | The request with the attributes of the address to update | AddressRequest |
 
 In addition to the parameters above, the braintree API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -389,8 +389,7 @@ The 1 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**generate**](#_api_clientToken_method_generate) |  | 
- |
+| [**generate**](#_api_clientToken_method_generate) |  | Generates a client token, which a client SDK uses to authenticate with Braintree |
 
 #### Method generate
 
@@ -406,8 +405,7 @@ The braintree/generate API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **request** | 
- | ClientTokenRequest |
+| **request** | The request with the options of the client token, such as the customer ID, the merchant account ID and the version; when not set, a client token without options is generated | ClientTokenRequest |
 
 In addition to the parameters above, the braintree API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -428,14 +426,9 @@ The 3 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**create**](#_api_creditCardVerification_method_create) |  | 
- |
-| [**find**](#_api_creditCardVerification_method_find) |  | 
-
- |
-| [**search**](#_api_creditCardVerification_method_search) |  | 
-
- |
+| [**create**](#_api_creditCardVerification_method_create) |  | Verifies a credit card without storing it in the Vault |
+| [**find**](#_api_creditCardVerification_method_find) |  | Finds a credit card verification by ID |
+| [**search**](#_api_creditCardVerification_method_search) |  | Finds the credit card verifications that match the query |
 
 #### Method create
 
@@ -449,8 +442,7 @@ The braintree/create API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **request** | 
- | CreditCardVerificationRequest |
+| **request** | The request with the credit card or the payment method nonce to verify and the options of the verification | CreditCardVerificationRequest |
 
 #### Method find
 
@@ -464,8 +456,7 @@ The braintree/find API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **id** | 
- | String |
+| **id** | The ID of the credit card verification | String |
 
 #### Method search
 
@@ -479,8 +470,7 @@ The braintree/search API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **query** | 
- | CreditCardVerificationSearchRequest |
+| **query** | The search query of the credit card verifications | CreditCardVerificationSearchRequest |
 
 In addition to the parameters above, the braintree API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -501,11 +491,11 @@ The 6 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**all**](#_api_customer_method_all) |  | Finds all Customers and returns a ResourceCollection |
+| [**all**](#_api_customer_method_all) |  | Finds all customers; the returned ResourceCollection fetches the customers in pages while it is iterated |
 | [**create**](#_api_customer_method_create) |  | Creates a Customer |
 | [**delete**](#_api_customer_method_delete) |  | Deletes a Customer by id |
 | [**find**](#_api_customer_method_find) |  | Finds a Customer by id |
-| [**search**](#_api_customer_method_search) |  | Finds all Transactions that match the query and returns a ResourceCollection |
+| [**search**](#_api_customer_method_search) |  | Finds the customers that match the query; the returned ResourceCollection fetches them in pages while it is iterated |
 | [**update**](#_api_customer_method_update) |  | Updates a Customer |
 
 #### Method all
@@ -533,7 +523,7 @@ The braintree/create API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **request** | The request | CustomerRequest |
+| **request** | The request with the attributes of the customer, such as the name, the email and optionally a payment method nonce | CustomerRequest |
 
 #### Method delete
 
@@ -563,7 +553,7 @@ The braintree/find API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **associationFilterId** | The id of the association filter to use | String |
+| **associationFilterId** | The association filter ID that leaves associated data out of the customer: f8124ed8 excludes the subscriptions, 353f78cc the addresses, custom fields, payment methods and subscriptions | String |
 | **id** | The id of the Customer | String |
 
 #### Method search
@@ -578,7 +568,7 @@ The braintree/search API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **query** | The request query to use for search | CustomerSearchRequest |
+| **query** | The search query of the customers | CustomerSearchRequest |
 
 #### Method update
 
@@ -593,7 +583,7 @@ The braintree/update API method has the parameters listed in the table below:
 | Parameter | Description | Type |
 | --- | --- | --- |
 | **id** | The id of the Customer | String |
-| **request** | The request | CustomerRequest |
+| **request** | The request with the attributes of the customer to update | CustomerRequest |
 
 In addition to the parameters above, the braintree API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -614,13 +604,13 @@ The 7 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**accept**](#_api_dispute_method_accept) |  | Accept a Dispute, given a dispute ID |
-| [**addFileEvidence**](#_api_dispute_method_addFileEvidence) |  | Add File Evidence to a Dispute, given an ID and a FileEvidenceRequest File evidence request |
-| [**addTextEvidence**](#_api_dispute_method_addTextEvidence) |  | Add Text Evidence to a Dispute, given an ID and content |
-| [**finalize**](#_api_dispute_method_finalize) |  | Finalize a Dispute, given an ID |
-| [**find**](#_api_dispute_method_find) |  | Returns a Dispute, given an ID |
-| [**removeEvidence**](#_api_dispute_method_removeEvidence) |  | Remove Evidence from a Dispute, given an ID and a DisputeEvidence ID |
-| [**search**](#_api_dispute_method_search) |  | Finds all Disputes that match the query |
+| [**accept**](#_api_dispute_method_accept) |  | Accepts an open dispute, so the merchant does not contest it |
+| [**addFileEvidence**](#_api_dispute_method_addFileEvidence) |  | Adds a document uploaded with the documentUpload API as evidence to a dispute |
+| [**addTextEvidence**](#_api_dispute_method_addTextEvidence) |  | Adds text evidence to a dispute |
+| [**finalize**](#_api_dispute_method_finalize) |  | Finalizes an open dispute, which submits its evidence to the banks |
+| [**find**](#_api_dispute_method_find) |  | Finds a dispute by ID |
+| [**removeEvidence**](#_api_dispute_method_removeEvidence) |  | Removes evidence from a dispute |
+| [**search**](#_api_dispute_method_search) |  | Finds the disputes that match the query; the returned PaginatedCollection fetches them in pages while it is iterated |
 
 #### Method accept
 
@@ -634,7 +624,7 @@ The braintree/accept API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **id** | The dispute id to accept | String |
+| **id** | The ID of the dispute to accept | String |
 
 #### Method addFileEvidence
 
@@ -650,9 +640,9 @@ The braintree/addFileEvidence API method has the parameters listed in the table 
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **disputeId** | The dispute id to add text evidence to | String |
-| **documentId** | The document id of a previously uploaded document | String |
-| **fileEvidenceRequest** | The file evidence request for the dispute | FileEvidenceRequest |
+| **disputeId** | The ID of the dispute to add the file evidence to | String |
+| **documentId** | The ID of the document uploaded with the documentUpload API | String |
+| **fileEvidenceRequest** | The request with the ID of the uploaded document and the category of the evidence | FileEvidenceRequest |
 
 #### Method addTextEvidence
 
@@ -669,8 +659,8 @@ The braintree/addTextEvidence API method has the parameters listed in the table 
 | Parameter | Description | Type |
 | --- | --- | --- |
 | **content** | The content of the text evidence for the dispute | String |
-| **id** | The dispute id to add text evidence to | String |
-| **textEvidenceRequest** | The text evidence request for the dispute | TextEvidenceRequest |
+| **id** | The ID of the dispute to add the text evidence to | String |
+| **textEvidenceRequest** | The request with the content, the category and the sequence number of the text evidence | TextEvidenceRequest |
 
 #### Method finalize
 
@@ -684,7 +674,7 @@ The braintree/finalize API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **id** | The dispute id to finalize | String |
+| **id** | The ID of the dispute to finalize | String |
 
 #### Method find
 
@@ -698,7 +688,7 @@ The braintree/find API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **id** | The dispute id to find | String |
+| **id** | The ID of the dispute | String |
 
 #### Method removeEvidence
 
@@ -712,8 +702,8 @@ The braintree/removeEvidence API method has the parameters listed in the table b
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **disputeId** | The dispute id to remove evidence from | String |
-| **evidenceId** | The evidence id to remove | String |
+| **disputeId** | The ID of the dispute to remove the evidence from | String |
+| **evidenceId** | The ID of the evidence to remove | String |
 
 #### Method search
 
@@ -727,7 +717,7 @@ The braintree/search API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **query** | The query for what disputes to find | DisputeSearchRequest |
+| **query** | The search query of the disputes | DisputeSearchRequest |
 
 In addition to the parameters above, the braintree API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -748,8 +738,7 @@ The 1 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**create**](#_api_documentUpload_method_create) |  | 
- |
+| [**create**](#_api_documentUpload_method_create) |  | Uploads a document to use as evidence of a dispute |
 
 #### Method create
 
@@ -763,8 +752,7 @@ The braintree/create API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **request** | 
- | DocumentUploadRequest |
+| **request** | The request with the kind of the document (evidence\_document) and the file to upload | DocumentUploadRequest |
 
 In addition to the parameters above, the braintree API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -785,17 +773,10 @@ The 4 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**all**](#_api_merchantAccount_method_all) |  | 
- |
-| [**createForCurrency**](#_api_merchantAccount_method_createForCurrency) |  | 
-
- |
-| [**fetchMerchantAccounts**](#_api_merchantAccount_method_fetchMerchantAccounts) |  | 
-
- |
-| [**find**](#_api_merchantAccount_method_find) |  | 
-
- |
+| [**all**](#_api_merchantAccount_method_all) |  | Lists all the merchant accounts of the merchant, fetching the pages as needed |
+| [**createForCurrency**](#_api_merchantAccount_method_createForCurrency) |  | Creates a merchant account for a currency; only for merchants using Braintree Auth |
+| [**fetchMerchantAccounts**](#_api_merchantAccount_method_fetchMerchantAccounts) |  | Gets one page of the merchant accounts of the merchant |
+| [**find**](#_api_merchantAccount_method_find) |  | Finds a merchant account by ID |
 
 #### Method all
 
@@ -822,8 +803,7 @@ The braintree/createForCurrency API method has the parameters listed in the tabl
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **currencyRequest** | 
- | MerchantAccountCreateForCurrencyRequest |
+| **currencyRequest** | The request with the currency (ISO 4217 code) and the ID of the new merchant account | MerchantAccountCreateForCurrencyRequest |
 
 #### Method fetchMerchantAccounts
 
@@ -837,8 +817,7 @@ The braintree/fetchMerchantAccounts API method has the parameters listed in the 
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **page** | 
- | Integer |
+| **page** | The number of the page to get, starting at 1 | Integer |
 
 #### Method find
 
@@ -852,8 +831,7 @@ The braintree/find API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **id** | 
- | String |
+| **id** | The ID of the merchant account | String |
 
 In addition to the parameters above, the braintree API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -874,17 +852,10 @@ The 4 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**connectUrl**](#_api_oauth_method_connectUrl) |  | 
- |
-| [**createTokenFromCode**](#_api_oauth_method_createTokenFromCode) |  | 
-
- |
-| [**createTokenFromRefreshToken**](#_api_oauth_method_createTokenFromRefreshToken) |  | 
-
- |
-| [**revokeAccessToken**](#_api_oauth_method_revokeAccessToken) |  | 
-
- |
+| [**connectUrl**](#_api_oauth_method_connectUrl) |  | Builds the URL of the Braintree OAuth connect page, where a merchant grants access to the application; it needs the OAuth client ID, which the component cannot configure today, so the URL has no client ID |
+| [**createTokenFromCode**](#_api_oauth_method_createTokenFromCode) |  | Exchanges an OAuth authorization code for an access token and a refresh token; it needs the OAuth client ID and client secret, which the component cannot configure today, so the call fails |
+| [**createTokenFromRefreshToken**](#_api_oauth_method_createTokenFromRefreshToken) |  | Creates a new OAuth access token from a refresh token; it needs the OAuth client ID and client secret, which the component cannot configure today, so the call fails |
+| [**revokeAccessToken**](#_api_oauth_method_revokeAccessToken) |  | Revokes an OAuth access token; it needs the OAuth client ID and client secret, which the component cannot configure today, so the call fails |
 
 #### Method connectUrl
 
@@ -898,8 +869,7 @@ The braintree/connectUrl API method has the parameters listed in the table below
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **connectRequest** | 
- | OAuthConnectUrlRequest |
+| **connectRequest** | The request with the parameters of the connect URL, such as the redirect URI, the scope and the state | OAuthConnectUrlRequest |
 
 #### Method createTokenFromCode
 
@@ -913,8 +883,7 @@ The braintree/createTokenFromCode API method has the parameters listed in the ta
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **request** | 
- | OAuthCredentialsRequest |
+| **request** | The request with the authorization code that Braintree returned to the redirect URI, and optionally the scope | OAuthCredentialsRequest |
 
 #### Method createTokenFromRefreshToken
 
@@ -928,8 +897,7 @@ The braintree/createTokenFromRefreshToken API method has the parameters listed i
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **request** | 
- | OAuthCredentialsRequest |
+| **request** | The request with the refresh token, and optionally the scope | OAuthCredentialsRequest |
 
 #### Method revokeAccessToken
 
@@ -943,8 +911,7 @@ The braintree/revokeAccessToken API method has the parameters listed in the tabl
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **accessToken** | 
- | String |
+| **accessToken** | The OAuth access token to revoke | String |
 
 In addition to the parameters above, the braintree API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -965,23 +932,12 @@ The 6 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**create**](#_api_paymentMethod_method_create) |  | 
- |
-| [**delete**](#_api_paymentMethod_method_delete) |  | 
-
- |
-| [**find**](#_api_paymentMethod_method_find) |  | 
-
- |
-| [**grant**](#_api_paymentMethod_method_grant) |  | 
-
- |
-| [**revoke**](#_api_paymentMethod_method_revoke) |  | 
-
- |
-| [**update**](#_api_paymentMethod_method_update) |  | 
-
- |
+| [**create**](#_api_paymentMethod_method_create) |  | Creates a payment method in the Vault, usually from a payment method nonce |
+| [**delete**](#_api_paymentMethod_method_delete) |  | Deletes a payment method from the Vault; the subscriptions of the payment method are canceled |
+| [**find**](#_api_paymentMethod_method_find) |  | Finds a payment method by its token |
+| [**grant**](#_api_paymentMethod_method_grant) |  | Grants another merchant access to a payment method and returns a payment method nonce for that merchant |
+| [**revoke**](#_api_paymentMethod_method_revoke) |  | Revokes the grant of a payment method to another merchant |
+| [**update**](#_api_paymentMethod_method_update) |  | Updates a payment method |
 
 #### Method create
 
@@ -995,8 +951,7 @@ The braintree/create API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **request** | 
- | PaymentMethodRequest |
+| **request** | The request with the customer ID, the payment method nonce and the options of the payment method | PaymentMethodRequest |
 
 #### Method delete
 
@@ -1012,11 +967,8 @@ The braintree/delete API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **deleteRequest** | 
- | PaymentMethodDeleteRequest |
-| **token** | 
-
- | String |
+| **deleteRequest** | The delete options: revokeAllGrants also revokes the grants of the payment method to other merchants (default false) | PaymentMethodDeleteRequest |
+| **token** | The token of the payment method | String |
 
 #### Method find
 
@@ -1030,8 +982,7 @@ The braintree/find API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **token** | 
- | String |
+| **token** | The token of the payment method | String |
 
 #### Method grant
 
@@ -1047,11 +998,8 @@ The braintree/grant API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **grantRequest** | 
- | PaymentMethodGrantRequest |
-| **token** | 
-
- | String |
+| **grantRequest** | The grant options, such as allowVaulting, includeBillingPostalCode and revokeAfter | PaymentMethodGrantRequest |
+| **token** | The token of the payment method | String |
 
 #### Method revoke
 
@@ -1065,8 +1013,7 @@ The braintree/revoke API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **token** | 
- | String |
+| **token** | The token of the payment method | String |
 
 #### Method update
 
@@ -1080,11 +1027,8 @@ The braintree/update API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **request** | 
- | PaymentMethodRequest |
-| **token** | 
-
- | String |
+| **request** | The request with the attributes of the payment method to update | PaymentMethodRequest |
+| **token** | The token of the payment method | String |
 
 In addition to the parameters above, the braintree API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -1105,11 +1049,8 @@ The 2 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**create**](#_api_paymentMethodNonce_method_create) |  | 
- |
-| [**find**](#_api_paymentMethodNonce_method_find) |  | 
-
- |
+| [**create**](#_api_paymentMethodNonce_method_create) |  | Creates a payment method nonce from a payment method in the Vault |
+| [**find**](#_api_paymentMethodNonce_method_find) |  | Finds a payment method nonce |
 
 #### Method create
 
@@ -1125,11 +1066,8 @@ The braintree/create API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **paymentMethodToken** | 
- | String |
-| **request** | 
-
- | PaymentMethodNonceRequest |
+| **paymentMethodToken** | The token of the payment method to create the nonce for | String |
+| **request** | The request with the payment method token, and optionally the merchant account ID and the authentication insight options | PaymentMethodNonceRequest |
 
 #### Method find
 
@@ -1143,8 +1081,7 @@ The braintree/find API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **paymentMethodNonce** | 
- | String |
+| **paymentMethodNonce** | The payment method nonce to find | String |
 
 In addition to the parameters above, the braintree API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -1165,17 +1102,10 @@ The 4 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**all**](#_api_plan_method_all) |  | 
- |
-| [**create**](#_api_plan_method_create) |  | 
-
- |
-| [**find**](#_api_plan_method_find) |  | 
-
- |
-| [**update**](#_api_plan_method_update) |  | 
-
- |
+| [**all**](#_api_plan_method_all) |  | Lists all the subscription plans |
+| [**create**](#_api_plan_method_create) |  | Creates a subscription plan |
+| [**find**](#_api_plan_method_find) |  | Finds a subscription plan by ID |
+| [**update**](#_api_plan_method_update) |  | Updates a subscription plan |
 
 #### Method all
 
@@ -1202,8 +1132,7 @@ The braintree/create API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **request** | 
- | PlanRequest |
+| **request** | The request with the attributes of the plan, such as the name, the price and the billing frequency | PlanRequest |
 
 #### Method find
 
@@ -1217,8 +1146,7 @@ The braintree/find API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **id** | 
- | String |
+| **id** | The ID of the plan | String |
 
 #### Method update
 
@@ -1232,11 +1160,8 @@ The braintree/update API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **id** | 
- | String |
-| **request** | 
-
- | PlanRequest |
+| **id** | The ID of the plan | String |
+| **request** | The request with the attributes of the plan, such as the name, the price and the billing frequency | PlanRequest |
 
 In addition to the parameters above, the braintree API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -1257,7 +1182,7 @@ The 1 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**transactionLevelFees**](#_api_report_method_transactionLevelFees) |  | Retrieves a Transaction-Level Fee Report |
+| [**transactionLevelFees**](#_api_report_method_transactionLevelFees) |  | Gets the transaction-level fee report of a date |
 
 #### Method transactionLevelFees
 
@@ -1271,7 +1196,7 @@ The braintree/transactionLevelFees API method has the parameters listed in the t
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **request** | The request | TransactionLevelFeeReportRequest |
+| **request** | The request with the date of the report, and optionally the merchant account ID | TransactionLevelFeeReportRequest |
 
 In addition to the parameters above, the braintree API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -1292,8 +1217,7 @@ The 1 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**generate**](#_api_settlementBatchSummary_method_generate) |  | 
- |
+| [**generate**](#_api_settlementBatchSummary_method_generate) |  | Generates the settlement batch summary of a settlement date, with the totals of the sales and credits of each batch |
 
 #### Method generate
 
@@ -1309,11 +1233,8 @@ The braintree/generate API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **groupByCustomField** | 
- | String |
-| **settlementDate** | 
-
- | Calendar |
+| **groupByCustomField** | The name of a custom field of the transactions to group the summary by | String |
+| **settlementDate** | The settlement date; only the date is sent, as yyyy-MM-dd in the time zone of the Calendar | Calendar |
 
 In addition to the parameters above, the braintree API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -1334,15 +1255,12 @@ The 7 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**cancel**](#_api_subscription_method_cancel) |  | Cancels the Subscription with the given id |
+| [**cancel**](#_api_subscription_method_cancel) |  | Cancels a subscription; a canceled subscription cannot be reactivated |
 | [**create**](#_api_subscription_method_create) |  | Creates a Subscription |
-| [**delete**](#_api_subscription_method_delete) |  | 
- |
+| [**delete**](#_api_subscription_method_delete) |  | Deletes a subscription by ID; not in the Braintree API reference, use cancel to stop a subscription |
 | [**find**](#_api_subscription_method_find) |  | Finds a Subscription by id |
-| [**retryCharge**](#_api_subscription_method_retryCharge) |  | 
-
- |
-| [**search**](#_api_subscription_method_search) |  | Search for a Subscription |
+| [**retryCharge**](#_api_subscription_method_retryCharge) |  | Retries the charge of a past due subscription and returns the transaction |
+| [**search**](#_api_subscription_method_search) |  | Finds the subscriptions that match the query; the returned ResourceCollection fetches them in pages while it is iterated |
 | [**update**](#_api_subscription_method_update) |  | Updates a Subscription |
 
 #### Method cancel
@@ -1357,7 +1275,7 @@ The braintree/cancel API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **id** | Of the Subscription to cancel | String |
+| **id** | The ID of the subscription to cancel | String |
 
 #### Method create
 
@@ -1371,7 +1289,7 @@ The braintree/create API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **request** | The request | SubscriptionRequest |
+| **request** | The request with the plan ID, the payment method token and the other attributes of the subscription | SubscriptionRequest |
 
 #### Method delete
 
@@ -1385,11 +1303,8 @@ The braintree/delete API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **customerId** | 
- | String |
-| **id** | 
-
- | String |
+| **customerId** | Not used: the SDK sends only the ID of the subscription | String |
+| **id** | The ID of the subscription to delete | String |
 
 #### Method find
 
@@ -1423,14 +1338,9 @@ The braintree/retryCharge API method has the parameters listed in the table belo
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **amount** | 
- | BigDecimal |
-| **submitForSettlement** | 
-
- | Boolean |
-| **subscriptionId** | 
-
- | String |
+| **amount** | The amount to charge; when not set, the balance of the subscription is charged | BigDecimal |
+| **submitForSettlement** | Whether to submit the transaction for settlement when the retry succeeds | Boolean |
+| **subscriptionId** | The ID of the past due subscription | String |
 
 #### Method search
 
@@ -1444,7 +1354,7 @@ The braintree/search API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **searchRequest** | The SubscriptionSearchRequest | SubscriptionSearchRequest |
+| **searchRequest** | The search query of the subscriptions | SubscriptionSearchRequest |
 
 #### Method update
 
@@ -1459,7 +1369,7 @@ The braintree/update API method has the parameters listed in the table below:
 | Parameter | Description | Type |
 | --- | --- | --- |
 | **id** | The id of the Subscription | String |
-| **request** | The request | SubscriptionRequest |
+| **request** | The request with the attributes of the subscription to update | SubscriptionRequest |
 
 In addition to the parameters above, the braintree API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -1480,21 +1390,20 @@ The 16 method(s) is(are) listed in the table below, followed by detailed syntax 
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**adjustAuthorization**](#_api_transaction_method_adjustAuthorization) |  | Submits the transaction with the given id to be adjusted for the given amount which must be less than or equal to the authorization amount |
-| [**cancelRelease**](#_api_transaction_method_cancelRelease) |  | Cancels a pending release of a transaction with the given id from escrow |
-| [**cloneTransaction**](#_api_transaction_method_cloneTransaction) |  | 
- |
+| [**adjustAuthorization**](#_api_transaction_method_adjustAuthorization) |  | Adjusts the amount of an authorized transaction, up by an incremental authorization or down by a partial reversal |
+| [**cancelRelease**](#_api_transaction_method_cancelRelease) |  | Cancels the pending release of a transaction from escrow |
+| [**cloneTransaction**](#_api_transaction_method_cloneTransaction) |  | Creates a new transaction with the attributes of an existing transaction and a new amount |
 | [**credit**](#_api_transaction_method_credit) |  | Creates a credit Transaction |
 | [**find**](#_api_transaction_method_find) |  | Finds a Transaction by id |
-| [**packageTracking**](#_api_transaction_method_packageTracking) |  | Supplement the transaction with package tracking details |
+| [**packageTracking**](#_api_transaction_method_packageTracking) |  | Adds the tracking details of a shipped package to a transaction |
 | [**refund**](#_api_transaction_method_refund) |  | Refunds all or part of a previous sale Transaction |
-| [**releaseFromEscrow**](#_api_transaction_method_releaseFromEscrow) |  | Submits the transaction with the given id for release |
-| [**reverse**](#_api_transaction_method_reverse) |  | Reverses a transaction |
+| [**releaseFromEscrow**](#_api_transaction_method_releaseFromEscrow) |  | Releases a transaction held in escrow |
+| [**reverse**](#_api_transaction_method_reverse) |  | Reverses a transaction: voids it when it can still be voided, otherwise creates a full refund |
 | [**sale**](#_api_transaction_method_sale) |  | Creates a sale Transaction |
-| [**search**](#_api_transaction_method_search) |  | Finds all Transactions that match the query and returns a ResourceCollection |
-| [**submitForPartialSettlement**](#_api_transaction_method_submitForPartialSettlement) |  | Submits a partial settlement transaction for the given id |
-| [**submitForSettlement**](#_api_transaction_method_submitForSettlement) |  | Submits the transaction with the given id to be settled along with a TransactionRequest object |
-| [**updateCustomFields**](#_api_transaction_method_updateCustomFields) |  | Updates custom field values for a given transaction |
+| [**search**](#_api_transaction_method_search) |  | Finds the transactions that match the query; the returned ResourceCollection fetches them in pages while it is iterated |
+| [**submitForPartialSettlement**](#_api_transaction_method_submitForPartialSettlement) |  | Settles part of the amount of an authorized transaction, as a new child transaction |
+| [**submitForSettlement**](#_api_transaction_method_submitForSettlement) |  | Submits an authorized transaction for settlement |
+| [**updateCustomFields**](#_api_transaction_method_updateCustomFields) |  | Updates the custom fields of a transaction |
 | [**updateDetails**](#_api_transaction_method_updateDetails) |  | Updates details for a transaction that has been submitted for settlement |
 | [**voidTransaction**](#_api_transaction_method_voidTransaction) |  | Voids the transaction with the given id |
 
@@ -1512,9 +1421,9 @@ The braintree/adjustAuthorization API method has the parameters listed in the ta
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **amount** | To be adjusted | BigDecimal |
-| **id** | Of the transaction to to be adjusted | String |
-| **request** | Is the TransactionRequest object with amount details | TransactionRequest |
+| **amount** | The new authorized amount | BigDecimal |
+| **id** | The ID of the authorized transaction to adjust | String |
+| **request** | The request with the new authorized amount | TransactionRequest |
 
 #### Method cancelRelease
 
@@ -1528,7 +1437,7 @@ The braintree/cancelRelease API method has the parameters listed in the table be
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **id** | Of the transaction to cancel release from escrow of | String |
+| **id** | The ID of the transaction whose release from escrow to cancel | String |
 
 #### Method cloneTransaction
 
@@ -1542,11 +1451,8 @@ The braintree/cloneTransaction API method has the parameters listed in the table
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **cloneRequest** | 
- | TransactionCloneRequest |
-| **id** | 
-
- | String |
+| **cloneRequest** | The request with the amount, the channel and the option to submit the new transaction for settlement | TransactionCloneRequest |
+| **id** | The ID of the transaction to clone | String |
 
 #### Method credit
 
@@ -1560,7 +1466,7 @@ The braintree/credit API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **request** | The request | TransactionRequest |
+| **request** | The request with the amount and the payment method of the credit | TransactionRequest |
 
 #### Method find
 
@@ -1588,8 +1494,8 @@ The braintree/packageTracking API method has the parameters listed in the table 
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **id** | Of the transaction to supplement the package details for | String |
-| **packageTrackingRequest** | The package tracking request related to the transaction | PackageTrackingRequest |
+| **id** | The ID of the transaction to add the package tracking details to | String |
+| **packageTrackingRequest** | The request with the carrier, the tracking number and the line items of the package | PackageTrackingRequest |
 
 #### Method refund
 
@@ -1607,14 +1513,9 @@ The braintree/refund API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **amount** | 
- | BigDecimal |
-| **id** | 
-
- | String |
-| **refundRequest** | 
-
- | TransactionRefundRequest |
+| **amount** | The amount to refund; when not set, the full amount of the transaction is refunded | BigDecimal |
+| **id** | The ID of the sale transaction to refund | String |
+| **refundRequest** | The request with the amount, the order ID and the merchant account ID of the refund | TransactionRefundRequest |
 
 #### Method releaseFromEscrow
 
@@ -1628,7 +1529,7 @@ The braintree/releaseFromEscrow API method has the parameters listed in the tabl
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **id** | Of the transaction to submit for release | String |
+| **id** | The ID of the transaction to release from escrow | String |
 
 #### Method reverse
 
@@ -1645,7 +1546,7 @@ The braintree/reverse API method has the parameters listed in the table below:
 | Parameter | Description | Type |
 | --- | --- | --- |
 | **id** | The id of the transaction to reverse | String |
-| **reverseRequest** | The request. It may be null; use it to supply an idempotency key. | TransactionReverseRequest |
+| **reverseRequest** | The optional request with an API request key, for idempotency | TransactionReverseRequest |
 
 #### Method sale
 
@@ -1659,7 +1560,7 @@ The braintree/sale API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **request** | The request | TransactionRequest |
+| **request** | The request with the amount, the payment method nonce or token, and the options of the sale | TransactionRequest |
 
 #### Method search
 
@@ -1689,9 +1590,9 @@ The braintree/submitForPartialSettlement API method has the parameters listed in
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **amount** | Of the partial settlement | BigDecimal |
-| **id** | Of the transaction to add the partial settlement transaction for | String |
-| **request** | The request | TransactionRequest |
+| **amount** | The amount of the partial settlement | BigDecimal |
+| **id** | The ID of the authorized transaction to settle in part | String |
+| **request** | The request with the amount and the other attributes of the partial settlement | TransactionRequest |
 
 #### Method submitForSettlement
 
@@ -1709,9 +1610,9 @@ The braintree/submitForSettlement API method has the parameters listed in the ta
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **amount** | To settle. must be less than or equal to the authorization amount. | BigDecimal |
-| **id** | Of the transaction to submit for settlement | String |
-| **request** | The request | TransactionRequest |
+| **amount** | The amount to settle, at most the authorized amount; when not set, the authorized amount is settled | BigDecimal |
+| **id** | The ID of the transaction to submit for settlement | String |
+| **request** | The request with the amount and the other attributes of the settlement, such as the order ID | TransactionRequest |
 
 #### Method updateCustomFields
 
@@ -1725,8 +1626,8 @@ The braintree/updateCustomFields API method has the parameters listed in the tab
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **id** | Of the transaction being updated | String |
-| **request** | A TransactionRequest object containing custom field info.. | TransactionRequest |
+| **id** | The ID of the transaction to update | String |
+| **request** | The request with the custom fields to update | TransactionRequest |
 
 #### Method updateDetails
 
@@ -1740,8 +1641,8 @@ The braintree/updateDetails API method has the parameters listed in the table be
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **id** | Of the transaction to update the details for | String |
-| **request** | The request | TransactionRequest |
+| **id** | The ID of the transaction to update | String |
+| **request** | The request with the amount, the order ID and the descriptor to update | TransactionRequest |
 
 #### Method voidTransaction
 
@@ -1757,8 +1658,8 @@ The braintree/voidTransaction API method has the parameters listed in the table 
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **id** | Of the transaction to void | String |
-| **voidRequest** | The request. Request can be null. Request is used to support idempotency. | TransactionVoidRequest |
+| **id** | The ID of the transaction to void | String |
+| **voidRequest** | The optional request with an API request key, for idempotency | TransactionVoidRequest |
 
 In addition to the parameters above, the braintree API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -1779,11 +1680,8 @@ The 2 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**find**](#_api_usBankAccount_method_find) |  | 
- |
-| [**sale**](#_api_usBankAccount_method_sale) |  | 
-
- |
+| [**find**](#_api_usBankAccount_method_find) |  | Finds a US bank account payment method by its token |
+| [**sale**](#_api_usBankAccount_method_sale) |  | Creates a sale transaction with a US bank account payment method and submits it for settlement |
 
 #### Method find
 
@@ -1797,8 +1695,7 @@ The braintree/find API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **token** | 
- | String |
+| **token** | The token of the US bank account payment method | String |
 
 #### Method sale
 
@@ -1812,11 +1709,8 @@ The braintree/sale API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **token** | 
- | String |
-| **transactionRequest** | 
-
- | TransactionRequest |
+| **token** | The token of the US bank account payment method to charge | String |
+| **transactionRequest** | The request with the amount and the other attributes of the transaction; the SDK changes this request, setting the payment method token and submitForSettlement to true | TransactionRequest |
 
 In addition to the parameters above, the braintree API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -1837,14 +1731,9 @@ The 3 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**parse**](#_api_webhookNotification_method_parse) |  | 
- |
-| [**parseWithoutSignatureVerification**](#_api_webhookNotification_method_parseWithoutSignatureVerification) |  | 
-
- |
-| [**verify**](#_api_webhookNotification_method_verify) |  | 
-
- |
+| [**parse**](#_api_webhookNotification_method_parse) |  | Verifies the signature of a webhook notification and parses its payload |
+| [**parseWithoutSignatureVerification**](#_api_webhookNotification_method_parseWithoutSignatureVerification) |  | Parses the payload of a webhook notification without verifying its signature, so the payload is not authenticated; only for select merchants, use parse instead |
+| [**verify**](#_api_webhookNotification_method_verify) |  | Answers the verification challenge that Braintree sends to a webhook URL, and returns the response to send back |
 
 #### Method parse
 
@@ -1858,11 +1747,8 @@ The braintree/parse API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **payload** | 
- | String |
-| **signature** | 
-
- | String |
+| **payload** | The bt\_payload value of the webhook notification, Base64-encoded XML | String |
+| **signature** | The bt\_signature value of the webhook notification | String |
 
 #### Method parseWithoutSignatureVerification
 
@@ -1876,8 +1762,7 @@ The braintree/parseWithoutSignatureVerification API method has the parameters li
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **payload** | 
- | String |
+| **payload** | The bt\_payload value of the webhook notification, Base64-encoded XML | String |
 
 #### Method verify
 
@@ -1891,8 +1776,7 @@ The braintree/verify API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **challenge** | 
- | String |
+| **challenge** | The bt\_challenge value that Braintree sends to the webhook URL, 20 to 32 hexadecimal characters | String |
 
 In addition to the parameters above, the braintree API can also use any of the [Query Parameters](#_query_parameters).
 

@@ -38,7 +38,7 @@ If the embedding model is unavailable or does not match the index, the server di
 | --- | --- |
 | Embedding | granite-embedding-small-english-r2, Q8 ONNX, 384 dimensions, 8,192-token maximum, 2,048 tokens per chunk by default |
 | Reranker | ms-marco-MiniLM-L-6-v2, Q8 ONNX |
-| Index | Lucene 9.12.1, vectors stored as `KnnFloatVectorField` |
+| Index | Lucene 10.6.0 (also reads Lucene 9 indexes), vectors stored as `KnnFloatVectorField` |
 
 ## What is indexed
 
@@ -55,27 +55,27 @@ If the embedding model is unavailable or does not match the index, the server di
 
 The index is published as `knowledge-index.zip` with an `index.json` manifest in a GitHub release of the knowledge repository; it is not inside the MCP Maven artifact, and normal use needs neither a clone of that repository nor the indexer. The server resolves the index lazily on the first knowledge query in each process. The published 0.0.2 runner uses its original manifest location in `luigidemasi/camel-kit-knowledge`; it remains available for existing installations.
 
-Migrated source builds discover releases through `[https://api.github.com/repos/apache/camel-kit/releases](https://api.github.com/repos/apache/camel-kit/releases)`, selecting the newest published `knowledge-index-v1-YYYY.MM.DD-HHMMSS` tag. Product tags, drafts, prereleases and other format channels are ignored. The v1 contract is Lucene 9, the model `granite-embedding-small-english-r2-q8`, 384 dimensions and manifest `formatVersion: 1`. Model/format mismatches are rejected before activation. Legacy manifests can omit format and dimension fields only when they identify the v1 model.
+Monorepo builds discover releases through `[https://api.github.com/repos/apache/camel-kit/releases](https://api.github.com/repos/apache/camel-kit/releases)`. The server selects the newest published `knowledge-index-v2-YYYY.MM.DD-HHMMSS` tag (Lucene 10). When only v1 releases are available, it selects the newest `knowledge-index-v1-YYYY.MM.DD-HHMMSS` tag (Lucene 9). Both channels use `granite-embedding-small-english-r2-q8` with 384 dimensions. The manifest version and format must match the tag. A v2 manifest must declare `formatVersion: 2` and `embeddingDimensions: 384`. Older v1 manifests can omit these fields if they identify the v1 model.
 
 -   `knowledge.index.path` opens a local index directory directly, without network access.
     
--   `knowledge.index.version=YYYY.MM.DD-HHMMSS` pins an exact published index version.
+-   `knowledge.index.version=YYYY.MM.DD-HHMMSS` pins an exact timestamp. The server checks its v2 tag first and tries its v1 tag if the v2 tag is absent.
     
 -   `knowledge.index.url` overrides discovery with a specific HTTPS or file manifest, including a mirror or the legacy URL `[https://github.com/luigidemasi/camel-kit-knowledge/releases/latest/download/index.json](https://github.com/luigidemasi/camel-kit-knowledge/releases/latest/download/index.json)`.
     
 -   `knowledge.index.releases-url` overrides the GitHub-compatible API endpoint.
     
 
-Downloaded archives are SHA-256 checked and activated atomically in `~/.camel-kit/knowledge-index/`. Failed checks, downloads or activations keep the previous working cache. A pinned client falls back only to its exact cached version. Discovery follows at most ten pages of 100 releases each, with a five-second deadline per page; use an explicit manifest if the list exceeds this bound. The first monorepo index must be published before its discovery endpoint is usable; until then use a local index or explicit legacy manifest.
+Downloaded archives are SHA-256 checked and activated atomically in `~/.camel-kit/knowledge-index-v2/`. Set `knowledge.index.v2-cache-dir` to change this location. By default it appends `-v2` to `knowledge.index.cache-dir`. The older cache remains available as a read-only fallback for the upgraded server. Keep the two directories separate. With `CAMEL_KIT_OFFLINE=true`, the upgraded runner uses a local path or matching cached index without contacting the release service. If the cache is empty, run a query online to populate it or set `KNOWLEDGE_INDEX_PATH` to an unpacked index. Kit keeps using the legacy cache for older runners. Failed checks, downloads or activations keep the previous working cache. A pinned client falls back only to its exact cached version. Discovery follows at most ten pages of 100 releases each, with a five-second deadline per page; use an explicit manifest if the list exceeds this bound. The first monorepo index must be published before its discovery endpoint is usable; until then use a local index or explicit legacy manifest.
 
-Rebuild with `./mvnw -B -pl knowledge/index -am -Prebuild-index install` from the repository root. Maintainers review generated data before manually dispatching `Index Release` from `main`; the workflow validates retrieval with working vectors before publication. Index publication is independent of Kit and Knowledge server releases.
+Rebuild with `./mvnw -B -pl knowledge/index -am -Prebuild-index install` from the repository root. Maintainers review generated data before manually dispatching `Index Release` from `main`; the workflow checks the Lucene 10 on-disk format and validates retrieval with working vectors before v2 publication. Index publication is independent of Kit and Knowledge server releases.
 
 ## Rebuilding the index
 
-Rebuilding is a maintainer task. From a checkout of the knowledge repository:
+Rebuilding is a maintainer task. From the monorepo root:
 
 ```bash
-./mvnw -pl index -Prebuild-index -am -B install
+./mvnw -pl knowledge/index -Prebuild-index -am -B install
 ```
 
 The rebuild refreshes the Camel website’s release metadata and selects every supported LTS line, adding the latest release line only when it is not an LTS; it then resolves the latest release tags of those lines, renders their documentation, downloads the catalog metadata, parses release notes and advisories, enriches Jira and NVD data, generates or reuses cached embeddings and writes the Lucene files with the manifest skeleton. CVE enrichment needs no API key; requests are rate-limited and cached, and a failed lookup is retried at a later rebuild. The reviewed index is committed, and the manually dispatched release workflow packages and publishes the archive and the completed manifest after a retrieval-quality gate.

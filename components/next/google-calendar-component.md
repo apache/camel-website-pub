@@ -312,9 +312,9 @@ The 7 method(s) is(are) listed in the table below, followed by detailed syntax f
 | [**get**](#_api_acl_method_get) |  | Returns an access control rule |
 | [**insert**](#_api_acl_method_insert) |  | Creates an access control rule |
 | [**list**](#_api_acl_method_list) |  | Returns the rules in the access control list for the calendar |
-| [**patch**](#_api_acl_method_patch) |  | Updates an access control rule |
-| [**update**](#_api_acl_method_update) |  | Updates an access control rule |
-| [**watch**](#_api_acl_method_watch) |  | Watch for changes to ACL resources |
+| [**patch**](#_api_acl_method_patch) |  | Updates the given fields of an access control rule (patch semantics) |
+| [**update**](#_api_acl_method_update) |  | Replaces an access control rule |
+| [**watch**](#_api_acl_method_watch) |  | Watches the access control rules of a calendar for changes; Google sends push notifications to the address of the channel |
 
 #### Method delete
 
@@ -328,7 +328,7 @@ The google-calendar/delete API method has the parameters listed in the table bel
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **calendarId** | Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the primary keyword. | String |
+| **calendarId** | The ID of the calendar, as returned by the list/list method, or primary for the primary calendar of the authenticated user | String |
 | **ruleId** | ACL rule identifier | String |
 
 #### Method get
@@ -343,7 +343,7 @@ The google-calendar/get API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **calendarId** | Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the primary keyword. | String |
+| **calendarId** | The ID of the calendar, as returned by the list/list method, or primary for the primary calendar of the authenticated user | String |
 | **ruleId** | ACL rule identifier | String |
 
 #### Method insert
@@ -358,9 +358,9 @@ The google-calendar/insert API method has the parameters listed in the table bel
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **calendarId** | Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the primary keyword. | String |
-| **content** | The com.google.api.services.calendar.model.AclRule | AclRule |
-| **sendNotifications** | Whether to send notifications about the calendar sharing change | Boolean |
+| **calendarId** | The ID of the calendar, as returned by the list/list method, or primary for the primary calendar of the authenticated user | String |
+| **content** | The access control rule to create, with the role and the scope | AclRule |
+| **sendNotifications** | Whether to send notifications about the change of the calendar sharing, true by default | Boolean |
 
 #### Method list
 
@@ -374,11 +374,11 @@ The google-calendar/list API method has the parameters listed in the table below
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **calendarId** | Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the primary keyword. | String |
-| **maxResults** | Maximum number of entries returned on one result page | Integer |
-| **pageToken** | Token specifying which result page to return | String |
+| **calendarId** | The ID of the calendar, as returned by the list/list method, or primary for the primary calendar of the authenticated user | String |
+| **maxResults** | The maximum number of entries on one result page, 100 by default and at most 250 | Integer |
+| **pageToken** | The token of the result page to return, the nextPageToken of the previous page; each call returns one page | String |
 | **showDeleted** | Whether to include deleted ACLs in the result | Boolean |
-| **syncToken** | Token obtained from the nextSyncToken field returned on the last page of results from the previous list request | String |
+| **syncToken** | The nextSyncToken of the last result page of a previous list request, to get only the entries that changed since then; the server answers 410 GONE when the token has expired | String |
 
 #### Method patch
 
@@ -392,10 +392,10 @@ The google-calendar/patch API method has the parameters listed in the table belo
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **calendarId** | Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the primary keyword. | String |
-| **content** | The com.google.api.services.calendar.model.AclRule | AclRule |
+| **calendarId** | The ID of the calendar, as returned by the list/list method, or primary for the primary calendar of the authenticated user | String |
+| **content** | The fields of the access control rule to change; the fields that are not set are left as they are | AclRule |
 | **ruleId** | ACL rule identifier | String |
-| **sendNotifications** | Whether to send notifications about the calendar sharing change | Boolean |
+| **sendNotifications** | Whether to send notifications about the change of the calendar sharing, true by default | Boolean |
 
 #### Method update
 
@@ -409,10 +409,10 @@ The google-calendar/update API method has the parameters listed in the table bel
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **calendarId** | Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the primary keyword. | String |
-| **content** | The com.google.api.services.calendar.model.AclRule | AclRule |
+| **calendarId** | The ID of the calendar, as returned by the list/list method, or primary for the primary calendar of the authenticated user | String |
+| **content** | The access control rule that replaces the existing one | AclRule |
 | **ruleId** | ACL rule identifier | String |
-| **sendNotifications** | Whether to send notifications about the calendar sharing change | Boolean |
+| **sendNotifications** | Whether to send notifications about the change of the calendar sharing, true by default | Boolean |
 
 #### Method watch
 
@@ -426,12 +426,12 @@ The google-calendar/watch API method has the parameters listed in the table belo
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **calendarId** | Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the primary keyword. | String |
-| **contentChannel** | The com.google.api.services.calendar.model.Channel | Channel |
-| **maxResults** | Maximum number of entries returned on one result page | Integer |
-| **pageToken** | Token specifying which result page to return | String |
+| **calendarId** | The ID of the calendar, as returned by the list/list method, or primary for the primary calendar of the authenticated user | String |
+| **contentChannel** | The notification channel to open: a unique id, the type web\_hook and the HTTPS address that receives the notifications | Channel |
+| **maxResults** | The maximum number of entries on one result page, 100 by default and at most 250 | Integer |
+| **pageToken** | The token of the result page to return, the nextPageToken of the previous page; each call returns one page | String |
 | **showDeleted** | Whether to include deleted ACLs in the result | Boolean |
-| **syncToken** | Token obtained from the nextSyncToken field returned on the last page of results from the previous list request | String |
+| **syncToken** | The nextSyncToken of the last result page of a previous list request, to get only the entries that changed since then; the server answers 410 GONE when the token has expired | String |
 
 In addition to the parameters above, the google-calendar API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -452,12 +452,12 @@ The 6 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**clear**](#_api_calendars_method_clear) |  | Clears a primary calendar |
+| [**clear**](#_api_calendars_method_clear) |  | Deletes all the events of a primary calendar |
 | [**delete**](#_api_calendars_method_delete) |  | Deletes a secondary calendar |
 | [**get**](#_api_calendars_method_get) |  | Returns metadata for a calendar |
 | [**insert**](#_api_calendars_method_insert) |  | Creates a secondary calendar |
-| [**patch**](#_api_calendars_method_patch) |  | Updates metadata for a calendar |
-| [**update**](#_api_calendars_method_update) |  | Updates metadata for a calendar |
+| [**patch**](#_api_calendars_method_patch) |  | Updates the given fields of the metadata of a calendar (patch semantics) |
+| [**update**](#_api_calendars_method_update) |  | Replaces the metadata of a calendar |
 
 #### Method clear
 
@@ -471,7 +471,7 @@ The google-calendar/clear API method has the parameters listed in the table belo
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **calendarId** | Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the primary keyword. | String |
+| **calendarId** | The ID of the calendar, as returned by the list/list method, or primary for the primary calendar of the authenticated user | String |
 
 #### Method delete
 
@@ -485,7 +485,7 @@ The google-calendar/delete API method has the parameters listed in the table bel
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **calendarId** | Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the primary keyword. | String |
+| **calendarId** | The ID of the calendar, as returned by the list/list method, or primary for the primary calendar of the authenticated user | String |
 
 #### Method get
 
@@ -499,7 +499,7 @@ The google-calendar/get API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **calendarId** | Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the primary keyword. | String |
+| **calendarId** | The ID of the calendar, as returned by the list/list method, or primary for the primary calendar of the authenticated user | String |
 
 #### Method insert
 
@@ -513,7 +513,7 @@ The google-calendar/insert API method has the parameters listed in the table bel
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **content** | The com.google.api.services.calendar.model.Calendar | Calendar |
+| **content** | The secondary calendar to create, with at least the summary; the authenticated user becomes its owner | Calendar |
 
 #### Method patch
 
@@ -527,8 +527,8 @@ The google-calendar/patch API method has the parameters listed in the table belo
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **calendarId** | Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the primary keyword. | String |
-| **content** | The com.google.api.services.calendar.model.Calendar | Calendar |
+| **calendarId** | The ID of the calendar, as returned by the list/list method, or primary for the primary calendar of the authenticated user | String |
+| **content** | The fields of the calendar metadata to change; the fields that are not set are left as they are | Calendar |
 
 #### Method update
 
@@ -542,8 +542,8 @@ The google-calendar/update API method has the parameters listed in the table bel
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **calendarId** | Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the primary keyword. | String |
-| **content** | The com.google.api.services.calendar.model.Calendar | Calendar |
+| **calendarId** | The ID of the calendar, as returned by the list/list method, or primary for the primary calendar of the authenticated user | String |
+| **content** | The calendar metadata that replaces the existing metadata | Calendar |
 
 In addition to the parameters above, the google-calendar API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -564,7 +564,7 @@ The 1 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**stop**](#_api_channels_method_stop) |  | Stop watching resources through this channel |
+| [**stop**](#_api_channels_method_stop) |  | Stops the push notifications of a channel opened by a watch method |
 
 #### Method stop
 
@@ -578,7 +578,7 @@ The google-calendar/stop API method has the parameters listed in the table below
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **contentChannel** | The com.google.api.services.calendar.model.Channel | Channel |
+| **contentChannel** | The channel to stop, with the id and the resourceId that the watch method returned | Channel |
 
 In addition to the parameters above, the google-calendar API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -599,17 +599,17 @@ The 11 method(s) is(are) listed in the table below, followed by detailed syntax 
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**calendarImport**](#_api_events_method_calendarImport) |  | Imports an event |
+| [**calendarImport**](#_api_events_method_calendarImport) |  | Imports a private copy of an existing event into a calendar (events.import of the Calendar API); only events of type default can be imported |
 | [**delete**](#_api_events_method_delete) |  | Deletes an event |
 | [**get**](#_api_events_method_get) |  | Returns an event based on its Google Calendar ID |
 | [**insert**](#_api_events_method_insert) |  | Creates an event |
 | [**instances**](#_api_events_method_instances) |  | Returns instances of the specified recurring event |
 | [**list**](#_api_events_method_list) |  | Returns events on the specified calendar |
-| [**move**](#_api_events_method_move) |  | Moves an event to another calendar, i |
-| [**patch**](#_api_events_method_patch) |  | Updates an event |
+| [**move**](#_api_events_method_move) |  | Moves an event to another calendar, which changes the organizer of the event; only events of type default can be moved |
+| [**patch**](#_api_events_method_patch) |  | Updates the given fields of an event (patch semantics) |
 | [**quickAdd**](#_api_events_method_quickAdd) |  | Creates an event based on a simple text string |
-| [**update**](#_api_events_method_update) |  | Updates an event |
-| [**watch**](#_api_events_method_watch) |  | Watch for changes to Events resources |
+| [**update**](#_api_events_method_update) |  | Replaces an event |
+| [**watch**](#_api_events_method_watch) |  | Watches the events of a calendar for changes; Google sends push notifications to the address of the channel |
 
 #### Method calendarImport
 
@@ -623,10 +623,10 @@ The google-calendar/calendarImport API method has the parameters listed in the t
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **calendarId** | Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the primary keyword. | String |
-| **conferenceDataVersion** | Version number of conference data supported by the API client | Integer |
-| **content** | The com.google.api.services.calendar.model.Event | Event |
-| **supportsAttachments** | Whether API client performing operation supports event attachments | Boolean |
+| **calendarId** | The ID of the calendar, as returned by the list/list method, or primary for the primary calendar of the authenticated user | String |
+| **conferenceDataVersion** | The version of conference data that the client supports: 0 (the default) ignores the conference data of the event, 1 supports copying and creating conferences | Integer |
+| **content** | The event to import, with the iCalUID of the existing event | Event |
+| **supportsAttachments** | Whether the client supports event attachments, false by default; must be true to add or change the attachments of an event | Boolean |
 
 #### Method delete
 
@@ -640,10 +640,10 @@ The google-calendar/delete API method has the parameters listed in the table bel
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **calendarId** | Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the primary keyword. | String |
+| **calendarId** | The ID of the calendar, as returned by the list/list method, or primary for the primary calendar of the authenticated user | String |
 | **eventId** | Event identifier | String |
-| **sendNotifications** | Deprecated | Boolean |
-| **sendUpdates** | Guests who should receive notifications about the deletion of the event | String |
+| **sendNotifications** | Deprecated, use sendUpdates instead: whether to send notifications to the guests of the event, false by default | Boolean |
+| **sendUpdates** | The guests who receive notifications about the change of the event: all, externalOnly (only the guests who do not use Google Calendar) or none | String |
 
 #### Method get
 
@@ -657,11 +657,11 @@ The google-calendar/get API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **alwaysIncludeEmail** | Deprecated and ignored | Boolean |
-| **calendarId** | Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the primary keyword. | String |
+| **alwaysIncludeEmail** | Deprecated and ignored by Google Calendar: the email field of the organizer, creator and attendees is always returned | Boolean |
+| **calendarId** | The ID of the calendar, as returned by the list/list method, or primary for the primary calendar of the authenticated user | String |
 | **eventId** | Event identifier | String |
-| **maxAttendees** | The maximum number of attendees to include in the response | Integer |
-| **timeZone** | Time zone used in the response | String |
+| **maxAttendees** | The maximum number of attendees to include in the response; when the event has more, only the authenticated user is returned as attendee | Integer |
+| **timeZone** | The time zone used in the response, by default the time zone of the calendar | String |
 
 #### Method insert
 
@@ -675,13 +675,13 @@ The google-calendar/insert API method has the parameters listed in the table bel
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **calendarId** | Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the primary keyword. | String |
-| **conferenceDataVersion** | Version number of conference data supported by the API client | Integer |
-| **content** | The com.google.api.services.calendar.model.Event | Event |
-| **maxAttendees** | The maximum number of attendees to include in the response | Integer |
-| **sendNotifications** | Deprecated | Boolean |
-| **sendUpdates** | Whether to send notifications about the creation of the new event | String |
-| **supportsAttachments** | Whether API client performing operation supports event attachments | Boolean |
+| **calendarId** | The ID of the calendar, as returned by the list/list method, or primary for the primary calendar of the authenticated user | String |
+| **conferenceDataVersion** | The version of conference data that the client supports: 0 (the default) ignores the conference data of the event, 1 supports copying and creating conferences | Integer |
+| **content** | The event to create, with at least the start and the end | Event |
+| **maxAttendees** | The maximum number of attendees to include in the response; when the event has more, only the authenticated user is returned as attendee | Integer |
+| **sendNotifications** | Deprecated, use sendUpdates instead: whether to send notifications to the guests of the event, false by default | Boolean |
+| **sendUpdates** | The guests who receive notifications about the change of the event: all, externalOnly (only the guests who do not use Google Calendar) or none | String |
+| **supportsAttachments** | Whether the client supports event attachments, false by default; must be true to add or change the attachments of an event | Boolean |
 
 #### Method instances
 
@@ -695,17 +695,17 @@ The google-calendar/instances API method has the parameters listed in the table 
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **alwaysIncludeEmail** | Deprecated and ignored | Boolean |
-| **calendarId** | Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the primary keyword. | String |
+| **alwaysIncludeEmail** | Deprecated and ignored by Google Calendar: the email field of the organizer, creator and attendees is always returned | Boolean |
+| **calendarId** | The ID of the calendar, as returned by the list/list method, or primary for the primary calendar of the authenticated user | String |
 | **eventId** | Recurring event identifier | String |
-| **maxAttendees** | The maximum number of attendees to include in the response | Integer |
-| **maxResults** | Maximum number of events returned on one result page | Integer |
+| **maxAttendees** | The maximum number of attendees to include in the response; when the event has more, only the authenticated user is returned as attendee | Integer |
+| **maxResults** | The maximum number of events on one result page, 250 by default and at most 2500 | Integer |
 | **originalStart** | The original start time of the instance in the result | String |
-| **pageToken** | Token specifying which result page to return | String |
+| **pageToken** | The token of the result page to return, the nextPageToken of the previous page; each call returns one page | String |
 | **showDeleted** | Whether to include deleted events (with status equals cancelled) in the result | Boolean |
 | **timeMax** | Upper bound (exclusive) for an event’s start time to filter by | DateTime |
 | **timeMin** | Lower bound (inclusive) for an event’s end time to filter by | DateTime |
-| **timeZone** | Time zone used in the response | String |
+| **timeZone** | The time zone used in the response, by default the time zone of the calendar | String |
 
 #### Method list
 
@@ -719,24 +719,24 @@ The google-calendar/list API method has the parameters listed in the table below
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **alwaysIncludeEmail** | Deprecated and ignored | Boolean |
-| **calendarId** | Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the primary keyword. | String |
-| **eventTypes** | Event types to return | List |
-| **iCalUID** | Specifies an event ID in the iCalendar format to be provided in the response | String |
-| **maxAttendees** | The maximum number of attendees to include in the response | Integer |
-| **maxResults** | Maximum number of events returned on one result page | Integer |
-| **orderBy** | The order of the events returned in the result | String |
-| **pageToken** | Token specifying which result page to return | String |
-| **privateExtendedProperty** | Extended properties constraint specified as propertyName=value | List |
-| **q** | Free text search terms to find events that match these terms in the following fields: - summary - description - location - attendee’s displayName - attendee’s email - organizer’s displayName - organizer’s email - workingLocationProperties | String |
-| **sharedExtendedProperty** | Extended properties constraint specified as propertyName=value | List |
+| **alwaysIncludeEmail** | Deprecated and ignored by Google Calendar: the email field of the organizer, creator and attendees is always returned | Boolean |
+| **calendarId** | The ID of the calendar, as returned by the list/list method, or primary for the primary calendar of the authenticated user | String |
+| **eventTypes** | The event types to return: birthday, default, focusTime, fromGmail, outOfOffice or workingLocation; all types when not set | List |
+| **iCalUID** | The event ID in the iCalendar format (iCalUID) of the event to find | String |
+| **maxAttendees** | The maximum number of attendees to include in the response; when the event has more, only the authenticated user is returned as attendee | Integer |
+| **maxResults** | The maximum number of events on one result page, 250 by default and at most 2500 | Integer |
+| **orderBy** | The order of the events in the result: startTime (only with singleEvents set to true) or updated; an unspecified, stable order when not set | String |
+| **pageToken** | The token of the result page to return, the nextPageToken of the previous page; each call returns one page | String |
+| **privateExtendedProperty** | Extended property constraints as propertyName=value that match only private properties; an event must match all of them | List |
+| **q** | Free text search terms to find the events that match them in the summary, description, location, attendees, organizer and working location | String |
+| **sharedExtendedProperty** | Extended property constraints as propertyName=value that match only shared properties; an event must match all of them | List |
 | **showDeleted** | Whether to include deleted events (with status equals cancelled) in the result | Boolean |
 | **showHiddenInvitations** | Whether to include hidden invitations in the result | Boolean |
 | **singleEvents** | Whether to expand recurring events into instances and only return single one-off events and instances of recurring events, but not the underlying recurring events themselves | Boolean |
-| **syncToken** | Token obtained from the nextSyncToken field returned on the last page of results from the previous list request | String |
+| **syncToken** | The nextSyncToken of the last result page of a previous list request, to get only the entries that changed since then; the server answers 410 GONE when the token has expired | String |
 | **timeMax** | Upper bound (exclusive) for an event’s start time to filter by | DateTime |
 | **timeMin** | Lower bound (exclusive) for an event’s end time to filter by | DateTime |
-| **timeZone** | Time zone used in the response | String |
+| **timeZone** | The time zone used in the response, by default the time zone of the calendar | String |
 | **updatedMin** | Lower bound for an event’s last modification time (as a RFC3339 timestamp) to filter by | DateTime |
 
 #### Method move
@@ -751,11 +751,11 @@ The google-calendar/move API method has the parameters listed in the table below
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **calendarId** | Calendar identifier of the source calendar where the event currently is on | String |
+| **calendarId** | The ID of the calendar that the event is on now | String |
 | **destination** | Calendar identifier of the target calendar where the event is to be moved to | String |
 | **eventId** | Event identifier | String |
-| **sendNotifications** | Deprecated | Boolean |
-| **sendUpdates** | Guests who should receive notifications about the change of the event’s organizer | String |
+| **sendNotifications** | Deprecated, use sendUpdates instead: whether to send notifications to the guests of the event, false by default | Boolean |
+| **sendUpdates** | The guests who receive notifications about the change of the event: all, externalOnly (only the guests who do not use Google Calendar) or none | String |
 
 #### Method patch
 
@@ -769,15 +769,15 @@ The google-calendar/patch API method has the parameters listed in the table belo
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **alwaysIncludeEmail** | Deprecated and ignored | Boolean |
-| **calendarId** | Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the primary keyword. | String |
-| **conferenceDataVersion** | Version number of conference data supported by the API client | Integer |
-| **content** | The com.google.api.services.calendar.model.Event | Event |
+| **alwaysIncludeEmail** | Deprecated and ignored by Google Calendar: the email field of the organizer, creator and attendees is always returned | Boolean |
+| **calendarId** | The ID of the calendar, as returned by the list/list method, or primary for the primary calendar of the authenticated user | String |
+| **conferenceDataVersion** | The version of conference data that the client supports: 0 (the default) ignores the conference data of the event, 1 supports copying and creating conferences | Integer |
+| **content** | The fields of the event to change; the fields that are not set are left as they are | Event |
 | **eventId** | Event identifier | String |
-| **maxAttendees** | The maximum number of attendees to include in the response | Integer |
-| **sendNotifications** | Deprecated | Boolean |
-| **sendUpdates** | Guests who should receive notifications about the event update (for example, title changes, etc | String |
-| **supportsAttachments** | Whether API client performing operation supports event attachments | Boolean |
+| **maxAttendees** | The maximum number of attendees to include in the response; when the event has more, only the authenticated user is returned as attendee | Integer |
+| **sendNotifications** | Deprecated, use sendUpdates instead: whether to send notifications to the guests of the event, false by default | Boolean |
+| **sendUpdates** | The guests who receive notifications about the change of the event: all, externalOnly (only the guests who do not use Google Calendar) or none | String |
+| **supportsAttachments** | Whether the client supports event attachments, false by default; must be true to add or change the attachments of an event | Boolean |
 
 #### Method quickAdd
 
@@ -791,9 +791,9 @@ The google-calendar/quickAdd API method has the parameters listed in the table b
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **calendarId** | Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the primary keyword. | String |
-| **sendNotifications** | Deprecated | Boolean |
-| **sendUpdates** | Guests who should receive notifications about the creation of the new event | String |
+| **calendarId** | The ID of the calendar, as returned by the list/list method, or primary for the primary calendar of the authenticated user | String |
+| **sendNotifications** | Deprecated, use sendUpdates instead: whether to send notifications to the guests of the event, false by default | Boolean |
+| **sendUpdates** | The guests who receive notifications about the change of the event: all, externalOnly (only the guests who do not use Google Calendar) or none | String |
 | **text** | The text describing the event to be created | String |
 
 #### Method update
@@ -808,15 +808,15 @@ The google-calendar/update API method has the parameters listed in the table bel
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **alwaysIncludeEmail** | Deprecated and ignored | Boolean |
-| **calendarId** | Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the primary keyword. | String |
-| **conferenceDataVersion** | Version number of conference data supported by the API client | Integer |
-| **content** | The com.google.api.services.calendar.model.Event | Event |
+| **alwaysIncludeEmail** | Deprecated and ignored by Google Calendar: the email field of the organizer, creator and attendees is always returned | Boolean |
+| **calendarId** | The ID of the calendar, as returned by the list/list method, or primary for the primary calendar of the authenticated user | String |
+| **conferenceDataVersion** | The version of conference data that the client supports: 0 (the default) ignores the conference data of the event, 1 supports copying and creating conferences | Integer |
+| **content** | The event that replaces the existing event; the fields that are not set are cleared | Event |
 | **eventId** | Event identifier | String |
-| **maxAttendees** | The maximum number of attendees to include in the response | Integer |
-| **sendNotifications** | Deprecated | Boolean |
-| **sendUpdates** | Guests who should receive notifications about the event update (for example, title changes, etc | String |
-| **supportsAttachments** | Whether API client performing operation supports event attachments | Boolean |
+| **maxAttendees** | The maximum number of attendees to include in the response; when the event has more, only the authenticated user is returned as attendee | Integer |
+| **sendNotifications** | Deprecated, use sendUpdates instead: whether to send notifications to the guests of the event, false by default | Boolean |
+| **sendUpdates** | The guests who receive notifications about the change of the event: all, externalOnly (only the guests who do not use Google Calendar) or none | String |
+| **supportsAttachments** | Whether the client supports event attachments, false by default; must be true to add or change the attachments of an event | Boolean |
 
 #### Method watch
 
@@ -830,25 +830,25 @@ The google-calendar/watch API method has the parameters listed in the table belo
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **alwaysIncludeEmail** | Deprecated and ignored | Boolean |
-| **calendarId** | Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the primary keyword. | String |
-| **contentChannel** | The com.google.api.services.calendar.model.Channel | Channel |
-| **eventTypes** | Event types to return | List |
-| **iCalUID** | Specifies an event ID in the iCalendar format to be provided in the response | String |
-| **maxAttendees** | The maximum number of attendees to include in the response | Integer |
-| **maxResults** | Maximum number of events returned on one result page | Integer |
-| **orderBy** | The order of the events returned in the result | String |
-| **pageToken** | Token specifying which result page to return | String |
-| **privateExtendedProperty** | Extended properties constraint specified as propertyName=value | List |
-| **q** | Free text search terms to find events that match these terms in the following fields: - summary - description - location - attendee’s displayName - attendee’s email - organizer’s displayName - organizer’s email - workingLocationProperties | String |
-| **sharedExtendedProperty** | Extended properties constraint specified as propertyName=value | List |
+| **alwaysIncludeEmail** | Deprecated and ignored by Google Calendar: the email field of the organizer, creator and attendees is always returned | Boolean |
+| **calendarId** | The ID of the calendar, as returned by the list/list method, or primary for the primary calendar of the authenticated user | String |
+| **contentChannel** | The notification channel to open: a unique id, the type web\_hook and the HTTPS address that receives the notifications | Channel |
+| **eventTypes** | The event types to return: birthday, default, focusTime, fromGmail, outOfOffice or workingLocation; all types when not set | List |
+| **iCalUID** | The event ID in the iCalendar format (iCalUID) of the event to find | String |
+| **maxAttendees** | The maximum number of attendees to include in the response; when the event has more, only the authenticated user is returned as attendee | Integer |
+| **maxResults** | The maximum number of events on one result page, 250 by default and at most 2500 | Integer |
+| **orderBy** | The order of the events in the result: startTime (only with singleEvents set to true) or updated; an unspecified, stable order when not set | String |
+| **pageToken** | The token of the result page to return, the nextPageToken of the previous page; each call returns one page | String |
+| **privateExtendedProperty** | Extended property constraints as propertyName=value that match only private properties; an event must match all of them | List |
+| **q** | Free text search terms to find the events that match them in the summary, description, location, attendees, organizer and working location | String |
+| **sharedExtendedProperty** | Extended property constraints as propertyName=value that match only shared properties; an event must match all of them | List |
 | **showDeleted** | Whether to include deleted events (with status equals cancelled) in the result | Boolean |
 | **showHiddenInvitations** | Whether to include hidden invitations in the result | Boolean |
 | **singleEvents** | Whether to expand recurring events into instances and only return single one-off events and instances of recurring events, but not the underlying recurring events themselves | Boolean |
-| **syncToken** | Token obtained from the nextSyncToken field returned on the last page of results from the previous list request | String |
+| **syncToken** | The nextSyncToken of the last result page of a previous list request, to get only the entries that changed since then; the server answers 410 GONE when the token has expired | String |
 | **timeMax** | Upper bound (exclusive) for an event’s start time to filter by | DateTime |
 | **timeMin** | Lower bound (exclusive) for an event’s end time to filter by | DateTime |
-| **timeZone** | Time zone used in the response | String |
+| **timeZone** | The time zone used in the response, by default the time zone of the calendar | String |
 | **updatedMin** | Lower bound for an event’s last modification time (as a RFC3339 timestamp) to filter by | DateTime |
 
 In addition to the parameters above, the google-calendar API can also use any of the [Query Parameters](#_query_parameters).
@@ -884,7 +884,7 @@ The google-calendar/query API method has the parameters listed in the table belo
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **content** | The com.google.api.services.calendar.model.FreeBusyRequest | FreeBusyRequest |
+| **content** | The query, with the time range (timeMin, timeMax) and the calendars (items) to get the free/busy information of | FreeBusyRequest |
 
 In addition to the parameters above, the google-calendar API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -909,9 +909,9 @@ The 7 method(s) is(are) listed in the table below, followed by detailed syntax f
 | [**get**](#_api_list_method_get) |  | Returns a calendar from the user’s calendar list |
 | [**insert**](#_api_list_method_insert) |  | Inserts an existing calendar into the user’s calendar list |
 | [**list**](#_api_list_method_list) |  | Returns the calendars on the user’s calendar list |
-| [**patch**](#_api_list_method_patch) |  | Updates an existing calendar on the user’s calendar list |
-| [**update**](#_api_list_method_update) |  | Updates an existing calendar on the user’s calendar list |
-| [**watch**](#_api_list_method_watch) |  | Watch for changes to CalendarList resources |
+| [**patch**](#_api_list_method_patch) |  | Updates the given fields of a calendar on the user’s calendar list (patch semantics) |
+| [**update**](#_api_list_method_update) |  | Replaces the entry of a calendar on the user’s calendar list |
+| [**watch**](#_api_list_method_watch) |  | Watches the user’s calendar list for changes; Google sends push notifications to the address of the channel |
 
 #### Method delete
 
@@ -925,7 +925,7 @@ The google-calendar/delete API method has the parameters listed in the table bel
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **calendarId** | Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the primary keyword. | String |
+| **calendarId** | The ID of the calendar, as returned by the list/list method, or primary for the primary calendar of the authenticated user | String |
 
 #### Method get
 
@@ -939,7 +939,7 @@ The google-calendar/get API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **calendarId** | Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the primary keyword. | String |
+| **calendarId** | The ID of the calendar, as returned by the list/list method, or primary for the primary calendar of the authenticated user | String |
 
 #### Method insert
 
@@ -954,7 +954,7 @@ The google-calendar/insert API method has the parameters listed in the table bel
 | Parameter | Description | Type |
 | --- | --- | --- |
 | **colorRgbFormat** | Whether to use the foregroundColor and backgroundColor fields to write the calendar colors (RGB) | Boolean |
-| **content** | The com.google.api.services.calendar.model.CalendarListEntry | CalendarListEntry |
+| **content** | The calendar list entry to add, with the id of an existing calendar | CalendarListEntry |
 
 #### Method list
 
@@ -968,12 +968,12 @@ The google-calendar/list API method has the parameters listed in the table below
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **maxResults** | Maximum number of entries returned on one result page | Integer |
-| **minAccessRole** | The minimum access role for the user in the returned entries | String |
-| **pageToken** | Token specifying which result page to return | String |
+| **maxResults** | The maximum number of entries on one result page, 100 by default and at most 250 | Integer |
+| **minAccessRole** | The minimum access role of the user in the returned entries: freeBusyReader, reader, writer or owner; no restriction when not set | String |
+| **pageToken** | The token of the result page to return, the nextPageToken of the previous page; each call returns one page | String |
 | **showDeleted** | Whether to include deleted calendar list entries in the result | Boolean |
 | **showHidden** | Whether to show hidden entries | Boolean |
-| **syncToken** | Token obtained from the nextSyncToken field returned on the last page of results from the previous list request | String |
+| **syncToken** | The nextSyncToken of the last result page of a previous list request, to get only the entries that changed since then; the server answers 410 GONE when the token has expired | String |
 
 #### Method patch
 
@@ -987,9 +987,9 @@ The google-calendar/patch API method has the parameters listed in the table belo
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **calendarId** | Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the primary keyword. | String |
+| **calendarId** | The ID of the calendar, as returned by the list/list method, or primary for the primary calendar of the authenticated user | String |
 | **colorRgbFormat** | Whether to use the foregroundColor and backgroundColor fields to write the calendar colors (RGB) | Boolean |
-| **content** | The com.google.api.services.calendar.model.CalendarListEntry | CalendarListEntry |
+| **content** | The fields of the calendar list entry to change; the fields that are not set are left as they are | CalendarListEntry |
 
 #### Method update
 
@@ -1003,9 +1003,9 @@ The google-calendar/update API method has the parameters listed in the table bel
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **calendarId** | Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the primary calendar of the currently logged in user, use the primary keyword. | String |
+| **calendarId** | The ID of the calendar, as returned by the list/list method, or primary for the primary calendar of the authenticated user | String |
 | **colorRgbFormat** | Whether to use the foregroundColor and backgroundColor fields to write the calendar colors (RGB) | Boolean |
-| **content** | The com.google.api.services.calendar.model.CalendarListEntry | CalendarListEntry |
+| **content** | The calendar list entry that replaces the existing entry | CalendarListEntry |
 
 #### Method watch
 
@@ -1019,13 +1019,13 @@ The google-calendar/watch API method has the parameters listed in the table belo
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **contentChannel** | The com.google.api.services.calendar.model.Channel | Channel |
-| **maxResults** | Maximum number of entries returned on one result page | Integer |
-| **minAccessRole** | The minimum access role for the user in the returned entries | String |
-| **pageToken** | Token specifying which result page to return | String |
+| **contentChannel** | The notification channel to open: a unique id, the type web\_hook and the HTTPS address that receives the notifications | Channel |
+| **maxResults** | The maximum number of entries on one result page, 100 by default and at most 250 | Integer |
+| **minAccessRole** | The minimum access role of the user in the returned entries: freeBusyReader, reader, writer or owner; no restriction when not set | String |
+| **pageToken** | The token of the result page to return, the nextPageToken of the previous page; each call returns one page | String |
 | **showDeleted** | Whether to include deleted calendar list entries in the result | Boolean |
 | **showHidden** | Whether to show hidden entries | Boolean |
-| **syncToken** | Token obtained from the nextSyncToken field returned on the last page of results from the previous list request | String |
+| **syncToken** | The nextSyncToken of the last result page of a previous list request, to get only the entries that changed since then; the server answers 410 GONE when the token has expired | String |
 
 In addition to the parameters above, the google-calendar API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -1048,7 +1048,7 @@ The 3 method(s) is(are) listed in the table below, followed by detailed syntax f
 | --- | --- | --- |
 | [**get**](#_api_settings_method_get) |  | Returns a single user setting |
 | [**list**](#_api_settings_method_list) |  | Returns all user settings for the authenticated user |
-| [**watch**](#_api_settings_method_watch) |  | Watch for changes to Settings resources |
+| [**watch**](#_api_settings_method_watch) |  | Watches the settings of the authenticated user for changes; Google sends push notifications to the address of the channel |
 
 #### Method get
 
@@ -1076,9 +1076,9 @@ The google-calendar/list API method has the parameters listed in the table below
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **maxResults** | Maximum number of entries returned on one result page | Integer |
-| **pageToken** | Token specifying which result page to return | String |
-| **syncToken** | Token obtained from the nextSyncToken field returned on the last page of results from the previous list request | String |
+| **maxResults** | The maximum number of entries on one result page, 100 by default and at most 250 | Integer |
+| **pageToken** | The token of the result page to return, the nextPageToken of the previous page; each call returns one page | String |
+| **syncToken** | The nextSyncToken of the last result page of a previous list request, to get only the entries that changed since then; the server answers 410 GONE when the token has expired | String |
 
 #### Method watch
 
@@ -1092,10 +1092,10 @@ The google-calendar/watch API method has the parameters listed in the table belo
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **contentChannel** | The com.google.api.services.calendar.model.Channel | Channel |
-| **maxResults** | Maximum number of entries returned on one result page | Integer |
-| **pageToken** | Token specifying which result page to return | String |
-| **syncToken** | Token obtained from the nextSyncToken field returned on the last page of results from the previous list request | String |
+| **contentChannel** | The notification channel to open: a unique id, the type web\_hook and the HTTPS address that receives the notifications | Channel |
+| **maxResults** | The maximum number of entries on one result page, 100 by default and at most 250 | Integer |
+| **pageToken** | The token of the result page to return, the nextPageToken of the previous page; each call returns one page | String |
+| **syncToken** | The nextSyncToken of the last result page of a previous list request, to get only the entries that changed since then; the server answers 410 GONE when the token has expired | String |
 
 In addition to the parameters above, the google-calendar API can also use any of the [Query Parameters](#_query_parameters).
 

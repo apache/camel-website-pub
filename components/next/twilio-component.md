@@ -405,17 +405,10 @@ The 4 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**creator**](#_api_account_method_creator) | create | 
- |
-| [**fetcher**](#_api_account_method_fetcher) | fetch | 
-
- |
-| [**reader**](#_api_account_method_reader) | read | 
-
- |
-| [**updater**](#_api_account_method_updater) | update | 
-
- |
+| [**creator**](#_api_account_method_creator) | create | Creates a subaccount; its friendly name can be set as the header CamelTwilio.friendlyName |
+| [**fetcher**](#_api_account_method_fetcher) | fetch | Fetches an account, by default the account of the Twilio client |
+| [**reader**](#_api_account_method_reader) | read | Reads the account of the Twilio client and its subaccounts (all pages); filter with the headers CamelTwilio.friendlyName and CamelTwilio.status |
+| [**updater**](#_api_account_method_updater) | update | Updates the friendly name or the status (active, suspended or closed) of an account, set as the headers CamelTwilio.friendlyName and CamelTwilio.status |
 
 #### Method creator
 
@@ -444,8 +437,7 @@ The twilio/fetcher API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathSid** | 
- | String |
+| **pathSid** | The SID of the account; defaults to the account SID of the Twilio client | String |
 
 #### Method reader
 
@@ -474,8 +466,7 @@ The twilio/updater API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathSid** | 
- | String |
+| **pathSid** | The SID of the account; defaults to the account SID of the Twilio client | String |
 
 In addition to the parameters above, the twilio API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -496,20 +487,11 @@ The 5 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**creator**](#_api_address_method_creator) | create | 
- |
-| [**deleter**](#_api_address_method_deleter) | delete | 
-
- |
-| [**fetcher**](#_api_address_method_fetcher) | fetch | 
-
- |
-| [**reader**](#_api_address_method_reader) | read | 
-
- |
-| [**updater**](#_api_address_method_updater) | update | 
-
- |
+| [**creator**](#_api_address_method_creator) | create | Creates an address |
+| [**deleter**](#_api_address_method_deleter) | delete | Deletes an address |
+| [**fetcher**](#_api_address_method_fetcher) | fetch | Fetches an address |
+| [**reader**](#_api_address_method_reader) | read | Reads the addresses of the account (all pages) |
+| [**updater**](#_api_address_method_updater) | update | Updates an address |
 
 #### Method creator
 
@@ -525,26 +507,13 @@ The twilio/creator API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **city** | 
- | String |
-| **customerName** | 
-
- | String |
-| **isoCountry** | 
-
- | String |
-| **pathAccountSid** | 
-
- | String |
-| **postalCode** | 
-
- | String |
-| **region** | 
-
- | String |
-| **street** | 
-
- | String |
+| **city** | The city of the address | String |
+| **customerName** | The name of the customer to associate with the address | String |
+| **isoCountry** | The ISO 3166-1 alpha-2 code of the country of the address, such as US | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **postalCode** | The postal code of the address | String |
+| **region** | The state or region of the address | String |
+| **street** | The number and street of the address | String |
 
 #### Method deleter
 
@@ -560,11 +529,8 @@ The twilio/deleter API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathSid** | The SID of the address | String |
 
 #### Method fetcher
 
@@ -580,11 +546,8 @@ The twilio/fetcher API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathSid** | The SID of the address | String |
 
 #### Method reader
 
@@ -600,8 +563,7 @@ The twilio/reader API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
 
 #### Method updater
 
@@ -617,11 +579,8 @@ The twilio/updater API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathSid** | The SID of the address | String |
 
 In addition to the parameters above, the twilio API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -642,8 +601,7 @@ The 1 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**reader**](#_api_address-dependent-phone-number_method_reader) | read | 
- |
+| [**reader**](#_api_address-dependent-phone-number_method_reader) | read | Reads the phone numbers that depend on an address (all pages) |
 
 #### Method reader
 
@@ -659,11 +617,8 @@ The twilio/reader API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathAddressSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathAddressSid** | The SID of the address | String |
 
 In addition to the parameters above, the twilio API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -684,20 +639,11 @@ The 5 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**creator**](#_api_application_method_creator) | create | 
- |
-| [**deleter**](#_api_application_method_deleter) | delete | 
-
- |
-| [**fetcher**](#_api_application_method_fetcher) | fetch | 
-
- |
-| [**reader**](#_api_application_method_reader) | read | 
-
- |
-| [**updater**](#_api_application_method_updater) | update | 
-
- |
+| [**creator**](#_api_application_method_creator) | create | Creates a TwiML application |
+| [**deleter**](#_api_application_method_deleter) | delete | Deletes a TwiML application |
+| [**fetcher**](#_api_application_method_fetcher) | fetch | Fetches a TwiML application |
+| [**reader**](#_api_application_method_reader) | read | Reads the TwiML applications of the account (all pages) |
+| [**updater**](#_api_application_method_updater) | update | Updates a TwiML application, with the fields to change set as headers such as CamelTwilio.voiceUrl and CamelTwilio.smsUrl |
 
 #### Method creator
 
@@ -713,8 +659,7 @@ The twilio/creator API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
 
 #### Method deleter
 
@@ -730,11 +675,8 @@ The twilio/deleter API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathSid** | The SID of the TwiML application | String |
 
 #### Method fetcher
 
@@ -750,11 +692,8 @@ The twilio/fetcher API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathSid** | The SID of the TwiML application | String |
 
 #### Method reader
 
@@ -770,8 +709,7 @@ The twilio/reader API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
 
 #### Method updater
 
@@ -787,11 +725,8 @@ The twilio/updater API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathSid** | The SID of the TwiML application | String |
 
 In addition to the parameters above, the twilio API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -812,11 +747,8 @@ The 2 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**fetcher**](#_api_available-phone-number-country_method_fetcher) | fetch | 
- |
-| [**reader**](#_api_available-phone-number-country_method_reader) | read | 
-
- |
+| [**fetcher**](#_api_available-phone-number-country_method_fetcher) | fetch | Fetches a country in which phone numbers are available to buy, with the URIs to search its numbers by type |
+| [**reader**](#_api_available-phone-number-country_method_reader) | read | Reads the countries in which phone numbers are available to buy (all pages) |
 
 #### Method fetcher
 
@@ -832,11 +764,8 @@ The twilio/fetcher API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathCountryCode** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathCountryCode** | The ISO 3166-1 alpha-2 code of the country, such as US | String |
 
 #### Method reader
 
@@ -852,8 +781,7 @@ The twilio/reader API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
 
 In addition to the parameters above, the twilio API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -874,8 +802,7 @@ The 1 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**reader**](#_api_available-phone-number-country-local_method_reader) | read | 
- |
+| [**reader**](#_api_available-phone-number-country-local_method_reader) | read | Searches the local phone numbers that are available to buy in a country; filter with headers such as CamelTwilio.areaCode and CamelTwilio.contains |
 
 #### Method reader
 
@@ -891,11 +818,8 @@ The twilio/reader API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathCountryCode** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathCountryCode** | The ISO 3166-1 alpha-2 code of the country, such as US | String |
 
 In addition to the parameters above, the twilio API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -916,8 +840,7 @@ The 1 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**reader**](#_api_available-phone-number-country-mobile_method_reader) | read | 
- |
+| [**reader**](#_api_available-phone-number-country-mobile_method_reader) | read | Searches the mobile phone numbers that are available to buy in a country; filter with headers such as CamelTwilio.areaCode and CamelTwilio.contains |
 
 #### Method reader
 
@@ -933,11 +856,8 @@ The twilio/reader API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathCountryCode** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathCountryCode** | The ISO 3166-1 alpha-2 code of the country, such as US | String |
 
 In addition to the parameters above, the twilio API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -958,8 +878,7 @@ The 1 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**reader**](#_api_available-phone-number-country-toll-free_method_reader) | read | 
- |
+| [**reader**](#_api_available-phone-number-country-toll-free_method_reader) | read | Searches the toll-free phone numbers that are available to buy in a country; filter with headers such as CamelTwilio.areaCode and CamelTwilio.contains |
 
 #### Method reader
 
@@ -975,11 +894,8 @@ The twilio/reader API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathCountryCode** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathCountryCode** | The ISO 3166-1 alpha-2 code of the country, such as US | String |
 
 In addition to the parameters above, the twilio API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -1000,20 +916,11 @@ The 5 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**creator**](#_api_call_method_creator) | create | 
- |
-| [**deleter**](#_api_call_method_deleter) | delete | 
-
- |
-| [**fetcher**](#_api_call_method_fetcher) | fetch | 
-
- |
-| [**reader**](#_api_call_method_reader) | read | 
-
- |
-| [**updater**](#_api_call_method_updater) | update | 
-
- |
+| [**creator**](#_api_call_method_creator) | create | Makes an outgoing call |
+| [**deleter**](#_api_call_method_deleter) | delete | Deletes the record of a call from the account; a call in progress cannot be deleted |
+| [**fetcher**](#_api_call_method_fetcher) | fetch | Fetches a call |
+| [**reader**](#_api_call_method_reader) | read | Reads the calls of the account (all pages); filter with headers such as CamelTwilio.to, CamelTwilio.from and CamelTwilio.status |
+| [**updater**](#_api_call_method_updater) | update | Redirects a call in progress to other TwiML (header CamelTwilio.url or CamelTwilio.twiml) or ends it (header CamelTwilio.status set to canceled or completed) |
 
 #### Method creator
 
@@ -1037,23 +944,12 @@ The twilio/creator API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **applicationSid** | 
- | String |
-| **from** | 
-
- | Endpoint |
-| **pathAccountSid** | 
-
- | String |
-| **to** | 
-
- | Endpoint |
-| **twiml** | 
-
- | Twiml |
-| **url** | 
-
- | URI |
+| **applicationSid** | The SID of the TwiML application that handles the call, instead of url or twiml | String |
+| **from** | The caller ID of the call: a phone number or client identifier; a phone number must be a Twilio number or a verified outgoing caller ID of the account | Endpoint |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **to** | The phone number, SIP address or client identifier to call | Endpoint |
+| **twiml** | The TwiML instructions of the call, used instead of fetching them from a url | Twiml |
+| **url** | The absolute URL that returns the TwiML instructions of the call | URI |
 
 #### Method deleter
 
@@ -1069,11 +965,8 @@ The twilio/deleter API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathSid** | The SID of the call | String |
 
 #### Method fetcher
 
@@ -1089,11 +982,8 @@ The twilio/fetcher API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathSid** | The SID of the call | String |
 
 #### Method reader
 
@@ -1109,8 +999,7 @@ The twilio/reader API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
 
 #### Method updater
 
@@ -1126,11 +1015,8 @@ The twilio/updater API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathSid** | The SID of the call | String |
 
 In addition to the parameters above, the twilio API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -1151,11 +1037,8 @@ The 2 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**fetcher**](#_api_call-notification_method_fetcher) | fetch | 
- |
-| [**reader**](#_api_call-notification_method_reader) | read | 
-
- |
+| [**fetcher**](#_api_call-notification_method_fetcher) | fetch | Fetches a notification (error or warning) of a call |
+| [**reader**](#_api_call-notification_method_reader) | read | Reads the notifications (errors and warnings) of a call (all pages) |
 
 #### Method fetcher
 
@@ -1171,14 +1054,9 @@ The twilio/fetcher API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathCallSid** | 
-
- | String |
-| **pathSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathCallSid** | The SID of the call | String |
+| **pathSid** | The SID of the notification | String |
 
 #### Method reader
 
@@ -1194,11 +1072,8 @@ The twilio/reader API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathCallSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathCallSid** | The SID of the call | String |
 
 In addition to the parameters above, the twilio API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -1219,20 +1094,11 @@ The 5 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**creator**](#_api_call-recording_method_creator) | create | 
- |
-| [**deleter**](#_api_call-recording_method_deleter) | delete | 
-
- |
-| [**fetcher**](#_api_call-recording_method_fetcher) | fetch | 
-
- |
-| [**reader**](#_api_call-recording_method_reader) | read | 
-
- |
-| [**updater**](#_api_call-recording_method_updater) | update | 
-
- |
+| [**creator**](#_api_call-recording_method_creator) | create | Starts recording a call in progress |
+| [**deleter**](#_api_call-recording_method_deleter) | delete | Deletes a recording of a call |
+| [**fetcher**](#_api_call-recording_method_fetcher) | fetch | Fetches a recording of a call |
+| [**reader**](#_api_call-recording_method_reader) | read | Reads the recordings of a call (all pages) |
+| [**updater**](#_api_call-recording_method_updater) | update | Pauses, resumes or stops the recording of a call in progress |
 
 #### Method creator
 
@@ -1248,11 +1114,8 @@ The twilio/creator API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathCallSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathCallSid** | The SID of the call | String |
 
 #### Method deleter
 
@@ -1268,14 +1131,9 @@ The twilio/deleter API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathCallSid** | 
-
- | String |
-| **pathSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathCallSid** | The SID of the call | String |
+| **pathSid** | The SID of the recording | String |
 
 #### Method fetcher
 
@@ -1291,14 +1149,9 @@ The twilio/fetcher API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathCallSid** | 
-
- | String |
-| **pathSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathCallSid** | The SID of the call | String |
+| **pathSid** | The SID of the recording | String |
 
 #### Method reader
 
@@ -1314,11 +1167,8 @@ The twilio/reader API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathCallSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathCallSid** | The SID of the call | String |
 
 #### Method updater
 
@@ -1334,17 +1184,10 @@ The twilio/updater API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathCallSid** | 
-
- | String |
-| **pathSid** | 
-
- | String |
-| **status** | 
-
- | Status |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathCallSid** | The SID of the call | String |
+| **pathSid** | The SID of the recording | String |
+| **status** | The new status of the recording: paused, in-progress (to resume) or stopped | Status |
 
 In addition to the parameters above, the twilio API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -1365,14 +1208,9 @@ The 3 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**fetcher**](#_api_conference_method_fetcher) | fetch | 
- |
-| [**reader**](#_api_conference_method_reader) | read | 
-
- |
-| [**updater**](#_api_conference_method_updater) | update | 
-
- |
+| [**fetcher**](#_api_conference_method_fetcher) | fetch | Fetches a conference |
+| [**reader**](#_api_conference_method_reader) | read | Reads the conferences of the account (all pages); filter with headers such as CamelTwilio.friendlyName and CamelTwilio.status |
+| [**updater**](#_api_conference_method_updater) | update | Ends a conference in progress (header CamelTwilio.status set to completed) or plays an announcement into it (header CamelTwilio.announceUrl) |
 
 #### Method fetcher
 
@@ -1388,11 +1226,8 @@ The twilio/fetcher API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathSid** | The SID of the conference | String |
 
 #### Method reader
 
@@ -1408,8 +1243,7 @@ The twilio/reader API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
 
 #### Method updater
 
@@ -1425,11 +1259,8 @@ The twilio/updater API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathSid** | The SID of the conference | String |
 
 In addition to the parameters above, the twilio API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -1450,20 +1281,11 @@ The 5 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**creator**](#_api_conference-participant_method_creator) | create | 
- |
-| [**deleter**](#_api_conference-participant_method_deleter) | delete | 
-
- |
-| [**fetcher**](#_api_conference-participant_method_fetcher) | fetch | 
-
- |
-| [**reader**](#_api_conference-participant_method_reader) | read | 
-
- |
-| [**updater**](#_api_conference-participant_method_updater) | update | 
-
- |
+| [**creator**](#_api_conference-participant_method_creator) | create | Adds a participant to a conference by calling the to address |
+| [**deleter**](#_api_conference-participant_method_deleter) | delete | Removes a participant from a conference |
+| [**fetcher**](#_api_conference-participant_method_fetcher) | fetch | Fetches a participant of a conference |
+| [**reader**](#_api_conference-participant_method_reader) | read | Reads the participants of a conference (all pages) |
+| [**updater**](#_api_conference-participant_method_updater) | update | Updates a participant of a conference, such as to mute or hold it (headers CamelTwilio.muted and CamelTwilio.hold) |
 
 #### Method creator
 
@@ -1479,17 +1301,10 @@ The twilio/creator API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **from** | 
- | Endpoint |
-| **pathAccountSid** | 
-
- | String |
-| **pathConferenceSid** | 
-
- | String |
-| **to** | 
-
- | Endpoint |
+| **from** | The caller ID of the call to the participant: a phone number, client identifier or the username part of a SIP address | Endpoint |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathConferenceSid** | The SID of the conference | String |
+| **to** | The phone number, SIP address or client identifier to call to add the participant | Endpoint |
 
 #### Method deleter
 
@@ -1505,14 +1320,9 @@ The twilio/deleter API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathCallSid** | 
-
- | String |
-| **pathConferenceSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathCallSid** | The Call SID or label of the participant | String |
+| **pathConferenceSid** | The SID of the conference | String |
 
 #### Method fetcher
 
@@ -1528,14 +1338,9 @@ The twilio/fetcher API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathCallSid** | 
-
- | String |
-| **pathConferenceSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathCallSid** | The Call SID or label of the participant | String |
+| **pathConferenceSid** | The SID of the conference | String |
 
 #### Method reader
 
@@ -1551,11 +1356,8 @@ The twilio/reader API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathConferenceSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathConferenceSid** | The SID of the conference | String |
 
 #### Method updater
 
@@ -1571,14 +1373,9 @@ The twilio/updater API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathCallSid** | 
-
- | String |
-| **pathConferenceSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathCallSid** | The Call SID or label of the participant | String |
+| **pathConferenceSid** | The SID of the conference | String |
 
 In addition to the parameters above, the twilio API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -1599,17 +1396,10 @@ The 4 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**deleter**](#_api_connect-app_method_deleter) | delete | 
- |
-| [**fetcher**](#_api_connect-app_method_fetcher) | fetch | 
-
- |
-| [**reader**](#_api_connect-app_method_reader) | read | 
-
- |
-| [**updater**](#_api_connect-app_method_updater) | update | 
-
- |
+| [**deleter**](#_api_connect-app_method_deleter) | delete | Deletes a Connect app |
+| [**fetcher**](#_api_connect-app_method_fetcher) | fetch | Fetches a Connect app |
+| [**reader**](#_api_connect-app_method_reader) | read | Reads the Connect apps of the account (all pages) |
+| [**updater**](#_api_connect-app_method_updater) | update | Updates a Connect app, with the fields to change set as headers such as CamelTwilio.friendlyName |
 
 #### Method deleter
 
@@ -1625,11 +1415,8 @@ The twilio/deleter API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathSid** | The SID of the Connect app | String |
 
 #### Method fetcher
 
@@ -1645,11 +1432,8 @@ The twilio/fetcher API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathSid** | The SID of the Connect app | String |
 
 #### Method reader
 
@@ -1665,8 +1449,7 @@ The twilio/reader API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
 
 #### Method updater
 
@@ -1682,11 +1465,8 @@ The twilio/updater API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathSid** | The SID of the Connect app | String |
 
 In addition to the parameters above, the twilio API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -1707,20 +1487,11 @@ The 5 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**creator**](#_api_incoming-phone-number_method_creator) | create | 
- |
-| [**deleter**](#_api_incoming-phone-number_method_deleter) | delete | 
-
- |
-| [**fetcher**](#_api_incoming-phone-number_method_fetcher) | fetch | 
-
- |
-| [**reader**](#_api_incoming-phone-number_method_reader) | read | 
-
- |
-| [**updater**](#_api_incoming-phone-number_method_updater) | update | 
-
- |
+| [**creator**](#_api_incoming-phone-number_method_creator) | create | Buys a phone number: the given phoneNumber, or any available number in areaCode |
+| [**deleter**](#_api_incoming-phone-number_method_deleter) | delete | Releases a phone number from the account |
+| [**fetcher**](#_api_incoming-phone-number_method_fetcher) | fetch | Fetches a phone number of the account |
+| [**reader**](#_api_incoming-phone-number_method_reader) | read | Reads the phone numbers of the account (all pages); filter with headers such as CamelTwilio.phoneNumber and CamelTwilio.friendlyName |
+| [**updater**](#_api_incoming-phone-number_method_updater) | update | Updates a phone number of the account, with the fields to change set as headers such as CamelTwilio.voiceUrl and CamelTwilio.smsUrl |
 
 #### Method creator
 
@@ -1740,14 +1511,9 @@ The twilio/creator API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **areaCode** | 
- | String |
-| **pathAccountSid** | 
-
- | String |
-| **phoneNumber** | 
-
- | PhoneNumber |
+| **areaCode** | The area code in which Twilio buys any available phone number, a three-digit US or Canada area code; used instead of phoneNumber | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **phoneNumber** | The phone number to buy, in E.164 format | PhoneNumber |
 
 #### Method deleter
 
@@ -1763,11 +1529,8 @@ The twilio/deleter API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathSid** | The SID of the phone number (IncomingPhoneNumber) | String |
 
 #### Method fetcher
 
@@ -1783,11 +1546,8 @@ The twilio/fetcher API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathSid** | The SID of the phone number (IncomingPhoneNumber) | String |
 
 #### Method reader
 
@@ -1803,8 +1563,7 @@ The twilio/reader API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
 
 #### Method updater
 
@@ -1820,11 +1579,8 @@ The twilio/updater API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathSid** | The SID of the phone number (IncomingPhoneNumber) | String |
 
 In addition to the parameters above, the twilio API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -1845,11 +1601,8 @@ The 2 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**creator**](#_api_incoming-phone-number-local_method_creator) | create | 
- |
-| [**reader**](#_api_incoming-phone-number-local_method_reader) | read | 
-
- |
+| [**creator**](#_api_incoming-phone-number-local_method_creator) | create | Buys a local phone number |
+| [**reader**](#_api_incoming-phone-number-local_method_reader) | read | Reads the local phone numbers of the account (all pages) |
 
 #### Method creator
 
@@ -1865,11 +1618,8 @@ The twilio/creator API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **phoneNumber** | 
-
- | PhoneNumber |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **phoneNumber** | The phone number to buy, in E.164 format | PhoneNumber |
 
 #### Method reader
 
@@ -1885,8 +1635,7 @@ The twilio/reader API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
 
 In addition to the parameters above, the twilio API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -1907,11 +1656,8 @@ The 2 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**creator**](#_api_incoming-phone-number-mobile_method_creator) | create | 
- |
-| [**reader**](#_api_incoming-phone-number-mobile_method_reader) | read | 
-
- |
+| [**creator**](#_api_incoming-phone-number-mobile_method_creator) | create | Buys a mobile phone number |
+| [**reader**](#_api_incoming-phone-number-mobile_method_reader) | read | Reads the mobile phone numbers of the account (all pages) |
 
 #### Method creator
 
@@ -1927,11 +1673,8 @@ The twilio/creator API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **phoneNumber** | 
-
- | PhoneNumber |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **phoneNumber** | The phone number to buy, in E.164 format | PhoneNumber |
 
 #### Method reader
 
@@ -1947,8 +1690,7 @@ The twilio/reader API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
 
 In addition to the parameters above, the twilio API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -1969,11 +1711,8 @@ The 2 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**creator**](#_api_incoming-phone-number-toll-free_method_creator) | create | 
- |
-| [**reader**](#_api_incoming-phone-number-toll-free_method_reader) | read | 
-
- |
+| [**creator**](#_api_incoming-phone-number-toll-free_method_creator) | create | Buys a toll-free phone number |
+| [**reader**](#_api_incoming-phone-number-toll-free_method_reader) | read | Reads the toll-free phone numbers of the account (all pages) |
 
 #### Method creator
 
@@ -1989,11 +1728,8 @@ The twilio/creator API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **phoneNumber** | 
-
- | PhoneNumber |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **phoneNumber** | The phone number to buy, in E.164 format | PhoneNumber |
 
 #### Method reader
 
@@ -2009,8 +1745,7 @@ The twilio/reader API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
 
 In addition to the parameters above, the twilio API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -2031,17 +1766,10 @@ The 4 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**deleter**](#_api_key_method_deleter) | delete | 
- |
-| [**fetcher**](#_api_key_method_fetcher) | fetch | 
-
- |
-| [**reader**](#_api_key_method_reader) | read | 
-
- |
-| [**updater**](#_api_key_method_updater) | update | 
-
- |
+| [**deleter**](#_api_key_method_deleter) | delete | Deletes an API key |
+| [**fetcher**](#_api_key_method_fetcher) | fetch | Fetches an API key, without its secret |
+| [**reader**](#_api_key_method_reader) | read | Reads the API keys of the account (all pages) |
+| [**updater**](#_api_key_method_updater) | update | Updates the friendly name of an API key, set as the header CamelTwilio.friendlyName |
 
 #### Method deleter
 
@@ -2057,11 +1785,8 @@ The twilio/deleter API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathSid** | The SID of the API key | String |
 
 #### Method fetcher
 
@@ -2077,11 +1802,8 @@ The twilio/fetcher API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathSid** | The SID of the API key | String |
 
 #### Method reader
 
@@ -2097,8 +1819,7 @@ The twilio/reader API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
 
 #### Method updater
 
@@ -2114,11 +1835,8 @@ The twilio/updater API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathSid** | The SID of the API key | String |
 
 In addition to the parameters above, the twilio API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -2139,20 +1857,11 @@ The 5 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**creator**](#_api_message_method_creator) | create | 
- |
-| [**deleter**](#_api_message_method_deleter) | delete | 
-
- |
-| [**fetcher**](#_api_message_method_fetcher) | fetch | 
-
- |
-| [**reader**](#_api_message_method_reader) | read | 
-
- |
-| [**updater**](#_api_message_method_updater) | update | 
-
- |
+| [**creator**](#_api_message_method_creator) | create | Sends a message, such as an SMS or MMS |
+| [**deleter**](#_api_message_method_deleter) | delete | Deletes a message, with its media and feedback |
+| [**fetcher**](#_api_message_method_fetcher) | fetch | Fetches a message |
+| [**reader**](#_api_message_method_reader) | read | Reads the messages of the account (all pages); filter with the headers CamelTwilio.to, CamelTwilio.from and CamelTwilio.dateSent (or dateSentBefore and dateSentAfter) |
+| [**updater**](#_api_message_method_updater) | update | Redacts the body of a message (header CamelTwilio.body set to an empty string) or cancels a scheduled message (header CamelTwilio.status set to canceled) |
 
 #### Method creator
 
@@ -2180,23 +1889,12 @@ The twilio/creator API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **body** | 
- | String |
-| **from** | 
-
- | PhoneNumber |
-| **mediaUrl** | 
-
- | List |
-| **messagingServiceSid** | 
-
- | String |
-| **pathAccountSid** | 
-
- | String |
-| **to** | 
-
- | PhoneNumber |
+| **body** | The text of the message, up to 1600 characters | String |
+| **from** | The sender: a Twilio phone number in E.164 format, an alphanumeric sender ID, a short code or a channel address; use messagingServiceSid instead to let a Messaging Service pick the sender | PhoneNumber |
+| **mediaUrl** | The URLs of the media files to send with the message (MMS) | List |
+| **messagingServiceSid** | The SID of the Messaging Service that sends the message; Twilio picks the sender from the sender pool of the service | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **to** | The recipient: a phone number in E.164 format or a channel address, such as whatsapp:+15552229999 | PhoneNumber |
 
 #### Method deleter
 
@@ -2212,11 +1910,8 @@ The twilio/deleter API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathSid** | The SID of the message | String |
 
 #### Method fetcher
 
@@ -2232,11 +1927,8 @@ The twilio/fetcher API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathSid** | The SID of the message | String |
 
 #### Method reader
 
@@ -2252,8 +1944,7 @@ The twilio/reader API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
 
 #### Method updater
 
@@ -2269,11 +1960,8 @@ The twilio/updater API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathSid** | The SID of the message | String |
 
 In addition to the parameters above, the twilio API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -2294,8 +1982,7 @@ The 1 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**creator**](#_api_message-feedback_method_creator) | create | 
- |
+| [**creator**](#_api_message-feedback_method_creator) | create | Reports the outcome of a message, set as the header CamelTwilio.outcome: confirmed or unconfirmed |
 
 #### Method creator
 
@@ -2311,11 +1998,8 @@ The twilio/creator API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathMessageSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathMessageSid** | The SID of the message | String |
 
 In addition to the parameters above, the twilio API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -2336,14 +2020,9 @@ The 3 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**deleter**](#_api_message-media_method_deleter) | delete | 
- |
-| [**fetcher**](#_api_message-media_method_fetcher) | fetch | 
-
- |
-| [**reader**](#_api_message-media_method_reader) | read | 
-
- |
+| [**deleter**](#_api_message-media_method_deleter) | delete | Deletes a media file of a message |
+| [**fetcher**](#_api_message-media_method_fetcher) | fetch | Fetches the metadata of a media file of a message |
+| [**reader**](#_api_message-media_method_reader) | read | Reads the media files of a message (all pages) |
 
 #### Method deleter
 
@@ -2359,14 +2038,9 @@ The twilio/deleter API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathMessageSid** | 
-
- | String |
-| **pathSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathMessageSid** | The SID of the message | String |
+| **pathSid** | The SID of the media file | String |
 
 #### Method fetcher
 
@@ -2382,14 +2056,9 @@ The twilio/fetcher API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathMessageSid** | 
-
- | String |
-| **pathSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathMessageSid** | The SID of the message | String |
+| **pathSid** | The SID of the media file | String |
 
 #### Method reader
 
@@ -2405,11 +2074,8 @@ The twilio/reader API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathMessageSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathMessageSid** | The SID of the message | String |
 
 In addition to the parameters above, the twilio API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -2430,8 +2096,7 @@ The 1 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**creator**](#_api_new-key_method_creator) | create | 
- |
+| [**creator**](#_api_new-key_method_creator) | create | Creates an API key; the response holds the secret of the key, which Twilio returns only once |
 
 #### Method creator
 
@@ -2447,8 +2112,7 @@ The twilio/creator API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
 
 In addition to the parameters above, the twilio API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -2469,8 +2133,7 @@ The 1 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**creator**](#_api_new-signing-key_method_creator) | create | 
- |
+| [**creator**](#_api_new-signing-key_method_creator) | create | Creates a signing key; the response holds the secret of the key, which Twilio returns only once |
 
 #### Method creator
 
@@ -2486,8 +2149,7 @@ The twilio/creator API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
 
 In addition to the parameters above, the twilio API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -2508,11 +2170,8 @@ The 2 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**fetcher**](#_api_notification_method_fetcher) | fetch | 
- |
-| [**reader**](#_api_notification_method_reader) | read | 
-
- |
+| [**fetcher**](#_api_notification_method_fetcher) | fetch | Fetches a notification (error or warning) of the account |
+| [**reader**](#_api_notification_method_reader) | read | Reads the notifications (errors and warnings) of the account (all pages) |
 
 #### Method fetcher
 
@@ -2528,11 +2187,8 @@ The twilio/fetcher API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathSid** | The SID of the notification | String |
 
 #### Method reader
 
@@ -2548,8 +2204,7 @@ The twilio/reader API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
 
 In addition to the parameters above, the twilio API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -2570,17 +2225,10 @@ The 4 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**deleter**](#_api_outgoing-caller-id_method_deleter) | delete | 
- |
-| [**fetcher**](#_api_outgoing-caller-id_method_fetcher) | fetch | 
-
- |
-| [**reader**](#_api_outgoing-caller-id_method_reader) | read | 
-
- |
-| [**updater**](#_api_outgoing-caller-id_method_updater) | update | 
-
- |
+| [**deleter**](#_api_outgoing-caller-id_method_deleter) | delete | Deletes a verified caller ID of the account |
+| [**fetcher**](#_api_outgoing-caller-id_method_fetcher) | fetch | Fetches a verified caller ID of the account |
+| [**reader**](#_api_outgoing-caller-id_method_reader) | read | Reads the verified caller IDs of the account (all pages) |
+| [**updater**](#_api_outgoing-caller-id_method_updater) | update | Updates the friendly name of a verified caller ID, set as the header CamelTwilio.friendlyName |
 
 #### Method deleter
 
@@ -2596,11 +2244,8 @@ The twilio/deleter API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathSid** | The SID of the outgoing caller ID | String |
 
 #### Method fetcher
 
@@ -2616,11 +2261,8 @@ The twilio/fetcher API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathSid** | The SID of the outgoing caller ID | String |
 
 #### Method reader
 
@@ -2636,8 +2278,7 @@ The twilio/reader API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
 
 #### Method updater
 
@@ -2653,11 +2294,8 @@ The twilio/updater API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathSid** | The SID of the outgoing caller ID | String |
 
 In addition to the parameters above, the twilio API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -2678,20 +2316,11 @@ The 5 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**creator**](#_api_queue_method_creator) | create | 
- |
-| [**deleter**](#_api_queue_method_deleter) | delete | 
-
- |
-| [**fetcher**](#_api_queue_method_fetcher) | fetch | 
-
- |
-| [**reader**](#_api_queue_method_reader) | read | 
-
- |
-| [**updater**](#_api_queue_method_updater) | update | 
-
- |
+| [**creator**](#_api_queue_method_creator) | create | Creates a call queue; its maximum size (default 1000, at most 5000) can be set as the header CamelTwilio.maxSize |
+| [**deleter**](#_api_queue_method_deleter) | delete | Deletes a call queue |
+| [**fetcher**](#_api_queue_method_fetcher) | fetch | Fetches a call queue |
+| [**reader**](#_api_queue_method_reader) | read | Reads the call queues of the account (all pages) |
+| [**updater**](#_api_queue_method_updater) | update | Updates the friendly name or the maximum size of a call queue, set as the headers CamelTwilio.friendlyName and CamelTwilio.maxSize |
 
 #### Method creator
 
@@ -2707,11 +2336,8 @@ The twilio/creator API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **friendlyName** | 
- | String |
-| **pathAccountSid** | 
-
- | String |
+| **friendlyName** | The name of the queue, up to 64 characters | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
 
 #### Method deleter
 
@@ -2727,11 +2353,8 @@ The twilio/deleter API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathSid** | The SID of the queue | String |
 
 #### Method fetcher
 
@@ -2747,11 +2370,8 @@ The twilio/fetcher API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathSid** | The SID of the queue | String |
 
 #### Method reader
 
@@ -2767,8 +2387,7 @@ The twilio/reader API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
 
 #### Method updater
 
@@ -2784,11 +2403,8 @@ The twilio/updater API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathSid** | The SID of the queue | String |
 
 In addition to the parameters above, the twilio API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -2809,14 +2425,9 @@ The 3 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**fetcher**](#_api_queue-member_method_fetcher) | fetch | 
- |
-| [**reader**](#_api_queue-member_method_reader) | read | 
-
- |
-| [**updater**](#_api_queue-member_method_updater) | update | 
-
- |
+| [**fetcher**](#_api_queue-member_method_fetcher) | fetch | Fetches a call waiting in a queue |
+| [**reader**](#_api_queue-member_method_reader) | read | Reads the calls waiting in a queue (all pages) |
+| [**updater**](#_api_queue-member_method_updater) | update | Dequeues a call, which then executes the TwiML document at url |
 
 #### Method fetcher
 
@@ -2832,14 +2443,9 @@ The twilio/fetcher API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathCallSid** | 
-
- | String |
-| **pathQueueSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathCallSid** | The Call SID of the member, or Front for the member at the front of the queue | String |
+| **pathQueueSid** | The SID of the queue | String |
 
 #### Method reader
 
@@ -2855,11 +2461,8 @@ The twilio/reader API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathQueueSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathQueueSid** | The SID of the queue | String |
 
 #### Method updater
 
@@ -2875,17 +2478,10 @@ The twilio/updater API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathCallSid** | 
-
- | String |
-| **pathQueueSid** | 
-
- | String |
-| **url** | 
-
- | URI |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathCallSid** | The Call SID of the member, or Front for the member at the front of the queue | String |
+| **pathQueueSid** | The SID of the queue | String |
+| **url** | The absolute URL of the TwiML document that the dequeued call executes | URI |
 
 In addition to the parameters above, the twilio API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -2906,14 +2502,9 @@ The 3 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**deleter**](#_api_recording_method_deleter) | delete | 
- |
-| [**fetcher**](#_api_recording_method_fetcher) | fetch | 
-
- |
-| [**reader**](#_api_recording_method_reader) | read | 
-
- |
+| [**deleter**](#_api_recording_method_deleter) | delete | Deletes a recording |
+| [**fetcher**](#_api_recording_method_fetcher) | fetch | Fetches the metadata of a recording |
+| [**reader**](#_api_recording_method_reader) | read | Reads the recordings of the account (all pages); filter with headers such as CamelTwilio.callSid and CamelTwilio.dateCreated |
 
 #### Method deleter
 
@@ -2929,11 +2520,8 @@ The twilio/deleter API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathSid** | The SID of the recording | String |
 
 #### Method fetcher
 
@@ -2949,11 +2537,8 @@ The twilio/fetcher API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathSid** | The SID of the recording | String |
 
 #### Method reader
 
@@ -2969,8 +2554,7 @@ The twilio/reader API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
 
 In addition to the parameters above, the twilio API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -2991,14 +2575,9 @@ The 3 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**deleter**](#_api_recording-add-on-result_method_deleter) | delete | 
- |
-| [**fetcher**](#_api_recording-add-on-result_method_fetcher) | fetch | 
-
- |
-| [**reader**](#_api_recording-add-on-result_method_reader) | read | 
-
- |
+| [**deleter**](#_api_recording-add-on-result_method_deleter) | delete | Deletes an Add-on result of a recording |
+| [**fetcher**](#_api_recording-add-on-result_method_fetcher) | fetch | Fetches an Add-on result of a recording |
+| [**reader**](#_api_recording-add-on-result_method_reader) | read | Reads the Add-on results of a recording (all pages) |
 
 #### Method deleter
 
@@ -3014,14 +2593,9 @@ The twilio/deleter API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathReferenceSid** | 
-
- | String |
-| **pathSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathReferenceSid** | The SID of the recording | String |
+| **pathSid** | The SID of the Add-on result | String |
 
 #### Method fetcher
 
@@ -3037,14 +2611,9 @@ The twilio/fetcher API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathReferenceSid** | 
-
- | String |
-| **pathSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathReferenceSid** | The SID of the recording | String |
+| **pathSid** | The SID of the Add-on result | String |
 
 #### Method reader
 
@@ -3060,11 +2629,8 @@ The twilio/reader API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathReferenceSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathReferenceSid** | The SID of the recording | String |
 
 In addition to the parameters above, the twilio API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -3085,14 +2651,9 @@ The 3 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**deleter**](#_api_recording-add-on-result-payload_method_deleter) | delete | 
- |
-| [**fetcher**](#_api_recording-add-on-result-payload_method_fetcher) | fetch | 
-
- |
-| [**reader**](#_api_recording-add-on-result-payload_method_reader) | read | 
-
- |
+| [**deleter**](#_api_recording-add-on-result-payload_method_deleter) | delete | Deletes a payload of an Add-on result of a recording |
+| [**fetcher**](#_api_recording-add-on-result-payload_method_fetcher) | fetch | Fetches a payload of an Add-on result of a recording |
+| [**reader**](#_api_recording-add-on-result-payload_method_reader) | read | Reads the payloads of an Add-on result of a recording (all pages) |
 
 #### Method deleter
 
@@ -3108,17 +2669,10 @@ The twilio/deleter API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathAddOnResultSid** | 
-
- | String |
-| **pathReferenceSid** | 
-
- | String |
-| **pathSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathAddOnResultSid** | The SID of the Add-on result | String |
+| **pathReferenceSid** | The SID of the recording | String |
+| **pathSid** | The SID of the payload | String |
 
 #### Method fetcher
 
@@ -3134,17 +2688,10 @@ The twilio/fetcher API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathAddOnResultSid** | 
-
- | String |
-| **pathReferenceSid** | 
-
- | String |
-| **pathSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathAddOnResultSid** | The SID of the Add-on result | String |
+| **pathReferenceSid** | The SID of the recording | String |
+| **pathSid** | The SID of the payload | String |
 
 #### Method reader
 
@@ -3160,14 +2707,9 @@ The twilio/reader API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathAddOnResultSid** | 
-
- | String |
-| **pathReferenceSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathAddOnResultSid** | The SID of the Add-on result | String |
+| **pathReferenceSid** | The SID of the recording | String |
 
 In addition to the parameters above, the twilio API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -3188,14 +2730,9 @@ The 3 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**deleter**](#_api_recording-transcription_method_deleter) | delete | 
- |
-| [**fetcher**](#_api_recording-transcription_method_fetcher) | fetch | 
-
- |
-| [**reader**](#_api_recording-transcription_method_reader) | read | 
-
- |
+| [**deleter**](#_api_recording-transcription_method_deleter) | delete | Deletes a transcription of a recording |
+| [**fetcher**](#_api_recording-transcription_method_fetcher) | fetch | Fetches a transcription of a recording |
+| [**reader**](#_api_recording-transcription_method_reader) | read | Reads the transcriptions of a recording (all pages) |
 
 #### Method deleter
 
@@ -3211,14 +2748,9 @@ The twilio/deleter API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathRecordingSid** | 
-
- | String |
-| **pathSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathRecordingSid** | The SID of the recording | String |
+| **pathSid** | The SID of the transcription | String |
 
 #### Method fetcher
 
@@ -3234,14 +2766,9 @@ The twilio/fetcher API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathRecordingSid** | 
-
- | String |
-| **pathSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathRecordingSid** | The SID of the recording | String |
+| **pathSid** | The SID of the transcription | String |
 
 #### Method reader
 
@@ -3257,11 +2784,8 @@ The twilio/reader API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathRecordingSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathRecordingSid** | The SID of the recording | String |
 
 In addition to the parameters above, the twilio API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -3282,14 +2806,9 @@ The 3 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**fetcher**](#_api_short-code_method_fetcher) | fetch | 
- |
-| [**reader**](#_api_short-code_method_reader) | read | 
-
- |
-| [**updater**](#_api_short-code_method_updater) | update | 
-
- |
+| [**fetcher**](#_api_short-code_method_fetcher) | fetch | Fetches a short code of the account |
+| [**reader**](#_api_short-code_method_reader) | read | Reads the short codes of the account (all pages) |
+| [**updater**](#_api_short-code_method_updater) | update | Updates a short code, with the fields to change set as headers such as CamelTwilio.friendlyName and CamelTwilio.smsUrl |
 
 #### Method fetcher
 
@@ -3305,11 +2824,8 @@ The twilio/fetcher API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathSid** | The SID of the short code | String |
 
 #### Method reader
 
@@ -3325,8 +2841,7 @@ The twilio/reader API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
 
 #### Method updater
 
@@ -3342,11 +2857,8 @@ The twilio/updater API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathSid** | The SID of the short code | String |
 
 In addition to the parameters above, the twilio API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -3367,17 +2879,10 @@ The 4 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**deleter**](#_api_signing-key_method_deleter) | delete | 
- |
-| [**fetcher**](#_api_signing-key_method_fetcher) | fetch | 
-
- |
-| [**reader**](#_api_signing-key_method_reader) | read | 
-
- |
-| [**updater**](#_api_signing-key_method_updater) | update | 
-
- |
+| [**deleter**](#_api_signing-key_method_deleter) | delete | Deletes a signing key |
+| [**fetcher**](#_api_signing-key_method_fetcher) | fetch | Fetches a signing key, without its secret |
+| [**reader**](#_api_signing-key_method_reader) | read | Reads the signing keys of the account (all pages) |
+| [**updater**](#_api_signing-key_method_updater) | update | Updates the friendly name of a signing key, set as the header CamelTwilio.friendlyName |
 
 #### Method deleter
 
@@ -3393,11 +2898,8 @@ The twilio/deleter API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathSid** | The SID of the signing key | String |
 
 #### Method fetcher
 
@@ -3413,11 +2915,8 @@ The twilio/fetcher API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathSid** | The SID of the signing key | String |
 
 #### Method reader
 
@@ -3433,8 +2932,7 @@ The twilio/reader API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
 
 #### Method updater
 
@@ -3450,11 +2948,8 @@ The twilio/updater API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathSid** | The SID of the signing key | String |
 
 In addition to the parameters above, the twilio API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -3475,20 +2970,11 @@ The 5 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**creator**](#_api_sip-credential-list_method_creator) | create | 
- |
-| [**deleter**](#_api_sip-credential-list_method_deleter) | delete | 
-
- |
-| [**fetcher**](#_api_sip-credential-list_method_fetcher) | fetch | 
-
- |
-| [**reader**](#_api_sip-credential-list_method_reader) | read | 
-
- |
-| [**updater**](#_api_sip-credential-list_method_updater) | update | 
-
- |
+| [**creator**](#_api_sip-credential-list_method_creator) | create | Creates a SIP credential list |
+| [**deleter**](#_api_sip-credential-list_method_deleter) | delete | Deletes a SIP credential list |
+| [**fetcher**](#_api_sip-credential-list_method_fetcher) | fetch | Fetches a SIP credential list |
+| [**reader**](#_api_sip-credential-list_method_reader) | read | Reads the SIP credential lists of the account (all pages) |
+| [**updater**](#_api_sip-credential-list_method_updater) | update | Updates the friendly name of a SIP credential list |
 
 #### Method creator
 
@@ -3504,11 +2990,8 @@ The twilio/creator API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **friendlyName** | 
- | String |
-| **pathAccountSid** | 
-
- | String |
+| **friendlyName** | The friendly name of the credential list, up to 64 characters | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
 
 #### Method deleter
 
@@ -3524,11 +3007,8 @@ The twilio/deleter API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathSid** | The SID of the credential list | String |
 
 #### Method fetcher
 
@@ -3544,11 +3024,8 @@ The twilio/fetcher API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathSid** | The SID of the credential list | String |
 
 #### Method reader
 
@@ -3564,8 +3041,7 @@ The twilio/reader API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
 
 #### Method updater
 
@@ -3581,14 +3057,9 @@ The twilio/updater API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **friendlyName** | 
- | String |
-| **pathAccountSid** | 
-
- | String |
-| **pathSid** | 
-
- | String |
+| **friendlyName** | The friendly name of the credential list, up to 64 characters | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathSid** | The SID of the credential list | String |
 
 In addition to the parameters above, the twilio API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -3609,20 +3080,11 @@ The 5 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**creator**](#_api_sip-credential-list-credential_method_creator) | create | 
- |
-| [**deleter**](#_api_sip-credential-list-credential_method_deleter) | delete | 
-
- |
-| [**fetcher**](#_api_sip-credential-list-credential_method_fetcher) | fetch | 
-
- |
-| [**reader**](#_api_sip-credential-list-credential_method_reader) | read | 
-
- |
-| [**updater**](#_api_sip-credential-list-credential_method_updater) | update | 
-
- |
+| [**creator**](#_api_sip-credential-list-credential_method_creator) | create | Adds a credential (username and password) to a SIP credential list |
+| [**deleter**](#_api_sip-credential-list-credential_method_deleter) | delete | Deletes a credential of a SIP credential list |
+| [**fetcher**](#_api_sip-credential-list-credential_method_fetcher) | fetch | Fetches a credential of a SIP credential list |
+| [**reader**](#_api_sip-credential-list-credential_method_reader) | read | Reads the credentials of a SIP credential list (all pages) |
+| [**updater**](#_api_sip-credential-list-credential_method_updater) | update | Changes the password of a credential of a SIP credential list |
 
 #### Method creator
 
@@ -3638,17 +3100,10 @@ The twilio/creator API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **password** | 
- | String |
-| **pathAccountSid** | 
-
- | String |
-| **pathCredentialListSid** | 
-
- | String |
-| **username** | 
-
- | String |
+| **password** | The password for SIP authentication: at least 12 characters, with at least one digit and mixed case | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathCredentialListSid** | The SID of the credential list | String |
+| **username** | The username for SIP authentication, up to 32 characters | String |
 
 #### Method deleter
 
@@ -3664,14 +3119,9 @@ The twilio/deleter API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathCredentialListSid** | 
-
- | String |
-| **pathSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathCredentialListSid** | The SID of the credential list | String |
+| **pathSid** | The SID of the credential | String |
 
 #### Method fetcher
 
@@ -3687,14 +3137,9 @@ The twilio/fetcher API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathCredentialListSid** | 
-
- | String |
-| **pathSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathCredentialListSid** | The SID of the credential list | String |
+| **pathSid** | The SID of the credential | String |
 
 #### Method reader
 
@@ -3710,11 +3155,8 @@ The twilio/reader API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathCredentialListSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathCredentialListSid** | The SID of the credential list | String |
 
 #### Method updater
 
@@ -3730,14 +3172,9 @@ The twilio/updater API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathCredentialListSid** | 
-
- | String |
-| **pathSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathCredentialListSid** | The SID of the credential list | String |
+| **pathSid** | The SID of the credential | String |
 
 In addition to the parameters above, the twilio API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -3758,20 +3195,11 @@ The 5 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**creator**](#_api_sip-domain_method_creator) | create | 
- |
-| [**deleter**](#_api_sip-domain_method_deleter) | delete | 
-
- |
-| [**fetcher**](#_api_sip-domain_method_fetcher) | fetch | 
-
- |
-| [**reader**](#_api_sip-domain_method_reader) | read | 
-
- |
-| [**updater**](#_api_sip-domain_method_updater) | update | 
-
- |
+| [**creator**](#_api_sip-domain_method_creator) | create | Creates a SIP domain |
+| [**deleter**](#_api_sip-domain_method_deleter) | delete | Deletes a SIP domain |
+| [**fetcher**](#_api_sip-domain_method_fetcher) | fetch | Fetches a SIP domain |
+| [**reader**](#_api_sip-domain_method_reader) | read | Reads the SIP domains of the account (all pages) |
+| [**updater**](#_api_sip-domain_method_updater) | update | Updates a SIP domain, with the fields to change set as headers such as CamelTwilio.voiceUrl |
 
 #### Method creator
 
@@ -3787,11 +3215,8 @@ The twilio/creator API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **domainName** | 
- | String |
-| **pathAccountSid** | 
-
- | String |
+| **domainName** | The unique address of the domain to which SIP traffic is routed; letters, digits and - only, ending with sip.twilio.com | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
 
 #### Method deleter
 
@@ -3807,11 +3232,8 @@ The twilio/deleter API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathSid** | The SID of the SIP domain | String |
 
 #### Method fetcher
 
@@ -3827,11 +3249,8 @@ The twilio/fetcher API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathSid** | The SID of the SIP domain | String |
 
 #### Method reader
 
@@ -3847,8 +3266,7 @@ The twilio/reader API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
 
 #### Method updater
 
@@ -3864,11 +3282,8 @@ The twilio/updater API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathSid** | The SID of the SIP domain | String |
 
 In addition to the parameters above, the twilio API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -3889,17 +3304,10 @@ The 4 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**creator**](#_api_sip-domain-credential-list-mapping_method_creator) | create | 
- |
-| [**deleter**](#_api_sip-domain-credential-list-mapping_method_deleter) | delete | 
-
- |
-| [**fetcher**](#_api_sip-domain-credential-list-mapping_method_fetcher) | fetch | 
-
- |
-| [**reader**](#_api_sip-domain-credential-list-mapping_method_reader) | read | 
-
- |
+| [**creator**](#_api_sip-domain-credential-list-mapping_method_creator) | create | Maps a credential list to a SIP domain |
+| [**deleter**](#_api_sip-domain-credential-list-mapping_method_deleter) | delete | Removes the mapping of a credential list from a SIP domain |
+| [**fetcher**](#_api_sip-domain-credential-list-mapping_method_fetcher) | fetch | Fetches a credential list mapping of a SIP domain |
+| [**reader**](#_api_sip-domain-credential-list-mapping_method_reader) | read | Reads the credential list mappings of a SIP domain (all pages) |
 
 #### Method creator
 
@@ -3915,14 +3323,9 @@ The twilio/creator API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **credentialListSid** | 
- | String |
-| **pathAccountSid** | 
-
- | String |
-| **pathDomainSid** | 
-
- | String |
+| **credentialListSid** | The SID of the credential list to map to the domain | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathDomainSid** | The SID of the SIP domain | String |
 
 #### Method deleter
 
@@ -3938,14 +3341,9 @@ The twilio/deleter API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathDomainSid** | 
-
- | String |
-| **pathSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathDomainSid** | The SID of the SIP domain | String |
+| **pathSid** | The SID of the credential list mapping | String |
 
 #### Method fetcher
 
@@ -3961,14 +3359,9 @@ The twilio/fetcher API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathDomainSid** | 
-
- | String |
-| **pathSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathDomainSid** | The SID of the SIP domain | String |
+| **pathSid** | The SID of the credential list mapping | String |
 
 #### Method reader
 
@@ -3984,11 +3377,8 @@ The twilio/reader API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathDomainSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathDomainSid** | The SID of the SIP domain | String |
 
 In addition to the parameters above, the twilio API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -4009,17 +3399,10 @@ The 4 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**creator**](#_api_sip-domain-ip-access-control-list-mapping_method_creator) | create | 
- |
-| [**deleter**](#_api_sip-domain-ip-access-control-list-mapping_method_deleter) | delete | 
-
- |
-| [**fetcher**](#_api_sip-domain-ip-access-control-list-mapping_method_fetcher) | fetch | 
-
- |
-| [**reader**](#_api_sip-domain-ip-access-control-list-mapping_method_reader) | read | 
-
- |
+| [**creator**](#_api_sip-domain-ip-access-control-list-mapping_method_creator) | create | Maps an IP access control list to a SIP domain |
+| [**deleter**](#_api_sip-domain-ip-access-control-list-mapping_method_deleter) | delete | Removes the mapping of an IP access control list from a SIP domain |
+| [**fetcher**](#_api_sip-domain-ip-access-control-list-mapping_method_fetcher) | fetch | Fetches an IP access control list mapping of a SIP domain |
+| [**reader**](#_api_sip-domain-ip-access-control-list-mapping_method_reader) | read | Reads the IP access control list mappings of a SIP domain (all pages) |
 
 #### Method creator
 
@@ -4035,14 +3418,9 @@ The twilio/creator API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **ipAccessControlListSid** | 
- | String |
-| **pathAccountSid** | 
-
- | String |
-| **pathDomainSid** | 
-
- | String |
+| **ipAccessControlListSid** | The SID of the IP access control list to map to the domain | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathDomainSid** | The SID of the SIP domain | String |
 
 #### Method deleter
 
@@ -4058,14 +3436,9 @@ The twilio/deleter API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathDomainSid** | 
-
- | String |
-| **pathSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathDomainSid** | The SID of the SIP domain | String |
+| **pathSid** | The SID of the IP access control list mapping | String |
 
 #### Method fetcher
 
@@ -4081,14 +3454,9 @@ The twilio/fetcher API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathDomainSid** | 
-
- | String |
-| **pathSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathDomainSid** | The SID of the SIP domain | String |
+| **pathSid** | The SID of the IP access control list mapping | String |
 
 #### Method reader
 
@@ -4104,11 +3472,8 @@ The twilio/reader API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathDomainSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathDomainSid** | The SID of the SIP domain | String |
 
 In addition to the parameters above, the twilio API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -4129,20 +3494,11 @@ The 5 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**creator**](#_api_sip-ip-access-control-list_method_creator) | create | 
- |
-| [**deleter**](#_api_sip-ip-access-control-list_method_deleter) | delete | 
-
- |
-| [**fetcher**](#_api_sip-ip-access-control-list_method_fetcher) | fetch | 
-
- |
-| [**reader**](#_api_sip-ip-access-control-list_method_reader) | read | 
-
- |
-| [**updater**](#_api_sip-ip-access-control-list_method_updater) | update | 
-
- |
+| [**creator**](#_api_sip-ip-access-control-list_method_creator) | create | Creates a SIP IP access control list |
+| [**deleter**](#_api_sip-ip-access-control-list_method_deleter) | delete | Deletes a SIP IP access control list |
+| [**fetcher**](#_api_sip-ip-access-control-list_method_fetcher) | fetch | Fetches a SIP IP access control list |
+| [**reader**](#_api_sip-ip-access-control-list_method_reader) | read | Reads the SIP IP access control lists of the account (all pages) |
+| [**updater**](#_api_sip-ip-access-control-list_method_updater) | update | Updates the friendly name of a SIP IP access control list |
 
 #### Method creator
 
@@ -4158,11 +3514,8 @@ The twilio/creator API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **friendlyName** | 
- | String |
-| **pathAccountSid** | 
-
- | String |
+| **friendlyName** | The friendly name of the IP access control list, up to 255 characters | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
 
 #### Method deleter
 
@@ -4178,11 +3531,8 @@ The twilio/deleter API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathSid** | The SID of the IP access control list | String |
 
 #### Method fetcher
 
@@ -4198,11 +3548,8 @@ The twilio/fetcher API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathSid** | The SID of the IP access control list | String |
 
 #### Method reader
 
@@ -4218,8 +3565,7 @@ The twilio/reader API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
 
 #### Method updater
 
@@ -4235,14 +3581,9 @@ The twilio/updater API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **friendlyName** | 
- | String |
-| **pathAccountSid** | 
-
- | String |
-| **pathSid** | 
-
- | String |
+| **friendlyName** | The friendly name of the IP access control list, up to 255 characters | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathSid** | The SID of the IP access control list | String |
 
 In addition to the parameters above, the twilio API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -4263,20 +3604,11 @@ The 5 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**creator**](#_api_sip-ip-access-control-list-ip-address_method_creator) | create | 
- |
-| [**deleter**](#_api_sip-ip-access-control-list-ip-address_method_deleter) | delete | 
-
- |
-| [**fetcher**](#_api_sip-ip-access-control-list-ip-address_method_fetcher) | fetch | 
-
- |
-| [**reader**](#_api_sip-ip-access-control-list-ip-address_method_reader) | read | 
-
- |
-| [**updater**](#_api_sip-ip-access-control-list-ip-address_method_updater) | update | 
-
- |
+| [**creator**](#_api_sip-ip-access-control-list-ip-address_method_creator) | create | Adds an IP address to a SIP IP access control list |
+| [**deleter**](#_api_sip-ip-access-control-list-ip-address_method_deleter) | delete | Removes an IP address from a SIP IP access control list |
+| [**fetcher**](#_api_sip-ip-access-control-list-ip-address_method_fetcher) | fetch | Fetches an IP address of a SIP IP access control list |
+| [**reader**](#_api_sip-ip-access-control-list-ip-address_method_reader) | read | Reads the IP addresses of a SIP IP access control list (all pages) |
+| [**updater**](#_api_sip-ip-access-control-list-ip-address_method_updater) | update | Updates an IP address of a SIP IP access control list |
 
 #### Method creator
 
@@ -4292,17 +3624,10 @@ The twilio/creator API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **friendlyName** | 
- | String |
-| **ipAddress** | 
-
- | String |
-| **pathAccountSid** | 
-
- | String |
-| **pathIpAccessControlListSid** | 
-
- | String |
+| **friendlyName** | The friendly name of the IP address, up to 255 characters | String |
+| **ipAddress** | The IPv4 address, in dotted decimal notation, from which Twilio accepts SIP requests | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathIpAccessControlListSid** | The SID of the IP access control list | String |
 
 #### Method deleter
 
@@ -4318,14 +3643,9 @@ The twilio/deleter API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathIpAccessControlListSid** | 
-
- | String |
-| **pathSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathIpAccessControlListSid** | The SID of the IP access control list | String |
+| **pathSid** | The SID of the IP address resource | String |
 
 #### Method fetcher
 
@@ -4341,14 +3661,9 @@ The twilio/fetcher API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathIpAccessControlListSid** | 
-
- | String |
-| **pathSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathIpAccessControlListSid** | The SID of the IP access control list | String |
+| **pathSid** | The SID of the IP address resource | String |
 
 #### Method reader
 
@@ -4364,11 +3679,8 @@ The twilio/reader API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathIpAccessControlListSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathIpAccessControlListSid** | The SID of the IP access control list | String |
 
 #### Method updater
 
@@ -4384,14 +3696,9 @@ The twilio/updater API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathIpAccessControlListSid** | 
-
- | String |
-| **pathSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathIpAccessControlListSid** | The SID of the IP access control list | String |
+| **pathSid** | The SID of the IP address resource | String |
 
 In addition to the parameters above, the twilio API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -4412,8 +3719,7 @@ The 1 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**creator**](#_api_token_method_creator) | create | 
- |
+| [**creator**](#_api_token_method_creator) | create | Creates a token that holds the Twilio STUN and TURN servers and the credentials to use them |
 
 #### Method creator
 
@@ -4429,8 +3735,7 @@ The twilio/creator API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
 
 In addition to the parameters above, the twilio API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -4451,14 +3756,9 @@ The 3 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**deleter**](#_api_transcription_method_deleter) | delete | 
- |
-| [**fetcher**](#_api_transcription_method_fetcher) | fetch | 
-
- |
-| [**reader**](#_api_transcription_method_reader) | read | 
-
- |
+| [**deleter**](#_api_transcription_method_deleter) | delete | Deletes a transcription |
+| [**fetcher**](#_api_transcription_method_fetcher) | fetch | Fetches a transcription |
+| [**reader**](#_api_transcription_method_reader) | read | Reads the transcriptions of the account (all pages) |
 
 #### Method deleter
 
@@ -4474,11 +3774,8 @@ The twilio/deleter API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathSid** | The SID of the transcription | String |
 
 #### Method fetcher
 
@@ -4494,11 +3791,8 @@ The twilio/fetcher API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathSid** | The SID of the transcription | String |
 
 #### Method reader
 
@@ -4514,8 +3808,7 @@ The twilio/reader API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
 
 In addition to the parameters above, the twilio API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -4536,8 +3829,7 @@ The 1 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**reader**](#_api_usage-record_method_reader) | read | 
- |
+| [**reader**](#_api_usage-record_method_reader) | read | Reads the usage records of the account (all pages); filter with the headers CamelTwilio.category, CamelTwilio.startDate and CamelTwilio.endDate |
 
 #### Method reader
 
@@ -4553,8 +3845,7 @@ The twilio/reader API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
 
 In addition to the parameters above, the twilio API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -4575,8 +3866,7 @@ The 1 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**reader**](#_api_usage-record-all-time_method_reader) | read | 
- |
+| [**reader**](#_api_usage-record-all-time_method_reader) | read | Reads the usage records of the account, one per usage category over the whole date range (all pages); filter with the headers CamelTwilio.category, CamelTwilio.startDate and CamelTwilio.endDate |
 
 #### Method reader
 
@@ -4592,8 +3882,7 @@ The twilio/reader API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
 
 In addition to the parameters above, the twilio API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -4614,8 +3903,7 @@ The 1 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**reader**](#_api_usage-record-daily_method_reader) | read | 
- |
+| [**reader**](#_api_usage-record-daily_method_reader) | read | Reads the usage records of the account, one per day and usage category (all pages) |
 
 #### Method reader
 
@@ -4631,8 +3919,7 @@ The twilio/reader API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
 
 In addition to the parameters above, the twilio API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -4653,8 +3940,7 @@ The 1 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**reader**](#_api_usage-record-last-month_method_reader) | read | 
- |
+| [**reader**](#_api_usage-record-last-month_method_reader) | read | Reads the usage records of the account for the previous month (all pages) |
 
 #### Method reader
 
@@ -4670,8 +3956,7 @@ The twilio/reader API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
 
 In addition to the parameters above, the twilio API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -4692,8 +3977,7 @@ The 1 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**reader**](#_api_usage-record-monthly_method_reader) | read | 
- |
+| [**reader**](#_api_usage-record-monthly_method_reader) | read | Reads the usage records of the account, one per month and usage category (all pages) |
 
 #### Method reader
 
@@ -4709,8 +3993,7 @@ The twilio/reader API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
 
 In addition to the parameters above, the twilio API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -4731,8 +4014,7 @@ The 1 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**reader**](#_api_usage-record-this-month_method_reader) | read | 
- |
+| [**reader**](#_api_usage-record-this-month_method_reader) | read | Reads the usage records of the account for the current month (all pages) |
 
 #### Method reader
 
@@ -4748,8 +4030,7 @@ The twilio/reader API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
 
 In addition to the parameters above, the twilio API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -4770,8 +4051,7 @@ The 1 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**reader**](#_api_usage-record-today_method_reader) | read | 
- |
+| [**reader**](#_api_usage-record-today_method_reader) | read | Reads the usage records of the account for today (all pages) |
 
 #### Method reader
 
@@ -4787,8 +4067,7 @@ The twilio/reader API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
 
 In addition to the parameters above, the twilio API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -4809,8 +4088,7 @@ The 1 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**reader**](#_api_usage-record-yearly_method_reader) | read | 
- |
+| [**reader**](#_api_usage-record-yearly_method_reader) | read | Reads the usage records of the account, one per year and usage category (all pages) |
 
 #### Method reader
 
@@ -4826,8 +4104,7 @@ The twilio/reader API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
 
 In addition to the parameters above, the twilio API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -4848,8 +4125,7 @@ The 1 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**reader**](#_api_usage-record-yesterday_method_reader) | read | 
- |
+| [**reader**](#_api_usage-record-yesterday_method_reader) | read | Reads the usage records of the account for yesterday (all pages) |
 
 #### Method reader
 
@@ -4865,8 +4141,7 @@ The twilio/reader API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
 
 In addition to the parameters above, the twilio API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -4887,20 +4162,11 @@ The 5 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**creator**](#_api_usage-trigger_method_creator) | create | 
- |
-| [**deleter**](#_api_usage-trigger_method_deleter) | delete | 
-
- |
-| [**fetcher**](#_api_usage-trigger_method_fetcher) | fetch | 
-
- |
-| [**reader**](#_api_usage-trigger_method_reader) | read | 
-
- |
-| [**updater**](#_api_usage-trigger_method_updater) | update | 
-
- |
+| [**creator**](#_api_usage-trigger_method_creator) | create | Creates a usage trigger, which calls callbackUrl when the usage of a category reaches a value |
+| [**deleter**](#_api_usage-trigger_method_deleter) | delete | Deletes a usage trigger |
+| [**fetcher**](#_api_usage-trigger_method_fetcher) | fetch | Fetches a usage trigger |
+| [**reader**](#_api_usage-trigger_method_reader) | read | Reads the usage triggers of the account (all pages) |
+| [**updater**](#_api_usage-trigger_method_updater) | update | Updates the callback URL, callback method or friendly name of a usage trigger (headers CamelTwilio.callbackUrl, CamelTwilio.callbackMethod and CamelTwilio.friendlyName); its category and value cannot be changed |
 
 #### Method creator
 
@@ -4916,17 +4182,10 @@ The twilio/creator API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **callbackUrl** | 
- | URI |
-| **pathAccountSid** | 
-
- | String |
-| **triggerValue** | 
-
- | String |
-| **usageCategory** | 
-
- | String |
+| **callbackUrl** | The URL that Twilio calls when the trigger fires | URI |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **triggerValue** | The usage value at which the trigger fires; an offset such as +30 means 30 units more than the current usage (in an endpoint URI write it as RAW(+30), as + means a space) | String |
+| **usageCategory** | The usage category that the trigger watches, such as sms or calls | String |
 
 #### Method deleter
 
@@ -4942,11 +4201,8 @@ The twilio/deleter API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathSid** | The SID of the usage trigger | String |
 
 #### Method fetcher
 
@@ -4962,11 +4218,8 @@ The twilio/fetcher API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathSid** | The SID of the usage trigger | String |
 
 #### Method reader
 
@@ -4982,8 +4235,7 @@ The twilio/reader API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
 
 #### Method updater
 
@@ -4999,11 +4251,8 @@ The twilio/updater API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **pathSid** | 
-
- | String |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **pathSid** | The SID of the usage trigger | String |
 
 In addition to the parameters above, the twilio API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -5024,8 +4273,7 @@ The 1 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**creator**](#_api_validation-request_method_creator) | create | 
- |
+| [**creator**](#_api_validation-request_method_creator) | create | Starts the verification of a phone number as an outgoing caller ID: Twilio calls the number and asks for the validation code that is returned in the response |
 
 #### Method creator
 
@@ -5041,11 +4289,8 @@ The twilio/creator API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **pathAccountSid** | 
- | String |
-| **phoneNumber** | 
-
- | PhoneNumber |
+| **pathAccountSid** | The SID of the account that owns the resource; defaults to the account SID of the Twilio client | String |
+| **phoneNumber** | The phone number to verify, in E.164 format | PhoneNumber |
 
 In addition to the parameters above, the twilio API can also use any of the [Query Parameters](#_query_parameters).
 
