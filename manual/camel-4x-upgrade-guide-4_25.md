@@ -19,6 +19,27 @@ The `CamelLangChain4jAgentResponseModel` header is now deprecated because the La
 
 The `CamelLangChain4jAgentExcludeTags` and `CamelLangChain4jAgentExcludeMcpServers` headers now correctly handle whitespace around comma-separated names.
 
+### Modeline (//DEPS lines in route files) deprecated
+
+Modeline, the JBang style `//DEPS` lines in route files that `camel run` reads to download extra dependencies, is deprecated, and will be removed in a future release. Camel logs a WARN for each route file that has `//DEPS` lines. Declare the dependencies in `application.properties` instead:
+
+```properties
+camel.jbang.dependencies=com.example:my-library:1.0,com.example:other-library:2.1
+```
+
+or with `camel run --dep`. Deprecated with it: the `camel-dsl-modeline` component, the `camel.main.modeline` option, `CamelContext.setModeline` / `isModeline`, the `ModelineFactory` SPI and the `camel run --modeline` option. The `camel dependency list` and `camel dependency update` commands keep handling the `//DEPS` lines of JBang scripts.
+
+### camel-azure-schema-registry - deprecated
+
+The `camel-azure-schema-registry` component is deprecated, and will be removed in a future release. Its only class, `DefaultAzureCredentialWrapper`, gave the Azure Schema Registry serializers of Kafka a `DefaultAzureCredential` created by class name; the Kamelets that used it were removed from the Kamelet catalog. Create the credential as a bean with the builder of Azure Identity instead:
+
+```yaml
+- beans:
+    - name: defaultAzureCredential
+      type: com.azure.identity.DefaultAzureCredential
+      builderClass: com.azure.identity.DefaultAzureCredentialBuilder
+```
+
 ### camel-pqc - default-material accessors and provider resolution
 
 The `PQCDefault*Material` helper classes now initialize their default cryptographic material lazily. Their backing fields (`keyPair`, `signer`, `keyGenerator` and `generator`) are private. Application code that accessed those fields directly must migrate to the corresponding accessors, for example `getKeyPair()`, `getSigner()`, `getKeyGenerator()` and `getGenerator()`. Hybrid material holders expose the specific accessors for their classical and PQC material, such as `getClassicalKeyPair()`, `getClassicalKeyAgreement()`, `getPqcKeyPair()`, `getPqcKeyGenerator()` and `getMaterial()`.

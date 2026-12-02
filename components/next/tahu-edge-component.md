@@ -137,6 +137,7 @@ The Tahu Edge Node / Device component supports the following message header(s), 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
+| **CamelTahuMetric.** (producer) Constant: [`METRIC_HEADER_PREFIX`](https://javadoc.io/doc/org.apache.camel/camel-tahu/latest/org/apache/camel/component/tahu/TahuConstants.html#METRIC_HEADER_PREFIX) | The prefix of the headers that hold the metrics: the header CamelTahuMetric.temperature holds the metric named temperature. The consumer sets one header per metric of the payload, with the Tahu Metric as value. The producer makes a metric of each such header: a Metric value is used as it is, and another value becomes a metric of the data type that matches its Java type. |  | Object |
 | **CamelTahuMessageType** (producer) Constant: [`MESSAGE_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-tahu/latest/org/apache/camel/component/tahu/TahuConstants.html#MESSAGE_TYPE) | 
 The Sparkplug message type. The consumer sets it on the exchange of each message, but not on the exchange of a single metric. The producer sets it to NDATA for an Edge Node and to DDATA for a Device.
 
@@ -164,6 +165,7 @@ Enum values:
 | **CamelTahuMessageTimestamp** (producer) Constant: [`MESSAGE_TIMESTAMP`](https://javadoc.io/doc/org.apache.camel/camel-tahu/latest/org/apache/camel/component/tahu/TahuConstants.html#MESSAGE_TIMESTAMP) | The timestamp of the Sparkplug payload. The consumer sets it in milliseconds since the epoch, and the producer sets the java.util.Date of the payload it publishes. |  | Long |
 | **CamelTahuMessageUUID** (producer) Constant: [`MESSAGE_UUID`](https://javadoc.io/doc/org.apache.camel/camel-tahu/latest/org/apache/camel/component/tahu/TahuConstants.html#MESSAGE_UUID) | The UUID of the Sparkplug payload. The consumer sets it when the payload has a valid UUID. The producer uses it as the UUID of a payload that it makes from the message, and sets it to the UUID of the payload it publishes, as a String. |  | UUID |
 | **CamelTahuMessageSequenceNumber** (producer) Constant: [`MESSAGE_SEQUENCE_NUMBER`](https://javadoc.io/doc/org.apache.camel/camel-tahu/latest/org/apache/camel/component/tahu/TahuConstants.html#MESSAGE_SEQUENCE_NUMBER) | The sequence number of the Sparkplug payload. The consumer sets it when the payload has one, and the producer only when the payload to publish already has one. |  | Long |
+| **CamelMessageTimestamp** (producer) Constant: [`CAMEL_MESSAGE_TIMESTAMP`](https://javadoc.io/doc/org.apache.camel/camel-tahu/latest/org/apache/camel/component/tahu/TahuConstants.html#CAMEL_MESSAGE_TIMESTAMP) | The time in millis since the epoch to use as the timestamp of the payload that the producer makes from the message, and of the metrics it makes from header values that are not a Tahu Metric. Without it, the time the exchange was created is used. |  | Long |
 
 ## Message Body
 

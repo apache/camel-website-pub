@@ -150,6 +150,25 @@ Enum values:
 | **traceEnabled** (consumer (advanced)) | Whether the consumer accepts HTTP TRACE requests and routes them. When false, a TRACE request gets the 405 Method Not Allowed response. | false | boolean |
 | **oauthProfile** (security) | OAuth profile name for validating incoming Authorization: Bearer tokens. When set, the request is authenticated before the route is processed. This requires an OAuthTokenValidationFactory; camel-oauth provides the default implementation. This is Camel endpoint-level validation and does not replace servlet container or framework security. |  | String |
 
+## Message Headers
+
+The Servlet component supports the following message header(s), which is/are listed below:
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **CamelHttpMethod** (consumer) Constant: [`HTTP_METHOD`](https://javadoc.io/doc/org.apache.camel/camel-servlet/latest/org/apache/camel/component/servlet/ServletConstants.html#HTTP_METHOD) | The HTTP method of the request, such as GET or POST. |  | String |
+| **CamelServletContextPath** (consumer) Constant: [`SERVLET_CONTEXT_PATH`](https://javadoc.io/doc/org.apache.camel/camel-servlet/latest/org/apache/camel/component/servlet/ServletConstants.html#SERVLET_CONTEXT_PATH) | The path of the endpoint that received the request (the contextPath of the endpoint URI), for example /hello for servlet:hello. |  | String |
+| **CamelHttpPath** (consumer) Constant: [`HTTP_PATH`](https://javadoc.io/doc/org.apache.camel/camel-servlet/latest/org/apache/camel/component/servlet/ServletConstants.html#HTTP_PATH) | The path of the request after the web application context path, the servlet path and the path of the endpoint (CamelServletContextPath), as received (not URL-decoded). |  | String |
+| **CamelHttpQuery** (consumer) Constant: [`HTTP_QUERY`](https://javadoc.io/doc/org.apache.camel/camel-servlet/latest/org/apache/camel/component/servlet/ServletConstants.html#HTTP_QUERY) | The query string of the request (not URL-decoded), or null when it has none. |  | String |
+| **CamelHttpUri** (consumer) Constant: [`HTTP_URI`](https://javadoc.io/doc/org.apache.camel/camel-servlet/latest/org/apache/camel/component/servlet/ServletConstants.html#HTTP_URI) | The URI of the request without the query string (HttpServletRequest.getRequestURI()), from the web application context path on. |  | String |
+| **CamelHttpUrl** (consumer) Constant: [`HTTP_URL`](https://javadoc.io/doc/org.apache.camel/camel-servlet/latest/org/apache/camel/component/servlet/ServletConstants.html#HTTP_URL) | The URL of the request without the query string, with the scheme, host and port (HttpServletRequest.getRequestURL()). |  | String |
+| **CamelHttpCharacterEncoding** (consumer) Constant: [`HTTP_CHARACTER_ENCODING`](https://javadoc.io/doc/org.apache.camel/camel-servlet/latest/org/apache/camel/component/servlet/ServletConstants.html#HTTP_CHARACTER_ENCODING) | The charset that the request declares (HttpServletRequest.getCharacterEncoding()). Set only when the request has one. |  | String |
+| **Content-Type** (consumer) Constant: [`CONTENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-servlet/latest/org/apache/camel/component/servlet/ServletConstants.html#CONTENT_TYPE) | The Content-Type of the request. In the reply, the Content-Type of the response. |  | String |
+| **CamelHttpResponseCode** (consumer) Constant: [`HTTP_RESPONSE_CODE`](https://javadoc.io/doc/org.apache.camel/camel-servlet/latest/org/apache/camel/component/servlet/ServletConstants.html#HTTP_RESPONSE_CODE) | The HTTP status code of the response. When it is not set, the response is 200, 204 when the reply has no body, or 500 when the exchange failed. |  | Integer |
+| **CamelHttpChunked** (consumer) Constant: [`HTTP_CHUNKED`](https://javadoc.io/doc/org.apache.camel/camel-servlet/latest/org/apache/camel/component/servlet/ServletConstants.html#HTTP_CHUNKED) | Whether the response is written in chunked mode (Transfer-Encoding: chunked), overriding the chunked option. |  | Boolean |
+| **Content-Encoding** (consumer) Constant: [`CONTENT_ENCODING`](https://javadoc.io/doc/org.apache.camel/camel-servlet/latest/org/apache/camel/component/servlet/ServletConstants.html#CONTENT_ENCODING) | The Content-Encoding of the request, which is copied to the reply. When the Content-Encoding of the reply contains gzip, the response body is written compressed with GZIP, unless bridgeEndpoint is enabled. |  | String |
+
 ## Message Body
 
 The message body at each side of the Servlet component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.

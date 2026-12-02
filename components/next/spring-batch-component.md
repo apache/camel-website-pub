@@ -116,6 +116,21 @@ The Spring Batch component supports the following message header(s), which is/ar
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **CamelSpringBatchJobName** (producer) Constant: [`JOB_NAME`](https://javadoc.io/doc/org.apache.camel/camel-spring-batch/latest/org/apache/camel/component/spring/batch/SpringBatchConstants.html#JOB_NAME) | The name of the Spring Batch job to launch for this message, looked up like the jobName path. Only read when the endpoint has jobFromHeader=true. Like every other header, it is also passed to the job as a job parameter. |  | String |
+| **SPRING\_BATCH\_JOB\_EVENT\_TYPE** (producer) Constant: [`JOB_EVENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-spring-batch/latest/org/apache/camel/component/spring/batch/SpringBatchConstants.html#JOB_EVENT_TYPE) | 
+Whether the JobExecution in the body is sent before the job runs (BEFORE) or after it ran (AFTER). Set by the CamelJobExecutionListener on the message that it sends to its endpoint, not by a spring-batch endpoint.
+
+Enum values:
+
+-   BEFORE
+    
+-   AFTER
+    
+
+
+
+
+
+ |  | String |
 
 ## Message Body
 

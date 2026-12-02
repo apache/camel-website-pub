@@ -2,7 +2,7 @@
 
 **Since Camel 3.5**
 
-The Redis component provides an `AggregationStrategy` to use Redis as the backend datastore.
+The Redis component provides an aggregation repository (`RedisAggregationRepository`) and a key-value repository (`RedisKeyValueRepository`) that use Redis as the backend datastore.
 
 ## Storage format
 

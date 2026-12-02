@@ -259,6 +259,8 @@ Enum values:
 
  |  | TelegramParseMode |
 | **CamelMessageTimestamp** (common) Constant: [`MESSAGE_TIMESTAMP`](https://javadoc.io/doc/org.apache.camel/camel-telegram/latest/org/apache/camel/component/telegram/TelegramConstants.html#MESSAGE_TIMESTAMP) | The date of a received message or channel post, in milliseconds since the epoch. The consumer sets it. |  | long |
+| **X-Telegram-Bot-Api-Secret-Token** (consumer) Constant: [`WEBHOOK_SECRET_TOKEN`](https://javadoc.io/doc/org.apache.camel/camel-telegram/latest/org/apache/camel/component/telegram/TelegramConstants.html#WEBHOOK_SECRET_TOKEN) | The secret token that Telegram sends with each webhook request, an HTTP header. The webhook consumer compares it with the webhookSecretToken when the token is enabled, and removes the header before the route gets the update. |  | String |
+| **CamelHttpResponseCode** (consumer) Constant: [`HTTP_RESPONSE_CODE`](https://javadoc.io/doc/org.apache.camel/camel-telegram/latest/org/apache/camel/component/telegram/TelegramConstants.html#HTTP_RESPONSE_CODE) | The HTTP status code of the webhook response. The webhook consumer sets it to 403 when a request has a missing or wrong secret token, and does not route that request. |  | Integer |
 
 ## Message Body
 

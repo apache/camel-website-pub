@@ -150,6 +150,32 @@ Enum values:
 | **username** (security) | The login of the Conjur user or host to authenticate as, for example admin or host/myapp. It is used together with the apiKey option or the password option. |  | String |
 | **verifySsl** (security) | Whether to verify the SSL certificate and the host name of the CyberArk Conjur server. Setting it to false trusts any server, so use it only for testing. | true | boolean |
 
+## Message Headers
+
+The CyberArk Vault component supports the following message header(s), which is/are listed below:
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **CamelCyberArkVaultOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-cyberark-vault/latest/org/apache/camel/component/cyberark/vault/CyberArkVaultConstants.html#OPERATION) | 
+The operation to perform: getSecret or createSecret. Overrides the operation option.
+
+Enum values:
+
+-   getSecret
+    
+-   createSecret
+    
+
+
+
+
+
+ |  | CyberArkVaultOperations |
+| **CamelCyberArkVaultSecretId** (producer) Constant: [`SECRET_ID`](https://javadoc.io/doc/org.apache.camel/camel-cyberark-vault/latest/org/apache/camel/component/cyberark/vault/CyberArkVaultConstants.html#SECRET_ID) | The ID of the Conjur variable (secret) to read or write, which overrides the secretId option. The producer also sets it on the result of getSecret and createSecret. |  | String |
+| **CamelCyberArkVaultSecretVersion** (producer) Constant: [`SECRET_VERSION`](https://javadoc.io/doc/org.apache.camel/camel-cyberark-vault/latest/org/apache/camel/component/cyberark/vault/CyberArkVaultConstants.html#SECRET_VERSION) | The version of the secret that getSecret reads. Without this header, getSecret reads the latest version. The producer keeps it on the result when it was given. |  | String |
+| **CamelCyberArkVaultSecretValue** (producer) Constant: [`SECRET_VALUE`](https://javadoc.io/doc/org.apache.camel/camel-cyberark-vault/latest/org/apache/camel/component/cyberark/vault/CyberArkVaultConstants.html#SECRET_VALUE) | The value that createSecret stores. Without this header the message body is stored. |  | String |
+
 ## Message Body
 
 The message body at each side of the CyberArk Vault component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.

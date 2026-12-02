@@ -312,6 +312,7 @@ The Jira component supports the following message header(s), which is/are listed
 | **CamelJiraChildIssueKey** (producer) Constant: [`CHILD_ISSUE_KEY`](https://javadoc.io/doc/org.apache.camel/camel-jira/latest/org/apache/camel/component/jira/JiraConstants.html#CHILD_ISSUE_KEY) | The key of the second issue of the link, which the producer sends as the outward issue. Required for addIssueLink. |  | String |
 | **CamelJiraLinkType** (producer) Constant: [`LINK_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-jira/latest/org/apache/camel/component/jira/JiraConstants.html#LINK_TYPE) | The name of the issue link type, for example Blocks or Duplicate. Required for addIssueLink. |  | String |
 | **CamelJiraMinutesSpent** (producer) Constant: [`MINUTES_SPENT`](https://javadoc.io/doc/org.apache.camel/camel-jira/latest/org/apache/camel/component/jira/JiraConstants.html#MINUTES_SPENT) | The time spent on the issue in minutes, for the work log that addWorkLog adds, which requires it. | \-1 | int |
+| **CamelFileName** (producer) Constant: [`FILE_NAME`](https://javadoc.io/doc/org.apache.camel/camel-jira/latest/org/apache/camel/component/jira/JiraConstants.html#FILE_NAME) | The name of the attachment, for attachFile when the body is not a java.io.File and is read as a stream. When not set, the producer uses the message ID as the name. |  | String |
 
 ## Message Body
 

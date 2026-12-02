@@ -248,6 +248,9 @@ Use `jbang edit` to set up a project with resolved dependencies for IDEA, VSCode
 > **Tip**
 > In YAML DSL, use `\#//DEPS` (YAML comment prefix).
 
+> **Note**
+> `camel run` also reads these `//DEPS` lines (modeline), but that is deprecated and will be removed in a future release. For `camel run`, declare the dependencies in `application.properties` with `camel.jbang.dependencies=groupId:artifactId:version`, or with `camel run --dep`.
+
 Example `foo.java`:
 
 ```java

@@ -291,6 +291,16 @@ Enum values:
  | 3 | int |
 | **securityName** (security) | The SNMPv3 security name (the user of the USM) of the requests and traps. Required with snmpVersion 3, where the TRAP consumer receives only the traps of this user. |  | String |
 
+## Message Headers
+
+The SNMP component supports the following message header(s), which is/are listed below:
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **securityName** (consumer) Constant: [`SECURITY_NAME`](https://javadoc.io/doc/org.apache.camel/camel-snmp/latest/org/apache/camel/component/snmp/SnmpHeaderConstants.html#SECURITY_NAME) | The security name of a received trap: the community for an SNMPv1 or SNMPv2c trap, the user for an SNMPv3 trap. Set by the trap consumer. |  | OctetString |
+| **peerAddress** (consumer) Constant: [`PEER_ADDRESS`](https://javadoc.io/doc/org.apache.camel/camel-snmp/latest/org/apache/camel/component/snmp/SnmpHeaderConstants.html#PEER_ADDRESS) | The transport address, such as the IP address and port, of the sender of a received trap. Set by the trap consumer. |  | Address |
+
 ## Message Body
 
 The message body at each side of the SNMP component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.

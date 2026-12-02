@@ -90,6 +90,16 @@ With the following _path_ and _query_ parameters:
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **uriResolver** (advanced) | A custom javax.xml.transform.URIResolver that resolves the files referenced by the rules, such as sch:include, when the rules are compiled. The component first looks up each URI among the ISO Schematron XSLT stylesheets it ships, and calls this resolver for the others. The rules are read without a base URI, so an sch:include of another file fails unless this resolver resolves it. |  | URIResolver |
 
+## Message Headers
+
+The Schematron component supports the following message header(s), which is/are listed below:
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **CamelSchematronValidationStatus** (producer) Constant: [`VALIDATION_STATUS`](https://javadoc.io/doc/org.apache.camel/camel-schematron/latest/org/apache/camel/component/schematron/SchematronConstants.html#VALIDATION_STATUS) | Set by the producer after it validated the body: FAILED when the report has a failed assertion (failed-assert), otherwise SUCCESS. When the abort option is true, a failed validation throws a SchematronValidationException instead. |  | String |
+| **CamelSchematronValidationReport** (producer) Constant: [`VALIDATION_REPORT`](https://javadoc.io/doc/org.apache.camel/camel-schematron/latest/org/apache/camel/component/schematron/SchematronConstants.html#VALIDATION_REPORT) | Set by the producer after it validated the body: the validation report, a Schematron Validation Report Language (SVRL) document as an XML String. |  | String |
+
 ## Message Body
 
 The message body at each side of the Schematron component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
@@ -101,14 +111,6 @@ The message body at each side of the Schematron component: _Consumer_ is the bod
 | **Producer output** | `unchanged` | Unchanged: the CamelSchematronValidationStatus header is SUCCESS or FAILED, and CamelSchematronValidationReport holds the SVRL report. With abort, a failed assert throws a SchematronValidationException. |
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
-## Headers
-
-   
-| Name | Description | Type | In/Out |
-| --- | --- | --- | --- |
-| CamelSchematronValidationStatus | The schematron validation status: SUCCESS / FAILED | String | OUT |
-| CamelSchematronValidationReport | The schematron report body in XML format. See an example below | String | OUT |
 
 ## Message body
 

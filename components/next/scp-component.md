@@ -184,6 +184,18 @@ Enum values:
 | **useUserKnownHostsFile** (security) | Whether to use the known hosts file of the user, the .ssh/known\_hosts file in the home directory (the user.home system property, or the HOME environment variable), when knownHostsFile is not set. If that file does not exist, or if false and knownHostsFile is not set, no host is known, and strictHostKeyChecking decides whether the producer connects. | true | boolean |
 | **ciphers** (security (advanced)) | A comma-separated list of the ciphers for the SSH connection, in order of preference, for example aes128-ctr,aes256-ctr. The cipher names are those of JSch. If not set, the JSch default list is used. |  | String |
 
+## Message Headers
+
+The SCP component supports the following message header(s), which is/are listed below:
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **CamelFileName** (producer) Constant: [`FILE_NAME`](https://javadoc.io/doc/org.apache.camel/camel-jsch/latest/org/apache/camel/component/scp/ScpConstants.html#FILE_NAME) | The name of the file to write, relative to the directory of the endpoint, as a String or an Expression. The fileName option is used instead when it is set, unless the header is an Expression. Without either, the producer uses a name generated from the message ID. |  | String |
+| **CamelOverruleFileName** (producer) Constant: [`OVERRULE_FILE_NAME`](https://javadoc.io/doc/org.apache.camel/camel-jsch/latest/org/apache/camel/component/scp/ScpConstants.html#OVERRULE_FILE_NAME) | A name that the producer uses instead of the CamelFileName header, as a String or an Expression, only once: the producer removes this header after writing the file. The fileName option still takes precedence over a String. |  | Object |
+| **CamelFileNameProduced** (producer) Constant: [`FILE_NAME_PRODUCED`](https://javadoc.io/doc/org.apache.camel/camel-jsch/latest/org/apache/camel/component/scp/ScpConstants.html#FILE_NAME_PRODUCED) | The path and name of the file that the producer wrote: the directory of the endpoint followed by the file name. |  | String |
+| **CamelFileChecksum** (producer) Constant: [`FILE_CHECKSUM`](https://javadoc.io/doc/org.apache.camel/camel-jsch/latest/org/apache/camel/component/scp/ScpConstants.html#FILE_CHECKSUM) | The checksum of the file that the producer wrote, as a hexadecimal String, computed with the algorithm of the checksumFileAlgorithm option. Only set when that option is set. |  | String |
+
 ## Message Body
 
 The message body at each side of the SCP component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.

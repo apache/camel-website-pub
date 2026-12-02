@@ -4,7 +4,7 @@ Index of other Camel components.
 
 # Miscellaneous Components
 
-Number of Miscellaneous Components: 112 in 76 JAR artifacts (3 deprecated)
+Number of Miscellaneous Components: 112 in 76 JAR artifacts (5 deprecated)
 
     
 | Component | Artifact | Support Level | Since | Description |
@@ -18,7 +18,7 @@ Number of Miscellaneous Components: 112 in 76 JAR artifacts (3 deprecated)
 | [AWS S3 - Consumer Examples](aws2-s3-consumer-examples.md) |  |  |  |  |
 | [AWS S3 - Producer Operations](aws2-s3-producer-operations.md) |  |  |  |  |
 | [AWS S3 - Streaming Upload](aws2-s3-streaming.md) |  |  |  |  |
-| [Azure Schema Registry](azure-schema-registry.md) | camel-azure-schema-registry | Stable | 4.2 | TokenCredential with a no-argument constructor that delegates to the DefaultAzureCredential of Azure Identity, so the Azure Schema Registry serializers can be given it by class name |
+| [Azure Schema Registry](azure-schema-registry.md) | camel-azure-schema-registry | Stable-deprecated | 4.2 | TokenCredential with a no-argument constructor that delegates to the DefaultAzureCredential of Azure Identity, so the Azure Schema Registry serializers can be given it by class name |
 | [Azure Storage Blob - Consumer Examples](azure-storage-blob-consumer.md) |  |  |  |  |
 | [Azure Storage Blob - Producer Operations](azure-storage-blob-operations.md) |  |  |  |  |
 | [Camel YAML DSL Validator Maven Plugin](camel-yaml-dsl-validator-maven-plugin.md) |  |  |  |  |
@@ -34,7 +34,7 @@ Number of Miscellaneous Components: 112 in 76 JAR artifacts (3 deprecated)
 | [Docling - Batch Processing](docling-batch-processing.md) |  |  |  |  |
 | [Docling - Using Docling-Serve API](docling-serve.md) |  |  |  |  |
 | [DSL](dsl.md) |  |  |  |  |
-| [DSL Modeline](dsl-modeline.md) | camel-dsl-modeline | Stable | 3.16 | Read the JBang //DEPS comment lines of route source files, so the Camel CLI adds these dependencies when it runs the routes |
+| [DSL Modeline](dsl-modeline.md) | camel-dsl-modeline | Stable-deprecated | 3.16 | Read the JBang //DEPS comment lines of route source files, so the Camel CLI adds these dependencies when it runs the routes |
 | [IBM watsonx.ai - Examples](ibm-watsonx-ai-examples.md) |  |  |  |  |
 | [Jandex](jandex.md) | camel-jandex | Stable | 4.12 | Classpath scanning that reads the META-INF/jandex.idx index of the JARs to find annotated classes and subclasses, instead of scanning the JARs |
 | [Jasypt](jasypt.md) | camel-jasypt | Stable | 2.5 | Decrypt property values encrypted with Jasypt, written as ENC(…​), when Camel resolves property placeholders |

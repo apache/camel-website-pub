@@ -869,6 +869,7 @@ Enum values:
 
  |  | JmsMessageType |
 | **CamelJmsRequestTimeout** (producer) Constant: [`JMS_REQUEST_TIMEOUT`](https://javadoc.io/doc/org.apache.camel/camel-activemq6/latest/org/apache/camel/component/jms/JmsConstants.html#JMS_REQUEST_TIMEOUT) | The time in milliseconds to wait for the reply of this message with request/reply over JMS (InOut), instead of the requestTimeout option. | 20000 | long |
+| **CamelMessageTimestamp** (consumer) Constant: [`MESSAGE_TIMESTAMP`](https://javadoc.io/doc/org.apache.camel/camel-activemq6/latest/org/apache/camel/component/jms/JmsConstants.html#MESSAGE_TIMESTAMP) | The JMSTimestamp of a received message, as the timestamp of the Camel message: the time in milliseconds since the epoch at which it was handed to the JMS provider to be sent. |  | long |
 
 ## Message Body
 

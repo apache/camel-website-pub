@@ -827,6 +827,7 @@ The AMQP component supports the following message header(s), which is/are listed
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
+| **JMS\_AMQP\_MA\_** (consumer) Constant: [`JMS_AMQP_MA_PREFIX`](https://javadoc.io/doc/org.apache.camel/camel-amqp/latest/org/apache/camel/component/amqp/AMQPConstants.html#JMS_AMQP_MA_PREFIX) | The prefix of the headers that hold the message annotations of the received AMQP message: one header per annotation, named JMS\_AMQP\_MA\_ followed by the annotation name (such as JMS\_AMQP\_MA\_x-opt-jms-dest). Set only when includeAmqpAnnotations is enabled. |  | Object |
 | **CamelJmsDestination** (producer) Constant: [`JMS_DESTINATION`](https://javadoc.io/doc/org.apache.camel/camel-amqp/latest/org/apache/camel/component/jms/JmsConstants.html#JMS_DESTINATION) | The destination to send the message to, instead of the destination of the endpoint. Takes precedence over CamelJmsDestinationName. The producer removes the header. |  | Destination |
 | **CamelJmsDestinationName** (producer) Constant: [`JMS_DESTINATION_NAME`](https://javadoc.io/doc/org.apache.camel/camel-amqp/latest/org/apache/camel/component/jms/JmsConstants.html#JMS_DESTINATION_NAME) | The name of the queue or topic to send the message to, instead of the destination of the endpoint. The producer removes the header. |  | String |
 | **CamelJMSDestinationProduced** (common) Constant: [`JMS_DESTINATION_NAME_PRODUCED`](https://javadoc.io/doc/org.apache.camel/camel-amqp/latest/org/apache/camel/component/jms/JmsConstants.html#JMS_DESTINATION_NAME_PRODUCED) | The name of the queue or topic the message was sent to. |  | String |
@@ -867,6 +868,7 @@ Enum values:
 
  |  | JmsMessageType |
 | **CamelJmsRequestTimeout** (producer) Constant: [`JMS_REQUEST_TIMEOUT`](https://javadoc.io/doc/org.apache.camel/camel-amqp/latest/org/apache/camel/component/jms/JmsConstants.html#JMS_REQUEST_TIMEOUT) | The time in milliseconds to wait for the reply of this message with request/reply over JMS (InOut), instead of the requestTimeout option. | 20000 | long |
+| **CamelMessageTimestamp** (consumer) Constant: [`MESSAGE_TIMESTAMP`](https://javadoc.io/doc/org.apache.camel/camel-amqp/latest/org/apache/camel/component/jms/JmsConstants.html#MESSAGE_TIMESTAMP) | The JMSTimestamp of a received message, as the timestamp of the Camel message: the time in milliseconds since the epoch at which it was handed to the JMS provider to be sent. |  | long |
 
 ## Message Body
 

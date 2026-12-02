@@ -111,6 +111,18 @@ With the following _path_ and _query_ parameters:
 | **password** (security) | The password for HTTP authentication with the server, used together with username. Apache HttpClient sends the credentials only after the server answers with a 401 challenge (such as Basic or Digest), and only to the scheme, host and port of httpUri. |  | String |
 | **username** (security) | The username for HTTP authentication with the server, used together with password. Apache HttpClient sends the credentials only after the server answers with a 401 challenge (such as Basic or Digest), and only to the scheme, host and port of httpUri. |  | String |
 
+## Message Headers
+
+The GraphQL component supports the following message header(s), which is/are listed below:
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **CamelHttpResponseCode** (producer) Constant: [`HTTP_RESPONSE_CODE`](https://javadoc.io/doc/org.apache.camel/camel-graphql/latest/org/apache/camel/component/graphql/GraphqlConstants.html#HTTP_RESPONSE_CODE) | The HTTP status code of the response of the GraphQL server, such as 200. It is also set when the exchange fails with an HttpOperationFailedException for a status code that is not 2xx. |  | int |
+| **CamelHttpResponseText** (producer) Constant: [`HTTP_RESPONSE_TEXT`](https://javadoc.io/doc/org.apache.camel/camel-graphql/latest/org/apache/camel/component/graphql/GraphqlConstants.html#HTTP_RESPONSE_TEXT) | The reason phrase of the HTTP response of the GraphQL server, such as OK. |  | String |
+| **Content-Type** (producer) Constant: [`CONTENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-graphql/latest/org/apache/camel/component/graphql/GraphqlConstants.html#CONTENT_TYPE) | The Content-Type of the HTTP response of the GraphQL server, such as application/json, set after a call that got a response. The request is always sent as application/json, whatever this header of the message is. |  | String |
+| **Authorization** (producer) Constant: [`AUTHORIZATION`](https://javadoc.io/doc/org.apache.camel/camel-graphql/latest/org/apache/camel/component/graphql/GraphqlConstants.html#AUTHORIZATION) | The HTTP Authorization header of the request, such as Bearer followed by a token. When the message has this header, it is sent as it is and the accessToken option does not add one. |  | String |
+
 ## Message Body
 
 The message body at each side of the GraphQL component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.

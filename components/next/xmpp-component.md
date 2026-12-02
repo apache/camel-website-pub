@@ -143,6 +143,35 @@ The XMPP component supports the following message header(s), which is/are listed
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
+| **CamelXmppMessageType** (consumer) Constant: [`MESSAGE_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-xmpp/latest/org/apache/camel/component/xmpp/XmppConstants.html#MESSAGE_TYPE) | 
+The type of the received XMPP message, such as chat, groupchat, normal or headline (a pubsub notification).
+
+Enum values:
+
+-   normal
+    
+-   chat
+    
+-   groupchat
+    
+-   headline
+    
+-   error
+    
+
+
+
+
+
+ |  | Type |
+| **CamelXmppSubject** (consumer) Constant: [`SUBJECT`](https://javadoc.io/doc/org.apache.camel/camel-xmpp/latest/org/apache/camel/component/xmpp/XmppConstants.html#SUBJECT) | The subject of the received XMPP message, or null when it has none. |  | String |
+| **CamelXmppThreadID** (consumer) Constant: [`THREAD_ID`](https://javadoc.io/doc/org.apache.camel/camel-xmpp/latest/org/apache/camel/component/xmpp/XmppConstants.html#THREAD_ID) | The thread ID of the received XMPP message, which identifies the conversation it is part of, or null when it has none. |  | String |
+| **CamelXmppFrom** (consumer) Constant: [`FROM`](https://javadoc.io/doc/org.apache.camel/camel-xmpp/latest/org/apache/camel/component/xmpp/XmppConstants.html#FROM) | The JID of the sender of the received XMPP message. |  | Jid |
+| **CamelXmppPacketID** (consumer) Constant: [`PACKET_ID`](https://javadoc.io/doc/org.apache.camel/camel-xmpp/latest/org/apache/camel/component/xmpp/XmppConstants.html#PACKET_ID) | **Deprecated** The stanza ID of the received XMPP message, the same value as CamelXmppStanzaID. Deprecation note: Use CamelXmppStanzaID instead. |  | String |
+| **CamelXmppStanzaID** (consumer) Constant: [`STANZA_ID`](https://javadoc.io/doc/org.apache.camel/camel-xmpp/latest/org/apache/camel/component/xmpp/XmppConstants.html#STANZA_ID) | The stanza ID of the received XMPP message, or null when it has none. |  | String |
+| **CamelXmppTo** (consumer) Constant: [`TO`](https://javadoc.io/doc/org.apache.camel/camel-xmpp/latest/org/apache/camel/component/xmpp/XmppConstants.html#TO) | The JID of the recipient of the received XMPP message. |  | Jid |
+| **subject** (producer) Constant: [`MESSAGE_SUBJECT`](https://javadoc.io/doc/org.apache.camel/camel-xmpp/latest/org/apache/camel/component/xmpp/XmppConstants.html#MESSAGE_SUBJECT) | The subject of the XMPP message that the private chat and group chat producers send. The header name is matched case-insensitively. It is an XMPP message field, so it is not added as a message property like the other headers. |  | String |
+| **language** (producer) Constant: [`MESSAGE_LANGUAGE`](https://javadoc.io/doc/org.apache.camel/camel-xmpp/latest/org/apache/camel/component/xmpp/XmppConstants.html#MESSAGE_LANGUAGE) | The language of the XMPP message that the private chat and group chat producers send, such as en (the xml:lang attribute). The header name is matched case-insensitively. It is not added as a message property like the other headers. |  | String |
 | **CamelXmppDoc** (consumer) Constant: [`DOC_HEADER`](https://javadoc.io/doc/org.apache.camel/camel-xmpp/latest/org/apache/camel/component/xmpp/XmppConstants.html#DOC_HEADER) | The received Smack message, set by the consumer when the doc option is true. The pubsub producer sets it to the PubSub packet that it sends. |  | Message |
 
 ## Message Body

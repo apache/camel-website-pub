@@ -161,6 +161,7 @@ The LangChain4j Ingest component supports the following message header(s), which
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **CamelLangChain4jIngestDocumentId** (producer) Constant: [`DOCUMENT_ID`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-ingest/latest/org/apache/camel/component/langchain4j/ingest/LangChain4jIngestHeaders.html#DOCUMENT_ID) | The stable document id of the ingested payload, read when the documentIdHeader endpoint option does not name another header. The CamelLangChain4jIngestDocumentId exchange property, when set, takes precedence over any header. |  | String |
+| **CamelFileLength** (producer) Constant: [`FILE_LENGTH`](https://javadoc.io/doc/org.apache.camel/camel-langchain4j-ingest/latest/org/apache/camel/component/langchain4j/ingest/LangChain4jIngestHeaders.html#FILE_LENGTH) | The size of the file in bytes, as a file consumer sets it. With modality=media and a maxDocumentSize, a larger file is refused before its body is read. |  | Long |
 
 ## Message Body
 

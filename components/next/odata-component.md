@@ -192,6 +192,8 @@ Enum values:
 | **CamelODataOrderBy** (producer) Constant: [`ORDER_BY`](https://javadoc.io/doc/org.apache.camel/camel-odata/latest/org/apache/camel/component/odata/ODataConstants.html#ORDER_BY) | The $orderby query option, overriding the orderBy option. |  | String |
 | **CamelODataTop** (producer) Constant: [`TOP`](https://javadoc.io/doc/org.apache.camel/camel-odata/latest/org/apache/camel/component/odata/ODataConstants.html#TOP) | The $top query option, overriding the top option. |  | Integer |
 | **CamelODataSkip** (producer) Constant: [`SKIP`](https://javadoc.io/doc/org.apache.camel/camel-odata/latest/org/apache/camel/component/odata/ODataConstants.html#SKIP) | The $skip query option, overriding the skip option. |  | Integer |
+| **Authorization** (producer) Constant: [`AUTHORIZATION`](https://javadoc.io/doc/org.apache.camel/camel-odata/latest/org/apache/camel/component/odata/ODataConstants.html#AUTHORIZATION) | The Authorization header of the HTTP request to the OData service. When it is set, it is sent as it is and takes precedence over the authentication configured on the endpoint (authMethod, authBearerToken). |  | String |
+| **CamelHttpResponseCode** (producer) Constant: [`HTTP_RESPONSE_CODE`](https://javadoc.io/doc/org.apache.camel/camel-odata/latest/org/apache/camel/component/odata/ODataConstants.html#HTTP_RESPONSE_CODE) | The HTTP status code of the response of the OData service. |  | Integer |
 
 ## Message Body
 

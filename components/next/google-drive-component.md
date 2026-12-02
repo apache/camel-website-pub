@@ -1398,6 +1398,8 @@ The Google Drive component supports the following message header(s), which is/ar
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **CamelGoogleDrive.** (common) Constant: [`PROPERTY_PREFIX`](https://javadoc.io/doc/org.apache.camel/camel-google-drive/latest/org/apache/camel/component/google/drive/internal/GoogleDriveConstants.html#PROPERTY_PREFIX) | The prefix of the headers that carry the parameters of the API method and of its request: the header CamelGoogleDrive.fileId holds the fileId parameter, and CamelGoogleDrive.alt set to media gives the content of a file with drive-files/get and drive-revisions/get. |  | Object |
+| **CamelGoogleDrive.content** (producer) Constant: [`CONTENT`](https://javadoc.io/doc/org.apache.camel/camel-google-drive/latest/org/apache/camel/component/google/drive/internal/GoogleDriveConstants.html#CONTENT) | The metadata of the file to upload, which is the content parameter of drive-files/create. Converting the body of a file consumer to com.google.api.services.drive.model.File sets it, with the name of the file. |  | File |
+| **CamelGoogleDrive.mediaContent** (producer) Constant: [`MEDIA_CONTENT`](https://javadoc.io/doc/org.apache.camel/camel-google-drive/latest/org/apache/camel/component/google/drive/internal/GoogleDriveConstants.html#MEDIA_CONTENT) | The content of the file to upload, which is the mediaContent parameter of drive-files/create and drive-files/update. Converting the body of a file consumer to com.google.api.services.drive.model.File sets it, with the content of the file. |  | AbstractInputStreamContent |
 
 ## Message Body
 

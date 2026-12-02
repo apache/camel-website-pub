@@ -230,6 +230,12 @@ camel run --help
 camel init --help
 ```
 
+In a terminal, the help has colors: the command names are bold, the option names yellow, and the values cyan. There are no colors when the output goes to a pipe or a file, or when `NO_COLOR` is set. To change the colors, set `AESH_HELP_COLORS` to `key=value` entries separated by a colon. The keys are `commands`, `options`, `parameters` (the positional arguments), `optionParams` (the values of the options) and `required`. The value is a comma-separated list of styles, such as `bold`, `underline`, a color name (`blue`, `bright-cyan`) or `#rrggbb`:
+
+```bash
+export AESH_HELP_COLORS="options=bright-blue:required=bold,red"
+```
+
 For the full list of commands, see the [Command Reference](jbang-commands/camel-jbang-commands.md).
 
 ## What’s next

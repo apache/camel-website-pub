@@ -226,6 +226,7 @@ The Knative component supports the following message header(s), which is/are lis
 | **CamelCloudEventSchemaURL** (common) Constant: [`CLOUD_EVENT_SCHEMA_URL`](https://javadoc.io/doc/org.apache.camel/camel-knative/latest/org/apache/camel/component/knative/KnativeConstants.html#CLOUD_EVENT_SCHEMA_URL) | The URI of the schema that the event data adheres to. |  | String |
 | **CamelCloudEventSubject** (common) Constant: [`CLOUD_EVENT_SUBJECT`](https://javadoc.io/doc/org.apache.camel/camel-knative/latest/org/apache/camel/component/knative/KnativeConstants.html#CLOUD_EVENT_SUBJECT) | The subject of the event in the context of the event source. |  | String |
 | **CamelCloudEventTime** (common) Constant: [`CLOUD_EVENT_TIME`](https://javadoc.io/doc/org.apache.camel/camel-knative/latest/org/apache/camel/component/knative/KnativeConstants.html#CLOUD_EVENT_TIME) | The time the event occurred. The producer uses the exchange creation time when not set. |  | String |
+| **Content-Type** (common) Constant: [`CONTENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-knative/latest/org/apache/camel/component/knative/KnativeConstants.html#CONTENT_TYPE) | The HTTP Content-Type of the message. The consumer reads it to tell a structured-mode event (application/cloudevents+json, whose JSON it decodes) from a binary-mode one, and sets it to the datacontenttype of a structured-mode event. The producer sets it to the content type of the Knative resource when the message has none. |  | String |
 
 ## Message Body
 

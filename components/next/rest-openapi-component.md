@@ -278,6 +278,20 @@ Enum values:
  | all | String |
 | **oauthProfile** (security) | Name of the OAuth profile the consumer passes to its HTTP consumer component, which validates the Authorization: Bearer token of each request with it. The consumer fails to start when that component does not enforce the option (RestOpenApiConsumerFactory.supportsOAuthProfile(); platform-http does). Needs an OAuthTokenValidationFactory, for example from camel-oauth. |  | String |
 
+## Message Headers
+
+The REST OpenApi component supports the following message header(s), which is/are listed below:
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **CamelHttpPath** (consumer) Constant: [`HTTP_PATH`](https://javadoc.io/doc/org.apache.camel/camel-rest-openapi/latest/org/apache/camel/component/rest/openapi/RestOpenApiConstants.html#HTTP_PATH) | The path of the HTTP request, as the HTTP consumer sets it. The consumer matches it, without the base path, against the paths of the OpenAPI specification to pick the operation, and answers it with the specification when it is the apiContextPath. |  | String |
+| **CamelHttpMethod** (consumer) Constant: [`HTTP_METHOD`](https://javadoc.io/doc/org.apache.camel/camel-rest-openapi/latest/org/apache/camel/component/rest/openapi/RestOpenApiConstants.html#HTTP_METHOD) | The HTTP method of the request, as the HTTP consumer sets it, such as GET or POST. The consumer matches it against the operations of the OpenAPI specification. |  | String |
+| **Content-Type** (common) Constant: [`CONTENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-rest-openapi/latest/org/apache/camel/component/rest/openapi/RestOpenApiConstants.html#CONTENT_TYPE) | The media type of the body. The consumer checks the one of the request against the requestBody content types of the operation (HTTP 415 when it does not match, with request validation), and sets it on a mock answer and on the specification that it serves. The producer checks it against the requestBody content types when requestValidationEnabled is true. |  | String |
+| **Accept** (consumer) Constant: [`ACCEPT`](https://javadoc.io/doc/org.apache.camel/camel-rest-openapi/latest/org/apache/camel/component/rest/openapi/RestOpenApiConstants.html#ACCEPT) | The HTTP Accept header of the request, the media types that the client takes in the response. The consumer checks it against the response content types of the operation (HTTP 406 when none matches, with request validation), and picks the example of a mock answer by it. |  | String |
+| **CamelHttpResponseCode** (consumer) Constant: [`HTTP_RESPONSE_CODE`](https://javadoc.io/doc/org.apache.camel/camel-rest-openapi/latest/org/apache/camel/component/rest/openapi/RestOpenApiConstants.html#HTTP_RESPONSE_CODE) | The HTTP status code of the answer that the consumer gives itself: 404 or 405 for a request that matches no operation, 406 or 415 for a request whose Accept or Content-Type does not match, and, for an operation without a route (missingOperation mock or ignore), the status of a failed request or response validation, or 200 or 204 for a mock answer. |  | int |
+| **Allow** (consumer) Constant: [`ALLOW`](https://javadoc.io/doc/org.apache.camel/camel-rest-openapi/latest/org/apache/camel/component/rest/openapi/RestOpenApiConstants.html#ALLOW) | The HTTP Allow header of a 405 answer: the comma-separated HTTP methods that the OpenAPI specification has for the path of the request. Set by the default unmatched request handler. |  | String |
+
 ## Message Body
 
 The message body at each side of the REST OpenApi component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.

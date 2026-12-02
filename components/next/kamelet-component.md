@@ -120,6 +120,15 @@ Enum values:
 | **location** (advanced) | Where to load this Kamelet from, instead of the location of the component. It is read only when the CamelContext has no route template with the name of the Kamelet yet. A location with a file extension is loaded as that file, for example file:/etc/camel/my-source.kamelet.yaml; other locations are directories with a file named after the Kamelet, such as timer-source.kamelet.yaml. Uses the resource syntax (classpath:, file:, http: and so on, classpath when there is no scheme), without wildcards. Several locations can be separated by comma, and the first that exists is used. |  | String |
 | **noErrorHandler** (advanced) | Whether the route of the Kamelet runs without an error handler. By default the route of the Kamelet uses a copy of the error handler (and the route configuration) of the route that uses the Kamelet, so its redeliveries and dead letter channel apply inside the Kamelet as well; it has no error handler when the step that uses the Kamelet is not wrapped in an error handler, or when that route is itself the route of a Kamelet. When true, an exception in a source Kamelet is handled by the consumer of the Kamelet route (most consumers log it), and an exception in a sink or action Kamelet fails the exchange, which returns to the calling route. | false | boolean |
 
+## Message Headers
+
+The Kamelet component supports the following message header(s), which is/are listed below:
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **Content-Type** (consumer) Constant: [`CONTENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-kamelet/latest/org/apache/camel/component/kamelet/KameletConstants.html#CONTENT_TYPE) | The content type of the message that a Kamelet source with an output data type hands to the route that consumes it. With the binary output data type and a stream body, the component keeps the stream and sets this header to application/octet-stream; otherwise the transformer of the data type may set it when it converts the body. |  | String |
+
 ## Message Body
 
 The message body at each side of the Kamelet component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.

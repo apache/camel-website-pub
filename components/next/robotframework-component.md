@@ -22,6 +22,9 @@ robotframework:resourceUri\[?options\]
 
 Where **resourceUri** is the file system path of the test suite file (such as `folder/mytests.robot`) or directory to run. It is passed to Robot Framework as is, so a relative path is resolved against the current working directory. A scheme such as `classpath:` or `file:` is not supported.
 
+> **Note**
+> Robot Framework runs in the JVM of the application and redirects the JVM wide standard output and standard error during a run. The component therefore runs one Robot Framework execution at a time in a JVM: concurrent exchanges, consumers and routes wait for the run in progress to complete.
+
 ## Configuring Options
 
 Camel components are configured on two separate levels:
