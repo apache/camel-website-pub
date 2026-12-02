@@ -88,7 +88,7 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **apiName** (producer) | 
-**Required** What kind of operation to perform.
+**Required** The Braintree API to use, such as transaction, customer or paymentMethod. Each API is a gateway of the Braintree Java SDK, for example transaction is the TransactionGateway.
 
 Enum values:
 
@@ -138,7 +138,7 @@ Enum values:
  |  | BraintreeApiName |
 | **methodName** (producer) | 
 
-**Required** What sub operation to use for the selected operation.
+**Required** The method of the selected API to call, such as sale or find for the transaction API.
 
 Enum values:
 
@@ -216,13 +216,13 @@ Enum values:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **environment** (producer) | The environment Either SANDBOX or PRODUCTION. |  | String |
+| **environment** (producer) | The Braintree environment to connect to: sandbox for testing or production (development is for Braintree internal development). Not case-sensitive. Required unless accessToken is set; with an access token the environment is taken from the token. |  | String |
 | **inBody** (producer) | Sets the name of a parameter to be passed in the exchange In Body. |  | String |
-| **merchantId** (producer) | The merchant id provided by Braintree. |  | String |
+| **merchantId** (producer) | The merchant ID of the Braintree account, used together with publicKey and privateKey. Required unless accessToken is set. |  | String |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **httpReadTimeout** (advanced) | Set read timeout for http calls. |  | Integer |
+| **httpReadTimeout** (advanced) | The read timeout of the HTTP calls to Braintree, in milliseconds. When not set or 0, the Braintree SDK uses 60000 (60 seconds). |  | Integer |
 | **httpLogLevel** (logging) | 
-Set logging level for http calls, see java.util.logging.Level.
+The java.util.logging level of the logger of the HTTP calls to Braintree. At INFO the Braintree SDK logs the method and URL of each call, at FINE also the status code and the request and response bodies, with the CVV and the middle digits of card numbers masked. When not set, the level is not changed (the SDK sets its Braintree logger to INFO).
 
 Enum values:
 
@@ -250,13 +250,13 @@ Enum values:
 
 
  |  | String |
-| **httpLogName** (logging) | Set log category to use to log http calls. | Braintree | String |
-| **logHandlerEnabled** (logging) | Sets whether to enable the BraintreeLogHandler. It may be desirable to set this to 'false' where an existing JUL - SLF4J logger bridge is on the classpath. This option can also be configured globally on the BraintreeComponent. | true | boolean |
-| **proxyHost** (proxy) | The proxy host. |  | String |
-| **proxyPort** (proxy) | The proxy port. |  | Integer |
-| **accessToken** (security) | The access token granted by a merchant to another in order to process transactions on their behalf. Used in place of environment, merchant id, public key and private key fields. |  | String |
-| **privateKey** (security) | The private key provided by Braintree. |  | String |
-| **publicKey** (security) | The public key provided by Braintree. |  | String |
+| **httpLogName** (logging) | The name of the java.util.logging logger for the HTTP calls to Braintree. Braintree is the logger of the Braintree SDK. The SDK keeps one logger for all gateways in the JVM, so the gateway created last decides which logger is used. | Braintree | String |
+| **logHandlerEnabled** (logging) | Whether to add a handler to the logger of the HTTP calls that forwards its records to SLF4J. Set it to false when a java.util.logging to SLF4J bridge is already installed, otherwise each record is logged twice. The handlers that were on the logger are always removed. | true | boolean |
+| **proxyHost** (proxy) | The host name of the HTTP proxy to use for the calls to Braintree. Used only when proxyPort is set too. |  | String |
+| **proxyPort** (proxy) | The port of the HTTP proxy to use for the calls to Braintree. Used only when proxyHost is set too. |  | Integer |
+| **accessToken** (security) | The OAuth access token that a merchant granted to process transactions on its behalf. When set, it is used instead of merchantId, publicKey and privateKey, and the environment and merchant ID are taken from the token. |  | String |
+| **privateKey** (security) | The private key of the Braintree API key, used together with merchantId and publicKey. Required unless accessToken is set. |  | String |
+| **publicKey** (security) | The public key of the Braintree API key, used together with merchantId and privateKey. Required unless accessToken is set. |  | String |
 
 ## API Parameters (17 APIs)
 
@@ -271,26 +271,21 @@ There are 17 API names as listed in the table below:
 | --- | --- | --- |
 | [**address**](#_api_address) | Producer | Provides methods to create, delete, find, and update Address objects |
 | [**clientToken**](#_api_clientToken) | Producer | Generates client tokens, which are used to authenticate requests made directly on behalf of merchants This class does not need to be instantiated directly |
-| [**creditCardVerification**](#_api_creditCardVerification) | Producer | To verify credit card information |
+| [**creditCardVerification**](#_api_creditCardVerification) | Producer | Provides methods to create, find and search credit card verifications |
 | [**customer**](#_api_customer) | Producer | Provides methods to create, delete, find, and update Customer objects |
 | [**dispute**](#_api_dispute) | Producer | Provides methods to interact with Dispute objects |
 | [**documentUpload**](#_api_documentUpload) | Producer | API to upload evidence documents |
-| [**merchantAccount**](#_api_merchantAccount) | Producer | Provides methods to create, find, and update MerchantAccount objects |
-| [**oauth**](#_api_oauth) | Producer | 
- |
-| [**paymentMethod**](#_api_paymentMethod) | Producer | Provides methods to interact with payments |
-| [**paymentMethodNonce**](#_api_paymentMethodNonce) | Producer | Provides methods to interact with nonce payments |
-| [**plan**](#_api_plan) | Producer | 
-
- |
+| [**merchantAccount**](#_api_merchantAccount) | Producer | Provides methods to create a merchant account for a currency, find a merchant account and list the merchant accounts |
+| [**oauth**](#_api_oauth) | Producer | Provides methods to build the OAuth connect URL and to create and revoke OAuth access tokens |
+| [**paymentMethod**](#_api_paymentMethod) | Producer | Provides methods to create, delete, find, update, grant and revoke payment methods |
+| [**paymentMethodNonce**](#_api_paymentMethodNonce) | Producer | Provides methods to create and find payment method nonces |
+| [**plan**](#_api_plan) | Producer | Provides methods to create, find, update and list subscription plans |
 | [**report**](#_api_report) | Producer | Provides methods to interact with reports |
-| [**settlementBatchSummary**](#_api_settlementBatchSummary) | Producer | Provides methods to interact with settlement summaries |
+| [**settlementBatchSummary**](#_api_settlementBatchSummary) | Producer | Generates the settlement batch summary of a settlement date |
 | [**subscription**](#_api_subscription) | Producer | Provides methods to interact with Subscriptions |
 | [**transaction**](#_api_transaction) | Producer | Provides methods to interact with Transactions |
-| [**usBankAccount**](#_api_usBankAccount) | Producer | 
-
- |
-| [**webhookNotification**](#_api_webhookNotification) | Producer | To retrieve notifications via webhooks |
+| [**usBankAccount**](#_api_usBankAccount) | Producer | Provides methods to find a US bank account and to create a sale transaction with it |
+| [**webhookNotification**](#_api_webhookNotification) | Producer | Parses webhook notifications and answers webhook verification challenges |
 
 Each API is documented in the following sections to come.
 

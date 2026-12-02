@@ -91,7 +91,7 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **templateName** (producer) | **Required** Name of the Spring LDAP Template bean. |  | String |
+| **templateName** (producer) | **Required** The name of the Spring LDAP LdapTemplate bean in the registry that performs the operations. The context source of this template sets the LDAP URL, the credentials and, optionally, the base DN. |  | String |
 
 ### Query Parameters
 
@@ -99,7 +99,7 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **operation** (producer) | 
-**Required** The LDAP operation to be performed.
+**Required** The LDAP operation to perform with the Map in the message body: search (the body becomes the List of the Attributes of the entries that match filter, searched from dn with the scope option), bind (creates the entry dn with the Attributes in attributes), unbind (deletes the entry dn, which must have no children), authenticate (finds the single entry below dn that matches filter and binds as it with password; no entry, several entries or a wrong password fail), modify\_attributes (applies the ModificationItem array in modificationItems to the entry dn) or function\_driven (calls the BiFunction in function with the LdapTemplate and the value of request, and the body becomes its result).
 
 Enum values:
 
@@ -123,7 +123,7 @@ Enum values:
  |  | LdapOperation |
 | **scope** (producer) | 
 
-The scope of the search operation.
+The search scope (SearchControls) of the search operation: object searches only the entry dn itself, onelevel the direct children of dn, and subtree dn and all the entries below it. Only the search operation uses it; authenticate uses the default search scope of the LdapTemplate. The value is case-sensitive, and any other value searches the subtree.
 
 Enum values:
 
@@ -148,7 +148,7 @@ The message body at each side of the Spring LDAP component: _Consumer_ is the bo
   
 | Side | Body | Description |
 | --- | --- | --- |
-| **Producer input** | `map` | A Map of the parameters of the operation: dn (not needed when the context source has a base DN), filter for search and authenticate, attributes (an Attributes) for bind, password for authenticate, modificationItems (a ModificationItem array) for modify\_attributes, and function and request for function\_driven. Another body, such as a JSON text, fails. |
+| **Producer input** | `map` | A Map of the parameters of the operation: dn (ignored when the context source has a base DN, the operation then acts on the base DN), filter for search and authenticate, attributes (an Attributes) for bind, password for authenticate, modificationItems (a ModificationItem array) for modify\_attributes, and function and request for function\_driven. Another body, such as a JSON text, fails. |
 | **Producer output** | `unchanged` | 
 bind, unbind, authenticate and modify\_attributes leave the Map as it was; a failed authenticate throws an exception. search gives a List of the Attributes of the entries found, function\_driven what the function returns.
 
@@ -239,7 +239,7 @@ The message body must have entries with the keys **`function`** and **`request`*
 
 **Key definitions**
 
-To avoid spelling errors, the following constants are defined in `org.apache.camel.springldap.SpringLdapProducer`:
+To avoid spelling errors, the following constants are defined in `org.apache.camel.component.springldap.SpringLdapProducer`:
 
 -   `public static final String DN = "dn"`
     

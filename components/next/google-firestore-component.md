@@ -732,7 +732,7 @@ from("direct:start")
             constant: user123
         - setHeader:
             name: CamelGoogleFirestoreMerge
-            constant: true
+            constant: "true"
         - to:
             uri: google-firestore://users
             parameters:

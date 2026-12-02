@@ -14,11 +14,11 @@ Publish and receive the Spring ApplicationEvents of the Spring ApplicationContex
 
 [Spring JDBC](spring-jdbc-component.md)
 
-Access databases through SQL and JDBC with Spring Transaction support.
+Execute the SQL statement of the message body on a database through a JDBC DataSource, using the connection of the current Spring transaction when there is one.
 
 [Spring LDAP](spring-ldap-component.md)
 
-Perform searches in LDAP servers using filters as the message payload.
+Search, add, modify and delete entries of an LDAP directory, and authenticate users against it, through a Spring LDAP LdapTemplate.
 
 [Spring RabbitMQ](spring-rabbitmq-component.md)
 

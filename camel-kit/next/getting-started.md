@@ -27,6 +27,16 @@ Backend selection is available in the development Kit. Install a full JDK 21 or 
 "/path to Camel/bin/camel.sh" kit init orders --ai qwen --camel-cli=launcher --with-citrus-mcp
 ```
 
+Both the Aesh-based Camel JBang host and Camel Launcher install the same development plugin GAV. Its fat JAR contains the selected skill catalog, guides, parser classes and graph adapters. The Camel CLI host supplies Aesh and JLine. On a machine without JBang, use the Launcher script above and a full JDK. In a workspace initialized by the plugin, verify the installed Mule parser against a Mule source directory:
+
+```bash
+cd /path/to/mule-project
+camel kit graph generate --require-parser mule-xml
+camel kit graph find --type mule:flow --graph-file .camel-kit/project-graph.json
+```
+
+With Launcher, replace `camel` with its distribution script in both commands. The second command lists the flows the parser recognized. A missing required parser fails generation and names its provider ID. Check the installed plugin GAV and the pack selection if you see that diagnostic.
+
 Doctor warns about a runtime version mismatch during planning. Once the workspace contains a Main project, a mismatch fails the check. Before running Doctor on a Main project, set `CAMEL_KIT_LAUNCHER` to the executable that matches the project Camel version. Camel 4.22.1 and the development Kit plugin use different plugin APIs. If you use both under one account, keep the 4.24 Kit host in your regular Java home and isolate the 4.22.1 runtime’s plugin registry. For example, save this executable script outside the project and point `CAMEL_KIT_LAUNCHER` at it. Set the JAR path to the one in your Launcher distribution.
 
 ```sh

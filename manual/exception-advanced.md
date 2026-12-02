@@ -186,7 +186,7 @@ onException(MyUserException.class).maximumRedeliveries(2)
       - com.foo.MyUserException
     redeliveryPolicy:
       maximumRedeliveries: 1
-      redeliveryDelay: 0
+      redeliveryDelay: "0"
     onWhen:
       simple: "${header.user} != null"
     steps:
@@ -197,7 +197,7 @@ onException(MyUserException.class).maximumRedeliveries(2)
       - com.foo.MyUserException
     redeliveryPolicy:
       maximumRedeliveries: 2
-      redeliveryDelay: 0
+      redeliveryDelay: "0"
     steps:
       - to:
           uri: mock:error
@@ -249,7 +249,7 @@ In YAML then you refer to the redelivery process using `onRedeliveryRef` which i
     onRedeliveryRef: myIORedeliverProcessor
     redeliveryPolicy:
       maximumRedeliveries: 3
-      redeliveryDelay: 0
+      redeliveryDelay: "0"
 ```
 
 And in our custom processor we set a special timeout header to the message. You can of course do anything what you like in your code.
@@ -313,7 +313,7 @@ errorHandler(defaultErrorHandler()
       onExceptionOccurredRef: myProcessor
       redeliveryPolicy:
         maximumRedeliveries: 3
-        redeliveryDelay: 5000
+        redeliveryDelay: "5000"
 ```
 
 ### Using Fine Grained Retry Using retryWhile Predicate

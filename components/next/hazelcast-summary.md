@@ -10,47 +10,47 @@ See the following for usage of each component:
 
 [Hazelcast Instance](hazelcast-instance-component.md)
 
-Consume join/leave events of a cache instance in a Hazelcast cluster.
+Receive an event when a member joins or leaves a Hazelcast cluster.
 
 [Hazelcast List](hazelcast-list-component.md)
 
-Perform operations on Hazelcast distributed list.
+Add, get and remove the items of a Hazelcast distributed list, and receive an event when an item is added or removed.
 
 [Hazelcast Map](hazelcast-map-component.md)
 
-Perform operations on Hazelcast distributed map.
+Put, get, query and remove the entries of a Hazelcast distributed map, and receive an event when an entry changes.
 
 [Hazelcast Multimap](hazelcast-multimap-component.md)
 
-Perform operations on Hazelcast distributed multimap.
+Put, get and remove the values of the keys of a Hazelcast distributed multimap, and receive an event when an entry changes.
 
 [Hazelcast PN Counter](hazelcast-pncounter-component.md)
 
-Increment, decrement, get, etc. operations on a Hazelcast PN Counter (CRDT counter).
+Increment, decrement and read a Hazelcast PN counter, a CRDT counter.
 
 [Hazelcast Queue](hazelcast-queue-component.md)
 
-Perform operations on Hazelcast distributed queue.
+Add, poll and remove the items of a Hazelcast distributed queue, and receive its items or an event when an item is added or removed.
 
 [Hazelcast Replicated Map](hazelcast-replicatedmap-component.md)
 
-Perform operations on Hazelcast replicated map.
+Put, get and remove the entries of a Hazelcast replicated map, and receive an event when an entry changes.
 
 [Hazelcast Ringbuffer](hazelcast-ringbuffer-component.md)
 
-Perform operations on Hazelcast distributed ringbuffer.
+Add items to a Hazelcast ringbuffer, and read the item at its head or its tail.
 
 [Hazelcast SEDA](hazelcast-seda-component.md)
 
-Asynchronously send/receive Exchanges between Camel routes running on potentially distinct JVMs/hosts backed by Hazelcast BlockingQueue.
+Send and receive messages asynchronously between Camel routes, in the same or in different JVMs, through a Hazelcast queue.
 
 [Hazelcast Set](hazelcast-set-component.md)
 
-Perform operations on Hazelcast distributed set.
+Add and remove the items of a Hazelcast distributed set, and receive an event when an item is added or removed.
 
 [Hazelcast Topic](hazelcast-topic-component.md)
 
-Send and receive messages to/from Hazelcast distributed topic.
+Publish messages to a Hazelcast topic, and receive the messages published to it.
 
 ## Installation
 

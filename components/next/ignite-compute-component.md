@@ -62,9 +62,9 @@ The Ignite Compute component supports the following options which are listed bel
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **configurationResource** (producer) | The resource from where to load the configuration. It can be a: URL, String or InputStream type. |  | Object |
-| **ignite** (producer) | To use an existing Ignite instance. |  | Ignite |
-| **igniteConfiguration** (producer) | Allows the user to set a programmatic ignite configuration. |  | IgniteConfiguration |
+| **configurationResource** (producer) | A Spring XML configuration of Ignite to start a new Ignite node with (Ignition.start): a URL, an InputStream, or a String with the path or URL of the file. It takes precedence over igniteConfiguration, and is ignored when ignite is set. The component stops the node when it stops. |  | Object |
+| **ignite** (producer) | An existing Ignite instance to use, instead of starting a new Ignite node. The component neither starts nor stops it, and ignores configurationResource and igniteConfiguration. |  | Ignite |
+| **igniteConfiguration** (producer) | An IgniteConfiguration to start a new Ignite node with (Ignition.start), used when neither ignite nor configurationResource is set. The component stops the node when it stops. |  | IgniteConfiguration |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
 
@@ -81,17 +81,17 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **endpointId** (producer) | **Required** The endpoint ID (not used). |  | String |
+| **endpointId** (producer) | **Required** An identifier of the endpoint, not used by the component: it only tells endpoints apart. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **clusterGroupExpression** (producer) | An expression that returns the Cluster Group for the IgniteCompute instance. |  | ClusterGroupExpression |
-| **computeName** (producer) | The name of the compute job, which will be set via IgniteCompute#withName(String). |  | String |
+| **clusterGroupExpression** (producer) | A ClusterGroupExpression that returns the ClusterGroup whose nodes run the jobs (Ignite.compute(ClusterGroup)), such as one of ClusterGroupExpressions. By default the jobs run on the server nodes of the cluster. |  | ClusterGroupExpression |
+| **computeName** (producer) | The task name that Ignite gives the jobs (IgniteCompute.withName), as in its task events. |  | String |
 | **executionType** (producer) | 
-**Required** The compute operation to perform. Possible values: CALL, BROADCAST, APPLY, EXECUTE, RUN, AFFINITY\_CALL, AFFINITY\_RUN. The component expects different payload types depending on the operation.
+**Required** The compute operation, which decides what the body must be: CALL runs an IgniteCallable or a Collection of them, RUN an IgniteRunnable or a Collection of them, BROADCAST an IgniteCallable, IgniteRunnable or IgniteClosure on each node, APPLY an IgniteClosure with the CamelIgniteComputeParameters header, EXECUTE a ComputeTask or its Class (or the task of taskName), and AFFINITY\_CALL and AFFINITY\_RUN an IgniteCallable or IgniteRunnable on the node of an affinity key. The CamelIgniteComputeExecutionType header overrides it.
 
 Enum values:
 
@@ -115,10 +115,10 @@ Enum values:
 
 
  |  | IgniteComputeExecutionType |
-| **propagateIncomingBodyIfNoReturnValue** (producer) | Sets whether to propagate the incoming body if the return type of the underlying Ignite operation is void. | true | boolean |
-| **taskName** (producer) | The task name, only applicable if using the IgniteComputeExecutionType#EXECUTE execution type. |  | String |
-| **timeoutMillis** (producer) | The timeout interval for triggered jobs, in milliseconds, which will be set via IgniteCompute#withTimeout(long). |  | Long |
-| **treatCollectionsAsCacheObjects** (producer) | Sets whether to treat Collections as cache objects or as Collections of items to insert/update/compute, etc. | false | boolean |
+| **propagateIncomingBodyIfNoReturnValue** (producer) | Whether the producer keeps the incoming message body when the Ignite operation has no result, such as a cache PUT, REMOVE or CLEAR, a queue PUT or CLEAR, a set CLEAR, a compute RUN or AFFINITY\_RUN, or a messaging send. When false, the body is null after such an operation. Not used by ignite-idgen and ignite-events. | true | boolean |
+| **taskName** (producer) | The name of a ComputeTask deployed in the cluster that EXECUTE runs (IgniteCompute.execute(String, Object)) when the body is not a ComputeTask or its Class. The body is the argument of the task, or the CamelIgniteComputeParameters header when there is no body. |  | String |
+| **timeoutMillis** (producer) | The timeout in milliseconds of the task (IgniteCompute.withTimeout): the task fails when it runs longer. 0 or unset means no timeout. |  | Long |
+| **treatCollectionsAsCacheObjects** (producer) | Whether a Collection in the body is one object, instead of several elements. By default a cache PUT of a Map without the CamelIgniteCacheKey header puts each of its entries, a cache GET or REMOVE of a Set works on each of its keys, a queue or set ADD, CONTAINS or REMOVE works on each element, and an UNORDERED messaging send sends each element as a message. When true, the Collection is stored, looked up or sent as one object. Not used by ignite-compute, ignite-idgen and ignite-events. | false | boolean |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 
 ## Message Headers
@@ -129,7 +129,7 @@ The Ignite Compute component supports the following message header(s), which is/
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **CamelIgniteComputeExecutionType** (producer) Constant: [`IGNITE_COMPUTE_EXECUTION_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-ignite/latest/org/apache/camel/component/ignite/IgniteConstants.html#IGNITE_COMPUTE_EXECUTION_TYPE) | 
-Allows you to dynamically change the compute operation to perform.
+The compute operation to perform, overriding the executionType option.
 
 Enum values:
 
@@ -153,10 +153,10 @@ Enum values:
 
 
  |  | IgniteComputeExecutionType |
-| **CamelIgniteComputeParameters** (producer) Constant: [`IGNITE_COMPUTE_PARAMS`](https://javadoc.io/doc/org.apache.camel/camel-ignite/latest/org/apache/camel/component/ignite/IgniteConstants.html#IGNITE_COMPUTE_PARAMS) | Parameters for APPLY, BROADCAST and EXECUTE operations. |  | Collection |
-| **CamelIgniteComputeReducer** (producer) Constant: [`IGNITE_COMPUTE_REDUCER`](https://javadoc.io/doc/org.apache.camel/camel-ignite/latest/org/apache/camel/component/ignite/IgniteConstants.html#IGNITE_COMPUTE_REDUCER) | Reducer for the APPLY and CALL operations. |  | IgniteReducer |
-| **CamelIgniteComputeAffinityCacheName** (producer) Constant: [`IGNITE_COMPUTE_AFFINITY_CACHE_NAME`](https://javadoc.io/doc/org.apache.camel/camel-ignite/latest/org/apache/camel/component/ignite/IgniteConstants.html#IGNITE_COMPUTE_AFFINITY_CACHE_NAME) | Affinity cache name for the AFFINITY\_CALL and AFFINITY\_RUN operations. |  | String |
-| **CamelIgniteComputeAffinityKey** (producer) Constant: [`IGNITE_COMPUTE_AFFINITY_KEY`](https://javadoc.io/doc/org.apache.camel/camel-ignite/latest/org/apache/camel/component/ignite/IgniteConstants.html#IGNITE_COMPUTE_AFFINITY_KEY) | Affinity key for the AFFINITY\_CALL and AFFINITY\_RUN operations. |  | Object |
+| **CamelIgniteComputeParameters** (producer) Constant: [`IGNITE_COMPUTE_PARAMS`](https://javadoc.io/doc/org.apache.camel/camel-ignite/latest/org/apache/camel/component/ignite/IgniteConstants.html#IGNITE_COMPUTE_PARAMS) | The argument of the job. APPLY passes it to the IgniteClosure, once per element when it is a Collection; BROADCAST of an IgniteClosure passes it to the closure on each node; EXECUTE passes it to the ComputeTask (with the taskName option, only when there is no body). |  | Collection |
+| **CamelIgniteComputeReducer** (producer) Constant: [`IGNITE_COMPUTE_REDUCER`](https://javadoc.io/doc/org.apache.camel/camel-ignite/latest/org/apache/camel/component/ignite/IgniteConstants.html#IGNITE_COMPUTE_REDUCER) | An IgniteReducer that reduces the results of the jobs to one result: used by CALL of a Collection of IgniteCallables, and by APPLY with a Collection of parameters. |  | IgniteReducer |
+| **CamelIgniteComputeAffinityCacheName** (producer) Constant: [`IGNITE_COMPUTE_AFFINITY_CACHE_NAME`](https://javadoc.io/doc/org.apache.camel/camel-ignite/latest/org/apache/camel/component/ignite/IgniteConstants.html#IGNITE_COMPUTE_AFFINITY_CACHE_NAME) | The name of the cache of the affinity key, required by AFFINITY\_CALL and AFFINITY\_RUN. |  | String |
+| **CamelIgniteComputeAffinityKey** (producer) Constant: [`IGNITE_COMPUTE_AFFINITY_KEY`](https://javadoc.io/doc/org.apache.camel/camel-ignite/latest/org/apache/camel/component/ignite/IgniteConstants.html#IGNITE_COMPUTE_AFFINITY_KEY) | The affinity key, required by AFFINITY\_CALL and AFFINITY\_RUN: the job runs on the node that holds the data of this key in the affinity cache. |  | Object |
 
 ## Message Body
 

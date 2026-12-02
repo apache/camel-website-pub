@@ -97,7 +97,7 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **host** (producer) | **Required** OpenStack host url. |  | String |
+| **host** (producer) | **Required** The URL of the OpenStack Identity service (Keystone) to authenticate with, for example [http://controller:5000/v3](http://controller:5000/v3). |  | String |
 
 ### Query Parameters
 
@@ -105,7 +105,7 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **apiVersion** (producer) | 
-OpenStack API version.
+The version of the OpenStack Identity API to authenticate with: V3 or V2.
 
 Enum values:
 
@@ -119,14 +119,14 @@ Enum values:
 
 
  | V3 | String |
-| **config** (producer) | OpenStack configuration. |  | Config |
-| **domain** (producer) | Authentication domain. | default | String |
-| **operation** (producer) | The operation to do. |  | String |
-| **password** (producer) | **Required** OpenStack password. |  | String |
-| **project** (producer) | **Required** The project ID. |  | String |
+| **config** (producer) | The openstack4j client configuration (org.openstack4j.core.transport.Config), for example to set connection and read timeouts, an SSLContext or a proxy. When not set, the openstack4j defaults are used. |  | Config |
+| **domain** (producer) | The name of the domain the user belongs to, used to authenticate with Identity API V3 (not used with V2). | default | String |
+| **operation** (producer) | The operation to perform: create, get, getAll, update or delete, and for volumes also getAllTypes. |  | String |
+| **password** (producer) | **Required** The password of the OpenStack user. |  | String |
+| **project** (producer) | **Required** The ID of the project to scope the authentication to (the tenant ID with Identity API V2). |  | String |
 | **subsystem** (producer) | 
 
-**Required** OpenStack Cinder subsystem.
+**Required** The kind of Cinder resource to manage: volumes or snapshots.
 
 Enum values:
 
@@ -140,7 +140,7 @@ Enum values:
 
 
  |  | String |
-| **username** (producer) | **Required** OpenStack username. |  | String |
+| **username** (producer) | **Required** The name of the OpenStack user to authenticate as. |  | String |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 
 ## Message Headers
@@ -150,17 +150,17 @@ The OpenStack Cinder component supports the following message header(s), which i
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelOpenstackCinderSize** (volume) Constant: [`SIZE`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/cinder/CinderConstants.html#SIZE) | Size of volume. |  | Integer |
-| **CamelOpenstackCinderVolumeType** (volume) Constant: [`VOLUME_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/cinder/CinderConstants.html#VOLUME_TYPE) | Volume type. |  | String |
-| **CamelOpenstackCinderImageRef** (volume) Constant: [`IMAGE_REF`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/cinder/CinderConstants.html#IMAGE_REF) | ID of image. |  | String |
-| **CamelOpenstackCinderSnapshotId** (volume) Constant: [`SNAPSHOT_ID`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/cinder/CinderConstants.html#SNAPSHOT_ID) | ID of snapshot. |  | String |
-| **CamelOpenstackCinderIsBootable** (volume) Constant: [`IS_BOOTABLE`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/cinder/CinderConstants.html#IS_BOOTABLE) | Is bootable. |  | Boolean |
-| **CamelOpenstackCinderVolumeId** (snapshot) Constant: [`VOLUME_ID`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/cinder/CinderConstants.html#VOLUME_ID) | The Volume ID. |  | String |
-| **CamelOpenstackCinderForce** (snapshot) Constant: [`FORCE`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/cinder/CinderConstants.html#FORCE) | Force. |  | Boolean |
+| **CamelOpenstackCinderSize** (volume) Constant: [`SIZE`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/cinder/CinderConstants.html#SIZE) | The size of the volume in GiB. |  | Integer |
+| **CamelOpenstackCinderVolumeType** (volume) Constant: [`VOLUME_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/cinder/CinderConstants.html#VOLUME_TYPE) | The name or ID of the volume type. |  | String |
+| **CamelOpenstackCinderImageRef** (volume) Constant: [`IMAGE_REF`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/cinder/CinderConstants.html#IMAGE_REF) | The ID of the image to create the volume from. |  | String |
+| **CamelOpenstackCinderSnapshotId** (volume) Constant: [`SNAPSHOT_ID`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/cinder/CinderConstants.html#SNAPSHOT_ID) | The ID of the snapshot, such as the snapshot to create the volume from. |  | String |
+| **CamelOpenstackCinderIsBootable** (volume) Constant: [`IS_BOOTABLE`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/cinder/CinderConstants.html#IS_BOOTABLE) | Whether the volume is bootable. |  | Boolean |
+| **CamelOpenstackCinderVolumeId** (snapshot) Constant: [`VOLUME_ID`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/cinder/CinderConstants.html#VOLUME_ID) | The ID of the volume, such as the volume to take the snapshot of. |  | String |
+| **CamelOpenstackCinderForce** (snapshot) Constant: [`FORCE`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/cinder/CinderConstants.html#FORCE) | Whether to take the snapshot even when the volume is attached to a server. |  | Boolean |
 | **CamelOpenstackOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/common/OpenstackConstants.html#OPERATION) | The operation to perform. |  | String |
-| **CamelOpenstackId** (producer) Constant: [`ID`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/common/OpenstackConstants.html#ID) | The ID. |  | String |
-| **CamelOpenstackName** (producer) Constant: [`NAME`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/common/OpenstackConstants.html#NAME) | The name. |  | String |
-| **CamelOpenstackDescription** (producer) Constant: [`DESCRIPTION`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/common/OpenstackConstants.html#DESCRIPTION) | The description. |  | String |
+| **CamelOpenstackId** (producer) Constant: [`ID`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/common/OpenstackConstants.html#ID) | The ID of the resource to act on. |  | String |
+| **CamelOpenstackName** (producer) Constant: [`NAME`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/common/OpenstackConstants.html#NAME) | The name of the resource, such as the volume, image or server to create, or the key pair or container to act on. |  | String |
+| **CamelOpenstackDescription** (producer) Constant: [`DESCRIPTION`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/common/OpenstackConstants.html#DESCRIPTION) | The description of the volume or snapshot. |  | String |
 
 ## Message Body
 
@@ -224,10 +224,10 @@ If you need more precise volume settings, you can create a new object of the typ
 | `create` | Create a new snapshot. |
 | `get` | Get the snapshot. |
 | `getAll` | Get all snapshots. |
-| `update` | Get update the snapshot. |
+| `update` | Update the snapshot. |
 | `delete` | Delete the snapshot. |
 
-If you need more precise server settings, you can create a new object of the type `org.openstack4j.model.storage.block.VolumeSnapshot` and send in the message body.
+If you need more precise snapshot settings, you can create a new object of the type `org.openstack4j.model.storage.block.VolumeSnapshot` and send in the message body.
 
 ### Example
 

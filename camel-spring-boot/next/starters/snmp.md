@@ -1,6 +1,6 @@
 # SNMP
 
-Receive traps and poll SNMP (Simple Network Management Protocol) capable devices.
+Poll and walk SNMP (Simple Network Management Protocol) devices, and send and receive SNMP traps.
 
 ## What’s inside
 

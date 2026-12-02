@@ -73,23 +73,23 @@ The OpenSearch component supports the following options which are listed below.
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **connectionTimeout** (producer) | The time in ms to wait before connection will time out. | 30000 | int |
-| **hostAddresses** (producer) | Comma separated list with ip:port formatted remote transport addresses to use. The ip and port options must be left blank for hostAddresses to be considered instead. |  | String |
+| **connectionTimeout** (producer) | The connect timeout in milliseconds: the longest time that the client waits to establish the connection to a node. Not used when the client or openSearchClient option is set. | 30000 | int |
+| **hostAddresses** (producer) | The comma-separated list of the nodes to connect to, each as host:port, for example os1:9200,os2:9200. The port is 9200 if not set, and the scheme is https when enableSSL is set. Required unless the client or openSearchClient option is set. |  | String |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **maxRetryTimeout** (producer) | **Deprecated** The time in ms before retry. | 30000 | int |
-| **socketTimeout** (producer) | The timeout in ms to wait before the socket will time out. | 30000 | int |
+| **maxRetryTimeout** (producer) | **Deprecated** Deprecated: this option has no effect. It was used by the old low-level REST client and is ignored by the current client. | 30000 | int |
+| **socketTimeout** (producer) | The socket timeout in milliseconds: the longest time that the client waits for data from a node before the request fails. Not used when the client or openSearchClient option is set. | 30000 | int |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **client** (advanced) | **Autowired** To use an existing configured OpenSearch client, instead of creating a client per endpoint. This allows customizing the client with specific settings. |  | RestClient |
-| **enableSniffer** (advanced) | Enable automatically discover nodes from a running OpenSearch cluster. If this option is used in conjunction with Spring Boot, then it’s managed by the Spring Boot configuration (see: Disable Sniffer in Spring Boot). | false | boolean |
-| **openSearchClient** (advanced) | **Autowired** To use a custom configured OpenSearchClient instance. When set, this takes precedence over the RestClient-based client option. |  | OpenSearchClient |
-| **sniffAfterFailureDelay** (advanced) | The delay of a sniff execution scheduled after a failure (in milliseconds). | 60000 | int |
-| **snifferInterval** (advanced) | The interval between consecutive ordinary sniff executions in milliseconds. Will be honoured when sniffOnFailure is disabled or when there are no failures between consecutive sniff executions. | 300000 | int |
-| **apiKey** (security) | API key to authenticate with, sent in the Authorization header instead of a user and password: the token OpenSearch returns when the key is created (it starts with os\_), as is. API keys need OpenSearch 3.7 or newer. The key is only sent to the configured hosts and the nodes found by the sniffer. |  | String |
-| **enableSSL** (security) | Enable SSL. | false | boolean |
-| **password** (security) | Password for authenticating. |  | String |
-| **sslContextParameters** (security) | To configure security using SSLContextParameters. When configured, this takes precedence over the certificatePath option. |  | SSLContextParameters |
-| **useGlobalSslContextParameters** (security) | Enable usage of global SSL context parameters. | false | boolean |
-| **user** (security) | Basic authenticate user. |  | String |
+| **client** (advanced) | **Autowired** To use an existing org.opensearch.client.RestClient, shared by all the endpoints of the component, instead of a client that each producer creates. The hostAddresses, timeout, authentication, SSL, sniffer and disconnect options are then not used, and the producers do not close the client. The openSearchClient option takes precedence over it. |  | RestClient |
+| **enableSniffer** (advanced) | Whether to start the Sniffer of the OpenSearch REST client, which reads the nodes of the cluster from its Nodes Info API at an interval and updates the nodes that the client uses. Not used when the client or openSearchClient option is set. | false | boolean |
+| **openSearchClient** (advanced) | **Autowired** To use an existing org.opensearch.client.opensearch.OpenSearchClient, shared by all the endpoints of the component that do not set their own, instead of a client that each producer creates. It takes precedence over the client option. The hostAddresses, timeout, authentication, SSL, sniffer and disconnect options are then not used, and the producers do not close the client. |  | OpenSearchClient |
+| **sniffAfterFailureDelay** (advanced) | The delay in milliseconds of the read of the nodes that the Sniffer schedules after a failed request. The component does not register the client listener that reports failures to the Sniffer, so this option has no effect. | 60000 | int |
+| **snifferInterval** (advanced) | The interval in milliseconds between two reads of the nodes of the cluster, when enableSniffer is set. It must be greater than 0. | 300000 | int |
+| **apiKey** (security) | API key to authenticate with, sent in the Authorization header instead of a user and password: the token OpenSearch returns when the key is created (it starts with os\_), as is. API keys need OpenSearch 3.7 or newer. The key is only sent to the configured hosts and the nodes found by the sniffer. Not used when the client or openSearchClient option is set. |  | String |
+| **enableSSL** (security) | Whether to connect to the nodes of hostAddresses with HTTPS instead of HTTP. The default SSLContext of the JVM is used unless sslContextParameters, or the certificatePath option of the endpoint, is set. | false | boolean |
+| **password** (security) | The password for HTTP basic authentication to the nodes, used only together with user. Not used when the client or openSearchClient option is set. |  | String |
+| **sslContextParameters** (security) | To configure security using SSLContextParameters, which sets the protocols, cipher suites, named groups and signature schemes of the HTTPS connection. It takes precedence over the certificatePath option of the endpoint, and it needs enableSSL. |  | SSLContextParameters |
+| **useGlobalSslContextParameters** (security) | Whether to use the global SSLContextParameters of the CamelContext for an endpoint that has no sslContextParameters. | false | boolean |
+| **user** (security) | The user name for HTTP basic authentication to the nodes, used only together with password. It cannot be combined with apiKey. Not used when the client or openSearchClient option is set. |  | String |
 
 ## Endpoint Options
 
@@ -104,21 +104,21 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **clusterName** (producer) | **Required** Name of the cluster. |  | String |
+| **clusterName** (producer) | **Required** The name of the OpenSearch cluster. The producer uses it only in its log messages: the hostAddresses option, the client option of the component or the openSearchClient option sets the nodes to connect to. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **connectionTimeout** (producer) | The time in ms to wait before connection will time out. | 30000 | int |
-| **disconnect** (producer) | Disconnect after it finish calling the producer. | false | boolean |
-| **from** (producer) | Starting index of the response. |  | Integer |
-| **hostAddresses** (producer) | Comma separated list with ip:port formatted remote transport addresses to use. |  | String |
-| **indexName** (producer) | The name of the index to act against. |  | String |
+| **connectionTimeout** (producer) | The connect timeout in milliseconds: the longest time that the client waits to establish the connection to a node. Not used when the client option of the component or the openSearchClient option is set. | 30000 | int |
+| **disconnect** (producer) | Whether the producer creates the client for each exchange and closes it when the exchange is done, instead of keeping one client from its start to its stop. Not used when the client option of the component or the openSearchClient option is set. | false | boolean |
+| **from** (producer) | The offset of the first hit that Search returns when the body is JSON text or a Map. It replaces the from of the body, and the CamelOpensearchFrom header replaces this option. |  | Integer |
+| **hostAddresses** (producer) | The comma-separated list of the nodes to connect to, each as host:port, for example os1:9200,os2:9200. The port is 9200 if not set, and the scheme is https when enableSSL is set. Required unless the client option of the component or the openSearchClient option is set. |  | String |
+| **indexName** (producer) | The name of the index that the operation acts on. Bulk uses it as the default index of its operations, and DeleteIndex deletes this index instead of the one named by the body. The CamelOpensearchIndexName header replaces this option, and a request of the OpenSearch Java client in the body keeps its own index. |  | String |
 | **maxRetryTimeout** (producer) | **Deprecated** Deprecated: this option has no effect. It was used by the old low-level REST client and is ignored by the current client. | 30000 | int |
 | **operation** (producer) | 
-What operation to perform.
+The operation that the producer performs. The CamelOpensearchOperation header replaces this option. A request of the OpenSearch Java client in the body, such as an IndexRequest or a SearchRequest, sets the operation by its type and replaces both.
 
 Enum values:
 
@@ -150,21 +150,21 @@ Enum values:
 
 
  |  | OpensearchOperation |
-| **scrollKeepAliveMs** (producer) | Time in ms during which OpenSearch will keep search context alive. | 60000 | int |
-| **size** (producer) | Size of the response. |  | Integer |
-| **socketTimeout** (producer) | The timeout in ms to wait before the socket will time out. | 30000 | int |
-| **useScroll** (producer) | Enable scroll usage. | false | boolean |
-| **waitForActiveShards** (producer) | Index creation waits for the write consistency number of shards to be available. | 1 | int |
+| **scrollKeepAliveMs** (producer) | The time in milliseconds that OpenSearch keeps the search context of a scroll alive between two scroll requests, when useScroll is set. The CamelOpensearchScrollKeepAliveMs header replaces this option. | 60000 | int |
+| **size** (producer) | The maximum number of hits that Search returns when the body is JSON text or a Map. It replaces the size of the body, and the CamelOpensearchSize header replaces this option. |  | Integer |
+| **socketTimeout** (producer) | The socket timeout in milliseconds: the longest time that the client waits for data from a node before the request fails. Not used when the client option of the component or the openSearchClient option is set. | 30000 | int |
+| **useScroll** (producer) | Whether Search reads all the hits with the scroll API. The body is then an OpensearchScrollRequestIterator of the hits, which sends the scroll requests while it is read and is to be closed after use. The CamelOpensearchUseScroll header replaces this option. | false | boolean |
+| **waitForActiveShards** (producer) | The number of active shard copies that Index and Update wait for before they write. The default of 1 waits only for the primary shard. The CamelOpensearchWaitForActiveShards header replaces this option. | 1 | int |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **documentClass** (advanced) | The class to use when deserializing the documents. | ObjectNode | Class |
-| **enableSniffer** (advanced) | Enable automatically discover nodes from a running OpenSearch cluster. If this option is used in conjunction with Spring Boot, then it’s managed by the Spring Boot configuration (see: Disable Sniffer in Spring Boot). | false | boolean |
-| **hostnameVerifier** (advanced) | The class to use as HostnameVerifier. By default there is no HostnameVerifier. |  | HostnameVerifier |
-| **openSearchClient** (advanced) | **Autowired** To use a custom configured OpenSearchClient instance for this endpoint. This takes precedence over the component’s OpenSearchClient and RestClient options. The application is responsible for closing the client. |  | OpenSearchClient |
-| **sniffAfterFailureDelay** (advanced) | The delay of a sniff execution scheduled after a failure (in milliseconds). | 60000 | int |
-| **snifferInterval** (advanced) | The interval between consecutive ordinary sniff executions in milliseconds. Will be honoured when sniffOnFailure is disabled or when there are no failures between consecutive sniff executions. | 300000 | int |
-| **certificatePath** (security) | The certificate that can be used to access the ES Cluster. It can be loaded by default from classpath, but you can prefix with classpath:, file:, or http: to load the resource from different systems. |  | String |
-| **enableSSL** (security) | Enable SSL. | false | boolean |
-| **sslContextParameters** (security) | To configure security using SSLContextParameters. When configured, this takes precedence over the certificatePath option. This allows configuring named groups, signature schemes, cipher suites, and protocols for the TLS connection. |  | SSLContextParameters |
+| **enableSniffer** (advanced) | Whether to start the Sniffer of the OpenSearch REST client, which reads the nodes of the cluster from its Nodes Info API at an interval and updates the nodes that the client uses. Not used when the client option of the component or the openSearchClient option is set. | false | boolean |
+| **hostnameVerifier** (advanced) | The HostnameVerifier to use for the HTTPS connections, when enableSSL is set. By default none is set, and the HTTP client checks the host name itself. |  | HostnameVerifier |
+| **openSearchClient** (advanced) | **Autowired** To use an existing org.opensearch.client.opensearch.OpenSearchClient for this endpoint. It takes precedence over the client and openSearchClient options of the component. The hostAddresses, timeout, SSL, sniffer and disconnect options are then not used. The application is responsible for closing the client. |  | OpenSearchClient |
+| **sniffAfterFailureDelay** (advanced) | The delay in milliseconds of the read of the nodes that the Sniffer schedules after a failed request. The component does not register the client listener that reports failures to the Sniffer, so this option has no effect. | 60000 | int |
+| **snifferInterval** (advanced) | The interval in milliseconds between two reads of the nodes of the cluster, when enableSniffer is set. It must be greater than 0. | 300000 | int |
+| **certificatePath** (security) | The CA certificate, in X.509 format, that the client trusts for the HTTPS connections to the OpenSearch cluster. It is loaded from the classpath by default, or with the prefix classpath:, file: or http:. It needs enableSSL, and sslContextParameters takes precedence. |  | String |
+| **enableSSL** (security) | Whether to connect to the nodes of hostAddresses with HTTPS instead of HTTP. The default SSLContext of the JVM is used unless sslContextParameters or certificatePath is set. | false | boolean |
+| **sslContextParameters** (security) | To configure security using SSLContextParameters, which sets the protocols, cipher suites, named groups and signature schemes of the HTTPS connection. It takes precedence over certificatePath, and it needs enableSSL. |  | SSLContextParameters |
 
 ## Message Headers
 
@@ -174,7 +174,7 @@ The OpenSearch component supports the following message header(s), which is/are 
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **CamelOpensearchOperation** (producer) Constant: [`PARAM_OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-opensearch/latest/org/apache/camel/component/opensearch/OpensearchConstants.html#PARAM_OPERATION) | 
-The operation to perform.
+The operation that the producer performs. It replaces the operation option. A request of the OpenSearch Java client in the body sets the operation by its type and replaces both.
 
 Enum values:
 
@@ -206,14 +206,14 @@ Enum values:
 
 
  |  | OpensearchOperation |
-| **CamelOpensearchIndexId** (producer) Constant: [`PARAM_INDEX_ID`](https://javadoc.io/doc/org.apache.camel/camel-opensearch/latest/org/apache/camel/component/opensearch/OpensearchConstants.html#PARAM_INDEX_ID) | The id of the indexed document. |  | String |
-| **CamelOpensearchIndexName** (producer) Constant: [`PARAM_INDEX_NAME`](https://javadoc.io/doc/org.apache.camel/camel-opensearch/latest/org/apache/camel/component/opensearch/OpensearchConstants.html#PARAM_INDEX_NAME) | The name of the index to act against. |  | String |
-| **CamelOpensearchDocumentClass** (producer) Constant: [`PARAM_DOCUMENT_CLASS`](https://javadoc.io/doc/org.apache.camel/camel-opensearch/latest/org/apache/camel/component/opensearch/OpensearchConstants.html#PARAM_DOCUMENT_CLASS) | The full qualified name of the class of the document to unmarshall. | ObjectNode | Class |
-| **CamelOpensearchWaitForActiveShards** (producer) Constant: [`PARAM_WAIT_FOR_ACTIVE_SHARDS`](https://javadoc.io/doc/org.apache.camel/camel-opensearch/latest/org/apache/camel/component/opensearch/OpensearchConstants.html#PARAM_WAIT_FOR_ACTIVE_SHARDS) | The index creation waits for the write consistency number of shards to be available. |  | Integer |
-| **CamelOpensearchScrollKeepAliveMs** (producer) Constant: [`PARAM_SCROLL_KEEP_ALIVE_MS`](https://javadoc.io/doc/org.apache.camel/camel-opensearch/latest/org/apache/camel/component/opensearch/OpensearchConstants.html#PARAM_SCROLL_KEEP_ALIVE_MS) | Time in ms during which OpenSearch will keep the search context alive. |  | Integer |
-| **CamelOpensearchUseScroll** (producer) Constant: [`PARAM_SCROLL`](https://javadoc.io/doc/org.apache.camel/camel-opensearch/latest/org/apache/camel/component/opensearch/OpensearchConstants.html#PARAM_SCROLL) | Set to true to enable scroll usage. When enabled, the body is returned as a OpensearchScrollRequestIterator. Make sure to use the stream and close it accordingly to avoid potential resource leaks. |  | Boolean |
-| **CamelOpensearchSize** (producer) Constant: [`PARAM_SIZE`](https://javadoc.io/doc/org.apache.camel/camel-opensearch/latest/org/apache/camel/component/opensearch/OpensearchConstants.html#PARAM_SIZE) | The size of the response. |  | Integer |
-| **CamelOpensearchFrom** (producer) Constant: [`PARAM_FROM`](https://javadoc.io/doc/org.apache.camel/camel-opensearch/latest/org/apache/camel/component/opensearch/OpensearchConstants.html#PARAM_FROM) | The starting index of the response. |  | Integer |
+| **CamelOpensearchIndexId** (producer) Constant: [`PARAM_INDEX_ID`](https://javadoc.io/doc/org.apache.camel/camel-opensearch/latest/org/apache/camel/component/opensearch/OpensearchConstants.html#PARAM_INDEX_ID) | The id of the document for Index and Update. If it is not set for Index, OpenSearch generates the id. |  | String |
+| **CamelOpensearchIndexName** (producer) Constant: [`PARAM_INDEX_NAME`](https://javadoc.io/doc/org.apache.camel/camel-opensearch/latest/org/apache/camel/component/opensearch/OpensearchConstants.html#PARAM_INDEX_NAME) | The name of the index that the operation acts on. It replaces the indexName option. |  | String |
+| **CamelOpensearchDocumentClass** (producer) Constant: [`PARAM_DOCUMENT_CLASS`](https://javadoc.io/doc/org.apache.camel/camel-opensearch/latest/org/apache/camel/component/opensearch/OpensearchConstants.html#PARAM_DOCUMENT_CLASS) | The fully qualified name of the class of the document to unmarshal. | ObjectNode | Class |
+| **CamelOpensearchWaitForActiveShards** (producer) Constant: [`PARAM_WAIT_FOR_ACTIVE_SHARDS`](https://javadoc.io/doc/org.apache.camel/camel-opensearch/latest/org/apache/camel/component/opensearch/OpensearchConstants.html#PARAM_WAIT_FOR_ACTIVE_SHARDS) | The number of active shard copies that Index and Update wait for before they write. It replaces the waitForActiveShards option. |  | Integer |
+| **CamelOpensearchScrollKeepAliveMs** (producer) Constant: [`PARAM_SCROLL_KEEP_ALIVE_MS`](https://javadoc.io/doc/org.apache.camel/camel-opensearch/latest/org/apache/camel/component/opensearch/OpensearchConstants.html#PARAM_SCROLL_KEEP_ALIVE_MS) | The time in milliseconds that OpenSearch keeps the search context of a scroll alive between two scroll requests. It replaces the scrollKeepAliveMs option. |  | Integer |
+| **CamelOpensearchUseScroll** (producer) Constant: [`PARAM_SCROLL`](https://javadoc.io/doc/org.apache.camel/camel-opensearch/latest/org/apache/camel/component/opensearch/OpensearchConstants.html#PARAM_SCROLL) | Whether Search reads all the hits with the scroll API. It replaces the useScroll option. The body is then an OpensearchScrollRequestIterator of the hits, to be closed after use. |  | Boolean |
+| **CamelOpensearchSize** (producer) Constant: [`PARAM_SIZE`](https://javadoc.io/doc/org.apache.camel/camel-opensearch/latest/org/apache/camel/component/opensearch/OpensearchConstants.html#PARAM_SIZE) | The maximum number of hits that Search returns when the body is JSON text or a Map. It replaces the size option. |  | Integer |
+| **CamelOpensearchFrom** (producer) Constant: [`PARAM_FROM`](https://javadoc.io/doc/org.apache.camel/camel-opensearch/latest/org/apache/camel/component/opensearch/OpensearchConstants.html#PARAM_FROM) | The offset of the first hit that Search returns when the body is JSON text or a Map. It replaces the from option. |  | Integer |
 
 ## Message Body
 
@@ -301,7 +301,7 @@ A request of the OpenSearch client in the message body, such as an `IndexRequest
 | --- | --- | --- |
 | `Index` | `Map`, `String`, `byte[]`, `Reader`, `InputStream`, a file (`java.io.File`, `Path` or the file of the file component), `IndexRequest` or `IndexRequest.Builder` content to index | Adds content to an index and returns the content’s indexId in the body. A file is read as the JSON of the document, and a null body fails. You can set the name of the target index by setting the message header with the key "indexName". You can set the indexId by setting the message header with the key "indexId". |
 | `GetById` | `String`, `GetRequest` or `GetRequest.Builder` index id of content to retrieve | Retrieves the document corresponding to the given index id and returns a GetResponse object in the body. You can set the name of the target index by setting the message header with the key "indexName". You can set the type of document by setting the message header with the key "documentClass". |
-| `Delete` | `String`, `DeleteRequest` or `DeleteRequest.Builder` index id of content to delete | Deletes the specified indexName and returns a Result object in the body. You can set the name of the target index by setting the message header with the key "indexName". |
+| `Delete` | `String`, `DeleteRequest` or `DeleteRequest.Builder` index id of content to delete | Deletes the document with the given id and returns a Result object in the body. You can set the name of the target index by setting the message header with the key "indexName". |
 | `DeleteIndex` | `String` name of the index, `DeleteIndexRequest` or `DeleteIndexRequest.Builder` | Deletes the index named by the indexName header or option, or else the one named by a `String` body, and returns a `Boolean` in the body that is true when the deletion is acknowledged. You can set the name of the target index by setting the message header with the key "indexName". |
 | `Bulk` | `Iterable`, `BulkRequest` or `BulkRequest.Builder` of any type that is already accepted (DeleteOperation.Builder for delete operation, UpdateOperation.Builder for update operation, CreateOperation.Builder for create operation, byte\[\], InputStream, String, Reader, Map or any document type for index operation) | Adds/Updates/Deletes content from/to an index and returns a List<BulkResponseItem> object in the body You can set the name of the target index by setting the message header with the key "indexName". |
 | `Search` | `Map`, `String`, `SearchRequest` or `SearchRequest.Builder` | Search the content with the search request as a JSON `String` or a `Map`: its query, size, from, sort, aggregations, \_source and the rest are used. A JSON object with a single member other than query, such as `{"match": {…​}}`, is the query alone. You can set the name of the target index by setting the message header with the key "indexName". You can set the number of hits to return by setting the message header with the key "size". You can set the starting document offset by setting the message header with the key "from". The size and from headers or options, when set, override those of the body. |
@@ -328,7 +328,7 @@ For basic authentication with OpenSearch or using reverse http proxy in front of
 _Java-only: programmatic CamelContext configuration_
 
 ```java
-OpenSearchComponent opensearchComponent = new OpenSearchComponent();
+OpensearchComponent opensearchComponent = new OpensearchComponent();
 opensearchComponent.setHostAddresses("opensearch-host:9200");
 opensearchComponent.setUser("opensearchuser");
 opensearchComponent.setPassword("secure!!");
@@ -521,7 +521,7 @@ _Java-only: Java test API (ProducerTemplate)_
 
 ```java
 String query = "{\"query\":{\"match\":{\"doc.content\":\"new release of ApacheCamel\"}}}";
-try (OpenSearchScrollRequestIterator response = template.requestBody("direct:search", query, OpenSearchScrollRequestIterator.class)) {
+try (OpensearchScrollRequestIterator response = template.requestBody("direct:search", query, OpensearchScrollRequestIterator.class)) {
     // do something smart with results
 }
 ```

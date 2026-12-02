@@ -91,13 +91,13 @@ To create and subscribe to a topic
     
 
 ```java
-from("salesforce:subscribe:CamelTestTopic?notifyForFields=ALL&notifyForOperations=ALL&sObjectName=Merchandise__c&updateTopic=true&sObjectQuery=SELECT Id, Name FROM Merchandise__c")
+from("salesforce:subscribe:CamelTestTopic?notifyForFields=ALL&sObjectName=Merchandise__c&updateTopic=true&sObjectQuery=SELECT Id, Name FROM Merchandise__c")
     .to("...");
 ```
 
 ```xml
 <route>
-  <from uri="salesforce:subscribe:CamelTestTopic?notifyForFields=ALL&amp;notifyForOperations=ALL&amp;sObjectName=Merchandise__c&amp;updateTopic=true&amp;sObjectQuery=SELECT Id, Name FROM Merchandise__c"/>
+  <from uri="salesforce:subscribe:CamelTestTopic?notifyForFields=ALL&amp;sObjectName=Merchandise__c&amp;updateTopic=true&amp;sObjectQuery=SELECT Id, Name FROM Merchandise__c"/>
   <to uri="..."/>
 </route>
 ```
@@ -108,7 +108,6 @@ from("salesforce:subscribe:CamelTestTopic?notifyForFields=ALL&notifyForOperation
       uri: salesforce:subscribe:CamelTestTopic
       parameters:
         notifyForFields: ALL
-        notifyForOperations: ALL
         sObjectName: Merchandise__c
         updateTopic: true
         sObjectQuery: "SELECT Id, Name FROM Merchandise__c"
@@ -156,11 +155,11 @@ from("salesforce:subscribe:CamelTestTopic?sObjectName=Merchandise__c")
 | `sObjectQuery` | `String` | SOQL query used to create Push Topic |  | Required for creating new topics |
 | `updateTopic` | `Boolean` | Whether to update an existing Push Topic if exists | false |  |
 | `notifyForFields` | `NotifyForFieldsEnum` | Specifies how the record is evaluated against the PushTopic query. | Referenced |  |
-| `notifyForOperationCreate` | `Boolean` | Whether a create operation should generate a notification. | false |  |
-| `notifyForOperationDelete` | `Boolean` | Whether a delete operation should generate a notification. | false |  |
-| `notifyForOperationUndelete` | `Boolean` | Whether an undelete operation should generate a notification. | false |  |
-| `notifyForOperationUpdate` | `Boolean` | Whether an update operation should generate a notification. | false |  |
-| `notifyForOperations` | `NotifyForOperationsEnum` | Whether an update operation should generate a notification. Only for use in API version < 29.0 | All |  |
+| `notifyForOperationCreate` | `Boolean` | Whether a create operation should generate a notification. When not set, the Salesforce default applies. |  |  |
+| `notifyForOperationDelete` | `Boolean` | Whether a delete operation should generate a notification. When not set, the Salesforce default applies. |  |  |
+| `notifyForOperationUndelete` | `Boolean` | Whether an undelete operation should generate a notification. When not set, the Salesforce default applies. |  |  |
+| `notifyForOperationUpdate` | `Boolean` | Whether an update operation should generate a notification. When not set, the Salesforce default applies. |  |  |
+| `notifyForOperations` | `NotifyForOperationsEnum` | Which operations generate a notification. Only for use in API version < 29.0 |  |  |
 | `replayId` | `int` | The replayId value to use when subscribing. |  |  |
 | `defaultReplayId` | `int` | Default replayId setting if no value is found in initialReplayIdMap. | \-1 |  |
 | `fallBackReplayId` | `int` | ReplayId to fall back to after an Invalid Replay Id response. | \-1 |  |

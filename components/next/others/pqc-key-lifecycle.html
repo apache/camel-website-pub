@@ -2,7 +2,7 @@
 
 // Generate a new Dilithium key
 KeyPair keyPair = keyManager.generateKeyPair("DILITHIUM", "app-signing-key",
-    MLDSAParameterSpec.ml_dsa_44);
+    PQCParameterSpecResolver.resolve("MLDSA", "ML-DSA-44"));
 
 // Use the key
 KeyMetadata metadata = keyManager.getKeyMetadata("app-signing-key");
@@ -38,7 +38,7 @@ public HashicorpVaultKeyLifecycleManager createKeyManager() {
 
 // Generate a Dilithium key stored in Vault
 KeyPair keyPair = keyManager.generateKeyPair("DILITHIUM", "app-signing-key",
-    MLDSAParameterSpec.ml_dsa_44);
+    PQCParameterSpecResolver.resolve("MLDSA", "ML-DSA-44"));
 
 // Key is stored in Vault at: secret/data/pqc/keys/app-signing-key</code></pre> </div> </div> <div class="paragraph"> <p><strong>Example with Direct Configuration:</strong></p> </div> <div class="listingblock"> <div class="title"><em>Java-only: HashicorpVaultKeyLifecycleManager with direct configuration</em></div> <div class="content"> <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">// Direct configuration with connection parameters
 HashicorpVaultKeyLifecycleManager keyManager =
@@ -243,7 +243,7 @@ public AwsSecretsManagerKeyLifecycleManager createKeyManager() {
 
 // Generate a Dilithium key stored in AWS Secrets Manager
 KeyPair keyPair = keyManager.generateKeyPair("DILITHIUM", "app-signing-key",
-    MLDSAParameterSpec.ml_dsa_44);
+    PQCParameterSpecResolver.resolve("MLDSA", "ML-DSA-44"));
 
 // Keys are stored as: pqc/keys/app-signing-key/private, /public, /metadata</code></pre> </div> </div> <div class="paragraph"> <p><strong>Example with Direct Configuration:</strong></p> </div> <div class="listingblock"> <div class="title"><em>Java-only: AwsSecretsManagerKeyLifecycleManager with direct configuration</em></div> <div class="content"> <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">AwsSecretsManagerKeyLifecycleManager keyManager =
     new AwsSecretsManagerKeyLifecycleManager(
@@ -408,7 +408,7 @@ KeyPair mldsaKey = keyManager.generateKeyPair("MLDSA", "mldsa-key");
 
 // Dilithium with specific parameter
 KeyPair dilithiumKey = keyManager.generateKeyPair("DILITHIUM", "dilithium-key",
-    MLDSAParameterSpec.ml_dsa_65);
+    PQCParameterSpecResolver.resolve("MLDSA", "ML-DSA-65"));
 
 // Falcon (uses default Falcon-512)
 KeyPair falconKey = keyManager.generateKeyPair("FALCON", "falcon-key");
@@ -539,7 +539,7 @@ public KeyLifecycleManager createKeyManager() throws IOException {
 public KeyPair createSigningKey() throws Exception {
     KeyLifecycleManager manager = createKeyManager();
     return manager.generateKeyPair("DILITHIUM", "route-signing-key",
-        MLDSAParameterSpec.ml_dsa_44);
+        PQCParameterSpecResolver.resolve("MLDSA", "ML-DSA-44"));
 }</code></pre> </div> </div> </div> <div id="_tabs_1_yaml--panel" class="tabpanel" aria-labelledby="_tabs_1_yaml"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">camel:
   beans:
     keyLifecycleManager:
@@ -552,7 +552,7 @@ public KeyPair createSigningKey() throws Exception {
       scriptLanguage: groovy
       script: |
         def manager = new org.apache.camel.component.pqc.lifecycle.FileBasedKeyLifecycleManager('/secure/keys')
-        def spec = org.bouncycastle.jcajce.spec.MLDSAParameterSpec.ml_dsa_44
+        def spec = org.apache.camel.component.pqc.PQCParameterSpecResolver.resolve("MLDSA", "ML-DSA-44")
         manager.generateKeyPair('DILITHIUM', 'route-signing-key', spec)</code></pre> </div> </div> </div> </div> </div> <div class="paragraph"> <p><strong>Using in Routes:</strong></p> </div> <div id="_tabs_2" class="openblock tabs is-sync is-loading"> <div class="content"> <div class="ulist tablist"> <ul> <li id="_tabs_2_java" class="tab"> <p>Java</p> </li> <li id="_tabs_2_yaml" class="tab"> <p>YAML</p> </li> </ul> </div> <div id="_tabs_2_java--panel" class="tabpanel" aria-labelledby="_tabs_2_java"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">from("timer:check-rotation?period=86400000") // Check daily
     .bean("keyLifecycleManager", "needsRotation('route-signing-key', 90, 10000)")
     .choice()
@@ -611,7 +611,7 @@ for (int i = 0; i &lt; 100; i++) {
     executor.submit(() -&gt; {
         try {
             keyManager.generateKeyPair("DILITHIUM", "key-" + index,
-                MLDSAParameterSpec.ml_dsa_44);
+                PQCParameterSpecResolver.resolve("MLDSA", "ML-DSA-44"));
         } catch (Exception e) {
             logger.error("Key generation failed", e);
         }

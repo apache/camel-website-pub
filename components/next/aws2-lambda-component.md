@@ -1136,10 +1136,10 @@ from("direct:updateFunctionConfiguration")
       steps:
         - setHeader:
             name: CamelAwsLambdaFunctionMemorySize
-            constant: 512
+            constant: "512"
         - setHeader:
             name: CamelAwsLambdaFunctionTimeout
-            constant: 60
+            constant: "60"
         - setHeader:
             name: CamelAwsLambdaDescription
             constant: Updated function description

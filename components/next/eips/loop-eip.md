@@ -97,7 +97,7 @@ from("direct:a")
         - loop:
             expression:
               constant:
-                expression: 8
+                expression: "8"
             steps:
               - to:
                   uri: mock:result
@@ -224,10 +224,10 @@ from("direct:start")
       uri: direct:start
       steps:
         - loop:
-            copy: "true"
+            copy: true
             expression:
               constant:
-                expression: 3
+                expression: "3"
             steps:
               - transform:
                   expression:
@@ -285,7 +285,7 @@ Notice that the while loop is turned on using the `doWhile` attribute.
       uri: direct:start
       steps:
         - loop:
-            doWhile: "true"
+            doWhile: true
             expression:
               simple:
                 expression: "${body.length} <= 5"

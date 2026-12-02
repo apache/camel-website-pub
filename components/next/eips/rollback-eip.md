@@ -136,7 +136,7 @@ from("direct:start")
                     expression: "${body} contains 'error'"
                 steps:
                   - rollback:
-                      markRollbackOnly: "true"
+                      markRollbackOnly: true
             otherwise:
               steps:
                 - to:

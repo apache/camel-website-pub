@@ -81,7 +81,7 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **channelKey** (common) | **Required** The channel key. |  | String |
+| **channelKey** (common) | **Required** The key of a channel model of type camel that is deployed in the Flowable Event Registry. The producer sends the message body as an event to the inbound channel with this key. For an outbound channel with this key, the component itself creates a route from this endpoint to the destination of the channel; the events that processes and cases send to the channel go through this route. |  | String |
 
 ### Query Parameters
 

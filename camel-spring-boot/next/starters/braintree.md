@@ -1,6 +1,6 @@
 # Braintree
 
-Process payments using Braintree Payments.
+Process payments and manage customers, payment methods, subscriptions and disputes with the Braintree payment gateway.
 
 ## What’s inside
 

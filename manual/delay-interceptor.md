@@ -66,7 +66,7 @@ from("direct:start").delayer(200)
 
 ```yaml
 - route:
-    delayer: 200
+    delayer: "200"
     from:
       uri: direct:start
       steps:

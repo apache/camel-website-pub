@@ -79,25 +79,25 @@ The Google Mail Stream component supports the following options which are listed
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **applicationName** (consumer) | Google mail application name. Example would be camel-google-mail/1.0. |  | String |
+| **applicationName** (consumer) | The name of the application, sent to Google in the User-Agent header of each request, for example camel-google-mail/1.0. |  | String |
 | **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **clientId** (consumer) | Client ID of the mail application. |  | String |
-| **delegate** (consumer) | Delegate for wide-domain service account. |  | String |
-| **labels** (consumer) | Comma separated list of labels to take into account. |  | String |
-| **markAsRead** (consumer) | Mark the message as read once it has been consumed. | true | boolean |
-| **maxResults** (consumer) | Max results to be returned. | 10 | long |
-| **query** (consumer) | The query to execute on gmail box. | is:unread | String |
-| **raw** (consumer) | Whether to store the entire email message in an RFC 2822 formatted and base64url encoded string (in JSon format), in the Camel message body. | false | boolean |
-| **scopes** (consumer) | Specifies the level of permissions you want a calendar application to have to a user account. See [https://developers.google.com/identity/protocols/googlescopes](https://developers.google.com/identity/protocols/googlescopes) for more info. Multiple scopes can be separated by comma. |  | String |
+| **clientId** (consumer) | The OAuth 2.0 client ID of the application. |  | String |
+| **delegate** (consumer) | The email address of the user to impersonate with domain-wide delegation of the service account (serviceAccountKey). |  | String |
+| **labels** (consumer) | Comma-separated names of the labels a mail must have to be consumed (all of them), such as INBOX or the name of a user label. The names are matched ignoring case; a name that matches no label of the mailbox is ignored. |  | String |
+| **markAsRead** (consumer) | Whether to mark the mail as read (remove the UNREAD label) when its exchange completes. When the exchange fails, the mail is marked as unread. | true | boolean |
+| **maxResults** (consumer) | The maximum number of mails to consume per poll. Gmail accepts at most 500. | 10 | long |
+| **query** (consumer) | The Gmail search query that selects the mails to consume, in the format of the Gmail search box, for example is:unread from:example.com. | is:unread | String |
+| **raw** (consumer) | Whether to put the entire mail in the message body as an RFC 2822 formatted and base64url encoded String (the raw field of the Gmail message). When false, the body is the decoded text of the first part of the mail that has data. In raw mode, the subject, from, to, cc, bcc and Message-ID headers are not set. | false | boolean |
+| **scopes** (consumer) | The OAuth 2.0 scopes, separated by comma, that set the access the application has to the mailbox, such as [https://www.googleapis.com/auth/gmail.readonly](https://www.googleapis.com/auth/gmail.readonly). See [https://developers.google.com/identity/protocols/oauth2/scopes](https://developers.google.com/identity/protocols/oauth2/scopes) for the scopes of the Gmail API. |  | String |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **clientFactory** (advanced) | The client Factory. |  | GoogleMailClientFactory |
-| **configuration** (advanced) | The configuration. |  | GoogleMailStreamConfiguration |
+| **clientFactory** (advanced) | To use a custom GoogleMailClientFactory as factory for creating the client. The default is BatchGoogleMailClientFactory. |  | GoogleMailClientFactory |
+| **configuration** (advanced) | The shared configuration of the component, whose options are the defaults of the options of each endpoint. |  | GoogleMailStreamConfiguration |
 | **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
 | **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
-| **accessToken** (security) | OAuth 2 access token. This typically expires after an hour so refreshToken is recommended for long term usage. |  | String |
-| **clientSecret** (security) | Client secret of the mail application. |  | String |
-| **refreshToken** (security) | OAuth 2 refresh token. Using this, the Google Mail component can obtain a new accessToken whenever the current one expires - a necessity if the application is long-lived. |  | String |
-| **serviceAccountKey** (security) | Sets \*.json file with credentials for Service account. |  | String |
+| **accessToken** (security) | The OAuth 2.0 access token. An access token typically expires after an hour, so set refreshToken for long-running use. |  | String |
+| **clientSecret** (security) | The OAuth 2.0 client secret of the application. |  | String |
+| **refreshToken** (security) | The OAuth 2.0 refresh token. With it, the component obtains a new access token whenever the current one expires, which a long-running application needs. |  | String |
+| **serviceAccountKey** (security) | The key of a service account, in JSON format, to authenticate as that service account. A key encoded in Base64 is accepted with the prefix base64:. |  | String |
 
 ## Endpoint Options
 
@@ -112,22 +112,22 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **index** (consumer) | **Required** Currently not in use. |  | String |
+| **index** (consumer) | **Required** A name of the endpoint, which only tells endpoints apart. The consumer does not use it: it always reads the mailbox of the authenticated user. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **applicationName** (consumer) | Google mail application name. Example would be camel-google-mail/1.0. |  | String |
-| **clientId** (consumer) | Client ID of the mail application. |  | String |
-| **delegate** (consumer) | Delegate for wide-domain service account. |  | String |
-| **labels** (consumer) | Comma separated list of labels to take into account. |  | String |
-| **markAsRead** (consumer) | Mark the message as read once it has been consumed. | true | boolean |
-| **maxResults** (consumer) | Max results to be returned. | 10 | long |
-| **query** (consumer) | The query to execute on gmail box. | is:unread | String |
-| **raw** (consumer) | Whether to store the entire email message in an RFC 2822 formatted and base64url encoded string (in JSon format), in the Camel message body. | false | boolean |
-| **scopes** (consumer) | Specifies the level of permissions you want a calendar application to have to a user account. See [https://developers.google.com/identity/protocols/googlescopes](https://developers.google.com/identity/protocols/googlescopes) for more info. Multiple scopes can be separated by comma. |  | String |
+| **applicationName** (consumer) | The name of the application, sent to Google in the User-Agent header of each request, for example camel-google-mail/1.0. |  | String |
+| **clientId** (consumer) | The OAuth 2.0 client ID of the application. |  | String |
+| **delegate** (consumer) | The email address of the user to impersonate with domain-wide delegation of the service account (serviceAccountKey). |  | String |
+| **labels** (consumer) | Comma-separated names of the labels a mail must have to be consumed (all of them), such as INBOX or the name of a user label. The names are matched ignoring case; a name that matches no label of the mailbox is ignored. |  | String |
+| **markAsRead** (consumer) | Whether to mark the mail as read (remove the UNREAD label) when its exchange completes. When the exchange fails, the mail is marked as unread. | true | boolean |
+| **maxResults** (consumer) | The maximum number of mails to consume per poll. Gmail accepts at most 500. | 10 | long |
+| **query** (consumer) | The Gmail search query that selects the mails to consume, in the format of the Gmail search box, for example is:unread from:example.com. | is:unread | String |
+| **raw** (consumer) | Whether to put the entire mail in the message body as an RFC 2822 formatted and base64url encoded String (the raw field of the Gmail message). When false, the body is the decoded text of the first part of the mail that has data. In raw mode, the subject, from, to, cc, bcc and Message-ID headers are not set. | false | boolean |
+| **scopes** (consumer) | The OAuth 2.0 scopes, separated by comma, that set the access the application has to the mailbox, such as [https://www.googleapis.com/auth/gmail.readonly](https://www.googleapis.com/auth/gmail.readonly). See [https://developers.google.com/identity/protocols/oauth2/scopes](https://developers.google.com/identity/protocols/oauth2/scopes) for the scopes of the Gmail API. |  | String |
 | **sendEmptyMessageWhenIdle** (consumer) | If the polling consumer did not poll any files, you can enable this option to send an empty message (no body) instead. | false | boolean |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
@@ -210,10 +210,10 @@ Enum values:
 
  | MILLISECONDS | TimeUnit |
 | **useFixedDelay** (scheduler) | Controls if fixed delay or fixed rate is used. See ScheduledExecutorService in JDK for details. | true | boolean |
-| **accessToken** (security) | OAuth 2 access token. This typically expires after an hour so refreshToken is recommended for long term usage. |  | String |
-| **clientSecret** (security) | Client secret of the mail application. |  | String |
-| **refreshToken** (security) | OAuth 2 refresh token. Using this, the Google Mail component can obtain a new accessToken whenever the current one expires - a necessity if the application is long-lived. |  | String |
-| **serviceAccountKey** (security) | Sets \*.json file with credentials for Service account. |  | String |
+| **accessToken** (security) | The OAuth 2.0 access token. An access token typically expires after an hour, so set refreshToken for long-running use. |  | String |
+| **clientSecret** (security) | The OAuth 2.0 client secret of the application. |  | String |
+| **refreshToken** (security) | The OAuth 2.0 refresh token. With it, the component obtains a new access token whenever the current one expires, which a long-running application needs. |  | String |
+| **serviceAccountKey** (security) | The key of a service account, in JSON format, to authenticate as that service account. A key encoded in Base64 is accepted with the prefix base64:. |  | String |
 
 ## Message Headers
 
@@ -222,15 +222,15 @@ The Google Mail Stream component supports the following message header(s), which
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelGoogleMailStreamTo** (consumer) Constant: [`MAIL_TO`](https://javadoc.io/doc/org.apache.camel/camel-google-mail/latest/org/apache/camel/component/google/mail/stream/GoogleMailStreamConstants.html#MAIL_TO) | The recipient of the message. |  | String |
-| **CamelGoogleMailStreamFrom** (consumer) Constant: [`MAIL_FROM`](https://javadoc.io/doc/org.apache.camel/camel-google-mail/latest/org/apache/camel/component/google/mail/stream/GoogleMailStreamConstants.html#MAIL_FROM) | The emitter of the message. |  | String |
-| **CamelGoogleMailStreamCc** (consumer) Constant: [`MAIL_CC`](https://javadoc.io/doc/org.apache.camel/camel-google-mail/latest/org/apache/camel/component/google/mail/stream/GoogleMailStreamConstants.html#MAIL_CC) | The carbon copy of the message. |  | String |
-| **CamelGoogleMailStreamBcc** (consumer) Constant: [`MAIL_BCC`](https://javadoc.io/doc/org.apache.camel/camel-google-mail/latest/org/apache/camel/component/google/mail/stream/GoogleMailStreamConstants.html#MAIL_BCC) | The blind carbon copy of the message. |  | String |
-| **CamelGoogleMailStreamSubject** (consumer) Constant: [`MAIL_SUBJECT`](https://javadoc.io/doc/org.apache.camel/camel-google-mail/latest/org/apache/camel/component/google/mail/stream/GoogleMailStreamConstants.html#MAIL_SUBJECT) | The subject of the message. |  | String |
-| **CamelGoogleMailId** (consumer) Constant: [`MAIL_ID`](https://javadoc.io/doc/org.apache.camel/camel-google-mail/latest/org/apache/camel/component/google/mail/stream/GoogleMailStreamConstants.html#MAIL_ID) | The ID of the message. |  | String |
-| **CamelGoogleMailStreamThreadId** (consumer) Constant: [`MAIL_THREAD_ID`](https://javadoc.io/doc/org.apache.camel/camel-google-mail/latest/org/apache/camel/component/google/mail/stream/GoogleMailStreamConstants.html#MAIL_THREAD_ID) | The thread ID of the message. |  | String |
-| **CamelGoogleMailStreamMessageId** (consumer) Constant: [`MAIL_MESSAGE_ID`](https://javadoc.io/doc/org.apache.camel/camel-google-mail/latest/org/apache/camel/component/google/mail/stream/GoogleMailStreamConstants.html#MAIL_MESSAGE_ID) | The Message-ID of the message. |  | String |
-| **CamelGoogleMailStreamLabelIds** (consumer) Constant: [`MAIL_LABEL_IDS`](https://javadoc.io/doc/org.apache.camel/camel-google-mail/latest/org/apache/camel/component/google/mail/stream/GoogleMailStreamConstants.html#MAIL_LABEL_IDS) | The label IDs of the message. |  | List |
+| **CamelGoogleMailStreamTo** (consumer) Constant: [`MAIL_TO`](https://javadoc.io/doc/org.apache.camel/camel-google-mail/latest/org/apache/camel/component/google/mail/stream/GoogleMailStreamConstants.html#MAIL_TO) | The value of the To header of the mail. |  | String |
+| **CamelGoogleMailStreamFrom** (consumer) Constant: [`MAIL_FROM`](https://javadoc.io/doc/org.apache.camel/camel-google-mail/latest/org/apache/camel/component/google/mail/stream/GoogleMailStreamConstants.html#MAIL_FROM) | The value of the From header of the mail. |  | String |
+| **CamelGoogleMailStreamCc** (consumer) Constant: [`MAIL_CC`](https://javadoc.io/doc/org.apache.camel/camel-google-mail/latest/org/apache/camel/component/google/mail/stream/GoogleMailStreamConstants.html#MAIL_CC) | The value of the Cc header of the mail. |  | String |
+| **CamelGoogleMailStreamBcc** (consumer) Constant: [`MAIL_BCC`](https://javadoc.io/doc/org.apache.camel/camel-google-mail/latest/org/apache/camel/component/google/mail/stream/GoogleMailStreamConstants.html#MAIL_BCC) | The value of the Bcc header of the mail. |  | String |
+| **CamelGoogleMailStreamSubject** (consumer) Constant: [`MAIL_SUBJECT`](https://javadoc.io/doc/org.apache.camel/camel-google-mail/latest/org/apache/camel/component/google/mail/stream/GoogleMailStreamConstants.html#MAIL_SUBJECT) | The value of the Subject header of the mail. |  | String |
+| **CamelGoogleMailId** (consumer) Constant: [`MAIL_ID`](https://javadoc.io/doc/org.apache.camel/camel-google-mail/latest/org/apache/camel/component/google/mail/stream/GoogleMailStreamConstants.html#MAIL_ID) | The Gmail ID of the mail, which is the id parameter of the messages methods of the google-mail component. |  | String |
+| **CamelGoogleMailStreamThreadId** (consumer) Constant: [`MAIL_THREAD_ID`](https://javadoc.io/doc/org.apache.camel/camel-google-mail/latest/org/apache/camel/component/google/mail/stream/GoogleMailStreamConstants.html#MAIL_THREAD_ID) | The Gmail ID of the thread of the mail. |  | String |
+| **CamelGoogleMailStreamMessageId** (consumer) Constant: [`MAIL_MESSAGE_ID`](https://javadoc.io/doc/org.apache.camel/camel-google-mail/latest/org/apache/camel/component/google/mail/stream/GoogleMailStreamConstants.html#MAIL_MESSAGE_ID) | The value of the Message-ID header of the mail. |  | String |
+| **CamelGoogleMailStreamLabelIds** (consumer) Constant: [`MAIL_LABEL_IDS`](https://javadoc.io/doc/org.apache.camel/camel-google-mail/latest/org/apache/camel/component/google/mail/stream/GoogleMailStreamConstants.html#MAIL_LABEL_IDS) | The IDs of the labels of the mail when the consumer read it, such as INBOX and UNREAD. |  | List |
 
 ## Message Body
 

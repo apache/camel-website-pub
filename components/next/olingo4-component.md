@@ -12,7 +12,7 @@
 
 The Olingo4 component uses [Apache Olingo](http://olingo.apache.org/) version 4.0 APIs to interact with OData 4.0 compliant service. Since version 4.0, OData is an OASIS standard and a number of popular open source and commercial vendors and products support this protocol. A sample list of supporting products can be found on the OData [website](http://www.odata.org/ecosystem/).
 
-The Olingo4 component supports reading entity sets, entities, simple and complex properties, counts, using custom and OData system query parameters. It supports updating entities and properties. It also supports submitting queries and change requests as a single OData batch operation.
+The Olingo4 component supports reading entity sets, entities, simple and complex properties, counts, using custom and OData system query parameters. It supports creating, updating, patching, merging and deleting entities, and calling actions. It also supports submitting queries and change requests as a single OData batch operation.
 
 The component supports configuring HTTP connection parameters and headers for OData service connection. This allows configuring use of SSL, OAuth2.0, etc. as required by the target OData service.
 
@@ -29,7 +29,7 @@ Maven users will need to add the following dependency to their pom.xml for this 
 
 ## URI format
 
-olingo4://endpoint/<resource-path>?\[options\]
+olingo4://<method-name>/<resource-path>?\[options\]
 
 ## Configuring Options
 
@@ -83,22 +83,22 @@ The Olingo4 component supports the following options which are listed below.
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **configuration** (common) | To use the shared configuration. |  | Olingo4Configuration |
-| **connectTimeout** (common) | HTTP connection creation timeout in milliseconds, defaults to 30,000 (30 seconds). | 30000 | int |
-| **contentType** (common) | Content-Type header value can be used to specify JSON or XML message format, defaults to application/json;charset=utf-8. | application/json;charset=utf-8 | String |
-| **filterAlreadySeen** (common) | Set this to true to filter out results that have already been communicated by this component. | false | boolean |
-| **httpHeaders** (common) | Custom HTTP headers to inject into every request, this could include OAuth tokens, etc. |  | Map |
-| **proxy** (common) | HTTP proxy server configuration. |  | HttpHost |
-| **serviceUri** (common) | Target OData service base URI, e.g. [http://services.odata.org/OData/OData.svc](http://services.odata.org/OData/OData.svc). |  | String |
-| **socketTimeout** (common) | HTTP request timeout in milliseconds, defaults to 30,000 (30 seconds). | 30000 | int |
+| **configuration** (common) | The configuration shared by the endpoints of this component. |  | Olingo4Configuration |
+| **connectTimeout** (common) | The timeout in milliseconds to establish the HTTP connection to the service. 0 means no timeout. Not used when httpAsyncClientBuilder is set. | 30000 | int |
+| **contentType** (common) | The content type of the OData payloads: application/json or an XML type such as application/atom+xml. It sets the Accept header of the requests and the format of the request bodies made from a ClientEntity, and the responses of read are parsed in this format. A JSON String body is always sent as application/json, and $metadata, the service document, $count and $value use their own content types. | application/json;charset=utf-8 | String |
+| **filterAlreadySeen** (common) | Whether to leave out the results that this consumer or producer has already returned: a result counts as seen when an earlier one had the same hash code, which Olingo computes from the content. The hash codes are kept in memory. For an entity set or a collection, only the entities or values not seen before are kept; a single result seen before is dropped (the producer returns null). | false | boolean |
+| **httpHeaders** (common) | HTTP headers to add to every request to the service, for example an Authorization header. They replace the headers of the same name that the component sets. |  | Map |
+| **proxy** (common) | The HTTP proxy to send the requests through, as an org.apache.http.HttpHost. Not used when httpAsyncClientBuilder is set. |  | HttpHost |
+| **serviceUri** (common) | The base URI of the OData service, for example [https://services.odata.org/TripPinRESTierService](https://services.odata.org/TripPinRESTierService). The resource paths are relative to it. |  | String |
+| **socketTimeout** (common) | The socket timeout (SO\_TIMEOUT) in milliseconds: the longest time to wait for data from the service between two packets. 0 means no timeout. Not used when httpAsyncClientBuilder is set. | 30000 | int |
 | **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **splitResult** (consumer) | For endpoints that return an array or collection, a consumer endpoint will map every element to distinct messages, unless splitResult is set to false. | true | boolean |
+| **splitResult** (consumer) | Whether the consumer sends one message per entity of an entity set, or per value of a collection, instead of one message with the whole result. | true | boolean |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **httpAsyncClientBuilder** (advanced) | Custom HTTP async client builder for more complex HTTP client configuration, overrides connectionTimeout, socketTimeout, proxy and sslContext. Note that a socketTimeout MUST be specified in the builder, otherwise OData requests could block indefinitely. |  | HttpAsyncClientBuilder |
-| **httpClientBuilder** (advanced) | Custom HTTP client builder for more complex HTTP client configuration, overrides connectionTimeout, socketTimeout, proxy and sslContext. Note that a socketTimeout MUST be specified in the builder, otherwise OData requests could block indefinitely. |  | HttpClientBuilder |
-| **sslContextParameters** (security) | To configure security using SSLContextParameters. |  | SSLContextParameters |
-| **useGlobalSslContextParameters** (security) | Enable usage of global SSL context parameters. | false | boolean |
+| **httpAsyncClientBuilder** (advanced) | A custom Apache HttpAsyncClient builder to create the HTTP client with. When set, connectTimeout, socketTimeout, proxy and sslContextParameters are not used. Set a socket timeout on the builder, otherwise a request can wait forever for the response. |  | HttpAsyncClientBuilder |
+| **httpClientBuilder** (advanced) | A custom Apache HttpClient builder for a synchronous HTTP client. Currently not used: the component always creates an asynchronous client, from httpAsyncClientBuilder or from connectTimeout, socketTimeout, proxy and sslContextParameters. |  | HttpClientBuilder |
+| **sslContextParameters** (security) | The SSL/TLS configuration for HTTPS connections to the service. When not set, the global SSL context parameters are used if useGlobalSslContextParameters is enabled, otherwise the default SSL context of the JVM. Not used when httpAsyncClientBuilder is set. |  | SSLContextParameters |
+| **useGlobalSslContextParameters** (security) | Whether to use the global SSL context parameters of the CamelContext when sslContextParameters is not set. | false | boolean |
 
 ## Endpoint Options
 
@@ -114,7 +114,7 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **apiName** (common) | 
-**Required** What kind of operation to perform.
+**Required** The API to use. The component has only the DEFAULT API, which can be left out of the URI.
 
 Enum values:
 
@@ -126,23 +126,23 @@ Enum values:
 
 
  |  | Olingo4ApiName |
-| **methodName** (common) | **Required** What sub operation to use for the selected operation. |  | String |
+| **methodName** (common) | **Required** The operation to call: read, uread, create, update, patch, merge, delete, batch or action. The consumer supports only read and uread. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **connectTimeout** (common) | HTTP connection creation timeout in milliseconds, defaults to 30,000 (30 seconds). | 30000 | int |
-| **contentType** (common) | Content-Type header value can be used to specify JSON or XML message format, defaults to application/json;charset=utf-8. | application/json;charset=utf-8 | String |
-| **filterAlreadySeen** (common) | Set this to true to filter out results that have already been communicated by this component. | false | boolean |
-| **httpHeaders** (common) | Custom HTTP headers to inject into every request, this could include OAuth tokens, etc. |  | Map |
+| **connectTimeout** (common) | The timeout in milliseconds to establish the HTTP connection to the service. 0 means no timeout. Not used when httpAsyncClientBuilder is set. | 30000 | int |
+| **contentType** (common) | The content type of the OData payloads: application/json or an XML type such as application/atom+xml. It sets the Accept header of the requests and the format of the request bodies made from a ClientEntity, and the responses of read are parsed in this format. A JSON String body is always sent as application/json, and $metadata, the service document, $count and $value use their own content types. | application/json;charset=utf-8 | String |
+| **filterAlreadySeen** (common) | Whether to leave out the results that this consumer or producer has already returned: a result counts as seen when an earlier one had the same hash code, which Olingo computes from the content. The hash codes are kept in memory. For an entity set or a collection, only the entities or values not seen before are kept; a single result seen before is dropped (the producer returns null). | false | boolean |
+| **httpHeaders** (common) | HTTP headers to add to every request to the service, for example an Authorization header. They replace the headers of the same name that the component sets. |  | Map |
 | **inBody** (common) | Sets the name of a parameter to be passed in the exchange In Body. |  | String |
-| **proxy** (common) | HTTP proxy server configuration. |  | HttpHost |
-| **serviceUri** (common) | Target OData service base URI, e.g. [http://services.odata.org/OData/OData.svc](http://services.odata.org/OData/OData.svc). |  | String |
-| **socketTimeout** (common) | HTTP request timeout in milliseconds, defaults to 30,000 (30 seconds). | 30000 | int |
+| **proxy** (common) | The HTTP proxy to send the requests through, as an org.apache.http.HttpHost. Not used when httpAsyncClientBuilder is set. |  | HttpHost |
+| **serviceUri** (common) | The base URI of the OData service, for example [https://services.odata.org/TripPinRESTierService](https://services.odata.org/TripPinRESTierService). The resource paths are relative to it. |  | String |
+| **socketTimeout** (common) | The socket timeout (SO\_TIMEOUT) in milliseconds: the longest time to wait for data from the service between two packets. 0 means no timeout. Not used when httpAsyncClientBuilder is set. | 30000 | int |
 | **sendEmptyMessageWhenIdle** (consumer) | If the polling consumer did not poll any files, you can enable this option to send an empty message (no body) instead. | false | boolean |
-| **splitResult** (consumer) | For endpoints that return an array or collection, a consumer endpoint will map every element to distinct messages, unless splitResult is set to false. | true | boolean |
+| **splitResult** (consumer) | Whether the consumer sends one message per entity of an entity set, or per value of a collection, instead of one message with the whole result. | true | boolean |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
 | **exchangePattern** (consumer (advanced)) | 
@@ -162,8 +162,8 @@ Enum values:
  |  | ExchangePattern |
 | **pollStrategy** (consumer (advanced)) | A pluggable org.apache.camel.PollingConsumerPollingStrategy allowing you to provide your custom implementation to control error handling usually occurred during the poll operation before an Exchange have been created and being routed in Camel. |  | PollingConsumerPollStrategy |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **httpAsyncClientBuilder** (advanced) | Custom HTTP async client builder for more complex HTTP client configuration, overrides connectionTimeout, socketTimeout, proxy and sslContext. Note that a socketTimeout MUST be specified in the builder, otherwise OData requests could block indefinitely. |  | HttpAsyncClientBuilder |
-| **httpClientBuilder** (advanced) | Custom HTTP client builder for more complex HTTP client configuration, overrides connectionTimeout, socketTimeout, proxy and sslContext. Note that a socketTimeout MUST be specified in the builder, otherwise OData requests could block indefinitely. |  | HttpClientBuilder |
+| **httpAsyncClientBuilder** (advanced) | A custom Apache HttpAsyncClient builder to create the HTTP client with. When set, connectTimeout, socketTimeout, proxy and sslContextParameters are not used. Set a socket timeout on the builder, otherwise a request can wait forever for the response. |  | HttpAsyncClientBuilder |
+| **httpClientBuilder** (advanced) | A custom Apache HttpClient builder for a synchronous HTTP client. Currently not used: the component always creates an asynchronous client, from httpAsyncClientBuilder or from connectTimeout, socketTimeout, proxy and sslContextParameters. |  | HttpClientBuilder |
 | **backoffErrorThreshold** (scheduler) | The number of subsequent error polls (failed due some error) that should happen before the backoffMultipler should kick-in. |  | int |
 | **backoffIdleThreshold** (scheduler) | The number of subsequent idle polls that should happen before the backoffMultipler should kick-in. |  | int |
 | **backoffMultiplier** (scheduler) | To let the scheduled polling consumer backoff if there has been a number of subsequent idles/errors in a row. The multiplier is then the number of polls that will be skipped before the next actual attempt is happening again. When this option is in use then backoffIdleThreshold and/or backoffErrorThreshold must also be configured. |  | int |
@@ -227,7 +227,7 @@ Enum values:
 
  | MILLISECONDS | TimeUnit |
 | **useFixedDelay** (scheduler) | Controls if fixed delay or fixed rate is used. See ScheduledExecutorService in JDK for details. | true | boolean |
-| **sslContextParameters** (security) | To configure security using SSLContextParameters. |  | SSLContextParameters |
+| **sslContextParameters** (security) | The SSL/TLS configuration for HTTPS connections to the service. When not set, the global SSL context parameters are used if useGlobalSslContextParameters is enabled, otherwise the default SSL context of the JVM. Not used when httpAsyncClientBuilder is set. |  | SSLContextParameters |
 
 ## API Parameters (1 APIs)
 
@@ -240,7 +240,7 @@ There are 1 API names as listed in the table below:
   
 | API Name | Type | Description |
 | --- | --- | --- |
-| [**DEFAULT**](#_api_DEFAULT) | Both | Olingo4 Client Api Interface |
+| [**DEFAULT**](#_api_DEFAULT) | Both | Client API of the Olingo4 component to call an OData service |
 
 Each API is documented in the following sections to come.
 
@@ -259,15 +259,15 @@ The 9 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**action**](#_api_DEFAULT_method_action) |  | Calls a OData action |
-| [**batch**](#_api_DEFAULT_method_batch) |  | Executes a batch request |
-| [**create**](#_api_DEFAULT_method_create) |  | Creates a new OData resource |
-| [**delete**](#_api_DEFAULT_method_delete) |  | Deletes an OData resource and invokes callback with org |
-| [**merge**](#_api_DEFAULT_method_merge) |  | Patches/merges an OData resource using HTTP MERGE |
-| [**patch**](#_api_DEFAULT_method_patch) |  | Patches/merges an OData resource using HTTP PATCH |
-| [**read**](#_api_DEFAULT_method_read) |  | Reads an OData resource and invokes callback with appropriate result |
-| [**update**](#_api_DEFAULT_method_update) |  | Updates an OData resource |
-| [**uread**](#_api_DEFAULT_method_uread) |  | Reads an OData resource and invokes callback with the unparsed input stream |
+| [**action**](#_api_DEFAULT_method_action) |  | Calls an OData action with HTTP POST and returns the entity of the response |
+| [**batch**](#_api_DEFAULT_method_batch) |  | Sends several requests in one OData batch request and returns one response per request |
+| [**create**](#_api_DEFAULT_method_create) |  | Creates an OData entity with HTTP POST to its entity set and returns the entity that the service created |
+| [**delete**](#_api_DEFAULT_method_delete) |  | Deletes an OData entity with HTTP DELETE, with the ETag of the entity in an If-Match header when it has one, and returns the HTTP status code of the response |
+| [**merge**](#_api_DEFAULT_method_merge) |  | Updates the given properties of an OData entity with the HTTP MERGE method, with the ETag of the entity in an If-Match header when it has one |
+| [**patch**](#_api_DEFAULT_method_patch) |  | Updates the given properties of an OData entity with HTTP PATCH, with the ETag of the entity in an If-Match header when it has one |
+| [**read**](#_api_DEFAULT_method_read) |  | Reads an OData resource, such as an entity set, an entity, a property, $count or $metadata, and returns it as an Olingo client object |
+| [**update**](#_api_DEFAULT_method_update) |  | Replaces an OData entity with HTTP PUT, with the ETag of the entity in an If-Match header when it has one |
+| [**uread**](#_api_DEFAULT_method_uread) |  | Reads an OData resource and returns the response body unparsed, as an InputStream |
 
 #### Method action
 
@@ -281,11 +281,11 @@ The olingo4/action API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **data** | Action data | Object |
-| **edm** | Service Edm | Edm |
-| **endpointHttpHeaders** | HTTP Headers to add/override the component versions | Map |
-| **resourcePath** | Resource path to action | String |
-| **responseHandler** | Org.apache.olingo.client.api.domain.ClientEntity callback handler | Olingo4ResponseHandler |
+| **data** | The parameters of the action, as an Olingo ClientEntity or as a JSON String, which is sent as application/json. When it is null, the request has an empty body. | Object |
+| **edm** | The Edm (entity data model) of the service. The component sets it: it reads $metadata of the service once and uses it for every call, so a value given here is replaced. | Edm |
+| **endpointHttpHeaders** | HTTP headers to add to this request. They replace the headers of the same name from the httpHeaders option and those that the component sets, such as Accept. | Map |
+| **resourcePath** | The resource path of the action, relative to the serviceUri | String |
+| **responseHandler** | The callback that receives the entity of the response, or the HTTP status code when it has no content. The producer and the consumer set it, so a value given here is replaced. | Olingo4ResponseHandler |
 
 #### Method batch
 
@@ -299,10 +299,10 @@ The olingo4/batch API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **data** | Ordered org.apache.camel.component.olingo4.api.batch.Olingo4BatchRequest list | Object |
-| **edm** | Service Edm | Edm |
-| **endpointHttpHeaders** | HTTP Headers to add/override the component versions | Map |
-| **responseHandler** | Callback handler | Olingo4ResponseHandler |
+| **data** | The requests to send, in this order, as a List of Olingo4BatchRequest: Olingo4BatchQueryRequest to read and Olingo4BatchChangeRequest to create, update, patch, merge or delete. | Object |
+| **edm** | The Edm (entity data model) of the service. The component sets it: it reads $metadata of the service once and uses it for every call, so a value given here is replaced. | Edm |
+| **endpointHttpHeaders** | HTTP headers to add to this request. They replace the headers of the same name from the httpHeaders option and those that the component sets, such as Accept. | Map |
+| **responseHandler** | The callback that receives the list of Olingo4BatchResponse. The producer and the consumer set it, so a value given here is replaced. | Olingo4ResponseHandler |
 
 #### Method create
 
@@ -316,11 +316,11 @@ The olingo4/create API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **data** | Request data | Object |
-| **edm** | Service Edm | Edm |
-| **endpointHttpHeaders** | HTTP Headers to add/override the component versions | Map |
-| **resourcePath** | Resource path to create | String |
-| **responseHandler** | Callback handler | Olingo4ResponseHandler |
+| **data** | The entity to create, as an Olingo ClientEntity or as a JSON String, which is sent as application/json. | Object |
+| **edm** | The Edm (entity data model) of the service. The component sets it: it reads $metadata of the service once and uses it for every call, so a value given here is replaced. | Edm |
+| **endpointHttpHeaders** | HTTP headers to add to this request. They replace the headers of the same name from the httpHeaders option and those that the component sets, such as Accept. | Map |
+| **resourcePath** | The resource path of the entity set to create the entity in, for example People | String |
+| **responseHandler** | The callback that receives the created entity, or the HTTP status code when the response has no content. The producer and the consumer set it, so a value given here is replaced. | Olingo4ResponseHandler |
 
 #### Method delete
 
@@ -334,9 +334,9 @@ The olingo4/delete API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **endpointHttpHeaders** | HTTP Headers to add/override the component versions | Map |
-| **resourcePath** | Resource path for Entry | String |
-| **responseHandler** | Org.apache.olingo.commons.api.http.HttpStatusCode callback handler | Olingo4ResponseHandler |
+| **endpointHttpHeaders** | HTTP headers to add to this request. They replace the headers of the same name from the httpHeaders option and those that the component sets, such as Accept. | Map |
+| **resourcePath** | The resource path of the entity to delete, with its key, for example People('russellwhyte'). When keyPredicate is set, it is appended in parentheses. | String |
+| **responseHandler** | The callback that receives the HTTP status code. The producer and the consumer set it, so a value given here is replaced. | Olingo4ResponseHandler |
 
 #### Method merge
 
@@ -350,11 +350,11 @@ The olingo4/merge API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **data** | Patch/merge data | Object |
-| **edm** | Service Edm | Edm |
-| **endpointHttpHeaders** | HTTP Headers to add/override the component versions | Map |
-| **resourcePath** | Resource path to update | String |
-| **responseHandler** | Org.apache.olingo.client.api.domain.ClientEntity callback handler | Olingo4ResponseHandler |
+| **data** | The properties to change, as an Olingo ClientEntity or as a JSON String, which is sent as application/json. | Object |
+| **edm** | The Edm (entity data model) of the service. The component sets it: it reads $metadata of the service once and uses it for every call, so a value given here is replaced. | Edm |
+| **endpointHttpHeaders** | HTTP headers to add to this request. They replace the headers of the same name from the httpHeaders option and those that the component sets, such as Accept. | Map |
+| **resourcePath** | The resource path of the entity to update, with its key, for example People('russellwhyte'). When keyPredicate is set, it is appended in parentheses. | String |
+| **responseHandler** | The callback that receives the entity of the response, or the HTTP status code when it has no content. The producer and the consumer set it, so a value given here is replaced. | Olingo4ResponseHandler |
 
 #### Method patch
 
@@ -368,11 +368,11 @@ The olingo4/patch API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **data** | Patch/merge data | Object |
-| **edm** | Service Edm | Edm |
-| **endpointHttpHeaders** | HTTP Headers to add/override the component versions | Map |
-| **resourcePath** | Resource path to update | String |
-| **responseHandler** | Org.apache.olingo.client.api.domain.ClientEntity callback handler | Olingo4ResponseHandler |
+| **data** | The properties to change, as an Olingo ClientEntity or as a JSON String, which is sent as application/json. | Object |
+| **edm** | The Edm (entity data model) of the service. The component sets it: it reads $metadata of the service once and uses it for every call, so a value given here is replaced. | Edm |
+| **endpointHttpHeaders** | HTTP headers to add to this request. They replace the headers of the same name from the httpHeaders option and those that the component sets, such as Accept. | Map |
+| **resourcePath** | The resource path of the entity to update, with its key, for example People('russellwhyte'). When keyPredicate is set, it is appended in parentheses. | String |
+| **responseHandler** | The callback that receives the entity of the response, or the HTTP status code when it has no content. The producer and the consumer set it, so a value given here is replaced. | Olingo4ResponseHandler |
 
 #### Method read
 
@@ -386,11 +386,11 @@ The olingo4/read API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **edm** | Service Edm, read from calling read(null, $metadata, null, responseHandler) | Edm |
-| **endpointHttpHeaders** | HTTP Headers to add/override the component versions | Map |
-| **queryParams** | OData query params [http://docs.oasis-open.org/odata/odata/v4.0/odata-v4.0-part1-protocol.html#\_Toc453752288](http://docs.oasis-open.org/odata/odata/v4.0/odata-v4.0-part1-protocol.html#_Toc453752288) | Map |
-| **resourcePath** | OData Resource path | String |
-| **responseHandler** | Callback handler | Olingo4ResponseHandler |
+| **edm** | The Edm (entity data model) of the service. The component sets it: it reads $metadata of the service once and uses it for every call, so a value given here is replaced. | Edm |
+| **endpointHttpHeaders** | HTTP headers to add to this request. They replace the headers of the same name from the httpHeaders option and those that the component sets, such as Accept. | Map |
+| **queryParams** | The OData query options to add to the request URL, such as $filter, $top or $expand. Endpoint options and CamelOlingo4.\* headers that are not options of the component are added to them as well. | Map |
+| **resourcePath** | The OData resource path, relative to the serviceUri, for example People or People('russellwhyte')/Trips. When keyPredicate is set, it is appended in parentheses. | String |
+| **responseHandler** | The callback that receives the result. The producer and the consumer set it, so a value given here is replaced. | Olingo4ResponseHandler |
 
 #### Method update
 
@@ -404,11 +404,11 @@ The olingo4/update API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **data** | Updated data | Object |
-| **edm** | Service Edm | Edm |
-| **endpointHttpHeaders** | HTTP Headers to add/override the component versions | Map |
-| **resourcePath** | Resource path to update | String |
-| **responseHandler** | Org.apache.olingo.client.api.domain.ClientEntity callback handler | Olingo4ResponseHandler |
+| **data** | The new content of the entity, as an Olingo ClientEntity or as a JSON String, which is sent as application/json. | Object |
+| **edm** | The Edm (entity data model) of the service. The component sets it: it reads $metadata of the service once and uses it for every call, so a value given here is replaced. | Edm |
+| **endpointHttpHeaders** | HTTP headers to add to this request. They replace the headers of the same name from the httpHeaders option and those that the component sets, such as Accept. | Map |
+| **resourcePath** | The resource path of the entity to replace, with its key, for example People('russellwhyte'). When keyPredicate is set, it is appended in parentheses. | String |
+| **responseHandler** | The callback that receives the entity of the response, or the HTTP status code when it has no content. The producer and the consumer set it, so a value given here is replaced. | Olingo4ResponseHandler |
 
 #### Method uread
 
@@ -422,11 +422,11 @@ The olingo4/uread API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **edm** | Service Edm, read from calling read(null, $metadata, null, responseHandler) | Edm |
-| **endpointHttpHeaders** | HTTP Headers to add/override the component versions | Map |
-| **queryParams** | OData query params [http://docs.oasis-open.org/odata/odata/v4.0/odata-v4.0-part1-protocol.html#\_Toc453752288](http://docs.oasis-open.org/odata/odata/v4.0/odata-v4.0-part1-protocol.html#_Toc453752288) | Map |
-| **resourcePath** | OData Resource path | String |
-| **responseHandler** | Callback handler | Olingo4ResponseHandler |
+| **edm** | The Edm (entity data model) of the service. The component sets it: it reads $metadata of the service once and uses it for every call, so a value given here is replaced. | Edm |
+| **endpointHttpHeaders** | HTTP headers to add to this request. They replace the headers of the same name from the httpHeaders option and those that the component sets, such as Accept. | Map |
+| **queryParams** | The OData query options to add to the request URL, such as $filter, $top or $expand. Endpoint options and CamelOlingo4.\* headers that are not options of the component are added to them as well. | Map |
+| **resourcePath** | The OData resource path, relative to the serviceUri, for example People or People('russellwhyte')/Trips. When keyPredicate is set, it is appended in parentheses. | String |
+| **responseHandler** | The callback that receives the response body. The producer and the consumer set it, so a value given here is replaced. | Olingo4ResponseHandler |
 
 In addition to the parameters above, the olingo4 API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -439,7 +439,7 @@ The Olingo4 component supports the following message header(s), which is/are lis
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelOlingo4.responseHttpHeaders** (producer) Constant: [`FULL_RESPONSE_HTTP_HEADERS`](https://javadoc.io/doc/org.apache.camel/camel-olingo4/latest/org/apache/camel/component/olingo4/internal/Olingo4Constants.html#FULL_RESPONSE_HTTP_HEADERS) | The response Http headers. |  | Map |
+| **CamelOlingo4.responseHttpHeaders** (producer) Constant: [`FULL_RESPONSE_HTTP_HEADERS`](https://javadoc.io/doc/org.apache.camel/camel-olingo4/latest/org/apache/camel/component/olingo4/internal/Olingo4Constants.html#FULL_RESPONSE_HTTP_HEADERS) | The HTTP headers of the response, as a Map with one value per header name (the last one when a header occurs more than once). |  | Map |
 
 ## Message Body
 
@@ -530,7 +530,7 @@ _Java-only: uses setHeader with Java constant_
 ```java
 from("direct:...")
     .setHeader("CamelOlingo4.$top", constant("5"))
-    .to("olingo4://read/People?orderBy=FirstName%20asc");
+    .to("olingo4://read/People?$orderby=FirstName%20asc");
 ```
 
 The following route reads Airports entity using the key property value in incoming **id** header.

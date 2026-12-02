@@ -43,7 +43,7 @@ Most documentation is generated and appended to the component documentation it a
 
 Other subprojects
 
-camel-k, camel-k-runtime
+camel-k
 
 Under `docs`. There is no generated `camel-k` documentation.
 
@@ -243,7 +243,6 @@ nav:
 asciidoc:
   attributes:
     camel-version: 3.12.x
-    camel-k-runtime-version: 1.8.0
     camel-k-version:
     camel-kamelets-version: 0.3.0
 ```

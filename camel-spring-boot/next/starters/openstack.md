@@ -1,6 +1,6 @@
 # OpenStack Cinder
 
-Access data in OpenStack Cinder block storage.
+Manage volumes and volume snapshots in OpenStack Cinder block storage.
 
 ## What’s inside
 

@@ -68,14 +68,14 @@ The Twilio component supports the following options which are listed below.
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **configuration** (common) | To use the shared configuration. |  | TwilioConfiguration |
+| **configuration** (common) | The shared configuration of the endpoints. It holds only apiName and methodName, which each endpoint takes from its URI, so setting it has no effect. |  | TwilioConfiguration |
 | **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **restClient** (advanced) | **Autowired** To use the shared REST client. |  | TwilioRestClient |
-| **accountSid** (security) | The account SID to use. |  | String |
-| **password** (security) | Auth token for the account. |  | String |
-| **username** (security) | The account to use. |  | String |
+| **restClient** (advanced) | **Autowired** The TwilioRestClient to use for all calls. When set, username, password and accountSid are not used. When not set, the component builds a client from them when it starts. |  | TwilioRestClient |
+| **accountSid** (security) | The SID of the account the requests act on, used when a method is called without pathAccountSid. Set it when username is an API key SID, or to act on a subaccount. When not set, username is used. |  | String |
+| **password** (security) | The password of the HTTP basic authentication with Twilio: the Auth Token of the account, or the secret of the API key set in username. |  | String |
+| **username** (security) | The user name of the HTTP basic authentication with Twilio: the Account SID, or the SID of an API key (SK…​). Used with password to build the REST client when restClient is not set. |  | String |
 
 ## Endpoint Options
 
@@ -91,7 +91,7 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **apiName** (common) | 
-**Required** What kind of operation to perform.
+**Required** The Twilio resource to use, such as message, call or incoming-phone-number. Each API is a resource class of the Twilio Java SDK under the com.twilio.rest.api.v2010 package, for example message is com.twilio.rest.api.v2010.account.Message.
 
 Enum values:
 
@@ -211,7 +211,7 @@ Enum values:
  |  | TwilioApiName |
 | **methodName** (common) | 
 
-**Required** What sub operation to use for the selected operation.
+**Required** The operation on the resource: create, delete, fetch, read or update (the creator, deleter, fetcher, reader and updater methods of the SDK). Not every API has every operation.
 
 Enum values:
 
@@ -333,167 +333,60 @@ There are 54 API names as listed in the table below:
   
 | API Name | Type | Description |
 | --- | --- | --- |
-| [**account**](#_api_account) | Both | 
- |
-| [**address**](#_api_address) | Both | 
-
- |
-| [**address-dependent-phone-number**](#_api_address-dependent-phone-number) | Both | 
-
- |
-| [**application**](#_api_application) | Both | 
-
- |
-| [**available-phone-number-country**](#_api_available-phone-number-country) | Both | 
-
- |
-| [**available-phone-number-country-local**](#_api_available-phone-number-country-local) | Both | 
-
- |
-| [**available-phone-number-country-mobile**](#_api_available-phone-number-country-mobile) | Both | 
-
- |
-| [**available-phone-number-country-toll-free**](#_api_available-phone-number-country-toll-free) | Both | 
-
- |
-| [**call**](#_api_call) | Both | 
-
- |
-| [**call-notification**](#_api_call-notification) | Both | 
-
- |
-| [**call-recording**](#_api_call-recording) | Both | 
-
- |
-| [**conference**](#_api_conference) | Both | 
-
- |
-| [**conference-participant**](#_api_conference-participant) | Both | 
-
- |
-| [**connect-app**](#_api_connect-app) | Both | 
-
- |
-| [**incoming-phone-number**](#_api_incoming-phone-number) | Both | 
-
- |
-| [**incoming-phone-number-local**](#_api_incoming-phone-number-local) | Both | 
-
- |
-| [**incoming-phone-number-mobile**](#_api_incoming-phone-number-mobile) | Both | 
-
- |
-| [**incoming-phone-number-toll-free**](#_api_incoming-phone-number-toll-free) | Both | 
-
- |
-| [**key**](#_api_key) | Both | 
-
- |
-| [**message**](#_api_message) | Both | 
-
- |
-| [**message-feedback**](#_api_message-feedback) | Both | 
-
- |
-| [**message-media**](#_api_message-media) | Both | 
-
- |
-| [**new-key**](#_api_new-key) | Both | 
-
- |
-| [**new-signing-key**](#_api_new-signing-key) | Both | 
-
- |
-| [**notification**](#_api_notification) | Both | 
-
- |
-| [**outgoing-caller-id**](#_api_outgoing-caller-id) | Both | 
-
- |
-| [**queue**](#_api_queue) | Both | 
-
- |
-| [**queue-member**](#_api_queue-member) | Both | 
-
- |
-| [**recording**](#_api_recording) | Both | 
-
- |
-| [**recording-add-on-result**](#_api_recording-add-on-result) | Both | 
-
- |
-| [**recording-add-on-result-payload**](#_api_recording-add-on-result-payload) | Both | 
-
- |
-| [**recording-transcription**](#_api_recording-transcription) | Both | 
-
- |
-| [**short-code**](#_api_short-code) | Both | 
-
- |
-| [**signing-key**](#_api_signing-key) | Both | 
-
- |
-| [**sip-credential-list**](#_api_sip-credential-list) | Both | 
-
- |
-| [**sip-credential-list-credential**](#_api_sip-credential-list-credential) | Both | 
-
- |
-| [**sip-domain**](#_api_sip-domain) | Both | 
-
- |
-| [**sip-domain-credential-list-mapping**](#_api_sip-domain-credential-list-mapping) | Both | 
-
- |
-| [**sip-domain-ip-access-control-list-mapping**](#_api_sip-domain-ip-access-control-list-mapping) | Both | 
-
- |
-| [**sip-ip-access-control-list**](#_api_sip-ip-access-control-list) | Both | 
-
- |
-| [**sip-ip-access-control-list-ip-address**](#_api_sip-ip-access-control-list-ip-address) | Both | 
-
- |
-| [**token**](#_api_token) | Both | 
-
- |
-| [**transcription**](#_api_transcription) | Both | 
-
- |
-| [**usage-record**](#_api_usage-record) | Both | 
-
- |
-| [**usage-record-all-time**](#_api_usage-record-all-time) | Both | 
-
- |
-| [**usage-record-daily**](#_api_usage-record-daily) | Both | 
-
- |
-| [**usage-record-last-month**](#_api_usage-record-last-month) | Both | 
-
- |
-| [**usage-record-monthly**](#_api_usage-record-monthly) | Both | 
-
- |
-| [**usage-record-this-month**](#_api_usage-record-this-month) | Both | 
-
- |
-| [**usage-record-today**](#_api_usage-record-today) | Both | 
-
- |
-| [**usage-record-yearly**](#_api_usage-record-yearly) | Both | 
-
- |
-| [**usage-record-yesterday**](#_api_usage-record-yesterday) | Both | 
-
- |
-| [**usage-trigger**](#_api_usage-trigger) | Both | 
-
- |
-| [**validation-request**](#_api_validation-request) | Both | 
-
- |
+| [**account**](#_api_account) | Both | Provides methods to create subaccounts and to fetch, read and update the account and its subaccounts |
+| [**address**](#_api_address) | Both | Provides methods to create, delete, fetch, read and update the addresses of the account, which some phone numbers require |
+| [**address-dependent-phone-number**](#_api_address-dependent-phone-number) | Both | Reads the phone numbers that depend on an address |
+| [**application**](#_api_application) | Both | Provides methods to create, delete, fetch, read and update the TwiML applications of the account |
+| [**available-phone-number-country**](#_api_available-phone-number-country) | Both | Provides methods to fetch and read the countries in which Twilio has phone numbers available to buy |
+| [**available-phone-number-country-local**](#_api_available-phone-number-country-local) | Both | Searches the local phone numbers that are available to buy in a country |
+| [**available-phone-number-country-mobile**](#_api_available-phone-number-country-mobile) | Both | Searches the mobile phone numbers that are available to buy in a country |
+| [**available-phone-number-country-toll-free**](#_api_available-phone-number-country-toll-free) | Both | Searches the toll-free phone numbers that are available to buy in a country |
+| [**call**](#_api_call) | Both | Provides methods to make calls (create) and to delete, fetch, read and update calls |
+| [**call-notification**](#_api_call-notification) | Both | Provides methods to fetch and read the notifications (errors and warnings) of a call |
+| [**call-recording**](#_api_call-recording) | Both | Provides methods to start recording a call (create) and to delete, fetch, read and update the recordings of a call |
+| [**conference**](#_api_conference) | Both | Provides methods to fetch, read and update conferences |
+| [**conference-participant**](#_api_conference-participant) | Both | Provides methods to add (create), remove (delete), fetch, read and update the participants of a conference |
+| [**connect-app**](#_api_connect-app) | Both | Provides methods to delete, fetch, read and update the Twilio Connect apps of the account |
+| [**incoming-phone-number**](#_api_incoming-phone-number) | Both | Provides methods to buy (create), release (delete), fetch, read and update the phone numbers of the account |
+| [**incoming-phone-number-local**](#_api_incoming-phone-number-local) | Both | Provides methods to buy (create) and read the local phone numbers of the account |
+| [**incoming-phone-number-mobile**](#_api_incoming-phone-number-mobile) | Both | Provides methods to buy (create) and read the mobile phone numbers of the account |
+| [**incoming-phone-number-toll-free**](#_api_incoming-phone-number-toll-free) | Both | Provides methods to buy (create) and read the toll-free phone numbers of the account |
+| [**key**](#_api_key) | Both | Provides methods to delete, fetch, read and update the API keys of the account |
+| [**message**](#_api_message) | Both | Provides methods to send (create), delete, fetch, read and update SMS and MMS messages |
+| [**message-feedback**](#_api_message-feedback) | Both | Reports the outcome of a message (create): confirmed or unconfirmed |
+| [**message-media**](#_api_message-media) | Both | Provides methods to delete, fetch and read the media files of a message |
+| [**new-key**](#_api_new-key) | Both | Creates an API key. The response holds the secret of the key, which Twilio returns only once |
+| [**new-signing-key**](#_api_new-signing-key) | Both | Creates a signing key. The response holds the secret of the key, which Twilio returns only once |
+| [**notification**](#_api_notification) | Both | Provides methods to fetch and read the notifications (errors and warnings) of the account |
+| [**outgoing-caller-id**](#_api_outgoing-caller-id) | Both | Provides methods to delete, fetch, read and update the verified caller IDs of the account |
+| [**queue**](#_api_queue) | Both | Provides methods to create, delete, fetch, read and update call queues |
+| [**queue-member**](#_api_queue-member) | Both | Provides methods to fetch and read the calls waiting in a queue and to dequeue a call (update) |
+| [**recording**](#_api_recording) | Both | Provides methods to delete, fetch and read the recordings of the account |
+| [**recording-add-on-result**](#_api_recording-add-on-result) | Both | Provides methods to delete, fetch and read the results of the Add-ons that ran on a recording |
+| [**recording-add-on-result-payload**](#_api_recording-add-on-result-payload) | Both | Provides methods to delete, fetch and read the payloads of an Add-on result of a recording |
+| [**recording-transcription**](#_api_recording-transcription) | Both | Provides methods to delete, fetch and read the transcriptions of a recording |
+| [**short-code**](#_api_short-code) | Both | Provides methods to fetch, read and update the short codes of the account |
+| [**signing-key**](#_api_signing-key) | Both | Provides methods to delete, fetch, read and update the signing keys of the account |
+| [**sip-credential-list**](#_api_sip-credential-list) | Both | Provides methods to create, delete, fetch, read and update SIP credential lists |
+| [**sip-credential-list-credential**](#_api_sip-credential-list-credential) | Both | Provides methods to create, delete, fetch, read and update the credentials (username and password) of a SIP credential list |
+| [**sip-domain**](#_api_sip-domain) | Both | Provides methods to create, delete, fetch, read and update SIP domains |
+| [**sip-domain-credential-list-mapping**](#_api_sip-domain-credential-list-mapping) | Both | Provides methods to map (create), unmap (delete), fetch and read the credential lists of a SIP domain |
+| [**sip-domain-ip-access-control-list-mapping**](#_api_sip-domain-ip-access-control-list-mapping) | Both | Provides methods to map (create), unmap (delete), fetch and read the IP access control lists of a SIP domain |
+| [**sip-ip-access-control-list**](#_api_sip-ip-access-control-list) | Both | Provides methods to create, delete, fetch, read and update SIP IP access control lists |
+| [**sip-ip-access-control-list-ip-address**](#_api_sip-ip-access-control-list-ip-address) | Both | Provides methods to create, delete, fetch, read and update the IP addresses of a SIP IP access control list |
+| [**token**](#_api_token) | Both | Creates a token that holds the Twilio STUN and TURN servers and the credentials to use them |
+| [**transcription**](#_api_transcription) | Both | Provides methods to delete, fetch and read the transcriptions of the account |
+| [**usage-record**](#_api_usage-record) | Both | Reads the usage records of the account, optionally for a category and a date range |
+| [**usage-record-all-time**](#_api_usage-record-all-time) | Both | Reads the usage records of the account over its whole lifetime |
+| [**usage-record-daily**](#_api_usage-record-daily) | Both | Reads the usage records of the account per day |
+| [**usage-record-last-month**](#_api_usage-record-last-month) | Both | Reads the usage records of the account for the previous month |
+| [**usage-record-monthly**](#_api_usage-record-monthly) | Both | Reads the usage records of the account per month |
+| [**usage-record-this-month**](#_api_usage-record-this-month) | Both | Reads the usage records of the account for the current month |
+| [**usage-record-today**](#_api_usage-record-today) | Both | Reads the usage records of the account for today |
+| [**usage-record-yearly**](#_api_usage-record-yearly) | Both | Reads the usage records of the account per year |
+| [**usage-record-yesterday**](#_api_usage-record-yesterday) | Both | Reads the usage records of the account for yesterday |
+| [**usage-trigger**](#_api_usage-trigger) | Both | Provides methods to create, delete, fetch, read and update usage triggers, which call a webhook when a usage reaches a value |
+| [**validation-request**](#_api_validation-request) | Both | Starts the verification of a phone number as outgoing caller ID: Twilio calls the number and asks for the validation code returned in the response |
 
 Each API is documented in the following sections to come.
 

@@ -6,7 +6,7 @@
 
 The WhatsApp component provides access to the [WhatsApp Cloud API](https://developers.facebook.com/docs/whatsapp/cloud-api). It allows a Camel-based application to send messages using a cloud-hosted version of the WhatsApp Business Platform.
 
-Before using this component, you have to set up Developer Assets and Platform Access, following the instructions at the [Register WhatsApp Business Cloud API account](https://developers.facebook.com/docs/whatsapp/cloud-api/get-started#set-up-developer-assets). Once the account is set up, you can navigate to [Meta for Developers Apps](https://developers.facebook.com/apps/?show_reminder=true), to access to the WhatsApp dashboard. There you can get the **authorization token**, **phone number id**, and you can add **recipient phone numbers**, these parameters are mandatory to use the component.=
+Before using this component, you have to set up Developer Assets and Platform Access, following the instructions at the [Register WhatsApp Business Cloud API account](https://developers.facebook.com/docs/whatsapp/cloud-api/get-started#set-up-developer-assets). Once the account is set up, you can navigate to [Meta for Developers Apps](https://developers.facebook.com/apps/?show_reminder=true), to access to the WhatsApp dashboard. There you can get the **authorization token**, **phone number id**, and you can add **recipient phone numbers**, these parameters are mandatory to use the component.
 
 Maven users will need to add the following dependency to their `pom.xml` for this component:
 
@@ -21,7 +21,7 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-whatsapp:type\[?options\]
+whatsapp:phoneNumberId\[?options\]
 
 ## Configuring Options
 
@@ -75,15 +75,15 @@ The WhatsApp component supports the following options which are listed below.
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **phoneNumberId** (common) | **Required** Phone Number ID taken from WhatsApp Meta for Developers Dashboard. |  | String |
+| **phoneNumberId** (common) | **Required** Not used: the phone number ID is always taken from the endpoint URI, as the phoneNumberId path parameter. |  | String |
 | **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **apiVersion** (advanced) | WhatsApp Cloud API version. | v13.0 | String |
+| **apiVersion** (advanced) | The version of the Graph API, put in the request URI after baseUri, for example v13.0. Used by the endpoints that do not set their own apiVersion. | v13.0 | String |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **baseUri** (advanced) | Can be used to set an alternative base URI, e.g. when you want to test the component against a mock WhatsApp API. | [https://graph.facebook.com](https://graph.facebook.com) | String |
-| **client** (advanced) | Java 11 HttpClient implementation. |  | HttpClient |
-| **webhookVerifyToken** (advanced) | Webhook verify token. |  | String |
-| **authorizationToken** (security) | **Required** Authorization Token taken from WhatsApp Meta for Developers Dashboard. |  | String |
+| **baseUri** (advanced) | The base URI of the Graph API, for example to test the component against a mock WhatsApp API. The requests go to baseUri/apiVersion/phoneNumberId/messages, and media uploads to …​/media. Used by the endpoints that do not set their own baseUri. | [https://graph.facebook.com](https://graph.facebook.com) | String |
+| **client** (advanced) | A custom java.net.http.HttpClient that the endpoints use to call the WhatsApp Cloud API, unless an endpoint sets its own httpClient. If not set, each endpoint creates an HttpClient that prefers HTTP/2 and has a connect timeout of 10 seconds. |  | HttpClient |
+| **webhookVerifyToken** (advanced) | The verify token that is set for the webhook in the Meta for Developers app dashboard. In webhook mode, WhatsApp sends it as hub.verify\_token in its verification request, and the hub.challenge is returned only when it matches. Used by the endpoints that do not set their own webhookVerifyToken. |  | String |
+| **authorizationToken** (security) | **Required** The access token from the Meta for Developers app dashboard, sent as a Bearer token with every request to the WhatsApp Cloud API. Used by the endpoints that do not set their own authorizationToken. |  | String |
 
 ## Endpoint Options
 
@@ -98,7 +98,7 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **phoneNumberId** (common) | **Required** The phone number ID taken from whatsapp-business dashboard. |  | String |
+| **phoneNumberId** (common) | **Required** The ID of the WhatsApp business phone number (not the phone number itself), from the Meta for Developers app dashboard. The messages are sent from this number, and the media are uploaded for it. |  | String |
 
 ### Query Parameters
 
@@ -123,15 +123,15 @@ Enum values:
 
  |  | ExchangePattern |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **apiVersion** (advanced) | Facebook graph api version. |  | String |
-| **baseUri** (advanced) | Can be used to set an alternative base URI, e.g. when you want to test the component against a mock WhatsApp API. |  | String |
-| **httpClient** (advanced) | HttpClient implementation. |  | HttpClient |
-| **webhookPath** (advanced) | Webhook path. | camel-whatsapp/webhook | String |
-| **whatsappService** (advanced) | WhatsApp service implementation. |  | WhatsAppService |
-| **authorizationToken** (security) | **Required** The authorization access token taken from whatsapp-business dashboard. |  | String |
+| **apiVersion** (advanced) | The version of the Graph API, put in the request URI after baseUri, for example v13.0. If not set, the apiVersion of the component is used (v13.0 by default). |  | String |
+| **baseUri** (advanced) | The base URI of the Graph API, for example to test the component against a mock WhatsApp API. If not set, the baseUri of the component is used ([https://graph.facebook.com](https://graph.facebook.com) by default). |  | String |
+| **httpClient** (advanced) | A custom java.net.http.HttpClient to call the WhatsApp Cloud API. If not set, the client of the component is used, otherwise an HttpClient that prefers HTTP/2 and has a connect timeout of 10 seconds is created when the endpoint starts. Not used when whatsappService is set. |  | HttpClient |
+| **webhookPath** (advanced) | In webhook mode, the path at which the webhook receives the requests of WhatsApp. It replaces the webhookPath of the webhook endpoint; a leading slash is added when missing, and the webhookBasePath of the webhook endpoint, when set, is put in front of it. | camel-whatsapp/webhook | String |
+| **whatsappService** (advanced) | A custom WhatsAppService that sends the messages instead of the built-in WhatsApp Cloud API client. When set, httpClient, baseUri and apiVersion are not used, and authorizationToken is not passed to it. |  | WhatsAppService |
+| **authorizationToken** (security) | **Required** The access token from the Meta for Developers app dashboard, sent as a Bearer token with every request to the WhatsApp Cloud API. If not set, the authorizationToken of the component is used; creating the endpoint fails when neither is set. |  | String |
 | **webhookSecret** (security) | The app secret used to verify the X-Hub-Signature-256 signature of inbound webhook event payloads (from the Meta/WhatsApp app dashboard). An event callback with a missing or invalid signature is rejected with HTTP 403. Required in webhook mode, unless webhookVerification is false. |  | String |
 | **webhookVerification** (security) | Whether, in webhook mode, the X-Hub-Signature-256 signature of every event callback is verified with webhookSecret. When true, the webhook route fails to start without webhookSecret. Set it to false to accept event callbacks without verifying their signature, for example in development. | true | boolean |
-| **webhookVerifyToken** (security) | Webhook verify token. |  | String |
+| **webhookVerifyToken** (security) | The verify token that is set for the webhook in the Meta for Developers app dashboard. In webhook mode, WhatsApp sends it as hub.verify\_token in its verification request, and the hub.challenge is returned only when it matches. If not set, the webhookVerifyToken of the component is used. |  | String |
 
 ## Message Headers
 

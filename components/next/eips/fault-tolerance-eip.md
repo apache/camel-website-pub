@@ -121,8 +121,8 @@ from("direct:start")
       steps:
         - circuitBreaker:
             faultToleranceConfiguration:
-              timeoutDuration: 2000
-              timeoutEnabled: "true"
+              timeoutDuration: "2000"
+              timeoutEnabled: true
             steps:
               - log:
                   message: "Fault Tolerance processing start: ${threadName}"
@@ -185,7 +185,7 @@ from("direct:start")
         - to:
             uri: log:start
         - circuitBreaker:
-            inheritErrorHandler: "true"
+            inheritErrorHandler: true
             steps:
               - to:
                   uri: mock:a

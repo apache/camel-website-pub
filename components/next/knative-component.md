@@ -83,9 +83,9 @@ The Knative component supports the following options which are listed below.
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **ceOverride** (common) | CloudEvent headers to override. |  | Map |
+| **ceOverride** (common) | CloudEvents attributes to set on the events that the producer sends, and on the consumer reply with replyWithCloudEvent, with the ce.override. prefix. The name is the HTTP header of the attribute, such as ce-type or ce-source (a camelCase name such as ceSource becomes ce-source), and the value replaces the one of the message headers or of the defaults. A value can use property placeholders. |  | Map |
 | **cloudEventsSpecVersion** (common) | 
-Set the version of the cloudevents spec.
+The version of the CloudEvents specification. The producer, and the consumer reply with replyWithCloudEvent, send it as the ce-specversion attribute when the CamelCloudEventVersion header is not set. All the versions use the attributes of CloudEvents 1.0.
 
 Enum values:
 
@@ -101,26 +101,26 @@ Enum values:
 
 
  | 1.0 | String |
-| **cloudEventsType** (common) | Set the event-type information of the produced events. | org.apache.camel.event | String |
-| **configuration** (common) | Set the configuration. |  | KnativeConfiguration |
-| **consumerFactory** (common) | The protocol consumer factory. |  | KnativeConsumerFactory |
-| **environment** (common) | The environment. |  | KnativeEnvironment |
-| **environmentPath** (common) | The path of the environment definition. |  | String |
-| **filters** (common) | Set the filters. |  | Map |
-| **producerFactory** (common) | The protocol producer factory. |  | KnativeProducerFactory |
-| **sinkBinding** (common) | The SinkBinding configuration. |  | KnativeSinkBinding |
-| **transportOptions** (common) | Set the transport options. |  | Map |
-| **typeId** (common) | The name of the service to lookup from the KnativeEnvironment. |  | String |
+| **cloudEventsType** (common) | The CloudEvents type (ce-type) of the events that the producer sends, and of the consumer reply with replyWithCloudEvent, when neither the CamelCloudEventType header nor the event type of the resource in the Knative environment sets one. An endpoint of type event with a name in the URI sends that name as the type instead. | org.apache.camel.event | String |
+| **configuration** (common) | The configuration of the component; each endpoint starts from a copy of it. |  | KnativeConfiguration |
+| **consumerFactory** (common) | The factory of the transport that creates the consumers. When not set, the component uses the KnativeConsumerFactory bean named after the protocol (http) in the registry, else the one of camel-knative-http on the classpath. |  | KnativeConsumerFactory |
+| **environment** (common) | The Knative environment: the resources (channels, endpoints and events) that the endpoints look up by type and name, each with the URL to send to or the path to receive on. When not set, the component loads it from environmentPath, else from the CAMEL\_KNATIVE\_CONFIGURATION environment variable (the JSON itself, or a file: or classpath: location), else uses the single KnativeEnvironment bean in the registry. KnativeResource beans in the registry are looked up as well. |  | KnativeEnvironment |
+| **environmentPath** (common) | The location of the Knative environment as a JSON file, such as classpath:knative.json or file:/etc/camel/knative.json (a classpath resource without a prefix). The JSON has a resources array; each resource has a type (channel, endpoint or event), a name, an endpointKind (source for a consumer, sink for a producer), the url to send to or the path to receive on, and optionally objectKind, objectApiVersion, objectName, cloudEventType, reply, filters, ceOverrides and metadata. Used when the environment option is not set, before the CAMEL\_KNATIVE\_CONFIGURATION environment variable. |  | String |
+| **filters** (common) | Filters of the consumer, with the filter. prefix: the consumer accepts only the HTTP requests where every named header equals the value or matches it as a Java regular expression. The name is a Camel CloudEvents header, such as CamelCloudEventSource (which checks the ce-source HTTP header), or an HTTP header name. A request that does not match goes to the next consumer on the same path. A structured-mode event (Content-Type application/cloudevents+json) has no ce-\* HTTP headers, so a filter on a CloudEvents attribute does not accept it. |  | Map |
+| **producerFactory** (common) | The factory of the transport that creates the producers. When not set, the component uses the KnativeProducerFactory bean named after the protocol (http) in the registry, else the one of camel-knative-http on the classpath. |  | KnativeProducerFactory |
+| **sinkBinding** (common) | The Knative SinkBinding that the producer sends to. Knative injects the URL of the sink into the bound workload as the K\_SINK environment variable (read as the property k.sink) and the CloudEvents overrides as K\_CE\_OVERRIDES (property k.ce.overrides); the component adds a sink resource with that URL and with the name, type, object kind and API version of the binding to the Knative environment. The producer health check is DOWN while K\_SINK is not set. Only the component configuration adds the resource: set on an endpoint, only the health check uses it. |  | KnativeSinkBinding |
+| **transportOptions** (common) | Options of the transport (camel-knative-http), with the transport. prefix, set on the HTTP consumer and producer that the transport creates, for example transport.maxBodySize or transport.basePath of the consumer. Set on the component, they also configure the transport factories that the component discovers. Unknown options are ignored. |  | Map |
+| **typeId** (common) | The name of the resource to look up in the Knative environment, for every endpoint of the component, in place of the name in the endpoint URI. For an endpoint of type event, it is also the CloudEvents type that the consumer accepts. |  | String |
 | **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **muteException** (consumer) | If enabled and an Exchange failed processing on the consumer side the response’s body won’t contain the exception’s stack trace. | true | boolean |
-| **replyWithCloudEvent** (consumer) | Transforms the reply into a cloud event that will be processed by the caller. When listening to events from a Knative Broker, if this flag is enabled, replies will be published to the same Broker where the request comes from (beware that if you don’t change the type of the received message, you may create a loop and receive your same reply). When this flag is disabled, CloudEvent headers are removed from the reply. | false | boolean |
+| **muteException** (consumer) | Whether to leave the stack trace out of the response when the exchange failed: the consumer answers the error status (500 unless the CamelHttpResponseCode header sets one) with an empty body. When false, the body is the stack trace as text/plain. Applies only with reply. | true | boolean |
+| **replyWithCloudEvent** (consumer) | Whether the consumer replies with a CloudEvent: as the producer does, the reply gets the ce-\* HTTP headers from the CamelCloudEvent headers (those of the received event unless the route changes them), the cloudEventsType and the ceOverride options. A Knative broker publishes such a reply as a new event, so give it another type (for example with ceOverride) or the consumer may receive its own reply again; an endpoint of type event replies with the type in its URI, the type it consumes. When false, the reply does not get the CloudEvents attributes. Needs reply. | false | boolean |
 | **synchronous** (consumer) | Whether the consumer routes each request synchronously. When true, the route runs on a thread of the Vert.x worker pool, which waits until the route is complete, so the size of the worker pool limits how many requests are routed at the same time. When false, the route starts on a worker thread with the asynchronous routing engine, and the worker thread is free as soon as the route continues on another thread (such as an asynchronous producer), so the worker pool no longer limits the requests in flight. Keep it false for a route that calls an asynchronous producer using the same Vert.x as the HTTP server (such as vertx-http in Camel Quarkus): with true, such requests can occupy every worker thread while their producers need a worker thread to complete, and then no request completes. (currently only supported by camel-knative-http). | false | boolean |
-| **reply** (consumer (advanced)) | If the consumer should construct a full reply to knative request. | true | Boolean |
+| **reply** (consumer (advanced)) | Whether the consumer sends the message headers and body back in the HTTP response. When false, it answers 204 No Content without a body (or the error status when the exchange failed). When not set, the reply setting of the resource in the Knative environment applies, which is true by default. | true | Boolean |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **apiVersion** (advanced) | The version of the k8s resource referenced by the endpoint. |  | String |
+| **apiVersion** (advanced) | The API version of the Kubernetes object of the resource, such as eventing.knative.dev/v1 for a broker. When set, the endpoint uses only the resources of the Knative environment with this objectApiVersion (or knative.apiVersion metadata). |  | String |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **kind** (advanced) | The type of the k8s resource referenced by the endpoint. |  | String |
-| **name** (advanced) | The name of the k8s resource referenced by the endpoint. |  | String |
+| **kind** (advanced) | The kind of the Kubernetes object of the resource, such as Broker or InMemoryChannel. When set, the endpoint uses only the resources of the Knative environment with this objectKind (or knative.kind metadata). |  | String |
+| **name** (advanced) | The name of the Kubernetes object of the resource, such as the name of the broker. When set, the endpoint uses only the resources of the Knative environment with this objectName (or knative.name metadata). The producer of an endpoint of type event also looks up the resource by this name, as the name in its URI is the CloudEvents type. |  | String |
 | **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
 | **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
 
@@ -138,7 +138,7 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **type** (common) | 
-The Knative resource type.
+The type of the Knative resource: channel for a Knative channel, endpoint for a Knative Service or another addressable HTTP endpoint, or event for the events of a Knative Eventing broker.
 
 Enum values:
 
@@ -154,16 +154,16 @@ Enum values:
 
 
  |  | Type |
-| **typeId** (common) | The identifier of the Knative resource. |  | String |
+| **typeId** (common) | The name of the resource to look up in the Knative environment; when no resource has this name, the one named default is used. For type event, it is also the CloudEvents type: the producer sends it as the ce-type attribute and the consumer accepts only the events of this type. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **ceOverride** (common) | CloudEvent headers to override. |  | Map |
+| **ceOverride** (common) | CloudEvents attributes to set on the events that the producer sends, and on the consumer reply with replyWithCloudEvent, with the ce.override. prefix. The name is the HTTP header of the attribute, such as ce-type or ce-source (a camelCase name such as ceSource becomes ce-source), and the value replaces the one of the message headers or of the defaults. A value can use property placeholders. |  | Map |
 | **cloudEventsSpecVersion** (common) | 
-Set the version of the cloudevents spec.
+The version of the CloudEvents specification. The producer, and the consumer reply with replyWithCloudEvent, send it as the ce-specversion attribute when the CamelCloudEventVersion header is not set. All the versions use the attributes of CloudEvents 1.0.
 
 Enum values:
 
@@ -179,13 +179,13 @@ Enum values:
 
 
  | 1.0 | String |
-| **cloudEventsType** (common) | Set the event-type information of the produced events. | org.apache.camel.event | String |
-| **environment** (common) | The environment. |  | KnativeEnvironment |
-| **filters** (common) | Set the filters. |  | Map |
-| **sinkBinding** (common) | The SinkBinding configuration. |  | KnativeSinkBinding |
-| **transportOptions** (common) | Set the transport options. |  | Map |
-| **muteException** (consumer) | If enabled and an Exchange failed processing on the consumer side the response’s body won’t contain the exception’s stack trace. | true | boolean |
-| **replyWithCloudEvent** (consumer) | Transforms the reply into a cloud event that will be processed by the caller. When listening to events from a Knative Broker, if this flag is enabled, replies will be published to the same Broker where the request comes from (beware that if you don’t change the type of the received message, you may create a loop and receive your same reply). When this flag is disabled, CloudEvent headers are removed from the reply. | false | boolean |
+| **cloudEventsType** (common) | The CloudEvents type (ce-type) of the events that the producer sends, and of the consumer reply with replyWithCloudEvent, when neither the CamelCloudEventType header nor the event type of the resource in the Knative environment sets one. An endpoint of type event with a name in the URI sends that name as the type instead. | org.apache.camel.event | String |
+| **environment** (common) | The Knative environment: the resources (channels, endpoints and events) that the endpoints look up by type and name, each with the URL to send to or the path to receive on. When not set, the component loads it from environmentPath, else from the CAMEL\_KNATIVE\_CONFIGURATION environment variable (the JSON itself, or a file: or classpath: location), else uses the single KnativeEnvironment bean in the registry. KnativeResource beans in the registry are looked up as well. |  | KnativeEnvironment |
+| **filters** (common) | Filters of the consumer, with the filter. prefix: the consumer accepts only the HTTP requests where every named header equals the value or matches it as a Java regular expression. The name is a Camel CloudEvents header, such as CamelCloudEventSource (which checks the ce-source HTTP header), or an HTTP header name. A request that does not match goes to the next consumer on the same path. A structured-mode event (Content-Type application/cloudevents+json) has no ce-\* HTTP headers, so a filter on a CloudEvents attribute does not accept it. |  | Map |
+| **sinkBinding** (common) | The Knative SinkBinding that the producer sends to. Knative injects the URL of the sink into the bound workload as the K\_SINK environment variable (read as the property k.sink) and the CloudEvents overrides as K\_CE\_OVERRIDES (property k.ce.overrides); the component adds a sink resource with that URL and with the name, type, object kind and API version of the binding to the Knative environment. The producer health check is DOWN while K\_SINK is not set. Only the component configuration adds the resource: set on an endpoint, only the health check uses it. |  | KnativeSinkBinding |
+| **transportOptions** (common) | Options of the transport (camel-knative-http), with the transport. prefix, set on the HTTP consumer and producer that the transport creates, for example transport.maxBodySize or transport.basePath of the consumer. Set on the component, they also configure the transport factories that the component discovers. Unknown options are ignored. |  | Map |
+| **muteException** (consumer) | Whether to leave the stack trace out of the response when the exchange failed: the consumer answers the error status (500 unless the CamelHttpResponseCode header sets one) with an empty body. When false, the body is the stack trace as text/plain. Applies only with reply. | true | boolean |
+| **replyWithCloudEvent** (consumer) | Whether the consumer replies with a CloudEvent: as the producer does, the reply gets the ce-\* HTTP headers from the CamelCloudEvent headers (those of the received event unless the route changes them), the cloudEventsType and the ceOverride options. A Knative broker publishes such a reply as a new event, so give it another type (for example with ceOverride) or the consumer may receive its own reply again; an endpoint of type event replies with the type in its URI, the type it consumes. When false, the reply does not get the CloudEvents attributes. Needs reply. | false | boolean |
 | **synchronous** (consumer) | Whether the consumer routes each request synchronously. When true, the route runs on a thread of the Vert.x worker pool, which waits until the route is complete, so the size of the worker pool limits how many requests are routed at the same time. When false, the route starts on a worker thread with the asynchronous routing engine, and the worker thread is free as soon as the route continues on another thread (such as an asynchronous producer), so the worker pool no longer limits the requests in flight. Keep it false for a route that calls an asynchronous producer using the same Vert.x as the HTTP server (such as vertx-http in Camel Quarkus): with true, such requests can occupy every worker thread while their producers need a worker thread to complete, and then no request completes. (currently only supported by camel-knative-http). | false | boolean |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
@@ -205,11 +205,11 @@ Enum values:
 
 
  |  | ExchangePattern |
-| **reply** (consumer (advanced)) | If the consumer should construct a full reply to knative request. | true | Boolean |
+| **reply** (consumer (advanced)) | Whether the consumer sends the message headers and body back in the HTTP response. When false, it answers 204 No Content without a body (or the error status when the exchange failed). When not set, the reply setting of the resource in the Knative environment applies, which is true by default. | true | Boolean |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **apiVersion** (advanced) | The version of the k8s resource referenced by the endpoint. |  | String |
-| **kind** (advanced) | The type of the k8s resource referenced by the endpoint. |  | String |
-| **name** (advanced) | The name of the k8s resource referenced by the endpoint. |  | String |
+| **apiVersion** (advanced) | The API version of the Kubernetes object of the resource, such as eventing.knative.dev/v1 for a broker. When set, the endpoint uses only the resources of the Knative environment with this objectApiVersion (or knative.apiVersion metadata). |  | String |
+| **kind** (advanced) | The kind of the Kubernetes object of the resource, such as Broker or InMemoryChannel. When set, the endpoint uses only the resources of the Knative environment with this objectKind (or knative.kind metadata). |  | String |
+| **name** (advanced) | The name of the Kubernetes object of the resource, such as the name of the broker. When set, the endpoint uses only the resources of the Knative environment with this objectName (or knative.name metadata). The producer of an endpoint of type event also looks up the resource by this name, as the name in its URI is the CloudEvents type. |  | String |
 
 ## Message Headers
 
@@ -295,7 +295,7 @@ The `metadata` fields has some additional advanced fields:
   
 | Name | Description | Example |
 | --- | --- | --- |
-| **filter.** | The prefix to define filters to be applied to the incoming message headers. | `` `filter.ce.source=my-source` `` |
+| **filter.** | The prefix to define filters to be applied to the incoming message headers. | `` `filter.ce-source=my-source` `` |
 | **knative.kind** | The type of the k8s resource referenced by the endpoint. | `` `knative.kind=InMemoryChannel` `` |
 | **knative.apiVersion** | The version of the k8s resource referenced by the endpoint | `` `knative.apiVersion=messaging.knative.dev/v1beta1` `` |
 | **knative.reply** | If the consumer should construct a full reply to knative request. | `` `knative.reply=false` `` |
@@ -307,7 +307,7 @@ _Java-only: programmatic Knative component configuration with CamelContext API_
 CamelContext context = new DefaultCamelContext();
 
 KnativeComponent component = context.getComponent("knative", KnativeComponent.class);
-component.getConfiguration().setEnvironmentPath("classpath:knative.json"); (1)
+component.setEnvironmentPath("classpath:knative.json"); (1)
 
 RouteBuilder.addRoutes(context, b -> {
     b.from("knative:endpoint/myEndpoint") (2)
@@ -393,7 +393,7 @@ _Java-only: programmatic CamelContext setup with CloudEvents data type transform
 CamelContext context = new DefaultCamelContext();
 
 KnativeComponent component = context.getComponent("knative", KnativeComponent.class);
-component.getConfiguration().setEnvironmentPath("classpath:knative.json"); (1)
+component.setEnvironmentPath("classpath:knative.json"); (1)
 
 RouteBuilder.addRoutes(context, b -> {
     b.from("timer:tick")

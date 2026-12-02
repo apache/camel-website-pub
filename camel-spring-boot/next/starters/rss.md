@@ -1,6 +1,6 @@
 # RSS
 
-Poll RSS feeds.
+Poll an RSS feed and receive its entries as ROME SyndFeed objects.
 
 ## What’s inside
 

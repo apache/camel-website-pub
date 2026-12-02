@@ -4,11 +4,11 @@
 
 **Both producer and consumer are supported**
 
-The Google Drive component provides access to the [Google Drive file storage service](http://drive.google.com) via the [Google Drive Web APIs](https://developers.google.com/drive/v2/reference).
+The Google Drive component provides access to the [Google Drive file storage service](http://drive.google.com) via the [Google Drive API (v3)](https://developers.google.com/drive/api/reference/rest/v3).
 
 Google Drive uses the [OAuth 2.0 protocol](https://developers.google.com/accounts/docs/OAuth2) for authenticating a Google account and authorizing access to user data. Before you can use this component, you will need to [create an account and generate OAuth credentials](https://developers.google.com/drive/web/auth/web-server). Credentials consist of a `clientId`, `clientSecret`, and a `refreshToken`. A handy resource for generating a long-lived `refreshToken` is the [OAuth playground](https://developers.google.com/oauthplayground).
 
-In the case of a [service account](https://developers.google.com/identity/protocols/oauth2#serviceaccount), credentials consist of a JSON-file (serviceAccountKey). You can also use [delegation domain-wide authority](https://developers.google.com/identity/protocols/oauth2/service-account#delegatingauthority) (delegate) and one, several, or all possible [Drive API (V2) Auth Scopes](https://developers.google.com/drive/api/v2/about-auth).
+In the case of a [service account](https://developers.google.com/identity/protocols/oauth2#serviceaccount), credentials consist of a JSON-file (serviceAccountKey). You can also use [delegation domain-wide authority](https://developers.google.com/identity/protocols/oauth2/service-account#delegatingauthority) (delegate) and one, several, or all possible [Drive API scopes](https://developers.google.com/drive/api/guides/api-specific-auth).
 
 Maven users will need to add the following dependency to their pom.xml for this component:
 
@@ -25,7 +25,7 @@ Maven users will need to add the following dependency to their pom.xml for this 
 
 The GoogleDrive Component uses the following URI format:
 
-google-drive://endpoint-prefix/endpoint?\[options\]
+google-drive:apiName/methodName\[?options\]
 
 ## Configuring Options
 
@@ -79,21 +79,21 @@ The Google Drive component supports the following options which are listed below
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **applicationName** (common) | Google drive application name. Example would be camel-google-drive/1.0. |  | String |
-| **clientId** (common) | Client ID of the drive application. |  | String |
+| **applicationName** (common) | The name of the application, which the client sends in the User-Agent header of each request, such as camel-google-drive/1.0. |  | String |
+| **clientId** (common) | The OAuth 2.0 client ID of the application, used together with clientSecret. |  | String |
 | **configuration** (common) | To use the shared configuration. |  | GoogleDriveConfiguration |
-| **delegate** (common) | Delegate for wide-domain service account. |  | String |
-| **scopes** (common) | Specifies the level of permissions you want a calendar application to have to a user account. See [https://developers.google.com/identity/protocols/googlescopes](https://developers.google.com/identity/protocols/googlescopes) for more info. Multiple scopes can be separated by comma. |  | String |
+| **delegate** (common) | The email address of the user that the service account impersonates with domain-wide delegation. Used together with serviceAccountKey. |  | String |
+| **scopes** (common) | The OAuth 2.0 scopes, which set the level of access to Google Drive, such as [https://www.googleapis.com/auth/drive](https://www.googleapis.com/auth/drive) (see the constants of DriveScopes). Separate several scopes with a comma. |  | String |
 | **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **clientFactory** (advanced) | To use the GoogleCalendarClientFactory as factory for creating the client. Will by default use BatchGoogleDriveClientFactory. |  | GoogleDriveClientFactory |
-| **proxyHost** (proxy) | Proxy server host. |  | String |
-| **proxyPort** (proxy) | Proxy server port. |  | Integer |
-| **accessToken** (security) | OAuth 2 access token. This typically expires after an hour so refreshToken is recommended for long term usage. |  | String |
-| **clientSecret** (security) | Client secret of the drive application. |  | String |
-| **refreshToken** (security) | OAuth 2 refresh token. Using this, the Google Drive component can obtain a new accessToken whenever the current one expires - a necessity if the application is long-lived. |  | String |
-| **serviceAccountKey** (security) | Service account key in json format to authenticate an application as a service account. Accept base64 adding the prefix base64:. |  | String |
+| **clientFactory** (advanced) | To use a custom GoogleDriveClientFactory to create the client. The default is BatchGoogleDriveClientFactory. |  | GoogleDriveClientFactory |
+| **proxyHost** (proxy) | The host name of the HTTP proxy server to connect to Google Drive through. Used together with proxyPort. |  | String |
+| **proxyPort** (proxy) | The port of the HTTP proxy server to connect to Google Drive through. Used together with proxyHost. |  | Integer |
+| **accessToken** (security) | The OAuth 2.0 access token, used together with clientId and clientSecret. An access token typically expires after an hour, so set refreshToken for long-running applications. |  | String |
+| **clientSecret** (security) | The OAuth 2.0 client secret of the application, used together with clientId. |  | String |
+| **refreshToken** (security) | The OAuth 2.0 refresh token, used together with clientId and clientSecret. With it the client gets a new access token whenever the current one expires, which a long-running application needs. |  | String |
+| **serviceAccountKey** (security) | The key of a service account in JSON format, to authenticate the application as that service account. The value is the location of the key file, loaded from the classpath by default (use the file: prefix for a file), or the key itself encoded in base64 with the base64: prefix. |  | String |
 
 ## Endpoint Options
 
@@ -109,7 +109,7 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **apiName** (common) | 
-**Required** What kind of operation to perform.
+**Required** The Google Drive API to use, such as drive-files or drive-permissions. Each API is a resource collection of the Drive client, for example drive-files calls the methods of Drive.Files.
 
 Enum values:
 
@@ -141,7 +141,7 @@ Enum values:
  |  | GoogleDriveApiName |
 | **methodName** (common) | 
 
-**Required** What sub operation to use for the selected operation.
+**Required** The method of the selected API to call, such as list or get for drive-files.
 
 Enum values:
 
@@ -191,12 +191,12 @@ Enum values:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **applicationName** (common) | Google drive application name. Example would be camel-google-drive/1.0. |  | String |
-| **clientFactory** (common) | To use the GoogleCalendarClientFactory as factory for creating the client. Will by default use BatchGoogleDriveClientFactory. |  | GoogleDriveClientFactory |
-| **clientId** (common) | Client ID of the drive application. |  | String |
-| **delegate** (common) | Delegate for wide-domain service account. |  | String |
+| **applicationName** (common) | The name of the application, which the client sends in the User-Agent header of each request, such as camel-google-drive/1.0. |  | String |
+| **clientFactory** (common) | To use a custom GoogleDriveClientFactory to create the client. The default is BatchGoogleDriveClientFactory. |  | GoogleDriveClientFactory |
+| **clientId** (common) | The OAuth 2.0 client ID of the application, used together with clientSecret. |  | String |
+| **delegate** (common) | The email address of the user that the service account impersonates with domain-wide delegation. Used together with serviceAccountKey. |  | String |
 | **inBody** (common) | Sets the name of a parameter to be passed in the exchange In Body. |  | String |
-| **scopes** (common) | Specifies the level of permissions you want a calendar application to have to a user account. See [https://developers.google.com/identity/protocols/googlescopes](https://developers.google.com/identity/protocols/googlescopes) for more info. Multiple scopes can be separated by comma. |  | String |
+| **scopes** (common) | The OAuth 2.0 scopes, which set the level of access to Google Drive, such as [https://www.googleapis.com/auth/drive](https://www.googleapis.com/auth/drive) (see the constants of DriveScopes). Separate several scopes with a comma. |  | String |
 | **sendEmptyMessageWhenIdle** (consumer) | If the polling consumer did not poll any files, you can enable this option to send an empty message (no body) instead. | false | boolean |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
@@ -280,10 +280,10 @@ Enum values:
 
  | MILLISECONDS | TimeUnit |
 | **useFixedDelay** (scheduler) | Controls if fixed delay or fixed rate is used. See ScheduledExecutorService in JDK for details. | true | boolean |
-| **accessToken** (security) | OAuth 2 access token. This typically expires after an hour so refreshToken is recommended for long term usage. |  | String |
-| **clientSecret** (security) | Client secret of the drive application. |  | String |
-| **refreshToken** (security) | OAuth 2 refresh token. Using this, the Google Drive component can obtain a new accessToken whenever the current one expires - a necessity if the application is long-lived. |  | String |
-| **serviceAccountKey** (security) | Service account key in json format to authenticate an application as a service account. Accept base64 adding the prefix base64:. |  | String |
+| **accessToken** (security) | The OAuth 2.0 access token, used together with clientId and clientSecret. An access token typically expires after an hour, so set refreshToken for long-running applications. |  | String |
+| **clientSecret** (security) | The OAuth 2.0 client secret of the application, used together with clientId. |  | String |
+| **refreshToken** (security) | The OAuth 2.0 refresh token, used together with clientId and clientSecret. With it the client gets a new access token whenever the current one expires, which a long-running application needs. |  | String |
+| **serviceAccountKey** (security) | The key of a service account in JSON format, to authenticate the application as that service account. The value is the location of the key file, loaded from the classpath by default (use the file: prefix for a file), or the key itself encoded in base64 with the base64: prefix. |  | String |
 
 ## API Parameters (9 APIs)
 

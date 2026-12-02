@@ -13,7 +13,7 @@
         - loop:
             expression:
               constant:
-                expression: 8
+                expression: "8"
             steps:
               - to:
                   uri: mock:result</code></pre> </div> </div> </div> </div> </div> <div class="paragraph"> <p>You can also use a Camel language such as <code>header</code> that provides information how many times to loop:</p> </div> <div id="_tabs_2" class="openblock tabs is-sync is-loading"> <div class="content"> <div class="ulist tablist"> <ul> <li id="_tabs_2_java" class="tab"> <p>Java</p> </li> <li id="_tabs_2_xml" class="tab"> <p>XML</p> </li> <li id="_tabs_2_yaml" class="tab"> <p>YAML</p> </li> </ul> </div> <div id="_tabs_2_java--panel" class="tabpanel" aria-labelledby="_tabs_2_java"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">from("direct:b")
@@ -75,10 +75,10 @@
       uri: direct:start
       steps:
         - loop:
-            copy: "true"
+            copy: true
             expression:
               constant:
-                expression: 3
+                expression: "3"
             steps:
               - transform:
                   expression:
@@ -107,7 +107,7 @@
       uri: direct:start
       steps:
         - loop:
-            doWhile: "true"
+            doWhile: true
             expression:
               simple:
                 expression: "${body.length} &lt;= 5"

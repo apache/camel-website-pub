@@ -78,7 +78,7 @@ from("activemq:queue:special").autoStartup(false)
 
 ```yaml
 - route:
-    autoStartup: "false"
+    autoStartup: false
     from:
       uri: activemq:queue:special
       steps:
@@ -109,7 +109,7 @@ from("activemq:queue:special").autoStartup(true)
 
 ```yaml
 - route:
-    autoStartup: "true"
+    autoStartup: true
     from:
       uri: activemq:queue:special
       steps:

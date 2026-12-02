@@ -86,16 +86,16 @@ The Undertow component supports the following options which are listed below.
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **muteException** (consumer) | If enabled and an Exchange failed processing on the consumer side the response’s body won’t contain the exception’s stack trace. | true | boolean |
+| **muteException** (consumer) | Whether a consumer whose exchange failed answers with status 500 without the stack trace of the exception in the response body. Set it to false to send the stack trace as text/plain, or the serialized exception when transferException is enabled on the endpoint. | true | boolean |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **hostOptions** (advanced) | To configure common options, such as thread pools. |  | UndertowHostOptions |
-| **undertowHttpBinding** (advanced) | To use a custom HttpBinding to control the mapping between Camel message and HttpClient. |  | UndertowHttpBinding |
-| **allowedRoles** (security) | Configuration used by UndertowSecurityProvider. Comma separated list of allowed roles. |  | String |
-| **securityConfiguration** (security) | Configuration used by UndertowSecurityProvider. Security configuration object for use from UndertowSecurityProvider. Configuration is UndertowSecurityProvider specific. Each provider decides, whether it accepts configuration. |  | Object |
-| **securityProvider** (security) | Security provider allows plug in the provider, which will be used to secure requests. SPI approach could be used too (component then finds security provider using SPI). |  | UndertowSecurityProvider |
-| **sslContextParameters** (security) | To configure security using SSLContextParameters. |  | SSLContextParameters |
-| **useGlobalSslContextParameters** (security) | Enable usage of global SSL context parameters. | false | boolean |
+| **hostOptions** (advanced) | The options of the Undertow servers that the consumers listen on, one server per host and port, such as the number of threads, the buffers and the request limits. See Host Options in the documentation. |  | UndertowHostOptions |
+| **undertowHttpBinding** (advanced) | A custom UndertowHttpBinding that maps between the Camel message and the Undertow request and response, used by every endpoint of this component that sets none of its own. |  | UndertowHttpBinding |
+| **allowedRoles** (security) | A comma-separated list of the roles that are allowed to access the endpoints, which the UndertowSecurityProvider checks. An endpoint can set its own allowedRoles. |  | String |
+| **securityConfiguration** (security) | The configuration object of the UndertowSecurityProvider, of a type specific to the provider. When securityProvider is not set, the component uses the first provider found with the Java ServiceLoader that accepts this configuration. |  | Object |
+| **securityProvider** (security) | The UndertowSecurityProvider that authenticates the requests to the endpoints that set none of their own. When not set, a provider is found with the Java ServiceLoader from securityConfiguration. |  | UndertowSecurityProvider |
+| **sslContextParameters** (security) | The SSL/TLS configuration, such as the key store and the trust store, of the endpoints that set none of their own. |  | SSLContextParameters |
+| **useGlobalSslContextParameters** (security) | Whether the endpoints use the global SSLContextParameters of the CamelContext when sslContextParameters is not set. | false | boolean |
 
 ## Endpoint Options
 
@@ -110,20 +110,20 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **httpURI** (common) | **Required** The url of the HTTP endpoint to use. |  | URI |
+| **httpURI** (common) | **Required** The URI of the endpoint: the scheme (http, https, ws or wss), the host, the port and the path. An HTTP producer sends its requests to it. A consumer listens on its host and port and serves its path, and a WebSocket producer sends to the peers connected to its path. |  | URI |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **useStreaming** (common) | For HTTP endpoint: if true, text and binary messages will be wrapped as java.io.InputStream before they are passed to an Exchange; otherwise they will be passed as byte\[\]. For WebSocket endpoint: if true, text and binary messages will be wrapped as java.io.Reader and java.io.InputStream respectively before they are passed to an Exchange; otherwise they will be passed as String and byte\[\] respectively. | false | boolean |
-| **accessLog** (consumer) | Whether or not the consumer should write access log. | false | Boolean |
-| **httpMethodRestrict** (consumer) | Used to only allow consuming if the HttpMethod matches, such as GET/POST/PUT etc. Multiple methods can be specified separated by comma. |  | String |
-| **matchOnUriPrefix** (consumer) | Whether or not the consumer should try to find a target consumer by matching the URI prefix if no exact match is found. | false | Boolean |
-| **muteException** (consumer) | If enabled and an Exchange failed processing on the consumer side the response’s body won’t contain the exception’s stack trace. | true | Boolean |
-| **optionsEnabled** (consumer) | Specifies whether to enable HTTP OPTIONS for this Servlet consumer. By default OPTIONS is turned off. | false | boolean |
-| **transferException** (consumer) | If enabled and an Exchange failed processing on the consumer side and if the caused Exception was send back serialized in the response as a application/x-java-serialized-object content type. On the producer side the exception will be deserialized and thrown as is instead of the HttpOperationFailedException. The caused exception is required to be serialized. This is by default turned off. If you enable this then be aware that Java will deserialize the incoming data from the request to Java and that can be a potential security risk. | false | Boolean |
+| **useStreaming** (common) | Whether the message bodies are streams rather than read into memory. HTTP: the consumer gets the request body as an InputStream instead of a byte array, and writes an InputStream reply as it reads it; the producer sends an InputStream body with chunked transfer encoding, and gets the response body as an InputStream, which must be read or closed to release the connection. WebSocket: the consumer gets a text message as a Reader and a binary message as an InputStream, instead of a String and a byte array. | false | boolean |
+| **accessLog** (consumer) | Whether the consumer writes an access log entry for every request, in the common log format, to the accessLogReceiver. | false | Boolean |
+| **httpMethodRestrict** (consumer) | A comma-separated list of the HTTP methods that the consumer accepts, in upper case and without spaces, such as GET,POST. A request with another method gets 405 Method Not Allowed. By default, all methods are accepted. |  | String |
+| **matchOnUriPrefix** (consumer) | Whether the consumer also serves the requests to the paths below its path, such as /foo/bar for the path /foo, and not only the requests to its exact path. A consumer with an exact or a longer matching path takes precedence. | false | Boolean |
+| **muteException** (consumer) | Whether a consumer whose exchange failed answers with status 500 without the stack trace of the exception in the response body. Set it to false to send the stack trace as text/plain, or the serialized exception when transferException is enabled. | true | Boolean |
+| **optionsEnabled** (consumer) | Whether HTTP OPTIONS requests are routed to the consumer. By default, the consumer answers them itself, without routing them, with 200 and an Allow header that lists the methods of the path. | false | boolean |
+| **transferException** (consumer) | Whether a consumer whose exchange failed sends the exception back in the response body as a serialized Java object, with the content type application/x-java-serialized-object, instead of its stack trace as text. The exception must be serializable. Applies only when muteException is false, as it is true by default. The undertow producer does not deserialize such a response: it handles it as any other error response. | false | Boolean |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
 | **exchangePattern** (consumer (advanced)) | 
@@ -141,26 +141,26 @@ Enum values:
 
 
  |  | ExchangePattern |
-| **handlers** (consumer (advanced)) | Specifies a comma-delimited set of io.undertow.server.HttpHandler instances to lookup in your Registry. These handlers are added to the Undertow handler chain (for example, to add security). Important: You can not use different handlers with different Undertow endpoints using the same port number. The handlers is associated to the port number. If you need different handlers, then use different port numbers. |  | String |
-| **cookieHandler** (producer) | Configure a cookie handler to maintain a HTTP session. |  | CookieHandler |
-| **keepAlive** (producer) | Setting to ensure socket is not closed due to inactivity. | true | Boolean |
-| **options** (producer) | Sets additional channel options. The options that can be used are defined in org.xnio.Options. To configure from endpoint uri, then prefix each option with option., such as option.close-abort=true&option.send-buffer=8192. This is a multi-value option with prefix: option. |  | Map |
-| **preserveHostHeader** (producer) | If the option is true, UndertowProducer will set the Host header to the value contained in the current exchange Host header, useful in reverse proxy applications where you want the Host header received by the downstream server to reflect the URL called by the upstream client, this allows applications which use the Host header to generate accurate URL’s for a proxied service. | true | boolean |
-| **reuseAddresses** (producer) | Setting to facilitate socket multiplexing. | true | Boolean |
-| **tcpNoDelay** (producer) | Setting to improve TCP protocol performance. | true | Boolean |
-| **throwExceptionOnFailure** (producer) | Option to disable throwing the HttpOperationFailedException in case of failed responses from the remote server. This allows you to get all responses regardless of the HTTP status code. | true | Boolean |
+| **handlers** (consumer (advanced)) | A comma-separated list of the names of beans in the registry that implement CamelUndertowHttpHandler, an io.undertow.server.HttpHandler with a next handler, for example to add security. The consumer wraps its handler with them: the last one in the list is the outermost, so it handles a request first. On a WebSocket endpoint, they handle the upgrade request. Each endpoint needs its own handler beans, as the consumer sets the next handler on them. |  | String |
+| **cookieHandler** (producer) | The cookie handler, such as InstanceCookieHandler or ExchangeCookieHandler, that stores the cookies of the responses and sends them with the next requests, to keep an HTTP session. |  | CookieHandler |
+| **keepAlive** (producer) | Whether the producer sets the SO\_KEEPALIVE socket option on its connections, so that the operating system sends TCP keep-alive probes on an idle connection. This is not HTTP keep-alive. | true | Boolean |
+| **options** (producer) | Additional XNIO options of the HTTP producer, for its XNIO worker and its connections. The name is a constant of org.xnio.Options, in any case and with dashes or underscores, prefixed with option., such as option.send-buffer=8192&option.close-abort=true. An option set here takes precedence over keepAlive, tcpNoDelay and reuseAddresses. This is a multi-value option with prefix: option. |  | Map |
+| **preserveHostHeader** (producer) | Whether the producer sends the Host header of the message as the Host header of the request, rather than the host and port of the endpoint URI, which it uses when the message has no Host header. Useful in a reverse proxy, so that the downstream server sees the host that the client called and can build correct URLs. | true | boolean |
+| **reuseAddresses** (producer) | Whether the producer sets the SO\_REUSEADDR socket option on its connections. | true | Boolean |
+| **tcpNoDelay** (producer) | Whether the producer sets the TCP\_NODELAY socket option on its connections, which disables Nagle’s algorithm so that small packets are sent without delay. | true | Boolean |
+| **throwExceptionOnFailure** (producer) | Whether the producer fails the exchange with an HttpOperationFailedException when the response has a status code outside 200-299. Set it to false to get every response as the message, regardless of its status code. | true | Boolean |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **accessLogReceiver** (advanced) | Which Undertow AccessLogReceiver should be used Will use JBossLoggingAccessLogReceiver if not specified. |  | AccessLogReceiver |
+| **accessLogReceiver** (advanced) | The Undertow AccessLogReceiver that gets the access log entries when accessLog is enabled. By default, a JBossLoggingAccessLogReceiver that logs them at INFO level in the io.undertow.accesslog category. |  | AccessLogReceiver |
 | **headerFilterStrategy** (advanced) | To use a custom HeaderFilterStrategy to filter header to and from Camel message. |  | HeaderFilterStrategy |
-| **undertowHttpBinding** (advanced) | To use a custom UndertowHttpBinding to control the mapping between Camel message and undertow. |  | UndertowHttpBinding |
-| **allowedRoles** (security) | Configuration used by UndertowSecurityProvider. Comma separated list of allowed roles. |  | String |
+| **undertowHttpBinding** (advanced) | A custom UndertowHttpBinding that maps between the Camel message and the Undertow request and response. The headerFilterStrategy, muteException and transferException options are not passed to a custom binding: configure them on the binding. |  | UndertowHttpBinding |
+| **allowedRoles** (security) | A comma-separated list of the roles that are allowed to access the endpoint, which the UndertowSecurityProvider checks. When not set, the allowedRoles of the component apply. |  | String |
 | **oauthProfile** (security) | OAuth profile name for validating incoming Authorization: Bearer tokens. When set, the HTTP request or WebSocket upgrade request is authenticated before the route is processed. This requires an OAuthTokenValidationFactory; camel-oauth provides the default implementation. |  | String |
-| **securityConfiguration** (security) | OConfiguration used by UndertowSecurityProvider. Security configuration object for use from UndertowSecurityProvider. Configuration is UndertowSecurityProvider specific. Each provider decides whether accepts configuration. |  | Object |
-| **securityProvider** (security) | Security provider allows plug in the provider, which will be used to secure requests. SPI approach could be used too (endpoint then finds security provider using SPI). |  | UndertowSecurityProvider |
-| **sslContextParameters** (security) | To configure security using SSLContextParameters. |  | SSLContextParameters |
-| **fireWebSocketChannelEvents** (websocket) | if true, the consumer will post notifications to the route when a new WebSocket peer connects, disconnects, etc. See UndertowConstants.EVENT\_TYPE and EventType. | false | boolean |
+| **securityConfiguration** (security) | The configuration object of the UndertowSecurityProvider, of a type specific to the provider. When securityProvider is not set, the endpoint uses the first provider found with the Java ServiceLoader that accepts this configuration. |  | Object |
+| **securityProvider** (security) | The UndertowSecurityProvider that authenticates the requests to the endpoint. When not set, a provider is found with the Java ServiceLoader from securityConfiguration, or else the one of the component is used. |  | UndertowSecurityProvider |
+| **sslContextParameters** (security) | The SSL/TLS configuration, such as the key store and the trust store: of the Undertow server that a consumer or a WebSocket producer uses, and of the connections of an https producer. |  | SSLContextParameters |
+| **fireWebSocketChannelEvents** (websocket) | Whether the WebSocket consumer also routes an exchange, without a body, when a peer connects (ONOPEN) or disconnects (ONCLOSE). The event is in the websocket.eventType and websocket.eventTypeEnum headers. | false | boolean |
 | **sendTimeout** (websocket) | Timeout in milliseconds when sending to a websocket channel. The default timeout is 30000 (30 seconds). A message that is not sent to a peer within the timeout fails the exchange, and the connection to that peer is closed. Use 0 for no timeout. | 30000 | Integer |
-| **sendToAll** (websocket) | To send to all websocket subscribers. Can be used to configure on endpoint level, instead of having to use the UndertowConstants.SEND\_TO\_ALL header on the message. | false | Boolean |
+| **sendToAll** (websocket) | Whether the WebSocket producer sends every message to all the peers connected to the endpoint path, instead of the peers named by the websocket.connectionKey or websocket.connectionKey.list header. The websocket.sendToAll header overrides this option. | false | Boolean |
 
 ## Message Headers
 
@@ -169,12 +169,12 @@ The Undertow component supports the following message header(s), which is/are li
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **websocket.connectionKey** (common) Constant: [`CONNECTION_KEY`](https://javadoc.io/doc/org.apache.camel/camel-undertow/latest/org/apache/camel/component/undertow/UndertowConstants.html#CONNECTION_KEY) | An identifier of WebSocketChannel through which the message was received or should be sent. |  | String |
-| **websocket.connectionKey.list** (producer) Constant: [`CONNECTION_KEY_LIST`](https://javadoc.io/doc/org.apache.camel/camel-undertow/latest/org/apache/camel/component/undertow/UndertowConstants.html#CONNECTION_KEY_LIST) | The list of websocket connection keys. |  | List |
-| **websocket.sendToAll** (common) Constant: [`SEND_TO_ALL`](https://javadoc.io/doc/org.apache.camel/camel-undertow/latest/org/apache/camel/component/undertow/UndertowConstants.html#SEND_TO_ALL) | To send to all websocket subscribers. Can be used to configure on endpoint level, instead of having to use the UndertowConstants.SEND\_TO\_ALL header on the message. |  | Boolean |
-| **websocket.eventType** (consumer) Constant: [`EVENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-undertow/latest/org/apache/camel/component/undertow/UndertowConstants.html#EVENT_TYPE) | The numeric identifier of the type of websocket event. |  | Integer |
+| **websocket.connectionKey** (common) Constant: [`CONNECTION_KEY`](https://javadoc.io/doc/org.apache.camel/camel-undertow/latest/org/apache/camel/component/undertow/UndertowConstants.html#CONNECTION_KEY) | The key of the WebSocket connection (peer) that the message was received from, or that the producer sends the message to. |  | String |
+| **websocket.connectionKey.list** (producer) Constant: [`CONNECTION_KEY_LIST`](https://javadoc.io/doc/org.apache.camel/camel-undertow/latest/org/apache/camel/component/undertow/UndertowConstants.html#CONNECTION_KEY_LIST) | The keys of the WebSocket connections (peers) that the producer sends the message to. |  | List |
+| **websocket.sendToAll** (common) Constant: [`SEND_TO_ALL`](https://javadoc.io/doc/org.apache.camel/camel-undertow/latest/org/apache/camel/component/undertow/UndertowConstants.html#SEND_TO_ALL) | Whether the WebSocket producer sends the message to all the peers connected to the endpoint path. Takes precedence over the sendToAll option. |  | Boolean |
+| **websocket.eventType** (consumer) Constant: [`EVENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-undertow/latest/org/apache/camel/component/undertow/UndertowConstants.html#EVENT_TYPE) | The type of the WebSocket event as a number: 1 when a peer connects, 0 when it disconnects. |  | Integer |
 | **websocket.eventTypeEnum** (consumer) Constant: [`EVENT_TYPE_ENUM`](https://javadoc.io/doc/org.apache.camel/camel-undertow/latest/org/apache/camel/component/undertow/UndertowConstants.html#EVENT_TYPE_ENUM) | 
-The type of websocket event.
+The type of the WebSocket event: ONOPEN when a peer connects, ONCLOSE when it disconnects.
 
 Enum values:
 
@@ -191,15 +191,15 @@ Enum values:
 
  |  | EventType |
 | **websocket.channel** (consumer) Constant: [`CHANNEL`](https://javadoc.io/doc/org.apache.camel/camel-undertow/latest/org/apache/camel/component/undertow/UndertowConstants.html#CHANNEL) | The WebSocketChannel through which the message was received. |  | WebSocketChannel |
-| **websocket.exchange** (consumer) Constant: [`EXCHANGE`](https://javadoc.io/doc/org.apache.camel/camel-undertow/latest/org/apache/camel/component/undertow/UndertowConstants.html#EXCHANGE) | The exchange for the websocket transport, only available for ON\_OPEN events. |  | WebSocketHttpExchange |
-| **CamelHttpResponseCode** (common) Constant: [`HTTP_RESPONSE_CODE`](https://javadoc.io/doc/org.apache.camel/camel-undertow/latest/org/apache/camel/component/undertow/UndertowConstants.html#HTTP_RESPONSE_CODE) | The http response code. |  | Integer |
-| **Content-Type** (common) Constant: [`CONTENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-undertow/latest/org/apache/camel/component/undertow/UndertowConstants.html#CONTENT_TYPE) | The content type. |  | String |
-| **CamelHttpCharacterEncoding** (consumer) Constant: [`HTTP_CHARACTER_ENCODING`](https://javadoc.io/doc/org.apache.camel/camel-undertow/latest/org/apache/camel/component/undertow/UndertowConstants.html#HTTP_CHARACTER_ENCODING) | The http character encoding. |  | String |
-| **CamelHttpPath** (common) Constant: [`HTTP_PATH`](https://javadoc.io/doc/org.apache.camel/camel-undertow/latest/org/apache/camel/component/undertow/UndertowConstants.html#HTTP_PATH) | The http path. |  | String |
-| **CamelHttpQuery** (common) Constant: [`HTTP_QUERY`](https://javadoc.io/doc/org.apache.camel/camel-undertow/latest/org/apache/camel/component/undertow/UndertowConstants.html#HTTP_QUERY) | The http query. |  | String |
-| **CamelHttpUri** (common) Constant: [`HTTP_URI`](https://javadoc.io/doc/org.apache.camel/camel-undertow/latest/org/apache/camel/component/undertow/UndertowConstants.html#HTTP_URI) | The http URI. |  | String |
-| **CamelHttpMethod** (producer) Constant: [`HTTP_METHOD`](https://javadoc.io/doc/org.apache.camel/camel-undertow/latest/org/apache/camel/component/undertow/UndertowConstants.html#HTTP_METHOD) | The http method. |  | String |
-| **Host** (producer) Constant: [`HOST_STRING`](https://javadoc.io/doc/org.apache.camel/camel-undertow/latest/org/apache/camel/component/undertow/UndertowConstants.html#HOST_STRING) | The host http header. |  | String |
+| **websocket.exchange** (consumer) Constant: [`EXCHANGE`](https://javadoc.io/doc/org.apache.camel/camel-undertow/latest/org/apache/camel/component/undertow/UndertowConstants.html#EXCHANGE) | The WebSocketHttpExchange of the upgrade request, only set on the ONOPEN event. |  | WebSocketHttpExchange |
+| **CamelHttpResponseCode** (common) Constant: [`HTTP_RESPONSE_CODE`](https://javadoc.io/doc/org.apache.camel/camel-undertow/latest/org/apache/camel/component/undertow/UndertowConstants.html#HTTP_RESPONSE_CODE) | The HTTP status code: of the response that the producer received, or of the response that the consumer sends. |  | Integer |
+| **Content-Type** (common) Constant: [`CONTENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-undertow/latest/org/apache/camel/component/undertow/UndertowConstants.html#CONTENT_TYPE) | The Content-Type of the request or response body. |  | String |
+| **CamelHttpCharacterEncoding** (consumer) Constant: [`HTTP_CHARACTER_ENCODING`](https://javadoc.io/doc/org.apache.camel/camel-undertow/latest/org/apache/camel/component/undertow/UndertowConstants.html#HTTP_CHARACTER_ENCODING) | The charset that the Content-Type of the request declares, if any. |  | String |
+| **CamelHttpPath** (common) Constant: [`HTTP_PATH`](https://javadoc.io/doc/org.apache.camel/camel-undertow/latest/org/apache/camel/component/undertow/UndertowConstants.html#HTTP_PATH) | Consumer: the path of the request after the path of the endpoint. Producer: a path that is appended to the path of the endpoint URI. |  | String |
+| **CamelHttpQuery** (common) Constant: [`HTTP_QUERY`](https://javadoc.io/doc/org.apache.camel/camel-undertow/latest/org/apache/camel/component/undertow/UndertowConstants.html#HTTP_QUERY) | Consumer: the query string of the request. Producer: the query string to send, instead of the one of the endpoint URI. |  | String |
+| **CamelHttpUri** (common) Constant: [`HTTP_URI`](https://javadoc.io/doc/org.apache.camel/camel-undertow/latest/org/apache/camel/component/undertow/UndertowConstants.html#HTTP_URI) | Consumer: the URI of the request, without the query string. Producer: only its query string is used, to choose GET when CamelHttpMethod is not set. |  | String |
+| **CamelHttpMethod** (producer) Constant: [`HTTP_METHOD`](https://javadoc.io/doc/org.apache.camel/camel-undertow/latest/org/apache/camel/component/undertow/UndertowConstants.html#HTTP_METHOD) | The HTTP method of the request. When it is not set, the producer sends a GET when there is a query string or no body, and a POST otherwise. |  | String |
+| **Host** (producer) Constant: [`HOST_STRING`](https://javadoc.io/doc/org.apache.camel/camel-undertow/latest/org/apache/camel/component/undertow/UndertowConstants.html#HOST_STRING) | The Host header that the producer sends when preserveHostHeader is enabled (the default). |  | String |
 
 ## Message Body
 
@@ -312,7 +312,7 @@ camel.component.undertow.host-options.no-request-timeout = 30000
 
 ### Message Headers
 
-Camel uses the same message headers as the [HTTP](http-component.md) component. It also uses `Exchange.HTTP_CHUNKED,CamelHttpChunked` header to turn on or turn off the chunked encoding on the camel-undertow consumer.
+Camel uses the same message headers as the [HTTP](http-component.md) component.
 
 Camel also populates **all** `request.parameter` and `request.headers`. For example, given a client request with the URL, `http://myserver/myserver?orderid=123`, the exchange will contain a header named `orderid` with the value `123`.
 
@@ -398,7 +398,7 @@ from("undertow:http://0.0.0.0:8123/foo?matchOnUriPrefix=true").to("mock:foo");
             uri: mock:foo
 ```
 
-So now Undertow matches any endpoints with starts with `foo`.
+So now Undertow matches `/foo` and every path below it, such as `/foo/bar`.
 
 To match **any** endpoint you can remove the prefix so it will match anything from the root:
 

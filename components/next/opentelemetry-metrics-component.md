@@ -75,7 +75,7 @@ The OpenTelemetry Metrics component supports the following options which are lis
 | --- | --- | --- | --- |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **meter** (advanced) | To use a custom configured Meter. |  | Meter |
+| **meter** (advanced) | The OpenTelemetry Meter that creates the instruments. If not set, the Meter in the registry is used when there is exactly one, otherwise the Meter named camel of GlobalOpenTelemetry, which is a no-op Meter when OpenTelemetry is not set up. |  | Meter |
 
 ## Endpoint Options
 
@@ -91,7 +91,7 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **metricType** (producer) | 
-**Required** Type of metrics.
+**Required** The type of metric: counter (an OpenTelemetry LongUpDownCounter), summary (a LongHistogram of the given values) or timer (a LongHistogram of durations).
 
 Enum values:
 
@@ -107,7 +107,7 @@ Enum values:
 
 
  |  | InstrumentType |
-| **metricName** (producer) | **Required** Name of metric. |  | String |
+| **metricName** (producer) | **Required** The name of the metric (the OpenTelemetry instrument name). Can be a Simple expression. |  | String |
 
 ### Query Parameters
 
@@ -115,7 +115,7 @@ Enum values:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **action** (producer) | 
-Action expression when using timer type.
+The timer action: start stores the start time on the exchange, stop records the time since start. Only used with the timer type. Can be a Simple expression. If not set, the timer is not updated.
 
 Enum values:
 
@@ -129,13 +129,13 @@ Enum values:
 
 
  |  | String |
-| **attributes** (producer) | metric attributes. This is a multi-value option with prefix: attributes. |  | Map |
-| **decrement** (producer) | Decrement value expression when using counter type. |  | String |
-| **increment** (producer) | Increment value expression when using counter type. |  | String |
-| **metricsDescription** (producer) | Description of metrics. |  | String |
+| **attributes** (producer) | The attributes to record with each measurement, as attributes.key=value. Both keys and values can be Simple expressions. The attribute camelContext, with the name of the CamelContext, is always added. This is a multi-value option with prefix: attributes. |  | Map |
+| **decrement** (producer) | The amount to subtract from the counter. Only used with the counter type. Can be a Simple expression, which must give a whole number. Ignored when an increment is set. |  | String |
+| **increment** (producer) | The amount to add to the counter. Only used with the counter type. Can be a Simple expression, which must give a whole number. If neither increment nor decrement is set, the counter is incremented by 1. If both are set, only the increment is applied. |  | String |
+| **metricsDescription** (producer) | The description of the instrument. Can be a Simple expression. It is set when the instrument of a metric name is created, on the first message for that name. |  | String |
 | **unit** (producer) | 
 
-The time unit when using the timer type.
+The time unit of the durations that the timer records, also set in lower case (such as milliseconds) as the unit of the instrument. Only used with the timer type, by the stop action. Durations are truncated to whole units.
 
 Enum values:
 
@@ -159,7 +159,7 @@ Enum values:
 
 
  | MILLISECONDS | TimeUnit |
-| **value** (producer) | Value expression when using histogram type. |  | String |
+| **value** (producer) | The value to record in the distribution summary. Only used with the summary type. Can be a Simple expression, which must give a whole number. If not set, nothing is recorded. |  | String |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 
 ## Message Headers
@@ -170,7 +170,7 @@ The OpenTelemetry Metrics component supports the following message header(s), wh
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **CamelMetricsTimerAction** (producer) Constant: [`HEADER_TIMER_ACTION`](https://javadoc.io/doc/org.apache.camel/camel-opentelemetry-metrics/latest/org/apache/camel/opentelemetry/metrics/OpenTelemetryConstants.html#HEADER_TIMER_ACTION) | 
-Override timer action in URI.
+The timer action, start or stop. Overrides the action option.
 
 Enum values:
 
@@ -184,12 +184,12 @@ Enum values:
 
 
  |  | OpenTelemetryTimerAction |
-| **CamelMetricsHistogramValue** (producer) Constant: [`HEADER_HISTOGRAM_VALUE`](https://javadoc.io/doc/org.apache.camel/camel-opentelemetry-metrics/latest/org/apache/camel/opentelemetry/metrics/OpenTelemetryConstants.html#HEADER_HISTOGRAM_VALUE) | Override histogram value in URI. |  | long |
-| **CamelMetricsCounterDecrement** (producer) Constant: [`HEADER_COUNTER_DECREMENT`](https://javadoc.io/doc/org.apache.camel/camel-opentelemetry-metrics/latest/org/apache/camel/opentelemetry/metrics/OpenTelemetryConstants.html#HEADER_COUNTER_DECREMENT) | Override decrement value in URI. |  | long |
-| **CamelMetricsCounterIncrement** (producer) Constant: [`HEADER_COUNTER_INCREMENT`](https://javadoc.io/doc/org.apache.camel/camel-opentelemetry-metrics/latest/org/apache/camel/opentelemetry/metrics/OpenTelemetryConstants.html#HEADER_COUNTER_INCREMENT) | Override increment value in URI. |  | long |
-| **CamelMetricsName** (producer) Constant: [`HEADER_METRIC_NAME`](https://javadoc.io/doc/org.apache.camel/camel-opentelemetry-metrics/latest/org/apache/camel/opentelemetry/metrics/OpenTelemetryConstants.html#HEADER_METRIC_NAME) | Override name value in URI. |  | String |
-| **CamelMetricsDescription** (producer) Constant: [`HEADER_METRIC_DESCRIPTION`](https://javadoc.io/doc/org.apache.camel/camel-opentelemetry-metrics/latest/org/apache/camel/opentelemetry/metrics/OpenTelemetryConstants.html#HEADER_METRIC_DESCRIPTION) | Override description value in URI. |  | String |
-| **CamelMetricsAttributes** (producer) Constant: [`HEADER_METRIC_ATTRIBUTES`](https://javadoc.io/doc/org.apache.camel/camel-opentelemetry-metrics/latest/org/apache/camel/opentelemetry/metrics/OpenTelemetryConstants.html#HEADER_METRIC_ATTRIBUTES) | To augment meter attributes defined as URI parameters. The attributes from the header are used as given; use the attributes URI parameters for Simple expressions. |  | Attributes |
+| **CamelMetricsHistogramValue** (producer) Constant: [`HEADER_HISTOGRAM_VALUE`](https://javadoc.io/doc/org.apache.camel/camel-opentelemetry-metrics/latest/org/apache/camel/opentelemetry/metrics/OpenTelemetryConstants.html#HEADER_HISTOGRAM_VALUE) | The value to record in a distribution summary. Overrides the value option. |  | long |
+| **CamelMetricsCounterDecrement** (producer) Constant: [`HEADER_COUNTER_DECREMENT`](https://javadoc.io/doc/org.apache.camel/camel-opentelemetry-metrics/latest/org/apache/camel/opentelemetry/metrics/OpenTelemetryConstants.html#HEADER_COUNTER_DECREMENT) | The amount to subtract from a counter. Overrides the decrement option. |  | long |
+| **CamelMetricsCounterIncrement** (producer) Constant: [`HEADER_COUNTER_INCREMENT`](https://javadoc.io/doc/org.apache.camel/camel-opentelemetry-metrics/latest/org/apache/camel/opentelemetry/metrics/OpenTelemetryConstants.html#HEADER_COUNTER_INCREMENT) | The amount to add to a counter. Overrides the increment option. |  | long |
+| **CamelMetricsName** (producer) Constant: [`HEADER_METRIC_NAME`](https://javadoc.io/doc/org.apache.camel/camel-opentelemetry-metrics/latest/org/apache/camel/opentelemetry/metrics/OpenTelemetryConstants.html#HEADER_METRIC_NAME) | The name of the metric. Overrides the name in the URI. |  | String |
+| **CamelMetricsDescription** (producer) Constant: [`HEADER_METRIC_DESCRIPTION`](https://javadoc.io/doc/org.apache.camel/camel-opentelemetry-metrics/latest/org/apache/camel/opentelemetry/metrics/OpenTelemetryConstants.html#HEADER_METRIC_DESCRIPTION) | The description of the metric. Overrides the metricsDescription option. |  | String |
+| **CamelMetricsAttributes** (producer) Constant: [`HEADER_METRIC_ATTRIBUTES`](https://javadoc.io/doc/org.apache.camel/camel-opentelemetry-metrics/latest/org/apache/camel/opentelemetry/metrics/OpenTelemetryConstants.html#HEADER_METRIC_ATTRIBUTES) | Attributes to add to those of the attributes option. The attributes from the header are used as given; use the attributes option for Simple expressions. |  | Attributes |
 
 ## Message Body
 
@@ -205,7 +205,7 @@ The bodies are the ones with the default options. A side that is not listed is n
 
 ## Usage
 
-### Opetntelemetry Meter
+### OpenTelemetry Meter
 
 OpenTelemetry meter configuration involves setting up a `MeterProvider` that is responsible for creating `Meter` instances. These `Meters` are then used to create instruments like counters, gauges or histograms.
 
@@ -219,7 +219,7 @@ Each meter has a type and name. Supported types are [counter](#OpenTelemetryComp
 
 The meter name is a string that is evaluated as a `Simple` expression and can also be overridden using the [`CamelMetricsName`](#OpenTelemetryComponent-headers) header allowing the selection of the meter that depends on the exchange data.
 
-The optional `attributes` URI parameter is a comma-separated string consisting of `key=value` expressions. Both `key` and `value` are strings that are evaluated as `Simple` expressions.
+The optional `attributes` URI parameters are `attributes.key=value` pairs. Both `key` and `value` are strings that are evaluated as `Simple` expressions.
 
 For example, the URI parameter `attributes.X=${header.Y}` would assign the current value of header `Y` to the key `X`.
 
@@ -243,7 +243,7 @@ will update a counter with name `new.name` (instead of `name.not.used`) using th
 
 The attributes from the `CamelMetricsAttributes` header are used as given: unlike the `attributes` URI parameters, their keys and values are not evaluated as `Simple` expressions. An attribute from the header overrides an attribute from the URI with the same key. To add an attribute with a value from the message, use an `attributes` URI parameter such as `attributes.customer=${header.customerId}`, or compute the value in the route before setting the header.
 
-All Metrics specific headers are removed from the message once the OpenTelemetry endpoint finishes processing the exchange. While processing the exchange the OpenTelemetry endpoint will catch all exceptions and write log entry using level `warn`.
+All Metrics specific headers are removed from the message once the OpenTelemetry endpoint finishes processing the exchange. If updating the metric fails, the exception is set on the exchange.
 
 ### Counter
 
@@ -407,7 +407,7 @@ from("direct:in")
       steps:
         - setHeader:
             name: CamelMetricsCounterIncrement
-            constant: 417
+            constant: "417"
         - to:
             uri: opentelemetry-metrics:counter:simple.counter
             parameters:
@@ -467,7 +467,7 @@ opentelemetry-metrics:summary:metricname\[?options\]
 | --- | --- | --- |
 | value | \- | Value to use in histogram |
 
-If `value` is not set then nothing is added to histogram and warning is logged.
+If `value` is not set then nothing is added to the histogram.
 
 -   Java
     
@@ -512,7 +512,7 @@ from("direct:in")
     
 
 ```java
-// nothing is added to 'simple.histogram', and a warning is logged
+// nothing is added to 'simple.histogram'
 from("direct:in")
     .to("opentelemetry-metrics:summary:simple.histogram")
     .to("direct:out");
@@ -615,7 +615,7 @@ from("direct:in")
       steps:
         - setHeader:
             name: CamelMetricsHistogramValue
-            constant: 992
+            constant: "992"
         - to:
             uri: opentelemetry-metrics:summary:simple.histogram
             parameters:
@@ -635,7 +635,7 @@ opentelemetry-metrics:timer:metricname\[?options\]
 | --- | --- | --- |
 | action | \- | start or stop |
 
-If no `action` or an invalid value is provided then a warning is logged without any timer update.
+If no `action` is provided then the timer is not updated. An invalid `action` value fails the exchange.
 
 -   Java
     
@@ -678,7 +678,7 @@ from("direct:in")
               action: stop
 ```
 
-The timer `action` is evaluated as a `Simple` expression returning a result of type `OpenTelemetryTimerAction`. `TimerTask` objects are stored as Exchange properties between different Metrics component calls.
+The timer `action` is evaluated as a `Simple` expression returning a result of type `OpenTelemetryTimerAction`. `TaskTimer` objects are stored as Exchange properties between different Metrics component calls.
 
 #### Headers
 
@@ -687,7 +687,7 @@ A specific Message header can be used to override action value specified in the 
   
 | Name | Description | Expected type |
 | --- | --- | --- |
-| CamelMetricsTimerAction | Override timer action in URI | `org.apache.camel.component.opentelemetry.OpenTelemetryTimerAction` |
+| CamelMetricsTimerAction | Override timer action in URI | `org.apache.camel.opentelemetry.metrics.OpenTelemetryTimerAction` |
 
 _Java-only: requires OpenTelemetryTimerAction enum_
 

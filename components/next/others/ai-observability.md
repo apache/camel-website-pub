@@ -29,7 +29,7 @@ New exchange headers for model identification on langchain4j components:
 
 -   `CamelLangChain4jChatRequestModel` / `CamelLangChain4jChatResponseModel`
     
--   `CamelLangChain4jAgentRequestModel` / `CamelLangChain4jAgentResponseModel`
+-   `CamelLangChain4jAgentRequestModel` (`CamelLangChain4jAgentResponseModel` is deprecated and not populated by the producer)
     
 -   `CamelLangChain4jEmbeddingsRequestModel` / `CamelLangChain4jEmbeddingsResponseModel`
     

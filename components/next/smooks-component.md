@@ -92,7 +92,7 @@ The Smooks component supports the following options which are listed below.
 | --- | --- | --- | --- |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **smooksFactory** (advanced) | **Autowired** To use a custom factory for creating Smooks. |  | SmooksFactory |
+| **smooksFactory** (advanced) | **Autowired** The SmooksFactory that creates the Smooks instance of each endpoint, to which the configuration file is then added. When not set, a new Smooks instance with the Smooks defaults is used. |  | SmooksFactory |
 
 ## Endpoint Options
 
@@ -107,16 +107,16 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **smooksConfig** (producer) | **Required** Path to the Smooks configuration file. |  | String |
+| **smooksConfig** (producer) | **Required** The Smooks configuration file. It is loaded from the classpath by default; use the file: or http: prefix to load it from the file system or a URL. The file is loaded once, when the endpoint starts. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **reportPath** (producer) | File path to place the generated HTML execution report. The report is a useful tool in the developers arsenal for diagnosing issues or comprehending a transformation. Do not set in production since this is a major performance drain. |  | String |
+| **reportPath** (producer) | The file to write the Smooks HTML execution report to, for diagnosing a transformation. Each message overwrites the file, and missing parent directories are created. If the file cannot be created, a warning is logged and the message is processed without a report. Generating the report is slow: do not set it in production. |  | String |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **allowExecutionContextFromHeader** (advanced) | Allow execution context to be set from the CamelSmooksExecutionContext header. | false | Boolean |
+| **allowExecutionContextFromHeader** (advanced) | Whether to use the Smooks ExecutionContext of the CamelSmooksExecutionContext header, when the message has one, instead of creating a new ExecutionContext for the message. | false | Boolean |
 | **allowExternalEntities** (security) | Whether to allow the XML reader used by Smooks to resolve external XML entities (external general and parameter entities) when parsing XML input. This is disabled by default so that external entities in the message body are not resolved; enable it only for trusted legacy configurations that rely on external entity resolution. | false | boolean |
 
 ## Message Headers
@@ -126,7 +126,7 @@ The Smooks component supports the following message header(s), which is/are list
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelSmooksExecutionContext** (advanced) Constant: [`SMOOKS_EXECUTION_CONTEXT`](https://javadoc.io/doc/org.apache.camel/camel-smooks/latest/org/apache/camel/component/smooks/SmooksConstants.html#SMOOKS_EXECUTION_CONTEXT) | The Smooks execution context. |  | ExecutionContext |
+| **CamelSmooksExecutionContext** (advanced) Constant: [`SMOOKS_EXECUTION_CONTEXT`](https://javadoc.io/doc/org.apache.camel/camel-smooks/latest/org/apache/camel/component/smooks/SmooksConstants.html#SMOOKS_EXECUTION_CONTEXT) | The Smooks ExecutionContext of the call. The component sets it on the message on every call, and reads it only when allowExecutionContextFromHeader is true. |  | ExecutionContext |
 
 ## Message Body
 

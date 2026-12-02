@@ -97,7 +97,7 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **host** (producer) | **Required** OpenStack host url. |  | String |
+| **host** (producer) | **Required** The URL of the OpenStack Identity service (Keystone) to authenticate with, for example [http://controller:5000/v3](http://controller:5000/v3). |  | String |
 
 ### Query Parameters
 
@@ -105,7 +105,7 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **apiVersion** (producer) | 
-OpenStack API version.
+The version of the OpenStack Identity API to authenticate with: V3 or V2.
 
 Enum values:
 
@@ -119,12 +119,12 @@ Enum values:
 
 
  | V3 | String |
-| **config** (producer) | OpenStack configuration. |  | Config |
-| **domain** (producer) | Authentication domain. | default | String |
-| **operation** (producer) | The operation to do. |  | String |
-| **password** (producer) | **Required** OpenStack password. |  | String |
-| **project** (producer) | **Required** The project ID. |  | String |
-| **username** (producer) | **Required** OpenStack username. |  | String |
+| **config** (producer) | The openstack4j client configuration (org.openstack4j.core.transport.Config), for example to set connection and read timeouts, an SSLContext or a proxy. When not set, the openstack4j defaults are used. |  | Config |
+| **domain** (producer) | The name of the domain the user belongs to, used to authenticate with Identity API V3 (not used with V2). | default | String |
+| **operation** (producer) | The operation to perform: reserve, create, upload, update, get, getAll or delete. |  | String |
+| **password** (producer) | **Required** The password of the OpenStack user. |  | String |
+| **project** (producer) | **Required** The ID of the project to scope the authentication to (the tenant ID with Identity API V2). |  | String |
+| **username** (producer) | **Required** The name of the OpenStack user to authenticate as. |  | String |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 
 ## Message Headers
@@ -135,7 +135,7 @@ The OpenStack Glance component supports the following message header(s), which i
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **CamelOpenstackGlanceDiskFormat** (producer) Constant: [`DISK_FORMAT`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/glance/GlanceConstants.html#DISK_FORMAT) | 
-The number of flavor VCPU.
+The disk format of the image, such as RAW, QCOW2, VMDK or ISO.
 
 Enum values:
 
@@ -167,7 +167,7 @@ Enum values:
  |  | DiskFormat |
 | **CamelOpenstackGlanceContainerFormat** (producer) Constant: [`CONTAINER_FORMAT`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/glance/GlanceConstants.html#CONTAINER_FORMAT) | 
 
-Size of RAM.
+The container format of the image, such as BARE, OVF or DOCKER.
 
 Enum values:
 
@@ -191,16 +191,16 @@ Enum values:
 
 
  |  | ContainerFormat |
-| **CamelOpenstackGlanceOwner** (producer) Constant: [`OWNER`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/glance/GlanceConstants.html#OWNER) | Image owner. |  | String |
-| **CamelOpenstackGlanceIsPublic** (producer) Constant: [`IS_PUBLIC`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/glance/GlanceConstants.html#IS_PUBLIC) | Is public. |  | Boolean |
-| **CamelOpenstackGlanceMinRam** (producer) Constant: [`MIN_RAM`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/glance/GlanceConstants.html#MIN_RAM) | Minimum ram. |  | Long |
-| **CamelOpenstackGlanceMinDisk** (producer) Constant: [`MIN_DISK`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/glance/GlanceConstants.html#MIN_DISK) | Minimum disk. |  | Long |
-| **CamelOpenstackGlanceSize** (producer) Constant: [`SIZE`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/glance/GlanceConstants.html#SIZE) | Size. |  | Long |
-| **CamelOpenstackGlanceChecksum** (producer) Constant: [`CHECKSUM`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/glance/GlanceConstants.html#CHECKSUM) | Checksum. |  | String |
+| **CamelOpenstackGlanceOwner** (producer) Constant: [`OWNER`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/glance/GlanceConstants.html#OWNER) | The owner of the image (a project ID). |  | String |
+| **CamelOpenstackGlanceIsPublic** (producer) Constant: [`IS_PUBLIC`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/glance/GlanceConstants.html#IS_PUBLIC) | Whether the image is publicly available. |  | Boolean |
+| **CamelOpenstackGlanceMinRam** (producer) Constant: [`MIN_RAM`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/glance/GlanceConstants.html#MIN_RAM) | The minimum amount of RAM in MB needed to boot the image. |  | Long |
+| **CamelOpenstackGlanceMinDisk** (producer) Constant: [`MIN_DISK`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/glance/GlanceConstants.html#MIN_DISK) | The minimum disk size in GB needed to boot the image. |  | Long |
+| **CamelOpenstackGlanceSize** (producer) Constant: [`SIZE`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/glance/GlanceConstants.html#SIZE) | The size of the image data in bytes. |  | Long |
+| **CamelOpenstackGlanceChecksum** (producer) Constant: [`CHECKSUM`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/glance/GlanceConstants.html#CHECKSUM) | The MD5 checksum of the image data. |  | String |
 | **CamelOpenstackOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/common/OpenstackConstants.html#OPERATION) | The operation to perform. |  | String |
-| **CamelOpenstackId** (producer) Constant: [`ID`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/common/OpenstackConstants.html#ID) | The ID. |  | String |
-| **CamelOpenstackName** (producer) Constant: [`NAME`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/common/OpenstackConstants.html#NAME) | The name. |  | String |
-| **CamelOpenstackProperties** (producer) Constant: [`PROPERTIES`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/common/OpenstackConstants.html#PROPERTIES) | The image properties. |  | Map |
+| **CamelOpenstackId** (producer) Constant: [`ID`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/common/OpenstackConstants.html#ID) | The ID of the resource to act on. |  | String |
+| **CamelOpenstackName** (producer) Constant: [`NAME`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/common/OpenstackConstants.html#NAME) | The name of the resource, such as the volume, image or server to create, or the key pair or container to act on. |  | String |
+| **CamelOpenstackProperties** (producer) Constant: [`PROPERTIES`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/common/OpenstackConstants.html#PROPERTIES) | Free-form key/value properties to set on the image. |  | Map |
 
 ## Message Body
 

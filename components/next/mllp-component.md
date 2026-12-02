@@ -82,23 +82,23 @@ The MLLP component supports the following options which are listed below.
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **autoAck** (common) | Enable/Disable the automatic generation of a MLLP Acknowledgement MLLP Consumers only. | true | boolean |
+| **autoAck** (common) | Whether the consumer generates the HL7 acknowledgement it sends back: AA when the exchange completes, AE when it fails, or the type set in the CamelMllpAcknowledgementType exchange property. An acknowledgement that the route sets in the CamelMllpAcknowledgement or CamelMllpAcknowledgementString exchange property is sent instead. The CamelMllpAutoAcknowledge exchange property overrides this option for one exchange. | true | boolean |
 | **charsetName** (common) | The charset of an HL7 message that has no MSH-18. The consumer decodes, and the producer encodes, a message in the charset named in MSH-18 of the message, and in this charset when the message has no MSH-18, or MSH-18 names a charset that is not supported. The CamelCharsetName header and exchange property are not used. The default is the defaultCharset of the component (ISO-8859-1). |  | String |
 | **configuration** (common) | Sets the default configuration to use when creating MLLP endpoints. |  | MllpConfiguration |
-| **hl7Headers** (common) | Enable/Disable the automatic generation of message headers from the HL7 Message MLLP Consumers only. | true | boolean |
-| **requireEndOfData** (common) | Enable/Disable strict compliance to the MLLP standard. The MLLP standard specifies \[START\_OF\_BLOCK\]hl7 payload\[END\_OF\_BLOCK\]\[END\_OF\_DATA\], however, some systems do not send the final END\_OF\_DATA byte. This setting controls whether or not the final END\_OF\_DATA byte is required or optional. | true | boolean |
-| **stringPayload** (common) | Enable/Disable converting the payload to a String. If enabled, HL7 Payloads received from external systems will be validated converted to a String. The value of MSH-18 is used to determine the character set for the conversion. If MSH-18 is not set, or names a character set that is not supported, the charsetName character set is used (ISO-8859-1 by default). | true | boolean |
-| **validatePayload** (common) | Enable/Disable the validation of HL7 Payloads If enabled, HL7 Payloads received from external systems will be validated (see Hl7Util.generateInvalidPayloadExceptionMessage for details on the validation). If and invalid payload is detected, a MllpInvalidMessageException (for consumers) or a MllpInvalidAcknowledgementException will be thrown. | false | boolean |
-| **acceptTimeout** (consumer) | Timeout (in milliseconds) while waiting for a TCP connection TCP Server Only. | 60000 | int |
-| **backlog** (consumer) | The maximum queue length for incoming connection indications (a request to connect) is set to the backlog parameter. If a connection indication arrives when the queue is full, the connection is refused. | 5 | Integer |
-| **bindRetryInterval** (consumer) | TCP Server Only - The number of milliseconds to wait between bind attempts. | 5000 | int |
-| **bindTimeout** (consumer) | TCP Server Only - The number of milliseconds to retry binding to a server port. | 30000 | int |
+| **hl7Headers** (common) | Whether the consumer sets the CamelMllp headers from the fields of the MSH segment of the received message, such as CamelMllpMessageType from MSH-9. | true | boolean |
+| **requireEndOfData** (common) | Whether an MLLP frame must end with END\_OF\_BLOCK (0x1c) followed by END\_OF\_DATA (a carriage return, 0x0d), as the MLLP standard specifies. Some systems do not send the final END\_OF\_DATA byte: disable this option to accept a frame that ends with END\_OF\_BLOCK. Applies to the messages the consumer receives and the acknowledgements the producer receives. | true | boolean |
+| **stringPayload** (common) | Whether the consumer sets the body to a String, decoded in the charset named in MSH-18 of the message, or in charsetName when the message has no MSH-18 or MSH-18 names a charset that is not supported. When disabled, the body is the byte array as received, and the CamelCharsetName exchange property holds that charset. | true | boolean |
+| **validatePayload** (common) | Whether to validate the HL7 payloads received (an MSH segment first, a segment delimiter at the end, no MLLP framing bytes inside). The consumer fails the exchange of an invalid message with an MllpInvalidMessageException. The producer fails the exchange with an MllpInvalidAcknowledgementException when the acknowledgement is invalid or has no MSA segment. | false | boolean |
+| **acceptTimeout** (consumer) | The SO\_TIMEOUT, in milliseconds, of the server socket of the consumer: how long one accept() call waits for a new connection before the consumer checks that it is still running and waits again. It is also how long an idle thread of the consumer is kept. | 60000 | int |
+| **backlog** (consumer) | The backlog of the server socket of the consumer: the maximum length of the queue of incoming connections that are not accepted yet. A connection that arrives when the queue is full is refused. A value of 0 or less uses the default of the JVM (50). | 5 | Integer |
+| **bindRetryInterval** (consumer) | The time, in milliseconds, the consumer waits between two attempts to bind its server socket to the port (see bindTimeout). | 5000 | int |
+| **bindTimeout** (consumer) | How long, in milliseconds, the consumer keeps trying to bind its server socket to the port when it starts. Without lenientBind, the consumer fails to start when the port is not bound within this time. | 30000 | int |
 | **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions occurred while the consumer is trying to receive incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. If disabled, the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions by logging them at WARN or ERROR level and ignored. | true | boolean |
-| **lenientBind** (consumer) | TCP Server Only - Allow the endpoint to start before the TCP ServerSocket is bound. In some environments, it may be desirable to allow the endpoint to start before the TCP ServerSocket is bound. | false | boolean |
-| **maxConcurrentConsumers** (consumer) | The maximum number of concurrent MLLP Consumer connections that will be allowed. If a new connection is received and the maximum is number are already established, the new connection will be reset immediately. | 5 | int |
-| **reuseAddress** (consumer) | Enable/disable the SO\_REUSEADDR socket option. | false | Boolean |
+| **lenientBind** (consumer) | Whether the consumer starts without waiting for its server socket to be bound. When enabled, the consumer binds the port in a background thread, retrying until bindTimeout, and the route starts even when the port is not available yet. When disabled, the consumer fails to start when it cannot bind the port within bindTimeout. | false | boolean |
+| **maxConcurrentConsumers** (consumer) | The maximum number of client connections the consumer serves at the same time, each in its own thread. A new connection that arrives when this number of connections is active is reset. | 5 | int |
+| **reuseAddress** (consumer) | Whether to enable the SO\_REUSEADDR socket option, on the server socket of the consumer and on the socket of the producer. | false | Boolean |
 | **exchangePattern** (consumer (advanced)) | 
-Sets the exchange pattern when the consumer creates an exchange.
+The exchange pattern of the endpoint. The consumer always creates InOut exchanges: with autoAck disabled, InOnly sends no acknowledgement when the route sets none, while InOut reports a missing acknowledgement as an error. With InOnly, the producer sends the message without waiting for an acknowledgement.
 
 Enum values:
 
@@ -112,10 +112,10 @@ Enum values:
 
 
  | InOut | ExchangePattern |
-| **connectTimeout** (producer) | Timeout (in milliseconds) for establishing for a TCP connection TCP Client only. | 30000 | int |
+| **connectTimeout** (producer) | The timeout, in milliseconds, for the producer to establish the TCP connection. 0 means no timeout. | 30000 | int |
 | **idleTimeoutStrategy** (producer) | 
 
-decide what action to take when idle timeout occurs. Possible values are : RESET: set SO\_LINGER to 0 and reset the socket CLOSE: close the socket gracefully default is RESET.
+What the producer does with a connection that has been idle for idleTimeout: RESET sets SO\_LINGER to 0 and closes the socket, which resets the connection; CLOSE closes the socket gracefully. The consumer always resets an idle connection.
 
 Enum values:
 
@@ -129,23 +129,23 @@ Enum values:
 
 
  | RESET | MllpIdleTimeoutStrategy |
-| **keepAlive** (producer) | Enable/disable the SO\_KEEPALIVE socket option. | true | Boolean |
+| **keepAlive** (producer) | Whether to enable the SO\_KEEPALIVE socket option on the TCP connections of the producer and of the consumer. | true | Boolean |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **tcpNoDelay** (producer) | Enable/disable the TCP\_NODELAY socket option. | true | Boolean |
+| **tcpNoDelay** (producer) | Whether to enable the TCP\_NODELAY socket option (which disables Nagle’s algorithm) on the TCP connections of the producer and of the consumer. | true | Boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **defaultCharset** (advanced) | Set the default character set to use for byte\[\] to/from String conversions. | ISO-8859-1 | String |
-| **logPhi** (advanced) | Whether to log PHI. | false | Boolean |
-| **logPhiMaxBytes** (advanced) | Set the maximum number of bytes of PHI that will be logged in a log entry. | 5120 | Integer |
-| **maxBufferSize** (advanced) | Maximum buffer size used when receiving or sending data over the wire. | 1073741824 | int |
-| **minBufferSize** (advanced) | Minimum buffer size used when receiving or sending data over the wire. | 2048 | int |
-| **readTimeout** (advanced) | The SO\_TIMEOUT value (in milliseconds) used after the start of an MLLP frame has been received. | 5000 | int |
-| **receiveBufferSize** (advanced) | Sets the SO\_RCVBUF option to the specified value (in bytes). | 8192 | Integer |
-| **receiveTimeout** (advanced) | The SO\_TIMEOUT value (in milliseconds) used when waiting for the start of an MLLP frame. | 15000 | int |
-| **sendBufferSize** (advanced) | Sets the SO\_SNDBUF option to the specified value (in bytes). | 8192 | Integer |
+| **defaultCharset** (advanced) | The default of the charsetName option of the endpoints: the charset of an HL7 message that has no MSH-18, or whose MSH-18 names a charset that is not supported. | ISO-8859-1 | String |
+| **logPhi** (advanced) | Whether to log PHI (protected health information): the content of the HL7 messages and acknowledgements in log entries and exception messages. | false | Boolean |
+| **logPhiMaxBytes** (advanced) | The maximum number of bytes of PHI that is logged in a log entry, when logPhi is enabled. | 5120 | Integer |
+| **maxBufferSize** (advanced) | Maximum size, in bytes, of the buffer used when receiving or sending data over the wire. | 1073741824 | int |
+| **minBufferSize** (advanced) | Minimum size, in bytes, of the buffer used when receiving or sending data over the wire. | 2048 | int |
+| **readTimeout** (advanced) | The SO\_TIMEOUT, in milliseconds, used once the start of an MLLP frame has been received: how long each further read waits for the rest of the frame. When it expires, the producer fails the exchange with an MllpAcknowledgementTimeoutException, and the consumer resets the connection. | 5000 | int |
+| **receiveBufferSize** (advanced) | The SO\_RCVBUF socket option, in bytes: the size of the receive buffer of the operating system for the sockets of the producer and of the consumer. The operating system takes it as a hint. A value of 0 or less keeps the default of the operating system. | 8192 | Integer |
+| **receiveTimeout** (advanced) | The SO\_TIMEOUT, in milliseconds, of the first read of a message: how long the producer waits for the acknowledgement to start arriving, and how long the consumer waits for data on a connection before it checks the idleTimeout and waits again. | 15000 | int |
+| **sendBufferSize** (advanced) | The SO\_SNDBUF socket option, in bytes: the size of the send buffer of the operating system for the TCP connections of the producer and of the consumer. The operating system takes it as a hint. A value of 0 or less keeps the default of the operating system. | 8192 | Integer |
 | **hostnameVerification** (security) | Whether the producer checks that the certificate of the server matches the host it connects to, when SSL/TLS is used. When disabled, any certificate accepted by the trust store is accepted, whatever host it was issued for. | true | boolean |
 | **sslContextParameters** (security) | Sets the SSLContextParameters for securing TCP connections. If set, the MLLP component will use SSL/TLS for securing both producer and consumer TCP connections. This allows the configuration of trust stores, key stores, protocols, and other SSL/TLS settings. If not set, the MLLP component will use plain TCP communication. |  | SSLContextParameters |
-| **useGlobalSslContextParameters** (security) | Enable usage of global SSL context parameters. | false | boolean |
-| **idleTimeout** (tcp) | The approximate idle time allowed before the Client TCP Connection will be reset. A null value or a value less than or equal to zero will disable the idle timeout. |  | Integer |
+| **useGlobalSslContextParameters** (security) | Whether to use the global SSLContextParameters of the CamelContext for the endpoints that have no sslContextParameters. | false | boolean |
+| **idleTimeout** (tcp) | The time, in milliseconds, after which a connection with no activity is ended. The producer closes or resets its connection, as set by idleTimeoutStrategy, and opens a new one for the next message. The consumer resets a client connection that has received no message for this time, checked each time the receiveTimeout expires. Not set, or 0 or less, disables the idle timeout. |  | Integer |
 
 ## Endpoint Options
 
@@ -160,31 +160,31 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **hostname** (common) | **Required** Hostname or IP for connection for the TCP connection. The default value is null, which means any local IP address. |  | String |
-| **port** (common) | **Required** Port number for the TCP connection. |  | int |
+| **hostname** (common) | **Required** The host name or IP address. The consumer binds its server socket to it, or to all local addresses when not set (such as mllp:8888). The producer connects to it, or to the local host when not set. |  | String |
+| **port** (common) | **Required** The TCP port: the consumer listens on it, and the producer connects to it. |  | int |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **autoAck** (common) | Enable/Disable the automatic generation of a MLLP Acknowledgement MLLP Consumers only. | true | boolean |
+| **autoAck** (common) | Whether the consumer generates the HL7 acknowledgement it sends back: AA when the exchange completes, AE when it fails, or the type set in the CamelMllpAcknowledgementType exchange property. An acknowledgement that the route sets in the CamelMllpAcknowledgement or CamelMllpAcknowledgementString exchange property is sent instead. The CamelMllpAutoAcknowledge exchange property overrides this option for one exchange. | true | boolean |
 | **charsetName** (common) | The charset of an HL7 message that has no MSH-18. The consumer decodes, and the producer encodes, a message in the charset named in MSH-18 of the message, and in this charset when the message has no MSH-18, or MSH-18 names a charset that is not supported. The CamelCharsetName header and exchange property are not used. The default is the defaultCharset of the component (ISO-8859-1). |  | String |
-| **hl7Headers** (common) | Enable/Disable the automatic generation of message headers from the HL7 Message MLLP Consumers only. | true | boolean |
-| **requireEndOfData** (common) | Enable/Disable strict compliance to the MLLP standard. The MLLP standard specifies \[START\_OF\_BLOCK\]hl7 payload\[END\_OF\_BLOCK\]\[END\_OF\_DATA\], however, some systems do not send the final END\_OF\_DATA byte. This setting controls whether or not the final END\_OF\_DATA byte is required or optional. | true | boolean |
-| **stringPayload** (common) | Enable/Disable converting the payload to a String. If enabled, HL7 Payloads received from external systems will be validated converted to a String. The value of MSH-18 is used to determine the character set for the conversion. If MSH-18 is not set, or names a character set that is not supported, the charsetName character set is used (ISO-8859-1 by default). | true | boolean |
-| **validatePayload** (common) | Enable/Disable the validation of HL7 Payloads If enabled, HL7 Payloads received from external systems will be validated (see Hl7Util.generateInvalidPayloadExceptionMessage for details on the validation). If and invalid payload is detected, a MllpInvalidMessageException (for consumers) or a MllpInvalidAcknowledgementException will be thrown. | false | boolean |
-| **acceptTimeout** (consumer) | Timeout (in milliseconds) while waiting for a TCP connection TCP Server Only. | 60000 | int |
-| **backlog** (consumer) | The maximum queue length for incoming connection indications (a request to connect) is set to the backlog parameter. If a connection indication arrives when the queue is full, the connection is refused. | 5 | Integer |
-| **bindRetryInterval** (consumer) | TCP Server Only - The number of milliseconds to wait between bind attempts. | 5000 | int |
-| **bindTimeout** (consumer) | TCP Server Only - The number of milliseconds to retry binding to a server port. | 30000 | int |
+| **hl7Headers** (common) | Whether the consumer sets the CamelMllp headers from the fields of the MSH segment of the received message, such as CamelMllpMessageType from MSH-9. | true | boolean |
+| **requireEndOfData** (common) | Whether an MLLP frame must end with END\_OF\_BLOCK (0x1c) followed by END\_OF\_DATA (a carriage return, 0x0d), as the MLLP standard specifies. Some systems do not send the final END\_OF\_DATA byte: disable this option to accept a frame that ends with END\_OF\_BLOCK. Applies to the messages the consumer receives and the acknowledgements the producer receives. | true | boolean |
+| **stringPayload** (common) | Whether the consumer sets the body to a String, decoded in the charset named in MSH-18 of the message, or in charsetName when the message has no MSH-18 or MSH-18 names a charset that is not supported. When disabled, the body is the byte array as received, and the CamelCharsetName exchange property holds that charset. | true | boolean |
+| **validatePayload** (common) | Whether to validate the HL7 payloads received (an MSH segment first, a segment delimiter at the end, no MLLP framing bytes inside). The consumer fails the exchange of an invalid message with an MllpInvalidMessageException. The producer fails the exchange with an MllpInvalidAcknowledgementException when the acknowledgement is invalid or has no MSA segment. | false | boolean |
+| **acceptTimeout** (consumer) | The SO\_TIMEOUT, in milliseconds, of the server socket of the consumer: how long one accept() call waits for a new connection before the consumer checks that it is still running and waits again. It is also how long an idle thread of the consumer is kept. | 60000 | int |
+| **backlog** (consumer) | The backlog of the server socket of the consumer: the maximum length of the queue of incoming connections that are not accepted yet. A connection that arrives when the queue is full is refused. A value of 0 or less uses the default of the JVM (50). | 5 | Integer |
+| **bindRetryInterval** (consumer) | The time, in milliseconds, the consumer waits between two attempts to bind its server socket to the port (see bindTimeout). | 5000 | int |
+| **bindTimeout** (consumer) | How long, in milliseconds, the consumer keeps trying to bind its server socket to the port when it starts. Without lenientBind, the consumer fails to start when the port is not bound within this time. | 30000 | int |
 | **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions occurred while the consumer is trying to receive incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. If disabled, the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions by logging them at WARN or ERROR level and ignored. | true | boolean |
-| **lenientBind** (consumer) | TCP Server Only - Allow the endpoint to start before the TCP ServerSocket is bound. In some environments, it may be desirable to allow the endpoint to start before the TCP ServerSocket is bound. | false | boolean |
-| **maxConcurrentConsumers** (consumer) | The maximum number of concurrent MLLP Consumer connections that will be allowed. If a new connection is received and the maximum is number are already established, the new connection will be reset immediately. | 5 | int |
-| **reuseAddress** (consumer) | Enable/disable the SO\_REUSEADDR socket option. | false | Boolean |
+| **lenientBind** (consumer) | Whether the consumer starts without waiting for its server socket to be bound. When enabled, the consumer binds the port in a background thread, retrying until bindTimeout, and the route starts even when the port is not available yet. When disabled, the consumer fails to start when it cannot bind the port within bindTimeout. | false | boolean |
+| **maxConcurrentConsumers** (consumer) | The maximum number of client connections the consumer serves at the same time, each in its own thread. A new connection that arrives when this number of connections is active is reset. | 5 | int |
+| **reuseAddress** (consumer) | Whether to enable the SO\_REUSEADDR socket option, on the server socket of the consumer and on the socket of the producer. | false | Boolean |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
 | **exchangePattern** (consumer (advanced)) | 
-Sets the exchange pattern when the consumer creates an exchange.
+The exchange pattern of the endpoint. The consumer always creates InOut exchanges: with autoAck disabled, InOnly sends no acknowledgement when the route sets none, while InOut reports a missing acknowledgement as an error. With InOnly, the producer sends the message without waiting for an acknowledgement.
 
 Enum values:
 
@@ -198,10 +198,10 @@ Enum values:
 
 
  | InOut | ExchangePattern |
-| **connectTimeout** (producer) | Timeout (in milliseconds) for establishing for a TCP connection TCP Client only. | 30000 | int |
+| **connectTimeout** (producer) | The timeout, in milliseconds, for the producer to establish the TCP connection. 0 means no timeout. | 30000 | int |
 | **idleTimeoutStrategy** (producer) | 
 
-decide what action to take when idle timeout occurs. Possible values are : RESET: set SO\_LINGER to 0 and reset the socket CLOSE: close the socket gracefully default is RESET.
+What the producer does with a connection that has been idle for idleTimeout: RESET sets SO\_LINGER to 0 and closes the socket, which resets the connection; CLOSE closes the socket gracefully. The consumer always resets an idle connection.
 
 Enum values:
 
@@ -215,18 +215,18 @@ Enum values:
 
 
  | RESET | MllpIdleTimeoutStrategy |
-| **keepAlive** (producer) | Enable/disable the SO\_KEEPALIVE socket option. | true | Boolean |
-| **tcpNoDelay** (producer) | Enable/disable the TCP\_NODELAY socket option. | true | Boolean |
+| **keepAlive** (producer) | Whether to enable the SO\_KEEPALIVE socket option on the TCP connections of the producer and of the consumer. | true | Boolean |
+| **tcpNoDelay** (producer) | Whether to enable the TCP\_NODELAY socket option (which disables Nagle’s algorithm) on the TCP connections of the producer and of the consumer. | true | Boolean |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **maxBufferSize** (advanced) | Maximum buffer size used when receiving or sending data over the wire. | 1073741824 | int |
-| **minBufferSize** (advanced) | Minimum buffer size used when receiving or sending data over the wire. | 2048 | int |
-| **readTimeout** (advanced) | The SO\_TIMEOUT value (in milliseconds) used after the start of an MLLP frame has been received. | 5000 | int |
-| **receiveBufferSize** (advanced) | Sets the SO\_RCVBUF option to the specified value (in bytes). | 8192 | Integer |
-| **receiveTimeout** (advanced) | The SO\_TIMEOUT value (in milliseconds) used when waiting for the start of an MLLP frame. | 15000 | int |
-| **sendBufferSize** (advanced) | Sets the SO\_SNDBUF option to the specified value (in bytes). | 8192 | Integer |
+| **maxBufferSize** (advanced) | Maximum size, in bytes, of the buffer used when receiving or sending data over the wire. | 1073741824 | int |
+| **minBufferSize** (advanced) | Minimum size, in bytes, of the buffer used when receiving or sending data over the wire. | 2048 | int |
+| **readTimeout** (advanced) | The SO\_TIMEOUT, in milliseconds, used once the start of an MLLP frame has been received: how long each further read waits for the rest of the frame. When it expires, the producer fails the exchange with an MllpAcknowledgementTimeoutException, and the consumer resets the connection. | 5000 | int |
+| **receiveBufferSize** (advanced) | The SO\_RCVBUF socket option, in bytes: the size of the receive buffer of the operating system for the sockets of the producer and of the consumer. The operating system takes it as a hint. A value of 0 or less keeps the default of the operating system. | 8192 | Integer |
+| **receiveTimeout** (advanced) | The SO\_TIMEOUT, in milliseconds, of the first read of a message: how long the producer waits for the acknowledgement to start arriving, and how long the consumer waits for data on a connection before it checks the idleTimeout and waits again. | 15000 | int |
+| **sendBufferSize** (advanced) | The SO\_SNDBUF socket option, in bytes: the size of the send buffer of the operating system for the TCP connections of the producer and of the consumer. The operating system takes it as a hint. A value of 0 or less keeps the default of the operating system. | 8192 | Integer |
 | **hostnameVerification** (security) | Whether the producer checks that the certificate of the server matches the host it connects to, when SSL/TLS is used. When disabled, any certificate accepted by the trust store is accepted, whatever host it was issued for. | true | boolean |
 | **sslContextParameters** (security) | Sets the SSLContextParameters for securing TCP connections. If set, the MLLP component will use SSL/TLS for securing both producer and consumer TCP connections. This allows the configuration of trust stores, key stores, protocols, and other SSL/TLS settings. If not set, the MLLP component will use plain TCP communication. |  | SSLContextParameters |
-| **idleTimeout** (tcp) | The approximate idle time allowed before the Client TCP Connection will be reset. A null value or a value less than or equal to zero will disable the idle timeout. |  | Integer |
+| **idleTimeout** (tcp) | The time, in milliseconds, after which a connection with no activity is ended. The producer closes or resets its connection, as set by idleTimeoutStrategy, and opens a new one for the next message. The consumer resets a client connection that has received no message for this time, checked each time the receiveTimeout expires. Not set, or 0 or less, disables the idle timeout. |  | Integer |
 
 ## Message Headers
 
@@ -235,29 +235,29 @@ The MLLP component supports the following message header(s), which is/are listed
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelMllpLocalAddress** (common) Constant: [`MLLP_LOCAL_ADDRESS`](https://javadoc.io/doc/org.apache.camel/camel-mllp/latest/org/apache/camel/component/mllp/MllpConstants.html#MLLP_LOCAL_ADDRESS) | The local TCP Address of the Socket. |  | String |
-| **CamelMllpRemoteAddress** (common) Constant: [`MLLP_REMOTE_ADDRESS`](https://javadoc.io/doc/org.apache.camel/camel-mllp/latest/org/apache/camel/component/mllp/MllpConstants.html#MLLP_REMOTE_ADDRESS) | The remote TCP Address of the Socket. |  | String |
-| **CamelMllpSslClientCertSubjectName** (consumer) Constant: [`MLLP_SSL_CLIENT_CERT_SUBJECT_NAME`](https://javadoc.io/doc/org.apache.camel/camel-mllp/latest/org/apache/camel/component/mllp/MllpConstants.html#MLLP_SSL_CLIENT_CERT_SUBJECT_NAME) | The SSL client certificate subject name. |  | String |
-| **CamelMllpSslClientCertIssuerName** (consumer) Constant: [`MLLP_SSL_CLIENT_CERT_ISSUER_NAME`](https://javadoc.io/doc/org.apache.camel/camel-mllp/latest/org/apache/camel/component/mllp/MllpConstants.html#MLLP_SSL_CLIENT_CERT_ISSUER_NAME) | The SSL client certificate issuer name. |  | String |
-| **CamelMllpSslClientCertSerialNo** (consumer) Constant: [`MLLP_SSL_CLIENT_CERT_SERIAL_NO`](https://javadoc.io/doc/org.apache.camel/camel-mllp/latest/org/apache/camel/component/mllp/MllpConstants.html#MLLP_SSL_CLIENT_CERT_SERIAL_NO) | The SSL client certificate serial number. |  | String |
-| **CamelMllpSslClientCertNotBefore** (consumer) Constant: [`MLLP_SSL_CLIENT_CERT_NOT_BEFORE`](https://javadoc.io/doc/org.apache.camel/camel-mllp/latest/org/apache/camel/component/mllp/MllpConstants.html#MLLP_SSL_CLIENT_CERT_NOT_BEFORE) | The SSL client certificate not before. |  | Date |
-| **CamelMllpSslClientCertNotAfter** (consumer) Constant: [`MLLP_SSL_CLIENT_CERT_NOT_AFTER`](https://javadoc.io/doc/org.apache.camel/camel-mllp/latest/org/apache/camel/component/mllp/MllpConstants.html#MLLP_SSL_CLIENT_CERT_NOT_AFTER) | The SSL client certificate not after. |  | Date |
-| **CamelMllpAcknowledgement** (common) Constant: [`MLLP_ACKNOWLEDGEMENT`](https://javadoc.io/doc/org.apache.camel/camel-mllp/latest/org/apache/camel/component/mllp/MllpConstants.html#MLLP_ACKNOWLEDGEMENT) | The HL7 Acknowledgment received in bytes. |  | byte\[\] |
-| **CamelMllpAcknowledgementString** (common) Constant: [`MLLP_ACKNOWLEDGEMENT_STRING`](https://javadoc.io/doc/org.apache.camel/camel-mllp/latest/org/apache/camel/component/mllp/MllpConstants.html#MLLP_ACKNOWLEDGEMENT_STRING) | The HL7 Acknowledgment received, converted to a String. |  | String |
-| **CamelMllpAcknowledgementType** (common) Constant: [`MLLP_ACKNOWLEDGEMENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-mllp/latest/org/apache/camel/component/mllp/MllpConstants.html#MLLP_ACKNOWLEDGEMENT_TYPE) | The HL7 acknowledgement type (AA, AE, AR, etc). |  | String |
-| **CamelMllpSendingApplication** (consumer) Constant: [`MLLP_SENDING_APPLICATION`](https://javadoc.io/doc/org.apache.camel/camel-mllp/latest/org/apache/camel/component/mllp/MllpConstants.html#MLLP_SENDING_APPLICATION) | MSH-3 value. |  | String |
-| **CamelMllpSendingFacility** (consumer) Constant: [`MLLP_SENDING_FACILITY`](https://javadoc.io/doc/org.apache.camel/camel-mllp/latest/org/apache/camel/component/mllp/MllpConstants.html#MLLP_SENDING_FACILITY) | MSH-4 value. |  | String |
-| **CamelMllpReceivingApplication** (consumer) Constant: [`MLLP_RECEIVING_APPLICATION`](https://javadoc.io/doc/org.apache.camel/camel-mllp/latest/org/apache/camel/component/mllp/MllpConstants.html#MLLP_RECEIVING_APPLICATION) | MSH-5 value. |  | String |
-| **CamelMllpReceivingFacility** (consumer) Constant: [`MLLP_RECEIVING_FACILITY`](https://javadoc.io/doc/org.apache.camel/camel-mllp/latest/org/apache/camel/component/mllp/MllpConstants.html#MLLP_RECEIVING_FACILITY) | MSH-6 value. |  | String |
-| **CamelMllpTimestamp** (consumer) Constant: [`MLLP_TIMESTAMP`](https://javadoc.io/doc/org.apache.camel/camel-mllp/latest/org/apache/camel/component/mllp/MllpConstants.html#MLLP_TIMESTAMP) | MSH-7 value. |  | String |
-| **CamelMllpSecurity** (consumer) Constant: [`MLLP_SECURITY`](https://javadoc.io/doc/org.apache.camel/camel-mllp/latest/org/apache/camel/component/mllp/MllpConstants.html#MLLP_SECURITY) | MSH-8 value. |  | String |
-| **CamelMllpMessageType** (consumer) Constant: [`MLLP_MESSAGE_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-mllp/latest/org/apache/camel/component/mllp/MllpConstants.html#MLLP_MESSAGE_TYPE) | MSH-9 value. |  | String |
-| **CamelMllpEventType** (consumer) Constant: [`MLLP_EVENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-mllp/latest/org/apache/camel/component/mllp/MllpConstants.html#MLLP_EVENT_TYPE) | MSH-9.1 value. |  | String |
-| **CamelMllpTriggerEvent** (consumer) Constant: [`MLLP_TRIGGER_EVENT`](https://javadoc.io/doc/org.apache.camel/camel-mllp/latest/org/apache/camel/component/mllp/MllpConstants.html#MLLP_TRIGGER_EVENT) | MSH-9.2 value. |  | String |
-| **CamelMllpMessageControlId** (consumer) Constant: [`MLLP_MESSAGE_CONTROL`](https://javadoc.io/doc/org.apache.camel/camel-mllp/latest/org/apache/camel/component/mllp/MllpConstants.html#MLLP_MESSAGE_CONTROL) | MSH-10 value. |  | String |
-| **CamelMllpProcessingId** (consumer) Constant: [`MLLP_PROCESSING_ID`](https://javadoc.io/doc/org.apache.camel/camel-mllp/latest/org/apache/camel/component/mllp/MllpConstants.html#MLLP_PROCESSING_ID) | MSH-11 value. |  | String |
-| **CamelMllpVersionId** (consumer) Constant: [`MLLP_VERSION_ID`](https://javadoc.io/doc/org.apache.camel/camel-mllp/latest/org/apache/camel/component/mllp/MllpConstants.html#MLLP_VERSION_ID) | MSH-12 value. |  | String |
-| **CamelMllpCharset** (consumer) Constant: [`MLLP_CHARSET`](https://javadoc.io/doc/org.apache.camel/camel-mllp/latest/org/apache/camel/component/mllp/MllpConstants.html#MLLP_CHARSET) | MSH-18 value. |  | String |
+| **CamelMllpLocalAddress** (common) Constant: [`MLLP_LOCAL_ADDRESS`](https://javadoc.io/doc/org.apache.camel/camel-mllp/latest/org/apache/camel/component/mllp/MllpConstants.html#MLLP_LOCAL_ADDRESS) | The local address of the TCP connection, as the text of its socket address (such as /127.0.0.1:2575). |  | String |
+| **CamelMllpRemoteAddress** (common) Constant: [`MLLP_REMOTE_ADDRESS`](https://javadoc.io/doc/org.apache.camel/camel-mllp/latest/org/apache/camel/component/mllp/MllpConstants.html#MLLP_REMOTE_ADDRESS) | The remote address of the TCP connection, as the text of its socket address (such as /127.0.0.1:52344). |  | String |
+| **CamelMllpSslClientCertSubjectName** (consumer) Constant: [`MLLP_SSL_CLIENT_CERT_SUBJECT_NAME`](https://javadoc.io/doc/org.apache.camel/camel-mllp/latest/org/apache/camel/component/mllp/MllpConstants.html#MLLP_SSL_CLIENT_CERT_SUBJECT_NAME) | The subject name of the certificate of the client, when the client sends one over SSL/TLS. |  | String |
+| **CamelMllpSslClientCertIssuerName** (consumer) Constant: [`MLLP_SSL_CLIENT_CERT_ISSUER_NAME`](https://javadoc.io/doc/org.apache.camel/camel-mllp/latest/org/apache/camel/component/mllp/MllpConstants.html#MLLP_SSL_CLIENT_CERT_ISSUER_NAME) | The issuer name of the certificate of the client, when the client sends one over SSL/TLS. |  | String |
+| **CamelMllpSslClientCertSerialNo** (consumer) Constant: [`MLLP_SSL_CLIENT_CERT_SERIAL_NO`](https://javadoc.io/doc/org.apache.camel/camel-mllp/latest/org/apache/camel/component/mllp/MllpConstants.html#MLLP_SSL_CLIENT_CERT_SERIAL_NO) | The serial number of the certificate of the client, when the client sends one over SSL/TLS. |  | String |
+| **CamelMllpSslClientCertNotBefore** (consumer) Constant: [`MLLP_SSL_CLIENT_CERT_NOT_BEFORE`](https://javadoc.io/doc/org.apache.camel/camel-mllp/latest/org/apache/camel/component/mllp/MllpConstants.html#MLLP_SSL_CLIENT_CERT_NOT_BEFORE) | The start of the validity period (not before) of the certificate of the client, when the client sends one over SSL/TLS. |  | Date |
+| **CamelMllpSslClientCertNotAfter** (consumer) Constant: [`MLLP_SSL_CLIENT_CERT_NOT_AFTER`](https://javadoc.io/doc/org.apache.camel/camel-mllp/latest/org/apache/camel/component/mllp/MllpConstants.html#MLLP_SSL_CLIENT_CERT_NOT_AFTER) | The end of the validity period (not after) of the certificate of the client, when the client sends one over SSL/TLS. |  | Date |
+| **CamelMllpAcknowledgement** (common) Constant: [`MLLP_ACKNOWLEDGEMENT`](https://javadoc.io/doc/org.apache.camel/camel-mllp/latest/org/apache/camel/component/mllp/MllpConstants.html#MLLP_ACKNOWLEDGEMENT) | The HL7 acknowledgement as a byte array, without the MLLP framing: for the producer, the acknowledgement received (with the InOut pattern); for the consumer, the acknowledgement sent back. |  | byte\[\] |
+| **CamelMllpAcknowledgementString** (common) Constant: [`MLLP_ACKNOWLEDGEMENT_STRING`](https://javadoc.io/doc/org.apache.camel/camel-mllp/latest/org/apache/camel/component/mllp/MllpConstants.html#MLLP_ACKNOWLEDGEMENT_STRING) | The HL7 acknowledgement as a String: for the producer, the acknowledgement received, decoded in the charset named in its MSH-18, or charsetName; for the consumer, the acknowledgement sent back. |  | String |
+| **CamelMllpAcknowledgementType** (common) Constant: [`MLLP_ACKNOWLEDGEMENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-mllp/latest/org/apache/camel/component/mllp/MllpConstants.html#MLLP_ACKNOWLEDGEMENT_TYPE) | The type of the HL7 acknowledgement, from MSA-1, such as AA, AE, AR or CA: for the producer, of the acknowledgement received; for the consumer, of the acknowledgement it generated with autoAck. |  | String |
+| **CamelMllpSendingApplication** (consumer) Constant: [`MLLP_SENDING_APPLICATION`](https://javadoc.io/doc/org.apache.camel/camel-mllp/latest/org/apache/camel/component/mllp/MllpConstants.html#MLLP_SENDING_APPLICATION) | The value of MSH-3 (Sending Application) of the received message. |  | String |
+| **CamelMllpSendingFacility** (consumer) Constant: [`MLLP_SENDING_FACILITY`](https://javadoc.io/doc/org.apache.camel/camel-mllp/latest/org/apache/camel/component/mllp/MllpConstants.html#MLLP_SENDING_FACILITY) | The value of MSH-4 (Sending Facility) of the received message. |  | String |
+| **CamelMllpReceivingApplication** (consumer) Constant: [`MLLP_RECEIVING_APPLICATION`](https://javadoc.io/doc/org.apache.camel/camel-mllp/latest/org/apache/camel/component/mllp/MllpConstants.html#MLLP_RECEIVING_APPLICATION) | The value of MSH-5 (Receiving Application) of the received message. |  | String |
+| **CamelMllpReceivingFacility** (consumer) Constant: [`MLLP_RECEIVING_FACILITY`](https://javadoc.io/doc/org.apache.camel/camel-mllp/latest/org/apache/camel/component/mllp/MllpConstants.html#MLLP_RECEIVING_FACILITY) | The value of MSH-6 (Receiving Facility) of the received message. |  | String |
+| **CamelMllpTimestamp** (consumer) Constant: [`MLLP_TIMESTAMP`](https://javadoc.io/doc/org.apache.camel/camel-mllp/latest/org/apache/camel/component/mllp/MllpConstants.html#MLLP_TIMESTAMP) | The value of MSH-7 (Date/Time of Message) of the received message. |  | String |
+| **CamelMllpSecurity** (consumer) Constant: [`MLLP_SECURITY`](https://javadoc.io/doc/org.apache.camel/camel-mllp/latest/org/apache/camel/component/mllp/MllpConstants.html#MLLP_SECURITY) | The value of MSH-8 (Security) of the received message. |  | String |
+| **CamelMllpMessageType** (consumer) Constant: [`MLLP_MESSAGE_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-mllp/latest/org/apache/camel/component/mllp/MllpConstants.html#MLLP_MESSAGE_TYPE) | The value of MSH-9 (Message Type) of the received message, such as ADTA01. |  | String |
+| **CamelMllpEventType** (consumer) Constant: [`MLLP_EVENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-mllp/latest/org/apache/camel/component/mllp/MllpConstants.html#MLLP_EVENT_TYPE) | The first component of MSH-9 (the message code, such as ADT) of the received message. |  | String |
+| **CamelMllpTriggerEvent** (consumer) Constant: [`MLLP_TRIGGER_EVENT`](https://javadoc.io/doc/org.apache.camel/camel-mllp/latest/org/apache/camel/component/mllp/MllpConstants.html#MLLP_TRIGGER_EVENT) | The second component of MSH-9 (the trigger event, such as A01) of the received message. |  | String |
+| **CamelMllpMessageControlId** (consumer) Constant: [`MLLP_MESSAGE_CONTROL`](https://javadoc.io/doc/org.apache.camel/camel-mllp/latest/org/apache/camel/component/mllp/MllpConstants.html#MLLP_MESSAGE_CONTROL) | The value of MSH-10 (Message Control ID) of the received message. |  | String |
+| **CamelMllpProcessingId** (consumer) Constant: [`MLLP_PROCESSING_ID`](https://javadoc.io/doc/org.apache.camel/camel-mllp/latest/org/apache/camel/component/mllp/MllpConstants.html#MLLP_PROCESSING_ID) | The value of MSH-11 (Processing ID) of the received message. |  | String |
+| **CamelMllpVersionId** (consumer) Constant: [`MLLP_VERSION_ID`](https://javadoc.io/doc/org.apache.camel/camel-mllp/latest/org/apache/camel/component/mllp/MllpConstants.html#MLLP_VERSION_ID) | The value of MSH-12 (Version ID) of the received message. |  | String |
+| **CamelMllpCharset** (consumer) Constant: [`MLLP_CHARSET`](https://javadoc.io/doc/org.apache.camel/camel-mllp/latest/org/apache/camel/component/mllp/MllpConstants.html#MLLP_CHARSET) | The value of MSH-18 (Character Set) of the received message. |  | String |
 
 ## Message Body
 

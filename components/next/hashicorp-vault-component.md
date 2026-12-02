@@ -71,6 +71,7 @@ The HashiCorp Vault component supports the following options which are listed be
 | --- | --- | --- | --- |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **useGlobalSslContextParameters** (security) | Enable usage of global SSL context parameters, for an endpoint that sets neither sslContextParameters nor trustStore and keyStore. | false | boolean |
 
 ## Endpoint Options
 
@@ -160,6 +161,7 @@ Enum values:
 | **role** (security) | The HashiCorp Vault role to log in as, for the kubernetes, jwt, cert, aws-iam, azure-msi and gcp-gce logins. The jwt login can leave it out when the login method has a default role, the aws-iam login to log in as the role named as the IAM principal, and the cert login to let Vault pick the certificate role that trusts the certificate. |  | String |
 | **roleId** (security) | The role ID of the AppRole, for the approle login. |  | String |
 | **secretId** (security) | The secret ID of the AppRole, for the approle login. |  | String |
+| **sslContextParameters** (security) | The TLS configuration of the connection to HashiCorp Vault, as a JSSE SSLContextParameters, instead of trustStore and keyStore: its trust managers verify the certificate of Vault, and its key managers give the client certificate, for the cert login or for a Vault that requires client certificates. It cannot be set together with trustStore or keyStore. |  | SSLContextParameters |
 | **token** (security) | The HashiCorp Vault token, for the token login, sent with every request to Vault. A renewable token is renewed before it expires, but never revoked by the endpoint. |  | String |
 | **trustStore** (security) | The file with the certificates to trust for the TLS connection to HashiCorp Vault, such as the CA certificate of a private CA: a PKCS12 or JKS trust store, or PEM certificates. When not set, the JVM trusts the certificate as for any other TLS connection. |  | String |
 | **trustStorePassword** (security) | The password of the trust store, when it is a PKCS12 or JKS trust store. |  | String |
@@ -292,6 +294,8 @@ from("direct:start")
 With the `https` scheme, the component trusts the certificate of Vault as any other TLS connection of the JVM does. For a Vault whose certificate is signed by a private CA, set `trustStore` to the certificates to trust: a PKCS12 or JKS trust store with its `trustStorePassword`, or a PEM file with the CA certificates, such as the file that the `VAULT_CACERT` environment variable of the Vault CLI points to.
 
 To present a client certificate to Vault, for the `cert` login or for a Vault that requires client certificates, set `keyStore`: a PKCS12 or JKS key store with its `keyStorePassword`, or a PEM file with the certificate and its private key. The key of a PEM file is not encrypted, in PKCS#8 (`-----BEGIN PRIVATE KEY-----`) or, for an RSA key, in PKCS#1 (`-----BEGIN RSA PRIVATE KEY-----`).
+
+The endpoint also takes the TLS configuration of the [Camel JSSE Configuration Utility](../../manual/camel-configuration-utilities.md) instead: `sslContextParameters`. Its trust managers verify the certificate of Vault, and its key managers give the client certificate. With the component option `useGlobalSslContextParameters`, an endpoint that sets neither `sslContextParameters` nor `trustStore` and `keyStore` takes the global `SSLContextParameters` of the CamelContext (`camel.ssl`). An endpoint that sets both `sslContextParameters` and `trustStore` or `keyStore` fails to start. The properties function and the secret refresh task take `trustStore` and `keyStore` only, since they can start before the `camel.ssl` options are bound.
 
 The trust store and the key store are read when the client is created, when the endpoint, the properties function or the secret refresh task starts. A certificate replaced in its file, such as a client certificate renewed before it expires, is used after a restart.
 

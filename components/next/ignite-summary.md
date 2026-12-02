@@ -20,11 +20,11 @@ Run compute operations on an Ignite cluster.
 
 [Ignite Events](ignite-events-component.md)
 
-Receive events from an Ignite cluster by creating a local event listener.
+Receive the events that the local Ignite node records, such as cache, task and discovery events.
 
 [Ignite ID Generator](ignite-idgen-component.md)
 
-Interact with Ignite Atomic Sequences and ID Generators .
+Generate unique IDs from an Ignite atomic sequence that the nodes of the cluster share.
 
 [Ignite Messaging](ignite-messaging-component.md)
 
@@ -32,11 +32,11 @@ Send and receive messages from an Ignite topic.
 
 [Ignite Queues](ignite-queue-component.md)
 
-Interact with Ignite Queue data structures.
+Add, take and inspect the elements of a distributed Ignite queue.
 
 [Ignite Sets](ignite-set-component.md)
 
-Interact with Ignite Set data structures.
+Add, remove and inspect the elements of a distributed Ignite set.
 
 ## Installation
 
@@ -52,13 +52,13 @@ To use this component, add the following dependency to your `pom.xml`:
 
 ## Initializing the Ignite component
 
-Each instance of the Ignite component is associated with an underlying `org.apache.ignite.Ignite` instance. You can interact with two Ignite clusters by initializing two instances of the Ignite component and binding them to different `IgniteConfigurations`. There are three ways to initialize the Ignite component:
+Each instance of the Ignite component is associated with an underlying `org.apache.ignite.Ignite` instance. You can interact with two Ignite clusters by initializing two instances of the Ignite component and binding them to different `IgniteConfigurations`. Each endpoint scheme has its own component class, such as `org.apache.camel.component.ignite.cache.IgniteCacheComponent` for `ignite-cache` (the others are `IgniteComputeComponent`, `IgniteEventsComponent`, `IgniteIdGenComponent`, `IgniteMessagingComponent`, `IgniteQueueComponent` and `IgniteSetComponent`); the examples below use the cache one. There are three ways to initialize the Ignite component:
 
 -   By passing in an existing `org.apache.ignite.Ignite` instance. Here’s an example using Spring config:
     
 
 ```xml
-<bean name="ignite" class="org.apache.camel.component.ignite.IgniteComponent">
+<bean name="ignite-cache" class="org.apache.camel.component.ignite.cache.IgniteCacheComponent">
    <property name="ignite" ref="ignite" />
 </bean>
 ```
@@ -67,7 +67,7 @@ Each instance of the Ignite component is associated with an underlying `org.apac
     
 
 ```xml
-<bean name="ignite" class="org.apache.camel.component.ignite.IgniteComponent">
+<bean name="ignite-cache" class="org.apache.camel.component.ignite.cache.IgniteCacheComponent">
    <property name="igniteConfiguration">
       <bean class="org.apache.ignite.configuration.IgniteConfiguration">
          [...]
@@ -76,29 +76,31 @@ Each instance of the Ignite component is associated with an underlying `org.apac
 </bean>
 ```
 
--   By passing in a URL, InputStream or String URL to a Spring-based configuration file. In all three cases, you inject them in the same property called configurationResource. Here’s an example using Spring config:
+-   By passing in a URL, InputStream or String (a path or URL) of a Spring XML configuration file of Ignite. In all three cases, you inject them in the same property called configurationResource. Here’s an example using Spring config:
     
 
 ```xml
-<bean name="ignite" class="org.apache.camel.component.ignite.IgniteComponent">
+<bean name="ignite-cache" class="org.apache.camel.component.ignite.cache.IgniteCacheComponent">
    <property name="configurationResource" value="file:[...]/ignite-config.xml" />
 </bean>
 ```
 
-Additionally, if using Camel programmatically, there are several convenience static methods in IgniteComponent that return a component out of these configuration options:
+When `ignite` is set, the component uses that instance and neither starts nor stops it. Otherwise the component starts an Ignite node when it starts, from `configurationResource` when it is set, or else from `igniteConfiguration`, and stops the node when it stops.
 
--   `IgniteComponent#fromIgnite(Ignite)`
+Additionally, if using Camel programmatically, there are several convenience static methods in each component class (here `IgniteCacheComponent`) that return a component out of these configuration options:
+
+-   `IgniteCacheComponent#fromIgnite(Ignite)`
     
--   `IgniteComponent#fromConfiguration(IgniteConfiguration)`
+-   `IgniteCacheComponent#fromConfiguration(IgniteConfiguration)`
     
--   `IgniteComponent#fromInputStream(InputStream)`
+-   `IgniteCacheComponent#fromInputStream(InputStream)`
     
--   `IgniteComponent#fromUrl(URL)`
+-   `IgniteCacheComponent#fromUrl(URL)`
     
--   `IgniteComponent#fromLocation(String)`
+-   `IgniteCacheComponent#fromLocation(String)`
     
 
-You may use those methods to quickly create an IgniteComponent with your chosen configuration technique.
+You may use those methods to quickly create a component with your chosen configuration technique.
 
 ## General options
 

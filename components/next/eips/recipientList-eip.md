@@ -236,7 +236,7 @@ from("direct:a")
       uri: direct:a
       steps:
         - recipientList:
-            parallelProcessing: "true"
+            parallelProcessing: true
             expression:
               header:
                 expression: myHeader
@@ -308,7 +308,7 @@ from("direct:start")
       uri: direct:start
       steps:
         - recipientList:
-            stopOnException: "true"
+            stopOnException: true
             expression:
               header:
                 expression: whereTo
@@ -371,7 +371,7 @@ from("direct:a")
       uri: direct:a
       steps:
         - recipientList:
-            ignoreInvalidEndpoints: "true"
+            ignoreInvalidEndpoints: true
             expression:
               header:
                 expression: myHeader
@@ -473,7 +473,7 @@ from("direct:c").to("mock:C").setBody(constant("C"));
         - multicast:
             aggregationStrategy: myStrategy
             parallelProcessing: true
-            timeout: 250
+            timeout: "250"
             steps:
               - to:
                   uri: direct:a

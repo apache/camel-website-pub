@@ -116,9 +116,9 @@ In XML and YAML DSL it is easier.
       steps:
         - loadBalance:
             failoverLoadBalancer:
-              inheritErrorHandler: "false"
-              maximumFailoverAttempts: 10
-              roundRobin: "true"
+              inheritErrorHandler: false
+              maximumFailoverAttempts: "10"
+              roundRobin: true
             steps:
               - to:
                   uri: http:service1
@@ -180,10 +180,10 @@ In XML and YAML DSL it is easier.
       steps:
         - loadBalance:
             failoverLoadBalancer:
-              inheritErrorHandler: "false"
-              sticky: "true"
-              maximumFailoverAttempts: 10
-              roundRobin: "true"
+              inheritErrorHandler: false
+              sticky: true
+              maximumFailoverAttempts: "10"
+              roundRobin: true
             steps:
               - to:
                   uri: http:service1

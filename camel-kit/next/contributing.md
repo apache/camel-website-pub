@@ -34,6 +34,16 @@ Install the shared parent once with `./mvnw -B -N install`, then build one produ
 
 The CLI uses Aesh’s tokenized, one-shot argv API. Keep option binding in commands and business logic in services/controllers; preserve usage-error exit code 2 and stdout/stderr separation. `KitOptionParser` preserves strict scalar options and token-based list values; Ship additionally records context order. The standalone runner does not acquire an Aesh interactive terminal. JLine/TamboUI still own standalone rendering, while the plugin uses the host’s terminal. `camel.cli.version` and `aesh.version` pin the CLI host/parser separately from `camel.main.version`, which controls generated integration defaults. See [host compatibility](getting-started.html#cli-host).
 
+### Licensing bundled dependencies
+
+The parent POM puts the project `LICENSE` and `NOTICE` in each module JAR. For the CLI plugin, Ship Resolver and Knowledge runner, `tools/BundleLicenses.java` runs at `prepare-package`. It inventories the resolved runtime JARs, copies their original licensing files and collects their notices. The runner ships the resulting `LICENSE.txt` and `NOTICE.txt` at its root. The shaded JARs use `META-INF/LICENSE` and `META-INF/NOTICE`.
+
+When adding or upgrading a bundled dependency, check the exact upstream release, including native libraries, embedded code and model conversions. If its JAR lacks a nonempty primary LICENSE or COPYING file, record its Maven coordinate and licensing in the module’s `src/main/legal/dependencies.tsv`. For a dependency covered by the project license, mark the version column `*` and list `Apache-2.0` plus any reviewed alternative licenses. Maven reads the effective POM, including inherited licenses. A version bump passes when the resolved version declares the same licenses. Missing declarations or a changed license set stop packaging. A new dependency without a license file still needs its own row. Remove its row when you remove the dependency. Packaging rejects unused rows. It recognizes dependencies declared by inactive Maven OS profiles, so a Linux build can retain the records for the Windows and macOS variants. Pinned versions and supplementary LICENSE sections are checked for those variants too.
+
+For dependencies with supplementary terms, pin the reviewed artifact version, reproduce the terms in `src/main/legal/LICENSE` and name the section in the table. A section can use `{version}` to match the reviewed release. DJL, for example, declares Apache-2.0 in its POM and also bundles native code with additional terms. Record these dependencies even when the JAR ships a primary license. Keep upstream attributions in `src/main/legal/NOTICE` and any referenced files in `src/main/resources`. Include the pack’s own license in external pack JARs.
+
+Run `./mvnw -B clean install`, then `python3 tools/verify_bundle_licenses.py` to check the files in the archives that users receive.
+
 ## Definition of done
 
 A change is finished when all of the following hold:
@@ -223,6 +233,8 @@ workspace=$(mktemp -d)
 ```
 
 The example ships `META-INF/camel-kit/catalog.zip` in its JAR. A custom distribution supplies exactly one archive at that path. With the standard Kit alone, the loader uses `META-INF/camel-kit/default-catalog.zip`. To select additional packs while building core itself, add the pack modules as build/runtime dependencies and set `-Dcamel.kit.packs=pack-a,pack-b`. This property supplies the complete selection beyond core. See [how the catalog reaches the assistant](architecture.html#skill-packs).
+
+The Kit release packages the selected catalog and its runtime dependencies in the main `camel-jbang-plugin-kit` artifact. To ship a separately composed catalog such as the example above, add its Maven module as a dependency of the plugin distribution. Supply one `META-INF/camel-kit/catalog.zip`. The plugin build checks the original artifacts for duplicate pack resources and provider classes before combining them. The diagnostic identifies the path and both owners. Remove the duplicate dependency or give the resource its own path. Maven `verify` loads the final JAR in isolation and parses a Mule fixture. After installing Kit, run `python3 tools/verify_installed_plugin.py` from the checkout to repeat the check using a fresh Maven consumer.
 
 ### Contributing a migration parser
 

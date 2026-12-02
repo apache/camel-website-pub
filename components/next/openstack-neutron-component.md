@@ -97,7 +97,7 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **host** (producer) | **Required** OpenStack host url. |  | String |
+| **host** (producer) | **Required** The URL of the OpenStack Identity service (Keystone) to authenticate with, for example [http://controller:5000/v3](http://controller:5000/v3). |  | String |
 
 ### Query Parameters
 
@@ -105,7 +105,7 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **apiVersion** (producer) | 
-OpenStack API version.
+The version of the OpenStack Identity API to authenticate with: V3 or V2.
 
 Enum values:
 
@@ -119,14 +119,14 @@ Enum values:
 
 
  | V3 | String |
-| **config** (producer) | OpenStack configuration. |  | Config |
-| **domain** (producer) | Authentication domain. | default | String |
-| **operation** (producer) | The operation to do. |  | String |
-| **password** (producer) | **Required** OpenStack password. |  | String |
-| **project** (producer) | **Required** The project ID. |  | String |
+| **config** (producer) | The openstack4j client configuration (org.openstack4j.core.transport.Config), for example to set connection and read timeouts, an SSLContext or a proxy. When not set, the openstack4j defaults are used. |  | Config |
+| **domain** (producer) | The name of the domain the user belongs to, used to authenticate with Identity API V3 (not used with V2). | default | String |
+| **operation** (producer) | The operation to perform: create, get, getAll or delete; ports and routers also support update, and routers attachInterface and detachInterface. |  | String |
+| **password** (producer) | **Required** The password of the OpenStack user. |  | String |
+| **project** (producer) | **Required** The ID of the project to scope the authentication to (the tenant ID with Identity API V2). |  | String |
 | **subsystem** (producer) | 
 
-**Required** OpenStack Neutron subsystem.
+**Required** The kind of Neutron resource to manage: networks, subnets, ports or routers.
 
 Enum values:
 
@@ -144,7 +144,7 @@ Enum values:
 
 
  |  | String |
-| **username** (producer) | **Required** OpenStack username. |  | String |
+| **username** (producer) | **Required** The name of the OpenStack user to authenticate as. |  | String |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 
 ## Message Headers
@@ -154,11 +154,11 @@ The OpenStack Neutron component supports the following message header(s), which 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelOpenstackNeutronTenantId** (network port router) Constant: [`TENANT_ID`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/neutron/NeutronConstants.html#TENANT_ID) | Tenant ID. |  | String |
-| **CamelOpenstackNeutronNetworkId** (subnet port) Constant: [`NETWORK_ID`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/neutron/NeutronConstants.html#NETWORK_ID) | Network ID. |  | String |
-| **CamelOpenstackNeutronAdminStateUp** (network) Constant: [`ADMIN_STATE_UP`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/neutron/NeutronConstants.html#ADMIN_STATE_UP) | AdminStateUp header. |  | Boolean |
+| **CamelOpenstackNeutronTenantId** (network port router) Constant: [`TENANT_ID`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/neutron/NeutronConstants.html#TENANT_ID) | The ID of the tenant (project) that owns the network, port or router. |  | String |
+| **CamelOpenstackNeutronNetworkId** (subnet port) Constant: [`NETWORK_ID`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/neutron/NeutronConstants.html#NETWORK_ID) | The ID of the network, such as the network of the subnet or port. |  | String |
+| **CamelOpenstackNeutronAdminStateUp** (network) Constant: [`ADMIN_STATE_UP`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/neutron/NeutronConstants.html#ADMIN_STATE_UP) | The administrative state of the network: true for up, false for down. |  | Boolean |
 | **CamelOpenstackNeutronNetworkType** (network) Constant: [`NETWORK_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/neutron/NeutronConstants.html#NETWORK_TYPE) | 
-Network type.
+The provider network type, such as FLAT, VLAN, VXLAN or GRE.
 
 Enum values:
 
@@ -180,15 +180,15 @@ Enum values:
 
 
  |  | NetworkType |
-| **CamelOpenstackNeutronPhysicalNetwork** (network) Constant: [`PHYSICAL_NETWORK`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/neutron/NeutronConstants.html#PHYSICAL_NETWORK) | Physical network. |  | String |
-| **CamelOpenstackNeutronSegmentId** (network) Constant: [`SEGMENT_ID`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/neutron/NeutronConstants.html#SEGMENT_ID) | Segment ID. |  | String |
-| **CamelOpenstackNeutronIsShared** (network) Constant: [`IS_SHARED`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/neutron/NeutronConstants.html#IS_SHARED) | Is shared. |  | Boolean |
-| **CamelOpenstackNeutronIsRouterExternal** (network) Constant: [`IS_ROUTER_EXTERNAL`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/neutron/NeutronConstants.html#IS_ROUTER_EXTERNAL) | Is router external. |  | Boolean |
-| **CamelOpenstackNeutronEnableDhcp** (subnet) Constant: [`ENABLE_DHCP`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/neutron/NeutronConstants.html#ENABLE_DHCP) | Enable DHCP. |  | Boolean |
-| **CamelOpenstackNeutronGateway** (subnet) Constant: [`GATEWAY`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/neutron/NeutronConstants.html#GATEWAY) | Gateway. |  | String |
+| **CamelOpenstackNeutronPhysicalNetwork** (network) Constant: [`PHYSICAL_NETWORK`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/neutron/NeutronConstants.html#PHYSICAL_NETWORK) | The name of the physical network of the provider network. |  | String |
+| **CamelOpenstackNeutronSegmentId** (network) Constant: [`SEGMENT_ID`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/neutron/NeutronConstants.html#SEGMENT_ID) | The segmentation ID of the provider network, such as the VLAN ID. |  | String |
+| **CamelOpenstackNeutronIsShared** (network) Constant: [`IS_SHARED`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/neutron/NeutronConstants.html#IS_SHARED) | Whether the network is shared among all projects. |  | Boolean |
+| **CamelOpenstackNeutronIsRouterExternal** (network) Constant: [`IS_ROUTER_EXTERNAL`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/neutron/NeutronConstants.html#IS_ROUTER_EXTERNAL) | Whether the network is an external network. |  | Boolean |
+| **CamelOpenstackNeutronEnableDhcp** (subnet) Constant: [`ENABLE_DHCP`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/neutron/NeutronConstants.html#ENABLE_DHCP) | Whether DHCP is enabled on the subnet. |  | Boolean |
+| **CamelOpenstackNeutronGateway** (subnet) Constant: [`GATEWAY`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/neutron/NeutronConstants.html#GATEWAY) | The gateway IP address of the subnet. |  | String |
 | **CamelOpenstackNeutronIpVersion** (subnet) Constant: [`IP_VERSION`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/neutron/NeutronConstants.html#IP_VERSION) | 
 
-IP version.
+The IP version of the subnet: V4 or V6.
 
 Enum values:
 
@@ -202,16 +202,16 @@ Enum values:
 
 
  |  | IPVersionType |
-| **CamelOpenstackNeutronCidr** (subnet) Constant: [`CIDR`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/neutron/NeutronConstants.html#CIDR) | The cidr representing the IP range for this subnet, based on IP version. |  | String |
-| **CamelOpenstackNeutronSubnetPools** (subnet) Constant: [`SUBNET_POOL`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/neutron/NeutronConstants.html#SUBNET_POOL) | The allocation pool. |  | NeutronPool |
-| **CamelOpenstackNeutronDeviceId** (port) Constant: [`DEVICE_ID`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/neutron/NeutronConstants.html#DEVICE_ID) | Device ID. |  | String |
-| **CamelOpenstackNeutronMacAddress** (port) Constant: [`MAC_ADDRESS`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/neutron/NeutronConstants.html#MAC_ADDRESS) | MAC address. |  | String |
-| **CamelOpenstackNeutronRouterId** (router) Constant: [`ROUTER_ID`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/neutron/NeutronConstants.html#ROUTER_ID) | Router ID. |  | String |
-| **CamelOpenstackNeutronSubnetId** (router subnet) Constant: [`SUBNET_ID`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/neutron/NeutronConstants.html#SUBNET_ID) | Subnet ID. |  | String |
-| **CamelOpenstackNeutronPortId** (port router) Constant: [`PORT_ID`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/neutron/NeutronConstants.html#PORT_ID) | Port ID. |  | String |
+| **CamelOpenstackNeutronCidr** (subnet) Constant: [`CIDR`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/neutron/NeutronConstants.html#CIDR) | The IP range of the subnet in CIDR notation, such as 10.0.0.0/24. |  | String |
+| **CamelOpenstackNeutronSubnetPools** (subnet) Constant: [`SUBNET_POOL`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/neutron/NeutronConstants.html#SUBNET_POOL) | The allocation pool of the subnet: the start and end IP addresses to allocate from. |  | NeutronPool |
+| **CamelOpenstackNeutronDeviceId** (port) Constant: [`DEVICE_ID`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/neutron/NeutronConstants.html#DEVICE_ID) | The ID of the device that uses the port, such as a server. |  | String |
+| **CamelOpenstackNeutronMacAddress** (port) Constant: [`MAC_ADDRESS`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/neutron/NeutronConstants.html#MAC_ADDRESS) | The MAC address of the port. |  | String |
+| **CamelOpenstackNeutronRouterId** (router) Constant: [`ROUTER_ID`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/neutron/NeutronConstants.html#ROUTER_ID) | The ID of the router. |  | String |
+| **CamelOpenstackNeutronSubnetId** (router subnet) Constant: [`SUBNET_ID`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/neutron/NeutronConstants.html#SUBNET_ID) | The ID of the subnet. |  | String |
+| **CamelOpenstackNeutronPortId** (port router) Constant: [`PORT_ID`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/neutron/NeutronConstants.html#PORT_ID) | The ID of the port. |  | String |
 | **CamelOpenstackNeutronInterfaceType** (router) Constant: [`ITERFACE_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/neutron/NeutronConstants.html#ITERFACE_TYPE) | 
 
-Interface type.
+The type of the interface to attach to the router: SUBNET or PORT.
 
 Enum values:
 
@@ -226,8 +226,8 @@ Enum values:
 
  |  | AttachInterfaceType |
 | **CamelOpenstackOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/common/OpenstackConstants.html#OPERATION) | The operation to perform. |  | String |
-| **CamelOpenstackId** (producer) Constant: [`ID`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/common/OpenstackConstants.html#ID) | The ID. |  | String |
-| **CamelOpenstackName** (producer) Constant: [`NAME`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/common/OpenstackConstants.html#NAME) | The name. |  | String |
+| **CamelOpenstackId** (producer) Constant: [`ID`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/common/OpenstackConstants.html#ID) | The ID of the resource to act on. |  | String |
+| **CamelOpenstackName** (producer) Constant: [`NAME`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/common/OpenstackConstants.html#NAME) | The name of the resource, such as the volume, image or server to create, or the key pair or container to act on. |  | String |
 
 ## Message Body
 
@@ -292,7 +292,6 @@ If you need more precise network settings, you can create a new object of the ty
 | `get` | Get the subnet. |
 | `getAll` | Get all subnets. |
 | `delete` | Delete the subnet. |
-| `action` | Perform an action on the subnet. |
 
 If you need more precise subnet settings, you can create a new object of the type `org.openstack4j.model.network.Subnet` and send in the message body.
 

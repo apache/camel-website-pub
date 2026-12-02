@@ -127,7 +127,7 @@ from("seda:quoteAggregator")
       steps:
         - aggregate:
             aggregationStrategy: beerAggregator
-            completionTimeout: 1000
+            completionTimeout: "1000"
             correlationExpression:
               header:
                 expression: quoteRequestId

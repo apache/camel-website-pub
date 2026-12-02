@@ -4,7 +4,7 @@ Most steps are the same for all releases, although some details may vary. There 
 
 -   A single repository release, such as `camel-kafka-connector`.
     
--   A set of separately versioned repositories, such as `camel-k`, `camel-k-runtime`, and `camel-kamelets`.
+-   A set of separately versioned repositories, such as `camel-k` and `camel-kamelets`.
     
 -   The set of main `camel` and `camel-spring-boot` which are versioned together.
     
@@ -38,7 +38,6 @@ These will always be branches from `main`. Changes to all the new branches, e.g.
     asciidoc:
       attributes:
         camel-version: 3.12.x
-        camel-k-runtime-version: 1.8.0
         camel-kamelets-version: 0.3.0
         prerelease: true
     ```

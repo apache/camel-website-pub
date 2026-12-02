@@ -8,7 +8,7 @@ See the following for usage of each component:
 
 [AWS Athena](aws2-athena-component.md)
 
-Access AWS Athena.
+Run SQL queries with AWS Athena and read the state and the results of query executions.
 
 [AWS Bedrock](aws-bedrock-component.md)
 
@@ -72,11 +72,11 @@ Create, describe, list, enable, disable and schedule the deletion of keys in AWS
 
 [AWS Kinesis](aws2-kinesis-component.md)
 
-Consume and produce records from and to AWS Kinesis Streams.
+Send records to and receive records from Amazon Kinesis Data Streams.
 
 [AWS Kinesis Firehose](aws2-kinesis-firehose-component.md)
 
-Produce data to AWS Kinesis Firehose streams.
+Send records to Amazon Data Firehose and manage its delivery streams.
 
 [AWS Lambda](aws2-lambda-component.md)
 

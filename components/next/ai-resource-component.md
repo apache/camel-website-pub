@@ -199,7 +199,7 @@ from("ai-resource:app_config"
         mimeType: application/json
       steps:
         - pollEnrich:
-            timeout: 5000
+            timeout: "5000"
             expression:
               constant:
                 expression: "file:config?fileName=app.json&noop=true&idempotent=false"

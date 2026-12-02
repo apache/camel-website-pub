@@ -17,7 +17,7 @@ camel.getRouteController().startAllRoutes();</code></pre> </div> </div> <div cla
    &lt;from uri="activemq:queue:special"/&gt;
    &lt;to uri="file://backup"/&gt;
 &lt;/route&gt;</code></pre> </div> </div> </div> <div id="_tabs_1_yaml--panel" class="tabpanel" aria-labelledby="_tabs_1_yaml"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">- route:
-    autoStartup: "false"
+    autoStartup: false
     from:
       uri: activemq:queue:special
       steps:
@@ -27,7 +27,7 @@ camel.getRouteController().startAllRoutes();</code></pre> </div> </div> <div cla
    &lt;from uri="activemq:queue:special"/&gt;
    &lt;to uri="file://backup"/&gt;
 &lt;/route&gt;</code></pre> </div> </div> </div> <div id="_tabs_2_yaml--panel" class="tabpanel" aria-labelledby="_tabs_2_yaml"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">- route:
-    autoStartup: "true"
+    autoStartup: true
     from:
       uri: activemq:queue:special
       steps:

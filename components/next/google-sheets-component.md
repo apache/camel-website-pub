@@ -86,20 +86,20 @@ The Google Sheets component supports the following options which are listed belo
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **applicationName** (common) | Google Sheets application name. Example would be camel-google-sheets/1.0. |  | String |
-| **clientId** (common) | Client ID of the sheets application. |  | String |
-| **configuration** (common) | To use the shared configuration. |  | GoogleSheetsConfiguration |
-| **delegate** (common) | Delegate for wide-domain service account. |  | String |
-| **scopes** (common) | Specifies the level of permissions you want a sheets application to have to a user account. See [https://developers.google.com/identity/protocols/googlescopes](https://developers.google.com/identity/protocols/googlescopes) for more info. Multiple scopes can be separated by comma. |  | String |
+| **applicationName** (common) | The application name that the client sends in the User-Agent header of each request, such as camel-google-sheets/1.0. |  | String |
+| **clientId** (common) | The OAuth 2.0 client ID of the application. When clientId and clientSecret are both set, the client uses OAuth 2.0 with accessToken and refreshToken; otherwise it uses serviceAccountKey, or the Application Default Credentials when that is not set either. |  | String |
+| **configuration** (common) | The shared configuration, whose options the endpoints use as defaults. |  | GoogleSheetsConfiguration |
+| **delegate** (common) | The email address of the user that the service account impersonates, with domain-wide delegation. Used only with serviceAccountKey. |  | String |
+| **scopes** (common) | The OAuth 2.0 scopes to request, separated by commas, such as [https://www.googleapis.com/auth/spreadsheets](https://www.googleapis.com/auth/spreadsheets) (see SheetsScopes). They apply to serviceAccountKey and to the Application Default Credentials; with clientId and clientSecret the scopes are those granted with the refresh token, and this option is not used. No scopes are requested by default. |  | String |
 | **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **splitResult** (consumer) | When consumer return an array or collection this will generate one exchange per element, and their routes will be executed once for each exchange. Set this value to false to use a single exchange for the entire list or array. | true | boolean |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **clientFactory** (advanced) | To use the GoogleSheetsClientFactory as factory for creating the client. Will by default use BatchGoogleSheetsClientFactory. |  | GoogleSheetsClientFactory |
-| **accessToken** (security) | OAuth 2 access token. This typically expires after an hour so refreshToken is recommended for long term usage. |  | String |
-| **clientSecret** (security) | Client secret of the sheets application. |  | String |
-| **refreshToken** (security) | OAuth 2 refresh token. Using this, the Google Sheets component can obtain a new accessToken whenever the current one expires - a necessity if the application is long-lived. |  | String |
-| **serviceAccountKey** (security) | Sets \*.json file with credentials for Service account. |  | String |
+| **clientFactory** (advanced) | The factory that creates the Google Sheets client of each endpoint. By default, BatchGoogleSheetsClientFactory. |  | GoogleSheetsClientFactory |
+| **accessToken** (security) | The OAuth 2.0 access token, used with clientId and clientSecret. An access token typically expires after an hour, so set refreshToken for long-running use. |  | String |
+| **clientSecret** (security) | The OAuth 2.0 client secret of the application, used together with clientId. |  | String |
+| **refreshToken** (security) | The OAuth 2.0 refresh token, used with clientId and clientSecret to obtain a new access token whenever the current one expires. Needed when the application runs for a long time. |  | String |
+| **serviceAccountKey** (security) | The JSON key file of a service account, used when clientId and clientSecret are not set. It is loaded from the classpath by default; use a prefix such as file: for another location. |  | String |
 
 ## Endpoint Options
 
@@ -115,7 +115,7 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **apiName** (common) | 
-**Required** What kind of operation to perform.
+**Required** The API to use: spreadsheets works on the spreadsheet itself (such as create, get and batchUpdate), data reads and writes the cell values of a spreadsheet.
 
 Enum values:
 
@@ -131,7 +131,7 @@ Enum values:
  |  | GoogleSheetsApiName |
 | **methodName** (common) | 
 
-**Required** What sub operation to use for the selected operation.
+**Required** The method of the API to call, such as get, update or append. Each API has its own methods.
 
 Enum values:
 
@@ -171,11 +171,11 @@ Enum values:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **applicationName** (common) | Google Sheets application name. Example would be camel-google-sheets/1.0. |  | String |
-| **clientId** (common) | Client ID of the sheets application. |  | String |
-| **delegate** (common) | Delegate for wide-domain service account. |  | String |
+| **applicationName** (common) | The application name that the client sends in the User-Agent header of each request, such as camel-google-sheets/1.0. |  | String |
+| **clientId** (common) | The OAuth 2.0 client ID of the application. When clientId and clientSecret are both set, the client uses OAuth 2.0 with accessToken and refreshToken; otherwise it uses serviceAccountKey, or the Application Default Credentials when that is not set either. |  | String |
+| **delegate** (common) | The email address of the user that the service account impersonates, with domain-wide delegation. Used only with serviceAccountKey. |  | String |
 | **inBody** (common) | Sets the name of a parameter to be passed in the exchange In Body. |  | String |
-| **scopes** (common) | Specifies the level of permissions you want a sheets application to have to a user account. See [https://developers.google.com/identity/protocols/googlescopes](https://developers.google.com/identity/protocols/googlescopes) for more info. Multiple scopes can be separated by comma. |  | String |
+| **scopes** (common) | The OAuth 2.0 scopes to request, separated by commas, such as [https://www.googleapis.com/auth/spreadsheets](https://www.googleapis.com/auth/spreadsheets) (see SheetsScopes). They apply to serviceAccountKey and to the Application Default Credentials; with clientId and clientSecret the scopes are those granted with the refresh token, and this option is not used. No scopes are requested by default. |  | String |
 | **sendEmptyMessageWhenIdle** (consumer) | If the polling consumer did not poll any files, you can enable this option to send an empty message (no body) instead. | false | boolean |
 | **splitResult** (consumer) | When consumer return an array or collection this will generate one exchange per element, and their routes will be executed once for each exchange. Set this value to false to use a single exchange for the entire list or array. | true | boolean |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
@@ -260,10 +260,10 @@ Enum values:
 
  | MILLISECONDS | TimeUnit |
 | **useFixedDelay** (scheduler) | Controls if fixed delay or fixed rate is used. See ScheduledExecutorService in JDK for details. | true | boolean |
-| **accessToken** (security) | OAuth 2 access token. This typically expires after an hour so refreshToken is recommended for long term usage. |  | String |
-| **clientSecret** (security) | Client secret of the sheets application. |  | String |
-| **refreshToken** (security) | OAuth 2 refresh token. Using this, the Google Sheets component can obtain a new accessToken whenever the current one expires - a necessity if the application is long-lived. |  | String |
-| **serviceAccountKey** (security) | Sets \*.json file with credentials for Service account. |  | String |
+| **accessToken** (security) | The OAuth 2.0 access token, used with clientId and clientSecret. An access token typically expires after an hour, so set refreshToken for long-running use. |  | String |
+| **clientSecret** (security) | The OAuth 2.0 client secret of the application, used together with clientId. |  | String |
+| **refreshToken** (security) | The OAuth 2.0 refresh token, used with clientId and clientSecret to obtain a new access token whenever the current one expires. Needed when the application runs for a long time. |  | String |
+| **serviceAccountKey** (security) | The JSON key file of a service account, used when clientId and clientSecret are not set. It is loaded from the classpath by default; use a prefix such as file: for another location. |  | String |
 
 ## API Parameters (2 APIs)
 

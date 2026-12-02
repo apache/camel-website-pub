@@ -143,7 +143,7 @@ from("direct:a")
       uri: direct:a
       steps:
         - multicast:
-            parallelProcessing: "true"
+            parallelProcessing: true
             steps:
               - to:
                   uri: direct:b
@@ -199,7 +199,7 @@ Note that you need to use `end()` to mark where multicast ends, and where other 
       uri: direct:a
       steps:
         - multicast:
-            parallelProcessing: "true"
+            parallelProcessing: true
             steps:
               - to:
                   uri: direct:b
@@ -256,8 +256,8 @@ We can refer to the FQN class name with `#class:` syntax as shown below:
       steps:
         - multicast:
             aggregationStrategy: "#class:com.foo.MyAggregationStrategy"
-            timeout: 5000
-            parallelProcessing: "true"
+            timeout: "5000"
+            parallelProcessing: true
             steps:
               - to:
                   uri: direct:b
@@ -337,7 +337,7 @@ from("direct:start")
       uri: direct:start
       steps:
         - multicast:
-            stopOnException: "true"
+            stopOnException: true
             steps:
               - to:
                   uri: direct:foo

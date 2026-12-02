@@ -266,7 +266,7 @@ from("jms:queue:order:input")
     &lt;to uri="bean:transformOrder"/&gt;
     &lt;to uri="bean:handleOrder"/&gt;
 &lt;/route&gt;</code></pre> </div> </div> </div> <div id="_tabs_5_yaml--panel" class="tabpanel" aria-labelledby="_tabs_5_yaml"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">- onException:
-    useOriginalMessage: "true"
+    useOriginalMessage: true
     exception:
       - com.foo.MyOrderException
     handled:
@@ -311,7 +311,7 @@ from("jms:queue:order:input")
     &lt;to uri="bean:transformOrder"/&gt;
     &lt;to uri="bean:handleOrder"/&gt;
 &lt;/route&gt;</code></pre> </div> </div> </div> <div id="_tabs_6_yaml--panel" class="tabpanel" aria-labelledby="_tabs_6_yaml"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">- onException:
-    useOriginalBody: "true"
+    useOriginalBody: true
     exception:
       - com.foo.MyOrderException
     handled:

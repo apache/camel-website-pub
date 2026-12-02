@@ -10,15 +10,15 @@ See the following for usage of each component:
 
 [Kubernetes ConfigMap](kubernetes-config-maps-component.md)
 
-Perform operations on Kubernetes ConfigMaps and get notified on ConfigMaps changes.
+Perform operations on Kubernetes ConfigMaps and get notified on ConfigMap changes.
 
 [Kubernetes Cronjob](kubernetes-cronjob-component.md)
 
-Perform operations on Kubernetes CronJob.
+Perform operations on Kubernetes CronJobs.
 
 [Kubernetes Custom Resources](kubernetes-custom-resources-component.md)
 
-Perform operations on Kubernetes Custom Resources and get notified on Deployment changes.
+Perform operations on Kubernetes Custom Resources and get notified on Custom Resource changes.
 
 [Kubernetes Deployments](kubernetes-deployments-component.md)
 
@@ -26,7 +26,7 @@ Perform operations on Kubernetes Deployments and get notified on Deployment chan
 
 [Kubernetes Event](kubernetes-events-component.md)
 
-Perform operations on Kubernetes Events and get notified on Events changes.
+Perform operations on Kubernetes Events and get notified on Event changes.
 
 [Kubernetes HPA](kubernetes-hpa-component.md)
 
@@ -46,11 +46,11 @@ Perform operations on Kubernetes Nodes and get notified on Node changes.
 
 [Kubernetes Persistent Volume](kubernetes-persistent-volumes-component.md)
 
-Perform operations on Kubernetes Persistent Volumes and get notified on Persistent Volume changes.
+Perform operations on Kubernetes Persistent Volumes.
 
 [Kubernetes Persistent Volume Claim](kubernetes-persistent-volumes-claims-component.md)
 
-Perform operations on Kubernetes Persistent Volumes Claims and get notified on Persistent Volumes Claim changes.
+Perform operations on Kubernetes Persistent Volume Claims.
 
 [Kubernetes Pods](kubernetes-pods-component.md)
 
@@ -58,11 +58,11 @@ Perform operations on Kubernetes Pods and get notified on Pod changes.
 
 [Kubernetes Replication Controller](kubernetes-replication-controllers-component.md)
 
-Perform operations on Kubernetes Replication Controllers and get notified on Replication Controllers changes.
+Perform operations on Kubernetes Replication Controllers and get notified on Replication Controller changes.
 
 [Kubernetes Resources Quota](kubernetes-resources-quota-component.md)
 
-Perform operations on Kubernetes Resources Quotas.
+Perform operations on Kubernetes Resource Quotas.
 
 [Kubernetes Secrets](kubernetes-secrets-component.md)
 

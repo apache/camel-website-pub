@@ -588,7 +588,7 @@ rest("/customers/")
     post:
       - path: "/customers/neworder"
         to: "direct:customerNewOrder"
-        disabled: "true"
+        disabled: true
 ```
 
 In this example the last two REST endpoints are configured with `disabled`. You can use [Property Placeholder](using-propertyplaceholder.md) to let an external configuration determine if the REST endpoint is disabled or not. In this example the `/customers/{id}/orders` endpoint is disabled via a placeholder. The last REST endpoint is hardcoded to be disabled.

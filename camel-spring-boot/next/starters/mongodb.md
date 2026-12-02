@@ -1,6 +1,6 @@
 # MongoDB
 
-Perform operations on MongoDB documents and collections.
+Insert, query, update and delete documents in MongoDB collections, and receive new documents or change events from a collection.
 
 ## What’s inside
 

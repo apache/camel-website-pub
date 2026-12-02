@@ -1,6 +1,6 @@
 # Spring LDAP
 
-Perform searches in LDAP servers using filters as the message payload.
+Search, add, modify and delete entries of an LDAP directory, and authenticate users against it, through a Spring LDAP LdapTemplate.
 
 ## What’s inside
 

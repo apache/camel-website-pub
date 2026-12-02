@@ -82,12 +82,12 @@ The Azure Functions component supports the following options which are listed be
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **configuration** (producer) | The component configuration. |  | FunctionsConfiguration |
-| **connectionTimeout** (producer) | Connection timeout in milliseconds for HTTP invocation. | 30000 | int |
-| **httpMethod** (producer) | HTTP method for function invocation (GET, POST, PUT, DELETE, etc.). | POST | String |
+| **connectionTimeout** (producer) | The timeout in milliseconds to connect to the function app for invokeFunction. Must be greater than 0. | 30000 | int |
+| **httpMethod** (producer) | The HTTP method of the invokeFunction request, such as GET, POST, PUT or DELETE. GET and DELETE send no body. | POST | String |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **location** (producer) | Azure region for creating function app (e.g., eastus, westeurope). |  | String |
+| **location** (producer) | The Azure region of the function app that createFunctionApp creates, such as eastus or westeurope. Required for createFunctionApp. |  | String |
 | **operation** (producer) | 
-The operation to be performed.
+The operation to perform. invokeFunction calls an HTTP-triggered function; the other operations manage the function app through Azure Resource Manager and need subscriptionId and resourceGroup. The CamelAzureFunctionsOperation header overrides it.
 
 Enum values:
 
@@ -129,18 +129,18 @@ Enum values:
 
 
  | invokeFunction | FunctionsOperations |
-| **readTimeout** (producer) | Read timeout in milliseconds for HTTP invocation. | 60000 | int |
-| **runtime** (producer) | Runtime stack (java, node, python, dotnet). |  | String |
-| **runtimeVersion** (producer) | Runtime version. |  | String |
-| **storageAccountConnectionString** (producer) | Storage account connection string for function app. |  | String |
+| **readTimeout** (producer) | The timeout in milliseconds to wait for the response of the function for invokeFunction (the request timeout of the Java HTTP client): the exchange fails with an HttpTimeoutException when it elapses. Must be greater than 0. | 60000 | int |
+| **runtime** (producer) | The language runtime of the function app that createFunctionApp creates: java, node, python or dotnet (case-insensitive), set as the FUNCTIONS\_WORKER\_RUNTIME app setting. Another value or no value sets no FUNCTIONS\_WORKER\_RUNTIME. |  | String |
+| **runtimeVersion** (producer) | The runtime version of the function app that createFunctionApp creates. Not used yet: createFunctionApp always sets the Functions runtime version 4. |  | String |
+| **storageAccountConnectionString** (producer) | The connection string of the storage account of the function app that createFunctionApp creates, set as the AzureWebJobsStorage app setting. Required for createFunctionApp. |  | String |
 | **throwExceptionOnFailure** (producer) | Option to disable throwing the HttpOperationFailedException when the function answers invokeFunction with an HTTP status of 400 or above. This allows you to get all responses regardless of the HTTP status code, with the status in the CamelAzureFunctionsStatusCode header. | true | boolean |
-| **appServiceManager** (advanced) | **Autowired** An AppServiceManager instance for management operations. |  | AppServiceManager |
+| **appServiceManager** (advanced) | **Autowired** The AppServiceManager that the management operations use, instead of one that the component creates from the subscriptionId, tenantId and credential options. |  | AppServiceManager |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **clientId** (security) | Azure AD Client ID for service principal authentication. |  | String |
-| **clientSecret** (security) | Azure AD Client Secret for service principal authentication. |  | String |
+| **clientId** (security) | The client ID of the Microsoft Entra application (service principal) that the management operations authenticate with. Used only when clientId, clientSecret and tenantId are all set and credentialType is AZURE\_IDENTITY or FUNCTION\_KEY. |  | String |
+| **clientSecret** (security) | The client secret of the Microsoft Entra application (service principal) that the management operations authenticate with. Used only when clientId, clientSecret and tenantId are all set and credentialType is AZURE\_IDENTITY or FUNCTION\_KEY. |  | String |
 | **credentialType** (security) | 
 
-Determines the credential strategy to adopt.
+How the management operations authenticate to Azure. AZURE\_IDENTITY and FUNCTION\_KEY use the client secret credential when clientId, clientSecret and tenantId are all set, else DefaultAzureCredential; TOKEN\_CREDENTIAL uses the tokenCredential option. Not used when appServiceManager is set, nor by invokeFunction, which sends the functionKey or hostKey when one is set.
 
 Enum values:
 
@@ -156,12 +156,12 @@ Enum values:
 
 
  | AZURE\_IDENTITY | CredentialType |
-| **functionKey** (security) | The function key for direct HTTP invocation. |  | String |
-| **hostKey** (security) | The host key for the function app (used if function key is not provided). |  | String |
-| **resourceGroup** (security) | The resource group name containing the function app (required for management operations). |  | String |
-| **subscriptionId** (security) | The Azure subscription ID (required for management operations). |  | String |
-| **tenantId** (security) | Azure AD Tenant ID. |  | String |
-| **tokenCredential** (security) | **Autowired** A TokenCredential instance for Azure AD authentication. |  | TokenCredential |
+| **functionKey** (security) | The function key that invokeFunction sends in the x-functions-key HTTP header. Takes precedence over hostKey. Not used by the management operations. |  | String |
+| **hostKey** (security) | The host key of the function app that invokeFunction sends in the x-functions-key HTTP header when functionKey is not set. Not used by the management operations. |  | String |
+| **resourceGroup** (security) | The name of the resource group of the function app, used by the management operations: listFunctionApps lists the function apps of this resource group. Required when the operation of the endpoint is a management operation (any operation other than invokeFunction). |  | String |
+| **subscriptionId** (security) | The ID of the Azure subscription of the function app, used by the management operations. Required when the operation of the endpoint is a management operation (any operation other than invokeFunction). |  | String |
+| **tenantId** (security) | The Microsoft Entra tenant ID of the management operations: used with clientId and clientSecret, and as the tenant of the Azure profile of the management client. |  | String |
+| **tokenCredential** (security) | **Autowired** The TokenCredential that the management operations authenticate with when credentialType is TOKEN\_CREDENTIAL. |  | TokenCredential |
 
 ## Endpoint Options
 
@@ -177,18 +177,18 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **functionApp** (producer) | **Required** The Azure Function App name. |  | String |
-| **functionName** (producer) | The function name within the app (required for invokeFunction operation). |  | String |
+| **functionName** (producer) | The function within the function app. Required for the invokeFunction and getFunction operations. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **connectionTimeout** (producer) | Connection timeout in milliseconds for HTTP invocation. | 30000 | int |
-| **httpMethod** (producer) | HTTP method for function invocation (GET, POST, PUT, DELETE, etc.). | POST | String |
-| **location** (producer) | Azure region for creating function app (e.g., eastus, westeurope). |  | String |
+| **connectionTimeout** (producer) | The timeout in milliseconds to connect to the function app for invokeFunction. Must be greater than 0. | 30000 | int |
+| **httpMethod** (producer) | The HTTP method of the invokeFunction request, such as GET, POST, PUT or DELETE. GET and DELETE send no body. | POST | String |
+| **location** (producer) | The Azure region of the function app that createFunctionApp creates, such as eastus or westeurope. Required for createFunctionApp. |  | String |
 | **operation** (producer) | 
-The operation to be performed.
+The operation to perform. invokeFunction calls an HTTP-triggered function; the other operations manage the function app through Azure Resource Manager and need subscriptionId and resourceGroup. The CamelAzureFunctionsOperation header overrides it.
 
 Enum values:
 
@@ -230,18 +230,18 @@ Enum values:
 
 
  | invokeFunction | FunctionsOperations |
-| **readTimeout** (producer) | Read timeout in milliseconds for HTTP invocation. | 60000 | int |
-| **runtime** (producer) | Runtime stack (java, node, python, dotnet). |  | String |
-| **runtimeVersion** (producer) | Runtime version. |  | String |
-| **storageAccountConnectionString** (producer) | Storage account connection string for function app. |  | String |
+| **readTimeout** (producer) | The timeout in milliseconds to wait for the response of the function for invokeFunction (the request timeout of the Java HTTP client): the exchange fails with an HttpTimeoutException when it elapses. Must be greater than 0. | 60000 | int |
+| **runtime** (producer) | The language runtime of the function app that createFunctionApp creates: java, node, python or dotnet (case-insensitive), set as the FUNCTIONS\_WORKER\_RUNTIME app setting. Another value or no value sets no FUNCTIONS\_WORKER\_RUNTIME. |  | String |
+| **runtimeVersion** (producer) | The runtime version of the function app that createFunctionApp creates. Not used yet: createFunctionApp always sets the Functions runtime version 4. |  | String |
+| **storageAccountConnectionString** (producer) | The connection string of the storage account of the function app that createFunctionApp creates, set as the AzureWebJobsStorage app setting. Required for createFunctionApp. |  | String |
 | **throwExceptionOnFailure** (producer) | Option to disable throwing the HttpOperationFailedException when the function answers invokeFunction with an HTTP status of 400 or above. This allows you to get all responses regardless of the HTTP status code, with the status in the CamelAzureFunctionsStatusCode header. | true | boolean |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **appServiceManager** (advanced) | **Autowired** An AppServiceManager instance for management operations. |  | AppServiceManager |
-| **clientId** (security) | Azure AD Client ID for service principal authentication. |  | String |
-| **clientSecret** (security) | Azure AD Client Secret for service principal authentication. |  | String |
+| **appServiceManager** (advanced) | **Autowired** The AppServiceManager that the management operations use, instead of one that the component creates from the subscriptionId, tenantId and credential options. |  | AppServiceManager |
+| **clientId** (security) | The client ID of the Microsoft Entra application (service principal) that the management operations authenticate with. Used only when clientId, clientSecret and tenantId are all set and credentialType is AZURE\_IDENTITY or FUNCTION\_KEY. |  | String |
+| **clientSecret** (security) | The client secret of the Microsoft Entra application (service principal) that the management operations authenticate with. Used only when clientId, clientSecret and tenantId are all set and credentialType is AZURE\_IDENTITY or FUNCTION\_KEY. |  | String |
 | **credentialType** (security) | 
 
-Determines the credential strategy to adopt.
+How the management operations authenticate to Azure. AZURE\_IDENTITY and FUNCTION\_KEY use the client secret credential when clientId, clientSecret and tenantId are all set, else DefaultAzureCredential; TOKEN\_CREDENTIAL uses the tokenCredential option. Not used when appServiceManager is set, nor by invokeFunction, which sends the functionKey or hostKey when one is set.
 
 Enum values:
 
@@ -257,12 +257,12 @@ Enum values:
 
 
  | AZURE\_IDENTITY | CredentialType |
-| **functionKey** (security) | The function key for direct HTTP invocation. |  | String |
-| **hostKey** (security) | The host key for the function app (used if function key is not provided). |  | String |
-| **resourceGroup** (security) | The resource group name containing the function app (required for management operations). |  | String |
-| **subscriptionId** (security) | The Azure subscription ID (required for management operations). |  | String |
-| **tenantId** (security) | Azure AD Tenant ID. |  | String |
-| **tokenCredential** (security) | **Autowired** A TokenCredential instance for Azure AD authentication. |  | TokenCredential |
+| **functionKey** (security) | The function key that invokeFunction sends in the x-functions-key HTTP header. Takes precedence over hostKey. Not used by the management operations. |  | String |
+| **hostKey** (security) | The host key of the function app that invokeFunction sends in the x-functions-key HTTP header when functionKey is not set. Not used by the management operations. |  | String |
+| **resourceGroup** (security) | The name of the resource group of the function app, used by the management operations: listFunctionApps lists the function apps of this resource group. Required when the operation of the endpoint is a management operation (any operation other than invokeFunction). |  | String |
+| **subscriptionId** (security) | The ID of the Azure subscription of the function app, used by the management operations. Required when the operation of the endpoint is a management operation (any operation other than invokeFunction). |  | String |
+| **tenantId** (security) | The Microsoft Entra tenant ID of the management operations: used with clientId and clientSecret, and as the tenant of the Azure profile of the management client. |  | String |
+| **tokenCredential** (security) | **Autowired** The TokenCredential that the management operations authenticate with when credentialType is TOKEN\_CREDENTIAL. |  | TokenCredential |
 
 ## Message Headers
 
@@ -314,23 +314,23 @@ Enum values:
 
 
  |  | FunctionsOperations |
-| **CamelAzureFunctionsFunctionApp** (producer) Constant: [`FUNCTION_APP`](https://javadoc.io/doc/org.apache.camel/camel-azure-functions/latest/org/apache/camel/component/azure/functions/FunctionsConstants.html#FUNCTION_APP) | The function app name. |  | String |
-| **CamelAzureFunctionsFunctionName** (producer) Constant: [`FUNCTION_NAME`](https://javadoc.io/doc/org.apache.camel/camel-azure-functions/latest/org/apache/camel/component/azure/functions/FunctionsConstants.html#FUNCTION_NAME) | The function name within the app. |  | String |
-| **CamelAzureFunctionsResourceGroup** (producer) Constant: [`RESOURCE_GROUP`](https://javadoc.io/doc/org.apache.camel/camel-azure-functions/latest/org/apache/camel/component/azure/functions/FunctionsConstants.html#RESOURCE_GROUP) | The resource group name. |  | String |
-| **CamelAzureFunctionsHttpMethod** (producer) Constant: [`HTTP_METHOD`](https://javadoc.io/doc/org.apache.camel/camel-azure-functions/latest/org/apache/camel/component/azure/functions/FunctionsConstants.html#HTTP_METHOD) | The HTTP method for function invocation (GET, POST, PUT, DELETE, etc.). |  | String |
-| **CamelAzureFunctionsHttpHeaders** (producer) Constant: [`HTTP_HEADERS`](https://javadoc.io/doc/org.apache.camel/camel-azure-functions/latest/org/apache/camel/component/azure/functions/FunctionsConstants.html#HTTP_HEADERS) | Custom HTTP headers for function invocation. |  | Map |
-| **CamelAzureFunctionsStatusCode** (producer) Constant: [`STATUS_CODE`](https://javadoc.io/doc/org.apache.camel/camel-azure-functions/latest/org/apache/camel/component/azure/functions/FunctionsConstants.html#STATUS_CODE) | The HTTP status code from the response. |  | Integer |
-| **CamelAzureFunctionsResponseHeaders** (producer) Constant: [`RESPONSE_HEADERS`](https://javadoc.io/doc/org.apache.camel/camel-azure-functions/latest/org/apache/camel/component/azure/functions/FunctionsConstants.html#RESPONSE_HEADERS) | The response headers from function invocation. |  | Map |
-| **CamelAzureFunctionsFunctionAppState** (producer) Constant: [`FUNCTION_APP_STATE`](https://javadoc.io/doc/org.apache.camel/camel-azure-functions/latest/org/apache/camel/component/azure/functions/FunctionsConstants.html#FUNCTION_APP_STATE) | The function app state (Running, Stopped, etc.). |  | String |
-| **CamelAzureFunctionsResourceId** (producer) Constant: [`RESOURCE_ID`](https://javadoc.io/doc/org.apache.camel/camel-azure-functions/latest/org/apache/camel/component/azure/functions/FunctionsConstants.html#RESOURCE_ID) | The function app resource ID. |  | String |
-| **CamelAzureFunctionsDefaultHostname** (producer) Constant: [`DEFAULT_HOSTNAME`](https://javadoc.io/doc/org.apache.camel/camel-azure-functions/latest/org/apache/camel/component/azure/functions/FunctionsConstants.html#DEFAULT_HOSTNAME) | The default hostname of the function app. |  | String |
-| **CamelAzureFunctionsAppSettings** (producer) Constant: [`APP_SETTINGS`](https://javadoc.io/doc/org.apache.camel/camel-azure-functions/latest/org/apache/camel/component/azure/functions/FunctionsConstants.html#APP_SETTINGS) | App settings to update (for updateFunctionAppConfiguration). |  | Map |
-| **CamelAzureFunctionsResourceTags** (producer) Constant: [`RESOURCE_TAGS`](https://javadoc.io/doc/org.apache.camel/camel-azure-functions/latest/org/apache/camel/component/azure/functions/FunctionsConstants.html#RESOURCE_TAGS) | Tags to apply to the resource (for tagResource). |  | Map |
-| **CamelAzureFunctionsTagKeys** (producer) Constant: [`TAG_KEYS`](https://javadoc.io/doc/org.apache.camel/camel-azure-functions/latest/org/apache/camel/component/azure/functions/FunctionsConstants.html#TAG_KEYS) | Tag keys to remove from the resource (for untagResource). |  | List |
-| **CamelAzureFunctionsLocation** (producer) Constant: [`LOCATION`](https://javadoc.io/doc/org.apache.camel/camel-azure-functions/latest/org/apache/camel/component/azure/functions/FunctionsConstants.html#LOCATION) | Azure region for creating the function app (e.g., eastus, westeurope). |  | String |
-| **CamelAzureFunctionsRuntime** (producer) Constant: [`RUNTIME`](https://javadoc.io/doc/org.apache.camel/camel-azure-functions/latest/org/apache/camel/component/azure/functions/FunctionsConstants.html#RUNTIME) | Runtime stack for the function app (java, node, python, dotnet). |  | String |
-| **CamelAzureFunctionsRuntimeVersion** (producer) Constant: [`RUNTIME_VERSION`](https://javadoc.io/doc/org.apache.camel/camel-azure-functions/latest/org/apache/camel/component/azure/functions/FunctionsConstants.html#RUNTIME_VERSION) | Runtime version for the function app. |  | String |
-| **CamelAzureFunctionsStorageConnectionString** (producer) Constant: [`STORAGE_CONNECTION_STRING`](https://javadoc.io/doc/org.apache.camel/camel-azure-functions/latest/org/apache/camel/component/azure/functions/FunctionsConstants.html#STORAGE_CONNECTION_STRING) | Storage account connection string for the function app. |  | String |
+| **CamelAzureFunctionsFunctionApp** (producer) Constant: [`FUNCTION_APP`](https://javadoc.io/doc/org.apache.camel/camel-azure-functions/latest/org/apache/camel/component/azure/functions/FunctionsConstants.html#FUNCTION_APP) | The name of the function app. Overrides the function app of the endpoint. |  | String |
+| **CamelAzureFunctionsFunctionName** (producer) Constant: [`FUNCTION_NAME`](https://javadoc.io/doc/org.apache.camel/camel-azure-functions/latest/org/apache/camel/component/azure/functions/FunctionsConstants.html#FUNCTION_NAME) | The function within the function app. Overrides the function name of the endpoint. |  | String |
+| **CamelAzureFunctionsResourceGroup** (producer) Constant: [`RESOURCE_GROUP`](https://javadoc.io/doc/org.apache.camel/camel-azure-functions/latest/org/apache/camel/component/azure/functions/FunctionsConstants.html#RESOURCE_GROUP) | The name of the resource group of the function app. Overrides the resourceGroup option. |  | String |
+| **CamelAzureFunctionsHttpMethod** (producer) Constant: [`HTTP_METHOD`](https://javadoc.io/doc/org.apache.camel/camel-azure-functions/latest/org/apache/camel/component/azure/functions/FunctionsConstants.html#HTTP_METHOD) | The HTTP method of the invokeFunction request. Overrides the httpMethod option. |  | String |
+| **CamelAzureFunctionsHttpHeaders** (producer) Constant: [`HTTP_HEADERS`](https://javadoc.io/doc/org.apache.camel/camel-azure-functions/latest/org/apache/camel/component/azure/functions/FunctionsConstants.html#HTTP_HEADERS) | The HTTP headers to send with the invokeFunction request, as a Map of header names to values. |  | Map |
+| **CamelAzureFunctionsStatusCode** (producer) Constant: [`STATUS_CODE`](https://javadoc.io/doc/org.apache.camel/camel-azure-functions/latest/org/apache/camel/component/azure/functions/FunctionsConstants.html#STATUS_CODE) | The HTTP status code of the response of invokeFunction. |  | Integer |
+| **CamelAzureFunctionsResponseHeaders** (producer) Constant: [`RESPONSE_HEADERS`](https://javadoc.io/doc/org.apache.camel/camel-azure-functions/latest/org/apache/camel/component/azure/functions/FunctionsConstants.html#RESPONSE_HEADERS) | The HTTP headers of the response of invokeFunction. |  | Map |
+| **CamelAzureFunctionsFunctionAppState** (producer) Constant: [`FUNCTION_APP_STATE`](https://javadoc.io/doc/org.apache.camel/camel-azure-functions/latest/org/apache/camel/component/azure/functions/FunctionsConstants.html#FUNCTION_APP_STATE) | The state of the function app, such as Running or Stopped. Set by getFunctionApp, startFunctionApp, stopFunctionApp and restartFunctionApp. |  | String |
+| **CamelAzureFunctionsResourceId** (producer) Constant: [`RESOURCE_ID`](https://javadoc.io/doc/org.apache.camel/camel-azure-functions/latest/org/apache/camel/component/azure/functions/FunctionsConstants.html#RESOURCE_ID) | The Azure resource ID of the function app. Set by getFunctionApp and createFunctionApp. |  | String |
+| **CamelAzureFunctionsDefaultHostname** (producer) Constant: [`DEFAULT_HOSTNAME`](https://javadoc.io/doc/org.apache.camel/camel-azure-functions/latest/org/apache/camel/component/azure/functions/FunctionsConstants.html#DEFAULT_HOSTNAME) | The default host name of the function app. Set by getFunctionApp and createFunctionApp. |  | String |
+| **CamelAzureFunctionsAppSettings** (producer) Constant: [`APP_SETTINGS`](https://javadoc.io/doc/org.apache.camel/camel-azure-functions/latest/org/apache/camel/component/azure/functions/FunctionsConstants.html#APP_SETTINGS) | The app settings that updateFunctionAppConfiguration adds or changes, as a Map of names to values. Required for updateFunctionAppConfiguration. |  | Map |
+| **CamelAzureFunctionsResourceTags** (producer) Constant: [`RESOURCE_TAGS`](https://javadoc.io/doc/org.apache.camel/camel-azure-functions/latest/org/apache/camel/component/azure/functions/FunctionsConstants.html#RESOURCE_TAGS) | The tags that tagResource adds to the function app or changes, as a Map of names to values. Required for tagResource. |  | Map |
+| **CamelAzureFunctionsTagKeys** (producer) Constant: [`TAG_KEYS`](https://javadoc.io/doc/org.apache.camel/camel-azure-functions/latest/org/apache/camel/component/azure/functions/FunctionsConstants.html#TAG_KEYS) | The names of the tags that untagResource removes from the function app. Required for untagResource. |  | List |
+| **CamelAzureFunctionsLocation** (producer) Constant: [`LOCATION`](https://javadoc.io/doc/org.apache.camel/camel-azure-functions/latest/org/apache/camel/component/azure/functions/FunctionsConstants.html#LOCATION) | The Azure region of the function app that createFunctionApp creates. Overrides the location option. |  | String |
+| **CamelAzureFunctionsRuntime** (producer) Constant: [`RUNTIME`](https://javadoc.io/doc/org.apache.camel/camel-azure-functions/latest/org/apache/camel/component/azure/functions/FunctionsConstants.html#RUNTIME) | The language runtime of the function app that createFunctionApp creates. Overrides the runtime option. |  | String |
+| **CamelAzureFunctionsRuntimeVersion** (producer) Constant: [`RUNTIME_VERSION`](https://javadoc.io/doc/org.apache.camel/camel-azure-functions/latest/org/apache/camel/component/azure/functions/FunctionsConstants.html#RUNTIME_VERSION) | The runtime version of the function app that createFunctionApp creates. Not used yet. |  | String |
+| **CamelAzureFunctionsStorageConnectionString** (producer) Constant: [`STORAGE_CONNECTION_STRING`](https://javadoc.io/doc/org.apache.camel/camel-azure-functions/latest/org/apache/camel/component/azure/functions/FunctionsConstants.html#STORAGE_CONNECTION_STRING) | The connection string of the storage account of the function app that createFunctionApp creates. Overrides the storageAccountConnectionString option. |  | String |
 
 ## Message Body
 

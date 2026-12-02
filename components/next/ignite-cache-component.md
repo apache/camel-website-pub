@@ -64,9 +64,9 @@ The Ignite Cache component supports the following options which are listed below
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **configurationResource** (common) | The resource from where to load the configuration. It can be a: URL, String or InputStream type. |  | Object |
-| **ignite** (common) | To use an existing Ignite instance. |  | Ignite |
-| **igniteConfiguration** (common) | Allows the user to set a programmatic ignite configuration. |  | IgniteConfiguration |
+| **configurationResource** (common) | A Spring XML configuration of Ignite to start a new Ignite node with (Ignition.start): a URL, an InputStream, or a String with the path or URL of the file. It takes precedence over igniteConfiguration, and is ignored when ignite is set. The component stops the node when it stops. |  | Object |
+| **ignite** (common) | An existing Ignite instance to use, instead of starting a new Ignite node. The component neither starts nor stops it, and ignores configurationResource and igniteConfiguration. |  | Ignite |
+| **igniteConfiguration** (common) | An IgniteConfiguration to start a new Ignite node with (Ignition.start), used when neither ignite nor configurationResource is set. The component stops the node when it stops. |  | IgniteConfiguration |
 | **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
@@ -84,22 +84,22 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **cacheName** (common) | **Required** The cache name. |  | String |
+| **cacheName** (common) | **Required** The name of the Ignite cache. The producer and the consumer create it when it does not exist, unless failIfInexistentCache=true. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **propagateIncomingBodyIfNoReturnValue** (common) | Sets whether to propagate the incoming body if the return type of the underlying Ignite operation is void. | true | boolean |
-| **treatCollectionsAsCacheObjects** (common) | Sets whether to treat Collections as cache objects or as Collections of items to insert/update/compute, etc. | false | boolean |
-| **autoUnsubscribe** (consumer) | Whether auto unsubscribe is enabled in the Continuous Query Consumer. Default value notice: ContinuousQuery.DFLT\_AUTO\_UNSUBSCRIBE. | true | boolean |
-| **fireExistingQueryResults** (consumer) | Whether to process existing results that match the query. Used on initialization of the Continuous Query Consumer. | false | boolean |
-| **oneExchangePerUpdate** (consumer) | Whether to pack each update in an individual Exchange, even if multiple updates are received in one batch. Only used by the Continuous Query Consumer. | true | boolean |
-| **pageSize** (consumer) | The page size. Only used by the Continuous Query Consumer. Default value notice: ContinuousQuery.DFLT\_PAGE\_SIZE. | 1 | int |
-| **query** (consumer) | The Query to execute, only needed for operations that require it, and for the Continuous Query Consumer. |  | Query |
-| **remoteFilter** (consumer) | The remote filter, only used by the Continuous Query Consumer. |  | CacheEntryEventSerializableFilter |
-| **timeInterval** (consumer) | The time interval for the Continuous Query Consumer. Default value notice: ContinuousQuery.DFLT\_TIME\_INTERVAL. | 0 | long |
+| **propagateIncomingBodyIfNoReturnValue** (common) | Whether the producer keeps the incoming message body when the Ignite operation has no result, such as a cache PUT, REMOVE or CLEAR, a queue PUT or CLEAR, a set CLEAR, a compute RUN or AFFINITY\_RUN, or a messaging send. When false, the body is null after such an operation. Not used by ignite-idgen and ignite-events. | true | boolean |
+| **treatCollectionsAsCacheObjects** (common) | Whether a Collection in the body is one object, instead of several elements. By default a cache PUT of a Map without the CamelIgniteCacheKey header puts each of its entries, a cache GET or REMOVE of a Set works on each of its keys, a queue or set ADD, CONTAINS or REMOVE works on each element, and an UNORDERED messaging send sends each element as a message. When true, the Collection is stored, looked up or sent as one object. Not used by ignite-compute, ignite-idgen and ignite-events. | false | boolean |
+| **autoUnsubscribe** (consumer) | Whether Ignite removes the remote filter of the continuous query from the other nodes when this node, which started the query, leaves the cluster. When false, the filter is removed only when the consumer stops and closes the query. Default value notice: ContinuousQuery.DFLT\_AUTO\_UNSUBSCRIBE. | true | boolean |
+| **fireExistingQueryResults** (consumer) | Whether the continuous query consumer, when it starts, first sends the entries that the query option finds, each as an exchange with the value as the body and the key in the CamelIgniteCacheKey header. Without the query option, it sends nothing. | false | boolean |
+| **oneExchangePerUpdate** (consumer) | Whether the continuous query consumer sends each cache entry event as its own exchange, with the new value as the body and the key, old value and event type in headers. When false, each batch of events that Ignite delivers is one exchange, with the CacheEntryEvents of the batch as the body. | true | boolean |
+| **pageSize** (consumer) | The number of cache entry events that each node buffers before it sends them to the continuous query consumer (ContinuousQuery.setPageSize). 1 sends each event at once; a larger size sends the events in batches, when the buffer is full or after timeInterval. Must be above 0. Default value notice: ContinuousQuery.DFLT\_PAGE\_SIZE. | 1 | int |
+| **query** (consumer) | The initial query of the continuous query consumer (ContinuousQuery.setInitialQuery), such as a ScanQuery. It selects the existing entries that fireExistingQueryResults=true sends to the route; the changes are received whatever this query is. The QUERY operation of the producer does not use it: it takes the query from the CamelIgniteCacheQuery header or the body. |  | Query |
+| **remoteFilter** (consumer) | A CacheEntryEventSerializableFilter that Ignite runs on the nodes that hold the cache data, to select the cache entry events sent to the continuous query consumer. By default all events are sent. |  | CacheEntryEventSerializableFilter |
+| **timeInterval** (consumer) | The time in milliseconds after which each node sends its buffered cache entry events to the continuous query consumer even when the buffer of pageSize events is not full (ContinuousQuery.setTimeInterval). 0 sends them only when the buffer is full. Only matters with a pageSize above 1; must not be negative. Default value notice: ContinuousQuery.DFLT\_TIME\_INTERVAL. | 0 | long |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
 | **exchangePattern** (consumer (advanced)) | 
@@ -119,7 +119,7 @@ Enum values:
  |  | ExchangePattern |
 | **cachePeekMode** (producer) | 
 
-The CachePeekMode, only needed for operations that require it (IgniteCacheOperation#SIZE).
+The CachePeekMode that selects the entries the SIZE operation counts, such as PRIMARY, BACKUP or NEAR. The CamelIgniteCachePeekMode header overrides it.
 
 Enum values:
 
@@ -141,10 +141,10 @@ Enum values:
 
 
  | ALL | CachePeekMode |
-| **failIfInexistentCache** (producer) | Whether to fail the initialization if the cache doesn’t exist. | false | boolean |
+| **failIfInexistentCache** (producer) | Whether to fail when the cache does not exist, instead of creating it (Ignite.createCache). It is checked when the producer is created, and when the continuous query consumer starts. | false | boolean |
 | **operation** (producer) | 
 
-The cache operation to invoke. Possible values: GET, PUT, REMOVE, SIZE, REBALANCE, QUERY, CLEAR.
+The cache operation to invoke. The CamelIgniteCacheOperation header overrides it; with neither, the producer fails.
 
 Enum values:
 
@@ -179,10 +179,10 @@ The Ignite Cache component supports the following message header(s), which is/ar
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelIgniteCacheKey** (common) Constant: [`IGNITE_CACHE_KEY`](https://javadoc.io/doc/org.apache.camel/camel-ignite/latest/org/apache/camel/component/ignite/IgniteConstants.html#IGNITE_CACHE_KEY) | The cache key for the entry value in the message body. |  | Object |
-| **CamelIgniteCacheQuery** (producer) Constant: [`IGNITE_CACHE_QUERY`](https://javadoc.io/doc/org.apache.camel/camel-ignite/latest/org/apache/camel/component/ignite/IgniteConstants.html#IGNITE_CACHE_QUERY) | The query to run when invoking the QUERY operation. |  | Query |
+| **CamelIgniteCacheKey** (common) Constant: [`IGNITE_CACHE_KEY`](https://javadoc.io/doc/org.apache.camel/camel-ignite/latest/org/apache/camel/component/ignite/IgniteConstants.html#IGNITE_CACHE_KEY) | The key of the cache entry. PUT and REPLACE store the body under this key; GET and REMOVE use it as the key, or else the body (a Set as several keys). The consumer sets it to the key of the entry that changed. |  | Object |
+| **CamelIgniteCacheQuery** (producer) Constant: [`IGNITE_CACHE_QUERY`](https://javadoc.io/doc/org.apache.camel/camel-ignite/latest/org/apache/camel/component/ignite/IgniteConstants.html#IGNITE_CACHE_QUERY) | The Ignite Query, such as a ScanQuery, that the QUERY operation runs. Without this header, the body must be the query. |  | Query |
 | **CamelIgniteCacheOperation** (producer) Constant: [`IGNITE_CACHE_OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-ignite/latest/org/apache/camel/component/ignite/IgniteConstants.html#IGNITE_CACHE_OPERATION) | 
-Allows you to dynamically change the cache operation to execute.
+The cache operation to invoke, overriding the operation option.
 
 Enum values:
 
@@ -210,7 +210,7 @@ Enum values:
  |  | IgniteCacheOperation |
 | **CamelIgniteCachePeekMode** (producer) Constant: [`IGNITE_CACHE_PEEK_MODE`](https://javadoc.io/doc/org.apache.camel/camel-ignite/latest/org/apache/camel/component/ignite/IgniteConstants.html#IGNITE_CACHE_PEEK_MODE) | 
 
-Allows you to dynamically change the cache peek mode when running the SIZE operation.
+The CachePeekMode, or a Collection of them, that selects the entries the SIZE operation counts, overriding the cachePeekMode option.
 
 Enum values:
 
@@ -234,7 +234,7 @@ Enum values:
  |  | CachePeekMode |
 | **CamelIgniteCacheEventType** (consumer) Constant: [`IGNITE_CACHE_EVENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-ignite/latest/org/apache/camel/component/ignite/IgniteConstants.html#IGNITE_CACHE_EVENT_TYPE) | 
 
-This header carries the received event type when using the continuous query consumer.
+The type of the cache entry event the continuous query consumer received: CREATED, UPDATED, REMOVED or EXPIRED. Set only with oneExchangePerUpdate=true.
 
 Enum values:
 
@@ -252,8 +252,8 @@ Enum values:
 
 
  |  | EventType |
-| **CamelIgniteCacheName** (consumer) Constant: [`IGNITE_CACHE_NAME`](https://javadoc.io/doc/org.apache.camel/camel-ignite/latest/org/apache/camel/component/ignite/IgniteConstants.html#IGNITE_CACHE_NAME) | This header carries the cache name for which a continuous query event was received (consumer). It does not allow you to dynamically change the cache against which a producer operation is performed. Use EIPs for that (e.g. recipient list, dynamic router). |  | String |
-| **CamelIgniteCacheOldValue** (common) Constant: [`IGNITE_CACHE_OLD_VALUE`](https://javadoc.io/doc/org.apache.camel/camel-ignite/latest/org/apache/camel/component/ignite/IgniteConstants.html#IGNITE_CACHE_OLD_VALUE) | (producer) The old cache value to be replaced when invoking the REPLACE operation. (consumer) This header carries the old cache value when passed in the incoming cache event. |  | Object |
+| **CamelIgniteCacheName** (consumer) Constant: [`IGNITE_CACHE_NAME`](https://javadoc.io/doc/org.apache.camel/camel-ignite/latest/org/apache/camel/component/ignite/IgniteConstants.html#IGNITE_CACHE_NAME) | The name of the cache the consumer received the entry from. The producer does not read it: to choose the cache per message, use a dynamic endpoint such as toD or the Recipient List EIP. |  | String |
+| **CamelIgniteCacheOldValue** (common) Constant: [`IGNITE_CACHE_OLD_VALUE`](https://javadoc.io/doc/org.apache.camel/camel-ignite/latest/org/apache/camel/component/ignite/IgniteConstants.html#IGNITE_CACHE_OLD_VALUE) | With this header, REPLACE replaces the value only when the current value of the key equals this one; without it, REPLACE replaces the value when the key exists. The consumer sets it to the value the entry had before the change (with oneExchangePerUpdate=true). |  | Object |
 
 ## Message Body
 

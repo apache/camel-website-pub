@@ -91,7 +91,7 @@ from("jms:queue:orders")
       routeStopTime: "0 0 18 * * ?"
 - route:
     id: orders
-    autoStartup: "false"
+    autoStartup: false
     routePolicyRef: policy
     from:
       uri: jms:queue:orders

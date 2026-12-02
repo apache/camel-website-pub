@@ -77,24 +77,24 @@ The Keycloak component supports the following options which are listed below.
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **accessToken** (common) | Pre-obtained access token for authentication. When provided, this token will be used directly instead of obtaining one through username/password or client credentials flow. |  | String |
-| **authClient** (common) | Filter admin events by authentication client ID. |  | String |
-| **authIpAddress** (common) | Filter admin events by authentication IP address. |  | String |
-| **authRealm** (common) | Keycloak realm to authenticate against. If not specified, the realm parameter is used for authentication. This is useful when you want to authenticate against one realm (e.g., master) but perform operations on another realm. | master | String |
-| **authRealmFilter** (common) | Filter admin events by authentication realm. |  | String |
-| **authUser** (common) | Filter admin events by authentication user ID. |  | String |
-| **client** (common) | Filter events by client ID. |  | String |
-| **clientId** (common) | Keycloak client ID. |  | String |
-| **clientSecret** (common) | Keycloak client secret. |  | String |
+| **accessToken** (common) | An access token the admin client sends as the Bearer token of its requests, instead of signing in with username and password or with the client credentials. It is used as is and not refreshed, so the calls fail once it expires. |  | String |
+| **authClient** (common) | Only the admin events made through the client with this ID (the internal ID of the client, not its client ID). Used with eventType=admin-events. |  | String |
+| **authIpAddress** (common) | Only the admin events made from this IP address. Used with eventType=admin-events. |  | String |
+| **authRealm** (common) | The realm the admin client signs in to. If not set, the realm option is used. Set it to sign in to one realm, such as master, and manage another. | master | String |
+| **authRealmFilter** (common) | Only the admin events made by a caller signed in to the realm with this ID (the realm ID, which can differ from the realm name). Used with eventType=admin-events. |  | String |
+| **authUser** (common) | Only the admin events made by the user with this user ID. Used with eventType=admin-events. |  | String |
+| **client** (common) | Only the user events of the client with this client ID. Used with eventType=events. |  | String |
+| **clientId** (common) | The client ID to authenticate with. With clientSecret, the admin client signs in with the client credentials grant, when neither accessToken nor username and password are set. revokeAccessToken, revokeRefreshToken, introspectToken and evaluatePermission always authenticate with clientId and clientSecret. |  | String |
+| **clientSecret** (common) | The secret of the client set in clientId. |  | String |
 | **configuration** (common) | Component configuration. |  | KeycloakConfiguration |
-| **dateFrom** (common) | Filter events by start date/time in milliseconds since epoch. |  | String |
-| **dateTo** (common) | Filter events by end date/time in milliseconds since epoch. |  | String |
-| **eventType** (common) | Type of events to consume: events or admin-events. | events | String |
-| **first** (common) | Offset for pagination (first result index). | 0 | int |
-| **introspectionCacheEnabled** (common) | Enable caching of token introspection results to reduce API calls to Keycloak. | true | boolean |
-| **introspectionCacheTtl** (common) | Time-to-live for cached introspection results in seconds. | 60 | long |
-| **ipAddress** (common) | Filter events by IP address. |  | String |
-| **keycloakClient** (common) | **Autowired** To use an existing configured Keycloak admin client. |  | Keycloak |
+| **dateFrom** (common) | Only the events from this date on: a date in the yyyy-MM-dd format, or, with a Keycloak server version that supports it, a time in milliseconds since the epoch. Used with both event types. |  | String |
+| **dateTo** (common) | Only the events up to this date, inclusive, in the same formats as dateFrom. Used with both event types. |  | String |
+| **eventType** (common) | The type of events the consumer reads: events, for user events such as LOGIN, or admin-events, for the changes made through the Admin API or the Admin Console. | events | String |
+| **first** (common) | The index of the first event each poll reads. Keycloak returns the newest events first, so a value above 0 leaves out that many of the newest events. | 0 | int |
+| **introspectionCacheEnabled** (common) | Not used by this endpoint: introspectToken does not cache its results. Caching of introspection results is set on KeycloakSecurityPolicy. | true | boolean |
+| **introspectionCacheTtl** (common) | Not used by this endpoint, see introspectionCacheEnabled. | 60 | long |
+| **ipAddress** (common) | Only the user events from this IP address. Used with eventType=events. |  | String |
+| **keycloakClient** (common) | **Autowired** An existing Keycloak admin client (org.keycloak.admin.client.Keycloak) to use. When set, the endpoint does not build its own admin client from serverUrl, authRealm and the credentials, and does not close it when it stops. revokeAccessToken, revokeRefreshToken, introspectToken and evaluatePermission still call serverUrl with clientId and clientSecret. |  | Keycloak |
 | **maxResults** (common) | The number of events the first poll retrieves, and the page size of the later polls, which read every event since the previous poll. | 100 | int |
 | **operation** (common) | 
 The operation to perform.
@@ -315,16 +315,16 @@ Enum values:
 
 
  |  | KeycloakOperations |
-| **operationTypes** (common) | Filter admin events by operation types (comma-separated list, e.g., CREATE,UPDATE,DELETE). |  | String |
-| **password** (common) | Keycloak password. |  | String |
-| **pojoRequest** (common) | If we want to use a POJO request as body or not. | false | boolean |
-| **realm** (common) | Keycloak realm, the default is master because usually all the operations are done starting from the master realm. | master | String |
-| **resourcePath** (common) | Filter admin events by resource path. |  | String |
-| **serverUrl** (common) | Keycloak server URL. |  | String |
-| **types** (common) | Filter events by event types (comma-separated list, e.g., LOGIN,LOGOUT). |  | String |
-| **user** (common) | Filter events by user ID. |  | String |
-| **username** (common) | Keycloak username. |  | String |
-| **useTokenIntrospection** (common) | Enable OAuth 2.0 token introspection for real-time token validation. When enabled, tokens are validated by calling Keycloak’s introspection endpoint instead of local JWT parsing. This allows detecting revoked tokens before expiration. | false | boolean |
+| **operationTypes** (common) | Only the admin events of these operation types, as a comma-separated list of CREATE, UPDATE, DELETE and ACTION. Used with eventType=admin-events. |  | String |
+| **password** (common) | The password of the user set in username. |  | String |
+| **pojoRequest** (common) | Whether the create and update operations take the Keycloak representation to send, such as a UserRepresentation for createUser, from the message body; a Map or JSON text of it is converted. Otherwise they build it from headers, and the operations that need a full representation, such as updateRealm and createResource, fail. | false | boolean |
+| **realm** (common) | The realm the consumer reads events from, and the realm the admin client signs in to unless authRealm is set. Most producer operations take the realm from the CamelKeycloakRealmName header instead: revokeAccessToken, revokeRefreshToken and introspectToken use this option when the header is not set, and evaluatePermission always uses it. | master | String |
+| **resourcePath** (common) | Only the admin events on this resource path, such as users/\*, where \* matches any characters. Used with eventType=admin-events. |  | String |
+| **serverUrl** (common) | The base URL of the Keycloak server, for example [http://localhost:8080](http://localhost:8080). Required unless keycloakClient is set. |  | String |
+| **types** (common) | Only the user events of these types, as a comma-separated list such as LOGIN,LOGOUT. Used with eventType=events. |  | String |
+| **user** (common) | Only the user events of the user with this user ID. Used with eventType=events. |  | String |
+| **username** (common) | The username the admin client signs in with, together with password, through the admin-cli client (password grant), when accessToken is not set. evaluatePermission also uses username and password when the CamelKeycloakAccessToken header is not set. |  | String |
+| **useTokenIntrospection** (common) | Not used by this endpoint: no operation of the endpoint validates tokens, and introspectToken always calls the token introspection endpoint of Keycloak. Token introspection for routes is set on KeycloakSecurityPolicy. | false | boolean |
 | **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
@@ -343,30 +343,30 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **label** (common) | **Required** Logical name. |  | String |
+| **label** (common) | **Required** A name of your choice that identifies the endpoint. It is not sent to Keycloak. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **accessToken** (common) | Pre-obtained access token for authentication. When provided, this token will be used directly instead of obtaining one through username/password or client credentials flow. |  | String |
-| **authClient** (common) | Filter admin events by authentication client ID. |  | String |
-| **authIpAddress** (common) | Filter admin events by authentication IP address. |  | String |
-| **authRealm** (common) | Keycloak realm to authenticate against. If not specified, the realm parameter is used for authentication. This is useful when you want to authenticate against one realm (e.g., master) but perform operations on another realm. | master | String |
-| **authRealmFilter** (common) | Filter admin events by authentication realm. |  | String |
-| **authUser** (common) | Filter admin events by authentication user ID. |  | String |
-| **client** (common) | Filter events by client ID. |  | String |
-| **clientId** (common) | Keycloak client ID. |  | String |
-| **clientSecret** (common) | Keycloak client secret. |  | String |
-| **dateFrom** (common) | Filter events by start date/time in milliseconds since epoch. |  | String |
-| **dateTo** (common) | Filter events by end date/time in milliseconds since epoch. |  | String |
-| **eventType** (common) | Type of events to consume: events or admin-events. | events | String |
-| **first** (common) | Offset for pagination (first result index). | 0 | int |
-| **introspectionCacheEnabled** (common) | Enable caching of token introspection results to reduce API calls to Keycloak. | true | boolean |
-| **introspectionCacheTtl** (common) | Time-to-live for cached introspection results in seconds. | 60 | long |
-| **ipAddress** (common) | Filter events by IP address. |  | String |
-| **keycloakClient** (common) | **Autowired** To use an existing configured Keycloak admin client. |  | Keycloak |
+| **accessToken** (common) | An access token the admin client sends as the Bearer token of its requests, instead of signing in with username and password or with the client credentials. It is used as is and not refreshed, so the calls fail once it expires. |  | String |
+| **authClient** (common) | Only the admin events made through the client with this ID (the internal ID of the client, not its client ID). Used with eventType=admin-events. |  | String |
+| **authIpAddress** (common) | Only the admin events made from this IP address. Used with eventType=admin-events. |  | String |
+| **authRealm** (common) | The realm the admin client signs in to. If not set, the realm option is used. Set it to sign in to one realm, such as master, and manage another. | master | String |
+| **authRealmFilter** (common) | Only the admin events made by a caller signed in to the realm with this ID (the realm ID, which can differ from the realm name). Used with eventType=admin-events. |  | String |
+| **authUser** (common) | Only the admin events made by the user with this user ID. Used with eventType=admin-events. |  | String |
+| **client** (common) | Only the user events of the client with this client ID. Used with eventType=events. |  | String |
+| **clientId** (common) | The client ID to authenticate with. With clientSecret, the admin client signs in with the client credentials grant, when neither accessToken nor username and password are set. revokeAccessToken, revokeRefreshToken, introspectToken and evaluatePermission always authenticate with clientId and clientSecret. |  | String |
+| **clientSecret** (common) | The secret of the client set in clientId. |  | String |
+| **dateFrom** (common) | Only the events from this date on: a date in the yyyy-MM-dd format, or, with a Keycloak server version that supports it, a time in milliseconds since the epoch. Used with both event types. |  | String |
+| **dateTo** (common) | Only the events up to this date, inclusive, in the same formats as dateFrom. Used with both event types. |  | String |
+| **eventType** (common) | The type of events the consumer reads: events, for user events such as LOGIN, or admin-events, for the changes made through the Admin API or the Admin Console. | events | String |
+| **first** (common) | The index of the first event each poll reads. Keycloak returns the newest events first, so a value above 0 leaves out that many of the newest events. | 0 | int |
+| **introspectionCacheEnabled** (common) | Not used by this endpoint: introspectToken does not cache its results. Caching of introspection results is set on KeycloakSecurityPolicy. | true | boolean |
+| **introspectionCacheTtl** (common) | Not used by this endpoint, see introspectionCacheEnabled. | 60 | long |
+| **ipAddress** (common) | Only the user events from this IP address. Used with eventType=events. |  | String |
+| **keycloakClient** (common) | **Autowired** An existing Keycloak admin client (org.keycloak.admin.client.Keycloak) to use. When set, the endpoint does not build its own admin client from serverUrl, authRealm and the credentials, and does not close it when it stops. revokeAccessToken, revokeRefreshToken, introspectToken and evaluatePermission still call serverUrl with clientId and clientSecret. |  | Keycloak |
 | **maxResults** (common) | The number of events the first poll retrieves, and the page size of the later polls, which read every event since the previous poll. | 100 | int |
 | **operation** (common) | 
 The operation to perform.
@@ -587,16 +587,16 @@ Enum values:
 
 
  |  | KeycloakOperations |
-| **operationTypes** (common) | Filter admin events by operation types (comma-separated list, e.g., CREATE,UPDATE,DELETE). |  | String |
-| **password** (common) | Keycloak password. |  | String |
-| **pojoRequest** (common) | If we want to use a POJO request as body or not. | false | boolean |
-| **realm** (common) | Keycloak realm, the default is master because usually all the operations are done starting from the master realm. | master | String |
-| **resourcePath** (common) | Filter admin events by resource path. |  | String |
-| **serverUrl** (common) | Keycloak server URL. |  | String |
-| **types** (common) | Filter events by event types (comma-separated list, e.g., LOGIN,LOGOUT). |  | String |
-| **user** (common) | Filter events by user ID. |  | String |
-| **username** (common) | Keycloak username. |  | String |
-| **useTokenIntrospection** (common) | Enable OAuth 2.0 token introspection for real-time token validation. When enabled, tokens are validated by calling Keycloak’s introspection endpoint instead of local JWT parsing. This allows detecting revoked tokens before expiration. | false | boolean |
+| **operationTypes** (common) | Only the admin events of these operation types, as a comma-separated list of CREATE, UPDATE, DELETE and ACTION. Used with eventType=admin-events. |  | String |
+| **password** (common) | The password of the user set in username. |  | String |
+| **pojoRequest** (common) | Whether the create and update operations take the Keycloak representation to send, such as a UserRepresentation for createUser, from the message body; a Map or JSON text of it is converted. Otherwise they build it from headers, and the operations that need a full representation, such as updateRealm and createResource, fail. | false | boolean |
+| **realm** (common) | The realm the consumer reads events from, and the realm the admin client signs in to unless authRealm is set. Most producer operations take the realm from the CamelKeycloakRealmName header instead: revokeAccessToken, revokeRefreshToken and introspectToken use this option when the header is not set, and evaluatePermission always uses it. | master | String |
+| **resourcePath** (common) | Only the admin events on this resource path, such as users/\*, where \* matches any characters. Used with eventType=admin-events. |  | String |
+| **serverUrl** (common) | The base URL of the Keycloak server, for example [http://localhost:8080](http://localhost:8080). Required unless keycloakClient is set. |  | String |
+| **types** (common) | Only the user events of these types, as a comma-separated list such as LOGIN,LOGOUT. Used with eventType=events. |  | String |
+| **user** (common) | Only the user events of the user with this user ID. Used with eventType=events. |  | String |
+| **username** (common) | The username the admin client signs in with, together with password, through the admin-cli client (password grant), when accessToken is not set. evaluatePermission also uses username and password when the CamelKeycloakAccessToken header is not set. |  | String |
+| **useTokenIntrospection** (common) | Not used by this endpoint: no operation of the endpoint validates tokens, and introspectToken always calls the token introspection endpoint of Keycloak. Token introspection for routes is set on KeycloakSecurityPolicy. | false | boolean |
 | **sendEmptyMessageWhenIdle** (consumer) | If the polling consumer did not poll any files, you can enable this option to send an empty message (no body) instead. | false | boolean |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
@@ -909,7 +909,7 @@ Enum values:
 
 
  |  | KeycloakOperations |
-| **CamelKeycloakRealmName** (common) Constant: [`REALM_NAME`](https://javadoc.io/doc/org.apache.camel/camel-keycloak/latest/org/apache/camel/component/keycloak/KeycloakConstants.html#REALM_NAME) | The realm name. |  | String |
+| **CamelKeycloakRealmName** (common) Constant: [`REALM_NAME`](https://javadoc.io/doc/org.apache.camel/camel-keycloak/latest/org/apache/camel/component/keycloak/KeycloakConstants.html#REALM_NAME) | The name of the realm. Most producer operations require it, and createRealm names the new realm with it; revokeAccessToken, revokeRefreshToken and introspectToken use the realm option when it is not set. The consumer sets it to the realm of the event. |  | String |
 | **CamelKeycloakUserId** (common) Constant: [`USER_ID`](https://javadoc.io/doc/org.apache.camel/camel-keycloak/latest/org/apache/camel/component/keycloak/KeycloakConstants.html#USER_ID) | The user ID. |  | String |
 | **CamelKeycloakUsername** (common) Constant: [`USERNAME`](https://javadoc.io/doc/org.apache.camel/camel-keycloak/latest/org/apache/camel/component/keycloak/KeycloakConstants.html#USERNAME) | The username. |  | String |
 | **CamelKeycloakUserEmail** (common) Constant: [`USER_EMAIL`](https://javadoc.io/doc/org.apache.camel/camel-keycloak/latest/org/apache/camel/component/keycloak/KeycloakConstants.html#USER_EMAIL) | The user email. |  | String |
@@ -920,17 +920,17 @@ Enum values:
 | **CamelKeycloakRoleDescription** (common) Constant: [`ROLE_DESCRIPTION`](https://javadoc.io/doc/org.apache.camel/camel-keycloak/latest/org/apache/camel/component/keycloak/KeycloakConstants.html#ROLE_DESCRIPTION) | The role description. |  | String |
 | **CamelKeycloakGroupId** (common) Constant: [`GROUP_ID`](https://javadoc.io/doc/org.apache.camel/camel-keycloak/latest/org/apache/camel/component/keycloak/KeycloakConstants.html#GROUP_ID) | The group ID. |  | String |
 | **CamelKeycloakGroupName** (common) Constant: [`GROUP_NAME`](https://javadoc.io/doc/org.apache.camel/camel-keycloak/latest/org/apache/camel/component/keycloak/KeycloakConstants.html#GROUP_NAME) | The group name. |  | String |
-| **CamelKeycloakClientId** (common) Constant: [`CLIENT_ID`](https://javadoc.io/doc/org.apache.camel/camel-keycloak/latest/org/apache/camel/component/keycloak/KeycloakConstants.html#CLIENT_ID) | The client ID. |  | String |
-| **CamelKeycloakClientUuid** (common) Constant: [`CLIENT_UUID`](https://javadoc.io/doc/org.apache.camel/camel-keycloak/latest/org/apache/camel/component/keycloak/KeycloakConstants.html#CLIENT_UUID) | The client UUID. |  | String |
+| **CamelKeycloakClientId** (common) Constant: [`CLIENT_ID`](https://javadoc.io/doc/org.apache.camel/camel-keycloak/latest/org/apache/camel/component/keycloak/KeycloakConstants.html#CLIENT_ID) | The client ID of the client that createClient creates. |  | String |
+| **CamelKeycloakClientUuid** (common) Constant: [`CLIENT_UUID`](https://javadoc.io/doc/org.apache.camel/camel-keycloak/latest/org/apache/camel/component/keycloak/KeycloakConstants.html#CLIENT_UUID) | The internal ID (a UUID) of the client, which the client, client role, client secret and authorization operations use to address the client. |  | String |
 | **CamelKeycloakUserPassword** (common) Constant: [`USER_PASSWORD`](https://javadoc.io/doc/org.apache.camel/camel-keycloak/latest/org/apache/camel/component/keycloak/KeycloakConstants.html#USER_PASSWORD) | The user password. |  | String |
-| **CamelKeycloakPasswordTemporary** (common) Constant: [`PASSWORD_TEMPORARY`](https://javadoc.io/doc/org.apache.camel/camel-keycloak/latest/org/apache/camel/component/keycloak/KeycloakConstants.html#PASSWORD_TEMPORARY) | Whether the password is temporary. |  | Boolean |
-| **CamelKeycloakSearchQuery** (common) Constant: [`SEARCH_QUERY`](https://javadoc.io/doc/org.apache.camel/camel-keycloak/latest/org/apache/camel/component/keycloak/KeycloakConstants.html#SEARCH_QUERY) | Search query string. |  | String |
-| **CamelKeycloakMaxResults** (common) Constant: [`MAX_RESULTS`](https://javadoc.io/doc/org.apache.camel/camel-keycloak/latest/org/apache/camel/component/keycloak/KeycloakConstants.html#MAX_RESULTS) | Maximum number of results. |  | Integer |
-| **CamelKeycloakFirstResult** (common) Constant: [`FIRST_RESULT`](https://javadoc.io/doc/org.apache.camel/camel-keycloak/latest/org/apache/camel/component/keycloak/KeycloakConstants.html#FIRST_RESULT) | First result index. |  | Integer |
+| **CamelKeycloakPasswordTemporary** (common) Constant: [`PASSWORD_TEMPORARY`](https://javadoc.io/doc/org.apache.camel/camel-keycloak/latest/org/apache/camel/component/keycloak/KeycloakConstants.html#PASSWORD_TEMPORARY) | Whether the password that resetUserPassword sets is temporary, so that the user must change it at the next login. Default false. |  | Boolean |
+| **CamelKeycloakSearchQuery** (common) Constant: [`SEARCH_QUERY`](https://javadoc.io/doc/org.apache.camel/camel-keycloak/latest/org/apache/camel/component/keycloak/KeycloakConstants.html#SEARCH_QUERY) | The text that searchUsers looks for in the username, first name, last name and email of the users. If not set, searchUsers lists all users. |  | String |
+| **CamelKeycloakMaxResults** (common) Constant: [`MAX_RESULTS`](https://javadoc.io/doc/org.apache.camel/camel-keycloak/latest/org/apache/camel/component/keycloak/KeycloakConstants.html#MAX_RESULTS) | The maximum number of results of searchUsers, listOrganizations, searchOrganizations and listOrganizationMembers. searchUsers uses it only together with CamelKeycloakFirstResult. |  | Integer |
+| **CamelKeycloakFirstResult** (common) Constant: [`FIRST_RESULT`](https://javadoc.io/doc/org.apache.camel/camel-keycloak/latest/org/apache/camel/component/keycloak/KeycloakConstants.html#FIRST_RESULT) | The index of the first result of searchUsers, listOrganizations, searchOrganizations and listOrganizationMembers. searchUsers uses it only together with CamelKeycloakMaxResults. |  | Integer |
 | **CamelKeycloakClientScopeId** (common) Constant: [`CLIENT_SCOPE_ID`](https://javadoc.io/doc/org.apache.camel/camel-keycloak/latest/org/apache/camel/component/keycloak/KeycloakConstants.html#CLIENT_SCOPE_ID) | The client scope ID. |  | String |
 | **CamelKeycloakClientScopeName** (common) Constant: [`CLIENT_SCOPE_NAME`](https://javadoc.io/doc/org.apache.camel/camel-keycloak/latest/org/apache/camel/component/keycloak/KeycloakConstants.html#CLIENT_SCOPE_NAME) | The client scope name. |  | String |
-| **CamelKeycloakEventType** (common) Constant: [`EVENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-keycloak/latest/org/apache/camel/component/keycloak/KeycloakConstants.html#EVENT_TYPE) | The event type (event or admin-event). |  | String |
-| **CamelKeycloakEventId** (common) Constant: [`EVENT_ID`](https://javadoc.io/doc/org.apache.camel/camel-keycloak/latest/org/apache/camel/component/keycloak/KeycloakConstants.html#EVENT_ID) | The event ID or timestamp. |  | Long |
+| **CamelKeycloakEventType** (common) Constant: [`EVENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-keycloak/latest/org/apache/camel/component/keycloak/KeycloakConstants.html#EVENT_TYPE) | Set by the consumer: event for a user event, or admin-event for an admin event. |  | String |
+| **CamelKeycloakEventId** (common) Constant: [`EVENT_ID`](https://javadoc.io/doc/org.apache.camel/camel-keycloak/latest/org/apache/camel/component/keycloak/KeycloakConstants.html#EVENT_ID) | Set by the consumer to the time of the event, in milliseconds since the epoch. |  | Long |
 | **CamelKeycloakIdpAlias** (common) Constant: [`IDP_ALIAS`](https://javadoc.io/doc/org.apache.camel/camel-keycloak/latest/org/apache/camel/component/keycloak/KeycloakConstants.html#IDP_ALIAS) | The identity provider alias. |  | String |
 | **CamelKeycloakIdpId** (common) Constant: [`IDP_ID`](https://javadoc.io/doc/org.apache.camel/camel-keycloak/latest/org/apache/camel/component/keycloak/KeycloakConstants.html#IDP_ID) | **Deprecated** The identity provider ID. Deprecation note: Never read by the component: the identity provider operations address a provider by its alias (CamelKeycloakIdpAlias). |  | String |
 | **CamelKeycloakResourceId** (common) Constant: [`RESOURCE_ID`](https://javadoc.io/doc/org.apache.camel/camel-keycloak/latest/org/apache/camel/component/keycloak/KeycloakConstants.html#RESOURCE_ID) | The resource ID. |  | String |
@@ -947,31 +947,31 @@ Enum values:
 | **CamelKeycloakAttributeValue** (common) Constant: [`ATTRIBUTE_VALUE`](https://javadoc.io/doc/org.apache.camel/camel-keycloak/latest/org/apache/camel/component/keycloak/KeycloakConstants.html#ATTRIBUTE_VALUE) | The user attribute value. |  | String |
 | **CamelKeycloakCredentialId** (common) Constant: [`CREDENTIAL_ID`](https://javadoc.io/doc/org.apache.camel/camel-keycloak/latest/org/apache/camel/component/keycloak/KeycloakConstants.html#CREDENTIAL_ID) | The credential ID. |  | String |
 | **CamelKeycloakCredentialType** (common) Constant: [`CREDENTIAL_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-keycloak/latest/org/apache/camel/component/keycloak/KeycloakConstants.html#CREDENTIAL_TYPE) | **Deprecated** The credential type. Deprecation note: Never read by the component: no credential operation takes a CredentialRepresentation request body. deleteUserCredential uses CamelKeycloakCredentialId, and resetUserPassword builds a password credential from CamelKeycloakUserPassword. |  | String |
-| **CamelKeycloakRequiredAction** (common) Constant: [`REQUIRED_ACTION`](https://javadoc.io/doc/org.apache.camel/camel-keycloak/latest/org/apache/camel/component/keycloak/KeycloakConstants.html#REQUIRED_ACTION) | The required action type. |  | String |
-| **CamelKeycloakActions** (common) Constant: [`ACTIONS`](https://javadoc.io/doc/org.apache.camel/camel-keycloak/latest/org/apache/camel/component/keycloak/KeycloakConstants.html#ACTIONS) | The list of actions to execute. |  | List |
+| **CamelKeycloakRequiredAction** (common) Constant: [`REQUIRED_ACTION`](https://javadoc.io/doc/org.apache.camel/camel-keycloak/latest/org/apache/camel/component/keycloak/KeycloakConstants.html#REQUIRED_ACTION) | The required action, such as UPDATE\_PASSWORD or VERIFY\_EMAIL, that addRequiredAction adds to the user or removeRequiredAction removes from the user. |  | String |
+| **CamelKeycloakActions** (common) Constant: [`ACTIONS`](https://javadoc.io/doc/org.apache.camel/camel-keycloak/latest/org/apache/camel/component/keycloak/KeycloakConstants.html#ACTIONS) | The required actions, such as UPDATE\_PASSWORD, that executeActionsEmail asks the user by email to perform. |  | List |
 | **CamelKeycloakRedirectUri** (common) Constant: [`REDIRECT_URI`](https://javadoc.io/doc/org.apache.camel/camel-keycloak/latest/org/apache/camel/component/keycloak/KeycloakConstants.html#REDIRECT_URI) | The redirect URI. |  | String |
 | **CamelKeycloakLifespan** (common) Constant: [`LIFESPAN`](https://javadoc.io/doc/org.apache.camel/camel-keycloak/latest/org/apache/camel/component/keycloak/KeycloakConstants.html#LIFESPAN) | The lifespan in seconds. |  | Integer |
-| **CamelKeycloakUsers** (common) Constant: [`USERS`](https://javadoc.io/doc/org.apache.camel/camel-keycloak/latest/org/apache/camel/component/keycloak/KeycloakConstants.html#USERS) | The list of users for bulk operations. |  | List |
-| **CamelKeycloakUserIds** (common) Constant: [`USER_IDS`](https://javadoc.io/doc/org.apache.camel/camel-keycloak/latest/org/apache/camel/component/keycloak/KeycloakConstants.html#USER_IDS) | The list of user IDs for bulk operations. |  | List |
-| **CamelKeycloakUsernames** (common) Constant: [`USERNAMES`](https://javadoc.io/doc/org.apache.camel/camel-keycloak/latest/org/apache/camel/component/keycloak/KeycloakConstants.html#USERNAMES) | The list of usernames for bulk operations. |  | List |
-| **CamelKeycloakRoleNames** (common) Constant: [`ROLE_NAMES`](https://javadoc.io/doc/org.apache.camel/camel-keycloak/latest/org/apache/camel/component/keycloak/KeycloakConstants.html#ROLE_NAMES) | The list of role names for bulk operations. |  | List |
-| **CamelKeycloakContinueOnError** (common) Constant: [`CONTINUE_ON_ERROR`](https://javadoc.io/doc/org.apache.camel/camel-keycloak/latest/org/apache/camel/component/keycloak/KeycloakConstants.html#CONTINUE_ON_ERROR) | Continue on error during bulk operations. |  | Boolean |
+| **CamelKeycloakUsers** (common) Constant: [`USERS`](https://javadoc.io/doc/org.apache.camel/camel-keycloak/latest/org/apache/camel/component/keycloak/KeycloakConstants.html#USERS) | The users that bulkCreateUsers creates or bulkUpdateUsers updates, as UserRepresentation, Map or JSON text. If not set, a List body is used. |  | List |
+| **CamelKeycloakUserIds** (common) Constant: [`USER_IDS`](https://javadoc.io/doc/org.apache.camel/camel-keycloak/latest/org/apache/camel/component/keycloak/KeycloakConstants.html#USER_IDS) | The IDs of the users for bulkDeleteUsers and bulkAssignRoleToUsers. If not set, CamelKeycloakUsernames is used, and then a List body. |  | List |
+| **CamelKeycloakUsernames** (common) Constant: [`USERNAMES`](https://javadoc.io/doc/org.apache.camel/camel-keycloak/latest/org/apache/camel/component/keycloak/KeycloakConstants.html#USERNAMES) | The usernames of the users for bulkDeleteUsers and bulkAssignRoleToUsers, used when CamelKeycloakUserIds is not set. |  | List |
+| **CamelKeycloakRoleNames** (common) Constant: [`ROLE_NAMES`](https://javadoc.io/doc/org.apache.camel/camel-keycloak/latest/org/apache/camel/component/keycloak/KeycloakConstants.html#ROLE_NAMES) | The names of the realm roles that bulkAssignRolesToUser assigns to the user. If not set, a List body is used. |  | List |
+| **CamelKeycloakContinueOnError** (common) Constant: [`CONTINUE_ON_ERROR`](https://javadoc.io/doc/org.apache.camel/camel-keycloak/latest/org/apache/camel/component/keycloak/KeycloakConstants.html#CONTINUE_ON_ERROR) | Whether a bulk operation goes on with the next element when one fails, and lists the failure in its result, instead of failing. Default false. |  | Boolean |
 | **CamelKeycloakBatchSize** (common) Constant: [`BATCH_SIZE`](https://javadoc.io/doc/org.apache.camel/camel-keycloak/latest/org/apache/camel/component/keycloak/KeycloakConstants.html#BATCH_SIZE) | **Deprecated** Batch size for bulk operations. Deprecation note: Never read by the component: the bulk operations send every element of the list one by one, with no batching. |  | Integer |
-| **CamelKeycloakAccessToken** (common) Constant: [`ACCESS_TOKEN`](https://javadoc.io/doc/org.apache.camel/camel-keycloak/latest/org/apache/camel/component/keycloak/KeycloakConstants.html#ACCESS_TOKEN) | The access token for permission evaluation. |  | String |
-| **CamelKeycloakToken** (common) Constant: [`TOKEN`](https://javadoc.io/doc/org.apache.camel/camel-keycloak/latest/org/apache/camel/component/keycloak/KeycloakConstants.html#TOKEN) | The token for revocation or introspection. |  | String |
-| **CamelKeycloakTokenTypeHint** (common) Constant: [`TOKEN_TYPE_HINT`](https://javadoc.io/doc/org.apache.camel/camel-keycloak/latest/org/apache/camel/component/keycloak/KeycloakConstants.html#TOKEN_TYPE_HINT) | The token type hint for revocation. |  | String |
-| **CamelKeycloakPermissionResourceNames** (common) Constant: [`PERMISSION_RESOURCE_NAMES`](https://javadoc.io/doc/org.apache.camel/camel-keycloak/latest/org/apache/camel/component/keycloak/KeycloakConstants.html#PERMISSION_RESOURCE_NAMES) | Comma-separated list of resource names or IDs to evaluate permissions for. |  | String |
-| **CamelKeycloakPermissionScopes** (common) Constant: [`PERMISSION_SCOPES`](https://javadoc.io/doc/org.apache.camel/camel-keycloak/latest/org/apache/camel/component/keycloak/KeycloakConstants.html#PERMISSION_SCOPES) | Comma-separated list of scopes to evaluate permissions for. |  | String |
-| **CamelKeycloakSubjectToken** (common) Constant: [`SUBJECT_TOKEN`](https://javadoc.io/doc/org.apache.camel/camel-keycloak/latest/org/apache/camel/component/keycloak/KeycloakConstants.html#SUBJECT_TOKEN) | Subject token for permission evaluation on behalf of a user. |  | String |
-| **CamelKeycloakPermissionAudience** (common) Constant: [`PERMISSION_AUDIENCE`](https://javadoc.io/doc/org.apache.camel/camel-keycloak/latest/org/apache/camel/component/keycloak/KeycloakConstants.html#PERMISSION_AUDIENCE) | Audience for permission evaluation. |  | String |
-| **CamelKeycloakPermissionsOnly** (common) Constant: [`PERMISSIONS_ONLY`](https://javadoc.io/doc/org.apache.camel/camel-keycloak/latest/org/apache/camel/component/keycloak/KeycloakConstants.html#PERMISSIONS_ONLY) | Whether to only return the list of permissions without obtaining an RPT. |  | Boolean |
+| **CamelKeycloakAccessToken** (common) Constant: [`ACCESS_TOKEN`](https://javadoc.io/doc/org.apache.camel/camel-keycloak/latest/org/apache/camel/component/keycloak/KeycloakConstants.html#ACCESS_TOKEN) | The access token of the caller whose permissions evaluatePermission evaluates. If not set, evaluatePermission signs in with the username and password options, or else with the client credentials. |  | String |
+| **CamelKeycloakToken** (common) Constant: [`TOKEN`](https://javadoc.io/doc/org.apache.camel/camel-keycloak/latest/org/apache/camel/component/keycloak/KeycloakConstants.html#TOKEN) | The token that revokeAccessToken, revokeRefreshToken or introspectToken works on. If not set, the body is used. |  | String |
+| **CamelKeycloakTokenTypeHint** (common) Constant: [`TOKEN_TYPE_HINT`](https://javadoc.io/doc/org.apache.camel/camel-keycloak/latest/org/apache/camel/component/keycloak/KeycloakConstants.html#TOKEN_TYPE_HINT) | The token\_type\_hint that revokeAccessToken and revokeRefreshToken send, access\_token or refresh\_token. If not set, the type of the operation is sent. |  | String |
+| **CamelKeycloakPermissionResourceNames** (common) Constant: [`PERMISSION_RESOURCE_NAMES`](https://javadoc.io/doc/org.apache.camel/camel-keycloak/latest/org/apache/camel/component/keycloak/KeycloakConstants.html#PERMISSION_RESOURCE_NAMES) | Comma-separated list of the resource names or IDs that evaluatePermission requests permissions for, each with the scopes of CamelKeycloakPermissionScopes when set. |  | String |
+| **CamelKeycloakPermissionScopes** (common) Constant: [`PERMISSION_SCOPES`](https://javadoc.io/doc/org.apache.camel/camel-keycloak/latest/org/apache/camel/component/keycloak/KeycloakConstants.html#PERMISSION_SCOPES) | Comma-separated list of the scopes that evaluatePermission requests permissions for. |  | String |
+| **CamelKeycloakSubjectToken** (common) Constant: [`SUBJECT_TOKEN`](https://javadoc.io/doc/org.apache.camel/camel-keycloak/latest/org/apache/camel/component/keycloak/KeycloakConstants.html#SUBJECT_TOKEN) | A token of the user on whose behalf evaluatePermission evaluates the permissions, sent as the subject token of the authorization request. |  | String |
+| **CamelKeycloakPermissionAudience** (common) Constant: [`PERMISSION_AUDIENCE`](https://javadoc.io/doc/org.apache.camel/camel-keycloak/latest/org/apache/camel/component/keycloak/KeycloakConstants.html#PERMISSION_AUDIENCE) | The client ID of the resource server whose permissions evaluatePermission evaluates, sent as the audience of the authorization request. |  | String |
+| **CamelKeycloakPermissionsOnly** (common) Constant: [`PERMISSIONS_ONLY`](https://javadoc.io/doc/org.apache.camel/camel-keycloak/latest/org/apache/camel/component/keycloak/KeycloakConstants.html#PERMISSIONS_ONLY) | Whether evaluatePermission returns only the granted permissions, instead of obtaining a requesting party token (RPT) that holds them. Default false. |  | Boolean |
 | **CamelKeycloakOrganizationId** (common) Constant: [`ORGANIZATION_ID`](https://javadoc.io/doc/org.apache.camel/camel-keycloak/latest/org/apache/camel/component/keycloak/KeycloakConstants.html#ORGANIZATION_ID) | The organization ID. |  | String |
 | **CamelKeycloakOrganizationName** (common) Constant: [`ORGANIZATION_NAME`](https://javadoc.io/doc/org.apache.camel/camel-keycloak/latest/org/apache/camel/component/keycloak/KeycloakConstants.html#ORGANIZATION_NAME) | The organization name. |  | String |
 | **CamelKeycloakOrganizationAlias** (common) Constant: [`ORGANIZATION_ALIAS`](https://javadoc.io/doc/org.apache.camel/camel-keycloak/latest/org/apache/camel/component/keycloak/KeycloakConstants.html#ORGANIZATION_ALIAS) | The organization alias. |  | String |
 | **CamelKeycloakOrganizationDescription** (common) Constant: [`ORGANIZATION_DESCRIPTION`](https://javadoc.io/doc/org.apache.camel/camel-keycloak/latest/org/apache/camel/component/keycloak/KeycloakConstants.html#ORGANIZATION_DESCRIPTION) | The organization description. |  | String |
 | **CamelKeycloakOrganizationRedirectUrl** (common) Constant: [`ORGANIZATION_REDIRECT_URL`](https://javadoc.io/doc/org.apache.camel/camel-keycloak/latest/org/apache/camel/component/keycloak/KeycloakConstants.html#ORGANIZATION_REDIRECT_URL) | The organization redirect URL. |  | String |
-| **CamelKeycloakOrganizationDomain** (common) Constant: [`ORGANIZATION_DOMAIN`](https://javadoc.io/doc/org.apache.camel/camel-keycloak/latest/org/apache/camel/component/keycloak/KeycloakConstants.html#ORGANIZATION_DOMAIN) | The organization domain name. |  | String |
-| **CamelKeycloakOrganizationSearch** (common) Constant: [`ORGANIZATION_SEARCH`](https://javadoc.io/doc/org.apache.camel/camel-keycloak/latest/org/apache/camel/component/keycloak/KeycloakConstants.html#ORGANIZATION_SEARCH) | Search query for organizations. |  | String |
+| **CamelKeycloakOrganizationDomain** (common) Constant: [`ORGANIZATION_DOMAIN`](https://javadoc.io/doc/org.apache.camel/camel-keycloak/latest/org/apache/camel/component/keycloak/KeycloakConstants.html#ORGANIZATION_DOMAIN) | The domain name that createOrganization adds to the new organization. |  | String |
+| **CamelKeycloakOrganizationSearch** (common) Constant: [`ORGANIZATION_SEARCH`](https://javadoc.io/doc/org.apache.camel/camel-keycloak/latest/org/apache/camel/component/keycloak/KeycloakConstants.html#ORGANIZATION_SEARCH) | The text that searchOrganizations looks for in the name and domains of the organizations. |  | String |
 | **CamelKeycloakIdentityProvider** (common) Constant: [`IDENTITY_PROVIDER`](https://javadoc.io/doc/org.apache.camel/camel-keycloak/latest/org/apache/camel/component/keycloak/KeycloakConstants.html#IDENTITY_PROVIDER) | The identity provider alias for a federated identity link. |  | String |
 | **CamelKeycloakFederatedUserId** (common) Constant: [`FEDERATED_USER_ID`](https://javadoc.io/doc/org.apache.camel/camel-keycloak/latest/org/apache/camel/component/keycloak/KeycloakConstants.html#FEDERATED_USER_ID) | The user id at the external identity provider. |  | String |
 | **CamelKeycloakFederatedUsername** (common) Constant: [`FEDERATED_USERNAME`](https://javadoc.io/doc/org.apache.camel/camel-keycloak/latest/org/apache/camel/component/keycloak/KeycloakConstants.html#FEDERATED_USERNAME) | The username at the external identity provider. |  | String |
@@ -1452,7 +1452,7 @@ onException(CamelAuthorizationException.class)
     steps:
       - setHeader:
           name: "CamelHttpResponseCode"
-          constant: 403
+          constant: "403"
       - transform:
           constant: "Access denied"
 ```

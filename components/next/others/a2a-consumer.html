@@ -166,7 +166,7 @@ camel.oauth.my-agent.token-endpoint=http://keycloak:8180/realms/my-realm/protoco
         - delay:
             expression:
               constant:
-                expression: 2000
+                expression: "2000"
         - script:
             expression:
               simple:
@@ -174,7 +174,7 @@ camel.oauth.my-agent.token-endpoint=http://keycloak:8180/realms/my-realm/protoco
         - delay:
             expression:
               constant:
-                expression: 3000
+                expression: "3000"
         - script:
             expression:
               simple:
@@ -255,7 +255,7 @@ A2AProgress.emitMessage(exchange, msg);</code></pre> </div> </div> <div class="p
         - delay:
             expression:
               constant:
-                expression: 10000
+                expression: "10000"
         - setBody:
             expression:
               constant:

@@ -78,44 +78,44 @@ The Jetty component supports the following options which are listed below.
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **continuationTimeout** (consumer) | Allows to set a timeout in millis when using Jetty as consumer (server). By default Jetty uses 30000. You can use a value of ⇐ 0 to never expire. If a timeout occurs then the request will be expired and Jetty will return back a http error 503 to the client. This option is only in use when using Jetty with the Asynchronous Routing Engine. | 30000 | Long |
-| **enableJmx** (consumer) | If this option is true, Jetty JMX support will be enabled for this endpoint. | false | boolean |
-| **maxThreads** (consumer) | To set a value for maximum number of threads in server thread pool. Notice that both a min and max size must be configured. |  | Integer |
-| **minThreads** (consumer) | To set a value for minimum number of threads in server thread pool. Notice that both a min and max size must be configured. |  | Integer |
-| **muteException** (consumer) | If enabled and an Exchange failed processing on the consumer side the response’s body won’t contain the exception’s stack trace. | true | boolean |
-| **requestBufferSize** (consumer) | Allows to configure a custom value of the request buffer size on the Jetty connectors. |  | Integer |
-| **requestHeaderSize** (consumer) | Allows to configure a custom value of the request header size on the Jetty connectors. |  | Integer |
-| **responseBufferSize** (consumer) | Allows to configure a custom value of the response buffer size on the Jetty connectors. |  | Integer |
-| **responseHeaderSize** (consumer) | Allows to configure a custom value of the response header size on the Jetty connectors. |  | Integer |
-| **sendServerVersion** (consumer) | If the option is true, jetty will send the server header with the jetty version information to the client which sends the request. NOTE please make sure there is no any other camel-jetty endpoint is share the same port, otherwise this option may not work as expected. | true | boolean |
-| **useContinuation** (consumer) | Whether or not to use Jetty continuations for the Jetty Server. | true | boolean |
-| **useXForwardedForHeader** (consumer) | To use the X-Forwarded-For header in HttpServletRequest.getRemoteAddr. | false | boolean |
-| **fileSizeThreshold** (consumer (advanced)) | The size threshold after which files will be written to disk for multipart/form-data requests. By default the files are not written to disk. | 0 | int |
-| **filesLocation** (consumer (advanced)) | The directory location where files will be store for multipart/form-data requests. By default the files are written in the system temporary folder. |  | String |
-| **maxFileSize** (consumer (advanced)) | The maximum size allowed for uploaded files. -1 means no limit. | \-1 | long |
-| **maxRequestSize** (consumer (advanced)) | The maximum size allowed for multipart/form-data requests. -1 means no limit. | \-1 | long |
-| **threadPool** (consumer (advanced)) | To use a custom thread pool for the server. This option should only be used in special circumstances. |  | ThreadPool |
-| **allowJavaSerializedObject** (advanced) | Whether to allow java serialization when a request uses context-type=application/x-java-serialized-object. This is by default turned off. If you enable this then be aware that Java will deserialize the incoming data from the request to Java and that can be a potential security risk. | false | boolean |
+| **continuationTimeout** (consumer) | The timeout in milliseconds of the asynchronous processing of a request (Servlet AsyncContext timeout), for the endpoints that do not set continuationTimeout. When it expires, the client gets a 504 Gateway Timeout response (with the default errorHandler) and the result of the route is discarded. 0 or a negative value means no timeout. Only used when useContinuation is enabled. | 30000 | Long |
+| **enableJmx** (consumer) | Whether to register the Jetty servers as MBeans (Jetty JMX) in the MBeanServer of the CamelContext, which needs JMX to be enabled in the CamelContext. This is the default for the endpoints that do not set enableJmx. | false | boolean |
+| **maxThreads** (consumer) | The maximum number of threads of the Jetty QueuedThreadPool that the component creates for each Jetty server (one per port). When only one of minThreads and maxThreads is set, the other keeps the Jetty default (8 and 200). Cannot be combined with threadPool. |  | Integer |
+| **minThreads** (consumer) | The minimum number of threads of the Jetty QueuedThreadPool that the component creates for each Jetty server (one per port). When only one of minThreads and maxThreads is set, the other keeps the Jetty default (8 and 200). Cannot be combined with threadPool. |  | Integer |
+| **muteException** (consumer) | Whether to keep the exception out of the response when an exchange fails on a consumer: the response is the 500 status code with an empty body. It is the default of the muteException option of the endpoints. | true | boolean |
+| **requestBufferSize** (consumer) | The size in bytes of the request buffer of the connectors. Note that the jetty component does not apply it to the connectors. |  | Integer |
+| **requestHeaderSize** (consumer) | The maximum size in bytes of the request line and headers of a request on the connectors that the component creates (the requestHeaderSize of the Jetty HttpConfiguration, 8192 by default). Jetty rejects a request with larger headers. |  | Integer |
+| **responseBufferSize** (consumer) | The size in bytes of the response output buffer of the connectors that the component creates (the outputBufferSize of the Jetty HttpConfiguration, 32768 by default). |  | Integer |
+| **responseHeaderSize** (consumer) | The maximum size in bytes of the response headers on the connectors that the component creates (the responseHeaderSize of the Jetty HttpConfiguration, 8192 by default). |  | Integer |
+| **sendServerVersion** (consumer) | Whether the Jetty server sends the Server response header with the Jetty version. This is the default for the endpoints that do not set sendServerVersion. It is set on the connector of a port, so the endpoint that creates the connector decides it for all the endpoints on that port. | true | boolean |
+| **useContinuation** (consumer) | Whether to process the requests asynchronously (Servlet async, known as Jetty continuations), so that a request that waits for an asynchronous route does not block a Jetty thread. This is the default for the endpoints that do not set useContinuation. | true | boolean |
+| **useXForwardedForHeader** (consumer) | Whether to add the Jetty ForwardedRequestCustomizer to the connectors that the component creates, so that a request takes its client address, scheme, host and port from the Forwarded and X-Forwarded-\* headers (for example X-Forwarded-For becomes HttpServletRequest.getRemoteAddr). Enable it only behind a trusted proxy, as any client can send these headers. | false | boolean |
+| **fileSizeThreshold** (consumer (advanced)) | The size in bytes above which a part of a multipart/form-data request is written to a file in filesLocation instead of kept in memory, for the endpoints that do not set fileSizeThreshold. With the default 0 every part is written to a file. | 0 | int |
+| **filesLocation** (consumer (advanced)) | The directory where the parts of multipart/form-data requests are written to, for the endpoints that do not set filesLocation. By default the temporary directory of the JVM (java.io.tmpdir). |  | String |
+| **maxFileSize** (consumer (advanced)) | The maximum size in bytes of one part (such as an uploaded file) of a multipart/form-data request, for the endpoints that do not set maxFileSize. -1 means no limit. | \-1 | long |
+| **maxRequestSize** (consumer (advanced)) | The maximum size in bytes of a multipart/form-data request, for the endpoints that do not set maxRequestSize. -1 means no limit. | \-1 | long |
+| **threadPool** (consumer (advanced)) | A custom Jetty ThreadPool for the Jetty servers that the component creates; the same instance is used for every server (port). Cannot be combined with minThreads or maxThreads. |  | ThreadPool |
+| **allowJavaSerializedObject** (advanced) | Whether to allow Java serialization of a message body with Content-Type application/x-java-serialized-object: a consumer deserializes such a request body and can write a Java object as such a response, and the HTTP producer deserializes such a response body. When not allowed, such a body that is received is dropped (null). This is turned off by default: if you enable it, be aware that Java deserializes the data that the other side sends, which can be a security risk. | false | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **errorHandler** (advanced) | This option is used to set the ErrorHandler that Jetty server uses. |  | ErrorHandler |
-| **httpBinding** (advanced) | Not to be used - use JettyHttpBinding instead. |  | HttpBinding |
-| **httpConfiguration** (advanced) | Jetty component does not use HttpConfiguration. |  | HttpConfiguration |
-| **mbContainer** (advanced) | To use a existing configured org.eclipse.jetty.jmx.MBeanContainer if JMX is enabled that Jetty uses for registering mbeans. |  | MBeanContainer |
-| **requestLog** (advanced) | To configure Jetty request logging. |  | RequestLog |
-| **secureRequestCustomizer** (advanced) | To use a custom SecureRequestCustomizer. The option is a org.eclipse.jetty.server.SecureRequestCustomizer type. |  | SecureRequestCustomizer |
+| **errorHandler** (advanced) | A custom Jetty ErrorHandler for the Jetty servers that the component creates, which writes the error responses that Jetty generates itself (for example 404 or a timeout). By default Camel uses an ErrorHandler that sends no exception details and answers 504 Gateway Timeout when the continuationTimeout expires. |  | ErrorHandler |
+| **httpBinding** (advanced) | Not supported on the jetty component: setting it fails with an IllegalArgumentException. Set httpBinding on the endpoint instead. |  | HttpBinding |
+| **httpConfiguration** (advanced) | Not supported: the jetty component does not use the shared HttpConfiguration, and setting it fails with an IllegalArgumentException. |  | HttpConfiguration |
+| **mbContainer** (advanced) | A custom Jetty MBeanContainer to register the MBeans of the Jetty servers with, when enableJmx is enabled. By default the component creates one for the MBeanServer of the CamelContext. |  | MBeanContainer |
+| **requestLog** (advanced) | A Jetty RequestLog (for example a CustomRequestLog) that logs the requests of the Jetty servers that the component creates. |  | RequestLog |
+| **secureRequestCustomizer** (advanced) | A custom Jetty SecureRequestCustomizer for the TLS connectors that the component creates, for example to configure the SNI host check or HSTS. By default a SecureRequestCustomizer with the Jetty defaults is used. |  | SecureRequestCustomizer |
 | **headerFilterStrategy** (filter) | To use a custom org.apache.camel.spi.HeaderFilterStrategy to filter header to and from Camel message. |  | HeaderFilterStrategy |
-| **proxyHost** (proxy) | To use a http proxy to configure the hostname. |  | String |
-| **proxyPort** (proxy) | To use a http proxy to configure the port number. |  | Integer |
-| **deserializationFilter** (security) | Sets an ObjectInputFilter pattern (jdk.serialFilter syntax) applied when deserializing Java objects from requests or responses with Content-Type application/x-java-serialized-object (only used when allowJavaSerializedObject or transferException is enabled). When not set, the JVM-wide jdk.serialFilter is used if present; otherwise a conservative default filter denying java.net.\* and otherwise allowing java.**, javax.** and org.apache.camel.\* packages is applied. |  | String |
-| **keystore** (security) | Specifies the location of the Java keystore file, which contains the Jetty server’s own X.509 certificate in a key entry. |  | String |
-| **socketConnectorProperties** (security) | A map which contains general HTTP connector properties. Uses the same principle as sslSocketConnectorProperties. |  | Map |
-| **socketConnectors** (security) | A map which contains per port number specific HTTP connectors. Uses the same principle as sslSocketConnectors. |  | Map |
-| **sslContextParameters** (security) | To configure security using SSLContextParameters. |  | SSLContextParameters |
-| **sslKeyPassword** (security) | The key password, which is used to access the certificate’s key entry in the keystore (this is the same password that is supplied to the keystore command’s -keypass option). |  | String |
-| **sslPassword** (security) | The ssl password, which is required to access the keystore file (this is the same password that is supplied to the keystore command’s -storepass option). |  | String |
-| **sslSocketConnectorProperties** (security) | A map which contains general SSL connector properties. |  | Map |
-| **sslSocketConnectors** (security) | A map which contains per port number specific SSL connectors. |  | Map |
-| **useGlobalSslContextParameters** (security) | Enable usage of global SSL context parameters. | false | boolean |
+| **proxyHost** (proxy) | The hostname of an HTTP proxy, copied to the endpoints. Note that the jetty endpoints only consume, so they do not use a proxy. |  | String |
+| **proxyPort** (proxy) | The port number of an HTTP proxy, copied to the endpoints together with proxyHost. Note that the jetty endpoints only consume, so they do not use a proxy. |  | Integer |
+| **deserializationFilter** (security) | Sets an ObjectInputFilter pattern (jdk.serialFilter syntax) applied when deserializing Java objects from requests or responses with Content-Type application/x-java-serialized-object (only used when allowJavaSerializedObject or transferException is enabled). When not set, the JVM-wide jdk.serialFilter is used if present; otherwise a default filter is applied that rejects java.net.**, allows java.**, javax.\* and org.apache.camel.\*, and rejects every other class. |  | String |
+| **keystore** (security) | The path or URL of the keystore file (PKCS12 by default) that holds the X.509 certificate and private key of the Jetty server. Only used for https endpoints without SSLContextParameters; the JVM system property org.eclipse.jetty.ssl.keystore takes precedence. |  | String |
+| **socketConnectorProperties** (security) | Properties for the http connectors that the component creates. Note that the jetty component does not apply them to the connectors. |  | Map |
+| **socketConnectors** (security) | A map of port number to a Jetty ServerConnector, used for the http endpoints on that port instead of a connector that the component creates. The other connector options (header and buffer sizes, sendServerVersion and so on) are not applied to such a connector. |  | Map |
+| **sslContextParameters** (security) | The SSL/TLS configuration (SSLContextParameters) for the endpoints that do not set sslContextParameters. When set, the keystore, sslPassword and sslKeyPassword options are not used. |  | SSLContextParameters |
+| **sslKeyPassword** (security) | The password of the private key entry in the keystore (the -keypass of keytool), set as the key manager password of the Jetty SslContextFactory. When not set, Jetty uses the keystore password (sslPassword). Only used for https endpoints without SSLContextParameters; the JVM system property org.eclipse.jetty.ssl.keypassword takes precedence. |  | String |
+| **sslPassword** (security) | The password of the keystore file (the -storepass of keytool), set as the keystore password of the Jetty SslContextFactory. Only used for https endpoints without SSLContextParameters; the JVM system property org.eclipse.jetty.ssl.password takes precedence. |  | String |
+| **sslSocketConnectorProperties** (security) | Properties to set on the Jetty SslContextFactory.Server of the https connectors that the component creates, for example needClientAuth or excludeProtocols. A property that does not exist fails the creation of the connector. |  | Map |
+| **sslSocketConnectors** (security) | A map of port number to a Jetty ServerConnector, used for the https endpoints on that port instead of a connector that the component creates. The other connector options (TLS, header and buffer sizes, sendServerVersion and so on) are not applied to such a connector. |  | Map |
+| **useGlobalSslContextParameters** (security) | Whether to use the global SSLContextParameters of the CamelContext, when neither the endpoint nor the component sets sslContextParameters. | false | boolean |
 
 ## Endpoint Options
 
@@ -130,34 +130,34 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **httpUri** (common) | **Required** The url of the HTTP endpoint to call. |  | URI |
+| **httpUri** (common) | **Required** The URL of the HTTP endpoint: the URL to call for a producer, or the URL (host, port and path) to listen on for a consumer. |  | URI |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **headerFilterStrategy** (common (advanced)) | To use a custom HeaderFilterStrategy to filter header to and from Camel message. |  | HeaderFilterStrategy |
-| **httpBinding** (common (advanced)) | To use a custom HttpBinding to control the mapping between Camel message and HttpClient. |  | HttpBinding |
-| **chunked** (consumer) | If this option is false the Servlet will disable the HTTP streaming and set the content-length header on the response. | true | boolean |
-| **disableStreamCache** (common) | Determines whether or not the raw input stream is cached or not. The Camel consumer (camel-servlet, camel-jetty etc.) will by default cache the input stream to support reading it multiple times to ensure it Camel can retrieve all data from the stream. However you can set this option to true when you for example need to access the raw stream, such as streaming it directly to a file or other persistent store. DefaultHttpBinding will copy the request input stream into a stream cache and put it into message body if this option is false to support reading the stream multiple times. If you use Servlet to bridge/proxy an endpoint then consider enabling this option to improve performance, in case you do not need to read the message payload multiple times. The producer (camel-http) will by default cache the response body stream. If setting this option to true, then the producers will not cache the response body stream but use the response stream as-is (the stream can only be read once) as the message body. | false | boolean |
-| **transferException** (common) | If enabled and an Exchange failed processing on the consumer side, and if the caused Exception was send back serialized in the response as a application/x-java-serialized-object content type. On the producer side the exception will be deserialized and thrown as is, instead of the HttpOperationFailedException. The caused exception is required to be serialized. This is by default turned off. If you enable this then be aware that Java will deserialize the incoming data from the request to Java and that can be a potential security risk. | false | boolean |
-| **async** (consumer) | Configure the consumer to work in async mode. | false | boolean |
-| **continuationTimeout** (consumer) | Allows to set a timeout in millis when using Jetty as consumer (server). By default Jetty uses 30000. You can use a value of ⇐ 0 to never expire. If a timeout occurs then the request will be expired and Jetty will return back a http error 503 to the client. This option is only in use when using Jetty with the Asynchronous Routing Engine. | 30000 | Long |
-| **enableCORS** (consumer) | If the option is true, Jetty server will setup the CrossOriginFilter which supports the CORS out of box. | false | boolean |
-| **enableJmx** (consumer) | If this option is true, Jetty JMX support will be enabled for this endpoint. See Jetty JMX support for more details. | false | boolean |
-| **enableMultipartFilter** (consumer) | Whether org.apache.camel.component.jetty.MultiPartFilter is enabled or not. You should set this value to false when bridging endpoints, to ensure multipart requests is proxied/bridged as well. | false | boolean |
-| **httpMethodRestrict** (consumer) | Used to only allow consuming if the HttpMethod matches, such as GET/POST/PUT etc. Multiple methods can be specified separated by comma. |  | String |
-| **logException** (consumer) | If enabled and an Exchange failed processing on the consumer side the exception’s stack trace will be logged when the exception stack trace is not sent in the response’s body. | false | boolean |
-| **matchOnUriPrefix** (consumer) | Whether or not the consumer should try to find a target consumer by matching the URI prefix if no exact match is found. | false | boolean |
-| **muteException** (consumer) | If enabled and an Exchange failed processing on the consumer side the response’s body won’t contain the exception’s stack trace. | true | boolean |
-| **responseBufferSize** (consumer) | To use a custom buffer size on the jakarta.servlet.ServletResponse. |  | Integer |
-| **sendDateHeader** (consumer) | If the option is true, jetty server will send the date header to the client which sends the request. NOTE please make sure there is no any other camel-jetty endpoint is share the same port, otherwise this option may not work as expected. | false | boolean |
-| **sendServerVersion** (consumer) | If the option is true, jetty will send the server header with the jetty version information to the client which sends the request. NOTE please make sure there is no any other camel-jetty endpoint is share the same port, otherwise this option may not work as expected. | true | boolean |
-| **sessionSupport** (consumer) | Specifies whether to enable the session manager on the server side of Jetty. | false | boolean |
-| **useContinuation** (consumer) | Whether or not to use Jetty continuations for the Jetty Server. |  | Boolean |
+| **headerFilterStrategy** (common (advanced)) | To use a custom HeaderFilterStrategy to filter the headers that are mapped between the Camel message and the HTTP request and response. |  | HeaderFilterStrategy |
+| **httpBinding** (common (advanced)) | To use a custom HttpBinding that reads the HTTP servlet request into the Camel message and writes the Camel message to the HTTP servlet response. The options muteException, logException, transferException, eagerCheckContentAvailable and mapHttpMessage\* of the endpoint only configure the binding that Camel creates, not a custom one. |  | HttpBinding |
+| **chunked** (consumer) | If false, the consumer writes the response with a Content-Length header, which buffers the whole body first, instead of streaming it with chunked transfer encoding. The CamelHttpChunked message header overrides this option. | true | boolean |
+| **disableStreamCache** (common) | Whether to turn off the caching of the raw HTTP stream. By default the consumer (camel-servlet, camel-jetty) copies the request body into a stream cache, so it can be read more than once, and the producer (camel-http) does the same with the response body. When true, the message body is the raw input stream, which can only be read once: use it to stream a large payload directly to a file or another store, or in a proxy route that does not read the body. The producer then closes the response stream when the exchange completes. | false | boolean |
+| **transferException** (common) | If enabled and an exchange fails on the consumer, the consumer sends the exception back in the response as a Java serialized object, with Content-Type application/x-java-serialized-object, instead of its stack trace as text. It has no effect while muteException is enabled (the default). The exception must be serializable. It also makes the consumer deserialize a request body of that content type. This is turned off by default: if you enable it, be aware that Java deserializes the data that the client sends, which can be a security risk. | false | boolean |
+| **async** (consumer) | Whether the consumer uses the Servlet asynchronous support: the request is put in asynchronous mode (AsyncContext), the route runs on another thread of the container, and the response is written when the exchange completes. Only camel-jetty uses this option; camel-servlet takes it from the async init parameter of the CamelHttpTransportServlet. | false | boolean |
+| **continuationTimeout** (consumer) | The timeout in milliseconds of the asynchronous processing of a request (Servlet AsyncContext timeout). When it expires, the client gets a 504 Gateway Timeout response (with the default errorHandler of the component) and the result of the route is discarded. 0 or a negative value means no timeout. When not set, the continuationTimeout of the component is used. Only used when useContinuation is enabled. | 30000 | Long |
+| **enableCORS** (consumer) | Whether to add the Jetty CrossOriginFilter to the endpoint, which answers CORS requests. Configure it (allowedOrigins, allowedMethods, allowedHeaders and so on) with the filter init parameters; Camel sets allowCredentials to false unless it is configured. | false | boolean |
+| **enableJmx** (consumer) | Whether to register the Jetty server of the port as MBeans (Jetty JMX) in the MBeanServer of the CamelContext, which needs JMX to be enabled in the CamelContext. Only the endpoint that creates the server of a port decides it. | false | boolean |
+| **enableMultipartFilter** (consumer) | Whether to add the Camel MultiPartFilter to the endpoint path, which parses multipart/form-data requests so that their parts become attachments of the message. The component enables it unless the endpoint sets it to false. Set it to false when bridging endpoints, so that the multipart request is proxied as it is. | false | boolean |
+| **httpMethodRestrict** (consumer) | Comma-separated list of the HTTP methods that the consumer accepts, such as GET,POST. A request with another method gets the 405 Method Not Allowed response. |  | String |
+| **logException** (consumer) | Whether to log the exception, with its stack trace at ERROR level, when an exchange fails on the consumer and muteException keeps it out of the response. | false | boolean |
+| **matchOnUriPrefix** (consumer) | Whether the consumer also serves the requests to paths below its own path (its path used as a URI prefix), when no consumer matches the request path exactly. | false | boolean |
+| **muteException** (consumer) | Whether to keep the exception out of the response when an exchange fails on the consumer: the response is the 500 status code with an empty body. When false, the response body is the stack trace of the exception as text (or the serialized exception with transferException). | true | boolean |
+| **responseBufferSize** (consumer) | The buffer size, in bytes, of the HTTP servlet response (ServletResponse.setBufferSize), which is also the size of the buffer used to copy the response body. When not set, the default of the servlet container is used. |  | Integer |
+| **sendDateHeader** (consumer) | Whether the Jetty server sends the Date response header. Camel turns it off unless this option is true. It is set on the connector of the port, so the endpoint that creates the connector decides it for all the endpoints on that port. | false | boolean |
+| **sendServerVersion** (consumer) | Whether the Jetty server sends the Server response header with the Jetty version. It is set on the connector of the port, so the endpoint that creates the connector decides it for all the endpoints on that port. | true | boolean |
+| **sessionSupport** (consumer) | Whether to enable HTTP sessions, by adding a Jetty SessionHandler to the servlet context of the port. The sessions are then enabled for all the jetty endpoints on that port, and a running Jetty server is restarted to add it. | false | boolean |
+| **useContinuation** (consumer) | Whether to process the requests asynchronously (Servlet async, known as Jetty continuations), so that a request that waits for an asynchronous route does not block a Jetty thread. When not set, the useContinuation of the component is used (true by default). |  | Boolean |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **eagerCheckContentAvailable** (consumer (advanced)) | Whether to eager check whether the HTTP requests has content if the content-length header is 0 or not present. This can be turned on in case HTTP clients do not send streamed data. | false | boolean |
+| **eagerCheckContentAvailable** (consumer (advanced)) | Whether to check that the request input stream has data available when the request has no Content-Length header; the message body is null when no data is available right away. Turn it on for HTTP clients that do not stream the body. A request with Content-Length 0 always has a null body. | false | boolean |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
 | **exchangePattern** (consumer (advanced)) | 
 Sets the exchange pattern when the consumer creates an exchange.
@@ -174,22 +174,22 @@ Enum values:
 
 
  |  | ExchangePattern |
-| **fileSizeThreshold** (consumer (advanced)) | The size threshold after which files will be written to disk for multipart/form-data requests. By default the files are not written to disk. |  | Integer |
-| **filesLocation** (consumer (advanced)) | The directory location where files will be store for multipart/form-data requests. By default the files are written in the system temporary folder. |  | String |
-| **filterInitParameters** (consumer (advanced)) | Configuration of the filter init parameters. These parameters will be applied to the filter list before starting the jetty server. This is a multi-value option with prefix: filter. |  | Map |
-| **filters** (consumer (advanced)) | Allows using a custom filters which is putted into a list and can be find in the Registry. Multiple values can be separated by comma. |  | List |
-| **handlers** (consumer (advanced)) | Specifies a comma-delimited set of Handler instances to lookup in your Registry. These handlers are added to the Jetty servlet context (for example, to add security). Important: You can not use different handlers with different Jetty endpoints using the same port number. The handlers is associated to the port number. If you need different handlers, then use different port numbers. |  | List |
-| **idleTimeout** (consumer (advanced)) | The max idle time (in milli seconds) is applied to an HTTP request for IO operations and delayed dispatch. Idle time 0 implies an infinite timeout, -1 (default) implies no HTTP channel timeout and the connection timeout is used instead. | \-1 | long |
+| **fileSizeThreshold** (consumer (advanced)) | The size in bytes above which a part of a multipart/form-data request is written to a file in filesLocation instead of kept in memory. When not set, the fileSizeThreshold of the component is used (0: every part is written to a file). Only the endpoint that creates the server of a port decides it. |  | Integer |
+| **filesLocation** (consumer (advanced)) | The directory where the parts of multipart/form-data requests are written to. When not set, the filesLocation of the component is used, by default the temporary directory of the JVM. Only the endpoint that creates the server of a port decides it. |  | String |
+| **filterInitParameters** (consumer (advanced)) | The init parameters of the filters of the endpoint (filters, and the CrossOriginFilter of enableCORS), given to each filter when it is added. This is a multi-value option with prefix: filter. |  | Map |
+| **filters** (consumer (advanced)) | Servlet Filter beans from the registry, comma-separated, to add in front of the endpoint path (and the paths below it with matchOnUriPrefix). Each filter gets the filter init parameters. |  | List |
+| **handlers** (consumer (advanced)) | Jetty Handler beans from the registry, comma-separated, to add to the Jetty server of the port (for example a SecurityHandler): a Handler.Wrapper wraps the existing handlers, another handler is added next to them. The handlers belong to the port, so all the jetty endpoints on that port share them; use another port for other handlers. |  | List |
+| **idleTimeout** (consumer (advanced)) | The idle timeout in milliseconds of an HTTP request for I/O operations (the idleTimeout of the Jetty HttpConfiguration). 0 means no timeout; -1 keeps the idle timeout of the connector (30 seconds by default). It is set on the connector of the port, so the endpoint that creates the connector decides it for all the endpoints on that port. | \-1 | long |
 | **mapHttpMessageBody** (consumer (advanced)) | If this option is true then the HTTP request body is mapped to the IN message body. If this option is false then the request body is not read and the message body is null, and no attachments, Java serialized objects or form fields are mapped. | true | boolean |
-| **mapHttpMessageFormUrlEncodedBody** (consumer (advanced)) | If this option is true then IN exchange Form Encoded body of the exchange will be mapped to HTTP. Setting this to false will avoid the HTTP Form Encoded body mapping. | true | boolean |
-| **mapHttpMessageHeaders** (consumer (advanced)) | If this option is true then IN exchange Headers of the exchange will be mapped to HTTP headers. Setting this to false will avoid the HTTP Headers mapping. | true | boolean |
-| **maxFileSize** (consumer (advanced)) | The maximum size allowed for uploaded files. -1 means no limit. |  | Long |
-| **maxRequestSize** (consumer (advanced)) | The maximum size allowed for multipart/form-data requests. -1 means no limit. |  | Long |
-| **multipartFilter** (consumer (advanced)) | Allows using a custom multipart filter. Note: setting multipartFilter forces the value of enableMultipartFilter to true. |  | Filter |
-| **optionsEnabled** (consumer (advanced)) | Specifies whether to enable HTTP OPTIONS for this Servlet consumer. By default OPTIONS is turned off. | false | boolean |
-| **traceEnabled** (consumer (advanced)) | Specifies whether to enable HTTP TRACE for this Servlet consumer. By default TRACE is turned off. | false | boolean |
+| **mapHttpMessageFormUrlEncodedBody** (consumer (advanced)) | Whether to map the fields of a POST request with an application/x-www-form-urlencoded body to Camel message headers. It only applies when mapHttpMessageBody and mapHttpMessageHeaders are true too. | true | boolean |
+| **mapHttpMessageHeaders** (consumer (advanced)) | Whether to map the HTTP request headers and the request parameters (such as the query parameters) to Camel message headers, filtered by the headerFilterStrategy. When false, only the CamelHttp\* headers (method, URI, URL, path and query) and Content-Type are set. | true | boolean |
+| **maxFileSize** (consumer (advanced)) | The maximum size in bytes of one part (such as an uploaded file) of a multipart/form-data request; -1 means no limit. When not set, the maxFileSize of the component is used. Only the endpoint that creates the server of a port decides it. |  | Long |
+| **maxRequestSize** (consumer (advanced)) | The maximum size in bytes of a multipart/form-data request; -1 means no limit. When not set, the maxRequestSize of the component is used. Only the endpoint that creates the server of a port decides it. |  | Long |
+| **multipartFilter** (consumer (advanced)) | A custom servlet Filter to use instead of the Camel MultiPartFilter for multipart/form-data requests. Setting it also enables enableMultipartFilter. |  | Filter |
+| **optionsEnabled** (consumer (advanced)) | Whether the consumer routes HTTP OPTIONS requests. When false, the consumer answers an OPTIONS request itself, with status 200 and an Allow header that lists the HTTP methods it accepts. | false | boolean |
+| **traceEnabled** (consumer (advanced)) | Whether the consumer accepts HTTP TRACE requests and routes them. When false, a TRACE request gets the 405 Method Not Allowed response. | false | boolean |
 | **oauthProfile** (security) | OAuth profile name for validating incoming Authorization: Bearer tokens. When set, the request is authenticated before the route is processed. This requires an OAuthTokenValidationFactory; camel-oauth provides the default implementation. This is Camel endpoint-level validation and does not replace Jetty handlers or container security. |  | String |
-| **sslContextParameters** (security) | To configure security using SSLContextParameters. |  | SSLContextParameters |
+| **sslContextParameters** (security) | The SSL/TLS configuration (SSLContextParameters) of the connector that this endpoint creates for its port. When not set, the sslContextParameters of the component is used, or the global ones with useGlobalSslContextParameters. |  | SSLContextParameters |
 
 ## Message Headers
 
@@ -198,8 +198,8 @@ The Jetty component supports the following message header(s), which is/are liste
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelServletContextPath** (consumer) Constant: [`SERVLET_CONTEXT_PATH`](https://javadoc.io/doc/org.apache.camel/camel-jetty/latest/org/apache/camel/component/jetty/JettyHttpConstants.html#SERVLET_CONTEXT_PATH) | The servlet context path used. |  | String |
-| **CamelHttpPath** (consumer) Constant: [`HTTP_PATH`](https://javadoc.io/doc/org.apache.camel/camel-jetty/latest/org/apache/camel/component/jetty/JettyHttpConstants.html#HTTP_PATH) | Request URI’s path, the header will be used to build the request URI with the HTTP\_URI. |  | String |
+| **CamelServletContextPath** (consumer) Constant: [`SERVLET_CONTEXT_PATH`](https://javadoc.io/doc/org.apache.camel/camel-jetty/latest/org/apache/camel/component/jetty/JettyHttpConstants.html#SERVLET_CONTEXT_PATH) | The path of the endpoint that received the request, for example /myapp for jetty:http://0.0.0.0:8080/myapp. |  | String |
+| **CamelHttpPath** (consumer) Constant: [`HTTP_PATH`](https://javadoc.io/doc/org.apache.camel/camel-jetty/latest/org/apache/camel/component/jetty/JettyHttpConstants.html#HTTP_PATH) | The path of the request without the path of the endpoint (CamelServletContextPath), as received (not URL-decoded), for example /orders/1 for a request to /myapp/orders/1 on the endpoint jetty:http://0.0.0.0:8080/myapp?matchOnUriPrefix=true. |  | String |
 
 ## Message Body
 
@@ -526,45 +526,24 @@ Jetty also needs to know where to load your keystore from and what passwords to 
 
 For details of how to configure SSL on a Jetty endpoint, read the following documentation at the Jetty Site: [http://docs.codehaus.org/display/JETTY/How+to+configure+SSL](http://docs.codehaus.org/display/JETTY/How+to+configure+SSL)
 
-Camel doesn’t expose some SSL properties directly. However, Camel does expose the underlying SslSocketConnector, which will allow you to set properties like needClientAuth for mutual authentication requiring a client certificate or wantClientAuth for mutual authentication where a client doesn’t need a certificate but can have one.
-
-_XML-only: Spring bean configuration for Jetty SSL socket connectors_
-
-```xml
-<bean id="jetty" class="org.apache.camel.component.jetty.JettyHttpComponent">
-    <property name="sslSocketConnectors">
-        <map>
-            <entry key="8043">
-                <bean class="org.eclipse.jetty.server.ssl.SslSelectChannelConnector">
-                    <property name="password" value="..."/>
-                    <property name="keyPassword" value="..."/>
-                    <property name="keystore" value="..."/>
-                    <property name="needClientAuth" value="..."/>
-                    <property name="truststore" value="..."/>
-                </bean>
-            </entry>
-        </map>
-    </property>
-</bean>
-```
-
-The value you use as keys in the above map is the port you configure Jetty to listen to.
+Camel doesn’t expose some SSL properties directly, such as needClientAuth for mutual authentication requiring a client certificate or wantClientAuth for mutual authentication where a client doesn’t need a certificate but can have one.
 
 #### Configuring general SSL properties
 
-Instead of a per-port number specific SSL socket connector (as shown above), you can now configure general properties that apply for all SSL socket connectors (that are not explicitly configured as above with the port number as entry).
+With the `sslSocketConnectorProperties` option you can set properties of the Jetty `SslContextFactory.Server` of all the https connectors that the component creates. The keys are the names of the properties of `SslContextFactory.Server`, and a property that does not exist fails the creation of the connector.
 
 _XML-only: Spring bean configuration for general Jetty SSL properties_
 
 ```xml
-<bean id="jetty" class="org.apache.camel.component.jetty.JettyHttpComponent">
+<bean id="jetty" class="org.apache.camel.component.jetty12.JettyHttpComponent12">
     <property name="sslSocketConnectorProperties">
         <map>
-            <entry key="password" value="..."/>
-            <entry key="keyPassword" value="..."/>
-            <entry key="keystore" value="..."/>
-            <entry key="needClientAuth" value="..."/>
-            <entry key="truststore" value="..."/>
+            <entry key="keyStorePath" value="..."/>
+            <entry key="keyStorePassword" value="..."/>
+            <entry key="keyManagerPassword" value="..."/>
+            <entry key="needClientAuth" value="true"/>
+            <entry key="trustStorePath" value="..."/>
+            <entry key="trustStorePassword" value="..."/>
         </map>
     </property>
 </bean>
@@ -578,45 +557,20 @@ _Java-only: accessing X509Certificate from HttpServletRequest_
 
 ```java
 HttpServletRequest req = exchange.getIn().getBody(HttpServletRequest.class);
-X509Certificate cert = (X509Certificate) req.getAttribute("javax.servlet.request.X509Certificate")
-```
-
-#### Configuring general HTTP properties
-
-Instead of a per-port number specific HTTP socket connector (as shown above), you can now configure general properties that apply for all HTTP socket connectors (that are not explicitly configured as above with the port number as entry).
-
-_XML-only: Spring bean configuration for general Jetty HTTP connector properties_
-
-```xml
-<bean id="jetty" class="org.apache.camel.component.jetty.JettyHttpComponent">
-    <property name="socketConnectorProperties">
-        <map>
-            <entry key="acceptors" value="4"/>
-            <entry key="maxIdleTime" value="300000"/>
-        </map>
-    </property>
-</bean>
+X509Certificate[] certs = (X509Certificate[]) req.getAttribute("jakarta.servlet.request.X509Certificate");
 ```
 
 #### Obtaining X-Forwarded-For header with HttpServletRequest.getRemoteAddr()
 
 If the HTTP requests are handled by an Apache server and forwarded to jetty with mod\_proxy, the original client IP address is in the X-Forwarded-For header and the HttpServletRequest.getRemoteAddr() will return the address of the Apache proxy.
 
-Jetty has a forwarded property which takes the value from X-Forwarded-For and places it in the HttpServletRequest remoteAddr property. This property is not available directly through the endpoint configuration, but it can be easily added using the socketConnectors property:
+Set the `useXForwardedForHeader` option of the component to `true` to add the Jetty `ForwardedRequestCustomizer` to the connectors. The request then takes its client address, scheme, host and port from the `Forwarded` and `X-Forwarded-*` headers, so HttpServletRequest.getRemoteAddr() returns the address in the X-Forwarded-For header. Only enable it when Jetty is behind a trusted proxy, as any client can send these headers.
 
 _XML-only: Spring bean configuration for Jetty X-Forwarded-For support_
 
 ```xml
-<bean id="jetty" class="org.apache.camel.component.jetty.JettyHttpComponent">
-    <property name="socketConnectors">
-        <map>
-            <entry key="8080">
-                <bean class="org.eclipse.jetty.server.nio.SelectChannelConnector">
-                    <property name="forwarded" value="true"/>
-                </bean>
-            </entry>
-        </map>
-    </property>
+<bean id="jetty" class="org.apache.camel.component.jetty12.JettyHttpComponent12">
+    <property name="useXForwardedForHeader" value="true"/>
 </bean>
 ```
 
@@ -627,7 +581,7 @@ This is particularly useful when an existing Apache server handles TLS connectio
 The default behavior of HTTP status codes is defined by the `org.apache.camel.component.http.DefaultHttpBinding` class, which handles how a response is written and also sets the HTTP status code.
 
 If the exchange was processed successfully, the 200 HTTP status code is returned.  
-If the exchange failed with an exception, the 500 HTTP status code is returned, and the stacktrace is returned in the body. If you want to specify which HTTP status code to return, set the code in the `Exchange.HTTP_RESPONSE_CODE` header of the OUT message.
+If the exchange failed with an exception, the 500 HTTP status code is returned. The stacktrace is returned in the body only when `muteException` is set to `false`. If you want to specify which HTTP status code to return, set the code in the `Exchange.HTTP_RESPONSE_CODE` header of the OUT message.
 
 ### Customizing HttpBinding
 

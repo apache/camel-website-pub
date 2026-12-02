@@ -1021,7 +1021,7 @@ from("rest:post:/secure-data")
     steps:
       - setHeader:
           name: "CamelHttpResponseCode"
-          constant: 403
+          constant: "403"
       - setHeader:
           name: "Content-Type"
           constant: "application/json"
@@ -1047,7 +1047,7 @@ from("rest:post:/secure-data")
                 steps:
                   - setHeader:
                       name: "CamelHttpResponseCode"
-                      constant: 403
+                      constant: "403"
                   - transform:
                       constant: "Access denied"
 ```

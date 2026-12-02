@@ -73,22 +73,22 @@ The Google Calendar component supports the following options which are listed be
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **applicationName** (common) | Google calendar application name. Example would be camel-google-calendar/1.0. |  | String |
-| **clientId** (common) | Client ID of the calendar application. |  | String |
-| **configuration** (common) | To use the shared configuration. |  | GoogleCalendarConfiguration |
-| **delegate** (common) | Delegate for wide-domain service account. |  | String |
-| **scopes** (common) | Specifies the level of permissions you want a calendar application to have to a user account. See [https://developers.google.com/identity/protocols/googlescopes](https://developers.google.com/identity/protocols/googlescopes) for more info. Multiple scopes can be separated by comma. | [https://www.googleapis.com/auth/calendar](https://www.googleapis.com/auth/calendar) | String |
+| **applicationName** (common) | The name of the application, sent in the User-Agent header of the requests, for example camel-google-calendar/1.0. |  | String |
+| **clientId** (common) | The client ID of the OAuth 2.0 application. |  | String |
+| **configuration** (common) | Shared configuration, whose options are the defaults of every endpoint of this component. |  | GoogleCalendarConfiguration |
+| **delegate** (common) | The email address of the user to impersonate with the domain-wide delegation of the service account. |  | String |
+| **scopes** (common) | The OAuth 2.0 scopes, which set the permissions of the application on the user account, separated by comma. See [https://developers.google.com/identity/protocols/googlescopes](https://developers.google.com/identity/protocols/googlescopes). | [https://www.googleapis.com/auth/calendar](https://www.googleapis.com/auth/calendar) | String |
 | **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **clientFactory** (advanced) | To use the GoogleCalendarClientFactory as factory for creating the client. Will by default use BatchGoogleCalendarClientFactory. |  | GoogleCalendarClientFactory |
-| **accessToken** (security) | OAuth 2 access token. This typically expires after an hour so refreshToken is recommended for long term usage. |  | String |
-| **clientSecret** (security) | Client secret of the calendar application. |  | String |
-| **emailAddress** (security) | The emailAddress of the Google Service Account. |  | String |
-| **p12FileName** (security) | The name of the p12 file which has the private key to use with the Google Service Account. |  | String |
-| **refreshToken** (security) | OAuth 2 refresh token. Using this, the Google Calendar component can obtain a new accessToken whenever the current one expires - a necessity if the application is long-lived. |  | String |
-| **serviceAccountKey** (security) | Service account key in json format to authenticate an application as a service account. Accept base64 adding the prefix base64:. |  | String |
-| **user** (security) | The email address of the user the application is trying to impersonate in the service account flow. |  | String |
+| **clientFactory** (advanced) | The factory that creates the Google Calendar client of each endpoint. The default is BatchGoogleCalendarClientFactory. |  | GoogleCalendarClientFactory |
+| **accessToken** (security) | The OAuth 2.0 access token. It typically expires after an hour, so set refreshToken for long-term use. |  | String |
+| **clientSecret** (security) | The client secret of the OAuth 2.0 application. |  | String |
+| **emailAddress** (security) | The email address of the Google service account. |  | String |
+| **p12FileName** (security) | The path of the P12 file with the private key of the Google service account. |  | String |
+| **refreshToken** (security) | The OAuth 2.0 refresh token, with which the component obtains a new access token whenever the current one expires. A long-lived application needs it. |  | String |
+| **serviceAccountKey** (security) | The service account key in JSON format, to authenticate the application as a service account. Accepts base64 with the prefix base64:. |  | String |
+| **user** (security) | The email address of the user to impersonate in the service account flow. |  | String |
 
 ## Endpoint Options
 
@@ -104,7 +104,7 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **apiName** (common) | 
-**Required** What kind of operation to perform.
+**Required** The API to use, such as events or calendars. The list API is the calendar list of the user.
 
 Enum values:
 
@@ -132,7 +132,7 @@ Enum values:
  |  | GoogleCalendarApiName |
 | **methodName** (common) | 
 
-**Required** What sub operation to use for the selected operation.
+**Required** The method of the API to call, such as insert or list.
 
 Enum values:
 
@@ -176,11 +176,11 @@ Enum values:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **applicationName** (common) | Google calendar application name. Example would be camel-google-calendar/1.0. |  | String |
-| **clientId** (common) | Client ID of the calendar application. |  | String |
-| **delegate** (common) | Delegate for wide-domain service account. |  | String |
+| **applicationName** (common) | The name of the application, sent in the User-Agent header of the requests, for example camel-google-calendar/1.0. |  | String |
+| **clientId** (common) | The client ID of the OAuth 2.0 application. |  | String |
+| **delegate** (common) | The email address of the user to impersonate with the domain-wide delegation of the service account. |  | String |
 | **inBody** (common) | Sets the name of a parameter to be passed in the exchange In Body. |  | String |
-| **scopes** (common) | Specifies the level of permissions you want a calendar application to have to a user account. See [https://developers.google.com/identity/protocols/googlescopes](https://developers.google.com/identity/protocols/googlescopes) for more info. Multiple scopes can be separated by comma. | [https://www.googleapis.com/auth/calendar](https://www.googleapis.com/auth/calendar) | String |
+| **scopes** (common) | The OAuth 2.0 scopes, which set the permissions of the application on the user account, separated by comma. See [https://developers.google.com/identity/protocols/googlescopes](https://developers.google.com/identity/protocols/googlescopes). | [https://www.googleapis.com/auth/calendar](https://www.googleapis.com/auth/calendar) | String |
 | **sendEmptyMessageWhenIdle** (consumer) | If the polling consumer did not poll any files, you can enable this option to send an empty message (no body) instead. | false | boolean |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
@@ -264,13 +264,13 @@ Enum values:
 
  | MILLISECONDS | TimeUnit |
 | **useFixedDelay** (scheduler) | Controls if fixed delay or fixed rate is used. See ScheduledExecutorService in JDK for details. | true | boolean |
-| **accessToken** (security) | OAuth 2 access token. This typically expires after an hour so refreshToken is recommended for long term usage. |  | String |
-| **clientSecret** (security) | Client secret of the calendar application. |  | String |
-| **emailAddress** (security) | The emailAddress of the Google Service Account. |  | String |
-| **p12FileName** (security) | The name of the p12 file which has the private key to use with the Google Service Account. |  | String |
-| **refreshToken** (security) | OAuth 2 refresh token. Using this, the Google Calendar component can obtain a new accessToken whenever the current one expires - a necessity if the application is long-lived. |  | String |
-| **serviceAccountKey** (security) | Service account key in json format to authenticate an application as a service account. Accept base64 adding the prefix base64:. |  | String |
-| **user** (security) | The email address of the user the application is trying to impersonate in the service account flow. |  | String |
+| **accessToken** (security) | The OAuth 2.0 access token. It typically expires after an hour, so set refreshToken for long-term use. |  | String |
+| **clientSecret** (security) | The client secret of the OAuth 2.0 application. |  | String |
+| **emailAddress** (security) | The email address of the Google service account. |  | String |
+| **p12FileName** (security) | The path of the P12 file with the private key of the Google service account. |  | String |
+| **refreshToken** (security) | The OAuth 2.0 refresh token, with which the component obtains a new access token whenever the current one expires. A long-lived application needs it. |  | String |
+| **serviceAccountKey** (security) | The service account key in JSON format, to authenticate the application as a service account. Accepts base64 with the prefix base64:. |  | String |
+| **user** (security) | The email address of the user to impersonate in the service account flow. |  | String |
 
 ## API Parameters (7 APIs)
 

@@ -60,20 +60,20 @@ The WordPress component supports the following options which are listed below.
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **apiVersion** (common) | The Wordpress REST API version. | 2 | String |
-| **configuration** (common) | Wordpress configuration. |  | WordpressConfiguration |
-| **criteria** (common) | The criteria to use with complex searches. This is a multi-value option with prefix: criteria. |  | Map |
-| **force** (common) | Whether to bypass trash and force deletion. | false | boolean |
-| **id** (common) | The entity ID. Should be passed when the operation performed requires a specific entity, e.g. deleting a post. |  | Integer |
-| **searchCriteria** (common) | Search criteria. |  | SearchCriteria |
-| **url** (common) | **Required** The Wordpress API URL from your site, e.g. [http://myblog.com/wp-json/](http://myblog.com/wp-json/). |  | String |
-| **user** (common) | Authorized user to perform writing operations. |  | String |
+| **apiVersion** (common) | The version of the WordPress REST API, used in the request paths (wp/v2/posts for version 2). | 2 | String |
+| **configuration** (common) | The configuration whose values are the defaults of every endpoint of this component. |  | WordpressConfiguration |
+| **criteria** (common) | The search parameters of the consumer, with the property names of PostSearchCriteria or UserSearchCriteria, for example criteria.perPage=10. Not used when searchCriteria or id is set. This is a multi-value option with prefix: criteria. |  | Map |
+| **force** (common) | Whether the delete of a post removes it permanently instead of moving it to the trash. A user is always deleted permanently. | false | boolean |
+| **id** (common) | The id of the post or user to work with. With it, the consumer polls only this entity, and the producer updates it, or deletes it with the delete operation detail. Without it, the consumer polls the search criteria and the producer creates a new entity. |  | Integer |
+| **searchCriteria** (common) | The search criteria of the consumer: a PostSearchCriteria for post or a UserSearchCriteria for user, of the org.apache.camel.component.wordpress.api.model package. When set, the criteria options are not used. |  | SearchCriteria |
+| **url** (common) | **Required** The URL of the WordPress REST API of your site, for example [http://myblog.com/wp-json/](http://myblog.com/wp-json/). |  | String |
+| **user** (common) | The name of an authorized user, needed to perform write operations. |  | String |
 | **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
 | **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
 | **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
-| **password** (security) | Password from authorized user. |  | String |
+| **password** (security) | The password of the authorized user. |  | String |
 
 ## Endpoint Options
 
@@ -89,7 +89,7 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **operation** (common) | 
-**Required** The endpoint operation.
+**Required** The kind of WordPress entity to work with: post or user.
 
 Enum values:
 
@@ -105,7 +105,7 @@ Enum values:
  |  | String |
 | **operationDetail** (common) | 
 
-The second part of an endpoint operation. Needed only when endpoint semantic is not enough, like wordpress:post:delete.
+Set to delete to delete the post or user of the id option, as in wordpress:post:delete. Without it, the producer creates a new entity, or updates the one of the id option.
 
 Enum values:
 
@@ -123,13 +123,13 @@ Enum values:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **apiVersion** (common) | The Wordpress REST API version. | 2 | String |
-| **criteria** (common) | The criteria to use with complex searches. This is a multi-value option with prefix: criteria. |  | Map |
-| **force** (common) | Whether to bypass trash and force deletion. | false | boolean |
-| **id** (common) | The entity ID. Should be passed when the operation performed requires a specific entity, e.g. deleting a post. |  | Integer |
-| **searchCriteria** (common) | Search criteria. |  | SearchCriteria |
-| **url** (common) | **Required** The Wordpress API URL from your site, e.g. [http://myblog.com/wp-json/](http://myblog.com/wp-json/). |  | String |
-| **user** (common) | Authorized user to perform writing operations. |  | String |
+| **apiVersion** (common) | The version of the WordPress REST API, used in the request paths (wp/v2/posts for version 2). | 2 | String |
+| **criteria** (common) | The search parameters of the consumer, with the property names of PostSearchCriteria or UserSearchCriteria, for example criteria.perPage=10. Not used when searchCriteria or id is set. This is a multi-value option with prefix: criteria. |  | Map |
+| **force** (common) | Whether the delete of a post removes it permanently instead of moving it to the trash. A user is always deleted permanently. | false | boolean |
+| **id** (common) | The id of the post or user to work with. With it, the consumer polls only this entity, and the producer updates it, or deletes it with the delete operation detail. Without it, the consumer polls the search criteria and the producer creates a new entity. |  | Integer |
+| **searchCriteria** (common) | The search criteria of the consumer: a PostSearchCriteria for post or a UserSearchCriteria for user, of the org.apache.camel.component.wordpress.api.model package. When set, the criteria options are not used. |  | SearchCriteria |
+| **url** (common) | **Required** The URL of the WordPress REST API of your site, for example [http://myblog.com/wp-json/](http://myblog.com/wp-json/). |  | String |
+| **user** (common) | The name of an authorized user, needed to perform write operations. |  | String |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
 | **exchangePattern** (consumer (advanced)) | 
@@ -148,7 +148,7 @@ Enum values:
 
  |  | ExchangePattern |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **password** (security) | Password from authorized user. |  | String |
+| **password** (security) | The password of the authorized user. |  | String |
 
 ## Message Body
 
@@ -186,7 +186,7 @@ The Post or User (org.apache.camel.component.wordpress.api.model) to create, or 
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
 
-Most of the parameters needed when performing a read operation mirrors from the official [API](https://developer.wordpress.org/rest-api/reference/). When performing searches operations, the `criteria.` suffix is needed. Take the following `Consumer` as example:
+Most of the parameters needed when performing a read operation mirrors from the official [API](https://developer.wordpress.org/rest-api/reference/). When performing search operations, the `criteria.` prefix is needed. Take the following `Consumer` as example:
 
 wordpress:post?criteria.perPage=10&criteria.orderBy=author&criteria.categories=camel,dozer,json
 

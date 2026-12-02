@@ -74,11 +74,11 @@ The Vert.x HTTP Client component supports the following options which are listed
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **responsePayloadAsByteArray** (producer) | Whether the response body should be byte\[\] or as io.vertx.core.buffer.Buffer. | true | boolean |
-| **allowJavaSerializedObject** (advanced) | Whether to allow java serialization when a request has the Content-Type application/x-java-serialized-object This is disabled by default. If you enable this, be aware that Java will deserialize the incoming data from the request. This can be a potential security risk. | false | boolean |
+| **responsePayloadAsByteArray** (producer) | Whether to set the response body as a byte\[\]. When false, the body is the io.vertx.core.buffer.Buffer of Vert.x. Used as the default of the endpoints. | true | boolean |
+| **allowJavaSerializedObject** (advanced) | Whether to allow Java serialization with the content type application/x-java-serialized-object: a request body with this content type is sent as a serialized Java object, and a response with this content type is deserialized into a Java object. This is disabled by default. If you enable this, be aware that Java will deserialize the data of the response, which can be a security risk. | false | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
 | **tracingPolicy** (advanced) | 
-The tracing policy used by the HTTP client when integrating with observability frameworks such as OpenTelemetry. If not specified the HTTP client applies a default tracing policy of PROPAGATE.
+The tracing policy used by the HTTP client when integrating with observability frameworks such as OpenTelemetry. If not specified the HTTP client applies a default tracing policy of PROPAGATE. Used by the endpoints that do not set it. Not applied when webClientOptions is set.
 
 Enum values:
 
@@ -94,17 +94,17 @@ Enum values:
 
 
  |  | TracingPolicy |
-| **vertx** (advanced) | To use an existing vertx instead of creating a new instance. |  | Vertx |
-| **vertxHttpBinding** (advanced) | A custom VertxHttpBinding which can control how to bind between Vert.x and Camel. |  | VertxHttpBinding |
-| **vertxOptions** (advanced) | To provide a custom set of vertx options for configuring vertx. |  | VertxOptions |
-| **webClientOptions** (advanced) | To provide a custom set of options for configuring vertx web client. |  | WebClientOptions |
+| **vertx** (advanced) | To use an existing Vert.x instance. When not set, the single Vertx in the registry is used, otherwise the component creates its own instance and closes it when it stops. |  | Vertx |
+| **vertxHttpBinding** (advanced) | A custom VertxHttpBinding that controls how the Camel message is turned into the Vert.x HTTP request, and the HTTP response into the Camel message. Used by the endpoints that do not set it. |  | VertxHttpBinding |
+| **vertxOptions** (advanced) | The options of the Vert.x instance that the component creates, when it does not use an existing one. |  | VertxOptions |
+| **webClientOptions** (advanced) | Custom options of the Vert.x WebClient, used by the endpoints that do not set them. When set, the connectTimeout, useCompression, tracingPolicy and proxy options are not applied: set them on these options instead. |  | WebClientOptions |
 | **headerFilterStrategy** (filter) | To use a custom org.apache.camel.spi.HeaderFilterStrategy to filter header to and from Camel message. |  | HeaderFilterStrategy |
-| **proxyHost** (proxy) | The proxy server host address. |  | String |
+| **proxyHost** (proxy) | The host name of the proxy server. Used by the endpoints that do not set it. The proxy options are not applied when webClientOptions is set. |  | String |
 | **proxyPassword** (proxy) | The proxy server password if authentication is required. |  | String |
-| **proxyPort** (proxy) | The proxy server port. |  | Integer |
+| **proxyPort** (proxy) | The port of the proxy server. Used by the endpoints that do not set it. Vert.x uses 3128 when a proxy is configured without a port. |  | Integer |
 | **proxyType** (proxy) | 
 
-The proxy server type.
+The type of the proxy server. Used by the endpoints that do not set it. Vert.x uses HTTP when not set.
 
 Enum values:
 
@@ -121,9 +121,9 @@ Enum values:
 
  |  | ProxyType |
 | **proxyUsername** (proxy) | The proxy server username if authentication is required. |  | String |
-| **basicAuthPassword** (security) | The password to use for basic authentication. |  | String |
-| **basicAuthUsername** (security) | The user name to use for basic authentication. |  | String |
-| **bearerToken** (security) | The bearer token to use for bearer token authentication. |  | String |
+| **basicAuthPassword** (security) | The password to use for basic authentication. Used by the endpoints that do not set it. |  | String |
+| **basicAuthUsername** (security) | The user name to use for basic authentication. Used by the endpoints that do not set it. |  | String |
+| **bearerToken** (security) | The bearer token to use for bearer token authentication. Used by the endpoints that do not set it. |  | String |
 | **sslContextParameters** (security) | To configure security using SSLContextParameters. |  | SSLContextParameters |
 | **useGlobalSslContextParameters** (security) | Enable usage of global SSL context parameters. | false | boolean |
 
@@ -140,19 +140,19 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **httpUri** (producer) | **Required** The HTTP URI to connect to. |  | URI |
+| **httpUri** (producer) | **Required** The URI of the HTTP server to call, such as [https://example.com/api](https://example.com/api). Endpoint parameters that are not options of this component are sent as query parameters. |  | URI |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **bridgeEndpoint** (producer) | If the option is true, the Exchange.HTTP\_URI header will be ignored and the endpoint URI will be used for the HTTP request. You may also set option throwExceptionOnFailure to false to return the fault response back to the client. | false | boolean |
-| **connectTimeout** (producer) | The amount of time in milliseconds until a connection is established. A timeout value of zero is interpreted as an infinite timeout. | 60000 | int |
-| **cookieStore** (producer) | A custom CookieStore to use when session management is enabled. If this option is not set then an in-memory CookieStore is used. | InMemoryCookieStore | CookieStore |
-| **headerFilterStrategy** (producer) | A custom org.apache.camel.spi.HeaderFilterStrategy to filter header to and from Camel message. | VertxHttpHeaderFilterStrategy | HeaderFilterStrategy |
+| **bridgeEndpoint** (producer) | Whether to ignore the CamelHttpUri header and use the endpoint URI for the HTTP request. You may also set throwExceptionOnFailure to false to return the error response of the server back to the client. | false | boolean |
+| **connectTimeout** (producer) | The time in milliseconds to wait until a connection is established. Zero means no timeout. Not applied when webClientOptions is set. | 60000 | int |
+| **cookieStore** (producer) | A custom CookieStore that holds the cookies when sessionManagement is enabled. When not set, an in-memory CookieStore is used. | InMemoryCookieStore | CookieStore |
+| **headerFilterStrategy** (producer) | To use a custom org.apache.camel.spi.HeaderFilterStrategy to filter the message headers sent as HTTP request headers, and the HTTP response headers set on the message. | VertxHttpHeaderFilterStrategy | HeaderFilterStrategy |
 | **httpMethod** (producer) | 
-The HTTP method to use. The HttpMethod header cannot override this option if set.
+The HTTP method to use. When set, the CamelHttpMethod header cannot override it. When not set, the CamelHttpMethod header is used, otherwise GET when the URI has a query or the body is null, and POST when there is a body.
 
 Enum values:
 
@@ -224,16 +224,16 @@ Enum values:
 
 
  |  | HttpMethod |
-| **multipartUpload** (producer) | Whether to force using multipart/form-data for easy file uploads. This is only to be used for uploading the message body as a single entity form-data. For uploading multiple entries then use io.vertx.ext.web.multipart.MultipartForm to build the form. | false | boolean |
-| **multipartUploadName** (producer) | The name of the multipart/form-data when multipartUpload is enabled. | data | String |
+| **multipartUpload** (producer) | Whether to send a file body (a java.io.File, a java.nio.file.Path or the file of a file based component) as a multipart/form-data upload with one part, named by multipartUploadName. Other bodies are sent as they are. To send several parts, set the body to an io.vertx.ext.web.multipart.MultipartForm. | false | boolean |
+| **multipartUploadName** (producer) | The name of the form field of the multipart upload, when multipartUpload is enabled. It is also the file name when the name of the file is not known. | data | String |
 | **okStatusCodeRange** (producer) | The status codes which are considered a success response. The values are inclusive. Multiple ranges can be defined, separated by comma, e.g. 200-204,209,301-304. Each range must be a single number or from-to with the dash included. | 200-299 | String |
-| **responsePayloadAsByteArray** (producer) | Whether the response body should be byte\[\] or as io.vertx.core.buffer.Buffer. | true | boolean |
-| **sessionManagement** (producer) | Enables session management via WebClientSession. By default the client is configured to use an in-memory CookieStore. The cookieStore option can be used to override this. | false | boolean |
-| **throwExceptionOnFailure** (producer) | Disable throwing HttpOperationFailedException in case of failed responses from the remote server. | true | boolean |
-| **timeout** (producer) | The amount of time in milliseconds after which if the request does not return any data within the timeout period a TimeoutException fails the request. Setting zero or a negative value disables the timeout. | \-1 | long |
+| **responsePayloadAsByteArray** (producer) | Whether to set the response body as a byte\[\]. When false, the body is the io.vertx.core.buffer.Buffer of Vert.x. | true | boolean |
+| **sessionManagement** (producer) | Whether to use a Vert.x WebClientSession, which keeps the cookies of the responses and sends them with the next requests. The cookies are kept in the cookieStore. | false | boolean |
+| **throwExceptionOnFailure** (producer) | Whether to throw a HttpOperationFailedException when the response status code is not in okStatusCodeRange. Set it to false to get the response of the server whatever the status code. | true | boolean |
+| **timeout** (producer) | The timeout in milliseconds of each request: how long to wait for a connection from the client, and how long the request may receive no data. The request then fails with a java.util.concurrent.TimeoutException. Zero or a negative value disables the timeout. | \-1 | long |
 | **tracingPolicy** (producer) | 
 
-The tracing policy used by the HTTP client when integrating with observability frameworks such as OpenTelemetry. If not specified the HTTP client applies a default tracing policy of PROPAGATE.
+The tracing policy used by the HTTP client when integrating with observability frameworks such as OpenTelemetry. If not specified the HTTP client applies a default tracing policy of PROPAGATE. Not applied when webClientOptions is set.
 
 Enum values:
 
@@ -249,17 +249,17 @@ Enum values:
 
 
  |  | TracingPolicy |
-| **transferException** (producer) | If enabled and an Exchange failed processing on the consumer side, and if the caused Exception was sent back serialized in the response as a application/x-java-serialized-object content type. On the producer side the exception will be deserialized and thrown as is, instead of HttpOperationFailedException. The caused exception is required to be serialized. This is by default turned off. If you enable this then be aware that Camel will deserialize the incoming data from the request to a Java object, which can be a potential security risk. | false | boolean |
-| **useCompression** (producer) | Set whether compression is enabled to handled compressed (E.g gzipped) responses. | false | boolean |
-| **vertxHttpBinding** (producer) | A custom VertxHttpBinding which can control how to bind between Vert.x and Camel. |  | VertxHttpBinding |
-| **webClientOptions** (producer) | Sets customized options for configuring the Vert.x WebClient. |  | WebClientOptions |
+| **transferException** (producer) | Whether to deserialize a failed response (a status code not in okStatusCodeRange) with the content type application/x-java-serialized-object, and throw the exception it holds instead of HttpOperationFailedException. The server must send the exception serialized. Applies only when throwExceptionOnFailure is true. Off by default. Be aware that this deserializes the data of the response into a Java object, which can be a security risk. | false | boolean |
+| **useCompression** (producer) | Whether to send an Accept-Encoding header and decompress compressed responses, such as gzip. Not applied when webClientOptions is set. | false | boolean |
+| **vertxHttpBinding** (producer) | A custom VertxHttpBinding that controls how the Camel message is turned into the Vert.x HTTP request, and the HTTP response into the Camel message. When not set, the binding of the component is used. |  | VertxHttpBinding |
+| **webClientOptions** (producer) | Custom options of the Vert.x WebClient. When set, the connectTimeout, useCompression, tracingPolicy and proxy options are not applied: set them on these options instead. When not set, the options of the component are used. |  | WebClientOptions |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **proxyHost** (proxy) | The proxy server host address. |  | String |
+| **proxyHost** (proxy) | The host name of the proxy server. The proxy options are not applied when webClientOptions is set. |  | String |
 | **proxyPassword** (proxy) | The proxy server password if authentication is required. |  | String |
-| **proxyPort** (proxy) | The proxy server port. |  | Integer |
+| **proxyPort** (proxy) | The port of the proxy server. Vert.x uses 3128 when a proxy is configured without a port. |  | Integer |
 | **proxyType** (proxy) | 
 
-The proxy server type.
+The type of the proxy server. Vert.x uses HTTP when not set.
 
 Enum values:
 
@@ -289,14 +289,14 @@ The Vert.x HTTP Client component supports the following message header(s), which
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelHttpMethod** (producer) Constant: [`HTTP_METHOD`](https://javadoc.io/doc/org.apache.camel/camel-vertx-http/latest/org/apache/camel/component/vertx/http/VertxHttpConstants.html#HTTP_METHOD) | The http method. |  | HttpMethod |
+| **CamelHttpMethod** (producer) Constant: [`HTTP_METHOD`](https://javadoc.io/doc/org.apache.camel/camel-vertx-http/latest/org/apache/camel/component/vertx/http/VertxHttpConstants.html#HTTP_METHOD) | The HTTP method to use, when the httpMethod option is not set. |  | HttpMethod |
 | **CamelHttpResponseCode** (producer) Constant: [`HTTP_RESPONSE_CODE`](https://javadoc.io/doc/org.apache.camel/camel-vertx-http/latest/org/apache/camel/component/vertx/http/VertxHttpConstants.html#HTTP_RESPONSE_CODE) | The HTTP response code from the external server. |  | Integer |
 | **CamelHttpResponseText** (producer) Constant: [`HTTP_RESPONSE_TEXT`](https://javadoc.io/doc/org.apache.camel/camel-vertx-http/latest/org/apache/camel/component/vertx/http/VertxHttpConstants.html#HTTP_RESPONSE_TEXT) | The HTTP response text from the external server. |  | String |
-| **Content-Type** (producer) Constant: [`CONTENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-vertx-http/latest/org/apache/camel/component/vertx/http/VertxHttpConstants.html#CONTENT_TYPE) | The HTTP content type. Is set on both the IN and OUT message to provide a content type, such as text/html. |  | String |
-| **CamelHttpQuery** (producer) Constant: [`HTTP_QUERY`](https://javadoc.io/doc/org.apache.camel/camel-vertx-http/latest/org/apache/camel/component/vertx/http/VertxHttpConstants.html#HTTP_QUERY) | URI parameters. Will override existing URI parameters set directly on the endpoint. |  | String |
-| **CamelHttpUri** (producer) Constant: [`HTTP_URI`](https://javadoc.io/doc/org.apache.camel/camel-vertx-http/latest/org/apache/camel/component/vertx/http/VertxHttpConstants.html#HTTP_URI) | URI to call. Will override the existing URI set directly on the endpoint. This URI is the URI of the http server to call. Its not the same as the Camel endpoint URI, where you can configure endpoint options such as security etc. This header does not support that, its only the URI of the http server. |  | String |
-| **CamelHttpPath** (producer) Constant: [`HTTP_PATH`](https://javadoc.io/doc/org.apache.camel/camel-vertx-http/latest/org/apache/camel/component/vertx/http/VertxHttpConstants.html#HTTP_PATH) | Request URI’s path, the header will be used to build the request URI with the HTTP\_URI. |  | String |
-| **Content-Encoding** (producer) Constant: [`CONTENT_ENCODING`](https://javadoc.io/doc/org.apache.camel/camel-vertx-http/latest/org/apache/camel/component/vertx/http/VertxHttpConstants.html#CONTENT_ENCODING) | The HTTP content encoding. Is set to provide a content encoding, such as gzip. |  | String |
+| **Content-Type** (producer) Constant: [`CONTENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-vertx-http/latest/org/apache/camel/component/vertx/http/VertxHttpConstants.html#CONTENT_TYPE) | The content type of the request body, and of the response body on the response message, such as text/html. |  | String |
+| **CamelHttpQuery** (producer) Constant: [`HTTP_QUERY`](https://javadoc.io/doc/org.apache.camel/camel-vertx-http/latest/org/apache/camel/component/vertx/http/VertxHttpConstants.html#HTTP_QUERY) | The query string of the request. It overrides the query parameters set on the endpoint URI. |  | String |
+| **CamelHttpUri** (producer) Constant: [`HTTP_URI`](https://javadoc.io/doc/org.apache.camel/camel-vertx-http/latest/org/apache/camel/component/vertx/http/VertxHttpConstants.html#HTTP_URI) | The URI of the HTTP server to call. It overrides the URI set on the endpoint. It is not a Camel endpoint URI: endpoint options, such as security, cannot be set in it. |  | String |
+| **CamelHttpPath** (producer) Constant: [`HTTP_PATH`](https://javadoc.io/doc/org.apache.camel/camel-vertx-http/latest/org/apache/camel/component/vertx/http/VertxHttpConstants.html#HTTP_PATH) | A path appended to the URI of the request (the endpoint URI or the CamelHttpUri header), before its query. |  | String |
+| **Content-Encoding** (producer) Constant: [`CONTENT_ENCODING`](https://javadoc.io/doc/org.apache.camel/camel-vertx-http/latest/org/apache/camel/component/vertx/http/VertxHttpConstants.html#CONTENT_ENCODING) | The content encoding of the request or response body, such as gzip. |  | String |
 
 ## Message Body
 
@@ -427,7 +427,7 @@ WebClientOptions options = new WebClientOptions().setMaxRedirects(5)
     .setIdleTimeout(10)
     .setConnectTimeout(3);
 
-camelContext.getRegistry.bind("clientOptions", options);
+camelContext.getRegistry().bind("clientOptions", options);
 ```
 
 Then reference the options on the `vertx-http` producer.

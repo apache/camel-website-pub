@@ -398,7 +398,7 @@ from("direct:in")
       steps:
         - setHeader:
             name: CamelMetricsCounterIncrement
-            constant: 417
+            constant: "417"
         - to:
             uri: metrics:counter:simple.counter
             parameters:
@@ -570,7 +570,7 @@ from("direct:in")
       steps:
         - setHeader:
             name: CamelMetricsHistogramValue
-            constant: 992
+            constant: "992"
         - to:
             uri: metrics:histogram:simple.histogram
             parameters:
@@ -702,7 +702,7 @@ from("direct:in")
       steps:
         - setHeader:
             name: CamelMetricsMeterMark
-            constant: 345
+            constant: "345"
         - to:
             uri: metrics:meter:simple.meter
             parameters:

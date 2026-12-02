@@ -139,7 +139,7 @@ from("direct:start")
     id: myConfig
     onCompletion:
       - onCompletion:
-          onFailureOnly: "true"
+          onFailureOnly: true
           steps:
             - to:
                 uri: log:sync
@@ -314,14 +314,14 @@ You can also refer to a specific thread pool to be used, using the `executorServ
 
 ```yaml
 - onCompletion:
-    parallelProcessing: "true"
+    parallelProcessing: true
     steps:
       - to:
           uri: mock:before
       - delay:
           expression:
             constant:
-              expression: 1000
+              expression: "1000"
       - setBody:
           expression:
             simple:
@@ -339,7 +339,7 @@ You can also refer to a specific thread pool to be used, using the `executorServ
       - delay:
           expression:
             constant:
-              expression: 1000
+              expression: "1000"
       - setBody:
           expression:
             simple:

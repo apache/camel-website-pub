@@ -90,13 +90,13 @@ The PubNub component supports the following options which are listed below.
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **configuration** (common) | The component configurations. |  | PubNubConfiguration |
-| **uuid** (common) | **Required** UUID to be used as a device identifier, a default UUID is generated if not passed. |  | String |
+| **configuration** (common) | The shared configuration that the endpoints of this component start from. |  | PubNubConfiguration |
+| **uuid** (common) | **Required** The user ID (UUID) of the PubNub client that the endpoint creates. No user ID is generated when it is not set. GETSTATE and SETSTATE also use it as the user whose presence state they get or set, unless the CamelPubNubUUID header is set. |  | String |
 | **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **withPresence** (consumer) | Also subscribe to related presence information. | false | boolean |
+| **withPresence** (consumer) | Whether to also subscribe to the presence events of the channel. | false | boolean |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **operation** (producer) | 
-The operation to perform. PUBLISH: Default. Send a message to all subscribers of a channel. FIRE: allows the client to send a message to BLOCKS Event Handlers. These messages will go directly to any Event Handlers registered on the channel. HERENOW: Obtain information about the current state of a channel including a list of unique user-ids currently subscribed to the channel and the total occupancy count. GETSTATE: Used to get key/value pairs specific to a subscriber uuid. State information is supplied as a JSON object of key/value pairs SETSTATE: Used to set key/value pairs specific to a subscriber uuid GETHISTORY: Fetches historical messages of a channel.
+The operation to perform. PUBLISH (used when not set) publishes the message body to the channel. FIRE sends the message body only to the PubNub Functions event handlers of the channel: subscribers do not receive it, and it is not stored in the history. HERENOW gets the occupancy of the channel with the user IDs and presence state of its subscribers. GETSTATE gets the presence state of a user on the channel. SETSTATE sets the message body (a JSON object) as the presence state of a user on the channel. GETHISTORY gets up to the 100 most recent messages stored for the channel. The CamelPubNubOperation header overrides this option.
 
 Enum values:
 
@@ -119,11 +119,11 @@ Enum values:
 
  |  | String |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **authKey** (security) | **Deprecated** If Access Manager is utilized, client will use this authKey in all restricted requests. Default value notice: This setting is deprecated because it relates to deprecated Access Manager (PAM V2) and will be removed in the future. Please, migrate to new Access Manager (PAM V3) [https://www.pubnub.com/docs/general/resources/migration-guides/pam-v3-migration](https://www.pubnub.com/docs/general/resources/migration-guides/pam-v3-migration). |  | String |
-| **publishKey** (security) | The publish key obtained from your PubNub account. Required when publishing messages. |  | String |
-| **secretKey** (security) | The secret key used for message signing. |  | String |
-| **secure** (security) | Use SSL for secure transmission. | true | boolean |
-| **subscribeKey** (security) | The subscribe key obtained from your PubNub account. Required when subscribing to channels or listening for presence events. |  | String |
+| **authKey** (security) | **Deprecated** The auth key that the PubNub client sends with its requests, for the Access Manager (PAM v2). Default value notice: This setting is deprecated because it relates to deprecated Access Manager (PAM V2) and will be removed in the future. Please, migrate to new Access Manager (PAM V3) [https://www.pubnub.com/docs/general/resources/migration-guides/pam-v3-migration](https://www.pubnub.com/docs/general/resources/migration-guides/pam-v3-migration). |  | String |
+| **publishKey** (security) | The publish key from your PubNub account. Required for the PUBLISH and FIRE operations. |  | String |
+| **secretKey** (security) | The secret key from your PubNub account. When set, the PubNub client signs its requests with it. |  | String |
+| **secure** (security) | Whether the PubNub client connects to PubNub over HTTPS. When false, it uses HTTP. | true | boolean |
+| **subscribeKey** (security) | The subscribe key from your PubNub account. Required when the endpoint creates the PubNub client, that is when the pubnub option is not set. |  | String |
 
 ## Endpoint Options
 
@@ -138,15 +138,15 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **channel** (common) | **Required** The channel used for subscribing/publishing events. |  | String |
+| **channel** (common) | **Required** The PubNub channel to publish to or subscribe to. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **uuid** (common) | **Required** UUID to be used as a device identifier, a default UUID is generated if not passed. |  | String |
-| **withPresence** (consumer) | Also subscribe to related presence information. | false | boolean |
+| **uuid** (common) | **Required** The user ID (UUID) of the PubNub client that the endpoint creates. No user ID is generated when it is not set. GETSTATE and SETSTATE also use it as the user whose presence state they get or set, unless the CamelPubNubUUID header is set. |  | String |
+| **withPresence** (consumer) | Whether to also subscribe to the presence events of the channel. | false | boolean |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
 | **exchangePattern** (consumer (advanced)) | 
@@ -166,7 +166,7 @@ Enum values:
  |  | ExchangePattern |
 | **operation** (producer) | 
 
-The operation to perform. PUBLISH: Default. Send a message to all subscribers of a channel. FIRE: allows the client to send a message to BLOCKS Event Handlers. These messages will go directly to any Event Handlers registered on the channel. HERENOW: Obtain information about the current state of a channel including a list of unique user-ids currently subscribed to the channel and the total occupancy count. GETSTATE: Used to get key/value pairs specific to a subscriber uuid. State information is supplied as a JSON object of key/value pairs SETSTATE: Used to set key/value pairs specific to a subscriber uuid GETHISTORY: Fetches historical messages of a channel.
+The operation to perform. PUBLISH (used when not set) publishes the message body to the channel. FIRE sends the message body only to the PubNub Functions event handlers of the channel: subscribers do not receive it, and it is not stored in the history. HERENOW gets the occupancy of the channel with the user IDs and presence state of its subscribers. GETSTATE gets the presence state of a user on the channel. SETSTATE sets the message body (a JSON object) as the presence state of a user on the channel. GETHISTORY gets up to the 100 most recent messages stored for the channel. The CamelPubNubOperation header overrides this option.
 
 Enum values:
 
@@ -189,12 +189,12 @@ Enum values:
 
  |  | String |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **pubnub** (advanced) | **Autowired** Reference to a Pubnub client in the registry. |  | PubNub |
-| **authKey** (security) | **Deprecated** If Access Manager is utilized, client will use this authKey in all restricted requests. Default value notice: This setting is deprecated because it relates to deprecated Access Manager (PAM V2) and will be removed in the future. Please, migrate to new Access Manager (PAM V3) [https://www.pubnub.com/docs/general/resources/migration-guides/pam-v3-migration](https://www.pubnub.com/docs/general/resources/migration-guides/pam-v3-migration). |  | String |
-| **publishKey** (security) | The publish key obtained from your PubNub account. Required when publishing messages. |  | String |
-| **secretKey** (security) | The secret key used for message signing. |  | String |
-| **secure** (security) | Use SSL for secure transmission. | true | boolean |
-| **subscribeKey** (security) | The subscribe key obtained from your PubNub account. Required when subscribing to channels or listening for presence events. |  | String |
+| **pubnub** (advanced) | **Autowired** A PubNub client to use instead of creating one. When set, the publishKey, subscribeKey, secretKey, authKey and secure options are not used, and the endpoint does not destroy the client when it stops. |  | PubNub |
+| **authKey** (security) | **Deprecated** The auth key that the PubNub client sends with its requests, for the Access Manager (PAM v2). Default value notice: This setting is deprecated because it relates to deprecated Access Manager (PAM V2) and will be removed in the future. Please, migrate to new Access Manager (PAM V3) [https://www.pubnub.com/docs/general/resources/migration-guides/pam-v3-migration](https://www.pubnub.com/docs/general/resources/migration-guides/pam-v3-migration). |  | String |
+| **publishKey** (security) | The publish key from your PubNub account. Required for the PUBLISH and FIRE operations. |  | String |
+| **secretKey** (security) | The secret key from your PubNub account. When set, the PubNub client signs its requests with it. |  | String |
+| **secure** (security) | Whether the PubNub client connects to PubNub over HTTPS. When false, it uses HTTP. | true | boolean |
+| **subscribeKey** (security) | The subscribe key from your PubNub account. Required when the endpoint creates the PubNub client, that is when the pubnub option is not set. |  | String |
 
 ## Message Headers
 
@@ -203,11 +203,11 @@ The PubNub component supports the following message header(s), which is/are list
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelPubNubOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-pubnub/latest/org/apache/camel/component/pubnub/PubNubConstants.html#OPERATION) | The operation to perform. |  | String |
-| **CamelPubNubTimeToken** (common) Constant: [`TIMETOKEN`](https://javadoc.io/doc/org.apache.camel/camel-pubnub/latest/org/apache/camel/component/pubnub/PubNubConstants.html#TIMETOKEN) | The Timestamp for the event. |  | Long |
-| **CamelPubNubChannel** (consumer) Constant: [`CHANNEL`](https://javadoc.io/doc/org.apache.camel/camel-pubnub/latest/org/apache/camel/component/pubnub/PubNubConstants.html#CHANNEL) | The channel for which the message belongs. |  | String |
+| **CamelPubNubOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-pubnub/latest/org/apache/camel/component/pubnub/PubNubConstants.html#OPERATION) | The operation to perform, instead of the operation option. |  | String |
+| **CamelPubNubTimeToken** (common) Constant: [`TIMETOKEN`](https://javadoc.io/doc/org.apache.camel/camel-pubnub/latest/org/apache/camel/component/pubnub/PubNubConstants.html#TIMETOKEN) | The PubNub timetoken of the event. |  | Long |
+| **CamelPubNubChannel** (consumer) Constant: [`CHANNEL`](https://javadoc.io/doc/org.apache.camel/camel-pubnub/latest/org/apache/camel/component/pubnub/PubNubConstants.html#CHANNEL) | The channel the message belongs to. |  | String |
 | **CamelPubNubOverrideChannel** (producer) Constant: [`OVERRIDE_CHANNEL`](https://javadoc.io/doc/org.apache.camel/camel-pubnub/latest/org/apache/camel/component/pubnub/PubNubConstants.html#OVERRIDE_CHANNEL) | The channel to use instead of the channel configured on the endpoint. |  | String |
-| **CamelPubNubUUID** (producer) Constant: [`UUID`](https://javadoc.io/doc/org.apache.camel/camel-pubnub/latest/org/apache/camel/component/pubnub/PubNubConstants.html#UUID) | UUID to be used as a device identifier. |  | String |
+| **CamelPubNubUUID** (producer) Constant: [`UUID`](https://javadoc.io/doc/org.apache.camel/camel-pubnub/latest/org/apache/camel/component/pubnub/PubNubConstants.html#UUID) | The user ID (UUID) whose presence state GETSTATE and SETSTATE get or set, instead of the uuid option. |  | String |
 
 ## Message Body
 
@@ -431,7 +431,3 @@ from("direct:control")
               subscribeKey: mySubscribeKey
               operation: gethistory
 ```
-
-There are a couple of examples in the test directory that show some of the PubNub features. They require a PubNub account, from where you can obtain a publish/subscribe key.
-
-The example PubNubSensorExample already contains a subscription key provided by PubNub, so this is ready to run without an account. The example illustrates the PubNub component subscribing to an infinite stream of sensor data.

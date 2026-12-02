@@ -1149,7 +1149,7 @@ from("direct:start")
       steps:
         - setHeader:
             name: CamelAzureStorageDataLakePosition
-            constant: 120
+            constant: "120"
         - to:
             uri: azure-storage-datalake:cameltesting/filesystem
             parameters:

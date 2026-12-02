@@ -1,6 +1,6 @@
 # Flowable
 
-Send and receive messages from the Flowable BPMN and CMMN engines.
+Send events to and receive events from Flowable BPMN processes and CMMN cases through the channels of the Flowable Event Registry.
 
 ## What’s inside
 

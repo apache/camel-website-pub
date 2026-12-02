@@ -7,6 +7,10 @@ This document is for helping you upgrade your Apache Camel application from Came
 
 ## Upgrading from 4.22.3 to 4.22.4
 
+### Rest DSL - CORS credentials require a configured origin
+
+When CORS is enabled with `Access-Control-Allow-Credentials=true` (`corsAllowCredentials(true)`) and `Access-Control-Allow-Origin` is left at its default `*`, the response no longer echoes the `Origin` of the request and leaves out `Access-Control-Allow-Credentials`. Camel logs a WARN when the routes start. To allow credentials, configure the allowed origin, for example `corsHeaderProperty("Access-Control-Allow-Origin", "https://app.example.com")`.
+
 ### camel-openai, camel-spring-ai-chat - the path of the mcpServer url is the endpoint of the MCP server
 
 With `transportType=streamableHttp` (camel-openai) or `transportType=sse` (camel-openai and camel-spring-ai-chat), the path and the query of `mcpServer.<name>.url` are now used: the Streamable HTTP requests, and the request that opens the SSE stream, go to that URL. The SSE messages still go to the message endpoint that the server sends. Before, the MCP SDK replaced the path of the URL with `/mcp` (Streamable HTTP) or `/sse` (SSE) and dropped its query, so `url=http://host:8080/api/mcp` sent the requests to `[http://host:8080/mcp](http://host:8080/mcp)`, and an MCP server on another path could not be reached. A URL without a path, such as `[http://host:8080](http://host:8080)`, still uses `/mcp` or `/sse`.

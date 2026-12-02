@@ -192,9 +192,9 @@ Enum values:
 
 
  | batch\_optimized | String |
-| **createConsumerBackoffInterval** (consumer (advanced)) | The delay in millis seconds to wait before trying again to create the kafka consumer (kafka-client). | 5000 | long |
-| **createConsumerBackoffMaxAttempts** (consumer (advanced)) | Maximum attempts to create the kafka consumer (kafka-client), before eventually giving up and failing. Error during creating the consumer may be fatal due to invalid configuration and as such recovery is not possible. However, one part of the validation is DNS resolution of the bootstrap broker hostnames. This may be a temporary networking problem, and could potentially be recoverable. While other errors are fatal, such as some invalid kafka configurations. Unfortunately, kafka-client does not separate this kind of errors. Camel will by default retry forever, and therefore never give up. If you want to give up after many attempts then set this option and Camel will then when giving up terminate the consumer. To try again, you can manually restart the consumer by stopping, and starting the route. |  | int |
-| **pollExceptionStrategy** (consumer (advanced)) | **Autowired** To use a custom strategy with the consumer to control how to handle exceptions thrown from the Kafka broker while polling messages. |  | PollExceptionStrategy |
+| **createConsumerBackoffInterval** (consumer (advanced)) | The delay in milliseconds between two attempts to create the Kafka consumer (see createConsumerBackoffMaxAttempts). | 5000 | long |
+| **createConsumerBackoffMaxAttempts** (consumer (advanced)) | The maximum number of attempts to create and subscribe the Kafka consumer of a consumer thread (also when it is created again after a reconnect), after which Camel gives up and terminates that consumer thread. Creating the consumer fails both for temporary causes, such as a broker host name that cannot be resolved yet, and for lasting ones, such as an invalid configuration, and the Kafka client does not tell them apart. 0 (the default) or a negative value retries forever. To try again after Camel gave up, restart the route. |  | int |
+| **pollExceptionStrategy** (consumer (advanced)) | **Autowired** A custom PollExceptionStrategy that decides how the consumer handles an exception thrown while polling records, instead of pollOnError. One instance is shared by all consumer threads; pollExceptionStrategyFactory takes precedence. Only used by the kafka component. |  | PollExceptionStrategy |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
 | **kafkaShareClientFactory** (advanced) | **Autowired** A custom factory that creates the Kafka ShareConsumer of each consumer thread, and the Admin client that sets the shareAutoOffsetReset group configuration, for example to create clients with logic that extends the Kafka clients. |  | KafkaShareClientFactory |
 | **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
@@ -303,7 +303,7 @@ Enum values:
 | **sslTruststoreLocation** (security) | The location of the trust store file. |  | String |
 | **sslTruststorePassword** (security) | The password for the trust store file. If a password is not set, trust store file configured will still be used, but integrity checking is disabled. Trust store password is not supported for PEM format. |  | String |
 | **sslTruststoreType** (security) | The file format of the trust store file. The supported values are JKS, PKCS12 and PEM. | JKS | String |
-| **useGlobalSslContextParameters** (security) | Enable usage of global SSL context parameters. | false | boolean |
+| **useGlobalSslContextParameters** (security) | Whether to use the global SSL context parameters of the CamelContext when the endpoint has no sslContextParameters. | false | boolean |
 
 ## Endpoint Options
 

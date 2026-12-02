@@ -596,7 +596,7 @@ from("direct:image")
             constant: A sunset over mountains
         - setHeader:
             name: CamelGoogleVertexAIImageNumberOfImages
-            constant: 1
+            constant: "1"
         - to:
             uri: google-vertexai:my-project:us-central1:imagen-3.0-generate-002
             parameters:

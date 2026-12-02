@@ -25,7 +25,7 @@ Maven users will need to add the following dependency to their pom.xml for this 
 
 The Google Sheets Component uses the following URI format:
 
-google-sheets-stream://apiName?\[options\]
+google-sheets-stream:spreadsheetId?\[options\]
 
 ## Configuring Options
 
@@ -79,14 +79,14 @@ The Google Sheets Stream component supports the following options which are list
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **applicationName** (consumer) | Google Sheets application name. Example would be camel-google-sheets/1.0. |  | String |
+| **applicationName** (consumer) | The application name that the client sends in the User-Agent header of each request, such as camel-google-sheets/1.0. |  | String |
 | **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **clientId** (consumer) | Client ID of the sheets application. |  | String |
-| **configuration** (consumer) | To use the shared configuration. |  | GoogleSheetsStreamConfiguration |
-| **delegate** (consumer) | Delegate for wide-domain service account. |  | String |
-| **includeGridData** (consumer) | True if grid data should be returned. | false | boolean |
+| **clientId** (consumer) | The OAuth 2.0 client ID of the application. When clientId and clientSecret are both set, the client uses OAuth 2.0 with accessToken and refreshToken; otherwise it uses serviceAccountKey, or the Application Default Credentials when that is not set either. |  | String |
+| **configuration** (consumer) | The shared configuration, whose options the endpoints use as defaults. |  | GoogleSheetsStreamConfiguration |
+| **delegate** (consumer) | The email address of the user that the service account impersonates, with domain-wide delegation. Used only with serviceAccountKey. |  | String |
+| **includeGridData** (consumer) | Whether the spreadsheet that a poll gets includes the grid data: the cells of each sheet with their values and formats. Only used when range is not set. | false | boolean |
 | **majorDimension** (consumer) | 
-Specifies the major dimension that results should use..
+Whether the values of a range are grouped by rows (ROWS) or by columns (COLUMNS). Only used when range is set.
 
 Enum values:
 
@@ -102,13 +102,13 @@ Enum values:
 
 
  | ROWS | String |
-| **maxResults** (consumer) | Specify the maximum number of returned results. This will limit the number of rows in a returned value range data set or the number of returned value ranges in a batch request. |  | int |
-| **range** (consumer) | Specifies the range of rows and columns in a sheet to get data from. |  | String |
-| **scopes** (consumer) | Specifies the level of permissions you want a sheets application to have to a user account. See [https://developers.google.com/identity/protocols/googlescopes](https://developers.google.com/identity/protocols/googlescopes) for more info. Multiple scopes can be separated by comma. |  | String |
-| **splitResults** (consumer) | True if value range result should be split into rows or columns to process each of them individually. When true each row or column is represented with a separate exchange in batch processing. Otherwise value range object is used as exchange junk size. | false | boolean |
+| **maxResults** (consumer) | The maximum number of rows (or columns, by majorDimension) kept of each range: the values after it are dropped from the ValueRange, or with splitResults, no message is sent for them. Only used when range is set. The default 0 means no limit. |  | int |
+| **range** (consumer) | The ranges whose values each poll gets, in A1 notation and separated by commas, such as Sheet1!A1:C10. When not set, each poll gets the whole spreadsheet instead. |  | String |
+| **scopes** (consumer) | The OAuth 2.0 scopes to request, separated by commas, such as [https://www.googleapis.com/auth/spreadsheets.readonly](https://www.googleapis.com/auth/spreadsheets.readonly) (see SheetsScopes). They apply to serviceAccountKey and to the Application Default Credentials; with clientId and clientSecret the scopes are those granted with the refresh token, and this option is not used. No scopes are requested by default. |  | String |
+| **splitResults** (consumer) | Whether to send one message per row (or column, by majorDimension) of each range, with the List of its values as body, instead of one message per range with its ValueRange. Only used when range is set. | false | boolean |
 | **valueRenderOption** (consumer) | 
 
-Determines how values should be rendered in the output.
+How the values of a range are rendered: FORMATTED\_VALUE as calculated and formatted by the format of the cell, UNFORMATTED\_VALUE as calculated but not formatted, FORMULA as the formula of the cell (not calculated). Only used when range is set.
 
 Enum values:
 
@@ -125,13 +125,13 @@ Enum values:
 
  | FORMATTED\_VALUE | String |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **clientFactory** (advanced) | To use the GoogleSheetsClientFactory as factory for creating the client. Will by default use BatchGoogleSheetsClientFactory. |  | GoogleSheetsClientFactory |
+| **clientFactory** (advanced) | The factory that creates the Google Sheets client of each endpoint. By default, BatchGoogleSheetsClientFactory. |  | GoogleSheetsClientFactory |
 | **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
 | **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
-| **accessToken** (security) | OAuth 2 access token. This typically expires after an hour so refreshToken is recommended for long term usage. |  | String |
-| **clientSecret** (security) | Client secret of the sheets application. |  | String |
-| **refreshToken** (security) | OAuth 2 refresh token. Using this, the Google Sheets component can obtain a new accessToken whenever the current one expires - a necessity if the application is long-lived. |  | String |
-| **serviceAccountKey** (security) | Sets \*.json file with credentials for Service account. |  | String |
+| **accessToken** (security) | The OAuth 2.0 access token, used with clientId and clientSecret. An access token typically expires after an hour, so set refreshToken for long-running use. |  | String |
+| **clientSecret** (security) | The OAuth 2.0 client secret of the application, used together with clientId. |  | String |
+| **refreshToken** (security) | The OAuth 2.0 refresh token, used with clientId and clientSecret to obtain a new access token whenever the current one expires. Needed when the application runs for a long time. |  | String |
+| **serviceAccountKey** (security) | The JSON key file of a service account, used when clientId and clientSecret are not set. It is loaded from the classpath by default; use a prefix such as file: for another location. |  | String |
 
 ## Endpoint Options
 
@@ -146,19 +146,19 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **spreadsheetId** (consumer) | **Required** Specifies the spreadsheet identifier that is used to identify the target to obtain. |  | String |
+| **spreadsheetId** (consumer) | **Required** The ID of the spreadsheet to poll, as found in the URL of the spreadsheet. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **applicationName** (consumer) | Google Sheets application name. Example would be camel-google-sheets/1.0. |  | String |
-| **clientId** (consumer) | Client ID of the sheets application. |  | String |
-| **delegate** (consumer) | Delegate for wide-domain service account. |  | String |
-| **includeGridData** (consumer) | True if grid data should be returned. | false | boolean |
+| **applicationName** (consumer) | The application name that the client sends in the User-Agent header of each request, such as camel-google-sheets/1.0. |  | String |
+| **clientId** (consumer) | The OAuth 2.0 client ID of the application. When clientId and clientSecret are both set, the client uses OAuth 2.0 with accessToken and refreshToken; otherwise it uses serviceAccountKey, or the Application Default Credentials when that is not set either. |  | String |
+| **delegate** (consumer) | The email address of the user that the service account impersonates, with domain-wide delegation. Used only with serviceAccountKey. |  | String |
+| **includeGridData** (consumer) | Whether the spreadsheet that a poll gets includes the grid data: the cells of each sheet with their values and formats. Only used when range is not set. | false | boolean |
 | **majorDimension** (consumer) | 
-Specifies the major dimension that results should use..
+Whether the values of a range are grouped by rows (ROWS) or by columns (COLUMNS). Only used when range is set.
 
 Enum values:
 
@@ -174,14 +174,14 @@ Enum values:
 
 
  | ROWS | String |
-| **maxResults** (consumer) | Specify the maximum number of returned results. This will limit the number of rows in a returned value range data set or the number of returned value ranges in a batch request. |  | int |
-| **range** (consumer) | Specifies the range of rows and columns in a sheet to get data from. |  | String |
-| **scopes** (consumer) | Specifies the level of permissions you want a sheets application to have to a user account. See [https://developers.google.com/identity/protocols/googlescopes](https://developers.google.com/identity/protocols/googlescopes) for more info. Multiple scopes can be separated by comma. |  | String |
+| **maxResults** (consumer) | The maximum number of rows (or columns, by majorDimension) kept of each range: the values after it are dropped from the ValueRange, or with splitResults, no message is sent for them. Only used when range is set. The default 0 means no limit. |  | int |
+| **range** (consumer) | The ranges whose values each poll gets, in A1 notation and separated by commas, such as Sheet1!A1:C10. When not set, each poll gets the whole spreadsheet instead. |  | String |
+| **scopes** (consumer) | The OAuth 2.0 scopes to request, separated by commas, such as [https://www.googleapis.com/auth/spreadsheets.readonly](https://www.googleapis.com/auth/spreadsheets.readonly) (see SheetsScopes). They apply to serviceAccountKey and to the Application Default Credentials; with clientId and clientSecret the scopes are those granted with the refresh token, and this option is not used. No scopes are requested by default. |  | String |
 | **sendEmptyMessageWhenIdle** (consumer) | If the polling consumer did not poll any files, you can enable this option to send an empty message (no body) instead. | false | boolean |
-| **splitResults** (consumer) | True if value range result should be split into rows or columns to process each of them individually. When true each row or column is represented with a separate exchange in batch processing. Otherwise value range object is used as exchange junk size. | false | boolean |
+| **splitResults** (consumer) | Whether to send one message per row (or column, by majorDimension) of each range, with the List of its values as body, instead of one message per range with its ValueRange. Only used when range is set. | false | boolean |
 | **valueRenderOption** (consumer) | 
 
-Determines how values should be rendered in the output.
+How the values of a range are rendered: FORMATTED\_VALUE as calculated and formatted by the format of the cell, UNFORMATTED\_VALUE as calculated but not formatted, FORMULA as the formula of the cell (not calculated). Only used when range is set.
 
 Enum values:
 
@@ -279,10 +279,10 @@ Enum values:
 
  | MILLISECONDS | TimeUnit |
 | **useFixedDelay** (scheduler) | Controls if fixed delay or fixed rate is used. See ScheduledExecutorService in JDK for details. | true | boolean |
-| **accessToken** (security) | OAuth 2 access token. This typically expires after an hour so refreshToken is recommended for long term usage. |  | String |
-| **clientSecret** (security) | Client secret of the sheets application. |  | String |
-| **refreshToken** (security) | OAuth 2 refresh token. Using this, the Google Sheets component can obtain a new accessToken whenever the current one expires - a necessity if the application is long-lived. |  | String |
-| **serviceAccountKey** (security) | Sets \*.json file with credentials for Service account. |  | String |
+| **accessToken** (security) | The OAuth 2.0 access token, used with clientId and clientSecret. An access token typically expires after an hour, so set refreshToken for long-running use. |  | String |
+| **clientSecret** (security) | The OAuth 2.0 client secret of the application, used together with clientId. |  | String |
+| **refreshToken** (security) | The OAuth 2.0 refresh token, used with clientId and clientSecret to obtain a new access token whenever the current one expires. Needed when the application runs for a long time. |  | String |
+| **serviceAccountKey** (security) | The JSON key file of a service account, used when clientId and clientSecret are not set. It is loaded from the classpath by default; use a prefix such as file: for another location. |  | String |
 
 ## Message Headers
 
@@ -291,12 +291,12 @@ The Google Sheets Stream component supports the following message header(s), whi
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelGoogleSheetsSpreadsheetId** (consumer) Constant: [`SPREADSHEET_ID`](https://javadoc.io/doc/org.apache.camel/camel-google-sheets/latest/org/apache/camel/component/google/sheets/stream/GoogleSheetsStreamConstants.html#SPREADSHEET_ID) | Specifies the spreadsheet identifier that is used to identify the target to obtain. |  | String |
-| **CamelGoogleSheetsSpreadsheetUrl** (consumer) Constant: [`SPREADSHEET_URL`](https://javadoc.io/doc/org.apache.camel/camel-google-sheets/latest/org/apache/camel/component/google/sheets/stream/GoogleSheetsStreamConstants.html#SPREADSHEET_URL) | The URL of the spreadsheet. |  | String |
-| **CamelGoogleSheetsMajorDimension** (consumer) Constant: [`MAJOR_DIMENSION`](https://javadoc.io/doc/org.apache.camel/camel-google-sheets/latest/org/apache/camel/component/google/sheets/stream/GoogleSheetsStreamConstants.html#MAJOR_DIMENSION) | The major dimension of the values. |  | String |
+| **CamelGoogleSheetsSpreadsheetId** (consumer) Constant: [`SPREADSHEET_ID`](https://javadoc.io/doc/org.apache.camel/camel-google-sheets/latest/org/apache/camel/component/google/sheets/stream/GoogleSheetsStreamConstants.html#SPREADSHEET_ID) | The ID of the spreadsheet. |  | String |
+| **CamelGoogleSheetsSpreadsheetUrl** (consumer) Constant: [`SPREADSHEET_URL`](https://javadoc.io/doc/org.apache.camel/camel-google-sheets/latest/org/apache/camel/component/google/sheets/stream/GoogleSheetsStreamConstants.html#SPREADSHEET_URL) | The URL of the spreadsheet. Set only when the whole spreadsheet is polled (range not set). |  | String |
+| **CamelGoogleSheetsMajorDimension** (consumer) Constant: [`MAJOR_DIMENSION`](https://javadoc.io/doc/org.apache.camel/camel-google-sheets/latest/org/apache/camel/component/google/sheets/stream/GoogleSheetsStreamConstants.html#MAJOR_DIMENSION) | The major dimension of the values of the range: ROWS or COLUMNS. |  | String |
 | **CamelGoogleSheetsRange** (consumer) Constant: [`RANGE`](https://javadoc.io/doc/org.apache.camel/camel-google-sheets/latest/org/apache/camel/component/google/sheets/stream/GoogleSheetsStreamConstants.html#RANGE) | The range the values cover, in A1 notation. |  | String |
-| **CamelGoogleSheetsRangeIndex** (consumer) Constant: [`RANGE_INDEX`](https://javadoc.io/doc/org.apache.camel/camel-google-sheets/latest/org/apache/camel/component/google/sheets/stream/GoogleSheetsStreamConstants.html#RANGE_INDEX) | The index of the range. |  | int |
-| **CamelGoogleSheetsValueIndex** (consumer) Constant: [`VALUE_INDEX`](https://javadoc.io/doc/org.apache.camel/camel-google-sheets/latest/org/apache/camel/component/google/sheets/stream/GoogleSheetsStreamConstants.html#VALUE_INDEX) | The index of the value. |  | int |
+| **CamelGoogleSheetsRangeIndex** (consumer) Constant: [`RANGE_INDEX`](https://javadoc.io/doc/org.apache.camel/camel-google-sheets/latest/org/apache/camel/component/google/sheets/stream/GoogleSheetsStreamConstants.html#RANGE_INDEX) | The position of the range among the ranges of the poll, starting at 1. |  | int |
+| **CamelGoogleSheetsValueIndex** (consumer) Constant: [`VALUE_INDEX`](https://javadoc.io/doc/org.apache.camel/camel-google-sheets/latest/org/apache/camel/component/google/sheets/stream/GoogleSheetsStreamConstants.html#VALUE_INDEX) | The position of the row (or column, by majorDimension) in its range, starting at 1. Set only with splitResults. |  | int |
 
 ## Message Body
 

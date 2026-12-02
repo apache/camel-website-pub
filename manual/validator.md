@@ -200,7 +200,7 @@ from("direct:abc")
 - route:
     inputType:
       urn: xml:ABCOrder
-      validate: "true"
+      validate: true
     from:
       uri: direct:abc
       steps:

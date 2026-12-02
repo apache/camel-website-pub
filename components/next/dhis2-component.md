@@ -73,15 +73,15 @@ The DHIS2 component supports the following options which are listed below.
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **baseApiUrl** (common) | DHIS2 server base API URL (e.g., [https://play.dhis2.org/2.39.1.1/api](https://play.dhis2.org/2.39.1.1/api)). |  | String |
+| **baseApiUrl** (common) | The base URL of the DHIS2 Web API, such as [https://play.dhis2.org/2.39.1.1/api](https://play.dhis2.org/2.39.1.1/api). The path of each call is resolved against it. Required unless the client option is set. |  | String |
 | **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **client** (advanced) | References a user-defined org.hisp.dhis.integration.sdk.api.Dhis2Client. This option is mutually exclusive to the baseApiUrl, username, password, and personalAccessToken options. |  | Dhis2Client |
-| **configuration** (advanced) | To use the shared configuration. |  | Dhis2Configuration |
-| **password** (security) | Password of the DHIS2 username. |  | String |
-| **personalAccessToken** (security) | Personal access token to authenticate with DHIS2. This option is mutually exclusive to username and password. |  | String |
-| **username** (security) | Username of the DHIS2 user to operate as. |  | String |
+| **client** (advanced) | A custom org.hisp.dhis.integration.sdk.api.Dhis2Client of the DHIS2 Java SDK to use, instead of one built from baseApiUrl and the credentials. Cannot be combined with the baseApiUrl, username, password and personalAccessToken options. |  | Dhis2Client |
+| **configuration** (advanced) | The shared configuration, whose options are the defaults of every endpoint of this component. |  | Dhis2Configuration |
+| **password** (security) | The password of the DHIS2 user given by the username option, for HTTP Basic authentication. |  | String |
+| **personalAccessToken** (security) | The personal access token to authenticate with DHIS2, sent as an ApiToken in the Authorization header. Cannot be combined with username and password. |  | String |
+| **username** (security) | The username of the DHIS2 user to call the API as, with HTTP Basic authentication together with the password option. Cannot be combined with personalAccessToken. |  | String |
 
 ## Endpoint Options
 
@@ -97,7 +97,7 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **apiName** (common) | 
-**Required** API operation (e.g., get).
+**Required** The API to call: get, post, put, delete or resourceTables.
 
 Enum values:
 
@@ -117,14 +117,14 @@ Enum values:
 
 
  |  | Dhis2ApiName |
-| **methodName** (common) | **Required** Subject of the API operation (e.g., resource). |  | String |
+| **methodName** (common) | **Required** The method of the API to call: resource or collection for get, resource for post, put and delete, and analytics for resourceTables. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **baseApiUrl** (common) | DHIS2 server base API URL (e.g., [https://play.dhis2.org/2.39.1.1/api](https://play.dhis2.org/2.39.1.1/api)). |  | String |
+| **baseApiUrl** (common) | The base URL of the DHIS2 Web API, such as [https://play.dhis2.org/2.39.1.1/api](https://play.dhis2.org/2.39.1.1/api). The path of each call is resolved against it. Required unless the client option is set. |  | String |
 | **inBody** (common) | Sets the name of a parameter to be passed in the exchange In Body. |  | String |
 | **sendEmptyMessageWhenIdle** (consumer) | If the polling consumer did not poll any files, you can enable this option to send an empty message (no body) instead. | false | boolean |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
@@ -146,7 +146,7 @@ Enum values:
  |  | ExchangePattern |
 | **pollStrategy** (consumer (advanced)) | A pluggable org.apache.camel.PollingConsumerPollingStrategy allowing you to provide your custom implementation to control error handling usually occurred during the poll operation before an Exchange have been created and being routed in Camel. |  | PollingConsumerPollStrategy |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **client** (advanced) | References a user-defined org.hisp.dhis.integration.sdk.api.Dhis2Client. This option is mutually exclusive to the baseApiUrl, username, password, and personalAccessToken options. |  | Dhis2Client |
+| **client** (advanced) | A custom org.hisp.dhis.integration.sdk.api.Dhis2Client of the DHIS2 Java SDK to use, instead of one built from baseApiUrl and the credentials. Cannot be combined with the baseApiUrl, username, password and personalAccessToken options. |  | Dhis2Client |
 | **backoffErrorThreshold** (scheduler) | The number of subsequent error polls (failed due some error) that should happen before the backoffMultipler should kick-in. |  | int |
 | **backoffIdleThreshold** (scheduler) | The number of subsequent idle polls that should happen before the backoffMultipler should kick-in. |  | int |
 | **backoffMultiplier** (scheduler) | To let the scheduled polling consumer backoff if there has been a number of subsequent idles/errors in a row. The multiplier is then the number of polls that will be skipped before the next actual attempt is happening again. When this option is in use then backoffIdleThreshold and/or backoffErrorThreshold must also be configured. |  | int |
@@ -210,9 +210,9 @@ Enum values:
 
  | MILLISECONDS | TimeUnit |
 | **useFixedDelay** (scheduler) | Controls if fixed delay or fixed rate is used. See ScheduledExecutorService in JDK for details. | true | boolean |
-| **password** (security) | Password of the DHIS2 username. |  | String |
-| **personalAccessToken** (security) | Personal access token to authenticate with DHIS2. This option is mutually exclusive to username and password. |  | String |
-| **username** (security) | Username of the DHIS2 user to operate as. |  | String |
+| **password** (security) | The password of the DHIS2 user given by the username option, for HTTP Basic authentication. |  | String |
+| **personalAccessToken** (security) | The personal access token to authenticate with DHIS2, sent as an ApiToken in the Authorization header. Cannot be combined with username and password. |  | String |
+| **username** (security) | The username of the DHIS2 user to call the API as, with HTTP Basic authentication together with the password option. Cannot be combined with personalAccessToken. |  | String |
 
 ## API Parameters (5 APIs)
 
@@ -225,20 +225,11 @@ There are 5 API names as listed in the table below:
   
 | API Name | Type | Description |
 | --- | --- | --- |
-| [**delete**](#_api_delete) | Both | 
- |
-| [**get**](#_api_get) | Both | 
-
- |
-| [**post**](#_api_post) | Both | 
-
- |
-| [**put**](#_api_put) | Both | 
-
- |
-| [**resourceTables**](#_api_resourceTables) | Both | 
-
- |
+| [**delete**](#_api_delete) | Both | Delete resources in DHIS2 with HTTP DELETE |
+| [**get**](#_api_get) | Both | Fetch resources from DHIS2 with HTTP GET |
+| [**post**](#_api_post) | Both | Create resources and import data in DHIS2 with HTTP POST |
+| [**put**](#_api_put) | Both | Update resources in DHIS2 with HTTP PUT |
+| [**resourceTables**](#_api_resourceTables) | Both | Generate the DHIS2 analytics tables |
 
 Each API is documented in the following sections to come.
 
@@ -257,8 +248,7 @@ The 1 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**resource**](#_api_delete_method_resource) |  | 
- |
+| [**resource**](#_api_delete_method_resource) |  | Delete a resource in DHIS2 with HTTP DELETE |
 
 #### Method resource
 
@@ -272,14 +262,9 @@ The dhis2/resource API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **path** | 
- | String |
-| **queryParams** | 
-
- | Map |
-| **resource** | 
-
- | Object |
+| **path** | The path of the resource, relative to the base API URL, such as organisationUnits/jUb8gELQApl. | String |
+| **queryParams** | Extra query parameters to add to the request URL. Each value is a String, or a List of String to repeat the parameter with each value. | Map |
+| **resource** | An optional resource to send as the JSON body of the request: a String with the JSON as it is, or an object that is serialized to JSON. The message body is used only when inBody is set to resource; by default the request has an empty body. | Object |
 
 In addition to the parameters above, the dhis2 API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -300,11 +285,8 @@ The 2 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**collection**](#_api_get_method_collection) |  | 
- |
-| [**resource**](#_api_get_method_resource) |  | 
-
- |
+| [**collection**](#_api_get_method_collection) |  | Fetch the items of a DHIS2 collection, one Dhis2Resource per item |
+| [**resource**](#_api_get_method_resource) |  | Fetch a resource from DHIS2 as JSON |
 
 #### Method collection
 
@@ -318,26 +300,13 @@ The dhis2/collection API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **arrayName** | 
- | String |
-| **fields** | 
-
- | String |
-| **filter** | 
-
- | List |
-| **paging** | 
-
- | Boolean |
-| **path** | 
-
- | String |
-| **queryParams** | 
-
- | Map |
-| **rootJunction** | 
-
- | RootJunctionEnum |
+| **arrayName** | The name of the JSON array in the response that holds the items, such as organisationUnits. | String |
+| **fields** | The fields to return, in the DHIS2 field filter syntax of the fields query parameter, such as id,name or :all. DHIS2 returns its default fields when not set. | String |
+| **filter** | The object filters, each in the DHIS2 syntax property:operator:value of the filter query parameter, such as phoneNumber:!null. Each filter is sent as its own filter parameter. | List |
+| **paging** | Whether to fetch the collection one page at a time, with the page size of DHIS2, requesting the next page when the iterator reaches the end of the current one. By default the whole collection is fetched in one request with paging=false. | Boolean |
+| **path** | The path of the collection, relative to the base API URL, such as organisationUnits. | String |
+| **queryParams** | Extra query parameters to add to the request URL. Each value is a String, or a List of String to repeat the parameter with each value. | Map |
+| **rootJunction** | How DHIS2 combines several filters: AND to match all of them, OR to match any of them. When not set, DHIS2 uses AND. | RootJunctionEnum |
 
 #### Method resource
 
@@ -351,20 +320,11 @@ The dhis2/resource API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **fields** | 
- | String |
-| **filter** | 
-
- | List |
-| **path** | 
-
- | String |
-| **queryParams** | 
-
- | Map |
-| **rootJunction** | 
-
- | RootJunctionEnum |
+| **fields** | The fields to return, in the DHIS2 field filter syntax of the fields query parameter, such as id,name or :all. DHIS2 returns its default fields when not set. | String |
+| **filter** | The object filters, each in the DHIS2 syntax property:operator:value of the filter query parameter, such as phoneNumber:!null. Each filter is sent as its own filter parameter. | List |
+| **path** | The path of the resource, relative to the base API URL, such as organisationUnits/O6uvpzGd5pu. | String |
+| **queryParams** | Extra query parameters to add to the request URL. Each value is a String, or a List of String to repeat the parameter with each value. | Map |
+| **rootJunction** | How DHIS2 combines several filters: AND to match all of them, OR to match any of them. When not set, DHIS2 uses AND. | RootJunctionEnum |
 
 In addition to the parameters above, the dhis2 API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -385,8 +345,7 @@ The 1 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**resource**](#_api_post_method_resource) |  | 
- |
+| [**resource**](#_api_post_method_resource) |  | Send a resource to DHIS2 with HTTP POST |
 
 #### Method resource
 
@@ -400,14 +359,9 @@ The dhis2/resource API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **path** | 
- | String |
-| **queryParams** | 
-
- | Map |
-| **resource** | 
-
- | Object |
+| **path** | The path of the resource, relative to the base API URL, such as dataValueSets. | String |
+| **queryParams** | Extra query parameters to add to the request URL. Each value is a String, or a List of String to repeat the parameter with each value. | Map |
+| **resource** | The resource to send as the JSON body of the request: a String with the JSON as it is, or an object, such as a DHIS2 model class or a Map, that is serialized to JSON. When not set, the producer sends the message body. An empty body is sent when there is none. | Object |
 
 In addition to the parameters above, the dhis2 API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -428,8 +382,7 @@ The 1 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**resource**](#_api_put_method_resource) |  | 
- |
+| [**resource**](#_api_put_method_resource) |  | Send a resource to DHIS2 with HTTP PUT |
 
 #### Method resource
 
@@ -443,14 +396,9 @@ The dhis2/resource API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **path** | 
- | String |
-| **queryParams** | 
-
- | Map |
-| **resource** | 
-
- | Object |
+| **path** | The path of the resource, relative to the base API URL, such as organisationUnits/jUb8gELQApl. | String |
+| **queryParams** | Extra query parameters to add to the request URL. Each value is a String, or a List of String to repeat the parameter with each value. | Map |
+| **resource** | The resource to send as the JSON body of the request: a String with the JSON as it is, or an object, such as a DHIS2 model class or a Map, that is serialized to JSON. When not set, the producer sends the message body. An empty body is sent when there is none. | Object |
 
 In addition to the parameters above, the dhis2 API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -471,8 +419,7 @@ The 1 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**analytics**](#_api_resourceTables_method_analytics) |  | 
- |
+| [**analytics**](#_api_resourceTables_method_analytics) |  | Start the generation of the DHIS2 analytics tables and, unless async is set, wait until it completes |
 
 #### Method analytics
 
@@ -486,20 +433,11 @@ The dhis2/analytics API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **async** | 
- | Boolean |
-| **interval** | 
-
- | Integer |
-| **lastYears** | 
-
- | Integer |
-| **skipAggregate** | 
-
- | Boolean |
-| **skipEvents** | 
-
- | Boolean |
+| **async** | Whether to return as soon as DHIS2 has started the analytics task. By default (false) the call waits until the task is completed and fails if DHIS2 reports an error for it. The wait has no time limit. | Boolean |
+| **interval** | The time in milliseconds to wait between two checks of the status of the analytics task, when async is not true. Defaults to 30000. | Integer |
+| **lastYears** | The number of last years of data to generate the tables for. When not set, DHIS2 generates them for all years. | Integer |
+| **skipAggregate** | Whether DHIS2 skips the generation of the aggregate data and completeness data. When not set, DHIS2 does not skip it. | Boolean |
+| **skipEvents** | Whether DHIS2 skips the generation of the event data. When not set, DHIS2 does not skip it. | Boolean |
 
 In addition to the parameters above, the dhis2 API can also use any of the [Query Parameters](#_query_parameters).
 

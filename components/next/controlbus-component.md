@@ -107,7 +107,7 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **command** (producer) | 
-**Required** Command can be either route or language.
+**Required** The command: route runs the route action set in the action option on the route set in the routeId option, and language evaluates the message body as an expression in the language named after it, as in controlbus:language:simple.
 
 Enum values:
 
@@ -123,7 +123,7 @@ Enum values:
  |  | String |
 | **language** (producer) | 
 
-Allows you to specify the name of a Language to use for evaluating the message body. If there is any result from the evaluation, then the result is put in the message body.
+The name of the language of the language command, such as simple. The message body is read as text and evaluated as an expression of this language on a copy of the exchange, and a result that is not null replaces the message body. The language must be listed in the allowedLanguages option, otherwise the endpoint fails when it is created.
 
 Enum values:
 
@@ -182,7 +182,7 @@ Enum values:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **action** (producer) | 
-To denote an action that can be either: start, stop, or status. To either start or stop a route, or to get the status of the route as output in the message body. You can use suspend and resume to either suspend or resume a route. You can use stats to get performance statistics returned in XML format; the routeId option can be used to define which route to get the performance stats for, if routeId is not defined, then you get statistics for the entire CamelContext. The restart action will restart the route. And the fail action will stop and mark the route as failed (stopped due to an exception).
+The action of the route command: start starts the route, stop stops it gracefully, fail stops it and marks it as failed with the exception of the exchange, or the exception caught by an error handler or doCatch (a RejectedExecutionException when there is none), suspend suspends it (or stops it when its consumer cannot be suspended), resume resumes it, and restart stops it, waits for the restartDelay and starts it. These actions leave the message body unchanged. status sets the message body to the status of the route, such as Started, Stopped or Suspended (unchanged when the route does not exist), and stats sets it to the performance statistics of the route as XML, which needs JMX (camel-management): without JMX the body is a text that says so.
 
 Enum values:
 
@@ -208,10 +208,10 @@ Enum values:
 
 
  |  | String |
-| **async** (producer) | Whether to execute the control bus task asynchronously. Important: If this option is enabled, then any result from the task is not set on the Exchange. This is only possible if executing tasks synchronously. A stop, suspend, restart or fail of a route that routes the exchange (the current route, or a route that called it, such as with direct), or of the route the exchange came from, is always executed asynchronously, as the route waits for the exchange to complete before it stops. | false | boolean |
+| **async** (producer) | Whether to run the task on a thread pool of the component, so the message continues without waiting for it. The result of the task (the status, the statistics or the result of the expression) is then lost and the message body is not changed. A stop, suspend, restart or fail of a route that routes the message (the current route, or a route that called it, such as with direct), or of the route the message came from, always runs asynchronously, as a graceful stop waits for the message to complete. | false | boolean |
 | **loggingLevel** (producer) | 
 
-Logging level used for logging when task is done, or if any exceptions occurred during processing the task.
+The logging level of the log line that is written when a task is done, with its result, and of the error when a task fails. A failed task does not set an exception on the exchange: the error is only logged, so OFF hides it.
 
 Enum values:
 
@@ -233,8 +233,8 @@ Enum values:
 
 
  | INFO | LoggingLevel |
-| **restartDelay** (producer) | The delay in millis to use when restarting a route. | 1000 | int |
-| **routeId** (producer) | To specify a route by its id. The special keyword current indicates the current route. |  | String |
+| **restartDelay** (producer) | The time in milliseconds that the restart action waits between stopping and starting the route. 0 or less means no wait. | 1000 | int |
+| **routeId** (producer) | The id of the route that the route action applies to. The value current means the route that routes the message. Every action needs it, except stats, which gives the statistics of all the routes of the CamelContext when it is empty. |  | String |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **allowedLanguages** (security) | The names of the languages the language command may use, separated by comma, such as simple. The language command evaluates the message body as an expression, so it is off until the language is in this list: a controlbus:language endpoint whose language is not listed fails when it is created. The route actions are not affected. When not set, the list of the component is used. |  | String |
 

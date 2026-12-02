@@ -111,7 +111,7 @@ from("file:inbox")
       routeStartRepeatInterval: 3000
 - route:
     id: myroute
-    autoStartup: "false"
+    autoStartup: false
     routePolicyRef: startPolicy
     from:
       uri: file:inbox

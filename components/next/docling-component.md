@@ -62,7 +62,7 @@ The component supports the following operations:
 | `CONVERT_TO_JSON` | Convert document to JSON format. Returns a `DoclingDocument` object (`ai.docling.core.DoclingDocument`) in both API and CLI modes. |
 | `EXTRACT_TEXT` | Extract plain text content from document |
 | `EXTRACT_STRUCTURED_DATA` | Extract structured data with table structure recognition enabled by default. Returns a `DoclingDocument` object in both API and CLI modes. Additional enrichment features (code, formula, picture classification) can be enabled via configuration. |
-| `EXTRACT_METADATA` | Extract document metadata (title, author, page count, creation date, etc.) |
+| `EXTRACT_METADATA` | Extract document metadata (title, page count, document type, MIME type, file name and size) |
 | `SUBMIT_ASYNC_CONVERSION` | Submit an async conversion and return task ID (docling-serve only) |
 | `CHECK_CONVERSION_STATUS` | Check the status of an async conversion task (docling-serve only) |
 | `CHUNK_HYBRID` | Chunk document using HybridChunker — token-aware and structure-aware (docling-serve only) |
@@ -120,14 +120,14 @@ The Docling component supports the following options which are listed below.
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **configuration** (common) | The configuration for the Docling Endpoint. |  | DoclingConfiguration |
-| **contentInBody** (common) | Include the content of the output file in the exchange body and delete the output file. | false | boolean |
-| **doclingServeUrl** (common) | Docling-serve API URL (e.g., [http://localhost:5001](http://localhost:5001)). | [http://localhost:5001](http://localhost:5001) | String |
-| **enableOCR** (common) | Enable OCR processing for scanned documents. | true | boolean |
-| **includeLayoutInfo** (common) | Show layout information with bounding boxes. | false | boolean |
+| **configuration** (common) | The shared configuration of the endpoints: each endpoint starts from a copy of it. |  | DoclingConfiguration |
+| **contentInBody** (common) | With the docling CLI, whether the message body is the content of the output file, which is then deleted. When false, the body is the path of the output file, which is moved to the directory of the input file. With the chunking operations, whether the body is the List of chunks instead of the ChunkDocumentResponse. The other docling-serve operations always return the content. | false | boolean |
+| **doclingServeUrl** (common) | Base URL of the docling-serve API, used with useDoclingServe. | [http://localhost:5001](http://localhost:5001) | String |
+| **enableOCR** (common) | Whether to run OCR on the bitmap content of the documents, such as scanned pages. When false, the docling CLI gets --no-ocr and docling-serve gets do\_ocr=false. When true, the docling CLI runs OCR, and docling-serve uses doOcr, ocrLanguage or its own default. The CamelDoclingEnableOCR header overrides it per message. | true | boolean |
+| **includeLayoutInfo** (common) | Whether to pass --show-layout to the docling CLI, which draws the bounding boxes of the items on the page images. The docling CLI applies it only to the html\_split\_page output, which this component does not request. Not used with useDoclingServe. | false | boolean |
 | **ocrLanguage** (common) | Language code for OCR processing. With the docling CLI, en is used when it is not set. With docling-serve, setting it turns OCR on (do\_ocr=true) unless enableOCR or doOcr is false, and when it is not set the server uses its own default languages. |  | String |
 | **operation** (common) | 
-**Required** The operation to perform.
+**Required** The operation to perform. The CamelDoclingOperation header overrides it per message.
 
 Enum values:
 
@@ -168,53 +168,53 @@ Enum values:
 
  | CONVERT\_TO\_MARKDOWN | DoclingOperations |
 | **outputFormat** (common) | Output format of the SUBMIT\_ASYNC\_CONVERSION operation; the other operations always use their own format. The html\_split\_page value is rejected, as docling-serve does not return the split pages; use html instead. | markdown | String |
-| **useDoclingServe** (common) | Use docling-serve API instead of CLI command. | false | boolean |
+| **useDoclingServe** (common) | Whether to call the docling-serve API at doclingServeUrl instead of running the docling CLI. The async, batch and chunking operations require it. | false | boolean |
 | **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **abortOnError** (advanced) | Abort processing on error. |  | Boolean |
-| **asyncPollInterval** (advanced) | Polling interval for async conversion status in milliseconds. | 2000 | long |
-| **asyncTaskTtl** (advanced) | Time-to-live for pending async conversion tasks in milliseconds. Tasks older than this will be evicted from memory to prevent leaks. | 86400000 | long |
-| **asyncTimeout** (advanced) | Maximum time to wait for async conversion completion in milliseconds. | 300000 | long |
+| **abortOnError** (advanced) | Whether docling-serve aborts the conversion on the first error. When not set, the server default applies. Used by the docling-serve conversions only. |  | Boolean |
+| **asyncPollInterval** (advanced) | Interval in milliseconds between the status polls of an async docling-serve task, with useAsyncMode and SUBMIT\_ASYNC\_CONVERSION. It must be greater than 0. | 2000 | long |
+| **asyncTaskTtl** (advanced) | Time in milliseconds that a task of SUBMIT\_ASYNC\_CONVERSION is kept in memory. A task that is older is cancelled and removed, and can no longer be checked or consumed. Only the value of the component configuration is used. | 86400000 | long |
+| **asyncTimeout** (advanced) | Maximum time in milliseconds for an async docling-serve task to complete, with useAsyncMode and SUBMIT\_ASYNC\_CONVERSION. A task that takes longer fails. It must be greater than 0. | 300000 | long |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **doclingCommand** (advanced) | Path to Docling Python executable or command. |  | String |
-| **doCodeEnrichment** (advanced) | Enable code enrichment in document processing. |  | Boolean |
-| **documentTimeout** (advanced) | Document processing timeout in seconds. |  | Long |
-| **doFormulaEnrichment** (advanced) | Enable formula enrichment in document processing. |  | Boolean |
-| **doOcr** (advanced) | Enable OCR processing in docling-serve API mode. When not set, OCR is turned on if ocrLanguage is set, and otherwise the server uses its own defaults. Set enableOCR to false to explicitly disable OCR. |  | Boolean |
-| **doPictureClassification** (advanced) | Enable picture classification in document processing. |  | Boolean |
-| **doPictureDescription** (advanced) | Enable picture description generation in document processing. |  | Boolean |
-| **doTableStructure** (advanced) | Enable table structure recognition. |  | Boolean |
-| **forceOcr** (advanced) | Force OCR processing even for digital documents. |  | Boolean |
-| **imageExportMode** (advanced) | Image export mode for referenced images. |  | String |
-| **imagesScale** (advanced) | Scale factor for exported images. |  | Double |
-| **includeImages** (advanced) | Include images in the conversion output. |  | Boolean |
-| **mdPageBreakPlaceholder** (advanced) | Placeholder string for page breaks in markdown output. |  | String |
-| **ocrEngine** (advanced) | OCR engine to use. |  | String |
-| **pdfBackend** (advanced) | PDF parsing backend. |  | String |
-| **pipeline** (advanced) | Processing pipeline to use. |  | String |
-| **processTimeout** (advanced) | Timeout for Docling process execution in milliseconds. | 30000 | long |
-| **tableCellMatching** (advanced) | Enable table cell matching post-processing. |  | Boolean |
-| **tableMode** (advanced) | Table structure recognition mode. |  | String |
-| **useAsyncMode** (advanced) | Use asynchronous conversion mode (docling-serve API only). | false | boolean |
-| **workingDirectory** (advanced) | Working directory for Docling execution. |  | String |
-| **batchFailOnFirstError** (batch) | Fail entire batch on first error (true) or continue processing remaining documents (false). | true | boolean |
-| **batchParallelism** (batch) | Number of parallel threads for batch processing. | 4 | int |
+| **doclingCommand** (advanced) | The docling CLI command to run: a name found on the PATH, or the path of the executable. Not used with useDoclingServe. |  | String |
+| **doCodeEnrichment** (advanced) | Whether docling-serve runs the code enrichment model on the code blocks. When not set, the server default applies. Used by the docling-serve conversions only. |  | Boolean |
+| **documentTimeout** (advanced) | Timeout in seconds for docling-serve to process each document. When not set, the server default applies. Used by the docling-serve conversions only. |  | Long |
+| **doFormulaEnrichment** (advanced) | Whether docling-serve recognizes the formulas and returns them as LaTeX. When not set, the server default applies. Used by the docling-serve conversions only. |  | Boolean |
+| **doOcr** (advanced) | The do\_ocr value sent to docling-serve. When not set, false is sent if enableOCR is false, true if ocrLanguage is set, and otherwise nothing, so the server default applies. Used by the docling-serve conversions only. |  | Boolean |
+| **doPictureClassification** (advanced) | Whether docling-serve classifies the pictures of the documents. When not set, the server default applies. Used by the docling-serve conversions only. |  | Boolean |
+| **doPictureDescription** (advanced) | Whether docling-serve describes the pictures of the documents with a vision-language model. When not set, the server default applies. Used by the docling-serve conversions only. |  | Boolean |
+| **doTableStructure** (advanced) | Whether docling-serve extracts the structure of the tables. When not set, the server default applies, except EXTRACT\_STRUCTURED\_DATA and BATCH\_EXTRACT\_STRUCTURED\_DATA, which send true. Used by the docling-serve conversions only. |  | Boolean |
+| **forceOcr** (advanced) | Whether docling-serve replaces the existing text of the documents with the text from OCR (force\_ocr). When not set, the server default applies. Used by the docling-serve conversions only. |  | Boolean |
+| **imageExportMode** (advanced) | How docling-serve puts the images in the Markdown, HTML or JSON output: EMBEDDED, PLACEHOLDER or REFERENCED. When not set, the server default applies. Used by the docling-serve conversions only. |  | String |
+| **imagesScale** (advanced) | Scale factor of the images that docling-serve exports. When not set, the server default applies. Used by the docling-serve conversions only. |  | Double |
+| **includeImages** (advanced) | Whether docling-serve extracts the images of the documents. When not set, the server default applies. Used by the docling-serve conversions only. |  | Boolean |
+| **mdPageBreakPlaceholder** (advanced) | Text that docling-serve puts between the pages of the Markdown output. Used by the docling-serve conversions only. |  | String |
+| **ocrEngine** (advanced) | The OCR engine of docling-serve. When not set, the server default applies. Used by the docling-serve conversions only. |  | String |
+| **pdfBackend** (advanced) | The backend docling-serve uses to parse PDF files. When not set, the server default applies. Used by the docling-serve conversions only. |  | String |
+| **pipeline** (advanced) | The pipeline docling-serve uses to process the documents: STANDARD, VLM (vision-language model) or ASR (speech recognition for audio). When not set, the server default applies. Used by the docling-serve conversions only. |  | String |
+| **processTimeout** (advanced) | Timeout in milliseconds. With the docling CLI, the time to wait for the process to exit before it is killed. With docling-serve, the read timeout of each HTTP request, which also bounds a sync conversion; it must be greater than 0. | 30000 | long |
+| **tableCellMatching** (advanced) | Whether docling-serve matches the predicted table cells back to the cells of the PDF. When false, the table structure model defines the text cells. When not set, the server default applies. Used by the docling-serve conversions only. |  | Boolean |
+| **tableMode** (advanced) | The mode of the TableFormer model that recognizes the table structure: ACCURATE or FAST. When not set, the server default applies. Used by the docling-serve conversions only. |  | String |
+| **useAsyncMode** (advanced) | Whether the conversions use the async API of docling-serve: the task is submitted, its status is polled every asyncPollInterval, and the producer waits for the result up to asyncTimeout. Applies to the conversion and batch operations, not to EXTRACT\_METADATA and the chunking operations. The CamelDoclingUseAsyncMode header overrides it per message. | false | boolean |
+| **workingDirectory** (advanced) | Working directory of the docling CLI process. When not set, the process runs in the working directory of the JVM. Not used with useDoclingServe. |  | String |
+| **batchFailOnFirstError** (batch) | Whether the batch stops at the first failed document: the documents not started yet are skipped and the exchange fails. When false, all documents are converted and the failures are in the results. The CamelDoclingBatchFailOnFirstError header overrides it per message. | true | boolean |
+| **batchParallelism** (batch) | Number of threads that convert the documents of a batch in parallel. The CamelDoclingBatchParallelism header overrides it per message. | 4 | int |
 | **batchSize** (batch) | Number of documents to submit per sub-batch. Documents are partitioned into sub-batches of this size and each sub-batch is processed before starting the next one. Within each sub-batch, up to batchParallelism threads are used concurrently. This controls memory usage and back-pressure when processing large document sets. | 10 | int |
-| **batchTimeout** (batch) | Maximum time to wait for batch completion in milliseconds. | 300000 | long |
-| **splitBatchResults** (batch) | Split batch results into individual exchanges (one per document) instead of single BatchProcessingResults. | false | boolean |
-| **chunkingIncludeRawText** (chunking) | Include raw text in chunk output. | false | Boolean |
-| **chunkingMaxTokens** (chunking) | Maximum number of tokens per chunk for hybrid chunking. |  | Integer |
-| **chunkingMergePeers** (chunking) | Whether to merge peer chunks in hybrid chunking. | true | Boolean |
-| **chunkingTokenizer** (chunking) | Tokenizer model for hybrid chunking (e.g. sentence-transformers/all-MiniLM-L6-v2). |  | String |
-| **chunkingUseMarkdownTables** (chunking) | Use markdown format for tables in chunk output. | false | Boolean |
-| **includeMetadataInHeaders** (metadata) | Include metadata in message headers when extracting metadata. | true | boolean |
-| **includeRawMetadata** (metadata) | Include raw metadata as returned by the parser. | false | boolean |
+| **batchTimeout** (batch) | Maximum time in milliseconds for the whole batch, across all its sub-batches. When it is exceeded, the pending documents are cancelled and the exchange fails. The CamelDoclingBatchTimeout header overrides it per message. | 300000 | long |
+| **splitBatchResults** (batch) | Whether the body of a batch operation is a List of BatchConversionResult, one per document, to use with the Split EIP, instead of a single BatchProcessingResults. The CamelDoclingBatchSplitResults header overrides it per message. | false | boolean |
+| **chunkingIncludeRawText** (chunking) | Whether each chunk of the chunking operations also holds raw\_text, the text without the context of its headings, besides text. | false | Boolean |
+| **chunkingMaxTokens** (chunking) | Maximum number of tokens per chunk of CHUNK\_HYBRID. When not set, the server takes it from the tokenizer. The CamelDoclingChunkingMaxTokens header overrides it per message. |  | Integer |
+| **chunkingMergePeers** (chunking) | Whether CHUNK\_HYBRID merges undersized successive chunks that have the same headings. When not set, nothing is sent and the server default (true) applies. The CamelDoclingChunkingMergePeers header overrides it per message. | true | Boolean |
+| **chunkingTokenizer** (chunking) | Hugging Face model whose tokenizer CHUNK\_HYBRID uses to count tokens. When not set, the server uses sentence-transformers/all-MiniLM-L6-v2. The CamelDoclingChunkingTokenizer header overrides it per message. |  | String |
+| **chunkingUseMarkdownTables** (chunking) | Whether the chunking operations serialize the tables in Markdown instead of as triplets. | false | Boolean |
+| **includeMetadataInHeaders** (metadata) | Whether EXTRACT\_METADATA also sets the extracted fields as CamelDoclingMetadata headers. | true | boolean |
+| **includeRawMetadata** (metadata) | Whether EXTRACT\_METADATA also returns the whole Docling document as a Map, in the rawMetadata of the DocumentMetadata and, with includeMetadataInHeaders, in the CamelDoclingMetadataRaw header. | false | boolean |
 | **allowFilePathSource** (security) | Whether a String message body that starts with / or contains \\ is interpreted as a local filesystem path to read. When disabled, such a body is rejected instead of being read. This does not affect the CamelDoclingInputFilePath header, nor File, byte\[\] or explicit path collection bodies used by the batch operations. | false | boolean |
 | **allowUrlSource** (security) | Whether a String message body that starts with http:// or https:// is interpreted as a remote URL for Docling to fetch. When disabled, such a body is rejected instead of being fetched. This does not affect the CamelDoclingInputFilePath header, nor bodies of any other type. | false | boolean |
 | **apiKeyHeader** (security) | **Deprecated** Header name for API key authentication. Deprecation note: Not used: the docling-serve client always sends the API key in the X-Api-Key header. | X-Api-Key | String |
 | **authenticationScheme** (security) | 
 
-Authentication scheme (BEARER, API\_KEY, NONE).
+How authenticationToken is sent to docling-serve: BEARER in the Authorization header, API\_KEY in the X-Api-Key header, or NONE to send no token.
 
 Enum values:
 
@@ -230,10 +230,10 @@ Enum values:
 
 
  | NONE | AuthenticationScheme |
-| **authenticationToken** (security) | Authentication token for docling-serve API (Bearer token or API key). |  | String |
+| **authenticationToken** (security) | The token sent to docling-serve: in the Authorization header as a Bearer token with authenticationScheme BEARER, or in the X-Api-Key header with API\_KEY. It is not sent with NONE. |  | String |
 | **inputBaseDirectory** (security) | When set, every local input file path must resolve inside this directory once normalized. Applies to the CamelDoclingInputFilePath header, to file path message bodies, and to the paths used by the batch operations. When empty, no directory restriction is applied. |  | String |
 | **maxFileSize** (security) | Maximum file size in bytes for processing. | 52428800 | long |
-| **oauthProfile** (security) | OAuth profile name for obtaining an access token via the OAuth 2.0 Client Credentials grant. When set, the token is acquired from the configured identity provider and used as authenticationToken. Requires camel-oauth on the classpath. |  | String |
+| **oauthProfile** (security) | OAuth profile name for obtaining an access token via the OAuth 2.0 Client Credentials grant. When set, the token is acquired from the configured identity provider for each request and sent to docling-serve in the Authorization header as a Bearer token, whatever authenticationScheme is. Requires camel-oauth on the classpath. |  | String |
 | **outputBaseDirectory** (security) | When set, the output directory passed to the docling CLI must resolve inside this directory once normalized. Applies to the CamelDoclingOutputFilePath header. The check is lexical and does not resolve symbolic links, matching inputBaseDirectory. When empty, the header value must be a relative path that does not leave the working directory once normalized; set this option to use absolute output directories. |  | String |
 
 ## Endpoint Options
@@ -249,20 +249,20 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **operationId** (common) | **Required** The operation identifier. |  | String |
+| **operationId** (common) | **Required** The name of the operation, such as CONVERT\_TO\_MARKDOWN. When it is one of the operation values, it sets the operation unless the operation option is given; any other value is only a name. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **contentInBody** (common) | Include the content of the output file in the exchange body and delete the output file. | false | boolean |
-| **doclingServeUrl** (common) | Docling-serve API URL (e.g., [http://localhost:5001](http://localhost:5001)). | [http://localhost:5001](http://localhost:5001) | String |
-| **enableOCR** (common) | Enable OCR processing for scanned documents. | true | boolean |
-| **includeLayoutInfo** (common) | Show layout information with bounding boxes. | false | boolean |
+| **contentInBody** (common) | With the docling CLI, whether the message body is the content of the output file, which is then deleted. When false, the body is the path of the output file, which is moved to the directory of the input file. With the chunking operations, whether the body is the List of chunks instead of the ChunkDocumentResponse. The other docling-serve operations always return the content. | false | boolean |
+| **doclingServeUrl** (common) | Base URL of the docling-serve API, used with useDoclingServe. | [http://localhost:5001](http://localhost:5001) | String |
+| **enableOCR** (common) | Whether to run OCR on the bitmap content of the documents, such as scanned pages. When false, the docling CLI gets --no-ocr and docling-serve gets do\_ocr=false. When true, the docling CLI runs OCR, and docling-serve uses doOcr, ocrLanguage or its own default. The CamelDoclingEnableOCR header overrides it per message. | true | boolean |
+| **includeLayoutInfo** (common) | Whether to pass --show-layout to the docling CLI, which draws the bounding boxes of the items on the page images. The docling CLI applies it only to the html\_split\_page output, which this component does not request. Not used with useDoclingServe. | false | boolean |
 | **ocrLanguage** (common) | Language code for OCR processing. With the docling CLI, en is used when it is not set. With docling-serve, setting it turns OCR on (do\_ocr=true) unless enableOCR or doOcr is false, and when it is not set the server uses its own default languages. |  | String |
 | **operation** (common) | 
-**Required** The operation to perform.
+**Required** The operation to perform. The CamelDoclingOperation header overrides it per message.
 
 Enum values:
 
@@ -303,7 +303,7 @@ Enum values:
 
  | CONVERT\_TO\_MARKDOWN | DoclingOperations |
 | **outputFormat** (common) | Output format of the SUBMIT\_ASYNC\_CONVERSION operation; the other operations always use their own format. The html\_split\_page value is rejected, as docling-serve does not return the split pages; use html instead. | markdown | String |
-| **useDoclingServe** (common) | Use docling-serve API instead of CLI command. | false | boolean |
+| **useDoclingServe** (common) | Whether to call the docling-serve API at doclingServeUrl instead of running the docling CLI. The async, batch and chunking operations require it. | false | boolean |
 | **sendEmptyMessageWhenIdle** (consumer) | If the polling consumer did not poll any files, you can enable this option to send an empty message (no body) instead. | false | boolean |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
@@ -325,43 +325,43 @@ Enum values:
  |  | ExchangePattern |
 | **pollStrategy** (consumer (advanced)) | A pluggable org.apache.camel.PollingConsumerPollingStrategy allowing you to provide your custom implementation to control error handling usually occurred during the poll operation before an Exchange have been created and being routed in Camel. |  | PollingConsumerPollStrategy |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **abortOnError** (advanced) | Abort processing on error. |  | Boolean |
-| **asyncPollInterval** (advanced) | Polling interval for async conversion status in milliseconds. | 2000 | long |
-| **asyncTaskTtl** (advanced) | Time-to-live for pending async conversion tasks in milliseconds. Tasks older than this will be evicted from memory to prevent leaks. | 86400000 | long |
-| **asyncTimeout** (advanced) | Maximum time to wait for async conversion completion in milliseconds. | 300000 | long |
-| **doclingCommand** (advanced) | Path to Docling Python executable or command. |  | String |
-| **doCodeEnrichment** (advanced) | Enable code enrichment in document processing. |  | Boolean |
-| **documentTimeout** (advanced) | Document processing timeout in seconds. |  | Long |
-| **doFormulaEnrichment** (advanced) | Enable formula enrichment in document processing. |  | Boolean |
-| **doOcr** (advanced) | Enable OCR processing in docling-serve API mode. When not set, OCR is turned on if ocrLanguage is set, and otherwise the server uses its own defaults. Set enableOCR to false to explicitly disable OCR. |  | Boolean |
-| **doPictureClassification** (advanced) | Enable picture classification in document processing. |  | Boolean |
-| **doPictureDescription** (advanced) | Enable picture description generation in document processing. |  | Boolean |
-| **doTableStructure** (advanced) | Enable table structure recognition. |  | Boolean |
-| **forceOcr** (advanced) | Force OCR processing even for digital documents. |  | Boolean |
-| **imageExportMode** (advanced) | Image export mode for referenced images. |  | String |
-| **imagesScale** (advanced) | Scale factor for exported images. |  | Double |
-| **includeImages** (advanced) | Include images in the conversion output. |  | Boolean |
-| **mdPageBreakPlaceholder** (advanced) | Placeholder string for page breaks in markdown output. |  | String |
-| **ocrEngine** (advanced) | OCR engine to use. |  | String |
-| **pdfBackend** (advanced) | PDF parsing backend. |  | String |
-| **pipeline** (advanced) | Processing pipeline to use. |  | String |
-| **processTimeout** (advanced) | Timeout for Docling process execution in milliseconds. | 30000 | long |
-| **tableCellMatching** (advanced) | Enable table cell matching post-processing. |  | Boolean |
-| **tableMode** (advanced) | Table structure recognition mode. |  | String |
-| **useAsyncMode** (advanced) | Use asynchronous conversion mode (docling-serve API only). | false | boolean |
-| **workingDirectory** (advanced) | Working directory for Docling execution. |  | String |
-| **batchFailOnFirstError** (batch) | Fail entire batch on first error (true) or continue processing remaining documents (false). | true | boolean |
-| **batchParallelism** (batch) | Number of parallel threads for batch processing. | 4 | int |
+| **abortOnError** (advanced) | Whether docling-serve aborts the conversion on the first error. When not set, the server default applies. Used by the docling-serve conversions only. |  | Boolean |
+| **asyncPollInterval** (advanced) | Interval in milliseconds between the status polls of an async docling-serve task, with useAsyncMode and SUBMIT\_ASYNC\_CONVERSION. It must be greater than 0. | 2000 | long |
+| **asyncTaskTtl** (advanced) | Time in milliseconds that a task of SUBMIT\_ASYNC\_CONVERSION is kept in memory. A task that is older is cancelled and removed, and can no longer be checked or consumed. Only the value of the component configuration is used. | 86400000 | long |
+| **asyncTimeout** (advanced) | Maximum time in milliseconds for an async docling-serve task to complete, with useAsyncMode and SUBMIT\_ASYNC\_CONVERSION. A task that takes longer fails. It must be greater than 0. | 300000 | long |
+| **doclingCommand** (advanced) | The docling CLI command to run: a name found on the PATH, or the path of the executable. Not used with useDoclingServe. |  | String |
+| **doCodeEnrichment** (advanced) | Whether docling-serve runs the code enrichment model on the code blocks. When not set, the server default applies. Used by the docling-serve conversions only. |  | Boolean |
+| **documentTimeout** (advanced) | Timeout in seconds for docling-serve to process each document. When not set, the server default applies. Used by the docling-serve conversions only. |  | Long |
+| **doFormulaEnrichment** (advanced) | Whether docling-serve recognizes the formulas and returns them as LaTeX. When not set, the server default applies. Used by the docling-serve conversions only. |  | Boolean |
+| **doOcr** (advanced) | The do\_ocr value sent to docling-serve. When not set, false is sent if enableOCR is false, true if ocrLanguage is set, and otherwise nothing, so the server default applies. Used by the docling-serve conversions only. |  | Boolean |
+| **doPictureClassification** (advanced) | Whether docling-serve classifies the pictures of the documents. When not set, the server default applies. Used by the docling-serve conversions only. |  | Boolean |
+| **doPictureDescription** (advanced) | Whether docling-serve describes the pictures of the documents with a vision-language model. When not set, the server default applies. Used by the docling-serve conversions only. |  | Boolean |
+| **doTableStructure** (advanced) | Whether docling-serve extracts the structure of the tables. When not set, the server default applies, except EXTRACT\_STRUCTURED\_DATA and BATCH\_EXTRACT\_STRUCTURED\_DATA, which send true. Used by the docling-serve conversions only. |  | Boolean |
+| **forceOcr** (advanced) | Whether docling-serve replaces the existing text of the documents with the text from OCR (force\_ocr). When not set, the server default applies. Used by the docling-serve conversions only. |  | Boolean |
+| **imageExportMode** (advanced) | How docling-serve puts the images in the Markdown, HTML or JSON output: EMBEDDED, PLACEHOLDER or REFERENCED. When not set, the server default applies. Used by the docling-serve conversions only. |  | String |
+| **imagesScale** (advanced) | Scale factor of the images that docling-serve exports. When not set, the server default applies. Used by the docling-serve conversions only. |  | Double |
+| **includeImages** (advanced) | Whether docling-serve extracts the images of the documents. When not set, the server default applies. Used by the docling-serve conversions only. |  | Boolean |
+| **mdPageBreakPlaceholder** (advanced) | Text that docling-serve puts between the pages of the Markdown output. Used by the docling-serve conversions only. |  | String |
+| **ocrEngine** (advanced) | The OCR engine of docling-serve. When not set, the server default applies. Used by the docling-serve conversions only. |  | String |
+| **pdfBackend** (advanced) | The backend docling-serve uses to parse PDF files. When not set, the server default applies. Used by the docling-serve conversions only. |  | String |
+| **pipeline** (advanced) | The pipeline docling-serve uses to process the documents: STANDARD, VLM (vision-language model) or ASR (speech recognition for audio). When not set, the server default applies. Used by the docling-serve conversions only. |  | String |
+| **processTimeout** (advanced) | Timeout in milliseconds. With the docling CLI, the time to wait for the process to exit before it is killed. With docling-serve, the read timeout of each HTTP request, which also bounds a sync conversion; it must be greater than 0. | 30000 | long |
+| **tableCellMatching** (advanced) | Whether docling-serve matches the predicted table cells back to the cells of the PDF. When false, the table structure model defines the text cells. When not set, the server default applies. Used by the docling-serve conversions only. |  | Boolean |
+| **tableMode** (advanced) | The mode of the TableFormer model that recognizes the table structure: ACCURATE or FAST. When not set, the server default applies. Used by the docling-serve conversions only. |  | String |
+| **useAsyncMode** (advanced) | Whether the conversions use the async API of docling-serve: the task is submitted, its status is polled every asyncPollInterval, and the producer waits for the result up to asyncTimeout. Applies to the conversion and batch operations, not to EXTRACT\_METADATA and the chunking operations. The CamelDoclingUseAsyncMode header overrides it per message. | false | boolean |
+| **workingDirectory** (advanced) | Working directory of the docling CLI process. When not set, the process runs in the working directory of the JVM. Not used with useDoclingServe. |  | String |
+| **batchFailOnFirstError** (batch) | Whether the batch stops at the first failed document: the documents not started yet are skipped and the exchange fails. When false, all documents are converted and the failures are in the results. The CamelDoclingBatchFailOnFirstError header overrides it per message. | true | boolean |
+| **batchParallelism** (batch) | Number of threads that convert the documents of a batch in parallel. The CamelDoclingBatchParallelism header overrides it per message. | 4 | int |
 | **batchSize** (batch) | Number of documents to submit per sub-batch. Documents are partitioned into sub-batches of this size and each sub-batch is processed before starting the next one. Within each sub-batch, up to batchParallelism threads are used concurrently. This controls memory usage and back-pressure when processing large document sets. | 10 | int |
-| **batchTimeout** (batch) | Maximum time to wait for batch completion in milliseconds. | 300000 | long |
-| **splitBatchResults** (batch) | Split batch results into individual exchanges (one per document) instead of single BatchProcessingResults. | false | boolean |
-| **chunkingIncludeRawText** (chunking) | Include raw text in chunk output. | false | Boolean |
-| **chunkingMaxTokens** (chunking) | Maximum number of tokens per chunk for hybrid chunking. |  | Integer |
-| **chunkingMergePeers** (chunking) | Whether to merge peer chunks in hybrid chunking. | true | Boolean |
-| **chunkingTokenizer** (chunking) | Tokenizer model for hybrid chunking (e.g. sentence-transformers/all-MiniLM-L6-v2). |  | String |
-| **chunkingUseMarkdownTables** (chunking) | Use markdown format for tables in chunk output. | false | Boolean |
-| **includeMetadataInHeaders** (metadata) | Include metadata in message headers when extracting metadata. | true | boolean |
-| **includeRawMetadata** (metadata) | Include raw metadata as returned by the parser. | false | boolean |
+| **batchTimeout** (batch) | Maximum time in milliseconds for the whole batch, across all its sub-batches. When it is exceeded, the pending documents are cancelled and the exchange fails. The CamelDoclingBatchTimeout header overrides it per message. | 300000 | long |
+| **splitBatchResults** (batch) | Whether the body of a batch operation is a List of BatchConversionResult, one per document, to use with the Split EIP, instead of a single BatchProcessingResults. The CamelDoclingBatchSplitResults header overrides it per message. | false | boolean |
+| **chunkingIncludeRawText** (chunking) | Whether each chunk of the chunking operations also holds raw\_text, the text without the context of its headings, besides text. | false | Boolean |
+| **chunkingMaxTokens** (chunking) | Maximum number of tokens per chunk of CHUNK\_HYBRID. When not set, the server takes it from the tokenizer. The CamelDoclingChunkingMaxTokens header overrides it per message. |  | Integer |
+| **chunkingMergePeers** (chunking) | Whether CHUNK\_HYBRID merges undersized successive chunks that have the same headings. When not set, nothing is sent and the server default (true) applies. The CamelDoclingChunkingMergePeers header overrides it per message. | true | Boolean |
+| **chunkingTokenizer** (chunking) | Hugging Face model whose tokenizer CHUNK\_HYBRID uses to count tokens. When not set, the server uses sentence-transformers/all-MiniLM-L6-v2. The CamelDoclingChunkingTokenizer header overrides it per message. |  | String |
+| **chunkingUseMarkdownTables** (chunking) | Whether the chunking operations serialize the tables in Markdown instead of as triplets. | false | Boolean |
+| **includeMetadataInHeaders** (metadata) | Whether EXTRACT\_METADATA also sets the extracted fields as CamelDoclingMetadata headers. | true | boolean |
+| **includeRawMetadata** (metadata) | Whether EXTRACT\_METADATA also returns the whole Docling document as a Map, in the rawMetadata of the DocumentMetadata and, with includeMetadataInHeaders, in the CamelDoclingMetadataRaw header. | false | boolean |
 | **backoffErrorThreshold** (scheduler) | The number of subsequent error polls (failed due some error) that should happen before the backoffMultipler should kick-in. |  | int |
 | **backoffIdleThreshold** (scheduler) | The number of subsequent idle polls that should happen before the backoffMultipler should kick-in. |  | int |
 | **backoffMultiplier** (scheduler) | To let the scheduled polling consumer backoff if there has been a number of subsequent idles/errors in a row. The multiplier is then the number of polls that will be skipped before the next actual attempt is happening again. When this option is in use then backoffIdleThreshold and/or backoffErrorThreshold must also be configured. |  | int |
@@ -430,7 +430,7 @@ Enum values:
 | **apiKeyHeader** (security) | **Deprecated** Header name for API key authentication. Deprecation note: Not used: the docling-serve client always sends the API key in the X-Api-Key header. | X-Api-Key | String |
 | **authenticationScheme** (security) | 
 
-Authentication scheme (BEARER, API\_KEY, NONE).
+How authenticationToken is sent to docling-serve: BEARER in the Authorization header, API\_KEY in the X-Api-Key header, or NONE to send no token.
 
 Enum values:
 
@@ -446,10 +446,10 @@ Enum values:
 
 
  | NONE | AuthenticationScheme |
-| **authenticationToken** (security) | Authentication token for docling-serve API (Bearer token or API key). |  | String |
+| **authenticationToken** (security) | The token sent to docling-serve: in the Authorization header as a Bearer token with authenticationScheme BEARER, or in the X-Api-Key header with API\_KEY. It is not sent with NONE. |  | String |
 | **inputBaseDirectory** (security) | When set, every local input file path must resolve inside this directory once normalized. Applies to the CamelDoclingInputFilePath header, to file path message bodies, and to the paths used by the batch operations. When empty, no directory restriction is applied. |  | String |
 | **maxFileSize** (security) | Maximum file size in bytes for processing. | 52428800 | long |
-| **oauthProfile** (security) | OAuth profile name for obtaining an access token via the OAuth 2.0 Client Credentials grant. When set, the token is acquired from the configured identity provider and used as authenticationToken. Requires camel-oauth on the classpath. |  | String |
+| **oauthProfile** (security) | OAuth profile name for obtaining an access token via the OAuth 2.0 Client Credentials grant. When set, the token is acquired from the configured identity provider for each request and sent to docling-serve in the Authorization header as a Bearer token, whatever authenticationScheme is. Requires camel-oauth on the classpath. |  | String |
 | **outputBaseDirectory** (security) | When set, the output directory passed to the docling CLI must resolve inside this directory once normalized. Applies to the CamelDoclingOutputFilePath header. The check is lexical and does not resolve symbolic links, matching inputBaseDirectory. When empty, the header value must be a relative path that does not leave the working directory once normalized; set this option to use absolute output directories. |  | String |
 
 ## Message Headers
@@ -460,7 +460,7 @@ The Docling component supports the following message header(s), which is/are lis
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **CamelDoclingOperation** (common) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-docling/latest/org/apache/camel/component/docling/DoclingHeaders.html#OPERATION) | 
-The operation to perform.
+The operation to perform, overriding the operation option.
 
 Enum values:
 
@@ -500,37 +500,37 @@ Enum values:
 
 
  |  | DoclingOperations |
-| **CamelDoclingOutputFormat** (common) Constant: [`OUTPUT_FORMAT`](https://javadoc.io/doc/org.apache.camel/camel-docling/latest/org/apache/camel/component/docling/DoclingHeaders.html#OUTPUT_FORMAT) | The output format for conversion. |  | String |
-| **CamelDoclingInputFilePath** (common) Constant: [`INPUT_FILE_PATH`](https://javadoc.io/doc/org.apache.camel/camel-docling/latest/org/apache/camel/component/docling/DoclingHeaders.html#INPUT_FILE_PATH) | The input file path or content. |  | String |
-| **CamelDoclingOutputFilePath** (common) Constant: [`OUTPUT_FILE_PATH`](https://javadoc.io/doc/org.apache.camel/camel-docling/latest/org/apache/camel/component/docling/DoclingHeaders.html#OUTPUT_FILE_PATH) | The output file path for saving result. |  | String |
-| **CamelDoclingProcessingOptions** (common) Constant: [`PROCESSING_OPTIONS`](https://javadoc.io/doc/org.apache.camel/camel-docling/latest/org/apache/camel/component/docling/DoclingHeaders.html#PROCESSING_OPTIONS) | Additional processing options. |  | Map |
-| **CamelDoclingEnableOCR** (common) Constant: [`ENABLE_OCR`](https://javadoc.io/doc/org.apache.camel/camel-docling/latest/org/apache/camel/component/docling/DoclingHeaders.html#ENABLE_OCR) | Whether to include OCR processing. |  | Boolean |
-| **CamelDoclingOCRLanguage** (common) Constant: [`OCR_LANGUAGE`](https://javadoc.io/doc/org.apache.camel/camel-docling/latest/org/apache/camel/component/docling/DoclingHeaders.html#OCR_LANGUAGE) | Language for OCR processing. |  | String |
-| **CamelDoclingCustomArguments** (common) Constant: [`CUSTOM_ARGUMENTS`](https://javadoc.io/doc/org.apache.camel/camel-docling/latest/org/apache/camel/component/docling/DoclingHeaders.html#CUSTOM_ARGUMENTS) | Custom command line arguments to pass to Docling. |  | List |
-| **CamelDoclingUseAsyncMode** (common) Constant: [`USE_ASYNC_MODE`](https://javadoc.io/doc/org.apache.camel/camel-docling/latest/org/apache/camel/component/docling/DoclingHeaders.html#USE_ASYNC_MODE) | Use asynchronous conversion mode (overrides endpoint configuration). |  | Boolean |
-| **CamelDoclingAsyncPollInterval** (common) Constant: [`ASYNC_POLL_INTERVAL`](https://javadoc.io/doc/org.apache.camel/camel-docling/latest/org/apache/camel/component/docling/DoclingHeaders.html#ASYNC_POLL_INTERVAL) | Polling interval for async conversion status in milliseconds. |  | Long |
-| **CamelDoclingAsyncTimeout** (common) Constant: [`ASYNC_TIMEOUT`](https://javadoc.io/doc/org.apache.camel/camel-docling/latest/org/apache/camel/component/docling/DoclingHeaders.html#ASYNC_TIMEOUT) | Maximum time to wait for async conversion completion in milliseconds. |  | Long |
-| **CamelDoclingTaskId** (common) Constant: [`TASK_ID`](https://javadoc.io/doc/org.apache.camel/camel-docling/latest/org/apache/camel/component/docling/DoclingHeaders.html#TASK_ID) | Task ID for checking async conversion status. |  | String |
-| **CamelDoclingBatchSize** (common) Constant: [`BATCH_SIZE`](https://javadoc.io/doc/org.apache.camel/camel-docling/latest/org/apache/camel/component/docling/DoclingHeaders.html#BATCH_SIZE) | Override batch size for this operation. |  | Integer |
-| **CamelDoclingBatchParallelism** (common) Constant: [`BATCH_PARALLELISM`](https://javadoc.io/doc/org.apache.camel/camel-docling/latest/org/apache/camel/component/docling/DoclingHeaders.html#BATCH_PARALLELISM) | Override batch parallelism for this operation. |  | Integer |
-| **CamelDoclingBatchFailOnFirstError** (common) Constant: [`BATCH_FAIL_ON_FIRST_ERROR`](https://javadoc.io/doc/org.apache.camel/camel-docling/latest/org/apache/camel/component/docling/DoclingHeaders.html#BATCH_FAIL_ON_FIRST_ERROR) | Override batch fail on first error setting for this operation. |  | Boolean |
-| **CamelDoclingBatchTimeout** (common) Constant: [`BATCH_TIMEOUT`](https://javadoc.io/doc/org.apache.camel/camel-docling/latest/org/apache/camel/component/docling/DoclingHeaders.html#BATCH_TIMEOUT) | Override batch timeout for this operation in milliseconds. |  | Long |
+| **CamelDoclingOutputFormat** (common) Constant: [`OUTPUT_FORMAT`](https://javadoc.io/doc/org.apache.camel/camel-docling/latest/org/apache/camel/component/docling/DoclingHeaders.html#OUTPUT_FORMAT) | The output format of SUBMIT\_ASYNC\_CONVERSION, overriding the outputFormat option. |  | String |
+| **CamelDoclingInputFilePath** (common) Constant: [`INPUT_FILE_PATH`](https://javadoc.io/doc/org.apache.camel/camel-docling/latest/org/apache/camel/component/docling/DoclingHeaders.html#INPUT_FILE_PATH) | The input file path of the document. When it is set, the message body is not read. |  | String |
+| **CamelDoclingOutputFilePath** (common) Constant: [`OUTPUT_FILE_PATH`](https://javadoc.io/doc/org.apache.camel/camel-docling/latest/org/apache/camel/component/docling/DoclingHeaders.html#OUTPUT_FILE_PATH) | The output file path for saving the result. |  | String |
+| **CamelDoclingProcessingOptions** (common) Constant: [`PROCESSING_OPTIONS`](https://javadoc.io/doc/org.apache.camel/camel-docling/latest/org/apache/camel/component/docling/DoclingHeaders.html#PROCESSING_OPTIONS) | Not used by the component. |  | Map |
+| **CamelDoclingEnableOCR** (common) Constant: [`ENABLE_OCR`](https://javadoc.io/doc/org.apache.camel/camel-docling/latest/org/apache/camel/component/docling/DoclingHeaders.html#ENABLE_OCR) | Whether to run OCR on this message, overriding the enableOCR option. |  | Boolean |
+| **CamelDoclingOCRLanguage** (common) Constant: [`OCR_LANGUAGE`](https://javadoc.io/doc/org.apache.camel/camel-docling/latest/org/apache/camel/component/docling/DoclingHeaders.html#OCR_LANGUAGE) | The OCR language of this message, overriding the ocrLanguage option. With docling-serve, it also turns OCR on unless OCR is turned off. |  | String |
+| **CamelDoclingCustomArguments** (common) Constant: [`CUSTOM_ARGUMENTS`](https://javadoc.io/doc/org.apache.camel/camel-docling/latest/org/apache/camel/component/docling/DoclingHeaders.html#CUSTOM_ARGUMENTS) | Custom command line arguments to pass to the docling CLI. Not used with docling-serve. |  | List |
+| **CamelDoclingUseAsyncMode** (common) Constant: [`USE_ASYNC_MODE`](https://javadoc.io/doc/org.apache.camel/camel-docling/latest/org/apache/camel/component/docling/DoclingHeaders.html#USE_ASYNC_MODE) | Whether to use the async API of docling-serve for this message, overriding the useAsyncMode option. |  | Boolean |
+| **CamelDoclingAsyncPollInterval** (common) Constant: [`ASYNC_POLL_INTERVAL`](https://javadoc.io/doc/org.apache.camel/camel-docling/latest/org/apache/camel/component/docling/DoclingHeaders.html#ASYNC_POLL_INTERVAL) | Not used by the component: the asyncPollInterval option applies. |  | Long |
+| **CamelDoclingAsyncTimeout** (common) Constant: [`ASYNC_TIMEOUT`](https://javadoc.io/doc/org.apache.camel/camel-docling/latest/org/apache/camel/component/docling/DoclingHeaders.html#ASYNC_TIMEOUT) | Not used by the component: the asyncTimeout option applies. |  | Long |
+| **CamelDoclingTaskId** (common) Constant: [`TASK_ID`](https://javadoc.io/doc/org.apache.camel/camel-docling/latest/org/apache/camel/component/docling/DoclingHeaders.html#TASK_ID) | The id of an async conversion task. SUBMIT\_ASYNC\_CONVERSION and the consumer set it, and CHECK\_CONVERSION\_STATUS reads it, or the message body when it is not set. |  | String |
+| **CamelDoclingBatchSize** (common) Constant: [`BATCH_SIZE`](https://javadoc.io/doc/org.apache.camel/camel-docling/latest/org/apache/camel/component/docling/DoclingHeaders.html#BATCH_SIZE) | The number of documents per sub-batch of this message, overriding the batchSize option. |  | Integer |
+| **CamelDoclingBatchParallelism** (common) Constant: [`BATCH_PARALLELISM`](https://javadoc.io/doc/org.apache.camel/camel-docling/latest/org/apache/camel/component/docling/DoclingHeaders.html#BATCH_PARALLELISM) | The number of threads of the batch of this message, overriding the batchParallelism option. |  | Integer |
+| **CamelDoclingBatchFailOnFirstError** (common) Constant: [`BATCH_FAIL_ON_FIRST_ERROR`](https://javadoc.io/doc/org.apache.camel/camel-docling/latest/org/apache/camel/component/docling/DoclingHeaders.html#BATCH_FAIL_ON_FIRST_ERROR) | Whether the batch of this message stops at the first failed document, overriding the batchFailOnFirstError option. |  | Boolean |
+| **CamelDoclingBatchTimeout** (common) Constant: [`BATCH_TIMEOUT`](https://javadoc.io/doc/org.apache.camel/camel-docling/latest/org/apache/camel/component/docling/DoclingHeaders.html#BATCH_TIMEOUT) | The timeout in milliseconds of the batch of this message, overriding the batchTimeout option. |  | Long |
 | **CamelDoclingBatchTotalDocuments** (common) Constant: [`BATCH_TOTAL_DOCUMENTS`](https://javadoc.io/doc/org.apache.camel/camel-docling/latest/org/apache/camel/component/docling/DoclingHeaders.html#BATCH_TOTAL_DOCUMENTS) | Total number of documents in the batch. |  | Integer |
 | **CamelDoclingBatchSuccessCount** (common) Constant: [`BATCH_SUCCESS_COUNT`](https://javadoc.io/doc/org.apache.camel/camel-docling/latest/org/apache/camel/component/docling/DoclingHeaders.html#BATCH_SUCCESS_COUNT) | Number of successfully processed documents in the batch. |  | Integer |
 | **CamelDoclingBatchFailureCount** (common) Constant: [`BATCH_FAILURE_COUNT`](https://javadoc.io/doc/org.apache.camel/camel-docling/latest/org/apache/camel/component/docling/DoclingHeaders.html#BATCH_FAILURE_COUNT) | Number of failed documents in the batch. |  | Integer |
 | **CamelDoclingBatchProcessingTime** (common) Constant: [`BATCH_PROCESSING_TIME`](https://javadoc.io/doc/org.apache.camel/camel-docling/latest/org/apache/camel/component/docling/DoclingHeaders.html#BATCH_PROCESSING_TIME) | Total processing time for the batch in milliseconds. |  | Long |
-| **CamelDoclingBatchSplitResults** (common) Constant: [`BATCH_SPLIT_RESULTS`](https://javadoc.io/doc/org.apache.camel/camel-docling/latest/org/apache/camel/component/docling/DoclingHeaders.html#BATCH_SPLIT_RESULTS) | Split batch results into individual exchanges instead of single BatchProcessingResults. |  | Boolean |
+| **CamelDoclingBatchSplitResults** (common) Constant: [`BATCH_SPLIT_RESULTS`](https://javadoc.io/doc/org.apache.camel/camel-docling/latest/org/apache/camel/component/docling/DoclingHeaders.html#BATCH_SPLIT_RESULTS) | Whether the body of the batch of this message is a List of BatchConversionResult, overriding the splitBatchResults option. |  | Boolean |
 | **CamelDoclingMetadataPageCount** (common) Constant: [`METADATA_PAGE_COUNT`](https://javadoc.io/doc/org.apache.camel/camel-docling/latest/org/apache/camel/component/docling/DoclingHeaders.html#METADATA_PAGE_COUNT) | Number of pages in the document. |  | Integer |
-| **CamelDoclingMetadataTitle** (common) Constant: [`METADATA_TITLE`](https://javadoc.io/doc/org.apache.camel/camel-docling/latest/org/apache/camel/component/docling/DoclingHeaders.html#METADATA_TITLE) | Document title. |  | String |
-| **CamelDoclingMetadataLanguage** (common) Constant: [`METADATA_LANGUAGE`](https://javadoc.io/doc/org.apache.camel/camel-docling/latest/org/apache/camel/component/docling/DoclingHeaders.html#METADATA_LANGUAGE) | Document language code. |  | String |
-| **CamelDoclingMetadataDocumentType** (common) Constant: [`METADATA_DOCUMENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-docling/latest/org/apache/camel/component/docling/DoclingHeaders.html#METADATA_DOCUMENT_TYPE) | Document type/format. |  | String |
-| **CamelDoclingMetadataFormat** (common) Constant: [`METADATA_FORMAT`](https://javadoc.io/doc/org.apache.camel/camel-docling/latest/org/apache/camel/component/docling/DoclingHeaders.html#METADATA_FORMAT) | Document format (MIME type). |  | String |
-| **CamelDoclingMetadataFileSize** (common) Constant: [`METADATA_FILE_SIZE`](https://javadoc.io/doc/org.apache.camel/camel-docling/latest/org/apache/camel/component/docling/DoclingHeaders.html#METADATA_FILE_SIZE) | File size in bytes. |  | Long |
-| **CamelDoclingMetadataFileName** (common) Constant: [`METADATA_FILE_NAME`](https://javadoc.io/doc/org.apache.camel/camel-docling/latest/org/apache/camel/component/docling/DoclingHeaders.html#METADATA_FILE_NAME) | File name. |  | String |
-| **CamelDoclingMetadataRaw** (common) Constant: [`METADATA_RAW`](https://javadoc.io/doc/org.apache.camel/camel-docling/latest/org/apache/camel/component/docling/DoclingHeaders.html#METADATA_RAW) | Raw metadata fields as a Map. |  | Map |
-| **CamelDoclingChunkingTokenizer** (common) Constant: [`CHUNKING_TOKENIZER`](https://javadoc.io/doc/org.apache.camel/camel-docling/latest/org/apache/camel/component/docling/DoclingHeaders.html#CHUNKING_TOKENIZER) | Tokenizer for hybrid chunking (e.g. sentence-transformers/all-MiniLM-L6-v2). |  | String |
-| **CamelDoclingChunkingMaxTokens** (common) Constant: [`CHUNKING_MAX_TOKENS`](https://javadoc.io/doc/org.apache.camel/camel-docling/latest/org/apache/camel/component/docling/DoclingHeaders.html#CHUNKING_MAX_TOKENS) | Maximum tokens per chunk for hybrid chunking. |  | Integer |
-| **CamelDoclingChunkingMergePeers** (common) Constant: [`CHUNKING_MERGE_PEERS`](https://javadoc.io/doc/org.apache.camel/camel-docling/latest/org/apache/camel/component/docling/DoclingHeaders.html#CHUNKING_MERGE_PEERS) | Whether to merge peer chunks in hybrid chunking. |  | Boolean |
+| **CamelDoclingMetadataTitle** (common) Constant: [`METADATA_TITLE`](https://javadoc.io/doc/org.apache.camel/camel-docling/latest/org/apache/camel/component/docling/DoclingHeaders.html#METADATA_TITLE) | The title of the document: its first text labelled as a title. |  | String |
+| **CamelDoclingMetadataLanguage** (common) Constant: [`METADATA_LANGUAGE`](https://javadoc.io/doc/org.apache.camel/camel-docling/latest/org/apache/camel/component/docling/DoclingHeaders.html#METADATA_LANGUAGE) | Not set by the component. |  | String |
+| **CamelDoclingMetadataDocumentType** (common) Constant: [`METADATA_DOCUMENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-docling/latest/org/apache/camel/component/docling/DoclingHeaders.html#METADATA_DOCUMENT_TYPE) | The type of the document in upper case, such as PDF or DOCX: the extension of its file name, or else the subtype of its MIME type. |  | String |
+| **CamelDoclingMetadataFormat** (common) Constant: [`METADATA_FORMAT`](https://javadoc.io/doc/org.apache.camel/camel-docling/latest/org/apache/camel/component/docling/DoclingHeaders.html#METADATA_FORMAT) | The MIME type of the document. |  | String |
+| **CamelDoclingMetadataFileSize** (common) Constant: [`METADATA_FILE_SIZE`](https://javadoc.io/doc/org.apache.camel/camel-docling/latest/org/apache/camel/component/docling/DoclingHeaders.html#METADATA_FILE_SIZE) | The size in bytes of the input file, when it is a local file. |  | Long |
+| **CamelDoclingMetadataFileName** (common) Constant: [`METADATA_FILE_NAME`](https://javadoc.io/doc/org.apache.camel/camel-docling/latest/org/apache/camel/component/docling/DoclingHeaders.html#METADATA_FILE_NAME) | The name of the input file, when it is a local file. |  | String |
+| **CamelDoclingMetadataRaw** (common) Constant: [`METADATA_RAW`](https://javadoc.io/doc/org.apache.camel/camel-docling/latest/org/apache/camel/component/docling/DoclingHeaders.html#METADATA_RAW) | The whole Docling document as a Map, with the includeRawMetadata option. |  | Map |
+| **CamelDoclingChunkingTokenizer** (common) Constant: [`CHUNKING_TOKENIZER`](https://javadoc.io/doc/org.apache.camel/camel-docling/latest/org/apache/camel/component/docling/DoclingHeaders.html#CHUNKING_TOKENIZER) | The tokenizer model of CHUNK\_HYBRID for this message, overriding the chunkingTokenizer option. |  | String |
+| **CamelDoclingChunkingMaxTokens** (common) Constant: [`CHUNKING_MAX_TOKENS`](https://javadoc.io/doc/org.apache.camel/camel-docling/latest/org/apache/camel/component/docling/DoclingHeaders.html#CHUNKING_MAX_TOKENS) | The maximum number of tokens per chunk of CHUNK\_HYBRID for this message, overriding the chunkingMaxTokens option. |  | Integer |
+| **CamelDoclingChunkingMergePeers** (common) Constant: [`CHUNKING_MERGE_PEERS`](https://javadoc.io/doc/org.apache.camel/camel-docling/latest/org/apache/camel/component/docling/DoclingHeaders.html#CHUNKING_MERGE_PEERS) | Whether CHUNK\_HYBRID merges undersized peer chunks for this message, overriding the chunkingMergePeers option. |  | Boolean |
 | **CamelDoclingTaskStatus** (common) Constant: [`TASK_STATUS`](https://javadoc.io/doc/org.apache.camel/camel-docling/latest/org/apache/camel/component/docling/DoclingHeaders.html#TASK_STATUS) | Status of the async conversion task checked by CHECK\_CONVERSION\_STATUS: PENDING, IN\_PROGRESS, COMPLETED, FAILED or UNKNOWN. |  | String |
 | **CamelDoclingTaskProgress** (common) Constant: [`TASK_PROGRESS`](https://javadoc.io/doc/org.apache.camel/camel-docling/latest/org/apache/camel/component/docling/DoclingHeaders.html#TASK_PROGRESS) | Progress of the async conversion task, when the server reports one. |  | Integer |
 | **CamelDoclingResult** (common) Constant: [`TASK_RESULT`](https://javadoc.io/doc/org.apache.camel/camel-docling/latest/org/apache/camel/component/docling/DoclingHeaders.html#TASK_RESULT) | The converted document of a completed async conversion task. |  | String |
@@ -851,7 +851,7 @@ from("file:///data/documents?include=.*\\.pdf")
             name: "CamelDoclingEnableOCR"
             expression:
               constant:
-                expression: true
+                expression: "true"
         - setHeader:
             name: "CamelDoclingOCRLanguage"
             expression:
@@ -1023,9 +1023,9 @@ from("file:///data/documents?include=.*\\.pdf")
         .when(simple("${header.CamelDoclingMetadataPageCount} > 100"))
             .log("Large document with ${header.CamelDoclingMetadataPageCount} pages")
             .to("file:///data/large-docs")
-        .when(simple("${header.CamelDoclingMetadataLanguage} == 'fr'"))
-            .log("French document")
-            .to("file:///data/french-docs")
+        .when(simple("${header.CamelDoclingMetadataTitle} contains 'Invoice'"))
+            .log("Invoice document")
+            .to("file:///data/invoices")
         .otherwise()
             .to("file:///data/other-docs")
     .end();
@@ -1052,12 +1052,12 @@ from("file:///data/documents?include=.*\\.pdf")
                       uri: file:///data/large-docs
               - expression:
                   simple:
-                    expression: "${header.CamelDoclingMetadataLanguage} == 'fr'"
+                    expression: "${header.CamelDoclingMetadataTitle} contains 'Invoice'"
                 steps:
                   - log:
-                      message: "French document"
+                      message: "Invoice document"
                   - to:
-                      uri: file:///data/french-docs
+                      uri: file:///data/invoices
             otherwise:
               steps:
                 - to:

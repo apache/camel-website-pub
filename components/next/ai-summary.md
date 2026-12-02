@@ -58,7 +58,7 @@ Run inference with a deep learning model on the message body using Deep Java Lib
 
 [Docling](docling-component.md)
 
-Process documents using Docling library for parsing and conversion.
+Convert documents such as PDF, Word or HTML files to Markdown, HTML, JSON or text, extract their metadata or chunk them, with the docling CLI or a docling-serve server.
 
 [KServe](kserve-component.md)
 

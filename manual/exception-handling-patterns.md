@@ -542,7 +542,7 @@ from("jms:queue:order:input")
 
 ```yaml
 - onException:
-    useOriginalMessage: "true"
+    useOriginalMessage: true
     exception:
       - com.foo.MyOrderException
     handled:
@@ -618,7 +618,7 @@ from("jms:queue:order:input")
 
 ```yaml
 - onException:
-    useOriginalBody: "true"
+    useOriginalBody: true
     exception:
       - com.foo.MyOrderException
     handled:

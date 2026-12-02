@@ -70,12 +70,12 @@ The Platform HTTP component supports the following options which are listed belo
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **handleWriteResponseError** (consumer) | When Camel is complete processing the message, and the HTTP server is writing response. This option controls whether Camel should catch any failure during writing response and store this on the Exchange, which allows onCompletion/UnitOfWork to regard the Exchange as failed and have access to the caused exception from the HTTP server. | false | boolean |
-| **requestTimeout** (consumer) | The period in milliseconds after which the request should be timed out. |  | long |
+| **handleWriteResponseError** (consumer) | Whether a failure of the HTTP server while it writes the response (such as the client closing the connection) is set as the exception of the exchange, so that onCompletion and the unit of work see the exchange as failed and can access the exception, as the default for the endpoints of this component. When false, the exchange completes without the exception. | false | boolean |
+| **requestTimeout** (consumer) | The time in milliseconds after which a request that has no response yet is answered with HTTP status 503 (Service Unavailable), as the default for the endpoints of this component. The route is not stopped, and its reply is discarded. 0 (the default) means no timeout. (currently only supported by camel-platform-http-vertx). |  | long |
 | **serverRequestValidation** (consumer) | Whether HTTP server should do preliminary validation of incoming requests, validating if Content-Type/Accept header, matches what is allowed according to consumes/produces configuration (if set). If validation fails HTTP Status 415/406 is returned. The HTTP server performs this validation before Camel is involved, and as such if validation fails then Camel is never activated. Setting this option to false, allows Camel to process any incoming requests such as to do custom validation or all requests must be handled by Camel. | true | boolean |
 | **synchronous** (consumer) | Whether the consumers route each request synchronously, as the default for the endpoints of this component. When true, the route runs on a thread of the Vert.x worker pool, which waits until the route is complete, so the size of the worker pool limits how many requests are routed at the same time. When false, the worker thread is free as soon as the route continues on another thread (such as an asynchronous producer). See the synchronous endpoint option. (currently only supported by camel-platform-http-vertx). | false | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **engine** (advanced) | An HTTP Server engine implementation to serve the requests. |  | PlatformHttpEngine |
+| **engine** (advanced) | The PlatformHttpEngine (the HTTP server implementation) that serves the requests of the endpoints. When not set, the bean named platform-http-engine in the registry is used, or else the engine found on the classpath, such as camel-platform-http-vertx. |  | PlatformHttpEngine |
 | **headerFilterStrategy** (filter) | To use a custom org.apache.camel.spi.HeaderFilterStrategy to filter header to and from Camel message. |  | HeaderFilterStrategy |
 
 ## Endpoint Options
@@ -91,20 +91,20 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **path** (consumer) | **Required** The path under which this endpoint serves the HTTP requests, for proxy use 'proxy'. |  | String |
+| **path** (consumer) | **Required** The path under which this endpoint serves the HTTP requests, such as /orders/{id}, where a {name} segment is a path parameter whose value becomes a message header. The path proxy makes this endpoint a forward proxy that serves the requests for any host, and sets the CamelHttpHost header from the Host header of the request (currently only supported by camel-platform-http-vertx). |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **consumes** (consumer) | The content type this endpoint accepts as an input, such as application/xml or application/json. null or \*/\* mean no restriction. |  | String |
-| **cookieDomain** (consumer) | Sets which server can receive cookies. |  | String |
-| **cookieHttpOnly** (consumer) | Sets whether to prevent client side scripts from accessing created cookies. | false | boolean |
-| **cookieMaxAge** (consumer) | Sets the maximum cookie age in seconds. |  | Long |
-| **cookiePath** (consumer) | Sets the URL path that must exist in the requested URL in order to send the Cookie. | / | String |
+| **consumes** (consumer) | A comma separated list of the content types that this endpoint accepts in the Content-Type header of the request, such as application/json. With serverRequestValidation enabled on the component (the default), the HTTP server answers a request with another content type with HTTP status 415 (Unsupported Media Type) before the route is called. When not set, or set to \*/\*, any content type is accepted. |  | String |
+| **cookieDomain** (consumer) | The Domain attribute of the cookies that the route adds with the cookie handler: the browser sends such a cookie to this domain and its subdomains. When not set, the cookie has no Domain attribute, and the browser sends it only to the host that set it. |  | String |
+| **cookieHttpOnly** (consumer) | Whether the cookies that the route adds with the cookie handler have the HttpOnly attribute, so that scripts in the browser (such as JavaScript document.cookie) cannot read them. | false | boolean |
+| **cookieMaxAge** (consumer) | The Max-Age attribute of the cookies that the route adds with the cookie handler: the number of seconds that the browser keeps the cookie; 0 or a negative value expires it at once. When not set, the cookie is a session cookie, which the browser removes when it closes. |  | Long |
+| **cookiePath** (consumer) | The Path attribute of the cookies that the route adds with the cookie handler: the browser sends such a cookie only with requests to this path or a path below it. | / | String |
 | **cookieSameSite** (consumer) | 
-Sets whether to prevent the browser from sending cookies along with cross-site requests.
+The SameSite attribute of the cookies that the route adds with the cookie handler: STRICT sends such a cookie only with requests from the same site, LAX also when the user navigates to the site from another site (such as following a link), and NONE with all cross-site requests (browsers accept NONE only together with cookieSecure=true).
 
 Enum values:
 
@@ -120,20 +120,20 @@ Enum values:
 
 
  | LAX | CookieSameSite |
-| **cookieSecure** (consumer) | Sets whether the cookie is only sent to the server with an encrypted request over HTTPS. | false | boolean |
-| **handleWriteResponseError** (consumer) | When Camel is complete processing the message, and the HTTP server is writing response. This option controls whether Camel should catch any failure during writing response and store this on the Exchange, which allows onCompletion/UnitOfWork to regard the Exchange as failed and have access to the caused exception from the HTTP server. | false | boolean |
-| **httpMethodRestrict** (consumer) | A comma separated list of HTTP methods to serve, e.g. GET,POST . If no methods are specified, all methods will be served. |  | String |
-| **matchOnUriPrefix** (consumer) | Whether or not the consumer should try to find a target consumer by matching the URI prefix if no exact match is found. | false | boolean |
-| **muteException** (consumer) | If enabled and an Exchange failed processing on the consumer side the response’s body won’t contain the exception’s stack trace. | true | boolean |
-| **populateBodyWithForm** (consumer) | Whether to populate the message Body with a Map containing application/x-www-form-urlencoded form properties. | true | boolean |
-| **produces** (consumer) | The content type this endpoint produces, such as application/xml or application/json. |  | String |
-| **requestTimeout** (consumer) | The period in milliseconds after which the request should be timed out. |  | long |
-| **returnHttpRequestHeaders** (consumer) | Whether to include HTTP request headers (Accept, User-Agent, etc.) into HTTP response produced by this endpoint. | false | boolean |
-| **stripUriPrefix** (consumer) | Whether to strip the registered consumer path from CamelHttpPath after the request has been matched, so the exchange sees the path relative to this consumer instead of the full raw request path. Combined with the http producer’s bridgeEndpoint option this allows building a path-based reverse proxy without manual header manipulation, e.g. a route on platform-http:/reverse-proxy with matchOnUriPrefix=true and stripUriPrefix=true bridged to [http://backend](http://backend) forwards /reverse-proxy/get to [http://backend/get](http://backend/get) instead of [http://backend/reverse-proxy/get](http://backend/reverse-proxy/get). CamelHttpUri and CamelHttpUrl are left untouched. The other HTTP consumers (camel-servlet, camel-jetty, camel-netty-http, camel-undertow) already behave this way by default; this option brings platform-http in line with them without changing its default behavior. | false | boolean |
+| **cookieSecure** (consumer) | Whether the cookies that the route adds with the cookie handler have the Secure attribute, so that the browser sends them only over HTTPS. | false | boolean |
+| **handleWriteResponseError** (consumer) | Whether a failure of the HTTP server while it writes the response (such as the client closing the connection) is set as the exception of the exchange, so that onCompletion and the unit of work see the exchange as failed and can access the exception. When false, the exchange completes without the exception. | false | boolean |
+| **httpMethodRestrict** (consumer) | A comma separated list of the HTTP methods that this endpoint serves, such as GET,POST. When not set, all methods are served. |  | String |
+| **matchOnUriPrefix** (consumer) | Whether this endpoint also serves the requests whose path starts with the path of this endpoint, such as /foo/bar for the path /foo. With camel-platform-http-vertx the HTTP server matches the endpoints in the order they started, so a prefix endpoint started before an endpoint with a longer path also receives the requests of that path. | false | boolean |
+| **muteException** (consumer) | Whether to leave the stack trace out of the response when the exchange failed with an exception: when true the error response has an empty body, when false its body is the stack trace of the exception as text/plain. | true | boolean |
+| **populateBodyWithForm** (consumer) | Whether to set the message body to a Map of the form fields of an application/x-www-form-urlencoded or multipart/form-data request. The form fields become message headers whether or not this is set. Has no effect when useBodyHandler is false. | true | boolean |
+| **produces** (consumer) | A comma separated list of the content types that this endpoint produces, such as application/json. With serverRequestValidation enabled on the component (the default), the HTTP server answers a request whose Accept header accepts none of them with HTTP status 406 (Not Acceptable) before the route is called. It does not set the Content-Type of the response. |  | String |
+| **requestTimeout** (consumer) | The time in milliseconds after which a request that has no response yet is answered with HTTP status 503 (Service Unavailable). The route is not stopped, and its reply is discarded. 0 (the default) means no timeout. (currently only supported by camel-platform-http-vertx). |  | long |
+| **returnHttpRequestHeaders** (consumer) | Whether to copy the common HTTP request headers (such as Accept, Authorization, Cookie, Host and User-Agent) to the HTTP response when they are still message headers at the end of the route. When false, these headers are left out of the response; the other message headers are copied as the header filter strategy allows. | false | boolean |
+| **stripUriPrefix** (consumer) | Whether to remove the path of this endpoint from the start of the CamelHttpPath header, so the route sees the request path relative to this endpoint (/ for an exact match). For example, with platform-http:/reverse-proxy?matchOnUriPrefix=true a request to /reverse-proxy/get has the CamelHttpPath /get, and an http producer with bridgeEndpoint=true forwards it to [http://backend/get](http://backend/get). The CamelHttpUri and CamelHttpUrl headers keep the full request path. (currently only supported by camel-platform-http-vertx). | false | boolean |
 | **synchronous** (consumer) | Whether the consumer routes each request synchronously. When true, the route runs on a thread of the Vert.x worker pool, which waits until the route is complete, so the size of the worker pool limits how many requests are routed at the same time. When false, the route starts on a worker thread with the asynchronous routing engine, and the worker thread is free as soon as the route continues on another thread (such as an asynchronous producer), so the worker pool no longer limits the requests in flight. Keep it false for a route that calls an asynchronous producer using the same Vert.x as the HTTP server (such as vertx-http in Camel Quarkus): with true, such requests can occupy every worker thread while their producers need a worker thread to complete, and then no request completes. (currently only supported by camel-platform-http-vertx). | false | boolean |
-| **useBodyHandler** (consumer) | Whether to use BodyHandler for the request. If set to false then the request will no be read and parsed. | true | boolean |
-| **useCookieHandler** (consumer) | Whether to enable the Cookie Handler that allows Cookie addition, expiry, and retrieval (currently only supported by camel-platform-http-vertx). | false | boolean |
-| **useStreaming** (consumer) | Whether to use streaming for large requests and responses (currently only supported by camel-platform-http-vertx). | false | boolean |
+| **useBodyHandler** (consumer) | Whether the HTTP server reads the request body before the route is called, keeping it in memory and parsing form fields and file uploads. When false, the body is not read: with camel-platform-http-vertx the message body is the paused Vert.x HttpServerRequest, which the route reads itself, and the form fields and file uploads are not parsed. | true | boolean |
+| **useCookieHandler** (consumer) | Whether to set a CookieHandler as the exchange property CamelCookieHandler, with which the route reads the cookies of the request, adds cookies to the response (with the attributes of the cookie options) and expires cookies. (currently only supported by camel-platform-http-vertx). | false | boolean |
+| **useStreaming** (consumer) | Whether to read the request body as a stream, so a large body is not held in memory as one buffer: the body is copied into a stream cache as it arrives (spooled to disk when stream caching spooling is enabled), and the message body is an InputStream. A multipart/form-data request then fails. A response body that is an InputStream is streamed whether or not this is set. (currently only supported by camel-platform-http-vertx). | false | boolean |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
 | **exchangePattern** (consumer (advanced)) | 
@@ -152,7 +152,7 @@ Enum values:
 
 
  |  | ExchangePattern |
-| **fileNameExtWhitelist** (consumer (advanced)) | A comma or whitespace separated list of file extensions. Uploads having these extensions will be stored locally. Null value or asterisk (\*) will allow all files. |  | String |
+| **fileNameExtWhitelist** (consumer (advanced)) | A comma separated list of the file extensions (compared without regard to case) of the multipart/form-data file uploads that become attachments of the message (and the message body for a single upload); an upload with another extension is left out. The extension is the part of the file name after its first dot, such as tar.gz. When not set, or set to \*, all uploads are accepted. |  | String |
 | **unmatchedRequestHandling** (consumer (advanced)) | 
 
 Who answers requests that match no registered operation when using rest-dsl contract-first (such as the rest-openapi component): the HTTP layer (platform) or Camel via the route (camel). When set to camel, a catch-all is registered so unmatched requests are routed to Camel. Currently supported by camel-platform-http-vertx (Camel Main, Quarkus) and the Spring Boot platform-http-starter.
@@ -170,8 +170,8 @@ Enum values:
 
  | platform | String |
 | **headerFilterStrategy** (advanced) | To use a custom HeaderFilterStrategy to filter headers to and from Camel message. |  | HeaderFilterStrategy |
-| **platformHttpEngine** (advanced) | An HTTP Server engine implementation to serve the requests of this endpoint. |  | PlatformHttpEngine |
-| **oauthProfile** (security) | OAuth profile name for validating incoming Authorization: Bearer tokens. When set, the request is authenticated before the route is processed. This requires an OAuthTokenValidationFactory; camel-oauth provides the default implementation. |  | String |
+| **platformHttpEngine** (advanced) | The PlatformHttpEngine (the HTTP server implementation) that serves the requests of this endpoint, instead of the engine of the component. |  | PlatformHttpEngine |
+| **oauthProfile** (security) | OAuth profile name for validating incoming Authorization: Bearer tokens. When set, the request is authenticated before the route is processed: a request without a valid token is answered with HTTP status 401 (400 for a malformed Authorization header) and the route is not called. For an authenticated request the Authorization header is removed, and the validation result is the exchange property CamelOAuthTokenValidationResult. This requires an OAuthTokenValidationFactory; camel-oauth provides the default implementation. |  | String |
 
 ## Message Body
 
@@ -317,7 +317,7 @@ Configure `expected-issuer` and `expected-audience` for production resource-serv
 
 Platform HTTP component can act as a reverse proxy. In that case, some headers are populated from the absolute URL received on the request line of the HTTP request. Those headers are specific to the underlining platform.
 
-At this moment, this feature is only supported for Quarkus implemented in `camel-platform-http-vertx` component.
+At this moment, this feature is only supported by the `camel-platform-http-vertx` engine (Camel Main and Camel Quarkus).
 
 ### Forwarding requests under a path prefix (path-based reverse proxy)
 

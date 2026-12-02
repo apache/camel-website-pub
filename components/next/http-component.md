@@ -76,43 +76,43 @@ The HTTP component supports the following options which are listed below.
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **logHttpActivity** (producer) | To enable logging HTTP request and response. You can use a custom LoggingHttpActivityListener as httpActivityListener to control logging options. | false | boolean |
-| **skipControlHeaders** (producer) | Whether to skip Camel control headers (CamelHttp…​ headers) to influence this endpoint. Control headers from previous HTTP components can influence how this Camel component behaves such as CamelHttpPath, CamelHttpQuery, etc. | false | boolean |
-| **skipRequestHeaders** (producer) | Whether to skip mapping all the Camel headers as HTTP request headers. This is useful when you know that calling the HTTP service should not include any custom headers. | false | boolean |
-| **skipResponseHeaders** (producer) | Whether to skip mapping all the HTTP response headers to Camel headers. | false | boolean |
-| **contentTypeCharsetEnabled** (producer (advanced)) | Whether the Content-Type header should automatic include charset for string based content. | true | boolean |
-| **cookieStore** (producer (advanced)) | To use a custom org.apache.hc.client5.http.cookie.CookieStore. By default the org.apache.hc.client5.http.cookie.BasicCookieStore is used which is an in-memory only cookie store. Notice if bridgeEndpoint=true then the cookie store is forced to be a noop cookie store as cookie shouldn’t be stored as we are just bridging (eg acting as a proxy). |  | CookieStore |
-| **copyHeaders** (producer (advanced)) | If this option is true then IN exchange headers will be copied to OUT exchange headers according to copy strategy. Setting this to false, allows to only include the headers from the HTTP response (not propagating IN headers). | true | boolean |
-| **followRedirects** (producer (advanced)) | Whether to the HTTP request should follow redirects. By default the HTTP request does not follow redirects. | false | boolean |
-| **httpActivityListener** (producer (advanced)) | **Autowired** To use a custom activity listener. |  | HttpActivityListener |
-| **responsePayloadStreamingThreshold** (producer (advanced)) | This threshold in bytes controls whether the response payload should be stored in memory as a byte array or be streaming based. Set this to -1 to always use streaming mode. | 8192 | int |
-| **userAgent** (producer (advanced)) | To set a custom HTTP User-Agent request header. |  | String |
-| **allowJavaSerializedObject** (advanced) | Whether to allow java serialization when a request uses context-type=application/x-java-serialized-object. This is by default turned off. If you enable this then be aware that Java will deserialize the incoming data from the request to Java and that can be a potential security risk. | false | boolean |
-| **authCachingDisabled** (advanced) | Disables authentication scheme caching. | false | boolean |
-| **automaticRetriesDisabled** (advanced) | Disables automatic request recovery and re-execution. This is useful when a server responds with HTTP 429 (Too Many Requests) and includes a long Retry-After header, which would otherwise cause the client to wait (and appear to hang) before retrying. | false | boolean |
+| **logHttpActivity** (producer) | Whether to log each HTTP request and response with a LoggingHttpActivityListener, when no httpActivityListener is set. To choose what is logged, set a LoggingHttpActivityListener of your own as httpActivityListener. | false | boolean |
+| **skipControlHeaders** (producer) | Whether to ignore the Camel control headers of the message: CamelHttpUri, CamelHttpPath, CamelHttpQuery, CamelHttpRawQuery, CamelRestHttpUri, CamelRestHttpQuery, CamelHttpMethod and CamelHttpProtocolVersion. Such headers, left by a previous HTTP component, would otherwise change the URI or the method of the request. | false | boolean |
+| **skipRequestHeaders** (producer) | Whether to send none of the message headers as HTTP request headers, for an HTTP service that must not receive custom headers. The Content-Type header is still used for the request body. | false | boolean |
+| **skipResponseHeaders** (producer) | Whether to not map the HTTP response headers to message headers. The CamelHttpResponseCode and CamelHttpResponseText headers are still set. | false | boolean |
+| **contentTypeCharsetEnabled** (producer (advanced)) | Whether to add the charset of the CamelCharsetName header or exchange property to the Content-Type of a String message body, when the Content-Type has no charset. The body is encoded with the charset of the Content-Type, or UTF-8. When false, CamelCharsetName is not used. | true | boolean |
+| **cookieStore** (producer (advanced)) | A custom CookieStore for the endpoints that have no cookieStore of their own, instead of a BasicCookieStore (in memory) per endpoint. An endpoint with bridgeEndpoint or a cookieHandler keeps no cookies and does not use it. |  | CookieStore |
+| **copyHeaders** (producer (advanced)) | Whether to copy the headers of the request message to the response message, except the HTTP protocol headers such as Content-Type and Content-Length; a header of the HTTP response with the same name wins. When false, the response message has only the headers of the HTTP response. | true | boolean |
+| **followRedirects** (producer (advanced)) | Whether HttpClient follows redirect responses (3xx with a Location header) to the new location. By default a redirect is not followed: the redirect response is the result, which fails with HttpOperationFailedException (with the redirect location) when throwExceptionOnFailure is enabled. | false | boolean |
+| **httpActivityListener** (producer (advanced)) | **Autowired** A custom HttpActivityListener for the endpoints that have no httpActivityListener of their own. It is called when a request is sent and when its response is received, for example to log the HTTP traffic. |  | HttpActivityListener |
+| **responsePayloadStreamingThreshold** (producer (advanced)) | The maximum size in bytes, by its Content-Length, of a response body that is read into a byte array. A larger body, or one without Content-Length, is read into a stream cache. Zero or a negative value always uses the stream cache. With disableStreamCache, the body is always the response stream. | 8192 | int |
+| **userAgent** (producer (advanced)) | The User-Agent header that HttpClient adds to the requests that do not have one already, for example from a User-Agent message header. |  | String |
+| **allowJavaSerializedObject** (advanced) | Whether to allow Java serialization of a message body with Content-Type application/x-java-serialized-object: a consumer deserializes such a request body and can write a Java object as such a response, and the HTTP producer deserializes such a response body. When not allowed, such a body that is received is dropped (null). This is turned off by default: if you enable it, be aware that Java deserializes the data that the other side sends, which can be a security risk. | false | boolean |
+| **authCachingDisabled** (advanced) | Whether to disable the authentication cache of HttpClient. After a successful authentication, the cache lets the next requests to the same host send the credentials without waiting for a 401 challenge. The cache is kept in the HTTP context of the request, which camel-http creates for each message, so it lasts for one message (its retries and redirects), unless the httpContext option holds an AuthCache. | false | boolean |
+| **automaticRetriesDisabled** (advanced) | Whether to disable the automatic retries of HttpClient. By default HttpClient retries a request once: after some I/O errors (such as NoHttpResponseException, but not a timeout) when the method is idempotent, and after a 429 (Too Many Requests) or 503 (Service Unavailable) response, waiting as long as its Retry-After header asks (1 second without it). A long Retry-After can make the request appear to hang. | false | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **clientConnectionManager** (advanced) | To use a custom and shared HttpClientConnectionManager to manage connections. If this has been configured then this is always used for all endpoints created by this component. |  | HttpClientConnectionManager |
+| **clientConnectionManager** (advanced) | A shared HttpClientConnectionManager for all the endpoints of this component, instead of a connection pool per endpoint. The options for the connection pool, the TLS and the sockets (such as maxTotalConnections, connectionsPerRoute, connectionTimeToLive, sslContextParameters, x509HostnameVerifier and soTimeout) are then not applied: configure them on this connection manager. The component closes it when it stops. |  | HttpClientConnectionManager |
 | **connectionIdleTimeout** (advanced) | The maximum time (in millis) a pooled connection can stay idle and still be reused. A connection idle for longer is closed when it would be reused, and the request opens a new one, whatever Keep-Alive timeout the server announced. Set it below the idle timeout of a NAT, firewall or load balancer that drops idle connections silently: the next request on such a connection would otherwise wait for the read timeout and fail. Zero (the default) or a negative value means no limit. |  | long |
-| **connectionsPerRoute** (advanced) | The maximum number of connections per route. | 20 | int |
-| **connectionStateDisabled** (advanced) | Disables connection state tracking. | false | boolean |
-| **connectionTimeToLive** (advanced) | The time for connection to live, the time unit is millisecond, the default value is always keepAlive. |  | long |
-| **contentCompressionDisabled** (advanced) | Disables automatic content decompression. | false | boolean |
-| **cookieManagementDisabled** (advanced) | Disables state (cookie) management. | false | boolean |
-| **defaultUserAgentDisabled** (advanced) | Disables the default user agent set by this builder if none has been provided by the user. | false | boolean |
-| **httpBinding** (advanced) | To use a custom HttpBinding to control the mapping between Camel message and HttpClient. |  | HttpBinding |
-| **httpClientConfigurer** (advanced) | To use the custom HttpClientConfigurer to perform configuration of the HttpClient that will be used. |  | HttpClientConfigurer |
-| **httpConfiguration** (advanced) | To use the shared HttpConfiguration as base configuration. |  | HttpConfiguration |
-| **httpContext** (advanced) | To use a custom org.apache.hc.core5.http.protocol.HttpContext when executing requests. |  | HttpContext |
-| **maxTotalConnections** (advanced) | The maximum number of connections. | 200 | int |
-| **redirectHandlingDisabled** (advanced) | Disables automatic redirect handling. | false | boolean |
-| **useSystemProperties** (advanced) | To use System Properties as fallback for configuration for configuring HTTP Client. | false | boolean |
+| **connectionsPerRoute** (advanced) | The maximum number of connections to the same route (the scheme, host and port of the target, and the proxy) in the connection pool of an endpoint. | 20 | int |
+| **connectionStateDisabled** (advanced) | Whether to disable the connection state tracking of HttpClient. By default a pooled connection that carries a user identity (the principal of an NTLM authentication or of a TLS client certificate) is reused only by a request with the same identity. camel-http starts each message with a new HTTP context, which has no identity, so such connections are not reused unless this option is enabled. | false | boolean |
+| **connectionTimeToLive** (advanced) | The maximum lifetime (in millis) of a pooled connection, counted from when it was opened, whether busy or idle: an older connection is closed instead of being reused. A negative value (the default) means no limit, and zero means that a connection is never reused. |  | long |
+| **contentCompressionDisabled** (advanced) | Whether to disable the content compression of HttpClient: it then sends no Accept-Encoding header and does not decompress the response body. The producer still decompresses a gzip body, unless bridgeEndpoint is enabled. | false | boolean |
+| **cookieManagementDisabled** (advanced) | Whether to disable the cookie management of HttpClient: it then neither keeps the cookies of the responses nor sends the cookies of the cookie store, and clearExpiredCookies does nothing. A Cookie message header is still sent. | false | boolean |
+| **defaultUserAgentDisabled** (advanced) | Whether HttpClient sends no default User-Agent header (Apache-HttpClient and its version) when the userAgent option is not set. | false | boolean |
+| **httpBinding** (advanced) | To use a custom HttpBinding for the consumers of this component, which reads the HTTP servlet request into the Camel message and writes the Camel message to the HTTP servlet response. The HTTP producer (camel-http) does not use it. |  | HttpBinding |
+| **httpClientConfigurer** (advanced) | The HttpClientConfigurer for the endpoints that have no httpClientConfigurer of their own. It is called with the HttpClientBuilder of the endpoint before the HttpClient is built, for example to configure authentication. |  | HttpClientConfigurer |
+| **httpConfiguration** (advanced) | A shared HttpConfiguration with default options for the endpoints that this component creates; an option set on the endpoint takes precedence. Only the HTTP producer (camel-http) uses it, and only its authentication options (authMethod, which must be set, with the credentials) configure the HTTP client. The consumer components ignore it. |  | HttpConfiguration |
+| **httpContext** (advanced) | A custom HttpContext for the endpoints that have no httpContext of their own. Each request runs in a new context that has this one as parent: HttpClient reads attributes from it (such as an AuthCache, a CookieStore or a user token), but the attributes set during a request are not kept in it. |  | HttpContext |
+| **maxTotalConnections** (advanced) | The maximum number of connections in the connection pool of an endpoint (each endpoint has its own pool, unless clientConnectionManager is set). A request that finds no free connection waits up to connectionRequestTimeout. | 200 | int |
+| **redirectHandlingDisabled** (advanced) | Whether to disable the redirect handling of HttpClient, so that redirects are never followed, even with followRedirects enabled. Without followRedirects, redirects are not followed anyway. | false | boolean |
+| **useSystemProperties** (advanced) | Whether HttpClient takes its defaults from the JVM system properties: the proxy (http.proxyHost, https.proxyHost and http.nonProxyHosts, through the default ProxySelector), the User-Agent (http.agent), connection reuse (http.keepAlive), the credentials of the default java.net.Authenticator and, without sslContextParameters, the key store and trust store of the TLS connections (javax.net.ssl.\*). | false | boolean |
 | **validateAfterInactivity** (advanced) | The time (in millis) a pooled connection must have been idle before it is checked, prior to its reuse, for having been closed by the server. A request sent on a connection that the server closed fails with NoHttpResponseException, and HttpClient retries it only for idempotent methods. Zero checks the connection before each reuse, at the cost of a read of up to 1 millisecond per request; a negative value disables the check. The check cannot see a connection that a NAT or firewall dropped silently: use connectionIdleTimeout for that. | 2000 | long |
 | **headerFilterStrategy** (filter) | To use a custom org.apache.camel.spi.HeaderFilterStrategy to filter header to and from Camel message. |  | HeaderFilterStrategy |
 | **nonProxyHosts** (proxy) | Comma-separated list of hosts that should bypass the proxy. Supports wildcards, e.g., localhost,**.example.com,192.168.**. |  | String |
-| **proxyAuthDomain** (proxy) | Proxy authentication domain to use with NTLM. |  | String |
-| **proxyAuthHost** (proxy) | **Deprecated** Proxy server host. |  | String |
+| **proxyAuthDomain** (proxy) | The domain for NTLM authentication with the proxy server (NTLM is deprecated). When set, the proxy credentials are NTLM credentials (NTCredentials). |  | String |
+| **proxyAuthHost** (proxy) | **Deprecated** Deprecated: use proxyHost. The host name of the HTTP proxy server; when set, it takes precedence over proxyHost. |  | String |
 | **proxyAuthMethod** (proxy) | 
-Proxy authentication method to use (NTLM is deprecated).
+The authentication method for the proxy server: Basic, Digest or NTLM (NTLM is deprecated). camel-http does not use this option: HttpClient uses the method that the proxy asks for in its 407 response, with NTLM credentials (NTCredentials) when proxyAuthDomain is set.
 
 Enum values:
 
@@ -128,9 +128,9 @@ Enum values:
 
 
  |  | String |
-| **proxyAuthNtHost** (proxy) | Proxy authentication domain (workstation name) to use with NTLM (NTLM is deprecated). |  | String |
-| **proxyAuthPassword** (proxy) | Proxy server password. |  | String |
-| **proxyAuthPort** (proxy) | **Deprecated** Proxy server port. |  | Integer |
+| **proxyAuthNtHost** (proxy) | The workstation name for NTLM authentication with the proxy server, used together with proxyAuthDomain (NTLM is deprecated). |  | String |
+| **proxyAuthPassword** (proxy) | The password for authentication with the proxy server, used together with proxyAuthUsername. |  | String |
+| **proxyAuthPort** (proxy) | **Deprecated** Deprecated: use proxyPort. The port of the HTTP proxy server; when set, it takes precedence over proxyPort. |  | Integer |
 | **proxyAuthScheme** (proxy) | 
 
 Proxy server connection protocol scheme. Defaults to http regardless of the target endpoint scheme, because most corporate HTTP proxies expect a plain HTTP connection on their listener port.
@@ -147,13 +147,13 @@ Enum values:
 
 
  | http | String |
-| **proxyAuthUsername** (proxy) | Proxy server username. |  | String |
-| **proxyHost** (proxy) | Proxy server host. |  | String |
-| **proxyPort** (proxy) | Proxy server port. |  | Integer |
-| **deserializationFilter** (security) | Sets an ObjectInputFilter pattern (jdk.serialFilter syntax) applied when deserializing Java objects from requests or responses with Content-Type application/x-java-serialized-object (only used when allowJavaSerializedObject or transferException is enabled). When not set, the JVM-wide jdk.serialFilter is used if present; otherwise a conservative default filter denying java.net.\* and otherwise allowing java.**, javax.** and org.apache.camel.\* packages is applied. |  | String |
+| **proxyAuthUsername** (proxy) | The username for authentication with the proxy server, used together with proxyAuthPassword. |  | String |
+| **proxyHost** (proxy) | The host name of the HTTP proxy server. A proxy is used only when both proxyHost and proxyPort are set. |  | String |
+| **proxyPort** (proxy) | The port of the HTTP proxy server. |  | Integer |
+| **deserializationFilter** (security) | Sets an ObjectInputFilter pattern (jdk.serialFilter syntax) applied when deserializing Java objects from requests or responses with Content-Type application/x-java-serialized-object (only used when allowJavaSerializedObject or transferException is enabled). When not set, the JVM-wide jdk.serialFilter is used if present; otherwise a default filter is applied that rejects java.net.**, allows java.**, javax.\* and org.apache.camel.\*, and rejects every other class. |  | String |
 | **hostnameVerificationPolicy** (security) | 
 
-Controls how hostname verification is performed during the TLS handshake. CLIENT (default) delegates entirely to the configured x509HostnameVerifier, preserving the behaviour of httpclient 5.5 and earlier a NoopHostnameVerifier will disable verification. BUILTIN uses the JDK SSLParameters hostname check only, ignoring the configured verifier. BOTH runs the JDK built-in check first and then the configured verifier; a NoopHostnameVerifier cannot bypass the built-in check under BUILTIN or BOTH. Prefer BOTH when no custom verifier semantics are needed for stronger out-of-the-box security.
+How the host name in the certificate of the server is verified. CLIENT (the default) uses only x509HostnameVerifier, after the TLS handshake, so a NoopHostnameVerifier turns the check off. BUILTIN uses only the check of the JSSE provider (the JDK), during the handshake, and ignores x509HostnameVerifier. BOTH runs the JSSE check and then x509HostnameVerifier, so a NoopHostnameVerifier cannot turn the check off. BOTH is the safer choice when no custom verifier is needed.
 
 Enum values:
 
@@ -169,13 +169,13 @@ Enum values:
 
 
  | CLIENT | HostnameVerificationPolicy |
-| **sslContextParameters** (security) | To configure security using SSLContextParameters. An endpoint can use another instance with its own sslContextParameters option. |  | SSLContextParameters |
-| **useGlobalSslContextParameters** (security) | Enable usage of global SSL context parameters. | false | boolean |
-| **x509HostnameVerifier** (security) | To use a custom X509HostnameVerifier such as DefaultHostnameVerifier or NoopHostnameVerifier. |  | HostnameVerifier |
-| **connectionRequestTimeout** (timeout) | Returns the connection lease request timeout (in millis) used when requesting a connection from the connection manager. A timeout value of zero is interpreted as a disabled timeout. | 180000 | long |
-| **connectTimeout** (timeout) | Determines the timeout (in millis) until a new connection is fully established. A timeout value of zero is interpreted as an infinite timeout. | 180000 | long |
-| **responseTimeout** (timeout) | Determines the timeout (in millis) until arrival of a response from the opposite endpoint. A timeout value of zero is interpreted as an infinite timeout. Please note that response timeout may be unsupported by HTTP transports with message multiplexing. |  | long |
-| **soTimeout** (timeout) | Determines the default socket timeout (in millis) value for blocking I/O operations. | 180000 | long |
+| **sslContextParameters** (security) | The SSLContextParameters (key store, trust store, protocols and cipher suites) for the TLS connections of the endpoints that have no sslContextParameters of their own. An endpoint that has SSLContextParameters uses https, also when its URI starts with http. |  | SSLContextParameters |
+| **useGlobalSslContextParameters** (security) | Whether the https endpoints that have no sslContextParameters (and whose component has none) use the global SSLContextParameters of the CamelContext. | false | boolean |
+| **x509HostnameVerifier** (security) | The HostnameVerifier that checks the host name in the certificate of the server, after the TLS handshake: DefaultHostnameVerifier (the default) or a custom one. NoopHostnameVerifier turns the check off, which is insecure. Not used with hostnameVerificationPolicy BUILTIN. |  | HostnameVerifier |
+| **connectionRequestTimeout** (timeout) | The time (in millis) to wait for a free connection of the connection pool, when maxTotalConnections or connectionsPerRoute connections are in use; the request then fails with ConnectionRequestTimeoutException. Zero does not wait: the request fails at once when no connection is free. It can be set on the endpoint too. | 180000 | long |
+| **connectTimeout** (timeout) | The time (in millis) to wait until a new connection to the server, or to the proxy, is established, including its TLS handshake. Zero means no timeout. It can be set on the endpoint too. | 180000 | long |
+| **responseTimeout** (timeout) | The socket timeout (in millis) while a request runs, instead of soTimeout: the maximum time to wait for data on a read. Zero (the default) means not set, so soTimeout applies. It can be set on the endpoint too. |  | long |
+| **soTimeout** (timeout) | The socket timeout (SO\_TIMEOUT, in millis) of the connections: the maximum time to wait for data on a read, while waiting for the response and while reading it. Zero means no timeout. When responseTimeout is set, it replaces this timeout while a request runs. It can be set on the endpoint too. | 180000 | long |
 
 ## Endpoint Options
 
@@ -190,19 +190,19 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **httpUri** (common) | **Required** The url of the HTTP endpoint to call. |  | URI |
+| **httpUri** (common) | **Required** The URL of the HTTP endpoint: the URL to call for a producer, or the URL (host, port and path) to listen on for a consumer. |  | URI |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **disableStreamCache** (common) | Determines whether or not the raw input stream is cached or not. The Camel consumer (camel-servlet, camel-jetty etc.) will by default cache the input stream to support reading it multiple times to ensure it Camel can retrieve all data from the stream. However you can set this option to true when you for example need to access the raw stream, such as streaming it directly to a file or other persistent store. DefaultHttpBinding will copy the request input stream into a stream cache and put it into message body if this option is false to support reading the stream multiple times. If you use Servlet to bridge/proxy an endpoint then consider enabling this option to improve performance, in case you do not need to read the message payload multiple times. The producer (camel-http) will by default cache the response body stream. If setting this option to true, then the producers will not cache the response body stream but use the response stream as-is (the stream can only be read once) as the message body. | false | boolean |
-| **headerFilterStrategy** (common (advanced)) | To use a custom HeaderFilterStrategy to filter header to and from Camel message. |  | HeaderFilterStrategy |
-| **bridgeEndpoint** (producer) | If the option is true, HttpProducer will ignore the Exchange.HTTP\_URI header, and use the endpoint’s URI for request. You may also set the option throwExceptionOnFailure to be false to let the HttpProducer send all the fault response back. | false | boolean |
-| **connectionClose** (producer) | Specifies whether a Connection Close header must be added to HTTP Request. By default connectionClose is false. | false | boolean |
+| **disableStreamCache** (common) | Whether to turn off the caching of the raw HTTP stream. By default the consumer (camel-servlet, camel-jetty) copies the request body into a stream cache, so it can be read more than once, and the producer (camel-http) does the same with the response body. When true, the message body is the raw input stream, which can only be read once: use it to stream a large payload directly to a file or another store, or in a proxy route that does not read the body. The producer then closes the response stream when the exchange completes. | false | boolean |
+| **headerFilterStrategy** (common (advanced)) | To use a custom HeaderFilterStrategy to filter the headers that are mapped between the Camel message and the HTTP request and response. |  | HeaderFilterStrategy |
+| **bridgeEndpoint** (producer) | If true, the producer ignores the CamelHttpUri header and calls the URL of the endpoint, as a proxy or bridge route needs (the CamelHttpPath and CamelHttpQuery headers still apply). It also sends the request body as is, even with a gzip Content-Encoding, does not send headers that repeat the query parameters, and keeps no cookies. Set throwExceptionOnFailure to false as well to pass every response back to the caller. On a consumer it keeps a gzip request body compressed. | false | boolean |
+| **connectionClose** (producer) | Whether to add the Connection: close header to the HTTP request, so the connection is closed after the response instead of being kept for reuse. | false | boolean |
 | **httpMethod** (producer) | 
-Configure the HTTP method to use. The HttpMethod header cannot override this option if set.
+The HTTP method to use. When set, the CamelHttpMethod header cannot override it. When not set, the CamelHttpMethod header is used, otherwise GET when the URL has a query string or the body is empty, and POST when there is a body.
 
 Enum values:
 
@@ -228,44 +228,44 @@ Enum values:
 
 
  |  | HttpMethods |
-| **logHttpActivity** (producer) | To enable logging HTTP request and response. You can use a custom LoggingHttpActivityListener as httpActivityListener to control logging options. | false | boolean |
-| **multipartUpload** (producer) | Whether to force using multipart/form-data for easy file uploads. This is only to be used for uploading the message body as a single entity form-data. For uploading multiple entries then use org.apache.hc.client5.http.entity.mime.MultipartEntityBuilder to build the form. | false | boolean |
-| **multipartUploadName** (producer) | The name of the multipart/form-data when multipartUpload is enabled. | data | String |
-| **skipControlHeaders** (producer) | Whether to skip Camel control headers (CamelHttp…​ headers) to influence this endpoint. Control headers from previous HTTP components can influence how this Camel component behaves such as CamelHttpPath, CamelHttpQuery, etc. | false | boolean |
-| **skipRequestHeaders** (producer) | Whether to skip mapping the Camel headers as HTTP request headers. This is useful when you know that calling the HTTP service should not include any custom headers. | false | boolean |
-| **skipResponseHeaders** (producer) | Whether to skip mapping all the HTTP response headers to Camel headers. | false | boolean |
-| **throwExceptionOnFailure** (producer) | Option to disable throwing the HttpOperationFailedException in case of failed responses from the remote server. This allows you to get all responses regardless of the HTTP status code. | true | boolean |
-| **clearExpiredCookies** (producer (advanced)) | Whether to clear expired cookies before sending the HTTP request. This ensures the cookies store does not keep growing by adding new cookies which is newer removed when they are expired. If the component has disabled cookie management then this option is disabled too. | true | boolean |
-| **contentTypeCharsetEnabled** (producer (advanced)) | Whether the Content-Type header should automatic include charset for string based content. | true | boolean |
-| **cookieHandler** (producer (advanced)) | Configure a cookie handler to maintain a HTTP session. |  | CookieHandler |
-| **cookieStore** (producer (advanced)) | To use a custom CookieStore. By default the BasicCookieStore is used which is an in-memory only cookie store. Notice if bridgeEndpoint=true then the cookie store is forced to be a noop cookie store as cookie shouldn’t be stored as we are just bridging (eg acting as a proxy). If a cookieHandler is set then the cookie store is also forced to be a noop cookie store as cookie handling is then performed by the cookieHandler. |  | CookieStore |
-| **copyHeaders** (producer (advanced)) | If this option is true then IN exchange headers will be copied to OUT exchange headers according to copy strategy. Setting this to false, allows to only include the headers from the HTTP response (not propagating IN headers). | true | boolean |
-| **customHostHeader** (producer (advanced)) | To use custom host header for producer. When not set in query will be ignored. When set will override host header derived from url. |  | String |
-| **deleteWithBody** (producer (advanced)) | Whether the HTTP DELETE should include the message body or not. By default HTTP DELETE do not include any HTTP body. However in some rare cases users may need to be able to include the message body. | false | boolean |
-| **followRedirects** (producer (advanced)) | Whether to the HTTP request should follow redirects. By default the HTTP request does not follow redirects. | false | boolean |
-| **getWithBody** (producer (advanced)) | Whether the HTTP GET should include the message body or not. By default HTTP GET do not include any HTTP body. However in some rare cases users may need to be able to include the message body. | false | boolean |
-| **httpActivityListener** (producer (advanced)) | To use a custom activity listener. |  | HttpActivityListener |
-| **ignoreResponseBody** (producer (advanced)) | If this option is true, The http producer won’t read response body and cache the input stream. | false | boolean |
+| **logHttpActivity** (producer) | Whether to log each HTTP request and response with a LoggingHttpActivityListener, when no httpActivityListener is set. To choose what is logged, set a LoggingHttpActivityListener of your own as httpActivityListener. | false | boolean |
+| **multipartUpload** (producer) | Whether to send the message body as a multipart/form-data request with a single part, named by multipartUploadName, for example to upload a file. The part is text for a String body and binary otherwise. To send several parts, set an HttpEntity built with org.apache.hc.client5.http.entity.mime.MultipartEntityBuilder as the body, which is sent as it is. | false | boolean |
+| **multipartUploadName** (producer) | The name of the part in the multipart/form-data request when multipartUpload is enabled. | data | String |
+| **skipControlHeaders** (producer) | Whether to ignore the Camel control headers of the message: CamelHttpUri, CamelHttpPath, CamelHttpQuery, CamelHttpRawQuery, CamelRestHttpUri, CamelRestHttpQuery, CamelHttpMethod and CamelHttpProtocolVersion. Such headers, left by a previous HTTP component, would otherwise change the URI or the method of the request. | false | boolean |
+| **skipRequestHeaders** (producer) | Whether to send none of the message headers as HTTP request headers, for an HTTP service that must not receive custom headers. The Content-Type header is still used for the request body. | false | boolean |
+| **skipResponseHeaders** (producer) | Whether to not map the HTTP response headers to message headers. The CamelHttpResponseCode and CamelHttpResponseText headers are still set. | false | boolean |
+| **throwExceptionOnFailure** (producer) | Whether to throw an HttpOperationFailedException when the response has a status code outside okStatusCodeRange. Set it to false to get every response as the message, whatever its status code. | true | boolean |
+| **clearExpiredCookies** (producer (advanced)) | Whether to remove the expired cookies from the cookieStore before each request, so that the store does not keep growing. Not done when the component has cookieManagementDisabled or the endpoint has bridgeEndpoint. | true | boolean |
+| **contentTypeCharsetEnabled** (producer (advanced)) | Whether to add the charset of the CamelCharsetName header or exchange property to the Content-Type of a String message body, when the Content-Type has no charset. The body is encoded with the charset of the Content-Type, or UTF-8. When false, CamelCharsetName is not used. | true | boolean |
+| **cookieHandler** (producer (advanced)) | A CookieHandler, such as InstanceCookieHandler or ExchangeCookieHandler, that stores the cookies of the responses and sends them with the next requests, to keep an HTTP session. |  | CookieHandler |
+| **cookieStore** (producer (advanced)) | A custom CookieStore that keeps the cookies of the HTTP responses and sends them with the next requests. By default each endpoint has its own BasicCookieStore, in memory, shared by all its messages. With bridgeEndpoint or a cookieHandler, the endpoint keeps no cookies and does not use it. |  | CookieStore |
+| **copyHeaders** (producer (advanced)) | If true, the headers of the request message are copied to the response message, apart from HTTP protocol headers such as Content-Encoding and Location, and without overriding the headers of the HTTP response. If false, the response message only has the headers of the HTTP response. | true | boolean |
+| **customHostHeader** (producer (advanced)) | The value of the Host header of the request, instead of the host and port of the request URI. preserveHostHeader, when the message has a Host header, takes precedence. |  | String |
+| **deleteWithBody** (producer (advanced)) | Whether an HTTP DELETE request sends the message body. By default a DELETE request has no body. | false | boolean |
+| **followRedirects** (producer (advanced)) | Whether HttpClient follows redirect responses (3xx with a Location header) to the new location. By default a redirect is not followed: the redirect response is the result, which fails with HttpOperationFailedException (with the redirect location) when throwExceptionOnFailure is enabled. | false | boolean |
+| **getWithBody** (producer (advanced)) | Whether an HTTP GET request sends the message body. By default a GET request has no body. | false | boolean |
+| **httpActivityListener** (producer (advanced)) | A custom HttpActivityListener that is called when a request is sent and when its response is received, for example to log the HTTP traffic. It is not called with a custom httpClient. |  | HttpActivityListener |
+| **ignoreResponseBody** (producer (advanced)) | If true, the producer does not read the response body: the message body is null (also in the HttpOperationFailedException), and only the status code and headers of the response are mapped. | false | boolean |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **okStatusCodeRange** (producer (advanced)) | The status codes which are considered a success response. The values are inclusive. Multiple ranges can be defined, separated by comma, e.g. 200-204,209,301-304. Each range must be a single number or from-to with the dash included. | 200-299 | String |
-| **preserveHostHeader** (producer (advanced)) | If the option is true, HttpProducer will set the Host header to the value contained in the current exchange Host header, useful in reverse proxy applications where you want the Host header received by the downstream server to reflect the URL called by the upstream client, this allows applications which use the Host header to generate accurate URL’s for a proxied service. | false | boolean |
-| **userAgent** (producer (advanced)) | To set a custom HTTP User-Agent request header. |  | String |
-| **clientBuilder** (advanced) | Provide access to the http client request parameters used on new RequestConfig instances used by producers or consumers of this endpoint. |  | HttpClientBuilder |
-| **clientConnectionManager** (advanced) | To use a custom HttpClientConnectionManager to manage connections. |  | HttpClientConnectionManager |
-| **connectionsPerRoute** (advanced) | The maximum number of connections per route. | 20 | int |
-| **httpClient** (advanced) | Sets a custom HttpClient to be used by the producer. |  | HttpClient |
-| **httpClientConfigurer** (advanced) | Register a custom configuration strategy for new HttpClient instances created by producers or consumers such as to configure authentication mechanisms etc. |  | HttpClientConfigurer |
-| **httpClientOptions** (advanced) | To configure the HttpClient using the key/values from the Map. This is a multi-value option with prefix: httpClient. |  | Map |
-| **httpConnectionOptions** (advanced) | To configure the connection and the socket using the key/values from the Map. This is a multi-value option with prefix: httpConnection. |  | Map |
-| **httpContext** (advanced) | To use a custom HttpContext instance. |  | HttpContext |
-| **maxTotalConnections** (advanced) | The maximum number of connections. | 200 | int |
-| **useSystemProperties** (advanced) | To use System Properties as fallback for configuration for configuring HTTP Client. | false | boolean |
-| **nonProxyHosts** (proxy) | Comma-separated list of hosts that should bypass the proxy. Supports wildcards, e.g., localhost,**.example.com,192.168.**. |  | String |
-| **proxyAuthDomain** (proxy) | **Deprecated** Proxy authentication domain to use with NTLM. |  | String |
-| **proxyAuthHost** (proxy) | **Deprecated** Proxy server host. |  | String |
+| **preserveHostHeader** (producer (advanced)) | If true, the producer sets the Host header of the HTTP request to the value of the Host message header (when there is one). In a reverse proxy, the downstream server then sees the host that the client called, so it can build correct URLs for the proxied service. | false | boolean |
+| **userAgent** (producer (advanced)) | The User-Agent header that HttpClient adds to the requests that do not have one already, for example from a User-Agent message header. |  | String |
+| **clientBuilder** (advanced) | A custom HttpClientBuilder from which the endpoint builds its HttpClient, instead of the builder that the component creates. The settings that the component makes on its builder are then not applied: the httpClient. options, the timeouts other than soTimeout, the \*Disabled options, and the redirect handling that is off without followRedirects (HttpClient follows redirects by default). |  | HttpClientBuilder |
+| **clientConnectionManager** (advanced) | A custom HttpClientConnectionManager for this endpoint, instead of the connection pool that the component creates for it. The options for the connection pool, the TLS and the sockets (such as maxTotalConnections, sslContextParameters and soTimeout) are then not applied. The endpoint closes it when it stops. |  | HttpClientConnectionManager |
+| **connectionsPerRoute** (advanced) | The maximum number of connections to the same route (the scheme, host and port of the target, and the proxy) in the connection pool of this endpoint, instead of the value of the component. | 20 | int |
+| **httpClient** (advanced) | A custom HttpClient for the producer, instead of the one that the endpoint builds. The options that configure the HttpClient (such as the timeouts, the connection pool, TLS, authentication, proxy, cookieStore, oauthProfile and httpActivityListener) are not applied to it. The endpoint closes it when it stops. |  | HttpClient |
+| **httpClientConfigurer** (advanced) | A custom HttpClientConfigurer that is called with the HttpClientBuilder of the endpoint before the HttpClient is built, for example to configure authentication. It replaces the httpClientConfigurer of the component; the configuration for the auth, proxy and oauth2 options is still applied. |  | HttpClientConfigurer |
+| **httpClientOptions** (advanced) | Options of the HttpClient as key/value pairs with the httpClient. prefix, such as httpClient.maxRedirects=5 or httpClient.expectContinueEnabled=true. Each option sets the property of that name on the HttpClientBuilder or, when it has none, on the RequestConfig.Builder. An unknown option fails the creation of the endpoint. This is a multi-value option with prefix: httpClient. |  | Map |
+| **httpConnectionOptions** (advanced) | Socket options for the connections of the endpoint as key/value pairs with the httpConnection. prefix, such as httpConnection.tcpNoDelay=true or httpConnection.soKeepAlive=true. Each option sets the property of that name on the SocketConfig.Builder. Not applied with a custom clientConnectionManager. This is a multi-value option with prefix: httpConnection. |  | Map |
+| **httpContext** (advanced) | A custom HttpContext, instead of the one of the component. Each request runs in a new context that has this one as parent: HttpClient reads attributes from it (such as an AuthCache, a CookieStore or a user token), but the attributes set during a request are not kept in it. |  | HttpContext |
+| **maxTotalConnections** (advanced) | The maximum number of connections in the connection pool of this endpoint, instead of the value of the component. A request that finds no free connection waits up to connectionRequestTimeout. | 200 | int |
+| **useSystemProperties** (advanced) | Whether HttpClient takes its defaults from the JVM system properties: the proxy (http.proxyHost, https.proxyHost and http.nonProxyHosts, through the default ProxySelector), the User-Agent (http.agent), connection reuse (http.keepAlive), the credentials of the default java.net.Authenticator and, without sslContextParameters, the key store and trust store of the TLS connections (javax.net.ssl.\*). | false | boolean |
+| **nonProxyHosts** (proxy) | Comma-separated list of hosts that are called directly, not through the proxy. Supports the \* wildcard, e.g. localhost,**.example.com,192.168.**. The matching is case-insensitive. |  | String |
+| **proxyAuthDomain** (proxy) | **Deprecated** The domain for NTLM authentication with the proxy server. Setting it selects NTLM credentials. |  | String |
+| **proxyAuthHost** (proxy) | **Deprecated** Deprecated: use proxyHost. The host of the proxy server; it takes precedence over proxyHost. |  | String |
 | **proxyAuthMethod** (proxy) | 
 
-Proxy authentication method to use (NTLM is deprecated).
+The proxy authentication method: Basic, Bearer or NTLM (NTLM is deprecated). This option is not used: the proxy credentials are username and password credentials, or NTLM credentials when proxyAuthDomain is set.
 
 Enum values:
 
@@ -281,9 +281,9 @@ Enum values:
 
 
  |  | String |
-| **proxyAuthNtHost** (proxy) | **Deprecated** Proxy authentication domain (workstation name) to use with NTLM. |  | String |
-| **proxyAuthPassword** (proxy) | Proxy server password. |  | String |
-| **proxyAuthPort** (proxy) | **Deprecated** Proxy server port. |  | int |
+| **proxyAuthNtHost** (proxy) | **Deprecated** The workstation name for NTLM authentication with the proxy server. |  | String |
+| **proxyAuthPassword** (proxy) | The password for authentication with the proxy server. |  | String |
+| **proxyAuthPort** (proxy) | **Deprecated** Deprecated: use proxyPort. The port of the proxy server; it takes precedence over proxyPort. |  | int |
 | **proxyAuthScheme** (proxy) | 
 
 Proxy server connection protocol scheme. Defaults to http regardless of the target endpoint scheme, because most corporate HTTP proxies expect a plain HTTP connection on their listener port.
@@ -300,16 +300,16 @@ Enum values:
 
 
  | http | String |
-| **proxyAuthUsername** (proxy) | Proxy server username. |  | String |
-| **proxyHost** (proxy) | Proxy server host. |  | String |
-| **proxyPort** (proxy) | Proxy server port. |  | int |
-| **authBearerToken** (security) | Authentication bearer token. |  | String |
-| **authDomain** (security) | **Deprecated** Authentication domain to use with NTLM. |  | String |
-| **authenticationPreemptive** (security) | If this option is true, camel-http sends the Basic credentials or the Bearer token with the first request, without waiting for the server to ask for them with a 401 response. | false | boolean |
-| **authHost** (security) | **Deprecated** Authentication host to use with NTLM. |  | String |
+| **proxyAuthUsername** (proxy) | The username for authentication with the proxy server. It is used only together with proxyAuthPassword. |  | String |
+| **proxyHost** (proxy) | The host of the HTTP proxy server. The proxy is used only when proxyPort is set too. |  | String |
+| **proxyPort** (proxy) | The port of the HTTP proxy server. |  | int |
+| **authBearerToken** (security) | The bearer token for Bearer authentication; it is used only when authMethod is Bearer. |  | String |
+| **authDomain** (security) | **Deprecated** The domain for NTLM authentication. Setting it also selects NTLM. |  | String |
+| **authenticationPreemptive** (security) | If this option is true, camel-http sends the Basic credentials or the Bearer token with the first request, without waiting for the server to ask for them with a 401 response. The request fails when no credentials are configured. | false | boolean |
+| **authHost** (security) | **Deprecated** The host that the credentials are offered to, on any port. When not set, they are only offered to the scheme, host and port of the endpoint URL. With NTLM it is also the workstation name. |  | String |
 | **authMethod** (security) | 
 
-The authentication method to use: Basic, Bearer or NTLM. (NTLM is deprecated).
+The authentication method: Basic, Bearer or NTLM (NTLM is deprecated). Bearer sends authBearerToken, NTLM uses authUsername, authPassword and authDomain, and otherwise authUsername and authPassword are used as username and password credentials. Unless authenticationPreemptive is enabled, the credentials are only sent when the server asks for them with a 401 response.
 
 Enum values:
 
@@ -325,11 +325,11 @@ Enum values:
 
 
  |  | String |
-| **authPassword** (security) | Authentication password. |  | String |
-| **authUsername** (security) | Authentication username. |  | String |
+| **authPassword** (security) | The password for Basic or NTLM authentication. |  | String |
+| **authUsername** (security) | The username for Basic or NTLM authentication. It is used only together with authPassword. |  | String |
 | **hostnameVerificationPolicy** (security) | 
 
-Controls how hostname verification is performed during the TLS handshake. CLIENT (default) delegates entirely to the configured x509HostnameVerifier, preserving the behaviour of httpclient 5.5 and earlier a NoopHostnameVerifier will disable verification. BUILTIN uses the JDK SSLParameters hostname check only, ignoring the configured verifier. BOTH runs the JDK built-in check first and then the configured verifier; a NoopHostnameVerifier cannot bypass the built-in check under BUILTIN or BOTH. Prefer BOTH when no custom verifier semantics are needed for stronger out-of-the-box security.
+How the host name in the certificate of the server is verified. CLIENT (the default) uses only x509HostnameVerifier, after the TLS handshake, so a NoopHostnameVerifier turns the check off. BUILTIN uses only the check of the JSSE provider (the JDK), during the handshake, and ignores x509HostnameVerifier. BOTH runs the JSSE check and then x509HostnameVerifier, so a NoopHostnameVerifier cannot turn the check off. BOTH is the safer choice when no custom verifier is needed.
 
 Enum values:
 
@@ -345,9 +345,9 @@ Enum values:
 
 
  | CLIENT | HostnameVerificationPolicy |
-| **oauth2BodyAuthentication** (security) | Whether to use OAuth2 body authentication. | false | boolean |
-| **oauth2CachedTokensDefaultExpirySeconds** (security) | Default expiration time for cached OAuth2 tokens, in seconds. Used if token response does not contain 'expires\_in' field. | 3600 | long |
-| **oauth2CachedTokensExpirationMarginSeconds** (security) | Amount of time which is deducted from OAuth2 tokens expiry time to compensate for the time it takes OAuth2 Token Endpoint to send the token over http, in seconds. Set this parameter to high value if you OAuth2 Token Endpoint answers slowly or you tokens expire quickly. If you set this parameter to too small value, you can get 4xx http errors because camel will think that the received token is still valid, while in reality the token is expired for the Authentication server. | 5 | long |
+| **oauth2BodyAuthentication** (security) | Whether to send the OAuth2 client ID and client secret in the body of the token request (client\_secret\_post) instead of in an HTTP Basic Authorization header (client\_secret\_basic). | false | boolean |
+| **oauth2CachedTokensDefaultExpirySeconds** (security) | How long, in seconds, a cached OAuth2 token stays valid when the token response has no expires\_in field. With 0 or less such a token is not cached. | 3600 | long |
+| **oauth2CachedTokensExpirationMarginSeconds** (security) | How many seconds before its expiry a cached OAuth2 token is no longer used and a new one is requested, to allow for the time a request takes to reach the server. Raise it when the token endpoint answers slowly or the tokens expire quickly: with a margin too small, the server can reject a token that expired on the way with a 4xx response. | 5 | long |
 | **oauth2CachedTokensKey** (security) | 
 
 How cached OAuth2 tokens are shared between requests when oauth2CacheTokens is enabled. FULL\_URI uses one token per request URI including the query, HOST\_AND\_PATH one per path, and HOST\_ONLY one per scheme, host and port. The token request does not depend on the request URI, so HOST\_AND\_PATH and HOST\_ONLY request fewer tokens.
@@ -366,14 +366,15 @@ Enum values:
 
 
  | HOST\_ONLY | OAuth2CachedTokensKey |
-| **oauth2CacheTokens** (security) | Whether to cache OAuth2 client tokens. | false | boolean |
-| **oauth2ClientId** (security) | OAuth2 client id. |  | String |
-| **oauth2ClientSecret** (security) | OAuth2 client secret. |  | String |
-| **oauth2ResourceIndicator** (security) | OAuth2 Token endpoint. |  | String |
-| **oauth2Scope** (security) | OAuth2 scope. |  | String |
-| **oauth2TokenEndpoint** (security) | OAuth2 Resource Indicator. |  | String |
-| **sslContextParameters** (security) | To configure security using SSLContextParameters. This takes precedence over the sslContextParameters of the component, so endpoints of the same component can use different instances. |  | SSLContextParameters |
-| **x509HostnameVerifier** (security) | To use a custom X509HostnameVerifier such as DefaultHostnameVerifier or NoopHostnameVerifier. |  | HostnameVerifier |
+| **oauth2CacheTokens** (security) | Whether to cache the OAuth2 access tokens and reuse them until they expire. When false, the producer gets a new token for every request. | false | boolean |
+| **oauth2ClientId** (security) | The OAuth2 client ID. The producer gets an access token from oauth2TokenEndpoint with the client credentials grant, and sends it as a bearer token, only when oauth2ClientId, oauth2ClientSecret and oauth2TokenEndpoint are all set. |  | String |
+| **oauth2ClientSecret** (security) | The OAuth2 client secret. |  | String |
+| **oauth2ResourceIndicator** (security) | The OAuth2 resource indicator (RFC 8707), sent as the resource parameter of the token request. |  | String |
+| **oauth2Scope** (security) | The OAuth2 scope, sent as the scope parameter of the token request. |  | String |
+| **oauth2TokenEndpoint** (security) | The URL of the OAuth2 token endpoint, which the producer calls with the client credentials grant to get an access token. |  | String |
+| **oauthProfile** (security) | The name of a camel-oauth profile to use for outgoing requests. When set, a bearer token is resolved per HTTP request using the named profile (properties under camel.oauth.NAME.\*) and injected as an Authorization: Bearer header. Requires camel-oauth on the classpath. The token is only attached to requests directed at the endpoint’s own authority; redirects to a different host or port do not receive it. |  | String |
+| **sslContextParameters** (security) | The SSLContextParameters (key store, trust store, protocols and cipher suites) for the TLS connections of this endpoint, instead of those of the component. With it, the endpoint uses https, also when its URI starts with http. Not applied with a custom clientConnectionManager. |  | SSLContextParameters |
+| **x509HostnameVerifier** (security) | The HostnameVerifier that checks the host name in the certificate of the server, after the TLS handshake, instead of the one of the component (DefaultHostnameVerifier by default). NoopHostnameVerifier turns the check off, which is insecure. Not used with hostnameVerificationPolicy BUILTIN. |  | HostnameVerifier |
 | **oauth2CachedTokensKeyResolver** (security (advanced)) | To use a custom strategy to compute the key of cached OAuth2 tokens when oauth2CacheTokens is enabled. When set, oauth2CachedTokensKey is not used. |  | OAuth2CachedTokensKeyResolver |
 
 ## Message Headers
@@ -383,19 +384,19 @@ The HTTP component supports the following message header(s), which is/are listed
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **Content-Encoding** (producer) Constant: [`CONTENT_ENCODING`](https://javadoc.io/doc/org.apache.camel/camel-http/latest/org/apache/camel/component/http/HttpConstants.html#CONTENT_ENCODING) | The HTTP content encoding. Is set on both the IN and OUT message to provide a content encoding, such as gzip. |  | String |
-| **CamelHttpResponseCode** (producer) Constant: [`HTTP_RESPONSE_CODE`](https://javadoc.io/doc/org.apache.camel/camel-http/latest/org/apache/camel/component/http/HttpConstants.html#HTTP_RESPONSE_CODE) | The HTTP response code from the external server. Is 200 for OK. |  | int |
-| **CamelHttpResponseText** (producer) Constant: [`HTTP_RESPONSE_TEXT`](https://javadoc.io/doc/org.apache.camel/camel-http/latest/org/apache/camel/component/http/HttpConstants.html#HTTP_RESPONSE_TEXT) | The HTTP response text from the external server. |  | String |
-| **CamelHttpQuery** (producer) Constant: [`HTTP_QUERY`](https://javadoc.io/doc/org.apache.camel/camel-http/latest/org/apache/camel/component/http/HttpConstants.html#HTTP_QUERY) | URI parameters. Will override existing URI parameters set directly on the endpoint. |  | String |
-| **CamelHttpProtocolVersion** (producer) Constant: [`HTTP_PROTOCOL_VERSION`](https://javadoc.io/doc/org.apache.camel/camel-http/latest/org/apache/camel/component/http/HttpConstants.html#HTTP_PROTOCOL_VERSION) | The version of the http protocol used. |  | String |
-| **Host** (producer) Constant: [`HTTP_HEADER_HOST`](https://javadoc.io/doc/org.apache.camel/camel-http/latest/org/apache/camel/component/http/HttpConstants.html#HTTP_HEADER_HOST) | The target host. |  | String |
-| **CamelRestHttpUri** (producer) Constant: [`REST_HTTP_URI`](https://javadoc.io/doc/org.apache.camel/camel-http/latest/org/apache/camel/component/http/HttpConstants.html#REST_HTTP_URI) | The rest http URI. |  | String |
-| **CamelHttpUri** (producer) Constant: [`HTTP_URI`](https://javadoc.io/doc/org.apache.camel/camel-http/latest/org/apache/camel/component/http/HttpConstants.html#HTTP_URI) | URI to call. Will override existing URI set directly on the endpoint. This uri is the uri of the http server to call. Its not the same as the Camel endpoint uri, where you can configure endpoint options such as security etc. This header does not support that, its only the uri of the http server. |  | String |
-| **CamelHttpPath** (producer) Constant: [`HTTP_PATH`](https://javadoc.io/doc/org.apache.camel/camel-http/latest/org/apache/camel/component/http/HttpConstants.html#HTTP_PATH) | Request URI’s path, the header will be used to build the request URI with the HTTP\_URI. |  | String |
-| **CamelRestHttpQuery** (producer) Constant: [`REST_HTTP_QUERY`](https://javadoc.io/doc/org.apache.camel/camel-http/latest/org/apache/camel/component/http/HttpConstants.html#REST_HTTP_QUERY) | The rest http query. |  | String |
-| **CamelHttpRawQuery** (producer) Constant: [`HTTP_RAW_QUERY`](https://javadoc.io/doc/org.apache.camel/camel-http/latest/org/apache/camel/component/http/HttpConstants.html#HTTP_RAW_QUERY) | The http raw query. |  | String |
+| **Content-Encoding** (producer) Constant: [`CONTENT_ENCODING`](https://javadoc.io/doc/org.apache.camel/camel-http/latest/org/apache/camel/component/http/HttpConstants.html#CONTENT_ENCODING) | The Content-Encoding of the request body: with gzip, the producer compresses a text, byte array or stream body (not with bridgeEndpoint). On the response message, the Content-Encoding of the HTTP response, which is removed when HttpClient has decompressed the body. |  | String |
+| **CamelHttpResponseCode** (producer) Constant: [`HTTP_RESPONSE_CODE`](https://javadoc.io/doc/org.apache.camel/camel-http/latest/org/apache/camel/component/http/HttpConstants.html#HTTP_RESPONSE_CODE) | The HTTP status code of the response, such as 200. It is also set when the request fails with HttpOperationFailedException. |  | int |
+| **CamelHttpResponseText** (producer) Constant: [`HTTP_RESPONSE_TEXT`](https://javadoc.io/doc/org.apache.camel/camel-http/latest/org/apache/camel/component/http/HttpConstants.html#HTTP_RESPONSE_TEXT) | The reason phrase of the HTTP response, such as OK. |  | String |
+| **CamelHttpQuery** (producer) Constant: [`HTTP_QUERY`](https://javadoc.io/doc/org.apache.camel/camel-http/latest/org/apache/camel/component/http/HttpConstants.html#HTTP_QUERY) | The query string of the request, such as a=1&b=2 (without the ?), instead of the query of the endpoint URI. CamelHttpRawQuery takes precedence over it. A query string makes the method GET, unless the httpMethod option or the CamelHttpMethod header sets it. |  | String |
+| **CamelHttpProtocolVersion** (producer) Constant: [`HTTP_PROTOCOL_VERSION`](https://javadoc.io/doc/org.apache.camel/camel-http/latest/org/apache/camel/component/http/HttpConstants.html#HTTP_PROTOCOL_VERSION) | The HTTP protocol version of the request, such as HTTP/1.0 (HTTP/1.1 by default). |  | String |
+| **Host** (producer) Constant: [`HTTP_HEADER_HOST`](https://javadoc.io/doc/org.apache.camel/camel-http/latest/org/apache/camel/component/http/HttpConstants.html#HTTP_HEADER_HOST) | The Host header of the incoming request. The producer sends it as the Host header of the request only when preserveHostHeader is enabled. |  | String |
+| **CamelRestHttpUri** (producer) Constant: [`REST_HTTP_URI`](https://javadoc.io/doc/org.apache.camel/camel-http/latest/org/apache/camel/component/http/HttpConstants.html#REST_HTTP_URI) | The URI to call, set by the REST producer. It takes precedence over CamelHttpUri and the endpoint URI (also with bridgeEndpoint), and the producer removes the header when it uses it. |  | String |
+| **CamelHttpUri** (producer) Constant: [`HTTP_URI`](https://javadoc.io/doc/org.apache.camel/camel-http/latest/org/apache/camel/component/http/HttpConstants.html#HTTP_URI) | The URI of the HTTP server to call, instead of the endpoint URI. It is only the address of the server: endpoint options in it, such as security options, are not applied. When the endpoint URI has a query, that query is used instead of the query of this URI. Ignored with bridgeEndpoint. |  | String |
+| **CamelHttpPath** (producer) Constant: [`HTTP_PATH`](https://javadoc.io/doc/org.apache.camel/camel-http/latest/org/apache/camel/component/http/HttpConstants.html#HTTP_PATH) | A path to append to the path of the endpoint URI (or of CamelHttpUri), before the query. A leading slash is ignored, so the path is always relative to the path of the endpoint URI. |  | String |
+| **CamelRestHttpQuery** (producer) Constant: [`REST_HTTP_QUERY`](https://javadoc.io/doc/org.apache.camel/camel-http/latest/org/apache/camel/component/http/HttpConstants.html#REST_HTTP_QUERY) | The query string, set by the REST producer. It takes precedence over CamelHttpRawQuery, CamelHttpQuery and the query of the endpoint URI, and the producer removes the header when it uses it. |  | String |
+| **CamelHttpRawQuery** (producer) Constant: [`HTTP_RAW_QUERY`](https://javadoc.io/doc/org.apache.camel/camel-http/latest/org/apache/camel/component/http/HttpConstants.html#HTTP_RAW_QUERY) | The query string of the request, as for CamelHttpQuery, which this header takes precedence over. Unlike CamelHttpQuery, it does not make the method GET. |  | String |
 | **CamelHttpMethod** (producer) Constant: [`HTTP_METHOD`](https://javadoc.io/doc/org.apache.camel/camel-http/latest/org/apache/camel/component/http/HttpConstants.html#HTTP_METHOD) | 
-The http method to use.
+The HTTP method of the request, such as GET or POST, when the httpMethod option is not set. Without both, the method is GET when there is a query string (CamelHttpQuery, or the query of CamelHttpUri or of the endpoint URI) or the message has no body, and POST otherwise.
 
 Enum values:
 
@@ -421,8 +422,8 @@ Enum values:
 
 
  |  | HttpMethods |
-| **CamelHttpCharacterEncoding** (producer) Constant: [`HTTP_CHARACTER_ENCODING`](https://javadoc.io/doc/org.apache.camel/camel-http/latest/org/apache/camel/component/http/HttpConstants.html#HTTP_CHARACTER_ENCODING) | The character encoding. |  | String |
-| **Content-Type** (producer) Constant: [`CONTENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-http/latest/org/apache/camel/component/http/HttpConstants.html#CONTENT_TYPE) | The HTTP content type. Is set on both the IN and OUT message to provide a content type, such as text/html. |  | String |
+| **CamelHttpCharacterEncoding** (producer) Constant: [`HTTP_CHARACTER_ENCODING`](https://javadoc.io/doc/org.apache.camel/camel-http/latest/org/apache/camel/component/http/HttpConstants.html#HTTP_CHARACTER_ENCODING) | The character encoding of a request received by an HTTP consumer, such as camel-servlet. The camel-http producer does not use it. |  | String |
+| **Content-Type** (producer) Constant: [`CONTENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-http/latest/org/apache/camel/component/http/HttpConstants.html#CONTENT_TYPE) | The Content-Type of the request body, such as application/json; charset=UTF-8. On the response message, the Content-Type of the HTTP response. |  | String |
 
 ## Message Body
 
@@ -1257,6 +1258,56 @@ For other rules, implement `org.apache.camel.component.http.OAuth2CachedTokensKe
 ### Vault-backed credential rotation
 
 When using vault-backed property placeholders (e.g. `{{aws:mySecret/password}}`) with `DefaultContextReloadStrategy`, rotated credentials are picked up automatically because Camel rebuilds all routes and their endpoints from the updated component configuration after each reload event. No special configuration is needed for `camel-http`: the fresh endpoints created during the route restart carry the newly resolved credentials.
+
+### camel-oauth Profile Support
+
+The `oauthProfile` endpoint option integrates with [camel-oauth](../4.22.x/others/oauth.md) to resolve a bearer token per HTTP request without managing the token endpoint credentials on every endpoint URI.
+
+Set `oauthProfile` to the name of a profile configured under `camel.oauth.<profileName>.*` in your application properties. On each outgoing request Camel resolves a fresh bearer token (or reuses the cached one until it expires) from that profile and injects it as an `Authorization: Bearer` header.
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+from("direct:start")
+  .to("https://api.example.com/data?oauthProfile=myProfile");
+```
+
+```xml
+<route>
+  <from uri="direct:start"/>
+  <to uri="https://api.example.com/data?oauthProfile=myProfile"/>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - to:
+            uri: "https://api.example.com/data"
+            parameters:
+              oauthProfile: myProfile
+```
+
+The profile properties follow the camel-oauth convention:
+
+```properties
+camel.oauth.myProfile.client-id=my-client-id
+camel.oauth.myProfile.client-secret=my-client-secret
+camel.oauth.myProfile.token-endpoint=https://idp.example.com/token
+```
+
+> **Note**
+> The bearer token is only attached to requests directed at the endpoint’s own authority (scheme, host, and port). Redirects to a different host or port do not receive it, preventing accidental token leakage.
+
+> **Note**
+> `oauthProfile` requires `camel-oauth` on the classpath. It can be used alongside the `oauth2*` options: `oauth2*` options manage the full OAuth2 credential flow on the endpoint URI, while `oauthProfile` delegates token acquisition to a named camel-oauth profile. If both are set, the `oauth2*` token is used and a WARN is logged at startup.
 
 ### Logging HTTP activity
 

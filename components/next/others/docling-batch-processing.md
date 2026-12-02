@@ -184,7 +184,7 @@ from("direct:batch-process")
               constant:
                 expression: "true"
             completionSize: 10
-            completionTimeout: 5000
+            completionTimeout: "5000"
             steps:
               - to:
                   uri: direct:batch-process

@@ -158,7 +158,7 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **operation** (producer) | 
-**Required** The Stripe operation to perform.
+**Required** The type of Stripe object to work with, such as customers or paymentIntents. The CamelStripeMethod header selects what to do with it, by default create.
 
 Enum values:
 
@@ -206,8 +206,8 @@ The Stripe component supports the following message header(s), which is/are list
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **CamelStripeOperation** (producer) Constant: [`OPERATION_HEADER`](https://javadoc.io/doc/org.apache.camel/camel-stripe/latest/org/apache/camel/component/stripe/StripeConstants.html#OPERATION_HEADER) | The operation to perform, such as customers or paymentIntents. Overrides the operation of the endpoint. |  | String |
-| **CamelStripeMethod** (producer) Constant: [`METHOD_HEADER`](https://javadoc.io/doc/org.apache.camel/camel-stripe/latest/org/apache/camel/component/stripe/StripeConstants.html#METHOD_HEADER) | The method to invoke (create, retrieve, update, delete, list, cancel, capture). |  | String |
-| **CamelStripeObjectId** (producer) Constant: [`OBJECT_ID`](https://javadoc.io/doc/org.apache.camel/camel-stripe/latest/org/apache/camel/component/stripe/StripeConstants.html#OBJECT_ID) | The ID of the object to retrieve, update, or delete. |  | String |
+| **CamelStripeMethod** (producer) Constant: [`METHOD_HEADER`](https://javadoc.io/doc/org.apache.camel/camel-stripe/latest/org/apache/camel/component/stripe/StripeConstants.html#METHOD_HEADER) | The method to call: create, retrieve, update, delete, list, cancel or capture. The default is create. delete applies to customers and products, cancel to paymentIntents and subscriptions, capture to charges, and balanceTransactions supports only retrieve and list. Another method fails with an IllegalArgumentException. |  | String |
+| **CamelStripeObjectId** (producer) Constant: [`OBJECT_ID`](https://javadoc.io/doc/org.apache.camel/camel-stripe/latest/org/apache/camel/component/stripe/StripeConstants.html#OBJECT_ID) | The ID of the Stripe object, such as cus\_123, for the retrieve, update, delete, cancel and capture methods. |  | String |
 
 ## Message Body
 
@@ -381,7 +381,7 @@ mvn camel:run -DSTRIPE\_API\_KEY=sk\_test\_...
 
 ## Usage Examples
 
-The Stripe component accepts both Map objects and JSON strings as input, providing flexibility for different integration scenarios. Other bodies, such as the byte array or stream of an HTTP request, are not converted: convert them to a String first.
+The Stripe component accepts both Map objects and JSON strings as input, providing flexibility for different integration scenarios. The JSON can also be bytes or a stream, such as the body of an HTTP request.
 
 ### Creating a Customer
 
@@ -682,7 +682,7 @@ The Stripe component includes comprehensive integration tests that verify functi
     
 2.  A test API key (obtained from the Stripe Dashboard as described above)
     
-3.  Maven 3.x and Java 11 or higher
+3.  Maven 3.x and Java 21 or higher
     
 
 ### Running the Tests

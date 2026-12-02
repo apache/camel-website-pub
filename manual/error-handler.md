@@ -285,7 +285,7 @@ from("direct:inventory")
       defaultErrorHandler:
         redeliveryPolicy:
           maximumRedeliveries: 3
-          redeliveryDelay: 1000
+          redeliveryDelay: "1000"
     from:
       uri: direct:inventory
       steps:
@@ -381,7 +381,7 @@ Then we configure **myDeadLetterErrorHandler** that is our Dead Letter Channel. 
         deadLetterUri: mock:dead
         redeliveryPolicy:
           maximumRedeliveries: 3
-          redeliveryDelay: 250
+          redeliveryDelay: "250"
     from:
       uri: direct:in
       steps:
@@ -516,7 +516,7 @@ from("direct:sub")
       - java.io.IOException
     redeliveryPolicy:
       maximumRedeliveries: 2
-      redeliveryDelay: 0
+      redeliveryDelay: "0"
 - route:
     from:
       uri: direct:start

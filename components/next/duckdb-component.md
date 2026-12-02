@@ -77,9 +77,9 @@ The DuckDB component supports the following options which are listed below.
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **databasePath** (producer) | Embedded database path (:memory: or a file path). Used when jdbcUrl is not set. | :memory: | String |
-| **dataSource** (producer) | **Autowired** Shared JDBC DataSource for all endpoints. |  | DataSource |
-| **jdbcUrl** (producer) | Full JDBC URL override (for example jdbc:duckdb:/path/to/db). When set, databasePath is ignored. |  | String |
+| **databasePath** (producer) | The database of the endpoints whose URI has no database path: :memory: for an in-memory database, or the path of a database file. Not used when jdbcUrl or a DataSource is set. | :memory: | String |
+| **dataSource** (producer) | **Autowired** The DataSource that all the endpoints of this component take a connection from for each message, closed after use. When set, the endpoints do not use databasePath, jdbcUrl or readOnly. Autowired when the registry has a single DataSource. |  | DataSource |
+| **jdbcUrl** (producer) | The JDBC URL of the database, such as jdbc:duckdb:/data/analytics.db, that the endpoints use instead of the URL built from databasePath. The jdbcUrl option of an endpoint overrides it. |  | String |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
 
@@ -96,18 +96,18 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **databasePath** (producer) | Database path, either :memory: or a relative or absolute file path. |  | String |
+| **databasePath** (producer) | The database to use: :memory: (the default) for an in-memory database of its own, which is dropped when the endpoint stops, or the relative or absolute path of a database file, which DuckDB creates when it does not exist. Not used when jdbcUrl or a DataSource is set. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **batchSize** (producer) | Batch size for insert when the body is a List. 0 inserts all rows in one JDBC batch. | 0 | int |
+| **batchSize** (producer) | The number of rows that the insert operation sends in one JDBC batch. 0 or less sends all the rows of the message body in one batch. | 0 | int |
 | **format** (producer) | File format for copy: csv, parquet, json or auto (inferred from the file extension). | auto | String |
-| **jdbcUrl** (producer) | Full JDBC URL override. When set, databasePath is not used to build the URL. |  | String |
+| **jdbcUrl** (producer) | The JDBC URL of the database, such as jdbc:duckdb:/data/analytics.db, used as is instead of the URL built from databasePath. Not used when a DataSource is set on the component. |  | String |
 | **operation** (producer) | 
-The operation to perform: execute, query, insert, copy or ping.
+The operation to perform: EXECUTE runs a statement that returns no rows, QUERY a statement that returns rows, INSERT inserts the rows of the message body into the table, COPY loads a file into the table, and PING runs SELECT 1. The CamelDuckDbOperation header overrides it.
 
 Enum values:
 
@@ -128,10 +128,10 @@ Enum values:
 
  | EXECUTE | DuckDbOperation |
 | **query** (producer) | Static SQL for the execute and query operations. When set, it is used instead of the message body; the CamelDuckDbQuery header takes precedence over it. |  | String |
-| **readOnly** (producer) | Open the embedded database file in read-only mode. Only applies to connections created by this endpoint from databasePath or jdbcUrl, and requires an existing database file. | false | boolean |
+| **readOnly** (producer) | Whether to open the database in read-only mode. The database file must exist, and an in-memory database cannot be opened read-only. Not used when a DataSource is set on the component. | false | boolean |
 | **resultFormat** (producer) | 
 
-How query results are returned: LIST\_MAP (List of Map) or JSON array string.
+The format of the message body of the query operation: LIST\_MAP for a List of Map of the column names and their values, or JSON for a String with a JSON array of objects.
 
 Enum values:
 
@@ -159,13 +159,13 @@ The DuckDB component supports the following message header(s), which is/are list
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelDuckDbOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-duckdb/latest/org/apache/camel/component/duckdb/DuckDbConstants.html#OPERATION) | Overrides the operation configured on the endpoint. |  | String |
+| **CamelDuckDbOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-duckdb/latest/org/apache/camel/component/duckdb/DuckDbConstants.html#OPERATION) | The operation to perform for this message (execute, query, insert, copy or ping, in any case), instead of the operation option. |  | String |
 | **CamelDuckDbDatabasePath** (producer) Constant: [`DATABASE_PATH`](https://javadoc.io/doc/org.apache.camel/camel-duckdb/latest/org/apache/camel/component/duckdb/DuckDbConstants.html#DATABASE_PATH) | Overrides the database of the endpoint for one message: a short-lived connection to the DuckDB file at this path is opened, and DuckDB creates the file when it does not exist. This header is ignored unless the endpoint enables allowDatabasePathFromHeader=true (disabled by default). |  | String |
 | **CamelDuckDbTable** (producer) Constant: [`TABLE`](https://javadoc.io/doc/org.apache.camel/camel-duckdb/latest/org/apache/camel/component/duckdb/DuckDbConstants.html#TABLE) | Overrides the target table configured on the endpoint. |  | String |
 | **CamelDuckDbQuery** (producer) Constant: [`QUERY`](https://javadoc.io/doc/org.apache.camel/camel-duckdb/latest/org/apache/camel/component/duckdb/DuckDbConstants.html#QUERY) | Overrides the SQL for query or execute operations. Takes precedence over the query option and the message body. |  | String |
-| **CamelDuckDbRowsWritten** (producer) Constant: [`ROWS_WRITTEN`](https://javadoc.io/doc/org.apache.camel/camel-duckdb/latest/org/apache/camel/component/duckdb/DuckDbConstants.html#ROWS_WRITTEN) | The number of rows written or affected. |  | long |
+| **CamelDuckDbRowsWritten** (producer) Constant: [`ROWS_WRITTEN`](https://javadoc.io/doc/org.apache.camel/camel-duckdb/latest/org/apache/camel/component/duckdb/DuckDbConstants.html#ROWS_WRITTEN) | The number of rows written or affected by the execute, insert or copy operation. DuckDB reports -1 for a statement without a row count, such as CREATE TABLE. |  | long |
 | **CamelDuckDbRowsRead** (producer) Constant: [`ROWS_READ`](https://javadoc.io/doc/org.apache.camel/camel-duckdb/latest/org/apache/camel/component/duckdb/DuckDbConstants.html#ROWS_READ) | The number of rows returned by a query. |  | long |
-| **CamelDuckDbPingOk** (producer) Constant: [`PING_OK`](https://javadoc.io/doc/org.apache.camel/camel-duckdb/latest/org/apache/camel/component/duckdb/DuckDbConstants.html#PING_OK) | The boolean result of a ping operation. |  | boolean |
+| **CamelDuckDbPingOk** (producer) Constant: [`PING_OK`](https://javadoc.io/doc/org.apache.camel/camel-duckdb/latest/org/apache/camel/component/duckdb/DuckDbConstants.html#PING_OK) | The result of the ping operation: true when SELECT 1 returns 1. |  | boolean |
 
 ## Message Body
 

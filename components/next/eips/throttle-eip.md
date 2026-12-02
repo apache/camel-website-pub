@@ -87,10 +87,10 @@ from("seda:a")
       uri: seda:a
       steps:
         - throttle:
-            timePeriodMillis: 10000
+            timePeriodMillis: "10000"
             expression:
               constant:
-                expression: 3
+                expression: "3"
         - to:
             uri: mock:result
 ```
@@ -130,7 +130,7 @@ from("seda:a")
         - throttle:
             expression:
               constant:
-                expression: 50
+                expression: "50"
         - to:
             uri: seda:b
 ```
@@ -171,7 +171,7 @@ from("seda:a")
       uri: seda:a
       steps:
         - throttle:
-            timePeriodMillis: 500
+            timePeriodMillis: "500"
             expression:
               header:
                 expression: throttleValue
@@ -214,10 +214,10 @@ from("seda:a")
       uri: seda:a
       steps:
         - throttle:
-            asyncDelayed: "true"
+            asyncDelayed: true
             expression:
               constant:
-                expression: 100
+                expression: "100"
         - to:
             uri: seda:b
 ```
@@ -257,10 +257,10 @@ from("seda:a")
       uri: seda:a
       steps:
         - throttle:
-            rejectExecution: "true"
+            rejectExecution: true
             expression:
               constant:
-                expression: 100
+                expression: "100"
         - to:
             uri: seda:b
 ```
@@ -305,7 +305,7 @@ from("seda:a")
         - throttle:
             expression:
               constant:
-                expression: 100
+                expression: "100"
             correlationExpression:
               header:
                 expression: region
@@ -387,7 +387,7 @@ from("seda:a")
             mode: ConcurrentRequests
             expression:
               constant:
-                expression: 3
+                expression: "3"
         - to:
             uri: mock:result
 ```

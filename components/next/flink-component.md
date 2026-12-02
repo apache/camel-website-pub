@@ -21,8 +21,8 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 Currently, the Flink Component supports only Producers. One can create DataSet, DataStream jobs.
 
-flink:dataset?dataset=#myDataSet&dataSetCallback=#dataSetCallback
-flink:datastream?datastream=#myDataStream&dataStreamCallback=#dataStreamCallback
+flink:dataset?dataSet=#myDataSet&dataSetCallback=#dataSetCallback
+flink:datastream?dataStream=#myDataStream&dataStreamCallback=#dataStreamCallback
 
 > **Important**
 > The DataSet API has been deprecated by Apache Flink since version 1.12. It is recommended to migrate to the DataStream API with bounded streams for batch processing. See the Migration Guide section below for more details.
@@ -241,7 +241,7 @@ String pattern = "foo";
 try {
     ProducerTemplate template = camelContext.createProducerTemplate();
     camelContext.start();
-    Long count = template.requestBody("flink:dataSet?dataSet=#myDataSet&dataSetCallback=#countLinesContaining", pattern, Long.class);
+    Long count = template.requestBody("flink:dataset?dataSet=#myDataSet&dataSetCallback=#countLinesContaining", pattern, Long.class);
     } finally {
         camelContext.stop();
     }

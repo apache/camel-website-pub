@@ -902,7 +902,7 @@ from("aws2-sqs://MyQueue?amazonSQSClient=#client&defaultVisibilityTimeout=5&dele
             steps:
               - setProperty:
                   name: CamelAwsSqsDeleteFiltered
-                  constant: true
+                  constant: "true"
               - to:
                   uri: mock:filter
 ```

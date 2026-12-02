@@ -61,7 +61,7 @@ The message body will be set as the `contextItem`. And the following variables a
 | `out.body` | Object | **deprecated** The OUT message body (if any) |
 | `in.headers.*` | Object | You can access the value of exchange.in.headers with key **foo** by using the variable which name is in.headers.foo |
 | `out.headers.*` | Object | **deprecated** You can access the value of `exchange.out.headers` with key **foo** by using the variable which name is `out.headers.foo` variable |
-| `**key name**` | Object | Any `exchange.properties` and `exchange.in.headers` and any additional parameters set using `setParameters(Map)`. These parameters are added with their own key name, for instance, if there is an IN header with the key name **foo** then it is added as **foo**. |
+| `**key name**` | Object | Any `exchange.properties` and any additional parameters set using `setParameters(Map)`. These parameters are added with their own key name, for instance, if there is an exchange property with the key name **foo** then it is added as **foo**. Headers are only available as `in.headers.*`. |
 
 ## Example
 

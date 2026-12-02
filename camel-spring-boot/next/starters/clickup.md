@@ -1,6 +1,6 @@
 # ClickUp
 
-Receives events from ClickUp
+Receive events from a ClickUp Workspace through a webhook.
 
 ## What’s inside
 

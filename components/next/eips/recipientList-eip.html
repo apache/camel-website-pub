@@ -50,7 +50,7 @@
       uri: direct:a
       steps:
         - recipientList:
-            parallelProcessing: "true"
+            parallelProcessing: true
             expression:
               header:
                 expression: myHeader</code></pre> </div> </div> </div> </div> </div> <div class="admonitionblock important"> <div class="table-wrapper"><table> <tr> <td class="icon"> <i class="fa icon-important" title="Important"></i> </td> <td class="content"> <div class="paragraph"> <p>When parallel processing is enabled, then the Camel routing engin will continue processing using last used thread from the parallel thread pool. However, if you want to use the original thread that called the recipient list, then make sure to enable the synchronous option as well.</p> </div> </td> </tr> </table></div> </div> <div class="sect3"> <h4 id="_using_custom_thread_pool"><a class="anchor" href="#_using_custom_thread_pool"></a>Using custom thread pool</h4> <div class="paragraph"> <p>A thread pool is only used for <code>parallelProcessing</code>. You supply your own custom thread pool via the <code>executorService</code> option (see Camel&#8217;s Threading Model), the same way you would do it for the <code>aggregationStrategy</code>. By default, Camel uses a thread pool with 10 threads (subject to change in future versions).</p> </div> <div class="paragraph"> <p>The Recipient List EIP will by default continue to process the entire exchange even in case one of the sub messages will throw an exception during routing.</p> </div> <div class="paragraph"> <p>For example, if you want to route to three destinations and the second destination fails by an exception. What Camel does by default is to process the remainder destinations. You have the chance to deal with the exception when aggregating using an <code>AggregationStrategy</code>.</p> </div> <div class="paragraph"> <p>But sometimes you want the Camel to stop and let the exception be propagated back, and let the Camel <a href="../../../manual/error-handler.html" class="xref page">Error Handler</a> handle it. You can do this by specifying that it should stop in case of an exception occurred. This is done by the <code>stopOnException</code> option as shown below:</p> </div> <div id="_tabs_5" class="openblock tabs is-sync is-loading"> <div class="content"> <div class="ulist tablist"> <ul> <li id="_tabs_5_java" class="tab"> <p>Java</p> </li> <li id="_tabs_5_xml" class="tab"> <p>XML</p> </li> <li id="_tabs_5_yaml" class="tab"> <p>YAML</p> </li> </ul> </div> <div id="_tabs_5_java--panel" class="tabpanel" aria-labelledby="_tabs_5_java"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">from("direct:start")
@@ -90,7 +90,7 @@
       uri: direct:start
       steps:
         - recipientList:
-            stopOnException: "true"
+            stopOnException: true
             expression:
               header:
                 expression: whereTo
@@ -126,7 +126,7 @@
       uri: direct:a
       steps:
         - recipientList:
-            ignoreInvalidEndpoints: "true"
+            ignoreInvalidEndpoints: true
             expression:
               header:
                 expression: myHeader</code></pre> </div> </div> </div> </div> </div> <div class="paragraph"> <p>Then let us say the <code>myHeader</code> contains the following two endpoints <code>direct:foo,xxx:bar</code>. The first endpoint is valid and works. However, the second one is invalid and will just be ignored. Camel logs at DEBUG level about it, so you can see why the endpoint was invalid.</p> </div> </div> <div class="sect2"> <h3 id="_using_timeout"><a class="anchor" href="#_using_timeout"></a>Using timeout</h3> <div class="paragraph"> <p>If you use <code>parallelProcessing</code> then you can configure a total <code>timeout</code> value in millis.</p> </div> <div class="paragraph"> <p>Camel will then process the messages in parallel until the timeout is hit. This allows you to continue processing if one message consumer is slow. For example, you can set a timeout value of 20 sec.</p> </div> <div class="admonitionblock warning"> <div class="table-wrapper"><table> <tr> <td class="icon"> <i class="fa icon-warning" title="Warning"></i> </td> <td class="content"> <div class="paragraph"> <div class="title">Tasks may keep running</div> <p>If the timeout is reached with running tasks still remaining, certain tasks for which it is challenging for Camel to shut down in a graceful manner may continue to run. So use this option with a bit of care.</p> </div> </td> </tr> </table></div> </div> <div class="paragraph"> <p>For example, in the unit test below, you can see that we multicast the message to three destinations. We have a timeout of 250 milliseconds, which means only the last two messages can be completed within the timeframe. This means we will only aggregate the last two which yields a result aggregation which outputs "BC".</p> </div> <div id="_tabs_7" class="openblock tabs is-sync is-loading"> <div class="content"> <div class="ulist tablist"> <ul> <li id="_tabs_7_java" class="tab"> <p>Java</p> </li> <li id="_tabs_7_xml" class="tab"> <p>XML</p> </li> <li id="_tabs_7_yaml" class="tab"> <p>YAML</p> </li> </ul> </div> <div id="_tabs_7_java--panel" class="tabpanel" aria-labelledby="_tabs_7_java"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">from("direct:start")
@@ -194,7 +194,7 @@ from("direct:c").to("mock:C").setBody(constant("C"));</code></pre> </div> </div>
         - multicast:
             aggregationStrategy: myStrategy
             parallelProcessing: true
-            timeout: 250
+            timeout: "250"
             steps:
               - to:
                   uri: direct:a

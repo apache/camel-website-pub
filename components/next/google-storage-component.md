@@ -981,7 +981,7 @@ from("direct:start")
             constant: camel.txt
         - setHeader:
             name: CamelGoogleCloudStorageDownloadLinkExpirationTime
-            constant: 86400000
+            constant: "86400000"
         - to:
             uri: google-storage://myCamelBucket
             parameters:

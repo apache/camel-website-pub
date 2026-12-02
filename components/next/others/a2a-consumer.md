@@ -362,7 +362,7 @@ For `SendStreamingMessage` and `SubscribeToTask`, the agent card must explicitly
         - delay:
             expression:
               constant:
-                expression: 2000
+                expression: "2000"
         - script:
             expression:
               simple:
@@ -370,7 +370,7 @@ For `SendStreamingMessage` and `SubscribeToTask`, the agent card must explicitly
         - delay:
             expression:
               constant:
-                expression: 3000
+                expression: "3000"
         - script:
             expression:
               simple:
@@ -517,7 +517,7 @@ For long-running operations, enable `returnImmediately` to return a `SUBMITTED` 
         - delay:
             expression:
               constant:
-                expression: 10000
+                expression: "10000"
         - setBody:
             expression:
               constant:

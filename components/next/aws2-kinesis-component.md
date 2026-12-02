@@ -74,11 +74,11 @@ The AWS Kinesis component supports the following options which are listed below.
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **cborEnabled** (common) | This option will set the CBOR\_ENABLED property during the execution. | true | boolean |
-| **configuration** (common) | Component configuration. |  | Kinesis2Configuration |
-| **overrideEndpoint** (common) | Set the need for overriding the endpoint. This option needs to be used in combination with uriEndpointOverride option. | false | boolean |
+| **cborEnabled** (common) | Whether the Kinesis client uses the CBOR format of the AWS SDK for the requests and responses. When false, the endpoint sets the JVM system property aws.cborEnabled to false before it creates its clients, so that they use JSON, and clears the property when it stops. The property applies to every AWS SDK client created in the JVM while it is set. A client set with amazonKinesisClient or amazonKinesisAsyncClient keeps the format it was created with. | true | boolean |
+| **configuration** (common) | The configuration that the endpoints of this component start from. Each endpoint gets a copy of it, and the options of the endpoint replace its values. |  | Kinesis2Configuration |
+| **overrideEndpoint** (common) | Whether to send the requests to the URI of the uriEndpointOverride option instead of the endpoint of the region. It has no effect when uriEndpointOverride is not set. | false | boolean |
 | **region** (common) | 
-The region in which Kinesis Firehose client needs to work. When using this parameter, the configuration will expect the lowercase name of the region (for example ap-east-1) You’ll need to use the name Region.EU\_WEST\_1.id().
+The AWS region of Amazon Kinesis Data Streams, as a region ID such as eu-west-1, which is the value of Region.EU\_WEST\_1.id(). If not set, the default region provider chain of the AWS SDK is used. The KCL consumer also uses it for the DynamoDB and CloudWatch clients that it creates.
 
 Enum values:
 
@@ -172,11 +172,11 @@ Enum values:
 
 
  |  | String |
-| **uriEndpointOverride** (common) | Set the overriding uri endpoint. This option needs to be used in combination with overrideEndpoint option. |  | String |
+| **uriEndpointOverride** (common) | The URI of the endpoint to use instead of the endpoint of the region, for example [http://localhost:4566](http://localhost:4566) for a local emulator. It is used only when overrideEndpoint is true. The DynamoDB and CloudWatch clients that the KCL consumer creates do not use it. |  | String |
 | **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **iteratorType** (consumer) | 
 
-Defines where in the Kinesis stream to start getting records.
+Where the consumer starts to read each shard of the stream (the type of the shard iterator): TRIM\_HORIZON at the oldest record that the stream keeps, LATEST after the most recent record, AT\_SEQUENCE\_NUMBER or AFTER\_SEQUENCE\_NUMBER at or after the record of the sequenceNumber option, and AT\_TIMESTAMP at the time of the messageTimestamp option. A resume strategy can change where a shard starts. A shard created by a split or a merge while the consumer runs is read from its first record. Not used by the KCL consumer (useKclConsumers), which starts a shard that has no checkpoint at LATEST.
 
 Enum values:
 
@@ -200,8 +200,8 @@ Enum values:
  | TRIM\_HORIZON | ShardIteratorType |
 | **maxConcurrentShards** (consumer) | Maximum number of shards that the consumer reads at the same time in a poll, each on a thread of a thread pool of the consumer, which also routes the records of the shard. With 1 (or less), or a stream of one shard, the consumer reads the shards one after the other on its own thread. Not used with shardId, or by the KCL consumer (useKclConsumers). | 10 | int |
 | **maxResultsPerRequest** (consumer) | Maximum number of records fetched from each shard in each poll: the Limit of the GetRecords request, from 1 to 10000. Not used by the KCL consumer (useKclConsumers). | 1000 | int |
-| **messageTimestamp** (consumer) | The message timestamp to start polling from. Required if iteratorType is set to AT\_TIMESTAMP. |  | String |
-| **sequenceNumber** (consumer) | The sequence number to start polling from. Required if iteratorType is set to AFTER\_SEQUENCE\_NUMBER or AT\_SEQUENCE\_NUMBER. |  | String |
+| **messageTimestamp** (consumer) | The time where the consumer starts to read, used only with iteratorType AT\_TIMESTAMP, which requires it: the consumer reads the records whose approximate arrival time is at that time or later. A whole number of up to 13 digits is read as milliseconds since the epoch, any other number (such as 1732882967.573) as seconds since the epoch, and other text as an ISO-8601 instant (such as 2024-11-29T12:22:47Z). Not used by the KCL consumer (useKclConsumers). |  | String |
+| **sequenceNumber** (consumer) | The sequence number of the record where the consumer starts to read, used only with iteratorType AT\_SEQUENCE\_NUMBER (at that record) or AFTER\_SEQUENCE\_NUMBER (after it), which require it: without it the endpoint fails to start. A sequence number belongs to one shard, and the consumer uses it for each shard that it reads, so set shardId too when the stream has several shards. Not used by the KCL consumer (useKclConsumers). |  | String |
 | **shardClosed** (consumer) | 
 
 Define what the consumer does when a shard it reads is closed, after it read all the records of the shard. A split or a merge of shards closes the parent shards, which stay listed for the retention period of the stream. Possible values are ignore, silent and fail. With ignore a WARN message is logged once and the shard is skipped, with silent the shard is skipped without logging, with fail a ReachedClosedStatusException is reported once to the exception handler of the consumer (logged as a WARN, or routed to the error handler of the route with bridgeErrorHandler=true) and the shard is then skipped. Without shardId the consumer goes on with the other shards of the stream, which include the child shards of the closed shard. With shardId the consumer reads only that shard, so it has no more messages to read once the shard is closed.
@@ -220,26 +220,26 @@ Enum values:
 
 
  | ignore | Kinesis2ShardClosedStrategyEnum |
-| **shardId** (consumer) | Defines which shardId in the Kinesis stream to get records from. |  | String |
-| **kclStopCheckpointOnFailure** (consumer (advanced)) | If we want to use a KCL Consumer and keep the checkpoint of a shard before the first record whose exchange fails, so the next holder of the lease of the shard (the route started again, or another worker) consumes the records from that one on again. The consumer goes on routing the shard, so these records can be routed twice and out of order. By default a failed record is reported to the exception handler and checkpointed with its batch. See the KCL consumer section of the docs. | false | boolean |
-| **shardMonitorInterval** (consumer (advanced)) | The interval in milliseconds to wait between shard polling. | 10000 | long |
+| **shardId** (consumer) | The ID of the one shard that the consumer reads, for example shardId-000000000000. If not set, the consumer reads all the shards of the stream. When the stream has no shard with this ID, each poll logs a WARN and reads nothing. Not used by the KCL consumer (useKclConsumers). |  | String |
+| **kclStopCheckpointOnFailure** (consumer (advanced)) | Whether the KCL consumer (useKclConsumers) keeps the checkpoint of a shard before the first record whose exchange fails, so the next holder of the lease of the shard (the route started again, or another worker) consumes the records from that one on again. The consumer goes on routing the shard, so these records can be routed twice and out of order. By default a failed record is reported to the exception handler and checkpointed with its batch. See the KCL consumer section of the docs. | false | boolean |
+| **shardMonitorInterval** (consumer (advanced)) | The interval in milliseconds between two listings of the shards of the stream (ListShards requests), which find the shards created by a split or a merge. The first listing runs when the consumer starts, and the polls read nothing until a listing has succeeded. A value of 0 or less fails the start of the consumer. Not used by the KCL consumer (useKclConsumers). | 10000 | long |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **amazonKinesisAsyncClient** (advanced) | **Autowired** Supply a pre-constructed Amazon Kinesis async client to use for the KCL Consumer. |  | KinesisAsyncClient |
-| **amazonKinesisClient** (advanced) | **Autowired** Amazon Kinesis client to use for all requests for this endpoint. |  | KinesisClient |
-| **applicationName** (advanced) | Name of the KCL application. This defaults to the stream name. |  | String |
-| **asyncClient** (advanced) | If we want to a KinesisAsyncClient instance set it to true. | false | boolean |
+| **amazonKinesisAsyncClient** (advanced) | **Autowired** To use a custom software.amazon.awssdk.services.kinesis.KinesisAsyncClient, which is autowired when the registry has a single one. The KCL consumer (useKclConsumers) uses it, and the polling consumer uses it when asyncClient is true. When this option is set, the credentials, region, proxy, endpoint override and trustAllCertificates options are not used for that client. |  | KinesisAsyncClient |
+| **amazonKinesisClient** (advanced) | **Autowired** To use a custom software.amazon.awssdk.services.kinesis.KinesisClient for all the requests of this endpoint that use the synchronous client, which is autowired when the registry has a single one. When this option is set, the credentials, region, proxy, endpoint override and trustAllCertificates options are not used for that client. |  | KinesisClient |
+| **applicationName** (advanced) | The name of the KCL application, used only by the KCL consumer (useKclConsumers). KCL also uses it as the name of its DynamoDB lease table and as the CloudWatch namespace of its metrics. Defaults to the stream name. |  | String |
+| **asyncClient** (advanced) | Whether the endpoint creates a KinesisAsyncClient instead of a KinesisClient from its options, when amazonKinesisAsyncClient is not set. The polling consumer then sends its requests with the asynchronous client, and waits for each response. The KCL consumer needs an asynchronous client: this one, or the one of amazonKinesisAsyncClient. The producer does not use it: it always sends with a KinesisClient. | false | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **cloudWatchAsyncClient** (advanced) | If we want to a KCL Consumer, we can pass an instance of CloudWatchAsyncClient. |  | CloudWatchAsyncClient |
-| **dynamoDbAsyncClient** (advanced) | If we want to a KCL Consumer, we can pass an instance of DynamoDbAsyncClient. |  | DynamoDbAsyncClient |
-| **kclDisableCloudwatchMetricsExport** (advanced) | If we want to use a KCL Consumer and disable the CloudWatch Metrics Export. | false | boolean |
-| **useKclConsumers** (advanced) | If we want to a KCL Consumer set it to true. | false | boolean |
+| **cloudWatchAsyncClient** (advanced) | The CloudWatch client that the KCL consumer (useKclConsumers) publishes its metrics with. If not set, the consumer creates one with the accessKey, secretKey, sessionToken, profileCredentialsName and region options. |  | CloudWatchAsyncClient |
+| **dynamoDbAsyncClient** (advanced) | The DynamoDB client that the KCL consumer (useKclConsumers) uses for its lease table, which holds the leases and the checkpoints of the shards. If not set, the consumer creates one with the accessKey, secretKey, sessionToken, profileCredentialsName and region options. |  | DynamoDbAsyncClient |
+| **kclDisableCloudwatchMetricsExport** (advanced) | Whether the KCL consumer (useKclConsumers) does not publish metrics to CloudWatch: it then uses the metrics level NONE. | false | boolean |
+| **useKclConsumers** (advanced) | Whether to consume with the Kinesis Client Library (KCL) instead of polling the shards. KCL reads the shards with leases and checkpoints that it keeps in a DynamoDB table, and publishes metrics to CloudWatch. It needs an asynchronous Kinesis client: set asyncClient to true, or set amazonKinesisAsyncClient. The scheduler options do not apply to the KCL consumer. | false | boolean |
 | **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
 | **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
-| **proxyHost** (proxy) | To define a proxy host when instantiating the Kinesis client. |  | String |
-| **proxyPort** (proxy) | To define a proxy port when instantiating the Kinesis client. |  | Integer |
+| **proxyHost** (proxy) | The host name of the proxy that the HTTP client of Kinesis connects through. The proxy is used only when the proxyPort option is set too. The DynamoDB and CloudWatch clients that the KCL consumer creates do not use the proxy. |  | String |
+| **proxyPort** (proxy) | The port of the proxy that the HTTP client of Kinesis connects through. The proxy is used only when the proxyHost option is set too. |  | Integer |
 | **proxyProtocol** (proxy) | 
 
-To define a proxy protocol when instantiating the Kinesis client.
+The protocol that the HTTP client of Kinesis uses to connect to the proxy. It is used only when the proxyHost and proxyPort options are set.
 
 Enum values:
 
@@ -253,14 +253,14 @@ Enum values:
 
 
  | HTTPS | Protocol |
-| **accessKey** (security) | Amazon AWS Access Key. |  | String |
-| **profileCredentialsName** (security) | If using a profile credentials provider this parameter will set the profile name. |  | String |
-| **secretKey** (security) | Amazon AWS Secret Key. |  | String |
-| **sessionToken** (security) | Amazon AWS Session Token used when the user needs to assume a IAM role. |  | String |
-| **trustAllCertificates** (security) | If we want to trust all certificates in case of overriding the endpoint. | false | boolean |
-| **useDefaultCredentialsProvider** (security) | Set whether the Kinesis client should expect to load credentials through a default credentials provider or to expect static credentials to be passed in. | false | boolean |
-| **useProfileCredentialsProvider** (security) | Set whether the Kinesis client should expect to load credentials through a profile credentials provider. | false | boolean |
-| **useSessionCredentials** (security) | Set whether the Kinesis client should expect to use Session Credentials. This is useful in situation in which the user needs to assume a IAM role for doing operations in Kinesis. | false | boolean |
+| **accessKey** (security) | The access key ID of the AWS credentials, used together with the secretKey option. The endpoint requires it, unless amazonKinesisClient or amazonKinesisAsyncClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also required when useSessionCredentials is true. The KCL consumer also uses it for the DynamoDB and CloudWatch clients that it creates. |  | String |
+| **profileCredentialsName** (security) | The name of the profile in the AWS shared credentials and config files, used when useProfileCredentialsProvider is true. If not set, the AWS SDK uses its default profile, which the AWS\_PROFILE environment variable can change. When accessKey and secretKey are not set, the KCL consumer also uses it for the DynamoDB and CloudWatch clients that it creates. |  | String |
+| **secretKey** (security) | The secret access key of the AWS credentials, used together with the accessKey option. The endpoint requires it, unless amazonKinesisClient or amazonKinesisAsyncClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also required when useSessionCredentials is true. The KCL consumer also uses it for the DynamoDB and CloudWatch clients that it creates. |  | String |
+| **sessionToken** (security) | The session token of temporary AWS credentials, for example of an assumed IAM role. The Kinesis client uses it only when useSessionCredentials is true, together with the accessKey and secretKey options. All three are then required: if one of the three is missing, creating the client fails. The KCL consumer uses it, with accessKey and secretKey, for the DynamoDB and CloudWatch clients that it creates. |  | String |
+| **trustAllCertificates** (security) | Whether the HTTP client of Kinesis trusts every TLS certificate without checking it, with or without an endpoint override. Use it only for testing, for example against a local emulator. | false | boolean |
+| **useDefaultCredentialsProvider** (security) | Whether the Kinesis client loads the credentials with the default credentials provider chain of the AWS SDK, which looks in system properties, environment variables, the shared credentials and config files, and the container or instance role. It takes precedence over the other credentials options. | false | boolean |
+| **useProfileCredentialsProvider** (security) | Whether the Kinesis client loads the credentials from a profile of the AWS shared credentials and config files, the one of the profileCredentialsName option. It is not used when useDefaultCredentialsProvider is true, and it takes precedence over the session and static credentials. | false | boolean |
+| **useSessionCredentials** (security) | Whether the Kinesis client uses temporary credentials made of the accessKey, secretKey and sessionToken options, for example those of an assumed IAM role. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is true. | false | boolean |
 
 ## Endpoint Options
 
@@ -275,17 +275,17 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **streamName** (common) | **Required** Name of the stream. |  | String |
+| **streamName** (common) | **Required** The name of the Kinesis data stream that the producer writes the records to, or that the consumer reads the records from. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **cborEnabled** (common) | This option will set the CBOR\_ENABLED property during the execution. | true | boolean |
-| **overrideEndpoint** (common) | Set the need for overriding the endpoint. This option needs to be used in combination with uriEndpointOverride option. | false | boolean |
+| **cborEnabled** (common) | Whether the Kinesis client uses the CBOR format of the AWS SDK for the requests and responses. When false, the endpoint sets the JVM system property aws.cborEnabled to false before it creates its clients, so that they use JSON, and clears the property when it stops. The property applies to every AWS SDK client created in the JVM while it is set. A client set with amazonKinesisClient or amazonKinesisAsyncClient keeps the format it was created with. | true | boolean |
+| **overrideEndpoint** (common) | Whether to send the requests to the URI of the uriEndpointOverride option instead of the endpoint of the region. It has no effect when uriEndpointOverride is not set. | false | boolean |
 | **region** (common) | 
-The region in which Kinesis Firehose client needs to work. When using this parameter, the configuration will expect the lowercase name of the region (for example ap-east-1) You’ll need to use the name Region.EU\_WEST\_1.id().
+The AWS region of Amazon Kinesis Data Streams, as a region ID such as eu-west-1, which is the value of Region.EU\_WEST\_1.id(). If not set, the default region provider chain of the AWS SDK is used. The KCL consumer also uses it for the DynamoDB and CloudWatch clients that it creates.
 
 Enum values:
 
@@ -379,10 +379,10 @@ Enum values:
 
 
  |  | String |
-| **uriEndpointOverride** (common) | Set the overriding uri endpoint. This option needs to be used in combination with overrideEndpoint option. |  | String |
+| **uriEndpointOverride** (common) | The URI of the endpoint to use instead of the endpoint of the region, for example [http://localhost:4566](http://localhost:4566) for a local emulator. It is used only when overrideEndpoint is true. The DynamoDB and CloudWatch clients that the KCL consumer creates do not use it. |  | String |
 | **iteratorType** (consumer) | 
 
-Defines where in the Kinesis stream to start getting records.
+Where the consumer starts to read each shard of the stream (the type of the shard iterator): TRIM\_HORIZON at the oldest record that the stream keeps, LATEST after the most recent record, AT\_SEQUENCE\_NUMBER or AFTER\_SEQUENCE\_NUMBER at or after the record of the sequenceNumber option, and AT\_TIMESTAMP at the time of the messageTimestamp option. A resume strategy can change where a shard starts. A shard created by a split or a merge while the consumer runs is read from its first record. Not used by the KCL consumer (useKclConsumers), which starts a shard that has no checkpoint at LATEST.
 
 Enum values:
 
@@ -406,9 +406,9 @@ Enum values:
  | TRIM\_HORIZON | ShardIteratorType |
 | **maxConcurrentShards** (consumer) | Maximum number of shards that the consumer reads at the same time in a poll, each on a thread of a thread pool of the consumer, which also routes the records of the shard. With 1 (or less), or a stream of one shard, the consumer reads the shards one after the other on its own thread. Not used with shardId, or by the KCL consumer (useKclConsumers). | 10 | int |
 | **maxResultsPerRequest** (consumer) | Maximum number of records fetched from each shard in each poll: the Limit of the GetRecords request, from 1 to 10000. Not used by the KCL consumer (useKclConsumers). | 1000 | int |
-| **messageTimestamp** (consumer) | The message timestamp to start polling from. Required if iteratorType is set to AT\_TIMESTAMP. |  | String |
+| **messageTimestamp** (consumer) | The time where the consumer starts to read, used only with iteratorType AT\_TIMESTAMP, which requires it: the consumer reads the records whose approximate arrival time is at that time or later. A whole number of up to 13 digits is read as milliseconds since the epoch, any other number (such as 1732882967.573) as seconds since the epoch, and other text as an ISO-8601 instant (such as 2024-11-29T12:22:47Z). Not used by the KCL consumer (useKclConsumers). |  | String |
 | **sendEmptyMessageWhenIdle** (consumer) | If the polling consumer did not poll any files, you can enable this option to send an empty message (no body) instead. | false | boolean |
-| **sequenceNumber** (consumer) | The sequence number to start polling from. Required if iteratorType is set to AFTER\_SEQUENCE\_NUMBER or AT\_SEQUENCE\_NUMBER. |  | String |
+| **sequenceNumber** (consumer) | The sequence number of the record where the consumer starts to read, used only with iteratorType AT\_SEQUENCE\_NUMBER (at that record) or AFTER\_SEQUENCE\_NUMBER (after it), which require it: without it the endpoint fails to start. A sequence number belongs to one shard, and the consumer uses it for each shard that it reads, so set shardId too when the stream has several shards. Not used by the KCL consumer (useKclConsumers). |  | String |
 | **shardClosed** (consumer) | 
 
 Define what the consumer does when a shard it reads is closed, after it read all the records of the shard. A split or a merge of shards closes the parent shards, which stay listed for the retention period of the stream. Possible values are ignore, silent and fail. With ignore a WARN message is logged once and the shard is skipped, with silent the shard is skipped without logging, with fail a ReachedClosedStatusException is reported once to the exception handler of the consumer (logged as a WARN, or routed to the error handler of the route with bridgeErrorHandler=true) and the shard is then skipped. Without shardId the consumer goes on with the other shards of the stream, which include the child shards of the closed shard. With shardId the consumer reads only that shard, so it has no more messages to read once the shard is closed.
@@ -427,7 +427,7 @@ Enum values:
 
 
  | ignore | Kinesis2ShardClosedStrategyEnum |
-| **shardId** (consumer) | Defines which shardId in the Kinesis stream to get records from. |  | String |
+| **shardId** (consumer) | The ID of the one shard that the consumer reads, for example shardId-000000000000. If not set, the consumer reads all the shards of the stream. When the stream has no shard with this ID, each poll logs a WARN and reads nothing. Not used by the KCL consumer (useKclConsumers). |  | String |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
 | **exchangePattern** (consumer (advanced)) | 
@@ -446,23 +446,23 @@ Enum values:
 
 
  |  | ExchangePattern |
-| **kclStopCheckpointOnFailure** (consumer (advanced)) | If we want to use a KCL Consumer and keep the checkpoint of a shard before the first record whose exchange fails, so the next holder of the lease of the shard (the route started again, or another worker) consumes the records from that one on again. The consumer goes on routing the shard, so these records can be routed twice and out of order. By default a failed record is reported to the exception handler and checkpointed with its batch. See the KCL consumer section of the docs. | false | boolean |
+| **kclStopCheckpointOnFailure** (consumer (advanced)) | Whether the KCL consumer (useKclConsumers) keeps the checkpoint of a shard before the first record whose exchange fails, so the next holder of the lease of the shard (the route started again, or another worker) consumes the records from that one on again. The consumer goes on routing the shard, so these records can be routed twice and out of order. By default a failed record is reported to the exception handler and checkpointed with its batch. See the KCL consumer section of the docs. | false | boolean |
 | **pollStrategy** (consumer (advanced)) | A pluggable org.apache.camel.PollingConsumerPollingStrategy allowing you to provide your custom implementation to control error handling usually occurred during the poll operation before an Exchange have been created and being routed in Camel. |  | PollingConsumerPollStrategy |
-| **shardMonitorInterval** (consumer (advanced)) | The interval in milliseconds to wait between shard polling. | 10000 | long |
+| **shardMonitorInterval** (consumer (advanced)) | The interval in milliseconds between two listings of the shards of the stream (ListShards requests), which find the shards created by a split or a merge. The first listing runs when the consumer starts, and the polls read nothing until a listing has succeeded. A value of 0 or less fails the start of the consumer. Not used by the KCL consumer (useKclConsumers). | 10000 | long |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **amazonKinesisAsyncClient** (advanced) | **Autowired** Supply a pre-constructed Amazon Kinesis async client to use for the KCL Consumer. |  | KinesisAsyncClient |
-| **amazonKinesisClient** (advanced) | **Autowired** Amazon Kinesis client to use for all requests for this endpoint. |  | KinesisClient |
-| **applicationName** (advanced) | Name of the KCL application. This defaults to the stream name. |  | String |
-| **asyncClient** (advanced) | If we want to a KinesisAsyncClient instance set it to true. | false | boolean |
-| **cloudWatchAsyncClient** (advanced) | If we want to a KCL Consumer, we can pass an instance of CloudWatchAsyncClient. |  | CloudWatchAsyncClient |
-| **dynamoDbAsyncClient** (advanced) | If we want to a KCL Consumer, we can pass an instance of DynamoDbAsyncClient. |  | DynamoDbAsyncClient |
-| **kclDisableCloudwatchMetricsExport** (advanced) | If we want to use a KCL Consumer and disable the CloudWatch Metrics Export. | false | boolean |
-| **useKclConsumers** (advanced) | If we want to a KCL Consumer set it to true. | false | boolean |
-| **proxyHost** (proxy) | To define a proxy host when instantiating the Kinesis client. |  | String |
-| **proxyPort** (proxy) | To define a proxy port when instantiating the Kinesis client. |  | Integer |
+| **amazonKinesisAsyncClient** (advanced) | **Autowired** To use a custom software.amazon.awssdk.services.kinesis.KinesisAsyncClient, which is autowired when the registry has a single one. The KCL consumer (useKclConsumers) uses it, and the polling consumer uses it when asyncClient is true. When this option is set, the credentials, region, proxy, endpoint override and trustAllCertificates options are not used for that client. |  | KinesisAsyncClient |
+| **amazonKinesisClient** (advanced) | **Autowired** To use a custom software.amazon.awssdk.services.kinesis.KinesisClient for all the requests of this endpoint that use the synchronous client, which is autowired when the registry has a single one. When this option is set, the credentials, region, proxy, endpoint override and trustAllCertificates options are not used for that client. |  | KinesisClient |
+| **applicationName** (advanced) | The name of the KCL application, used only by the KCL consumer (useKclConsumers). KCL also uses it as the name of its DynamoDB lease table and as the CloudWatch namespace of its metrics. Defaults to the stream name. |  | String |
+| **asyncClient** (advanced) | Whether the endpoint creates a KinesisAsyncClient instead of a KinesisClient from its options, when amazonKinesisAsyncClient is not set. The polling consumer then sends its requests with the asynchronous client, and waits for each response. The KCL consumer needs an asynchronous client: this one, or the one of amazonKinesisAsyncClient. The producer does not use it: it always sends with a KinesisClient. | false | boolean |
+| **cloudWatchAsyncClient** (advanced) | The CloudWatch client that the KCL consumer (useKclConsumers) publishes its metrics with. If not set, the consumer creates one with the accessKey, secretKey, sessionToken, profileCredentialsName and region options. |  | CloudWatchAsyncClient |
+| **dynamoDbAsyncClient** (advanced) | The DynamoDB client that the KCL consumer (useKclConsumers) uses for its lease table, which holds the leases and the checkpoints of the shards. If not set, the consumer creates one with the accessKey, secretKey, sessionToken, profileCredentialsName and region options. |  | DynamoDbAsyncClient |
+| **kclDisableCloudwatchMetricsExport** (advanced) | Whether the KCL consumer (useKclConsumers) does not publish metrics to CloudWatch: it then uses the metrics level NONE. | false | boolean |
+| **useKclConsumers** (advanced) | Whether to consume with the Kinesis Client Library (KCL) instead of polling the shards. KCL reads the shards with leases and checkpoints that it keeps in a DynamoDB table, and publishes metrics to CloudWatch. It needs an asynchronous Kinesis client: set asyncClient to true, or set amazonKinesisAsyncClient. The scheduler options do not apply to the KCL consumer. | false | boolean |
+| **proxyHost** (proxy) | The host name of the proxy that the HTTP client of Kinesis connects through. The proxy is used only when the proxyPort option is set too. The DynamoDB and CloudWatch clients that the KCL consumer creates do not use the proxy. |  | String |
+| **proxyPort** (proxy) | The port of the proxy that the HTTP client of Kinesis connects through. The proxy is used only when the proxyHost option is set too. |  | Integer |
 | **proxyProtocol** (proxy) | 
 
-To define a proxy protocol when instantiating the Kinesis client.
+The protocol that the HTTP client of Kinesis uses to connect to the proxy. It is used only when the proxyHost and proxyPort options are set.
 
 Enum values:
 
@@ -539,14 +539,14 @@ Enum values:
 
  | MILLISECONDS | TimeUnit |
 | **useFixedDelay** (scheduler) | Controls if fixed delay or fixed rate is used. See ScheduledExecutorService in JDK for details. | true | boolean |
-| **accessKey** (security) | Amazon AWS Access Key. |  | String |
-| **profileCredentialsName** (security) | If using a profile credentials provider this parameter will set the profile name. |  | String |
-| **secretKey** (security) | Amazon AWS Secret Key. |  | String |
-| **sessionToken** (security) | Amazon AWS Session Token used when the user needs to assume a IAM role. |  | String |
-| **trustAllCertificates** (security) | If we want to trust all certificates in case of overriding the endpoint. | false | boolean |
-| **useDefaultCredentialsProvider** (security) | Set whether the Kinesis client should expect to load credentials through a default credentials provider or to expect static credentials to be passed in. | false | boolean |
-| **useProfileCredentialsProvider** (security) | Set whether the Kinesis client should expect to load credentials through a profile credentials provider. | false | boolean |
-| **useSessionCredentials** (security) | Set whether the Kinesis client should expect to use Session Credentials. This is useful in situation in which the user needs to assume a IAM role for doing operations in Kinesis. | false | boolean |
+| **accessKey** (security) | The access key ID of the AWS credentials, used together with the secretKey option. The endpoint requires it, unless amazonKinesisClient or amazonKinesisAsyncClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also required when useSessionCredentials is true. The KCL consumer also uses it for the DynamoDB and CloudWatch clients that it creates. |  | String |
+| **profileCredentialsName** (security) | The name of the profile in the AWS shared credentials and config files, used when useProfileCredentialsProvider is true. If not set, the AWS SDK uses its default profile, which the AWS\_PROFILE environment variable can change. When accessKey and secretKey are not set, the KCL consumer also uses it for the DynamoDB and CloudWatch clients that it creates. |  | String |
+| **secretKey** (security) | The secret access key of the AWS credentials, used together with the accessKey option. The endpoint requires it, unless amazonKinesisClient or amazonKinesisAsyncClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also required when useSessionCredentials is true. The KCL consumer also uses it for the DynamoDB and CloudWatch clients that it creates. |  | String |
+| **sessionToken** (security) | The session token of temporary AWS credentials, for example of an assumed IAM role. The Kinesis client uses it only when useSessionCredentials is true, together with the accessKey and secretKey options. All three are then required: if one of the three is missing, creating the client fails. The KCL consumer uses it, with accessKey and secretKey, for the DynamoDB and CloudWatch clients that it creates. |  | String |
+| **trustAllCertificates** (security) | Whether the HTTP client of Kinesis trusts every TLS certificate without checking it, with or without an endpoint override. Use it only for testing, for example against a local emulator. | false | boolean |
+| **useDefaultCredentialsProvider** (security) | Whether the Kinesis client loads the credentials with the default credentials provider chain of the AWS SDK, which looks in system properties, environment variables, the shared credentials and config files, and the container or instance role. It takes precedence over the other credentials options. | false | boolean |
+| **useProfileCredentialsProvider** (security) | Whether the Kinesis client loads the credentials from a profile of the AWS shared credentials and config files, the one of the profileCredentialsName option. It is not used when useDefaultCredentialsProvider is true, and it takes precedence over the session and static credentials. | false | boolean |
+| **useSessionCredentials** (security) | Whether the Kinesis client uses temporary credentials made of the accessKey, secretKey and sessionToken options, for example those of an assumed IAM role. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is true. | false | boolean |
 
 ## Message Headers
 
@@ -555,16 +555,16 @@ The AWS Kinesis component supports the following message header(s), which is/are
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelAwsKinesisSequenceNumber** (common) Constant: [`SEQUENCE_NUMBER`](https://javadoc.io/doc/org.apache.camel/camel-aws2-kinesis/latest/org/apache/camel/component/aws2/kinesis/Kinesis2Constants.html#SEQUENCE_NUMBER) | The sequence number of the record, as defined in [Response Syntax](http://docs.aws.amazon.com/kinesis/latest/APIReference/API_PutRecord.html#API_PutRecord_ResponseSyntax). |  | String |
-| **CamelAwsKinesisApproximateArrivalTimestamp** (common) Constant: [`APPROX_ARRIVAL_TIME`](https://javadoc.io/doc/org.apache.camel/camel-aws2-kinesis/latest/org/apache/camel/component/aws2/kinesis/Kinesis2Constants.html#APPROX_ARRIVAL_TIME) | The time AWS assigned as the arrival time of the record. |  | String |
-| **CamelAwsKinesisPartitionKey** (common) Constant: [`PARTITION_KEY`](https://javadoc.io/doc/org.apache.camel/camel-aws2-kinesis/latest/org/apache/camel/component/aws2/kinesis/Kinesis2Constants.html#PARTITION_KEY) | Identifies which shard in the stream the data record is assigned to. |  | String |
-| **CamelMessageTimestamp** (common) Constant: [`MESSAGE_TIMESTAMP`](https://javadoc.io/doc/org.apache.camel/camel-aws2-kinesis/latest/org/apache/camel/component/aws2/kinesis/Kinesis2Constants.html#MESSAGE_TIMESTAMP) | The timestamp of the message. |  | long |
-| **CamelKinesisDbResumeAction** (consumer) Constant: [`RESUME_ACTION`](https://javadoc.io/doc/org.apache.camel/camel-aws2-kinesis/latest/org/apache/camel/component/aws2/kinesis/Kinesis2Constants.html#RESUME_ACTION) | The resume action to execute when resuming. |  | String |
-| **CamelAwsKinesisShardId** (common) Constant: [`SHARD_ID`](https://javadoc.io/doc/org.apache.camel/camel-aws2-kinesis/latest/org/apache/camel/component/aws2/kinesis/Kinesis2Constants.html#SHARD_ID) | The shard ID of the shard where the data record was placed. |  | String |
+| **CamelAwsKinesisSequenceNumber** (common) Constant: [`SEQUENCE_NUMBER`](https://javadoc.io/doc/org.apache.camel/camel-aws2-kinesis/latest/org/apache/camel/component/aws2/kinesis/Kinesis2Constants.html#SEQUENCE_NUMBER) | The sequence number of the record. The consumer sets it to the sequence number of the record that it read. The producer sets it, after it sent a single record, to the sequence number that Kinesis gave the record. When the header is set before the producer sends a single record, its value is sent as the SequenceNumberForOrdering of the PutRecord request. |  | String |
+| **CamelAwsKinesisApproximateArrivalTimestamp** (common) Constant: [`APPROX_ARRIVAL_TIME`](https://javadoc.io/doc/org.apache.camel/camel-aws2-kinesis/latest/org/apache/camel/component/aws2/kinesis/Kinesis2Constants.html#APPROX_ARRIVAL_TIME) | Set by the consumer: the approximate time when Kinesis stored the record (its ApproximateArrivalTimestamp), as a java.time.Instant. |  | String |
+| **CamelAwsKinesisPartitionKey** (common) Constant: [`PARTITION_KEY`](https://javadoc.io/doc/org.apache.camel/camel-aws2-kinesis/latest/org/apache/camel/component/aws2/kinesis/Kinesis2Constants.html#PARTITION_KEY) | The partition key of the record, whose MD5 hash Kinesis uses to choose the shard of the record. The producer requires it for a single record, and for the records of a batch that the CamelAwsKinesisPartitionKeys header does not cover. The consumer sets it to the partition key of the record that it read. |  | String |
+| **CamelMessageTimestamp** (common) Constant: [`MESSAGE_TIMESTAMP`](https://javadoc.io/doc/org.apache.camel/camel-aws2-kinesis/latest/org/apache/camel/component/aws2/kinesis/Kinesis2Constants.html#MESSAGE_TIMESTAMP) | Set by the consumer: the approximate arrival time of the record, in milliseconds since the epoch, rounded down to the second. |  | long |
+| **CamelKinesisDbResumeAction** (consumer) Constant: [`RESUME_ACTION`](https://javadoc.io/doc/org.apache.camel/camel-aws2-kinesis/latest/org/apache/camel/component/aws2/kinesis/Kinesis2Constants.html#RESUME_ACTION) | Not a message header: the name of the KinesisResumeAction bean that the consumer looks up in the registry when it uses a resume strategy. The consumer creates an instance of its class for each shard, which sets where the shard starts. |  | String |
+| **CamelAwsKinesisShardId** (common) Constant: [`SHARD_ID`](https://javadoc.io/doc/org.apache.camel/camel-aws2-kinesis/latest/org/apache/camel/component/aws2/kinesis/Kinesis2Constants.html#SHARD_ID) | The ID of the shard of the record. The consumer sets it to the shard that it read the record from. The producer sets it, after it sent a single record, to the shard where Kinesis stored the record. |  | String |
 | **CamelAwsKinesisStreamName** (consumer) Constant: [`STREAM_NAME`](https://javadoc.io/doc/org.apache.camel/camel-aws2-kinesis/latest/org/apache/camel/component/aws2/kinesis/Kinesis2Constants.html#STREAM_NAME) | The name of the stream the record was read from. |  | String |
-| **CamelAwsKinesisPartitionKeys** (producer) Constant: [`PARTITION_KEYS`](https://javadoc.io/doc/org.apache.camel/camel-aws2-kinesis/latest/org/apache/camel/component/aws2/kinesis/Kinesis2Constants.html#PARTITION_KEYS) | A list of partition keys for batch operations. When set, each record in the batch is assigned the partition key at the corresponding index, allowing records to be routed to different shards. If not set, the single CamelAwsKinesisPartitionKey header is used for all records. |  | List |
-| **CamelAwsKinesisFailedRecordCount** (producer) Constant: [`FAILED_RECORD_COUNT`](https://javadoc.io/doc/org.apache.camel/camel-aws2-kinesis/latest/org/apache/camel/component/aws2/kinesis/Kinesis2Constants.html#FAILED_RECORD_COUNT) | The number of records that failed in a batch put operation. |  | Integer |
-| **CamelAwsKinesisRecordCount** (producer) Constant: [`RECORD_COUNT`](https://javadoc.io/doc/org.apache.camel/camel-aws2-kinesis/latest/org/apache/camel/component/aws2/kinesis/Kinesis2Constants.html#RECORD_COUNT) | The total number of records in a batch put operation. |  | Integer |
+| **CamelAwsKinesisPartitionKeys** (producer) Constant: [`PARTITION_KEYS`](https://javadoc.io/doc/org.apache.camel/camel-aws2-kinesis/latest/org/apache/camel/component/aws2/kinesis/Kinesis2Constants.html#PARTITION_KEYS) | The partition keys of the records of a batch (a body that is an Iterable), as a List of String: the record at each index gets the key at the same index. The records after the end of the list get the CamelAwsKinesisPartitionKey header, which they then require. An empty list fails the exchange. Not used for a single record. |  | List |
+| **CamelAwsKinesisFailedRecordCount** (producer) Constant: [`FAILED_RECORD_COUNT`](https://javadoc.io/doc/org.apache.camel/camel-aws2-kinesis/latest/org/apache/camel/component/aws2/kinesis/Kinesis2Constants.html#FAILED_RECORD_COUNT) | Set by the producer after it sent a batch (a body that is an Iterable): the number of records of the batch that Kinesis did not write, after the retries of the producer. |  | Integer |
+| **CamelAwsKinesisRecordCount** (producer) Constant: [`RECORD_COUNT`](https://javadoc.io/doc/org.apache.camel/camel-aws2-kinesis/latest/org/apache/camel/component/aws2/kinesis/Kinesis2Constants.html#RECORD_COUNT) | Set by the producer after it sent a batch (a body that is an Iterable): the number of records of the batch. |  | Integer |
 
 ## Message Body
 

@@ -310,7 +310,7 @@ from("direct:model-status-with-headers")
             name: CamelTensorFlowServingModelVersion
             expression:
               constant:
-                expression: 123
+                expression: "123"
         - to:
             uri: tensorflow-serving:model-status
         - log:
@@ -405,7 +405,7 @@ from("direct:model-metadata-with-headers")
             name: CamelTensorFlowServingModelVersion
             expression:
               constant:
-                expression: 123
+                expression: "123"
         - to:
             uri: tensorflow-serving:model-metadata
         - log:

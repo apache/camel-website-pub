@@ -97,7 +97,7 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **host** (producer) | **Required** OpenStack host url. |  | String |
+| **host** (producer) | **Required** The URL of the OpenStack Identity service (Keystone) to authenticate with, for example [http://controller:5000/v3](http://controller:5000/v3). |  | String |
 
 ### Query Parameters
 
@@ -105,7 +105,7 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **apiVersion** (producer) | 
-OpenStack API version.
+The version of the OpenStack Identity API to authenticate with: V3 or V2.
 
 Enum values:
 
@@ -119,14 +119,14 @@ Enum values:
 
 
  | V3 | String |
-| **config** (producer) | OpenStack configuration. |  | Config |
-| **domain** (producer) | Authentication domain. | default | String |
-| **operation** (producer) | The operation to do. |  | String |
-| **password** (producer) | **Required** OpenStack password. |  | String |
-| **project** (producer) | **Required** The project ID. |  | String |
+| **config** (producer) | The openstack4j client configuration (org.openstack4j.core.transport.Config), for example to set connection and read timeouts, an SSLContext or a proxy. When not set, the openstack4j defaults are used. |  | Config |
+| **domain** (producer) | The name of the domain the user belongs to, used to authenticate with Identity API V3 (not used with V2). | default | String |
+| **operation** (producer) | The operation to perform: create, get, getAll or delete; servers also support createSnapshot and action. |  | String |
+| **password** (producer) | **Required** The password of the OpenStack user. |  | String |
+| **project** (producer) | **Required** The ID of the project to scope the authentication to (the tenant ID with Identity API V2). |  | String |
 | **subsystem** (producer) | 
 
-**Required** OpenStack Nova subsystem.
+**Required** The kind of Nova resource to manage: flavors, servers or keypairs.
 
 Enum values:
 
@@ -142,7 +142,7 @@ Enum values:
 
 
  |  | String |
-| **username** (producer) | **Required** OpenStack username. |  | String |
+| **username** (producer) | **Required** The name of the OpenStack user to authenticate as. |  | String |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 
 ## Message Headers
@@ -153,17 +153,17 @@ The OpenStack Nova component supports the following message header(s), which is/
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **CamelOpenstackNovaFlavorId** (flavor server) Constant: [`FLAVOR_ID`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/nova/NovaConstants.html#FLAVOR_ID) | ID of the flavor. |  | String |
-| **CamelOpenstackNovaRam** (flavor) Constant: [`RAM`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/nova/NovaConstants.html#RAM) | Size of RAM. |  | Integer |
-| **CamelOpenstackNovaVcpu** (flavor) Constant: [`VCPU`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/nova/NovaConstants.html#VCPU) | The number of flavor VCPU. |  | Integer |
-| **CamelOpenstackNovaDisk** (flavor) Constant: [`DISK`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/nova/NovaConstants.html#DISK) | Size of disk. |  | Integer |
-| **CamelOpenstackNovaSwap** (flavor) Constant: [`SWAP`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/nova/NovaConstants.html#SWAP) | Size of swap. |  | Integer |
-| **CamelOpenstackNovaRxtxFactor** (flavor) Constant: [`RXTXFACTOR`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/nova/NovaConstants.html#RXTXFACTOR) | Rxtx Factor. |  | Integer |
+| **CamelOpenstackNovaRam** (flavor) Constant: [`RAM`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/nova/NovaConstants.html#RAM) | The amount of RAM of the flavor in MB. |  | Integer |
+| **CamelOpenstackNovaVcpu** (flavor) Constant: [`VCPU`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/nova/NovaConstants.html#VCPU) | The number of virtual CPUs of the flavor. |  | Integer |
+| **CamelOpenstackNovaDisk** (flavor) Constant: [`DISK`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/nova/NovaConstants.html#DISK) | The size of the root disk of the flavor in GB. |  | Integer |
+| **CamelOpenstackNovaSwap** (flavor) Constant: [`SWAP`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/nova/NovaConstants.html#SWAP) | The size of the swap space of the flavor in MB. |  | Integer |
+| **CamelOpenstackNovaRxtxFactor** (flavor) Constant: [`RXTXFACTOR`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/nova/NovaConstants.html#RXTXFACTOR) | The receive/transmit (RX/TX) factor of the flavor. |  | Integer |
 | **CamelOpenstackNovaAdminPassword** (server) Constant: [`ADMIN_PASSWORD`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/nova/NovaConstants.html#ADMIN_PASSWORD) | Admin password of the new server. |  | String |
-| **CamelOpenstackNovaImageId** (server) Constant: [`IMAGE_ID`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/nova/NovaConstants.html#IMAGE_ID) | The Image ID. |  | String |
-| **CamelOpenstackNovaKeypairName** (server) Constant: [`KEYPAIR_NAME`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/nova/NovaConstants.html#KEYPAIR_NAME) | The Keypair name. |  | String |
-| **CamelOpenstackNovaNetworkId** (server) Constant: [`NETWORK`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/nova/NovaConstants.html#NETWORK) | The list of networks (by id). |  | List |
+| **CamelOpenstackNovaImageId** (server) Constant: [`IMAGE_ID`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/nova/NovaConstants.html#IMAGE_ID) | The ID of the image to boot the server from. |  | String |
+| **CamelOpenstackNovaKeypairName** (server) Constant: [`KEYPAIR_NAME`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/nova/NovaConstants.html#KEYPAIR_NAME) | The name of the key pair whose public key is placed on the server when it is created. |  | String |
+| **CamelOpenstackNovaNetworkId** (server) Constant: [`NETWORK`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/nova/NovaConstants.html#NETWORK) | The IDs of the networks to attach the server to. |  | List |
 | **CamelOpenstackNovaAction** (server) Constant: [`ACTION`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/nova/NovaConstants.html#ACTION) | 
-An action to perform.
+The action to perform on the server, such as START, STOP, PAUSE or SUSPEND.
 
 Enum values:
 
@@ -202,8 +202,8 @@ Enum values:
 
  |  | Action |
 | **CamelOpenstackOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/common/OpenstackConstants.html#OPERATION) | The operation to perform. |  | String |
-| **CamelOpenstackId** (producer) Constant: [`ID`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/common/OpenstackConstants.html#ID) | The ID. |  | String |
-| **CamelOpenstackName** (producer) Constant: [`NAME`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/common/OpenstackConstants.html#NAME) | The name. |  | String |
+| **CamelOpenstackId** (producer) Constant: [`ID`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/common/OpenstackConstants.html#ID) | The ID of the resource to act on. |  | String |
+| **CamelOpenstackName** (producer) Constant: [`NAME`](https://javadoc.io/doc/org.apache.camel/camel-openstack/latest/org/apache/camel/component/openstack/common/OpenstackConstants.html#NAME) | The name of the resource, such as the volume, image or server to create, or the key pair or container to act on. |  | String |
 
 ## Message Body
 

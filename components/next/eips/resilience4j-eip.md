@@ -121,8 +121,8 @@ from("direct:start")
       steps:
         - circuitBreaker:
             resilience4jConfiguration:
-              timeoutDuration: 2000
-              timeoutEnabled: "true"
+              timeoutDuration: "2000"
+              timeoutEnabled: true
             steps:
               - log:
                   message: "Resilience processing start: ${threadName}"
@@ -189,9 +189,9 @@ from("direct:start")
       steps:
         - circuitBreaker:
             resilience4jConfiguration:
-              asynchronous: "true"
-              timeoutDuration: 2000
-              timeoutEnabled: "true"
+              asynchronous: true
+              timeoutDuration: "2000"
+              timeoutEnabled: true
             steps:
               - to:
                   uri: http://fooservice.com/faulty
@@ -257,7 +257,7 @@ from("direct:start")
         - to:
             uri: log:start
         - circuitBreaker:
-            inheritErrorHandler: "true"
+            inheritErrorHandler: true
             steps:
               - to:
                   uri: mock:a

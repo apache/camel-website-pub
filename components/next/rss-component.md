@@ -22,9 +22,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-rss:rssUri
+rss:feedUri
 
-Where `rssUri` is the URI to the RSS feed to poll.
+Where `feedUri` is the URI of the RSS feed to poll.
 
 ## Configuring Options
 
@@ -195,7 +195,7 @@ The RSS component supports the following message header(s), which is/are listed 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelRssFeed** (consumer) Constant: [`RSS_FEED`](https://javadoc.io/doc/org.apache.camel/camel-rss/latest/org/apache/camel/component/rss/RssConstants.html#RSS_FEED) | The entire SyncFeed object. |  | Object |
+| **CamelRssFeed** (consumer) Constant: [`RSS_FEED`](https://javadoc.io/doc/org.apache.camel/camel-rss/latest/org/apache/camel/component/rss/RssConstants.html#RSS_FEED) | The whole feed of the poll, a ROME SyndFeed with all its entries, also when the body holds only one entry (splitEntries=true; with sortEntries=true the entries are then in the sorted order). Not set when feedHeader=false. |  | Object |
 
 ## Message Body
 
@@ -256,7 +256,7 @@ from("rss:http://someserver.com/feeds/posts/default?alt=rss&splitEntries=false&d
 
 ### Filtering entries
 
-You can filter out entries using XPath, as shown in the data format section above. You can also exploit Camel’s Bean Integration to implement your own conditions. For instance, a filter equivalent to the XPath example above would be:
+You can filter out entries with the Filter EIP. You can also exploit Camel’s Bean Integration to implement your own conditions, for instance:
 
 -   Java
     

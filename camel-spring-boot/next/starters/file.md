@@ -1,6 +1,6 @@
 # File
 
-Read and write files.
+Read and write files in a directory of the file system.
 
 ## What’s inside
 

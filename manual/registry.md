@@ -92,7 +92,7 @@ This is a common functionality of Spring Boot, and you can find information abou
 
 #### Binding in Quarkus
 
-Quarkus has similar functionality like Spring Boot to declare beans, which can be done with the `javax.inject.enterprise.Produces` and `javax.inject.Named` annotations:
+Quarkus has similar functionality like Spring Boot to declare beans, which can be done with the `jakarta.enterprise.inject.Produces` and `jakarta.inject.Named` annotations:
 
 _Java-only: declaring a bean using Quarkus CDI annotations_
 

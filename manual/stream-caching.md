@@ -85,13 +85,13 @@ A couple of examples:
 To store in the java temp directory with a sub directory using the `CamelContext` name:
 
 ```java
-context.getStreamCachingStrategy().setSpoolDirectory"${java.io.tmpdir}#name#/");
+context.getStreamCachingStrategy().setSpoolDirectory("${java.io.tmpdir}/#name#/");
 ```
 
 To store in `KARAF_HOME/tmp/bundleId` directory:
 
 ```java
-context.getStreamCachingStrategy().setSpoolDirectory"${env:KARAF_HOME}/tmp/bundle#bundleId#");
+context.getStreamCachingStrategy().setSpoolDirectory("${env:KARAF_HOME}/tmp/bundle#bundleId#");
 ```
 
 ## Configuring StreamCachingStrategy in Java
@@ -137,7 +137,7 @@ from("file:inbox")
 
 ```yaml
 - route:
-    streamCache: "true"
+    streamCache: true
     from:
       uri: file:inbox
       steps:

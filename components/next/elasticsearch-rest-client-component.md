@@ -73,20 +73,20 @@ The Elasticsearch Low level Rest Client component supports the following options
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **connectionTimeout** (producer) | Connection timeout. | 30000 | int |
-| **hostAddressesList** (producer) | List of host Addresses, multiple hosts can be separated by comma. |  | String |
+| **connectionTimeout** (producer) | The connect timeout in milliseconds: the longest time that the client waits to establish the connection to a node. Zero means no timeout. Not used when the restClient option is set. | 30000 | int |
+| **hostAddressesList** (producer) | The comma-separated list of the nodes to connect to, each as \[scheme://\]host\[:port\], for example [http://es1:9200,http://es2:9200](http://es1:9200,http://es2:9200). The scheme is http if not set, and the port is the default port of the scheme (80 for http, 443 for https) if not set. Required unless the restClient option is set. |  | String |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **socketTimeout** (producer) | Socket timeout. | 30000 | int |
+| **socketTimeout** (producer) | The socket timeout in milliseconds: the longest time that the client waits for data from a node before the request fails. Zero means no timeout. Not used when the restClient option is set. | 30000 | int |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **enableSniffer** (advanced) | Enabling Sniffer. | false | boolean |
-| **restClient** (advanced) | **Autowired** Rest Client of type org.elasticsearch.client.RestClient. This is only for advanced usage. |  | RestClient |
-| **sniffAfterFailureDelay** (advanced) | Sniffer after failure delay (in millis). | 60000 | int |
-| **snifferInterval** (advanced) | Sniffer interval (in millis). | 60000 | int |
-| **certificatePath** (security) | Certificate Path. |  | String |
-| **password** (security) | Password. |  | String |
-| **sslContextParameters** (security) | To configure security using SSLContextParameters. When configured, this takes precedence over the certificatePath option. |  | SSLContextParameters |
+| **enableSniffer** (advanced) | Whether to start the Sniffer of the Elasticsearch REST client, which reads the nodes of the cluster from its Nodes Info API at start and then at the snifferInterval, and updates the nodes that the client sends requests to. Not used when the restClient option is set. | false | boolean |
+| **restClient** (advanced) | **Autowired** The org.elasticsearch.client.RestClient to use, instead of a client that the producer creates. When set, hostAddressesList and the timeout, security and sniffer options are not used, and the producer does not close the client when it stops. |  | RestClient |
+| **sniffAfterFailureDelay** (advanced) | The delay in milliseconds of the read of the nodes that the Sniffer schedules after a failed request, when enableSniffer is set. Must be greater than 0. It has no effect at the moment, as the client is created without the listener that reports failed requests to the Sniffer. The Sniffer then reads the nodes only at the snifferInterval. | 60000 | int |
+| **snifferInterval** (advanced) | The interval in milliseconds between two reads of the nodes of the cluster, when enableSniffer is set. Must be greater than 0. | 60000 | int |
+| **certificatePath** (security) | The CA certificate, in X.509 format, that the client trusts for HTTPS instead of the default trust store of the JVM. It is loaded from the classpath by default, or with the prefix classpath:, file: or http:. sslContextParameters takes precedence. |  | String |
+| **password** (security) | The password for basic authentication. Used only when user is also set. |  | String |
+| **sslContextParameters** (security) | To configure security using SSLContextParameters, which sets the protocols, cipher suites, named groups and signature schemes of the HTTPS connection. It takes precedence over certificatePath. |  | SSLContextParameters |
 | **useGlobalSslContextParameters** (security) | Enable usage of global SSL context parameters. | false | boolean |
-| **user** (security) | Username. |  | String |
+| **user** (security) | The user name for basic authentication. Used only when password is also set. |  | String |
 
 ## Endpoint Options
 
@@ -101,18 +101,18 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **clusterName** (producer) | **Required** Cluster Name. |  | String |
+| **clusterName** (producer) | **Required** The name of the Elasticsearch cluster. It only names the endpoint: the hostAddressesList option or the restClient option sets the nodes to connect to. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **connectionTimeout** (producer) | Connection timeout. | 30000 | int |
-| **hostAddressesList** (producer) | List of host Addresses, multiple hosts can be separated by comma. |  | String |
-| **indexName** (producer) | Index Name. |  | String |
+| **connectionTimeout** (producer) | The connect timeout in milliseconds: the longest time that the client waits to establish the connection to a node. Zero means no timeout. Not used when the restClient option is set. | 30000 | int |
+| **hostAddressesList** (producer) | The comma-separated list of the nodes to connect to, each as \[scheme://\]host\[:port\], for example [http://es1:9200,http://es2:9200](http://es1:9200,http://es2:9200). The scheme is http if not set, and the port is the default port of the scheme (80 for http, 443 for https) if not set. Required unless the restClient option is set. |  | String |
+| **indexName** (producer) | The name of the index that the operation acts on. When not set, the CamelElasticsearchIndexName header is used. Either the option or the header is required. |  | String |
 | **operation** (producer) | 
-Operation.
+The operation that the producer performs. The CamelElasticsearchOperation header replaces this option. Either the option or the header is required.
 
 Enum values:
 
@@ -134,16 +134,16 @@ Enum values:
 
 
  |  | ElasticsearchRestClientOperation |
-| **socketTimeout** (producer) | Socket timeout. | 30000 | int |
+| **socketTimeout** (producer) | The socket timeout in milliseconds: the longest time that the client waits for data from a node before the request fails. Zero means no timeout. Not used when the restClient option is set. | 30000 | int |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **enableSniffer** (advanced) | Enabling Sniffer. | false | boolean |
-| **restClient** (advanced) | **Autowired** Rest Client of type org.elasticsearch.client.RestClient. This is only for advanced usage. |  | RestClient |
-| **sniffAfterFailureDelay** (advanced) | Sniffer after failure delay (in millis). | 60000 | int |
-| **snifferInterval** (advanced) | Sniffer interval (in millis). | 60000 | int |
-| **certificatePath** (security) | Certificate Path. |  | String |
-| **password** (security) | Password. |  | String |
-| **sslContextParameters** (security) | To configure security using SSLContextParameters. When configured, this takes precedence over the certificatePath option. This allows configuring named groups, signature schemes, cipher suites, and protocols for the TLS connection. |  | SSLContextParameters |
-| **user** (security) | Username. |  | String |
+| **enableSniffer** (advanced) | Whether to start the Sniffer of the Elasticsearch REST client, which reads the nodes of the cluster from its Nodes Info API at start and then at the snifferInterval, and updates the nodes that the client sends requests to. Not used when the restClient option is set. | false | boolean |
+| **restClient** (advanced) | **Autowired** The org.elasticsearch.client.RestClient to use, instead of a client that the producer creates. When set, hostAddressesList and the timeout, security and sniffer options are not used, and the producer does not close the client when it stops. |  | RestClient |
+| **sniffAfterFailureDelay** (advanced) | The delay in milliseconds of the read of the nodes that the Sniffer schedules after a failed request, when enableSniffer is set. Must be greater than 0. It has no effect at the moment, as the client is created without the listener that reports failed requests to the Sniffer. The Sniffer then reads the nodes only at the snifferInterval. | 60000 | int |
+| **snifferInterval** (advanced) | The interval in milliseconds between two reads of the nodes of the cluster, when enableSniffer is set. Must be greater than 0. | 60000 | int |
+| **certificatePath** (security) | The CA certificate, in X.509 format, that the client trusts for HTTPS instead of the default trust store of the JVM. It is loaded from the classpath by default, or with the prefix classpath:, file: or http:. sslContextParameters takes precedence. |  | String |
+| **password** (security) | The password for basic authentication. Used only when user is also set. |  | String |
+| **sslContextParameters** (security) | To configure security using SSLContextParameters, which sets the protocols, cipher suites, named groups and signature schemes of the HTTPS connection. It takes precedence over certificatePath. |  | SSLContextParameters |
+| **user** (security) | The user name for basic authentication. Used only when password is also set. |  | String |
 
 ## Message Headers
 
@@ -152,12 +152,12 @@ The Elasticsearch Low level Rest Client component supports the following message
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelElasticsearchId** (producer) Constant: [`ID`](https://javadoc.io/doc/org.apache.camel/camel-elasticsearch-rest-client/latest/org/apache/camel/component/elasticsearch/rest/client/ElasticSearchRestClientConstant.html#ID) | ID of the object to index or retrieve or delete. |  | String |
-| **CamelElasticsearchSearchQuery** (producer) Constant: [`SEARCH_QUERY`](https://javadoc.io/doc/org.apache.camel/camel-elasticsearch-rest-client/latest/org/apache/camel/component/elasticsearch/rest/client/ElasticSearchRestClientConstant.html#SEARCH_QUERY) | The JSON Query to perform for search. |  | String |
-| **CamelElasticsearchIndexSettings** (producer) Constant: [`INDEX_SETTINGS`](https://javadoc.io/doc/org.apache.camel/camel-elasticsearch-rest-client/latest/org/apache/camel/component/elasticsearch/rest/client/ElasticSearchRestClientConstant.html#INDEX_SETTINGS) | Advanced - The JSON Index Settings and/or Mappings Query to perform to create an index. |  | String |
-| **CamelElasticsearchIndexName** (producer) Constant: [`INDEX_NAME`](https://javadoc.io/doc/org.apache.camel/camel-elasticsearch-rest-client/latest/org/apache/camel/component/elasticsearch/rest/client/ElasticSearchRestClientConstant.html#INDEX_NAME) | The Index name. |  | String |
+| **CamelElasticsearchId** (producer) Constant: [`ID`](https://javadoc.io/doc/org.apache.camel/camel-elasticsearch-rest-client/latest/org/apache/camel/component/elasticsearch/rest/client/ElasticSearchRestClientConstant.html#ID) | The id of the document to index, get or delete. INDEX\_OR\_UPDATE indexes the body under this id, or under an id that Elasticsearch generates when not set. GET\_BY\_ID and DELETE use the body as the id when this header is not set. |  | String |
+| **CamelElasticsearchSearchQuery** (producer) Constant: [`SEARCH_QUERY`](https://javadoc.io/doc/org.apache.camel/camel-elasticsearch-rest-client/latest/org/apache/camel/component/elasticsearch/rest/client/ElasticSearchRestClientConstant.html#SEARCH_QUERY) | The JSON query of the SEARCH operation. When not set, the body is used. |  | String |
+| **CamelElasticsearchIndexSettings** (producer) Constant: [`INDEX_SETTINGS`](https://javadoc.io/doc/org.apache.camel/camel-elasticsearch-rest-client/latest/org/apache/camel/component/elasticsearch/rest/client/ElasticSearchRestClientConstant.html#INDEX_SETTINGS) | The JSON body of the CREATE\_INDEX request, with the settings, mappings or aliases of the new index. |  | String |
+| **CamelElasticsearchIndexName** (producer) Constant: [`INDEX_NAME`](https://javadoc.io/doc/org.apache.camel/camel-elasticsearch-rest-client/latest/org/apache/camel/component/elasticsearch/rest/client/ElasticSearchRestClientConstant.html#INDEX_NAME) | The name of the index that the operation acts on, used when the indexName option is not set. |  | String |
 | **CamelElasticsearchOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-elasticsearch-rest-client/latest/org/apache/camel/component/elasticsearch/rest/client/ElasticSearchRestClientConstant.html#OPERATION) | 
-The operation to perform.
+The operation to perform. It replaces the operation option.
 
 Enum values:
 
@@ -242,9 +242,9 @@ Set an endpoint URI option or exchange header with a name of `operation` and a v
 | --- | --- | --- |
 | `INDEX_OR_UPDATE` | `String`, `byte[]`, `Reader` or `InputStream` content to index or update | Adds or updates content to an index and returns the resulting `id` in the message body. You can set the name of the target index from the `indexName` URI parameter option, or by providing a message header with the key `CamelElasticsearchIndexName`. When updating indexed content, you must provide its id via a message header with the key `CamelElasticsearchId`. |
 | `GET_BY_ID` | `String` id of content to retrieve | Retrieves a JSON String representation of the indexed document, corresponding to the given index id and sets it as the message exchange body. You can set the name of the target index from the `indexName` URI parameter option, or by providing a message header with the key `CamelElasticsearchIndexName`. You must provide the index id of the content to retrieve either via a message header with the key `CamelElasticsearchId`, or in the message body: the header wins over the body. A missing id fails with the error of the server (404). |
-| `DELETE` | `String` id of content to delete | Deletes the specified `indexName` and returns a `boolean` value as the message exchange body, indicating whether the operation was successful. You can set the name of the target index from the `indexName` URI parameter option, or by providing a message header with the key `CamelElasticsearchIndexName`. You must provide the index id of the content to delete either via a message header with the key `CamelElasticsearchId`, or in the message body: the header wins over the body. |
+| `DELETE` | `String` id of content to delete | Deletes the document with the given id from the index and returns a `boolean` value as the message exchange body, indicating whether the operation was successful. You can set the name of the target index from the `indexName` URI parameter option, or by providing a message header with the key `CamelElasticsearchIndexName`. You must provide the index id of the content to delete either via a message header with the key `CamelElasticsearchId`, or in the message body: the header wins over the body. |
 | `CREATE_INDEX` |  | Creates the specified `indexName` and returns a `boolean` value as the message exchange body, indicating whether the operation was successful. You can set the name of the target index to create from the `indexName` URI parameter option, or by providing a message header with the key `CamelElasticsearchIndexName`. You may also provide a header with the key `CamelElasticsearchIndexSettings` where the value is a JSON String representation of the index settings. |
-| `DELETE_INDEX` |  | Deletes the specified `indexName` and returns a `boolean` value as the message exchange body, indicating whether the operation was successful. You can set the name of the target index to create from the `indexName` URI parameter option, or by providing a message header with the key `CamelElasticsearchIndexName`. |
+| `DELETE_INDEX` |  | Deletes the specified `indexName` and returns a `boolean` value as the message exchange body, indicating whether the operation was successful. You can set the name of the target index to delete from the `indexName` URI parameter option, or by providing a message header with the key `CamelElasticsearchIndexName`. |
 | `SEARCH` | `Map` or JSON `String` (optional) | Search for content with either a `Map` of `String` keys & values of query criteria in the body, a JSON string representation of the query in the body, or one in the `CamelElasticsearchSearchQuery` header, which wins over the body. With no body and no header, all documents match. Matching documents are returned as a JSON array string of their sources set on the message exchange body. You can set the JSON query String by providing a message header with the key `CamelElasticsearchSearchQuery`, or as the message body. You can set the message exchange body to a `Map` of `String` keys & values for the query criteria. |
 
 The document id and the index name are each sent as one path segment of the request, with reserved characters such as `/`, `?`, , `%` and spaces percent-encoded, so Elasticsearch takes them literally. A document id of `.` or `..` is rejected, as is an index name that contains a character Elasticsearch does not allow in an index name (`\`, `/`, `?`, `"`, `<`, `>`, `|`, or a space). A comma separated list of index names and patterns, such as `logs-*,my_index`, can be used to search several indexes.

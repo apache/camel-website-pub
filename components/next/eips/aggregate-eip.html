@@ -50,7 +50,7 @@ class ArrayListAggregationStrategy implements AggregationStrategy {
       steps:
         - aggregate:
             aggregationStrategy: groupedExchangeStrategy
-            completionTimeout: 500
+            completionTimeout: "500"
             correlationExpression:
               constant:
                 expression: "true"
@@ -90,7 +90,7 @@ class ArrayListAggregationStrategy implements AggregationStrategy {
                 expression: orderId
             aggregationStrategy: groupedBodies
             completionSize: 10
-            completionTimeout: 5000
+            completionTimeout: "5000"
             steps:
               - to:
                   uri: direct:order
@@ -289,10 +289,10 @@ public void configure() throws Exception {
             expression:
               constant:
                 expression: seda:foo
-            timeout: 1000
+            timeout: "1000"
             aggregationStrategy: myAppender
             aggregationStrategyMethodName: append
-            aggregationStrategyMethodAllowNull: true
+            aggregationStrategyMethodAllowNull: "true"
         - to:
             uri: mock:result</code></pre> </div> </div> </div> </div> </div> <div class="paragraph"> <p>Then the <code>append</code> method in the bean would need to deal with the situation that <code>newExchange</code> can be <code>null</code>:</p> </div> <div class="listingblock"> <div class="title"><em>Java-only: bean class handling null values</em></div> <div class="content"> <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public class MyBodyAppender {
 

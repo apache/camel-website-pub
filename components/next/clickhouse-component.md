@@ -239,7 +239,7 @@ from("kafka:events?groupId=analytics")
                 expression: "true"
             aggregationStrategy: "#class:org.apache.camel.processor.aggregate.GroupedBodyAggregationStrategy"
             completionSize: 5000
-            completionTimeout: 2000
+            completionTimeout: "2000"
             steps:
               - to:
                   uri: clickhouse://analytics.events

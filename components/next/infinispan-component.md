@@ -75,12 +75,12 @@ The Infinispan component supports the following options which are listed below.
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **configuration** (common) | Component configuration. |  | InfinispanRemoteConfiguration |
-| **hosts** (common) | Specifies the host of the cache on Infinispan instance. Multiple hosts can be separated by semicolon. |  | String |
+| **configuration** (common) | The configuration of the component, which each endpoint copies and then changes with its own options. |  | InfinispanRemoteConfiguration |
+| **hosts** (common) | The Hot Rod servers to connect to, as host or host:port separated by semicolons, for example server1:11222;server2:11222. The port defaults to 11222. Required unless cacheContainer or cacheContainerConfiguration is set, and not used then. |  | String |
 | **queryBuilder** (common) | To use a custom org.apache.camel.component.infinispan.InfinispanQueryBuilder that builds the query of the QUERY operation of the producer, which the CamelInfinispanQueryBuilder header replaces. When set, the consumer registers a continuous query instead of a listener, and receives the CacheEntryJoining, CacheEntryUpdated and CacheEntryLeaving events of the entries that match the query. |  | InfinispanQueryBuilder |
 | **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **customListener** (consumer) | Returns the custom listener in use, if provided. |  | InfinispanRemoteCustomListener |
-| **eventTypes** (consumer) | Specifies the set of event types to register by the consumer.Multiple event can be separated by comma. The possible event types are: CLIENT\_CACHE\_ENTRY\_CREATED, CLIENT\_CACHE\_ENTRY\_MODIFIED, CLIENT\_CACHE\_ENTRY\_REMOVED, CLIENT\_CACHE\_ENTRY\_EXPIRED, CLIENT\_CACHE\_FAILOVER. |  | String |
+| **customListener** (consumer) | To use a custom listener, a subclass of org.apache.camel.component.infinispan.remote.InfinispanRemoteCustomListener annotated with the Hot Rod ClientListener annotation, that the consumer registers on the cache in place of its own listener. The eventTypes option is not used then. Not used when queryBuilder is set. |  | InfinispanRemoteCustomListener |
+| **eventTypes** (consumer) | The comma-separated names of the Hot Rod client event types that the consumer passes on to the route: CLIENT\_CACHE\_ENTRY\_CREATED, CLIENT\_CACHE\_ENTRY\_MODIFIED, CLIENT\_CACHE\_ENTRY\_REMOVED, CLIENT\_CACHE\_ENTRY\_EXPIRED and CLIENT\_CACHE\_FAILOVER. If not set, the consumer passes on all of them. Not used when customListener or queryBuilder is set. |  | String |
 | **defaultValue** (producer) | The value that the GETORDEFAULT operation returns when the key is not in the cache. The CamelInfinispanDefaultValue header replaces this option. |  | Object |
 | **key** (producer) | The key of the entry for the producer operations that take a key, such as PUT, GET, REMOVE and COMPUTE. When set, it takes precedence over the CamelInfinispanKey header. |  | Object |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
@@ -139,15 +139,15 @@ Enum values:
 
  | PUT | InfinispanOperation |
 | **value** (producer) | The value of the entry for the PUT, PUTIFABSENT and REPLACE operations and their ASYNC variants, the value to look for with CONTAINSVALUE, and the value that REMOVE and REMOVEASYNC compare with the current value, to remove the entry only if they are equal. The CamelInfinispanValue header replaces this option. |  | Object |
-| **embeddingStoreDimension** (producer (advanced)) | The dimension size used to store vector embeddings. This should be equal to the dimension size of the model used to create the vector embeddings. This option is mandatory if the embedding store is enabled. |  | int |
-| **embeddingStoreDistance** (producer (advanced)) | The distance to use for kNN search queries in relation to the configured vector similarity. | 3 | int |
-| **embeddingStoreEnabled** (producer (advanced)) | Whether to enable the embedding store. When enabled, the embedding store will be configured automatically when Camel starts. Note that this feature requires camel-langchain4j-embeddings to be on the classpath. | true | boolean |
-| **embeddingStoreRegisterSchema** (producer (advanced)) | Whether to automatically register the proto schema for the types required by embedding store cache put and query operations. | true | boolean |
-| **embeddingStoreSchemaRegistrationTimeout** (producer (advanced)) | Maximum time to wait for the Infinispan server to be ready when registering the embedding store schema. This handles the case where Camel and the Infinispan server start concurrently. | 60s | Duration |
-| **embeddingStoreTypeName** (producer (advanced)) | The name of the type used to store embeddings. The default is 'InfinispanRemoteEmbedding' suffixed with the value of the embeddingStoreDimension option. E.g. CamelInfinispanRemoteEmbedding384. |  | String |
+| **embeddingStoreDimension** (producer (advanced)) | The number of dimensions of the vector embeddings, which must be equal to the dimension of the embedding model that creates them. It is used in the schema and the default embeddingStoreTypeName. Required, and greater than 0, when the embedding store is enabled. |  | int |
+| **embeddingStoreDistance** (producer (advanced)) | The k of the kNN query of the embedding store: the number of nearest embeddings that the QUERY operation returns for the vector query of the infinispan:embeddings transformer. | 3 | int |
+| **embeddingStoreEnabled** (producer (advanced)) | Whether to set up the embedding store, which stores the vector embeddings of camel-langchain4j-embeddings in the cache and searches them with a kNN query. Camel then requires embeddingStoreDimension, sets the ProtoStream marshaller of the embedding type on the RemoteCacheManager that it creates, and registers the schema of the embedding type (see embeddingStoreRegisterSchema). Only takes effect when camel-langchain4j-embeddings is on the classpath. | true | boolean |
+| **embeddingStoreRegisterSchema** (producer (advanced)) | Whether Camel registers the Protobuf schema of the embedding type on the Infinispan server when it starts. Set it to false when the schema is already registered. Only used when the embedding store is enabled. | true | boolean |
+| **embeddingStoreSchemaRegistrationTimeout** (producer (advanced)) | How long Camel retries, once a second, to register the schema of the embedding type while the Infinispan server is not ready, for example when Camel and the server start at the same time. Camel fails to start when the time runs out. | 60s | Duration |
+| **embeddingStoreTypeName** (producer (advanced)) | The name of the Protobuf message type of the embeddings, which the schema, the marshaller and the kNN query use. If not set, it is CamelInfinispanRemoteEmbedding followed by the embeddingStoreDimension, for example CamelInfinispanRemoteEmbedding384. |  | String |
 | **embeddingStoreVectorSimilarity** (producer (advanced)) | 
 
-The vector similarity algorithm used to store embeddings.
+The similarity function of the vector field in the schema of the embedding type, which the kNN query uses to compare the embeddings.
 
 Enum values:
 
@@ -166,19 +166,19 @@ Enum values:
 
  | COSINE | VectorSimilarity |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **cacheContainer** (advanced) | **Autowired** Specifies the cache Container to connect. |  | RemoteCacheManager |
-| **cacheContainerConfiguration** (advanced) | **Autowired** The CacheContainer configuration. Used if the cacheContainer is not defined. |  | Configuration |
-| **configurationProperties** (advanced) | Implementation specific properties for the CacheManager. |  | Map |
+| **cacheContainer** (advanced) | **Autowired** To use a custom org.infinispan.client.hotrod.RemoteCacheManager. When set or autowired, Camel does not create a RemoteCacheManager, so the hosts, secure, username, password, saslMechanism, securityRealm, securityServerName, cacheContainerConfiguration, configurationUri and configurationProperties options are not used, and Camel does not stop it. |  | RemoteCacheManager |
+| **cacheContainerConfiguration** (advanced) | **Autowired** The org.infinispan.client.hotrod.configuration.Configuration of the RemoteCacheManager that Camel creates when cacheContainer is not set. When set, the hosts, secure, username, password, saslMechanism, securityRealm, securityServerName, configurationUri and configurationProperties options are not used. |  | Configuration |
+| **configurationProperties** (advanced) | Hot Rod client configuration properties for the RemoteCacheManager that Camel creates, for example socket\_timeout=15000. The prefix infinispan.client.hotrod. is added to a key that does not have it. They take precedence over the properties of the configurationUri file. Not used when cacheContainer or cacheContainerConfiguration is set. |  | Map |
 | **configurationUri** (advanced) | The location of the configuration file of the cache manager that Camel creates, read from the classpath unless it has a prefix such as file:. Not used when cacheContainer or cacheContainerConfiguration is set. For infinispan-embedded it is an Infinispan XML configuration file, read on the component only; for infinispan it is a Hot Rod client properties file. |  | String |
-| **flags** (advanced) | A comma separated list of org.infinispan.client.hotrod.Flag to be applied by default on each cache invocation. |  | String |
+| **flags** (advanced) | A comma-separated list of names of org.infinispan.client.hotrod.Flag, for example FORCE\_RETURN\_VALUE, that the endpoint applies to each cache that it uses. |  | String |
 | **remappingFunction** (advanced) | The java.util.function.BiFunction that the COMPUTE and COMPUTEASYNC operations call with the key and the current value of the entry, or null if there is none, to compute its new value. If the function returns null, the entry is removed. |  | BiFunction |
 | **resultHeader** (advanced) | The name of the header in which the producer stores the result of the operation, keeping the message body. If not set, the result replaces the message body. The CamelInfinispanOperationResultHeader header replaces this option. |  | String |
-| **password** (security) | Define the password to access the infinispan instance. |  | String |
-| **saslMechanism** (security) | Define the SASL Mechanism to access the infinispan instance. |  | String |
-| **secure** (security) | Define if we are connecting to a secured Infinispan instance. | false | boolean |
-| **securityRealm** (security) | Define the security realm to access the infinispan instance. |  | String |
-| **securityServerName** (security) | Define the security server name to access the infinispan instance. |  | String |
-| **username** (security) | Define the username to access the infinispan instance. |  | String |
+| **password** (security) | The password to authenticate with the Infinispan server. Only used when secure is true. |  | String |
+| **saslMechanism** (security) | The SASL mechanism of the authentication, for example SCRAM-SHA-512. If not set, the Hot Rod client uses SCRAM-SHA-256. Only used when secure is true. |  | String |
+| **secure** (security) | Whether the Hot Rod client authenticates with the Infinispan server, with the username and password options, which are then required, and the saslMechanism, securityRealm and securityServerName options. Not used when cacheContainer or cacheContainerConfiguration is set. | false | boolean |
+| **securityRealm** (security) | The name of the security realm of the user. If not set, the Hot Rod client uses default. Only used when secure is true. |  | String |
+| **securityServerName** (security) | The server name of the SASL authentication. If not set, the Hot Rod client uses infinispan. Only used when secure is true. |  | String |
+| **username** (security) | The username to authenticate with the Infinispan server. Only used when secure is true. |  | String |
 
 ## Endpoint Options
 
@@ -193,17 +193,17 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **cacheName** (common) | **Required** The name of the cache to use. Use current to use the existing cache name from the currently configured cached manager. Or use default for the default cache manager name. |  | String |
+| **cacheName** (common) | **Required** The name of the cache. The value current, or an empty name, uses the default cache of the Infinispan server. The CamelInfinispanCacheName header replaces this name for the producer. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **hosts** (common) | Specifies the host of the cache on Infinispan instance. Multiple hosts can be separated by semicolon. |  | String |
+| **hosts** (common) | The Hot Rod servers to connect to, as host or host:port separated by semicolons, for example server1:11222;server2:11222. The port defaults to 11222. Required unless cacheContainer or cacheContainerConfiguration is set, and not used then. |  | String |
 | **queryBuilder** (common) | To use a custom org.apache.camel.component.infinispan.InfinispanQueryBuilder that builds the query of the QUERY operation of the producer, which the CamelInfinispanQueryBuilder header replaces. When set, the consumer registers a continuous query instead of a listener, and receives the CacheEntryJoining, CacheEntryUpdated and CacheEntryLeaving events of the entries that match the query. |  | InfinispanQueryBuilder |
-| **customListener** (consumer) | Returns the custom listener in use, if provided. |  | InfinispanRemoteCustomListener |
-| **eventTypes** (consumer) | Specifies the set of event types to register by the consumer.Multiple event can be separated by comma. The possible event types are: CLIENT\_CACHE\_ENTRY\_CREATED, CLIENT\_CACHE\_ENTRY\_MODIFIED, CLIENT\_CACHE\_ENTRY\_REMOVED, CLIENT\_CACHE\_ENTRY\_EXPIRED, CLIENT\_CACHE\_FAILOVER. |  | String |
+| **customListener** (consumer) | To use a custom listener, a subclass of org.apache.camel.component.infinispan.remote.InfinispanRemoteCustomListener annotated with the Hot Rod ClientListener annotation, that the consumer registers on the cache in place of its own listener. The eventTypes option is not used then. Not used when queryBuilder is set. |  | InfinispanRemoteCustomListener |
+| **eventTypes** (consumer) | The comma-separated names of the Hot Rod client event types that the consumer passes on to the route: CLIENT\_CACHE\_ENTRY\_CREATED, CLIENT\_CACHE\_ENTRY\_MODIFIED, CLIENT\_CACHE\_ENTRY\_REMOVED, CLIENT\_CACHE\_ENTRY\_EXPIRED and CLIENT\_CACHE\_FAILOVER. If not set, the consumer passes on all of them. Not used when customListener or queryBuilder is set. |  | String |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
 | **exchangePattern** (consumer (advanced)) | 
@@ -279,15 +279,15 @@ Enum values:
 
  | PUT | InfinispanOperation |
 | **value** (producer) | The value of the entry for the PUT, PUTIFABSENT and REPLACE operations and their ASYNC variants, the value to look for with CONTAINSVALUE, and the value that REMOVE and REMOVEASYNC compare with the current value, to remove the entry only if they are equal. The CamelInfinispanValue header replaces this option. |  | Object |
-| **embeddingStoreDimension** (producer (advanced)) | The dimension size used to store vector embeddings. This should be equal to the dimension size of the model used to create the vector embeddings. This option is mandatory if the embedding store is enabled. |  | int |
-| **embeddingStoreDistance** (producer (advanced)) | The distance to use for kNN search queries in relation to the configured vector similarity. | 3 | int |
-| **embeddingStoreEnabled** (producer (advanced)) | Whether to enable the embedding store. When enabled, the embedding store will be configured automatically when Camel starts. Note that this feature requires camel-langchain4j-embeddings to be on the classpath. | true | boolean |
-| **embeddingStoreRegisterSchema** (producer (advanced)) | Whether to automatically register the proto schema for the types required by embedding store cache put and query operations. | true | boolean |
-| **embeddingStoreSchemaRegistrationTimeout** (producer (advanced)) | Maximum time to wait for the Infinispan server to be ready when registering the embedding store schema. This handles the case where Camel and the Infinispan server start concurrently. | 60s | Duration |
-| **embeddingStoreTypeName** (producer (advanced)) | The name of the type used to store embeddings. The default is 'InfinispanRemoteEmbedding' suffixed with the value of the embeddingStoreDimension option. E.g. CamelInfinispanRemoteEmbedding384. |  | String |
+| **embeddingStoreDimension** (producer (advanced)) | The number of dimensions of the vector embeddings, which must be equal to the dimension of the embedding model that creates them. It is used in the schema and the default embeddingStoreTypeName. Required, and greater than 0, when the embedding store is enabled. |  | int |
+| **embeddingStoreDistance** (producer (advanced)) | The k of the kNN query of the embedding store: the number of nearest embeddings that the QUERY operation returns for the vector query of the infinispan:embeddings transformer. | 3 | int |
+| **embeddingStoreEnabled** (producer (advanced)) | Whether to set up the embedding store, which stores the vector embeddings of camel-langchain4j-embeddings in the cache and searches them with a kNN query. Camel then requires embeddingStoreDimension, sets the ProtoStream marshaller of the embedding type on the RemoteCacheManager that it creates, and registers the schema of the embedding type (see embeddingStoreRegisterSchema). Only takes effect when camel-langchain4j-embeddings is on the classpath. | true | boolean |
+| **embeddingStoreRegisterSchema** (producer (advanced)) | Whether Camel registers the Protobuf schema of the embedding type on the Infinispan server when it starts. Set it to false when the schema is already registered. Only used when the embedding store is enabled. | true | boolean |
+| **embeddingStoreSchemaRegistrationTimeout** (producer (advanced)) | How long Camel retries, once a second, to register the schema of the embedding type while the Infinispan server is not ready, for example when Camel and the server start at the same time. Camel fails to start when the time runs out. | 60s | Duration |
+| **embeddingStoreTypeName** (producer (advanced)) | The name of the Protobuf message type of the embeddings, which the schema, the marshaller and the kNN query use. If not set, it is CamelInfinispanRemoteEmbedding followed by the embeddingStoreDimension, for example CamelInfinispanRemoteEmbedding384. |  | String |
 | **embeddingStoreVectorSimilarity** (producer (advanced)) | 
 
-The vector similarity algorithm used to store embeddings.
+The similarity function of the vector field in the schema of the embedding type, which the kNN query uses to compare the embeddings.
 
 Enum values:
 
@@ -306,19 +306,19 @@ Enum values:
 
  | COSINE | VectorSimilarity |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **cacheContainer** (advanced) | **Autowired** Specifies the cache Container to connect. |  | RemoteCacheManager |
-| **cacheContainerConfiguration** (advanced) | **Autowired** The CacheContainer configuration. Used if the cacheContainer is not defined. |  | Configuration |
-| **configurationProperties** (advanced) | Implementation specific properties for the CacheManager. |  | Map |
+| **cacheContainer** (advanced) | **Autowired** To use a custom org.infinispan.client.hotrod.RemoteCacheManager. When set or autowired, Camel does not create a RemoteCacheManager, so the hosts, secure, username, password, saslMechanism, securityRealm, securityServerName, cacheContainerConfiguration, configurationUri and configurationProperties options are not used, and Camel does not stop it. |  | RemoteCacheManager |
+| **cacheContainerConfiguration** (advanced) | **Autowired** The org.infinispan.client.hotrod.configuration.Configuration of the RemoteCacheManager that Camel creates when cacheContainer is not set. When set, the hosts, secure, username, password, saslMechanism, securityRealm, securityServerName, configurationUri and configurationProperties options are not used. |  | Configuration |
+| **configurationProperties** (advanced) | Hot Rod client configuration properties for the RemoteCacheManager that Camel creates, for example socket\_timeout=15000. The prefix infinispan.client.hotrod. is added to a key that does not have it. They take precedence over the properties of the configurationUri file. Not used when cacheContainer or cacheContainerConfiguration is set. |  | Map |
 | **configurationUri** (advanced) | The location of the configuration file of the cache manager that Camel creates, read from the classpath unless it has a prefix such as file:. Not used when cacheContainer or cacheContainerConfiguration is set. For infinispan-embedded it is an Infinispan XML configuration file, read on the component only; for infinispan it is a Hot Rod client properties file. |  | String |
-| **flags** (advanced) | A comma separated list of org.infinispan.client.hotrod.Flag to be applied by default on each cache invocation. |  | String |
+| **flags** (advanced) | A comma-separated list of names of org.infinispan.client.hotrod.Flag, for example FORCE\_RETURN\_VALUE, that the endpoint applies to each cache that it uses. |  | String |
 | **remappingFunction** (advanced) | The java.util.function.BiFunction that the COMPUTE and COMPUTEASYNC operations call with the key and the current value of the entry, or null if there is none, to compute its new value. If the function returns null, the entry is removed. |  | BiFunction |
 | **resultHeader** (advanced) | The name of the header in which the producer stores the result of the operation, keeping the message body. If not set, the result replaces the message body. The CamelInfinispanOperationResultHeader header replaces this option. |  | String |
-| **password** (security) | Define the password to access the infinispan instance. |  | String |
-| **saslMechanism** (security) | Define the SASL Mechanism to access the infinispan instance. |  | String |
-| **secure** (security) | Define if we are connecting to a secured Infinispan instance. | false | boolean |
-| **securityRealm** (security) | Define the security realm to access the infinispan instance. |  | String |
-| **securityServerName** (security) | Define the security server name to access the infinispan instance. |  | String |
-| **username** (security) | Define the username to access the infinispan instance. |  | String |
+| **password** (security) | The password to authenticate with the Infinispan server. Only used when secure is true. |  | String |
+| **saslMechanism** (security) | The SASL mechanism of the authentication, for example SCRAM-SHA-512. If not set, the Hot Rod client uses SCRAM-SHA-256. Only used when secure is true. |  | String |
+| **secure** (security) | Whether the Hot Rod client authenticates with the Infinispan server, with the username and password options, which are then required, and the saslMechanism, securityRealm and securityServerName options. Not used when cacheContainer or cacheContainerConfiguration is set. | false | boolean |
+| **securityRealm** (security) | The name of the security realm of the user. If not set, the Hot Rod client uses default. Only used when secure is true. |  | String |
+| **securityServerName** (security) | The server name of the SASL authentication. If not set, the Hot Rod client uses infinispan. Only used when secure is true. |  | String |
+| **username** (security) | The username to authenticate with the Infinispan server. Only used when secure is true. |  | String |
 
 ## Message Headers
 
@@ -819,7 +819,7 @@ from("infinispan:source")
                 constant: "123"
             - setHeader:
                 name: CamelInfinispanLifespanTime
-                constant: 100
+                constant: "100"
             - setHeader:
                 name: CamelInfinispanTimeUnit
                 constant: MILLISECONDS
@@ -835,12 +835,8 @@ _Java-only: requires InfinispanQueryBuilder implementation_
 ```java
 from("direct:start")
     .setHeader("CamelInfinispanOperation").constant("QUERY")
-    .setHeader("CamelInfinispanQueryBuilder", new InfinispanQueryBuilder() {
-        @Override
-        public Query build(QueryFactory<Query> qf) {
-            return qf.from(User.class).having("name").like("%abc%").build();
-        }
-    })
+    .setHeader("CamelInfinispanQueryBuilder").constant(
+        InfinispanQueryBuilder.create("FROM org.example.User u WHERE u.name LIKE '%abc%'"))
     .to("infinispan:myCacheName?cacheContainer=#cacheManager");
 ```
 
@@ -896,7 +892,7 @@ In this section, we will use the Infinispan based idempotent repository.
 
 ```java
 InfinispanRemoteConfiguration conf = new InfinispanRemoteConfiguration(); (1)
-conf.setHosts("localhost:1122");
+conf.setHosts("localhost:11222");
 
 InfinispanRemoteIdempotentRepository repo = new InfinispanRemoteIdempotentRepository("idempotent");  (2)
 repo.setConfiguration(conf);
@@ -957,7 +953,7 @@ In this section, we will use the Infinispan based aggregation repository.
 
 ```java
 InfinispanRemoteConfiguration conf = new InfinispanRemoteConfiguration(); (1)
-conf.setHosts("localhost:1122");
+conf.setHosts("localhost:11222");
 
 InfinispanRemoteAggregationRepository repo = new InfinispanRemoteAggregationRepository();  (2)
 repo.setCacheName("aggregation");
@@ -1059,11 +1055,11 @@ from("direct:query")
 By default, a simple [vector kNN search](https://infinispan.org/docs/stable/titles/query/query.html#vector-search_ickle-query-language) query is executed that looks like the following.
 
 ```sql
-select i, score(i) from InfinispanRemoteEmbedding i
+select i, score(i) from CamelInfinispanRemoteEmbedding384 i
 where i.embedding <-> [the vector embedding]~3
 ```
 
-The `~3` part determines the distance from the search vector embedding, in relation to the configured vector similarity. These can be modified via the `embeddingStoreDistance` and `embeddingStoreVectorSimilarity` options.
+The `~3` part is the k of the kNN search: the number of nearest embeddings that the query returns. It is set with the `embeddingStoreDistance` option. The similarity function that compares the embeddings is set with the `embeddingStoreVectorSimilarity` option.
 
 The result of the query operation is `List<Object[]>`. The elements of the `Object` array are as follows.
 

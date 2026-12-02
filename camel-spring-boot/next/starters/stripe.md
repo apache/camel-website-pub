@@ -1,6 +1,6 @@
 # Stripe
 
-Interact with the Stripe payment platform.
+Create, retrieve, update, delete and list Stripe objects, such as customers, payment intents and subscriptions.
 
 ## What’s inside
 

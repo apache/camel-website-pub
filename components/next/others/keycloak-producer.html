@@ -167,7 +167,7 @@ Map&lt;String, Object&gt; resourceResult = template.requestBodyAndHeaders(
                 expression: "${header.Authorization.substring(7)}"
         - setHeader:
             name: CamelKeycloakPermissionsOnly
-            constant: true
+            constant: "true"
         - to:
             uri: &gt;
               keycloak:authz?
@@ -210,7 +210,7 @@ System.out.println("Failed: " + result.get("failed"));</code></pre> </div> </div
             constant: "my-realm"
         - setHeader:
             name: CamelKeycloakContinueOnError
-            constant: true
+            constant: "true"
         - to:
             uri: keycloak:admin
             parameters:

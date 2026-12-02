@@ -86,7 +86,7 @@ from("jms:cheese")
 
 ```yaml
 - route:
-    messageHistory: "true"
+    messageHistory: true
     from:
       uri: jms:cheese
       steps:
@@ -126,7 +126,7 @@ from("jms:cheese")
 
 ```yaml
 - route:
-    messageHistory: "true"
+    messageHistory: true
     from:
       uri: jms:cheese
       steps:

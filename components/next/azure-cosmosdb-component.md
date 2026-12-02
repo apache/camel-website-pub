@@ -817,7 +817,7 @@ from("direct:start")
             constant: path
         - setHeader:
             name: CamelAzureCosmosDbCreateDatabaseIfNotExist
-            constant: true
+            constant: "true"
         - to:
             uri: azure-cosmosdb://
             parameters:

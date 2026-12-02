@@ -88,7 +88,7 @@
       uri: direct:a
       steps:
         - split:
-            parallelProcessing: "true"
+            parallelProcessing: true
             expression:
               simple:
                 expression: "${body}"
@@ -118,7 +118,7 @@
       uri: direct:a
       steps:
         - split:
-            parallelProcessing: "true"
+            parallelProcessing: true
             expression:
               simple:
                 expression: "${body}"
@@ -175,7 +175,7 @@
       uri: direct:streaming
       steps:
         - split:
-            streaming: "true"
+            streaming: true
             expression:
               tokenize:
                 token: ","
@@ -194,7 +194,7 @@
       uri: direct:streaming
       steps:
         - split:
-            streaming: "true"
+            streaming: true
             expression:
               method:
                 ref: "#class:com.foo.MyCustomSplitter"
@@ -234,11 +234,11 @@
       uri: file:inbox
       steps:
         - split:
-            streaming: "true"
+            streaming: true
             expression:
               tokenize:
                 token: order
-                xml: "true"
+                xml: true
             steps:
               - to:
                   uri: activemq:queue:order</code></pre> </div> </div> </div> </div> </div> <div class="paragraph"> <p>This will split the file using the tag name of the child nodes (more precisely speaking, the local name of the element without its namespace prefix if any), which mean it will grab the content between the <code>&lt;order&gt;</code> and <code>&lt;/order&gt;</code> tags (incl. the tags).</p> </div> <div class="paragraph"> <p>So for example, a split message would be structured as follows:</p> </div> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;order&gt;
@@ -256,12 +256,12 @@
       uri: file:inbox
       steps:
         - split:
-            streaming: "true"
+            streaming: true
             expression:
               tokenize:
                 token: order
                 inheritNamespaceTagName: orders
-                xml: "true"
+                xml: true
             steps:
               - to:
                   uri: activemq:queue:order</code></pre> </div> </div> </div> </div> </div> <div class="paragraph"> <p>You can set <code>inheritNamespaceTagName</code> property to <code>*</code> to include the preceding context in each token (i.e., generating each token enclosed in its ancestor elements). It is noted that each token must share the same ancestor elements in this case. The above tokenizer works well on simple structures but has some inherent limitations in handling more complex XML structures.</p> </div> </div> <div class="sect2"> <h3 id="_streaming_big_xml_payloads_using_xml_tokenize_language"><a class="anchor" href="#_streaming_big_xml_payloads_using_xml_tokenize_language"></a>Streaming big XML payloads using XML Tokenize language</h3> <div class="paragraph"> <p>The second tokenizer (<a href="../../4.22.x/languages/xtokenize-language.html" class="xref page">XML Tokenize</a>) uses a StAX parser to overcome these limitations. This tokenizer recognizes XML namespaces and also handles simple and complex XML structures more naturally and efficiently.</p> </div> <div class="paragraph"> <p>To split with XML namespaces on a tag with a local namespace such as <code>{urn:shop}order</code>, we can write:</p> </div> <div id="_tabs_12" class="openblock tabs is-sync is-loading"> <div class="content"> <div class="ulist tablist"> <ul> <li id="_tabs_12_java" class="tab"> <p>Java</p> </li> <li id="_tabs_12_xml" class="tab"> <p>XML</p> </li> <li id="_tabs_12_yaml" class="tab"> <p>YAML</p> </li> </ul> </div> <div id="_tabs_12_java--panel" class="tabpanel" aria-labelledby="_tabs_12_java"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">var ns = new org.apache.camel.support.builder.Namespaces("ns1", "urn:shop");
@@ -281,7 +281,7 @@ from("file:inbox")
       uri: file:inbox
       steps:
         - split:
-            streaming: "true"
+            streaming: true
             expression:
               xtokenize:
                 expression: //ns1:order
@@ -314,11 +314,11 @@ from("file:inbox")
       uri: file:inbox
       steps:
         - split:
-            streaming: "true"
+            streaming: true
             expression:
               tokenize:
                 token: "\n"
-                group: 1000
+                group: "1000"
             steps:
               - to:
                   uri: activemq:queue:order</code></pre> </div> </div> </div> </div> </div> <div class="paragraph"> <p>The <code>group</code> value must be a positive number dictating how many elements to combine in a group. Each part will be combined using the token.</p> </div> <div class="paragraph"> <p>In the example above, the message being sent to the activemq order queue, will contain 1000 lines, and each line separated by the token (which is a new line token).</p> </div> <div class="paragraph"> <p>The output when using the group option is always a <code>java.lang.String</code> type.</p> </div> </div> <div class="sect2"> <h3 id="_split_and_aggregate_example"><a class="anchor" href="#_split_and_aggregate_example"></a>Split and aggregate example</h3> <div class="paragraph"> <p>This sample shows how you can split an Exchange, process each split message, aggregate and return a combined response to the original caller.</p> </div> <div class="paragraph"> <p>The route below illustrates this and how the split supports a custom <code>AggregationStrategy</code> to build up the combined response message.</p> </div> <div id="_tabs_14" class="openblock tabs is-sync is-loading"> <div class="content"> <div class="ulist tablist"> <ul> <li id="_tabs_14_java" class="tab"> <p>Java</p> </li> <li id="_tabs_14_xml" class="tab"> <p>XML</p> </li> <li id="_tabs_14_yaml" class="tab"> <p>YAML</p> </li> </ul> </div> <div id="_tabs_14_java--panel" class="tabpanel" aria-labelledby="_tabs_14_java"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">// this routes starts from the direct:start endpoint
@@ -428,7 +428,7 @@ Response to caller: Response[(id=1,item=A);(id=2,item=B);(id=3,item=C)]</code></
       uri: direct:start
       steps:
         - split:
-            group: "3"
+            group: 3
             expression:
               simple:
                 expression: "${body}"
@@ -451,7 +451,7 @@ Response to caller: Response[(id=1,item=A);(id=2,item=B);(id=3,item=C)]</code></
       uri: direct:start
       steps:
         - split:
-            maxFailedRecords: "5"
+            maxFailedRecords: 5
             expression:
               simple:
                 expression: "${body}"
@@ -476,7 +476,7 @@ Response to caller: Response[(id=1,item=A);(id=2,item=B);(id=3,item=C)]</code></
       uri: direct:start
       steps:
         - split:
-            errorThreshold: "0.5"
+            errorThreshold: 0.5
             expression:
               simple:
                 expression: "${body}"
@@ -564,7 +564,7 @@ from("direct:start")
       uri: direct:start
       steps:
         - split:
-            stopOnException: "true"
+            stopOnException: true
             expression:
               tokenize:
                 token: ","
@@ -665,7 +665,7 @@ from("direct:line")
         - to:
             uri: mock:a
         - split:
-            shareUnitOfWork: "true"
+            shareUnitOfWork: true
             expression:
               tokenize:
                 token: ","

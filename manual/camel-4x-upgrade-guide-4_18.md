@@ -7,6 +7,10 @@ This document is for helping you upgrade your Apache Camel application from Came
 
 ## Upgrading from 4.18.6 to 4.18.7
 
+### Rest DSL - CORS credentials require a configured origin
+
+When CORS is enabled with `Access-Control-Allow-Credentials=true` (`corsAllowCredentials(true)`) and `Access-Control-Allow-Origin` is left at its default `*`, the response no longer echoes the `Origin` of the request and leaves out `Access-Control-Allow-Credentials`. Camel logs a WARN when the routes start. To allow credentials, configure the allowed origin, for example `corsHeaderProperty("Access-Control-Allow-Origin", "https://app.example.com")`.
+
 ### camel-ftp, camel-mina-sftp, camel-jsch, camel-azure-files - the starting directory check resolves a name as a server does
 
 The check that a file is in the starting directory (`jailStartingDirectory=true`, the default, for a producer, and the same check of a consumer) now resolves the `.` and `..` segments of a name the way a server does, and refuses a name with a `..` segment that goes above the start of the name, also when the endpoint has no directory or its directory is the root (`/`). A name that starts like a scheme or a drive, such as `http:`, `file:` or `C:`, is resolved like any other name. For example, a producer without a directory now refuses `/../report.txt`, which a server wrote as `/report.txt`. The exchange fails with an `IllegalArgumentException` stating that the filename is jailed to the starting directory. Remove the `..` segments from such a name.

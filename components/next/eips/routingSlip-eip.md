@@ -145,7 +145,7 @@ from("direct:start")
       uri: direct:start
       steps:
         - routingSlip:
-            ignoreInvalidEndpoints: "true"
+            ignoreInvalidEndpoints: true
             expression:
               header:
                 expression: myHeader

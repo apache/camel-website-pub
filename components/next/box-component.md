@@ -70,19 +70,19 @@ The Box component supports the following options which are listed below.
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **clientId** (common) | Box application client ID. |  | String |
+| **clientId** (common) | The client ID of the Box application. |  | String |
 | **configuration** (common) | To use the shared configuration. |  | BoxConfiguration |
-| **enterpriseId** (common) | The enterprise ID to use for an App Enterprise. |  | String |
-| **userId** (common) | The user ID to use for an App User. |  | String |
+| **enterpriseId** (common) | The ID of the Box enterprise whose service account the component connects as, for APP\_ENTERPRISE\_AUTHENTICATION. |  | String |
+| **userId** (common) | The ID of the app user that the component connects as, for APP\_USER\_AUTHENTICATION. |  | String |
 | **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **httpParams** (advanced) | Custom HTTP params for settings like proxy host. |  | Map |
-| **authenticationType** (authentication) | The type of authentication for connection. Types of Authentication: STANDARD\_AUTHENTICATION - OAuth 2.0 (3-legged) SERVER\_AUTHENTICATION - OAuth 2.0 with JSON Web Tokens. | APP\_USER\_AUTHENTICATION | String |
-| **accessTokenCache** (security) | Custom Access Token Cache for storing and retrieving access tokens. |  | IAccessTokenCache |
-| **clientSecret** (security) | Box application client secret. |  | String |
+| **httpParams** (advanced) | The proxy of STANDARD\_AUTHENTICATION: the entry http.route.default-proxy (an HttpHost of Apache HttpComponents 5) is the proxy of the requests to the Box login page, and the entry http.route.socks-proxy set to true makes it a SOCKS proxy. The calls to the Box API do not use this proxy. |  | Map |
+| **authenticationType** (authentication) | How the component authenticates to Box: APP\_USER\_AUTHENTICATION (OAuth 2.0 with a JWT assertion, as the app user of userId), APP\_ENTERPRISE\_AUTHENTICATION (OAuth 2.0 with a JWT assertion, as the service account of the enterprise of enterpriseId) or STANDARD\_AUTHENTICATION (OAuth 2.0 with an authorization code, which the component gets by logging in to Box with userName and userPassword; it fails when the account uses 2-step verification). | APP\_USER\_AUTHENTICATION | String |
+| **accessTokenCache** (security) | The cache of the access tokens of APP\_USER\_AUTHENTICATION and APP\_ENTERPRISE\_AUTHENTICATION. When not set, an in-memory LRU cache with maxCacheEntries entries is used. |  | IAccessTokenCache |
+| **clientSecret** (security) | The client secret of the Box application. |  | String |
 | **encryptionAlgorithm** (security) | 
-The type of encryption algorithm for JWT. Supported Algorithms: RSA\_SHA\_256 RSA\_SHA\_384 RSA\_SHA\_512.
+The algorithm that signs the JWT assertion of APP\_USER\_AUTHENTICATION and APP\_ENTERPRISE\_AUTHENTICATION.
 
 Enum values:
 
@@ -98,13 +98,13 @@ Enum values:
 
 
  | RSA\_SHA\_256 | EncryptionAlgorithm |
-| **maxCacheEntries** (security) | The maximum number of access tokens in cache. | 100 | int |
-| **privateKeyFile** (security) | The private key for generating the JWT signature. |  | String |
-| **privateKeyPassword** (security) | The password for the private key. |  | String |
-| **publicKeyId** (security) | The ID for public key for validating the JWT signature. |  | String |
+| **maxCacheEntries** (security) | The maximum number of access tokens in the in-memory cache that is used when accessTokenCache is not set. | 100 | int |
+| **privateKeyFile** (security) | The path of the file with the PEM encoded private key that signs the JWT assertion, for APP\_USER\_AUTHENTICATION and APP\_ENTERPRISE\_AUTHENTICATION. |  | String |
+| **privateKeyPassword** (security) | The password that decrypts the private key of privateKeyFile. |  | String |
+| **publicKeyId** (security) | The ID of the public key that Box uses to verify the signature of the JWT assertion, for APP\_USER\_AUTHENTICATION and APP\_ENTERPRISE\_AUTHENTICATION. |  | String |
 | **sslContextParameters** (security) | To configure security using SSLContextParameters. |  | SSLContextParameters |
-| **userName** (security) | Box user name, MUST be provided. |  | String |
-| **userPassword** (security) | Box user password, MUST be provided if authSecureStorage is not set, or returns null on first call. |  | String |
+| **userName** (security) | The login (email address) of the Box user, which the component enters in the Box login form for STANDARD\_AUTHENTICATION. |  | String |
+| **userPassword** (security) | The password of the Box user, which the component enters in the Box login form for STANDARD\_AUTHENTICATION. |  | String |
 
 ## Endpoint Options
 
@@ -120,7 +120,7 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **apiName** (common) | 
-**Required** What kind of operation to perform.
+**Required** The Box API to use: collaborations, comments, event-logs, events, files, folders, groups, search, tasks or users.
 
 Enum values:
 
@@ -150,17 +150,17 @@ Enum values:
 
 
  |  | BoxApiName |
-| **methodName** (common) | **Required** What sub operation to use for the selected operation. |  | String |
+| **methodName** (common) | **Required** The method of the API to call, such as uploadFile of the files API. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **clientId** (common) | Box application client ID. |  | String |
-| **enterpriseId** (common) | The enterprise ID to use for an App Enterprise. |  | String |
+| **clientId** (common) | The client ID of the Box application. |  | String |
+| **enterpriseId** (common) | The ID of the Box enterprise whose service account the component connects as, for APP\_ENTERPRISE\_AUTHENTICATION. |  | String |
 | **inBody** (common) | Sets the name of a parameter to be passed in the exchange In Body. |  | String |
-| **userId** (common) | The user ID to use for an App User. |  | String |
+| **userId** (common) | The ID of the app user that the component connects as, for APP\_USER\_AUTHENTICATION. |  | String |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
 | **exchangePattern** (consumer (advanced)) | 
 Sets the exchange pattern when the consumer creates an exchange.
@@ -178,13 +178,13 @@ Enum values:
 
  |  | ExchangePattern |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **httpParams** (advanced) | Custom HTTP params for settings like proxy host. |  | Map |
-| **authenticationType** (authentication) | The type of authentication for connection. Types of Authentication: STANDARD\_AUTHENTICATION - OAuth 2.0 (3-legged) SERVER\_AUTHENTICATION - OAuth 2.0 with JSON Web Tokens. | APP\_USER\_AUTHENTICATION | String |
-| **accessTokenCache** (security) | Custom Access Token Cache for storing and retrieving access tokens. |  | IAccessTokenCache |
-| **clientSecret** (security) | Box application client secret. |  | String |
+| **httpParams** (advanced) | The proxy of STANDARD\_AUTHENTICATION: the entry http.route.default-proxy (an HttpHost of Apache HttpComponents 5) is the proxy of the requests to the Box login page, and the entry http.route.socks-proxy set to true makes it a SOCKS proxy. The calls to the Box API do not use this proxy. |  | Map |
+| **authenticationType** (authentication) | How the component authenticates to Box: APP\_USER\_AUTHENTICATION (OAuth 2.0 with a JWT assertion, as the app user of userId), APP\_ENTERPRISE\_AUTHENTICATION (OAuth 2.0 with a JWT assertion, as the service account of the enterprise of enterpriseId) or STANDARD\_AUTHENTICATION (OAuth 2.0 with an authorization code, which the component gets by logging in to Box with userName and userPassword; it fails when the account uses 2-step verification). | APP\_USER\_AUTHENTICATION | String |
+| **accessTokenCache** (security) | The cache of the access tokens of APP\_USER\_AUTHENTICATION and APP\_ENTERPRISE\_AUTHENTICATION. When not set, an in-memory LRU cache with maxCacheEntries entries is used. |  | IAccessTokenCache |
+| **clientSecret** (security) | The client secret of the Box application. |  | String |
 | **encryptionAlgorithm** (security) | 
 
-The type of encryption algorithm for JWT. Supported Algorithms: RSA\_SHA\_256 RSA\_SHA\_384 RSA\_SHA\_512.
+The algorithm that signs the JWT assertion of APP\_USER\_AUTHENTICATION and APP\_ENTERPRISE\_AUTHENTICATION.
 
 Enum values:
 
@@ -200,13 +200,13 @@ Enum values:
 
 
  | RSA\_SHA\_256 | EncryptionAlgorithm |
-| **maxCacheEntries** (security) | The maximum number of access tokens in cache. | 100 | int |
-| **privateKeyFile** (security) | The private key for generating the JWT signature. |  | String |
-| **privateKeyPassword** (security) | The password for the private key. |  | String |
-| **publicKeyId** (security) | The ID for public key for validating the JWT signature. |  | String |
+| **maxCacheEntries** (security) | The maximum number of access tokens in the in-memory cache that is used when accessTokenCache is not set. | 100 | int |
+| **privateKeyFile** (security) | The path of the file with the PEM encoded private key that signs the JWT assertion, for APP\_USER\_AUTHENTICATION and APP\_ENTERPRISE\_AUTHENTICATION. |  | String |
+| **privateKeyPassword** (security) | The password that decrypts the private key of privateKeyFile. |  | String |
+| **publicKeyId** (security) | The ID of the public key that Box uses to verify the signature of the JWT assertion, for APP\_USER\_AUTHENTICATION and APP\_ENTERPRISE\_AUTHENTICATION. |  | String |
 | **sslContextParameters** (security) | To configure security using SSLContextParameters. |  | SSLContextParameters |
-| **userName** (security) | Box user name, MUST be provided. |  | String |
-| **userPassword** (security) | Box user password, MUST be provided if authSecureStorage is not set, or returns null on first call. |  | String |
+| **userName** (security) | The login (email address) of the Box user, which the component enters in the Box login form for STANDARD\_AUTHENTICATION. |  | String |
+| **userPassword** (security) | The password of the Box user, which the component enters in the Box login form for STANDARD\_AUTHENTICATION. |  | String |
 
 ## API Parameters (10 APIs)
 
@@ -222,7 +222,7 @@ There are 10 API names as listed in the table below:
 | [**collaborations**](#_api_collaborations) | Producer | Provides operations to manage Box collaborations |
 | [**comments**](#_api_comments) | Producer | Provides operations to manage Box comments |
 | [**event-logs**](#_api_event-logs) | Producer | Provides operations to read Box enterprise (admin) event logs |
-| [**events**](#_api_events) | Consumer | Provides operations to manage Box events |
+| [**events**](#_api_events) | Consumer | Provides the consumer that receives the events of the event stream of the Box user |
 | [**files**](#_api_files) | Producer | Provides operations to manage Box files |
 | [**folders**](#_api_folders) | Producer | Provides operations to manage Box folders |
 | [**groups**](#_api_groups) | Producer | Provides operations to manage Box groups |
@@ -247,8 +247,8 @@ The 7 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**addFolderCollaboration**](#_api_collaborations_method_addFolderCollaboration) | add | Add a collaboration to this folder |
-| [**addFolderCollaborationByEmail**](#_api_collaborations_method_addFolderCollaborationByEmail) | add | Add a collaboration to this folder |
+| [**addFolderCollaboration**](#_api_collaborations_method_addFolderCollaboration) | add | Add a user or a group as collaborator of a folder, with the given role |
+| [**addFolderCollaborationByEmail**](#_api_collaborations_method_addFolderCollaborationByEmail) | add | Add the user with the given email address as collaborator of a folder, with the given role |
 | [**deleteCollaboration**](#_api_collaborations_method_deleteCollaboration) | delete | Delete collaboration |
 | [**getCollaborationInfo**](#_api_collaborations_method_getCollaborationInfo) | info | Get collaboration information |
 | [**getFolderCollaborations**](#_api_collaborations_method_getFolderCollaborations) | collaborations | Get information about all of the collaborations for folder |
@@ -267,9 +267,9 @@ The box/addFolderCollaboration API method has the parameters listed in the table
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **collaborator** | The collaborator to add | BoxCollaborator |
+| **collaborator** | The collaborator to add: a BoxUser or a BoxGroup. | BoxCollaborator |
 | **folderId** | The id of folder to add collaboration to | String |
-| **role** | The role of the collaborator | Role |
+| **role** | The role of the collaborator, such as EDITOR, VIEWER, UPLOADER or CO\_OWNER. | Role |
 
 #### Method addFolderCollaborationByEmail
 
@@ -285,7 +285,7 @@ The box/addFolderCollaborationByEmail API method has the parameters listed in th
 | --- | --- | --- |
 | **email** | The email address of the collaborator to add | String |
 | **folderId** | The id of folder to add collaboration to | String |
-| **role** | The role of the collaborator | Role |
+| **role** | The role of the collaborator, such as EDITOR, VIEWER, UPLOADER or CO\_OWNER. | Role |
 
 #### Method deleteCollaboration
 
@@ -299,7 +299,7 @@ The box/deleteCollaboration API method has the parameters listed in the table be
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **collaborationId** | The id of comment to change | String |
+| **collaborationId** | The id of the collaboration to delete | String |
 
 #### Method getCollaborationInfo
 
@@ -489,7 +489,7 @@ The 1 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**getEnterpriseEvents**](#_api_event-logs_method_getEnterpriseEvents) | events | Create an event stream with optional starting initial position and add listener that will be notified when an event is received |
+| [**getEnterpriseEvents**](#_api_event-logs_method_getEnterpriseEvents) | events | Get the enterprise events created between the after and before dates, optionally of the given event types and from a stream position |
 
 #### Method getEnterpriseEvents
 
@@ -503,10 +503,10 @@ The box/getEnterpriseEvents API method has the parameters listed in the table be
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **after** | The lower bound on the timestamp of the events returned | Date |
-| **before** | The upper bound on the timestamp of the events returned | Date |
-| **position** | The starting position of the event stream. May be null in which case all events within bounds returned. | String |
-| **types** | An optional list of event types to filter by | EventType\[\] |
+| **after** | The date and time after which the events were created; required. | Date |
+| **before** | The date and time before which the events were created; required. | Date |
+| **position** | The stream position to start reading at, such as the next stream position of an earlier read, or null to read all the events between after and before. | String |
+| **types** | The event types to return, or null to return the events of all types. | EventType\[\] |
 
 In addition to the parameters above, the box API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -527,7 +527,7 @@ The 1 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**listen**](#_api_events_method_listen) |  | Create an event stream with optional starting initial position and add listener that will be notified when an event is received |
+| [**listen**](#_api_events_method_listen) |  | Receive the events of the event stream of the Box user, from the given stream position or from now on |
 
 #### Method listen
 
@@ -541,7 +541,7 @@ The box/listen API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **startingPosition** | The starting position of the event stream | Long |
+| **startingPosition** | The stream position to start at; when null or -1, only the events from now on are received. | Long |
 
 In addition to the parameters above, the box API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -562,25 +562,25 @@ The 21 method(s) is(are) listed in the table below, followed by detailed syntax 
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**checkUpload**](#_api_files_method_checkUpload) | canUpload | Does a pre-verification before upload, to check if the filename already exists or if there is permission to upload |
+| [**checkUpload**](#_api_files_method_checkUpload) | canUpload | Does a preflight check before an upload, to check if the file name is already used in the parent folder or the file cannot be uploaded there for another reason, such as a missing permission |
 | [**copyFile**](#_api_files_method_copyFile) | copy | Copy file to destination folder while optionally giving it a new name |
 | [**createFileMetadata**](#_api_files_method_createFileMetadata) | createMetadata | Create metadata for file in either the global properties template or the specified template type |
 | [**createFileSharedLink**](#_api_files_method_createFileSharedLink) | link | Create a shared link to file |
 | [**deleteFile**](#_api_files_method_deleteFile) | delete | Delete the file |
-| [**deleteFileMetadata**](#_api_files_method_deleteFileMetadata) | delete | Delete the file properties metadata |
+| [**deleteFileMetadata**](#_api_files_method_deleteFileMetadata) | delete | Delete the metadata of the properties template of a file |
 | [**deleteFileVersion**](#_api_files_method_deleteFileVersion) | delete | Delete a file version |
 | [**downloadFile**](#_api_files_method_downloadFile) | download | Download a file |
 | [**downloadPreviousFileVersion**](#_api_files_method_downloadPreviousFileVersion) | downloadVersion | Download a previous version of file |
 | [**getDownloadURL**](#_api_files_method_getDownloadURL) | url | Get an expiring URL for downloading a file directly from Box |
 | [**getFileInfo**](#_api_files_method_getFileInfo) | info | Get file information |
-| [**getFileMetadata**](#_api_files_method_getFileMetadata) | metadata | Gets the file properties metadata |
+| [**getFileMetadata**](#_api_files_method_getFileMetadata) | metadata | Gets the metadata of a file, of the properties template or of the given template |
 | [**getFilePreviewLink**](#_api_files_method_getFilePreviewLink) |  | Get an expiring URL for creating an embedded preview session |
 | [**getFileVersions**](#_api_files_method_getFileVersions) | versions | Get any previous versions of file |
 | [**moveFile**](#_api_files_method_moveFile) | move | Move file to destination folder while optionally giving it a new name |
 | [**promoteFileVersion**](#_api_files_method_promoteFileVersion) | promoteVersion | Promote a previous version of file |
 | [**renameFile**](#_api_files_method_renameFile) | rename | Rename file giving it the name newName |
 | [**updateFileInfo**](#_api_files_method_updateFileInfo) | updateInfo | Update file information |
-| [**updateFileMetadata**](#_api_files_method_updateFileMetadata) | updateMetadata | Update the file properties metadata |
+| [**updateFileMetadata**](#_api_files_method_updateFileMetadata) | updateMetadata | Update the metadata of a file, of the template that the metadata names |
 | [**uploadFile**](#_api_files_method_uploadFile) | upload | Upload a new file to parent folder |
 | [**uploadNewFileVersion**](#_api_files_method_uploadNewFileVersion) | uploadVersion | Upload a new version of file |
 
@@ -598,7 +598,7 @@ The box/checkUpload API method has the parameters listed in the table below:
 | --- | --- | --- |
 | **fileName** | The name to give the uploaded file | String |
 | **parentFolderId** | The id of parent folder | String |
-| **size** | The size of the file’s content used for monitoring the upload’s progress | Long |
+| **size** | The size of the file in bytes, which Box checks against the limits of the account; required. | Long |
 
 #### Method copyFile
 
@@ -630,7 +630,7 @@ The box/createFileMetadata API method has the parameters listed in the table bel
 | --- | --- | --- |
 | **fileId** | The id of the file to create metadata for | String |
 | **metadata** | The new metadata values | Metadata |
-| **typeName** | The metadata template type name; if null the global properties template type is used. | String |
+| **typeName** | The name of the metadata template; if null the properties template of the global scope is used. Any other template is one of the enterprise scope. | String |
 
 #### Method createFileSharedLink
 
@@ -644,10 +644,10 @@ The box/createFileSharedLink API method has the parameters listed in the table b
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **access** | The access level of the shared link | Access |
+| **access** | The access level of the shared link: DEFAULT, OPEN, COMPANY or COLLABORATORS. | Access |
 | **fileId** | The id of the file to create shared link on | String |
-| **permissions** | The permissions of the created link; if permissions is null then the created shared link is created with default permissions. | Permissions |
-| **unshareDate** | The date and time at which time the created shared link will expire; if unsharedDate is null then a non-expiring link is created. | Date |
+| **permissions** | The permissions of the shared link: whether it allows to download, preview and edit the file; the method fails when it is not set. | Permissions |
+| **unshareDate** | The date and time at which the shared link expires; the method fails when it is not set. | Date |
 
 #### Method deleteFile
 
@@ -675,7 +675,7 @@ The box/deleteFileMetadata API method has the parameters listed in the table bel
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **fileId** | The id of file to delete | String |
+| **fileId** | The id of the file to delete the metadata of | String |
 
 #### Method deleteFileVersion
 
@@ -690,7 +690,7 @@ The box/deleteFileVersion API method has the parameters listed in the table belo
 | Parameter | Description | Type |
 | --- | --- | --- |
 | **fileId** | The id of file with version to delete | String |
-| **version** | The version of file to delete; initial version of file has value of 0, second version of file is 1 and so on. | Integer |
+| **version** | The version to delete: its index, starting at 0, in the list of previous versions of the file that getFileVersions returns. | Integer |
 
 #### Method downloadFile
 
@@ -706,9 +706,9 @@ The box/downloadFile API method has the parameters listed in the table below:
 | --- | --- | --- |
 | **fileId** | The id of file | String |
 | **listener** | A listener for monitoring the download’s progress; if null the download’s progress will not be monitored. | ProgressListener |
-| **output** | The stream to which the file contents will be written | OutputStream |
-| **rangeEnd** | The byte offset in file at which to stop the download; if null the entire contents of file will be downloaded. | Long |
-| **rangeStart** | The byte offset in file at which to start the download; if null the entire contents of file will be downloaded. | Long |
+| **output** | The OutputStream that the content of the file is written to; the method returns it. | OutputStream |
+| **rangeEnd** | The byte offset in file at which to stop the download, inclusive, or 0 to download to the end of the file; used only together with rangeStart, else the entire contents of file will be downloaded. | Long |
+| **rangeStart** | The byte offset in file at which to start the download; used only together with rangeEnd, else the entire contents of file will be downloaded. | Long |
 
 #### Method downloadPreviousFileVersion
 
@@ -724,8 +724,8 @@ The box/downloadPreviousFileVersion API method has the parameters listed in the 
 | --- | --- | --- |
 | **fileId** | The id of file | String |
 | **listener** | A listener for monitoring the download’s progress; if null the download’s progress will not be monitored. | ProgressListener |
-| **output** | The stream to which the version contents will be written | OutputStream |
-| **version** | The version of file to download; initial version of file has value of 0, second version of file is 1 and so on. | Integer |
+| **output** | The OutputStream that the content of the version is written to; the method returns it. | OutputStream |
+| **version** | The version to download: its index, starting at 0, in the list of previous versions of the file that getFileVersions returns. | Integer |
 
 #### Method getDownloadURL
 
@@ -753,7 +753,7 @@ The box/getFileInfo API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **fields** | The information fields to retrieve; if null all information fields are retrieved. | String\[\] |
+| **fields** | The information fields to retrieve, such as name or size; if null the standard fields are retrieved. | String\[\] |
 | **fileId** | The id of file | String |
 
 #### Method getFileMetadata
@@ -769,7 +769,7 @@ The box/getFileMetadata API method has the parameters listed in the table below:
 | Parameter | Description | Type |
 | --- | --- | --- |
 | **fileId** | The id of the file to retrieve metadata for | String |
-| **typeName** | The metadata template type name; if null the global properties template type is used. | String |
+| **typeName** | The name of the metadata template; if null the properties template of the global scope is used. Any other template is one of the enterprise scope. | String |
 
 #### Method getFilePreviewLink
 
@@ -828,7 +828,7 @@ The box/promoteFileVersion API method has the parameters listed in the table bel
 | Parameter | Description | Type |
 | --- | --- | --- |
 | **fileId** | The id of file | String |
-| **version** | The version of file to promote; initial version of file has value of 0, second version of file is 1 and so on. | Integer |
+| **version** | The version to promote: its index, starting at 0, in the list of previous versions of the file that getFileVersions returns. | Integer |
 
 #### Method renameFile
 
@@ -872,8 +872,8 @@ The box/updateFileMetadata API method has the parameters listed in the table bel
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **fileId** | The id of file to delete | String |
-| **metadata** | The new metadata values | Metadata |
+| **fileId** | The id of the file to update the metadata of | String |
+| **metadata** | The metadata to update: its template and the add, replace and remove operations made on it. | Metadata |
 
 #### Method uploadFile
 
@@ -887,14 +887,14 @@ The box/uploadFile API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **check** | If the file name is already used, call the uploadNewVersion instead. | Boolean |
+| **check** | Whether to check first if a file named fileName exists in the parent folder and, if so, upload the content as a new version of that file. | Boolean |
 | **content** | A stream containing contents of the file to upload | InputStream |
 | **created** | The content created date that will be given to the uploaded file | Date |
 | **fileName** | The name to give the uploaded file | String |
-| **listener** | A listener for monitoring the upload’s progress | ProgressListener |
+| **listener** | A ProgressListener that is told the progress of the upload | ProgressListener |
 | **modified** | The content modified date that will be given to the uploaded file | Date |
 | **parentFolderId** | The id of parent folder | String |
-| **size** | The size of the file’s content used for monitoring the upload’s progress | Long |
+| **size** | The size of the content in bytes; when set, it is sent as the length of the content, so it must be exact, and it is used to report the progress to the listener. | Long |
 
 #### Method uploadNewFileVersion
 
@@ -909,10 +909,10 @@ The box/uploadNewFileVersion API method has the parameters listed in the table b
 | Parameter | Description | Type |
 | --- | --- | --- |
 | **fileContent** | A stream containing contents of the file to upload | InputStream |
-| **fileId** | The id of file | String |
-| **fileSize** | The size of the file’s content used for monitoring the upload’s progress | Long |
-| **listener** | A listener for monitoring the upload’s progress | ProgressListener |
-| **modified** | The content modified date that will be given to the uploaded file | Date |
+| **fileId** | The id of the file to upload a new version of | String |
+| **fileSize** | The size of the content in bytes, sent as the length of the content and used to report the progress to the listener; used only when modified is set. | Long |
+| **listener** | A ProgressListener that is told the progress of the upload; used only when modified is set. | ProgressListener |
+| **modified** | The content modified date that will be given to the new version; fileSize and listener are used only when it is set. | Date |
 
 In addition to the parameters above, the box API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -936,7 +936,7 @@ The 11 method(s) is(are) listed in the table below, followed by detailed syntax 
 | [**copyFolder**](#_api_folders_method_copyFolder) | copy | Copy folder to destination folder while optionally giving it a new name |
 | [**createFolder**](#_api_folders_method_createFolder) | create | Create a folder specified by path from parent folder with given parentFolderId, creating intermediate directories as required |
 | [**createFolderSharedLink**](#_api_folders_method_createFolderSharedLink) | create | Create a shared link to folder |
-| [**deleteFolder**](#_api_folders_method_deleteFolder) | delete | Delete folder |
+| [**deleteFolder**](#_api_folders_method_deleteFolder) | delete | Delete folder and all its content |
 | [**getFolder**](#_api_folders_method_getFolder) | folder | Return the Box folder referenced by path |
 | [**getFolderInfo**](#_api_folders_method_getFolderInfo) | folder | Get folder information |
 | [**getFolderItems**](#_api_folders_method_getFolderItems) | folder | Returns a specific range of child items in folder and specifies which fields of each item to retrieve |
@@ -977,7 +977,7 @@ The box/createFolder API method has the parameters listed in the table below:
 | --- | --- | --- |
 | **folderName** | The name of created folder | String |
 | **parentFolderId** | The id of parent folder | String |
-| **path** | Sequence of Box folder names from parent folder to returned folder | String\[\] |
+| **path** | Sequence of Box folder names from parent folder to returned folder; the folders that do not exist yet are created. | String\[\] |
 
 #### Method createFolderSharedLink
 
@@ -991,10 +991,10 @@ The box/createFolderSharedLink API method has the parameters listed in the table
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **access** | The access level of the shared link | Access |
+| **access** | The access level of the shared link: DEFAULT, OPEN, COMPANY or COLLABORATORS. | Access |
 | **folderId** | The id of folder to create shared link on | String |
-| **permissions** | The permissions of the created link; if permissions is null then the created shared link is create with default permissions. | Permissions |
-| **unshareDate** | The date and time at which time the created shared link will expire; if unsharedDate is null then a non-expiring link is created. | Date |
+| **permissions** | The permissions of the shared link: whether it allows to download and preview the files; the method fails when it is not set. | Permissions |
+| **unshareDate** | The date and time at which the shared link expires; the method fails when it is not set. | Date |
 
 #### Method deleteFolder
 
@@ -1022,7 +1022,7 @@ The box/getFolder API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **path** | Sequence of Box folder names from root folder to returned folder | String\[\] |
+| **path** | Sequence of Box folder names from root folder to returned folder; if null or empty, the root folder is returned. | String\[\] |
 
 #### Method getFolderInfo
 
@@ -1036,7 +1036,7 @@ The box/getFolderInfo API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **fields** | The information fields to retrieve; if null all information fields are retrieved. | String\[\] |
+| **fields** | The information fields to retrieve, such as name or size; if null the standard fields are retrieved. | String\[\] |
 | **folderId** | The id of folder | String |
 
 #### Method getFolderItems
@@ -1051,10 +1051,10 @@ The box/getFolderItems API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **fields** | The item fields to retrieve for each child item; if null all item fields are retrieved. | String\[\] |
+| **fields** | The item fields to retrieve for each child item; if null the standard fields are retrieved. | String\[\] |
 | **folderId** | The id of folder | String |
-| **limit** | The maximum number of children to retrieve after the offset; if null all child items are retrieved. | Long |
-| **offset** | The index of first child item to retrieve; if null all child items are retrieved. | Long |
+| **limit** | The maximum number of children to retrieve after the offset; used only together with offset, else all child items are retrieved. | Long |
+| **offset** | The index of first child item to retrieve; used only together with limit, else all child items are retrieved. | Long |
 
 #### Method getRootFolder
 
@@ -1158,7 +1158,7 @@ The box/addGroupMembership API method has the parameters listed in the table bel
 | Parameter | Description | Type |
 | --- | --- | --- |
 | **groupId** | The id of group | String |
-| **role** | The role of the user in this group. Can be null to assign the default role. | GroupRole |
+| **role** | The role of the user in this group: ADMIN or MEMBER. Can be null to assign the default role. | GroupRole |
 | **userId** | The id of user to be added to group | String |
 
 #### Method createGroup
@@ -1174,11 +1174,11 @@ The box/createGroup API method has the parameters listed in the table below:
 | Parameter | Description | Type |
 | --- | --- | --- |
 | **description** | The description of the new group | String |
-| **externalSyncIdentifier** | The external\_sync\_identifier of the new group | String |
-| **invitabilityLevel** | The invitibility\_level of the new group | String |
-| **memberViewabilityLevel** | The member\_viewability\_level of the new group | String |
+| **externalSyncIdentifier** | The id of the group in the external system that it is synchronized with | String |
+| **invitabilityLevel** | Who can invite the group to collaborate on folders: admins\_only, admins\_and\_members or all\_managed\_users. | String |
+| **memberViewabilityLevel** | Who can see the members of the group: admins\_only, admins\_and\_members or all\_managed\_users. | String |
 | **name** | The name of the new group | String |
-| **provenance** | The provenance of the new group | String |
+| **provenance** | The provenance of the new group: the external system that the group comes from, such as Active Directory. | String |
 
 #### Method deleteGroup
 
@@ -1326,7 +1326,7 @@ The box/searchFolder API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **folderId** | The id of folder searched | String |
+| **folderId** | The id of the folder to search in, together with all its subfolders. | String |
 | **query** | The search query | String |
 
 In addition to the parameters above, the box API can also use any of the [Query Parameters](#_query_parameters).
@@ -1370,7 +1370,7 @@ The box/addAssignmentToTask API method has the parameters listed in the table be
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **assignTo** | The user to assign to task | BoxUser |
+| **assignTo** | The user to assign the task to | BoxUser |
 | **taskId** | The id of task to add assignment for | String |
 
 #### Method addFileTask
@@ -1385,8 +1385,8 @@ The box/addFileTask API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **action** | The action the task assignee will be prompted to do | Action |
-| **dueAt** | The day at which this task is due | Date |
+| **action** | The action the task assignee will be prompted to do: REVIEW or COMPLETE. | Action |
+| **dueAt** | The date and time at which this task is due | Date |
 | **fileId** | The id of file to add task to | String |
 | **message** | An optional message to include with the task | String |
 
@@ -1513,11 +1513,11 @@ The 11 method(s) is(are) listed in the table below, followed by detailed syntax 
 | [**createEnterpriseUser**](#_api_users_method_createEnterpriseUser) | create | Provision a new user in an enterprise with additional user information |
 | [**deleteUser**](#_api_users_method_deleteUser) | delete | Delete user from an enterprise account |
 | [**deleteUserEmailAlias**](#_api_users_method_deleteUserEmailAlias) | delete | Delete an email alias from user’s account |
-| [**getAllEnterpriseOrExternalUsers**](#_api_users_method_getAllEnterpriseOrExternalUsers) | users | Get any managed users that match the filter term as well as any external users that match the filter term |
+| [**getAllEnterpriseOrExternalUsers**](#_api_users_method_getAllEnterpriseOrExternalUsers) | users | Get the managed users of the enterprise whose name or login starts with the filter term, or all of them when no filter term is given |
 | [**getCurrentUser**](#_api_users_method_getCurrentUser) | currentUser | Get current user |
 | [**getUserEmailAlias**](#_api_users_method_getUserEmailAlias) | emailAlias | Get a collection of all the email aliases for user |
 | [**getUserInfo**](#_api_users_method_getUserInfo) | info | Get user information |
-| [**moveFolderToUser**](#_api_users_method_moveFolderToUser) |  | Move root folder for specified user to current user |
+| [**moveFolderToUser**](#_api_users_method_moveFolderToUser) |  | Move the content of the root folder of the source user into a new folder of the user with the given id |
 | [**updateUserInfo**](#_api_users_method_updateUserInfo) | updateInfo | Update user information |
 
 #### Method addUserEmailAlias
@@ -1609,8 +1609,8 @@ The box/getAllEnterpriseOrExternalUsers API method has the parameters listed in 
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **fields** | The fields to retrieve. Leave this out for the standard fields. | String\[\] |
-| **filterTerm** | The filter term to lookup users by (login for external, login or name for managed); if null all managed users are returned. | String |
+| **fields** | The fields to retrieve; if null the standard fields are retrieved. Used only with filterTerm. | String\[\] |
+| **filterTerm** | The text that the name or login of the users starts with; if null all managed users are returned. | String |
 
 #### Method getCurrentUser
 
@@ -1666,7 +1666,7 @@ The box/moveFolderToUser API method has the parameters listed in the table below
 | Parameter | Description | Type |
 | --- | --- | --- |
 | **sourceUserId** | The user id of the user whose files will be the source for this operation | String |
-| **userId** | The id of user | String |
+| **userId** | The id of the user that receives the content | String |
 
 #### Method updateUserInfo
 

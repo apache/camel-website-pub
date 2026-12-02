@@ -602,7 +602,7 @@ from("rest:post:/secure-data")
     steps:
       - setHeader:
           name: "CamelHttpResponseCode"
-          constant: 403
+          constant: "403"
       - setHeader:
           name: "Content-Type"
           constant: "application/json"
@@ -628,7 +628,7 @@ from("rest:post:/secure-data")
                 steps:
                   - setHeader:
                       name: "CamelHttpResponseCode"
-                      constant: 403
+                      constant: "403"
                   - transform:
                       constant: "Access denied"</code></pre> </div> </div> </div> </div> </div> </div> <div class="sect2"> <h3 id="_configuration_properties"><a class="anchor" href="#_configuration_properties"></a>Configuration Properties</h3> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-properties hljs" data-lang="properties"># application.properties
 keycloak.server-url=http://localhost:8080

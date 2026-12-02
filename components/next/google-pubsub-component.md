@@ -77,16 +77,16 @@ The Google Pubsub component supports the following options which are listed belo
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **authenticate** (common) | Use Credentials when interacting with PubSub service (no authentication is required when using emulator). | true | boolean |
-| **endpoint** (common) | Endpoint to use with local Pub/Sub emulator. |  | String |
-| **serviceAccountKey** (common) | The Service account key that can be used as credentials for the PubSub publisher/subscriber. It can be loaded by default from classpath, but you can prefix with classpath:, file:, or http: to load the resource from different systems. |  | String |
+| **authenticate** (common) | Whether to send credentials to Pub/Sub. Set it to false to connect without credentials, as the Pub/Sub emulator expects. The endpoints use this value unless they set their own. | true | boolean |
+| **endpoint** (common) | The host and port of a local Pub/Sub emulator, such as localhost:8085. When set, the endpoints of the component connect to the emulator over a plain-text gRPC connection instead of to Google Cloud. Usually set together with authenticate=false. |  | String |
+| **serviceAccountKey** (common) | The service account key (JSON key file) to use as credentials for the publisher and the subscriber. It is loaded from the classpath by default, but you can prefix it with classpath:, file:, or http: to load the resource from different systems. When not set, the Application Default Credentials are used. The endpoints use this value unless they set their own. |  | String |
 | **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **synchronousPullRetryableCodes** (consumer) | Comma-separated list of additional retryable error codes for synchronous pull. By default the PubSub client library retries ABORTED, UNAVAILABLE, UNKNOWN. |  | String |
+| **synchronousPullRetryableCodes** (consumer) | A comma-separated list of status codes (names of com.google.api.gax.rpc.StatusCode.Code, such as DEADLINE\_EXCEEDED) that the pull requests of synchronousPull also retry. The Pub/Sub client library already retries UNKNOWN, ABORTED, UNAVAILABLE and INTERNAL. |  | String |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **publisherCacheSize** (producer) | Maximum number of producers to cache. This could be increased if you have producers for lots of different topics. |  | int |
-| **publisherCacheTimeout** (producer) | How many milliseconds should each producer stay alive in the cache. |  | int |
+| **publisherCacheSize** (producer) | The maximum number of producers to cache. This could be increased if you have producers for lots of different topics. |  | int |
+| **publisherCacheTimeout** (producer) | How many milliseconds each producer stays alive in the cache. |  | int |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **publisherTerminationTimeout** (advanced) | How many milliseconds should a producer be allowed to terminate. |  | int |
+| **publisherTerminationTimeout** (advanced) | How many milliseconds a producer is allowed to take to terminate. |  | int |
 | **headerFilterStrategy** (filter) | To use a custom org.apache.camel.spi.HeaderFilterStrategy to filter header to and from Camel message. |  | HeaderFilterStrategy |
 
 ## Endpoint Options
@@ -102,8 +102,8 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **projectId** (common) | **Required** The Google Cloud PubSub Project Id. |  | String |
-| **destinationName** (common) | **Required** The Destination Name. For the consumer this will be the subscription name, while for the producer this will be the topic name. |  | String |
+| **projectId** (common) | **Required** The ID of the Google Cloud project of the topic or subscription. |  | String |
+| **destinationName** (common) | **Required** The name of the topic for the producer, or of the subscription for the consumer. It is the short name, such as my-topic or my-subscription, not the full resource name that starts with projects/. |  | String |
 
 ### Query Parameters
 
@@ -111,7 +111,7 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **ackMode** (consumer) | 
-AUTO = exchange gets ack’ed/nack’ed on completion. NONE = downstream process has to ack/nack explicitly.
+How the consumer acknowledges the messages it receives. AUTO acknowledges (acks) a message when its exchange completes, and negatively acknowledges (nacks) it when the exchange fails. NONE leaves it to the route, which calls ack or nack on the GooglePubsubAcknowledge in the CamelGooglePubsubAcknowledge header.
 
 Enum values:
 
@@ -126,7 +126,7 @@ Enum values:
 
  | AUTO | AckMode |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **concurrentConsumers** (consumer (advanced)) | The number of parallel streams consuming from the subscription. | 1 | Integer |
+| **concurrentConsumers** (consumer (advanced)) | The number of subscribers that get messages from the subscription in parallel. Each one opens its own streaming pull, or with synchronousPull, sends its own pull requests. | 1 | Integer |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
 | **exchangePattern** (consumer (advanced)) | 
 
@@ -144,20 +144,20 @@ Enum values:
 
 
  |  | ExchangePattern |
-| **maxAckExtensionPeriod** (consumer (advanced)) | Set the maximum period a message ack deadline will be extended. Value in seconds. | 3600 | int |
+| **maxAckExtensionPeriod** (consumer (advanced)) | The maximum period, in seconds, for which the subscriber extends the ack deadline of a message that is not acknowledged yet. After it, Pub/Sub may deliver the message again. 0 disables the extension, and a negative value is rejected. Not used with synchronousPull. | 3600 | int |
 | **maxDeliveryAttempts** (consumer (advanced)) | The maximum number of delivery attempts for each message. When set to a positive value, the consumer will automatically nack any message whose delivery attempt count is greater than or equal to this value, allowing Pub/Sub to route it to the dead-letter topic without processing it. This prevents infinite redelivery loops when short retry delays are configured. If not explicitly set and the subscription has a dead-letter policy, the value is automatically fetched from the subscription configuration at consumer startup. Set to 0 to disable enforcement. | 0 | int |
-| **maxMessagesPerPoll** (consumer (advanced)) | The max number of messages to receive from the server in a single API call. | 1 | Integer |
-| **synchronousPull** (consumer (advanced)) | Synchronously pull batches of messages. | false | boolean |
+| **maxMessagesPerPoll** (consumer (advanced)) | The maximum number of messages that a pull request returns (Pub/Sub may return fewer). Must be a positive number. Only used with synchronousPull. | 1 | Integer |
+| **synchronousPull** (consumer (advanced)) | Whether to get the messages with pull requests of up to maxMessagesPerPoll messages each, instead of with the streaming pull of the asynchronous subscriber. The synchronous pull does not extend the ack deadline of the messages. | false | boolean |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **messageOrderingEnabled** (producer (advanced)) | Should message ordering be enabled. | false | boolean |
-| **pubsubEndpoint** (producer (advanced)) | Pub/Sub endpoint to use. Required when using message ordering, and ensures that messages are received in order even when multiple publishers are used. |  | String |
-| **retry** (producer (advanced)) | A custom RetrySettings to control how the publisher handles retry-able failures. |  | RetrySettings |
-| **serializer** (producer (advanced)) | **Autowired** A custom GooglePubsubSerializer to use for serializing message payloads in the producer. It is used only for a body that is not a String or a byte array and that the type converter cannot convert to a byte array. |  | GooglePubsubSerializer |
+| **messageOrderingEnabled** (producer (advanced)) | Whether the publisher publishes the messages that have the same ordering key (the CamelGooglePubsubOrderingKey header) in order. When disabled, publishing a message with an ordering key fails. The subscription must have message ordering enabled to deliver them in order. | false | boolean |
+| **pubsubEndpoint** (producer (advanced)) | The Pub/Sub service endpoint that the producer publishes to, as host:port, such as the regional endpoint us-east1-pubsub.googleapis.com:443. With messageOrderingEnabled, set it to a regional endpoint, as Pub/Sub keeps the order only of the messages published to the same region; a warning is logged when it is not set. When not set, the global endpoint of the Pub/Sub client library is used. |  | String |
+| **retry** (producer (advanced)) | The RetrySettings (com.google.api.gax.retrying.RetrySettings) of the publisher, which control how it retries a publish request that failed with a retryable error. When not set, the default retry settings of the Pub/Sub client library are used. |  | RetrySettings |
+| **serializer** (producer (advanced)) | **Autowired** A custom GooglePubsubSerializer to use for serializing message payloads in the producer. It is used only for a body that is not a String or a byte array and that the type converter cannot convert to a byte array. By default, Java serialization is used. |  | GooglePubsubSerializer |
 | **headerFilterStrategy** (advanced) | To use a custom HeaderFilterStrategy to filter headers to and from Camel message. |  | HeaderFilterStrategy |
-| **includeAllGoogleProperties** (advanced) | Whether to include all Google headers when mapping from Pubsub to Camel Message. Setting this to true will include properties such as x-goog etc. | false | boolean |
-| **loggerId** (advanced) | **Deprecated** To use a custom logger name. |  | String |
-| **authenticate** (security) | Use Credentials when interacting with PubSub service (no authentication is required when using emulator). | true | boolean |
-| **serviceAccountKey** (security) | The Service account key that can be used as credentials for the PubSub publisher/subscriber. It can be loaded by default from classpath, but you can prefix with classpath:, file:, or http: to load the resource from different systems. |  | String |
+| **includeAllGoogleProperties** (advanced) | Whether to include all Google headers when mapping between the Pub/Sub message attributes and the Camel message headers. Setting this to true includes properties such as x-goog. Not used when a custom headerFilterStrategy is set. | false | boolean |
+| **loggerId** (advanced) | **Deprecated** The name of the logger that the endpoint, the producer and the consumer log with, instead of their class names. |  | String |
+| **authenticate** (security) | Whether to send credentials to Pub/Sub. Set it to false to connect without credentials, as the Pub/Sub emulator expects. | true | boolean |
+| **serviceAccountKey** (security) | The service account key (JSON key file) to use as credentials for the publisher and the subscriber. It is loaded from the classpath by default, but you can prefix it with classpath:, file:, or http: to load the resource from different systems. When not set, the Application Default Credentials are used. |  | String |
 
 ## Message Headers
 
@@ -167,12 +167,12 @@ The Google Pubsub component supports the following message header(s), which is/a
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **CamelGooglePubsubMessageId** (common) Constant: [`MESSAGE_ID`](https://javadoc.io/doc/org.apache.camel/camel-google-pubsub/latest/org/apache/camel/component/google/pubsub/GooglePubsubConstants.html#MESSAGE_ID) | The ID of the message, assigned by the server when the message is published. |  | String |
-| **CamelGooglePubsubMsgAckId** (consumer) Constant: [`ACK_ID`](https://javadoc.io/doc/org.apache.camel/camel-google-pubsub/latest/org/apache/camel/component/google/pubsub/GooglePubsubConstants.html#ACK_ID) | The ID used to acknowledge the received message. |  | String |
+| **CamelGooglePubsubMsgAckId** (consumer) Constant: [`ACK_ID`](https://javadoc.io/doc/org.apache.camel/camel-google-pubsub/latest/org/apache/camel/component/google/pubsub/GooglePubsubConstants.html#ACK_ID) | The ID used to acknowledge the received message. Only set with synchronousPull. |  | String |
 | **CamelGooglePubsubSubscriptionName** (consumer) Constant: [`SUBSCRIPTION_NAME`](https://javadoc.io/doc/org.apache.camel/camel-google-pubsub/latest/org/apache/camel/component/google/pubsub/GooglePubsubConstants.html#SUBSCRIPTION_NAME) | The name of the subscription the message was received from. |  | String |
 | **CamelGooglePubsubPublishTime** (consumer) Constant: [`PUBLISH_TIME`](https://javadoc.io/doc/org.apache.camel/camel-google-pubsub/latest/org/apache/camel/component/google/pubsub/GooglePubsubConstants.html#PUBLISH_TIME) | The time at which the message was published. |  | Timestamp |
-| **CamelGooglePubsubAttributes** (common) Constant: [`ATTRIBUTES`](https://javadoc.io/doc/org.apache.camel/camel-google-pubsub/latest/org/apache/camel/component/google/pubsub/GooglePubsubConstants.html#ATTRIBUTES) | **Deprecated** The attributes of the message. |  | Map |
-| **CamelGooglePubsubOrderingKey** (producer) Constant: [`ORDERING_KEY`](https://javadoc.io/doc/org.apache.camel/camel-google-pubsub/latest/org/apache/camel/component/google/pubsub/GooglePubsubConstants.html#ORDERING_KEY) | If non-empty, identifies related messages for which publish order should be respected. |  | String |
-| **CamelGooglePubsubAcknowledge** (consumer) Constant: [`GOOGLE_PUBSUB_ACKNOWLEDGE`](https://javadoc.io/doc/org.apache.camel/camel-google-pubsub/latest/org/apache/camel/component/google/pubsub/GooglePubsubConstants.html#GOOGLE_PUBSUB_ACKNOWLEDGE) | Can be used to manually acknowledge or negative-acknowledge a message when ackMode=NONE. |  | GooglePubsubAcknowledge |
+| **CamelGooglePubsubAttributes** (common) Constant: [`ATTRIBUTES`](https://javadoc.io/doc/org.apache.camel/camel-google-pubsub/latest/org/apache/camel/component/google/pubsub/GooglePubsubConstants.html#ATTRIBUTES) | **Deprecated** The attributes of the message, as a map. Deprecated: the consumer also sets each attribute as a header, and the producer sends the headers as attributes. |  | Map |
+| **CamelGooglePubsubOrderingKey** (producer) Constant: [`ORDERING_KEY`](https://javadoc.io/doc/org.apache.camel/camel-google-pubsub/latest/org/apache/camel/component/google/pubsub/GooglePubsubConstants.html#ORDERING_KEY) | The ordering key of the message to publish. Messages with the same ordering key are delivered in the order they are published. Requires messageOrderingEnabled=true. |  | String |
+| **CamelGooglePubsubAcknowledge** (consumer) Constant: [`GOOGLE_PUBSUB_ACKNOWLEDGE`](https://javadoc.io/doc/org.apache.camel/camel-google-pubsub/latest/org/apache/camel/component/google/pubsub/GooglePubsubConstants.html#GOOGLE_PUBSUB_ACKNOWLEDGE) | The GooglePubsubAcknowledge to acknowledge (ack) or negatively acknowledge (nack) the message with, when ackMode=NONE. |  | GooglePubsubAcknowledge |
 | **CamelGooglePubsubDeliveryAttempt** (consumer) Constant: [`DELIVERY_ATTEMPT`](https://javadoc.io/doc/org.apache.camel/camel-google-pubsub/latest/org/apache/camel/component/google/pubsub/GooglePubsubConstants.html#DELIVERY_ATTEMPT) | The delivery attempt counter received from PubSub. This is the approximate number of times the message has been delivered. This will be 1 for the first delivery. This feature requires a dead-letter policy to be configured on the subscription. |  | Integer |
 
 ## Message Body
@@ -291,7 +291,7 @@ A Map set as message header `GooglePubsubConstants.ATTRIBUTES` will be sent as P
 
 Google PubSub supports ordered message delivery.
 
-To enable this, set the options `messageOrderingEnabled` to true, and the `pubsubEndpoint` to a GCP region.
+To enable this, set the options `messageOrderingEnabled` to true, and the `pubsubEndpoint` to a regional endpoint, such as `us-east1-pubsub.googleapis.com:443`.
 
 When producing messages set the message header `GooglePubsubConstants.ORDERING_KEY` . This will be set as the PubSub orderingKey for the message.
 

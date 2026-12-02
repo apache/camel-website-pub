@@ -883,8 +883,8 @@ Number of Camel components: 0 in 0 JAR artifacts (0 deprecated)
 | Component | Artifact | Support Level | Since | Description |
 | --- | --- | --- | --- | --- |
 | [A2A](../../components/next/a2a-component.md) | camel-a2a-starter | Preview | 4.21 | Expose a route as an agent and call remote agents with the Agent2Agent (A2A) protocol. |
-| [ActiveMQ 5.x](../../components/next/activemq-component.md) | camel-activemq-starter | Stable | 1.0 | Send messages to (or consume from) Apache ActiveMQ 5.x. This component extends the Camel JMS component. |
-| [ActiveMQ 6.x](../../components/next/activemq6-component.md) | camel-activemq6-starter | Stable | 4.7 | Send messages to (or consume from) Apache ActiveMQ 6.x. This component extends the Camel JMS component. |
+| [ActiveMQ 5.x](../../components/next/activemq-component.md) | camel-activemq-starter | Stable | 1.0 | Send messages to and receive messages from an Apache ActiveMQ Classic 5.x broker with the ActiveMQ Classic JMS client. |
+| [ActiveMQ 6.x](../../components/next/activemq6-component.md) | camel-activemq6-starter | Stable | 4.7 | Send messages to and consume messages from Apache ActiveMQ Classic 6.x brokers, using the JMS component with the ActiveMQ Classic client. |
 | [AI Prompt](../../components/next/ai-prompt-component.md) | camel-ai-prompt-starter | Preview | 4.24 | Expose a Camel route as a prompt that MCP clients list and get through the Camel MCP server. |
 | [AI Resource](../../components/next/ai-resource-component.md) | camel-ai-resource-starter | Preview | 4.23 | Expose a Camel route as a read-only resource that MCP clients list and read through the Camel MCP server. |
 | [AI Tool](../../components/next/ai-tool-component.md) | camel-ai-tool-starter | Preview | 4.22 | Expose a Camel route as a tool that a model calls through a Camel AI producer, or that MCP clients call through the Camel MCP server. |
@@ -899,12 +899,12 @@ Number of Camel components: 0 in 0 JAR artifacts (0 deprecated)
 | [AMQP](../../components/next/amqp-component.md) | camel-amqp-starter | Stable | 1.2 | Send and receive messages over AMQP 1.0 with the Apache Qpid JMS client. |
 | [Apicurio Registry](../../components/next/apicurio-registry-component.md) | camel-apicurio-registry-starter | Preview | 4.24 | Manage groups, artifacts and artifact versions in Apicurio Registry 3.x, and poll for new versions of an artifact. |
 | [ArangoDb](../../components/next/arangodb-component.md) | camel-arangodb-starter | Stable | 3.5 | Store, find, update and delete documents, vertices and edges in an ArangoDB database, and run AQL queries. |
-| [AS2](../../components/next/as2-component.md) | camel-as2-starter | Stable | 2.22 | Transfer data securely and reliably using the AS2 protocol (RFC4130). |
+| [AS2](../../components/next/as2-component.md) | camel-as2-starter | Stable | 2.22 | Send and receive EDI messages over HTTP with the AS2 protocol (RFC 4130). |
 | [Asterisk](../../components/next/asterisk-component.md) | camel-asterisk-starter | Stable | 2.18 | Receive events from an Asterisk PBX server and send actions to it over the Asterisk Manager Interface (AMI). |
-| [Atmosphere Websocket](../../components/next/atmosphere-websocket-component.md) | camel-atmosphere-websocket-starter | Stable | 2.14 | Expose WebSocket endpoints using the Atmosphere framework. |
+| [Atmosphere Websocket](../../components/next/atmosphere-websocket-component.md) | camel-atmosphere-websocket-starter | Stable | 2.14 | Receive messages from WebSocket clients that connect to a CamelWebSocketServlet with the Atmosphere framework, and send messages to them. |
 | [Atom](../../components/next/atom-component.md) | camel-atom-starter | Stable | 1.2 | Poll an Atom feed and receive its entries. |
 | [Avro RPC](../../components/next/avro-component.md) | camel-avro-rpc-starter | Stable | 2.10 | Call and expose Apache Avro RPC services over HTTP or Netty. |
-| [AWS Athena](../../components/next/aws2-athena-component.md) | camel-aws2-athena-starter | Stable | 3.4 | Access AWS Athena. |
+| [AWS Athena](../../components/next/aws2-athena-component.md) | camel-aws2-athena-starter | Stable | 3.4 | Run SQL queries with AWS Athena and read the state and the results of query executions. |
 | [AWS Bedrock](../../components/next/aws-bedrock-component.md) | camel-aws-bedrock-starter | Stable | 4.5 | Invoke Amazon Bedrock foundation models with the InvokeModel and Converse APIs, and check content with Bedrock guardrails. |
 | [AWS Bedrock Agent](../../components/next/aws-bedrock-agent-component.md) | camel-aws-bedrock-starter | Stable | 4.5 | Start and list the ingestion jobs that sync a data source into an Amazon Bedrock knowledge base, and poll the status of one. |
 | [AWS Bedrock Agent Runtime](../../components/next/aws-bedrock-agent-runtime-component.md) | camel-aws-bedrock-starter | Stable | 4.5 | Query Amazon Bedrock knowledge bases, and invoke Amazon Bedrock agents, inline agents and flows. |
@@ -920,8 +920,8 @@ Number of Camel components: 0 in 0 JAR artifacts (0 deprecated)
 | [AWS Eventbridge](../../components/next/aws2-eventbridge-component.md) | camel-aws2-eventbridge-starter | Stable | 3.6 | Send events to AWS EventBridge, manage the rules and targets of an event bus, and receive the events of a rule through an Amazon SQS queue. |
 | [AWS Identity and Access Management (IAM)](../../components/next/aws2-iam-component.md) | camel-aws2-iam-starter | Stable | 3.1 | Manage users, groups, roles, managed policies, access keys and instance profiles in AWS Identity and Access Management (IAM). |
 | [AWS Key Management Service (KMS)](../../components/next/aws2-kms-component.md) | camel-aws2-kms-starter | Stable | 3.1 | Create, describe, list, enable, disable and schedule the deletion of keys in AWS Key Management Service (KMS). |
-| [AWS Kinesis](../../components/next/aws2-kinesis-component.md) | camel-aws2-kinesis-starter | Stable | 3.2 | Consume and produce records from and to AWS Kinesis Streams. |
-| [AWS Kinesis Firehose](../../components/next/aws2-kinesis-firehose-component.md) | camel-aws2-kinesis-starter | Stable | 3.2 | Produce data to AWS Kinesis Firehose streams. |
+| [AWS Kinesis](../../components/next/aws2-kinesis-component.md) | camel-aws2-kinesis-starter | Stable | 3.2 | Send records to and receive records from Amazon Kinesis Data Streams. |
+| [AWS Kinesis Firehose](../../components/next/aws2-kinesis-firehose-component.md) | camel-aws2-kinesis-starter | Stable | 3.2 | Send records to Amazon Data Firehose and manage its delivery streams. |
 | [AWS Lambda](../../components/next/aws2-lambda-component.md) | camel-aws2-lambda-starter | Stable | 3.2 | Manage and invoke AWS Lambda functions. |
 | [AWS Managed Streaming for Apache Kafka (MSK)](../../components/next/aws2-msk-component.md) | camel-aws2-msk-starter | Stable | 3.1 | Create, describe, delete and list clusters in Amazon Managed Streaming for Apache Kafka (MSK). |
 | [AWS MQ](../../components/next/aws2-mq-component.md) | camel-aws2-mq-starter | Stable | 3.1 | Create, describe, update, reboot, delete and list brokers in Amazon MQ. |
@@ -956,8 +956,8 @@ Number of Camel components: 0 in 0 JAR artifacts (0 deprecated)
 | [Bean](../../components/next/bean-component.md) | camel-bean-starter | Stable | 1.0 | Invoke a method of a Java bean, looked up by name in the Camel registry or created from a class name. |
 | [Bean Validator](../../components/next/bean-validator-component.md) | camel-bean-validator-starter | Stable | 2.3 | Validate the message body against its Jakarta Bean Validation constraints, failing with a BeanValidationException on a violation. |
 | [Bonita](../../components/next/bonita-component.md) | camel-bonita-starter | Stable | 2.19 | Start cases of processes in a remote Bonita engine through its REST API. |
-| [Box](../../components/next/box-component.md) | camel-box-starter | Stable | 2.14 | Upload, download and manage files, folders, groups, collaborations, etc. on box.com. |
-| [Braintree](../../components/next/braintree-component.md) | camel-braintree-starter | Stable | 2.17 | Process payments using Braintree Payments. |
+| [Box](../../components/next/box-component.md) | camel-box-starter | Stable | 2.14 | Upload, download and manage the files, folders, comments, collaborations, tasks, groups and users of Box, and receive the events of a Box user. |
+| [Braintree](../../components/next/braintree-component.md) | camel-braintree-starter | Stable | 2.17 | Process payments and manage customers, payment methods, subscriptions and disputes with the Braintree payment gateway. |
 | [Browse](../../components/next/browse-component.md) | camel-browse-starter | Stable | 1.3 | Keep the messages sent to the endpoint in memory, so that tests, tools and the developer console can browse them. |
 | [Caffeine Cache](../../components/next/caffeine-cache-component.md) | camel-caffeine-starter | Stable | 2.20 | Store, get and invalidate entries in a local Caffeine cache. |
 | [Caffeine LoadCache](../../components/next/caffeine-loadcache-component.md) | camel-caffeine-starter | Stable | 2.20 | Store, get and invalidate entries in a local Caffeine LoadingCache, which loads missing entries with a CacheLoader. |
@@ -969,7 +969,7 @@ Number of Camel components: 0 in 0 JAR artifacts (0 deprecated)
 | [Citrus](../../components/next/citrus-component.md) | camel-test-citrus-starter | Preview | 4.24 | Validate the exchanges a route sends against expected messages with Citrus message validation, and reply with simulated responses, in route tests. |
 | [Class](../../components/next/class-component.md) | camel-bean-starter | Stable | 2.4 | Invoke a method of a Java bean given by its fully qualified class name. |
 | [ClickHouse](../../components/next/clickhouse-component.md) | camel-clickhouse-starter | Preview | 4.22 | Insert data into tables of the ClickHouse columnar database and run SQL queries. |
-| [ClickUp](../../components/next/clickup-component.md) | camel-clickup-starter | Preview | 4.9 | Receives events from ClickUp |
+| [ClickUp](../../components/next/clickup-component.md) | camel-clickup-starter | Preview | 4.9 | Receive events from a ClickUp Workspace through a webhook. |
 | [CM SMS Gateway](../../components/next/cm-sms-component.md) | camel-cm-sms-starter | Stable | 2.18 | Send SMS messages via the CM.com SMS Gateway. |
 | [CoAP](../../components/next/coap-component.md) | camel-coap-starter | Stable | 2.16 | Send and receive messages to/from CoAP (Constrained Application Protocol) capable devices. |
 | [CometD](../../components/next/cometd-component.md) | camel-cometd-starter | Stable | 2.0 | Publish messages to web clients and receive their messages with the CometD/Bayeux protocol, through an embedded Jetty server. |
@@ -987,75 +987,75 @@ Number of Camel components: 0 in 0 JAR artifacts (0 deprecated)
 | [Dataset](../../components/next/dataset-component.md) | camel-dataset-starter | Stable | 1.3 | Send the messages of a DataSet for load and soak testing, and check that the messages received match the DataSet. |
 | [DataSet Test](../../components/next/dataset-test-component.md) | camel-dataset-starter | Stable | 1.3 | Check that the messages received match the expected bodies, which are polled from another endpoint on startup. |
 | [Debezium DB2 Connector](../../components/next/debezium-db2-component.md) | camel-debezium-db2-starter | Stable | 3.17 | Capture the row changes of tables in an IBM Db2 database with the Debezium Db2 connector. |
-| [Debezium MongoDB Connector](../../components/next/debezium-mongodb-component.md) | camel-debezium-mongodb-starter | Stable | 3.0 | Capture changes from a MongoDB database. |
-| [Debezium MySQL Connector](../../components/next/debezium-mysql-component.md) | camel-debezium-mysql-starter | Stable | 3.0 | Capture changes from a MySQL database. |
-| [Debezium Oracle Connector](../../components/next/debezium-oracle-component.md) | camel-debezium-oracle-starter | Stable | 3.17 | Capture changes from an Oracle database. |
-| [Debezium PostgreSQL Connector](../../components/next/debezium-postgres-component.md) | camel-debezium-postgres-starter | Stable | 3.0 | Capture changes from a PostgreSQL database. |
-| [Debezium SQL Server Connector](../../components/next/debezium-sqlserver-component.md) | camel-debezium-sqlserver-starter | Stable | 3.0 | Capture changes from an SQL Server database. |
+| [Debezium MongoDB Connector](../../components/next/debezium-mongodb-component.md) | camel-debezium-mongodb-starter | Stable | 3.0 | Capture the document changes of collections in a MongoDB replica set or sharded cluster with the Debezium MongoDB connector. |
+| [Debezium MySQL Connector](../../components/next/debezium-mysql-component.md) | camel-debezium-mysql-starter | Stable | 3.0 | Capture the row changes of tables in a MySQL database with the Debezium MySQL connector. |
+| [Debezium Oracle Connector](../../components/next/debezium-oracle-component.md) | camel-debezium-oracle-starter | Stable | 3.17 | Capture the row changes of tables in an Oracle database with the Debezium Oracle connector. |
+| [Debezium PostgreSQL Connector](../../components/next/debezium-postgres-component.md) | camel-debezium-postgres-starter | Stable | 3.0 | Capture the row changes of tables in a PostgreSQL database with the Debezium PostgreSQL connector. |
+| [Debezium SQL Server Connector](../../components/next/debezium-sqlserver-component.md) | camel-debezium-sqlserver-starter | Stable | 3.0 | Capture the row changes of tables in a SQL Server database with the Debezium SQL Server connector. |
 | [Deep Java Library](../../components/next/djl-component.md) | camel-djl-starter | Stable | 3.3 | Run inference with a deep learning model on the message body using Deep Java Library (DJL). |
 | [DFDL](../../components/next/dfdl-component.md) | camel-dfdl-starter | Stable | 4.11 | Transform fixed format data, such as EDI messages, to and from XML with a DFDL (Data Format Description Language) schema, using Apache Daffodil. |
-| [DHIS2](../../components/next/dhis2-component.md) | camel-dhis2-starter | Stable | 4.0 | Leverages the DHIS2 Java SDK to integrate Apache Camel with the DHIS2 Web API. |
+| [DHIS2](../../components/next/dhis2-component.md) | camel-dhis2-starter | Stable | 4.0 | Get, create, update and delete DHIS2 resources and generate the DHIS2 analytics tables through the DHIS2 Web API. |
 | [Direct](../../components/next/direct-component.md) | camel-direct-starter | Stable | 1.0 | Call another route in the same CamelContext synchronously. |
 | [Disruptor](../../components/next/disruptor-component.md) | camel-disruptor-starter | Stable | 2.12 | Send and receive messages asynchronously between routes through an LMAX Disruptor ring buffer, within one CamelContext (disruptor) or between the CamelContexts of the JVM (disruptor-vm). |
 | [Disruptor VM](../../components/next/disruptor-vm-component.md) | camel-disruptor-starter | Stable | 2.12 | Send and receive messages asynchronously between routes through an LMAX Disruptor ring buffer, within one CamelContext (disruptor) or between the CamelContexts of the JVM (disruptor-vm). |
 | [DNS](../../components/next/dns-component.md) | camel-dns-starter | Stable | 2.7 | Query DNS records and resolve host names to IP addresses, using the dnsjava library. |
-| [Docker](../../components/next/docker-component.md) | camel-docker-starter | Stable | 2.15 | Manage Docker containers. |
-| [Docling](../../components/next/docling-component.md) | camel-docling-starter | Stable | 4.15 | Process documents using Docling library for parsing and conversion. |
+| [Docker](../../components/next/docker-component.md) | camel-docker-starter | Stable | 2.15 | Manage Docker containers, images and networks, and receive Docker events and container statistics. |
+| [Docling](../../components/next/docling-component.md) | camel-docling-starter | Stable | 4.15 | Convert documents such as PDF, Word or HTML files to Markdown, HTML, JSON or text, extract their metadata or chunk them, with the docling CLI or a docling-serve server. |
 | [Drill](../../components/next/drill-component.md) | camel-drill-starter | Stable | 2.19 | Perform queries against an Apache Drill cluster. |
 | [Dropbox](../../components/next/dropbox-component.md) | camel-dropbox-starter | Stable | 2.14 | Upload, download, move, delete and search files and folders on Dropbox. |
-| [DuckDB](../../components/next/duckdb-component.md) | camel-duckdb-starter | Preview | 4.22 | Interact with DuckDB, the in-process analytical SQL database, for embedded analytics workloads. |
+| [DuckDB](../../components/next/duckdb-component.md) | camel-duckdb-starter | Preview | 4.22 | Execute SQL statements and queries, insert rows and bulk load files into DuckDB, the in-process analytical SQL database. |
 | [Dynamic Router](../../components/next/dynamic-router-component.md) | camel-dynamic-router-starter | Stable | 3.15 | Route exchanges to the subscribers of a channel whose predicates match, where the subscriptions can change at runtime. |
 | [Dynamic Router Control](../../components/next/dynamic-router-control-component.md) | camel-dynamic-router-starter | Stable | 4.4 | Add, update and remove the subscriptions of the channels of the Dynamic Router, and list them with their routing statistics. |
 | [Ehcache](../../components/next/ehcache-component.md) | camel-ehcache-starter | Stable | 2.18 | Store, get and remove the entries of an Ehcache 3 cache, and receive the events of its entries. |
 | [Elasticsearch](../../components/next/elasticsearch-component.md) | camel-elasticsearch-starter | Stable | 3.19 | Index, update, get, search and delete documents and indices in Elasticsearch with the Java API Client. |
-| [Elasticsearch Low level Rest Client](../../components/next/elasticsearch-rest-client-component.md) | camel-elasticsearch-rest-client-starter | Stable | 4.3 | Perform queries and other operations on Elasticsearch or OpenSearch (uses low-level client). |
+| [Elasticsearch Low level Rest Client](../../components/next/elasticsearch-rest-client-component.md) | camel-elasticsearch-rest-client-starter | Stable | 4.3 | Index, get, delete and search documents, and create and delete indices, in Elasticsearch or OpenSearch with the Elasticsearch low-level REST client. |
 | [Event](../../components/next/event-component.md) | camel-event-starter | Stable | 4.19 | Receive the internal events of the CamelContext, such as a route that started or an exchange that failed. |
 | [Exec](../../components/next/exec-component.md) | camel-exec-starter | Stable | 2.3 | Execute commands on the underlying operating system. |
-| [FHIR](../../components/next/fhir-component.md) | camel-fhir-starter | Stable | 2.23 | Exchange information in the healthcare domain using the FHIR (Fast Healthcare Interoperability Resources) standard. |
-| [File](../../components/next/file-component.md) | camel-file-starter | Stable | 1.0 | Read and write files. |
+| [FHIR](../../components/next/fhir-component.md) | camel-fhir-starter | Stable | 2.23 | Create, read, update, delete and search healthcare resources on a FHIR (Fast Healthcare Interoperability Resources) server with the HAPI FHIR client. |
+| [File](../../components/next/file-component.md) | camel-file-starter | Stable | 1.0 | Read and write files in a directory of the file system. |
 | [File Watch](../../components/next/file-watch-component.md) | camel-file-watch-starter | Stable | 3.0 | Receive an event when a file or directory is created, modified or deleted in a directory of the file system. |
 | [Flatpack](../../components/next/flatpack-component.md) | camel-flatpack-starter | Stable | 1.4 | Parse fixed-length and delimited files with the FlatPack library, and send the rows to the consumers of the same endpoint. |
 | [Flink](../../components/next/flink-component.md) | camel-flink-starter | Stable | 2.18 | Run Apache Flink DataStream and DataSet jobs, passing the message body to a callback that builds the job. |
-| [Flowable](../../components/next/flowable-component.md) | camel-flowable-starter | Stable | 4.9 | Send and receive messages from the Flowable BPMN and CMMN engines. |
+| [Flowable](../../components/next/flowable-component.md) | camel-flowable-starter | Stable | 4.9 | Send events to and receive events from Flowable BPMN processes and CMMN cases through the channels of the Flowable Event Registry. |
 | [FOP](../../components/next/fop-component.md) | camel-fop-starter | Stable | 2.10 | Render XSL-FO documents into PDF, PostScript, PNG and other output formats with Apache FOP. |
 | [Freemarker](../../components/next/freemarker-component.md) | camel-freemarker-starter | Stable | 2.10 | Render a FreeMarker template with the data of the message and use the text it writes as the new message body. |
-| [FTP](../../components/next/ftp-component.md) | camel-ftp-starter | Stable | 1.1 | Upload and download files to/from FTP servers. |
-| [FTPS](../../components/next/ftps-component.md) | camel-ftp-starter | Stable | 2.2 | Upload and download files to/from FTP servers supporting the FTPS protocol. |
+| [FTP](../../components/next/ftp-component.md) | camel-ftp-starter | Stable | 1.1 | Upload files to and download files from FTP servers. |
+| [FTPS](../../components/next/ftps-component.md) | camel-ftp-starter | Stable | 2.2 | Upload files to and download files from FTP servers over TLS (FTPS). |
 | [Geocoder](../../components/next/geocoder-component.md) | camel-geocoder-starter | Stable | 2.12 | Look up the latitude and longitude of an address, or the address of a latitude and longitude, with Google or a Nominatim server. |
 | [Git](../../components/next/git-component.md) | camel-git-starter | Stable | 2.16 | Run git operations, such as clone, commit, push and pull, on a local repository with JGit, and receive its commits, branches and tags. |
 | [GitHub2](../../components/next/github2-component.md) | camel-github2-starter | Stable | 4.18 | Poll a GitHub repository for new commits, pull requests, comments, tags and events, and comment on and close pull requests, set commit statuses, read files and create issues. |
 | [Google BigQuery](../../components/next/google-bigquery-component.md) | camel-google-bigquery-starter | Stable | 2.20 | Insert rows into Google BigQuery tables. |
 | [Google BigQuery Standard SQL](../../components/next/google-bigquery-sql-component.md) | camel-google-bigquery-starter | Stable | 2.23 | Run SQL queries and statements in Google BigQuery. |
-| [Google Calendar](../../components/next/google-calendar-component.md) | camel-google-calendar-starter | Stable | 2.15 | Perform various operations on a Google Calendar. |
-| [Google Calendar Stream](../../components/next/google-calendar-stream-component.md) | camel-google-calendar-starter | Stable | 2.23 | Poll for changes in a Google Calendar. |
+| [Google Calendar](../../components/next/google-calendar-component.md) | camel-google-calendar-starter | Stable | 2.15 | Manage calendars, events and access control rules in Google Calendar through the Google Calendar API. |
+| [Google Calendar Stream](../../components/next/google-calendar-stream-component.md) | camel-google-calendar-starter | Stable | 2.23 | Receive the events of a Google Calendar by polling the Google Calendar API. |
 | [Google Cloud Functions](../../components/next/google-functions-component.md) | camel-google-functions-starter | Stable | 3.9 | Manage and call functions in Google Cloud Functions. |
 | [Google Cloud Speech To Text](../../components/next/google-speech-to-text-component.md) | camel-google-speech-to-text-starter | Stable | 4.19 | Transcribe audio to text with the Google Cloud Speech-to-Text API. |
 | [Google Cloud Text To Speech](../../components/next/google-text-to-speech-component.md) | camel-google-text-to-speech-starter | Stable | 4.19 | Synthesize speech audio from text and list the available voices with Google Cloud Text-to-Speech. |
 | [Google Cloud Vision](../../components/next/google-vision-component.md) | camel-google-vision-starter | Stable | 4.19 | Detect labels, text, faces, logos, objects and more in images with the Google Cloud Vision API. |
 | [Google Drive](../../components/next/google-drive-component.md) | camel-google-drive-starter | Stable | 2.14 | Manage files in Google Drive. |
 | [Google Firestore](../../components/next/google-firestore-component.md) | camel-google-firestore-starter | Stable | 4.19 | Store, retrieve and query documents in Google Cloud Firestore collections. |
-| [Google Mail](../../components/next/google-mail-component.md) | camel-google-mail-starter | Stable | 2.15 | Manage messages in Google Mail. |
-| [Google Mail Stream](../../components/next/google-mail-stream-component.md) | camel-google-mail-starter | Stable | 2.22 | Poll for incoming messages in Google Mail. |
-| [Google Pubsub](../../components/next/google-pubsub-component.md) | camel-google-pubsub-starter | Stable | 2.19 | Send and receive messages to/from Google Cloud Platform PubSub Service. |
+| [Google Mail](../../components/next/google-mail-component.md) | camel-google-mail-starter | Stable | 2.15 | Send, read and manage the messages, drafts, threads and labels of a Google Mail (Gmail) mailbox with the Gmail API. |
+| [Google Mail Stream](../../components/next/google-mail-stream-component.md) | camel-google-mail-starter | Stable | 2.22 | Receive the mails of a Google Mail (Gmail) mailbox that match a search query, by polling the Gmail API. |
+| [Google Pubsub](../../components/next/google-pubsub-component.md) | camel-google-pubsub-starter | Stable | 2.19 | Send messages to Google Cloud Pub/Sub topics and receive messages from Pub/Sub subscriptions. |
 | [Google Secret Manager](../../components/next/google-secret-manager-component.md) | camel-google-secret-manager-starter | Stable | 3.16 | Create, access, list and delete secrets in Google Cloud Secret Manager. |
 | [Google Sheets](../../components/next/google-sheets-component.md) | camel-google-sheets-starter | Stable | 2.23 | Manage spreadsheets in Google Sheets. |
-| [Google Sheets Stream](../../components/next/google-sheets-stream-component.md) | camel-google-sheets-starter | Stable | 2.23 | Poll for changes in Google Sheets. |
+| [Google Sheets Stream](../../components/next/google-sheets-stream-component.md) | camel-google-sheets-starter | Stable | 2.23 | Receive the values of ranges of a Google Sheets spreadsheet, or the whole spreadsheet, on every poll. |
 | [Google Storage](../../components/next/google-storage-component.md) | camel-google-storage-starter | Stable | 3.9 | Store and retrieve objects from Google Cloud Storage Service using the google-cloud-storage library. |
 | [Google Vertex AI](../../components/next/google-vertexai-component.md) | camel-google-vertexai-starter | Stable | 4.17 | Generate text, images and embeddings with Gemini, Imagen and partner models, such as Claude, on Google Cloud Vertex AI. |
 | [GraphQL](../../components/next/graphql-component.md) | camel-graphql-starter | Stable | 3.0 | Send GraphQL queries and mutations to external systems. |
 | [gRPC](../../components/next/grpc-component.md) | camel-grpc-starter | Stable | 2.19 | Expose gRPC services and call remote gRPC services, with Protocol Buffers messages over HTTP/2. |
 | [HashiCorp Vault](../../components/next/hashicorp-vault-component.md) | camel-hashicorp-vault-starter | Stable | 3.18 | Create, read, delete and list secrets in a KV version 2 secrets engine of HashiCorp Vault. |
-| [Hazelcast Instance](../../components/next/hazelcast-instance-component.md) | camel-hazelcast-starter | Stable | 2.7 | Consume join/leave events of a cache instance in a Hazelcast cluster. |
-| [Hazelcast List](../../components/next/hazelcast-list-component.md) | camel-hazelcast-starter | Stable | 2.7 | Perform operations on Hazelcast distributed list. |
-| [Hazelcast Map](../../components/next/hazelcast-map-component.md) | camel-hazelcast-starter | Stable | 2.7 | Perform operations on Hazelcast distributed map. |
-| [Hazelcast Multimap](../../components/next/hazelcast-multimap-component.md) | camel-hazelcast-starter | Stable | 2.7 | Perform operations on Hazelcast distributed multimap. |
-| [Hazelcast PN Counter](../../components/next/hazelcast-pncounter-component.md) | camel-hazelcast-starter | Stable | 4.19 | Increment, decrement, get, etc. operations on a Hazelcast PN Counter (CRDT counter). |
-| [Hazelcast Queue](../../components/next/hazelcast-queue-component.md) | camel-hazelcast-starter | Stable | 2.7 | Perform operations on Hazelcast distributed queue. |
-| [Hazelcast Replicated Map](../../components/next/hazelcast-replicatedmap-component.md) | camel-hazelcast-starter | Stable | 2.16 | Perform operations on Hazelcast replicated map. |
-| [Hazelcast Ringbuffer](../../components/next/hazelcast-ringbuffer-component.md) | camel-hazelcast-starter | Stable | 2.16 | Perform operations on Hazelcast distributed ringbuffer. |
-| [Hazelcast SEDA](../../components/next/hazelcast-seda-component.md) | camel-hazelcast-starter | Stable | 2.7 | Asynchronously send/receive Exchanges between Camel routes running on potentially distinct JVMs/hosts backed by Hazelcast BlockingQueue. |
-| [Hazelcast Set](../../components/next/hazelcast-set-component.md) | camel-hazelcast-starter | Stable | 2.7 | Perform operations on Hazelcast distributed set. |
-| [Hazelcast Topic](../../components/next/hazelcast-topic-component.md) | camel-hazelcast-starter | Stable | 2.15 | Send and receive messages to/from Hazelcast distributed topic. |
+| [Hazelcast Instance](../../components/next/hazelcast-instance-component.md) | camel-hazelcast-starter | Stable | 2.7 | Receive an event when a member joins or leaves a Hazelcast cluster. |
+| [Hazelcast List](../../components/next/hazelcast-list-component.md) | camel-hazelcast-starter | Stable | 2.7 | Add, get and remove the items of a Hazelcast distributed list, and receive an event when an item is added or removed. |
+| [Hazelcast Map](../../components/next/hazelcast-map-component.md) | camel-hazelcast-starter | Stable | 2.7 | Put, get, query and remove the entries of a Hazelcast distributed map, and receive an event when an entry changes. |
+| [Hazelcast Multimap](../../components/next/hazelcast-multimap-component.md) | camel-hazelcast-starter | Stable | 2.7 | Put, get and remove the values of the keys of a Hazelcast distributed multimap, and receive an event when an entry changes. |
+| [Hazelcast PN Counter](../../components/next/hazelcast-pncounter-component.md) | camel-hazelcast-starter | Stable | 4.19 | Increment, decrement and read a Hazelcast PN counter, a CRDT counter. |
+| [Hazelcast Queue](../../components/next/hazelcast-queue-component.md) | camel-hazelcast-starter | Stable | 2.7 | Add, poll and remove the items of a Hazelcast distributed queue, and receive its items or an event when an item is added or removed. |
+| [Hazelcast Replicated Map](../../components/next/hazelcast-replicatedmap-component.md) | camel-hazelcast-starter | Stable | 2.16 | Put, get and remove the entries of a Hazelcast replicated map, and receive an event when an entry changes. |
+| [Hazelcast Ringbuffer](../../components/next/hazelcast-ringbuffer-component.md) | camel-hazelcast-starter | Stable | 2.16 | Add items to a Hazelcast ringbuffer, and read the item at its head or its tail. |
+| [Hazelcast SEDA](../../components/next/hazelcast-seda-component.md) | camel-hazelcast-starter | Stable | 2.7 | Send and receive messages asynchronously between Camel routes, in the same or in different JVMs, through a Hazelcast queue. |
+| [Hazelcast Set](../../components/next/hazelcast-set-component.md) | camel-hazelcast-starter | Stable | 2.7 | Add and remove the items of a Hazelcast distributed set, and receive an event when an item is added or removed. |
+| [Hazelcast Topic](../../components/next/hazelcast-topic-component.md) | camel-hazelcast-starter | Stable | 2.15 | Publish messages to a Hazelcast topic, and receive the messages published to it. |
 | [Hibernate](../../components/next/hibernate-component.md) | camel-hibernate-starter | Preview | 4.24 | Run HQL queries, look up, insert and upsert entities, and poll entities from a relational database with Hibernate ORM. |
 | [HiveMQ](../../components/next/hivemq-component.md) | camel-hivemq-starter | Preview | 4.23 | Send messages to and receive messages from an MQTT broker with the HiveMQ MQTT Client. |
 | [HTTP](../../components/next/http-component.md) | camel-http-starter | Stable | 2.3 | Send requests to external HTTP servers using Apache HTTP Client 5.x. |
@@ -1078,12 +1078,12 @@ Number of Camel components: 0 in 0 JAR artifacts (0 deprecated)
 | [Iggy](../../components/next/iggy-component.md) | camel-iggy-starter | Preview | 4.17 | Send messages to and receive messages from topics of the Apache Iggy message streaming platform. |
 | [Ignite Cache](../../components/next/ignite-cache-component.md) | camel-ignite-starter | Stable | 2.17 | Perform cache operations on an Ignite cache or consume changes from a continuous query. |
 | [Ignite Compute](../../components/next/ignite-compute-component.md) | camel-ignite-starter | Stable | 2.17 | Run compute operations on an Ignite cluster. |
-| [Ignite Events](../../components/next/ignite-events-component.md) | camel-ignite-starter | Stable | 2.17 | Receive events from an Ignite cluster by creating a local event listener. |
-| [Ignite ID Generator](../../components/next/ignite-idgen-component.md) | camel-ignite-starter | Stable | 2.17 | Interact with Ignite Atomic Sequences and ID Generators . |
+| [Ignite Events](../../components/next/ignite-events-component.md) | camel-ignite-starter | Stable | 2.17 | Receive the events that the local Ignite node records, such as cache, task and discovery events. |
+| [Ignite ID Generator](../../components/next/ignite-idgen-component.md) | camel-ignite-starter | Stable | 2.17 | Generate unique IDs from an Ignite atomic sequence that the nodes of the cluster share. |
 | [Ignite Messaging](../../components/next/ignite-messaging-component.md) | camel-ignite-starter | Stable | 2.17 | Send and receive messages from an Ignite topic. |
-| [Ignite Queues](../../components/next/ignite-queue-component.md) | camel-ignite-starter | Stable | 2.17 | Interact with Ignite Queue data structures. |
-| [Ignite Sets](../../components/next/ignite-set-component.md) | camel-ignite-starter | Stable | 2.17 | Interact with Ignite Set data structures. |
-| [Infinispan](../../components/next/infinispan-component.md) | camel-infinispan-starter | Stable | 2.13 | Read and write from/to Infinispan distributed key/value store and data grid. |
+| [Ignite Queues](../../components/next/ignite-queue-component.md) | camel-ignite-starter | Stable | 2.17 | Add, take and inspect the elements of a distributed Ignite queue. |
+| [Ignite Sets](../../components/next/ignite-set-component.md) | camel-ignite-starter | Stable | 2.17 | Add, remove and inspect the elements of a distributed Ignite set. |
+| [Infinispan](../../components/next/infinispan-component.md) | camel-infinispan-starter | Stable | 2.13 | Read and write the entries of caches on a remote Infinispan server with the Hot Rod client, and receive their events. |
 | [Infinispan Embedded](../../components/next/infinispan-embedded-component.md) | camel-infinispan-embedded-starter | Stable | 2.13 | Read and write the entries of caches of an Infinispan cache manager embedded in the application, and receive their events. |
 | [InfluxDB](../../components/next/influxdb-component.md) | camel-influxdb-starter | Stable | 2.18 | Write points to and run queries on InfluxDB v1, a time series database. |
 | [InfluxDB2](../../components/next/influxdb2-component.md) | camel-influxdb2-starter | Stable | 3.20 | Write time series data to InfluxDB 2.x. |
@@ -1107,24 +1107,24 @@ Number of Camel components: 0 in 0 JAR artifacts (0 deprecated)
 | [Kafka](../../components/next/kafka-component.md) | camel-kafka-starter | Stable | 2.13 | Send and receive messages to/from an Apache Kafka broker. |
 | [Kafka Share](../../components/next/kafka-share-component.md) | camel-kafka-share-starter | Preview | 4.23 | Consume messages from Apache Kafka topics as a queue, using a share group. |
 | [Kamelet](../../components/next/kamelet-component.md) | camel-kamelet-starter | Stable | 3.8 | Send messages to or consume messages from Kamelets, the route templates from which Camel creates a route for each use. |
-| [Keycloak](../../components/next/keycloak-component.md) | camel-keycloak-starter | Stable | 4.15 | Manage Keycloak instances via Admin API. |
-| [Knative](../../components/next/knative-component.md) | camel-knative-starter | Stable | 3.15 | Send and receive events from Knative. |
+| [Keycloak](../../components/next/keycloak-component.md) | camel-keycloak-starter | Stable | 4.15 | Manage the realms, users, roles, groups, clients and other resources of Keycloak with its Admin API, and receive Keycloak user and admin events. |
+| [Knative](../../components/next/knative-component.md) | camel-knative-starter | Stable | 3.15 | Send events to and receive events from Knative brokers, channels and services as CloudEvents over HTTP. |
 | [Knative Http](../../components/next/knative-http-component.md) | camel-knative-http-starter | Stable | 3.15 | Camel Knative HTTP |
 | [KServe](../../components/next/kserve-component.md) | camel-kserve-starter | Stable | 4.10 | Send inference requests to an AI model server over the KServe Open Inference Protocol v2 gRPC API, and check the readiness, liveness and metadata of the server and its models. |
-| [Kubernetes ConfigMap](../../components/next/kubernetes-config-maps-component.md) | camel-kubernetes-starter | Stable | 2.17 | Perform operations on Kubernetes ConfigMaps and get notified on ConfigMaps changes. |
-| [Kubernetes Cronjob](../../components/next/kubernetes-cronjob-component.md) | camel-kubernetes-starter | Stable | 4.3 | Perform operations on Kubernetes CronJob. |
-| [Kubernetes Custom Resources](../../components/next/kubernetes-custom-resources-component.md) | camel-kubernetes-starter | Stable | 3.7 | Perform operations on Kubernetes Custom Resources and get notified on Deployment changes. |
+| [Kubernetes ConfigMap](../../components/next/kubernetes-config-maps-component.md) | camel-kubernetes-starter | Stable | 2.17 | Perform operations on Kubernetes ConfigMaps and get notified on ConfigMap changes. |
+| [Kubernetes Cronjob](../../components/next/kubernetes-cronjob-component.md) | camel-kubernetes-starter | Stable | 4.3 | Perform operations on Kubernetes CronJobs. |
+| [Kubernetes Custom Resources](../../components/next/kubernetes-custom-resources-component.md) | camel-kubernetes-starter | Stable | 3.7 | Perform operations on Kubernetes Custom Resources and get notified on Custom Resource changes. |
 | [Kubernetes Deployments](../../components/next/kubernetes-deployments-component.md) | camel-kubernetes-starter | Stable | 2.20 | Perform operations on Kubernetes Deployments and get notified on Deployment changes. |
-| [Kubernetes Event](../../components/next/kubernetes-events-component.md) | camel-kubernetes-starter | Stable | 3.20 | Perform operations on Kubernetes Events and get notified on Events changes. |
+| [Kubernetes Event](../../components/next/kubernetes-events-component.md) | camel-kubernetes-starter | Stable | 3.20 | Perform operations on Kubernetes Events and get notified on Event changes. |
 | [Kubernetes HPA](../../components/next/kubernetes-hpa-component.md) | camel-kubernetes-starter | Stable | 2.23 | Perform operations on Kubernetes Horizontal Pod Autoscalers (HPA) and get notified on HPA changes. |
 | [Kubernetes Job](../../components/next/kubernetes-job-component.md) | camel-kubernetes-starter | Stable | 2.23 | Perform operations on Kubernetes Jobs. |
 | [Kubernetes Namespaces](../../components/next/kubernetes-namespaces-component.md) | camel-kubernetes-starter | Stable | 2.17 | Perform operations on Kubernetes Namespaces and get notified on Namespace changes. |
 | [Kubernetes Nodes](../../components/next/kubernetes-nodes-component.md) | camel-kubernetes-starter | Stable | 2.17 | Perform operations on Kubernetes Nodes and get notified on Node changes. |
-| [Kubernetes Persistent Volume](../../components/next/kubernetes-persistent-volumes-component.md) | camel-kubernetes-starter | Stable | 2.17 | Perform operations on Kubernetes Persistent Volumes and get notified on Persistent Volume changes. |
-| [Kubernetes Persistent Volume Claim](../../components/next/kubernetes-persistent-volumes-claims-component.md) | camel-kubernetes-starter | Stable | 2.17 | Perform operations on Kubernetes Persistent Volumes Claims and get notified on Persistent Volumes Claim changes. |
+| [Kubernetes Persistent Volume](../../components/next/kubernetes-persistent-volumes-component.md) | camel-kubernetes-starter | Stable | 2.17 | Perform operations on Kubernetes Persistent Volumes. |
+| [Kubernetes Persistent Volume Claim](../../components/next/kubernetes-persistent-volumes-claims-component.md) | camel-kubernetes-starter | Stable | 2.17 | Perform operations on Kubernetes Persistent Volume Claims. |
 | [Kubernetes Pods](../../components/next/kubernetes-pods-component.md) | camel-kubernetes-starter | Stable | 2.17 | Perform operations on Kubernetes Pods and get notified on Pod changes. |
-| [Kubernetes Replication Controller](../../components/next/kubernetes-replication-controllers-component.md) | camel-kubernetes-starter | Stable | 2.17 | Perform operations on Kubernetes Replication Controllers and get notified on Replication Controllers changes. |
-| [Kubernetes Resources Quota](../../components/next/kubernetes-resources-quota-component.md) | camel-kubernetes-starter | Stable | 2.17 | Perform operations on Kubernetes Resources Quotas. |
+| [Kubernetes Replication Controller](../../components/next/kubernetes-replication-controllers-component.md) | camel-kubernetes-starter | Stable | 2.17 | Perform operations on Kubernetes Replication Controllers and get notified on Replication Controller changes. |
+| [Kubernetes Resources Quota](../../components/next/kubernetes-resources-quota-component.md) | camel-kubernetes-starter | Stable | 2.17 | Perform operations on Kubernetes Resource Quotas. |
 | [Kubernetes Secrets](../../components/next/kubernetes-secrets-component.md) | camel-kubernetes-starter | Stable | 2.17 | Perform operations on Kubernetes Secrets. |
 | [Kubernetes Service Account](../../components/next/kubernetes-service-accounts-component.md) | camel-kubernetes-starter | Stable | 2.17 | Perform operations on Kubernetes Service Accounts. |
 | [Kubernetes Services](../../components/next/kubernetes-services-component.md) | camel-kubernetes-starter | Stable | 2.17 | Perform operations on Kubernetes Services and get notified on Service changes. |
@@ -1142,32 +1142,32 @@ Number of Camel components: 0 in 0 JAR artifacts (0 deprecated)
 | [Log Data](../../components/next/log-component.md) | camel-log-starter | Stable | 1.1 | Log the exchanges that pass through a route, or their throughput, with an SLF4J logger. |
 | [Lucene](../../components/next/lucene-component.md) | camel-lucene-starter | Stable | 2.2 | Index messages into an Apache Lucene index and search the index with Lucene queries. |
 | [Lumberjack](../../components/next/lumberjack-component.md) | camel-lumberjack-starter | Stable | 2.18 | Receive log events from Elastic Beats, such as Filebeat, and other clients of the Lumberjack protocol. |
-| [Mail](../../components/next/mail-component.md) | camel-mail-starter | Stable | 1.0 | Send and receive emails using imap, pop3 and smtp protocols. |
+| [Mail](../../components/next/mail-component.md) | camel-mail-starter | Stable | 1.0 | Send emails with SMTP and receive emails by polling a mailbox with IMAP or POP3. |
 | [MapStruct](../../components/next/mapstruct-component.md) | camel-mapstruct-starter | Stable | 3.19 | Convert the message body to another Java type with the MapStruct mappers found on the classpath. |
 | [Master](../../components/next/master-component.md) | camel-master-starter | Stable | 2.20 | Consume from an endpoint on only one node of a cluster at a time, with automatic failover to another node when that node loses the leadership. |
 | [Metrics](../../components/next/metrics-component.md) | camel-metrics-starter | Stable | 2.14 | Update counters, gauges, histograms, meters and timers of a Dropwizard Metrics registry from Camel routes. |
 | [Micrometer](../../components/next/micrometer-component.md) | camel-micrometer-starter | Stable | 2.22 | Collect various metrics directly from Camel routes using the Micrometer library. |
 | [Milvus](../../components/next/milvus-component.md) | camel-milvus-starter | Stable | 4.5 | Create collections and indexes, and insert, upsert, delete, search and query entities in the Milvus vector database. |
-| [Mina](../../components/next/mina-component.md) | camel-mina-starter | Stable | 2.10 | Socket level networking using TCP or UDP with Apache Mina 2.x. |
+| [Mina](../../components/next/mina-component.md) | camel-mina-starter | Stable | 2.10 | Send and receive data over TCP or UDP sockets, or over a pipe within the same JVM, with Apache MINA 2.x. |
 | [MINA SFTP](../../components/next/mina-sftp-component.md) | camel-mina-sftp-starter | Stable | 4.18 | Upload and download files to/from SFTP servers using Apache MINA SSHD. |
 | [Minio](../../components/next/minio-component.md) | camel-minio-starter | Stable-deprecated | 3.5 | Store and retrieve objects in MinIO or another Amazon S3 compatible object storage. |
-| [MLLP](../../components/next/mllp-component.md) | camel-mllp-starter | Stable | 2.17 | Communicate with external systems using the MLLP protocol. |
+| [MLLP](../../components/next/mllp-component.md) | camel-mllp-starter | Stable | 2.17 | Send and receive HL7 messages over TCP with the MLLP (Minimal Lower Layer Protocol) framing. |
 | [Mock](../../components/next/mock-component.md) | camel-mock-starter | Stable | 1.0 | Test routes by recording the messages sent to the endpoint and checking them against expectations. |
-| [MongoDB](../../components/next/mongodb-component.md) | camel-mongodb-starter | Stable | 2.19 | Perform operations on MongoDB documents and collections. |
+| [MongoDB](../../components/next/mongodb-component.md) | camel-mongodb-starter | Stable | 2.19 | Insert, query, update and delete documents in MongoDB collections, and receive new documents or change events from a collection. |
 | [MongoDB GridFS](../../components/next/mongodb-gridfs-component.md) | camel-mongodb-gridfs-starter | Stable | 2.18 | Store, read and remove files in a MongoDB GridFS bucket, and receive the files that are uploaded to it. |
 | [MTConnect](../../components/next/mtconnect-component.md) | camel-mtconnect-starter | Preview | 4.24 | Receive the observations of an MTConnect agent through its streaming sample request or by polling it, one message per observation, or send the probe, current, sample and asset requests on demand. |
 | [Mustache](../../components/next/mustache-component.md) | camel-mustache-starter | Stable | 2.12 | Render a Mustache template with the data of the message and use the text it writes as the new message body. |
 | [MVEL](../../components/next/mvel-component.md) | camel-mvel-starter | Stable | 2.12 | Transform messages using an MVEL template. |
 | [MyBatis](../../components/next/mybatis-component.md) | camel-mybatis-starter | Stable | 2.7 | Query, insert, update or delete rows in a relational database, or poll it for rows, with MyBatis mapped statements. |
 | [MyBatis Bean](../../components/next/mybatis-bean-component.md) | camel-mybatis-starter | Stable | 2.22 | Call a method of a MyBatis mapper interface to query, insert, update or delete rows in a relational database. |
-| [Nats](../../components/next/nats-component.md) | camel-nats-starter | Stable | 2.17 | Send and receive messages from NATS messaging system. |
+| [Nats](../../components/next/nats-component.md) | camel-nats-starter | Stable | 2.17 | Send and receive messages with the NATS messaging system, including JetStream streams. |
 | [Neo4j](../../components/next/neo4j-component.md) | camel-neo4j-starter | Stable | 4.10 | Create, find and delete nodes in a Neo4j graph database, run Cypher queries, and store and search vector embeddings in a Neo4j vector index. |
-| [Netty](../../components/next/netty-component.md) | camel-netty-starter | Stable | 2.14 | Socket level networking using TCP or UDP with Netty 4.x. |
-| [Netty HTTP](../../components/next/netty-http-component.md) | camel-netty-http-starter | Stable | 2.14 | Netty HTTP server and client using the Netty 4.x. |
-| [OAI-PMH](../../components/next/oaipmh-component.md) | camel-oaipmh-starter | Stable | 3.5 | Harvest metadata using OAI-PMH protocol |
-| [OData](../../components/next/odata-component.md) | camel-odata-starter | Preview | 4.23 | Camel OData Component |
-| [Olingo2](../../components/next/olingo2-component.md) | camel-olingo2-starter | Stable-deprecated | 2.14 | Communicate with OData 2.0 services using Apache Olingo. |
-| [Olingo4](../../components/next/olingo4-component.md) | camel-olingo4-starter | Stable-deprecated | 2.19 | Communicate with OData 4.0 services using Apache Olingo OData API. |
+| [Netty](../../components/next/netty-component.md) | camel-netty-starter | Stable | 2.14 | Send and receive data over TCP or UDP sockets with Netty 4.x. |
+| [Netty HTTP](../../components/next/netty-http-component.md) | camel-netty-http-starter | Stable | 2.14 | Expose HTTP endpoints and send requests to HTTP servers, using Netty. |
+| [OAI-PMH](../../components/next/oaipmh-component.md) | camel-oaipmh-starter | Stable | 3.5 | Harvest records and metadata from a repository with the OAI-PMH protocol. |
+| [OData](../../components/next/odata-component.md) | camel-odata-starter | Preview | 4.23 | Read, create, update and delete the entities of an OData V4 service over HTTP, using JSON. |
+| [Olingo2](../../components/next/olingo2-component.md) | camel-olingo2-starter | Stable-deprecated | 2.14 | Read and change the resources of an OData 2.0 service with Apache Olingo. |
+| [Olingo4](../../components/next/olingo4-component.md) | camel-olingo4-starter | Stable-deprecated | 2.19 | Read, create, update and delete the resources of OData 4.0 services using the Apache Olingo client. |
 | [Once](../../components/next/once-component.md) | camel-once-starter | Stable | 4.17 | Send a single message to the route once, after the route starts, which is useful for development and testing. |
 | [OPA](../../components/next/opa-component.md) | camel-opa-starter | Preview | 4.23 | Evaluate an Open Policy Agent (OPA) policy decision for each message and set the allow or deny verdict in headers. |
 | [OPC UA Browser](../../components/next/milo-browse-component.md) | camel-milo-starter | Stable | 3.15 | Browse the nodes of an OPC UA server and the references between them. |
@@ -1176,17 +1176,17 @@ Number of Camel components: 0 in 0 JAR artifacts (0 deprecated)
 | [OpenAI](../../components/next/openai-component.md) | camel-openai-starter | Stable | 4.17 | Send chat, Responses API, embeddings, audio, image, moderation and batch requests to OpenAI or an OpenAI-compatible server with the OpenAI Java SDK, and receive OpenAI webhook events. |
 | [OpenFeature](../../components/next/openfeature-component.md) | camel-openfeature-starter | Preview | 4.23 | Evaluate feature flags through the OpenFeature API, with flagd or any other OpenFeature provider. |
 | [OpenFGA](../../components/next/openfga-component.md) | camel-openfga-starter | Preview | 4.23 | Check authorization against an OpenFGA store, list and read its relationships, and write or delete relationship tuples. |
-| [OpenSearch](../../components/next/opensearch-component.md) | camel-opensearch-starter | Stable | 4.0 | Send requests to OpenSearch via Java Client API. |
+| [OpenSearch](../../components/next/opensearch-component.md) | camel-opensearch-starter | Stable | 4.0 | Index, update, get, search and delete documents and indices in OpenSearch with the OpenSearch Java client. |
 | [OpenShift Build Config](../../components/next/openshift-build-configs-component.md) | camel-kubernetes-starter | Stable | 2.17 | Perform operations on OpenShift Build Configs. |
 | [OpenShift Builds](../../components/next/openshift-builds-component.md) | camel-kubernetes-starter | Stable | 2.17 | Perform operations on OpenShift Builds. |
 | [OpenShift Deployment Configs](../../components/next/openshift-deploymentconfigs-component.md) | camel-kubernetes-starter | Stable | 3.18 | Perform operations on OpenShift Deployment Configs and get notified on Deployment Config changes. |
-| [OpenStack Cinder](../../components/next/openstack-cinder-component.md) | camel-openstack-starter | Stable-deprecated | 2.19 | Access data in OpenStack Cinder block storage. |
-| [OpenStack Glance](../../components/next/openstack-glance-component.md) | camel-openstack-starter | Stable-deprecated | 2.19 | Manage VM images and metadata definitions in OpenStack Glance. |
-| [OpenStack Keystone](../../components/next/openstack-keystone-component.md) | camel-openstack-starter | Stable-deprecated | 2.19 | Access OpenStack Keystone for API client authentication, service discovery and distributed multi-tenant authorization. |
-| [OpenStack Neutron](../../components/next/openstack-neutron-component.md) | camel-openstack-starter | Stable-deprecated | 2.19 | Access OpenStack Neutron for network services. |
-| [OpenStack Nova](../../components/next/openstack-nova-component.md) | camel-openstack-starter | Stable-deprecated | 2.19 | Access OpenStack to manage compute resources. |
-| [OpenStack Swift](../../components/next/openstack-swift-component.md) | camel-openstack-starter | Stable-deprecated | 2.19 | Access OpenStack Swift object/blob store. |
-| [OpenTelemetry Metrics](../../components/next/opentelemetry-metrics-component.md) | camel-opentelemetry-metrics-starter | Stable | 4.17 | Camel metrics based on the Camel Telemetry spec |
+| [OpenStack Cinder](../../components/next/openstack-cinder-component.md) | camel-openstack-starter | Stable-deprecated | 2.19 | Manage volumes and volume snapshots in OpenStack Cinder block storage. |
+| [OpenStack Glance](../../components/next/openstack-glance-component.md) | camel-openstack-starter | Stable-deprecated | 2.19 | Manage virtual machine images in OpenStack Glance. |
+| [OpenStack Keystone](../../components/next/openstack-keystone-component.md) | camel-openstack-starter | Stable-deprecated | 2.19 | Manage regions, domains, projects, users and groups in the OpenStack Keystone identity service. |
+| [OpenStack Neutron](../../components/next/openstack-neutron-component.md) | camel-openstack-starter | Stable-deprecated | 2.19 | Manage networks, subnets, ports and routers in OpenStack Neutron. |
+| [OpenStack Nova](../../components/next/openstack-nova-component.md) | camel-openstack-starter | Stable-deprecated | 2.19 | Manage servers, flavors and key pairs in OpenStack Nova compute. |
+| [OpenStack Swift](../../components/next/openstack-swift-component.md) | camel-openstack-starter | Stable-deprecated | 2.19 | Store and retrieve objects and manage containers in OpenStack Swift object storage. |
+| [OpenTelemetry Metrics](../../components/next/opentelemetry-metrics-component.md) | camel-opentelemetry-metrics-starter | Stable | 4.17 | Record OpenTelemetry metrics (counters, distribution summaries and timers) from Camel routes. |
 | [OptaPlanner](../../components/next/optaplanner-component.md) | camel-optaplanner-starter | Stable | 2.13 | Solve planning problems with OptaPlanner. |
 | [Paho](../../components/next/paho-component.md) | camel-paho-starter | Stable-deprecated | 2.16 | Send and receive messages to and from MQTT 3.1 and 3.1.1 brokers using the Eclipse Paho MQTT client. |
 | [Paho MQTT 5](../../components/next/paho-mqtt5-component.md) | camel-paho-mqtt5-starter | Stable | 3.8 | Send and receive messages to and from MQTT 5 brokers using the Eclipse Paho MQTT v5 client. |
@@ -1197,11 +1197,11 @@ Number of Camel components: 0 in 0 JAR artifacts (0 deprecated)
 | [PLC4X](../../components/next/plc4x-component.md) | camel-plc4x-starter | Stable | 3.20 | Read tags from and write tags to Programmable Logic Controllers (PLC) with Apache PLC4X. |
 | [PostgreSQL Event](../../components/next/pgevent-component.md) | camel-pgevent-starter | Stable | 2.15 | Send and receive notifications on a PostgreSQL channel with the LISTEN and NOTIFY commands. |
 | [PostgreSQL Replication Slot](../../components/next/pg-replication-slot-component.md) | camel-pg-replication-slot-starter | Stable | 3.0 | Receive the changes of a PostgreSQL database from a logical replication slot. |
-| [PQC Algorithms](../../components/next/pqc-component.md) | camel-pqc-starter | Stable | 4.12 | Post Quantum Cryptography Signature and Verification component. |
+| [PQC Algorithms](../../components/next/pqc-component.md) | camel-pqc-starter | Stable | 4.12 | Sign and verify messages, encapsulate and extract secret keys, and manage keys with post-quantum cryptography (PQC) algorithms. |
 | [Printer](../../components/next/lpr-component.md) | camel-printer-starter | Stable | 2.1 | Send documents as print jobs to local or network printers by using the Java Print Service API. |
 | [Properties](../../components/next/properties-component.md) | camel-base-starter | Stable | 2.3 | The properties component is used for property placeholders in your Camel application, such as endpoint URIs. |
-| [PubNub](../../components/next/pubnub-component.md) | camel-pubnub-starter | Stable | 2.19 | Send and receive messages to/from PubNub data stream network for connected devices. |
-| [Pulsar](../../components/next/pulsar-component.md) | camel-pulsar-starter | Stable | 2.24 | Send and receive messages from/to Apache Pulsar messaging system. |
+| [PubNub](../../components/next/pubnub-component.md) | camel-pubnub-starter | Stable | 2.19 | Send and receive messages over PubNub channels. |
+| [Pulsar](../../components/next/pulsar-component.md) | camel-pulsar-starter | Stable | 2.24 | Send and receive messages to/from Apache Pulsar topics. |
 | [Qdrant](../../components/next/qdrant-component.md) | camel-qdrant-starter | Stable | 4.5 | Create, inspect and delete collections, and upsert, retrieve, delete and search points in the Qdrant vector database. |
 | [Quartz](../../components/next/quartz-component.md) | camel-quartz-starter | Stable | 2.12 | Generate messages on a schedule using the cron and simple triggers of the Quartz Scheduler. |
 | [QuickFix](../../components/next/quickfix-component.md) | camel-quickfix-starter | Stable | 2.1 | Send and receive Financial Information eXchange (FIX) messages over the FIX sessions of an embedded QuickFIX/J engine. |
@@ -1209,29 +1209,29 @@ Number of Camel components: 0 in 0 JAR artifacts (0 deprecated)
 | [Ref](../../components/next/ref-component.md) | camel-ref-starter | Stable | 1.2 | Send messages to, or receive messages from, an endpoint that is looked up by name in the Camel registry. |
 | [REST](../../components/next/rest-component.md) | camel-rest-starter | Stable | 2.14 | Expose REST services or call external REST services. |
 | [REST API](../../components/next/rest-api-component.md) | camel-rest-starter | Stable | 2.16 | Expose the OpenAPI document of the REST services that are defined with the Rest DSL. |
-| [REST OpenApi](../../components/next/rest-openapi-component.md) | camel-rest-openapi-starter | Stable | 3.1 | To call and expose REST services using OpenAPI specification as contract. |
+| [REST OpenApi](../../components/next/rest-openapi-component.md) | camel-rest-openapi-starter | Stable | 3.1 | Call the operations of a REST API described by an OpenAPI 3.x specification, or serve the operations of a specification by routing each request to the route of its operationId. |
 | [REST Postman](../../components/next/rest-postman-component.md) | camel-rest-postman-starter | Preview | 4.23 | Call the REST APIs described by a Postman Collection, or serve its requests as a contract-first REST service. |
 | [Robot Framework](../../components/next/robotframework-component.md) | camel-robotframework-starter | Stable | 3.0 | Run Robot Framework test suites, passing the message body, headers and variables to the test cases as Robot Framework variables. |
 | [RocketMQ](../../components/next/rocketmq-component.md) | camel-rocketmq-starter | Stable | 3.20 | Send messages to and receive messages from Apache RocketMQ topics. |
-| [RSS](../../components/next/rss-component.md) | camel-rss-starter | Stable | 2.0 | Poll RSS feeds. |
+| [RSS](../../components/next/rss-component.md) | camel-rss-starter | Stable | 2.0 | Poll an RSS feed and receive its entries as ROME SyndFeed objects. |
 | [Saga](../../components/next/saga-component.md) | camel-saga-starter | Stable | 2.21 | Complete or compensate the saga that an exchange takes part in through the Saga EIP. |
-| [Salesforce](../../components/next/salesforce-component.md) | camel-salesforce-starter | Stable | 2.12 | Communicate with Salesforce using Java DTOs. |
+| [Salesforce](../../components/next/salesforce-component.md) | camel-salesforce-starter | Stable | 2.12 | Send requests to the Salesforce REST, Bulk and Apex APIs, publish events with the Pub/Sub API, and receive events from the Streaming and Pub/Sub APIs. |
 | [SAP NetWeaver](../../components/next/sap-netweaver-component.md) | camel-sap-netweaver-starter | Stable | 2.12 | Send HTTP GET requests to SAP NetWeaver Gateway OData services. |
 | [Scheduler](../../components/next/scheduler-component.md) | camel-scheduler-starter | Stable | 2.15 | Generate messages on a schedule, by default at a fixed delay using a java.util.concurrent.ScheduledExecutorService. |
 | [Schematron](../../components/next/schematron-component.md) | camel-schematron-starter | Stable | 2.15 | Validate XML payloads against ISO Schematron rules and report the result in SVRL. |
 | [SCP](../../components/next/scp-component.md) | camel-jsch-starter | Stable | 2.10 | Copy files to remote hosts using the secure copy protocol (SCP). |
-| [SEDA](../../components/next/seda-component.md) | camel-seda-starter | Stable | 1.1 | Asynchronously call another endpoint from the same Camel Context. |
+| [SEDA](../../components/next/seda-component.md) | camel-seda-starter | Stable | 1.1 | Call another route in the same CamelContext asynchronously, through an in-memory queue. |
 | [ServiceNow](../../components/next/servicenow-component.md) | camel-servicenow-starter | Stable | 2.18 | Query and change records, attachments, import sets and service catalog items of a ServiceNow instance through its REST API. |
-| [Servlet](../../components/next/servlet-component.md) | camel-servlet-starter | Stable | 2.0 | Serve HTTP requests by a Servlet. |
-| [SFTP](../../components/next/sftp-component.md) | camel-ftp-starter | Stable | 1.1 | Upload and download files to/from SFTP servers. |
+| [Servlet](../../components/next/servlet-component.md) | camel-servlet-starter | Stable | 2.0 | Receive HTTP requests through a CamelHttpTransportServlet that runs in a Jakarta Servlet container, and reply to them. |
+| [SFTP](../../components/next/sftp-component.md) | camel-ftp-starter | Stable | 1.1 | Upload files to and download files from SFTP servers (the SSH File Transfer Protocol). |
 | [Shell](../../components/next/shell-component.md) | camel-shell-starter | Stable | 4.21 | Receive the lines a user types at an interactive terminal prompt and print the reply of the route to the terminal. |
 | [Simple JMS](../../components/next/sjms-component.md) | camel-sjms-starter | Stable | 2.11 | Send messages to and receive messages from a JMS queue or topic using the plain JMS 1.1 API, without Spring JMS. |
 | [Simple JMS2](../../components/next/sjms2-component.md) | camel-sjms2-starter | Stable | 2.19 | Send messages to and receive messages from a JMS queue or topic using the plain JMS 2.x API, without Spring JMS. |
 | [Slack](../../components/next/slack-component.md) | camel-slack-starter | Stable | 2.16 | Send messages to a Slack channel or user, and receive the new messages of a Slack conversation. |
 | [SMB](../../components/next/smb-component.md) | camel-smb-starter | Stable | 4.3 | Read and write files to Server Message Block (SMB) file shares. |
-| [Smooks](../../components/next/smooks-component.md) | camel-smooks-starter | Stable | 4.7 | Use Smooks to transform, route, and bind both XML and non-XML data, including EDI, CSV, JSON, and YAML. |
+| [Smooks](../../components/next/smooks-component.md) | camel-smooks-starter | Stable | 4.7 | Transform, route and bind XML and non-XML data, such as EDI, CSV, JSON and YAML, with Smooks. |
 | [SMPP](../../components/next/smpp-component.md) | camel-smpp-starter | Stable | 2.2 | Send and receive SMS messages through an SMSC (Short Message Service Center) with the SMPP protocol. |
-| [SNMP](../../components/next/snmp-component.md) | camel-snmp-starter | Stable | 2.1 | Receive traps and poll SNMP (Simple Network Management Protocol) capable devices. |
+| [SNMP](../../components/next/snmp-component.md) | camel-snmp-starter | Stable | 2.1 | Poll and walk SNMP (Simple Network Management Protocol) devices, and send and receive SNMP traps. |
 | [Solr](../../components/next/solr-component.md) | camel-solr-starter | Stable | 4.8 | Index, search and delete documents in Apache Solr. |
 | [SPIFFE](../../components/next/spiffe-component.md) | camel-spiffe-starter | Preview | 4.23 | Fetch and validate SPIFFE workload identity (X.509-SVID and JWT-SVID) from the SPIFFE Workload API. |
 | [Splunk HEC](../../components/next/splunk-hec-component.md) | camel-splunk-hec-starter | Stable | 3.3 | Send events to Splunk using the HTTP Event Collector (HEC). |
@@ -1241,8 +1241,8 @@ Number of Camel components: 0 in 0 JAR artifacts (0 deprecated)
 | [Spring AI Vector Store](../../components/next/spring-ai-vector-store-component.md) | camel-spring-ai-vector-store-starter | Stable | 4.17 | Store, delete and search documents in a vector database with Spring AI. |
 | [Spring Batch](../../components/next/spring-batch-component.md) | camel-spring-batch-starter | Stable | 2.10 | Launch Spring Batch jobs, with the message headers as the job parameters. |
 | [Spring Event](../../components/next/spring-event-component.md) | camel-spring-starter | Stable | 1.4 | Publish and receive the Spring ApplicationEvents of the Spring ApplicationContext. |
-| [Spring JDBC](../../components/next/spring-jdbc-component.md) | camel-spring-jdbc-starter | Stable | 3.10 | Access databases through SQL and JDBC with Spring Transaction support. |
-| [Spring LDAP](../../components/next/spring-ldap-component.md) | camel-spring-ldap-starter | Stable | 2.11 | Perform searches in LDAP servers using filters as the message payload. |
+| [Spring JDBC](../../components/next/spring-jdbc-component.md) | camel-spring-jdbc-starter | Stable | 3.10 | Execute the SQL statement of the message body on a database through a JDBC DataSource, using the connection of the current Spring transaction when there is one. |
+| [Spring LDAP](../../components/next/spring-ldap-component.md) | camel-spring-ldap-starter | Stable | 2.11 | Search, add, modify and delete entries of an LDAP directory, and authenticate users against it, through a Spring LDAP LdapTemplate. |
 | [Spring RabbitMQ](../../components/next/spring-rabbitmq-component.md) | camel-spring-rabbitmq-starter | Stable | 3.8 | Send and receive messages from RabbitMQ using Spring AMQP. |
 | [Spring Redis](../../components/next/spring-redis-component.md) | camel-spring-redis-starter | Stable | 2.11 | Send commands to Redis and receive the messages of Redis Pub/Sub channels, using Spring Data Redis. |
 | [Spring WebService](../../components/next/spring-ws-component.md) | camel-spring-ws-starter | Stable | 2.6 | Expose SOAP services, or send requests to SOAP services, using Spring Web Services. |
@@ -1254,7 +1254,7 @@ Number of Camel components: 0 in 0 JAR artifacts (0 deprecated)
 | [Stitch](../../components/next/stitch-component.md) | camel-stitch-starter | Stable | 3.8 | Send batches of records to the Stitch Import API, which loads them into a table of the destination data warehouse. |
 | [Stream](../../components/next/stream-component.md) | camel-stream-starter | Stable | 1.3 | Read from System.in, a file or an HTTP URL, and write to System.out, System.err, a file or an output stream in a message header. |
 | [String Template](../../components/next/string-template-component.md) | camel-stringtemplate-starter | Stable | 1.2 | Render a StringTemplate (ST4) template with the data of the message and use the text it writes as the new message body. |
-| [Stripe](../../components/next/stripe-component.md) | camel-stripe-starter | Preview | 4.17 | Interact with the Stripe payment platform. |
+| [Stripe](../../components/next/stripe-component.md) | camel-stripe-starter | Preview | 4.17 | Create, retrieve, update, delete and list Stripe objects, such as customers, payment intents and subscriptions. |
 | [Stub](../../components/next/stub-component.md) | camel-stub-starter | Stable | 2.10 | Replace any endpoint with an in-memory queue while developing or testing, by adding stub: in front of its URI. |
 | [Tahu Edge Node / Device](../../components/next/tahu-edge-component.md) | camel-tahu-starter | Stable | 4.8 | Publish the Sparkplug B messages of Edge Nodes and Devices to MQTT servers using Eclipse Tahu. |
 | [Tahu Host Application](../../components/next/tahu-host-component.md) | camel-tahu-starter | Stable | 4.8 | Receive Sparkplug B messages and metrics from MQTT servers as a Host Application using Eclipse Tahu. |
@@ -1264,12 +1264,12 @@ Number of Camel components: 0 in 0 JAR artifacts (0 deprecated)
 | [Thymeleaf](../../components/next/thymeleaf-component.md) | camel-thymeleaf-starter | Stable | 4.1 | Transform messages using a Thymeleaf template. |
 | [Tika](../../components/next/tika-component.md) | camel-tika-starter | Stable | 2.19 | Detect the media type of documents, or parse them to extract their content and metadata, using Apache Tika. |
 | [Timer](../../components/next/timer-component.md) | camel-timer-starter | Stable | 1.0 | Generate messages in specified intervals using java.util.Timer. |
-| [Twilio](../../components/next/twilio-component.md) | camel-twilio-starter | Stable | 2.20 | Interact with Twilio REST APIs using Twilio Java SDK. |
+| [Twilio](../../components/next/twilio-component.md) | camel-twilio-starter | Stable | 2.20 | Send SMS and MMS messages, make phone calls and manage the resources of a Twilio account, such as phone numbers, recordings and SIP domains, with the Twilio REST API. |
 | [Twitter Direct Message](../../components/next/twitter-directmessage-component.md) | camel-twitter-starter | Stable | 2.10 | Send and receive Twitter direct messages. |
 | [Twitter Search](../../components/next/twitter-search-component.md) | camel-twitter-starter | Stable | 2.10 | Search for tweets with the Twitter search API. |
 | [Twitter Timeline](../../components/next/twitter-timeline-component.md) | camel-twitter-starter | Stable | 2.10 | Post tweets and receive the tweets of a home, mentions, user or list timeline. |
 | [TypeSafe AI](../../components/next/typesafe-ai-component.md) | camel-typesafe-ai-starter | Preview | 4.23 | Ask the TypeSafe AI decision API yes/no, choice and score questions about text or JSON data. |
-| [Undertow](../../components/next/undertow-component.md) | camel-undertow-starter | Stable | 2.16 | Expose HTTP and WebSocket endpoints and access external HTTP/WebSocket servers. |
+| [Undertow](../../components/next/undertow-component.md) | camel-undertow-starter | Stable | 2.16 | Expose HTTP and WebSocket endpoints, and send requests to HTTP servers or messages to the connected WebSocket peers. |
 | [Validator](../../components/next/validator-component.md) | camel-validator-starter | Stable | 1.1 | Validate the XML message body, or a header, against an XML schema with the JAXP Validation API. |
 | [Velocity](../../components/next/velocity-component.md) | camel-velocity-starter | Stable | 1.2 | Render a Velocity template with the data of the message and use the text it writes as the new message body. |
 | [Vert.x](../../components/next/vertx-component.md) | camel-vertx-starter | Stable | 2.12 | Send and receive messages to and from an address on the Vert.x event bus. |
@@ -1282,7 +1282,7 @@ Number of Camel components: 0 in 0 JAR artifacts (0 deprecated)
 | [Web3j Ethereum Blockchain](../../components/next/web3j-component.md) | camel-web3j-starter | Stable | 2.22 | Call the JSON-RPC API of an Ethereum node with web3j, and receive new blocks, transactions and logs from it. |
 | [Webhook](../../components/next/webhook-component.md) | camel-webhook-starter | Stable | 3.0 | Receive the push notifications of a webhook provider over HTTP for a Camel component that supports webhooks. |
 | [WhatsApp](../../components/next/whatsapp-component.md) | camel-whatsapp-starter | Stable | 3.19 | Send messages to WhatsApp, and receive its events in webhook mode. |
-| [WordPress](../../components/next/wordpress-component.md) | camel-wordpress-starter | Stable | 2.21 | Manage posts and users using the WordPress API. |
+| [WordPress](../../components/next/wordpress-component.md) | camel-wordpress-starter | Stable | 2.21 | Read, create, update and delete the posts and users of a WordPress site with the WordPress REST API. |
 | [Workday](../../components/next/workday-component.md) | camel-workday-starter | Stable | 3.1 | Read custom reports through Workday Report-as-a-Service (RaaS) and resources of the Workday REST API. |
 | [XChange](../../components/next/xchange-component.md) | camel-xchange-starter | Stable | 2.21 | Query the market data, the currency metadata and the account data of cryptocurrency exchanges with XChange. |
 | [XJ](../../components/next/xj-component.md) | camel-xj-starter | Stable | 3.0 | Transform JSON to XML and XML to JSON with an XSLT stylesheet. |
@@ -1290,9 +1290,9 @@ Number of Camel components: 0 in 0 JAR artifacts (0 deprecated)
 | [XML Security Verify](../../components/next/xmlsecurity-verify-component.md) | camel-xmlsecurity-starter | Stable | 2.12 | Verify the XML signatures of an XML document and return the signed content. |
 | [XMPP](../../components/next/xmpp-component.md) | camel-xmpp-starter | Stable | 1.0 | Send and receive XMPP (Jabber) messages, in private chats and in multi-user chat rooms. |
 | [XQuery](../../components/next/xquery-component.md) | camel-saxon-starter | Stable | 1.0 | Query and/or transform XML payloads using XQuery and Saxon. |
-| [XSLT](../../components/next/xslt-component.md) | camel-xslt-starter | Stable | 1.3 | Transforms XML payload using an XSLT template. |
-| [XSLT Saxon](../../components/next/xslt-saxon-component.md) | camel-xslt-saxon-starter | Stable | 3.0 | Transform XML payloads using an XSLT template using Saxon. |
-| [Zendesk](../../components/next/zendesk-component.md) | camel-zendesk-starter | Stable | 2.19 | Manage Zendesk tickets, users, organizations, etc. |
+| [XSLT](../../components/next/xslt-component.md) | camel-xslt-starter | Stable | 1.3 | Transform XML messages with an XSLT stylesheet. |
+| [XSLT Saxon](../../components/next/xslt-saxon-component.md) | camel-xslt-saxon-starter | Stable | 3.0 | Transform XML messages with an XSLT stylesheet using Saxon, which supports XSLT 3.0. |
+| [Zendesk](../../components/next/zendesk-component.md) | camel-zendesk-starter | Stable | 2.19 | Manage tickets, users, organizations and other resources of Zendesk Support through the Zendesk REST API. |
 | [ZooKeeper](../../components/next/zookeeper-component.md) | camel-zookeeper-starter | Stable | 2.9 | Read, write, delete and watch the znodes of an Apache ZooKeeper cluster. |
 | [ZooKeeper Master](../../components/next/zookeeper-master-component.md) | camel-zookeeper-master-starter | Stable | 2.19 | Run the consumer of an endpoint on only one node of a cluster, the master elected with ZooKeeper, with failover to another node when the master goes away. |
 
@@ -1431,40 +1431,40 @@ Number of miscellaneous extensions: 0 in 0 JAR artifacts (0 deprecated)
 | [A2A - Consumer Guide](../../components/next/others/a2a-consumer.md) | undefined-starter |  |  |  |
 | [A2A - Producer Guide](../../components/next/others/a2a-producer.md) | undefined-starter |  |  |  |
 | [AI Observability](../../components/next/others/ai-observability.md) | camel-ai-observability-starter | Preview | 4.23 | GenAI observability support for Camel AI components (OpenTelemetry and Micrometer) |
-| [Attachments](../../components/next/others/attachments.md) | camel-attachments-starter | Stable | 3.0 | Support for attachments on Camel messages |
+| [Attachments](../../components/next/others/attachments.md) | camel-attachments-starter | Stable | 3.0 | Attachments (Jakarta Activation DataHandler) on Camel messages, as used by the mail, CXF and HTTP components, and the attachment functions of the simple language |
 | [AWS Bedrock - Examples](../../components/next/others/aws-bedrock-examples.md) | undefined-starter |  |  |  |
 | [AWS Bedrock - Supported Models](../../components/next/others/aws-bedrock-models.md) | undefined-starter |  |  |  |
 | [AWS S3 - Consumer Examples](../../components/next/others/aws2-s3-consumer-examples.md) | undefined-starter |  |  |  |
 | [AWS S3 - Producer Operations](../../components/next/others/aws2-s3-producer-operations.md) | undefined-starter |  |  |  |
 | [AWS S3 - Streaming Upload](../../components/next/others/aws2-s3-streaming.md) | undefined-starter |  |  |  |
-| [Azure Schema Registry](../../components/next/others/azure-schema-registry.md) | camel-azure-schema-registry-starter | Stable | 4.2 | Azure Schema Registry Component for utilities to deal with authentication |
+| [Azure Schema Registry](../../components/next/others/azure-schema-registry.md) | camel-azure-schema-registry-starter | Stable | 4.2 | TokenCredential with a no-argument constructor that delegates to the DefaultAzureCredential of Azure Identity, so the Azure Schema Registry serializers can be given it by class name |
 | [Azure Storage Blob - Consumer Examples](../../components/next/others/azure-storage-blob-consumer.md) | undefined-starter |  |  |  |
 | [Azure Storage Blob - Producer Operations](../../components/next/others/azure-storage-blob-operations.md) | undefined-starter |  |  |  |
 | [Camel YAML DSL Validator Maven Plugin](../../components/next/others/camel-yaml-dsl-validator-maven-plugin.md) | undefined-starter |  |  |  |
 | [Chaos](../../components/next/others/chaos.md) | camel-chaos-starter | Preview | 4.24 | Turn on faults in a running Camel application during development, and report how the routes cope |
-| [CLI Connector](../../components/next/others/cli-connector.md) | camel-cli-connector-starter | Stable | 3.19 | Runtime adapter connecting with Camel CLI |
-| [CLI Debug](../../components/next/others/cli-debug.md) | camel-cli-debug-starter | Stable | 4.17 | Remote CLI debugger |
-| [Cloudevents](../../components/next/others/cloudevents.md) | camel-cloudevents-starter | Stable | 3.15 | Camel support for the CloudEvents specification |
+| [CLI Connector](../../components/next/others/cli-connector.md) | camel-cli-connector-starter | Stable | 3.19 | Let the Camel CLI see and manage the running application (status, start and stop routes, send messages, trace, debug) through files in ~/.camel or a WebSocket |
+| [CLI Debug](../../components/next/others/cli-debug.md) | camel-cli-debug-starter | Stable | 4.17 | Turn on the Camel debugger at startup and wait for the Camel CLI to attach with camel debug --remote-attach, for development only |
+| [Cloudevents](../../components/next/others/cloudevents.md) | camel-cloudevents-starter | Stable | 3.15 | Data type transformers that turn the CloudEvent headers of a Camel message into CloudEvents HTTP binding headers or a CloudEvents JSON event (specification 1.0) |
 | [CXF Platform HTTP](../../components/next/others/cxf-platform-http.md) | camel-cxf-platform-http-starter | Preview | 4.24 | Serve the SOAP services of cxf consumers on the platform-http server (Vert.x) in Camel Main and Camel JBang |
 | [CXF Transport](../../components/next/others/cxf-transport.md) | camel-cxf-transport-starter | Stable | 2.8 | Camel Transport for Apache CXF |
-| [Debug](../../components/next/others/debug.md) | camel-debug-starter | Stable | 3.15 | Enables Camel Route Debugging |
-| [Diagram](../../components/next/others/diagram.md) | camel-diagram-starter | Stable | 4.21 | Camel Route Diagram rendering |
+| [Debug](../../components/next/others/debug.md) | camel-debug-starter | Stable | 3.15 | Turn on the Camel debugger at startup and expose it over JMX, so IDEs such as IntelliJ IDEA, Eclipse and VS Code can debug routes, for development only |
+| [Diagram](../../components/next/others/diagram.md) | camel-diagram-starter | Stable | 4.21 | Render routes as diagrams, as PNG images or ASCII art text, for the Camel API, the Camel CLI and a developer console |
 | [Docling - Asynchronous Processing](../../components/next/others/docling-async-processing.md) | undefined-starter |  |  |  |
 | [Docling - Batch Processing](../../components/next/others/docling-batch-processing.md) | undefined-starter |  |  |  |
 | [Docling - Using Docling-Serve API](../../components/next/others/docling-serve.md) | undefined-starter |  |  |  |
 | [DSL](../../components/next/others/dsl.md) | undefined-starter |  |  |  |
-| [DSL Modeline](../../components/next/others/dsl-modeline.md) | camel-dsl-modeline-starter | Stable | 3.16 | Camel DSL modeline |
+| [DSL Modeline](../../components/next/others/dsl-modeline.md) | camel-dsl-modeline-starter | Stable | 3.16 | Read the JBang //DEPS comment lines of route source files, so the Camel CLI adds these dependencies when it runs the routes |
 | [IBM watsonx.ai - Examples](../../components/next/others/ibm-watsonx-ai-examples.md) | undefined-starter |  |  |  |
-| [Jandex](../../components/next/others/jandex.md) | camel-jandex-starter | Stable | 4.12 | Custom class and resource loader using jandex.idx |
-| [Jasypt](../../components/next/others/jasypt.md) | camel-jasypt-starter | Stable | 2.5 | Security using Jasypt |
-| [Java DSL (runtime compiled)](../../components/next/others/java-joor-dsl.md) | camel-java-joor-dsl-starter | Stable | 3.9 | Camel Java DSL with jOOR |
-| [Jaxb XML Dsl](../../components/next/others/java-xml-jaxb-dsl.md) | camel-xml-jaxb-dsl-starter | Stable | 3.9 | Camel DSL with XML using camel-jaxb |
+| [Jandex](../../components/next/others/jandex.md) | camel-jandex-starter | Stable | 4.12 | Classpath scanning that reads the META-INF/jandex.idx index of the JARs to find annotated classes and subclasses, instead of scanning the JARs |
+| [Jasypt](../../components/next/others/jasypt.md) | camel-jasypt-starter | Stable | 2.5 | Decrypt property values encrypted with Jasypt, written as ENC(…​), when Camel resolves property placeholders |
+| [Java DSL (runtime compiled)](../../components/next/others/java-joor-dsl.md) | camel-java-joor-dsl-starter | Stable | 3.9 | Compile Java DSL route files (.java) at runtime with jOOR and load their routes |
+| [Jaxb XML Dsl](../../components/next/others/java-xml-jaxb-dsl.md) | camel-xml-jaxb-dsl-starter | Stable | 3.9 | Load routes, route templates and REST DSL from XML files (.xml, .camel.xml) with JAXB, slower than the parser of camel-xml-io-dsl |
 | [JFR](../../components/next/others/jfr.md) | camel-jfr-starter | Stable | 3.8 | Diagnose Camel applications with Java Flight Recorder |
-| [Jsoup](../../components/next/others/jsoup.md) | camel-jsoup-starter | Stable | 4.21 | Cleanup HTML content |
-| [JTA](../../components/next/others/jta.md) | camel-jta-starter | Stable | 3.4 | Using Camel With JTA Transaction Manager |
+| [Jsoup](../../components/next/others/jsoup.md) | camel-jsoup-starter | Stable | 4.21 | Functions of the simple language to clean, parse and decode HTML with jsoup (htmlClean, htmlParse, htmlDecode) |
+| [JTA](../../components/next/others/jta.md) | camel-jta-starter | Stable | 3.4 | Base JtaTransactionPolicy and JTA transaction error handler for transacted routes that use a JTA TransactionManager |
 | [Kamelet - Writing a custom Kamelet](../../components/next/others/kamelet-custom.md) | undefined-starter |  |  |  |
-| [Kamelet Main](../../components/next/others/kamelet-main.md) | camel-kamelet-main-starter | Preview | 3.11 | Main to run Kamelet standalone |
-| [Kamelet Main Support](../../components/next/others/kamelet-main-support.md) | camel-kamelet-main-support-starter | Preview | 4.19 | Support Module for Kamelet Main |
+| [Kamelet Main](../../components/next/others/kamelet-main.md) | camel-kamelet-main-starter | Preview | 3.11 | Main class that the Camel CLI uses to run routes and Kamelets from source files, downloading the dependencies they need at startup |
+| [Kamelet Main Support](../../components/next/others/kamelet-main-support.md) | camel-kamelet-main-support-starter | Preview | 4.19 | Stub beans, data formats, languages, transformers and EIPs that Kamelet Main uses when the Camel CLI runs or transforms routes without their real dependencies |
 | [Keycloak Consumer Operations](../../components/next/others/keycloak-consumer.md) | undefined-starter |  |  |  |
 | [Keycloak Producer Operations](../../components/next/others/keycloak-producer.md) | undefined-starter |  |  |  |
 | [Keycloak Security Policies](../../components/next/others/keycloak-security.md) | undefined-starter |  |  |  |
@@ -1472,43 +1472,43 @@ Number of miscellaneous extensions: 0 in 0 JAR artifacts (0 deprecated)
 | [LangChain4j Agent - MCP Tools Integration](../../components/next/others/langchain4j-agent-mcp.md) | undefined-starter |  |  |  |
 | [LangChain4j Agent - Multimodal Content Support](../../components/next/others/langchain4j-agent-multimodal.md) | undefined-starter |  |  |  |
 | [LangChain4j Content Retriever](../../components/next/others/langchain4j-content-retriever.md) | camel-langchain4j-core-starter | Preview | 4.24 | Use Camel routes as LangChain4j content retrievers for retrieval-augmented generation |
-| [LangChain4j Tokenizer](../../components/next/others/langchain4j-tokenizer.md) | camel-langchain4j-tokenizer-starter | Preview | 4.8 | LangChain4j Tokenizer |
-| [LRA](../../components/next/others/lra.md) | camel-lra-starter | Stable | 2.21 | Camel saga binding for Long-Running-Action framework |
+| [LangChain4j Tokenizer](../../components/next/others/langchain4j-tokenizer.md) | camel-langchain4j-tokenizer-starter | Preview | 4.8 | Split text into chunks by paragraph, sentence, line, word or character with the LangChain4j document splitters, for example to store them in a vector database |
+| [LRA](../../components/next/others/lra.md) | camel-lra-starter | Stable | 2.21 | Run the Saga EIP with a MicroProfile LRA (Long Running Actions) coordinator |
 | [Mail Microsoft Oauth](../../components/next/others/mail-microsoft-oauth.md) | camel-mail-microsoft-oauth-starter | Stable | 3.18.4 | Camel Mail OAuth2 Authenticator for Microsoft Exchange Online |
-| [Main](../../components/next/others/main.md) | camel-main-starter | Stable | 3.0 | Camel Main |
+| [Main](../../components/next/others/main.md) | camel-main-starter | Stable | 3.0 | Run Camel standalone from a Java main class, configured with camel.main.\* and other options in application.properties |
 | [MCP Server](../../components/next/others/mcp-server.md) | camel-mcp-server-starter | Preview | 4.22 | Expose ai-tool routes as MCP tools, ai-resource routes as MCP resources and ai-prompt routes as MCP prompts |
-| [MDC Logging](../../components/next/others/mdc.md) | camel-mdc-starter | Preview | 4.15 | Logging MDC (Mapped Diagnostic Context) Service |
-| [Micrometer Observability](../../components/next/others/observation.md) | camel-observation-starter | Stable-deprecated | 3.21 | Observability using Micrometer Observation |
-| [Micrometer Observability 2](../../components/next/others/micrometer-observability.md) | camel-micrometer-observability-starter | Preview | 4.15 | Micrometer Observability implementation of Camel Telemetry |
-| [Micrometer Prometheus](../../components/next/others/micrometer-prometheus.md) | camel-micrometer-prometheus-starter | Stable | 4.3 | Camel Micrometer Prometheus for Camel Main |
+| [MDC Logging](../../components/next/others/mdc.md) | camel-mdc-starter | Preview | 4.15 | Put the exchange, message, route, context and correlation ids, and chosen headers and exchange properties, into the logging MDC (Mapped Diagnostic Context) while Camel processes an exchange |
+| [Micrometer Observability](../../components/next/others/observation.md) | camel-observation-starter | Stable-deprecated | 3.21 | Create Micrometer Observations for the messages that Camel routes receive and send, for tracing or metrics through the ObservationRegistry |
+| [Micrometer Observability 2](../../components/next/others/micrometer-observability.md) | camel-micrometer-observability-starter | Preview | 4.15 | Trace Camel routes with Micrometer Tracing and Micrometer Observation, as an implementation of camel-telemetry |
+| [Micrometer Prometheus](../../components/next/others/micrometer-prometheus.md) | camel-micrometer-prometheus-starter | Stable | 4.3 | Serve the Micrometer metrics of Camel and the JVM in Prometheus format on the management HTTP server of Camel Main (default path /observe/metrics) |
 | [Microprofile Config](../../components/next/others/microprofile-config.md) | camel-microprofile-config-starter | Stable | 3.0 | Bridging Eclipse MicroProfile Config with Camel properties |
 | [Microprofile Fault Tolerance](../../components/next/others/microprofile-fault-tolerance.md) | camel-microprofile-fault-tolerance-starter | Stable | 3.3 | Circuit Breaker EIP using MicroProfile Fault Tolerance |
 | [Microprofile Health](../../components/next/others/microprofile-health.md) | camel-microprofile-health-starter | Stable | 3.0 | Expose Camel health checks via MicroProfile Health |
 | [MINA SFTP Authentication](../../components/next/others/mina-sftp-authentication.md) | undefined-starter |  |  |  |
 | [MINA SFTP Migration from JSch](../../components/next/others/mina-sftp-migration.md) | undefined-starter |  |  |  |
 | [MINA SFTP SSH Security](../../components/next/others/mina-sftp-security.md) | undefined-starter |  |  |  |
-| [Oauth](../../components/next/others/oauth.md) | camel-oauth-starter | Preview | 4.12 | Camel OAuth (Preview) |
-| [Observability Services](../../components/next/others/observability-services.md) | camel-observability-services-starter | Stable | 4.9 | Camel Observability Services |
+| [Oauth](../../components/next/others/oauth.md) | camel-oauth-starter | Preview | 4.12 | Processors that authenticate requests and clients with OAuth 2.0 and OpenID Connect (authorization code, client credentials, bearer token) against an identity provider such as Keycloak |
+| [Observability Services](../../components/next/others/observability-services.md) | camel-observability-services-starter | Stable | 4.9 | Turn on health checks, Prometheus metrics and OpenTelemetry tracing with preset settings, served on the management port (default 9876) at /observe/health and /observe/metrics |
 | [OpenAI - Batch API Operations](../../components/next/others/openai-batch.md) | undefined-starter |  |  |  |
 | [OpenAI - Compatible Providers](../../components/next/others/openai-providers.md) | undefined-starter |  |  |  |
 | [OpenAI - Embeddings, Moderation, Audio and Image Operations](../../components/next/others/openai-operations.md) | undefined-starter |  |  |  |
 | [OpenAI - MCP Tool Calling](../../components/next/others/openai-mcp.md) | undefined-starter |  |  |  |
 | [OpenAI - Responses API Operation](../../components/next/others/openai-responses.md) | undefined-starter |  |  |  |
 | [OpenAI - Webhook Events](../../components/next/others/openai-webhooks.md) | undefined-starter |  |  |  |
-| [Openapi Java](../../components/next/others/openapi-java.md) | camel-openapi-java-starter | Stable | 3.1 | Rest DSL support for using OpenApi doc |
-| [Openapi Validator](../../components/next/others/openapi-validator.md) | camel-openapi-validator-starter | Stable | 4.7 | OpenAPI validator for Camel Rest DSL |
+| [Openapi Java](../../components/next/others/openapi-java.md) | camel-openapi-java-starter | Stable | 3.1 | Generate the OpenAPI 3 specification of the Rest DSL services and serve it at the api context path of the Rest DSL |
+| [Openapi Validator](../../components/next/others/openapi-validator.md) | camel-openapi-validator-starter | Stable | 4.7 | Validate the requests and responses of Rest DSL services against the OpenAPI specification with the Atlassian Swagger Request Validator |
 | [OpenTelemetry](../../components/next/others/opentelemetry.md) | camel-opentelemetry-starter | Stable-deprecated | 3.5 | Distributed tracing using OpenTelemetry |
-| [Opentelemetry2](../../components/next/others/opentelemetry2.md) | camel-opentelemetry2-starter | Stable | 4.11 | Implementation of Camel Opentelemetry based on the Camel Telemetry spec |
-| [Platform HTTP Jolokia](../../components/next/others/platform-http-jolokia.md) | camel-platform-http-jolokia-starter | Stable | 4.5 | Jolokia plugin for standalone Camel HTTP Platform |
-| [Platform Http Main](../../components/next/others/platform-http-main.md) | camel-platform-http-main-starter | Stable | 4.0 | Platform HTTP for standalone Camel Main applications |
+| [Opentelemetry2](../../components/next/others/opentelemetry2.md) | camel-opentelemetry2-starter | Stable | 4.11 | Trace Camel routes, processors and endpoint calls with OpenTelemetry, as an implementation of camel-telemetry |
+| [Platform HTTP Jolokia](../../components/next/others/platform-http-jolokia.md) | camel-platform-http-jolokia-starter | Stable | 4.5 | Serve Jolokia (JMX over HTTP) on the management HTTP server of Camel Main (default path /observe/jolokia) |
+| [Platform Http Main](../../components/next/others/platform-http-main.md) | camel-platform-http-main-starter | Stable | 4.0 | Embedded HTTP server (Vert.x) for Camel Main that serves the platform-http and Rest DSL routes, and the health, metrics and developer console endpoints on the management server |
 | [Platform Http Vertx](../../components/next/others/platform-http-vertx.md) | camel-platform-http-vertx-starter | Stable | 3.2 | Implementation of the Platform HTTP Engine based on Vert.x Web |
 | [PQC Hybrid Cryptography](../../components/next/others/pqc-hybrid.md) | undefined-starter |  |  |  |
 | [PQC Key Lifecycle Management](../../components/next/others/pqc-key-lifecycle.md) | undefined-starter |  |  |  |
 | [Protobuf Schema](../../components/next/others/protobuf-schema.md) | camel-protobuf-schema-starter | Preview | 4.24 | Protobuf schemas as .proto text for the protobuf data format, without generated classes |
 | [Reactor](../../components/next/others/reactor.md) | camel-reactor-starter | Stable | 2.20 | Reactor based back-end for Camel’s reactive streams component |
-| [Redis](../../components/next/others/redis.md) | camel-redis-starter | Stable | 3.5 | Aggregation repository using Redis as datastore |
+| [Redis](../../components/next/others/redis.md) | camel-redis-starter | Stable | 3.5 | Aggregation repository and key-value repository that store their data in Redis with the Redisson client |
 | [Resilience4j](../../components/next/others/resilience4j.md) | camel-resilience4j-starter | Stable | 3.0 | Circuit Breaker EIP using Resilience4j |
-| [Resilience4j Micrometer](../../components/next/others/resilience4j-micrometer.md) | camel-resilience4j-micrometer-starter | Stable | 4.15 | Micrometer statistics for Resilience4j |
+| [Resilience4j Micrometer](../../components/next/others/resilience4j-micrometer.md) | camel-resilience4j-micrometer-starter | Stable | 4.15 | Publish the metrics of the Resilience4j circuit breakers, time limiters and bulkheads of the Circuit Breaker EIP to Micrometer |
 | [Resourceresolver Github](../../components/next/others/resourceresolver-github.md) | camel-resourceresolver-github-starter | Stable | 3.11 | Resource resolver to load files from GitHub |
 | [RxJava](../../components/next/others/rxjava.md) | camel-rxjava-starter | Stable | 2.22 | RxJava based back-end for Camel’s reactive streams component |
 | [Salesforce - Bulk API](../../components/next/others/salesforce-bulk-api.md) | undefined-starter |  |  |  |
@@ -1520,14 +1520,14 @@ Number of miscellaneous extensions: 0 in 0 JAR artifacts (0 deprecated)
 | [Semantic OpenAI](../../components/next/others/semantic-openai.md) | camel-semantic-openai-starter | Preview | 4.24 | Assess text and images with typed OpenAI Decisions through Semantic experts |
 | [Semantic TypeSafe AI](../../components/next/others/semantic-typesafe-ai.md) | camel-semantic-typesafe-ai-starter | Preview | 4.24 | Semantic expert using the TypeSafe AI decision API |
 | [Semantic Wolf Defender](../../components/next/others/semantic-wolf-defender.md) | camel-semantic-wolf-defender-starter | Preview | 4.23 | Detect prompt injection in text using local Wolf-Defender inference |
-| [Shiro](../../components/next/others/shiro.md) | camel-shiro-starter | Stable | 2.5 | Security using Shiro |
-| [Spring Cloud Config](../../components/next/others/spring-cloud-config.md) | camel-spring-cloud-config-starter | Stable | 4.12 | Camel Spring Cloud Config support |
-| [Spring Main](../../components/next/others/spring-main.md) | camel-spring-main-starter | Stable | 3.2 | Camel Spring Main support |
-| [Spring Security](../../components/next/others/spring-security.md) | camel-spring-security-starter | Stable | 2.3 | Security using Spring Security |
-| [Spring XML](../../components/next/others/spring-xml.md) | camel-spring-xml-starter | Stable | 3.9 | Camel Spring with XML DSL |
+| [Shiro](../../components/next/others/shiro.md) | camel-shiro-starter | Stable | 2.5 | Authenticate and authorize the messages of a route with Apache Shiro, with a route policy that reads the username and password from message headers or a security token |
+| [Spring Cloud Config](../../components/next/others/spring-cloud-config.md) | camel-spring-cloud-config-starter | Stable | 4.12 | Resolve property placeholders from a Spring Cloud Config server (spring-config: prefix), and reload the CamelContext when the values change |
+| [Spring Main](../../components/next/others/spring-main.md) | camel-spring-main-starter | Stable | 3.2 | Run Camel from a main class with classic Spring XML files (not Spring Boot) |
+| [Spring Security](../../components/next/others/spring-security.md) | camel-spring-security-starter | Stable | 2.3 | Role-based authorization of routes with Spring Security, with a policy that lets only a principal with the required authority run the route |
+| [Spring XML](../../components/next/others/spring-xml.md) | camel-spring-xml-starter | Stable | 3.9 | XML DSL inside Spring XML files: the camelContext element and the Camel factory beans in a beans file |
 | [Springdoc](../../components/next/others/springdoc.md) | openapi-java-starter |  | 3.14 | Springdoc Swagger UI for openapi-java in spring boot |
-| [Telemetry](../../components/next/others/telemetry.md) | camel-telemetry-starter | Preview | 4.11 | Distributed telemetry common interfaces |
-| [Telemetry Dev](../../components/next/others/telemetry-dev.md) | camel-telemetry-dev-starter | Preview | 4.11 | Basic implementation of Camel Telemetry useful for development purposes |
+| [Telemetry](../../components/next/others/telemetry.md) | camel-telemetry-starter | Preview | 4.11 | Common tracing API of camel-opentelemetry2, camel-micrometer-observability and camel-telemetry-dev, not used directly |
+| [Telemetry Dev](../../components/next/others/telemetry-dev.md) | camel-telemetry-dev-starter | Preview | 4.11 | Write the traces of Camel routes to the application log, in default, tree or JSON format, to check tracing during development |
 | [Test DST](../../components/next/others/test-dst.md) | camel-test-dst-starter | Preview | 4.24 | Deterministic simulation testing for Camel consumers: seeded virtual-time scheduler, fault injection, invariants and seed replay |
 | [Test JUnit5](../../components/next/others/test-junit5.md) | camel-test-junit5-starter | Stable | 3.0 | Camel unit testing with JUnit 5 |
 | [Test JUnit6](../../components/next/others/test-junit6.md) | camel-test-junit6-starter | Stable | 4.17 | Camel unit testing with JUnit 6 |
@@ -1535,11 +1535,11 @@ Number of miscellaneous extensions: 0 in 0 JAR artifacts (0 deprecated)
 | [Test Main JUnit6](../../components/next/others/test-main-junit6.md) | camel-test-main-junit6-starter | Stable | 4.17 | Camel unit testing with Main and JUnit 6 |
 | [Test Spring JUnit5](../../components/next/others/test-spring-junit5.md) | camel-test-spring-junit5-starter | Stable | 3.0 | Camel unit testing with Spring and JUnit 5 |
 | [Test Spring JUnit6](../../components/next/others/test-spring-junit6.md) | camel-test-spring-junit6-starter | Stable | 4.17 | Camel unit testing with Spring and JUnit 6 |
-| [Tracing](../../components/next/others/tracing.md) | camel-tracing-starter | Stable-deprecated | 3.5 | Distributed tracing common interfaces |
-| [Undertow Spring Security](../../components/next/others/undertow-spring-security.md) | camel-undertow-spring-security-starter | Stable | 3.3 | Spring Security Provider for camel-undertow |
-| [Write Ahead Log Strategy for Resume API](../../components/next/others/wal.md) | camel-wal-starter | Stable | 3.20 | Write Ahead Log Strategy for Resume API |
-| [XML Io Dsl](../../components/next/others/java-xml-io-dsl.md) | camel-xml-io-dsl-starter | Stable | 3.9 | Camel DSL with XML |
-| [YAML DSL](../../components/next/others/yaml-dsl.md) | camel-yaml-dsl-starter | Stable | 3.9 | Camel YAML DSL |
+| [Tracing](../../components/next/others/tracing.md) | camel-tracing-starter | Stable-deprecated | 3.5 | Common tracing API of camel-opentelemetry and camel-observation, not used directly |
+| [Undertow Spring Security](../../components/next/others/undertow-spring-security.md) | camel-undertow-spring-security-starter | Stable | 3.3 | Secure the consumers of the undertow component with Spring Security bearer tokens, with Keycloak role mapping |
+| [Write Ahead Log Strategy for Resume API](../../components/next/others/wal.md) | camel-wal-starter | Stable | 3.20 | Resume strategy that keeps the records in processing and processed in a local write-ahead log, wrapping another resume strategy |
+| [XML Io Dsl](../../components/next/others/java-xml-io-dsl.md) | camel-xml-io-dsl-starter | Stable | 3.9 | Load routes, route templates, REST DSL and beans from XML files (.xml, .camel.xml) with a fast parser generated for the Camel model |
+| [YAML DSL](../../components/next/others/yaml-dsl.md) | camel-yaml-dsl-starter | Stable | 3.9 | Load routes, route templates, REST DSL and beans from YAML files (.yaml, .camel.yaml), and Kamelets from .kamelet.yaml files |
 
 ## Cluster Services
 

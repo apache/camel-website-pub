@@ -439,7 +439,7 @@ from("direct:store")
             name: CamelQdrantPointId
             expression:
               constant:
-                expression: 1
+                expression: "1"
         - transformDataType:
             toType: "qdrant:embeddings"
         - to:
@@ -483,7 +483,7 @@ from("direct:search")
             name: CamelQdrantWithPayload
             expression:
               constant:
-                expression: true
+                expression: "true"
         - to:
             uri: qdrant:myCollection
         - transformDataType:

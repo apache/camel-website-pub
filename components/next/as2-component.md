@@ -103,7 +103,7 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **apiName** (common) | 
-**Required** What kind of operation to perform.
+**Required** The API to use: client sends EDI messages, server receives them, and receipt receives the asynchronous receipts (MDNs) that a client asked for.
 
 Enum values:
 
@@ -119,16 +119,16 @@ Enum values:
 
 
  |  | AS2ApiName |
-| **methodName** (common) | **Required** What sub operation to use for the selected operation. |  | String |
+| **methodName** (common) | **Required** The method of the API: send for client, listen for server and receive for receipt. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **as2From** (common) | The value of the AS2From header of AS2 message. |  | String |
+| **as2From** (common) | The value of the AS2-From header of the message that client/send sends: the AS2 name of the sender. |  | String |
 | **as2MessageStructure** (common) | 
-The structure of AS2 Message. One of: PLAIN - No encryption, no signature, SIGNED - No encryption, signature, ENCRYPTED - Encryption, no signature, ENCRYPTED\_SIGNED - Encryption, signature.
+The structure of the AS2 message that client/send sends: whether, and in which order, the EDI message is signed, compressed and encrypted. One of PLAIN, SIGNED, ENCRYPTED, SIGNED\_ENCRYPTED (signed, then encrypted), PLAIN\_COMPRESSED, COMPRESSED\_SIGNED (compressed, then signed), SIGNED\_COMPRESSED (signed, then compressed), ENCRYPTED\_COMPRESSED (compressed, then encrypted), ENCRYPTED\_COMPRESSED\_SIGNED (compressed, signed, then encrypted) or ENCRYPTED\_SIGNED\_COMPRESSED (signed, compressed, then encrypted).
 
 Enum values:
 
@@ -158,10 +158,10 @@ Enum values:
 
 
  |  | AS2MessageStructure |
-| **as2To** (common) | The value of the AS2To header of AS2 message. |  | String |
+| **as2To** (common) | The value of the AS2-To header of the message that client/send sends: the AS2 name of the recipient. |  | String |
 | **as2Version** (common) | 
 
-The version of the AS2 protocol.
+The AS2 version that the endpoint sends in the AS2-Version header of its messages and receipts (MDNs).
 
 Enum values:
 
@@ -175,12 +175,12 @@ Enum values:
 
 
  | 1.1 | String |
-| **asyncMdnPortNumber** (common) | The port number of asynchronous MDN server. |  | Integer |
-| **attachedFileName** (common) | The name of the attached file. |  | String |
-| **clientFqdn** (common) | The Client Fully Qualified Domain Name (FQDN). Used in message ids sent by endpoint. | camel.apache.org | String |
+| **asyncMdnPortNumber** (common) | The port that the receipt/receive consumer listens on for asynchronous receipts (MDNs). |  | Integer |
+| **attachedFileName** (common) | The file name that client/send puts in the Content-Disposition header (attachment; filename=…​) of the EDI message. When not set, no Content-Disposition header is sent. |  | String |
+| **clientFqdn** (common) | The fully qualified domain name (FQDN) of the client, used as the domain part of the Message-ID of the messages that the client sends. | camel.apache.org | String |
 | **compressionAlgorithm** (common) | 
 
-The algorithm used to compress EDI message.
+The algorithm that client/send uses to compress the EDI message in a compressed as2MessageStructure.
 
 Enum values:
 
@@ -193,8 +193,8 @@ Enum values:
 
  |  | AS2CompressionAlgorithm |
 | **dispositionNotificationTo** (common) | The value of the Disposition-Notification-To header. Assigning a value to this parameter requests a message disposition notification (MDN) for the AS2 message. |  | String |
-| **ediMessageCharset** (common) | The charset of the content type of EDI message. | us-ascii | String |
-| **ediMessageTransferEncoding** (common) | The transfer encoding of EDI message. |  | String |
+| **ediMessageCharset** (common) | The charset of the EDI message, added as the charset parameter of its content type and used to encode a text body. When not set, text is encoded as US-ASCII and the content type has no charset parameter. | us-ascii | String |
+| **ediMessageTransferEncoding** (common) | The Content-Transfer-Encoding of the EDI message: 7bit, 8bit, binary, base64 or quoted-printable. When not set, the EDI message is not encoded. |  | String |
 | **ediMessageType** (common) | 
 
 **Deprecated** The content type of EDI message. One of application/edifact, application/edi-x12, application/edi-consent, application/xml. client/send uses this value only when ediMessageContentType is not set. Deprecation note: Use ediMessageContentType instead.
@@ -215,22 +215,22 @@ Enum values:
 
 
  |  | String |
-| **from** (common) | The value of the From header of AS2 message. |  | String |
-| **httpConnectionPoolSize** (common) | The maximum size of the connection pool for http connections (client only). | 5 | Integer |
-| **httpConnectionPoolTtl** (common) | The time to live for connections in the connection pool (client only). | 15m | Duration |
-| **httpConnectionTimeout** (common) | The timeout of the http connection (client only). | 5s | Duration |
-| **httpSocketTimeout** (common) | The timeout of the underlying http socket (client only). | 5s | Duration |
+| **from** (common) | For client/send, the value of the From header of the message: the RFC 2822 address of the sender. For server/listen, the value of the From header of the receipt (MDN) returned in the response; when not set, the value of the server option is used. |  | String |
+| **httpConnectionPoolSize** (common) | The maximum number of connections in the connection pool of the client. | 5 | Integer |
+| **httpConnectionPoolTtl** (common) | How long the client keeps an idle connection in its pool for reuse. A Keep-Alive header with a timeout in the response of the partner takes precedence. | 15m | Duration |
+| **httpConnectionTimeout** (common) | How long the client waits to open a connection to the partner, or to the HTTP proxy when one is set. | 5s | Duration |
+| **httpSocketTimeout** (common) | The socket timeout (SO\_TIMEOUT) of the client connections: how long the client waits for data from the partner, such as the response. | 5s | Duration |
 | **inBody** (common) | Sets the name of a parameter to be passed in the exchange In Body. |  | String |
-| **mdnMessageTemplate** (common) | The template used to format MDN message. |  | String |
-| **receiptDeliveryOption** (common) | The return URL that the message receiver should send an asynchronous MDN to. If not present the receipt is synchronous. (Client only). |  | String |
-| **requestUri** (common) | The request URI of EDI message. | / | String |
-| **server** (common) | The value included in the Server message header identifying the AS2 Server. | Camel AS2 Server Endpoint | String |
-| **serverFqdn** (common) | The Server Fully Qualified Domain Name (FQDN). Used in message ids sent by endpoint. | camel.apache.org | String |
-| **serverPortNumber** (common) | The port number of server. |  | Integer |
-| **subject** (common) | The value of Subject header of AS2 message. |  | String |
-| **targetHostname** (common) | The host name (IP or DNS name) of target host. |  | String |
-| **targetPortNumber** (common) | The port number of target host. -1 indicates the scheme default port. | 80 | Integer |
-| **userAgent** (common) | The value included in the User-Agent message header identifying the AS2 user agent. | Camel AS2 Client Endpoint | String |
+| **mdnMessageTemplate** (common) | The Velocity template of the human-readable text of the receipts (MDNs) that server/listen sends. The template can use $requestHeaders and $responseHeaders (maps of the headers), $dispositionType and $dispositionModifier. When not set, a default template is used that lists the Message-ID, Subject, Date, AS2-From and AS2-To of the received message and the disposition. |  | String |
+| **receiptDeliveryOption** (common) | The URL that client/send asks the partner to send the receipt (MDN) to asynchronously, sent in the Receipt-Delivery-Option header; a receipt/receive consumer can receive it there. When not set, the receipt comes back in the response. A receipt is requested only with dispositionNotificationTo. |  | String |
+| **requestUri** (common) | The request URI (path) on the AS2 partner that the client posts the message to. | / | String |
+| **server** (common) | The value of the Server header of the responses of the server/listen consumer. It is also the From header of the receipts (MDNs) returned in the response when from is not set. | Camel AS2 Server Endpoint | String |
+| **serverFqdn** (common) | The fully qualified domain name (FQDN) of the server, used as the domain part of the Message-ID of the receipts (MDNs) that the server/listen consumer sends. | camel.apache.org | String |
+| **serverPortNumber** (common) | The port that the server/listen consumer listens on. The consumers with the same port share one listener. |  | Integer |
+| **subject** (common) | For client/send, the value of the Subject header of the message. For server/listen, a prefix put before the subject of the received message in the Subject header of the receipt (MDN) returned in the response, in place of the default prefix MDN Response To:. |  | String |
+| **targetHostname** (common) | The host name or IP address of the AS2 partner that the client sends to. |  | String |
+| **targetPortNumber** (common) | The port of the AS2 partner that the client sends to. The default 80 also applies when an sslContext makes the connection https. | 80 | Integer |
+| **userAgent** (common) | The value of the User-Agent header of the messages that the client sends. | Camel AS2 Client Endpoint | String |
 | **muteException** (consumer) | If enabled and an Exchange failed processing on the consumer side (server listen or receipt receive), the HTTP response only says that the message or the receipt could not be processed, and not the message of the exception. | true | boolean |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
 | **exchangePattern** (consumer (advanced)) | 
@@ -249,19 +249,19 @@ Enum values:
 
 
  |  | ExchangePattern |
-| **expectContinue** (producer) | Controls whether the Expect: 100-Continue header is included in outbound AS2 messages. When enabled, the client sends the headers first and waits for a 100 Continue response from the server before sending the message body. This can improve efficiency with compatible partners but may cause 3-second delays with servers that don’t support the protocol. Default is false for backward compatibility. | false | boolean |
+| **expectContinue** (producer) | Whether the client sends the Expect: 100-continue header, so that it sends the headers first and waits for a 100 Continue response from the partner before it sends the body. A partner that does not answer with 100 Continue delays each message by up to 3 seconds. | false | boolean |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **proxyAuthPassword** (proxy) | The password for basic authentication with the HTTP proxy. |  | String |
 | **proxyAuthUsername** (proxy) | The user name for basic authentication with the HTTP proxy. The credentials are sent to the proxy only. |  | String |
 | **proxyHost** (proxy) | The host name of an HTTP proxy the client sends its AS2 messages through. The connection to the proxy is plain http; when an SSL context is configured, the AS2 message goes through a CONNECT tunnel to the target. |  | String |
 | **proxyPort** (proxy) | The port number of the HTTP proxy. |  | Integer |
-| **accessToken** (security) | The access token that is used by the client for bearer authentication. |  | String |
+| **accessToken** (security) | The access token for bearer authentication of the client. Used only when userName and password are not both set. |  | String |
 | **asyncMdnAllowedHosts** (security) | Comma separated list of hosts an asynchronous MDN may be delivered to. The delivery address is chosen by the sender of the AS2 message, so this is the list of destinations the operator vouches for. Each entry is a host with an optional port in host:port form; an IPv6 literal is written in square brackets, as in a URL, optionally followed by :port. A bare-host entry (for example partner.example) matches only the default port for the scheme (80 or 443), so a non-default port is listed explicitly (for example partner.example:8443). When set, an asynchronous MDN whose delivery address is not on the list is refused, and the configured mdnUserName/mdnPassword/mdnAccessToken are attached only to an address on the list. When not set, the MDN is still delivered to the sender-supplied address but no credentials are attached. The option applies to the consumer endpoint it is set on: consumers sharing a serverPortNumber each apply their own list. |  | String |
 | **asyncMdnRequireHttps** (security) | Whether an asynchronous MDN may only be delivered over https. The delivery address, including its scheme, is chosen by the sender of the AS2 message; by default both http and https are accepted. When set to true, an asynchronous MDN whose delivery address does not use https is refused, before the connection is opened and before the configured mdnUserName/mdnPassword/mdnAccessToken are attached, so the credentials are never sent in cleartext to a sender-chosen address. The option applies to the consumer endpoint it is set on: consumers sharing a serverPortNumber each apply their own value. | false | boolean |
-| **decryptingPrivateKey** (security) | The key used to encrypt the EDI message. |  | PrivateKey |
+| **decryptingPrivateKey** (security) | The private key that server/listen uses to decrypt the encrypted messages it receives. |  | PrivateKey |
 | **encryptingAlgorithm** (security) | 
 
-The algorithm used to encrypt EDI message.
+The algorithm that client/send uses to encrypt the EDI message in an encrypted as2MessageStructure.
 
 Enum values:
 
@@ -311,17 +311,17 @@ Enum values:
 
 
  |  | AS2EncryptionAlgorithm |
-| **encryptingCertificateChain** (security) | The chain of certificates used to encrypt EDI message. |  | Certificate\[\] |
-| **hostnameVerifier** (security) | Set hostname verifier for SSL session. |  | HostnameVerifier |
+| **encryptingCertificateChain** (security) | The certificate chain of the recipient, whose first certificate client/send uses to encrypt the EDI message in an encrypted as2MessageStructure. |  | Certificate\[\] |
+| **hostnameVerifier** (security) | The hostname verifier that the client uses for the TLS connection to the partner, in place of the default hostname verification. Used only with sslContext. |  | HostnameVerifier |
 | **mdnAccessToken** (security) | The access token that is used by the server when it sends an async MDN. The option applies to the consumer endpoint it is set on, like mdnUserName. |  | String |
 | **mdnPassword** (security) | The password that is used by the server for basic authentication when it sends an async MDN. The option applies to the consumer endpoint it is set on, like mdnUserName. |  | String |
-| **mdnUserName** (security) | The user-name that is used by the server for basic authentication when it sends an async MDN. If options for basic authentication and bearer authentication are both set then basic authentication takes precedence. The option applies to the consumer endpoint it is set on: consumers sharing a serverPortNumber each send their async MDNs with their own values. |  | String |
-| **password** (security) | The password that is used by the client for basic authentication. |  | String |
-| **signatureVerificationRequired** (security) | Whether to reject an inbound signed AS2 message that cannot be verified because no validateSigningCertificateChain is configured (server only). When false (default), such a message is delivered after logging a warning, preserving the previous behaviour. When true, the message is rejected instead of being delivered without verifying its signature. Has no effect when validateSigningCertificateChain is set (signatures are always validated then) or for unsigned messages. | false | boolean |
-| **signedReceiptMicAlgorithms** (security) | The list of algorithms, in order of preference, requested to generate a message integrity check (MIC) returned in message disposition notification (MDN). Multiple algorithms can be separated by comma. |  | String |
+| **mdnUserName** (security) | The user name that is used by the server for basic authentication when it sends an async MDN. If options for basic authentication and bearer authentication are both set then basic authentication takes precedence. The option applies to the consumer endpoint it is set on: consumers sharing a serverPortNumber each send their async MDNs with their own values. |  | String |
+| **password** (security) | The password for basic authentication of the client. |  | String |
+| **signatureVerificationRequired** (security) | Whether to reject an inbound signed AS2 message that cannot be verified because no validateSigningCertificateChain is configured (server only). When false (default), such a message is delivered after logging a warning. When true, the message is rejected instead of being delivered without verifying its signature. Has no effect when validateSigningCertificateChain is set (signatures are always validated then) or for unsigned messages. | false | boolean |
+| **signedReceiptMicAlgorithms** (security) | The message integrity check (MIC) algorithms, in order of preference and separated by commas (for example sha1,md5), that client/send asks the partner to use for a signed receipt (MDN). Used only together with dispositionNotificationTo; when not set, an unsigned receipt is requested. |  | String |
 | **signingAlgorithm** (security) | 
 
-The algorithm used to sign EDI message.
+The signature algorithm. client/send signs the EDI message with it in a signed as2MessageStructure, and server/listen signs the receipt (MDN) with it when the sender asks for a signed receipt.
 
 Enum values:
 
@@ -425,10 +425,10 @@ Enum values:
 
 
  |  | AS2SignatureAlgorithm |
-| **signingCertificateChain** (security) | The chain of certificates used to sign EDI message. |  | Certificate\[\] |
-| **signingPrivateKey** (security) | The key used to sign the EDI message. |  | PrivateKey |
-| **sslContext** (security) | Set SSL context for connection to remote server. |  | SSLContext |
-| **userName** (security) | The user-name that is used by the client for basic authentication. If options for basic authentication and bearer authentication are both set then basic authentication takes precedence. |  | String |
+| **signingCertificateChain** (security) | The certificate chain of the signer, whose first certificate belongs to signingPrivateKey. client/send uses it to sign the EDI message in a signed as2MessageStructure, and server/listen to sign the receipt (MDN) when the sender asks for a signed receipt. |  | Certificate\[\] |
+| **signingPrivateKey** (security) | The private key used to sign. client/send signs the EDI message with it in a signed as2MessageStructure, and server/listen signs the receipt (MDN) with it when the sender asks for a signed receipt. |  | PrivateKey |
+| **sslContext** (security) | The SSL context for TLS. With it, the client connects to the partner with https, and the server/listen and receipt/receive consumers accept TLS connections. server/listen also uses it to deliver asynchronous MDNs over https. |  | SSLContext |
+| **userName** (security) | The user name for basic authentication of the client. When userName and password are both set, basic authentication is used instead of accessToken. |  | String |
 | **validateSigningCertificateChain** (security) | Certificates to validate the message’s signature against. If not supplied, validation will not take place. Server: validates the received message. Client: not yet implemented, should validate the MDN. |  | Certificate\[\] |
 
 ## API Parameters (3 APIs)
@@ -477,29 +477,29 @@ The as2/send API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **accessToken** | The access token that is used by the client for bearer authentication | String |
-| **as2From** | AS2 name of sender | String |
-| **as2MessageStructure** | The structure of AS2 to send; see AS2MessageStructure | AS2MessageStructure |
-| **as2To** | AS2 name of recipient | String |
-| **attachedFileName** | The name of the attached file or null if user doesn’t want to specify it | String |
+| **accessToken** | The access token for bearer authentication, used when userName and password are not both set | String |
+| **as2From** | The AS2 name of the sender, sent in the AS2-From header | String |
+| **as2MessageStructure** | The structure of the message: whether, and in which order, it is signed, compressed and encrypted; see AS2MessageStructure | AS2MessageStructure |
+| **as2To** | The AS2 name of the recipient, sent in the AS2-To header | String |
+| **attachedFileName** | The file name put in the Content-Disposition header of the EDI message, or null to send no Content-Disposition header | String |
 | **compressionAlgorithm** | The algorithm used to compress the message or null if sending EDI message uncompressed | AS2CompressionAlgorithm |
-| **dispositionNotificationTo** | An RFC2822 address to request a receipt or null if no receipt requested | String |
-| **ediMessage** | EDI message to transport: a String, an InputStream or a byte array | Object |
-| **ediMessageCharset** | The charset of the EDI message | String |
-| **ediMessageContentType** | The content type of EDI message | String |
-| **ediMessageTransferEncoding** | The transfer encoding used to transport EDI message | String |
+| **dispositionNotificationTo** | The value of the Disposition-Notification-To header, usually an RFC 2822 address, which requests a receipt (MDN), or null if no receipt is requested | String |
+| **ediMessage** | The EDI message to send: a String, an InputStream or a byte array | Object |
+| **ediMessageCharset** | The charset of the EDI message, added to its content type and used to encode a String message, or null to encode it as US-ASCII | String |
+| **ediMessageContentType** | The content type of the EDI message, such as application/edifact, application/edi-x12, application/edi-consent or application/xml | String |
+| **ediMessageTransferEncoding** | The Content-Transfer-Encoding of the EDI message: 7bit, 8bit, binary, base64 or quoted-printable, or null to not encode it | String |
 | **encryptingAlgorithm** | The algorithm used to encrypt the message or null if sending EDI message unencrypted | AS2EncryptionAlgorithm |
-| **encryptingCertificateChain** | The chain of certificates used to encrypt the message or null if sending EDI message unencrypted | Certificate\[\] |
-| **from** | RFC2822 address of sender | String |
-| **password** | The password that is used by the client for basic authentication | String |
-| **receiptDeliveryOption** | The return URL that the message receiver should send an asynchronous MDN to | String |
-| **requestUri** | Resource location to deliver message | String |
-| **signedReceiptMicAlgorithms** | The senders list of signing algorithms for signing receipt, in preferred order, or null if requesting an unsigned receipt. | String |
+| **encryptingCertificateChain** | The certificate chain of the recipient, whose first certificate is used to encrypt the message, or null if sending EDI message unencrypted | Certificate\[\] |
+| **from** | The value of the From header of the message: the RFC 2822 address of the sender | String |
+| **password** | The password for basic authentication | String |
+| **receiptDeliveryOption** | The URL that the partner is asked to send the receipt (MDN) to asynchronously, in the Receipt-Delivery-Option header, or null for a receipt in the response | String |
+| **requestUri** | The request URI (path) on the partner that the message is posted to | String |
+| **signedReceiptMicAlgorithms** | The MIC algorithms, in order of preference and separated by commas, that the partner is asked to use for a signed receipt, or null to request an unsigned receipt | String |
 | **signingAlgorithm** | The algorithm used to sign the message or null if sending EDI message unsigned | AS2SignatureAlgorithm |
 | **signingCertificateChain** | The chain of certificates used to sign the message or null if sending EDI message unsigned | Certificate\[\] |
 | **signingPrivateKey** | The private key used to sign EDI message | PrivateKey |
-| **subject** | Message subject | String |
-| **userName** | The user-name that is used for basic authentication | String |
+| **subject** | The value of the Subject header of the message | String |
+| **userName** | The user name for basic authentication, used when the password is also set | String |
 
 In addition to the parameters above, the as2 API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -520,8 +520,7 @@ The 1 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**receive**](#_api_receipt_method_receive) |  | 
- |
+| [**receive**](#_api_receipt_method_receive) |  | Receives the asynchronous receipts (MDNs) whose request URI matches requestUriPattern |
 
 #### Method receive
 
@@ -535,8 +534,7 @@ The as2/receive API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **requestUriPattern** | 
- | String |
+| **requestUriPattern** | The request URI pattern of the receipts to receive: a path such as /receipts, or a pattern with \* at its start or end | String |
 
 In addition to the parameters above, the as2 API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -557,8 +555,7 @@ The 1 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**listen**](#_api_server_method_listen) |  | 
- |
+| [**listen**](#_api_server_method_listen) |  | Receives the AS2 messages whose request URI matches requestUriPattern |
 
 #### Method listen
 
@@ -572,8 +569,7 @@ The as2/listen API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **requestUriPattern** | 
- | String |
+| **requestUriPattern** | The request URI pattern of the messages to receive: a path such as /receiver, or a pattern with \* at its start or end | String |
 
 In addition to the parameters above, the as2 API can also use any of the [Query Parameters](#_query_parameters).
 

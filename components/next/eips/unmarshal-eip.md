@@ -133,7 +133,7 @@ from("file:inbox/xml")
       uri: file:inbox/xml
       steps:
         - unmarshal:
-            allowNullBody: "true"
+            allowNullBody: true
             jaxb:
               contextPath: com.acme.order
         - to:

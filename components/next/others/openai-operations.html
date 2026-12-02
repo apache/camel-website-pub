@@ -55,7 +55,7 @@
             name: CamelPgVectorQueryTopK
             expression:
               constant:
-                expression: 5
+                expression: "5"
         - to:
             uri: pgvector:documents</code></pre> </div> </div> <div class="paragraph"> <p>The pgvector component handles table creation, HNSW indexing, upsert with conflict resolution, and similarity search with configurable distance types (cosine, euclidean, inner product). See the <a href="../pgvector-component.html" class="xref page">PGVector component documentation</a> for details.</p> </div> <div class="paragraph"> <p>For custom table schemas, complex queries (joins, CTEs), or integration with existing PostgreSQL tables, you can use <code>camel-sql</code> directly with the pgvector extension:</p> </div> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">steps:
   - to:

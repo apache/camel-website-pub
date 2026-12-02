@@ -79,7 +79,7 @@ The Micrometer component supports the following options which are listed below.
 | --- | --- | --- | --- |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **metricsRegistry** (advanced) | To use a custom configured MetricRegistry. |  | MeterRegistry |
+| **metricsRegistry** (advanced) | The Micrometer MeterRegistry to use. If not set, Camel uses the MeterRegistry bean named metricsRegistry or the only MeterRegistry bean in the registry (a CompositeMeterRegistry is preferred), or else creates a SimpleMeterRegistry. |  | MeterRegistry |
 
 ## Endpoint Options
 
@@ -95,7 +95,7 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **metricsType** (producer) | 
-Type of metrics.
+The type of meter to update: counter, summary (a distribution summary) or timer.
 
 Enum values:
 
@@ -111,7 +111,7 @@ Enum values:
 
 
  | counter | Type |
-| **metricsName** (producer) | **Required** Name of metrics. |  | String |
+| **metricsName** (producer) | **Required** The name of the meter. |  | String |
 
 ### Query Parameters
 
@@ -119,7 +119,7 @@ Enum values:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **action** (producer) | 
-Action expression when using timer type.
+The action for the timer type: start begins a timer sample on the exchange, and stop records the time since the start in the timer. If not set, the timer is not updated.
 
 Enum values:
 
@@ -133,11 +133,11 @@ Enum values:
 
 
  |  | String |
-| **decrement** (producer) | Decrement value expression when using counter type. |  | String |
-| **increment** (producer) | Increment value expression when using counter type. |  | String |
-| **metricsDescription** (producer) | Description of metrics. |  | String |
-| **tags** (producer) | Tags of metrics. This is a multi-value option with prefix: tags. |  | Map |
-| **value** (producer) | Value expression when using histogram type. |  | String |
+| **decrement** (producer) | The amount to subtract from the counter for the counter type, as a number or a Simple expression that gives one. Micrometer counters are meant to only increase, and some registries, such as Prometheus, ignore a decrement. |  | String |
+| **increment** (producer) | The amount to add to the counter for the counter type, as a number or a Simple expression that gives one. If neither increment nor decrement is set, the counter is incremented by 1. If both are set, increment is used. |  | String |
+| **metricsDescription** (producer) | The description of the meter. Micrometer uses it only when the meter is first registered. |  | String |
+| **tags** (producer) | The tags of the meter, one tags.key=value parameter per tag. The keys and values support Simple expressions. Camel also adds the camelContext tag with the name of the CamelContext. This is a multi-value option with prefix: tags. |  | Map |
+| **value** (producer) | The value to record in the distribution summary for the summary type, as a number or a Simple expression that gives one. If not set, nothing is recorded. Micrometer ignores negative values. |  | String |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 
 ## Message Headers
@@ -148,7 +148,7 @@ The Micrometer component supports the following message header(s), which is/are 
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **CamelMetricsTimerAction** (producer) Constant: [`HEADER_TIMER_ACTION`](https://javadoc.io/doc/org.apache.camel/camel-micrometer/latest/org/apache/camel/component/micrometer/MicrometerConstants.html#HEADER_TIMER_ACTION) | 
-Override timer action in URI.
+The timer action, start or stop, which overrides the action option.
 
 Enum values:
 
@@ -162,11 +162,11 @@ Enum values:
 
 
  |  | MicrometerTimerAction |
-| **CamelMetricsHistogramValue** (producer) Constant: [`HEADER_HISTOGRAM_VALUE`](https://javadoc.io/doc/org.apache.camel/camel-micrometer/latest/org/apache/camel/component/micrometer/MicrometerConstants.html#HEADER_HISTOGRAM_VALUE) | Override histogram value in URI. |  | Double |
-| **CamelMetricsCounterDecrement** (producer) Constant: [`HEADER_COUNTER_DECREMENT`](https://javadoc.io/doc/org.apache.camel/camel-micrometer/latest/org/apache/camel/component/micrometer/MicrometerConstants.html#HEADER_COUNTER_DECREMENT) | Override decrement value in URI. |  | Double |
-| **CamelMetricsCounterIncrement** (producer) Constant: [`HEADER_COUNTER_INCREMENT`](https://javadoc.io/doc/org.apache.camel/camel-micrometer/latest/org/apache/camel/component/micrometer/MicrometerConstants.html#HEADER_COUNTER_INCREMENT) | Override increment value in URI. |  | Double |
-| **CamelMetricsName** (producer) Constant: [`HEADER_METRIC_NAME`](https://javadoc.io/doc/org.apache.camel/camel-micrometer/latest/org/apache/camel/component/micrometer/MicrometerConstants.html#HEADER_METRIC_NAME) | Override name value in URI. |  | String |
-| **CamelMetricsDescription** (producer) Constant: [`HEADER_METRIC_DESCRIPTION`](https://javadoc.io/doc/org.apache.camel/camel-micrometer/latest/org/apache/camel/component/micrometer/MicrometerConstants.html#HEADER_METRIC_DESCRIPTION) | Override description value in URI. |  | String |
+| **CamelMetricsHistogramValue** (producer) Constant: [`HEADER_HISTOGRAM_VALUE`](https://javadoc.io/doc/org.apache.camel/camel-micrometer/latest/org/apache/camel/component/micrometer/MicrometerConstants.html#HEADER_HISTOGRAM_VALUE) | The value to record in the distribution summary, which overrides the value option. |  | Double |
+| **CamelMetricsCounterDecrement** (producer) Constant: [`HEADER_COUNTER_DECREMENT`](https://javadoc.io/doc/org.apache.camel/camel-micrometer/latest/org/apache/camel/component/micrometer/MicrometerConstants.html#HEADER_COUNTER_DECREMENT) | The amount to subtract from the counter, which overrides the decrement option. |  | Double |
+| **CamelMetricsCounterIncrement** (producer) Constant: [`HEADER_COUNTER_INCREMENT`](https://javadoc.io/doc/org.apache.camel/camel-micrometer/latest/org/apache/camel/component/micrometer/MicrometerConstants.html#HEADER_COUNTER_INCREMENT) | The amount to add to the counter, which overrides the increment option. |  | Double |
+| **CamelMetricsName** (producer) Constant: [`HEADER_METRIC_NAME`](https://javadoc.io/doc/org.apache.camel/camel-micrometer/latest/org/apache/camel/component/micrometer/MicrometerConstants.html#HEADER_METRIC_NAME) | The name of the meter, which overrides the metricsName in the URI. |  | String |
+| **CamelMetricsDescription** (producer) Constant: [`HEADER_METRIC_DESCRIPTION`](https://javadoc.io/doc/org.apache.camel/camel-micrometer/latest/org/apache/camel/component/micrometer/MicrometerConstants.html#HEADER_METRIC_DESCRIPTION) | The description of the meter, which overrides the metricsDescription option. |  | String |
 | **CamelMetricsTags** (producer) Constant: [`HEADER_METRIC_TAGS`](https://javadoc.io/doc/org.apache.camel/camel-micrometer/latest/org/apache/camel/component/micrometer/MicrometerConstants.html#HEADER_METRIC_TAGS) | To augment meter tags defined as URI parameters. The tags from the header are used as given; use the tags URI parameters for Simple expressions. |  | Iterable |
 
 ## Message Body
@@ -426,7 +426,7 @@ from("direct:in")
       steps:
         - setHeader:
             name: CamelMetricsCounterIncrement
-            constant: 417.0
+            constant: "417.0"
         - to:
             uri: micrometer:counter:simple.counter
             parameters:
@@ -634,7 +634,7 @@ from("direct:in")
       steps:
         - setHeader:
             name: CamelMetricsHistogramValue
-            constant: 992.0
+            constant: "992.0"
         - to:
             uri: micrometer:summary:simple.histogram
             parameters:

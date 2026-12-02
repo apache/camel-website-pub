@@ -71,7 +71,7 @@ onException(ValidationException.class)
       - org.apache.camel.ValidationException
     redeliveryPolicy:
       maximumRedeliveries: 2
-      redeliveryDelay: 5000
+      redeliveryDelay: "5000"
 ```
 
 ## Point of Entry for Redelivery Attempts

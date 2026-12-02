@@ -321,7 +321,7 @@ Creates a Salesforce Bulk Job. PK Chunking is supported via the pkChunking\* opt
 | Body | `JobInfo` | Job to create |  | x |
 | `pkChunking` | `Boolean` | Whether to use PK Chunking | false |  |
 | `pkChunkingChunkSize` | `Integer` |  |  |  |
-| `pkChunkingStartRow` | `Integer` |  |  |  |
+| `pkChunkingStartRow` | `String` |  |  |  |
 | `pkChunkingParent` | `String` |  |  |  |
 
 **Output**

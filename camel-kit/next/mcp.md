@@ -13,7 +13,7 @@ In Launcher mode the host starts `java` with a workspace-relative Kit bootstrap.
 
 The per-user cache at `~/.camel-kit/mcp-runners` records the coordinate, configured repositories, resolved artifact URL and SHA-256. Downloads require a repository checksum. Concurrent starts share a lock. Set `CAMEL_KIT_OFFLINE=true` to require cached runner bytes. Prime the catalog artifacts and Knowledge index separately by exercising their tools online before disconnecting. For offline Knowledge, Kit binds the cached Lucene index or the operator’s `KNOWLEDGE_INDEX_PATH` to the process. A runner-cache hit alone does not supply the index or a requested Camel catalog. If an integrity check fails, remove the named cache entry and start that server online. To refresh a development snapshot, remove its entry before restarting.
 
-To run the packaged Qwen acceptance test from a source checkout, use a shell with a JDK and no JBang on PATH. Run `python3 tools/verify_camel_launcher.py --help` for the Launcher path, plugin coordinate, and optional local Maven repository and Knowledge index. The test installs the plugin and queries all three servers twice.
+To run the packaged Qwen acceptance test from a source checkout, use a shell with a JDK and no JBang on PATH. Run `python3 tools/verify_camel_launcher.py --help` for the Launcher path, plugin coordinate, and optional local Maven repository and Knowledge index. The test installs the plugin, runs the installed migration guide’s flow inventory on a Mule fixture, and queries all three servers twice. Use `--jbang-host /path/to/camel` with an Aesh-compatible JBang host to verify the same migration and query the Camel component catalog through the generated JBang runner.
 
 The distribution configures these runner coordinates.
 

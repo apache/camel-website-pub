@@ -104,7 +104,7 @@ The FHIR component supports the following options which are listed below.
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **encoding** (common) | 
-Encoding to use for all request.
+The encoding of the request bodies and of the responses that the client asks the server for, with the Accept header and, on GET requests, the \_format parameter. When not set, the requests are encoded as JSON.
 
 Enum values:
 
@@ -120,7 +120,7 @@ Enum values:
  |  | String |
 | **fhirVersion** (common) | 
 
-The FHIR Version to use.
+The FHIR version of the server and of the HAPI FHIR model classes, used to create the FhirContext. Not used when fhirContext or client is set.
 
 Enum values:
 
@@ -144,25 +144,25 @@ Enum values:
 
 
  | R4 | String |
-| **log** (common) | Will log every requests and responses. | false | boolean |
-| **prettyPrint** (common) | Pretty print all request. | false | boolean |
-| **serverUrl** (common) | The FHIR server base URL. |  | String |
+| **log** (common) | Whether to log the summary, headers and body of each request and response, with the HAPI FHIR LoggingInterceptor. | false | boolean |
+| **prettyPrint** (common) | Whether to pretty-print the request bodies and to ask the server for pretty-printed responses with the \_pretty=true parameter. | false | boolean |
+| **serverUrl** (common) | The base URL of the FHIR server, such as [http://localhost:8080/fhir](http://localhost:8080/fhir). Required unless client is set. |  | String |
 | **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **client** (advanced) | To use the custom client. |  | IGenericClient |
-| **clientFactory** (advanced) | To use the custom client factory. |  | IRestfulClientFactory |
-| **compress** (advanced) | Compresses outgoing (POST/PUT) contents to the GZIP format. | false | boolean |
-| **configuration** (advanced) | To use the shared configuration. |  | FhirConfiguration |
-| **connectionTimeout** (advanced) | How long to try and establish the initial TCP connection (in ms). | 10000 | Integer |
-| **deferModelScanning** (advanced) | When this option is set, model classes will not be scanned for children until the child list for the given type is actually accessed. | false | boolean |
-| **fhirContext** (advanced) | FhirContext is an expensive object to create. To avoid creating multiple instances, it can be set directly. |  | FhirContext |
-| **forceConformanceCheck** (advanced) | Force conformance check. | false | boolean |
-| **sessionCookie** (advanced) | HTTP session cookie to add to every request. |  | String |
-| **socketTimeout** (advanced) | How long to block for individual read/write operations (in ms). | 10000 | Integer |
+| **client** (advanced) | The HAPI FHIR IGenericClient to use. When set, the endpoint uses it as is and the options that configure the client, such as serverUrl, the timeouts and the authentication, are not used. |  | IGenericClient |
+| **clientFactory** (advanced) | The HAPI FHIR IRestfulClientFactory that the FhirContext uses to create the HTTP client. The timeout, proxy and validationMode options are applied to it. |  | IRestfulClientFactory |
+| **compress** (advanced) | Whether to compress the request bodies (of POST, PUT and PATCH requests) with GZIP, and set the Content-Encoding: gzip header. | false | boolean |
+| **configuration** (advanced) | The shared configuration of the endpoints: the options set in it apply to every endpoint, unless the endpoint sets them. |  | FhirConfiguration |
+| **connectionTimeout** (advanced) | The timeout in milliseconds to establish the TCP connection to the server. | 10000 | Integer |
+| **deferModelScanning** (advanced) | Whether the FhirContext scans a model class for its children only when they are first accessed, rather than up front. This makes the startup faster. | false | boolean |
+| **fhirContext** (advanced) | The HAPI FHIR FhirContext to use. A FhirContext is expensive to create, so set it to share one between endpoints. When set, fhirVersion is not used. |  | FhirContext |
+| **forceConformanceCheck** (advanced) | Whether to fetch and check the capability statement of the server when the endpoint creates its client, whatever validationMode is set to. | false | boolean |
+| **sessionCookie** (advanced) | The value of the Cookie header to add to each request, such as name=value for an HTTP session cookie. |  | String |
+| **socketTimeout** (advanced) | The socket timeout in milliseconds: the longest time to wait for data from the server. | 10000 | Integer |
 | **summary** (advanced) | 
 
-Request that the server modify the response using the \_summary param.
+Asks the server to return a summary of the resources with the \_summary parameter on each request: COUNT (only the count of matches), TEXT (only the text, id, meta and mandatory elements), DATA (all elements but the text), TRUE (only the elements marked as summary) or FALSE (all elements).
 
 Enum values:
 
@@ -184,7 +184,7 @@ Enum values:
  |  | String |
 | **validationMode** (advanced) | 
 
-When should Camel validate the FHIR Server’s conformance statement.
+Whether the client fetches the capability statement (metadata) of the server and checks its FHIR version before the first request to that server: ONCE does it once for each server base URL, NEVER does not.
 
 Enum values:
 
@@ -198,13 +198,13 @@ Enum values:
 
 
  | ONCE | String |
-| **proxyHost** (proxy) | The proxy host. |  | String |
-| **proxyPassword** (proxy) | The proxy password. |  | String |
-| **proxyPort** (proxy) | The proxy port. |  | Integer |
-| **proxyUser** (proxy) | The proxy username. |  | String |
-| **accessToken** (security) | OAuth access token. |  | String |
-| **password** (security) | Password to use for basic authentication. |  | String |
-| **username** (security) | Username to use for basic authentication. |  | String |
+| **proxyHost** (proxy) | The host of the HTTP proxy to connect through. Used only together with proxyPort. |  | String |
+| **proxyPassword** (proxy) | The password to authenticate to the HTTP proxy with, used when proxyUser is set. |  | String |
+| **proxyPort** (proxy) | The port of the HTTP proxy to connect through. Used only together with proxyHost. |  | Integer |
+| **proxyUser** (proxy) | The user name to authenticate to the HTTP proxy with. |  | String |
+| **accessToken** (security) | The access token sent as a bearer token in the Authorization header of each request, such as an OAuth 2.0 access token. |  | String |
+| **password** (security) | The password for HTTP basic authentication, used when username is set. |  | String |
+| **username** (security) | The user name for HTTP basic authentication. The password option is used with it. |  | String |
 
 ## Endpoint Options
 
@@ -220,7 +220,7 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **apiName** (common) | 
-**Required** What kind of operation to perform.
+**Required** The API to use: capabilities, create, delete, history, load-page, meta, operation, patch, read, search, transaction, update or validate.
 
 Enum values:
 
@@ -256,7 +256,7 @@ Enum values:
 
 
  |  | FhirApiName |
-| **methodName** (common) | **Required** What sub operation to use for the selected operation. |  | String |
+| **methodName** (common) | **Required** The method of the API to call, such as resourceById for read or searchByUrl for search. |  | String |
 
 ### Query Parameters
 
@@ -264,7 +264,7 @@ Enum values:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **encoding** (common) | 
-Encoding to use for all request.
+The encoding of the request bodies and of the responses that the client asks the server for, with the Accept header and, on GET requests, the \_format parameter. When not set, the requests are encoded as JSON.
 
 Enum values:
 
@@ -280,7 +280,7 @@ Enum values:
  |  | String |
 | **fhirVersion** (common) | 
 
-The FHIR Version to use.
+The FHIR version of the server and of the HAPI FHIR model classes, used to create the FhirContext. Not used when fhirContext or client is set.
 
 Enum values:
 
@@ -305,9 +305,9 @@ Enum values:
 
  | R4 | String |
 | **inBody** (common) | Sets the name of a parameter to be passed in the exchange In Body. |  | String |
-| **log** (common) | Will log every requests and responses. | false | boolean |
-| **prettyPrint** (common) | Pretty print all request. | false | boolean |
-| **serverUrl** (common) | The FHIR server base URL. |  | String |
+| **log** (common) | Whether to log the summary, headers and body of each request and response, with the HAPI FHIR LoggingInterceptor. | false | boolean |
+| **prettyPrint** (common) | Whether to pretty-print the request bodies and to ask the server for pretty-printed responses with the \_pretty=true parameter. | false | boolean |
+| **serverUrl** (common) | The base URL of the FHIR server, such as [http://localhost:8080/fhir](http://localhost:8080/fhir). Required unless client is set. |  | String |
 | **sendEmptyMessageWhenIdle** (consumer) | If the polling consumer did not poll any files, you can enable this option to send an empty message (no body) instead. | false | boolean |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
@@ -329,18 +329,18 @@ Enum values:
  |  | ExchangePattern |
 | **pollStrategy** (consumer (advanced)) | A pluggable org.apache.camel.PollingConsumerPollingStrategy allowing you to provide your custom implementation to control error handling usually occurred during the poll operation before an Exchange have been created and being routed in Camel. |  | PollingConsumerPollStrategy |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **client** (advanced) | To use the custom client. |  | IGenericClient |
-| **clientFactory** (advanced) | To use the custom client factory. |  | IRestfulClientFactory |
-| **compress** (advanced) | Compresses outgoing (POST/PUT) contents to the GZIP format. | false | boolean |
-| **connectionTimeout** (advanced) | How long to try and establish the initial TCP connection (in ms). | 10000 | Integer |
-| **deferModelScanning** (advanced) | When this option is set, model classes will not be scanned for children until the child list for the given type is actually accessed. | false | boolean |
-| **fhirContext** (advanced) | FhirContext is an expensive object to create. To avoid creating multiple instances, it can be set directly. |  | FhirContext |
-| **forceConformanceCheck** (advanced) | Force conformance check. | false | boolean |
-| **sessionCookie** (advanced) | HTTP session cookie to add to every request. |  | String |
-| **socketTimeout** (advanced) | How long to block for individual read/write operations (in ms). | 10000 | Integer |
+| **client** (advanced) | The HAPI FHIR IGenericClient to use. When set, the endpoint uses it as is and the options that configure the client, such as serverUrl, the timeouts and the authentication, are not used. |  | IGenericClient |
+| **clientFactory** (advanced) | The HAPI FHIR IRestfulClientFactory that the FhirContext uses to create the HTTP client. The timeout, proxy and validationMode options are applied to it. |  | IRestfulClientFactory |
+| **compress** (advanced) | Whether to compress the request bodies (of POST, PUT and PATCH requests) with GZIP, and set the Content-Encoding: gzip header. | false | boolean |
+| **connectionTimeout** (advanced) | The timeout in milliseconds to establish the TCP connection to the server. | 10000 | Integer |
+| **deferModelScanning** (advanced) | Whether the FhirContext scans a model class for its children only when they are first accessed, rather than up front. This makes the startup faster. | false | boolean |
+| **fhirContext** (advanced) | The HAPI FHIR FhirContext to use. A FhirContext is expensive to create, so set it to share one between endpoints. When set, fhirVersion is not used. |  | FhirContext |
+| **forceConformanceCheck** (advanced) | Whether to fetch and check the capability statement of the server when the endpoint creates its client, whatever validationMode is set to. | false | boolean |
+| **sessionCookie** (advanced) | The value of the Cookie header to add to each request, such as name=value for an HTTP session cookie. |  | String |
+| **socketTimeout** (advanced) | The socket timeout in milliseconds: the longest time to wait for data from the server. | 10000 | Integer |
 | **summary** (advanced) | 
 
-Request that the server modify the response using the \_summary param.
+Asks the server to return a summary of the resources with the \_summary parameter on each request: COUNT (only the count of matches), TEXT (only the text, id, meta and mandatory elements), DATA (all elements but the text), TRUE (only the elements marked as summary) or FALSE (all elements).
 
 Enum values:
 
@@ -362,7 +362,7 @@ Enum values:
  |  | String |
 | **validationMode** (advanced) | 
 
-When should Camel validate the FHIR Server’s conformance statement.
+Whether the client fetches the capability statement (metadata) of the server and checks its FHIR version before the first request to that server: ONCE does it once for each server base URL, NEVER does not.
 
 Enum values:
 
@@ -376,10 +376,10 @@ Enum values:
 
 
  | ONCE | String |
-| **proxyHost** (proxy) | The proxy host. |  | String |
-| **proxyPassword** (proxy) | The proxy password. |  | String |
-| **proxyPort** (proxy) | The proxy port. |  | Integer |
-| **proxyUser** (proxy) | The proxy username. |  | String |
+| **proxyHost** (proxy) | The host of the HTTP proxy to connect through. Used only together with proxyPort. |  | String |
+| **proxyPassword** (proxy) | The password to authenticate to the HTTP proxy with, used when proxyUser is set. |  | String |
+| **proxyPort** (proxy) | The port of the HTTP proxy to connect through. Used only together with proxyHost. |  | Integer |
+| **proxyUser** (proxy) | The user name to authenticate to the HTTP proxy with. |  | String |
 | **backoffErrorThreshold** (scheduler) | The number of subsequent error polls (failed due some error) that should happen before the backoffMultipler should kick-in. |  | int |
 | **backoffIdleThreshold** (scheduler) | The number of subsequent idle polls that should happen before the backoffMultipler should kick-in. |  | int |
 | **backoffMultiplier** (scheduler) | To let the scheduled polling consumer backoff if there has been a number of subsequent idles/errors in a row. The multiplier is then the number of polls that will be skipped before the next actual attempt is happening again. When this option is in use then backoffIdleThreshold and/or backoffErrorThreshold must also be configured. |  | int |
@@ -443,9 +443,9 @@ Enum values:
 
  | MILLISECONDS | TimeUnit |
 | **useFixedDelay** (scheduler) | Controls if fixed delay or fixed rate is used. See ScheduledExecutorService in JDK for details. | true | boolean |
-| **accessToken** (security) | OAuth access token. |  | String |
-| **password** (security) | Password to use for basic authentication. |  | String |
-| **username** (security) | Username to use for basic authentication. |  | String |
+| **accessToken** (security) | The access token sent as a bearer token in the Authorization header of each request, such as an OAuth 2.0 access token. |  | String |
+| **password** (security) | The password for HTTP basic authentication, used when username is set. |  | String |
+| **username** (security) | The user name for HTTP basic authentication. The password option is used with it. |  | String |
 
 ## API Parameters (13 APIs)
 
@@ -458,19 +458,19 @@ There are 13 API names as listed in the table below:
   
 | API Name | Type | Description |
 | --- | --- | --- |
-| [**capabilities**](#_api_capabilities) | Both | API to Fetch the capability statement for the server |
-| [**create**](#_api_create) | Both | API for the create operation, which creates a new resource instance on the server |
-| [**delete**](#_api_delete) | Both | API for the delete operation, which performs a logical delete on a server resource |
-| [**history**](#_api_history) | Both | API for the history method |
-| [**load-page**](#_api_load-page) | Both | API that Loads the previous/next bundle of resources from a paged set, using the link specified in the link type=next tag within the atom bundle |
-| [**meta**](#_api_meta) | Both | API for the meta operations, which can be used to get, add and remove tags and other Meta elements from a resource or across the server |
-| [**operation**](#_api_operation) | Both | API for extended FHIR operations |
-| [**patch**](#_api_patch) | Both | API for the patch operation, which performs a logical patch on a server resource |
-| [**read**](#_api_read) | Both | API method for read operations |
+| [**capabilities**](#_api_capabilities) | Both | API to fetch the capability statement (metadata) of the server |
+| [**create**](#_api_create) | Both | API for the create operation, which creates a new resource on the server |
+| [**delete**](#_api_delete) | Both | API for the delete operation, which deletes resources on the server |
+| [**history**](#_api_history) | Both | API for the history operation, which fetches the versions of resources |
+| [**load-page**](#_api_load-page) | Both | API to load the next or previous page of a paged result, such as a search, or a page by its URL |
+| [**meta**](#_api_meta) | Both | API for the meta operations, which get, add and remove the tags, profiles and security labels of resources |
+| [**operation**](#_api_operation) | Both | API to invoke extended FHIR operations, such as $everything, on the server, a resource type or a resource |
+| [**patch**](#_api_patch) | Both | API for the patch operation, which applies a patch to a resource on the server |
+| [**read**](#_api_read) | Both | API to read a resource from the server, by its ID or by its URL |
 | [**search**](#_api_search) | Both | API to search for resources matching a given set of criteria |
 | [**transaction**](#_api_transaction) | Both | API for sending a transaction (collection of resources) to the server to be executed as a single unit |
-| [**update**](#_api_update) | Both | API for the update operation, which performs a logical delete on a server resource |
-| [**validate**](#_api_validate) | Both | API for validating resources |
+| [**update**](#_api_update) | Both | API for the update operation, which updates a resource on the server |
+| [**validate**](#_api_validate) | Both | API to validate resources with the $validate operation of the server |
 
 Each API is documented in the following sections to come.
 
@@ -489,7 +489,7 @@ The 1 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**ofType**](#_api_capabilities_method_ofType) |  | Retrieve the conformance statement using the given model type |
+| [**ofType**](#_api_capabilities_method_ofType) |  | Fetches the capability statement of the server, from \[base\]/metadata |
 
 #### Method ofType
 
@@ -503,8 +503,8 @@ The fhir/ofType API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **extraParameters** | See ExtraParameters for a full list of parameters that can be passed, may be NULL | Map |
-| **type** | The model type | Class |
+| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType, preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be null | Map |
+| **type** | The capability statement class of the FHIR version, such as org.hl7.fhir.r4.model.CapabilityStatement | Class |
 
 In addition to the parameters above, the fhir API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -525,7 +525,7 @@ The 1 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**resource**](#_api_create_method_resource) |  | Creates a IBaseResource on the server |
+| [**resource**](#_api_create_method_resource) |  | Creates a resource on the server |
 
 #### Method resource
 
@@ -541,11 +541,11 @@ The fhir/resource API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **extraParameters** | See ExtraParameters for a full list of parameters that can be passed, may be NULL | Map |
-| **preferReturn** | Add a Prefer header to the request, which requests that the server include or suppress the resource body as a part of the result. If a resource is returned by the server it will be parsed an accessible to the client via MethodOutcome#getResource() , may be null | PreferReturnEnum |
+| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType, preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be null | Map |
+| **preferReturn** | The value of the Prefer header, which asks the server what to return: REPRESENTATION (the resource, then available from MethodOutcome.getResource()), MINIMAL (nothing) or OPERATION\_OUTCOME (an OperationOutcome), or null to send no Prefer header | PreferReturnEnum |
 | **resource** | The resource to create | IBaseResource |
-| **resourceAsString** | The resource to create | String |
-| **url** | The search URL to use. The format of this URL should be of the form \[ResourceType\]?\[Parameters\], for example: Patient?name=Smith&identifier=13.2.4.11.4%7C847366, may be null | String |
+| **resourceAsString** | The resource to create, as JSON or XML text | String |
+| **url** | A search URL of the form \[ResourceType\]?\[Parameters\], such as Patient?identifier=123, which makes it a conditional create: the server creates the resource only if no resource matches the URL. May be null | String |
 
 In addition to the parameters above, the fhir API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -566,9 +566,9 @@ The 3 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**resource**](#_api_delete_method_resource) |  | Deletes the given resource |
-| [**resourceById**](#_api_delete_method_resourceById) |  | Deletes the resource by resource type e |
-| [**resourceConditionalByUrl**](#_api_delete_method_resourceConditionalByUrl) |  | Specifies deleting should be performed as a conditional delete against a given search URL |
+| [**resource**](#_api_delete_method_resource) |  | Deletes the given resource, which is identified by its ID |
+| [**resourceById**](#_api_delete_method_resourceById) |  | Deletes the resource with the given ID |
+| [**resourceConditionalByUrl**](#_api_delete_method_resourceConditionalByUrl) |  | Deletes the resources that match the given search URL (a conditional delete) |
 
 #### Method resource
 
@@ -582,8 +582,8 @@ The fhir/resource API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **extraParameters** | See ExtraParameters for a full list of parameters that can be passed, may be NULL | Map |
-| **resource** | The IBaseResource to delete | IBaseResource |
+| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType, preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be null | Map |
+| **resource** | The resource to delete, which must have an ID | IBaseResource |
 
 #### Method resourceById
 
@@ -599,10 +599,10 @@ The fhir/resourceById API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **extraParameters** | See ExtraParameters for a full list of parameters that can be passed, may be NULL | Map |
-| **id** | The IIdType referencing the resource | IIdType |
-| **stringId** | It’s id | String |
-| **type** | The resource type e.g Patient | String |
+| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType, preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be null | Map |
+| **id** | The ID of the resource, with its resource type, such as Patient/123 | IIdType |
+| **stringId** | The ID of the resource, such as 123 | String |
+| **type** | The resource type, such as Patient | String |
 
 #### Method resourceConditionalByUrl
 
@@ -616,8 +616,8 @@ The fhir/resourceConditionalByUrl API method has the parameters listed in the ta
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **extraParameters** | See ExtraParameters for a full list of parameters that can be passed, may be NULL | Map |
-| **url** | The search URL to use. The format of this URL should be of the form \[ResourceType\]?\[Parameters\], for example: Patient?name=Smith&identifier=13.2.4.11.4%7C847366 | String |
+| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType, preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be null | Map |
+| **url** | The search URL of the resources to delete, of the form \[ResourceType\]?\[Parameters\], such as Patient?identifier=123 | String |
 
 In addition to the parameters above, the fhir API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -638,9 +638,9 @@ The 3 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**onInstance**](#_api_history_method_onInstance) |  | Perform the operation across all versions of a specific resource (by ID and type) on the server |
-| [**onServer**](#_api_history_method_onServer) |  | Perform the operation across all versions of all resources of all types on the server |
-| [**onType**](#_api_history_method_onType) |  | Perform the operation across all versions of all resources of the given type on the server |
+| [**onInstance**](#_api_history_method_onInstance) |  | Fetches the history of the given resource |
+| [**onServer**](#_api_history_method_onServer) |  | Fetches the history of all the resources on the server |
+| [**onType**](#_api_history_method_onType) |  | Fetches the history of all the resources of the given type |
 
 #### Method onInstance
 
@@ -654,12 +654,12 @@ The fhir/onInstance API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **count** | Request that the server return only up to theCount number of resources, may be NULL | Integer |
-| **cutoff** | Request that the server return only resource versions that were created at or after the given time (inclusive), may be NULL | Date |
-| **extraParameters** | See ExtraParameters for a full list of parameters that can be passed, may be NULL | Map |
-| **iCutoff** | Request that the server return only resource versions that were created at or after the given time (inclusive), may be NULL | IPrimitiveType |
-| **id** | The IIdType which must be populated with both a resource type and a resource ID at | IIdType |
-| **returnType** | Request that the method return a Bundle resource (such as ca.uhn.fhir.model.dstu2.resource.Bundle). Use this method if you are accessing a DSTU2+ server. | Class |
+| **count** | The maximum number of resource versions to return (the \_count parameter), or null to let the server decide | Integer |
+| **cutoff** | The time from which to return the resource versions: only those created at or after it (the \_since parameter), or null for all versions | Date |
+| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType, preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be null | Map |
+| **iCutoff** | The same as cutoff, as a FHIR instant or dateTime type, or null | IPrimitiveType |
+| **id** | The ID of the resource, with its resource type, such as Patient/123 | IIdType |
+| **returnType** | The Bundle class of the FHIR version to return the history in, such as org.hl7.fhir.r4.model.Bundle | Class |
 
 #### Method onServer
 
@@ -673,11 +673,11 @@ The fhir/onServer API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **count** | Request that the server return only up to theCount number of resources, may be NULL | Integer |
-| **cutoff** | Request that the server return only resource versions that were created at or after the given time (inclusive), may be NULL | Date |
-| **extraParameters** | See ExtraParameters for a full list of parameters that can be passed, may be NULL | Map |
-| **iCutoff** | Request that the server return only resource versions that were created at or after the given time (inclusive), may be NULL | IPrimitiveType |
-| **returnType** | Request that the method return a Bundle resource (such as ca.uhn.fhir.model.dstu2.resource.Bundle). Use this method if you are accessing a DSTU2+ server. | Class |
+| **count** | The maximum number of resource versions to return (the \_count parameter), or null to let the server decide | Integer |
+| **cutoff** | The time from which to return the resource versions: only those created at or after it (the \_since parameter), or null for all versions | Date |
+| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType, preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be null | Map |
+| **iCutoff** | The same as cutoff, as a FHIR instant or dateTime type, or null | IPrimitiveType |
+| **returnType** | The Bundle class of the FHIR version to return the history in, such as org.hl7.fhir.r4.model.Bundle | Class |
 
 #### Method onType
 
@@ -691,12 +691,12 @@ The fhir/onType API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **count** | Request that the server return only up to theCount number of resources, may be NULL | Integer |
-| **cutoff** | Request that the server return only resource versions that were created at or after the given time (inclusive), may be NULL | Date |
-| **extraParameters** | See ExtraParameters for a full list of parameters that can be passed, may be NULL | Map |
-| **iCutoff** | Request that the server return only resource versions that were created at or after the given time (inclusive), may be NULL | IPrimitiveType |
-| **resourceType** | The resource type to search for | Class |
-| **returnType** | Request that the method return a Bundle resource (such as ca.uhn.fhir.model.dstu2.resource.Bundle). Use this method if you are accessing a DSTU2+ server. | Class |
+| **count** | The maximum number of resource versions to return (the \_count parameter), or null to let the server decide | Integer |
+| **cutoff** | The time from which to return the resource versions: only those created at or after it (the \_since parameter), or null for all versions | Date |
+| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType, preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be null | Map |
+| **iCutoff** | The same as cutoff, as a FHIR instant or dateTime type, or null | IPrimitiveType |
+| **resourceType** | The resource type, as a class such as org.hl7.fhir.r4.model.Patient | Class |
+| **returnType** | The Bundle class of the FHIR version to return the history in, such as org.hl7.fhir.r4.model.Bundle | Class |
 
 In addition to the parameters above, the fhir API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -717,9 +717,9 @@ The 3 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**byUrl**](#_api_load-page_method_byUrl) |  | Load a page of results using the given URL and bundle type and return a DSTU1 Atom bundle |
-| [**next**](#_api_load-page_method_next) |  | Load the next page of results using the link with relation next in the bundle |
-| [**previous**](#_api_load-page_method_previous) |  | Load the previous page of results using the link with relation prev in the bundle |
+| [**byUrl**](#_api_load-page_method_byUrl) |  | Loads the page of results at the given URL |
+| [**next**](#_api_load-page_method_next) |  | Loads the next page of results, using the next link of the given bundle |
+| [**previous**](#_api_load-page_method_previous) |  | Loads the previous page of results, using the previous link of the given bundle |
 
 #### Method byUrl
 
@@ -733,9 +733,9 @@ The fhir/byUrl API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **extraParameters** | See ExtraParameters for a full list of parameters that can be passed, may be NULL | Map |
-| **returnType** | The return type | Class |
-| **url** | The search url | String |
+| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType, preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be null | Map |
+| **returnType** | The Bundle class of the FHIR version to return, such as org.hl7.fhir.r4.model.Bundle | Class |
+| **url** | The URL of the page to load, such as a next link of a Bundle | String |
 
 #### Method next
 
@@ -749,8 +749,8 @@ The fhir/next API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **bundle** | The IBaseBundle | IBaseBundle |
-| **extraParameters** | See ExtraParameters for a full list of parameters that can be passed, may be NULL | Map |
+| **bundle** | The Bundle of the current page | IBaseBundle |
+| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType, preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be null | Map |
 
 #### Method previous
 
@@ -764,8 +764,8 @@ The fhir/previous API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **bundle** | The IBaseBundle | IBaseBundle |
-| **extraParameters** | See ExtraParameters for a full list of parameters that can be passed, may be NULL | Map |
+| **bundle** | The Bundle of the current page | IBaseBundle |
+| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType, preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be null | Map |
 
 In addition to the parameters above, the fhir API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -786,11 +786,11 @@ The 5 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**add**](#_api_meta_method_add) |  | Add the elements in the given metadata to the already existing set (do not remove any) |
-| [**delete**](#_api_meta_method_delete) |  | Delete the elements in the given metadata from the given id |
-| [**getFromResource**](#_api_meta_method_getFromResource) |  | Fetch the current metadata from a specific resource |
-| [**getFromServer**](#_api_meta_method_getFromServer) |  | Fetch the current metadata from the whole Server |
-| [**getFromType**](#_api_meta_method_getFromType) |  | Fetch the current metadata from a specific type |
+| [**add**](#_api_meta_method_add) |  | Adds the tags, profiles and security labels of the given meta to the resource, without removing any |
+| [**delete**](#_api_meta_method_delete) |  | Removes the tags, profiles and security labels of the given meta from the resource |
+| [**getFromResource**](#_api_meta_method_getFromResource) |  | Fetches the tags, profiles and security labels of the given resource |
+| [**getFromServer**](#_api_meta_method_getFromServer) |  | Fetches the tags, profiles and security labels used on the whole server |
+| [**getFromType**](#_api_meta_method_getFromType) |  | Fetches the tags, profiles and security labels used by the resources of the given type |
 
 #### Method add
 
@@ -804,9 +804,9 @@ The fhir/add API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **extraParameters** | See ExtraParameters for a full list of parameters that can be passed, may be NULL | Map |
-| **id** | The id | IIdType |
-| **meta** | The IBaseMetaType class | IBaseMetaType |
+| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType, preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be null | Map |
+| **id** | The ID of the resource, with its resource type, such as Patient/123 | IIdType |
+| **meta** | The meta with the tags, profiles and security labels to add | IBaseMetaType |
 
 #### Method delete
 
@@ -820,9 +820,9 @@ The fhir/delete API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **extraParameters** | See ExtraParameters for a full list of parameters that can be passed, may be NULL | Map |
-| **id** | The id | IIdType |
-| **meta** | The IBaseMetaType class | IBaseMetaType |
+| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType, preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be null | Map |
+| **id** | The ID of the resource, with its resource type, such as Patient/123 | IIdType |
+| **meta** | The meta with the tags, profiles and security labels to remove | IBaseMetaType |
 
 #### Method getFromResource
 
@@ -836,9 +836,9 @@ The fhir/getFromResource API method has the parameters listed in the table below
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **extraParameters** | See ExtraParameters for a full list of parameters that can be passed, may be NULL | Map |
-| **id** | The id | IIdType |
-| **metaType** | The IBaseMetaType class | Class |
+| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType, preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be null | Map |
+| **id** | The ID of the resource, with its resource type, such as Patient/123 | IIdType |
+| **metaType** | The Meta class of the FHIR version, such as org.hl7.fhir.r4.model.Meta | Class |
 
 #### Method getFromServer
 
@@ -852,8 +852,8 @@ The fhir/getFromServer API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **extraParameters** | See ExtraParameters for a full list of parameters that can be passed, may be NULL | Map |
-| **metaType** | The type of the meta datatype for the given FHIR model version (should be MetaDt.class or MetaType.class) | Class |
+| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType, preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be null | Map |
+| **metaType** | The Meta class of the FHIR version, such as org.hl7.fhir.r4.model.Meta | Class |
 
 #### Method getFromType
 
@@ -867,9 +867,9 @@ The fhir/getFromType API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **extraParameters** | See ExtraParameters for a full list of parameters that can be passed, may be NULL | Map |
-| **metaType** | The IBaseMetaType class | Class |
-| **resourceType** | The resource type e.g Patient | String |
+| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType, preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be null | Map |
+| **metaType** | The Meta class of the FHIR version, such as org.hl7.fhir.r4.model.Meta | Class |
+| **resourceType** | The resource type, such as Patient | String |
 
 In addition to the parameters above, the fhir API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -890,11 +890,11 @@ The 5 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**onInstance**](#_api_operation_method_onInstance) |  | Perform the operation across all versions of a specific resource (by ID and type) on the server |
-| [**onInstanceVersion**](#_api_operation_method_onInstanceVersion) |  | This operation operates on a specific version of a resource |
-| [**onServer**](#_api_operation_method_onServer) |  | Perform the operation across all versions of all resources of all types on the server |
-| [**onType**](#_api_operation_method_onType) |  | Perform the operation across all versions of all resources of the given type on the server |
-| [**processMessage**](#_api_operation_method_processMessage) |  | This operation is called $process-message as defined by the FHIR specification |
+| [**onInstance**](#_api_operation_method_onInstance) |  | Invokes the operation on the given resource |
+| [**onInstanceVersion**](#_api_operation_method_onInstanceVersion) |  | Invokes the operation on the given version of a resource |
+| [**onServer**](#_api_operation_method_onServer) |  | Invokes the operation on the whole server |
+| [**onType**](#_api_operation_method_onType) |  | Invokes the operation on the given resource type |
+| [**processMessage**](#_api_operation_method_processMessage) |  | Sends a message Bundle to the server with the $process-message operation |
 
 #### Method onInstance
 
@@ -908,13 +908,13 @@ The fhir/onInstance API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **extraParameters** | See ExtraParameters for a full list of parameters that can be passed, may be NULL | Map |
-| **id** | Resource (version will be stripped) | IIdType |
-| **name** | Operation name | String |
-| **outputParameterType** | The type to use for the output parameters (this should be set to Parameters.class drawn from the version of the FHIR structures you are using), may be NULL | Class |
-| **parameters** | The parameters to use as input. May also be null if the operation does not require any input parameters. | IBaseParameters |
-| **returnType** | If this operation returns a single resource body as its return type instead of a Parameters resource, use this method to specify that resource type. This is useful for certain operations (e.g. Patient/NNN/$everything) which return a bundle instead of a Parameters resource, may be NULL | Class |
-| **useHttpGet** | Use HTTP GET verb | Boolean |
+| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType, preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be null | Map |
+| **id** | The ID of the resource, with its resource type, such as Patient/123 | IIdType |
+| **name** | The name of the operation, such as $everything (the $ is added when missing) | String |
+| **outputParameterType** | The Parameters class of the FHIR version, such as org.hl7.fhir.r4.model.Parameters, to invoke the operation without input parameters. When set, parameters is not used. May be null | Class |
+| **parameters** | The input parameters, as a Parameters resource of the FHIR version. Required unless outputParameterType is set | IBaseParameters |
+| **returnType** | The class of the resource that the operation returns, when it returns a resource other than Parameters, such as org.hl7.fhir.r4.model.Bundle for $everything. May be null | Class |
+| **useHttpGet** | Whether to invoke the operation with HTTP GET, with the parameters in the URL, rather than POST | Boolean |
 
 #### Method onInstanceVersion
 
@@ -928,13 +928,13 @@ The fhir/onInstanceVersion API method has the parameters listed in the table bel
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **extraParameters** | See ExtraParameters for a full list of parameters that can be passed, may be NULL | Map |
-| **id** | Resource version | IIdType |
-| **name** | Operation name | String |
-| **outputParameterType** | The type to use for the output parameters (this should be set to Parameters.class drawn from the version of the FHIR structures you are using), may be NULL | Class |
-| **parameters** | The parameters to use as input. May also be null if the operation does not require any input parameters. | IBaseParameters |
-| **returnType** | If this operation returns a single resource body as its return type instead of a Parameters resource, use this method to specify that resource type. This is useful for certain operations (e.g. Patient/NNN/$everything) which return a bundle instead of a Parameters resource, may be NULL | Class |
-| **useHttpGet** | Use HTTP GET verb | Boolean |
+| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType, preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be null | Map |
+| **id** | The ID of the resource, with its resource type and version, such as Patient/123/\_history/2 | IIdType |
+| **name** | The name of the operation, such as $everything (the $ is added when missing) | String |
+| **outputParameterType** | The Parameters class of the FHIR version, such as org.hl7.fhir.r4.model.Parameters, to invoke the operation without input parameters. When set, parameters is not used. May be null | Class |
+| **parameters** | The input parameters, as a Parameters resource of the FHIR version. Required unless outputParameterType is set | IBaseParameters |
+| **returnType** | The class of the resource that the operation returns, when it returns a resource other than Parameters, such as org.hl7.fhir.r4.model.Bundle for $everything. May be null | Class |
+| **useHttpGet** | Whether to invoke the operation with HTTP GET, with the parameters in the URL, rather than POST | Boolean |
 
 #### Method onServer
 
@@ -948,12 +948,12 @@ The fhir/onServer API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **extraParameters** | See ExtraParameters for a full list of parameters that can be passed, may be NULL | Map |
-| **name** | Operation name | String |
-| **outputParameterType** | The type to use for the output parameters (this should be set to Parameters.class drawn from the version of the FHIR structures you are using), may be NULL | Class |
-| **parameters** | The parameters to use as input. May also be null if the operation does not require any input parameters. | IBaseParameters |
-| **returnType** | If this operation returns a single resource body as its return type instead of a Parameters resource, use this method to specify that resource type. This is useful for certain operations (e.g. Patient/NNN/$everything) which return a bundle instead of a Parameters resource, may be NULL | Class |
-| **useHttpGet** | Use HTTP GET verb | Boolean |
+| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType, preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be null | Map |
+| **name** | The name of the operation, such as $everything (the $ is added when missing) | String |
+| **outputParameterType** | The Parameters class of the FHIR version, such as org.hl7.fhir.r4.model.Parameters, to invoke the operation without input parameters. When set, parameters is not used. May be null | Class |
+| **parameters** | The input parameters, as a Parameters resource of the FHIR version. Required unless outputParameterType is set | IBaseParameters |
+| **returnType** | The class of the resource that the operation returns, when it returns a resource other than Parameters, such as org.hl7.fhir.r4.model.Bundle for $everything. May be null | Class |
+| **useHttpGet** | Whether to invoke the operation with HTTP GET, with the parameters in the URL, rather than POST | Boolean |
 
 #### Method onType
 
@@ -967,13 +967,13 @@ The fhir/onType API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **extraParameters** | See ExtraParameters for a full list of parameters that can be passed, may be NULL | Map |
-| **name** | Operation name | String |
-| **outputParameterType** | The type to use for the output parameters (this should be set to Parameters.class drawn from the version of the FHIR structures you are using), may be NULL | Class |
-| **parameters** | The parameters to use as input. May also be null if the operation does not require any input parameters. | IBaseParameters |
-| **resourceType** | The resource type to operate on | Class |
-| **returnType** | If this operation returns a single resource body as its return type instead of a Parameters resource, use this method to specify that resource type. This is useful for certain operations (e.g. Patient/NNN/$everything) which return a bundle instead of a Parameters resource, may be NULL | Class |
-| **useHttpGet** | Use HTTP GET verb | Boolean |
+| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType, preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be null | Map |
+| **name** | The name of the operation, such as $everything (the $ is added when missing) | String |
+| **outputParameterType** | The Parameters class of the FHIR version, such as org.hl7.fhir.r4.model.Parameters, to invoke the operation without input parameters. When set, parameters is not used. May be null | Class |
+| **parameters** | The input parameters, as a Parameters resource of the FHIR version. Required unless outputParameterType is set | IBaseParameters |
+| **resourceType** | The resource type, as a class such as org.hl7.fhir.r4.model.Patient | Class |
+| **returnType** | The class of the resource that the operation returns, when it returns a resource other than Parameters, such as org.hl7.fhir.r4.model.Bundle for $everything. May be null | Class |
+| **useHttpGet** | Whether to invoke the operation with HTTP GET, with the parameters in the URL, rather than POST | Boolean |
 
 #### Method processMessage
 
@@ -987,11 +987,11 @@ The fhir/processMessage API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **asynchronous** | Whether to process the message asynchronously or synchronously, defaults to synchronous. | Boolean |
-| **extraParameters** | See ExtraParameters for a full list of parameters that can be passed, may be NULL | Map |
-| **msgBundle** | Set the Message Bundle to POST to the messaging server | IBaseBundle |
-| **respondToUri** | An optional query parameter indicating that responses from the receiving server should be sent to this URI, may be NULL | String |
-| **responseClass** | The response class | Class |
+| **asynchronous** | Whether to ask the server to process the message asynchronously (the async parameter), rather than synchronously | Boolean |
+| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType, preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be null | Map |
+| **msgBundle** | The message Bundle to send | IBaseBundle |
+| **respondToUri** | The URL that the server sends the response to, in the response-url parameter. May be null | String |
+| **responseClass** | The Bundle class of the FHIR version to return the response in, such as org.hl7.fhir.r4.model.Bundle | Class |
 
 In addition to the parameters above, the fhir API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -1012,8 +1012,8 @@ The 2 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**patchById**](#_api_patch_method_patchById) |  | Applies the patch to the given resource ID |
-| [**patchByUrl**](#_api_patch_method_patchByUrl) |  | Specifies that the update should be performed as a conditional create against a given search URL |
+| [**patchById**](#_api_patch_method_patchById) |  | Applies the patch to the resource with the given ID |
+| [**patchByUrl**](#_api_patch_method_patchByUrl) |  | Applies the patch to the resource that matches the given search URL (a conditional patch) |
 
 #### Method patchById
 
@@ -1029,11 +1029,11 @@ The fhir/patchById API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **extraParameters** | See ExtraParameters for a full list of parameters that can be passed, may be NULL | Map |
-| **id** | The resource ID to patch | IIdType |
-| **patchBody** | The body of the patch document serialized in either XML or JSON which conforms to [http://jsonpatch.com/](http://jsonpatch.com/) or [http://tools.ietf.org/html/rfc5261](http://tools.ietf.org/html/rfc5261) | String |
-| **preferReturn** | Add a Prefer header to the request, which requests that the server include or suppress the resource body as a part of the result. If a resource is returned by the server it will be parsed an accessible to the client via MethodOutcome#getResource() | PreferReturnEnum |
-| **stringId** | The resource ID to patch | String |
+| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType, preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be null | Map |
+| **id** | The ID of the resource, with its resource type, such as Patient/123 | IIdType |
+| **patchBody** | The patch document: a JSON Patch (RFC 6902) array or an XML Patch (RFC 5261) document; the type is detected from the text | String |
+| **preferReturn** | The value of the Prefer header, which asks the server what to return: REPRESENTATION (the resource, then available from MethodOutcome.getResource()), MINIMAL (nothing) or OPERATION\_OUTCOME (an OperationOutcome), or null to send no Prefer header | PreferReturnEnum |
+| **stringId** | The ID of the resource, with its resource type, such as Patient/123 | String |
 
 #### Method patchByUrl
 
@@ -1047,10 +1047,10 @@ The fhir/patchByUrl API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **extraParameters** | See ExtraParameters for a full list of parameters that can be passed, may be NULL | Map |
-| **patchBody** | The body of the patch document serialized in either XML or JSON which conforms to [http://jsonpatch.com/](http://jsonpatch.com/) or [http://tools.ietf.org/html/rfc5261](http://tools.ietf.org/html/rfc5261) | String |
-| **preferReturn** | Add a Prefer header to the request, which requests that the server include or suppress the resource body as a part of the result. If a resource is returned by the server it will be parsed an accessible to the client via MethodOutcome#getResource() | PreferReturnEnum |
-| **url** | The search URL to use. The format of this URL should be of the form \[ResourceType\]?\[Parameters\], for example: Patient?name=Smith&identifier=13.2.4.11.4%7C847366 | String |
+| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType, preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be null | Map |
+| **patchBody** | The patch document: a JSON Patch (RFC 6902) array or an XML Patch (RFC 5261) document; the type is detected from the text | String |
+| **preferReturn** | The value of the Prefer header, which asks the server what to return: REPRESENTATION (the resource, then available from MethodOutcome.getResource()), MINIMAL (nothing) or OPERATION\_OUTCOME (an OperationOutcome), or null to send no Prefer header | PreferReturnEnum |
+| **url** | The search URL of the resource to patch, of the form \[ResourceType\]?\[Parameters\], such as Patient?identifier=123 | String |
 
 In addition to the parameters above, the fhir API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -1071,8 +1071,8 @@ The 2 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**resourceById**](#_api_read_method_resourceById) |  | Reads a IBaseResource on the server by id |
-| [**resourceByUrl**](#_api_read_method_resourceByUrl) |  | Reads a IBaseResource on the server by url |
+| [**resourceById**](#_api_read_method_resourceById) |  | Reads the resource with the given ID |
+| [**resourceByUrl**](#_api_read_method_resourceByUrl) |  | Reads the resource at the given absolute URL |
 
 #### Method resourceById
 
@@ -1096,17 +1096,17 @@ The fhir/resourceById API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **extraParameters** | See ExtraParameters for a full list of parameters that can be passed, may be NULL | Map |
-| **id** | The IIdType referencing the resource | IIdType |
-| **ifVersionMatches** | A version to match against the newest version on the server | String |
-| **longId** | The resource ID | Long |
-| **resource** | The resource to read (e.g. Patient) | Class |
-| **resourceClass** | The resource to read (e.g. Patient) | String |
-| **returnNull** | Return null if version matches | Boolean |
-| **returnResource** | Return the resource if version matches | IBaseResource |
-| **stringId** | The resource ID | String |
-| **throwError** | Throw error if the version matches | Boolean |
-| **version** | The resource version | String |
+| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType, preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be null | Map |
+| **id** | The ID of the resource, such as Patient/123 | IIdType |
+| **ifVersionMatches** | The version to send in an If-None-Match header. When it is the newest version on the server, the server answers 304 Not Modified and the result depends on returnNull, returnResource and throwError; when none of them is set, ifVersionMatches is ignored. May be null | String |
+| **longId** | The ID of the resource, as a number | Long |
+| **resource** | The resource type to read, as a class such as org.hl7.fhir.r4.model.Patient | Class |
+| **resourceClass** | The name of the resource type to read, such as Patient | String |
+| **returnNull** | True to return null when ifVersionMatches matches | Boolean |
+| **returnResource** | The resource to return when ifVersionMatches matches | IBaseResource |
+| **stringId** | The ID of the resource, such as 123 | String |
+| **throwError** | True to throw a NotModifiedException when ifVersionMatches matches | Boolean |
+| **version** | The version of the resource to read, or null to read the newest version | String |
 
 #### Method resourceByUrl
 
@@ -1126,15 +1126,15 @@ The fhir/resourceByUrl API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **extraParameters** | See ExtraParameters for a full list of parameters that can be passed, may be NULL | Map |
-| **iUrl** | The IIdType referencing the resource by absolute url | IIdType |
-| **ifVersionMatches** | A version to match against the newest version on the server | String |
-| **resource** | The resource to read (e.g. Patient) | Class |
-| **resourceClass** | The resource to read (e.g. Patient.class) | String |
-| **returnNull** | Return null if version matches | Boolean |
-| **returnResource** | Return the resource if version matches | IBaseResource |
-| **throwError** | Throw error if the version matches | Boolean |
-| **url** | Referencing the resource by absolute url | String |
+| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType, preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be null | Map |
+| **iUrl** | The absolute URL of the resource, such as [http://example.com/fhir/Patient/123](http://example.com/fhir/Patient/123), as an IIdType | IIdType |
+| **ifVersionMatches** | The version to send in an If-None-Match header. When it is the newest version on the server, the server answers 304 Not Modified and the result depends on returnNull, returnResource and throwError; when none of them is set, ifVersionMatches is ignored. May be null | String |
+| **resource** | The resource type to read, as a class such as org.hl7.fhir.r4.model.Patient | Class |
+| **resourceClass** | The name of the resource type to read, such as Patient | String |
+| **returnNull** | True to return null when ifVersionMatches matches | Boolean |
+| **returnResource** | The resource to return when ifVersionMatches matches | IBaseResource |
+| **throwError** | True to throw a NotModifiedException when ifVersionMatches matches | Boolean |
+| **url** | The absolute URL of the resource, such as [http://example.com/fhir/Patient/123](http://example.com/fhir/Patient/123) | String |
 
 In addition to the parameters above, the fhir API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -1155,8 +1155,8 @@ The 2 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**searchByResource**](#_api_search_method_searchByResource) |  | Perform a search by resource name |
-| [**searchByUrl**](#_api_search_method_searchByUrl) |  | Perform a search directly by URL |
+| [**searchByResource**](#_api_search_method_searchByResource) |  | Searches for the resources of the given type that match the given search parameters |
+| [**searchByUrl**](#_api_search_method_searchByUrl) |  | Searches with the given search URL |
 
 #### Method searchByResource
 
@@ -1170,10 +1170,10 @@ The fhir/searchByResource API method has the parameters listed in the table belo
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **extraParameters** | See ExtraParameters for a full list of parameters that can be passed, may be NULL | Map |
-| **resourceName** | The resource to search for | String |
-| **searchParameters** | A set of search parameters to the query | Map |
-| **searchStyle** | Forces the query to perform the search using the given method (allowable methods are described in the FHIR Search Specification). The default search style is HTTP POST. | SearchStyleEnum |
+| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType, preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be null | Map |
+| **resourceName** | The resource type to search for, such as Patient | String |
+| **searchParameters** | The search parameters, as a map from the name of a parameter to its values, such as family to Simpson, or null for none | Map |
+| **searchStyle** | How the search is sent: GET (the parameters in the URL), GET\_WITH\_SEARCH (a GET to \[type\]/\_search) or POST (a POST to \[type\]/\_search with the parameters in the body). Null means POST | SearchStyleEnum |
 
 #### Method searchByUrl
 
@@ -1187,7 +1187,7 @@ The fhir/searchByUrl API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **extraParameters** | See ExtraParameters for a full list of parameters that can be passed, may be NULL | Map |
+| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType, preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be null | Map |
 | **url** | The URL to search for. Note that this URL may be complete (e.g. [http://example.com/base/Patient?name=foo](http://example.com/base/Patient?name=foo)) in which case the client’s base URL will be ignored. Or it can be relative (e.g. Patient?name=foo) in which case the client’s base URL will be used. | String |
 
 In addition to the parameters above, the fhir API can also use any of the [Query Parameters](#_query_parameters).
@@ -1209,8 +1209,8 @@ The 2 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**withBundle**](#_api_transaction_method_withBundle) |  | Use the given raw text (should be a Bundle resource) as the transaction input |
-| [**withResources**](#_api_transaction_method_withResources) |  | Use a list of resources as the transaction input |
+| [**withBundle**](#_api_transaction_method_withBundle) |  | Sends the given transaction Bundle |
+| [**withResources**](#_api_transaction_method_withResources) |  | Sends the given resources as a transaction |
 
 #### Method withBundle
 
@@ -1226,9 +1226,9 @@ The fhir/withBundle API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **bundle** | Bundle to use in the transaction | IBaseBundle |
-| **extraParameters** | See ExtraParameters for a full list of parameters that can be passed, may be NULL | Map |
-| **stringBundle** | Bundle to use in the transaction | String |
+| **bundle** | The transaction Bundle to send | IBaseBundle |
+| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType, preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be null | Map |
+| **stringBundle** | The transaction Bundle to send, as JSON or XML text. The response is then returned as text | String |
 
 #### Method withResources
 
@@ -1242,8 +1242,8 @@ The fhir/withResources API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **extraParameters** | See ExtraParameters for a full list of parameters that can be passed, may be NULL | Map |
-| **resources** | Resources to use in the transaction | List |
+| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType, preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be null | Map |
+| **resources** | The resources of the transaction | List |
 
 In addition to the parameters above, the fhir API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -1264,8 +1264,8 @@ The 2 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**resource**](#_api_update_method_resource) |  | Updates a IBaseResource on the server by id |
-| [**resourceBySearchUrl**](#_api_update_method_resourceBySearchUrl) |  | Updates a IBaseResource on the server by search url |
+| [**resource**](#_api_update_method_resource) |  | Updates the resource with the given ID, or with the ID of the resource when no ID is given |
+| [**resourceBySearchUrl**](#_api_update_method_resourceBySearchUrl) |  | Updates the resource that matches the given search URL (a conditional update) |
 
 #### Method resource
 
@@ -1285,12 +1285,12 @@ The fhir/resource API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **extraParameters** | See ExtraParameters for a full list of parameters that can be passed, may be NULL | Map |
-| **id** | The IIdType referencing the resource | IIdType |
-| **preferReturn** | Whether the server include or suppress the resource body as a part of the result | PreferReturnEnum |
-| **resource** | The resource to update (e.g. Patient) | IBaseResource |
-| **resourceAsString** | The resource body to update | String |
-| **stringId** | The ID referencing the resource | String |
+| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType, preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be null | Map |
+| **id** | The ID of the resource to update, such as Patient/123, or null to use the ID of the resource | IIdType |
+| **preferReturn** | The value of the Prefer header, which asks the server what to return: REPRESENTATION (the resource, then available from MethodOutcome.getResource()), MINIMAL (nothing) or OPERATION\_OUTCOME (an OperationOutcome), or null to send no Prefer header | PreferReturnEnum |
+| **resource** | The resource to update | IBaseResource |
+| **resourceAsString** | The resource to update, as JSON or XML text | String |
+| **stringId** | The ID of the resource to update, such as Patient/123, or null to use the ID of the resource | String |
 
 #### Method resourceBySearchUrl
 
@@ -1306,11 +1306,11 @@ The fhir/resourceBySearchUrl API method has the parameters listed in the table b
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **extraParameters** | See ExtraParameters for a full list of parameters that can be passed, may be NULL | Map |
-| **preferReturn** | Whether the server include or suppress the resource body as a part of the result | PreferReturnEnum |
-| **resource** | The resource to update (e.g. Patient) | IBaseResource |
-| **resourceAsString** | The resource body to update | String |
-| **url** | Specifies that the update should be performed as a conditional create against a given search URL | String |
+| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType, preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be null | Map |
+| **preferReturn** | The value of the Prefer header, which asks the server what to return: REPRESENTATION (the resource, then available from MethodOutcome.getResource()), MINIMAL (nothing) or OPERATION\_OUTCOME (an OperationOutcome), or null to send no Prefer header | PreferReturnEnum |
+| **resource** | The resource to update | IBaseResource |
+| **resourceAsString** | The resource to update, as JSON or XML text | String |
+| **url** | The search URL of the resource to update, of the form \[ResourceType\]?\[Parameters\], such as Patient?identifier=123 | String |
 
 In addition to the parameters above, the fhir API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -1331,7 +1331,7 @@ The 1 method(s) is(are) listed in the table below, followed by detailed syntax f
   
 | Method | Alias | Description |
 | --- | --- | --- |
-| [**resource**](#_api_validate_method_resource) |  | Validates the resource |
+| [**resource**](#_api_validate_method_resource) |  | Validates the resource with the $validate operation of the server |
 
 #### Method resource
 
@@ -1347,9 +1347,9 @@ The fhir/resource API method has the parameters listed in the table below:
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **extraParameters** | See ExtraParameters for a full list of parameters that can be passed, may be NULL | Map |
-| **resource** | The IBaseResource to validate | IBaseResource |
-| **resourceAsString** | Raw resource to validate | String |
+| **extraParameters** | Extra settings of the request, as a map from ExtraParameters to their values: encodeJson, encodeXml, cacheControlDirective, subsetElements, encodingEnum, preferredResponseType, preferredResponseTypes, prettyPrint and summaryEnum. A producer also takes each of them from a header named CamelFhir. followed by its name, such as CamelFhir.encodeJson. May be null | Map |
+| **resource** | The resource to validate | IBaseResource |
+| **resourceAsString** | The resource to validate, as JSON or XML text | String |
 
 In addition to the parameters above, the fhir API can also use any of the [Query Parameters](#_query_parameters).
 

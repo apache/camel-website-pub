@@ -128,7 +128,7 @@ from("direct:search")
             name: CamelPgVectorQueryTopK
             expression:
               constant:
-                expression: 5
+                expression: "5"
         - to:
             uri: pgvector:documents
 ```

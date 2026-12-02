@@ -1,6 +1,6 @@
 # Spring JDBC
 
-Access databases through SQL and JDBC with Spring Transaction support.
+Execute the SQL statement of the message body on a database through a JDBC DataSource, using the connection of the current Spring transaction when there is one.
 
 ## What’s inside
 

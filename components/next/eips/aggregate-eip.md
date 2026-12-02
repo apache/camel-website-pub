@@ -188,7 +188,7 @@ from("direct:start")
       steps:
         - aggregate:
             aggregationStrategy: groupedExchangeStrategy
-            completionTimeout: 500
+            completionTimeout: "500"
             correlationExpression:
               constant:
                 expression: "true"
@@ -316,7 +316,7 @@ from("direct:lines")
                 expression: orderId
             aggregationStrategy: groupedBodies
             completionSize: 10
-            completionTimeout: 5000
+            completionTimeout: "5000"
             steps:
               - to:
                   uri: direct:order
@@ -783,10 +783,10 @@ public void configure() throws Exception {
             expression:
               constant:
                 expression: seda:foo
-            timeout: 1000
+            timeout: "1000"
             aggregationStrategy: myAppender
             aggregationStrategyMethodName: append
-            aggregationStrategyMethodAllowNull: true
+            aggregationStrategyMethodAllowNull: "true"
         - to:
             uri: mock:result
 ```

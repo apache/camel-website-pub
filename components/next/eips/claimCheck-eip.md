@@ -370,7 +370,7 @@ from("direct:start")
         - setHeader:
             name: foo
             expression:
-              constant: 456
+              constant: "456"
         - removeHeader:
             name: bar
         - to:

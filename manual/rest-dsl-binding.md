@@ -537,3 +537,5 @@ If CORS is enabled, then the _"follow headers"_ is in use by default. You can co
 | `Access-Control-Allow-Methods` | GET, HEAD, POST, PUT, DELETE, TRACE, OPTIONS, CONNECT, PATCH |
 | `Access-Control-Allow-Headers` | Origin, Accept, X-Requested-With, Content-Type, Access-Control-Request-Method, Access-Control-Request-Headers |
 | `Access-Control-Max-Age` | 3600 |
+
+`Access-Control-Allow-Credentials` is not set by default. You can set it with `corsAllowCredentials(true)`, but credentials are only allowed for an origin you configure in `Access-Control-Allow-Origin`, such as `[https://app.example.com](https://app.example.com)`. With the default origin `*` the `Access-Control-Allow-Credentials` header is left out of the response, and Camel logs a WARN when the routes start.

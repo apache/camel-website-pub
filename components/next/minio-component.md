@@ -934,7 +934,7 @@ from("direct:start")
             constant: camelKey
         - setHeader:
             name: CamelMinioPresignedURLExpirationTime
-            constant: 3600
+            constant: "3600"
         - to:
             uri: minio://mycamelbucket
             parameters:
@@ -986,7 +986,7 @@ from("direct:start")
             constant: camelKey
         - setHeader:
             name: CamelMinioPresignedURLExpirationTime
-            constant: 3600
+            constant: "3600"
         - to:
             uri: minio://mycamelbucket
             parameters:

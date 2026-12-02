@@ -15,7 +15,7 @@
       - org.apache.camel.ValidationException
     redeliveryPolicy:
       maximumRedeliveries: 2
-      redeliveryDelay: 5000</code></pre> </div> </div> </div> </div> </div> </div> </div> </div> <div class="sect1"> <h2 id="_point_of_entry_for_redelivery_attempts"><a class="anchor" href="#_point_of_entry_for_redelivery_attempts"></a>Point of Entry for Redelivery Attempts</h2> <div class="sectionbody"> <div class="paragraph"> <p>All redelivery attempts start at the point of the failure. So the route:</p> </div> <div class="listingblock"> <div class="title"><em>Java-only: redelivery starts at the point of failure</em></div> <div class="content"> <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">onException(ConnectException.class)
+      redeliveryDelay: "5000"</code></pre> </div> </div> </div> </div> </div> </div> </div> </div> <div class="sect1"> <h2 id="_point_of_entry_for_redelivery_attempts"><a class="anchor" href="#_point_of_entry_for_redelivery_attempts"></a>Point of Entry for Redelivery Attempts</h2> <div class="sectionbody"> <div class="paragraph"> <p>All redelivery attempts start at the point of the failure. So the route:</p> </div> <div class="listingblock"> <div class="title"><em>Java-only: redelivery starts at the point of failure</em></div> <div class="content"> <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">onException(ConnectException.class)
     .maximumRedeliveries(3);
 
 from("direct:start")

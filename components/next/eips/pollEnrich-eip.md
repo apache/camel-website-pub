@@ -137,7 +137,7 @@ from("direct:start")
       uri: direct:start
       steps:
         - pollEnrich:
-            timeout: 10000
+            timeout: "10000"
             expression:
               constant:
                 expression: file:inbox?fileName=data.txt
@@ -184,7 +184,7 @@ from("direct:order")
             expression:
               simple:
                 expression: "file:customers?fileName=${body[customer]}.json&noop=true&idempotent=false"
-            timeout: 5000
+            timeout: "5000"
             variableReceive: customer
         - log:
             message: "Order ${body[orderId]} for customer ${variable.customer}"
@@ -296,7 +296,7 @@ from("direct:start")
       steps:
         - pollEnrich:
             aggregationStrategy: myStrategy
-            timeout: 10000
+            timeout: "10000"
             expression:
               constant:
                 expression: file:inbox?fileName=data.txt
@@ -355,7 +355,7 @@ from("direct:report")
             expression:
               constant:
                 expression: "aws2-s3:xavier-dev?amazonS3Client=#s3client&deleteAfterRead=false&fileName=report-file.pdf"
-            timeout: 5000
+            timeout: "5000"
 ```
 
 The timeout (5000 milliseconds) ends the wait when the file is not in the bucket; without a timeout, `pollEnrich` waits until it is there.

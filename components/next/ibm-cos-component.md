@@ -1038,10 +1038,10 @@ from("direct:start")
             constant: camelKey
         - setHeader:
             name: CamelIBMCOSRangeStart
-            constant: 0
+            constant: "0"
         - setHeader:
             name: CamelIBMCOSRangeEnd
-            constant: 9
+            constant: "9"
         - to:
             uri: ibm-cos://mycamelbucket
             parameters:

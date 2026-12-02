@@ -453,7 +453,7 @@ from("direct:start").logMask()
 
 ```yaml
 - route:
-    logMask: "true"
+    logMask: true
     from:
       uri: direct:start
       steps:

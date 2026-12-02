@@ -152,7 +152,7 @@ onException(JsonParseException.class)
           name: CamelHttpResponseCode
           expression:
             constant:
-              expression: 400
+              expression: "400"
       - setHeader:
           name: Content-Type
           expression:
@@ -308,7 +308,7 @@ restConfiguration().component("jetty").host("localhost")
 - restConfiguration:
     component: "jetty"
     host: "localhost"
-    clientRequestValidation: "true"
+    clientRequestValidation: true
 ```
 
 The validator is pluggable and Camel provides a default implementation out of the box.

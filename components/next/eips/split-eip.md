@@ -303,7 +303,7 @@ from("direct:a")
       uri: direct:a
       steps:
         - split:
-            parallelProcessing: "true"
+            parallelProcessing: true
             expression:
               simple:
                 expression: "${body}"
@@ -363,7 +363,7 @@ And in XML its intuitive as `</split>` marks the end of the block:
       uri: direct:a
       steps:
         - split:
-            parallelProcessing: "true"
+            parallelProcessing: true
             expression:
               simple:
                 expression: "${body}"
@@ -488,7 +488,7 @@ from("direct:streaming")
       uri: direct:streaming
       steps:
         - split:
-            streaming: "true"
+            streaming: true
             expression:
               tokenize:
                 token: ","
@@ -528,7 +528,7 @@ from("direct:streaming")
       uri: direct:streaming
       steps:
         - split:
-            streaming: "true"
+            streaming: true
             expression:
               method:
                 ref: "#class:com.foo.MyCustomSplitter"
@@ -629,11 +629,11 @@ from("file:inbox")
       uri: file:inbox
       steps:
         - split:
-            streaming: "true"
+            streaming: true
             expression:
               tokenize:
                 token: order
-                xml: "true"
+                xml: true
             steps:
               - to:
                   uri: activemq:queue:order
@@ -680,12 +680,12 @@ from("file:inbox")
       uri: file:inbox
       steps:
         - split:
-            streaming: "true"
+            streaming: true
             expression:
               tokenize:
                 token: order
                 inheritNamespaceTagName: orders
-                xml: "true"
+                xml: true
             steps:
               - to:
                   uri: activemq:queue:order
@@ -732,7 +732,7 @@ from("file:inbox")
       uri: file:inbox
       steps:
         - split:
-            streaming: "true"
+            streaming: true
             expression:
               xtokenize:
                 expression: //ns1:order
@@ -848,11 +848,11 @@ from("file:inbox")
       uri: file:inbox
       steps:
         - split:
-            streaming: "true"
+            streaming: true
             expression:
               tokenize:
                 token: "\n"
-                group: 1000
+                group: "1000"
             steps:
               - to:
                   uri: activemq:queue:order
@@ -1036,7 +1036,7 @@ from("direct:start")
       uri: direct:start
       steps:
         - split:
-            group: "3"
+            group: 3
             expression:
               simple:
                 expression: "${body}"
@@ -1091,7 +1091,7 @@ from("direct:start")
       uri: direct:start
       steps:
         - split:
-            maxFailedRecords: "5"
+            maxFailedRecords: 5
             expression:
               simple:
                 expression: "${body}"
@@ -1141,7 +1141,7 @@ from("direct:start")
       uri: direct:start
       steps:
         - split:
-            errorThreshold: "0.5"
+            errorThreshold: 0.5
             expression:
               simple:
                 expression: "${body}"
@@ -1344,7 +1344,7 @@ from("direct:start")
       uri: direct:start
       steps:
         - split:
-            stopOnException: "true"
+            stopOnException: true
             expression:
               tokenize:
                 token: ","
@@ -1480,7 +1480,7 @@ from("direct:line")
         - to:
             uri: mock:a
         - split:
-            shareUnitOfWork: "true"
+            shareUnitOfWork: true
             expression:
               tokenize:
                 token: ","

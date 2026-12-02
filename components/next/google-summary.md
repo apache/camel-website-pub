@@ -16,11 +16,11 @@ Run SQL queries and statements in Google BigQuery.
 
 [Google Calendar](google-calendar-component.md)
 
-Perform various operations on a Google Calendar.
+Manage calendars, events and access control rules in Google Calendar through the Google Calendar API.
 
 [Google Calendar Stream](google-calendar-stream-component.md)
 
-Poll for changes in a Google Calendar.
+Receive the events of a Google Calendar by polling the Google Calendar API.
 
 [Google Cloud Functions](google-functions-component.md)
 
@@ -48,15 +48,15 @@ Store, retrieve and query documents in Google Cloud Firestore collections.
 
 [Google Mail](google-mail-component.md)
 
-Manage messages in Google Mail.
+Send, read and manage the messages, drafts, threads and labels of a Google Mail (Gmail) mailbox with the Gmail API.
 
 [Google Mail Stream](google-mail-stream-component.md)
 
-Poll for incoming messages in Google Mail.
+Receive the mails of a Google Mail (Gmail) mailbox that match a search query, by polling the Gmail API.
 
 [Google Pubsub](google-pubsub-component.md)
 
-Send and receive messages to/from Google Cloud Platform PubSub Service.
+Send messages to Google Cloud Pub/Sub topics and receive messages from Pub/Sub subscriptions.
 
 [Google Secret Manager](google-secret-manager-component.md)
 
@@ -68,7 +68,7 @@ Manage spreadsheets in Google Sheets.
 
 [Google Sheets Stream](google-sheets-stream-component.md)
 
-Poll for changes in Google Sheets.
+Receive the values of ranges of a Google Sheets spreadsheet, or the whole spreadsheet, on every poll.
 
 [Google Storage](google-storage-component.md)
 

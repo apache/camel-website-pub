@@ -44,7 +44,7 @@ from("direct:report")
               - delay:
                   expression:
                     constant:
-                      expression: 5000
+                      expression: "5000"
               - to:
                   uri: openai:responses-retrieve
         - log:

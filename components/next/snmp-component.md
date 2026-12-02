@@ -102,17 +102,17 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **host** (common) | **Required** Hostname of the SNMP enabled device. |  | String |
-| **port** (common) | **Required** Port number of the SNMP enabled device. |  | Integer |
+| **host** (common) | **Required** Hostname or IP address of the SNMP agent that the producer and the POLL consumer send to, or the local address that the TRAP consumer listens on. |  | String |
+| **port** (common) | **Required** Port of the SNMP agent, or the local port that the TRAP consumer listens on. Without a port, the endpoint uses 162 for the type TRAP and 161 otherwise. |  | Integer |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **oids** (common) | Defines which values you are interested in. Please have a look at the Wikipedia to get a better understanding. You may provide a single OID or a coma separated list of OIDs. Example: oids=1.3.6.1.2.1.1.3.0,1.3.6.1.2.1.25.3.2.1.5.1,1.3.6.1.2.1.25.3.5.1.1.1,1.3.6.1.2.1.43.5.1.1.11.1. |  | OIDList |
+| **oids** (common) | The OIDs to request, as one OID or a comma-separated list in dotted notation, for example 1.3.6.1.2.1.1.3.0,1.3.6.1.2.1.1.5.0. The type POLL requests their values with a GET request and the type GET\_NEXT walks the subtree of each. Not used by traps. |  | OIDList |
 | **protocol** (common) | 
-Here you can select which protocol to use. You can use either udp or tcp.
+The transport of SNMP4J that the endpoint uses: udp or tcp.
 
 Enum values:
 
@@ -126,13 +126,13 @@ Enum values:
 
 
  | udp | String |
-| **retries** (common) | Defines how often a retry is made before canceling the request. | 2 | int |
-| **snmpCommunity** (common) | Sets the community octet string for the snmp request. | public | String |
-| **snmpContextEngineId** (common) | Sets the context engine ID field of the scoped PDU. |  | String |
-| **snmpContextName** (common) | Sets the context name field of this scoped PDU. |  | String |
+| **retries** (common) | How many times SNMP4J sends a request again when no response arrives within the timeout, so a request is sent at most retries + 1 times. Must be 0 or more. Used by the requests of the producer and the POLL consumer, not by traps. | 2 | int |
+| **snmpCommunity** (common) | The community of the SNMPv1 and SNMPv2c requests and traps that the producer and the POLL consumer send. Not used with snmpVersion 3, and not by the TRAP consumer, which sets the community of a received trap in the securityName header. | public | String |
+| **snmpContextEngineId** (common) | The context engine ID of the scoped PDU of the SNMPv3 requests of the producer and the POLL consumer, as text whose characters are used as the octets of the ID (not hexadecimal). Used only with snmpVersion 3. When not set, SNMP4J uses the engine ID of the agent. |  | String |
+| **snmpContextName** (common) | The context name of the scoped PDU of the SNMPv3 requests of the producer and the POLL consumer. Used only with snmpVersion 3; not set by default (the default context). |  | String |
 | **snmpVersion** (common) | 
 
-Sets the snmp version for the request. The value 0 means SNMPv1, 1 means SNMPv2c, and the value 3 means SNMPv3.
+The SNMP version: 0 means SNMPv1, 1 means SNMPv2c and 3 means SNMPv3 (the version values of SnmpConstants in SNMP4J). The TRAP consumer receives only the traps of this version (with 0 or 1 the SNMPv1 and SNMPv2c traps).
 
 Enum values:
 
@@ -148,7 +148,7 @@ Enum values:
 
 
  | 0 | int |
-| **timeout** (common) | Sets the timeout value for the request in millis. | 1500 | int |
+| **timeout** (common) | Milliseconds that SNMP4J waits for the response of a request before it sends the request again (see retries) or gives up, so a request without response takes up to timeout x (retries + 1). Without a response, the producer fails with a TimeoutException and the POLL consumer sends no message. Not used by traps. | 1500 | int |
 | **type** (common) | 
 
 Which operation to perform such as poll, trap, etc. The consumer supports TRAP (receive traps) and POLL (poll the oids). The producer supports TRAP (send the PDU of the body as a trap), POLL (a GET of the oids, also done when no type is set) and GET\_NEXT (a walk of the oids, for the producer only).
@@ -169,7 +169,7 @@ Enum values:
  |  | SnmpActionType |
 | **delay** (consumer) | Milliseconds before the next poll. | 60000 | long |
 | **sendEmptyMessageWhenIdle** (consumer) | If the polling consumer did not poll any files, you can enable this option to send an empty message (no body) instead. | false | boolean |
-| **treeList** (consumer) | Sets the flag whether the scoped PDU will be displayed as the list if it has child elements in its tree. | false | boolean |
+| **treeList** (consumer) | Whether the POLL consumer first walks the subtree of each OID (with the TreeUtils of SNMP4J) and then requests all the OIDs found in one GET request, instead of requesting the OIDs themselves. | false | boolean |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
 | **exchangePattern** (consumer (advanced)) | 
@@ -252,10 +252,10 @@ Enum values:
 
  | MILLISECONDS | TimeUnit |
 | **useFixedDelay** (scheduler) | Controls if fixed delay or fixed rate is used. See ScheduledExecutorService in JDK for details. | true | boolean |
-| **authenticationPassphrase** (security) | The authentication passphrase. If not null, authenticationProtocol must also be not null. RFC3414 11.2 requires passphrases to have a minimum length of 8 bytes. If the length of authenticationPassphrase is less than 8 bytes an IllegalArgumentException is thrown. |  | String |
+| **authenticationPassphrase** (security) | The SNMPv3 authentication passphrase of the user, used with the authenticationProtocol. SNMP4J requires at least 8 bytes (RFC 3414 section 11.2) when an authenticationProtocol is set, and otherwise fails with an IllegalArgumentException when the endpoint starts. |  | String |
 | **authenticationProtocol** (security) | 
 
-Authentication protocol to use if security level is set to enable authentication The possible values are: MD5, SHA1.
+The SNMPv3 authentication protocol of the user: MD5 (HMAC-MD5-96) or SHA1 (HMAC-SHA-96). Without it, the user has no authentication. SNMP4J does not register these protocols by default: add them to the SecurityProtocols of SNMP4J, for example with SecurityProtocols.getInstance().addAuthenticationProtocol(new AuthSHA()).
 
 Enum values:
 
@@ -269,11 +269,11 @@ Enum values:
 
 
  |  | String |
-| **privacyPassphrase** (security) | The privacy passphrase. If not null, privacyProtocol must also be not null. RFC3414 11.2 requires passphrases to have a minimum length of 8 bytes. If the length of authenticationPassphrase is less than 8 bytes an IllegalArgumentException is thrown. |  | String |
-| **privacyProtocol** (security) | The privacy protocol ID to be associated with this user. If set to null, this user only supports unencrypted messages. |  | String |
+| **privacyPassphrase** (security) | The SNMPv3 privacy passphrase of the user, used with the privacyProtocol. SNMP4J requires at least 8 bytes (RFC 3414 section 11.2) when a privacyProtocol is set, and otherwise fails with an IllegalArgumentException when the endpoint starts. |  | String |
+| **privacyProtocol** (security) | The SNMPv3 privacy (encryption) protocol of the user: DES, TRIDES (Triple DES), AES128, AES192 or AES256. Without it, the user supports only unencrypted messages. |  | String |
 | **securityLevel** (security) | 
 
-Sets the security level for this target. The supplied security level must be supported by the security model dependent information associated with the security name set for this target. The value 1 means: No authentication and no encryption. Anyone can create and read messages with this security level The value 2 means: Authentication and no encryption. Only the one with the right authentication key can create messages with this security level, but anyone can read the contents of the message. The value 3 means: Authentication and encryption. Only the one with the right authentication key can create messages with this security level, and only the one with the right encryption/decryption key can read the contents of the message.
+The SNMPv3 security level: 1 (noAuthNoPriv) means no authentication and no privacy, 2 (authNoPriv) authentication without privacy, and 3 (authPriv) authentication and privacy. The producer and the POLL consumer send their requests with this level, and the TRAP consumer receives only the traps with at least this level. Used only with snmpVersion 3.
 
 Enum values:
 
@@ -289,7 +289,7 @@ Enum values:
 
 
  | 3 | int |
-| **securityName** (security) | Sets the security name to be used with this target. |  | String |
+| **securityName** (security) | The SNMPv3 security name (the user of the USM) of the requests and traps. Required with snmpVersion 3, where the TRAP consumer receives only the traps of this user. |  | String |
 
 ## Message Body
 

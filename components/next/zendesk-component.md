@@ -68,16 +68,16 @@ The Zendesk component supports the following options which are listed below.
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **serverUrl** (common) | The server URL to connect. |  | String |
+| **serverUrl** (common) | The URL of the Zendesk account, such as [https://yourcompany.zendesk.com](https://yourcompany.zendesk.com). The client adds /api/v2 to it. |  | String |
 | **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
 | **configuration** (advanced) | Component configuration. |  | ZendeskConfiguration |
-| **zendesk** (advanced) | To use a shared Zendesk instance. |  | Zendesk |
-| **oauthToken** (security) | The OAuth token. |  | String |
-| **password** (security) | The password. |  | String |
-| **token** (security) | The security token. |  | String |
-| **username** (security) | The user name. |  | String |
+| **zendesk** (advanced) | A Zendesk client to share. An endpoint uses it only when all its settings, the method included, are equal to those of the component configuration; otherwise the endpoint creates its own client. |  | Zendesk |
+| **oauthToken** (security) | The OAuth access token, sent as a bearer token without username. Not used when password is set; takes precedence over token. |  | String |
+| **password** (security) | The password of the Zendesk user, sent with username in basic authentication. Takes precedence over oauthToken and token. |  | String |
+| **token** (security) | The Zendesk API token, sent with username as username/token in basic authentication. Not used when password or oauthToken is set. |  | String |
+| **username** (security) | The email address of the Zendesk user, sent with password or token in basic authentication. Not used with oauthToken. |  | String |
 
 ## Endpoint Options
 
@@ -93,7 +93,7 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **methodName** (common) | 
-**Required** What operation to use.
+**Required** The method of the Zendesk client to call, such as getTicket or createTicket.
 
 Enum values:
 
@@ -880,7 +880,7 @@ Enum values:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **inBody** (common) | Sets the name of a parameter to be passed in the exchange In Body. |  | String |
-| **serverUrl** (common) | The server URL to connect. |  | String |
+| **serverUrl** (common) | The URL of the Zendesk account, such as [https://yourcompany.zendesk.com](https://yourcompany.zendesk.com). The client adds /api/v2 to it. |  | String |
 | **sendEmptyMessageWhenIdle** (consumer) | If the polling consumer did not poll any files, you can enable this option to send an empty message (no body) instead. | false | boolean |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
@@ -964,10 +964,10 @@ Enum values:
 
  | MILLISECONDS | TimeUnit |
 | **useFixedDelay** (scheduler) | Controls if fixed delay or fixed rate is used. See ScheduledExecutorService in JDK for details. | true | boolean |
-| **oauthToken** (security) | The OAuth token. |  | String |
-| **password** (security) | The password. |  | String |
-| **token** (security) | The security token. |  | String |
-| **username** (security) | The user name. |  | String |
+| **oauthToken** (security) | The OAuth access token, sent as a bearer token without username. Not used when password is set; takes precedence over token. |  | String |
+| **password** (security) | The password of the Zendesk user, sent with username in basic authentication. Takes precedence over oauthToken and token. |  | String |
+| **token** (security) | The Zendesk API token, sent with username as username/token in basic authentication. Not used when password or oauthToken is set. |  | String |
+| **username** (security) | The email address of the Zendesk user, sent with password or token in basic authentication. Not used with oauthToken. |  | String |
 
 ## API Parameters (1 APIs)
 

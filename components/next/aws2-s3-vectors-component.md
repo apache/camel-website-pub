@@ -758,7 +758,7 @@ from("direct:search")
             groovy: "[0.15, 0.25, 0.35]"
         - setHeader:
             name: CamelAwsS3VectorsTopK
-            constant: 5
+            constant: "5"
         - to:
             uri: aws2-s3-vectors://my-bucket
             parameters:
@@ -857,7 +857,7 @@ from("direct:createIndex")
       steps:
         - setHeader:
             name: CamelAwsS3VectorsVectorDimensions
-            constant: 1536
+            constant: "1536"
         - setHeader:
             name: CamelAwsS3VectorsDataType
             constant: float32

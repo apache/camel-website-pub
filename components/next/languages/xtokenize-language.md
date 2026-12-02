@@ -188,7 +188,7 @@ from("direct:start")
       uri: 'direct:start'
       steps:
         - split:
-            streaming: 'true'
+            streaming: true
             expression:
               xtokenize:
                 expression: '//shop:order'

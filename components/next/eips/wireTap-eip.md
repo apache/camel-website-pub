@@ -121,7 +121,7 @@ from("direct:tap")
         - delay:
             expression:
               constant:
-                expression: 1000
+                expression: "1000"
         - setBody:
             expression:
               constant:

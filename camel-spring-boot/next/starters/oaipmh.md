@@ -1,6 +1,6 @@
 # OAI-PMH
 
-Harvest metadata using OAI-PMH protocol
+Harvest records and metadata from a repository with the OAI-PMH protocol.
 
 ## What’s inside
 

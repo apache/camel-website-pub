@@ -92,21 +92,21 @@ The Mina component supports the following options which are listed below.
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **disconnect** (common) | Whether to disconnect(close) from Mina session right after use. Can be used for both consumer and producer. | false | boolean |
-| **minaLogger** (common) | You can enable the Apache MINA logging filter. Apache MINA uses slf4j logging at INFO level to log all input and output. | false | boolean |
-| **sync** (common) | Setting to set endpoint as one-way or request-response. | true | boolean |
-| **timeout** (common) | You can configure the timeout that specifies how long to wait for a response from a remote server. The timeout unit is in milliseconds, so 60000 is 60 seconds. | 30000 | long |
-| **writeTimeout** (common) | Maximum amount of time it should take to send data to the MINA session. Default is 10000 milliseconds. | 10000 | long |
+| **disconnect** (common) | Whether to close the session after each message: the consumer closes it after it writes the reply, and the producer after the exchange is done. The CamelMinaCloseSessionWhenComplete header overrides it. | false | boolean |
+| **minaLogger** (common) | Whether to add the Apache MINA LoggingFilter to the filter chain, which logs the session events and the messages sent and received with SLF4J at INFO level (exceptions at WARN level). | false | boolean |
+| **sync** (common) | Whether the endpoint is request-reply (true) or one-way (false). With true the producer waits for the reply of the server and the consumer writes the result of the route back to the client; with false the producer does not wait and the consumer writes nothing back. | true | boolean |
+| **timeout** (common) | The time in milliseconds the producer waits for a reply when sync is enabled. It is also the connect timeout of the producer and of a consumer in client mode. | 30000 | long |
+| **writeTimeout** (common) | The maximum time in milliseconds to wait until a message is written to the session. The exchange fails if the write does not complete in time. | 10000 | long |
 | **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **clientMode** (consumer) | If the clientMode is true, mina consumer will connect the address as a TCP client. | false | boolean |
+| **clientMode** (consumer) | Whether the consumer connects as a TCP client to the server at host and port, and receives the messages the server sends, instead of listening for connections. Only used by the tcp protocol. | false | boolean |
 | **muteException** (consumer) | If enabled and an Exchange failed processing on the consumer side the response written back to the remote peer won’t contain the exception’s class, message or stack trace. | true | boolean |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **cachedAddress** (producer (advanced)) | Whether to create the InetAddress once and reuse. Setting this to false allows to pickup DNS changes in the network. | true | boolean |
-| **lazySessionCreation** (producer (advanced)) | Sessions can be lazily created to avoid exceptions, if the remote server is not up and running when the Camel producer is started. | true | boolean |
+| **cachedAddress** (producer (advanced)) | Whether the producer resolves the host name once and reuses the address. Set to false to resolve it again each time the producer opens a new connection, to pick up DNS changes. | true | boolean |
+| **lazySessionCreation** (producer (advanced)) | Whether the producer connects to the server on the first message instead of when it starts, so the producer can start while the server is not up yet. | true | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **configuration** (advanced) | To use the shared mina configuration. |  | MinaConfiguration |
-| **disconnectOnNoReply** (advanced) | This option has no effect. A synchronous consumer always closes its session when it has no reply to send back, and the producer always closes its session on a reply timeout. | true | boolean |
-| **maximumPoolSize** (advanced) | Number of worker threads in the worker pool for TCP and UDP. | 16 | int |
+| **configuration** (advanced) | The shared configuration that the endpoints of this component start from. The options in the endpoint URI override it. |  | MinaConfiguration |
+| **disconnectOnNoReply** (advanced) | Whether a synchronous consumer closes the session when the route ends with no body, so there is no reply to send back. Set to false to keep the session open. The producer always closes its session on a reply timeout. | true | boolean |
+| **maximumPoolSize** (advanced) | The maximum number of threads of the worker pool that processes the I/O events of the sessions. Used by the tcp and udp protocols. | 16 | int |
 | **noReplyLogLevel** (advanced) | 
 The logging level to use when there is nothing to send: on the consumer (if sync is enabled) when there is no reply to send back, and on the producer when the message has no body.
 
@@ -130,19 +130,19 @@ Enum values:
 
 
  | WARN | LoggingLevel |
-| **orderedThreadPoolExecutor** (advanced) | Whether to use ordered thread pool, to ensure events are processed orderly on the same channel. | true | boolean |
-| **transferExchange** (advanced) | **Deprecated** Only used for TCP. You can transfer the exchange over the wire instead of just the body. The following fields are transferred: In body, Out body, fault body, In headers, Out headers, fault headers, exchange properties, exchange exception. This requires that the objects are serializable. Camel will exclude any non-serializable objects and log it at WARN level. Also make sure to configure objectCodecPattern to \* (star) to allow transferring java objects. | false | boolean |
-| **allowDefaultCodec** (codec) | The mina component installs a default codec if both, codec is null and textline is false. Setting allowDefaultCodec to false prevents the mina component from installing a default codec as the first element in the filter chain. This is useful in scenarios where another filter must be the first in the filter chain, like the SSL filter. | true | boolean |
-| **codec** (codec) | To use a custom minda codec implementation. |  | ProtocolCodecFactory |
-| **decoderMaxLineLength** (codec) | To set the textline protocol decoder max line length. By default the default value of Mina itself is used which are 1024. | 1024 | int |
-| **encoderMaxLineLength** (codec) | To set the textline protocol encoder max line length. By default the default value of Mina itself is used which are Integer.MAX\_VALUE. | \-1 | int |
-| **encoding** (codec) | You can configure the encoding (a charset name) to use for the TCP textline codec and the UDP protocol. If not provided, Camel will use the JVM default Charset. |  | String |
-| **filters** (codec) | You can set a list of Mina IoFilters to use. |  | List |
+| **orderedThreadPoolExecutor** (advanced) | Whether the worker pool processes the events of a session in order, one at a time (Apache MINA OrderedThreadPoolExecutor). When false, an UnorderedThreadPoolExecutor processes them concurrently and in any order. | true | boolean |
+| **transferExchange** (advanced) | **Deprecated** Only used by the tcp and vm protocols. Transfers the exchange over the wire instead of just the body: the in and out body, the in and out headers, the exchange properties and variables, and the exception. The objects must be serializable; Camel leaves out the ones that are not and logs it at WARN level. The classes of the transferred objects must be allowed in objectCodecPattern. | false | boolean |
+| **allowDefaultCodec** (codec) | Whether to install a default codec when codec is not set: the text line codec with textline=true, otherwise the object serialization codec. Set to false to install no codec, so the route receives and sends Apache MINA IoBuffer objects. Not used by the udp protocol, which installs its own byte array codec when codec is not set. | true | boolean |
+| **codec** (codec) | A custom Apache MINA ProtocolCodecFactory to encode and decode the messages, used instead of the default codec of the protocol. |  | ProtocolCodecFactory |
+| **decoderMaxLineLength** (codec) | The maximum length of a line that the text line decoder reads. If 0 or less, the default of Apache MINA is used, which is 1024. | 1024 | int |
+| **encoderMaxLineLength** (codec) | The maximum length of a line that the text line encoder writes. If 0 or less, the default of Apache MINA is used, which is Integer.MAX\_VALUE. | \-1 | int |
+| **encoding** (codec) | The charset name used by the text line codec, and by the udp protocol to convert text to and from bytes. If not set, the default charset of the JVM is used. |  | String |
+| **filters** (codec) | A list of Apache MINA IoFilter beans to add to the filter chain, given as bean references separated by comma. |  | List |
 | **objectCodecPattern** (codec) | Accept the wildcard specified classes for Object deserialization, unless they are otherwise rejected. Multiple patterns can be separated by comma. This widens the codec’s deserialization allow-list, so keep it as narrow as the route actually needs. Avoid \*: it accepts every class the classpath can load from an untrusted peer, including Camel’s own org.apache.camel types. Leaving the option unset is the safest choice - the codec then accepts only the small built-in set and refuses anything else. |  | String |
-| **textline** (codec) | Only used for TCP. If no codec is specified, you can use this flag to indicate a text line based codec; if not specified or the value is false, then Object Serialization is assumed over TCP. | false | boolean |
+| **textline** (codec) | Whether to use the text line codec, which reads and writes one line of text per message, when codec is not set. When false, the object serialization codec is used. Only used by the tcp and vm protocols. | false | boolean |
 | **textlineDelimiter** (codec) | 
 
-Only used for TCP and if textline=true. Sets the text line delimiter to use. If none provided, Camel will use DEFAULT. This delimiter is used to mark the end of text.
+The line delimiter of the text line codec: DEFAULT (the line separator of the platform), AUTO (reads a line that ends with LF or CRLF, writes LF), UNIX (LF), WINDOWS (CRLF) or MAC (CR). If not set, DEFAULT is used. Only used with textline=true.
 
 Enum values:
 
@@ -163,8 +163,8 @@ Enum values:
 
  |  | MinaTextLineDelimiter |
 | **hostnameVerification** (security) | Whether to check that the certificate of the server matches the host Camel connects to, when SSL is used by the producer, or by the consumer in client mode. When disabled, any certificate accepted by the trust store is accepted, whatever host it was issued for. | true | boolean |
-| **sslContextParameters** (security) | To configure SSL security. |  | SSLContextParameters |
-| **useGlobalSslContextParameters** (security) | Enable usage of global SSL context parameters. | false | boolean |
+| **sslContextParameters** (security) | The SSL/TLS configuration (key store, trust store, protocols and cipher suites). Only used by the tcp protocol. |  | SSLContextParameters |
+| **useGlobalSslContextParameters** (security) | Whether to use the global SSL context parameters of the CamelContext when an endpoint does not set sslContextParameters. | false | boolean |
 
 ## Endpoint Options
 
@@ -179,21 +179,21 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **protocol** (common) | **Required** Protocol to use. |  | String |
-| **host** (common) | **Required** Hostname to use. Use localhost or 0.0.0.0 for local server as consumer. For producer use the hostname or ip address of the remote server. |  | String |
-| **port** (common) | **Required** Port number. |  | int |
+| **protocol** (common) | **Required** The transport protocol: tcp, udp or vm (a pipe within the same JVM). |  | String |
+| **host** (common) | **Required** The host name or IP address. A consumer listens on this address (use 0.0.0.0 for all network interfaces); a producer, or a consumer in client mode, connects to the server at this address. Not used by the vm protocol. |  | String |
+| **port** (common) | **Required** The port number. With the vm protocol the port identifies the pipe within the JVM. |  | int |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **disconnect** (common) | Whether to disconnect(close) from Mina session right after use. Can be used for both consumer and producer. | false | boolean |
-| **minaLogger** (common) | You can enable the Apache MINA logging filter. Apache MINA uses slf4j logging at INFO level to log all input and output. | false | boolean |
-| **sync** (common) | Setting to set endpoint as one-way or request-response. | true | boolean |
-| **timeout** (common) | You can configure the timeout that specifies how long to wait for a response from a remote server. The timeout unit is in milliseconds, so 60000 is 60 seconds. | 30000 | long |
-| **writeTimeout** (common) | Maximum amount of time it should take to send data to the MINA session. Default is 10000 milliseconds. | 10000 | long |
-| **clientMode** (consumer) | If the clientMode is true, mina consumer will connect the address as a TCP client. | false | boolean |
+| **disconnect** (common) | Whether to close the session after each message: the consumer closes it after it writes the reply, and the producer after the exchange is done. The CamelMinaCloseSessionWhenComplete header overrides it. | false | boolean |
+| **minaLogger** (common) | Whether to add the Apache MINA LoggingFilter to the filter chain, which logs the session events and the messages sent and received with SLF4J at INFO level (exceptions at WARN level). | false | boolean |
+| **sync** (common) | Whether the endpoint is request-reply (true) or one-way (false). With true the producer waits for the reply of the server and the consumer writes the result of the route back to the client; with false the producer does not wait and the consumer writes nothing back. | true | boolean |
+| **timeout** (common) | The time in milliseconds the producer waits for a reply when sync is enabled. It is also the connect timeout of the producer and of a consumer in client mode. | 30000 | long |
+| **writeTimeout** (common) | The maximum time in milliseconds to wait until a message is written to the session. The exchange fails if the write does not complete in time. | 10000 | long |
+| **clientMode** (consumer) | Whether the consumer connects as a TCP client to the server at host and port, and receives the messages the server sends, instead of listening for connections. Only used by the tcp protocol. | false | boolean |
 | **muteException** (consumer) | If enabled and an Exchange failed processing on the consumer side the response written back to the remote peer won’t contain the exception’s class, message or stack trace. | true | boolean |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
@@ -212,11 +212,11 @@ Enum values:
 
 
  |  | ExchangePattern |
-| **cachedAddress** (producer (advanced)) | Whether to create the InetAddress once and reuse. Setting this to false allows to pickup DNS changes in the network. | true | boolean |
-| **lazySessionCreation** (producer (advanced)) | Sessions can be lazily created to avoid exceptions, if the remote server is not up and running when the Camel producer is started. | true | boolean |
+| **cachedAddress** (producer (advanced)) | Whether the producer resolves the host name once and reuses the address. Set to false to resolve it again each time the producer opens a new connection, to pick up DNS changes. | true | boolean |
+| **lazySessionCreation** (producer (advanced)) | Whether the producer connects to the server on the first message instead of when it starts, so the producer can start while the server is not up yet. | true | boolean |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **disconnectOnNoReply** (advanced) | This option has no effect. A synchronous consumer always closes its session when it has no reply to send back, and the producer always closes its session on a reply timeout. | true | boolean |
-| **maximumPoolSize** (advanced) | Number of worker threads in the worker pool for TCP and UDP. | 16 | int |
+| **disconnectOnNoReply** (advanced) | Whether a synchronous consumer closes the session when the route ends with no body, so there is no reply to send back. Set to false to keep the session open. The producer always closes its session on a reply timeout. | true | boolean |
+| **maximumPoolSize** (advanced) | The maximum number of threads of the worker pool that processes the I/O events of the sessions. Used by the tcp and udp protocols. | 16 | int |
 | **noReplyLogLevel** (advanced) | 
 
 The logging level to use when there is nothing to send: on the consumer (if sync is enabled) when there is no reply to send back, and on the producer when the message has no body.
@@ -241,19 +241,19 @@ Enum values:
 
 
  | WARN | LoggingLevel |
-| **orderedThreadPoolExecutor** (advanced) | Whether to use ordered thread pool, to ensure events are processed orderly on the same channel. | true | boolean |
-| **transferExchange** (advanced) | **Deprecated** Only used for TCP. You can transfer the exchange over the wire instead of just the body. The following fields are transferred: In body, Out body, fault body, In headers, Out headers, fault headers, exchange properties, exchange exception. This requires that the objects are serializable. Camel will exclude any non-serializable objects and log it at WARN level. Also make sure to configure objectCodecPattern to \* (star) to allow transferring java objects. | false | boolean |
-| **allowDefaultCodec** (codec) | The mina component installs a default codec if both, codec is null and textline is false. Setting allowDefaultCodec to false prevents the mina component from installing a default codec as the first element in the filter chain. This is useful in scenarios where another filter must be the first in the filter chain, like the SSL filter. | true | boolean |
-| **codec** (codec) | To use a custom minda codec implementation. |  | ProtocolCodecFactory |
-| **decoderMaxLineLength** (codec) | To set the textline protocol decoder max line length. By default the default value of Mina itself is used which are 1024. | 1024 | int |
-| **encoderMaxLineLength** (codec) | To set the textline protocol encoder max line length. By default the default value of Mina itself is used which are Integer.MAX\_VALUE. | \-1 | int |
-| **encoding** (codec) | You can configure the encoding (a charset name) to use for the TCP textline codec and the UDP protocol. If not provided, Camel will use the JVM default Charset. |  | String |
-| **filters** (codec) | You can set a list of Mina IoFilters to use. |  | List |
+| **orderedThreadPoolExecutor** (advanced) | Whether the worker pool processes the events of a session in order, one at a time (Apache MINA OrderedThreadPoolExecutor). When false, an UnorderedThreadPoolExecutor processes them concurrently and in any order. | true | boolean |
+| **transferExchange** (advanced) | **Deprecated** Only used by the tcp and vm protocols. Transfers the exchange over the wire instead of just the body: the in and out body, the in and out headers, the exchange properties and variables, and the exception. The objects must be serializable; Camel leaves out the ones that are not and logs it at WARN level. The classes of the transferred objects must be allowed in objectCodecPattern. | false | boolean |
+| **allowDefaultCodec** (codec) | Whether to install a default codec when codec is not set: the text line codec with textline=true, otherwise the object serialization codec. Set to false to install no codec, so the route receives and sends Apache MINA IoBuffer objects. Not used by the udp protocol, which installs its own byte array codec when codec is not set. | true | boolean |
+| **codec** (codec) | A custom Apache MINA ProtocolCodecFactory to encode and decode the messages, used instead of the default codec of the protocol. |  | ProtocolCodecFactory |
+| **decoderMaxLineLength** (codec) | The maximum length of a line that the text line decoder reads. If 0 or less, the default of Apache MINA is used, which is 1024. | 1024 | int |
+| **encoderMaxLineLength** (codec) | The maximum length of a line that the text line encoder writes. If 0 or less, the default of Apache MINA is used, which is Integer.MAX\_VALUE. | \-1 | int |
+| **encoding** (codec) | The charset name used by the text line codec, and by the udp protocol to convert text to and from bytes. If not set, the default charset of the JVM is used. |  | String |
+| **filters** (codec) | A list of Apache MINA IoFilter beans to add to the filter chain, given as bean references separated by comma. |  | List |
 | **objectCodecPattern** (codec) | Accept the wildcard specified classes for Object deserialization, unless they are otherwise rejected. Multiple patterns can be separated by comma. This widens the codec’s deserialization allow-list, so keep it as narrow as the route actually needs. Avoid \*: it accepts every class the classpath can load from an untrusted peer, including Camel’s own org.apache.camel types. Leaving the option unset is the safest choice - the codec then accepts only the small built-in set and refuses anything else. |  | String |
-| **textline** (codec) | Only used for TCP. If no codec is specified, you can use this flag to indicate a text line based codec; if not specified or the value is false, then Object Serialization is assumed over TCP. | false | boolean |
+| **textline** (codec) | Whether to use the text line codec, which reads and writes one line of text per message, when codec is not set. When false, the object serialization codec is used. Only used by the tcp and vm protocols. | false | boolean |
 | **textlineDelimiter** (codec) | 
 
-Only used for TCP and if textline=true. Sets the text line delimiter to use. If none provided, Camel will use DEFAULT. This delimiter is used to mark the end of text.
+The line delimiter of the text line codec: DEFAULT (the line separator of the platform), AUTO (reads a line that ends with LF or CRLF, writes LF), UNIX (LF), WINDOWS (CRLF) or MAC (CR). If not set, DEFAULT is used. Only used with textline=true.
 
 Enum values:
 
@@ -274,7 +274,7 @@ Enum values:
 
  |  | MinaTextLineDelimiter |
 | **hostnameVerification** (security) | Whether to check that the certificate of the server matches the host Camel connects to, when SSL is used by the producer, or by the consumer in client mode. When disabled, any certificate accepted by the trust store is accepted, whatever host it was issued for. | true | boolean |
-| **sslContextParameters** (security) | To configure SSL security. |  | SSLContextParameters |
+| **sslContextParameters** (security) | The SSL/TLS configuration (key store, trust store, protocols and cipher suites). Only used by the tcp protocol. |  | SSLContextParameters |
 
 ## Message Headers
 
@@ -283,10 +283,10 @@ The Mina component supports the following message header(s), which is/are listed
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelMinaCloseSessionWhenComplete** (common) Constant: [`MINA_CLOSE_SESSION_WHEN_COMPLETE`](https://javadoc.io/doc/org.apache.camel/camel-mina/latest/org/apache/camel/component/mina/MinaConstants.html#MINA_CLOSE_SESSION_WHEN_COMPLETE) | Indicates whether the session should be closed after complete. |  | Boolean |
-| **CamelMinaIoSession** (consumer) Constant: [`MINA_IOSESSION`](https://javadoc.io/doc/org.apache.camel/camel-mina/latest/org/apache/camel/component/mina/MinaConstants.html#MINA_IOSESSION) | The key of the IoSession which is stored in the message header. |  | IoSession |
-| **CamelMinaLocalAddress** (consumer) Constant: [`MINA_LOCAL_ADDRESS`](https://javadoc.io/doc/org.apache.camel/camel-mina/latest/org/apache/camel/component/mina/MinaConstants.html#MINA_LOCAL_ADDRESS) | The socket address of local machine that received the message. |  | SocketAddress |
-| **CamelMinaRemoteAddress** (consumer) Constant: [`MINA_REMOTE_ADDRESS`](https://javadoc.io/doc/org.apache.camel/camel-mina/latest/org/apache/camel/component/mina/MinaConstants.html#MINA_REMOTE_ADDRESS) | The socket address of the remote machine that send the message. |  | SocketAddress |
+| **CamelMinaCloseSessionWhenComplete** (common) Constant: [`MINA_CLOSE_SESSION_WHEN_COMPLETE`](https://javadoc.io/doc/org.apache.camel/camel-mina/latest/org/apache/camel/component/mina/MinaConstants.html#MINA_CLOSE_SESSION_WHEN_COMPLETE) | Whether to close the session when the exchange is complete, overriding the disconnect option. A consumer closes it after it writes the reply, a producer after the exchange is done. |  | Boolean |
+| **CamelMinaIoSession** (consumer) Constant: [`MINA_IOSESSION`](https://javadoc.io/doc/org.apache.camel/camel-mina/latest/org/apache/camel/component/mina/MinaConstants.html#MINA_IOSESSION) | The Apache MINA IoSession that received the message. |  | IoSession |
+| **CamelMinaLocalAddress** (consumer) Constant: [`MINA_LOCAL_ADDRESS`](https://javadoc.io/doc/org.apache.camel/camel-mina/latest/org/apache/camel/component/mina/MinaConstants.html#MINA_LOCAL_ADDRESS) | The local socket address of the session that received the message. |  | SocketAddress |
+| **CamelMinaRemoteAddress** (consumer) Constant: [`MINA_REMOTE_ADDRESS`](https://javadoc.io/doc/org.apache.camel/camel-mina/latest/org/apache/camel/component/mina/MinaConstants.html#MINA_REMOTE_ADDRESS) | The socket address of the remote peer that sent the message. |  | SocketAddress |
 
 ## Message Body
 
@@ -363,7 +363,7 @@ You can get the IoSession from the message header with this key `CamelMinaIoSess
 
 ### Configuring Mina filters
 
-Filters permit you to use some Mina Filters, such as `SslFilter`. You can also implement some customized filters. Please note that `codec` and `logger` are also implemented as Mina filters of the type, `IoFilter`. Any filters you may define are appended to the end of the filter chain; that is, after `codec` and `logger`.
+Filters permit you to use some Mina Filters, such as `SslFilter`. You can also implement some customized filters. Please note that `codec` and `logger` are also implemented as Mina filters of the type, `IoFilter`. On a consumer that listens for connections, the filters you define are appended to the end of the filter chain; that is, after `codec` and `logger`. On the producer, and on a consumer with `clientMode=true`, they are added after `logger` and before `codec`, so they see the encoded data.
 
 ### Using SSL/TLS
 
@@ -530,5 +530,5 @@ from("mina:tcp://localhost:8080?sync=true&textline=true")
             simple: "Bye ${body}"
         - setHeader:
             name: CamelMinaCloseSessionWhenComplete
-            constant: true
+            constant: "true"
 ```

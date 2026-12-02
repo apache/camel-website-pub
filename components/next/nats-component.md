@@ -76,24 +76,24 @@ The Nats component supports the following options which are listed below.
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **configuration** (common) | To use a shared configuration. |  | NatsConfiguration |
-| **connectionTimeout** (common) | Timeout for connection attempts. (in milliseconds). | 2000 | int |
-| **flushConnection** (common) | Define if we want to flush connection when stopping or not. | true | boolean |
-| **flushTimeout** (common) | Set the flush timeout (in milliseconds). | 1000 | int |
-| **jetstreamEnabled** (common) | Sets whether to enable JetStream support for this endpoint. | false | boolean |
+| **connectionTimeout** (common) | The time in milliseconds to wait for a connection to a server to be established. | 2000 | int |
+| **flushConnection** (common) | Whether to flush the connection, waiting until the server has received what was sent, when the consumer or the producer stops. | true | boolean |
+| **flushTimeout** (common) | The time in milliseconds to wait for the flush of the connection when stopping. | 1000 | int |
+| **jetstreamEnabled** (common) | Whether to use JetStream: the producer publishes to a stream and waits for its acknowledgement, and the consumer reads from the stream named by jetstreamName. When the server does not have JetStream, the endpoint uses core NATS. | false | boolean |
 | **jetstreamName** (common) | The name of the JetStream stream. The consumer reads from this stream (it is required for a JetStream consumer). When the stream does not exist, the consumer creates it with the subject of the topic. The producer creates it in the same way, unless another stream already takes in the subject. The producer publishes to the subject, and the message is stored by the stream that takes in the subject, whatever its name. |  | String |
-| **maxPingsOut** (common) | maximum number of pings have not received a response allowed by the client. | 2 | int |
-| **maxReconnectAttempts** (common) | Max reconnection attempts. | 60 | int |
-| **noEcho** (common) | Turn off echo. If supported by the gnatsd version you are connecting to this flag will prevent the server from echoing messages back to the connection if it has subscriptions on the subject being published to. | false | boolean |
-| **noRandomizeServers** (common) | Whether or not randomizing the order of servers for the connection attempts. | false | boolean |
-| **pedantic** (common) | Whether or not running in pedantic mode (this affects performance). | false | boolean |
-| **pingInterval** (common) | Ping interval to be aware if connection is still alive (in milliseconds). | 120000 | int |
-| **reconnect** (common) | Whether or not using reconnection feature. | true | boolean |
-| **reconnectTimeWait** (common) | Waiting time before attempts reconnection (in milliseconds). | 2000 | int |
-| **requestCleanupInterval** (common) | Interval to clean up cancelled/timed out requests. | 5000 | int |
-| **servers** (common) | URLs to one or more NAT servers. Use comma to separate URLs when specifying multiple servers. |  | String |
-| **verbose** (common) | Whether or not running in verbose mode. | false | boolean |
+| **maxPingsOut** (common) | The maximum number of pings without a response from the server. When it is reached, the client considers the connection stale. | 2 | int |
+| **maxReconnectAttempts** (common) | The maximum number of reconnect attempts to each server, when reconnect is enabled. -1 means no limit, and 0 means no reconnect. | 60 | int |
+| **noEcho** (common) | Whether to ask the server not to send back to this connection the messages it publishes, when the connection also subscribes to their subject. | false | boolean |
+| **noRandomizeServers** (common) | Whether to connect to the servers in the order they are given, instead of in a random order. | false | boolean |
+| **pedantic** (common) | Whether to ask the server for pedantic mode, in which it does extra checks on what the client sends. This affects performance. | false | boolean |
+| **pingInterval** (common) | The interval in milliseconds at which the client sends a ping to the server, to check that the connection is still alive. | 120000 | int |
+| **reconnect** (common) | Whether the NATS client reconnects when the connection to the server is lost. When disabled, the connection is closed instead. | true | boolean |
+| **reconnectTimeWait** (common) | The time in milliseconds to wait between two reconnect attempts to the same server. | 2000 | int |
+| **requestCleanupInterval** (common) | The interval in milliseconds at which the NATS client removes the requests that were cancelled or timed out. The client gives up on a request without a timeout of its own, such as a request-reply message of the producer or an asynchronous JetStream publish, after this interval (to twice that). | 5000 | int |
+| **servers** (common) | The URLs of one or more NATS servers, separated by comma. A URL without a scheme, such as localhost:4222, gets nats:// in front of it. Not used when a connection is given. |  | String |
+| **verbose** (common) | Whether to ask the server for verbose mode, in which it confirms each protocol message with +OK. | false | boolean |
 | **ackPolicy** (consumer) | 
-Acknowledgement mode. none = Messages are acknowledged as soon as the server sends them (danger: messages that Camel failed to process is also ack). Clients do not need to ack. all = All messages with a sequence number less than the message acked are also acknowledged. E.g. reading a batch of messages 1..100. Ack on message 100 will acknowledge 1..99 as well. explicit (default) = Each message is acknowledged individually by Camel after the message has been processed, this ensures the message is only ack if success and nack if processing failed due to an exception during routing. Message can be acked out of sequence and create gaps of unacknowledged messages in the consumer.
+The acknowledgement policy of the JetStream consumer. None: the server does not wait for an acknowledgement, so a message that failed in Camel is not delivered again. All: the acknowledgement of a message also acknowledges all the messages before it. Explicit: each message is acknowledged on its own, after Camel processed it, and a message that failed is negatively acknowledged (nak), so the server delivers it again. Not used when consumerConfiguration is set.
 
 Enum values:
 
@@ -109,31 +109,31 @@ Enum values:
 
 
  | Explicit | AckPolicy |
-| **ackWait** (consumer) | After a message is delivered to a consumer, the server waits 30 seconds (default) for an acknowledgement. If none arrives (timeout), the message becomes eligible for redelivery. | 30000 | long |
+| **ackWait** (consumer) | The time in milliseconds that the server waits for the acknowledgement of a JetStream message before it delivers the message again. 0 or less uses the server default (30 seconds). Not used when consumerConfiguration is set. | 30000 | long |
 | **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **durableName** (consumer) | Sets the name to assign to the JetStream durable consumer. Setting this value makes the consumer durable. The value is used to set the durable() field in the underlying NATS ConsumerConfiguration.Builder. |  | String |
-| **manualAck** (consumer) | Whether to allow doing manual acknowledgment via NatsManualAck. If this option is enabled then an instance of NatsManualAck is stored on the org.apache.camel.Exchange message header, which allows end users to access this API and perform manual ack/nak/term operations via the JetStream consumer. When enabled, the automatic acknowledgment on exchange completion is disabled. If the user does not call any ack method, the message remains unacknowledged and NATS will redeliver it after the ackWait timeout expires. This option is only applicable when JetStream is enabled (jetstreamEnabled=true). It has no effect when ackPolicy=None since the server acknowledges messages automatically on delivery. | false | boolean |
-| **maxDeliver** (consumer) | Maximum number of attempts to deliver a message from Nats to a consumer. Once MaxDeliver is reached, the NATS server stops attempting to deliver that specific message. The message is not deleted, it remains in the stream but is simply skipped. It is recommended to set this option to a sensible value in case a message is poison and can not successfully be processed and would always keep failing. |  | long |
-| **maxMessages** (consumer) | Stop receiving messages from a topic we are subscribing to after maxMessages. |  | String |
-| **nackWait** (consumer) | For negative acknowledgements (NAK), redelivery is delayed by 5 seconds (default). Setting this to 0 or negative makes the redelivery immediately. Be careful as this can cause the consumer to keep re-processing the same message over and over again due to intermediate error that last a while. | 5000 | long |
-| **poolSize** (consumer) | Consumer thread pool size (default is 10). | 10 | int |
-| **pullBatchSize** (consumer) | Maximum number of messages to fetch per pull request when using a JetStream Pull Subscription. Only used when pullSubscription=true. | 10 | int |
-| **pullFetchTimeout** (consumer) | Maximum time (in milliseconds) to wait for a batch of messages to be available on the server during a single fetch when using a JetStream Pull Subscription. Only used when pullSubscription=true. | 1000 | long |
-| **pullSubscription** (consumer) | Sets the consumer subscription type for JetStream. Set to true to use a **Pull Subscription** (consumer explicitly requests messages). Set to false to use a **Push Subscription** (messages are automatically delivered). | true | boolean |
-| **queueName** (consumer) | The Queue name if we are using nats for a queue configuration. |  | String |
-| **replyToDisabled** (consumer) | Can be used to turn off sending back reply message in the consumer. | false | boolean |
-| **consumerConfiguration** (consumer (advanced)) | Sets a custom ConsumerConfiguration object for the JetStream consumer. This is an advanced option typically used when you need to configure properties not exposed as simple Camel URI parameters. When set, this object will be used to build the final consumer subscription options. |  | ConsumerConfiguration |
+| **durableName** (consumer) | The name of the durable JetStream consumer, which keeps its position in the stream when Camel stops. The consumer on the server is named after this value followed by -durable (orders becomes orders-durable). Without it, the consumer is ephemeral. It cannot contain whitespace, '.', '\*', '>', path separators (forward or backward slash) or non-printable characters. Not used when consumerConfiguration is set. |  | String |
+| **manualAck** (consumer) | Whether the route acknowledges the JetStream messages itself, with the NatsManualAck that the consumer puts in the CamelNatsManualAck header (ack, nak and term). The consumer then does not acknowledge a message when its exchange completes: a message that is not acknowledged is delivered again after ackWait. Only used with jetstreamEnabled=true, and has no effect with ackPolicy=None. | false | boolean |
+| **maxDeliver** (consumer) | The maximum number of times the server delivers a JetStream message to the consumer. After that, the server no longer delivers the message, which stays in the stream. 0 (the default) keeps the server default, which is no limit. Set it so that a message that always fails is not delivered forever. Not used when consumerConfiguration is set. |  | long |
+| **maxMessages** (consumer) | The number of messages after which the consumer unsubscribes from the topic, and receives no more messages. Not used with JetStream. |  | String |
+| **nackWait** (consumer) | The delay in milliseconds before the server delivers a JetStream message again, after the consumer negatively acknowledged (nak) it because its exchange failed. 0 or less delivers it again at once, which can make the consumer process the same message over and over again while an error lasts. | 5000 | long |
+| **poolSize** (consumer) | The size of the thread pool of the consumer. The pool runs the subscribe and, with a JetStream pull subscription, the fetch loop. The messages are processed one at a time, on the thread of the NATS dispatcher or of the fetch loop, so a larger pool does not process them in parallel. | 10 | int |
+| **pullBatchSize** (consumer) | The maximum number of messages to fetch per pull request. Only used with a JetStream pull subscription. | 10 | int |
+| **pullFetchTimeout** (consumer) | The maximum time in milliseconds that a fetch waits for messages. Only used with a JetStream pull subscription. | 1000 | long |
+| **pullSubscription** (consumer) | Whether the JetStream consumer uses a pull subscription, in which it fetches the messages in batches, or a push subscription, in which the server delivers them. | true | boolean |
+| **queueName** (consumer) | The name of the queue group to subscribe with. The server delivers each message to only one of the subscribers of the group. With JetStream, it is the deliver group of a push subscription; a pull subscription does not use it. |  | String |
+| **replyToDisabled** (consumer) | Whether the consumer does not send a reply to a message that has a reply subject, even with exchangePattern=InOut. | false | boolean |
+| **consumerConfiguration** (consumer (advanced)) | A JetStream ConsumerConfiguration to use for the consumer, for settings that have no option of their own. When set, it is used as it is, and the options ackPolicy, ackWait, maxDeliver and durableName are not used. |  | ConsumerConfiguration |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **replySubject** (producer) | the subject to which subscribers should send response. |  | String |
-| **requestTimeout** (producer) | Request timeout in milliseconds. With JetStream, the time to wait for the acknowledgement of a published message. With jetstreamAsync=true, the NATS client also gives up on the acknowledgement after requestCleanupInterval (to twice that), so a longer wait needs a longer requestCleanupInterval too. | 20000 | long |
+| **replySubject** (producer) | The reply subject to set on the messages that the producer publishes without waiting for a reply (exchangePattern=InOnly), so that the subscribers can send their responses there. Not used for request-reply (InOut), where the NATS client uses its own reply subject. |  | String |
+| **requestTimeout** (producer) | The time in milliseconds that the producer waits for the reply of a request-reply message (exchangePattern=InOut) and, with JetStream, for the acknowledgement of a published message. The NATS client also gives up on a reply, and with jetstreamAsync=true on the acknowledgement, after requestCleanupInterval (to twice that), so a longer wait needs a longer requestCleanupInterval too. | 20000 | long |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **connection** (advanced) | Reference an already instantiated connection to Nats server. |  | Connection |
-| **headerFilterStrategy** (advanced) | To use a custom header filter strategy. |  | HeaderFilterStrategy |
-| **jetstreamAsync** (advanced) | Sets whether to operate JetStream requests asynchronously. | true | boolean |
-| **traceConnection** (advanced) | Whether or not connection trace messages should be printed to standard out for fine grained debugging of connection issues. | false | boolean |
-| **credentialsFilePath** (security) | If we use useCredentialsFile to true we’ll need to set the credentialsFilePath option. It can be loaded by default from classpath, but you can prefix with classpath:, file:, or http: to load the resource from different systems. |  | String |
+| **connection** (advanced) | An existing NATS Connection to use, instead of the connection that Camel creates from the servers and the connection options. Camel does not close it. |  | Connection |
+| **headerFilterStrategy** (advanced) | To use a custom HeaderFilterStrategy to filter the headers that are sent to and received from NATS. |  | HeaderFilterStrategy |
+| **jetstreamAsync** (advanced) | Whether the producer publishes to JetStream with the asynchronous publish of the NATS client, waiting up to requestTimeout for the acknowledgement, or with the synchronous one. Either way, the exchange completes once the stream acknowledged the message. | true | boolean |
+| **traceConnection** (advanced) | Whether the NATS client prints connection trace messages to standard out, for debugging connection issues. | false | boolean |
+| **credentialsFilePath** (security) | The path of a NATS credentials file, used to authenticate with the server. It is loaded from the classpath by default; prefix it with classpath:, file: or http: to load it from elsewhere. |  | String |
 | **hostnameVerification** (security) | Whether to check that the certificate of the NATS server matches the host Camel connects to, when TLS is used. The client then keeps the host name of a server for TLS, and connects to the fastest of its IP addresses. A server that is given, or that the cluster announces, by its IP address needs a certificate that names that address. When disabled, any certificate trusted by the JVM, or by the sslContextParameters, is accepted, whatever host it was issued for. | true | boolean |
-| **secure** (security) | Set secure option indicating TLS is required. | false | boolean |
+| **secure** (security) | Whether TLS is required for the connection. | false | boolean |
 | **sslContextParameters** (security) | To configure security using SSLContextParameters. |  | SSLContextParameters |
 | **useGlobalSslContextParameters** (security) | Enable usage of global SSL context parameters. | false | boolean |
 
@@ -150,31 +150,31 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **topic** (common) | **Required** The name of topic we want to use. |  | String |
+| **topic** (common) | **Required** The NATS subject that the producer publishes to, or that the consumer subscribes to. The consumer accepts the wildcards \* (one token) and > (one or more tokens at the end). |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **connectionTimeout** (common) | Timeout for connection attempts. (in milliseconds). | 2000 | int |
-| **flushConnection** (common) | Define if we want to flush connection when stopping or not. | true | boolean |
-| **flushTimeout** (common) | Set the flush timeout (in milliseconds). | 1000 | int |
-| **jetstreamEnabled** (common) | Sets whether to enable JetStream support for this endpoint. | false | boolean |
+| **connectionTimeout** (common) | The time in milliseconds to wait for a connection to a server to be established. | 2000 | int |
+| **flushConnection** (common) | Whether to flush the connection, waiting until the server has received what was sent, when the consumer or the producer stops. | true | boolean |
+| **flushTimeout** (common) | The time in milliseconds to wait for the flush of the connection when stopping. | 1000 | int |
+| **jetstreamEnabled** (common) | Whether to use JetStream: the producer publishes to a stream and waits for its acknowledgement, and the consumer reads from the stream named by jetstreamName. When the server does not have JetStream, the endpoint uses core NATS. | false | boolean |
 | **jetstreamName** (common) | The name of the JetStream stream. The consumer reads from this stream (it is required for a JetStream consumer). When the stream does not exist, the consumer creates it with the subject of the topic. The producer creates it in the same way, unless another stream already takes in the subject. The producer publishes to the subject, and the message is stored by the stream that takes in the subject, whatever its name. |  | String |
-| **maxPingsOut** (common) | maximum number of pings have not received a response allowed by the client. | 2 | int |
-| **maxReconnectAttempts** (common) | Max reconnection attempts. | 60 | int |
-| **noEcho** (common) | Turn off echo. If supported by the gnatsd version you are connecting to this flag will prevent the server from echoing messages back to the connection if it has subscriptions on the subject being published to. | false | boolean |
-| **noRandomizeServers** (common) | Whether or not randomizing the order of servers for the connection attempts. | false | boolean |
-| **pedantic** (common) | Whether or not running in pedantic mode (this affects performance). | false | boolean |
-| **pingInterval** (common) | Ping interval to be aware if connection is still alive (in milliseconds). | 120000 | int |
-| **reconnect** (common) | Whether or not using reconnection feature. | true | boolean |
-| **reconnectTimeWait** (common) | Waiting time before attempts reconnection (in milliseconds). | 2000 | int |
-| **requestCleanupInterval** (common) | Interval to clean up cancelled/timed out requests. | 5000 | int |
-| **servers** (common) | URLs to one or more NAT servers. Use comma to separate URLs when specifying multiple servers. |  | String |
-| **verbose** (common) | Whether or not running in verbose mode. | false | boolean |
+| **maxPingsOut** (common) | The maximum number of pings without a response from the server. When it is reached, the client considers the connection stale. | 2 | int |
+| **maxReconnectAttempts** (common) | The maximum number of reconnect attempts to each server, when reconnect is enabled. -1 means no limit, and 0 means no reconnect. | 60 | int |
+| **noEcho** (common) | Whether to ask the server not to send back to this connection the messages it publishes, when the connection also subscribes to their subject. | false | boolean |
+| **noRandomizeServers** (common) | Whether to connect to the servers in the order they are given, instead of in a random order. | false | boolean |
+| **pedantic** (common) | Whether to ask the server for pedantic mode, in which it does extra checks on what the client sends. This affects performance. | false | boolean |
+| **pingInterval** (common) | The interval in milliseconds at which the client sends a ping to the server, to check that the connection is still alive. | 120000 | int |
+| **reconnect** (common) | Whether the NATS client reconnects when the connection to the server is lost. When disabled, the connection is closed instead. | true | boolean |
+| **reconnectTimeWait** (common) | The time in milliseconds to wait between two reconnect attempts to the same server. | 2000 | int |
+| **requestCleanupInterval** (common) | The interval in milliseconds at which the NATS client removes the requests that were cancelled or timed out. The client gives up on a request without a timeout of its own, such as a request-reply message of the producer or an asynchronous JetStream publish, after this interval (to twice that). | 5000 | int |
+| **servers** (common) | The URLs of one or more NATS servers, separated by comma. A URL without a scheme, such as localhost:4222, gets nats:// in front of it. Not used when a connection is given. |  | String |
+| **verbose** (common) | Whether to ask the server for verbose mode, in which it confirms each protocol message with +OK. | false | boolean |
 | **ackPolicy** (consumer) | 
-Acknowledgement mode. none = Messages are acknowledged as soon as the server sends them (danger: messages that Camel failed to process is also ack). Clients do not need to ack. all = All messages with a sequence number less than the message acked are also acknowledged. E.g. reading a batch of messages 1..100. Ack on message 100 will acknowledge 1..99 as well. explicit (default) = Each message is acknowledged individually by Camel after the message has been processed, this ensures the message is only ack if success and nack if processing failed due to an exception during routing. Message can be acked out of sequence and create gaps of unacknowledged messages in the consumer.
+The acknowledgement policy of the JetStream consumer. None: the server does not wait for an acknowledgement, so a message that failed in Camel is not delivered again. All: the acknowledgement of a message also acknowledges all the messages before it. Explicit: each message is acknowledged on its own, after Camel processed it, and a message that failed is negatively acknowledged (nak), so the server delivers it again. Not used when consumerConfiguration is set.
 
 Enum values:
 
@@ -190,20 +190,20 @@ Enum values:
 
 
  | Explicit | AckPolicy |
-| **ackWait** (consumer) | After a message is delivered to a consumer, the server waits 30 seconds (default) for an acknowledgement. If none arrives (timeout), the message becomes eligible for redelivery. | 30000 | long |
-| **durableName** (consumer) | Sets the name to assign to the JetStream durable consumer. Setting this value makes the consumer durable. The value is used to set the durable() field in the underlying NATS ConsumerConfiguration.Builder. |  | String |
-| **manualAck** (consumer) | Whether to allow doing manual acknowledgment via NatsManualAck. If this option is enabled then an instance of NatsManualAck is stored on the org.apache.camel.Exchange message header, which allows end users to access this API and perform manual ack/nak/term operations via the JetStream consumer. When enabled, the automatic acknowledgment on exchange completion is disabled. If the user does not call any ack method, the message remains unacknowledged and NATS will redeliver it after the ackWait timeout expires. This option is only applicable when JetStream is enabled (jetstreamEnabled=true). It has no effect when ackPolicy=None since the server acknowledges messages automatically on delivery. | false | boolean |
-| **maxDeliver** (consumer) | Maximum number of attempts to deliver a message from Nats to a consumer. Once MaxDeliver is reached, the NATS server stops attempting to deliver that specific message. The message is not deleted, it remains in the stream but is simply skipped. It is recommended to set this option to a sensible value in case a message is poison and can not successfully be processed and would always keep failing. |  | long |
-| **maxMessages** (consumer) | Stop receiving messages from a topic we are subscribing to after maxMessages. |  | String |
-| **nackWait** (consumer) | For negative acknowledgements (NAK), redelivery is delayed by 5 seconds (default). Setting this to 0 or negative makes the redelivery immediately. Be careful as this can cause the consumer to keep re-processing the same message over and over again due to intermediate error that last a while. | 5000 | long |
-| **poolSize** (consumer) | Consumer thread pool size (default is 10). | 10 | int |
-| **pullBatchSize** (consumer) | Maximum number of messages to fetch per pull request when using a JetStream Pull Subscription. Only used when pullSubscription=true. | 10 | int |
-| **pullFetchTimeout** (consumer) | Maximum time (in milliseconds) to wait for a batch of messages to be available on the server during a single fetch when using a JetStream Pull Subscription. Only used when pullSubscription=true. | 1000 | long |
-| **pullSubscription** (consumer) | Sets the consumer subscription type for JetStream. Set to true to use a **Pull Subscription** (consumer explicitly requests messages). Set to false to use a **Push Subscription** (messages are automatically delivered). | true | boolean |
-| **queueName** (consumer) | The Queue name if we are using nats for a queue configuration. |  | String |
-| **replyToDisabled** (consumer) | Can be used to turn off sending back reply message in the consumer. | false | boolean |
+| **ackWait** (consumer) | The time in milliseconds that the server waits for the acknowledgement of a JetStream message before it delivers the message again. 0 or less uses the server default (30 seconds). Not used when consumerConfiguration is set. | 30000 | long |
+| **durableName** (consumer) | The name of the durable JetStream consumer, which keeps its position in the stream when Camel stops. The consumer on the server is named after this value followed by -durable (orders becomes orders-durable). Without it, the consumer is ephemeral. It cannot contain whitespace, '.', '\*', '>', path separators (forward or backward slash) or non-printable characters. Not used when consumerConfiguration is set. |  | String |
+| **manualAck** (consumer) | Whether the route acknowledges the JetStream messages itself, with the NatsManualAck that the consumer puts in the CamelNatsManualAck header (ack, nak and term). The consumer then does not acknowledge a message when its exchange completes: a message that is not acknowledged is delivered again after ackWait. Only used with jetstreamEnabled=true, and has no effect with ackPolicy=None. | false | boolean |
+| **maxDeliver** (consumer) | The maximum number of times the server delivers a JetStream message to the consumer. After that, the server no longer delivers the message, which stays in the stream. 0 (the default) keeps the server default, which is no limit. Set it so that a message that always fails is not delivered forever. Not used when consumerConfiguration is set. |  | long |
+| **maxMessages** (consumer) | The number of messages after which the consumer unsubscribes from the topic, and receives no more messages. Not used with JetStream. |  | String |
+| **nackWait** (consumer) | The delay in milliseconds before the server delivers a JetStream message again, after the consumer negatively acknowledged (nak) it because its exchange failed. 0 or less delivers it again at once, which can make the consumer process the same message over and over again while an error lasts. | 5000 | long |
+| **poolSize** (consumer) | The size of the thread pool of the consumer. The pool runs the subscribe and, with a JetStream pull subscription, the fetch loop. The messages are processed one at a time, on the thread of the NATS dispatcher or of the fetch loop, so a larger pool does not process them in parallel. | 10 | int |
+| **pullBatchSize** (consumer) | The maximum number of messages to fetch per pull request. Only used with a JetStream pull subscription. | 10 | int |
+| **pullFetchTimeout** (consumer) | The maximum time in milliseconds that a fetch waits for messages. Only used with a JetStream pull subscription. | 1000 | long |
+| **pullSubscription** (consumer) | Whether the JetStream consumer uses a pull subscription, in which it fetches the messages in batches, or a push subscription, in which the server delivers them. | true | boolean |
+| **queueName** (consumer) | The name of the queue group to subscribe with. The server delivers each message to only one of the subscribers of the group. With JetStream, it is the deliver group of a push subscription; a pull subscription does not use it. |  | String |
+| **replyToDisabled** (consumer) | Whether the consumer does not send a reply to a message that has a reply subject, even with exchangePattern=InOut. | false | boolean |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **consumerConfiguration** (consumer (advanced)) | Sets a custom ConsumerConfiguration object for the JetStream consumer. This is an advanced option typically used when you need to configure properties not exposed as simple Camel URI parameters. When set, this object will be used to build the final consumer subscription options. |  | ConsumerConfiguration |
+| **consumerConfiguration** (consumer (advanced)) | A JetStream ConsumerConfiguration to use for the consumer, for settings that have no option of their own. When set, it is used as it is, and the options ackPolicy, ackWait, maxDeliver and durableName are not used. |  | ConsumerConfiguration |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
 | **exchangePattern** (consumer (advanced)) | 
 
@@ -221,16 +221,16 @@ Enum values:
 
 
  |  | ExchangePattern |
-| **replySubject** (producer) | the subject to which subscribers should send response. |  | String |
-| **requestTimeout** (producer) | Request timeout in milliseconds. With JetStream, the time to wait for the acknowledgement of a published message. With jetstreamAsync=true, the NATS client also gives up on the acknowledgement after requestCleanupInterval (to twice that), so a longer wait needs a longer requestCleanupInterval too. | 20000 | long |
+| **replySubject** (producer) | The reply subject to set on the messages that the producer publishes without waiting for a reply (exchangePattern=InOnly), so that the subscribers can send their responses there. Not used for request-reply (InOut), where the NATS client uses its own reply subject. |  | String |
+| **requestTimeout** (producer) | The time in milliseconds that the producer waits for the reply of a request-reply message (exchangePattern=InOut) and, with JetStream, for the acknowledgement of a published message. The NATS client also gives up on a reply, and with jetstreamAsync=true on the acknowledgement, after requestCleanupInterval (to twice that), so a longer wait needs a longer requestCleanupInterval too. | 20000 | long |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **connection** (advanced) | Reference an already instantiated connection to Nats server. |  | Connection |
-| **headerFilterStrategy** (advanced) | To use a custom header filter strategy. |  | HeaderFilterStrategy |
-| **jetstreamAsync** (advanced) | Sets whether to operate JetStream requests asynchronously. | true | boolean |
-| **traceConnection** (advanced) | Whether or not connection trace messages should be printed to standard out for fine grained debugging of connection issues. | false | boolean |
-| **credentialsFilePath** (security) | If we use useCredentialsFile to true we’ll need to set the credentialsFilePath option. It can be loaded by default from classpath, but you can prefix with classpath:, file:, or http: to load the resource from different systems. |  | String |
+| **connection** (advanced) | An existing NATS Connection to use, instead of the connection that Camel creates from the servers and the connection options. Camel does not close it. |  | Connection |
+| **headerFilterStrategy** (advanced) | To use a custom HeaderFilterStrategy to filter the headers that are sent to and received from NATS. |  | HeaderFilterStrategy |
+| **jetstreamAsync** (advanced) | Whether the producer publishes to JetStream with the asynchronous publish of the NATS client, waiting up to requestTimeout for the acknowledgement, or with the synchronous one. Either way, the exchange completes once the stream acknowledged the message. | true | boolean |
+| **traceConnection** (advanced) | Whether the NATS client prints connection trace messages to standard out, for debugging connection issues. | false | boolean |
+| **credentialsFilePath** (security) | The path of a NATS credentials file, used to authenticate with the server. It is loaded from the classpath by default; prefix it with classpath:, file: or http: to load it from elsewhere. |  | String |
 | **hostnameVerification** (security) | Whether to check that the certificate of the NATS server matches the host Camel connects to, when TLS is used. The client then keeps the host name of a server for TLS, and connects to the fastest of its IP addresses. A server that is given, or that the cluster announces, by its IP address needs a certificate that names that address. When disabled, any certificate trusted by the JVM, or by the sslContextParameters, is accepted, whatever host it was issued for. | true | boolean |
-| **secure** (security) | Set secure option indicating TLS is required. | false | boolean |
+| **secure** (security) | Whether TLS is required for the connection. | false | boolean |
 | **sslContextParameters** (security) | To configure security using SSLContextParameters. |  | SSLContextParameters |
 
 ## Message Headers
@@ -240,15 +240,15 @@ The Nats component supports the following message header(s), which is/are listed
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelNatsMessageTimestamp** (common) Constant: [`NATS_MESSAGE_TIMESTAMP`](https://javadoc.io/doc/org.apache.camel/camel-nats/latest/org/apache/camel/component/nats/NatsConstants.html#NATS_MESSAGE_TIMESTAMP) | The timestamp of a consumed message. |  | long |
-| **CamelNatsSID** (common) Constant: [`NATS_SID`](https://javadoc.io/doc/org.apache.camel/camel-nats/latest/org/apache/camel/component/nats/NatsConstants.html#NATS_SID) | The SID of a consumed message. |  | String |
-| **CamelNatsReplyTo** (common) Constant: [`NATS_REPLY_TO`](https://javadoc.io/doc/org.apache.camel/camel-nats/latest/org/apache/camel/component/nats/NatsConstants.html#NATS_REPLY_TO) | The ReplyTo of a consumed message (may be null). |  | String |
-| **CamelNatsSubject** (common) Constant: [`NATS_SUBJECT`](https://javadoc.io/doc/org.apache.camel/camel-nats/latest/org/apache/camel/component/nats/NatsConstants.html#NATS_SUBJECT) | The Subject of a consumed message. |  | String |
-| **CamelNatsQueueName** (common) Constant: [`NATS_QUEUE_NAME`](https://javadoc.io/doc/org.apache.camel/camel-nats/latest/org/apache/camel/component/nats/NatsConstants.html#NATS_QUEUE_NAME) | The Queue name of a consumed message (may be null). |  | String |
-| **CamelNatsStatusCode** (consumer) Constant: [`NATS_STATUS_CODE`](https://javadoc.io/doc/org.apache.camel/camel-nats/latest/org/apache/camel/component/nats/NatsConstants.html#NATS_STATUS_CODE) | Status message code. |  | int |
-| **CamelNatsStatusError** (consumer) Constant: [`NATS_STATUS_ERROR`](https://javadoc.io/doc/org.apache.camel/camel-nats/latest/org/apache/camel/component/nats/NatsConstants.html#NATS_STATUS_ERROR) | Status message error message. |  | String |
-| **CamelNatsDeliveryCounter** (consumer) Constant: [`NATS_DELIVERY_COUNTER`](https://javadoc.io/doc/org.apache.camel/camel-nats/latest/org/apache/camel/component/nats/NatsConstants.html#NATS_DELIVERY_COUNTER) | Number of times this message has been delivered (1 = first, > 1 then message has been redelivered). |  | long |
-| **CamelNatsManualAck** (consumer) Constant: [`NATS_MANUAL_ACK`](https://javadoc.io/doc/org.apache.camel/camel-nats/latest/org/apache/camel/component/nats/NatsConstants.html#NATS_MANUAL_ACK) | The manual acknowledgment handle for JetStream messages (only set when manualAck=true). |  | NatsManualAck |
+| **CamelNatsMessageTimestamp** (common) Constant: [`NATS_MESSAGE_TIMESTAMP`](https://javadoc.io/doc/org.apache.camel/camel-nats/latest/org/apache/camel/component/nats/NatsConstants.html#NATS_MESSAGE_TIMESTAMP) | The time, in milliseconds since the epoch, at which Camel received the message (not the time it was published). |  | long |
+| **CamelNatsSID** (common) Constant: [`NATS_SID`](https://javadoc.io/doc/org.apache.camel/camel-nats/latest/org/apache/camel/component/nats/NatsConstants.html#NATS_SID) | The ID (SID) of the subscription that received the message. |  | String |
+| **CamelNatsReplyTo** (common) Constant: [`NATS_REPLY_TO`](https://javadoc.io/doc/org.apache.camel/camel-nats/latest/org/apache/camel/component/nats/NatsConstants.html#NATS_REPLY_TO) | The reply subject of the message, or null when it has none. |  | String |
+| **CamelNatsSubject** (common) Constant: [`NATS_SUBJECT`](https://javadoc.io/doc/org.apache.camel/camel-nats/latest/org/apache/camel/component/nats/NatsConstants.html#NATS_SUBJECT) | The subject of the message. |  | String |
+| **CamelNatsQueueName** (common) Constant: [`NATS_QUEUE_NAME`](https://javadoc.io/doc/org.apache.camel/camel-nats/latest/org/apache/camel/component/nats/NatsConstants.html#NATS_QUEUE_NAME) | The queue group of the subscription that received the message, or null when it has none. |  | String |
+| **CamelNatsStatusCode** (consumer) Constant: [`NATS_STATUS_CODE`](https://javadoc.io/doc/org.apache.camel/camel-nats/latest/org/apache/camel/component/nats/NatsConstants.html#NATS_STATUS_CODE) | The code of a NATS status message. Only set for a status message. |  | int |
+| **CamelNatsStatusError** (consumer) Constant: [`NATS_STATUS_ERROR`](https://javadoc.io/doc/org.apache.camel/camel-nats/latest/org/apache/camel/component/nats/NatsConstants.html#NATS_STATUS_ERROR) | The text of a NATS status message. Only set for a status message. |  | String |
+| **CamelNatsDeliveryCounter** (consumer) Constant: [`NATS_DELIVERY_COUNTER`](https://javadoc.io/doc/org.apache.camel/camel-nats/latest/org/apache/camel/component/nats/NatsConstants.html#NATS_DELIVERY_COUNTER) | The number of times the message has been delivered: 1 for the first delivery, more than 1 when the server delivered it again. Always 1 for a core NATS message. |  | long |
+| **CamelNatsManualAck** (consumer) Constant: [`NATS_MANUAL_ACK`](https://javadoc.io/doc/org.apache.camel/camel-nats/latest/org/apache/camel/component/nats/NatsConstants.html#NATS_MANUAL_ACK) | The NatsManualAck to acknowledge the JetStream message with. Only set with manualAck=true and jetstreamEnabled=true. |  | NatsManualAck |
 
 ## Message Body
 
@@ -417,7 +417,7 @@ camel.component.nats.servers=scott:tiger@someserver:4222,superman:123@someothers
 
 ### Request/Reply support
 
-The producer supports request/reply: when the exchange pattern is InOut, it waits for the reply message, up to `requestTimeout`, and the payload of the reply becomes the message body, as a byte array.
+The producer supports request/reply: when the exchange pattern is InOut, it waits for the reply message, up to `requestTimeout`, and the payload of the reply becomes the message body, as a byte array. The NATS client also gives up on the reply after `requestCleanupInterval` (5 seconds by default) to twice that, so set both to wait longer.
 
 The consumer sends back the message body as the reply message, when routing the message is complete, if the message has a reply subject and the consumer has `exchangePattern=InOut`. The body must convert to a byte array: text, bytes, a stream or a file. A body that does not, such as a Map, sends no reply.
 

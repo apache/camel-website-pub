@@ -92,19 +92,19 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **baseUrl** (common) | **Required** Base URL of the repository to which the request is made through the OAI-PMH protocol. |  | String |
+| **baseUrl** (common) | **Required** The base URL of the OAI-PMH repository to send the requests to, for example localhost:8080/oai/request. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **from** (common) | Specifies a lower bound for datestamp-based selective harvesting. UTC DateTime value. |  | String |
-| **identifier** (common) | Identifier of the requested resources. Applicable only with certain verbs. |  | String |
-| **metadataPrefix** (common) | Specifies the metadataPrefix of the format that should be included in the metadata part of the returned records. | oai\_dc | String |
-| **set** (common) | Specifies membership as a criteria for set-based selective harvesting. |  | String |
-| **until** (common) | Specifies an upper bound for datestamp-based selective harvesting. UTC DateTime value. |  | String |
-| **verb** (common) | Request name supported by OAI-PMh protocol. | ListRecords | String |
+| **from** (common) | The lower bound (from argument) for datestamp-based selective harvesting, as a UTC date and time without milliseconds, such as 2020-01-31T00:00:00Z. |  | String |
+| **identifier** (common) | The unique identifier of the item to request, for the GetRecord verb. Not sent with the Identify, ListMetadataFormats and ListSets verbs. |  | String |
+| **metadataPrefix** (common) | The metadataPrefix argument: the metadata format of the returned records, such as oai\_dc. Used by the ListRecords, ListIdentifiers and GetRecord verbs; not sent with the Identify, ListMetadataFormats and ListSets verbs. | oai\_dc | String |
+| **set** (common) | The setSpec of the set to harvest, for set-based selective harvesting. Not sent with the Identify, ListMetadataFormats and ListSets verbs. |  | String |
+| **until** (common) | The upper bound (until argument) for datestamp-based selective harvesting, as a UTC date and time without milliseconds, such as 2020-12-31T23:59:59Z. |  | String |
+| **verb** (common) | The OAI-PMH verb (request type): ListRecords, ListIdentifiers, GetRecord, Identify, ListMetadataFormats or ListSets. | ListRecords | String |
 | **sendEmptyMessageWhenIdle** (consumer) | If the polling consumer did not poll any files, you can enable this option to send an empty message (no body) instead. | false | boolean |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
@@ -124,7 +124,7 @@ Enum values:
 
  |  | ExchangePattern |
 | **pollStrategy** (consumer (advanced)) | A pluggable org.apache.camel.PollingConsumerPollingStrategy allowing you to provide your custom implementation to control error handling usually occurred during the poll operation before an Exchange have been created and being routed in Camel. |  | PollingConsumerPollStrategy |
-| **onlyFirst** (producer) | Returns the response of a single request. Otherwise it will make requests until there is no more data to return. | false | boolean |
+| **onlyFirst** (producer) | Whether to make only one request and return its response, with the resumption token for the next page in the CamelOaimphResumptionToken header when more data is available. Otherwise the producer follows the resumption tokens and returns the responses of all the pages. | false | boolean |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **httpHeaders** (advanced) | Custom HTTP headers to send with each request to the OAI-PMH repository, for example for Authorization or Accept-Language. This is a multi-value option with prefix: httpHeader. |  | Map |
 | **backoffErrorThreshold** (scheduler) | The number of subsequent error polls (failed due some error) that should happen before the backoffMultipler should kick-in. |  | int |
@@ -200,8 +200,8 @@ The OAI-PMH component supports the following message header(s), which is/are lis
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelOaimphResumptionToken** (producer) Constant: [`RESUMPTION_TOKEN`](https://javadoc.io/doc/org.apache.camel/camel-oaipmh/latest/org/apache/camel/oaipmh/component/model/OAIPMHConstants.html#RESUMPTION_TOKEN) | This header is obtained when onlyFirst option is enable. Return resumption token of the request when data is still available. |  | String |
-| **CamelOaimphHttpHeaders** (producer) Constant: [`HTTP_HEADERS`](https://javadoc.io/doc/org.apache.camel/camel-oaipmh/latest/org/apache/camel/oaipmh/component/model/OAIPMHConstants.html#HTTP_HEADERS) | Custom HTTP headers to send with the request, overriding any httpHeader.\* endpoint parameters. |  | Map |
+| **CamelOaimphResumptionToken** (producer) Constant: [`RESUMPTION_TOKEN`](https://javadoc.io/doc/org.apache.camel/camel-oaipmh/latest/org/apache/camel/oaipmh/component/model/OAIPMHConstants.html#RESUMPTION_TOKEN) | The resumption token for the next page, set on the result when onlyFirst is enabled and the repository has more data. Set it on the incoming message to continue a harvest from that token. |  | String |
+| **CamelOaimphHttpHeaders** (producer) Constant: [`HTTP_HEADERS`](https://javadoc.io/doc/org.apache.camel/camel-oaipmh/latest/org/apache/camel/oaipmh/component/model/OAIPMHConstants.html#HTTP_HEADERS) | Custom HTTP headers to send with the request, replacing the httpHeader.\* headers of the endpoint. |  | Map |
 
 ## Message Body
 

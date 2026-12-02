@@ -12,20 +12,20 @@ Capture the row changes of tables in an IBM Db2 database with the Debezium Db2 c
 
 [Debezium MongoDB Connector](debezium-mongodb-component.md)
 
-Capture changes from a MongoDB database.
+Capture the document changes of collections in a MongoDB replica set or sharded cluster with the Debezium MongoDB connector.
 
 [Debezium MySQL Connector](debezium-mysql-component.md)
 
-Capture changes from a MySQL database.
+Capture the row changes of tables in a MySQL database with the Debezium MySQL connector.
 
 [Debezium Oracle Connector](debezium-oracle-component.md)
 
-Capture changes from an Oracle database.
+Capture the row changes of tables in an Oracle database with the Debezium Oracle connector.
 
 [Debezium PostgreSQL Connector](debezium-postgres-component.md)
 
-Capture changes from a PostgreSQL database.
+Capture the row changes of tables in a PostgreSQL database with the Debezium PostgreSQL connector.
 
 [Debezium SQL Server Connector](debezium-sqlserver-component.md)
 
-Capture changes from an SQL Server database.
+Capture the row changes of tables in a SQL Server database with the Debezium SQL Server connector.

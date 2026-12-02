@@ -97,12 +97,12 @@ The Salesforce component supports the following options which are listed below.
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **apexMethod** (common) | HTTP verb used for the Apex REST invocation, such as GET, POST, PUT, PATCH or DELETE. Applies to the apexCall operation and defaults to GET. Can be overridden per message with the CamelSalesforceApexMethod header. | GET | String |
-| **apexQueryParams** (common) | Query params for APEX method. |  | Map |
-| **apiVersion** (common) | Salesforce API version. | 56.0 | String |
-| **backoffIncrement** (common) | Backoff interval increment for Streaming connection restart attempts for failures beyond CometD auto-reconnect. | 1000 | long |
+| **apexQueryParams** (common) | Query parameters to add to the URL of the apexCall operation. The other unknown parameters of an apexCall endpoint URI are added too, a header named CamelSalesforceApexQueryParam. followed by the parameter name adds or overrides one, and a Map body adds its entries. |  | Map |
+| **apiVersion** (common) | Salesforce API version, such as 56.0, used in the URLs of the REST, Bulk, Composite and Analytics API calls. The subscribe consumer needs 24.0 or newer and connects to the Streaming API with the version set on the component; getEventSchema needs 40.0 or newer. | 56.0 | String |
+| **backoffIncrement** (common) | Amount, in milliseconds, by which the delay between reconnection attempts grows. For the subscribe consumer (Streaming API), the delay before each handshake or subscribe retry starts at 0; this consumer uses the value set on the component. For the pubSubSubscribe consumer, the delay before subscribing again after an error starts at this value. Login retries use it too. | 1000 | long |
 | **batchId** (common) | Identifies a batch within a Bulk API v1 job. Required by getBatch, getRequest, getResults, getQueryResultIds and getQueryResult unless a BatchInfo message body supplies it. Not used by Bulk API 2.0. |  | String |
 | **contentType** (common) | 
-Bulk API content type, one of XML, CSV, ZIP\_XML, ZIP\_CSV.
+Content type of the batch data of the Bulk API v1 createBatch operation, and of createBatchQuery when the body is not a JobInfo: XML, CSV, ZIP\_XML or ZIP\_CSV (no Content-Type is mapped for JSON and ZIP\_JSON). Can be set per message with the CamelSalesforceContentType header.
 
 Enum values:
 
@@ -124,11 +124,11 @@ Enum values:
 
 
  |  | ContentType |
-| **defaultReplayId** (common) | Default replayId setting if no value is found in initialReplayIdMap. | \-1 | Long |
-| **fallBackReplayId** (common) | ReplayId to fall back to after an Invalid Replay Id response. | \-1 | Long |
+| **defaultReplayId** (common) | Replay id the subscribe consumer starts from when neither replayId nor initialReplayIdMap gives one for the channel: -1 receives only new events, -2 all the events Salesforce still retains. | \-1 | Long |
+| **fallBackReplayId** (common) | Replay id the subscribe consumer subscribes again with when Salesforce rejects the replay id as invalid, for example because it is too old: -1 for new events only, -2 for all retained events. | \-1 | Long |
 | **format** (common) | 
 
-Payload format to use for Salesforce API calls, either JSON or XML, defaults to JSON. As of Camel 3.12, this option only applies to the Raw operation.
+Payload format of the raw operation, JSON or XML: it sets the Accept and Content-Type headers of the request, unless rawHttpHeaders gives them. The other operations ignore it.
 
 Enum values:
 
@@ -142,23 +142,23 @@ Enum values:
 
 
  |  | PayloadFormat |
-| **httpClient** (common) | Custom Jetty Http Client to use to connect to Salesforce. |  | SalesforceHttpClient |
-| **httpClientConnectionTimeout** (common) | Connection timeout used by the HttpClient when connecting to the Salesforce server. | 60000 | long |
-| **httpClientIdleTimeout** (common) | Timeout used by the HttpClient when waiting for response from the Salesforce server. | 10000 | long |
-| **httpMaxContentLength** (common) | Max content length of an HTTP response. |  | Integer |
-| **httpRequestBufferSize** (common) | HTTP request buffer size. May need to be increased for large SOQL queries. | 8192 | Integer |
-| **httpRequestTimeout** (common) | Timeout value for HTTP requests. | 60000 | long |
-| **includeDetails** (common) | Include details in Salesforce1 Analytics report, defaults to false. |  | Boolean |
-| **initialReplayIdMap** (common) | Replay IDs to start from per channel name. |  | Map |
-| **instanceId** (common) | Salesforce1 Analytics report execution instance ID. |  | String |
+| **httpClient** (common) | Custom SalesforceHttpClient (a Jetty HTTP client) to use. Set on the component, it replaces the client the component creates; set on an endpoint, only the Bulk, Bulk 2.0, Analytics, Composite and SObject Collections operations use it. |  | SalesforceHttpClient |
+| **httpClientConnectionTimeout** (common) | Timeout in milliseconds for the Jetty HttpClient to open a connection to the Salesforce server (or to the proxy). 0 means no timeout. | 60000 | long |
+| **httpClientIdleTimeout** (common) | Idle timeout in milliseconds of the connections of the Jetty HttpClient: a connection on which no bytes are sent or received for this long is closed, which fails a request that is still waiting for its response. 0 means no idle timeout. The Streaming API long polling requests are not subject to it. | 10000 | long |
+| **httpMaxContentLength** (common) | Maximum size in bytes of the body of a Salesforce API response, which the component buffers in memory; a larger response fails. When not set, 4194304 (4 MB) is used. |  | Integer |
+| **httpRequestBufferSize** (common) | Size in bytes of the buffer that the Jetty HttpClient writes the request line and headers into; a larger value also raises the maximum size of the request headers. Increase it for long SOQL queries, which are sent in the URL. | 8192 | Integer |
+| **httpRequestTimeout** (common) | Total timeout in milliseconds of each request and response exchange of the Salesforce REST, Bulk, Composite, Analytics and raw API calls, and of the login and logout requests. 0 or a negative value means no timeout. It does not apply to the Streaming API and Pub/Sub API. | 60000 | long |
+| **includeDetails** (common) | Whether executeSyncReport and executeAsyncReport return the detail rows of the report as well as the summary (the includeDetails parameter). When not set, the parameter is not sent and the Salesforce default (false) applies. Can be set per message with the CamelSalesforceIncludeDetails header. |  | Boolean |
+| **initialReplayIdMap** (common) | Replay ids that the subscribe consumer starts from, per channel, keyed by topic name or channel name (such as /topic/MyTopic or /event/Order\_Event\_\_e). They take precedence over defaultReplayId, and replayId takes precedence over them. |  | Map |
+| **instanceId** (common) | Id of the report instance whose results getReportResults returns, as returned by executeAsyncReport. Can be set per message with the CamelSalesforceInstanceId header. |  | String |
 | **jobId** (common) | Identifies the Bulk API job to act on, for Bulk API v1 operations such as getJob, closeJob, abortJob, createBatch and getResults, and for the bulk2 operations that target an existing job. Operations that accept a JobInfo or BatchInfo message body can take the id from there instead. |  | String |
-| **limit** (common) | Limit on number of returned records. Applicable to some of the API, check the Salesforce documentation. |  | Integer |
-| **locator** (common) | Locator provided by salesforce Bulk 2.0 API for use in getting results for a Query job. |  | String |
-| **maxBackoff** (common) | Maximum backoff interval for Streaming connection restart attempts for failures beyond CometD auto-reconnect. | 30000 | long |
-| **maxRecords** (common) | The maximum number of records to retrieve per set of results for a Bulk 2.0 Query. The request is still subject to the size limits. If you are working with a very large number of query results, you may experience a timeout before receiving all the data from Salesforce. To prevent a timeout, specify the maximum number of records your client is expecting to receive in the maxRecords parameter. This splits the results into smaller sets with this value as the maximum size. |  | Integer |
+| **limit** (common) | Maximum number of items that the recent operation returns (the limit parameter). Can be set per message with the CamelSalesforceLimit header or the body. |  | Integer |
+| **locator** (common) | Locator of the next set of results of a Bulk API 2.0 query job for bulk2GetQueryJobResults, from the Sforce-Locator header of the previous response (which the producer copies into the message headers). Can be set per message with the CamelSalesforceLocator header. |  | String |
+| **maxBackoff** (common) | Upper limit, in milliseconds, of the delay between reconnection attempts. The subscribe consumer (Streaming API) stops retrying the handshake or subscription once the delay exceeds it; this consumer uses the value set on the component. The pubSubSubscribe consumer keeps retrying with at most this delay. Login retries wait at most this long. | 30000 | long |
+| **maxRecords** (common) | Maximum number of records per set of results that bulk2GetQueryJobResults returns (the maxRecords parameter); when not set, Salesforce decides. A smaller value avoids timeouts with very large results; get the next set with locator. Can be set per message with the CamelSalesforceMaxRecords header. |  | Integer |
 | **notFoundBehaviour** (common) | 
 
-Sets the behaviour of 404 not found status received from Salesforce API. Should the body be set to NULL NotFoundBehaviour#NULL or should a exception be signaled on the exchange NotFoundBehaviour#EXCEPTION - the default.
+What the REST operations, such as getSObject, getSObjectWithId, query and apexCall, do when Salesforce answers 404 Not Found: EXCEPTION fails the exchange with a NoSuchSObjectException, NULL sets the message body to null.
 
 Enum values:
 
@@ -174,7 +174,7 @@ Enum values:
  | EXCEPTION | NotFoundBehaviour |
 | **notifyForFields** (common) | 
 
-Notify for fields, options are ALL, REFERENCED, SELECT, WHERE.
+NotifyForFields of the PushTopic that the subscribe consumer creates or updates: which fields Salesforce evaluates to decide whether a change matches the query, ALL, REFERENCED, SELECT or WHERE. When not set, the Salesforce default applies.
 
 Enum values:
 
@@ -192,11 +192,11 @@ Enum values:
 
 
  |  | NotifyForFieldsEnum |
-| **notifyForOperationCreate** (common) | Notify for create operation, defaults to false (API version 29.0 or later). |  | Boolean |
-| **notifyForOperationDelete** (common) | Notify for delete operation, defaults to false (API version 29.0 or later). |  | Boolean |
+| **notifyForOperationCreate** (common) | Whether creating a record generates a notification: the NotifyForOperationCreate field of the PushTopic that the subscribe consumer creates or updates. For API version 29.0 or newer; with an older version it fails the start of the consumer. When not set, the field is not sent and the Salesforce default applies. |  | Boolean |
+| **notifyForOperationDelete** (common) | Whether deleting a record generates a notification: the NotifyForOperationDelete field of the PushTopic that the subscribe consumer creates or updates. For API version 29.0 or newer; with an older version it fails the start of the consumer. When not set, the field is not sent and the Salesforce default applies. |  | Boolean |
 | **notifyForOperations** (common) | 
 
-Notify for operations, options are ALL, CREATE, EXTENDED, UPDATE (API versions before 29.0).
+NotifyForOperations of the PushTopic that the subscribe consumer creates or updates: ALL, CREATE, EXTENDED or UPDATE. Only for API versions before 29.0; with 29.0 or newer it fails the start of the consumer, use the notifyForOperation options instead.
 
 Enum values:
 
@@ -214,41 +214,41 @@ Enum values:
 
 
  |  | NotifyForOperationsEnum |
-| **notifyForOperationUndelete** (common) | Notify for un-delete operation, defaults to false (API version 29.0 or later). |  | Boolean |
-| **notifyForOperationUpdate** (common) | Notify for update operation, defaults to false (API version 29.0 or later). |  | Boolean |
-| **objectMapper** (common) | Custom Jackson ObjectMapper to use when serializing/deserializing Salesforce objects. |  | ObjectMapper |
-| **packages** (common) | In what packages are the generated DTO classes. Typically the classes would be generated using camel-salesforce-maven-plugin. Set it if using the generated DTOs to gain the benefit of using short SObject names in parameters/header values. Multiple packages can be separated by comma. |  | String |
-| **pkChunking** (common) | Use PK Chunking. Only for use in original Bulk API. Bulk 2.0 API performs PK chunking automatically, if necessary. | false | Boolean |
-| **pkChunkingChunkSize** (common) | Chunk size for use with PK Chunking. If unspecified, salesforce default is 100,000. Maximum size is 250,000. |  | Integer |
-| **pkChunkingParent** (common) | Specifies the parent object when you’re enabling PK chunking for queries on sharing objects. The chunks are based on the parent object’s records rather than the sharing object’s records. For example, when querying on AccountShare, specify Account as the parent object. PK chunking is supported for sharing objects as long as the parent object is supported. |  | String |
-| **pkChunkingStartRow** (common) | Specifies the 15-character or 18-character record ID to be used as the lower boundary for the first chunk. Use this parameter to specify a starting ID when restarting a job that failed between batches. |  | String |
-| **queryLocator** (common) | Query Locator provided by salesforce for use when a query results in more records than can be retrieved in a single call. Use this value in a subsequent call to retrieve additional records. |  | String |
-| **rawPayload** (common) | Use raw payload for request and response, instead of DTOs, false by default. The REST, apexCall and composite operations return the response as is, as an InputStream, and the streaming subscribe consumer gives the message as JSON text. | false | boolean |
-| **reportId** (common) | Salesforce1 Analytics report Id. |  | String |
-| **reportMetadata** (common) | Salesforce1 Analytics report metadata for filtering. |  | ReportMetadata |
+| **notifyForOperationUndelete** (common) | Whether undeleting a record generates a notification: the NotifyForOperationUndelete field of the PushTopic that the subscribe consumer creates or updates. For API version 29.0 or newer; with an older version it fails the start of the consumer. When not set, the field is not sent and the Salesforce default applies. |  | Boolean |
+| **notifyForOperationUpdate** (common) | Whether updating a record generates a notification: the NotifyForOperationUpdate field of the PushTopic that the subscribe consumer creates or updates. For API version 29.0 or newer; with an older version it fails the start of the consumer. When not set, the field is not sent and the Salesforce default applies. |  | Boolean |
+| **objectMapper** (common) | Custom Jackson ObjectMapper to marshal and unmarshal the JSON of the REST, Composite, SObject Collections and Bulk 2.0 operations and of the subscribe consumer, for example to register more modules. |  | ObjectMapper |
+| **packages** (common) | Comma-separated list of Java packages to scan for the DTO classes generated by camel-salesforce-maven-plugin, so that an SObject name given in sObjectName or in a header maps to its DTO class. Without it, give the DTO class with sObjectClass, or use rawPayload=true. |  | String |
+| **pkChunking** (common) | Whether the Bulk API v1 operations send the Sforce-Enable-PKChunking header, so that Salesforce splits a bulk query job on the record ids into several batches. Salesforce acts on it when createJob creates the job. Bulk API 2.0 does PK chunking by itself. Can be set per message with the CamelSalesforcePkChunking header. | false | Boolean |
+| **pkChunkingChunkSize** (common) | Number of records per chunk with pkChunking, sent as chunkSize in the Sforce-Enable-PKChunking header. Salesforce defaults to 100,000 and allows up to 250,000. |  | Integer |
+| **pkChunkingParent** (common) | Parent object for pkChunking of a query on a sharing object, sent as parent in the Sforce-Enable-PKChunking header: the chunks are based on the records of the parent object, for example Account for AccountShare. |  | String |
+| **pkChunkingStartRow** (common) | 15-character or 18-character record id to use as the lower boundary of the first chunk with pkChunking, sent as startRow in the Sforce-Enable-PKChunking header, for example to restart a job that failed between batches. |  | String |
+| **queryLocator** (common) | Query locator of the next page of jobs for bulk2GetAllJobs and bulk2GetAllQueryJobs: the queryLocator value in the nextRecordsUrl of the previous result, when its done property is false. Can be set per message with the CamelSalesforceQueryLocator header. |  | String |
+| **rawPayload** (common) | Whether to work with the JSON as is instead of DTOs. The REST, apexCall and composite operations give the response as an InputStream (composite then also sends the body as is), and the subscribe consumer gives the message as JSON text: the sObject of a PushTopic event, or the whole message of a platform or change event. | false | boolean |
+| **reportId** (common) | Id of the report for the Analytics API operations getReportDescription, executeSyncReport, executeAsyncReport, getReportInstances and getReportResults. When neither this option nor the CamelSalesforceReportId header is set, the body is used, or the id of a ReportMetadata body for the execute operations. |  | String |
+| **reportMetadata** (common) | Report metadata, such as filters, to run executeSyncReport or executeAsyncReport with, instead of the saved settings of the report. A ReportMetadata body takes precedence. Can be set per message with the CamelSalesforceReportMetadata header. |  | ReportMetadata |
 | **resultId** (common) | Identifies one result set of a completed Bulk API v1 query batch, as returned by the getQueryResultIds operation. Used only by getQueryResult, together with jobId and batchId. |  | String |
-| **sObjectBlobFieldName** (common) | SObject blob field name. |  | String |
-| **sObjectClass** (common) | Fully qualified SObject class name, usually generated using camel-salesforce-maven-plugin. |  | String |
-| **sObjectFields** (common) | SObject fields to retrieve. |  | String |
-| **sObjectId** (common) | SObject ID if required by API. |  | String |
-| **sObjectIdName** (common) | SObject external ID field name. |  | String |
-| **sObjectIdValue** (common) | SObject external ID field value. |  | String |
-| **sObjectName** (common) | SObject name if required or supported by API. |  | String |
-| **sObjectQuery** (common) | Salesforce SOQL query string. |  | String |
-| **sObjectSearch** (common) | Salesforce SOSL search string. |  | String |
-| **streamQueryResult** (common) | If true, streams SOQL query result and transparently handles subsequent requests if there are multiple pages. Otherwise, results are returned one page at a time. | false | Boolean |
-| **updateTopic** (common) | Whether to update an existing Push Topic when using the Streaming API, defaults to false. | false | boolean |
-| **config** (common (advanced)) | Global endpoint configuration - use to set values that are common to all endpoints. |  | SalesforceEndpointConfig |
-| **httpClientProperties** (common (advanced)) | Used to set any properties that can be configured on the underlying HTTP client. Have a look at properties of SalesforceHttpClient and the Jetty HttpClient for all available options. |  | Map |
-| **longPollingTransportProperties** (common (advanced)) | Used to set any properties that can be configured on the LongPollingTransport used by the BayeuxClient (CometD) used by the streaming api. |  | Map |
-| **workerPoolMaxSize** (common (advanced)) | Maximum size of the thread pool used to handle HTTP responses. | 20 | int |
-| **workerPoolSize** (common (advanced)) | Size of the thread pool used to handle HTTP responses. | 10 | int |
+| **sObjectBlobFieldName** (common) | Name of the blob field that getBlobField downloads, such as Body of an Attachment or VersionData of a ContentVersion. Can be set per message with the CamelSalesforceSObjectBlobFieldName header. |  | String |
+| **sObjectClass** (common) | Fully qualified name of the DTO class to unmarshal the response to, usually generated by the camel-salesforce-maven-plugin; for query, queryAll and queryMore a QueryRecords class. Used by the SObject, query, apexCall and compositeRetrieveSObjectCollections operations, and by the subscribe consumer for PushTopic records. When neither this nor sObjectName is set, the producer looks up the class in packages by the type in the response. Can be set per message with the CamelSalesforceSObjectClass header. |  | String |
+| **sObjectFields** (common) | Comma-separated list of the fields to return: for getSObject (all fields when not set), and for compositeRetrieveSObjectCollections, which requires it. Can be set per message with the CamelSalesforceSObjectFields header. |  | String |
+| **sObjectId** (common) | Id of the record for getSObject, updateSObject, deleteSObject and getBlobField. When the body is a DTO, its Id field is used instead; when neither this option nor the CamelSalesforceSObjectId header is set, the body is the id. |  | String |
+| **sObjectIdName** (common) | Name of the external ID field that identifies the record, for getSObjectWithId, upsertSObject, deleteSObjectWithId and compositeUpsertSObjectCollections. Can be set per message with the CamelSalesforceSObjectIdName header. |  | String |
+| **sObjectIdValue** (common) | Value of the external ID field (sObjectIdName) that identifies the record, for getSObjectWithId, upsertSObject and deleteSObjectWithId. When the body is a DTO, the value of that field in the DTO is used; otherwise this option, the CamelSalesforceSObjectIdValue header or, except for upsertSObject, the body. |  | String |
+| **sObjectName** (common) | Name of the SObject, such as Account or Merchandise\_\_c, for the SObject operations (such as getSObject, createSObject, upsertSObject, getBasicInfo and getDescription) and the SObject Collections operations. It also selects the DTO class of that name in packages to unmarshal the response to, and for the subscribe consumer the class of the PushTopic records. When not set, the simple class name of a DTO body is used. Can be set per message with the CamelSalesforceSObjectName header. |  | String |
+| **sObjectQuery** (common) | SOQL query for query, queryAll and the Bulk API v1 createBatchQuery; for queryMore, the nextRecordsUrl of the previous result. When neither this option nor the CamelSalesforceSObjectQuery header is set, the producer uses the body. For the subscribe consumer, the query of the PushTopic to create or update. |  | String |
+| **sObjectSearch** (common) | SOSL search for the search operation. When neither this option nor the CamelSalesforceSObjectSearch header is set, the body is used. |  | String |
+| **streamQueryResult** (common) | Whether query and queryAll give an Iterator over all the matching records instead of one page of results: the following pages are fetched while iterating. Also sets the CamelSalesforceQueryResultTotalSize header. Can be set per message with the CamelSalesforceStreamQueryResult header. | false | Boolean |
+| **updateTopic** (common) | Whether the subscribe consumer updates an existing PushTopic whose query or notifyFor\* settings differ from those of the endpoint. When false, such a difference fails the start of the consumer. Only used when sObjectQuery is set. | false | boolean |
+| **config** (common (advanced)) | Endpoint configuration shared by all the endpoints of this component: each endpoint starts from a copy of it, and the options in the endpoint URI override its values. |  | SalesforceEndpointConfig |
+| **httpClientProperties** (common (advanced)) | Bean properties to set on the HTTP client of the component (a SalesforceHttpClient, which is a Jetty HttpClient), for example maxConnectionsPerDestination or followRedirects. It also takes the timeout, size and proxy settings under the keys of the HTTP\_ constants of SalesforceComponent (such as httpIdleTimeout or httpProxyHost), which take precedence over the component options. |  | Map |
+| **longPollingTransportProperties** (common (advanced)) | Options of the CometD client transport (JettyHttpClientTransport) of the Streaming API (subscribe) consumers, for example maxNetworkDelay (120000 ms by default here) or maxMessageSize. |  | Map |
+| **workerPoolMaxSize** (common (advanced)) | Maximum number of threads of the pool on which the HTTP client that the component creates runs the response callbacks of the Salesforce API calls, the login retries and the Streaming API (CometD) listeners. Not used when a custom httpClient is set. | 20 | int |
+| **workerPoolSize** (common (advanced)) | Core number of threads of the pool on which the HTTP client that the component creates runs the response callbacks of the Salesforce API calls, the login retries and the Streaming API (CometD) listeners. Not used when a custom httpClient is set. | 10 | int |
 | **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **fallbackToLatestReplayId** (consumer) | Whether the pub/sub consumer needs to fallback to the latest replay id when the provided id is not valid. If set to false, the component will keep retrying; in order to treat this as an exception you can use BridgeExceptionHandlerToErrorHandler and handle the exception in the route. | false | boolean |
-| **pubSubBatchSize** (consumer) | Max number of events to receive in a batch from the Pub/Sub API. | 100 | int |
+| **fallbackToLatestReplayId** (consumer) | What the pubSubSubscribe consumer does when Salesforce rejects the replay id as corrupted. When true, it subscribes again with the LATEST preset, so the events in between are skipped. When false, it passes an InvalidReplayIdException to the exception handler of the consumer (use bridgeErrorHandler to handle it in the route) and does not subscribe again. | false | boolean |
+| **pubSubBatchSize** (consumer) | Number of events the pubSubSubscribe consumer asks for in each FetchRequest (num\_requested); after each response it asks for more, to keep this many requested. Salesforce accepts at most 100. | 100 | int |
 | **pubSubDeserializeType** (consumer) | 
 
-How to deserialize events consume from the Pub/Sub API. AVRO will try a SpecificRecord subclass if found, otherwise GenericRecord.
+How the pubSubSubscribe consumer turns the Avro payload of an event into the message body. AVRO gives a SpecificRecord when a generated class named after the schema is in the com.sforce.eventbus package, otherwise a GenericRecord; SPECIFIC\_RECORD always that SpecificRecord class; GENERIC\_RECORD a GenericRecord; POJO an object of pubSubPojoClass, read with Avro reflection; JSON the event as JSON text.
 
 Enum values:
 
@@ -268,10 +268,10 @@ Enum values:
 
 
  | AVRO | PubSubDeserializeType |
-| **pubSubPojoClass** (consumer) | Fully qualified class name to deserialize Pub/Sub API event to. |  | String |
+| **pubSubPojoClass** (consumer) | Fully qualified name of the class that the pubSubSubscribe consumer reads events into, with Avro reflection, when pubSubDeserializeType is POJO. |  | String |
 | **replayPreset** (consumer) | 
 
-Replay preset for Pub/Sub API.
+Where the pubSubSubscribe consumer starts in the event stream: LATEST receives only new events, EARLIEST all the events Salesforce still retains, CUSTOM the events after pubSubReplayId, which it requires. After an error, the consumer subscribes again after the last event it received.
 
 Enum values:
 
@@ -287,19 +287,19 @@ Enum values:
 
 
  | LATEST | ReplayPreset |
-| **consumerWorkerPoolEnabled** (consumer (advanced)) | Use thread pool for processing received Salesforce events, for example to process events in parallel. | false | boolean |
-| **consumerWorkerPoolExecutorService** (consumer (advanced)) | To use a custom thread pool for processing received Salesforce events, for example to process events in parallel. |  | ExecutorService |
-| **consumerWorkerPoolMaxSize** (consumer (advanced)) | Maximum thread pool size size for consumer worker pool. | 20 | int |
-| **consumerWorkerPoolSize** (consumer (advanced)) | Core thread pool size size for consumer worker pool. | 10 | int |
-| **initialReplyIdTimeout** (consumer (advanced)) | Timeout in seconds to validate when a custom pubSubReplayId has been configured, when starting the Camel Salesforce consumer. | 30 | int |
-| **allOrNone** (producer) | Composite API option to indicate to rollback all records if any are not successful. | false | boolean |
+| **consumerWorkerPoolEnabled** (consumer (advanced)) | Whether the subscribe and pubSubSubscribe consumers hand each received event to a thread pool, so that events are routed in parallel (and can complete out of order), instead of routing them on the thread that received them. Each consumer creates its own pool of consumerWorkerPoolSize to consumerWorkerPoolMaxSize threads. Default for the endpoints of this component. | false | boolean |
+| **consumerWorkerPoolExecutorService** (consumer (advanced)) | Thread pool that the subscribe and pubSubSubscribe consumers hand each received event to, so that events are routed in parallel. It is used even when consumerWorkerPoolEnabled is false, and Camel does not shut it down. Default for the endpoints of this component. |  | ExecutorService |
+| **consumerWorkerPoolMaxSize** (consumer (advanced)) | Maximum number of threads of the pool that each subscribe or pubSubSubscribe consumer creates when consumerWorkerPoolEnabled is true. Default for the endpoints of this component. | 20 | int |
+| **consumerWorkerPoolSize** (consumer (advanced)) | Core number of threads of the pool that each subscribe or pubSubSubscribe consumer creates when consumerWorkerPoolEnabled is true. Default for the endpoints of this component. | 10 | int |
+| **initialReplyIdTimeout** (consumer (advanced)) | Deprecated: has no effect, as nothing reads it. It was the time in seconds to validate a custom pubSubReplayId when a Pub/Sub API consumer starts. | 30 | int |
+| **allOrNone** (producer) | Whether the SObject Collections operations (compositeCreateSObjectCollections, compositeUpdateSObjectCollections, compositeUpsertSObjectCollections and compositeDeleteSObjectCollections) roll back the whole request when one record fails. The composite, composite-batch and composite-tree operations do not use it. Can be set per message with the CamelSalesforceAllOrNone header. | false | boolean |
 | **apexUrl** (producer) | Path of the Apex REST resource to invoke, appended to /services/apexrest/ on the instance URL, for example MyApexClass/. The apexCall operation needs this value, which can be given as this option, in the endpoint path as apexCall/MyApexClass/, or in the CamelSalesforceApexUrl header. Placeholders written in curly braces are resolved from message headers of the same name. |  | String |
 | **approval** (producer) | The approval request for the Salesforce Approval API. Options approval.actionType, approval.comments, approval.contextActorId, approval.contextId, approval.nextApproverIds, approval.processDefinitionNameOrId, approval.skipEntryCriteria are bound as nested properties. |  | ApprovalRequest |
-| **compositeMethod** (producer) | Composite (raw) method. |  | String |
-| **eventName** (producer) | Name of Platform Event, Change Data Capture Event, custom event, etc. |  | String |
+| **compositeMethod** (producer) | HTTP method of the composite operation when rawPayload is true, for example GET; defaults to POST. Can be set per message with the CamelSalesforceCompositeMethod header. |  | String |
+| **eventName** (producer) | Name of the platform event or change event, such as Order\_Event\_\_e or AccountChangeEvent, whose schema getEventSchema returns. Can be set per message with the CamelSalesforceEventName header. |  | String |
 | **eventSchemaFormat** (producer) | 
 
-EXPANDED: Apache Avro format but doesn’t strictly adhere to the record complex type. COMPACT: Apache Avro, adheres to the specification for the record complex type. This parameter is available in API version 43.0 and later.
+Format of the schema that getEventSchema returns: EXPANDED (Apache Avro, but not strict about the record complex type) or COMPACT (follows the Apache Avro specification of the record complex type). EXPANDED is sent when not set; Salesforce accepts this parameter from API version 43.0. Can be set per message with the CamelSalesforceEventSchemaFormat header.
 
 Enum values:
 
@@ -313,22 +313,22 @@ Enum values:
 
 
  |  | EventSchemaFormatEnum |
-| **eventSchemaId** (producer) | The ID of the event schema. |  | String |
+| **eventSchemaId** (producer) | Id of the event schema that getEventSchema returns, used when eventName is not set. Can be set per message with the CamelSalesforceEventSchemaId header. |  | String |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **rawHttpHeaders** (producer) | Comma separated list of message headers to include as HTTP parameters for Raw operation. |  | String |
-| **rawMethod** (producer) | HTTP method to use for the Raw operation. |  | String |
-| **rawPath** (producer) | The portion of the endpoint URL after the domain name. E.g., + '/services/data/v52.0/sobjects/Account/'. |  | String |
-| **rawQueryParameters** (producer) | Comma separated list of message headers to include as query parameters for Raw operation. Do not url-encode values as this will be done automatically. |  | String |
+| **rawHttpHeaders** (producer) | Comma-separated names of the message headers that the raw operation sends as HTTP headers, for example to set Accept or Content-Type. |  | String |
+| **rawMethod** (producer) | HTTP method of the raw operation, such as GET, POST, PATCH or DELETE. Can be set per message with the CamelSalesforceRawMethod header. |  | String |
+| **rawPath** (producer) | Path of the request of the raw operation, appended to the instance URL, for example /services/data/v56.0/sobjects/Account/. Can be set per message with the CamelSalesforceRawPath header. |  | String |
+| **rawQueryParameters** (producer) | Comma-separated names of the message headers that the raw operation sends as query parameters of the same name. The values are URL-encoded, so do not encode them. A missing header fails the request. |  | String |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **httpProxyExcludedAddresses** (proxy) | A list of addresses for which HTTP proxy server should not be used. |  | Set |
-| **httpProxyHost** (proxy) | Hostname of the HTTP proxy server to use. |  | String |
-| **httpProxyIncludedAddresses** (proxy) | A list of addresses for which HTTP proxy server should be used. |  | Set |
-| **httpProxyPort** (proxy) | Port number of the HTTP proxy server to use. |  | Integer |
-| **httpProxySocks4** (proxy) | If set to true the configures the HTTP proxy to use as a SOCKS4 proxy. | false | boolean |
-| **pubsubAllowUseSystemProxy** (proxy) | Allow the Pub/Sub API client to use the proxy detected by java.net.ProxySelector. If false then no proxy server will be used. | true | boolean |
+| **httpProxyExcludedAddresses** (proxy) | Destinations not to send through the proxy, each a host or host:port that must match the destination exactly (no wildcards). An excluded destination is not proxied even when it is also included. |  | Set |
+| **httpProxyHost** (proxy) | Host name of the HTTP (or SOCKS4) proxy that the Jetty HttpClient connects through. The proxy is used only when httpProxyPort is set as well. It does not apply to the Pub/Sub API. |  | String |
+| **httpProxyIncludedAddresses** (proxy) | Destinations to send through the proxy, each a host or host:port that must match the destination exactly (no wildcards). When empty, every destination goes through the proxy, except the excluded ones. |  | Set |
+| **httpProxyPort** (proxy) | Port of the HTTP (or SOCKS4) proxy. The proxy is used only when httpProxyHost is set as well. |  | Integer |
+| **httpProxySocks4** (proxy) | If true, the proxy is a SOCKS4 proxy instead of an HTTP proxy. | false | boolean |
+| **pubsubAllowUseSystemProxy** (proxy) | Whether the Pub/Sub API gRPC client may connect through the proxy that the default java.net.ProxySelector of the JVM returns for the Pub/Sub host (for example from the https.proxyHost and https.proxyPort system properties). If false, it connects directly. The httpProxy options do not apply to the Pub/Sub API. | true | boolean |
 | **authenticationType** (security) | 
 
-Explicit authentication method to be used, one of USERNAME\_PASSWORD, REFRESH\_TOKEN, CLIENT\_CREDENTIALS, or JWT. Salesforce component can auto-determine the authentication method to use from the properties set, set this property to eliminate any ambiguity.
+OAuth 2.0 flow to log in with: USERNAME\_PASSWORD (needs userName, password and clientSecret), REFRESH\_TOKEN (refreshToken), JWT (userName and keystore) or CLIENT\_CREDENTIALS (clientSecret); each also needs clientId. When not set, the flow is chosen from the options that are set: password, refreshToken or keystore, or else clientId with clientSecret for CLIENT\_CREDENTIALS; the login fails if more than one of password, refreshToken and keystore is set.
 
 Enum values:
 
@@ -346,27 +346,27 @@ Enum values:
 
 
  |  | AuthenticationType |
-| **clientId** (security) | **Required** OAuth Consumer Key of the connected app configured in the Salesforce instance setup. Typically a connected app needs to be configured but one can be provided by installing a package. |  | String |
-| **clientSecret** (security) | OAuth Consumer Secret of the connected app configured in the Salesforce instance setup. |  | String |
-| **httpProxyAuthUri** (security) | Used in authentication against the HTTP proxy server, needs to match the URI of the proxy server in order for the httpProxyUsername and httpProxyPassword to be used for authentication. |  | String |
-| **httpProxyPassword** (security) | Password to use to authenticate against the HTTP proxy server. |  | String |
-| **httpProxyRealm** (security) | Realm of the proxy server, used in preemptive Basic/Digest authentication methods against the HTTP proxy server. |  | String |
-| **httpProxySecure** (security) | If set to false disables the use of TLS when accessing the HTTP proxy. | true | boolean |
-| **httpProxyUseDigestAuth** (security) | If set to true Digest authentication will be used when authenticating to the HTTP proxy, otherwise Basic authorization method will be used. | false | boolean |
-| **httpProxyUsername** (security) | Username to use to authenticate against the HTTP proxy server. |  | String |
-| **instanceUrl** (security) | URL of the Salesforce instance used after authentication, by default received from Salesforce on successful authentication. |  | String |
-| **jwtAudience** (security) | Value to use for the Audience claim (aud) when using OAuth JWT flow. If not set, the login URL will be used, which is appropriate in most cases. |  | String |
-| **keystore** (security) | KeyStore parameters to use in OAuth JWT flow. The KeyStore should contain only one entry with private key and certificate. Salesforce does not verify the certificate chain, so this can easily be a selfsigned certificate. Make sure that you upload the certificate to the corresponding connected app. |  | KeyStoreParameters |
-| **lazyLogin** (security) | If set to true prevents the component from authenticating to Salesforce with the start of the component. You would generally set this to the (default) false and authenticate early and be immediately aware of any authentication issues. Lazy login is not supported by salesforce consumers. | false | boolean |
-| **loginConfig** (security) | All authentication configuration in one nested bean, all properties set there can be set directly on the component as well. |  | SalesforceLoginConfig |
-| **loginUrl** (security) | **Required** URL of the Salesforce instance used for authentication, by default set to [https://login.salesforce.com](https://login.salesforce.com). | [https://login.salesforce.com](https://login.salesforce.com) | String |
-| **password** (security) | Password used in OAuth flow to gain access to access token. It’s easy to get started with password OAuth flow, but in general one should avoid it as it is deemed less secure than other flows. Make sure that you append security token to the end of the password if using one. |  | String |
+| **clientId** (security) | **Required** Consumer key (the OAuth client\_id) of the Salesforce connected app to log in with. Every authentication flow sends it, and the JWT flow also uses it as the issuer (iss) of the JWT assertion. |  | String |
+| **clientSecret** (security) | Consumer secret (the OAuth client\_secret) of the Salesforce connected app. Required by the USERNAME\_PASSWORD and CLIENT\_CREDENTIALS flows; the REFRESH\_TOKEN flow sends it only when it is set, and the JWT flow does not use it. |  | String |
+| **httpProxyAuthUri** (security) | URI of the proxy that the proxy credentials apply to: the Jetty HttpClient sends them only to a proxy with the same scheme, host and port, so give [http://host:port](http://host:port), or [https://host:port](https://host:port) when httpProxySecure is true, without a path. Required when httpProxyUsername and httpProxyPassword are set. |  | String |
+| **httpProxyPassword** (security) | Password to authenticate to the proxy with, used together with httpProxyUsername. |  | String |
+| **httpProxyRealm** (security) | Realm that the proxy credentials apply to: it must match the realm in the Basic or Digest challenge (the Proxy-Authenticate header) of the proxy. The credentials are sent in answer to that challenge, not preemptively. Required when httpProxyUsername and httpProxyPassword are set. |  | String |
+| **httpProxySecure** (security) | Whether the connection to the proxy itself uses TLS. Set it to false for a proxy that accepts plain (non-TLS) connections; the connections to Salesforce through the proxy use TLS either way. | true | boolean |
+| **httpProxyUseDigestAuth** (security) | If true, the proxy credentials are used for Digest authentication, otherwise for Basic authentication. | false | boolean |
+| **httpProxyUsername** (security) | User name to authenticate to the proxy with, used together with httpProxyPassword. Both httpProxyAuthUri and httpProxyRealm are then required. |  | String |
+| **instanceUrl** (security) | Base URL of the Salesforce instance (org) to send the API calls to, for example [https://mydomain.my.salesforce.com](https://mydomain.my.salesforce.com). When not set, the instance\_url that Salesforce returns in the OAuth token response at login is used. |  | String |
+| **jwtAudience** (security) | Audience (aud) claim of the JWT assertion in the OAuth 2.0 JWT bearer flow. When not set, the loginUrl is used; set it when the authorization server expects another audience, for example [https://login.salesforce.com](https://login.salesforce.com) or [https://test.salesforce.com](https://test.salesforce.com) when loginUrl is a My Domain URL. |  | String |
+| **keystore** (security) | KeyStore with the private key that signs the JWT assertion (RS256) in the OAuth 2.0 JWT bearer flow (JWT). The KeyStore must hold exactly one private key entry, whose key password is the KeyStore password. Upload the matching certificate (a self-signed one is fine) to the connected app. |  | KeyStoreParameters |
+| **lazyLogin** (security) | If true, the component neither checks the login options nor logs in to Salesforce when it starts; it logs in when a producer processes its first message, so login problems only show up then. The subscribe and pubSubSubscribe consumers fail to start when this is true. | false | boolean |
+| **loginConfig** (security) | All the login options in one SalesforceLoginConfig bean: loginUrl, instanceUrl, clientId, clientSecret, userName, password, refreshToken, keystore, jwtAudience, authenticationType (its type property) and lazyLogin. When it is set, the component options of the same names are ignored. |  | SalesforceLoginConfig |
+| **loginUrl** (security) | **Required** URL of the Salesforce OAuth 2.0 authorization server to log in at: the component posts the token request to this URL followed by /services/oauth2/token. Use [https://test.salesforce.com](https://test.salesforce.com) for a sandbox, or the My Domain URL of the org. A trailing slash is removed. It is also the audience of the JWT assertion when jwtAudience is not set. | [https://login.salesforce.com](https://login.salesforce.com) | String |
+| **password** (security) | Password of the Salesforce user for the OAuth 2.0 username-password flow (USERNAME\_PASSWORD). If the user has a security token, append it to the password. Salesforce advises against this flow, as it passes the credentials in the request; prefer the JWT, refresh token or client credentials flow. |  | String |
 | **pubSubHost** (security) | Host name of the Salesforce Pub/Sub API gRPC service used by the pubSubSubscribe and pubSubPublish operations. Give a bare host name, without scheme or port. | api.pubsub.salesforce.com | String |
 | **pubSubPort** (security) | TCP port of the Salesforce Pub/Sub API gRPC service used by the pubSubSubscribe and pubSubPublish operations. | 7443 | int |
-| **refreshToken** (security) | Refresh token already obtained in the refresh token OAuth flow. One needs to setup a web application and configure a callback URL to receive the refresh token, or configure using the builtin callback at [https://login.salesforce.com/services/oauth2/success](https://login.salesforce.com/services/oauth2/success) or [https://test.salesforce.com/services/oauth2/success](https://test.salesforce.com/services/oauth2/success) and then retrieve the refresh\_token from the URL at the end of the flow. Note that in development organizations Salesforce allows hosting the callback web application at localhost. |  | String |
-| **sslContextParameters** (security) | SSL parameters to use, see SSLContextParameters class for all available options. |  | SSLContextParameters |
-| **useGlobalSslContextParameters** (security) | Enable usage of global SSL context parameters. | false | boolean |
-| **userName** (security) | Username used in OAuth flow to gain access to access token. It’s easy to get started with password OAuth flow, but in general one should avoid it as it is deemed less secure than other flows. |  | String |
+| **refreshToken** (security) | Refresh token for the OAuth 2.0 refresh token flow (REFRESH\_TOKEN), which the component exchanges for an access token at each login. Obtain it beforehand with an OAuth flow of the connected app that has the refresh\_token (offline\_access) scope, for example with the callback URL [https://login.salesforce.com/services/oauth2/success](https://login.salesforce.com/services/oauth2/success) ([https://test.salesforce.com/services/oauth2/success](https://test.salesforce.com/services/oauth2/success) for a sandbox), which shows the refresh\_token in its URL at the end of the flow. |  | String |
+| **sslContextParameters** (security) | TLS configuration of the HTTP client that the component creates, which logs in and calls the REST, Bulk and Streaming APIs. When not set, the global SSLContextParameters are used if useGlobalSslContextParameters is true, otherwise the default trust store of the JVM. It does not apply to the Pub/Sub API, nor to a custom httpClient. |  | SSLContextParameters |
+| **useGlobalSslContextParameters** (security) | Whether the HTTP client that the component creates uses the global SSLContextParameters of the CamelContext when sslContextParameters is not set. | false | boolean |
+| **userName** (security) | User name of the Salesforce user to log in as: the username of the OAuth 2.0 username-password flow (USERNAME\_PASSWORD), and the subject (sub) of the JWT assertion in the JWT flow. |  | String |
 
 ## Endpoint Options
 
@@ -382,7 +382,7 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **operationName** (common) | 
-**Required** The operation to use.
+**Required** The Salesforce operation to perform: for the producer a REST, Bulk API v1, Bulk API 2.0, Analytics, Composite, Approval or raw operation, such as getSObject, query, apexCall or bulk2CreateJob, or pubSubPublish; for the consumer subscribe (Streaming API) or pubSubSubscribe (Pub/Sub API).
 
 Enum values:
 
@@ -530,7 +530,7 @@ Enum values:
 
 
  |  | OperationName |
-| **topicName** (common) | The name of the topic/channel to use. |  | String |
+| **topicName** (common) | Topic to subscribe or publish to, required by subscribe, pubSubSubscribe and pubSubPublish. For subscribe, a PushTopic name such as MyTopic (channel /topic/MyTopic), or a channel such as /event/Order\_Event_e for a platform event or /data/AccountChangeEvent for a change event; for the Pub/Sub API operations, a topic such as /event/Order\_Event_e. |  | String |
 
 ### Query Parameters
 
@@ -538,12 +538,12 @@ Enum values:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **apexMethod** (common) | HTTP verb used for the Apex REST invocation, such as GET, POST, PUT, PATCH or DELETE. Applies to the apexCall operation and defaults to GET. Can be overridden per message with the CamelSalesforceApexMethod header. | GET | String |
-| **apexQueryParams** (common) | Query params for APEX method. |  | Map |
-| **apiVersion** (common) | Salesforce API version. | 56.0 | String |
-| **backoffIncrement** (common) | Backoff interval increment for Streaming connection restart attempts for failures beyond CometD auto-reconnect. | 1000 | long |
+| **apexQueryParams** (common) | Query parameters to add to the URL of the apexCall operation. The other unknown parameters of an apexCall endpoint URI are added too, a header named CamelSalesforceApexQueryParam. followed by the parameter name adds or overrides one, and a Map body adds its entries. |  | Map |
+| **apiVersion** (common) | Salesforce API version, such as 56.0, used in the URLs of the REST, Bulk, Composite and Analytics API calls. The subscribe consumer needs 24.0 or newer and connects to the Streaming API with the version set on the component; getEventSchema needs 40.0 or newer. | 56.0 | String |
+| **backoffIncrement** (common) | Amount, in milliseconds, by which the delay between reconnection attempts grows. For the subscribe consumer (Streaming API), the delay before each handshake or subscribe retry starts at 0; this consumer uses the value set on the component. For the pubSubSubscribe consumer, the delay before subscribing again after an error starts at this value. Login retries use it too. | 1000 | long |
 | **batchId** (common) | Identifies a batch within a Bulk API v1 job. Required by getBatch, getRequest, getResults, getQueryResultIds and getQueryResult unless a BatchInfo message body supplies it. Not used by Bulk API 2.0. |  | String |
 | **contentType** (common) | 
-Bulk API content type, one of XML, CSV, ZIP\_XML, ZIP\_CSV.
+Content type of the batch data of the Bulk API v1 createBatch operation, and of createBatchQuery when the body is not a JobInfo: XML, CSV, ZIP\_XML or ZIP\_CSV (no Content-Type is mapped for JSON and ZIP\_JSON). Can be set per message with the CamelSalesforceContentType header.
 
 Enum values:
 
@@ -565,11 +565,11 @@ Enum values:
 
 
  |  | ContentType |
-| **defaultReplayId** (common) | Default replayId setting if no value is found in initialReplayIdMap. | \-1 | Long |
-| **fallBackReplayId** (common) | ReplayId to fall back to after an Invalid Replay Id response. | \-1 | Long |
+| **defaultReplayId** (common) | Replay id the subscribe consumer starts from when neither replayId nor initialReplayIdMap gives one for the channel: -1 receives only new events, -2 all the events Salesforce still retains. | \-1 | Long |
+| **fallBackReplayId** (common) | Replay id the subscribe consumer subscribes again with when Salesforce rejects the replay id as invalid, for example because it is too old: -1 for new events only, -2 for all retained events. | \-1 | Long |
 | **format** (common) | 
 
-Payload format to use for Salesforce API calls, either JSON or XML, defaults to JSON. As of Camel 3.12, this option only applies to the Raw operation.
+Payload format of the raw operation, JSON or XML: it sets the Accept and Content-Type headers of the request, unless rawHttpHeaders gives them. The other operations ignore it.
 
 Enum values:
 
@@ -583,18 +583,18 @@ Enum values:
 
 
  |  | PayloadFormat |
-| **httpClient** (common) | Custom Jetty Http Client to use to connect to Salesforce. |  | SalesforceHttpClient |
-| **includeDetails** (common) | Include details in Salesforce1 Analytics report, defaults to false. |  | Boolean |
-| **initialReplayIdMap** (common) | Replay IDs to start from per channel name. |  | Map |
-| **instanceId** (common) | Salesforce1 Analytics report execution instance ID. |  | String |
+| **httpClient** (common) | Custom SalesforceHttpClient (a Jetty HTTP client) to use. Set on the component, it replaces the client the component creates; set on an endpoint, only the Bulk, Bulk 2.0, Analytics, Composite and SObject Collections operations use it. |  | SalesforceHttpClient |
+| **includeDetails** (common) | Whether executeSyncReport and executeAsyncReport return the detail rows of the report as well as the summary (the includeDetails parameter). When not set, the parameter is not sent and the Salesforce default (false) applies. Can be set per message with the CamelSalesforceIncludeDetails header. |  | Boolean |
+| **initialReplayIdMap** (common) | Replay ids that the subscribe consumer starts from, per channel, keyed by topic name or channel name (such as /topic/MyTopic or /event/Order\_Event\_\_e). They take precedence over defaultReplayId, and replayId takes precedence over them. |  | Map |
+| **instanceId** (common) | Id of the report instance whose results getReportResults returns, as returned by executeAsyncReport. Can be set per message with the CamelSalesforceInstanceId header. |  | String |
 | **jobId** (common) | Identifies the Bulk API job to act on, for Bulk API v1 operations such as getJob, closeJob, abortJob, createBatch and getResults, and for the bulk2 operations that target an existing job. Operations that accept a JobInfo or BatchInfo message body can take the id from there instead. |  | String |
-| **limit** (common) | Limit on number of returned records. Applicable to some of the API, check the Salesforce documentation. |  | Integer |
-| **locator** (common) | Locator provided by salesforce Bulk 2.0 API for use in getting results for a Query job. |  | String |
-| **maxBackoff** (common) | Maximum backoff interval for Streaming connection restart attempts for failures beyond CometD auto-reconnect. | 30000 | long |
-| **maxRecords** (common) | The maximum number of records to retrieve per set of results for a Bulk 2.0 Query. The request is still subject to the size limits. If you are working with a very large number of query results, you may experience a timeout before receiving all the data from Salesforce. To prevent a timeout, specify the maximum number of records your client is expecting to receive in the maxRecords parameter. This splits the results into smaller sets with this value as the maximum size. |  | Integer |
+| **limit** (common) | Maximum number of items that the recent operation returns (the limit parameter). Can be set per message with the CamelSalesforceLimit header or the body. |  | Integer |
+| **locator** (common) | Locator of the next set of results of a Bulk API 2.0 query job for bulk2GetQueryJobResults, from the Sforce-Locator header of the previous response (which the producer copies into the message headers). Can be set per message with the CamelSalesforceLocator header. |  | String |
+| **maxBackoff** (common) | Upper limit, in milliseconds, of the delay between reconnection attempts. The subscribe consumer (Streaming API) stops retrying the handshake or subscription once the delay exceeds it; this consumer uses the value set on the component. The pubSubSubscribe consumer keeps retrying with at most this delay. Login retries wait at most this long. | 30000 | long |
+| **maxRecords** (common) | Maximum number of records per set of results that bulk2GetQueryJobResults returns (the maxRecords parameter); when not set, Salesforce decides. A smaller value avoids timeouts with very large results; get the next set with locator. Can be set per message with the CamelSalesforceMaxRecords header. |  | Integer |
 | **notFoundBehaviour** (common) | 
 
-Sets the behaviour of 404 not found status received from Salesforce API. Should the body be set to NULL NotFoundBehaviour#NULL or should a exception be signaled on the exchange NotFoundBehaviour#EXCEPTION - the default.
+What the REST operations, such as getSObject, getSObjectWithId, query and apexCall, do when Salesforce answers 404 Not Found: EXCEPTION fails the exchange with a NoSuchSObjectException, NULL sets the message body to null.
 
 Enum values:
 
@@ -610,7 +610,7 @@ Enum values:
  | EXCEPTION | NotFoundBehaviour |
 | **notifyForFields** (common) | 
 
-Notify for fields, options are ALL, REFERENCED, SELECT, WHERE.
+NotifyForFields of the PushTopic that the subscribe consumer creates or updates: which fields Salesforce evaluates to decide whether a change matches the query, ALL, REFERENCED, SELECT or WHERE. When not set, the Salesforce default applies.
 
 Enum values:
 
@@ -628,11 +628,11 @@ Enum values:
 
 
  |  | NotifyForFieldsEnum |
-| **notifyForOperationCreate** (common) | Notify for create operation, defaults to false (API version 29.0 or later). |  | Boolean |
-| **notifyForOperationDelete** (common) | Notify for delete operation, defaults to false (API version 29.0 or later). |  | Boolean |
+| **notifyForOperationCreate** (common) | Whether creating a record generates a notification: the NotifyForOperationCreate field of the PushTopic that the subscribe consumer creates or updates. For API version 29.0 or newer; with an older version it fails the start of the consumer. When not set, the field is not sent and the Salesforce default applies. |  | Boolean |
+| **notifyForOperationDelete** (common) | Whether deleting a record generates a notification: the NotifyForOperationDelete field of the PushTopic that the subscribe consumer creates or updates. For API version 29.0 or newer; with an older version it fails the start of the consumer. When not set, the field is not sent and the Salesforce default applies. |  | Boolean |
 | **notifyForOperations** (common) | 
 
-Notify for operations, options are ALL, CREATE, EXTENDED, UPDATE (API versions before 29.0).
+NotifyForOperations of the PushTopic that the subscribe consumer creates or updates: ALL, CREATE, EXTENDED or UPDATE. Only for API versions before 29.0; with 29.0 or newer it fails the start of the consumer, use the notifyForOperation options instead.
 
 Enum values:
 
@@ -650,34 +650,34 @@ Enum values:
 
 
  |  | NotifyForOperationsEnum |
-| **notifyForOperationUndelete** (common) | Notify for un-delete operation, defaults to false (API version 29.0 or later). |  | Boolean |
-| **notifyForOperationUpdate** (common) | Notify for update operation, defaults to false (API version 29.0 or later). |  | Boolean |
-| **objectMapper** (common) | Custom Jackson ObjectMapper to use when serializing/deserializing Salesforce objects. |  | ObjectMapper |
-| **pkChunking** (common) | Use PK Chunking. Only for use in original Bulk API. Bulk 2.0 API performs PK chunking automatically, if necessary. | false | Boolean |
-| **pkChunkingChunkSize** (common) | Chunk size for use with PK Chunking. If unspecified, salesforce default is 100,000. Maximum size is 250,000. |  | Integer |
-| **pkChunkingParent** (common) | Specifies the parent object when you’re enabling PK chunking for queries on sharing objects. The chunks are based on the parent object’s records rather than the sharing object’s records. For example, when querying on AccountShare, specify Account as the parent object. PK chunking is supported for sharing objects as long as the parent object is supported. |  | String |
-| **pkChunkingStartRow** (common) | Specifies the 15-character or 18-character record ID to be used as the lower boundary for the first chunk. Use this parameter to specify a starting ID when restarting a job that failed between batches. |  | String |
-| **queryLocator** (common) | Query Locator provided by salesforce for use when a query results in more records than can be retrieved in a single call. Use this value in a subsequent call to retrieve additional records. |  | String |
-| **rawPayload** (common) | Use raw payload for request and response, instead of DTOs, false by default. The REST, apexCall and composite operations return the response as is, as an InputStream, and the streaming subscribe consumer gives the message as JSON text. | false | boolean |
-| **reportId** (common) | Salesforce1 Analytics report Id. |  | String |
-| **reportMetadata** (common) | Salesforce1 Analytics report metadata for filtering. |  | ReportMetadata |
+| **notifyForOperationUndelete** (common) | Whether undeleting a record generates a notification: the NotifyForOperationUndelete field of the PushTopic that the subscribe consumer creates or updates. For API version 29.0 or newer; with an older version it fails the start of the consumer. When not set, the field is not sent and the Salesforce default applies. |  | Boolean |
+| **notifyForOperationUpdate** (common) | Whether updating a record generates a notification: the NotifyForOperationUpdate field of the PushTopic that the subscribe consumer creates or updates. For API version 29.0 or newer; with an older version it fails the start of the consumer. When not set, the field is not sent and the Salesforce default applies. |  | Boolean |
+| **objectMapper** (common) | Custom Jackson ObjectMapper to marshal and unmarshal the JSON of the REST, Composite, SObject Collections and Bulk 2.0 operations and of the subscribe consumer, for example to register more modules. |  | ObjectMapper |
+| **pkChunking** (common) | Whether the Bulk API v1 operations send the Sforce-Enable-PKChunking header, so that Salesforce splits a bulk query job on the record ids into several batches. Salesforce acts on it when createJob creates the job. Bulk API 2.0 does PK chunking by itself. Can be set per message with the CamelSalesforcePkChunking header. | false | Boolean |
+| **pkChunkingChunkSize** (common) | Number of records per chunk with pkChunking, sent as chunkSize in the Sforce-Enable-PKChunking header. Salesforce defaults to 100,000 and allows up to 250,000. |  | Integer |
+| **pkChunkingParent** (common) | Parent object for pkChunking of a query on a sharing object, sent as parent in the Sforce-Enable-PKChunking header: the chunks are based on the records of the parent object, for example Account for AccountShare. |  | String |
+| **pkChunkingStartRow** (common) | 15-character or 18-character record id to use as the lower boundary of the first chunk with pkChunking, sent as startRow in the Sforce-Enable-PKChunking header, for example to restart a job that failed between batches. |  | String |
+| **queryLocator** (common) | Query locator of the next page of jobs for bulk2GetAllJobs and bulk2GetAllQueryJobs: the queryLocator value in the nextRecordsUrl of the previous result, when its done property is false. Can be set per message with the CamelSalesforceQueryLocator header. |  | String |
+| **rawPayload** (common) | Whether to work with the JSON as is instead of DTOs. The REST, apexCall and composite operations give the response as an InputStream (composite then also sends the body as is), and the subscribe consumer gives the message as JSON text: the sObject of a PushTopic event, or the whole message of a platform or change event. | false | boolean |
+| **reportId** (common) | Id of the report for the Analytics API operations getReportDescription, executeSyncReport, executeAsyncReport, getReportInstances and getReportResults. When neither this option nor the CamelSalesforceReportId header is set, the body is used, or the id of a ReportMetadata body for the execute operations. |  | String |
+| **reportMetadata** (common) | Report metadata, such as filters, to run executeSyncReport or executeAsyncReport with, instead of the saved settings of the report. A ReportMetadata body takes precedence. Can be set per message with the CamelSalesforceReportMetadata header. |  | ReportMetadata |
 | **resultId** (common) | Identifies one result set of a completed Bulk API v1 query batch, as returned by the getQueryResultIds operation. Used only by getQueryResult, together with jobId and batchId. |  | String |
-| **sObjectBlobFieldName** (common) | SObject blob field name. |  | String |
-| **sObjectClass** (common) | Fully qualified SObject class name, usually generated using camel-salesforce-maven-plugin. |  | String |
-| **sObjectFields** (common) | SObject fields to retrieve. |  | String |
-| **sObjectId** (common) | SObject ID if required by API. |  | String |
-| **sObjectIdName** (common) | SObject external ID field name. |  | String |
-| **sObjectIdValue** (common) | SObject external ID field value. |  | String |
-| **sObjectName** (common) | SObject name if required or supported by API. |  | String |
-| **sObjectQuery** (common) | Salesforce SOQL query string. |  | String |
-| **sObjectSearch** (common) | Salesforce SOSL search string. |  | String |
-| **streamQueryResult** (common) | If true, streams SOQL query result and transparently handles subsequent requests if there are multiple pages. Otherwise, results are returned one page at a time. | false | Boolean |
-| **updateTopic** (common) | Whether to update an existing Push Topic when using the Streaming API, defaults to false. | false | boolean |
-| **fallbackToLatestReplayId** (consumer) | Whether the pub/sub consumer needs to fallback to the latest replay id when the provided id is not valid. If set to false, the component will keep retrying; in order to treat this as an exception you can use BridgeExceptionHandlerToErrorHandler and handle the exception in the route. | false | boolean |
-| **pubSubBatchSize** (consumer) | Max number of events to receive in a batch from the Pub/Sub API. | 100 | int |
+| **sObjectBlobFieldName** (common) | Name of the blob field that getBlobField downloads, such as Body of an Attachment or VersionData of a ContentVersion. Can be set per message with the CamelSalesforceSObjectBlobFieldName header. |  | String |
+| **sObjectClass** (common) | Fully qualified name of the DTO class to unmarshal the response to, usually generated by the camel-salesforce-maven-plugin; for query, queryAll and queryMore a QueryRecords class. Used by the SObject, query, apexCall and compositeRetrieveSObjectCollections operations, and by the subscribe consumer for PushTopic records. When neither this nor sObjectName is set, the producer looks up the class in packages by the type in the response. Can be set per message with the CamelSalesforceSObjectClass header. |  | String |
+| **sObjectFields** (common) | Comma-separated list of the fields to return: for getSObject (all fields when not set), and for compositeRetrieveSObjectCollections, which requires it. Can be set per message with the CamelSalesforceSObjectFields header. |  | String |
+| **sObjectId** (common) | Id of the record for getSObject, updateSObject, deleteSObject and getBlobField. When the body is a DTO, its Id field is used instead; when neither this option nor the CamelSalesforceSObjectId header is set, the body is the id. |  | String |
+| **sObjectIdName** (common) | Name of the external ID field that identifies the record, for getSObjectWithId, upsertSObject, deleteSObjectWithId and compositeUpsertSObjectCollections. Can be set per message with the CamelSalesforceSObjectIdName header. |  | String |
+| **sObjectIdValue** (common) | Value of the external ID field (sObjectIdName) that identifies the record, for getSObjectWithId, upsertSObject and deleteSObjectWithId. When the body is a DTO, the value of that field in the DTO is used; otherwise this option, the CamelSalesforceSObjectIdValue header or, except for upsertSObject, the body. |  | String |
+| **sObjectName** (common) | Name of the SObject, such as Account or Merchandise\_\_c, for the SObject operations (such as getSObject, createSObject, upsertSObject, getBasicInfo and getDescription) and the SObject Collections operations. It also selects the DTO class of that name in packages to unmarshal the response to, and for the subscribe consumer the class of the PushTopic records. When not set, the simple class name of a DTO body is used. Can be set per message with the CamelSalesforceSObjectName header. |  | String |
+| **sObjectQuery** (common) | SOQL query for query, queryAll and the Bulk API v1 createBatchQuery; for queryMore, the nextRecordsUrl of the previous result. When neither this option nor the CamelSalesforceSObjectQuery header is set, the producer uses the body. For the subscribe consumer, the query of the PushTopic to create or update. |  | String |
+| **sObjectSearch** (common) | SOSL search for the search operation. When neither this option nor the CamelSalesforceSObjectSearch header is set, the body is used. |  | String |
+| **streamQueryResult** (common) | Whether query and queryAll give an Iterator over all the matching records instead of one page of results: the following pages are fetched while iterating. Also sets the CamelSalesforceQueryResultTotalSize header. Can be set per message with the CamelSalesforceStreamQueryResult header. | false | Boolean |
+| **updateTopic** (common) | Whether the subscribe consumer updates an existing PushTopic whose query or notifyFor\* settings differ from those of the endpoint. When false, such a difference fails the start of the consumer. Only used when sObjectQuery is set. | false | boolean |
+| **fallbackToLatestReplayId** (consumer) | What the pubSubSubscribe consumer does when Salesforce rejects the replay id as corrupted. When true, it subscribes again with the LATEST preset, so the events in between are skipped. When false, it passes an InvalidReplayIdException to the exception handler of the consumer (use bridgeErrorHandler to handle it in the route) and does not subscribe again. | false | boolean |
+| **pubSubBatchSize** (consumer) | Number of events the pubSubSubscribe consumer asks for in each FetchRequest (num\_requested); after each response it asks for more, to keep this many requested. Salesforce accepts at most 100. | 100 | int |
 | **pubSubDeserializeType** (consumer) | 
 
-How to deserialize events consume from the Pub/Sub API. AVRO will try a SpecificRecord subclass if found, otherwise GenericRecord.
+How the pubSubSubscribe consumer turns the Avro payload of an event into the message body. AVRO gives a SpecificRecord when a generated class named after the schema is in the com.sforce.eventbus package, otherwise a GenericRecord; SPECIFIC\_RECORD always that SpecificRecord class; GENERIC\_RECORD a GenericRecord; POJO an object of pubSubPojoClass, read with Avro reflection; JSON the event as JSON text.
 
 Enum values:
 
@@ -697,12 +697,12 @@ Enum values:
 
 
  | AVRO | PubSubDeserializeType |
-| **pubSubPojoClass** (consumer) | Fully qualified class name to deserialize Pub/Sub API event to. |  | String |
-| **pubSubReplayId** (consumer) | The replayId value to use when subscribing to the Pub/Sub API. |  | String |
-| **replayId** (consumer) | The replayId value to use when subscribing to the Streaming API. |  | Long |
+| **pubSubPojoClass** (consumer) | Fully qualified name of the class that the pubSubSubscribe consumer reads events into, with Avro reflection, when pubSubDeserializeType is POJO. |  | String |
+| **pubSubReplayId** (consumer) | Replay id that the pubSubSubscribe consumer starts after when replayPreset is CUSTOM, which requires it, in the base64 form of the CamelSalesforcePubSubReplayId header. Not used with the other presets. |  | String |
+| **replayId** (consumer) | Replay id that the subscribe consumer (Streaming API) starts after, for example the CamelSalesforceReplayId header of the last processed event; -1 for new events only, -2 for all the events Salesforce still retains. Takes precedence over initialReplayIdMap and defaultReplayId. |  | Long |
 | **replayPreset** (consumer) | 
 
-Replay preset for Pub/Sub API.
+Where the pubSubSubscribe consumer starts in the event stream: LATEST receives only new events, EARLIEST all the events Salesforce still retains, CUSTOM the events after pubSubReplayId, which it requires. After an error, the consumer subscribes again after the last event it received.
 
 Enum values:
 
@@ -719,10 +719,10 @@ Enum values:
 
  | LATEST | ReplayPreset |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
-| **consumerWorkerPoolEnabled** (consumer (advanced)) | Use thread pool for processing received Salesforce events, for example to process events in parallel. | false | boolean |
-| **consumerWorkerPoolExecutorService** (consumer (advanced)) | To use a custom thread pool for processing received Salesforce events, for example to process events in parallel. |  | ExecutorService |
-| **consumerWorkerPoolMaxSize** (consumer (advanced)) | Maximum thread pool size size for consumer worker pool. | 20 | int |
-| **consumerWorkerPoolSize** (consumer (advanced)) | Core thread pool size size for consumer worker pool. | 10 | int |
+| **consumerWorkerPoolEnabled** (consumer (advanced)) | Whether the subscribe and pubSubSubscribe consumers process the received events on a thread pool, of consumerWorkerPoolSize to consumerWorkerPoolMaxSize threads, instead of the thread that received them, so that events are processed in parallel. | false | boolean |
+| **consumerWorkerPoolExecutorService** (consumer (advanced)) | Custom thread pool on which the subscribe and pubSubSubscribe consumers process the received events, for example to process them in parallel. When set, it is used even when consumerWorkerPoolEnabled is false. |  | ExecutorService |
+| **consumerWorkerPoolMaxSize** (consumer (advanced)) | Maximum number of threads of the thread pool that consumerWorkerPoolEnabled creates. | 20 | int |
+| **consumerWorkerPoolSize** (consumer (advanced)) | Core number of threads of the thread pool that consumerWorkerPoolEnabled creates. | 10 | int |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
 | **exchangePattern** (consumer (advanced)) | 
 
@@ -740,14 +740,14 @@ Enum values:
 
 
  |  | ExchangePattern |
-| **allOrNone** (producer) | Composite API option to indicate to rollback all records if any are not successful. | false | boolean |
+| **allOrNone** (producer) | Whether the SObject Collections operations (compositeCreateSObjectCollections, compositeUpdateSObjectCollections, compositeUpsertSObjectCollections and compositeDeleteSObjectCollections) roll back the whole request when one record fails. The composite, composite-batch and composite-tree operations do not use it. Can be set per message with the CamelSalesforceAllOrNone header. | false | boolean |
 | **apexUrl** (producer) | Path of the Apex REST resource to invoke, appended to /services/apexrest/ on the instance URL, for example MyApexClass/. The apexCall operation needs this value, which can be given as this option, in the endpoint path as apexCall/MyApexClass/, or in the CamelSalesforceApexUrl header. Placeholders written in curly braces are resolved from message headers of the same name. |  | String |
 | **approval** (producer) | The approval request for the Salesforce Approval API. Options approval.actionType, approval.comments, approval.contextActorId, approval.contextId, approval.nextApproverIds, approval.processDefinitionNameOrId, approval.skipEntryCriteria are bound as nested properties. |  | ApprovalRequest |
-| **compositeMethod** (producer) | Composite (raw) method. |  | String |
-| **eventName** (producer) | Name of Platform Event, Change Data Capture Event, custom event, etc. |  | String |
+| **compositeMethod** (producer) | HTTP method of the composite operation when rawPayload is true, for example GET; defaults to POST. Can be set per message with the CamelSalesforceCompositeMethod header. |  | String |
+| **eventName** (producer) | Name of the platform event or change event, such as Order\_Event\_\_e or AccountChangeEvent, whose schema getEventSchema returns. Can be set per message with the CamelSalesforceEventName header. |  | String |
 | **eventSchemaFormat** (producer) | 
 
-EXPANDED: Apache Avro format but doesn’t strictly adhere to the record complex type. COMPACT: Apache Avro, adheres to the specification for the record complex type. This parameter is available in API version 43.0 and later.
+Format of the schema that getEventSchema returns: EXPANDED (Apache Avro, but not strict about the record complex type) or COMPACT (follows the Apache Avro specification of the record complex type). EXPANDED is sent when not set; Salesforce accepts this parameter from API version 43.0. Can be set per message with the CamelSalesforceEventSchemaFormat header.
 
 Enum values:
 
@@ -761,11 +761,11 @@ Enum values:
 
 
  |  | EventSchemaFormatEnum |
-| **eventSchemaId** (producer) | The ID of the event schema. |  | String |
-| **rawHttpHeaders** (producer) | Comma separated list of message headers to include as HTTP parameters for Raw operation. |  | String |
-| **rawMethod** (producer) | HTTP method to use for the Raw operation. |  | String |
-| **rawPath** (producer) | The portion of the endpoint URL after the domain name. E.g., + '/services/data/v52.0/sobjects/Account/'. |  | String |
-| **rawQueryParameters** (producer) | Comma separated list of message headers to include as query parameters for Raw operation. Do not url-encode values as this will be done automatically. |  | String |
+| **eventSchemaId** (producer) | Id of the event schema that getEventSchema returns, used when eventName is not set. Can be set per message with the CamelSalesforceEventSchemaId header. |  | String |
+| **rawHttpHeaders** (producer) | Comma-separated names of the message headers that the raw operation sends as HTTP headers, for example to set Accept or Content-Type. |  | String |
+| **rawMethod** (producer) | HTTP method of the raw operation, such as GET, POST, PATCH or DELETE. Can be set per message with the CamelSalesforceRawMethod header. |  | String |
+| **rawPath** (producer) | Path of the request of the raw operation, appended to the instance URL, for example /services/data/v56.0/sobjects/Account/. Can be set per message with the CamelSalesforceRawPath header. |  | String |
+| **rawQueryParameters** (producer) | Comma-separated names of the message headers that the raw operation sends as query parameters of the same name. The values are URL-encoded, so do not encode them. A missing header fails the request. |  | String |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 
 ## Message Headers
@@ -775,9 +775,9 @@ The Salesforce component supports the following message header(s), which is/are 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelSalesforceReplayId** (consumer) Constant: [`HEADER_SALESFORCE_REPLAY_ID`](https://javadoc.io/doc/org.apache.camel/camel-salesforce/latest/org/apache/camel/component/salesforce/SalesforceConstants.html#HEADER_SALESFORCE_REPLAY_ID) | The Streaming API replayId. |  | Object |
-| **CamelSalesforceEventUuid** (consumer) Constant: [`HEADER_SALESFORCE_EVENT_UUID`](https://javadoc.io/doc/org.apache.camel/camel-salesforce/latest/org/apache/camel/component/salesforce/SalesforceConstants.html#HEADER_SALESFORCE_EVENT_UUID) | The Streaming API eventUuid. |  | Object |
-| **CamelSalesforceChangeEventSchema** (consumer) Constant: [`HEADER_SALESFORCE_CHANGE_EVENT_SCHEMA`](https://javadoc.io/doc/org.apache.camel/camel-salesforce/latest/org/apache/camel/component/salesforce/SalesforceConstants.html#HEADER_SALESFORCE_CHANGE_EVENT_SCHEMA) | The change event schema. |  | Object |
+| **CamelSalesforceReplayId** (consumer) Constant: [`HEADER_SALESFORCE_REPLAY_ID`](https://javadoc.io/doc/org.apache.camel/camel-salesforce/latest/org/apache/camel/component/salesforce/SalesforceConstants.html#HEADER_SALESFORCE_REPLAY_ID) | Replay id of the received Streaming API event. Give it as replayId, or in initialReplayIdMap, to receive the events after it. |  | Object |
+| **CamelSalesforceEventUuid** (consumer) Constant: [`HEADER_SALESFORCE_EVENT_UUID`](https://javadoc.io/doc/org.apache.camel/camel-salesforce/latest/org/apache/camel/component/salesforce/SalesforceConstants.html#HEADER_SALESFORCE_EVENT_UUID) | Universally unique id (EventUuid) of the received Streaming API event, when the event has one. |  | Object |
+| **CamelSalesforceChangeEventSchema** (consumer) Constant: [`HEADER_SALESFORCE_CHANGE_EVENT_SCHEMA`](https://javadoc.io/doc/org.apache.camel/camel-salesforce/latest/org/apache/camel/component/salesforce/SalesforceConstants.html#HEADER_SALESFORCE_CHANGE_EVENT_SCHEMA) | Id of the schema of the received change event, from the schema field of the Streaming API message. |  | Object |
 | **CamelSalesforceEventType** (consumer) Constant: [`HEADER_SALESFORCE_EVENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-salesforce/latest/org/apache/camel/component/salesforce/SalesforceConstants.html#HEADER_SALESFORCE_EVENT_TYPE) | For change and platform events, the last segment of the configured topic name, such as AccountChangeEvent. For PushTopic messages, the Salesforce event type of the notification, such as created. |  | String |
 | **CamelSalesforceCommitTimestamp** (consumer) Constant: [`HEADER_SALESFORCE_COMMIT_TIMESTAMP`](https://javadoc.io/doc/org.apache.camel/camel-salesforce/latest/org/apache/camel/component/salesforce/SalesforceConstants.html#HEADER_SALESFORCE_COMMIT_TIMESTAMP) | Time of the Salesforce transaction that produced the change event, from the ChangeEventHeader. |  | Object |
 | **CamelSalesforceCommitUser** (consumer) Constant: [`HEADER_SALESFORCE_COMMIT_USER`](https://javadoc.io/doc/org.apache.camel/camel-salesforce/latest/org/apache/camel/component/salesforce/SalesforceConstants.html#HEADER_SALESFORCE_COMMIT_USER) | Id of the Salesforce user whose transaction produced the change event, from the ChangeEventHeader. |  | Object |
@@ -789,15 +789,15 @@ The Salesforce component supports the following message header(s), which is/are 
 | **CamelSalesforceSequenceNumber** (consumer) Constant: [`HEADER_SALESFORCE_SEQUENCE_NUMBER`](https://javadoc.io/doc/org.apache.camel/camel-salesforce/latest/org/apache/camel/component/salesforce/SalesforceConstants.html#HEADER_SALESFORCE_SEQUENCE_NUMBER) | Position of this change event within its Salesforce transaction, from the ChangeEventHeader. |  | Object |
 | **CamelSalesforceIsTransactionEnd** (consumer) Constant: [`HEADER_SALESFORCE_IS_TRANSACTION_END`](https://javadoc.io/doc/org.apache.camel/camel-salesforce/latest/org/apache/camel/component/salesforce/SalesforceConstants.html#HEADER_SALESFORCE_IS_TRANSACTION_END) | True when this change event is the last one of its Salesforce transaction, from the ChangeEventHeader. Use it together with CamelSalesforceTransactionKey to detect the end of a transaction. |  | Object |
 | **CamelSalesforceEntityName** (consumer) Constant: [`HEADER_SALESFORCE_ENTITY_NAME`](https://javadoc.io/doc/org.apache.camel/camel-salesforce/latest/org/apache/camel/component/salesforce/SalesforceConstants.html#HEADER_SALESFORCE_ENTITY_NAME) | Name of the Salesforce object the change event applies to, such as Account, from the ChangeEventHeader. |  | Object |
-| **CamelSalesforcePlatformEventSchema** (consumer) Constant: [`HEADER_SALESFORCE_PLATFORM_EVENT_SCHEMA`](https://javadoc.io/doc/org.apache.camel/camel-salesforce/latest/org/apache/camel/component/salesforce/SalesforceConstants.html#HEADER_SALESFORCE_PLATFORM_EVENT_SCHEMA) | The platform event schema. |  | Object |
+| **CamelSalesforcePlatformEventSchema** (consumer) Constant: [`HEADER_SALESFORCE_PLATFORM_EVENT_SCHEMA`](https://javadoc.io/doc/org.apache.camel/camel-salesforce/latest/org/apache/camel/component/salesforce/SalesforceConstants.html#HEADER_SALESFORCE_PLATFORM_EVENT_SCHEMA) | Id of the schema of the received platform event, from the schema field of the Streaming API message. |  | Object |
 | **CamelSalesforceCreatedDate** (consumer) Constant: [`HEADER_SALESFORCE_CREATED_DATE`](https://javadoc.io/doc/org.apache.camel/camel-salesforce/latest/org/apache/camel/component/salesforce/SalesforceConstants.html#HEADER_SALESFORCE_CREATED_DATE) | Creation time of the event. Platform events supply a ZonedDateTime taken from the event payload, while PushTopic notifications supply the raw createdDate value as a String. |  | ZonedDateTime |
 | **CamelSalesforceTopicName** (consumer) Constant: [`HEADER_SALESFORCE_TOPIC_NAME`](https://javadoc.io/doc/org.apache.camel/camel-salesforce/latest/org/apache/camel/component/salesforce/SalesforceConstants.html#HEADER_SALESFORCE_TOPIC_NAME) | Name of the PushTopic the message was received from. Set for PushTopic messages only. |  | String |
 | **CamelSalesforceChannel** (consumer) Constant: [`HEADER_SALESFORCE_CHANNEL`](https://javadoc.io/doc/org.apache.camel/camel-salesforce/latest/org/apache/camel/component/salesforce/SalesforceConstants.html#HEADER_SALESFORCE_CHANNEL) | Streaming API channel the message was received on, such as /topic/MyTopic or /data/AccountChangeEvent. |  | String |
 | **CamelSalesforceClientId** (consumer) Constant: [`HEADER_SALESFORCE_CLIENT_ID`](https://javadoc.io/doc/org.apache.camel/camel-salesforce/latest/org/apache/camel/component/salesforce/SalesforceConstants.html#HEADER_SALESFORCE_CLIENT_ID) | Client id of the Streaming API subscription that received the message. Set only when the server supplies one. |  | String |
-| **CamelSalesforcePubSubReplayId** (consumer) Constant: [`HEADER_SALESFORCE_PUBSUB_REPLAY_ID`](https://javadoc.io/doc/org.apache.camel/camel-salesforce/latest/org/apache/camel/component/salesforce/SalesforceConstants.html#HEADER_SALESFORCE_PUBSUB_REPLAY_ID) | The Pub/Sub API replayId. |  | String |
-| **CamelSalesforcePubSubEventId** (consumer) Constant: [`HEADER_SALESFORCE_PUBSUB_EVENT_ID`](https://javadoc.io/doc/org.apache.camel/camel-salesforce/latest/org/apache/camel/component/salesforce/SalesforceConstants.html#HEADER_SALESFORCE_PUBSUB_EVENT_ID) | The Pub/Sub API event id. |  | String |
-| **CamelSalesforcePubSubRpcId** (consumer) Constant: [`HEADER_SALESFORCE_PUBSUB_RPC_ID`](https://javadoc.io/doc/org.apache.camel/camel-salesforce/latest/org/apache/camel/component/salesforce/SalesforceConstants.html#HEADER_SALESFORCE_PUBSUB_RPC_ID) | The Pub/Sub API rpc id. |  | String |
-| **CamelSalesforceQueryResultTotalSize** (producer) Constant: [`HEADER_SALESFORCE_QUERY_RESULT_TOTAL_SIZE`](https://javadoc.io/doc/org.apache.camel/camel-salesforce/latest/org/apache/camel/component/salesforce/SalesforceConstants.html#HEADER_SALESFORCE_QUERY_RESULT_TOTAL_SIZE) | Total number of records matching a query. |  | int |
+| **CamelSalesforcePubSubReplayId** (consumer) Constant: [`HEADER_SALESFORCE_PUBSUB_REPLAY_ID`](https://javadoc.io/doc/org.apache.camel/camel-salesforce/latest/org/apache/camel/component/salesforce/SalesforceConstants.html#HEADER_SALESFORCE_PUBSUB_REPLAY_ID) | Replay id of the received Pub/Sub API event, base64-encoded. Give it as pubSubReplayId, with replayPreset CUSTOM, to receive the events after it. |  | String |
+| **CamelSalesforcePubSubEventId** (consumer) Constant: [`HEADER_SALESFORCE_PUBSUB_EVENT_ID`](https://javadoc.io/doc/org.apache.camel/camel-salesforce/latest/org/apache/camel/component/salesforce/SalesforceConstants.html#HEADER_SALESFORCE_PUBSUB_EVENT_ID) | Id of the received Pub/Sub API event. |  | String |
+| **CamelSalesforcePubSubRpcId** (consumer) Constant: [`HEADER_SALESFORCE_PUBSUB_RPC_ID`](https://javadoc.io/doc/org.apache.camel/camel-salesforce/latest/org/apache/camel/component/salesforce/SalesforceConstants.html#HEADER_SALESFORCE_PUBSUB_RPC_ID) | Id of the Pub/Sub API call that delivered the event, which Salesforce uses to trace errors. |  | String |
+| **CamelSalesforceQueryResultTotalSize** (producer) Constant: [`HEADER_SALESFORCE_QUERY_RESULT_TOTAL_SIZE`](https://javadoc.io/doc/org.apache.camel/camel-salesforce/latest/org/apache/camel/component/salesforce/SalesforceConstants.html#HEADER_SALESFORCE_QUERY_RESULT_TOTAL_SIZE) | Total number of records that match the SOQL query, set by query and queryAll when streamQueryResult is true. |  | int |
 
 ## Message Body
 

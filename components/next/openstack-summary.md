@@ -10,27 +10,27 @@ See the following for usage of each component:
 
 [OpenStack Cinder](openstack-cinder-component.md)
 
-Access data in OpenStack Cinder block storage.
+Manage volumes and volume snapshots in OpenStack Cinder block storage.
 
 [OpenStack Glance](openstack-glance-component.md)
 
-Manage VM images and metadata definitions in OpenStack Glance.
+Manage virtual machine images in OpenStack Glance.
 
 [OpenStack Keystone](openstack-keystone-component.md)
 
-Access OpenStack Keystone for API client authentication, service discovery and distributed multi-tenant authorization.
+Manage regions, domains, projects, users and groups in the OpenStack Keystone identity service.
 
 [OpenStack Neutron](openstack-neutron-component.md)
 
-Access OpenStack Neutron for network services.
+Manage networks, subnets, ports and routers in OpenStack Neutron.
 
 [OpenStack Nova](openstack-nova-component.md)
 
-Access OpenStack to manage compute resources.
+Manage servers, flavors and key pairs in OpenStack Nova compute.
 
 [OpenStack Swift](openstack-swift-component.md)
 
-Access OpenStack Swift object/blob store.
+Store and retrieve objects and manage containers in OpenStack Swift object storage.
 
 ## Installation
 
