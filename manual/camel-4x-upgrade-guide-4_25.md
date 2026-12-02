@@ -92,6 +92,12 @@ The client that the `alibaba-eventbridge` endpoint creates now sends its request
 
 A route whose `endpoint` option names a host that accepts only HTTP needs `tls=false` now. A client that is set or autowired in the `eventBridgeClient` option keeps its own protocol.
 
+### camel-pinecone - the tls option now defaults to true
+
+The `tls` endpoint option of `camel-pinecone` now defaults to `true`, so the data plane (gRPC) connection to the index uses TLS, matching the default of the Pinecone client. Before, it defaulted to `false`.
+
+A route that connects to a local server that does not use TLS, such as Pinecone Local, must now set `tls=false` explicitly. A route that connects to an index in the Pinecone cloud needs no change. The control plane (REST) is unaffected: it still uses the scheme of the `host` option.
+
 ### camel-alibaba-sms - sendSms fails the exchange for a Code other than OK
 
 The `sendSms` operation of `alibaba-sms` now fails the exchange for a response with a `Code` other than `OK`. A response without a `Code` or without a body fails the exchange too. Short Message Service gives some error codes, such as `InternalError`, the HTTP status 200. Only the `Code` `OK` means success. Before, the exchange completed, and the `code` key of the body held the error code.
@@ -174,6 +180,35 @@ The camel-mina section of the 4.24 upgrade guide says that `disconnectOnNoReply`
 
 As a result, applications that use `camel-infinispan` no longer get `infinispan-query`, `infinispan-core`, JGroups, Hibernate Search or Lucene on their classpath through it. If your application also starts an embedded cache manager or uses the embedded query engine, use `camel-infinispan-embedded`, or add these dependencies yourself.
 
+### camel-salesforce - pkChunking options now take effect
+
+The endpoint options `pkChunking`, `pkChunkingChunkSize`, `pkChunkingParent`, and `pkChunkingStartRow` previously had no effect because they were not included in the value map read by the Bulk API processor. They are now forwarded as the `Sforce-Enable-PKChunking` request header when `pkChunking=true` is set.
+
+If you rely on `pkChunking*` options being silently ignored — for example if you set them in an endpoint URI but intended jobs to run without chunking — remove those options or set `pkChunking=false` to restore the previous behaviour.
+
 ### camel-spring-redis - SpringRedisIdempotentRepository.clear() deletes only the set of the repository
 
 `SpringRedisIdempotentRepository.clear()` (also the `clear` JMX operation) now deletes only the Redis set named by `repositoryName`, which holds the keys of the repository. Before, it ran `FLUSHDB`, which deleted every key of the selected Redis database, including data that does not belong to the repository. The `flushOnStartup` option is unchanged: it still deletes all keys of the database when the repository starts.
+
+### camel-mail - To default derived from username now only applied when no recipient is configured
+
+When no explicit `to`, `cc` or `bcc` recipient is configured on a mail producer endpoint, the `username` option previously set the `To` recipient to `username@host` during option binding. This happened immediately when the `username` setter was called, which meant the check ran before all options were bound.
+
+From this release the default is applied lazily at endpoint creation time, after all URI options have been resolved. The practical effect is:
+
+-   The userinfo form `smtp://svc@myhost?bcc=list@x` no longer acquires an unwanted `To: svc@myhost` header. The mail is sent to the bcc list only, as intended.
+    
+-   Code that calls `configuration.setUsername(…​)` before `configuration.setBcc(…​)` on a manually built configuration no longer picks up an unwanted To. The endpoint creation step is where the default is applied.
+    
+-   A `username` configured at the component level (via `MailComponent`) no longer produces a bogus `user@null` address when the host is not yet known.
+    
+
+The default `To` derived from the username is still applied for the common case: when no `to`, `cc` or `bcc` recipient is set at all, the endpoint derives `To` from `username@host` (or `username` as-is when it already contains an at sign) during endpoint creation.
+
+If you relied on the implicit To being set alongside an explicit cc or bcc, add an explicit `to` option to the URI.
+
+Note: a `MailConfiguration` set directly on an endpoint (via `endpoint.setConfiguration(…​)`) does not receive the default To, since the lazy application runs only inside `MailComponent.createEndpoint`.
+
+### camel-duckdb - an insert of a list of maps fails when the rows have different keys
+
+The `insert` operation of the `duckdb` producer took the columns from the keys of the first `Map` only. A key that only a later row had was dropped silently, and a later element that was not a `Map` failed with a `ClassCastException`. Now every element must be a `Map`, and a row whose keys differ from the keys of the first row fails with a `DuckDbException` that names the row. A route that inserts rows with different keys must give every row the same keys (with `null` for a missing value).

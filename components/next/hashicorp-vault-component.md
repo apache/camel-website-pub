@@ -122,7 +122,7 @@ Enum values:
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **authentication** (security) | 
 
-How to log in to HashiCorp Vault: token (a fixed token), approle (a role ID and a secret ID), kubernetes (the service account token of the pod), jwt (a JWT, such as a workload identity token), cert (the TLS client certificate of the keyStore), aws-iam (the AWS credentials of the application), azure-msi (the Azure managed identity) or gcp-gce (the service account of the Google Compute Engine instance). The token is renewed before it expires, and the endpoint logs in again when the token can no longer be renewed.
+How to log in to HashiCorp Vault: token (a fixed token), approle (a role ID and a secret ID), kubernetes (the service account token of the pod), jwt (a JWT, such as a workload identity token), cert (the TLS client certificate of the keyStore), aws-iam (the AWS credentials of the application), azure-msi (the Azure managed identity), gcp-gce (the service account of the Google Compute Engine instance) or gcp-iam (a JWT signed for a Google service account, with the Google credentials of the application). The token is renewed before it expires, and the endpoint logs in again when the token can no longer be renewed.
 
 Enum values:
 
@@ -142,23 +142,27 @@ Enum values:
     
 -   gcp-gce
     
+-   gcp-iam
+    
 
 
 
 
 
  | token | String |
-| **authMountPath** (security) | The path the login method is mounted at in HashiCorp Vault (without auth/), when it is not the default path of the login method: approle, kubernetes, jwt, cert, aws (for aws-iam), azure (for azure-msi) or gcp (for gcp-gce). |  | String |
+| **authMountPath** (security) | The path the login method is mounted at in HashiCorp Vault (without auth/), when it is not the default path of the login method: approle, kubernetes, jwt, cert, aws (for aws-iam), azure (for azure-msi) or gcp (for gcp-gce and gcp-iam). |  | String |
 | **awsIamServerId** (security) | The value of the X-Vault-AWS-IAM-Server-ID header of the aws-iam login, when the AWS login of HashiCorp Vault requires one (iam\_server\_id\_header\_value). |  | String |
 | **awsRegion** (security) | The AWS region the aws-iam login signs its request for, which must be the region of awsStsEndpoint. When not set: us-east-1 with the global endpoint, else the region of the AWS SDK default region chain (such as the AWS\_REGION environment variable). |  | String |
 | **awsStsEndpoint** (security) | The AWS STS endpoint of the aws-iam login, which the AWS login of HashiCorp Vault must accept (its sts\_endpoint). When not set, the global endpoint [https://sts.amazonaws.com/](https://sts.amazonaws.com/). |  | String |
 | **azureClientId** (security) | The client ID of a user-assigned managed identity, for the azure-msi login. When not set, the system-assigned managed identity. |  | String |
 | **azureResource** (security) | The resource (audience) of the managed identity token of the azure-msi login, which must be the resource of the Azure login of HashiCorp Vault. | [https://management.azure.com/](https://management.azure.com/) | String |
+| **gcpCredentialsFile** (security) | The file with the Google credentials of the gcp-iam login: a service account key, or an external account configuration (workload identity federation). When not set, the credentials of the Google default chain (Application Default Credentials), such as the workload identity of GKE. |  | String |
+| **gcpServiceAccountId** (security) | The service account to sign the JWT of the gcp-iam login as: its email address or its unique ID. It can be left out when the credentials are a service account key, which names its service account. |  | String |
 | **jwt** (security) | The JWT to log in with, for the jwt and kubernetes logins. For a JWT that is replaced over time, such as a projected service account token, use jwtFile instead. |  | String |
 | **jwtFile** (security) | The file to read the JWT from at every login, for the jwt and kubernetes logins. The kubernetes login reads /var/run/secrets/kubernetes.io/serviceaccount/token when neither jwt nor jwtFile is set. |  | String |
 | **keyStore** (security) | The file with the TLS client certificate and its private key, which the endpoint presents to HashiCorp Vault: for the cert login, or for a Vault that requires client certificates. A PKCS12 or JKS key store, or PEM with the certificate and its unencrypted private key, in PKCS#8 or, for an RSA key, in PKCS#1. |  | String |
 | **keyStorePassword** (security) | The password of the key store and of its private key, when it is a PKCS12 or JKS key store. |  | String |
-| **role** (security) | The HashiCorp Vault role to log in as, for the kubernetes, jwt, cert, aws-iam, azure-msi and gcp-gce logins. The jwt login can leave it out when the login method has a default role, the aws-iam login to log in as the role named as the IAM principal, and the cert login to let Vault pick the certificate role that trusts the certificate. |  | String |
+| **role** (security) | The HashiCorp Vault role to log in as, for the kubernetes, jwt, cert, aws-iam, azure-msi, gcp-gce and gcp-iam logins. The jwt login can leave it out when the login method has a default role, the aws-iam login to log in as the role named as the IAM principal, and the cert login to let Vault pick the certificate role that trusts the certificate. |  | String |
 | **roleId** (security) | The role ID of the AppRole, for the approle login. |  | String |
 | **secretId** (security) | The secret ID of the AppRole, for the approle login. |  | String |
 | **sslContextParameters** (security) | The TLS configuration of the connection to HashiCorp Vault, as a JSSE SSLContextParameters, instead of trustStore and keyStore: its trust managers verify the certificate of Vault, and its key managers give the client certificate, for the cert login or for a Vault that requires client certificates. It cannot be set together with trustStore or keyStore. |  | SSLContextParameters |
@@ -273,8 +277,9 @@ The `authentication` option chooses how the component logs in to HashiCorp Vault
 | `aws-iam` | `role`: the Vault role of the application, which logs in with its AWS credentials, see [Cloud logins](#_cloud_logins). Without `role`, Vault takes the role named as the IAM principal of the application. |
 | `azure-msi` | `role`: the Vault role of the application, which logs in with its Azure managed identity, see [Cloud logins](#_cloud_logins). |
 | `gcp-gce` | `role`: the Vault role of the application, which logs in with the service account of its Google Compute Engine instance, see [Cloud logins](#_cloud_logins). |
+| `gcp-iam` | `role`: the Vault role of the application, which logs in with a JWT signed for a Google service account, see [Cloud logins](#_cloud_logins). `gcpServiceAccountId` names the service account, unless the credentials are a service account key. |
 
-When the login method is not mounted at its default path in Vault (`approle`, `kubernetes`, `jwt`, `cert`, `aws` for `aws-iam`, `azure` for `azure-msi` or `gcp` for `gcp-gce`), set the path with `authMountPath`, without `auth/`.
+When the login method is not mounted at its default path in Vault (`approle`, `kubernetes`, `jwt`, `cert`, `aws` for `aws-iam`, `azure` for `azure-msi` or `gcp` for `gcp-gce` and `gcp-iam`), set the path with `authMountPath`, without `auth/`.
 
 Camel renews the token before it expires, and logs in again when the token can no longer be renewed, such as when it reached its maximum time to live. A JWT read from a file is read again at every login, so a token that the platform replaces in the file, such as a projected service account token, is picked up. When the endpoint stops, Camel revokes the token of its login. A token given for the token login is renewed when it is renewable, but never revoked.
 
@@ -297,7 +302,7 @@ To present a client certificate to Vault, for the `cert` login or for a Vault th
 
 The endpoint also takes the TLS configuration of the [Camel JSSE Configuration Utility](../../manual/camel-configuration-utilities.md) instead: `sslContextParameters`. Its trust managers verify the certificate of Vault, and its key managers give the client certificate. With the component option `useGlobalSslContextParameters`, an endpoint that sets neither `sslContextParameters` nor `trustStore` and `keyStore` takes the global `SSLContextParameters` of the CamelContext (`camel.ssl`). An endpoint that sets both `sslContextParameters` and `trustStore` or `keyStore` fails to start. The properties function and the secret refresh task take `trustStore` and `keyStore` only, since they can start before the `camel.ssl` options are bound.
 
-The trust store and the key store are read when the client is created, when the endpoint, the properties function or the secret refresh task starts. A certificate replaced in its file, such as a client certificate renewed before it expires, is used after a restart.
+The trust store and the key store are read when the client is created, when the endpoint, the properties function or the secret refresh task starts, and read again when one of their files changes. A certificate replaced in its file, such as a client certificate renewed before it expires by the Vault agent or cert-manager, is used without a restart, from the next request to Vault, which goes over a new connection. A store that cannot be read when its file changes, such as a file being written, leaves the previous stores in use until its file changes again. The `sslContextParameters` of an endpoint are read once, when the endpoint starts.
 
 For example, the properties function logs in with a client certificate:
 
@@ -332,6 +337,8 @@ camel.vault.hashicorp.awsRegion = eu-west-1
 The `azure-msi` login asks the Azure instance metadata service (`169.254.169.254`) for a token of the managed identity of the virtual machine, for the resource `azureResource`, by default `[https://management.azure.com/](https://management.azure.com/)`, which must be the resource of the Azure login of Vault (`auth/azure/config`). `azureClientId` chooses a user-assigned managed identity, instead of the system-assigned one. The instance metadata service is on Azure virtual machines and scale sets. A pod of Azure Kubernetes Service with workload identity has a token in the file named by the `AZURE_FEDERATED_TOKEN_FILE` environment variable instead, for the `jwt` login with `jwtFile`.
 
 The `gcp-gce` login asks the metadata server of a Google Compute Engine instance for an identity token of the default service account of the instance, for a role of type `gce` of the GCP login of Vault.
+
+The `gcp-iam` login signs a JWT for a Google service account through the IAM Credentials API, for a role of type `iam` of the GCP login of Vault, also outside Compute Engine. It takes the Google credentials of `gcpCredentialsFile`, a service account key or an external account configuration (workload identity federation), or else those of the Google default chain (Application Default Credentials), such as the workload identity of GKE. `gcpServiceAccountId` is the service account to sign the JWT as, by its email or unique ID: it can be left out with a service account key, which names its service account. The credentials need the `iam.serviceAccounts.signJwt` permission on that service account, such as with the Service Account Token Creator role. The login needs the Google Cloud IAM Credentials library: add the `com.google.cloud:google-cloud-iamcredentials` dependency, in the version of the Google Cloud libraries of the Camel Google components.
 
 The metadata services are reached directly, never through an HTTP proxy.
 

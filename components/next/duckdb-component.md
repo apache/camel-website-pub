@@ -96,7 +96,7 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **databasePath** (producer) | The database to use: :memory: (the default) for an in-memory database of its own, which is dropped when the endpoint stops, or the relative or absolute path of a database file, which DuckDB creates when it does not exist. Not used when jdbcUrl or a DataSource is set. |  | String |
+| **databasePath** (producer) | The database to use: :memory: (the default) for an in-memory database of its own, which is dropped when the endpoint stops, or the relative or absolute path of a database file, which DuckDB creates when it does not exist. Not used when jdbcUrl or a DataSource is set. | :memory: | String |
 
 ### Query Parameters
 
@@ -104,7 +104,7 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **batchSize** (producer) | The number of rows that the insert operation sends in one JDBC batch. 0 or less sends all the rows of the message body in one batch. | 0 | int |
-| **format** (producer) | File format for copy: csv, parquet, json or auto (inferred from the file extension). | auto | String |
+| **format** (producer) | File format for copy: csv, parquet, json or auto (inferred from the file extension: .csv, .csv.gz, .parquet, .json, .json.gz, .jsonl, .jsonl.gz, .ndjson or .ndjson.gz). | auto | String |
 | **jdbcUrl** (producer) | The JDBC URL of the database, such as jdbc:duckdb:/data/analytics.db, used as is instead of the URL built from databasePath. Not used when a DataSource is set on the component. |  | String |
 | **operation** (producer) | 
 The operation to perform: EXECUTE runs a statement that returns no rows, QUERY a statement that returns rows, INSERT inserts the rows of the message body into the table, COPY loads a file into the table, and PING runs SELECT 1. The CamelDuckDbOperation header overrides it.
@@ -212,12 +212,14 @@ The producer supports:
     
 -   `query` — run a SELECT and return rows as `List<Map>` (default) or JSON (`resultFormat=JSON`)
     
--   `insert` — insert a `List` of `Map` rows into `table`
+-   `insert` — insert a `List` of `Map` rows into `table`. Every element must be a `Map`, and every row must have the same keys as the first row, otherwise the insert fails with a `DuckDbException`
     
 -   `copy` — bulk load one local file, from a `File`, a `Path` or a path as `String` (or bytes), using DuckDB `read_csv` / `read_parquet` / `read_json`
     
 -   `ping` — `SELECT 1` connectivity check; sets `CamelDuckDbPingOk`
     
+
+The `CamelDuckDbOperation` header takes the operation name (case-insensitive); an unknown value fails with an error that lists the valid operations.
 
 The SQL for `execute` and `query` is taken from the `CamelDuckDbQuery` header, else from the `query` option, else from the message body. So when the `query` option is set, the message body is not used as SQL.
 
@@ -226,6 +228,8 @@ A statement that returns rows fails with `execute`, and a statement that returns
 The endpoint reuses one JDBC connection for its configured `databasePath` / `jdbcUrl` and serializes access for thread safety. Prefer a shared `DataSource` when you need concurrent producers.
 
 ## Copy sources
+
+With `format=auto` (the default), the format of a `copy` is inferred from the file name: `.csv` and `.csv.gz` are read as CSV, `.parquet` as Parquet, and `.json`, `.json.gz`, `.jsonl`, `.jsonl.gz`, `.ndjson` and `.ndjson.gz` as JSON. Set `format` for any other name.
 
 The `copy` operation gives the path from the message body to the DuckDB `read_csv`, `read_parquet` or `read_json` function. DuckDB reads a value that starts with a URL scheme (such as `https://` or `s3://`) as a remote file, and expands a value with glob pattern characters (`*`, `?`, `[` or `{`) to all the matching files. So by default `copy` loads a single local file, and fails with an `IllegalArgumentException` that names the option to set otherwise:
 
@@ -329,7 +333,7 @@ from("file:incoming?include=.*\\.csv")
               format: csv
 ```
 
-A query returns the rows as a `List` of `Map`, or as a JSON array with `resultFormat=JSON`:
+A query returns the rows as a `List` of `Map`, or as a JSON array with `resultFormat=JSON`. In the JSON array, dates, times, timestamps (ISO text) and UUIDs are strings, `BLOB` values are Base64 strings, lists are arrays, and structs are objects. A DuckDB `JSON` column is a string that holds the JSON text, not a nested value:
 
 ```yaml
 - route:
