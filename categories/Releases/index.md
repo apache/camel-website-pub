@@ -2,7 +2,8 @@
 
 Release feed for Apache Camel and related projects.
 
-releases[127]{title,link,pubDate,description}:
+releases[128]{title,link,pubDate,description}:
+  RELEASE 4.24.0|https://camel.apache.org/blog/2026/12/RELEASE-4.24.0/index.md|Wed, 02 Dec 2026 00:00:00 +0000|<p>The Camel community announces the immediate availability of the Camel 4.24.0 release with 2076 new features and improvements.</p> <p>The artifacts are published and ready for you to download from t
   RELEASE 4.18.6|https://camel.apache.org/blog/2026/11/RELEASE-4.18.6/index.md|Sun, 29 Nov 2026 00:00:00 +0000|<p>The Camel community announces the immediate availability of the Camel 4.18.6 LTS release with 148 new features and improvements.</p> <p>The artifacts are published and ready for you to download fro
   RELEASE 4.22.3|https://camel.apache.org/blog/2026/11/RELEASE-4.22.3/index.md|Thu, 26 Nov 2026 00:00:00 +0000|<p>The Camel community announces the immediate availability of the Camel 4.22.3 LTS release with 154 bug fixes and improvements.</p> <p>The artifacts are published and ready for you to download from t
   Wanaku 0.3.0: Semantic Routing with Apache Camel|https://camel.apache.org/blog/2026/11/wanaku-0.3.0/index.md|Fri, 20 Nov 2026 00:00:00 +0000|<p>Apache Camel connects applications, services, and data. As AI agents become another client of those integrations, developers need a way to expose business actions and control how agents call them.<

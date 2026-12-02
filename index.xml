@@ -10,9 +10,23 @@
 		
 		
 		
-			<lastBuildDate>Mon, 30 Nov 2026 10:00:00 +0100</lastBuildDate>
+			<lastBuildDate>Wed, 02 Dec 2026 00:00:00 +0000</lastBuildDate>
 		
 			<atom:link href="https://camel.apache.org/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>Release 4.24.0</title>
+				<link>https://camel.apache.org/releases/release-4.24.0/</link>
+				<pubDate>Wed, 02 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/releases/release-4.24.0/</guid>
+				<description>&lt;p&gt;This release is the new Camel 4.24.0 release.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>RELEASE 4.24.0</title>
+				<link>https://camel.apache.org/blog/2026/12/RELEASE-4.24.0/</link>
+				<pubDate>Wed, 02 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/12/RELEASE-4.24.0/</guid>
+				<description>&lt;p&gt;The Camel community announces the immediate availability of the Camel 4.24.0 release with 2076 new features and improvements.&lt;/p&gt;&#xA;&lt;p&gt;The artifacts are published and ready for you to download from the Central Maven repository. For more details please take a look at the &lt;a href=&#34;./releases/release-4.24.0/&#34;&gt;release notes&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;p&gt;Many thanks to all who made this release possible.&lt;/p&gt;&#xA;&lt;p&gt;On behalf of the Camel PMC,&lt;br&gt;&#xA;Gregor Zurowski&lt;/p&gt;</description>
+			</item>
 			<item>
 				<title>Apache Camel Security Advisory - CVE-2026-103873</title>
 				<link>https://camel.apache.org/security/CVE-2026-103873.html</link>

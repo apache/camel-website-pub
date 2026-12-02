@@ -2,6 +2,24 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
   xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
+    <loc>https://camel.apache.org/blog/</loc>
+    <lastmod>2026-12-02T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://camel.apache.org/</loc>
+    <lastmod>2026-12-02T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://camel.apache.org/releases/release-4.24.0/</loc>
+    <lastmod>2026-12-02T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://camel.apache.org/blog/2026/12/RELEASE-4.24.0/</loc>
+    <lastmod>2026-12-02T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://camel.apache.org/categories/Releases/</loc>
+    <lastmod>2026-12-02T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://camel.apache.org/releases/</loc>
+    <lastmod>2026-12-02T00:00:00+00:00</lastmod>
+  </url><url>
     <loc>https://camel.apache.org/security/CVE-2026-103873.html</loc>
     <lastmod>2026-11-30T10:00:00+01:00</lastmod>
   </url><url>
@@ -11,25 +29,13 @@
     <loc>https://camel.apache.org/security/CVE-2026-105968.html</loc>
     <lastmod>2026-11-30T10:00:00+01:00</lastmod>
   </url><url>
-    <loc>https://camel.apache.org/</loc>
-    <lastmod>2026-11-30T10:00:00+01:00</lastmod>
-  </url><url>
     <loc>https://camel.apache.org/security/</loc>
     <lastmod>2026-11-30T10:00:00+01:00</lastmod>
-  </url><url>
-    <loc>https://camel.apache.org/blog/</loc>
-    <lastmod>2026-11-29T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://camel.apache.org/releases/release-4.18.6/</loc>
     <lastmod>2026-11-29T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://camel.apache.org/blog/2026/11/RELEASE-4.18.6/</loc>
-    <lastmod>2026-11-29T00:00:00+00:00</lastmod>
-  </url><url>
-    <loc>https://camel.apache.org/categories/Releases/</loc>
-    <lastmod>2026-11-29T00:00:00+00:00</lastmod>
-  </url><url>
-    <loc>https://camel.apache.org/releases/</loc>
     <lastmod>2026-11-29T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://camel.apache.org/releases/release-4.22.3/</loc>

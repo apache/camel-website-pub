@@ -8,6 +8,7 @@ Every release of every Camel project, newest first. Supported releases are on th
 
 | Version | Release date | Description |
 | --- | --- | --- |
+| [4.24.0](../releases/release-4.24.0/) | 2026-12-02 | Release 4.24.0 |
 | [4.18.6](../releases/release-4.18.6/) LTS | 2026-11-29 | New LTS release 4.18.6 |
 | [4.22.3](../releases/release-4.22.3/) LTS | 2026-11-26 | New LTS release 4.22.3 |
 | [4.22.2](../releases/release-4.22.2/) LTS | 2026-10-22 | New LTS release 4.22.2 |

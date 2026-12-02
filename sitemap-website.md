@@ -1,14 +1,16 @@
-urls[958]{loc,lastmod}:
+urls[960]{loc,lastmod}:
+  https://camel.apache.org/blog/,2026-12-02T00:00:00+00:00
+  https://camel.apache.org/,2026-12-02T00:00:00+00:00
+  https://camel.apache.org/releases/release-4.24.0/,2026-12-02T00:00:00+00:00
+  https://camel.apache.org/blog/2026/12/RELEASE-4.24.0/,2026-12-02T00:00:00+00:00
+  https://camel.apache.org/categories/Releases/,2026-12-02T00:00:00+00:00
+  https://camel.apache.org/releases/,2026-12-02T00:00:00+00:00
   https://camel.apache.org/security/CVE-2026-103873.md,2026-11-30T10:00:00+01:00
   https://camel.apache.org/security/CVE-2026-105966.md,2026-11-30T10:00:00+01:00
   https://camel.apache.org/security/CVE-2026-105968.md,2026-11-30T10:00:00+01:00
-  https://camel.apache.org/,2026-11-30T10:00:00+01:00
   https://camel.apache.org/security/,2026-11-30T10:00:00+01:00
-  https://camel.apache.org/blog/,2026-11-29T00:00:00+00:00
   https://camel.apache.org/releases/release-4.18.6/,2026-11-29T00:00:00+00:00
   https://camel.apache.org/blog/2026/11/RELEASE-4.18.6/,2026-11-29T00:00:00+00:00
-  https://camel.apache.org/categories/Releases/,2026-11-29T00:00:00+00:00
-  https://camel.apache.org/releases/,2026-11-29T00:00:00+00:00
   https://camel.apache.org/releases/release-4.22.3/,2026-11-26T00:00:00+00:00
   https://camel.apache.org/blog/2026/11/RELEASE-4.22.3/,2026-11-26T00:00:00+00:00
   https://camel.apache.org/categories/AI/,2026-11-20T00:00:00+00:00
