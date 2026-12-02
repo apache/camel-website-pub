@@ -4,6 +4,53 @@
 
 This release is the new Camel 4.22.3 LTS release.
 
+## Security fixes in this release
+
+This release fixes the following 42 published vulnerabilities. See the [security advisories](../../security/) for all advisories.
+
+-   [CVE-2026-135917](../../security/CVE-2026-135917.md) Medium Camel-A2A nested agent route shares control headers between the consumer and producer, letting a remote caller alter the outbound request and the reply identity
+-   [CVE-2026-135916](../../security/CVE-2026-135916.md) Medium Camel-JSch SCP producer protocol injection via a line feed or NUL character in the file name
+-   [CVE-2026-135915](../../security/CVE-2026-135915.md) Medium Camel-Undertow WebSocket OAuth token validation is shared across endpoints, allowing authentication bypass
+-   [CVE-2026-133005](../../security/CVE-2026-133005.md) High Camel-Redis RedisAggregationRepository deserializes Redis values with Redisson's default Kryo5Codec without a class filter
+-   [CVE-2026-132829](../../security/CVE-2026-132829.md) High Camel-FTP FTPS endpoints trust any server certificate within its validity dates when no trust material is configured
+-   [CVE-2026-132828](../../security/CVE-2026-132828.md) High Camel-Vertx-HTTP sends requests to an https:// address over plain HTTP when no sslContextParameters is configured
+-   [CVE-2026-130612](../../security/CVE-2026-130612.md) High Camel-Core: message-supplied option values of a dynamic endpoint (toD, enrich, pollEnrich) are resolved as property placeholders and #class: references, allowing disclosure of configuration secrets and instantiation of attacker-selected classes
+-   [CVE-2026-129902](../../security/CVE-2026-129902.md) High Camel-FTP command injection - a CR or LF in a file or directory name sends an extra FTP command
+-   [CVE-2026-129893](../../security/CVE-2026-129893.md) Medium Camel-Main logs secret jwtKeystorePassword and camel.vault options unmasked in the startup summary
+-   [CVE-2026-128984](../../security/CVE-2026-128984.md) Medium Camel-SFTP passes file names to JSch as glob patterns, so wildcards act on other files in the directory
+-   [CVE-2026-128982](../../security/CVE-2026-128982.md) Medium Camel-WordPress keeps site credentials in JVM-wide shared state, so one endpoint can use another endpoint's site or credentials
+-   [CVE-2026-127042](../../security/CVE-2026-127042.md) Low Camel-WhatsApp: the WhatsApp producer logs the full REST response body at INFO, exposing message recipient identifiers
+-   [CVE-2026-122029](../../security/CVE-2026-122029.md) High Camel-Hazelcast hazelcast-seda consumer unmarshals a DefaultExchangeHolder without the transferExchange gate
+-   [CVE-2026-121883](../../security/CVE-2026-121883.md) High Camel-Netty unmarshalls DefaultExchangeHolder without the transferExchange gate when using ObjectDecoder
+-   [CVE-2026-121149](../../security/CVE-2026-121149.md) Medium Camel-JPA: String values of CamelJpaParameters header are evaluated as Simple expressions
+-   [CVE-2026-120400](../../security/CVE-2026-120400.md) Medium Camel-Netty-HTTP endpoints that differ only in options share one producer, reusing another endpoint's TLS and header filter
+-   [CVE-2026-120397](../../security/CVE-2026-120397.md) Medium Camel-Mina synchronous producer can return a previous request's reply to a later exchange when disconnectOnNoReply is false
+-   [CVE-2026-119026](../../security/CVE-2026-119026.md) High Camel-OAuth: Missing Audience and Authorized Party Validation for Access Tokens in ServletOAuth
+-   [CVE-2026-117529](../../security/CVE-2026-117529.md) Medium Camel-LRA: LRA Coordinator Start Response Allows SSRF on Join, Complete, and Compensate
+-   [CVE-2026-116629](../../security/CVE-2026-116629.md) Medium Camel-CometD Cross-Origin Ambient Credential Access via Default JSONP Transport
+-   [CVE-2026-116628](../../security/CVE-2026-116628.md) Medium Camel-Minio: Producer Silently Ignores Configured Server-Side Encryption Options
+-   [CVE-2026-116484](../../security/CVE-2026-116484.md) Medium Camel-Shiro: Cross-Policy Authentication Bypass via JVM-Global SecurityManager
+-   [CVE-2026-116379](../../security/CVE-2026-116379.md) Medium Camel-OAuth: Session Identifier Logged at Default INFO Level and Not Rotated on Authentication
+-   [CVE-2026-116377](../../security/CVE-2026-116377.md) Medium Camel-Stripe: Endpoints with Different Accounts Use API Key of Last Started Producer
+-   [CVE-2026-115689](../../security/CVE-2026-115689.md) Critical Camel-Netty-HTTP Endpoint Security Options Mutate Component-Shared Security Configuration
+-   [CVE-2026-115674](../../security/CVE-2026-115674.md) Medium Camel-Netty-HTTP Route Dispatch Across Host Listeners on Shared Port
+-   [CVE-2026-115278](../../security/CVE-2026-115278.md) High Vert.x Components Silently Discard Custom Restrictive TrustManager Configurations
+-   [CVE-2026-114367](../../security/CVE-2026-114367.md) Medium Camel-AS2 Cross-Partner MDN Credential and Allow-List Confusion via Shared Per-Port Server Connection
+-   [CVE-2026-113632](../../security/CVE-2026-113632.md) Medium Camel-Google-Mail, -Drive, -Calendar, -Sheets: credential confusion - the component kept one API client built from the credentials of the first endpoint and served it to every endpoint, so a route configured for one Google account read and changed the data of another account
+-   [CVE-2026-112253](../../security/CVE-2026-112253.md) High Camel-XSLT-Saxon: XML external entity processing - XsltSaxonAggregationStrategy built a Saxon TransformerFactory without external-access restrictions, so an external entity or DTD in an already-Source message body being aggregated was resolved
+-   [CVE-2026-112194](../../security/CVE-2026-112194.md) High Camel-Smooks XML External Entity Processing and File Disclosure via Message Bodies Already Converted to a Smooks Source (Incomplete Fix for CVE-2026-88901)
+-   [CVE-2026-111558](../../security/CVE-2026-111558.md) Medium Camel-OpenSearch discloses configured credentials to cross-origin redirect targets
+-   [CVE-2026-111557](../../security/CVE-2026-111557.md) Medium Camel-Elasticsearch-Rest-Client discloses configured credentials to cross-origin redirect targets
+-   [CVE-2026-111556](../../security/CVE-2026-111556.md) Medium Camel-Elasticsearch discloses configured credentials to cross-origin redirect targets
+-   [CVE-2026-111476](../../security/CVE-2026-111476.md) High Camel-Undertow: the HTTP producer decoded percent-encoded characters in the request path and query, allowing CRLF injection into the requests it sent
+-   [CVE-2026-110481](../../security/CVE-2026-110481.md) High Camel-Milo OPC UA Client Does Not Validate the OPC UA Server Certificate
+-   [CVE-2026-110480](../../security/CVE-2026-110480.md) Medium Camel-SSH Host Key Verification Bypass via Substring Matching of known\_hosts Entries
+-   [CVE-2026-107505](../../security/CVE-2026-107505.md) Medium Camel-Thrift: the SSL consumer does not fully apply the configured SSL settings, so the configured trust managers and the required client authentication are not enforced on the consumer
+-   [CVE-2026-107489](../../security/CVE-2026-107489.md) Medium Camel-A2A derives the task owner from a shared API key or a missing token subject, exposing tasks across callers
+-   [CVE-2026-107487](../../security/CVE-2026-107487.md) Medium Camel-Thrift Information Disclosure via Unmuted Consumer Exceptions
+-   [CVE-2026-107486](../../security/CVE-2026-107486.md) Medium Camel-Thrift: a consumer configured for the SSL negotiation type in the default asynchronous mode started a plaintext server, and the unsupported SASL negotiation type was silently treated as plaintext on both the consumer and the producer, so a transport the operator configured to be secure transmitted in cleartext
+-   [CVE-2026-107485](../../security/CVE-2026-107485.md) High Camel-Platform-HTTP-Main management server access restrictions are not applied when it shares the HTTP server port
+
 ## Supported Java version
 
 This version supports Java 17, 21 and 25.

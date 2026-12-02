@@ -10,9 +10,373 @@
 		
 		
 		
-			<lastBuildDate>Mon, 30 Nov 2026 10:00:00 +0100</lastBuildDate>
+			<lastBuildDate>Wed, 02 Dec 2026 10:00:00 +0100</lastBuildDate>
 		
 			<atom:link href="https://camel.apache.org/security/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>Apache Camel Security Advisory - CVE-2026-107485</title>
+				<link>https://camel.apache.org/security/CVE-2026-107485.html</link>
+				<pubDate>Wed, 02 Dec 2026 10:00:00 +0100</pubDate>
+				<guid>https://camel.apache.org/security/CVE-2026-107485.html</guid>
+				<description>Camel-Platform-HTTP-Main management server access restrictions are not applied when it shares the HTTP server port</description>
+			</item>
+			<item>
+				<title>Apache Camel Security Advisory - CVE-2026-107486</title>
+				<link>https://camel.apache.org/security/CVE-2026-107486.html</link>
+				<pubDate>Wed, 02 Dec 2026 10:00:00 +0100</pubDate>
+				<guid>https://camel.apache.org/security/CVE-2026-107486.html</guid>
+				<description>Camel-Thrift: a consumer configured for the SSL negotiation type in the default asynchronous mode started a plaintext server, and the unsupported SASL negotiation type was silently treated as plaintext on both the consumer and the producer, so a transport the operator configured to be secure transmitted in cleartext</description>
+			</item>
+			<item>
+				<title>Apache Camel Security Advisory - CVE-2026-107487</title>
+				<link>https://camel.apache.org/security/CVE-2026-107487.html</link>
+				<pubDate>Wed, 02 Dec 2026 10:00:00 +0100</pubDate>
+				<guid>https://camel.apache.org/security/CVE-2026-107487.html</guid>
+				<description>Camel-Thrift Information Disclosure via Unmuted Consumer Exceptions</description>
+			</item>
+			<item>
+				<title>Apache Camel Security Advisory - CVE-2026-107489</title>
+				<link>https://camel.apache.org/security/CVE-2026-107489.html</link>
+				<pubDate>Wed, 02 Dec 2026 10:00:00 +0100</pubDate>
+				<guid>https://camel.apache.org/security/CVE-2026-107489.html</guid>
+				<description>Camel-A2A derives the task owner from a shared API key or a missing token subject, exposing tasks across callers</description>
+			</item>
+			<item>
+				<title>Apache Camel Security Advisory - CVE-2026-107505</title>
+				<link>https://camel.apache.org/security/CVE-2026-107505.html</link>
+				<pubDate>Wed, 02 Dec 2026 10:00:00 +0100</pubDate>
+				<guid>https://camel.apache.org/security/CVE-2026-107505.html</guid>
+				<description>Camel-Thrift: the SSL consumer does not fully apply the configured SSL settings, so the configured trust managers and the required client authentication are not enforced on the consumer</description>
+			</item>
+			<item>
+				<title>Apache Camel Security Advisory - CVE-2026-109112</title>
+				<link>https://camel.apache.org/security/CVE-2026-109112.html</link>
+				<pubDate>Wed, 02 Dec 2026 10:00:00 +0100</pubDate>
+				<guid>https://camel.apache.org/security/CVE-2026-109112.html</guid>
+				<description>Camel-Telegram webhook accepts unauthenticated updates on a predictable default path</description>
+			</item>
+			<item>
+				<title>Apache Camel Security Advisory - CVE-2026-109120</title>
+				<link>https://camel.apache.org/security/CVE-2026-109120.html</link>
+				<pubDate>Wed, 02 Dec 2026 10:00:00 +0100</pubDate>
+				<guid>https://camel.apache.org/security/CVE-2026-109120.html</guid>
+				<description>Camel-OAuth login cross-site request forgery because the bearer token processor was stateful and bound token request parameters to the browser session</description>
+			</item>
+			<item>
+				<title>Apache Camel Security Advisory - CVE-2026-109128</title>
+				<link>https://camel.apache.org/security/CVE-2026-109128.html</link>
+				<pubDate>Wed, 02 Dec 2026 10:00:00 +0100</pubDate>
+				<guid>https://camel.apache.org/security/CVE-2026-109128.html</guid>
+				<description>Camel-LRA participant callbacks are unauthenticated, so a remote caller can trigger the compensation and completion steps</description>
+			</item>
+			<item>
+				<title>Apache Camel Security Advisory - CVE-2026-109130</title>
+				<link>https://camel.apache.org/security/CVE-2026-109130.html</link>
+				<pubDate>Wed, 02 Dec 2026 10:00:00 +0100</pubDate>
+				<guid>https://camel.apache.org/security/CVE-2026-109130.html</guid>
+				<description>Camel-LRA server-side request forgery through an untrusted Long-Running-Action header</description>
+			</item>
+			<item>
+				<title>Apache Camel Security Advisory - CVE-2026-109146</title>
+				<link>https://camel.apache.org/security/CVE-2026-109146.html</link>
+				<pubDate>Wed, 02 Dec 2026 10:00:00 +0100</pubDate>
+				<guid>https://camel.apache.org/security/CVE-2026-109146.html</guid>
+				<description>Camel-Chunk expands untrusted message data as template code, disclosing other headers and variables</description>
+			</item>
+			<item>
+				<title>Apache Camel Security Advisory - CVE-2026-110477</title>
+				<link>https://camel.apache.org/security/CVE-2026-110477.html</link>
+				<pubDate>Wed, 02 Dec 2026 10:00:00 +0100</pubDate>
+				<guid>https://camel.apache.org/security/CVE-2026-110477.html</guid>
+				<description>Camel-GraphQL follows cross-origin redirects and re-sends the configured credentials to the new origin</description>
+			</item>
+			<item>
+				<title>Apache Camel Security Advisory - CVE-2026-110480</title>
+				<link>https://camel.apache.org/security/CVE-2026-110480.html</link>
+				<pubDate>Wed, 02 Dec 2026 10:00:00 +0100</pubDate>
+				<guid>https://camel.apache.org/security/CVE-2026-110480.html</guid>
+				<description>Camel-SSH Host Key Verification Bypass via Substring Matching of known_hosts Entries</description>
+			</item>
+			<item>
+				<title>Apache Camel Security Advisory - CVE-2026-110481</title>
+				<link>https://camel.apache.org/security/CVE-2026-110481.html</link>
+				<pubDate>Wed, 02 Dec 2026 10:00:00 +0100</pubDate>
+				<guid>https://camel.apache.org/security/CVE-2026-110481.html</guid>
+				<description>Camel-Milo OPC UA Client Does Not Validate the OPC UA Server Certificate</description>
+			</item>
+			<item>
+				<title>Apache Camel Security Advisory - CVE-2026-111476</title>
+				<link>https://camel.apache.org/security/CVE-2026-111476.html</link>
+				<pubDate>Wed, 02 Dec 2026 10:00:00 +0100</pubDate>
+				<guid>https://camel.apache.org/security/CVE-2026-111476.html</guid>
+				<description>Camel-Undertow: the HTTP producer decoded percent-encoded characters in the request path and query, allowing CRLF injection into the requests it sent</description>
+			</item>
+			<item>
+				<title>Apache Camel Security Advisory - CVE-2026-111556</title>
+				<link>https://camel.apache.org/security/CVE-2026-111556.html</link>
+				<pubDate>Wed, 02 Dec 2026 10:00:00 +0100</pubDate>
+				<guid>https://camel.apache.org/security/CVE-2026-111556.html</guid>
+				<description>Camel-Elasticsearch discloses configured credentials to cross-origin redirect targets</description>
+			</item>
+			<item>
+				<title>Apache Camel Security Advisory - CVE-2026-111557</title>
+				<link>https://camel.apache.org/security/CVE-2026-111557.html</link>
+				<pubDate>Wed, 02 Dec 2026 10:00:00 +0100</pubDate>
+				<guid>https://camel.apache.org/security/CVE-2026-111557.html</guid>
+				<description>Camel-Elasticsearch-Rest-Client discloses configured credentials to cross-origin redirect targets</description>
+			</item>
+			<item>
+				<title>Apache Camel Security Advisory - CVE-2026-111558</title>
+				<link>https://camel.apache.org/security/CVE-2026-111558.html</link>
+				<pubDate>Wed, 02 Dec 2026 10:00:00 +0100</pubDate>
+				<guid>https://camel.apache.org/security/CVE-2026-111558.html</guid>
+				<description>Camel-OpenSearch discloses configured credentials to cross-origin redirect targets</description>
+			</item>
+			<item>
+				<title>Apache Camel Security Advisory - CVE-2026-111580</title>
+				<link>https://camel.apache.org/security/CVE-2026-111580.html</link>
+				<pubDate>Wed, 02 Dec 2026 10:00:00 +0100</pubDate>
+				<guid>https://camel.apache.org/security/CVE-2026-111580.html</guid>
+				<description>Camel-Netty Information Disclosure via Unmuted Consumer Exceptions</description>
+			</item>
+			<item>
+				<title>Apache Camel Security Advisory - CVE-2026-112194</title>
+				<link>https://camel.apache.org/security/CVE-2026-112194.html</link>
+				<pubDate>Wed, 02 Dec 2026 10:00:00 +0100</pubDate>
+				<guid>https://camel.apache.org/security/CVE-2026-112194.html</guid>
+				<description>Camel-Smooks XML External Entity Processing and File Disclosure via Message Bodies Already Converted to a Smooks Source (Incomplete Fix for CVE-2026-88901)</description>
+			</item>
+			<item>
+				<title>Apache Camel Security Advisory - CVE-2026-112253</title>
+				<link>https://camel.apache.org/security/CVE-2026-112253.html</link>
+				<pubDate>Wed, 02 Dec 2026 10:00:00 +0100</pubDate>
+				<guid>https://camel.apache.org/security/CVE-2026-112253.html</guid>
+				<description>Camel-XSLT-Saxon: XML external entity processing - XsltSaxonAggregationStrategy built a Saxon TransformerFactory without external-access restrictions, so an external entity or DTD in an already-Source message body being aggregated was resolved</description>
+			</item>
+			<item>
+				<title>Apache Camel Security Advisory - CVE-2026-113632</title>
+				<link>https://camel.apache.org/security/CVE-2026-113632.html</link>
+				<pubDate>Wed, 02 Dec 2026 10:00:00 +0100</pubDate>
+				<guid>https://camel.apache.org/security/CVE-2026-113632.html</guid>
+				<description>Camel-Google-Mail, -Drive, -Calendar, -Sheets: credential confusion - the component kept one API client built from the credentials of the first endpoint and served it to every endpoint, so a route configured for one Google account read and changed the data of another account</description>
+			</item>
+			<item>
+				<title>Apache Camel Security Advisory - CVE-2026-114367</title>
+				<link>https://camel.apache.org/security/CVE-2026-114367.html</link>
+				<pubDate>Wed, 02 Dec 2026 10:00:00 +0100</pubDate>
+				<guid>https://camel.apache.org/security/CVE-2026-114367.html</guid>
+				<description>Camel-AS2 Cross-Partner MDN Credential and Allow-List Confusion via Shared Per-Port Server Connection</description>
+			</item>
+			<item>
+				<title>Apache Camel Security Advisory - CVE-2026-115278</title>
+				<link>https://camel.apache.org/security/CVE-2026-115278.html</link>
+				<pubDate>Wed, 02 Dec 2026 10:00:00 +0100</pubDate>
+				<guid>https://camel.apache.org/security/CVE-2026-115278.html</guid>
+				<description>Vert.x Components Silently Discard Custom Restrictive TrustManager Configurations</description>
+			</item>
+			<item>
+				<title>Apache Camel Security Advisory - CVE-2026-115674</title>
+				<link>https://camel.apache.org/security/CVE-2026-115674.html</link>
+				<pubDate>Wed, 02 Dec 2026 10:00:00 +0100</pubDate>
+				<guid>https://camel.apache.org/security/CVE-2026-115674.html</guid>
+				<description>Camel-Netty-HTTP Route Dispatch Across Host Listeners on Shared Port</description>
+			</item>
+			<item>
+				<title>Apache Camel Security Advisory - CVE-2026-115689</title>
+				<link>https://camel.apache.org/security/CVE-2026-115689.html</link>
+				<pubDate>Wed, 02 Dec 2026 10:00:00 +0100</pubDate>
+				<guid>https://camel.apache.org/security/CVE-2026-115689.html</guid>
+				<description>Camel-Netty-HTTP Endpoint Security Options Mutate Component-Shared Security Configuration</description>
+			</item>
+			<item>
+				<title>Apache Camel Security Advisory - CVE-2026-116377</title>
+				<link>https://camel.apache.org/security/CVE-2026-116377.html</link>
+				<pubDate>Wed, 02 Dec 2026 10:00:00 +0100</pubDate>
+				<guid>https://camel.apache.org/security/CVE-2026-116377.html</guid>
+				<description>Camel-Stripe: Endpoints with Different Accounts Use API Key of Last Started Producer</description>
+			</item>
+			<item>
+				<title>Apache Camel Security Advisory - CVE-2026-116379</title>
+				<link>https://camel.apache.org/security/CVE-2026-116379.html</link>
+				<pubDate>Wed, 02 Dec 2026 10:00:00 +0100</pubDate>
+				<guid>https://camel.apache.org/security/CVE-2026-116379.html</guid>
+				<description>Camel-OAuth: Session Identifier Logged at Default INFO Level and Not Rotated on Authentication</description>
+			</item>
+			<item>
+				<title>Apache Camel Security Advisory - CVE-2026-116484</title>
+				<link>https://camel.apache.org/security/CVE-2026-116484.html</link>
+				<pubDate>Wed, 02 Dec 2026 10:00:00 +0100</pubDate>
+				<guid>https://camel.apache.org/security/CVE-2026-116484.html</guid>
+				<description>Camel-Shiro: Cross-Policy Authentication Bypass via JVM-Global SecurityManager</description>
+			</item>
+			<item>
+				<title>Apache Camel Security Advisory - CVE-2026-116628</title>
+				<link>https://camel.apache.org/security/CVE-2026-116628.html</link>
+				<pubDate>Wed, 02 Dec 2026 10:00:00 +0100</pubDate>
+				<guid>https://camel.apache.org/security/CVE-2026-116628.html</guid>
+				<description>Camel-Minio: Producer Silently Ignores Configured Server-Side Encryption Options</description>
+			</item>
+			<item>
+				<title>Apache Camel Security Advisory - CVE-2026-116629</title>
+				<link>https://camel.apache.org/security/CVE-2026-116629.html</link>
+				<pubDate>Wed, 02 Dec 2026 10:00:00 +0100</pubDate>
+				<guid>https://camel.apache.org/security/CVE-2026-116629.html</guid>
+				<description>Camel-CometD Cross-Origin Ambient Credential Access via Default JSONP Transport</description>
+			</item>
+			<item>
+				<title>Apache Camel Security Advisory - CVE-2026-117529</title>
+				<link>https://camel.apache.org/security/CVE-2026-117529.html</link>
+				<pubDate>Wed, 02 Dec 2026 10:00:00 +0100</pubDate>
+				<guid>https://camel.apache.org/security/CVE-2026-117529.html</guid>
+				<description>Camel-LRA: LRA Coordinator Start Response Allows SSRF on Join, Complete, and Compensate</description>
+			</item>
+			<item>
+				<title>Apache Camel Security Advisory - CVE-2026-119026</title>
+				<link>https://camel.apache.org/security/CVE-2026-119026.html</link>
+				<pubDate>Wed, 02 Dec 2026 10:00:00 +0100</pubDate>
+				<guid>https://camel.apache.org/security/CVE-2026-119026.html</guid>
+				<description>Camel-OAuth: Missing Audience and Authorized Party Validation for Access Tokens in ServletOAuth</description>
+			</item>
+			<item>
+				<title>Apache Camel Security Advisory - CVE-2026-120397</title>
+				<link>https://camel.apache.org/security/CVE-2026-120397.html</link>
+				<pubDate>Wed, 02 Dec 2026 10:00:00 +0100</pubDate>
+				<guid>https://camel.apache.org/security/CVE-2026-120397.html</guid>
+				<description>Camel-Mina synchronous producer can return a previous request&amp;rsquo;s reply to a later exchange when disconnectOnNoReply is false</description>
+			</item>
+			<item>
+				<title>Apache Camel Security Advisory - CVE-2026-120400</title>
+				<link>https://camel.apache.org/security/CVE-2026-120400.html</link>
+				<pubDate>Wed, 02 Dec 2026 10:00:00 +0100</pubDate>
+				<guid>https://camel.apache.org/security/CVE-2026-120400.html</guid>
+				<description>Camel-Netty-HTTP endpoints that differ only in options share one producer, reusing another endpoint&amp;rsquo;s TLS and header filter</description>
+			</item>
+			<item>
+				<title>Apache Camel Security Advisory - CVE-2026-121149</title>
+				<link>https://camel.apache.org/security/CVE-2026-121149.html</link>
+				<pubDate>Wed, 02 Dec 2026 10:00:00 +0100</pubDate>
+				<guid>https://camel.apache.org/security/CVE-2026-121149.html</guid>
+				<description>Camel-JPA: String values of CamelJpaParameters header are evaluated as Simple expressions</description>
+			</item>
+			<item>
+				<title>Apache Camel Security Advisory - CVE-2026-121883</title>
+				<link>https://camel.apache.org/security/CVE-2026-121883.html</link>
+				<pubDate>Wed, 02 Dec 2026 10:00:00 +0100</pubDate>
+				<guid>https://camel.apache.org/security/CVE-2026-121883.html</guid>
+				<description>Camel-Netty unmarshalls DefaultExchangeHolder without the transferExchange gate when using ObjectDecoder</description>
+			</item>
+			<item>
+				<title>Apache Camel Security Advisory - CVE-2026-122029</title>
+				<link>https://camel.apache.org/security/CVE-2026-122029.html</link>
+				<pubDate>Wed, 02 Dec 2026 10:00:00 +0100</pubDate>
+				<guid>https://camel.apache.org/security/CVE-2026-122029.html</guid>
+				<description>Camel-Hazelcast hazelcast-seda consumer unmarshals a DefaultExchangeHolder without the transferExchange gate</description>
+			</item>
+			<item>
+				<title>Apache Camel Security Advisory - CVE-2026-126635</title>
+				<link>https://camel.apache.org/security/CVE-2026-126635.html</link>
+				<pubDate>Wed, 02 Dec 2026 10:00:00 +0100</pubDate>
+				<guid>https://camel.apache.org/security/CVE-2026-126635.html</guid>
+				<description>Camel-OData can disclose configured backend authentication in HTTP response headers</description>
+			</item>
+			<item>
+				<title>Apache Camel Security Advisory - CVE-2026-127042</title>
+				<link>https://camel.apache.org/security/CVE-2026-127042.html</link>
+				<pubDate>Wed, 02 Dec 2026 10:00:00 +0100</pubDate>
+				<guid>https://camel.apache.org/security/CVE-2026-127042.html</guid>
+				<description>Camel-WhatsApp: the WhatsApp producer logs the full REST response body at INFO, exposing message recipient identifiers</description>
+			</item>
+			<item>
+				<title>Apache Camel Security Advisory - CVE-2026-128982</title>
+				<link>https://camel.apache.org/security/CVE-2026-128982.html</link>
+				<pubDate>Wed, 02 Dec 2026 10:00:00 +0100</pubDate>
+				<guid>https://camel.apache.org/security/CVE-2026-128982.html</guid>
+				<description>Camel-WordPress keeps site credentials in JVM-wide shared state, so one endpoint can use another endpoint&amp;rsquo;s site or credentials</description>
+			</item>
+			<item>
+				<title>Apache Camel Security Advisory - CVE-2026-128984</title>
+				<link>https://camel.apache.org/security/CVE-2026-128984.html</link>
+				<pubDate>Wed, 02 Dec 2026 10:00:00 +0100</pubDate>
+				<guid>https://camel.apache.org/security/CVE-2026-128984.html</guid>
+				<description>Camel-SFTP passes file names to JSch as glob patterns, so wildcards act on other files in the directory</description>
+			</item>
+			<item>
+				<title>Apache Camel Security Advisory - CVE-2026-129893</title>
+				<link>https://camel.apache.org/security/CVE-2026-129893.html</link>
+				<pubDate>Wed, 02 Dec 2026 10:00:00 +0100</pubDate>
+				<guid>https://camel.apache.org/security/CVE-2026-129893.html</guid>
+				<description>Camel-Main logs secret jwtKeystorePassword and camel.vault options unmasked in the startup summary</description>
+			</item>
+			<item>
+				<title>Apache Camel Security Advisory - CVE-2026-129902</title>
+				<link>https://camel.apache.org/security/CVE-2026-129902.html</link>
+				<pubDate>Wed, 02 Dec 2026 10:00:00 +0100</pubDate>
+				<guid>https://camel.apache.org/security/CVE-2026-129902.html</guid>
+				<description>Camel-FTP command injection - a CR or LF in a file or directory name sends an extra FTP command</description>
+			</item>
+			<item>
+				<title>Apache Camel Security Advisory - CVE-2026-130612</title>
+				<link>https://camel.apache.org/security/CVE-2026-130612.html</link>
+				<pubDate>Wed, 02 Dec 2026 10:00:00 +0100</pubDate>
+				<guid>https://camel.apache.org/security/CVE-2026-130612.html</guid>
+				<description>Camel-Core: message-supplied option values of a dynamic endpoint (toD, enrich, pollEnrich) are resolved as property placeholders and #class: references, allowing disclosure of configuration secrets and instantiation of attacker-selected classes</description>
+			</item>
+			<item>
+				<title>Apache Camel Security Advisory - CVE-2026-132828</title>
+				<link>https://camel.apache.org/security/CVE-2026-132828.html</link>
+				<pubDate>Wed, 02 Dec 2026 10:00:00 +0100</pubDate>
+				<guid>https://camel.apache.org/security/CVE-2026-132828.html</guid>
+				<description>Camel-Vertx-HTTP sends requests to an https:// address over plain HTTP when no sslContextParameters is configured</description>
+			</item>
+			<item>
+				<title>Apache Camel Security Advisory - CVE-2026-132829</title>
+				<link>https://camel.apache.org/security/CVE-2026-132829.html</link>
+				<pubDate>Wed, 02 Dec 2026 10:00:00 +0100</pubDate>
+				<guid>https://camel.apache.org/security/CVE-2026-132829.html</guid>
+				<description>Camel-FTP FTPS endpoints trust any server certificate within its validity dates when no trust material is configured</description>
+			</item>
+			<item>
+				<title>Apache Camel Security Advisory - CVE-2026-133005</title>
+				<link>https://camel.apache.org/security/CVE-2026-133005.html</link>
+				<pubDate>Wed, 02 Dec 2026 10:00:00 +0100</pubDate>
+				<guid>https://camel.apache.org/security/CVE-2026-133005.html</guid>
+				<description>Camel-Redis RedisAggregationRepository deserializes Redis values with Redisson&amp;rsquo;s default Kryo5Codec without a class filter</description>
+			</item>
+			<item>
+				<title>Apache Camel Security Advisory - CVE-2026-135915</title>
+				<link>https://camel.apache.org/security/CVE-2026-135915.html</link>
+				<pubDate>Wed, 02 Dec 2026 10:00:00 +0100</pubDate>
+				<guid>https://camel.apache.org/security/CVE-2026-135915.html</guid>
+				<description>Camel-Undertow WebSocket OAuth token validation is shared across endpoints, allowing authentication bypass</description>
+			</item>
+			<item>
+				<title>Apache Camel Security Advisory - CVE-2026-135916</title>
+				<link>https://camel.apache.org/security/CVE-2026-135916.html</link>
+				<pubDate>Wed, 02 Dec 2026 10:00:00 +0100</pubDate>
+				<guid>https://camel.apache.org/security/CVE-2026-135916.html</guid>
+				<description>Camel-JSch SCP producer protocol injection via a line feed or NUL character in the file name</description>
+			</item>
+			<item>
+				<title>Apache Camel Security Advisory - CVE-2026-135917</title>
+				<link>https://camel.apache.org/security/CVE-2026-135917.html</link>
+				<pubDate>Wed, 02 Dec 2026 10:00:00 +0100</pubDate>
+				<guid>https://camel.apache.org/security/CVE-2026-135917.html</guid>
+				<description>Camel-A2A nested agent route shares control headers between the consumer and producer, letting a remote caller alter the outbound request and the reply identity</description>
+			</item>
+			<item>
+				<title>Apache Camel Security Advisory - CVE-2026-135918</title>
+				<link>https://camel.apache.org/security/CVE-2026-135918.html</link>
+				<pubDate>Wed, 02 Dec 2026 10:00:00 +0100</pubDate>
+				<guid>https://camel.apache.org/security/CVE-2026-135918.html</guid>
+				<description>Camel-AWS2-Kinesis endpoints reused the first endpoint&amp;rsquo;s client across region and credential configurations</description>
+			</item>
+			<item>
+				<title>Apache Camel Security Advisory - CVE-2026-135919</title>
+				<link>https://camel.apache.org/security/CVE-2026-135919.html</link>
+				<pubDate>Wed, 02 Dec 2026 10:00:00 +0100</pubDate>
+				<guid>https://camel.apache.org/security/CVE-2026-135919.html</guid>
+				<description>Camel-XMPP endpoint cache can deliver messages to the wrong participant or send them from the wrong account</description>
+			</item>
 			<item>
 				<title>Apache Camel Security Advisory - CVE-2026-103873</title>
 				<link>https://camel.apache.org/security/CVE-2026-103873.html</link>

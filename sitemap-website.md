@@ -1,6 +1,59 @@
-urls[960]{loc,lastmod}:
+urls[1012]{loc,lastmod}:
+  https://camel.apache.org/security/CVE-2026-107485.md,2026-12-02T10:00:00+01:00
+  https://camel.apache.org/security/CVE-2026-107486.md,2026-12-02T10:00:00+01:00
+  https://camel.apache.org/security/CVE-2026-107487.md,2026-12-02T10:00:00+01:00
+  https://camel.apache.org/security/CVE-2026-107489.md,2026-12-02T10:00:00+01:00
+  https://camel.apache.org/security/CVE-2026-107505.md,2026-12-02T10:00:00+01:00
+  https://camel.apache.org/security/CVE-2026-109112.md,2026-12-02T10:00:00+01:00
+  https://camel.apache.org/security/CVE-2026-109120.md,2026-12-02T10:00:00+01:00
+  https://camel.apache.org/security/CVE-2026-109128.md,2026-12-02T10:00:00+01:00
+  https://camel.apache.org/security/CVE-2026-109130.md,2026-12-02T10:00:00+01:00
+  https://camel.apache.org/security/CVE-2026-109146.md,2026-12-02T10:00:00+01:00
+  https://camel.apache.org/security/CVE-2026-110477.md,2026-12-02T10:00:00+01:00
+  https://camel.apache.org/security/CVE-2026-110480.md,2026-12-02T10:00:00+01:00
+  https://camel.apache.org/security/CVE-2026-110481.md,2026-12-02T10:00:00+01:00
+  https://camel.apache.org/security/CVE-2026-111476.md,2026-12-02T10:00:00+01:00
+  https://camel.apache.org/security/CVE-2026-111556.md,2026-12-02T10:00:00+01:00
+  https://camel.apache.org/security/CVE-2026-111557.md,2026-12-02T10:00:00+01:00
+  https://camel.apache.org/security/CVE-2026-111558.md,2026-12-02T10:00:00+01:00
+  https://camel.apache.org/security/CVE-2026-111580.md,2026-12-02T10:00:00+01:00
+  https://camel.apache.org/security/CVE-2026-112194.md,2026-12-02T10:00:00+01:00
+  https://camel.apache.org/security/CVE-2026-112253.md,2026-12-02T10:00:00+01:00
+  https://camel.apache.org/security/CVE-2026-113632.md,2026-12-02T10:00:00+01:00
+  https://camel.apache.org/security/CVE-2026-114367.md,2026-12-02T10:00:00+01:00
+  https://camel.apache.org/security/CVE-2026-115278.md,2026-12-02T10:00:00+01:00
+  https://camel.apache.org/security/CVE-2026-115674.md,2026-12-02T10:00:00+01:00
+  https://camel.apache.org/security/CVE-2026-115689.md,2026-12-02T10:00:00+01:00
+  https://camel.apache.org/security/CVE-2026-116377.md,2026-12-02T10:00:00+01:00
+  https://camel.apache.org/security/CVE-2026-116379.md,2026-12-02T10:00:00+01:00
+  https://camel.apache.org/security/CVE-2026-116484.md,2026-12-02T10:00:00+01:00
+  https://camel.apache.org/security/CVE-2026-116628.md,2026-12-02T10:00:00+01:00
+  https://camel.apache.org/security/CVE-2026-116629.md,2026-12-02T10:00:00+01:00
+  https://camel.apache.org/security/CVE-2026-117529.md,2026-12-02T10:00:00+01:00
+  https://camel.apache.org/security/CVE-2026-119026.md,2026-12-02T10:00:00+01:00
+  https://camel.apache.org/security/CVE-2026-120397.md,2026-12-02T10:00:00+01:00
+  https://camel.apache.org/security/CVE-2026-120400.md,2026-12-02T10:00:00+01:00
+  https://camel.apache.org/security/CVE-2026-121149.md,2026-12-02T10:00:00+01:00
+  https://camel.apache.org/security/CVE-2026-121883.md,2026-12-02T10:00:00+01:00
+  https://camel.apache.org/security/CVE-2026-122029.md,2026-12-02T10:00:00+01:00
+  https://camel.apache.org/security/CVE-2026-126635.md,2026-12-02T10:00:00+01:00
+  https://camel.apache.org/security/CVE-2026-127042.md,2026-12-02T10:00:00+01:00
+  https://camel.apache.org/security/CVE-2026-128982.md,2026-12-02T10:00:00+01:00
+  https://camel.apache.org/security/CVE-2026-128984.md,2026-12-02T10:00:00+01:00
+  https://camel.apache.org/security/CVE-2026-129893.md,2026-12-02T10:00:00+01:00
+  https://camel.apache.org/security/CVE-2026-129902.md,2026-12-02T10:00:00+01:00
+  https://camel.apache.org/security/CVE-2026-130612.md,2026-12-02T10:00:00+01:00
+  https://camel.apache.org/security/CVE-2026-132828.md,2026-12-02T10:00:00+01:00
+  https://camel.apache.org/security/CVE-2026-132829.md,2026-12-02T10:00:00+01:00
+  https://camel.apache.org/security/CVE-2026-133005.md,2026-12-02T10:00:00+01:00
+  https://camel.apache.org/security/CVE-2026-135915.md,2026-12-02T10:00:00+01:00
+  https://camel.apache.org/security/CVE-2026-135916.md,2026-12-02T10:00:00+01:00
+  https://camel.apache.org/security/CVE-2026-135917.md,2026-12-02T10:00:00+01:00
+  https://camel.apache.org/security/CVE-2026-135918.md,2026-12-02T10:00:00+01:00
+  https://camel.apache.org/security/CVE-2026-135919.md,2026-12-02T10:00:00+01:00
+  https://camel.apache.org/,2026-12-02T10:00:00+01:00
+  https://camel.apache.org/security/,2026-12-02T10:00:00+01:00
   https://camel.apache.org/blog/,2026-12-02T00:00:00+00:00
-  https://camel.apache.org/,2026-12-02T00:00:00+00:00
   https://camel.apache.org/releases/release-4.24.0/,2026-12-02T00:00:00+00:00
   https://camel.apache.org/blog/2026/12/RELEASE-4.24.0/,2026-12-02T00:00:00+00:00
   https://camel.apache.org/categories/Releases/,2026-12-02T00:00:00+00:00
@@ -8,7 +61,6 @@ urls[960]{loc,lastmod}:
   https://camel.apache.org/security/CVE-2026-103873.md,2026-11-30T10:00:00+01:00
   https://camel.apache.org/security/CVE-2026-105966.md,2026-11-30T10:00:00+01:00
   https://camel.apache.org/security/CVE-2026-105968.md,2026-11-30T10:00:00+01:00
-  https://camel.apache.org/security/,2026-11-30T10:00:00+01:00
   https://camel.apache.org/releases/release-4.18.6/,2026-11-29T00:00:00+00:00
   https://camel.apache.org/blog/2026/11/RELEASE-4.18.6/,2026-11-29T00:00:00+00:00
   https://camel.apache.org/releases/release-4.22.3/,2026-11-26T00:00:00+00:00

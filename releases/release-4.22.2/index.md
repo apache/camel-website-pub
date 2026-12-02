@@ -6,8 +6,14 @@ This release is the new Camel 4.22.2 LTS release.
 
 ## Security fixes in this release
 
-This release fixes the following 11 published vulnerabilities. See the [security advisories](../../security/) for all advisories.
+This release fixes the following 17 published vulnerabilities. See the [security advisories](../../security/) for all advisories.
 
+-   [CVE-2026-110477](../../security/CVE-2026-110477.md) Medium Camel-GraphQL follows cross-origin redirects and re-sends the configured credentials to the new origin
+-   [CVE-2026-109146](../../security/CVE-2026-109146.md) High Camel-Chunk expands untrusted message data as template code, disclosing other headers and variables
+-   [CVE-2026-109130](../../security/CVE-2026-109130.md) High Camel-LRA server-side request forgery through an untrusted Long-Running-Action header
+-   [CVE-2026-109128](../../security/CVE-2026-109128.md) High Camel-LRA participant callbacks are unauthenticated, so a remote caller can trigger the compensation and completion steps
+-   [CVE-2026-109120](../../security/CVE-2026-109120.md) Medium Camel-OAuth login cross-site request forgery because the bearer token processor was stateful and bound token request parameters to the browser session
+-   [CVE-2026-109112](../../security/CVE-2026-109112.md) Medium Camel-Telegram webhook accepts unauthenticated updates on a predictable default path
 -   [CVE-2026-105968](../../security/CVE-2026-105968.md) High Camel-Netty-HTTP: security-constraint roles are matched by substring instead of exact value, allowing an authorization bypass
 -   [CVE-2026-105966](../../security/CVE-2026-105966.md) High Camel-Undertow: the configured security provider and allowed roles are not enforced on WebSocket endpoints
 -   [CVE-2026-103873](../../security/CVE-2026-103873.md) Medium Camel-Spring-WS: the HeaderFilterStrategy is not applied to outbound SOAP responses, disclosing Camel-internal headers to the remote client
