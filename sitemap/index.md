@@ -6,7 +6,7 @@
 -   [Blog](../blog/)
 -   [Releases archive](../releases/)
 -   [All Camel Projects](../projects/)
--   [Apache Camel Core](../camel-core/)
+-   [Apache Camel Core](../camel-core/index.md)
 -   [Camel DNA](../camel-dna/index.md)
 -   [Community](../community/)
 -   [Documentation](../docs/)

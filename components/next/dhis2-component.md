@@ -443,6 +443,15 @@ In addition to the parameters above, the dhis2 API can also use any of the [Quer
 
 Any of the parameters can be provided in either the endpoint URI, or dynamically in a message header. The message header name must be of the format `CamelDhis2.parameter`. The `inBody` parameter overrides message header, i.e., the endpoint parameter `inBody=myParameterNameHere` would override a `CamelDhis2.myParameterNameHere` header.
 
+## Message Headers
+
+The DHIS2 component supports the following message header(s), which is/are listed below:
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **CamelDhis2.** (producer) Constant: [`PROPERTY_PREFIX`](https://javadoc.io/doc/org.apache.camel/camel-dhis2/latest/org/apache/camel/component/dhis2/internal/Dhis2Constants.html#PROPERTY_PREFIX) | The prefix of the headers that carry the parameters of the API method: the header CamelDhis2.path holds the path parameter. The name without the dot, such as CamelDhis2Path, works too. |  | Object |
+
 ## Message Body
 
 The message body at each side of the DHIS2 component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.

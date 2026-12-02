@@ -234,7 +234,7 @@ Enum values:
 | **encoding** (codec) | The charset (such as UTF-8 or ISO-8859-1) of the String codec that Camel installs (the textline codec or the default String codec). UTF-8 when not set. When set, it is also set as the charset of the exchanges (the CamelCharsetName exchange property). |  | String |
 | **textline** (codec) | Whether to use the text line codec when no encoders and decoders are set: each message is a line of text that ends with the delimiter, and the body is converted to a String before it is sent. When false, the default codec is a String codec without framing, so over TCP each read from the socket becomes one message. | false | boolean |
 | **enabledProtocols** (security) | The SSL/TLS protocols to enable, as a comma-separated list. Not used when sslContextParameters is set. | TLSv1.2,TLSv1.3 | String |
-| **hostnameVerification** (security) | To enable/disable hostname verification on SSLEngine. | false | boolean |
+| **hostnameVerification** (security) | To enable hostname verification on the client SSLEngine. It is also enabled by the endpointIdentificationAlgorithm of the client parameters of the sslContextParameters. | false | boolean |
 | **keyStoreFormat** (security) | The type of the keystore and the truststore, such as JKS or PKCS12. Defaults to JKS if not set. |  | String |
 | **keyStoreResource** (security) | The keystore with the key and certificate of this endpoint, used when ssl is true and sslContextParameters is not set. Is loaded by default from classpath, but you can prefix with classpath:, file:, or http: to load the resource from different systems. |  | String |
 | **needClientAuth** (security) | Configures whether the server needs client authentication when using SSL. | false | boolean |
@@ -445,7 +445,7 @@ Enum values:
 | **encoding** (codec) | The charset (such as UTF-8 or ISO-8859-1) of the String codec that Camel installs (the textline codec or the default String codec). UTF-8 when not set. When set, it is also set as the charset of the exchanges (the CamelCharsetName exchange property). |  | String |
 | **textline** (codec) | Whether to use the text line codec when no encoders and decoders are set: each message is a line of text that ends with the delimiter, and the body is converted to a String before it is sent. When false, the default codec is a String codec without framing, so over TCP each read from the socket becomes one message. | false | boolean |
 | **enabledProtocols** (security) | The SSL/TLS protocols to enable, as a comma-separated list. Not used when sslContextParameters is set. | TLSv1.2,TLSv1.3 | String |
-| **hostnameVerification** (security) | To enable/disable hostname verification on SSLEngine. | false | boolean |
+| **hostnameVerification** (security) | To enable hostname verification on the client SSLEngine. It is also enabled by the endpointIdentificationAlgorithm of the client parameters of the sslContextParameters. | false | boolean |
 | **keyStoreFormat** (security) | The type of the keystore and the truststore, such as JKS or PKCS12. Defaults to JKS if not set. |  | String |
 | **keyStoreResource** (security) | The keystore with the key and certificate of this endpoint, used when ssl is true and sslContextParameters is not set. Is loaded by default from classpath, but you can prefix with classpath:, file:, or http: to load the resource from different systems. |  | String |
 | **needClientAuth** (security) | Configures whether the server needs client authentication when using SSL. | false | boolean |
@@ -1022,6 +1022,8 @@ from("netty:tcp://0.0.0.0:5150")
 A producer, and a consumer with `clientMode=true`, connects as a TLS client when `ssl=true`. By default it accepts any certificate the JVM trusts, whatever host that certificate was issued for. Set `hostnameVerification=true` to also check that the certificate matches the host the endpoint connects to, with the same rules as an HTTPS client: a connection to an IP address needs a certificate that lists that address as a subject alternative name of its own.
 
 A certificate that does not match makes the producer or consumer fail with an `SSLHandshakeException: No subject alternative names matching IP address …​ found` (or `No subject alternative DNS name matching …​ found` for a host name). Enabling the option also makes the JDK send the host as an SNI server name.
+
+Host name verification is also enabled, without `hostnameVerification`, when the client parameters of the `sslContextParameters` set an `endpointIdentificationAlgorithm`, such as `HTTPS` or `LDAPS` (see [the JSSE Configuration Utility](../../manual/camel-configuration-utilities.md)). This includes the global SSL configuration that the endpoint uses with `useGlobalSslContextParameters=true`. When `hostnameVerification=true` is set as well, it takes precedence and the algorithm is `HTTPS`.
 
 The option applies to the client side only. On a consumer that acts as a server it is ignored, because the JDK does not support host name verification on that side of a handshake: asked to do it anyway, it rejects the client certificate with `Endpoint Identification Algorithm HTTPS is not supported on the server side`.
 

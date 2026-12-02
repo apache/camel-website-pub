@@ -180,6 +180,10 @@ The camel-mina section of the 4.24 upgrade guide says that `disconnectOnNoReply`
 
 As a result, applications that use `camel-infinispan` no longer get `infinispan-query`, `infinispan-core`, JGroups, Hibernate Search or Lucene on their classpath through it. If your application also starts an embedded cache manager or uses the embedded query engine, use `camel-infinispan-embedded`, or add these dependencies yourself.
 
+### camel-salesforce - REST and raw request URLs must stay on the configured instance
+
+The REST client `queryMore` operation and the raw client `makeRequest` operation now validate the request URL they build before sending it. The `nextRecordsUrl` passed to `queryMore` and the `path` passed to `makeRequest` must be an absolute path (they have to begin with a single `/`), and the fully resolved URL must keep the scheme, host and port of the configured Salesforce instance URL. A value that does not meet these rules now fails fast with a `SalesforceException` instead of being sent. Legitimate `nextRecordsUrl` values returned by Salesforce and raw paths that begin with `/` are unaffected. In addition, the record `id` segment of the `getSObject`, `updateSObject`, `updateSObjectMultipart`, `deleteSObject` and `getBlobField` operations is now URL-encoded, matching the operations that already encode their path values.
+
 ### camel-salesforce - pkChunking options now take effect
 
 The endpoint options `pkChunking`, `pkChunkingChunkSize`, `pkChunkingParent`, and `pkChunkingStartRow` previously had no effect because they were not included in the value map read by the Bulk API processor. They are now forwarded as the `Sforce-Enable-PKChunking` request header when `pkChunking=true` is set.

@@ -1898,6 +1898,15 @@ In addition to the parameters above, the braintree API can also use any of the [
 
 Any of the parameters can be provided in either the endpoint URI, or dynamically in a message header. The message header name must be of the format `CamelBraintree.parameter`. The `inBody` parameter overrides message header, i.e., the endpoint parameter `inBody=myParameterNameHere` would override a `CamelBraintree.myParameterNameHere` header.
 
+## Message Headers
+
+The Braintree component supports the following message header(s), which is/are listed below:
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **CamelBraintree.** (producer) Constant: [`PROPERTY_PREFIX`](https://javadoc.io/doc/org.apache.camel/camel-braintree/latest/org/apache/camel/component/braintree/internal/BraintreeConstants.html#PROPERTY_PREFIX) | The prefix of the headers that carry the parameters of the API method: the header CamelBraintree.customerId holds the customerId parameter. The name without the dot, such as CamelBraintreeCustomerId, works too. |  | Object |
+
 ## Message Body
 
 The message body at each side of the Braintree component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.

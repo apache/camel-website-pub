@@ -5051,6 +5051,15 @@ In addition to the parameters above, the twilio API can also use any of the [Que
 
 Any of the parameters can be provided in either the endpoint URI, or dynamically in a message header. The message header name must be of the format `CamelTwilio.parameter`. The `inBody` parameter overrides message header, i.e., the endpoint parameter `inBody=myParameterNameHere` would override a `CamelTwilio.myParameterNameHere` header.
 
+## Message Headers
+
+The Twilio component supports the following message header(s), which is/are listed below:
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **CamelTwilio.** (producer) Constant: [`PROPERTY_PREFIX`](https://javadoc.io/doc/org.apache.camel/camel-twilio/latest/org/apache/camel/component/twilio/internal/TwilioConstants.html#PROPERTY_PREFIX) | The prefix of the headers that carry the parameters of the API method: the header CamelTwilio.pathAccountSid holds the pathAccountSid parameter. The name without the dot, such as CamelTwilioPathAccountSid, works too. |  | Object |
+
 ## Message Body
 
 The message body at each side of the Twilio component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.

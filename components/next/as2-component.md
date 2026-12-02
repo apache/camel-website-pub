@@ -575,6 +575,15 @@ In addition to the parameters above, the as2 API can also use any of the [Query 
 
 Any of the parameters can be provided in either the endpoint URI, or dynamically in a message header. The message header name must be of the format `CamelAs2.parameter`. The `inBody` parameter overrides message header, i.e., the endpoint parameter `inBody=myParameterNameHere` would override a `CamelAs2.myParameterNameHere` header.
 
+## Message Headers
+
+The AS2 component supports the following message header(s), which is/are listed below:
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **CamelAs2.** (producer) Constant: [`PROPERTY_PREFIX`](https://javadoc.io/doc/org.apache.camel/camel-as2/latest/org/apache/camel/component/as2/internal/AS2Constants.html#PROPERTY_PREFIX) | The prefix of the headers that carry the parameters of the API method: the header CamelAs2.requestUri holds the requestUri parameter. The name without the dot, such as CamelAs2RequestUri, works too. |  | Object |
+
 ## Message Body
 
 The message body at each side of the AS2 component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.

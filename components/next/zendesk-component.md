@@ -6750,6 +6750,15 @@ In addition to the parameters above, the zendesk API can also use any of the [Qu
 
 Any of the parameters can be provided in either the endpoint URI, or dynamically in a message header. The message header name must be of the format `CamelZendesk.parameter`. The `inBody` parameter overrides message header, i.e., the endpoint parameter `inBody=myParameterNameHere` would override a `CamelZendesk.myParameterNameHere` header.
 
+## Message Headers
+
+The Zendesk component supports the following message header(s), which is/are listed below:
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **CamelZendesk.** (producer) Constant: [`PROPERTY_PREFIX`](https://javadoc.io/doc/org.apache.camel/camel-zendesk/latest/org/apache/camel/component/zendesk/internal/ZendeskConstants.html#PROPERTY_PREFIX) | The prefix of the headers that carry the parameters of the API method: the header CamelZendesk.ticketId holds the ticketId parameter. The name without the dot, such as CamelZendeskTicketId, works too. |  | Object |
+
 ## Message Body
 
 The message body at each side of the Zendesk component: _Consumer_ is the body of the messages the consumer creates, _Consumer reply_ the bodies a consumer that answers its caller can reply with, _Producer input_ the bodies the producer can send or write, and _Producer output_ the body after the producer.
