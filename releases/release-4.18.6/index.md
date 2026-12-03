@@ -6,8 +6,9 @@ This release is the new Camel 4.18.6 LTS release.
 
 ## Security fixes in this release
 
-This release fixes the following 47 published vulnerabilities. See the [security advisories](../../security/) for all advisories.
+This release fixes the following 48 published vulnerabilities. See the [security advisories](../../security/) for all advisories.
 
+-   [CVE-2026-110471](../../security/CVE-2026-110471.md) Medium Camel-PQC: shared secret confusion between concurrent exchanges - one KeyGenerator instance, and for the hybrid operations one KeyAgreement instance, was shared across concurrent key encapsulation operations without synchronization, so an operation could return the encapsulation and the secret key of another exchange
 -   [CVE-2026-135916](../../security/CVE-2026-135916.md) Medium Camel-JSch SCP producer protocol injection via a line feed or NUL character in the file name
 -   [CVE-2026-133005](../../security/CVE-2026-133005.md) High Camel-Redis RedisAggregationRepository deserializes Redis values with Redisson's default Kryo5Codec without a class filter
 -   [CVE-2026-132829](../../security/CVE-2026-132829.md) High Camel-FTP FTPS endpoints trust any server certificate within its validity dates when no trust material is configured

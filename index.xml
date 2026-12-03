@@ -10,9 +10,16 @@
 		
 		
 		
-			<lastBuildDate>Thu, 03 Dec 2026 00:00:00 +0000</lastBuildDate>
+			<lastBuildDate>Thu, 03 Dec 2026 10:00:00 +0100</lastBuildDate>
 		
 			<atom:link href="https://camel.apache.org/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>Apache Camel Security Advisory - CVE-2026-110471</title>
+				<link>https://camel.apache.org/security/CVE-2026-110471.html</link>
+				<pubDate>Thu, 03 Dec 2026 10:00:00 +0100</pubDate>
+				<guid>https://camel.apache.org/security/CVE-2026-110471.html</guid>
+				<description>Camel-PQC: shared secret confusion between concurrent exchanges - one KeyGenerator instance, and for the hybrid operations one KeyAgreement instance, was shared across concurrent key encapsulation operations without synchronization, so an operation could return the encapsulation and the secret key of another exchange</description>
+			</item>
 			<item>
 				<title>Apache Camel 4.24 What&#39;s New</title>
 				<link>https://camel.apache.org/blog/2026/12/camel424-whatsnew/</link>

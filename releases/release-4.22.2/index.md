@@ -6,8 +6,9 @@ This release is the new Camel 4.22.2 LTS release.
 
 ## Security fixes in this release
 
-This release fixes the following 17 published vulnerabilities. See the [security advisories](../../security/) for all advisories.
+This release fixes the following 18 published vulnerabilities. See the [security advisories](../../security/) for all advisories.
 
+-   [CVE-2026-110471](../../security/CVE-2026-110471.md) Medium Camel-PQC: shared secret confusion between concurrent exchanges - one KeyGenerator instance, and for the hybrid operations one KeyAgreement instance, was shared across concurrent key encapsulation operations without synchronization, so an operation could return the encapsulation and the secret key of another exchange
 -   [CVE-2026-110477](../../security/CVE-2026-110477.md) Medium Camel-GraphQL follows cross-origin redirects and re-sends the configured credentials to the new origin
 -   [CVE-2026-109146](../../security/CVE-2026-109146.md) High Camel-Chunk expands untrusted message data as template code, disclosing other headers and variables
 -   [CVE-2026-109130](../../security/CVE-2026-109130.md) High Camel-LRA server-side request forgery through an untrusted Long-Running-Action header
