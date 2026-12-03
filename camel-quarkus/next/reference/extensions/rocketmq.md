@@ -2,7 +2,7 @@
 
 JVM since3.36.0 Native since3.36.0
 
-Send and receive messages from RocketMQ cluster.
+Send messages to and receive messages from Apache RocketMQ topics.
 
 ## What’s inside
 

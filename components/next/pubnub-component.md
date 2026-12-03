@@ -208,7 +208,7 @@ The PubNub component supports the following message header(s), which is/are list
 | **CamelPubNubChannel** (consumer) Constant: [`CHANNEL`](https://javadoc.io/doc/org.apache.camel/camel-pubnub/latest/org/apache/camel/component/pubnub/PubNubConstants.html#CHANNEL) | The channel the message belongs to. |  | String |
 | **CamelPubNubOverrideChannel** (producer) Constant: [`OVERRIDE_CHANNEL`](https://javadoc.io/doc/org.apache.camel/camel-pubnub/latest/org/apache/camel/component/pubnub/PubNubConstants.html#OVERRIDE_CHANNEL) | The channel to use instead of the channel configured on the endpoint. |  | String |
 | **CamelPubNubUUID** (producer) Constant: [`UUID`](https://javadoc.io/doc/org.apache.camel/camel-pubnub/latest/org/apache/camel/component/pubnub/PubNubConstants.html#UUID) | The user ID (UUID) whose presence state GETSTATE and SETSTATE get or set, instead of the uuid option. |  | String |
-| **CamelMessageTimestamp** (consumer) Constant: [`MESSAGE_TIMESTAMP`](https://javadoc.io/doc/org.apache.camel/camel-pubnub/latest/org/apache/camel/component/pubnub/PubNubConstants.html#MESSAGE_TIMESTAMP) | The PubNub timetoken of the received message or presence event, the same value as CamelPubNubTimeToken: a count of 100-nanosecond units since the epoch (not milliseconds). |  | Long |
+| **CamelMessageTimestamp** (consumer) Constant: [`MESSAGE_TIMESTAMP`](https://javadoc.io/doc/org.apache.camel/camel-pubnub/latest/org/apache/camel/component/pubnub/PubNubConstants.html#MESSAGE_TIMESTAMP) | The timestamp of the received message or presence event in milliseconds since the epoch, derived from the PubNub timetoken (CamelPubNubTimeToken) by dividing by 10,000 (timetokens count 100-nanosecond units). |  | Long |
 
 ## Message Body
 

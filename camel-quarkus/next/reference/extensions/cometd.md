@@ -2,7 +2,7 @@
 
 JVM since1.1.0 Nativeunsupported
 
-Offers publish/subscribe, peer-to-peer (via a server), and RPC style messaging using the CometD/Bayeux protocol.
+Publish messages to web clients and receive their messages with the CometD/Bayeux protocol, through an embedded Jetty server.
 
 ## What’s inside
 

@@ -2,7 +2,8 @@
 
 Blog posts about Apache Camel and related topics.
 
-posts[271]{title,link,pubDate,description}:
+posts[272]{title,link,pubDate,description}:
+  Apache Camel 4.24 What's New|https://camel.apache.org/blog/2026/12/camel424-whatsnew/index.md|Thu, 03 Dec 2026 00:00:00 +0000|<p>Apache Camel 4.24 has just been <a href="../blog/2026/12/RELEASE-4.24.0/">released</a>.</p> <p>Camel 4.23 was the biggest Camel release in a long time, and Camel 4.24 is twice as big again. Since 4
   RELEASE 4.24.0|https://camel.apache.org/blog/2026/12/RELEASE-4.24.0/index.md|Wed, 02 Dec 2026 00:00:00 +0000|<p>The Camel community announces the immediate availability of the Camel 4.24.0 release with 2076 new features and improvements.</p> <p>The artifacts are published and ready for you to download from t
   RELEASE 4.18.6|https://camel.apache.org/blog/2026/11/RELEASE-4.18.6/index.md|Sun, 29 Nov 2026 00:00:00 +0000|<p>The Camel community announces the immediate availability of the Camel 4.18.6 LTS release with 148 new features and improvements.</p> <p>The artifacts are published and ready for you to download fro
   RELEASE 4.22.3|https://camel.apache.org/blog/2026/11/RELEASE-4.22.3/index.md|Thu, 26 Nov 2026 00:00:00 +0000|<p>The Camel community announces the immediate availability of the Camel 4.22.3 LTS release with 154 bug fixes and improvements.</p> <p>The artifacts are published and ready for you to download from t

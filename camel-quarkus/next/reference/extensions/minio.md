@@ -2,7 +2,7 @@
 
 JVM since1.5.0 Native since1.6.0 ⚠️Deprecated
 
-Store and retrieve objects from Minio Storage Service using Minio SDK.
+Store and retrieve objects in MinIO or another Amazon S3 compatible object storage.
 
 ## What’s inside
 

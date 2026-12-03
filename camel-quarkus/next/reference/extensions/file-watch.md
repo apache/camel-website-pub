@@ -2,7 +2,7 @@
 
 JVM since1.0.0 Native since1.0.0
 
-Get notified about file events in a directory using java.nio.file.WatchService.
+Receive an event when a file or directory is created, modified or deleted in a directory of the file system.
 
 ## What’s inside
 

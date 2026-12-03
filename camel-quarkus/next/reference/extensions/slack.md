@@ -2,7 +2,7 @@
 
 JVM since0.3.0 Native since0.3.0
 
-Send and receive messages to/from Slack.
+Send messages to a Slack channel or user, and receive the new messages of a Slack conversation.
 
 ## What’s inside
 

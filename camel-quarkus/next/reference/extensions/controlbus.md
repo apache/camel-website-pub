@@ -41,6 +41,8 @@ When using the `stats` command endpoint, the `camel-quarkus-management` extensio
 
 ### Languages
 
+The language command is off by default. List the languages it may use in the `allowedLanguages` option of the endpoint (e.g. `controlbus:language:simple?allowedLanguages=simple`) or of the component (e.g. `camel.component.controlbus.allowed-languages = simple,bean`).
+
 #### Bean
 
 The Bean language can be used to invoke a method on a bean to control the state of routes. The `org.apache.camel.quarkus:camel-quarkus-bean` extension must be added to the classpath. Maven users must add the following dependency to the POM:
@@ -60,7 +62,7 @@ The Simple language can be used to control the state of routes. The following ex
 
 ```java
 template.sendBody(
-    "controlbus:language:simple",
+    "controlbus:language:simple?allowedLanguages=simple",
     "${camelContext.getRouteController().stopRoute('foo')}"
 );
 ```

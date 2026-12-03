@@ -2,7 +2,7 @@
 
 JVM since1.1.0 Native since1.2.0
 
-Find geocodes (latitude and longitude) for a given address or the other way round.
+Look up the latitude and longitude of an address, or the address of a latitude and longitude, with Google or a Nominatim server.
 
 ## What’s inside
 

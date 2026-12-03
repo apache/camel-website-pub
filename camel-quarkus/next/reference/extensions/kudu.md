@@ -2,7 +2,7 @@
 
 JVM since1.0.0 Native since1.0.0
 
-Interact with Apache Kudu, a free and open source column-oriented data store of the Apache Hadoop ecosystem.
+Insert, update, upsert, delete and scan rows of Apache Kudu tables, and create tables.
 
 ## What’s inside
 

@@ -2,7 +2,7 @@
 
 JVM since1.1.0 Native since1.2.0
 
-Transform messages using a Velocity template.
+Render a Velocity template with the data of the message and use the text it writes as the new message body.
 
 ## What’s inside
 

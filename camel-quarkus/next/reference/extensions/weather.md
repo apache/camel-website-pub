@@ -2,7 +2,7 @@
 
 JVM since1.1.0 Native since1.1.0
 
-Poll the weather information from Open Weather Map.
+Query the current weather and weather forecasts from OpenWeatherMap.
 
 ## What’s inside
 

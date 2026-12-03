@@ -1,8 +1,8 @@
 # IBM Watson Language
 
-JVM since3.30.0 Native since3.35.0
+JVM since3.30.0 Native since3.35.0 ⚠️Deprecated
 
-Perform natural language processing using IBM Watson Natural Language Understanding
+Analyze text and web pages with IBM Watson Natural Language Understanding.
 
 ## What’s inside
 

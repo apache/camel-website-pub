@@ -1,4 +1,9 @@
-urls[1012]{loc,lastmod}:
+urls[1013]{loc,lastmod}:
+  https://camel.apache.org/blog/2026/12/camel424-whatsnew/,2026-12-03T00:00:00+00:00
+  https://camel.apache.org/blog/,2026-12-03T00:00:00+00:00
+  https://camel.apache.org/categories/Camel/,2026-12-03T00:00:00+00:00
+  https://camel.apache.org/,2026-12-03T00:00:00+00:00
+  https://camel.apache.org/categories/Releases/,2026-12-03T00:00:00+00:00
   https://camel.apache.org/security/CVE-2026-107485.md,2026-12-02T10:00:00+01:00
   https://camel.apache.org/security/CVE-2026-107486.md,2026-12-02T10:00:00+01:00
   https://camel.apache.org/security/CVE-2026-107487.md,2026-12-02T10:00:00+01:00
@@ -51,12 +56,9 @@ urls[1012]{loc,lastmod}:
   https://camel.apache.org/security/CVE-2026-135917.md,2026-12-02T10:00:00+01:00
   https://camel.apache.org/security/CVE-2026-135918.md,2026-12-02T10:00:00+01:00
   https://camel.apache.org/security/CVE-2026-135919.md,2026-12-02T10:00:00+01:00
-  https://camel.apache.org/,2026-12-02T10:00:00+01:00
   https://camel.apache.org/security/,2026-12-02T10:00:00+01:00
-  https://camel.apache.org/blog/,2026-12-02T00:00:00+00:00
   https://camel.apache.org/releases/release-4.24.0/,2026-12-02T00:00:00+00:00
   https://camel.apache.org/blog/2026/12/RELEASE-4.24.0/,2026-12-02T00:00:00+00:00
-  https://camel.apache.org/categories/Releases/,2026-12-02T00:00:00+00:00
   https://camel.apache.org/releases/,2026-12-02T00:00:00+00:00
   https://camel.apache.org/security/CVE-2026-103873.md,2026-11-30T10:00:00+01:00
   https://camel.apache.org/security/CVE-2026-105966.md,2026-11-30T10:00:00+01:00
@@ -75,7 +77,6 @@ urls[1012]{loc,lastmod}:
   https://camel.apache.org/releases/q-3.33.4/,2026-11-13T00:00:00+00:00
   https://camel.apache.org/releases/kamelets-4.22.2/,2026-11-10T00:00:00+00:00
   https://camel.apache.org/releases/upgrade-recipes-4.23.0/,2026-11-10T00:00:00+00:00
-  https://camel.apache.org/categories/Camel/,2026-11-03T00:00:00+00:00
   https://camel.apache.org/blog/2026/11/camel-document-ingestion-rag/,2026-11-03T00:00:00+00:00
   https://camel.apache.org/security/CVE-2026-71569.md,2026-10-23T10:00:00+02:00
   https://camel.apache.org/blog/2026/10/agentic-rag-apache-camel/,2026-10-23T00:00:00+00:00

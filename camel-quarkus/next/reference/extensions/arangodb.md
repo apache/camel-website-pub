@@ -2,7 +2,7 @@
 
 JVM since1.1.0 Native since1.1.0
 
-Perform operations on ArangoDb when used as a Document Database, or as a Graph Database
+Store, find, update and delete documents, vertices and edges in an ArangoDB database, and run AQL queries.
 
 ## What’s inside
 

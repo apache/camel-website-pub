@@ -83,6 +83,7 @@ The TensorFlow Serving component supports the following options which are listed
 | **target** (common) | The target of the gRPC channel to the model server, as host:port or as a gRPC target URI such as dns:///host:8500. The default is the gRPC port of TensorFlow Serving on the local host. The channel is created once, when the endpoint is initialized. | localhost:8500 | String |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **rpcDeadline** (advanced) | The deadline in milliseconds for each gRPC call. Zero leaves the deadline unset. | 0 | long |
 | **credentials** (security) | The io.grpc.ChannelCredentials of the gRPC channel, for example a TlsChannelCredentials for TLS, given as a bean reference. If not set, InsecureChannelCredentials is used, and the calls are sent in plaintext. |  | ChannelCredentials |
 
 ## Endpoint Options
@@ -131,6 +132,7 @@ Enum values:
 | **signatureName** (common) | The name of the signature (SignatureDef) of the model to evaluate, for classify, regress and predict. If not set, the server uses the default signature, serving\_default. The CamelTensorFlowServingSignatureName header replaces this option. |  | String |
 | **target** (common) | The target of the gRPC channel to the model server, as host:port or as a gRPC target URI such as dns:///host:8500. The default is the gRPC port of TensorFlow Serving on the local host. The channel is created once, when the endpoint is initialized. | localhost:8500 | String |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **rpcDeadline** (advanced) | The deadline in milliseconds for each gRPC call. Zero leaves the deadline unset. | 0 | long |
 | **credentials** (security) | The io.grpc.ChannelCredentials of the gRPC channel, for example a TlsChannelCredentials for TLS, given as a bean reference. If not set, InsecureChannelCredentials is used, and the calls are sent in plaintext. |  | ChannelCredentials |
 
 ## Message Headers
@@ -191,6 +193,8 @@ The protobuf response of the api, such as a PredictResponse with the output tens
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
 
 ## Usage
+
+Set `rpcDeadline` in milliseconds to limit how long each gRPC call may run. For example, `rpcDeadline=5000` sets a five-second deadline starting with each call. The default, `0`, leaves the deadline unset. If a call exceeds its deadline, the exchange fails with the gRPC status `DEADLINE_EXCEEDED`.
 
 The component supports the following APIs.
 

@@ -32,6 +32,10 @@ git checkout 3.40.0
 
 Here is a list of all the issues that have been resolved for this release
 
+[#9356](https://github.com/apache/camel-quarkus/issues/9356)
+
+Switch jackson\* extensions to the camel-jackson3\* components
+
 [#9227](https://github.com/apache/camel-quarkus/issues/9227)
 
 \[ftp, mina-sftp\] SFTP test resources crash in FIPS mode preventing FIPS-compatible tests from running
@@ -147,10 +151,6 @@ langchain4j-ingest: configurable idempotent repository for ingestion pipelines
 [#8912](https://github.com/apache/camel-quarkus/issues/8912)
 
 Restore aws-bedrock & aws2-athena extensions in integration-tests-aws2 module
-
-[#8865](https://github.com/apache/camel-quarkus/issues/8865)
-
-Add langchain4j-embeddingstore-ql4j integration test module
 
 ## Keys
 

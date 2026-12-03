@@ -2,7 +2,7 @@
 
 JVM since2.0.0 Nativeunsupported
 
-To read and write records to the CosmosDB database on Azure cloud platform.
+Store, read and query items in Azure Cosmos DB, and receive the changes of a container from its change feed.
 
 ## What’s inside
 

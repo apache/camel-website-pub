@@ -2,7 +2,7 @@
 
 JVM since1.1.0 Nativeunsupported
 
-Exchange messages with JGroups-raft clusters.
+Append data to the replicated log of a JGroups-raft cluster, and receive the leader and follower role changes of the local member.
 
 ## What’s inside
 

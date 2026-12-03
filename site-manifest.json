@@ -1,6 +1,6 @@
 {
   "version": "3-dj.1",
-  "generated": 1796243547861,
+  "generated": 1796290248862,
   "url": "https://camel.apache.org",
   "components": [
     {
@@ -10380,15 +10380,6 @@
               "path": "reference/extensions/odata.adoc",
               "url": "/camel-quarkus/next/reference/extensions/odata.html",
               "title": "OData"
-            },
-            {
-              "module": "ROOT",
-              "path": "reference/extensions/ognl.adoc",
-              "url": "/camel-quarkus/next/reference/extensions/ognl.html",
-              "title": "OGNL",
-              "attributes": {
-                "page-aliases": "extensions/ognl.adoc"
-              }
             },
             {
               "module": "ROOT",

@@ -334,7 +334,7 @@ List the dependencies with a newer release, and those whose version does not fit
 
 ```bash
 camel dependency outdated
-Camel 4.24.0-SNAPSHOT (not released)
+Camel 4.25.0-SNAPSHOT (not released)
 
  ARTIFACT                         VERSION  CAMEL  STATUS    NEWER  LATEST
  org.apache.commons:commons-text  1.9                              1.15.0

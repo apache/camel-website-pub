@@ -267,7 +267,7 @@ Enum values:
 | **filenameEncoding** (advanced) | The character encoding of the file names on the server, such as UTF-8 (the default). |  | String |
 | **jschLoggingLevel** (advanced) | **Deprecated** Deprecated: JSch-specific parameter, ignored by mina-sftp. Configure logging via your logging framework instead. |  | String |
 | **maximumReconnectAttempts** (advanced) | The maximum number of attempts to connect to the remote server each time a connection is needed, reconnectDelay apart. Default is 3. 0 or less means a single attempt. A login that the server rejects is not retried. |  | int |
-| **readBufferSize** (advanced) | The read buffer size in bytes. Camel sets it as the Apache MINA SSHD session property sftp-fs-read-buffer-size, which only the SFTP file system of Apache MINA SSHD reads, not the SFTP client that this component uses. So this option currently has no effect: files are read in chunks of the SSH channel packet size. |  | Integer |
+| **readBufferSize** (advanced) | Size in bytes of each SFTP read request sent to the server. Must be 0 (MINA SSHD default) or at least 256. Values above 129536 are capped. When not set, Apache MINA SSHD uses its own default. |  | Integer |
 | **reconnectDelay** (advanced) | The delay in milliseconds between two attempts to connect to the remote server. | 1000 | long |
 | **serverAliveCountMax** (advanced) | The number of keep-alive messages that may be sent without receiving anything back from the server. When this number is reached, the connection is closed. For mina-sftp, it only applies when serverAliveInterval is greater than 0, and 0 means no limit. | 1 | int |
 | **serverAliveInterval** (advanced) | The interval in milliseconds for sending keep-alive messages to the server. 0 (the default) turns it off; for sftp, soTimeout then applies instead. For sftp, JSch sends a keep-alive message when the server sent nothing during this interval. For mina-sftp, a keep-alive message is sent at each interval. |  | int |
@@ -275,7 +275,7 @@ Enum values:
 | **soTimeout** (advanced) | The socket timeout (SO\_TIMEOUT) in milliseconds, so that a connection whose server no longer answers does not hang. For ftp and ftps, it is the read timeout of the control connection: a command whose reply does not come within this time fails. For sftp, it is the timeout of the JSch session: when the server sends nothing for this time, JSch sends a keep-alive message, and closes the connection after serverAliveCountMax such messages; it is not used when serverAliveInterval is set. The mina-sftp and scp components do not use it. 0 means no timeout. | 300000 | int |
 | **stepwise** (advanced) | Whether to change directory one level at a time when traversing directories to download files, and when uploading a file to a directory. When disabled, the file operations use the full path instead, for example when the server does not allow changing directory. For ftp and ftps, stepwise cannot be used together with streamDownload. | true | boolean |
 | **timeout** (advanced) | The data timeout in milliseconds. For ftp and ftps, it is the read timeout of the data connection (the data timeout of the Apache Commons Net FTPClient), and 0 means no timeout. For scp, it is the timeout of the JSch session. The sftp and mina-sftp components do not use it. | 30000 | int |
-| **writeBufferSize** (advanced) | The write buffer size in bytes. Camel sets it as the Apache MINA SSHD session property sftp-fs-write-buffer-size, which only the SFTP file system of Apache MINA SSHD reads, not the SFTP client that this component uses. So this option currently has no effect: files are written in chunks of the SSH channel packet size. |  | Integer |
+| **writeBufferSize** (advanced) | Size in bytes of each SFTP write request sent to the server. Must be 0 (MINA SSHD default) or at least 256. Values above 129536 are capped. When not set, Apache MINA SSHD uses its own default. |  | Integer |
 | **antExclude** (filter) | Excludes the files whose path, relative to the starting directory, matches one of these Ant style patterns, such as **\*/**.bak. Separate several patterns with a comma. Takes precedence over antInclude. |  | String |
 | **antFilterCaseSensitive** (filter) | Whether the antInclude and antExclude patterns are matched case sensitive. | true | boolean |
 | **antInclude** (filter) | Includes only the files whose path, relative to the starting directory, matches one of these Ant style patterns, such as **\*/**.txt. Separate several patterns with a comma. |  | String |
@@ -1000,10 +1000,10 @@ from("mina-sftp://user@host/path?password=secret&readBufferSize=65536&writeBuffe
   
 | Option | Default | Description |
 | --- | --- | --- |
-| `readBufferSize` | MINA default | Buffer size in bytes for reading data from SFTP connections |
-| `writeBufferSize` | MINA default | Buffer size in bytes for writing data to SFTP connections |
+| `readBufferSize` | MINA default | Size in bytes of each SFTP read request sent to the server. Must be 0 (MINA SSHD default) or at least 256. Values above 129536 are capped. |
+| `writeBufferSize` | MINA default | Size in bytes of each SFTP write request sent to the server. Must be 0 (MINA SSHD default) or at least 256. Values above 129536 are capped. |
 > **Important**
-> The maximum recommended buffer size is `126976` bytes (~124KB). Larger values may cause data corruption in Apache MINA SSHD.
+> The maximum effective buffer size is `129536` bytes (~126.5 KB). Values above this limit are capped silently, as larger SFTP data frames can cause data corruption in Apache MINA SSHD (see SSHD-1069). Values in the range 1–255 are rejected with an exception at connect time.
 
 The deprecated `bulkRequests` parameter is still accepted for backward compatibility but new configurations should use `readBufferSize` and `writeBufferSize` directly.
 

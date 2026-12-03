@@ -2,7 +2,7 @@
 
 JVM since3.31.0 Native since3.31.0
 
-Retrieve secrets from CyberArk Conjur Vault.
+Retrieve and store secrets in CyberArk Conjur.
 
 ## What’s inside
 

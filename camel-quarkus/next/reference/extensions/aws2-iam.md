@@ -2,7 +2,7 @@
 
 JVM since1.0.0 Native since1.0.0
 
-Manage AWS IAM instances.
+Manage users, groups, roles, managed policies, access keys and instance profiles in AWS Identity and Access Management (IAM).
 
 ## What’s inside
 

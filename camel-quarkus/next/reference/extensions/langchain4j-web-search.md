@@ -2,7 +2,7 @@
 
 JVM since3.15.0 Native since3.24.0
 
-LangChain4j Web Search Engine
+Search the web with a LangChain4j web search engine, such as Tavily or Google Custom Search.
 
 ## What’s inside
 

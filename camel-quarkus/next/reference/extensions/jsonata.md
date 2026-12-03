@@ -2,7 +2,7 @@
 
 JVM since1.6.0 Native since1.6.0
 
-Transforms JSON payload using JSONata transformation.
+Transform JSON data with a JSONata expression.
 
 ## What’s inside
 

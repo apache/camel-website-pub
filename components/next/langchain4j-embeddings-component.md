@@ -399,7 +399,7 @@ The body is the text to embed: a `String` or a LangChain4j `TextSegment`. Bytes,
 
 Any other body, or element of a `List` body, such as a `Map` or a POJO, fails the exchange with an `InvalidPayloadException` instead of being embedded as its `toString()`, since that is all Camel reads of it. The rule is the text itself: a value fails when the text Camel gives for it is no more than its `toString()`. Marshal such a body first, to JSON, say, or, when its `toString()` is the text to embed, convert it with `convertBodyTo(String.class)`. No body fails too.
 
-The body is kept. A single text sets the `CamelLangChain4jEmbeddingsEmbedding`, `CamelLangChain4jEmbeddingsVector` and `CamelLangChain4jEmbeddingsTextSegment` headers, and a `List` the `CamelLangChain4jEmbeddingsEmbeddings` and `CamelLangChain4jEmbeddingsTextSegments` headers. Each call removes the headers of an earlier call on the same exchange, so a single text after a batch is not stored as the old batch by a later embedding store `ADD`.
+The body is kept. A single text sets the `CamelLangChain4jEmbeddingsEmbedding`, `CamelLangChain4jEmbeddingsVector` and `CamelLangChain4jEmbeddingsTextSegment` headers, and a `List` the `CamelLangChain4jEmbeddingsEmbeddings` and `CamelLangChain4jEmbeddingsTextSegments` headers. Each call removes the headers of an earlier call on the same exchange, so a single text after a batch is not stored as the old batch by a later embedding store `ADD`. The exchange fails if the model returns a different number of embeddings than the number of input segments.
 
 ### Integration with Vector Stores
 

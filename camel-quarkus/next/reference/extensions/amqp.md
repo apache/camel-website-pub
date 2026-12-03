@@ -2,7 +2,7 @@
 
 JVM since1.0.0 Native since1.0.0
 
-Messaging with AMQP protocol using Apache Qpid Client.
+Send and receive messages over AMQP 1.0 with the Apache Qpid JMS client.
 
 ## What’s inside
 

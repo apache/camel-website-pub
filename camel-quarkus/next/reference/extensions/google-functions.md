@@ -2,7 +2,7 @@
 
 JVM since2.0.0 Nativeunsupported
 
-Manage and invoke Google Cloud Functions
+Manage and call functions in Google Cloud Functions.
 
 ## What’s inside
 

@@ -2,7 +2,7 @@
 
 JVM since1.1.0 Native since3.7.0
 
-Transform JSON and XML message using a XSLT.
+Transform JSON to XML and XML to JSON with an XSLT stylesheet.
 
 ## What’s inside
 

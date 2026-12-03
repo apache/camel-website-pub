@@ -139,7 +139,7 @@ Number of Non-Core Components: 398 in 324 JAR artifacts (11 deprecated)
 | [ChatScript](chatscript-component.md) | camel-chatscript | Stable | 3.0 | Send a message to a bot on a ChatScript server and receive the reply of the bot. |
 | [Chunk](chunk-component.md) | camel-chunk | Stable | 2.15 | Transform a message into text with a Chunk template. |
 | [Citrus](citrus-component.md) | camel-test-citrus | Preview | 4.24 | Validate the exchanges a route sends against expected messages with Citrus message validation, and reply with simulated responses, in route tests. |
-| [ClickHouse](clickhouse-component.md) | camel-clickhouse | Preview | 4.22 | Insert data into tables of the ClickHouse columnar database and run SQL queries. |
+| [ClickHouse](clickhouse-component.md) | camel-clickhouse | Stable | 4.22 | Insert data into tables of the ClickHouse columnar database and run SQL queries. |
 | [ClickUp](clickup-component.md) | camel-clickup | Preview | 4.9 | Receive events from a ClickUp Workspace through a webhook. |
 | [CM SMS Gateway](cm-sms-component.md) | camel-cm-sms | Stable | 2.18 | Send SMS messages via the CM.com SMS Gateway. |
 | [CoAP](coap-component.md) | camel-coap | Stable | 2.16 | Send and receive messages to/from CoAP (Constrained Application Protocol) capable devices. |
@@ -170,7 +170,7 @@ Number of Non-Core Components: 398 in 324 JAR artifacts (11 deprecated)
 | [Docling](docling-component.md) | camel-docling | Stable | 4.15 | Convert documents such as PDF, Word or HTML files to Markdown, HTML, JSON or text, extract their metadata or chunk them, with the docling CLI or a docling-serve server. |
 | [Drill](drill-component.md) | camel-drill | Stable | 2.19 | Perform queries against an Apache Drill cluster. |
 | [Dropbox](dropbox-component.md) | camel-dropbox | Stable | 2.14 | Upload, download, move, delete and search files and folders on Dropbox. |
-| [DuckDB](duckdb-component.md) | camel-duckdb | Preview | 4.22 | Execute SQL statements and queries, insert rows and bulk load files into DuckDB, the in-process analytical SQL database. |
+| [DuckDB](duckdb-component.md) | camel-duckdb | Stable | 4.22 | Execute SQL statements and queries, insert rows and bulk load files into DuckDB, the in-process analytical SQL database. |
 | [Dynamic Router Control](dynamic-router-control-component.md) | camel-dynamic-router | Stable | 4.4 | Add, update and remove the subscriptions of the channels of the Dynamic Router, and list them with their routing statistics. |
 | [Ehcache](ehcache-component.md) | camel-ehcache | Stable | 2.18 | Store, get and remove the entries of an Ehcache 3 cache, and receive the events of its entries. |
 | [Elasticsearch](elasticsearch-component.md) | camel-elasticsearch | Stable | 3.19 | Index, update, get, search and delete documents and indices in Elasticsearch with the Java API Client. |

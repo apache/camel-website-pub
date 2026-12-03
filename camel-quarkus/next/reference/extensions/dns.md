@@ -2,7 +2,7 @@
 
 JVM since1.1.0 Nativeunsupported
 
-Perform DNS queries using DNSJava.
+Query DNS records and resolve host names to IP addresses, using the dnsjava library.
 
 ## What’s inside
 

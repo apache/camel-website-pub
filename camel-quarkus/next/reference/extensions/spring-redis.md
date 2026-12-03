@@ -2,7 +2,7 @@
 
 JVM since3.6.0 Nativeunsupported
 
-Send and receive messages from Redis.
+Send commands to Redis and receive the messages of Redis Pub/Sub channels, using Spring Data Redis.
 
 ## What’s inside
 

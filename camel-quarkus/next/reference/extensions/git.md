@@ -2,7 +2,7 @@
 
 JVM since1.1.0 Native since1.1.0
 
-Perform operations on git repositories.
+Run git operations, such as clone, commit, push and pull, on a local repository with JGit, and receive its commits, branches and tags.
 
 ## What’s inside
 

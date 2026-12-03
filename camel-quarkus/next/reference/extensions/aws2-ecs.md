@@ -2,7 +2,7 @@
 
 JVM since1.0.0 Native since1.0.0
 
-Manage AWS ECS cluster instances.
+Create, describe, list and delete clusters of AWS Elastic Container Service (ECS).
 
 ## What’s inside
 

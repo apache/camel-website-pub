@@ -2,7 +2,7 @@
 
 JVM since1.8.0 Nativeunsupported
 
-To broadcast messages and connect cloud services through notifications on Huawei Cloud
+Publish messages to topics of Huawei Cloud Simple Message Notification (SMN).
 
 ## What’s inside
 

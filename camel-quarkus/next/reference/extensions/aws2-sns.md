@@ -2,7 +2,7 @@
 
 JVM since1.0.0 Native since1.0.0
 
-Send messages to AWS Simple Notification Topic.
+Publish messages to a topic of Amazon Simple Notification Service (SNS).
 
 ## What’s inside
 

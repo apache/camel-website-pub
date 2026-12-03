@@ -1248,7 +1248,6 @@ Redirect 301 /camel-quarkus/next/extensions/mongodb.html /camel-quarkus/next/ref
 Redirect 301 /camel-quarkus/next/extensions/mustache.html /camel-quarkus/next/reference/extensions/mustache.html
 Redirect 301 /camel-quarkus/next/extensions/netty-http.html /camel-quarkus/next/reference/extensions/netty-http.html
 Redirect 301 /camel-quarkus/next/extensions/netty.html /camel-quarkus/next/reference/extensions/netty.html
-Redirect 301 /camel-quarkus/next/extensions/ognl.html /camel-quarkus/next/reference/extensions/ognl.html
 Redirect 301 /camel-quarkus/next/extensions/olingo4.html /camel-quarkus/next/reference/extensions/olingo4.html
 Redirect 301 /camel-quarkus/next/extensions/openapi-java.html /camel-quarkus/next/reference/extensions/openapi-java.html
 Redirect 301 /camel-quarkus/next/extensions/openstack.html /camel-quarkus/next/reference/extensions/openstack.html

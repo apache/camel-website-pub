@@ -2,7 +2,7 @@
 
 JVM since1.0.0 Native since1.0.0
 
-Route messages to an endpoint looked up dynamically by name in the Camel Registry.
+Send messages to, or receive messages from, an endpoint that is looked up by name in the Camel registry.
 
 ## What’s inside
 

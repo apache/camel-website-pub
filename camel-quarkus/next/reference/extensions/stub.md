@@ -2,7 +2,7 @@
 
 JVM since1.1.0 Nativeunsupported
 
-Stub out any physical endpoints while in development or testing.
+Replace any endpoint with an in-memory queue while developing or testing, by adding stub: in front of its URI.
 
 ## What’s inside
 

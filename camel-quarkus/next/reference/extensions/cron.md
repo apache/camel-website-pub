@@ -2,7 +2,7 @@
 
 JVM since1.0.0 Native since1.0.0
 
-A generic interface for triggering events at times specified through the Unix cron syntax.
+Trigger events at the times of a cron expression, using a cron implementation such as camel-quartz or camel-spring.
 
 ## What’s inside
 

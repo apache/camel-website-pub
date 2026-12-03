@@ -2,7 +2,7 @@
 
 JVM since1.1.0 Nativeunsupported
 
-Transform messages using Chunk templating engine.
+Transform a message into text with a Chunk template.
 
 ## What’s inside
 

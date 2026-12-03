@@ -2,7 +2,7 @@
 
 JVM since1.0.0 Native since1.0.0
 
-Send messages to AWS MQ.
+Create, describe, update, reboot, delete and list brokers in Amazon MQ.
 
 ## What’s inside
 

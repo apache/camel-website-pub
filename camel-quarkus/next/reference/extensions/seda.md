@@ -2,7 +2,7 @@
 
 JVM since1.0.0 Native since1.0.0
 
-Asynchronously call another endpoint from any Camel Context in the same JVM.
+Asynchronously call another endpoint from the same Camel Context.
 
 ## What’s inside
 

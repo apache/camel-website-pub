@@ -2,7 +2,7 @@
 
 JVM since1.1.0 Native since1.2.0
 
-Inspect the messages received on endpoints supporting BrowsableEndpoint.
+Keep the messages sent to the endpoint in memory, so that tests, tools and the developer console can browse them.
 
 ## What’s inside
 

@@ -2,7 +2,7 @@
 
 JVM since3.10.0 Native since3.33.0
 
-Perform operations on the Milvus Vector Database.
+Create collections and indexes, and insert, upsert, delete, search and query entities in the Milvus vector database.
 
 ## What’s inside
 

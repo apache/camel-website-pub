@@ -2,7 +2,7 @@
 
 JVM since1.0.0 Native since1.0.0
 
-Validate JSON payloads using NetworkNT JSON Schema.
+Validate the JSON in the message body or in a header against a JSON Schema, with the NetworkNT JSON Schema Validator.
 
 ## What’s inside
 

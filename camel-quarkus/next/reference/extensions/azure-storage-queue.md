@@ -2,7 +2,7 @@
 
 JVM since1.1.0 Native since1.7.0
 
-Stores and retrieves messages to/from Azure Storage Queue.
+Send messages to and receive messages from the queues of Azure Queue Storage.
 
 ## What’s inside
 

@@ -84,6 +84,7 @@ The KServe component supports the following options which are listed below.
 | **target** (common) | The gRPC target of the model server that the channel connects to: host:port, which gRPC resolves with DNS, or a gRPC name resolver URI such as dns:///host:port. | localhost:8001 | String |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **rpcDeadline** (advanced) | The deadline in milliseconds for each gRPC call. Zero leaves the deadline unset. | 0 | long |
 | **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
 | **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
 | **credentials** (security) | The gRPC ChannelCredentials of the channel to the model server, such as a TlsChannelCredentials for TLS or a CompositeChannelCredentials that adds CallCredentials with a token. When not set, the channel uses InsecureChannelCredentials: plaintext, without TLS. |  | ChannelCredentials |
@@ -134,6 +135,7 @@ Enum values:
 | **modelVersion** (common) | The version of the model that the infer, model/ready and model/metadata apis call. When no version is given, the server chooses one by its own version policy. The CamelKServeModelVersion header overrides it, and a model version set in the protobuf request of the body overrides both. |  | String |
 | **target** (common) | The gRPC target of the model server that the channel connects to: host:port, which gRPC resolves with DNS, or a gRPC name resolver URI such as dns:///host:port. | localhost:8001 | String |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **rpcDeadline** (advanced) | The deadline in milliseconds for each gRPC call. Zero leaves the deadline unset. | 0 | long |
 | **credentials** (security) | The gRPC ChannelCredentials of the channel to the model server, such as a TlsChannelCredentials for TLS or a CompositeChannelCredentials that adds CallCredentials with a token. When not set, the channel uses InsecureChannelCredentials: plaintext, without TLS. |  | ChannelCredentials |
 
 ## Message Headers
@@ -198,6 +200,8 @@ The protobuf response of the api, such as a ModelInferResponse whose outputs are
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
 
 ## Usage
+
+Set `rpcDeadline` in milliseconds to limit how long each gRPC call may run. For example, `rpcDeadline=5000` sets a five-second deadline starting with each call. The default, `0`, leaves the deadline unset. If a call exceeds its deadline, the exchange fails with the gRPC status `DEADLINE_EXCEEDED`.
 
 The component supports the following APIs.
 

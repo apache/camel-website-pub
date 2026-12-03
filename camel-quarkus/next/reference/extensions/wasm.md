@@ -2,14 +2,14 @@
 
 JVM since3.10.0 Native since3.10.0 🧪Experimental
 
-Invoke Wasm functions.
+Run Wasm programs (WASI Preview 1 command modules) with the message body as standard input.
 
 ## What’s inside
 
--   [Wasm component](../../../../components/next/wasm-component.md), URI syntax: `wasm:functionName`
+-   [Wasm component](../../../../components/next/wasm-component.md), URI syntax: `wasm:module`
     
--   Wasm
-    
+
+Please refer to the above link for usage and configuration details.
 
 ## Maven coordinates
 
@@ -39,3 +39,7 @@ quarkus.native.resources.includes = wasm/modules/*.wasm
 ```
 
 More information about selecting resources for inclusion in the native executable can be found in the [native mode user guide](../../user-guide/native-mode.html#embedding-resource-in-native-executable).
+
+## Camel Quarkus limitations
+
+The `compile=true` option is not supported in native mode. Compiling a module generates JVM classes at runtime, which a native executable cannot load, so the producer fails to start: with its route, or with `lazyStartProducer=true` on the first exchange, which then fails. In native mode, modules are interpreted.

@@ -2,7 +2,7 @@
 
 JVM since1.0.0 Native since1.0.0
 
-Manage AWS EC2 instances.
+Launch, start, stop, reboot, terminate, describe, monitor and tag instances in AWS Elastic Compute Cloud (EC2).
 
 ## What’s inside
 

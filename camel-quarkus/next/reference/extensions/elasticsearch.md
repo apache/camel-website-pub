@@ -2,7 +2,7 @@
 
 JVM since3.2.0 Native since3.36.0
 
-Send requests to Elasticsearch via Java Client API.
+Index, update, get, search and delete documents and indices in Elasticsearch with the Java API Client.
 
 ## What’s inside
 

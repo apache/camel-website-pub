@@ -2,7 +2,7 @@
 
 JVM since1.0.0 Native since1.0.0
 
-Expose gRPC endpoints and access external gRPC endpoints.
+Expose gRPC services and call remote gRPC services, with Protocol Buffers messages over HTTP/2.
 
 ## What’s inside
 

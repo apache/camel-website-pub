@@ -2,7 +2,7 @@
 
 JVM since0.4.0 Native since0.4.0
 
-Generate messages in specified intervals using java.util.concurrent.ScheduledExecutorService.
+Generate messages on a schedule, by default at a fixed delay using a java.util.concurrent.ScheduledExecutorService.
 
 ## What’s inside
 

@@ -2,7 +2,7 @@
 
 JVM since1.0.0 Native since1.0.0
 
-Interact with ServiceNow via its REST API.
+Query and change records, attachments, import sets and service catalog items of a ServiceNow instance through its REST API.
 
 ## What’s inside
 

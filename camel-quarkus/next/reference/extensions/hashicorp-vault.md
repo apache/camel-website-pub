@@ -59,3 +59,7 @@ from("direct:createSecret")
 ```
 
 Refer to the [Native mode](../../user-guide/native-mode.html#reflection) user guide for more information.
+
+## SSL in native mode
+
+This extension auto-enables SSL support in native mode. Hence you do not need to add `quarkus.ssl.native=true` to your `application.properties` yourself. See also [Quarkus SSL guide](https://quarkus.io/guides/native-and-ssl).

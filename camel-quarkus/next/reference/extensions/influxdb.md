@@ -2,7 +2,7 @@
 
 JVM since1.0.0 Native since1.0.0
 
-Interact with InfluxDB v1, a time series database.
+Write points to and run queries on InfluxDB v1, a time series database.
 
 ## What’s inside
 

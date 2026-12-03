@@ -7,6 +7,19 @@ This document is for helping you upgrade your Apache Camel application from Came
 
 ## Upgrading Camel 4.24 to 4.25
 
+### camel-netty-http - CamelHttpScheme, CamelHttpHost and CamelHttpPort populated for relative request lines
+
+The `camel-netty-http` consumer now populates `CamelHttpScheme`, `CamelHttpHost` and `CamelHttpPort` even when the incoming request line is relative (e.g. `GET /foo?x=1 HTTP/1.1`), which is the standard form used by direct HTTP/1.1 clients.
+
+-   `CamelHttpScheme` — derived from the consumer’s ssl configuration (`https` when ssl is enabled, `http` otherwise). Previously it was `null` for relative request lines.
+    
+-   `CamelHttpHost` — taken from the HTTP `Host` header first; falls back to the consumer’s configured host. Previously it was `null` for relative request lines.
+    
+-   `CamelHttpPort` — the consumer’s configured port. Previously it was 80 or 443 regardless of the actual port.
+    
+
+For absolute-URI request lines (proxy-style: `GET [http://example.com/foo](http://example.com/foo) HTTP/1.1`) the behaviour is unchanged: scheme, host and port come from the URI. When the absolute URI carries no port, the conventional default (80 for http, 443 for https) is used as before.
+
 ### Rest DSL - CORS credentials require a configured origin
 
 When CORS is enabled with `Access-Control-Allow-Credentials=true` (`corsAllowCredentials(true)`) and `Access-Control-Allow-Origin` is left at its default `*`, the response no longer echoes the `Origin` of the request and leaves out `Access-Control-Allow-Credentials`. Camel logs a WARN when the routes start. To allow credentials, configure the allowed origin, for example `corsHeaderProperty("Access-Control-Allow-Origin", "https://app.example.com")`. This matches what `platform-http-vertx` and `camel-a2a` already do.
@@ -39,6 +52,10 @@ The `camel-azure-schema-registry` component is deprecated, and will be removed i
       type: com.azure.identity.DefaultAzureCredential
       builderClass: com.azure.identity.DefaultAzureCredentialBuilder
 ```
+
+### camel-azure-key-vault - EventhubsReloadTriggerTask now checkpoints after processing
+
+`EventhubsReloadTriggerTask` now writes an Event Hubs checkpoint after each event. Previously no checkpoint was written, so after a restart the task started at `EventPosition.latest()` and ignored `SecretNewVersionCreated` events that arrived while the application was down (the application resolves the current secret values when it starts). Now a restart replays the `SecretNewVersionCreated` events since the last checkpoint, up to the retention of the hub, and a matching event triggers a context reload right after startup.
 
 ### camel-pqc - default-material accessors and provider resolution
 
@@ -180,6 +197,29 @@ The camel-mina section of the 4.24 upgrade guide says that `disconnectOnNoReply`
 
 As a result, applications that use `camel-infinispan` no longer get `infinispan-query`, `infinispan-core`, JGroups, Hibernate Search or Lucene on their classpath through it. If your application also starts an embedded cache manager or uses the embedded query engine, use `camel-infinispan-embedded`, or add these dependencies yourself.
 
+### camel-mina-sftp - readBufferSize, writeBufferSize and bulkRequests now take effect
+
+The `readBufferSize` and `writeBufferSize` options of the `mina-sftp` component are now passed to the `SftpClient.read()` / `SftpClient.write()` calls and honoured on the wire. Before this fix, the configured values were stored but silently ignored by the transfer methods, which always used the MINA SSHD default buffer size.
+
+Validation and capping rules apply:
+
+-   The minimum accepted value is `256`. Values in the range 1-255 are rejected with a `GenericFileOperationFailedException` at connect time. Previously, such values were ignored and the MINA SSHD default was used.
+    
+-   The maximum effective value is `129536` bytes (~126.5 KB). Values above this limit are capped silently, as larger SFTP data frames can cause data corruption in Apache MINA SSHD (see SSHD-1069).
+    
+-   A value of `0` (or leaving the option unset) means the MINA SSHD default is used.
+    
+
+The deprecated `bulkRequests` option, which was already converted to buffer sizes internally, is now also subject to the same minimum and maximum rules.
+
+### camel-pubnub - CamelMessageTimestamp now holds milliseconds
+
+The `CamelMessageTimestamp` header on PubNub message and presence events now holds the event time in **milliseconds since the Unix epoch**, matching the convention of other Camel components (JMS, Kafka, file, …​).
+
+In every earlier release the raw PubNub timetoken (a count of 100-nanosecond intervals since the epoch, a 17-digit number) was placed directly into `CamelMessageTimestamp`. The header value has changed: it is now `timetoken / 10_000`.
+
+The raw timetoken is still available on the `CamelPubNubTimeToken` header.
+
 ### camel-salesforce - REST and raw request URLs must stay on the configured instance
 
 The REST client `queryMore` operation and the raw client `makeRequest` operation now validate the request URL they build before sending it. The `nextRecordsUrl` passed to `queryMore` and the `path` passed to `makeRequest` must be an absolute path (they have to begin with a single `/`), and the fully resolved URL must keep the scheme, host and port of the configured Salesforce instance URL. A value that does not meet these rules now fails fast with a `SalesforceException` instead of being sent. Legitimate `nextRecordsUrl` values returned by Salesforce and raw paths that begin with `/` are unaffected. In addition, the record `id` segment of the `getSObject`, `updateSObject`, `updateSObjectMultipart`, `deleteSObject` and `getBlobField` operations is now URL-encoded, matching the operations that already encode their path values.
@@ -216,3 +256,70 @@ Note: a `MailConfiguration` set directly on an endpoint (via `endpoint.setConfig
 ### camel-duckdb - an insert of a list of maps fails when the rows have different keys
 
 The `insert` operation of the `duckdb` producer took the columns from the keys of the first `Map` only. A key that only a later row had was dropped silently, and a later element that was not a `Map` failed with a `ClassCastException`. Now every element must be a `Map`, and a row whose keys differ from the keys of the first row fails with a `DuckDbException` that names the row. A route that inserts rows with different keys must give every row the same keys (with `null` for a missing value).
+
+### camel-resilience4j - the config option is used
+
+The `config` option of the Resilience4j EIP configuration (and `camel.resilience4j.config`) refers to a `io.github.resilience4j.circuitbreaker.CircuitBreakerConfig` in the registry, but it was never read, so the circuit breaker used the resilience4j defaults instead. The referenced config is now used as the base configuration, and the other circuit breaker options that are set on the EIP are applied on top of it. This includes the record and ignore exceptions of the referenced config, which now also decide whether the fallback runs.
+
+When `recordExceptions` or `ignoreExceptions` are also set on the EIP, they replace a custom record or ignore exception predicate (`recordException(Predicate)` or `ignoreException(Predicate)`) of the referenced config instead of combining with it. The exception classes of the referenced config (`recordExceptions(…​)` and `ignoreExceptions(…​)`) are kept.
+
+The exceptions are also matched against the causes of the exception that the route threw, so a checked exception such as an `IOException` in the record or ignore list of the referenced config matches, as it does for the `recordExceptions` and `ignoreExceptions` options of the EIP.
+
+When the `circuitBreaker` option is also set, that circuit breaker keeps its own configuration, and only the record and ignore exceptions of the `config` option decide whether the fallback runs.
+
+A reference that is not in the registry now fails the route at startup, as the `circuitBreaker` option does.
+
+### camel-aws-secrets-manager and camel-aws-parameter-store
+
+The environment variable names for the AWS profile-credentials provider, SQS notification, SQS queue URL, and endpoint override settings previously used the wrong `CAMEL_AWS_VAULT_*` prefix. The correct prefix is `CAMEL_VAULT_AWS_*`, consistent with all other AWS Vault environment variables.
+
+The old names (`CAMEL_AWS_VAULT_PROFILE_NAME`, `CAMEL_AWS_VAULT_SQS_QUEUE_URL`, `CAMEL_AWS_VAULT_USE_SQS_NOTIFICATION`, `CAMEL_AWS_VAULT_IS_OVERRIDE_ENDPOINT`, `CAMEL_AWS_VAULT_URI_ENDPOINT_OVERRIDE`) are still accepted as a fallback but are deprecated. Update your environment to use the `CAMEL_VAULT_AWS_*` spellings.
+
+### camel-xml-io-dsl - legacy Spring XML <beans> and OSGi <blueprint> files removed
+
+The XML DSL (`camel-xml-io-dsl`) no longer loads legacy Spring XML `<beans>` files and OSGi `<blueprint>` files, and no longer accepts Spring Beans XML (`<beans xmlns="http://www.springframework.org/schema/beans">`) or a `<camelContext>` of Spring XML or Blueprint XML inside a `<camel>` file (put the routes, rests and data formats directly inside `<camel>`). This support was deprecated in Camel 4.22, and was only available in Camel CLI (`camel run`) and Camel Main with `camel-kamelet-main`.
+
+Loading such a file now fails with an error that explains how to migrate, instead of starting with the beans missing:
+
+Legacy Spring XML <beans> and OSGi <blueprint> XML is not supported by the XML DSL (camel-xml-io-dsl). ...
+
+To migrate:
+
+-   Declare the beans with Camel’s own `<bean>` elements in the `<camel>` file. Use `#bean:name` to refer to another bean. For example, the Spring bean:
+    
+    ```xml
+    <beans xmlns="http://www.springframework.org/schema/beans">
+        <bean id="greeter" class="com.acme.Greeter">
+            <constructor-arg index="0" value="Hello"/>
+            <property name="message" ref="myMessage"/>
+        </bean>
+    </beans>
+    ```
+    
+    becomes:
+    
+    ```xml
+    <bean name="greeter" type="com.acme.Greeter">
+        <constructors>
+            <constructor index="0" value="Hello"/>
+        </constructors>
+        <properties>
+            <property key="message" value="#bean:myMessage"/>
+        </properties>
+    </bean>
+    ```
+    
+    The beans that were predefined for Spring XML (`CamelContext` and `MainConfiguration`) are gone; a bean that needs the `CamelContext` can implement `CamelContextAware`.
+    
+-   To keep running Spring XML files with Spring, use `camel-spring-xml` (or Camel Spring Boot).
+    
+-   To convert the routes and beans of a legacy file to YAML or the XML DSL, use `camel transform route` of Camel CLI 4.22 (LTS), which still reads them. AI coding agents also do this conversion well, and with the Camel MCP server they can validate the result against the Camel catalog.
+    
+
+Route files in the Camel namespace of OSGi Blueprint (`[http://camel.apache.org/schema/blueprint](http://camel.apache.org/schema/blueprint)`) are no longer loaded either. Use the XML DSL namespace (`[http://camel.apache.org/schema/xml-io](http://camel.apache.org/schema/xml-io)`) or no namespace.
+
+The `springOrBlueprintBeans` property of `org.apache.camel.model.app.BeansDefinition` is removed, and so is the `org.apache.camel.spi.annotations.ExternalSchemaElement` annotation that it used.
+
+The `configAdminPid` and `configAdminFileName` parameters of the `camel:run` goal of `camel-maven-plugin` are removed. They were for OSGi Blueprint and had no effect.
+
+The Camel CLI (`camel-kamelet-main`) no longer ships Spring Framework (`spring-context` and its dependencies), as it was only there for the Spring XML support. The Spring annotations for dependency injection (`@Component`, `@Autowired`, …​) are still downloaded on demand. Routes or beans that use other Spring classes must add the dependency, such as `camel.jbang.dependencies=org.springframework:spring-context:<version>`.

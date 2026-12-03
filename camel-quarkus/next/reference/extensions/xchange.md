@@ -2,7 +2,7 @@
 
 JVM since1.1.0 Native since2.0.0
 
-Access market data and trade on Bitcoin and Altcoin exchanges.
+Query the market data, the currency metadata and the account data of cryptocurrency exchanges with XChange.
 
 ## What’s inside
 

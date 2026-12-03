@@ -2,7 +2,7 @@
 
 JVM since3.22.0 Nativeunsupported
 
-Send and receive files to Azure storage file share
+Read files from and write files to a file share in Azure Files.
 
 ## What’s inside
 

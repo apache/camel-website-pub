@@ -45,6 +45,10 @@ With `credentialType` `AZURE_IDENTITY`, which these components also choose when 
 
 The distribution ratios of the weighted load balancer are now validated when the route starts. A negative ratio, ratios that are all `0`, or ratios whose sum is greater than `2147483647` now fail the route at startup with an `IllegalArgumentException`. Previously such a route started, but sending to it could hang the caller, spin a CPU, or send every message to the same endpoint.
 
+### camel-aws-secrets-manager, camel-aws-parameter-store - the environment variables use the CAMEL\_VAULT\_AWS\_ prefix
+
+The environment variables for the profile name, the endpoint override and the SQS notification of the AWS vault are now read with the `CAMEL_VAULT_AWS_` prefix, like all the other AWS vault environment variables: `CAMEL_VAULT_AWS_PROFILE_NAME`, `CAMEL_VAULT_AWS_IS_OVERRIDE_ENDPOINT`, `CAMEL_VAULT_AWS_URI_ENDPOINT_OVERRIDE`, `CAMEL_VAULT_AWS_USE_SQS_NOTIFICATION` and `CAMEL_VAULT_AWS_SQS_QUEUE_URL`. Before, Camel read them only as `CAMEL_AWS_VAULT_PROFILE_NAME`, `CAMEL_AWS_VAULT_IS_OVERRIDE_ENDPOINT`, `CAMEL_AWS_VAULT_URI_ENDPOINT_OVERRIDE`, `CAMEL_AWS_VAULT_USE_SQS_NOTIFICATION` and `CAMEL_AWS_VAULT_SQS_QUEUE_URL`. The old names still work when the new name is not set, but they are deprecated, so rename them in your environment.
+
 ## Upgrading from 4.22.2 to 4.22.3
 
 ### Undertow servlet implementation

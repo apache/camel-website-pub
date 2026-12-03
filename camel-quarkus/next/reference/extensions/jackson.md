@@ -6,7 +6,7 @@ Marshal POJOs to JSON and back using Jackson.
 
 ## What’s inside
 
--   [JSON Jackson data format](../../../../components/next/dataformats/jackson2-dataformat.md)
+-   [JSON Jackson data format](../../../../components/next/dataformats/jackson3-dataformat.md)
     
 
 Please refer to the above link for usage and configuration details.
@@ -28,6 +28,10 @@ Check the [User guide](../../user-guide/index.md) for more information about wri
 
 ## Usage
 
+### Jackson 3
+
+This extension provides the `jackson` data format of `camel-jackson3`, which is based on Jackson 3 (`tools.jackson`), like the Quarkus Jackson extension. The data format uses the defaults of Jackson 3, and your own `ObjectMapper`, modules and (de)serializers must use the Jackson 3 API. See the Jackson 3 section of the [Camel 4.24 upgrade guide](../../../../manual/camel-4x-upgrade-guide-4_24.md) for the differences to Jackson 2.
+
 ### Configuring the Jackson `ObjectMapper`
 
 There are a few ways of configuring the `ObjectMapper` that the `JacksonDataFormat` uses. These are outlined below.
@@ -41,9 +45,9 @@ By default, `JacksonDataFormat` will create its own `ObjectMapper` and use the v
 You can pass a custom `ObjectMapper` instance to `JacksonDataFormat` as follows.
 
 ```java
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import org.apache.camel.builder.RouteBuilder;
-import org.apache.camel.component.jackson.JacksonDataFormat;
+import org.apache.camel.component.jackson3.JacksonDataFormat;
 
 public class Routes extends RouteBuilder {
     public void configure() {
@@ -62,7 +66,7 @@ The Quarkus Jackson extension exposes an `ObjectMapper` CDI bean which can be di
 
 ```java
 import org.apache.camel.builder.RouteBuilder;
-import org.apache.camel.component.jackson.JacksonDataFormat;
+import org.apache.camel.component.jackson3.JacksonDataFormat;
 
 public class Routes extends RouteBuilder {
     public void configure() {
@@ -97,16 +101,16 @@ public class Routes extends RouteBuilder {
 }
 ```
 
-You can perform customizations on the Quarkus `ObjectMapper` with a `ObjectMapperCustomizer`.
+You can perform customizations on the Quarkus `ObjectMapper` with a `JsonMapperBuilderCustomizer`.
 
 ```java
-import com.fasterxml.jackson.databind.ObjectMapper;
-import io.quarkus.jackson.ObjectMapperCustomizer;
+import io.quarkus.jackson.JsonMapperBuilderCustomizer;
+import tools.jackson.databind.json.JsonMapper;
 
 @Singleton
-public class RegisterCustomModuleCustomizer implements ObjectMapperCustomizer {
-    public void customize(ObjectMapper mapper) {
-        mapper.registerModule(new CustomModule());
+public class RegisterCustomModuleCustomizer implements JsonMapperBuilderCustomizer {
+    public void customize(JsonMapper.Builder builder) {
+        builder.addModule(new CustomModule());
     }
 }
 ```
@@ -114,9 +118,9 @@ public class RegisterCustomModuleCustomizer implements ObjectMapperCustomizer {
 It’s also possible to `@Inject` the Quarkus `ObjectMapper` and pass it to the `JacksonDataFormat`.
 
 ```java
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import org.apache.camel.builder.RouteBuilder;
-import org.apache.camel.component.jackson.JacksonDataFormat;
+import org.apache.camel.component.jackson3.JacksonDataFormat;
 
 @ApplicationScoped
 public class Routes extends RouteBuilder {

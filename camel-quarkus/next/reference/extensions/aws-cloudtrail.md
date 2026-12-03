@@ -2,7 +2,7 @@
 
 JVM since3.38.0 Native since3.38.0
 
-Consume events from Amazon CloudTrail using AWS SDK version 2.x.
+Receive the management events of an AWS account from Amazon CloudTrail.
 
 ## What’s inside
 

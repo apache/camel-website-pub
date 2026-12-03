@@ -2,7 +2,7 @@
 
 JVM since1.1.0 Nativeunsupported
 
-Send and receive SMS messages using a SMSC (Short Message Service Center).
+Send and receive SMS messages through an SMSC (Short Message Service Center) with the SMPP protocol.
 
 ## What’s inside
 

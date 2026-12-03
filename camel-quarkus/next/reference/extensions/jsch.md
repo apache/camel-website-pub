@@ -2,7 +2,7 @@
 
 JVM since1.1.0 Native since1.5.0
 
-Copy files to/from remote hosts using the secure copy protocol (SCP).
+Copy files to remote hosts using the secure copy protocol (SCP).
 
 ## What’s inside
 

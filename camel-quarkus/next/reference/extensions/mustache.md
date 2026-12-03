@@ -2,7 +2,7 @@
 
 JVM since1.0.0 Native since1.0.0
 
-Transform messages using a Mustache template.
+Render a Mustache template with the data of the message and use the text it writes as the new message body.
 
 ## What’s inside
 

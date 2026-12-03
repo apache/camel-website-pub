@@ -968,7 +968,7 @@ Number of Camel components: 0 in 0 JAR artifacts (0 deprecated)
 | [Chunk](../../components/next/chunk-component.md) | camel-chunk-starter | Stable | 2.15 | Transform a message into text with a Chunk template. |
 | [Citrus](../../components/next/citrus-component.md) | camel-test-citrus-starter | Preview | 4.24 | Validate the exchanges a route sends against expected messages with Citrus message validation, and reply with simulated responses, in route tests. |
 | [Class](../../components/next/class-component.md) | camel-bean-starter | Stable | 2.4 | Invoke a method of a Java bean given by its fully qualified class name. |
-| [ClickHouse](../../components/next/clickhouse-component.md) | camel-clickhouse-starter | Preview | 4.22 | Insert data into tables of the ClickHouse columnar database and run SQL queries. |
+| [ClickHouse](../../components/next/clickhouse-component.md) | camel-clickhouse-starter | Stable | 4.22 | Insert data into tables of the ClickHouse columnar database and run SQL queries. |
 | [ClickUp](../../components/next/clickup-component.md) | camel-clickup-starter | Preview | 4.9 | Receive events from a ClickUp Workspace through a webhook. |
 | [CM SMS Gateway](../../components/next/cm-sms-component.md) | camel-cm-sms-starter | Stable | 2.18 | Send SMS messages via the CM.com SMS Gateway. |
 | [CoAP](../../components/next/coap-component.md) | camel-coap-starter | Stable | 2.16 | Send and receive messages to/from CoAP (Constrained Application Protocol) capable devices. |
@@ -1003,7 +1003,7 @@ Number of Camel components: 0 in 0 JAR artifacts (0 deprecated)
 | [Docling](../../components/next/docling-component.md) | camel-docling-starter | Stable | 4.15 | Convert documents such as PDF, Word or HTML files to Markdown, HTML, JSON or text, extract their metadata or chunk them, with the docling CLI or a docling-serve server. |
 | [Drill](../../components/next/drill-component.md) | camel-drill-starter | Stable | 2.19 | Perform queries against an Apache Drill cluster. |
 | [Dropbox](../../components/next/dropbox-component.md) | camel-dropbox-starter | Stable | 2.14 | Upload, download, move, delete and search files and folders on Dropbox. |
-| [DuckDB](../../components/next/duckdb-component.md) | camel-duckdb-starter | Preview | 4.22 | Execute SQL statements and queries, insert rows and bulk load files into DuckDB, the in-process analytical SQL database. |
+| [DuckDB](../../components/next/duckdb-component.md) | camel-duckdb-starter | Stable | 4.22 | Execute SQL statements and queries, insert rows and bulk load files into DuckDB, the in-process analytical SQL database. |
 | [Dynamic Router](../../components/next/dynamic-router-component.md) | camel-dynamic-router-starter | Stable | 3.15 | Route exchanges to the subscribers of a channel whose predicates match, where the subscriptions can change at runtime. |
 | [Dynamic Router Control](../../components/next/dynamic-router-control-component.md) | camel-dynamic-router-starter | Stable | 4.4 | Add, update and remove the subscriptions of the channels of the Dynamic Router, and list them with their routing statistics. |
 | [Ehcache](../../components/next/ehcache-component.md) | camel-ehcache-starter | Stable | 2.18 | Store, get and remove the entries of an Ehcache 3 cache, and receive the events of its entries. |
@@ -1390,7 +1390,7 @@ Number of Camel languages: 0 in 0 JAR artifacts (0 deprecated)
 | [Groovy](../../components/next/languages/groovy-language.md) | camel-groovy-starter | Stable | 1.3 | Evaluates a Groovy script |
 | [Header](../../components/next/languages/header-language.md) | camel-core-languages-starter | Stable | 1.5 | Gets a header from the Exchange |
 | [HL7 Terser](../../components/next/languages/hl7terser-language.md) | camel-hl7-starter | Stable | 2.11 | Get the value of a HL7 message field specified by terse location specification syntax |
-| [Jactl](../../components/next/languages/jactl-language.md) | camel-jactl-starter | Preview | 4.22 | Evaluates a Jactl script |
+| [Jactl](../../components/next/languages/jactl-language.md) | camel-jactl-starter | Stable | 4.22 | Evaluates a Jactl script |
 | [Java](../../components/next/languages/java-language.md) | camel-joor-starter | Stable | 4.3 | Evaluates a Java (Java compiled once at runtime) expression |
 | [JavaScript](../../components/next/languages/js-language.md) | camel-javascript-starter | Stable | 3.20 | Evaluates a JavaScript expression |
 | [JQ](../../components/next/languages/jq-language.md) | camel-jq-starter | Stable | 3.18 | Evaluates a JQ expression against a JSON message body |

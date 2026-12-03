@@ -604,6 +604,9 @@ The AWS S3 Vectors component supports the following message header(s), which is/
 | **CamelAwsS3VectorsResultCount** (consumer) Constant: [`RESULT_COUNT`](https://javadoc.io/doc/org.apache.camel/camel-aws2-s3-vectors/latest/org/apache/camel/component/aws2/s3vectors/AWS2S3VectorsConstants.html#RESULT_COUNT) | The number of vectors that queryVectors returned. |  | Integer |
 | **CamelAwsS3VectorsIndexStatus** (consumer) Constant: [`INDEX_STATUS`](https://javadoc.io/doc/org.apache.camel/camel-aws2-s3-vectors/latest/org/apache/camel/component/aws2/s3vectors/AWS2S3VectorsConstants.html#INDEX_STATUS) | Never set: the component does not set this header, and an S3 Vectors index has no status. |  | String |
 | **CamelAwsS3VectorsVectorBucketArn** (consumer) Constant: [`VECTOR_BUCKET_ARN`](https://javadoc.io/doc/org.apache.camel/camel-aws2-s3-vectors/latest/org/apache/camel/component/aws2/s3vectors/AWS2S3VectorsConstants.html#VECTOR_BUCKET_ARN) | The ARN of the vector bucket that createVectorBucket created. |  | String |
+| **CamelAwsS3VectorsNextToken** (producer) Constant: [`NEXT_TOKEN`](https://javadoc.io/doc/org.apache.camel/camel-aws2-s3-vectors/latest/org/apache/camel/component/aws2/s3vectors/AWS2S3VectorsConstants.html#NEXT_TOKEN) | The pagination token of listVectorBuckets, listVectorIndexes and queryVectors. Set it to the value a previous call returned, to get the next page. The producer sets it after the operation to the token of the next page, and removes it when the page is the last one. |  | String |
+| **CamelAwsS3VectorsMaxResults** (producer) Constant: [`MAX_RESULTS`](https://javadoc.io/doc/org.apache.camel/camel-aws2-s3-vectors/latest/org/apache/camel/component/aws2/s3vectors/AWS2S3VectorsConstants.html#MAX_RESULTS) | The maximum number of entries that one listVectorBuckets or listVectorIndexes call returns. queryVectors uses the topK option or the CamelAwsS3VectorsTopK header instead. |  | Integer |
+| **CamelAwsS3VectorsIsTruncated** (producer) Constant: [`IS_TRUNCATED`](https://javadoc.io/doc/org.apache.camel/camel-aws2-s3-vectors/latest/org/apache/camel/component/aws2/s3vectors/AWS2S3VectorsConstants.html#IS_TRUNCATED) | Whether the answer of listVectorBuckets, listVectorIndexes or queryVectors was truncated, so that more pages follow. The producer sets it after the operation. |  | Boolean |
 
 ## Message Body
 
@@ -692,6 +695,12 @@ The `CamelAwsS3VectorsMetadataFilter` header of `queryVectors` and the `consumer
 ### Index data type and distance metric
 
 The `dataType` option of `createVectorIndex` is `float32`, the only data type of S3 Vectors. The `distanceMetric` option is `cosine` (the default) or `euclidean`.
+
+### Paging listVectorBuckets, listVectorIndexes and queryVectors
+
+S3 Vectors answers these three operations one page at a time. Set `CamelAwsS3VectorsMaxResults` to choose how many entries `listVectorBuckets` and `listVectorIndexes` return per call; `queryVectors` uses the `topK` option (or the `CamelAwsS3VectorsTopK` header) as its page size instead.
+
+When more entries follow, the producer sets `CamelAwsS3VectorsIsTruncated` to `true` and `CamelAwsS3VectorsNextToken` to the token of the next page. Send that token back in `CamelAwsS3VectorsNextToken` to read on. On the last page the producer sets `CamelAwsS3VectorsIsTruncated` to `false` and **removes** `CamelAwsS3VectorsNextToken`, so a route that loops while the header is present stops by itself.
 
 ### Consumer
 

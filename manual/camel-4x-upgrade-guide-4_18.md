@@ -31,6 +31,10 @@ The `fop` producer now applies only the `CamelFop.Render.` **and `CamelFop.Encry
 
 With `credentialType` `AZURE_IDENTITY`, which these components also choose when the `tokenCredential` option is a `DefaultAzureCredential`, the clients now authenticate with the configured `tokenCredential` instance. Before, they built a new `DefaultAzureCredential` with the default settings, so a credential built with `managedIdentityClientId(…​)`, `tenantId(…​)` or other settings was not used. Without `tokenCredential`, `AZURE_IDENTITY` still builds a new `DefaultAzureCredential`. In camel-azure-eventgrid, an explicit `credentialType` `TOKEN_CREDENTIAL` or `AZURE_IDENTITY` is no longer replaced when `tokenCredential` is set. In camel-azure-servicebus and camel-azure-eventhubs on 4.18.x, the components still choose the `credentialType` from `tokenCredential` when it is set, also over an explicit `credentialType`: `AZURE_IDENTITY` for a `DefaultAzureCredential` and `TOKEN_CREDENTIAL` for any other credential. Both use the `tokenCredential` instance.
 
+### camel-aws-secrets-manager, camel-aws-parameter-store - the environment variables use the CAMEL\_VAULT\_AWS\_ prefix
+
+The environment variables for the profile name, the endpoint override and the SQS notification of the AWS vault are now read with the `CAMEL_VAULT_AWS_` prefix, like all the other AWS vault environment variables: `CAMEL_VAULT_AWS_PROFILE_NAME`, `CAMEL_VAULT_AWS_IS_OVERRIDE_ENDPOINT`, `CAMEL_VAULT_AWS_URI_ENDPOINT_OVERRIDE`, `CAMEL_VAULT_AWS_USE_SQS_NOTIFICATION` and `CAMEL_VAULT_AWS_SQS_QUEUE_URL`. Before, Camel read them only as `CAMEL_AWS_VAULT_PROFILE_NAME`, `CAMEL_AWS_VAULT_IS_OVERRIDE_ENDPOINT`, `CAMEL_AWS_VAULT_URI_ENDPOINT_OVERRIDE`, `CAMEL_AWS_VAULT_USE_SQS_NOTIFICATION` and `CAMEL_AWS_VAULT_SQS_QUEUE_URL`. The old names still work when the new name is not set, but they are deprecated, so rename them in your environment.
+
 ## Upgrading from 4.18.5 to 4.18.6
 
 ### camel-aws2-sns - string array message attributes

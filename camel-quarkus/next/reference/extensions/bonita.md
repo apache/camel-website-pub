@@ -2,7 +2,7 @@
 
 JVM since1.1.0 Nativeunsupported
 
-Communicate with a remote Bonita BPM process engine.
+Start cases of processes in a remote Bonita engine through its REST API.
 
 ## What’s inside
 

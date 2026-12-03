@@ -2,7 +2,7 @@
 
 JVM since1.1.0 Nativeunsupported
 
-Store and retrieve Java objects from an SQL database using JOOQ.
+Store and consume jOOQ records in an SQL database, and run jOOQ or plain SQL queries.
 
 ## What’s inside
 

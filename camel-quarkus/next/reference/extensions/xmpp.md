@@ -2,7 +2,7 @@
 
 JVM since1.1.0 Nativeunsupported
 
-Send and receive messages to/from an XMPP chat server.
+Send and receive XMPP (Jabber) messages, in private chats and in multi-user chat rooms.
 
 ## What’s inside
 

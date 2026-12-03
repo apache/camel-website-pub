@@ -2,7 +2,7 @@
 
 JVM since1.1.0 Nativeunsupported
 
-Send print jobs to printers.
+Send documents as print jobs to local or network printers by using the Java Print Service API.
 
 ## What’s inside
 

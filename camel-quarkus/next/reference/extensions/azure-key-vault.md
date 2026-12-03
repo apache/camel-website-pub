@@ -2,7 +2,7 @@
 
 JVM since2.10.0 Native since3.13.0
 
-Manage secrets and keys in Azure Key Vault Service
+Create, get, update, delete and purge secrets in Azure Key Vault.
 
 ## What’s inside
 

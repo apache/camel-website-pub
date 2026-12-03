@@ -2,7 +2,7 @@
 
 JVM since0.0.1 Native since0.0.1
 
-Prints data from the routed message (such as body and headers) to the logger.
+Log the exchanges that pass through a route, or their throughput, with an SLF4J logger.
 
 ## What’s inside
 

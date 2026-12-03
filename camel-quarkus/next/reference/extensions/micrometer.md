@@ -70,6 +70,11 @@ Set whether to enable the MicrometerMessageHistoryFactory for capturing metrics 
 Set whether to enable the MicrometerExchangeEventNotifier for capturing metrics on exchange processing times.
 
  | `boolean` | `true` |
+| `[quarkus.camel.metrics.record-last-exchange-timestamp](#quarkus-camel-metrics-record-last-exchange-timestamp)`
+
+Set whether the MicrometerExchangeEventNotifier should record the timestamp of the last processed exchange.
+
+ | `boolean` | `true` |
 | `[quarkus.camel.metrics.base-endpoint-uri-exchange-event-notifier](#quarkus-camel-metrics-base-endpoint-uri-exchange-event-notifier)`
 
 Whether to use static or dynamic values for Endpoint Name tags in captured metrics. By default, static values are used. When using dynamic tags, then a dynamic to (toD) can compute many different endpoint URIs that, can lead to many tags as the URI is dynamic, so use this with care if setting this option to false.

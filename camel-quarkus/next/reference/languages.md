@@ -1,6 +1,6 @@
 # Camel languages supported on Quarkus
 
-There are 23 languages (1 deprecated, 3 JVM only)
+There are 21 languages (0 deprecated, 3 JVM only)
 
      
 | Language | Artifact | JVM  
@@ -21,13 +21,11 @@ level | Description |
 | [JavaScript](extensions/javascript.md) | camel-quarkus-javascript | 3.14.0 | n/a | Preview | Evaluates a JavaScript expression |
 | [JSONPath](extensions/jsonpath.md) | camel-quarkus-jsonpath | 1.0.0 | 1.0.0 | Stable | Evaluates a JSONPath expression against a JSON message body |
 | [MVEL](extensions/mvel.md) | camel-quarkus-mvel | 1.1.0 | n/a | Preview | Evaluates a MVEL template |
-| [OGNL](extensions/ognl.md) | camel-quarkus-ognl | 1.0.0 | 3.2.0 | Stable | Evaluates an OGNL expression (Apache Commons OGNL) |
 | [Python](extensions/python.md) | camel-quarkus-python | 3.24.0 | n/a | Preview | Evaluates a Python expression |
 | [Ref](extensions/core.md) | camel-quarkus-core | 0.0.1 | 0.0.1 | Stable | Uses an existing expression from the registry |
 | [Simple](extensions/core.md) | camel-quarkus-core | 0.0.1 | 0.0.1 | Stable | Evaluates a Camel simple expression |
 | [Tokenize](extensions/core.md) | camel-quarkus-core | 0.0.1 | 0.0.1 | Stable | Tokenize text payloads using delimiter patterns |
 | [Variable](extensions/core.md) | camel-quarkus-core | 0.0.1 | 0.0.1 | Stable | Gets a variable |
-| [Wasm](extensions/wasm.md) | camel-quarkus-wasm | 3.10.0 | 3.10.0 | Stable | Call a wasm (web assembly) function |
 | [XPath](extensions/xpath.md) | camel-quarkus-xpath | 1.0.0 | 1.0.0 | Stable | Evaluates an XPath expression against an XML payload |
 | [XQuery](extensions/saxon.md) | camel-quarkus-saxon | 1.1.0 | 2.0.0 | Stable | Evaluates an XQuery expressions against an XML payload |
 | [XML Tokenize](extensions/stax.md) | camel-quarkus-stax | 1.1.0 | 1.7.0 | Stable | Tokenize XML payloads |

@@ -2,7 +2,7 @@
 
 JVM since1.0.0 Native since1.0.0
 
-JSON to JSON transformation using JOLT.
+Transform JSON to JSON with a JOLT specification.
 
 ## What’s inside
 

@@ -2,7 +2,7 @@
 
 JVM since3.19.0 Native since3.19.0
 
-Perform operations against Apache Lucene Solr.
+Index, search and delete documents in Apache Solr.
 
 ## What’s inside
 

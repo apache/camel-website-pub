@@ -2,7 +2,7 @@
 
 JVM since1.0.0 Native since1.0.0
 
-Interact with JIRA issue tracker.
+Create, update and query issues in Atlassian Jira, and poll Jira for new issues, new comments and changed fields.
 
 ## What’s inside
 

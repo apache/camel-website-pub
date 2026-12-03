@@ -17,30 +17,7 @@
 		&lt;/properties&gt;
 	&lt;/bean&gt;
 
-&lt;/camel&gt;</code></pre> </div> </div> <div class="sect2"> <h3 id="_loading_spring_xml_files_with_embedded_beans"><a class="anchor" href="#_loading_spring_xml_files_with_embedded_beans"></a>Loading Spring XML files with embedded beans</h3> <div class="paragraph"> <p><strong>Deprecated</strong></p> </div> <div class="paragraph"> <p>While keeping all the benefits of fast XML parser used by <code>xml-io-dsl</code>, Camel can also process XML elements declared in other XML namespaces and process them separately. With this mechanism it is possible to include XML elements using Spring&#8217;s <code><a href="http://www.springframework.org/schema/beans" class="bare">http://www.springframework.org/schema/beans</a></code> namespace.</p> </div> <div class="paragraph"> <p>This brings the flexibility of Spring Beans into <a href="../../4.22.x/others/main.html" class="xref page">Camel Main</a> without actually running any Spring Application Context (or Spring Boot). When elements from Spring namespace are found, they are used to populate and configure an instance of <code>org.springframework.beans.factory.support.DefaultListableBeanFactory</code> and leverage Spring dependency injection to wire the beans together. These beans are then exposed through normal <a href="../../../manual/registry.html" class="xref page">Camel Registry</a> and may be used by Camel routes.</p> </div> <div class="paragraph"> <p>Here&#8217;s an example <code>camel.xml</code> file, which defines both the routes and beans used (referred to) by the route definition:</p> </div> <div class="listingblock"> <div class="title">camel.xml</div> <div class="content"> <pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;camel&gt;
-
-    &lt;beans xmlns="http://www.springframework.org/schema/beans"&gt;
-        &lt;bean id="messageString" class="java.lang.String"&gt;
-            &lt;constructor-arg index="0" value="Hello"/&gt;
-        &lt;/bean&gt;
-
-        &lt;bean id="greeter" class="org.apache.camel.main.app.Greeter"&gt;
-            &lt;description&gt;Spring Bean&lt;/description&gt;
-            &lt;property name="message"&gt;
-                &lt;bean class="org.apache.camel.main.app.GreeterMessage"&gt;
-                    &lt;property name="msg" ref="messageString"/&gt;
-                &lt;/bean&gt;
-            &lt;/property&gt;
-        &lt;/bean&gt;
-    &lt;/beans&gt;
-
-    &lt;route id="my-route"&gt;
-        &lt;from uri="direct:start"/&gt;
-        &lt;bean ref="greeter"/&gt;
-        &lt;to uri="mock:finish"/&gt;
-    &lt;/route&gt;
-
-&lt;/camel&gt;</code></pre> </div> </div> <div class="paragraph"> <p>A <code>my-route</code> route is referring to <code>greeter</code> bean which is defined using Spring <code>&lt;bean&gt;</code> element.</p> </div> <div class="paragraph"> <p>More examples can be found in <a href="../../../manual/camel-jbang-beans.html#_using_spring_beans_xml_in_camel_xml_dsl" class="xref page">Camel CLI</a> page.</p> </div> </div> <div class="sect2"> <h3 id="_using_bean_with_constructors"><a class="anchor" href="#_using_bean_with_constructors"></a>Using bean with constructors</h3> <div class="paragraph"> <p>When beans must be created with constructor arguments, then this is made easier in Camel 4.1 onwards.</p> </div> <div class="paragraph"> <p>For example as shown below:</p> </div> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;camel&gt;
+&lt;/camel&gt;</code></pre> </div> </div> <div class="sect2"> <h3 id="_legacy_spring_xml_and_osgi_blueprint_files"><a class="anchor" href="#_legacy_spring_xml_and_osgi_blueprint_files"></a>Legacy Spring XML and OSGi Blueprint files</h3> <div class="paragraph"> <p>Legacy Spring XML <code>&lt;beans&gt;</code> files and OSGi <code>&lt;blueprint&gt;</code> files are not supported (removed in Camel 4.25), and neither are Spring Beans XML elements (<code>&lt;beans xmlns="http://www.springframework.org/schema/beans"&gt;</code>) inside Camel XML DSL files. Loading such a file fails with an error that explains how to migrate.</p> </div> <div class="paragraph"> <p>Declare the beans with Camel&#8217;s own <code>&lt;bean&gt;</code> elements as shown above, or use <a href="../../4.22.x/others/spring-xml.html" class="xref page">Spring XML</a> (<code>camel-spring-xml</code>) to run Spring XML files with Spring. See the <a href="../../../manual/camel-4x-upgrade-guide-4_25.html" class="xref page">Camel 4.25 upgrade guide</a> for how to migrate.</p> </div> </div> <div class="sect2"> <h3 id="_using_bean_with_constructors"><a class="anchor" href="#_using_bean_with_constructors"></a>Using bean with constructors</h3> <div class="paragraph"> <p>When beans must be created with constructor arguments, then this is made easier in Camel 4.1 onwards.</p> </div> <div class="paragraph"> <p>For example as shown below:</p> </div> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;camel&gt;
 
 	&lt;bean name="beanFromProps" type="com.acme.MyBean"&gt;
         &lt;constructors&gt;

@@ -2,7 +2,7 @@
 
 JVM since3.26.0 Native since3.27.0
 
-LangChain4j Agent component
+Send a message to an AI agent of LangChain4j, which can call Camel routes and MCP servers as tools, and return its answer.
 
 ## What’s inside
 
