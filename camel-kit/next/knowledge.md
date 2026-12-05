@@ -70,6 +70,100 @@ Downloaded archives are SHA-256 checked and activated atomically in `~/.camel-ki
 
 Rebuild with `./mvnw -B -pl knowledge/index -am -Prebuild-index install` from the repository root. Maintainers review generated data before manually dispatching `Index Release` from `main`; the workflow checks the Lucene 10 on-disk format and validates retrieval with working vectors before v2 publication. Index publication is independent of Kit and Knowledge server releases.
 
+## Custom documentation collections
+
+Knowledge supports versioned, isolated documentation collections for custom content. Each collection has its own index, cache directory and GitHub release tag namespace.
+
+### Building a custom collection
+
+Custom collections are now supported through the generic source reader. Provide a collection ID, version, and JSON array of repository sources:
+
+```bash
+./mvnw clean install -pl knowledge/index -am -Prebuild-index -B \
+  -Dcollection.id=my-vendor \
+  -Dcollection.version=1.0.0 \
+  -Dcollection.sources='[{"repo":"my-org/docs","branch":"main"}]'
+```
+
+The build produces an index under `knowledge/index/src/main/resources/knowledge-index/`. To query it, point the MCP server at the generated output directory:
+
+```bash
+java -Dknowledge.index.path=knowledge/index/src/main/resources/knowledge-index \
+  -Dknowledge.index.collection-id=my-vendor \
+  -jar knowledge/mcp/target/*-runner.jar
+```
+
+**Note**: The automated release workflow currently accepts only `apache-camel` for publication. Custom collections can be built and queried locally but not published to GitHub releases.
+
+### Selecting a collection
+
+The MCP server can select any published collection. This example shows selecting a hypothetical custom collection that has been published to GitHub releases:
+
+```bash
+# Run from the repository root after packaging the Knowledge MCP runner
+# Select custom collection (default: apache-camel)
+java -Dknowledge.index.collection-id=my-vendor \
+  -jar knowledge/mcp/target/*-runner.jar
+
+# Optional: pin to specific version
+java -Dknowledge.index.collection-id=my-vendor \
+  -Dknowledge.index.version=2026.11.30-150000 \
+  -jar knowledge/mcp/target/*-runner.jar
+
+# Optional: allow fallback to apache-camel if custom unavailable
+java -Dknowledge.index.collection-id=my-vendor \
+  -Dknowledge.index.allow-fallback=true \
+  -jar knowledge/mcp/target/*-runner.jar
+```
+
+**Note**: Custom collections can be BUILT locally using `GenericDocumentDomain` with the `collection.sources` property. However, only `apache-camel` can be PUBLISHED through the automated release workflow.
+
+Collections are cached in isolated directories to prevent cache deletion during updates:
+
+~/.camel-kit/knowledge-index-v2/           # apache-camel collection
+  v2@2024.11.29-120000/
+  current
+
+~/.camel-kit/knowledge-index-v2-collections/  # custom collections
+  my-vendor/
+    v2@2026.11.30-150000/
+    current
+
+### Inspecting collection provenance
+
+Use `camel_docs_index_info` to see the loaded collection:
+
+```json
+{
+  "collection_id": "my-vendor",
+  "collection_version": "1.0.0",
+  "collection_sources": [
+    {"repo":"my-org/docs","branch":"main"}
+  ],
+  "total_docs": 1500,
+  "embedding_model": "granite-embedding-small-english-r2-q8",
+  "search_mode": "hybrid+rerank"
+}
+```
+
+### Troubleshooting collection mismatches
+
+When a required collection is unavailable:
+
+Collection mismatch: requested 'my-vendor' but index contains 'apache-camel'.
+Available collections may be cached at: ~/.camel-kit/knowledge-index-v2-collections/my-vendor/
+
+Resolution steps:
+
+1.  Verify the collection ID matches your configuration
+    
+2.  Check GitHub releases for `knowledge-index-v2-my-vendor-*` tags: `gh release list --repo apache/camel-kit | grep knowledge-index-v2-my-vendor`
+    
+3.  For local development, use `knowledge.index.path=/path/to/index`
+    
+4.  With `allow-fallback=true`, the server uses apache-camel as fallback
+    
+
 ## Rebuilding the index
 
 Rebuilding is a maintainer task. From the monorepo root:

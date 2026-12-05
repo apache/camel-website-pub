@@ -101,7 +101,7 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **entityType** (common) | **Required** The entity class: its fully qualified class name, or an alias from the aliases component option. The consumer polls the entities of this class when no query is set, the producer converts the message body to it, and findEntity finds an entity of this class. |  | Class |
+| **entityType** (common) | The entity class: its fully qualified class name, or an alias from the aliases component option. The consumer polls the entities of this class when no query is set, the producer converts the message body to it, and findEntity finds an entity of this class. |  | Class |
 
 ### Query Parameters
 
@@ -113,7 +113,7 @@ With the following _path_ and _query_ parameters:
 | **maximumResults** (common) | The maximum number of results that a query retrieves (Query.setMaxResults()), for the consumer and the producer. The default -1 (or 0) sets no limit. In the producer the CamelJpaMaximumResults header overrides it. | \-1 | int |
 | **namedQuery** (common) | The name of a named query to run instead of query, such as one defined with NamedQuery on an entity class. It takes precedence over nativeQuery. The producer runs an UPDATE or DELETE named query only with useExecuteUpdate=true. |  | String |
 | **nativeQuery** (common) | The native SQL query to run instead of query or namedQuery. Each result is an Object array (or the value, with one column), unless resultClass is set. |  | String |
-| **persistenceUnit** (common) | **Required** The name of the persistence unit from which the endpoint creates its own EntityManagerFactory when neither the endpoint nor the component has one. | camel | String |
+| **persistenceUnit** (common) | The name of the persistence unit from which the endpoint creates its own EntityManagerFactory when neither the endpoint nor the component has one. | camel | String |
 | **query** (common) | The JPQL query to run. The consumer polls with it, and the producer runs it instead of storing the message body. It takes precedence over namedQuery and nativeQuery. |  | String |
 | **resultClass** (common) | The class of the results of a nativeQuery (EntityManager.createNativeQuery(nativeQuery, resultClass)), usually an entity class. Without it, each result is an Object array (or the value, with one column). Only used with nativeQuery, by the consumer and the producer. |  | Class |
 | **consumeDelete** (consumer) | Whether the consumer deletes each entity (EntityManager.remove()) after it has routed it successfully. Not used when the entity class has a method annotated with Consumed, or when a deleteHandler is set. | true | boolean |
@@ -257,8 +257,8 @@ The JPA component supports the following message header(s), which is/are listed 
 | --- | --- | --- | --- |
 | **CamelEntityManager** (common) Constant: [`ENTITY_MANAGER`](https://javadoc.io/doc/org.apache.camel/camel-jpa/latest/org/apache/camel/component/jpa/JpaConstants.html#ENTITY_MANAGER) | The EntityManager of the consumer that read the entity. The producer uses the EntityManager of this header when usePassedInEntityManager is enabled. |  | EntityManager |
 | **CamelJpaParameters** (producer) Constant: [`JPA_PARAMETERS_HEADER`](https://javadoc.io/doc/org.apache.camel/camel-jpa/latest/org/apache/camel/component/jpa/JpaConstants.html#JPA_PARAMETERS_HEADER) | Alternative way for passing query parameters as an Exchange header. The parameter values are used as-is without expression evaluation. |  | Map |
-| **CamelJpaMaximumResults** (producer) Constant: [`JPA_MAXIMUM_RESULTS`](https://javadoc.io/doc/org.apache.camel/camel-jpa/latest/org/apache/camel/component/jpa/JpaConstants.html#JPA_MAXIMUM_RESULTS) | Defines the maximum number of results to retrieve on the query; takes precedence over the value set on the endpoint, if any. |  |  |
-| **CamelJpaFirstResult** (producer) Constant: [`JPA_FIRST_RESULT`](https://javadoc.io/doc/org.apache.camel/camel-jpa/latest/org/apache/camel/component/jpa/JpaConstants.html#JPA_FIRST_RESULT) | Defines the position of the first result to retrieve; takes precedence over the value set on the endpoint, if any. |  |  |
+| **CamelJpaMaximumResults** (producer) Constant: [`JPA_MAXIMUM_RESULTS`](https://javadoc.io/doc/org.apache.camel/camel-jpa/latest/org/apache/camel/component/jpa/JpaConstants.html#JPA_MAXIMUM_RESULTS) | Defines the maximum number of results to retrieve on the query; takes precedence over the value set on the endpoint, if any. |  | Integer |
+| **CamelJpaFirstResult** (producer) Constant: [`JPA_FIRST_RESULT`](https://javadoc.io/doc/org.apache.camel/camel-jpa/latest/org/apache/camel/component/jpa/JpaConstants.html#JPA_FIRST_RESULT) | Defines the position of the first result to retrieve; takes precedence over the value set on the endpoint, if any. |  | Integer |
 
 ## Message Body
 
@@ -359,7 +359,7 @@ For example, you can instantiate a JPA component that references the `myEMFactor
 </bean>
 ```
 
-The `JpaComponent` looks up automatically the `EntityManagerFactory` from the Registry which means you do not need to configure this on the `JpaComponent` as shown above. You only need to do so if there is ambiguity, in which case Camel will log a WARN.
+The `JpaComponent` looks up automatically the `EntityManagerFactory` from the Registry which means you do not need to configure this on the `JpaComponent` as shown above. You only need to do so if there is ambiguity: when the Registry has more than one `EntityManagerFactory`, none of them is used automatically. When the `JpaComponent` has no `EntityManagerFactory`, Camel logs a WARN and each endpoint creates its own.
 
 ### Configuring TransactionStrategy
 

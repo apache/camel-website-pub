@@ -87,13 +87,11 @@ The Pulsar component supports the following options which are listed below.
 | **enableBatchIndexAcknowledgment** (consumer) | When enabled, allows each individual message in a batch to be acknowledged independently. By default Pulsar redelivers the entire batch when any single message in the batch is not acknowledged. This option also requires the Pulsar broker to be configured with acknowledgmentAtBatchIndexLevelEnabled=true. | false | boolean |
 | **enableRetry** (consumer) | Whether to enable the retry letter topic mode of the Pulsar consumer: the consumer also subscribes to the retry letter topic, which receives the messages passed to Consumer.reconsumeLater. Camel itself negatively acknowledges a failed message and does not call reconsumeLater. If maxRedeliverCount is not set, the Pulsar client uses its default dead letter policy of 16 redeliveries. | false | boolean |
 | **keySharedPolicy** (consumer) | 
-The key shared policy of the consumers, for the KEY\_SHARED subscription type. AUTO\_SPLIT has the broker split the hash range of the message keys over the consumers. STICKY needs hash ranges assigned to each consumer, which Camel does not set, so the Pulsar client rejects it and the consumer fails to start.
+The key shared policy of the consumers, for the KEY\_SHARED subscription type. AUTO\_SPLIT has the broker split the hash range of the message keys over the consumers. The STICKY policy of the Pulsar client needs hash ranges assigned to each consumer, which Camel does not set, so it is not supported.
 
 Enum values:
 
 -   AUTO\_SPLIT
-    
--   STICKY
     
 
 
@@ -199,8 +197,8 @@ Enum values:
 
  | DEFAULT | BatcherBuilder |
 | **batchingEnabled** (producer) | Whether the producer groups the messages into batches. Must be disabled to use chunkingEnabled. | true | boolean |
-| **batchingMaxMessages** (producer) | The maximum number of messages in a batch. Currently not passed to the Pulsar client: the producer uses the maxPendingMessages value as the maximum number of messages in a batch. | 1000 | int |
-| **batchingMaxPublishDelayMicros** (producer) | The maximum time in microseconds that the producer holds the messages to send them in one batch, when batchingEnabled is true. Must be at least 1000 (1 millisecond). | 1000 | long |
+| **batchingMaxMessages** (producer) | The maximum number of messages in a batch, when batchingEnabled is true. | 1000 | int |
+| **batchingMaxPublishDelayMicros** (producer) | The maximum time in microseconds that the producer holds the messages to send them in one batch. Only used when batchingEnabled is true, and then it must be at least 1000 (1 millisecond). | 1000 | long |
 | **blockIfQueueFull** (producer) | Whether a send waits when the queue of pending messages (maxPendingMessages) is full, instead of failing with a ProducerQueueIsFullError. | false | boolean |
 | **chunkingEnabled** (producer) | Whether the producer splits a message that is larger than the maximum message size of the broker into chunks, which the consumer joins again. Requires batchingEnabled to be false, otherwise the producer fails to start. | false | boolean |
 | **compressionType** (producer) | 
@@ -244,7 +242,7 @@ Enum values:
 | **initialSequenceId** (producer) | The first message published will have a sequence Id of initialSequenceId plus one. The default -1 leaves it to the Pulsar client, which continues after the last sequence id the broker has for the producer name. | \-1 | long |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **maxPendingMessages** (producer) | The maximum number of sent messages that wait for the acknowledgement of the broker. When the queue is full, a send fails, unless blockIfQueueFull is enabled. 0 means no limit. Must not be greater than maxPendingMessagesAcrossPartitions. | 1000 | int |
-| **maxPendingMessagesAcrossPartitions** (producer) | **Deprecated** The maximum number of pending messages across all the partitions of a partitioned topic, each partition having its own queue of pending messages. The maxPendingMessages value is reduced if (number of partitions \* maxPendingMessages) exceeds this value. Must be at least maxPendingMessages. | 50000 | int |
+| **maxPendingMessagesAcrossPartitions** (producer) | **Deprecated** The maximum number of pending messages across all the partitions of a partitioned topic, each partition having its own queue of pending messages. The maxPendingMessages value is reduced if (number of partitions \* maxPendingMessages) exceeds this value. When it is lower than maxPendingMessages, maxPendingMessages is used. Deprecation note: The Pulsar client deprecates it, as it limits the memory used by the pending messages of all the producers of a client instead. | 50000 | int |
 | **messageRouter** (producer) | A custom MessageRouter that chooses the partition of a partitioned topic for each message. When set, messageRoutingMode is not used. |  | MessageRouter |
 | **messageRoutingMode** (producer) | 
 
@@ -324,13 +322,11 @@ Enum values:
 | **enableBatchIndexAcknowledgment** (consumer) | When enabled, allows each individual message in a batch to be acknowledged independently. By default Pulsar redelivers the entire batch when any single message in the batch is not acknowledged. This option also requires the Pulsar broker to be configured with acknowledgmentAtBatchIndexLevelEnabled=true. | false | boolean |
 | **enableRetry** (consumer) | Whether to enable the retry letter topic mode of the Pulsar consumer: the consumer also subscribes to the retry letter topic, which receives the messages passed to Consumer.reconsumeLater. Camel itself negatively acknowledges a failed message and does not call reconsumeLater. If maxRedeliverCount is not set, the Pulsar client uses its default dead letter policy of 16 redeliveries. | false | boolean |
 | **keySharedPolicy** (consumer) | 
-The key shared policy of the consumers, for the KEY\_SHARED subscription type. AUTO\_SPLIT has the broker split the hash range of the message keys over the consumers. STICKY needs hash ranges assigned to each consumer, which Camel does not set, so the Pulsar client rejects it and the consumer fails to start.
+The key shared policy of the consumers, for the KEY\_SHARED subscription type. AUTO\_SPLIT has the broker split the hash range of the message keys over the consumers. The STICKY policy of the Pulsar client needs hash ranges assigned to each consumer, which Camel does not set, so it is not supported.
 
 Enum values:
 
 -   AUTO\_SPLIT
-    
--   STICKY
     
 
 
@@ -453,8 +449,8 @@ Enum values:
 
  | DEFAULT | BatcherBuilder |
 | **batchingEnabled** (producer) | Whether the producer groups the messages into batches. Must be disabled to use chunkingEnabled. | true | boolean |
-| **batchingMaxMessages** (producer) | The maximum number of messages in a batch. Currently not passed to the Pulsar client: the producer uses the maxPendingMessages value as the maximum number of messages in a batch. | 1000 | int |
-| **batchingMaxPublishDelayMicros** (producer) | The maximum time in microseconds that the producer holds the messages to send them in one batch, when batchingEnabled is true. Must be at least 1000 (1 millisecond). | 1000 | long |
+| **batchingMaxMessages** (producer) | The maximum number of messages in a batch, when batchingEnabled is true. | 1000 | int |
+| **batchingMaxPublishDelayMicros** (producer) | The maximum time in microseconds that the producer holds the messages to send them in one batch. Only used when batchingEnabled is true, and then it must be at least 1000 (1 millisecond). | 1000 | long |
 | **blockIfQueueFull** (producer) | Whether a send waits when the queue of pending messages (maxPendingMessages) is full, instead of failing with a ProducerQueueIsFullError. | false | boolean |
 | **chunkingEnabled** (producer) | Whether the producer splits a message that is larger than the maximum message size of the broker into chunks, which the consumer joins again. Requires batchingEnabled to be false, otherwise the producer fails to start. | false | boolean |
 | **compressionType** (producer) | 
@@ -497,7 +493,7 @@ Enum values:
  | JavaStringHash | String |
 | **initialSequenceId** (producer) | The first message published will have a sequence Id of initialSequenceId plus one. The default -1 leaves it to the Pulsar client, which continues after the last sequence id the broker has for the producer name. | \-1 | long |
 | **maxPendingMessages** (producer) | The maximum number of sent messages that wait for the acknowledgement of the broker. When the queue is full, a send fails, unless blockIfQueueFull is enabled. 0 means no limit. Must not be greater than maxPendingMessagesAcrossPartitions. | 1000 | int |
-| **maxPendingMessagesAcrossPartitions** (producer) | **Deprecated** The maximum number of pending messages across all the partitions of a partitioned topic, each partition having its own queue of pending messages. The maxPendingMessages value is reduced if (number of partitions \* maxPendingMessages) exceeds this value. Must be at least maxPendingMessages. | 50000 | int |
+| **maxPendingMessagesAcrossPartitions** (producer) | **Deprecated** The maximum number of pending messages across all the partitions of a partitioned topic, each partition having its own queue of pending messages. The maxPendingMessages value is reduced if (number of partitions \* maxPendingMessages) exceeds this value. When it is lower than maxPendingMessages, maxPendingMessages is used. Deprecation note: The Pulsar client deprecates it, as it limits the memory used by the pending messages of all the producers of a client instead. | 50000 | int |
 | **messageRouter** (producer) | A custom MessageRouter that chooses the partition of a partitioned topic for each message. When set, messageRoutingMode is not used. |  | MessageRouter |
 | **messageRoutingMode** (producer) | 
 

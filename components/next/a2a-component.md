@@ -406,7 +406,7 @@ The component registers custom Simple language functions under the `a2a:` namesp
 | `${a2a:card.securityRequirements}` | A2A v1.0 security requirements as JSON array string. |
 | `${a2a:card.security}` | Legacy draft `security` field as JSON array string. |
 
-The `${a2a:card}` functions resolve the agent card from the exchange context. On a consumer route, `exchange.getFromEndpoint()` provides the agent’s own card. On a producer route, the component scans registered endpoints for a cached remote card. Returns an empty string if no card is available.
+The `${a2a:card}` functions resolve the agent card from the exchange context. On a consumer route, `exchange.getFromEndpoint()` provides the agent’s own card. A legacy `url` uses the consumer’s configured binding. An interface derived from a discovery request is specific to that HTTP response. On a producer route, the component scans registered endpoints for a cached remote card. Returns an empty string if no card is available.
 
 > **Note**
 > The card functions support flat field access only — nested property access like `${a2a:card.skills[0].name}` or `${a2a:card.provider.organization}` is not supported. For structured data, use `${a2a:card.skills.json}` or `${a2a:card}` (full JSON) and parse downstream.

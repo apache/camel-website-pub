@@ -1,6 +1,6 @@
 # Camel misc. components supported on Quarkus
 
-There are 34 misc. components (1 deprecated, 7 JVM only)
+There are 35 misc. components (1 deprecated, 8 JVM only)
 
      
 | Misc. component | Artifact | JVM  
@@ -9,6 +9,7 @@ since | Support
 level | Description |
 | --- | --- | --- | --- | --- | --- |
 | [Attachments](extensions/attachments.md) | camel-quarkus-attachments | 0.3.0 | 0.3.0 | Stable | Support for attachments on Camel messages |
+| [Chaos](extensions/chaos.md) | camel-quarkus-chaos | 4.0.0 | n/a | Preview | Turn on faults in a running Camel application during development, and report how the routes cope |
 | [CLI Connector](extensions/cli-connector.md) | camel-quarkus-cli-connector | 3.2.0 | n/a | Preview | Runtime adapter connecting with Camel CLI |
 | [CLI Debug](extensions/cli-debug.md) | camel-quarkus-cli-debug | 3.31.0 | n/a | Preview | Remote CLI debugger |
 | [Cloudevents](extensions/cloudevents.md) | camel-quarkus-cloudevents | 2.14.0 | 2.14.0 | Stable | Camel support for the CloudEvents specification |

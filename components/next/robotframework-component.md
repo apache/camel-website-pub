@@ -81,6 +81,25 @@ The Robot Framework component supports the following options which are listed be
 | **allowTemplateFromHeader** (common) | Whether the CamelRobotResourceUri header can set the test suite file or directory to run instead of the resourceUri of the endpoint. Enabling this lets a message choose which tests run, which is a security risk if the header comes from an untrusted sender, so use this with care. | false | boolean |
 | **argumentFiles** (common) | The path of a text file to read more robot command line arguments from, one per line (the robot --argumentfile option). |  | String |
 | **combinedTagStats** (common) | Creates combined statistics based on tags, in the format tags:name, which are added to the Statistics by Tag table (the robot --tagstatcombine option). The tags can be combined with AND, OR and NOT, such as tag1ANDtag2:My\_name. Separate several entries with comma. |  | String |
+| **console** (common) | 
+How Robot Framework writes to the console (the robot --console option): verbose, dotted, quiet, or none. The default is none: the component only uses the return code and the output files, and Robot Framework runs in the JVM of the application, where its console stream is shared and stays unusable for the later runs once a run is interrupted, for example when a route is stopped during a run.
+
+Enum values:
+
+-   verbose
+    
+-   dotted
+    
+-   quiet
+    
+-   none
+    
+
+
+
+
+
+ | none | String |
 | **criticalTags** (common) | Deprecated since Robot Framework 4.0 (the robot --critical option): a test case that has none of these tags is marked as skipped instead of failed when it fails. Separate several tags with comma. |  | String |
 | **debugFile** (common) | The path of a debug file that Robot Framework writes during the execution (the robot --debugfile option), relative to outputDirectory unless absolute. Not written unless set. |  | String |
 | **document** (common) | The documentation of the top-level test suite (the robot --doc option). If the value is the path of an existing file, Robot Framework reads the documentation from that file. |  | String |
@@ -94,7 +113,7 @@ The Robot Framework component supports the following options which are listed be
 | **logLevel** (common) | The threshold level for logging (the robot --loglevel option): TRACE, DEBUG, INFO (the default of Robot Framework), WARN or NONE. Use LEVEL:DEFAULT, such as DEBUG:INFO, to also set the log level that the log file shows by default. |  | String |
 | **logTitle** (common) | The title of the HTML log file (the robot --logtitle option). By default the suite name followed by Test Log. |  | String |
 | **metadata** (common) | Metadata of the top-level test suite, in the format name:value (the robot --metadata option). Separate several entries with comma. |  | String |
-| **monitorColors** (common) | ANSI color use in the console output (the robot --consolecolors option): auto (the default, colors on Unix and when output is redirected to a terminal, but not on Windows), on (always on Unix), ansi (like on but with ANSI codes on Windows too), or off (never). |  | String |
+| **monitorColors** (common) | ANSI color use in the console output (the robot --consolecolors option): auto (the default, colors on Unix and when output is redirected to a terminal, but not on Windows), on (always on Unix), ansi (like on but with ANSI codes on Windows too), or off (never). It has an effect only when console is not none. |  | String |
 | **monitorWidth** (common) | **Deprecated** Deprecated: the robot --monitorwidth option was removed in Robot Framework 3.0. This option is ignored. |  | String |
 | **name** (common) | The name of the top-level test suite (the robot --name option). By default Robot Framework derives it from the name of the test suite file or directory. |  | String |
 | **nonCriticalTags** (common) | Deprecated since Robot Framework 4.0 (the robot --noncritical option, an alias of --skiponfailure): a test case that has one of these tags is marked as skipped instead of failed when it fails. Separate several tags with comma. |  | String |
@@ -153,6 +172,25 @@ With the following _path_ and _query_ parameters:
 | **allowTemplateFromHeader** (common) | Whether the CamelRobotResourceUri header can set the test suite file or directory to run instead of the resourceUri of the endpoint. Enabling this lets a message choose which tests run, which is a security risk if the header comes from an untrusted sender, so use this with care. | false | boolean |
 | **argumentFiles** (common) | The path of a text file to read more robot command line arguments from, one per line (the robot --argumentfile option). |  | String |
 | **combinedTagStats** (common) | Creates combined statistics based on tags, in the format tags:name, which are added to the Statistics by Tag table (the robot --tagstatcombine option). The tags can be combined with AND, OR and NOT, such as tag1ANDtag2:My\_name. Separate several entries with comma. |  | String |
+| **console** (common) | 
+How Robot Framework writes to the console (the robot --console option): verbose, dotted, quiet, or none. The default is none: the component only uses the return code and the output files, and Robot Framework runs in the JVM of the application, where its console stream is shared and stays unusable for the later runs once a run is interrupted, for example when a route is stopped during a run.
+
+Enum values:
+
+-   verbose
+    
+-   dotted
+    
+-   quiet
+    
+-   none
+    
+
+
+
+
+
+ | none | String |
 | **criticalTags** (common) | Deprecated since Robot Framework 4.0 (the robot --critical option): a test case that has none of these tags is marked as skipped instead of failed when it fails. Separate several tags with comma. |  | String |
 | **debugFile** (common) | The path of a debug file that Robot Framework writes during the execution (the robot --debugfile option), relative to outputDirectory unless absolute. Not written unless set. |  | String |
 | **document** (common) | The documentation of the top-level test suite (the robot --doc option). If the value is the path of an existing file, Robot Framework reads the documentation from that file. |  | String |
@@ -166,7 +204,7 @@ With the following _path_ and _query_ parameters:
 | **logLevel** (common) | The threshold level for logging (the robot --loglevel option): TRACE, DEBUG, INFO (the default of Robot Framework), WARN or NONE. Use LEVEL:DEFAULT, such as DEBUG:INFO, to also set the log level that the log file shows by default. |  | String |
 | **logTitle** (common) | The title of the HTML log file (the robot --logtitle option). By default the suite name followed by Test Log. |  | String |
 | **metadata** (common) | Metadata of the top-level test suite, in the format name:value (the robot --metadata option). Separate several entries with comma. |  | String |
-| **monitorColors** (common) | ANSI color use in the console output (the robot --consolecolors option): auto (the default, colors on Unix and when output is redirected to a terminal, but not on Windows), on (always on Unix), ansi (like on but with ANSI codes on Windows too), or off (never). |  | String |
+| **monitorColors** (common) | ANSI color use in the console output (the robot --consolecolors option): auto (the default, colors on Unix and when output is redirected to a terminal, but not on Windows), on (always on Unix), ansi (like on but with ANSI codes on Windows too), or off (never). It has an effect only when console is not none. |  | String |
 | **monitorWidth** (common) | **Deprecated** Deprecated: the robot --monitorwidth option was removed in Robot Framework 3.0. This option is ignored. |  | String |
 | **name** (common) | The name of the top-level test suite (the robot --name option). By default Robot Framework derives it from the name of the test suite file or directory. |  | String |
 | **nonCriticalTags** (common) | Deprecated since Robot Framework 4.0 (the robot --noncritical option, an alias of --skiponfailure): a test case that has one of these tags is marked as skipped instead of failed when it fails. Separate several tags with comma. |  | String |
@@ -200,6 +238,7 @@ With the following _path_ and _query_ parameters:
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
 | **exchangePattern** (consumer (advanced)) | 
+
 Sets the exchange pattern when the consumer creates an exchange.
 
 Enum values:

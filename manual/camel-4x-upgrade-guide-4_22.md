@@ -11,6 +11,21 @@ This document is for helping you upgrade your Apache Camel application from Came
 
 When CORS is enabled with `Access-Control-Allow-Credentials=true` (`corsAllowCredentials(true)`) and `Access-Control-Allow-Origin` is left at its default `*`, the response no longer echoes the `Origin` of the request and leaves out `Access-Control-Allow-Credentials`. Camel logs a WARN when the routes start. To allow credentials, configure the allowed origin, for example `corsHeaderProperty("Access-Control-Allow-Origin", "https://app.example.com")`.
 
+### camel-as2 - the sslContextParameters of the component are used
+
+The `sslContextParameters` of the AS2 component, and the global SSL configuration with `useGlobalSslContextParameters`, were turned into an `SSLContext` only after the endpoint had created its connection. So they were not used: `as2://client/send` connected over http, and `as2://server/listen` and `as2://receipt/receive` listened without TLS. They are now used, so an endpoint of a component with `sslContextParameters` (or with `useGlobalSslContextParameters=true`) connects and listens with TLS, and its partners must use https. An `sslContext` set on the endpoint takes precedence.
+
+### camel-core - a dynamic uri keeps the uri text of the options that a component evaluates for each message
+
+Some components evaluate an endpoint option as an expression for each message, for example the meter name and the `tags.` options of `camel-micrometer` and `camel-opentelemetry-metrics`, the `keyName` of `camel-aws2-s3`, the `parameters.` of `camel-jpa`, or the `fileName`, `move` and `filterFile` options of the file components. With a dynamic uri (`toD`, `enrich` and `pollEnrich` with an expression, and `wireTap` with a dynamic uri), these options now keep the text that is written in the uri, and the component evaluates that text once for each message, as with a static `to`. Before, the text that the dynamic uri computed from the message became the option value, and the component then evaluated that text as an expression of its own. A header value with `${…​}` in it is now used as it is. Routes that put an expression into a header for such an option need to write the expression in the uri instead.
+
+-   Such an option that is not written in the uri, and only comes up in the computed uri (for example because a header value contains `&`), now fails with a `ResolveEndpointFailedException`.
+    
+-   With `pollEnrich` from a file component, the consumer evaluates `move`, `moveFailed`, `preMove` and `sortBy` against the polled file, as with a static uri, so a `${header.name}` in them refers to the headers of the polled file and not to the message being enriched. The `fileName`, `filterFile`, `filterDirectory` and `idempotentKey` options still see the headers of the message being enriched.
+    
+-   On this release line, the options are a fixed list of the components above, kept in `camel-core`. Other components, and `recipientList`, `routingSlip` and `dynamicRouter`, are not changed.
+    
+
 ### camel-openai, camel-spring-ai-chat - the path of the mcpServer url is the endpoint of the MCP server
 
 With `transportType=streamableHttp` (camel-openai) or `transportType=sse` (camel-openai and camel-spring-ai-chat), the path and the query of `mcpServer.<name>.url` are now used: the Streamable HTTP requests, and the request that opens the SSE stream, go to that URL. The SSE messages still go to the message endpoint that the server sends. Before, the MCP SDK replaced the path of the URL with `/mcp` (Streamable HTTP) or `/sse` (SSE) and dropped its query, so `url=http://host:8080/api/mcp` sent the requests to `[http://host:8080/mcp](http://host:8080/mcp)`, and an MCP server on another path could not be reached. A URL without a path, such as `[http://host:8080](http://host:8080)`, still uses `/mcp` or `/sse`.
@@ -33,6 +48,10 @@ A recursive consumer with `stepwise=true` (the default) changes into each sub di
 
 The `fop` producer now applies only the `CamelFop.Render.` **and `CamelFop.Encrypt.`** headers that the [FOP](../components/4.22.x/fop-component.md) component page lists, and uses their values as given, converted to the type of the option. Before, these headers were bound onto the FOP user agent and the PDF encryption parameters like endpoint options, so a value with `{{` `}}` or a value that starts with `#` was resolved as a property placeholder or a bean reference, and any property of these objects could be set. A route that needs a property placeholder or a bean in such a header resolves it before the `fop` endpoint, for example with the Simple language. Other names are ignored, and a WARN is logged. Set other FOP user agent settings in the FOP configuration file (`userConfigURL`) or on a custom `FopFactory`.
 
+### camel-salesforce - REST and raw request URLs must stay on the configured instance
+
+The REST client `queryMore` operation and the raw client `makeRequest` operation now validate the request URL they build before sending it. The `nextRecordsUrl` passed to `queryMore` and the `path` passed to `makeRequest` must be an absolute path (they have to begin with a single `/`), and the fully resolved URL must keep the scheme, host and port of the configured Salesforce instance URL. A value that does not meet these rules now fails fast with a `SalesforceException` instead of being sent. Legitimate `nextRecordsUrl` values returned by Salesforce and raw paths that begin with `/` are unaffected. In addition, the record `id` segment of the `getSObject`, `updateSObject`, `updateSObjectMultipart`, `deleteSObject` and `getBlobField` operations is now URL-encoded, matching the operations that already encode their path values.
+
 ### camel-ibm-watsonx-data - the OAuth token of oauthProfile is sent as a Bearer token
 
 With `oauthProfile`, the endpoint used to obtain an access token once at startup and use it as `apiKey`, so the token was posted to IBM Cloud IAM as if it were an IBM Cloud API key, which IAM rejects. The token is now sent to watsonx.data as a `Bearer` token, and asked from `camel-oauth` again for every request, so it is renewed when it expires; the endpoint fails to start when the profile gives no token. The identity provider must therefore issue tokens that watsonx.data accepts. `apiKey` is no longer marked as required in the catalog, as `oauthProfile` can take its place; an endpoint with neither still fails to start.
@@ -48,6 +67,18 @@ The distribution ratios of the weighted load balancer are now validated when the
 ### camel-aws-secrets-manager, camel-aws-parameter-store - the environment variables use the CAMEL\_VAULT\_AWS\_ prefix
 
 The environment variables for the profile name, the endpoint override and the SQS notification of the AWS vault are now read with the `CAMEL_VAULT_AWS_` prefix, like all the other AWS vault environment variables: `CAMEL_VAULT_AWS_PROFILE_NAME`, `CAMEL_VAULT_AWS_IS_OVERRIDE_ENDPOINT`, `CAMEL_VAULT_AWS_URI_ENDPOINT_OVERRIDE`, `CAMEL_VAULT_AWS_USE_SQS_NOTIFICATION` and `CAMEL_VAULT_AWS_SQS_QUEUE_URL`. Before, Camel read them only as `CAMEL_AWS_VAULT_PROFILE_NAME`, `CAMEL_AWS_VAULT_IS_OVERRIDE_ENDPOINT`, `CAMEL_AWS_VAULT_URI_ENDPOINT_OVERRIDE`, `CAMEL_AWS_VAULT_USE_SQS_NOTIFICATION` and `CAMEL_AWS_VAULT_SQS_QUEUE_URL`. The old names still work when the new name is not set, but they are deprecated, so rename them in your environment.
+
+### camel-pinecone - the tls option now defaults to true
+
+The `tls` endpoint option of `camel-pinecone` now defaults to `true`, so the data plane (gRPC) connection to the index uses TLS, matching the default of the Pinecone client. Before, it defaulted to `false`.
+
+A route that connects to a local server that does not use TLS, such as Pinecone Local, must now set `tls=false` explicitly. A route that connects to an index in the Pinecone cloud needs no change. The control plane (REST) is unaffected: it still uses the scheme of the `host` option.
+
+### camel-main - an explicit useGlobalSslContextParameters=false is honoured
+
+When global SSL is enabled (`camel.ssl.enabled=true`), the HTTP server and the HTTP management server use it automatically, unless `useGlobalSslContextParameters` is configured. An explicit `camel.server.useGlobalSslContextParameters=false` or `camel.management.useGlobalSslContextParameters=false` was ignored, so the server used HTTPS anyway. It is now honoured, and that server uses plain HTTP.
+
+If you set one of them to `false` and rely on that server serving HTTPS, remove the option or set it to `true`.
 
 ## Upgrading from 4.22.2 to 4.22.3
 

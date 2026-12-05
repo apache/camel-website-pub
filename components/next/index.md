@@ -47,7 +47,7 @@ Number of Core Components: 29 in 26 JAR artifacts (0 deprecated)
 
 Below is the list of non-core components that are provided by Apache Camel.
 
-Number of Non-Core Components: 398 in 324 JAR artifacts (11 deprecated)
+Number of Non-Core Components: 399 in 325 JAR artifacts (11 deprecated)
 
     
 | Component | Artifact | Support Level | Since | Description |
@@ -56,6 +56,7 @@ Number of Non-Core Components: 398 in 324 JAR artifacts (11 deprecated)
 | [ActiveMQ 5.x](activemq-component.md) | camel-activemq | Stable | 1.0 | Send messages to and receive messages from an Apache ActiveMQ Classic 5.x broker with the ActiveMQ Classic JMS client. |
 | [ActiveMQ 6.x](activemq6-component.md) | camel-activemq6 | Stable | 4.7 | Send messages to and consume messages from Apache ActiveMQ Classic 6.x brokers, using the JMS component with the ActiveMQ Classic client. |
 | [AI](ai-summary.md) |  |  |  |  |
+| [AI Guardrail](ai-guardrail-component.md) | camel-ai-guardrail | Preview | 4.25 | A Camel route that checks the user text before it reaches an AI model, or the answer of the model. |
 | [AI Prompt](ai-prompt-component.md) | camel-ai-prompt | Preview | 4.24 | Expose a Camel route as a prompt that MCP clients list and get through the Camel MCP server. |
 | [AI Resource](ai-resource-component.md) | camel-ai-resource | Preview | 4.23 | Expose a Camel route as a read-only resource that MCP clients list and read through the Camel MCP server. |
 | [AI Tool](ai-tool-component.md) | camel-ai-tool | Preview | 4.22 | Expose a Camel route as a tool that a model calls through a Camel AI producer, or that MCP clients call through the Camel MCP server. |

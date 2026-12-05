@@ -55,19 +55,19 @@ The operations take the bucket from the endpoint URI, unless the `CamelAwsS3Over
   
 | Operation | Description | Notes |
 | --- | --- | --- |
-| `listBuckets` | List all buckets for this account in this region. |  |
+| `listBuckets` | List all buckets for this account in this region. | Paged, see [Paging listObjects and listBuckets](#listPaging) |
 | `createBucket` | Create a new bucket. |  |
 | `deleteBucket` | Delete a bucket. |  |
 | `headBucket` | Check if a bucket exists and you have permission to access it. | Sets the `CamelAwsS3BucketExists` header |
-| `listObjects` | List objects in a bucket. |  |
+| `listObjects` | List objects in a bucket. | Paged, see [Paging listObjects and listBuckets](#listPaging) |
 | `getObject` | Get a single object. Returns its content as a stream. |  |
 | `getObjectRange` | Get a byte range from an object. | See [getObjectRange](#getObjectRange) |
 | `deleteObject` | Delete an object. |  |
 | `deleteObjects` | Delete multiple objects in a single request. | See [deleteObjects](#deleteObjects) |
 | `copyObject` | Copy an object from one bucket to another. | See [copyObject](#copyObject) |
 | `headObject` | Retrieve metadata from an object without returning the object itself. | Requires a key (the `keyName` option or the `CamelAwsS3Key` header) |
-| `uploadObject` (default) | Upload a file to S3 based on the body content. | See [Upload (Single Upload)](#uploadObject) |
-| `multipartUpload` | Upload a large file using multipart upload. | See [Multipart Upload](#multipartUpload) |
+| _(no operation)_ | Upload the body to S3. This is what the producer does when neither the `operation` option nor the `CamelAwsS3Operation` header is set; there is no operation name for it. | See [Upload (Single Upload)](#uploadObject) |
+| _(no operation, with `multiPartUpload=true`)_ | Upload the body in parts. `multiPartUpload` is an endpoint option, not an operation. | See [Multipart Upload](#multipartUpload) |
 | `createDownloadLink` | Generate a presigned download URL. | See [createDownloadLink](#createDownloadLink) |
 | `createUploadLink` | Generate a presigned upload URL. | Requires `accessKey`, `secretKey`, `region` |
 | `restoreObject` | Restore an archived object from Glacier storage. | See [restoreObject](#restoreObject) |
@@ -88,6 +88,24 @@ The operations take the bucket from the endpoint URI, unless the `CamelAwsS3Over
 ## Operation Details
 
 This section covers operations that require special configuration beyond the common pattern.
+
+### Paging listObjects and listBuckets
+
+Amazon S3 answers `listObjects` and `listBuckets` one page at a time: `listObjects` returns at most 1,000 objects per page, `listBuckets` at most 10,000 buckets, and both default to that maximum. Set `CamelAwsS3MaxKeys` to ask for a smaller page. When more entries follow, the producer sets `CamelAwsS3IsTruncated` to `true` and `CamelAwsS3ContinuationToken` to the token of the next page; send that token back in `CamelAwsS3ContinuationToken` to read on. On the last page the producer sets `CamelAwsS3IsTruncated` to `false` and **removes** `CamelAwsS3ContinuationToken`, so a route that loops while the header is present stops by itself.
+
+```java
+from("direct:listAll")
+    .loopDoWhile(PredicateBuilder.or(header("CamelAwsS3ContinuationToken").isNotNull(),
+            exchangeProperty("firstPass").isNull()))
+        .setProperty("firstPass", constant(false))
+        .to("aws2-s3://mybucket?operation=listObjects")
+        .log("got ${body.size()} objects, more: ${header.CamelAwsS3IsTruncated}")
+    .end();
+```
+
+The two operations share the headers. A token of one operation is not valid for the other, so remove `CamelAwsS3ContinuationToken` and `CamelAwsS3MaxKeys` before another list call, for example between a `listBuckets` page and the `listObjects` call made for each of its buckets; otherwise S3 rejects the request.
+
+In POJO mode the token is read from the `ListObjectsV2Request` body, and the producer still sets the two headers on the answer.
 
 ### Upload (Single Upload)
 

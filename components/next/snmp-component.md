@@ -255,13 +255,21 @@ Enum values:
 | **authenticationPassphrase** (security) | The SNMPv3 authentication passphrase of the user, used with the authenticationProtocol. SNMP4J requires at least 8 bytes (RFC 3414 section 11.2) when an authenticationProtocol is set, and otherwise fails with an IllegalArgumentException when the endpoint starts. |  | String |
 | **authenticationProtocol** (security) | 
 
-The SNMPv3 authentication protocol of the user: MD5 (HMAC-MD5-96) or SHA1 (HMAC-SHA-96). Without it, the user has no authentication. SNMP4J does not register these protocols by default: add them to the SecurityProtocols of SNMP4J, for example with SecurityProtocols.getInstance().addAuthenticationProtocol(new AuthSHA()).
+The SNMPv3 authentication protocol of the user: MD5 (HMAC-MD5-96), SHA1 (HMAC-SHA-96), HMAC128SHA224 (HMAC-SHA-224), HMAC192SHA256 (HMAC-SHA-256), HMAC256SHA384 (HMAC-SHA-384) or HMAC384SHA512 (HMAC-SHA-512), see RFC 7860. Without it, the user has no authentication. SNMP4J registers only the SHA-2 protocols by default: to use MD5 or SHA1, add them to the SecurityProtocols of SNMP4J, for example with SecurityProtocols.getInstance().addAuthenticationProtocol(new AuthSHA()).
 
 Enum values:
 
 -   MD5
     
 -   SHA1
+    
+-   HMAC128SHA224
+    
+-   HMAC192SHA256
+    
+-   HMAC256SHA384
+    
+-   HMAC384SHA512
     
 
 
@@ -401,8 +409,10 @@ The trap receiver receives only the traps of its `snmpVersion`:
 
 -   With `snmpVersion` 0 (the default) or 1, it receives SNMPv1 and SNMPv2c traps, whatever their community. The route can check the community in the `securityName` header.
     
--   With `snmpVersion` 3, it receives only the SNMPv3 traps of the user set in `securityName`, with at least the `securityLevel` of the endpoint (the default is 3, authentication and privacy). The traps are checked and decrypted with the `authenticationProtocol`, `authenticationPassphrase`, `privacyProtocol` and `privacyPassphrase` of the endpoint. These protocols must be registered in the `org.snmp4j.security.SecurityProtocols` of SNMP4J, for example with `SecurityProtocols.getInstance().addAuthenticationProtocol(new AuthSHA())`.
+-   With `snmpVersion` 3, it receives only the SNMPv3 traps of the user set in `securityName`, with at least the `securityLevel` of the endpoint (the default is 3, authentication and privacy). The traps are checked and decrypted with the `authenticationProtocol`, `authenticationPassphrase`, `privacyProtocol` and `privacyPassphrase` of the endpoint. SNMP4J registers the SHA-2 authentication protocols (`HMAC128SHA224`, `HMAC192SHA256`, `HMAC256SHA384` and `HMAC384SHA512`) and the privacy protocols by default. The `MD5` and `SHA1` authentication protocols must be registered in the `org.snmp4j.security.SecurityProtocols` of SNMP4J, for example with `SecurityProtocols.getInstance().addAuthenticationProtocol(new AuthSHA())`.
     
+
+Each SNMPv3 endpoint (producer, `POLL` consumer and `TRAP` consumer) has a USM of its own that holds only the user of the endpoint, so several SNMPv3 endpoints with different users can be used side by side.
 
 snmp:0.0.0.0:162?protocol=udp&type=TRAP&snmpVersion=3&securityName=camel&securityLevel=3
     &authenticationProtocol=SHA1&authenticationPassphrase=RAW(...)&privacyProtocol=AES128&privacyPassphrase=RAW(...)

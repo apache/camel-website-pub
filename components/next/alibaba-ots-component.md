@@ -184,7 +184,7 @@ The request of the Tablestore SDK for the row operations, such as a PutRowReques
  |
 | **Producer output** | `map` | 
 
-A Map of the response for the row operations: the requestId, the consumedCapacity and the row as a Map of its primaryKey and columns. listTables gives a List of the table names.
+A Map of the response for the row operations: the requestId, the consumedCapacity and any row as a Map. A BINARY value of its primaryKey and columns is a byte\[\], and a value of another type is a String. listTables gives a List of the table names.
 
 -   With `operation=listTables`: `list` (`java.util.List<String>`)
     
@@ -215,6 +215,8 @@ The component supports the following operations:
     
 
 For row operations, the exchange body must be the corresponding Tablestore SDK request type (`PutRowRequest`, `GetRowRequest`, `UpdateRowRequest`, or `DeleteRowRequest`). The `listTables` operation does not require a message body.
+
+A row operation sets the body to a `Map` of the response, with any returned row under the `row` key. A `BINARY` value of a primary key column or an attribute column is a `byte[]`. A value of another type is a `String`, such as `42` for an `INTEGER` value.
 
 ### Producer example
 

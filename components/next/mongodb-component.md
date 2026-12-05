@@ -205,7 +205,7 @@ Enum values:
 
 
  |  | MongoDbOutputType |
-| **changeStreamToken** (consumer) | A resume token of the change stream, as JSON text, that the change streams consumer resumes after when it starts. It takes precedence over the token stored in changeStreamTokenRepository. |  | String |
+| **changeStreamToken** (consumer) | A resume token of the change stream, as JSON text, that the change streams consumer resumes after when it starts. When changeStreamTokenRepository holds a token, the consumer resumes after that token instead, so this one is the starting point until a token has been stored. |  | String |
 | **changeStreamTokenRepository** (consumer) | The state repository where the change streams consumer stores the resume token of the last change it routed (under the key routeId/collection), to resume after it when it starts again. |  | StateRepository |
 | **consumerType** (consumer) | 
 
@@ -316,7 +316,7 @@ Enum values:
 | **waitQueueTimeoutMS** (advanced) | The time, in milliseconds, a thread waits for a connection of the pool to become available. | 120000 | Integer |
 | **writeConcern** (advanced) | 
 
-The write concern of the producer: the acknowledgment it requests from MongoDB for write operations. ACKNOWLEDGED uses the default write concern of the server. Possible values are ACKNOWLEDGED, W1, W2, W3, UNACKNOWLEDGED, JOURNALED or MAJORITY.
+The write concern of the producer: the acknowledgment it requests from MongoDB for write operations. ACKNOWLEDGED uses the default write concern of the server. Possible values are ACKNOWLEDGED, W1, W2, W3, UNACKNOWLEDGED, JOURNALED or MAJORITY. When it is not set, the write concern of the client is used, such as the w option of the connectionUriString or the write concern of a MongoClient from the registry.
 
 Enum values:
 
@@ -339,7 +339,7 @@ Enum values:
 
 
 
- | ACKNOWLEDGED | String |
+ |  | String |
 | **writeResultAsHeader** (advanced) | For the insert, save, update and remove operations: keep the message body, and put the result of the operation in the CamelMongoWriteResult header instead of the body. | false | boolean |
 | **zlibCompressionLevel** (advanced) | The zlib compression level, from -1 to 9: lower values compress faster, higher values compress smaller, -1 is the default level of zlib. Only used when zlib is one of the compressors. |  | Integer |
 | **streamFilter** (changeStream) | A JSON document with one aggregation pipeline stage, such as a $match, that the change stream applies to the change events. |  | String |
@@ -1466,6 +1466,8 @@ The Change Streams consumer supports resume in two complementary ways:
 When a route id is configured, the token key is computed as `<routeId>/<collection>`. If no route id is configured, Camel falls back to the endpoint URI.
 
 The resume token is a BSON document. It is persisted as a serialized JSON string and parsed back to a `BsonDocument` when restored.
+
+When both options are set, the token stored in the repository wins, and `changeStreamToken` is only used until a token has been stored. To start again from `changeStreamToken`, remove the stored token from the repository.
 
 The following example configures endpoint-level token persistence:
 

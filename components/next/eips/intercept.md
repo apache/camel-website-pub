@@ -6,7 +6,7 @@ The intercept feature in Camel supports intercepting [Exchange](../../../manual/
 
 Camel supports three kinds of interceptors:
 
--   [`intercept`](#Intercept-Intercept) that intercepts every processing step as they happen during routing
+-   [`intercept`](#Intercept-Intercept) that intercepts each processing step of the main route path as they happen during routing
     
 -   [`interceptFrom`](#Intercept-InterceptFrom) that intercepts only the incoming step (i.e., [from](from-eip.md))
     
@@ -51,7 +51,7 @@ When using Apache Camel interceptors, the framework automatically populates exch
 
 ## Using `intercept`
 
-The `Intercept` is intercepting the [Exchange](../../../manual/exchange.md) on every processing step during routing.
+The `Intercept` is intercepting the [Exchange](../../../manual/exchange.md) on each processing step of the main route path during routing.
 
 Given the following example:
 
@@ -107,6 +107,32 @@ What happens is that the `Exchange` is intercepted before each processing step, 
     
 
 So in this example we intercept the `Exchange` twice.
+
+### Which steps are intercepted
+
+The `intercept` is for the main route path: the steps of the routes, including the steps nested inside other EIPs such as [Content-Based Router](choice-eip.md) or [Split](split-eip.md).
+
+These steps are not intercepted:
+
+-   the steps of [onException](../../../manual/exception-clause.md)
+    
+-   the steps of [onCompletion](../../../manual/oncompletion.md), and the `onCompletion` itself
+    
+-   the steps of `interceptFrom` and `interceptSendToEndpoint`
+    
+-   the steps of an `intercept`, so when there are several `intercept`, each of them runs once before each step
+    
+-   the `doTry`, `doCatch` and `doFinally` themselves (the steps inside them are intercepted)
+    
+
+### Several intercepts
+
+When there are several `intercept`, they run before each step in this order:
+
+-   first the `intercept` of the [Route Configuration](../../../manual/route-configuration.md) of the route, in the reverse order they are declared in (the last one declared runs first);
+    
+-   then the global `intercept`, in the order they are declared in (in a `RouteBuilder`, or as top-level entries in XML and YAML).
+    
 
 ### Controlling when to intercept using a predicate
 

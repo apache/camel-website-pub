@@ -129,7 +129,11 @@ from("a2a:my-agent?name=My Agent&description=A simple agent&version=1.0.0&valida
     .setBody(constant("Response from parameter-configured agent"));
 ```
 
-The component generates the `/.well-known/agent-card.json` response dynamically from the parameters. URI parameters only cover the agent identity fields above; use an agent card file or an `agentCard` bean for capabilities, skills, security schemes, supported interfaces, and other card metadata.
+The consumer serves the card at `/.well-known/agent-card.json` under its `basePath`. URI parameters configure the agent’s identity. To customize capabilities, skills, security schemes, supported interfaces, or other card metadata, use a card file or an `agentCard` bean.
+
+When the card declares no interfaces, the consumer advertises its configured `protocolBinding` and A2A protocol version. It uses the legacy top-level `url` if present. Otherwise it derives the interface URL from the discovery URL supplied by the HTTP transport, including the mount path. For example, `netty-http` builds that URL from its configured host and port for requests with a relative request target. A wildcard bind address such as `0.0.0.0` is unsuitable for clients.
+
+If the transport URL differs from the client-facing URL, declare the public URL, binding, and protocol version in `supportedInterfaces` in the file or bean card. This applies when a reverse proxy rewrites the host or path or terminates TLS. The A2A consumer does not interpret `Forwarded` or `X-Forwarded-*` headers itself. Declared interfaces are served even when the transport supplies no usable request URL. Without a configured address, such a request returns HTTP 400.
 
 ### JSON-RPC Protocol Binding
 
@@ -482,6 +486,8 @@ Message msg = Message.builder()
     .build();
 A2AProgress.emitMessage(exchange, msg);
 ```
+
+Artifacts emitted during a blocking `SendMessage` are included in the completed task returned to the caller. For both blocking and asynchronous `SendMessage`, clients can retrieve those artifacts with `GetTask` after completion.
 
 The consumer supports two SSE streaming patterns:
 

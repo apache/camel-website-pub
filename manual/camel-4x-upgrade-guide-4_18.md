@@ -11,6 +11,21 @@ This document is for helping you upgrade your Apache Camel application from Came
 
 When CORS is enabled with `Access-Control-Allow-Credentials=true` (`corsAllowCredentials(true)`) and `Access-Control-Allow-Origin` is left at its default `*`, the response no longer echoes the `Origin` of the request and leaves out `Access-Control-Allow-Credentials`. Camel logs a WARN when the routes start. To allow credentials, configure the allowed origin, for example `corsHeaderProperty("Access-Control-Allow-Origin", "https://app.example.com")`.
 
+### camel-as2 - the sslContextParameters of the component are used
+
+The `sslContextParameters` of the AS2 component, and the global SSL configuration with `useGlobalSslContextParameters`, were turned into an `SSLContext` only after the endpoint had created its connection. So they were not used: `as2://client/send` connected over http, and `as2://server/listen` and `as2://receipt/receive` listened without TLS. They are now used, so an endpoint of a component with `sslContextParameters` (or with `useGlobalSslContextParameters=true`) connects and listens with TLS, and its partners must use https. An `sslContext` set on the endpoint takes precedence.
+
+### camel-core - a dynamic uri keeps the uri text of the options that a component evaluates for each message
+
+Some components evaluate an endpoint option as an expression for each message, for example the meter name and the `tags.` options of `camel-micrometer` and `camel-opentelemetry-metrics`, the `keyName` of `camel-aws2-s3`, the `parameters.` of `camel-jpa`, or the `fileName`, `move` and `filterFile` options of the file components. With a dynamic uri (`toD`, `enrich` and `pollEnrich` with an expression, and `wireTap` with a dynamic uri), these options now keep the text that is written in the uri, and the component evaluates that text once for each message, as with a static `to`. Before, the text that the dynamic uri computed from the message became the option value, and the component then evaluated that text as an expression of its own. A header value with `${…​}` in it is now used as it is. Routes that put an expression into a header for such an option need to write the expression in the uri instead.
+
+-   Such an option that is not written in the uri, and only comes up in the computed uri (for example because a header value contains `&`), now fails with a `ResolveEndpointFailedException`.
+    
+-   With `pollEnrich` from a file component, the consumer evaluates `move`, `moveFailed`, `preMove` and `sortBy` against the polled file, as with a static uri, so a `${header.name}` in them refers to the headers of the polled file and not to the message being enriched. The `fileName`, `filterFile`, `filterDirectory` and `idempotentKey` options still see the headers of the message being enriched.
+    
+-   On this release line, the options are a fixed list of the components above, kept in `camel-core`. Other components, and `recipientList`, `routingSlip` and `dynamicRouter`, are not changed.
+    
+
 ### camel-ftp, camel-mina-sftp, camel-jsch, camel-azure-files - the starting directory check resolves a name as a server does
 
 The check that a file is in the starting directory (`jailStartingDirectory=true`, the default, for a producer, and the same check of a consumer) now resolves the `.` and `..` segments of a name the way a server does, and refuses a name with a `..` segment that goes above the start of the name, also when the endpoint has no directory or its directory is the root (`/`). A name that starts like a scheme or a drive, such as `http:`, `file:` or `C:`, is resolved like any other name. For example, a producer without a directory now refuses `/../report.txt`, which a server wrote as `/report.txt`. The exchange fails with an `IllegalArgumentException` stating that the filename is jailed to the starting directory. Remove the `..` segments from such a name.
@@ -26,6 +41,10 @@ A recursive consumer with `stepwise=true` (the default) changes into each sub di
 ### camel-fop - the CamelFop.Render and CamelFop.Encrypt headers are applied as given
 
 The `fop` producer now applies only the `CamelFop.Render.` **and `CamelFop.Encrypt.`** headers that the [FOP](../components/4.22.x/fop-component.md) component page lists, and uses their values as given, converted to the type of the option. Before, these headers were bound onto the FOP user agent and the PDF encryption parameters like endpoint options, so a value with `{{` `}}` or a value that starts with `#` was resolved as a property placeholder or a bean reference, and any property of these objects could be set. A route that needs a property placeholder or a bean in such a header resolves it before the `fop` endpoint, for example with the Simple language. Other names are ignored, and a WARN is logged. Set other FOP user agent settings in the FOP configuration file (`userConfigURL`) or on a custom `FopFactory`.
+
+### camel-salesforce - REST and raw request URLs must stay on the configured instance
+
+The REST client `queryMore` operation and the raw client `makeRequest` operation now validate the request URL they build before sending it. The `nextRecordsUrl` passed to `queryMore` and the `path` passed to `makeRequest` must be an absolute path (they have to begin with a single `/`), and the fully resolved URL must keep the scheme, host and port of the configured Salesforce instance URL. A value that does not meet these rules now fails fast with a `SalesforceException` instead of being sent. Legitimate `nextRecordsUrl` values returned by Salesforce and raw paths that begin with `/` are unaffected. In addition, the record `id` segment of the `getSObject`, `updateSObject`, `updateSObjectMultipart`, `deleteSObject` and `getBlobField` operations is now URL-encoded, matching the operations that already encode their path values.
 
 ### camel-azure-eventgrid, camel-azure-servicebus, camel-azure-eventhubs - a DefaultAzureCredential set as tokenCredential is used
 

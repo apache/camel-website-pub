@@ -572,3 +572,17 @@ exchange.getIn().setHeader(Cw2Constants.METRIC_UNIT, "Count");
 The `putMetricData` operation sends the body when it is a `MetricDatum`, or a collection or an array of `MetricDatum` (each element must be a `MetricDatum`, otherwise the exchange fails; an empty collection or array fails the exchange too, as there is no metric to put). For any other body, the metric is built from the headers and the options: `CamelAwsCwMetricName` or the `name` option, `CamelAwsCwMetricValue` or the `value` option (1 by default), `CamelAwsCwMetricUnit` or the `unit` option (`Count` by default), and `CamelAwsCwMetricTimestamp` or the `timestamp` option.
 
 The unit is the name of a `StandardUnit` of the AWS SDK, such as `Count`, `Bytes` or `Kilobytes/Second`, in any case; an unknown unit fails the exchange. The timestamp header is an `Instant` or a `java.util.Date`.
+
+Amazon CloudWatch accepts at most 1000 `MetricDatum` in one `PutMetricData` call. A larger body fails the exchange locally, with a message that gives the size, instead of being rejected by the service after a full round trip; split the body first, for example with the split EIP.
+
+### Operations
+
+ 
+| Operation | Description |
+| --- | --- |
+| `putMetricData` | Puts the metric data of the body, or of the headers and options. See [The metric data of putMetricData](#_the_metric_data_of_putmetricdata). |
+| `listMetrics` | Lists the metrics, filtered by the `CamelAwsCwMetricNamespace` and `CamelAwsCwMetricName` headers (or the `namespace` and `name` options) and by the `CamelAwsCwMetricDimensions` header. The body is the `ListMetricsResponse`. The producer sets `CamelAwsCwNextToken` and `CamelAwsCwIsTruncated`; send the next token back in `CamelAwsCwNextToken` for the next page. |
+| `describeAlarms` | Describes the alarms. The body is the `DescribeAlarmsResponse`. |
+| `describeAlarmsForMetric` | Describes the alarms of one metric. The namespace and the metric name are required, from the headers or the options, and the `CamelAwsCwMetricDimensions` header narrows the metric further. The body is the `DescribeAlarmsForMetricResponse`. |
+
+The `CamelAwsCwMetricDimensions` header is a `Map`. Its keys and values are converted to `String`, so a map built with a Simple expression, which often carries numbers or booleans, works; an entry that cannot be converted fails the exchange with a message that names the header.

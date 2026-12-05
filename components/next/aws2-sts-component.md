@@ -385,6 +385,9 @@ The AWS Security Token Service (STS) component supports the following message he
 | **CamelAwsStsRoleSessionName** (producer) Constant: [`ROLE_SESSION_NAME`](https://javadoc.io/doc/org.apache.camel/camel-aws2-sts/latest/org/apache/camel/component/aws2/sts/STS2Constants.html#ROLE_SESSION_NAME) | The role session name, an identifier of 2 to 64 characters for the assumed role session. It is part of the ARN of the assumed role user and appears in the AWS CloudTrail logs. The assumeRole operation requires it when pojoRequest is false. |  | String |
 | **CamelAwsStsFederatedName** (producer) Constant: [`FEDERATED_NAME`](https://javadoc.io/doc/org.apache.camel/camel-aws2-sts/latest/org/apache/camel/component/aws2/sts/STS2Constants.html#FEDERATED_NAME) | The name of the federated user, 2 to 32 characters, such as Bob. The getFederationToken operation requires it when pojoRequest is false. The producer passes no session policy, and without one the federated user session has no permissions except those that resource-based policies grant to the federated user: to pass a policy, set pojoRequest and send a GetFederationTokenRequest. |  | String |
 | **CamelAwsStsAssumeRoleDurationSeconds** (producer) Constant: [`ASSUME_ROLE_DURATION_SECONDS`](https://javadoc.io/doc/org.apache.camel/camel-aws2-sts/latest/org/apache/camel/component/aws2/sts/STS2Constants.html#ASSUME_ROLE_DURATION_SECONDS) | The duration, in seconds, of the role session of the assumeRole operation, from 900 up to the maximum session duration of the role (1 to 12 hours), and at most 3600 for role chaining. A higher value fails the operation. If not set, STS uses 3600 seconds. It is used only when pojoRequest is false. |  | Integer |
+| **CamelAwsStsDurationSeconds** (getSessionToken getFederationToken) Constant: [`DURATION_SECONDS`](https://javadoc.io/doc/org.apache.camel/camel-aws2-sts/latest/org/apache/camel/component/aws2/sts/STS2Constants.html#DURATION_SECONDS) | The duration, in seconds, of the temporary credentials of the getSessionToken and getFederationToken operations: 900 to 129600 seconds for both, 43200 (12 hours) by default, and at most 3600 for the credentials of the account root user. The assumeRole operation uses CamelAwsStsAssumeRoleDurationSeconds instead. It is used only when pojoRequest is false. |  | Integer |
+| **CamelAwsStsSerialNumber** (getSessionToken) Constant: [`SERIAL_NUMBER`](https://javadoc.io/doc/org.apache.camel/camel-aws2-sts/latest/org/apache/camel/component/aws2/sts/STS2Constants.html#SERIAL_NUMBER) | The identification number of the MFA device of the user, an ARN for a virtual device such as arn:aws:iam::123456789012:mfa/user, or the serial number of a hardware device. The getSessionToken operation requires it, together with CamelAwsStsTokenCode, when the policy of the user enforces MFA. It is used only when pojoRequest is false. |  | String |
+| **CamelAwsStsTokenCode** (getSessionToken) Constant: [`TOKEN_CODE`](https://javadoc.io/doc/org.apache.camel/camel-aws2-sts/latest/org/apache/camel/component/aws2/sts/STS2Constants.html#TOKEN_CODE) | The one-time code of the MFA device named by CamelAwsStsSerialNumber, six digits. The getSessionToken operation requires it when the policy of the user enforces MFA. It is used only when pojoRequest is false. |  | String |
 | **CamelAwsStsAccessKeyId** (assumeRole getSessionToken getFederationToken) Constant: [`ACCESS_KEY_ID`](https://javadoc.io/doc/org.apache.camel/camel-aws2-sts/latest/org/apache/camel/component/aws2/sts/STS2Constants.html#ACCESS_KEY_ID) | The access key ID of the temporary credentials in the body. The producer sets it when pojoRequest is false. |  | String |
 | **CamelAwsStsSecretKey** (assumeRole getSessionToken getFederationToken) Constant: [`SECRET_KEY_ID`](https://javadoc.io/doc/org.apache.camel/camel-aws2-sts/latest/org/apache/camel/component/aws2/sts/STS2Constants.html#SECRET_KEY_ID) | **Deprecated** The temporary secret access key. Deprecation note: The producer no longer sets this header. Take the secret access key from the body, such as $\\{body.credentials().secretAccessKey()}. |  | String |
 | **CamelAwsStsSessionToken** (assumeRole getSessionToken getFederationToken) Constant: [`SESSION_TOKEN`](https://javadoc.io/doc/org.apache.camel/camel-aws2-sts/latest/org/apache/camel/component/aws2/sts/STS2Constants.html#SESSION_TOKEN) | **Deprecated** The temporary session token. Deprecation note: The producer no longer sets this header. Take the session token from the body, such as $\\{body.credentials().sessionToken()}. |  | String |
@@ -454,6 +457,24 @@ Camel-AWS STS component provides the following operation on the producer side:
     
 -   getFederationToken
     
+
+### The duration of the credentials
+
+`assumeRole` takes its session length from `CamelAwsStsAssumeRoleDurationSeconds`. `getSessionToken` and `getFederationToken` take theirs from `CamelAwsStsDurationSeconds` (900 to 129600 seconds; without it STS uses its own default of 43200 seconds, 12 hours, for both). The credentials of the account root user are capped at 3600 seconds by STS. All three headers are used only when `pojoRequest` is false.
+
+### Multi-factor authentication with getSessionToken
+
+When the policy of the user enforces MFA, `getSessionToken` needs the device and a one-time code from it. Set both `CamelAwsStsSerialNumber` — the ARN of a virtual device such as `arn:aws:iam::123456789012:mfa/user`, or the serial number of a hardware one — and `CamelAwsStsTokenCode`. Setting only one of the two fails the exchange.
+
+```java
+from("direct:mfa")
+    .setHeader(STS2Constants.SERIAL_NUMBER, constant("arn:aws:iam::123456789012:mfa/user"))
+    .setHeader(STS2Constants.TOKEN_CODE, header("oneTimeCode"))
+    .setHeader(STS2Constants.DURATION_SECONDS, constant(3600))
+    .to("aws2-sts://test?operation=getSessionToken");
+```
+
+The one-time code is valid once and only for a short time, so read it from the message that carries it rather than storing it in the route.
 
 ### The temporary credentials
 

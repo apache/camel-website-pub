@@ -1,6 +1,6 @@
 # Camel data formats supported on Quarkus
 
-There are 51 data formats (0 deprecated, 7 JVM only)
+There are 52 data formats (0 deprecated, 7 JVM only)
 
      
 | Data format | Artifact | JVM  
@@ -57,5 +57,6 @@ level | Description |
 | [uniVocity Fixed Length](extensions/univocity-parsers.md) | camel-quarkus-univocity-parsers | 1.1.0 | 1.2.0 | Stable | Marshal and unmarshal Java objects from and to fixed length records using UniVocity Parsers |
 | [uniVocity TSV](extensions/univocity-parsers.md) | camel-quarkus-univocity-parsers | 1.1.0 | 1.2.0 | Stable | Marshal and unmarshal Java objects from and to TSV (Tab-Separated Values) records using UniVocity Parsers |
 | [XML Security](extensions/xmlsecurity.md) | camel-quarkus-xmlsecurity | 1.1.0 | 1.7.0 | Stable | Encrypt and decrypt XML payloads using Apache Santuario |
+| [XSD JSON](extensions/xsd-json.md) | camel-quarkus-xsd-json | 4.0.0 | 4.0.0 | Stable | Unmarshal XML to JSON and marshal JSON to XML, driven by an XML Schema (an XSD, or the types of a WSDL), which gives the types, arrays, order and namespaces. |
 | [Zip Deflater](extensions/zip-deflater.md) | camel-quarkus-zip-deflater | 1.0.0 | 1.0.0 | Stable | Compress and decompress streams using java.util.zip.Deflater and java.util.zip.Inflater |
 | [Zip File](extensions/zipfile.md) | camel-quarkus-zipfile | 0.2.0 | 0.2.0 | Stable | Compression and decompress streams using java.util.zip.Zip\*Stream |

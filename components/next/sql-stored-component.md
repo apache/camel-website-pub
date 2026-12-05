@@ -311,6 +311,8 @@ With `batch=true` the stored procedure is called once for each batch item, and a
 -   a single `Map`, which is one batch item.
     
 
+The parameters are evaluated for each batch item: `:#name` reads `name` from the item, and a simple expression such as `${body}` is evaluated with the batch item as the message body.
+
 _XML-only: stored procedure call in batch mode_
 
 ```xml

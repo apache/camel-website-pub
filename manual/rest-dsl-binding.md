@@ -2,7 +2,7 @@
 
 [Back to Rest DSL](rest-dsl.md)
 
-## Binding to POJOs using
+## Binding to POJOs using data formats
 
 The Rest DSL supports automatic binding json/xml contents to/from POJOs using data formats. By default, the binding mode is off, meaning there is no automatic binding happening for incoming and outgoing messages.
 

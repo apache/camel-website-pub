@@ -96,7 +96,13 @@ camel plugin add kit \
 camel kit init my-integration --ai claude
 ```
 
-Apache snapshot artifacts are not yet published. To use the latest development version `0.4.2-SNAPSHOT`, see the "Build from source" section below.
+After the first successful Kit snapshot deployment for `0.4.2-SNAPSHOT`, install it from the [Apache snapshot repository](https://repository.apache.org/snapshots/) with the development alias:
+
+```bash
+jbang app install --force camel-kit@apache/camel-kit
+```
+
+Until that version is available, use the "Build from source" instructions below.
 
 ```bash
 git clone https://github.com/apache/camel-kit.git
@@ -130,7 +136,7 @@ Source-built Knowledge uses `org.apache.camel` Maven coordinates and Java packag
 
 ## Development CLI host compatibility
 
-The development CLI uses Aesh in both entry points. The plugin requires the Aesh-based Camel 4.24.0 line; the current build is tested against `4.24.0-SNAPSHOT`. This host requires Java 21 or later. Use that development host for source/snapshot testing. Kit release validation rejects a snapshot `camel.cli.version`; a released Camel 4.24.0 host must be verified before releasing this Kit version. Older Picocli-based hosts cannot load the new plugin. These requirements do not change the released 0.4.1 plugin.
+The development CLI uses Aesh in both entry points. To test a source build or Kit snapshot, use Camel CLI `4.24.0` with Java 21 or later. Older Picocli-based hosts cannot load the new plugin. These requirements do not change the released 0.4.1 plugin.
 
 The standalone `camel-kit` launcher and source-built Knowledge also require Java 21 or later. Standalone Kit supplies its own parser and does not require a Camel host to parse commands. The existing JLine/TamboUI rendering remains in place. The host pin `camel.cli.version` is independent of `camel.main.version`, so upgrading the CLI host does not change the defaults or supported versions of generated integrations. All pins live in `distribution.properties`.
 

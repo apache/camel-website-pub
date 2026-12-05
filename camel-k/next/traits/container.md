@@ -38,7 +38,7 @@ The following configuration options are available:
 | `container.image` | `string` | The main container image to use for the Integration. When using this parameter, any trait requiring a CamelCatalog won’t be able to execute. If the container image you’re using is coming from an IntegrationKit, use instead Integration `.spec.integrationKit` parameter. If you’re moving the Integration across environments, you will also need to create an "external" IntegrationKit. |
 | `container.imagePullPolicy` | `PullPolicy` | The pull policy: Always|Never|IfNotPresent |
 | `container.runAsUser` | `int64` | Security Context RunAsUser configuration (default none): this value is automatically retrieved in Openshift clusters when not explicitly set. |
-| `container.runAsNonRoot` | `bool` | Security Context RunAsNonRoot configuration (default false). |
+| `container.runAsNonRoot` | `bool` | Security Context RunAsNonRoot configuration (default true). |
 | `container.seccompProfileType` | `SeccompProfileType` | Security Context SeccompProfileType configuration (default RuntimeDefault). |
 | `container.allowPrivilegeEscalation` | `bool` | Security Context AllowPrivilegeEscalation configuration (default false). |
 | `container.capabilitiesDrop` | `[]k8s.io/api/core/v1.Capability` | Security Context Capabilities Drop configuration (default ALL). |

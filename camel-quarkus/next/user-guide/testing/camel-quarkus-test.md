@@ -167,4 +167,5 @@ class GreetingTest {
 | `getMockEndpoint()` | `@EndpointInject` or `CamelTestHelper.getMockEndpoint()` |
 | `@BindToRegistry`, `bindToRegistry()` | `@ReplaceInRegistry` or CDI producers |
 | `isDumpRouteCoverage()` | `dumpRouteCoverage` |
+| `getDumpRoute()` | `dumpRoute` for `xml` and `yaml`, or `dumpRouteDiagramFolder` for `png` |
 | `doBeforeEach()`, `doAfterEach()`, `doAfterConstruct()`, `doAfterAll()` | JUnit `@BeforeEach`, `@AfterEach`, `@BeforeAll`, `@AfterAll` |

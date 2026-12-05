@@ -1,6 +1,6 @@
 {
   "version": "3-dj.1",
-  "generated": 1796292913584,
+  "generated": 1796507496323,
   "url": "https://camel.apache.org",
   "components": [
     {
@@ -9174,6 +9174,12 @@
             },
             {
               "module": "ROOT",
+              "path": "reference/extensions/chaos.adoc",
+              "url": "/camel-quarkus/next/reference/extensions/chaos.html",
+              "title": "Chaos"
+            },
+            {
+              "module": "ROOT",
               "path": "reference/extensions/chatscript.adoc",
               "url": "/camel-quarkus/next/reference/extensions/chatscript.html",
               "title": "ChatScript"
@@ -11076,6 +11082,12 @@
               "attributes": {
                 "page-aliases": "extensions/xpath.adoc"
               }
+            },
+            {
+              "module": "ROOT",
+              "path": "reference/extensions/xsd-json.adoc",
+              "url": "/camel-quarkus/next/reference/extensions/xsd-json.html",
+              "title": "XSD JSON"
             },
             {
               "module": "ROOT",
@@ -24318,6 +24330,12 @@
               "path": "activemq6-component.adoc",
               "url": "/components/next/activemq6-component.html",
               "title": "ActiveMQ 6.x"
+            },
+            {
+              "module": "ROOT",
+              "path": "ai-guardrail-component.adoc",
+              "url": "/components/next/ai-guardrail-component.html",
+              "title": "AI Guardrail"
             },
             {
               "module": "ROOT",

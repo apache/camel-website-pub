@@ -258,6 +258,7 @@ Enum values:
 | **accessToken** (security) | The access token for bearer authentication of the client. Used only when userName and password are not both set. |  | String |
 | **asyncMdnAllowedHosts** (security) | Comma separated list of hosts an asynchronous MDN may be delivered to. The delivery address is chosen by the sender of the AS2 message, so this is the list of destinations the operator vouches for. Each entry is a host with an optional port in host:port form; an IPv6 literal is written in square brackets, as in a URL, optionally followed by :port. A bare-host entry (for example partner.example) matches only the default port for the scheme (80 or 443), so a non-default port is listed explicitly (for example partner.example:8443). When set, an asynchronous MDN whose delivery address is not on the list is refused, and the configured mdnUserName/mdnPassword/mdnAccessToken are attached only to an address on the list. When not set, the MDN is still delivered to the sender-supplied address but no credentials are attached. The option applies to the consumer endpoint it is set on: consumers sharing a serverPortNumber each apply their own list. |  | String |
 | **asyncMdnRequireHttps** (security) | Whether an asynchronous MDN may only be delivered over https. The delivery address, including its scheme, is chosen by the sender of the AS2 message; by default both http and https are accepted. When set to true, an asynchronous MDN whose delivery address does not use https is refused, before the connection is opened and before the configured mdnUserName/mdnPassword/mdnAccessToken are attached, so the credentials are never sent in cleartext to a sender-chosen address. The option applies to the consumer endpoint it is set on: consumers sharing a serverPortNumber each apply their own value. | false | boolean |
+| **decryptingKeyAlias** (security) | The alias of the private key entry in the keyStore that server/listen decrypts the received messages with: it sets decryptingPrivateKey. When not set, the entry of signingKeyAlias is used. |  | String |
 | **decryptingPrivateKey** (security) | The private key that server/listen uses to decrypt the encrypted messages it receives. |  | PrivateKey |
 | **encryptingAlgorithm** (security) | 
 
@@ -311,8 +312,14 @@ Enum values:
 
 
  |  | AS2EncryptionAlgorithm |
+| **encryptingCertificateAlias** (security) | The alias of the certificate of the partner in the trustStore that client/send encrypts the EDI message with: it sets encryptingCertificateChain. |  | String |
 | **encryptingCertificateChain** (security) | The certificate chain of the recipient, whose first certificate client/send uses to encrypt the EDI message in an encrypted as2MessageStructure. |  | Certificate\[\] |
+| **encryptingCertificateResource** (security) | The certificate of the partner that client/send encrypts the EDI message with: a resource with one or more X.509 certificates in PEM or DER format, the partner’s certificate first. It sets encryptingCertificateChain. Loaded from the classpath by default; use the file: prefix for a file. |  | String |
 | **hostnameVerifier** (security) | The hostname verifier that the client uses for the TLS connection to the partner, in place of the default hostname verification. Used only with sslContext. |  | HostnameVerifier |
+| **keyPassword** (security) | The password of the private key entries in the keyStore. When not set, keyStorePassword is used. |  | String |
+| **keyStore** (security) | The keystore with the own keys of the endpoint, from which signingKeyAlias and decryptingKeyAlias take the entries that sign and decrypt. A resource loaded from the classpath by default; use the file: prefix for a file. signingPrivateKey, signingCertificateChain and decryptingPrivateKey take precedence when they are set. |  | String |
+| **keyStorePassword** (security) | The password of the keyStore. |  | String |
+| **keyStoreType** (security) | The type of the keyStore, such as PKCS12 or JKS. | PKCS12 | String |
 | **mdnAccessToken** (security) | The access token that is used by the server when it sends an async MDN. The option applies to the consumer endpoint it is set on, like mdnUserName. |  | String |
 | **mdnPassword** (security) | The password that is used by the server for basic authentication when it sends an async MDN. The option applies to the consumer endpoint it is set on, like mdnUserName. |  | String |
 | **mdnUserName** (security) | The user name that is used by the server for basic authentication when it sends an async MDN. If options for basic authentication and bearer authentication are both set then basic authentication takes precedence. The option applies to the consumer endpoint it is set on: consumers sharing a serverPortNumber each send their async MDNs with their own values. |  | String |
@@ -426,10 +433,17 @@ Enum values:
 
  |  | AS2SignatureAlgorithm |
 | **signingCertificateChain** (security) | The certificate chain of the signer, whose first certificate belongs to signingPrivateKey. client/send uses it to sign the EDI message in a signed as2MessageStructure, and server/listen to sign the receipt (MDN) when the sender asks for a signed receipt. |  | Certificate\[\] |
+| **signingKeyAlias** (security) | The alias of the private key entry in the keyStore that signs: it sets signingPrivateKey and signingCertificateChain. client/send signs the EDI message with it in a signed as2MessageStructure, and server/listen signs the receipt (MDN) with it when the sender asks for a signed receipt. |  | String |
 | **signingPrivateKey** (security) | The private key used to sign. client/send signs the EDI message with it in a signed as2MessageStructure, and server/listen signs the receipt (MDN) with it when the sender asks for a signed receipt. |  | PrivateKey |
 | **sslContext** (security) | The SSL context for TLS. With it, the client connects to the partner with https, and the server/listen and receipt/receive consumers accept TLS connections. server/listen also uses it to deliver asynchronous MDNs over https. |  | SSLContext |
+| **sslContextParameters** (security) | The SSL context parameters that create the sslContext when sslContext is not set. They take precedence over the sslContextParameters of the component. |  | SSLContextParameters |
+| **trustStore** (security) | The keystore with the certificates of the AS2 partner, from which encryptingCertificateAlias and validateSigningCertificateAlias take the certificates. A resource loaded from the classpath by default; use the file: prefix for a file. |  | String |
+| **trustStorePassword** (security) | The password of the trustStore. |  | String |
+| **trustStoreType** (security) | The type of the trustStore, such as PKCS12 or JKS. | PKCS12 | String |
 | **userName** (security) | The user name for basic authentication of the client. When userName and password are both set, basic authentication is used instead of accessToken. |  | String |
-| **validateSigningCertificateChain** (security) | Certificates to validate the message’s signature against. If not supplied, validation will not take place. Server: validates the received message. Client: not yet implemented, should validate the MDN. |  | Certificate\[\] |
+| **validateSigningCertificateAlias** (security) | The alias of the certificate of the partner in the trustStore that server/listen validates the signature of the received messages with: it sets validateSigningCertificateChain. |  | String |
+| **validateSigningCertificateChain** (security) | The certificates of the partner that server/listen validates the signature of the received messages with. When not set, the signature is not validated, and signatureVerificationRequired decides whether a signed message is delivered. |  | Certificate\[\] |
+| **validateSigningCertificateResource** (security) | The certificate of the partner that server/listen validates the signature of the received messages with: a resource with one or more X.509 certificates in PEM or DER format. It sets validateSigningCertificateChain. Loaded from the classpath by default; use the file: prefix for a file. |  | String |
 
 ## API Parameters (3 APIs)
 
@@ -653,7 +667,70 @@ An `as2://server/listen` consumer receives AS2 messages on `serverPortNumber`, f
               ediMessageContentType: application/edifact
 ```
 
-A `SIGNED`, `ENCRYPTED` or `SIGNED_ENCRYPTED` message structure also needs the keys and certificates of the signing and encrypting options.
+A `SIGNED`, `ENCRYPTED` or `SIGNED_ENCRYPTED` message structure also needs keys and certificates, see the next section.
+
+### Keys and certificates
+
+An AS2 party signs with its own private key, and the partner decrypts with its own private key. Each party also needs the certificates of the partner: to encrypt to it, and to validate its signatures. These can be configured with text options, so that they work in YAML, XML and properties, and in tooling:
+
+ 
+| Option | Sets |
+| --- | --- |
+| `keyStore`, `keyStoreType` (`PKCS12` by default), `keyStorePassword` and `keyPassword` | The keystore with the own keys. `keyPassword` is the password of the key entries; when it is not set, `keyStorePassword` is used. |
+| `signingKeyAlias` | `signingPrivateKey` and `signingCertificateChain` from the key entry with this alias in the `keyStore`. |
+| `decryptingKeyAlias` | `decryptingPrivateKey` from the key entry with this alias in the `keyStore`. When it is not set, the entry of `signingKeyAlias` is used, as the same key usually signs and decrypts. |
+| `trustStore`, `trustStoreType` (`PKCS12` by default) and `trustStorePassword` | The keystore with the certificates of the partner. |
+| `encryptingCertificateAlias` or `encryptingCertificateResource` | `encryptingCertificateChain`: the certificate with this alias in the `trustStore`, or the certificates of a PEM or DER file, the partner’s certificate first. |
+| `validateSigningCertificateAlias` or `validateSigningCertificateResource` | `validateSigningCertificateChain`: the certificate with this alias in the `trustStore`, or the certificates of a PEM or DER file. |
+
+The keystores and certificate files are resources, loaded from the classpath by default; use the `file:` prefix for a file. They are read once, when the endpoint is created: a wrong password, a missing alias or file fails the endpoint with a message that names the option, and lists the entries of the keystore for a missing alias. A message header cannot change them. The Java options (`signingPrivateKey`, `signingCertificateChain`, `decryptingPrivateKey`, `encryptingCertificateChain` and `validateSigningCertificateChain`) can still be set with a bean reference, and they take precedence.
+
+The following routes exchange a signed and encrypted message, and the server returns a signed receipt (MDN). The client has its key in `client.p12` and the certificate of the server in `server.pem`; the server has its key in `server.p12` and the certificate of the client in `client.pem`:
+
+```yaml
+- route:
+    from:
+      uri: as2://server/listen
+      parameters:
+        serverPortNumber: 8888
+        requestUriPattern: /receiver
+        keyStore: file:server.p12
+        keyStorePassword: "{{server.keystore.password}}"
+        signingKeyAlias: server
+        signingAlgorithm: SHA256WITHRSA
+        validateSigningCertificateResource: file:client.pem
+        signatureVerificationRequired: true
+      steps:
+        - log:
+            message: "Received EDI message: ${body}"
+- route:
+    from:
+      uri: direct:sendToPartner
+      steps:
+        - to:
+            uri: as2://client/send
+            parameters:
+              inBody: ediMessage
+              targetHostname: localhost
+              targetPortNumber: 8888
+              requestUri: /receiver
+              as2From: sender
+              as2To: receiver
+              from: sender@example.com
+              subject: Order
+              ediMessageContentType: application/edifact
+              as2MessageStructure: SIGNED_ENCRYPTED
+              signingAlgorithm: SHA256WITHRSA
+              encryptingAlgorithm: AES128_CBC
+              keyStore: file:client.p12
+              keyStorePassword: "{{client.keystore.password}}"
+              signingKeyAlias: client
+              encryptingCertificateResource: file:server.pem
+              dispositionNotificationTo: sender@example.com
+              signedReceiptMicAlgorithms: sha-256
+```
+
+For TLS, set `sslContextParameters` on the endpoint, or on the component (`camel.component.as2.ssl-context-parameters`), or use the global SSL configuration with `useGlobalSslContextParameters`. The `sslContextParameters` of the endpoint take precedence over those of the component, and an `sslContext` set on the endpoint takes precedence over both.
 
 ### Sending with client/send
 

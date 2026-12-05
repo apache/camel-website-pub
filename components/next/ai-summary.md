@@ -36,6 +36,10 @@ See the following for usage of each component:
 
 Expose a route as an agent and call remote agents with the Agent2Agent (A2A) protocol.
 
+[AI Guardrail](ai-guardrail-component.md)
+
+A Camel route that checks the user text before it reaches an AI model, or the answer of the model.
+
 [AI Prompt](ai-prompt-component.md)
 
 Expose a Camel route as a prompt that MCP clients list and get through the Camel MCP server.

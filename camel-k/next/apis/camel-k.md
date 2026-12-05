@@ -3634,7 +3634,7 @@ string | The main container image to use for the Integration. When using this pa
 | `runAsUser`  
 int64 | Security Context RunAsUser configuration (default none): this value is automatically retrieved in Openshift clusters when not explicitly set. |
 | `runAsNonRoot`  
-bool | Security Context RunAsNonRoot configuration (default false). |
+bool | Security Context RunAsNonRoot configuration (default true). |
 | `seccompProfileType`  
 **[Kubernetes core/v1.SeccompProfileType](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.37/#seccompprofiletype-v1-core)** | Security Context SeccompProfileType configuration (default RuntimeDefault). |
 | `allowPrivilegeEscalation`  
