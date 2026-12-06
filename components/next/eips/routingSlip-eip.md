@@ -47,7 +47,7 @@ The exchange properties are set on the `Exchange` by the EIP, unless otherwise s
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelSlipEndpoint** | The endpoint uri of this routing slip. |  | String |
+| **CamelSlipEndpoint** | The uri of the endpoint the Routing Slip or Dynamic Router sent the message to last. It is not set before the first endpoint: a Dynamic Router expression that sends to its endpoints once can return them when this property is null, and null to stop otherwise. |  | String |
 | **CamelToEndpoint** | Endpoint URI where this Exchange is being sent to. |  | String |
 
 ## Using Routing Slip

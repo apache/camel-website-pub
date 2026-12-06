@@ -178,6 +178,16 @@ The exception is a `com.aliyun.tea.TeaException` in the form that the SDK throws
 
 A route that tests the `code` key of the body for an error needs `onException`, or `doTry` and `doCatch`, now. An error handler that redelivers now sends such a request again. A test that mocks the client must return a body with the `Code` `OK` for a send that succeeds.
 
+### camel-alibaba-oss - the consumer gets each object right before it routes its exchange
+
+The `alibaba-oss` consumer now gets each listed object right before it routes the exchange of the object. Before, it got every object of the poll first. With the default `includeBody=true`, the content of every object of a poll was then in memory at the same time. With `includeBody=false`, the streams of all the objects of a poll were open at the same time. Each object over 32 KiB held a connection of the HTTP client of the SDK. Now only the objects of the exchanges in flight are in memory, or open as streams.
+
+The batch properties now count the listed objects, other than folders and objects that an earlier exchange still processes. The consumer skips an object that no longer exists, or that it fails to get, but still counts it. So `CamelBatchSize` can be higher than the number of exchanges of the poll, and `CamelBatchIndex` can have a gap. When the consumer skips the last object, no exchange of the poll has `CamelBatchComplete` set to `true`. Before, the batch properties counted only the exchanges.
+
+An aggregator with `completionFromBatchConsumer` counts the exchanges up to `CamelBatchSize`. So it does not complete the group of a poll in which the consumer skips an object. The group waits for the exchanges of the next poll. Such a route can use `completionTimeout` instead of `completionFromBatchConsumer`, not both. Choose a timeout longer than the time between two exchanges of a poll. Keep it shorter than the `delay` of the consumer minus the `completionTimeoutCheckerInterval`. With their defaults, 500 milliseconds and 1 second, no timeout fits, so raise the `delay` or lower that interval.
+
+A failed get now reaches the exception handler after the consumer routed the other exchanges of the poll. Before, it reached the handler before the first exchange. A consumer that stops during a poll now gets no further object of that poll, unless `shutdownRunningTask` is `CompleteAllTasks`. Before, it had already got every object of the poll.
+
 ### camel-alibaba-oss - a failed delete of a consumed object goes to the exception handler
 
 With `deleteAfterRead=true`, a failed delete of a consumed object now goes to the exception handler of the `alibaba-oss` consumer. The handler gets the exchange of the object. Before, a failed delete reached no exception handler, and Camel only logged it at WARN level. The default exception handler of the consumer logs it at WARN level too. A later poll may consume the object again, as before. So a delete that always fails reaches the handler at every poll that lists the object.
@@ -191,6 +201,10 @@ The `listBuckets` operation of `alibaba-oss` now returns every bucket of the acc
 The `listObjects` operation now sends ListObjectsV2 requests instead of ListObjects, as the consumer does. It needs the same `oss:ListObjects` permission. A custom `OSSClient`, or a test that mocks it, must now implement or mock `listObjectsV2` for this operation. The body is the same `List` of `Map`, with the same keys.
 
 Without `maxKeys`, the producer now asks for 999 objects per request. Before, it set no page size, so the service sent its default of 100 objects. With `maxKeys`, each request asks for at most 999 objects, until the producer has `maxKeys` objects or the listing ends. Before, it sent `maxKeys` as the page size of every request, and the service rejected a value above 1000. Returning 1000 objects now takes two requests. When more objects match, `listObjects` now also sets the new `CamelAlibabaOssNextContinuationToken` header.
+
+### camel-alibaba-oss and camel-alibaba-sls - the producers read a number header only for its operation
+
+The `alibaba-oss` producer now reads the `CamelAlibabaOssMaxKeys` header only for `listObjects`. The `alibaba-sls` producer reads `CamelAlibabaSlsFrom`, `CamelAlibabaSlsTo`, `CamelAlibabaSlsLine` and `CamelAlibabaSlsOffset` only for `getLogs`. It reads `CamelAlibabaSlsListOffset` and `CamelAlibabaSlsSize` only for `listLogStores`. The same holds for the exchange properties of the same names. Before, the producers read them for every operation. An empty or non-numeric text then failed each operation with a `TypeConversionException`. They treated some other values that do not convert, such as a `Boolean`, as not set. Now an empty or blank text counts as not set. A value that does not convert to the type of the header now fails only the operation that uses it. Its `IllegalArgumentException` names the header or the exchange property. A route that sets such a value for that operation must remove it or set a number of that type. A route that handles the `TypeConversionException` of these headers, or its `NumberFormatException` cause, must handle the `IllegalArgumentException` now.
 
 ### camel-xmlsecurity - non-GCM data ciphers rejected when GCM is configured
 
@@ -493,3 +507,14 @@ As a result, reloading a file with a global route configuration now replaces the
 -   `maxPendingMessages` above `maxPendingMessagesAcrossPartitions` (50000 by default) no longer makes the producer fail: the larger of the two is passed. `batchingMaxPublishDelayMicros` is passed only when `batchingEnabled` is true, so a value below 1000 no longer fails a producer without batching.
     
 -   An endpoint that creates its own `PulsarClient` (from `serviceUrl`, without a `pulsarClient`) closes it when the endpoint stops, so its threads and broker connections do not stay. A client given to the endpoint or the component is not closed.
+    
+
+### camel-kubernetes - the reload on secret and config map updates tracks the ones in use
+
+With `camel.vault.kubernetes.refreshEnabled=true`, the `CamelContext` is now also reloaded when a secret is updated that a `secret:` or `secret-binary:` placeholder looked up through the Kubernetes API server, whether or not `camel.vault.kubernetes.secrets` is set. Before, only the secrets matching `camel.vault.kubernetes.secrets` were tracked, so without that option no update reloaded the context. The same applies to config maps with `camel.vault.kubernetescm.refreshEnabled=true`, the `configmap:` and `configmap-binary:` placeholders, and `camel.vault.kubernetescm.configmaps`. Secrets and config maps read from a mount path are not tracked. To tell an update, the informer now keeps the name and resource version of every secret or config map in the namespace, not only of the matching ones, so its memory use grows with the number of resources in the namespace.
+
+The `kubernetes-secrets` and `kubernetes-configmaps` dev consoles now list these secrets and config maps in use, in their text output and in the `secrets` and `configmaps` fields of their JSON output. Before, they listed the names or patterns of `camel.vault.kubernetes.secrets` and `camel.vault.kubernetescm.configmaps`.
+
+### Vault refresh - the configured secret names are trimmed
+
+The comma-separated names of `camel.vault.aws.secrets`, `camel.vault.azure.secrets`, `camel.vault.gcp.secrets`, `camel.vault.ibm.secrets`, `camel.vault.hashicorp.secrets`, `camel.vault.kubernetes.secrets` and `camel.vault.kubernetescm.configmaps` are now trimmed, and an empty entry is skipped: before, `a, b` did not match `b`, and an empty entry, as in `a,,b`, matched every secret, so any secret update reloaded the `CamelContext`.

@@ -121,6 +121,7 @@ Enum values:
 | **serviceName** (producer) | The name of the service that contains the function. The CamelAlibabaFcServiceName header replaces this option for a request that the producer sends. If that header is not set, an exchange property of the same name replaces this option. One of the three is required. |  | String |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **fcClient** (advanced) | **Autowired** To use a custom com.aliyun.fc\_open20210406.Client. The producer sends its requests with this client, and the endpoint, accessKey, secretKey and serviceKeys options are not used. If no client is set or autowired, the Camel endpoint creates a client from these options. It creates this client when the producer processes its first message. |  | Client |
+| **readTimeout** (advanced) | The time in milliseconds that the client waits for the response of Function Compute. 0 sets no limit, and without this option the client waits 10 seconds. Not used when the fcClient option is set or autowired. |  | Integer |
 | **accessKey** (security) | The AccessKey ID of the AccessKey pair for the requests that the producer sends to Function Compute. If not set, the accessKey of the serviceKeys option is used, and one of the two is required. Not used when the fcClient option is set or autowired. |  | String |
 | **secretKey** (security) | The AccessKey secret of the AccessKey pair for the requests that the producer sends to Function Compute. If not set, the secretKey of the serviceKeys option is used, and one of the two is required. Not used when the fcClient option is set or autowired. |  | String |
 | **serviceKeys** (security) | The AccessKey pair as an org.apache.camel.component.alibaba.common.models.ServiceKeys. Its accessKey is the AccessKey ID and its secretKey is the AccessKey secret. Each of the two is used when the option of the same name is not set. Not used when the fcClient option is set or autowired. |  | ServiceKeys |
@@ -194,6 +195,10 @@ The message body is the payload of the function. A `String` is sent in UTF-8, an
 ### Function error
 
 A function error that Function Compute returns with the status 200 does not fail the exchange. The producer sets the `CamelAlibabaFcFunctionError` header to its error type, such as `UnhandledInvocationError`. A route detects such a function error by this header, for example in a choice.
+
+### Read timeout
+
+The `invokeFunction` operation waits for the function to return. Without the `readTimeout` option, the client that the Camel endpoint creates waits 10 seconds for the response. So a function that runs longer than 10 seconds needs this option, for example `readTimeout=60000`.
 
 ### Endpoint of Function Compute
 

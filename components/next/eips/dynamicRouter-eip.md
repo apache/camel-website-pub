@@ -33,7 +33,14 @@ The bodies are the ones with the default options. A side that is not listed is n
 
 ## Exchange properties
 
-The Dynamic Router eip has no exchange properties.
+The Dynamic Router eip supports the following exchange properties which are listed below.
+
+The exchange properties are set on the `Exchange` by the EIP, unless otherwise specified in the description. This means those properties are available after this EIP has completed processing the `Exchange`.
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **CamelSlipEndpoint** | The uri of the endpoint the Routing Slip or Dynamic Router sent the message to last. It is not set before the first endpoint: a Dynamic Router expression that sends to its endpoints once can return them when this property is null, and null to stop otherwise. |  | String |
 
 ## Dynamic Router
 
