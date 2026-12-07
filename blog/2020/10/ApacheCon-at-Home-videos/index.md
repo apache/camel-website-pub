@@ -126,7 +126,7 @@ Moderated by [María Arias de Reyna](https://twitter.com/delawen/)
 
 **Syndesis: Low code integration with Apache Camel**, [Kurt Stam](https://twitter.com/KurtStam), [follow-up link](https://github.com/syndesisio/syndesis-quickstarts#4-lets-run-some-quickstarts)
 
-**Introducing AtlasMap Data Mapper**, [Tomohisa Igarashi](https://twitter.com/igarashitm), [follow-up link](https://www.atlasmap.io/)
+**Introducing AtlasMap Data Mapper**, [Tomohisa Igarashi](https://twitter.com/igarashitm) (AtlasMap is no longer an active project, see the [Kaoto DataMapper](https://kaoto.io/docs/datamapper/) instead)
 
 **Camel from an outsider: Insights on the way to adoption**, [Jose Raez Rodriguez](https://twitter.com/JoshiRaez)
 

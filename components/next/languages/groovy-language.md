@@ -62,6 +62,8 @@ Camel will provide exchange information in the Groovy context (just a `Map`). Th
 | `response` | **Deprecated** The Out message (only for InOut message exchange pattern). |
 | `attachments` | A `Map<String,jakarta.activation.DataHandler>` containing file attachments such as from HTTP file uploads, or emails containing files. |
 | `log` | Can be used for logging purposes such as `log.info('Using body: {}', body)`. |
+> **Note**
+> `exchangeProperty` holds all the exchange properties, also those Camel sets itself, such as `CamelSplitIndex` or the `CamelSlipEndpoint` of a Dynamic Router: `exchangeProperty.CamelSlipEndpoint`. The `Map` of `exchange.properties` (`exchange.getProperties()`) holds only the properties that the routes set, so a Camel property is `null` there; `exchange.getProperty('CamelSlipEndpoint')` reads it as well.
 
 ### How to get the result from multiple statements script
 

@@ -619,6 +619,51 @@ from("direct:projects")
             uri: "sql:select * from projects where license = :#lic and id > :#min order by id"
 ```
 
+### Inserting a row, or updating the row that is there (upsert)
+
+SQL has no one statement that inserts a row, or updates it when a row with the same key is there: each database has its own. The SQL component sends the query as it is, so write the statement of your database:
+
+-   PostgreSQL and SQLite: `INSERT …​ ON CONFLICT (key column) DO UPDATE SET …​`
+    
+-   MySQL and MariaDB: `INSERT …​ ON DUPLICATE KEY UPDATE …​`
+    
+-   SQL Server, Oracle, H2, and PostgreSQL 15 or later: `MERGE INTO …​`
+    
+
+In the route below, the body is a `java.util.Map` with the keys `sku` and `qty`, such as JSON unmarshalled with Jackson. A new SKU gets a row, and the quantity of a SKU that has a row is added to it (`EXCLUDED` is the row the `INSERT` would have added). The query does not fail when the row is there already, so the route can process the same data again. After an `INSERT` or an `UPDATE` the body is the same as before, and the header `CamelSqlUpdateCount` holds the number of rows.
+
+-   YAML
+    
+-   Java
+    
+-   XML
+    
+
+```yaml
+- route:
+    from:
+      uri: direct:stock
+      steps:
+        - to:
+            uri: "sql:INSERT INTO stock (sku, qty) VALUES (:#sku, :#qty) ON CONFLICT (sku) DO UPDATE SET qty = stock.qty + EXCLUDED.qty"
+        - log:
+            message: "Stock of ${body[sku]} updated"
+```
+
+```java
+from("direct:stock")
+    .to("sql:INSERT INTO stock (sku, qty) VALUES (:#sku, :#qty) ON CONFLICT (sku) DO UPDATE SET qty = stock.qty + EXCLUDED.qty")
+    .log("Stock of ${body[sku]} updated");
+```
+
+```xml
+<route>
+  <from uri="direct:stock"/>
+  <to uri="sql:INSERT INTO stock (sku, qty) VALUES (:#sku, :#qty) ON CONFLICT (sku) DO UPDATE SET qty = stock.qty + EXCLUDED.qty"/>
+  <log message="Stock of ${body[sku]} updated"/>
+</route>
+```
+
 ### Using expression parameters in producers
 
 In the given route below, we want to get all the projects from the database. It uses the body of the exchange for defining the license and uses the value of a property as the second parameter.
