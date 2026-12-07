@@ -9,7 +9,7 @@ The Camel CLI Launcher can be installed on a single machine without a package ma
 
 ## Quick install
 
-With no arguments the installer resolves and installs the latest published release, currently 4.23.0. The latest release is not always an LTS release: to install the current LTS release, 4.22.3, pass its exact version as shown below.
+With no arguments the installer resolves and installs the latest published release, currently 4.24.0. The latest release is not always an LTS release: to install the current LTS release, 4.22.3, pass its exact version as shown below.
 
 The installers published here accept an exact `X.Y.Z` version. The `--version LTS` and `--version X.Y` selectors described in the [Camel CLI manual](../../manual/camel-jbang-launcher-install.md) are not available in these installers yet.
 
