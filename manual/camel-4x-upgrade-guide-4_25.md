@@ -600,6 +600,10 @@ With `camel.vault.kubernetes.refreshEnabled=true`, the `CamelContext` is now als
 
 The `kubernetes-secrets` and `kubernetes-configmaps` dev consoles now list these secrets and config maps in use, in their text output and in the `secrets` and `configmaps` fields of their JSON output. Before, they listed the names or patterns of `camel.vault.kubernetes.secrets` and `camel.vault.kubernetescm.configmaps`.
 
+### camel-vertx-http - an http:// address is called without TLS
+
+The scheme of the address now decides whether a call uses TLS. Before, an `http://` address called without a proxy used TLS as soon as `sslContextParameters` was configured (on the endpoint, on the component, or with `useGlobalSslContextParameters`), or a custom `webClientOptions` had `ssl` enabled, so a call to a plain HTTP server failed. An `http://` address is now always called without TLS, and a `WARN` is logged when such an endpoint starts with `sslContextParameters`: use an `https://` address to call a server with TLS. A `webClientOptions` shared by several endpoints, or set on the component, is no longer changed by the `sslContextParameters` of an endpoint.
+
 ### Vault refresh - the configured secret names are trimmed
 
 The comma-separated names of `camel.vault.aws.secrets`, `camel.vault.azure.secrets`, `camel.vault.gcp.secrets`, `camel.vault.ibm.secrets`, `camel.vault.hashicorp.secrets`, `camel.vault.kubernetes.secrets` and `camel.vault.kubernetescm.configmaps` are now trimmed, and an empty entry is skipped: before, `a, b` did not match `b`, and an empty entry, as in `a,,b`, matched every secret, so any secret update reloaded the `CamelContext`.

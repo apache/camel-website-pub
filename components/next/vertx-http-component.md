@@ -124,8 +124,8 @@ Enum values:
 | **basicAuthPassword** (security) | The password to use for basic authentication. Used by the endpoints that do not set it. |  | String |
 | **basicAuthUsername** (security) | The user name to use for basic authentication. Used by the endpoints that do not set it. |  | String |
 | **bearerToken** (security) | The bearer token to use for bearer token authentication. Used by the endpoints that do not set it. |  | String |
-| **sslContextParameters** (security) | To configure security using SSLContextParameters. |  | SSLContextParameters |
-| **useGlobalSslContextParameters** (security) | Enable usage of global SSL context parameters. | false | boolean |
+| **sslContextParameters** (security) | To configure security using SSLContextParameters. Used for https:// addresses only: an http:// address is called without TLS. |  | SSLContextParameters |
+| **useGlobalSslContextParameters** (security) | Enable usage of global SSL context parameters. Used for https:// addresses only: an http:// address is called without TLS. | false | boolean |
 
 ## Endpoint Options
 
@@ -149,7 +149,7 @@ With the following _path_ and _query_ parameters:
 | --- | --- | --- | --- |
 | **bridgeEndpoint** (producer) | Whether to ignore the CamelHttpUri header and use the endpoint URI for the HTTP request. You may also set throwExceptionOnFailure to false to return the error response of the server back to the client. | false | boolean |
 | **connectTimeout** (producer) | The time in milliseconds to wait until a connection is established. Zero means no timeout. Not applied when webClientOptions is set. | 60000 | int |
-| **cookieStore** (producer) | A custom CookieStore that holds the cookies when sessionManagement is enabled. When not set, an in-memory CookieStore is used. | InMemoryCookieStore | CookieStore |
+| **cookieStore** (producer) | A custom CookieStore that holds the cookies when sessionManagement is enabled. When not set, an in-memory CookieStore is used. |  | CookieStore |
 | **headerFilterStrategy** (producer) | To use a custom org.apache.camel.spi.HeaderFilterStrategy to filter the message headers sent as HTTP request headers, and the HTTP response headers set on the message. | VertxHttpHeaderFilterStrategy | HeaderFilterStrategy |
 | **httpMethod** (producer) | 
 The HTTP method to use. When set, the CamelHttpMethod header cannot override it. When not set, the CamelHttpMethod header is used, otherwise GET when the URI has a query or the body is null, and POST when there is a body.
@@ -280,7 +280,7 @@ Enum values:
 | **basicAuthUsername** (security) | The user name to use for basic authentication. |  | String |
 | **bearerToken** (security) | The bearer token to use for bearer token authentication. |  | String |
 | **deserializationFilter** (security) | Sets an ObjectInputFilter pattern (jdk.serialFilter syntax) applied when deserializing Java objects from HTTP responses with Content-Type application/x-java-serialized-object. This is used when transferException is enabled (or when allowJavaSerializedObject is enabled on the component) and the remote side returns a serialized payload. When not set, the filter configured via the JVM system property jdk.serialFilter is used when present; otherwise a conservative default filter denying java.net. and otherwise allowing java., javax. and org.apache.camel. packages is applied. |  | String |
-| **sslContextParameters** (security) | To configure security using SSLContextParameters. |  | SSLContextParameters |
+| **sslContextParameters** (security) | To configure security using SSLContextParameters. Used for https:// addresses only: an http:// address is called without TLS. |  | SSLContextParameters |
 
 ## Message Headers
 
@@ -471,7 +471,7 @@ The Vert.x HTTP component supports SSL/TLS configuration through the [Camel JSSE
 
 It is also possible to configure SSL options by providing a custom `WebClientOptions`.
 
-An `https://` address is always called with TLS. When no `sslContextParameters` is configured, the server certificate is checked with the default trust store of the JVM.
+An `https://` address is always called with TLS. When no `sslContextParameters` is configured, the server certificate is checked with the default trust store of the JVM. An `http://` address is called without TLS, also when `sslContextParameters` (or `useGlobalSslContextParameters`) is configured, and a `WARN` is then logged when the endpoint starts. The `ssl` flag of a custom `WebClientOptions` is not used either: the scheme of the address decides whether a call uses TLS.
 
 Vert.x creates its own TLS engine from the `sslContextParameters`: the key and trust managers, the cipher suites, the protocols and the named groups (including the post-quantum preference of `SSLContextParameters`) are applied. Vert.x has no setting for the signature schemes, which are not applied, and a `WARN` is logged when they are configured.
 
