@@ -272,13 +272,13 @@ Enum values:
 | **serviceAccountKey** (security) | The service account key in JSON format, to authenticate the application as a service account. Accepts base64 with the prefix base64:. |  | String |
 | **user** (security) | The email address of the user to impersonate in the service account flow. |  | String |
 
-## API Parameters (7 APIs)
+## API Parameters (8 APIs)
 
 The Google Calendar endpoint is an API-based component and has additional parameters based on which API name and API method is used. The API name and API method is located in the endpoint URI as the `apiName/methodName` path parameters:
 
 google-calendar:apiName/methodName
 
-There are 7 API names as listed in the table below:
+There are 8 API names as listed in the table below:
 
   
 | API Name | Type | Description |
@@ -286,6 +286,7 @@ There are 7 API names as listed in the table below:
 | [**acl**](#_api_acl) | Both | The acl collection of methods |
 | [**calendars**](#_api_calendars) | Both | The calendars collection of methods |
 | [**channels**](#_api_channels) | Both | The channels collection of methods |
+| [**colors**](#_api_colors) | Both | The colors collection of methods |
 | [**events**](#_api_events) | Both | The events collection of methods |
 | [**freebusy**](#_api_freebusy) | Both | The freebusy collection of methods |
 | [**list**](#_api_list) | Both | The calendarList collection of methods |
@@ -579,6 +580,40 @@ The google-calendar/stop API method has the parameters listed in the table below
 | Parameter | Description | Type |
 | --- | --- | --- |
 | **contentChannel** | The channel to stop, with the id and the resourceId that the watch method returned | Channel |
+
+In addition to the parameters above, the google-calendar API can also use any of the [Query Parameters](#_query_parameters).
+
+Any of the parameters can be provided in either the endpoint URI, or dynamically in a message header. The message header name must be of the format `CamelGoogleCalendar.parameter`. The `inBody` parameter overrides message header, i.e., the endpoint parameter `inBody=myParameterNameHere` would override a `CamelGoogleCalendar.myParameterNameHere` header.
+
+### API: colors
+
+**Both producer and consumer are supported**
+
+The colors API is defined in the syntax as follows:
+
+```none
+google-calendar:colors/methodName?[parameters]
+```
+
+The 1 method(s) is(are) listed in the table below, followed by detailed syntax for each method. (API methods can have a shorthand _alias_ name which can be used in the syntax instead of the name)
+
+  
+| Method | Alias | Description |
+| --- | --- | --- |
+| [**get**](#_api_colors_method_get) |  | Returns the color definitions for calendars and events |
+
+#### Method get
+
+Signatures:
+
+-   com.google.api.services.calendar.Calendar.Colors.Get get();
+    
+
+The google-calendar/get API method has the parameters listed in the table below:
+
+  
+| Parameter | Description | Type |
+| --- | --- | --- |
 
 In addition to the parameters above, the google-calendar API can also use any of the [Query Parameters](#_query_parameters).
 

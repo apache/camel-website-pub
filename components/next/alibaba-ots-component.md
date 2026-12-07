@@ -156,7 +156,7 @@ Enum values:
 
 
  |  | String |
-| **CamelAlibabaOtsRequestId** (producer) Constant: [`REQUEST_ID`](https://javadoc.io/doc/org.apache.camel/camel-alibaba-ots/latest/org/apache/camel/component/alibaba/ots/constants/AlibabaOtsHeaders.html#REQUEST_ID) | The request ID that Tablestore returns in the response to the operation. The producer sets it when the operation succeeds. |  | String |
+| **CamelAlibabaOtsRequestId** (producer) Constant: [`REQUEST_ID`](https://javadoc.io/doc/org.apache.camel/camel-alibaba-ots/latest/org/apache/camel/component/alibaba/ots/constants/AlibabaOtsHeaders.html#REQUEST_ID) | The request ID that Tablestore returns in the response to the operation. The producer removes it before a request, and sets it from the response. |  | String |
 
 ## Message Body
 

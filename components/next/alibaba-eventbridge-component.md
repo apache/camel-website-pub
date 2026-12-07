@@ -159,7 +159,7 @@ Enum values:
 | **CamelAlibabaEventBridgeValidateEventSpec** (producer) Constant: [`VALIDATE_EVENT_SPEC`](https://javadoc.io/doc/org.apache.camel/camel-alibaba-eventbridge/latest/org/apache/camel/component/alibaba/eventbridge/constants/AlibabaEventBridgeHeaders.html#VALIDATE_EVENT_SPEC) | Whether to check the keys specversion and id of a Map body. The value of specversion must be 1.0, and the value of id must not be blank. This header replaces the validateEventSpec option. If this header is not set, an exchange property of the same name replaces the validateEventSpec option. |  | Boolean |
 | **CamelAlibabaEventBridgeAllowedEventSources** (producer) Constant: [`ALLOWED_EVENT_SOURCES`](https://javadoc.io/doc/org.apache.camel/camel-alibaba-eventbridge/latest/org/apache/camel/component/alibaba/eventbridge/constants/AlibabaEventBridgeHeaders.html#ALLOWED_EVENT_SOURCES) | The event sources and event types that the producer allows on each event bus. The value must be a Map, a Collection or a String as in the allowedEventSources option. This header replaces the allowedEventSources option. If this header is not set, an exchange property of the same name replaces the allowedEventSources option. |  | Object |
 | **CamelAlibabaEventBridgeEventSourceCacheTtl** (producer) Constant: [`EVENT_SOURCE_CACHE_TTL`](https://javadoc.io/doc/org.apache.camel/camel-alibaba-eventbridge/latest/org/apache/camel/component/alibaba/eventbridge/constants/AlibabaEventBridgeHeaders.html#EVENT_SOURCE_CACHE_TTL) | The time in milliseconds for which the producer caches the result of listEventBuses and listRules for an event bus. Only used when validateEventSource or validateEventType is true. Use 0 or less to cache nothing. This header replaces the eventSourceCacheTtl option. If this header is not set, an exchange property of the same name replaces the eventSourceCacheTtl option. |  | Long |
-| **CamelAlibabaEventBridgeRequestId** (producer) Constant: [`REQUEST_ID`](https://javadoc.io/doc/org.apache.camel/camel-alibaba-eventbridge/latest/org/apache/camel/component/alibaba/eventbridge/constants/AlibabaEventBridgeHeaders.html#REQUEST_ID) | The request ID that EventBridge returns in the response to the operation. The producer sets it, unless the exchange fails. |  | String |
+| **CamelAlibabaEventBridgeRequestId** (producer) Constant: [`REQUEST_ID`](https://javadoc.io/doc/org.apache.camel/camel-alibaba-eventbridge/latest/org/apache/camel/component/alibaba/eventbridge/constants/AlibabaEventBridgeHeaders.html#REQUEST_ID) | The request ID that EventBridge returns in the response to the operation. The producer removes it before a request, and sets it from the response. |  | String |
 
 ## Message Body
 
@@ -202,9 +202,9 @@ The component defines constants in package `org.apache.camel.component.alibaba.e
 | `EVENT_SUBJECT` | `CamelAlibabaEventBridgeEventSubject` | `String` | Event subject (overrides the endpoint option). |
 | `VALIDATE_EVENT_SOURCE` | `CamelAlibabaEventBridgeValidateEventSource` | `boolean` | Whether to validate the event bus and event source against Alibaba Cloud. |
 | `VALIDATE_EVENT_TYPE` | `CamelAlibabaEventBridgeValidateEventType` | `boolean` | Whether to validate the event type against Alibaba Cloud rule filter patterns for that source. |
-| `VALIDATE_EVENT_SPEC` | `CamelAlibabaEventBridgeValidateEventSpec` | `boolean` | Whether to enforce CloudEvents 1.0 specification compliance checks (defaults to `true`). |
+| `VALIDATE_EVENT_SPEC` | `CamelAlibabaEventBridgeValidateEventSpec` | `boolean` | Whether to check the keys `specversion` and `id` of a `Map` body. The value of `specversion` must be `1.0`, and the value of `id` must not be blank. |
 | `ALLOWED_EVENT_SOURCES` | `CamelAlibabaEventBridgeAllowedEventSources` | `Object` | Allowed event sources and source-scoped event types per bus (DSL string, JSON string, Map, or List). |
-| `EVENT_SOURCE_CACHE_TTL` | `CamelAlibabaEventBridgeEventSourceCacheTtl` | `long` | Cache time-to-live in milliseconds for verified Alibaba Cloud event bus and type metadata (defaults to `300000` / 5 minutes). |
+| `EVENT_SOURCE_CACHE_TTL` | `CamelAlibabaEventBridgeEventSourceCacheTtl` | `long` | Cache time-to-live in milliseconds for the Alibaba Cloud event bus and its enabled rules (defaults to `300000` / 5 minutes). |
 
 If any of the above headers are set, they will override their corresponding exchange property or endpoint option.
 
@@ -233,9 +233,9 @@ When the message body is a `Map` (or `List<Map>` for publishing batch events), t
 | `eventSource` | `source` | `String` / `URI` | Event source identifier (e.g., `acs:oss:cn-hangzhou:12345:my-bucket` or `my.custom.service`). |
 | `eventType` | `type` | `String` | Event type identifier (e.g., `oss:ObjectCreated:PutObject` or `OrderCreated`). |
 | `eventSubject` | `subject` | `String` | Event subject / topic identifier. |
-| `eventData` | `data` | `Object` | Event payload data (serialized to JSON string if passed as a Map, POJO, or primitive). |
+| `eventData` | `data` | `Object` | Event payload data (serialized to JSON string if passed as a Map, POJO, or primitive). The producer sends a `byte[]` as it is. It encodes a text in the charset of the `datacontenttype` key, or in UTF-8 without a charset. |
 | \- | `id` | `String` | Unique event identifier (optional; auto-generated UUID if omitted). Cannot be blank if provided. |
-| \- | `time` | `String` / `Date` / `Instant` | Event timestamp in RFC 3339 / ISO-8601 format (e.g., `2026-08-23T10:15:30Z`), `Date`, or `Instant`. |
+| \- | `time` | `String` / `Date` / `Instant` / `Number` | Event timestamp in RFC 3339 / ISO-8601 format (e.g., `2026-08-23T10:15:30Z`), `Date`, `Instant`, or a `Number` of milliseconds since the epoch. |
 | \- | `specversion` | `String` | CloudEvents specification version. Must be `1.0` if specified. |
 | \- | `datacontenttype` | `String` | Media type of event data (e.g. `application/json`). |
 | \- | `dataschema` | `String` / `URI` | URI identifying the schema that data adheres to. |
@@ -252,9 +252,9 @@ The component supports a 3-level hierarchical validation model: `EventBus (N) �
     
 -   **Fail-Closed Semantics**: If Alibaba Cloud API calls fail (network errors, permission errors, rate limits) or if target buses/rules are missing, validation fails closed immediately and throws an `IllegalArgumentException` to prevent unvalidated events from being published during outages.
     
--   **Prefix and Exact Match Rules**: Rule ``filterPattern`s are inspected for both exact match strings and prefix patterns (``{"prefix": "…​"}\`) for both event sources and event types.
+-   **Event Pattern Rules**: The producer matches the `source` and `type` keys of each enabled rule as the EventBridge page on event patterns describes. It reads exact values and the operators `prefix`, `suffix`, `contains`, `anything-but`, `exists` and `cidr`. An element that the page does not describe never matches, and `*` is a literal character.
     
--   **Verified Cache Population**: Only after cloud verification succeeds is the verified metadata stored in `EventSourceCache` for the configured TTL (defaults to `eventSourceCacheTtl=300000`, or per-message via `CamelAlibabaEventBridgeEventSourceCacheTtl`).
+-   **Cache Population**: The producer caches the bus and its enabled rules for the TTL, and checks each message against them. It checks each source and type of `allowedEventSources`, then the source and type of the event. The TTL is `eventSourceCacheTtl` (300000 by default) or, per message, `CamelAlibabaEventBridgeEventSourceCacheTtl`, and a TTL of 0 or less caches nothing.
     
 
 **Whitelist Validation (`allowedEventSources`):**
@@ -269,7 +269,7 @@ The component supports a 3-level hierarchical validation model: `EventBus (N) �
 ### Security Considerations and Untrusted Ingress
 
 > **Important**
-> In Apache Camel’s security model, Camel message headers take precedence over endpoint URI options.
+> The headers and exchange properties of this component replace the endpoint options of the same name.
 >
 > When building routes that accept untrusted external ingress (such as HTTP endpoints, webhooks, or public messaging queues), external messages may carry `CamelAlibabaEventBridge*` headers that could override endpoint-level security policies (such as `allowedEventSources` or validation toggles).
 >
@@ -283,7 +283,7 @@ The component supports a 3-level hierarchical validation model: `EventBus (N) �
 > ```java
 > from("platform-http:/ingress")
 >     .removeHeaders("CamelAlibabaEventBridge*")
->     .to("alibaba-eventbridge:putEvents?eventBusName=orders-bus&eventSource=app.orders&eventType=order:created:v1&allowedEventSources=RAW(app.orders -> order:created:v1)&region=cn-hangzhou&endpoint=12345.eventbridge.cn-hangzhou.aliyuncs.com")
+>     .to("alibaba-eventbridge:putEvents?eventBusName=orders-bus&eventSource=app.orders&eventType=order:created:v1&allowedEventSources=RAW(app.orders -> order:created:v1)&region=cn-hangzhou&endpoint=12345.eventbridge.cn-hangzhou.aliyuncs.com&accessKey=RAW(accessKey)&secretKey=RAW(secretKey)")
 >     .marshal().json();
 > ```
 >
@@ -303,6 +303,8 @@ The component supports a 3-level hierarchical validation model: `EventBus (N) �
 >               allowedEventSources: "RAW(app.orders -> order:created:v1)"
 >               region: cn-hangzhou
 >               endpoint: 12345.eventbridge.cn-hangzhou.aliyuncs.com
+>               accessKey: "{{alibaba.access-key}}"
+>               secretKey: "{{alibaba.secret-key}}"
 >         - marshal:
 >             json: {}
 > ```
@@ -358,7 +360,22 @@ bus1[source1 -> type1, type2; source2 -> type3] | bus2[source3 -> type4]
 
  |
 | **JSON String Configuration** | Defines hierarchical multi-bus or single-bus whitelists via JSON: \* **Multi-bus JSON structure**: Top-level keys are event bus names, mapping to child objects of `source → [types]`. \* **Single-bus JSON structure**: Flat object of `source → [types]` applied to the default bus. \* Types can be specified as a JSON array (`["type1", "type2"]`) or a comma-separated string (`"type1, type2"`). |
-| **Java Objects / Registry** | Programmatically configure using: \* `Map<String, Map<String, Collection<String>>>` (Bus → Source → Types) \* `Map<String, Collection<String>>` (Source → Types under default bus) \* `List<AllowedEventBus>` or `List<AllowedEventSource>` models. |
+| **Java Objects** | 
+
+The `allowedEventSources` option takes text. Java objects work only in the `CamelAlibabaEventBridgeAllowedEventSources` header and exchange property:
+
+-   `Map<String, Map<String, Collection<String>>>` (Bus → Source → Types)
+    
+-   `Map<String, Collection<String>>` (Source → Types under default bus)
+    
+-   `List<AllowedEventBus>` or `List<AllowedEventSource>` models.
+    
+
+
+
+
+
+ |
 
 #### Single-Bus Configuration
 
@@ -468,7 +485,7 @@ The `putEvents` producer operation returns structured response metadata in the m
 | `requestId` | `String` | Request identifier returned by EventBridge. |
 | `resourceOwnerAccountId` | `String` | Resource owner account identifier. |
 | `failedEntryCount` | `Integer` | Number of failed entries in the batch. |
-| `entryList` | `List<Map>` | List of entry results, where each entry map contains `eventId`, `errorCode`, and `errorMessage`. |
+| `entryList` | `List<Map>` | List of entry results, where each entry map contains `eventId`, `traceId`, `errorCode`, and `errorMessage`. The producer sets this key only when the response has an entry list. |
 
 ### Operations
 

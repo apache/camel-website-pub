@@ -1,10 +1,12 @@
-urls[1014]{loc,lastmod}:
+urls[1015]{loc,lastmod}:
+  https://camel.apache.org/blog/,2026-12-07T00:00:00+00:00
+  https://camel.apache.org/categories/Camel/,2026-12-07T00:00:00+00:00
+  https://camel.apache.org/,2026-12-07T00:00:00+00:00
+  https://camel.apache.org/blog/2026/12/camel-cli-424/,2026-12-07T00:00:00+00:00
+  https://camel.apache.org/categories/Tooling/,2026-12-07T00:00:00+00:00
   https://camel.apache.org/security/CVE-2026-110471.md,2026-12-03T10:00:00+01:00
-  https://camel.apache.org/,2026-12-03T10:00:00+01:00
   https://camel.apache.org/security/,2026-12-03T10:00:00+01:00
   https://camel.apache.org/blog/2026/12/camel424-whatsnew/,2026-12-03T00:00:00+00:00
-  https://camel.apache.org/blog/,2026-12-03T00:00:00+00:00
-  https://camel.apache.org/categories/Camel/,2026-12-03T00:00:00+00:00
   https://camel.apache.org/categories/Releases/,2026-12-03T00:00:00+00:00
   https://camel.apache.org/security/CVE-2026-107485.md,2026-12-02T10:00:00+01:00
   https://camel.apache.org/security/CVE-2026-107486.md,2026-12-02T10:00:00+01:00
@@ -93,7 +95,6 @@ urls[1014]{loc,lastmod}:
   https://camel.apache.org/releases/release-4.22.2/,2026-10-22T00:00:00+00:00
   https://camel.apache.org/blog/2026/10/RELEASE-4.22.2/,2026-10-22T00:00:00+00:00
   https://camel.apache.org/blog/2026/10/camel-local-model-benchmark-round-4/,2026-10-21T00:00:00+00:00
-  https://camel.apache.org/categories/Tooling/,2026-10-21T00:00:00+00:00
   https://camel.apache.org/security/CVE-2026-88900.md,2026-10-19T10:00:00+02:00
   https://camel.apache.org/blog/2026/10/camel-security-advisories-4.23.0/,2026-10-16T00:00:00+00:00
   https://camel.apache.org/blog/2026/10/camel-testing-pitfalls/,2026-10-16T00:00:00+00:00

@@ -10,9 +10,16 @@
 		
 		
 		
-			<lastBuildDate>Wed, 21 Oct 2026 00:00:00 +0000</lastBuildDate>
+			<lastBuildDate>Mon, 07 Dec 2026 00:00:00 +0000</lastBuildDate>
 		
 			<atom:link href="https://camel.apache.org/categories/Tooling/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>The Camel CLI in Camel 4.24 is 10 times faster</title>
+				<link>https://camel.apache.org/blog/2026/12/camel-cli-424/</link>
+				<pubDate>Mon, 07 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/12/camel-cli-424/</guid>
+				<description>&lt;p&gt;In Camel 4.24 a Camel CLI command takes about 100 ms, where 4.23 took more than a second. The CLI also has documented&#xA;exit codes and output, and it has moved from picocli to a new command line library,&#xA;&lt;a href=&#34;https://github.com/aeshell/aesh&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;aesh&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;p&gt;Part of the reason is AI agents, which call the CLI 50 or 100 times for one task: 100 calls at 1.2 seconds is two&#xA;minutes of waiting, at 100 ms about 10 seconds. Scripts and people typing &lt;code&gt;camel ps&lt;/code&gt; benefit the same way.&lt;/p&gt;</description>
+			</item>
 			<item>
 				<title>Round 4: making Camel work for any AI model, now with intermediate examples</title>
 				<link>https://camel.apache.org/blog/2026/10/camel-local-model-benchmark-round-4/</link>

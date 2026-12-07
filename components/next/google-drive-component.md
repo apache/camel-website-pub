@@ -285,17 +285,18 @@ Enum values:
 | **refreshToken** (security) | The OAuth 2.0 refresh token, used together with clientId and clientSecret. With it the client gets a new access token whenever the current one expires, which a long-running application needs. |  | String |
 | **serviceAccountKey** (security) | The key of a service account in JSON format, to authenticate the application as that service account. The value is the location of the key file, loaded from the classpath by default (use the file: prefix for a file), or the key itself encoded in base64 with the base64: prefix. |  | String |
 
-## API Parameters (9 APIs)
+## API Parameters (10 APIs)
 
 The Google Drive endpoint is an API-based component and has additional parameters based on which API name and API method is used. The API name and API method is located in the endpoint URI as the `apiName/methodName` path parameters:
 
 google-drive:apiName/methodName
 
-There are 9 API names as listed in the table below:
+There are 10 API names as listed in the table below:
 
   
 | API Name | Type | Description |
 | --- | --- | --- |
+| [**drive-about**](#_api_drive-about) | Both | The about collection of methods |
 | [**drive-changes**](#_api_drive-changes) | Both | The changes collection of methods |
 | [**drive-channels**](#_api_drive-channels) | Both | The channels collection of methods |
 | [**drive-comments**](#_api_drive-comments) | Both | The comments collection of methods |
@@ -307,6 +308,40 @@ There are 9 API names as listed in the table below:
 | [**drive-teamdrives**](#_api_drive-teamdrives) | Both | The teamdrives collection of methods |
 
 Each API is documented in the following sections to come.
+
+### API: drive-about
+
+**Both producer and consumer are supported**
+
+The drive-about API is defined in the syntax as follows:
+
+```none
+google-drive:drive-about/methodName?[parameters]
+```
+
+The 1 method(s) is(are) listed in the table below, followed by detailed syntax for each method. (API methods can have a shorthand _alias_ name which can be used in the syntax instead of the name)
+
+  
+| Method | Alias | Description |
+| --- | --- | --- |
+| [**get**](#_api_drive-about_method_get) |  | Gets information about the user, the user’s Drive, and system capabilities |
+
+#### Method get
+
+Signatures:
+
+-   com.google.api.services.drive.Drive.About.Get get();
+    
+
+The google-drive/get API method has the parameters listed in the table below:
+
+  
+| Parameter | Description | Type |
+| --- | --- | --- |
+
+In addition to the parameters above, the google-drive API can also use any of the [Query Parameters](#_query_parameters).
+
+Any of the parameters can be provided in either the endpoint URI, or dynamically in a message header. The message header name must be of the format `CamelGoogleDrive.parameter`. The `inBody` parameter overrides message header, i.e., the endpoint parameter `inBody=myParameterNameHere` would override a `CamelGoogleDrive.myParameterNameHere` header.
 
 ### API: drive-changes
 

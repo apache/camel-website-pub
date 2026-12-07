@@ -258,21 +258,23 @@ Enum values:
 | **privateKey** (security) | The private key of the Braintree API key, used together with merchantId and publicKey. Required unless accessToken is set. |  | String |
 | **publicKey** (security) | The public key of the Braintree API key, used together with merchantId and privateKey. Required unless accessToken is set. |  | String |
 
-## API Parameters (17 APIs)
+## API Parameters (19 APIs)
 
 The Braintree endpoint is an API-based component and has additional parameters based on which API name and API method is used. The API name and API method is located in the endpoint URI as the `apiName/methodName` path parameters:
 
 braintree:apiName/methodName
 
-There are 17 API names as listed in the table below:
+There are 19 API names as listed in the table below:
 
   
 | API Name | Type | Description |
 | --- | --- | --- |
+| [**addOn**](#_api_addOn) | Producer | Lists the add-ons of the subscription plans |
 | [**address**](#_api_address) | Producer | Provides methods to create, delete, find, and update Address objects |
 | [**clientToken**](#_api_clientToken) | Producer | Generates client tokens, which are used to authenticate requests made directly on behalf of merchants This class does not need to be instantiated directly |
 | [**creditCardVerification**](#_api_creditCardVerification) | Producer | Provides methods to create, find and search credit card verifications |
 | [**customer**](#_api_customer) | Producer | Provides methods to create, delete, find, and update Customer objects |
+| [**discount**](#_api_discount) | Producer | Lists the discounts of the subscription plans |
 | [**dispute**](#_api_dispute) | Producer | Provides methods to interact with Dispute objects |
 | [**documentUpload**](#_api_documentUpload) | Producer | API to upload evidence documents |
 | [**merchantAccount**](#_api_merchantAccount) | Producer | Provides methods to create a merchant account for a currency, find a merchant account and list the merchant accounts |
@@ -288,6 +290,40 @@ There are 17 API names as listed in the table below:
 | [**webhookNotification**](#_api_webhookNotification) | Producer | Parses webhook notifications and answers webhook verification challenges |
 
 Each API is documented in the following sections to come.
+
+### API: addOn
+
+**Only producer is supported**
+
+The addOn API is defined in the syntax as follows:
+
+```none
+braintree:addOn/methodName?[parameters]
+```
+
+The 1 method(s) is(are) listed in the table below, followed by detailed syntax for each method. (API methods can have a shorthand _alias_ name which can be used in the syntax instead of the name)
+
+  
+| Method | Alias | Description |
+| --- | --- | --- |
+| [**all**](#_api_addOn_method_all) |  | Lists all the add-ons of the subscription plans |
+
+#### Method all
+
+Signatures:
+
+-   java.util.List<com.braintreegateway.AddOn> all();
+    
+
+The braintree/all API method has the parameters listed in the table below:
+
+  
+| Parameter | Description | Type |
+| --- | --- | --- |
+
+In addition to the parameters above, the braintree API can also use any of the [Query Parameters](#_query_parameters).
+
+Any of the parameters can be provided in either the endpoint URI, or dynamically in a message header. The message header name must be of the format `CamelBraintree.parameter`. The `inBody` parameter overrides message header, i.e., the endpoint parameter `inBody=myParameterNameHere` would override a `CamelBraintree.myParameterNameHere` header.
 
 ### API: address
 
@@ -584,6 +620,40 @@ The braintree/update API method has the parameters listed in the table below:
 | --- | --- | --- |
 | **id** | The id of the Customer | String |
 | **request** | The request with the attributes of the customer to update | CustomerRequest |
+
+In addition to the parameters above, the braintree API can also use any of the [Query Parameters](#_query_parameters).
+
+Any of the parameters can be provided in either the endpoint URI, or dynamically in a message header. The message header name must be of the format `CamelBraintree.parameter`. The `inBody` parameter overrides message header, i.e., the endpoint parameter `inBody=myParameterNameHere` would override a `CamelBraintree.myParameterNameHere` header.
+
+### API: discount
+
+**Only producer is supported**
+
+The discount API is defined in the syntax as follows:
+
+```none
+braintree:discount/methodName?[parameters]
+```
+
+The 1 method(s) is(are) listed in the table below, followed by detailed syntax for each method. (API methods can have a shorthand _alias_ name which can be used in the syntax instead of the name)
+
+  
+| Method | Alias | Description |
+| --- | --- | --- |
+| [**all**](#_api_discount_method_all) |  | Lists all the discounts of the subscription plans |
+
+#### Method all
+
+Signatures:
+
+-   java.util.List<com.braintreegateway.Discount> all();
+    
+
+The braintree/all API method has the parameters listed in the table below:
+
+  
+| Parameter | Description | Type |
+| --- | --- | --- |
 
 In addition to the parameters above, the braintree API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -943,7 +1013,7 @@ The 6 method(s) is(are) listed in the table below, followed by detailed syntax f
 
 Signatures:
 
--   com.braintreegateway.Result<com.braintreegateway.? extends PaymentMethod> create(com.braintreegateway.PaymentMethodRequest request);
+-   com.braintreegateway.Result<? extends com.braintreegateway.PaymentMethod> create(com.braintreegateway.PaymentMethodRequest request);
     
 
 The braintree/create API method has the parameters listed in the table below:
@@ -957,9 +1027,9 @@ The braintree/create API method has the parameters listed in the table below:
 
 Signatures:
 
--   com.braintreegateway.Result<com.braintreegateway.? extends PaymentMethod> delete(String token);
+-   com.braintreegateway.Result<? extends com.braintreegateway.PaymentMethod> delete(String token);
     
--   com.braintreegateway.Result<com.braintreegateway.? extends PaymentMethod> delete(String token, com.braintreegateway.PaymentMethodDeleteRequest deleteRequest);
+-   com.braintreegateway.Result<? extends com.braintreegateway.PaymentMethod> delete(String token, com.braintreegateway.PaymentMethodDeleteRequest deleteRequest);
     
 
 The braintree/delete API method has the parameters listed in the table below:
@@ -1005,7 +1075,7 @@ The braintree/grant API method has the parameters listed in the table below:
 
 Signatures:
 
--   com.braintreegateway.Result<com.braintreegateway.? extends PaymentMethod> revoke(String token);
+-   com.braintreegateway.Result<? extends com.braintreegateway.PaymentMethod> revoke(String token);
     
 
 The braintree/revoke API method has the parameters listed in the table below:
@@ -1019,7 +1089,7 @@ The braintree/revoke API method has the parameters listed in the table below:
 
 Signatures:
 
--   com.braintreegateway.Result<com.braintreegateway.? extends PaymentMethod> update(String token, com.braintreegateway.PaymentMethodRequest request);
+-   com.braintreegateway.Result<? extends com.braintreegateway.PaymentMethod> update(String token, com.braintreegateway.PaymentMethodRequest request);
     
 
 The braintree/update API method has the parameters listed in the table below:

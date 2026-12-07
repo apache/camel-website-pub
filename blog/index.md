@@ -2,7 +2,8 @@
 
 Blog posts about Apache Camel and related topics.
 
-posts[272]{title,link,pubDate,description}:
+posts[273]{title,link,pubDate,description}:
+  The Camel CLI in Camel 4.24 is 10 times faster|https://camel.apache.org/blog/2026/12/camel-cli-424/index.md|Mon, 07 Dec 2026 00:00:00 +0000|<p>In Camel 4.24 a Camel CLI command takes about 100 ms, where 4.23 took more than a second. The CLI also has documented exit codes and output, and it has moved from picocli to a new command line libr
   Apache Camel 4.24 What's New|https://camel.apache.org/blog/2026/12/camel424-whatsnew/index.md|Thu, 03 Dec 2026 00:00:00 +0000|<p>Apache Camel 4.24 has just been <a href="../blog/2026/12/RELEASE-4.24.0/">released</a>.</p> <p>Camel 4.23 was the biggest Camel release in a long time, and Camel 4.24 is twice as big again. Since 4
   RELEASE 4.24.0|https://camel.apache.org/blog/2026/12/RELEASE-4.24.0/index.md|Wed, 02 Dec 2026 00:00:00 +0000|<p>The Camel community announces the immediate availability of the Camel 4.24.0 release with 2076 new features and improvements.</p> <p>The artifacts are published and ready for you to download from t
   RELEASE 4.18.6|https://camel.apache.org/blog/2026/11/RELEASE-4.18.6/index.md|Sun, 29 Nov 2026 00:00:00 +0000|<p>The Camel community announces the immediate availability of the Camel 4.18.6 LTS release with 148 new features and improvements.</p> <p>The artifacts are published and ready for you to download fro

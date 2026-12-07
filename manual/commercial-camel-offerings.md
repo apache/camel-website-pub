@@ -62,6 +62,10 @@ meshIQ provides expert support for Apache Camel, ensuring optimal performance an
 
 The [Talisman Platform](https://talismancloud.io) is an enterprise integration lifecycle platform built on top of [Apache Camel Karavan](https://github.com/apache/camel-karavan). It provides visual design, AI-assisted development, a deployment control plane, and enterprise features including authentication, monitoring, observability, and API gateway capabilities.
 
+## [Xagrose](https://www.xagrose.com/apache-camel/)
+
+[Xagrose](https://www.xagrose.com) is an integration consultancy based in London, UK. It migrates integrations from MuleSoft, Boomi and legacy platforms such as BizTalk, webMethods and TIBCO to Apache Camel, and provides managed support, architecture work and team training for Apache Camel.
+
 ## [Yupiik](https://www.yupiik.com)
 
 [Yupiik](https://www.yupiik.com) contributes and commits to the Apache Camel project. Provides consulting, training and support for Apache Camel and related projects like Apache Karaf, Apache ActiveMQ, Apache Kafka, Apache Unomi.

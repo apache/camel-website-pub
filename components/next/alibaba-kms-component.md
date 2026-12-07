@@ -187,7 +187,7 @@ Enum values:
 
  |  | String |
 | **CamelAlibabaKmsNumberOfBytes** (producer) Constant: [`NUMBER_OF_BYTES`](https://javadoc.io/doc/org.apache.camel/camel-alibaba-kms/latest/org/apache/camel/component/alibaba/kms/constants/KMSHeaders.html#NUMBER_OF_BYTES) | The number of bytes of the data key for generateDataKey. The value must be from 1 to 1024. This header replaces the numberOfBytes option. If this header is not set, an exchange property of the same name replaces the numberOfBytes option. Only generateDataKey reads it, and a value that is not a number fails that operation alone. |  | Integer |
-| **CamelAlibabaKmsRequestId** (producer) Constant: [`REQUEST_ID`](https://javadoc.io/doc/org.apache.camel/camel-alibaba-kms/latest/org/apache/camel/component/alibaba/kms/constants/KMSHeaders.html#REQUEST_ID) | The request ID that KMS returns in the response to the operation. The producer sets it, unless the exchange fails. |  | String |
+| **CamelAlibabaKmsRequestId** (producer) Constant: [`REQUEST_ID`](https://javadoc.io/doc/org.apache.camel/camel-alibaba-kms/latest/org/apache/camel/component/alibaba/kms/constants/KMSHeaders.html#REQUEST_ID) | The request ID that KMS returns in the response to the operation. The producer removes it before a request, and sets it from the response. |  | String |
 
 ## Message Body
 
