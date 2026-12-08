@@ -26,6 +26,19 @@ Some components evaluate an endpoint option as an expression for each message, f
 -   On this release line, the options are a fixed list of the components above, kept in `camel-core`. Other components, and `recipientList`, `routingSlip` and `dynamicRouter`, are not changed.
     
 
+### camel-sql - a dynamic uri keeps the expression parameters of the query
+
+With a dynamic uri (`toD`, `enrich` with an expression, and `wireTap` with a dynamic uri), the expression parameters of a `sql` query (`:#${…​}`, `:#$simple{…​}` and `:#in:${…​}`) now keep the text that is written in the uri, and the producer binds their values for each message, as with a static `to`. Before, the dynamic uri evaluated them and their values became part of the query text, so `toD("sql:select * from projects where project = :#${header.p}")` looked up a parameter named after the value of the header.
+
+-   An expression parameter that is not in the uri as written in the route, and only comes up in the computed uri (for example with `toD("sql:${header.myQuery}")` where the header holds `:#${…​}`), now fails with a `ResolveEndpointFailedException`. Write such parameters in the uri of the route instead. Named parameters (`:#name`) in the computed uri work as before.
+    
+-   A computed query that loads the SQL from a resource (`file:`, `classpath:`, `http:`, `ref:` or `bean:`) is rejected as well, unless the uri as written in the route starts with that resource, such as `toD("sql:classpath:sql/${header.name}.sql")`.
+    
+-   With `allowOptimisedComponents=false` on the `toD`, the uri is computed as before.
+    
+-   This change comes with `camel-sql` itself, in addition to the components listed in the `camel-core` note above.
+    
+
 ### camel-ftp, camel-mina-sftp, camel-jsch, camel-azure-files - the starting directory check resolves a name as a server does
 
 The check that a file is in the starting directory (`jailStartingDirectory=true`, the default, for a producer, and the same check of a consumer) now resolves the `.` and `..` segments of a name the way a server does, and refuses a name with a `..` segment that goes above the start of the name, also when the endpoint has no directory or its directory is the root (`/`). A name that starts like a scheme or a drive, such as `http:`, `file:` or `C:`, is resolved like any other name. For example, a producer without a directory now refuses `/../report.txt`, which a server wrote as `/report.txt`. The exchange fails with an `IllegalArgumentException` stating that the filename is jailed to the starting directory. Remove the `..` segments from such a name.
@@ -45,6 +58,16 @@ The `fop` producer now applies only the `CamelFop.Render.` **and `CamelFop.Encry
 ### camel-salesforce - REST and raw request URLs must stay on the configured instance
 
 The REST client `queryMore` operation and the raw client `makeRequest` operation now validate the request URL they build before sending it. The `nextRecordsUrl` passed to `queryMore` and the `path` passed to `makeRequest` must be an absolute path (they have to begin with a single `/`), and the fully resolved URL must keep the scheme, host and port of the configured Salesforce instance URL. A value that does not meet these rules now fails fast with a `SalesforceException` instead of being sent. Legitimate `nextRecordsUrl` values returned by Salesforce and raw paths that begin with `/` are unaffected. In addition, the record `id` segment of the `getSObject`, `updateSObject`, `updateSObjectMultipart`, `deleteSObject` and `getBlobField` operations is now URL-encoded, matching the operations that already encode their path values.
+
+### camel-braintree - each endpoint uses the environment, keys and HTTP options configured on it
+
+Each `braintree` endpoint now uses a Braintree gateway created from its own `environment`, `merchantId`, `publicKey`, `privateKey` (or `accessToken`), proxy, read timeout and logging options. Endpoints share a gateway only when all these options are the same. Before, the endpoints with the same `merchantId` (or the same `accessToken`) reused the gateway of the first of them, with the environment, keys and HTTP options of that first endpoint. The gateways are also created again when the component is restarted, so changed keys are used after a restart.
+
+### camel-aws2-kinesis - each endpoint uses its own client
+
+Each `aws2-kinesis` endpoint now uses the Kinesis client of its own configuration (`region`, credentials, `uriEndpointOverride`, or `amazonKinesisClient` / `amazonKinesisAsyncClient`). Before, all endpoints of the component used the client of the endpoint that started first, and stopping one endpoint (for example by removing its route) closed that client for every other endpoint.
+
+Camel now closes only the clients it created. A client set with `amazonKinesisClient` or `amazonKinesisAsyncClient`, on the component or on an endpoint, is no longer closed when Camel stops: close it yourself when you no longer need it.
 
 ### camel-azure-eventgrid, camel-azure-servicebus, camel-azure-eventhubs - a DefaultAzureCredential set as tokenCredential is used
 

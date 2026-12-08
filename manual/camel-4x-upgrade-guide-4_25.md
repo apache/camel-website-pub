@@ -66,6 +66,68 @@ With a dynamic uri (`toD`, `enrich` with an expression, and `wireTap` with a dyn
 
 An expression parameter that is not in the uri as written in the route, and only comes up in the computed uri (for example with `toD("sql:${header.myQuery}")` where the header holds `:#${…​}`), now fails with a `ResolveEndpointFailedException`. Write such parameters in the uri of the route instead. Named parameters (`:#name`) in the computed uri work as before. A computed query that loads the SQL from a resource (`file:`, `classpath:`, `http:`, `ref:` or `bean:`) is rejected as well, unless the uri as written in the route starts with that resource. With `allowOptimisedComponents=false` on the `toD`, the uri is computed as before.
 
+### camel-support - KeyValueRepository stores text as text and binary as byte\[\], never Java serialization
+
+A `KeyValueRepository` now stores a `String`, a `byte[]` or `null`, and nothing else. Every store, in memory or not, rejects a value of another type with an `IllegalArgumentException` (`The value must be a String or byte[], but was Integer`). The stores that keep their data outside the JVM (`JdbcKeyValueRepository`, `JpaKeyValueRepository`, `CassandraKeyValueRepository`, `KafkaKeyValueRepository`, `HazelcastKeyValueRepository`, `RedisKeyValueRepository` and `InfinispanRemoteKeyValueRepository`) no longer use Java serialization: they store a `String` as its UTF-8 text and a `byte[]` as it is, with the type of the value next to it. See [Value types](key-value-repository.html#_value_types).
+
+The values that Camel 4.23 and 4.24 stored in these stores cannot be read anymore: clear the stores when you upgrade. Entries without a time to live never expire, and Hazelcast and Infinispan would return an old value as its Java-serialized bytes. Stop all the instances that share a store before you change it, as Camel 4.23 or 4.24 and 4.25 cannot read each other’s entries. For an idempotent consumer, read the Idempotent Consumer notes below before you clear anything:
+
+-   JDBC and JPA: the `CAMEL_KEYVALUE` table has a new `VALUE_TYPE VARCHAR(16) NOT NULL` column, and `ITEM_VALUE` accepts NULL. Drop the table (the one set with `tableName`, if any), so that the repository creates it again (`createTableIfNotExists`, JDBC) or the JPA provider creates it again (with schema generation enabled), or alter it after deleting its rows, for example on PostgreSQL or H2. The repository never alters a table that exists, and with `createTableIfNotExists` disabled it does not create one either, so apply the change yourself:
+    
+    ```sql
+    DELETE FROM CAMEL_KEYVALUE;
+    ALTER TABLE CAMEL_KEYVALUE ADD VALUE_TYPE VARCHAR(16) NOT NULL;
+    ALTER TABLE CAMEL_KEYVALUE ALTER COLUMN ITEM_VALUE DROP NOT NULL;
+    ```
+    
+    A custom `selectString` of `JdbcKeyValueRepository` must return `ITEM_VALUE, VALUE_TYPE, EXPIRES_AT` in this order; a custom `insertString`, `updateIfValueString` or `deleteIfValueString` must bind the new `VALUE_TYPE` parameters in the order of the defaults; and a custom `createString` must create the `VALUE_TYPE VARCHAR(16) NOT NULL` column. A row with a missing or unknown `VALUE_TYPE` fails a read with an `IllegalStateException`, and a `put` or `delete` replaces it. The `KeyValueEntry` entity has a new `valueType` property, and its constructor takes the type of the value.
+    
+-   Cassandra: add a `value_type text` column to the table (`camel_keyvalue` by default: `ALTER TABLE camel_keyvalue ADD value_type text;`) and truncate it.
+    
+-   Redis: each entry is now a Redis hash (field `v` the value, field `t` its type) instead of a Redis string, read with `HGET <keyPrefix><key> v`. Delete the keys of the repository (`camel-kvr:*` by default). A key of an older version fails a `get` or `putIfAbsent` with an error that says so, and a `put` or `delete` replaces it.
+    
+-   Kafka: a put record of an older version removes its key from the cache, with a WARN. Use a new topic, or delete and create the topic again.
+    
+-   Hazelcast and Infinispan: the map or cache now holds `String` and `byte[]` values (and `Boolean.FALSE` for `null`) instead of Java-serialized bytes. Clear it.
+    
+
+`EhcacheKeyValueRepository` and `JCacheKeyValueRepository` keep their `KeyValueTtlValue` wrapper, which a cache that stores by value, off-heap, on disk or on other nodes still copies with the serializer of the provider; it now holds only a `String`, a `byte[]` or `null`.
+
+The `deserializationFilter` option of these stores is removed, as they no longer deserialize anything. `KeyValueAggregationRepository` now encodes each exchange to a `byte[]` itself, with Java serialization as before, for any store other than `MemoryKeyValueRepository` (its default, which keeps the exchanges as objects), and has a `deserializationFilter` option instead: set it there when you had widened the filter of a store for the classes of your exchanges. With an in-memory store other than `MemoryKeyValueRepository` (Caffeine, Ehcache, JCache), such as a single repository bean that the aggregator discovers, the exchanges are now serialized as well: set `deserializationFilter` when they carry instances of your own classes.
+
+`KeyValueIdempotentRepository` now stores the text `1` as the value of a key, instead of `Boolean.TRUE`.
+
+**Idempotent Consumer**: clearing a store throws away the history of processed messages, so a message seen before is processed again. Only the presence of a key matters there, so some stores can keep the history:
+
+-   JDBC and JPA: delete the rows that are not idempotent keys (their key starts with `idempotent:`), and add the column with a default, so that the old values are read as bytes, never deserialized. Use this instead of the statements above, for example on PostgreSQL or H2:
+    
+    ```sql
+    DELETE FROM CAMEL_KEYVALUE WHERE ITEM_KEY NOT LIKE 'idempotent:%';
+    ALTER TABLE CAMEL_KEYVALUE ADD VALUE_TYPE VARCHAR(16) DEFAULT 'BINARY' NOT NULL;
+    ALTER TABLE CAMEL_KEYVALUE ALTER COLUMN ITEM_VALUE DROP NOT NULL;
+    ```
+    
+-   Cassandra: instead of truncating the table, add the column, set `value_type` to `BINARY` on the rows of the idempotent keys, and delete the other rows. CQL cannot filter by key prefix, so list all the keys and pick the ones that start with `idempotent:`. Give `value_type` the same time to live as `value` (`0` when `TTL(value)` is `null`): with a longer one, the row is left without a value when the key expires, and writing that key again fails.
+    
+    ```sql
+    SELECT key, TTL(value) FROM camel_keyvalue;
+    -- for each idempotent key
+    UPDATE camel_keyvalue USING TTL <ttl> SET value_type = 'BINARY' WHERE key = '<key>' IF EXISTS;
+    -- for each other key
+    DELETE FROM camel_keyvalue WHERE key = '<key>';
+    ```
+    
+-   Hazelcast and Infinispan: the old entries of idempotent keys still detect duplicates, so they can stay.
+    
+-   Redis and Kafka: the history cannot be kept as it is. Clearing the Redis keys or the Kafka topic means that messages are processed again. Without clearing them, a Redis key of an older version fails the exchange, while Kafka treats the key as absent and processes the message again.
+    
+
+The Cache EIP reads a stream body (such as the body after an HTTP call) into a `byte[]`, or a `String` for a character stream, before it stores it, so it is now cached in every store. A body of another type, such as a `Map` after `unmarshal`, is not cached, with a WARN that says how to convert it (once, then at DEBUG); before, an in-memory store cached it, and a persistent store cached it when it was `Serializable`. A failure to read the stream fails the exchange.
+
+The `state-store` component fails a `put` or `putIfAbsent` of a body that is not a `String`, a `byte[]`, a stream (converted as before) or `null`, such as a `List` or a `Map`, which the stores kept before (a persistent store when it was `Serializable`). Convert the body first.
+
+The default `replace` and `delete(key, expected)` of `KeyValueRepository` now match a stored `null` with an expected `null`, as the stores that override them do, and the default `putIfAbsent` no longer replaces a stored `null`.
+
 ### camel-opentelemetry2 - OTEL\_BAGGAGE\_ headers removed
 
 The deprecated `OTEL_BAGGAGE_<name>` message headers are no longer converted into OpenTelemetry baggage. Set an Exchange property named `CamelBaggage_<name>` instead, for example `.setProperty("CamelBaggage_tenant.id", constant("1234"))`, as described in the [OpenTelemetry2](../components/4.22.x/others/opentelemetry2.md) component documentation.
@@ -125,6 +187,12 @@ The `CamelLangChain4jAgentResponseModel` header is now deprecated because the La
 ### camel-langchain4j-agent - trim excluded tool tags and MCP server names
 
 The `CamelLangChain4jAgentExcludeTags` and `CamelLangChain4jAgentExcludeMcpServers` headers now correctly handle whitespace around comma-separated names.
+
+### camel-micrometer - counter decrement is deprecated
+
+The `decrement` option and the `CamelMetricsCounterDecrement` header of the counter type are deprecated. Micrometer counters are monotonic (they can only increase), and many registries, most notably Prometheus, silently ignore negative increments. When a decrement is used, the producer now logs a deprecation warning.
+
+For values that can both increase and decrease, use a gauge instead. The gauge type of the `camel-micrometer` component, or the `camel-opentelemetry-metrics` component, can track such values.
 
 ### Modeline (//DEPS lines in route files) deprecated
 
@@ -334,6 +402,10 @@ The `alibaba-oss` producer now reads the `CamelAlibabaOssMaxKeys` header only fo
 ### camel-alibaba-oss - the consumer does not download the rest of an object that the route did not read
 
 With `includeBody=false`, the `alibaba-oss` consumer now aborts the stream of an object when the exchange is done. So it no longer downloads the rest of an object that the route did not read to its end. Before, closing the stream read the rest of the object to use the connection again. The SDK now drops the connection of such a stream. A route needs no change.
+
+### camel-braintree - each endpoint uses the environment, keys and HTTP options configured on it
+
+Each `braintree` endpoint now uses a Braintree gateway created from its own `environment`, `merchantId`, `publicKey`, `privateKey` (or `accessToken`), proxy, read timeout and logging options. Endpoints share a gateway only when all these options are the same. Before, the endpoints with the same `merchantId` (or the same `accessToken`) reused the gateway of the first of them, with the environment, keys and HTTP options of that first endpoint. The gateways are also created again when the component is restarted, so changed keys are used after a restart.
 
 ### camel-whatsapp - a rejected webhook verification request no longer reaches the route
 
@@ -749,3 +821,7 @@ The default `apiVersion` is now `v27.0`. Before, it was `v13.0`, a Graph API ver
 The `phoneNumberId` option of the component is deprecated and no longer required: it was never used, as the phone number ID is always taken from the endpoint URI (`whatsapp:phoneNumberId`). The `authorizationToken` option of the component is no longer marked as required either, since an endpoint `authorizationToken` is enough.
 
 When the endpoint stops, it now shuts down the `HttpClient` that it created, which aborts the requests still in flight, and creates a new one, with a new `WhatsAppService`, when it starts again. A client set in the `httpClient` option of the endpoint or the `client` option of the component is neither closed nor replaced.
+
+### camel-google-pubsub - invalid synchronousPullRetryableCodes fails at configuration
+
+Setting an invalid status code name (such as a typo or a lowercase name) in the `synchronousPullRetryableCodes` component option now fails immediately with an `IllegalArgumentException` when the option is configured or when the component initializes. Blank entries are ignored, and a blank value is treated as unset. Previously, the route started with an invalid value, and the synchronous pull consumer retried every 5 seconds and could not acknowledge messages.

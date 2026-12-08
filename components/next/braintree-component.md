@@ -1879,6 +1879,10 @@ The bodies are the ones with the default options. A side that is not listed is n
 > **Note**
 > This is an API-based component, so per-call parameters can be supplied through `Camel`\-prefixed exchange headers in addition to the endpoint options. If the route consumes messages from untrusted producers, strip these internal headers at the trust boundary — for example with `removeHeaders("Camel*")` — before the message reaches this component, so that a sender cannot override the API call. See [the Camel security model](../../manual/security-model.md) for details.
 
+## Braintree gateways
+
+Each endpoint calls Braintree through a gateway of the Braintree Java SDK, created from the endpoint options: `accessToken`, or `environment`, `merchantId`, `publicKey` and `privateKey`, together with the proxy, read timeout and logging options. Endpoints share a gateway only when all these options are the same. The gateways are created again when the component is restarted.
+
 ## Examples
 
 -   Java

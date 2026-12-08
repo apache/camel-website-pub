@@ -102,7 +102,7 @@ With the following _path_ and _query_ parameters:
 | --- | --- | --- | --- |
 | **clusterName** (producer) | **Required** Name of the cluster. |  | String |
 
-### Query Parameters (20 parameters)
+### Query Parameters (21 parameters)
 
    
 | Name | Description | Default | Type |
@@ -152,7 +152,8 @@ Enum values:
 | **useScroll** (producer) | Enable scroll usage. | false | boolean |
 | **waitForActiveShards** (producer) | Index creation waits for the write consistency number of shards to be available. | 1 | int |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **documentClass** (advanced) | The class to use when deserializing the documents. | ObjectNode | Class |
+| **allowDocumentClassFromHeader** (advanced) | Whether the CamelOpensearchDocumentClass header, when set, is used instead of the documentClass option as the class to use when deserializing the documents. The header is ignored by default. Enable it only when the routes control the value of the header. | false | boolean |
+| **documentClass** (advanced) | The class to use when deserializing the documents. The CamelOpensearchDocumentClass header replaces this option when allowDocumentClassFromHeader is enabled. | ObjectNode | Class |
 | **enableSniffer** (advanced) | Whether to start the Sniffer of the OpenSearch REST client, which reads the nodes of the cluster from its Nodes Info API at an interval and updates the nodes that the client uses. The nodes it finds get the scheme of the configured hosts: https when enableSSL is set. Not used when the client option of the component is set. | false | boolean |
 | **hostnameVerifier** (advanced) | The class to use as HostnameVerifier. By default there is no HostnameVerifier. |  | HostnameVerifier |
 | **sniffAfterFailureDelay** (advanced) | The delay of a sniff execution scheduled after a failure (in milliseconds). | 60000 | int |
@@ -202,7 +203,7 @@ Enum values:
  |  | OpensearchOperation |
 | **CamelOpensearchIndexId** (producer) Constant: [`PARAM_INDEX_ID`](https://javadoc.io/doc/org.apache.camel/camel-opensearch/latest/org/apache/camel/component/opensearch/OpensearchConstants.html#PARAM_INDEX_ID) | The id of the indexed document. |  | String |
 | **CamelOpensearchIndexName** (producer) Constant: [`PARAM_INDEX_NAME`](https://javadoc.io/doc/org.apache.camel/camel-opensearch/latest/org/apache/camel/component/opensearch/OpensearchConstants.html#PARAM_INDEX_NAME) | The name of the index to act against. |  | String |
-| **CamelOpensearchDocumentClass** (producer) Constant: [`PARAM_DOCUMENT_CLASS`](https://javadoc.io/doc/org.apache.camel/camel-opensearch/latest/org/apache/camel/component/opensearch/OpensearchConstants.html#PARAM_DOCUMENT_CLASS) | The full qualified name of the class of the document to unmarshall. | ObjectNode | Class |
+| **CamelOpensearchDocumentClass** (producer) Constant: [`PARAM_DOCUMENT_CLASS`](https://javadoc.io/doc/org.apache.camel/camel-opensearch/latest/org/apache/camel/component/opensearch/OpensearchConstants.html#PARAM_DOCUMENT_CLASS) | The full qualified name of the class of the document to unmarshall. It is used only when the allowDocumentClassFromHeader option is enabled, otherwise it is ignored. | ObjectNode | Class |
 | **CamelOpensearchWaitForActiveShards** (producer) Constant: [`PARAM_WAIT_FOR_ACTIVE_SHARDS`](https://javadoc.io/doc/org.apache.camel/camel-opensearch/latest/org/apache/camel/component/opensearch/OpensearchConstants.html#PARAM_WAIT_FOR_ACTIVE_SHARDS) | The index creation waits for the write consistency number of shards to be available. |  | Integer |
 | **CamelOpensearchScrollKeepAliveMs** (producer) Constant: [`PARAM_SCROLL_KEEP_ALIVE_MS`](https://javadoc.io/doc/org.apache.camel/camel-opensearch/latest/org/apache/camel/component/opensearch/OpensearchConstants.html#PARAM_SCROLL_KEEP_ALIVE_MS) | The starting index of the response. |  | Integer |
 | **CamelOpensearchUseScroll** (producer) Constant: [`PARAM_SCROLL`](https://javadoc.io/doc/org.apache.camel/camel-opensearch/latest/org/apache/camel/component/opensearch/OpensearchConstants.html#PARAM_SCROLL) | Set to true to enable scroll usage. When enabled, the body is returned as a OpensearchScrollRequestIterator. Make sure to use the stream and close it accordingly to avoid potential resource leaks. |  | Boolean |
@@ -213,21 +214,21 @@ Enum values:
 
 ### Message Operations
 
-The following [OpenSearch](https://opensearch.org/) operations are currently supported. Set an endpoint URI option or exchange header with a key of "operation" and a value set to one of the following. Some operations also require other parameters or the message body to be set.
+The following [OpenSearch](https://opensearch.org/) operations are currently supported. Set the `operation` endpoint URI option or the `CamelOpensearchOperation` header to one of the following. Some operations also require other parameters or the message body to be set.
 
   
 | operation | message body | description |
 | --- | --- | --- |
-| `Index` | `Map`, `String`, `byte[]`, `Reader`, `InputStream` or `IndexRequest.Builder` content to index | Adds content to an index and returns the content’s indexId in the body. You can set the name of the target index by setting the message header with the key "indexName". You can set the indexId by setting the message header with the key "indexId". |
-| `GetById` | `String` or `GetRequest.Builder` index id of content to retrieve | Retrieves the document corresponding to the given index id and returns a GetResponse object in the body. You can set the name of the target index by setting the message header with the key "indexName". You can set the type of document by setting the message header with the key "documentClass". |
-| `Delete` | `String` or `DeleteRequest.Builder` index id of content to delete | Deletes the specified indexName and returns a Result object in the body. You can set the name of the target index by setting the message header with the key "indexName". |
-| `DeleteIndex` | `String` or `DeleteIndexRequest.Builder` index name of the index to delete | Deletes the specified indexName and returns a status code in the body. You can set the name of the target index by setting the message header with the key "indexName". |
-| `Bulk` | `Iterable` or `BulkRequest.Builder` of any type that is already accepted (DeleteOperation.Builder for delete operation, UpdateOperation.Builder for update operation, CreateOperation.Builder for create operation, byte\[\], InputStream, String, Reader, Map or any document type for index operation) | Adds/Updates/Deletes content from/to an index and returns a List<BulkResponseItem> object in the body You can set the name of the target index by setting the message header with the key "indexName". |
-| `Search` | `Map`, `String` or `SearchRequest.Builder` | Search the content with the map of query string. You can set the name of the target index by setting the message header with the key "indexName". You can set the number of hits to return by setting the message header with the key "size". You can set the starting document offset by setting the message header with the key "from". |
+| `Index` | `Map`, `String`, `byte[]`, `Reader`, `InputStream` or `IndexRequest.Builder` content to index | Adds content to an index and returns the content’s indexId in the body. You can set the name of the target index by setting the message header `CamelOpensearchIndexName`. You can set the indexId by setting the message header `CamelOpensearchIndexId`. |
+| `GetById` | `String` or `GetRequest.Builder` index id of content to retrieve | Retrieves the document corresponding to the given index id and returns a GetResponse object in the body. You can set the name of the target index by setting the message header `CamelOpensearchIndexName`. You can set the type of document with the `documentClass` option, or with the `CamelOpensearchDocumentClass` header when the `allowDocumentClassFromHeader` option is enabled (see Document type below). |
+| `Delete` | `String` or `DeleteRequest.Builder` index id of content to delete | Deletes the specified indexName and returns a Result object in the body. You can set the name of the target index by setting the message header `CamelOpensearchIndexName`. |
+| `DeleteIndex` | `String` or `DeleteIndexRequest.Builder` index name of the index to delete | Deletes the specified indexName and returns a status code in the body. You can set the name of the target index by setting the message header `CamelOpensearchIndexName`. |
+| `Bulk` | `Iterable` or `BulkRequest.Builder` of any type that is already accepted (DeleteOperation.Builder for delete operation, UpdateOperation.Builder for update operation, CreateOperation.Builder for create operation, byte\[\], InputStream, String, Reader, Map or any document type for index operation) | Adds/Updates/Deletes content from/to an index and returns a List<BulkResponseItem> object in the body You can set the name of the target index by setting the message header `CamelOpensearchIndexName`. |
+| `Search` | `Map`, `String` or `SearchRequest.Builder` | Search the content with the map of query string. You can set the name of the target index by setting the message header `CamelOpensearchIndexName`. You can set the number of hits to return by setting the message header `CamelOpensearchSize`. You can set the starting document offset by setting the message header `CamelOpensearchFrom`. |
 | `MultiSearch` | `MsearchRequest.Builder` | Multiple search in one |
-| `MultiGet` | `Iterable<String>` or `MgetRequest.Builder` the id of the document to retrieve | Multiple get in one You can set the name of the target index by setting the message header with the key "indexName". |
-| `Exists` | None | Checks whether the index exists or not and returns a Boolean flag in the body. You must set the name of the target index by setting the message header with the key "indexName". |
-| `Update` | `byte[]`, `InputStream`, `String`, `Reader`, `Map` or any document type content to update | Updates content to an index and returns the content’s indexId in the body. You can set the name of the target index by setting the message header with the key "indexName". You can set the indexId by setting the message header with the key "indexId". |
+| `MultiGet` | `Iterable<String>` or `MgetRequest.Builder` the id of the document to retrieve | Multiple get in one You can set the name of the target index by setting the message header `CamelOpensearchIndexName`. |
+| `Exists` | None | Checks whether the index exists or not and returns a Boolean flag in the body. You must set the name of the target index by setting the message header `CamelOpensearchIndexName`. |
+| `Update` | `byte[]`, `InputStream`, `String`, `Reader`, `Map` or any document type content to update | Updates content to an index and returns the content’s indexId in the body. You can set the name of the target index by setting the message header `CamelOpensearchIndexName`. You can set the indexId by setting the message header `CamelOpensearchIndexId`. |
 | Ping | None | Pings the OpenSearch cluster and returns true if the ping succeeded, false otherwise |
 
 ### Configure the component and enable basic authentication
@@ -255,7 +256,9 @@ camelContext.addComponent("opensearch", opensearchComponent);
 
 For all the search operations, it is possible to indicate the type of document to retrieve to get the result already unmarshalled with the expected type.
 
-The document type can be set using the header "documentClass" or via the uri parameter of the same name.
+The document type is set with the `documentClass` option of the endpoint. The default is the Jackson `ObjectNode`.
+
+The `CamelOpensearchDocumentClass` header, set to a `Class` or to the fully qualified name of a class, replaces the `documentClass` option only when the `allowDocumentClassFromHeader` option is enabled; otherwise the header is ignored. Enable it only when the routes control the value of the header.
 
 ## Examples
 

@@ -94,7 +94,7 @@ A placeholder is now displayed when there are no steps in the canvas, providing 
 
 A new way to append a step has been added, allowing you to append a step directly from the catalog by clicking on the ![Append step to the right](appendStepToTheRight.png) button in the canvas, or ![Append step bottom](appendStepBottom.png) depending on the layout.
 
-![Append step](appendStep.gif)
+[Append step](appendStep.mp4)
 
 ### Add step between two steps
 
@@ -158,7 +158,7 @@ The catalog now supports ranked search, providing more relevant results when sea
 
 The configuration panel can now be closed by clicking outside of it, providing a more intuitive experience when configuring components. Once again, many kudos to [@ibek](https://github.com/ibek/) for the contribution.
 
-![Close config panel](closeOutside.gif)
+[Close config panel](closeOutside.mp4)
 
 ### Enable all functionality
 

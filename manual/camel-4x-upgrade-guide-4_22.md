@@ -32,6 +32,19 @@ Some components evaluate an endpoint option as an expression for each message, f
 -   On this release line, the options are a fixed list of the components above, kept in `camel-core`. Other components, and `recipientList`, `routingSlip` and `dynamicRouter`, are not changed.
     
 
+### camel-sql - a dynamic uri keeps the expression parameters of the query
+
+With a dynamic uri (`toD`, `enrich` with an expression, and `wireTap` with a dynamic uri), the expression parameters of a `sql` query (`:#${…​}`, `:#$simple{…​}` and `:#in:${…​}`) now keep the text that is written in the uri, and the producer binds their values for each message, as with a static `to`. Before, the dynamic uri evaluated them and their values became part of the query text, so `toD("sql:select * from projects where project = :#${header.p}")` looked up a parameter named after the value of the header.
+
+-   An expression parameter that is not in the uri as written in the route, and only comes up in the computed uri (for example with `toD("sql:${header.myQuery}")` where the header holds `:#${…​}`), now fails with a `ResolveEndpointFailedException`. Write such parameters in the uri of the route instead. Named parameters (`:#name`) in the computed uri work as before.
+    
+-   A computed query that loads the SQL from a resource (`file:`, `classpath:`, `http:`, `ref:` or `bean:`) is rejected as well, unless the uri as written in the route starts with that resource, such as `toD("sql:classpath:sql/${header.name}.sql")`.
+    
+-   With `allowOptimisedComponents=false` on the `toD`, the uri is computed as before.
+    
+-   This change comes with `camel-sql` itself, in addition to the components listed in the `camel-core` note above.
+    
+
 ### camel-openai, camel-spring-ai-chat - the path of the mcpServer url is the endpoint of the MCP server
 
 With `transportType=streamableHttp` (camel-openai) or `transportType=sse` (camel-openai and camel-spring-ai-chat), the path and the query of `mcpServer.<name>.url` are now used: the Streamable HTTP requests, and the request that opens the SSE stream, go to that URL. The SSE messages still go to the message endpoint that the server sends. Before, the MCP SDK replaced the path of the URL with `/mcp` (Streamable HTTP) or `/sse` (SSE) and dropped its query, so `url=http://host:8080/api/mcp` sent the requests to `[http://host:8080/mcp](http://host:8080/mcp)`, and an MCP server on another path could not be reached. A URL without a path, such as `[http://host:8080](http://host:8080)`, still uses `/mcp` or `/sse`.
@@ -57,6 +70,16 @@ The `fop` producer now applies only the `CamelFop.Render.` **and `CamelFop.Encry
 ### camel-salesforce - REST and raw request URLs must stay on the configured instance
 
 The REST client `queryMore` operation and the raw client `makeRequest` operation now validate the request URL they build before sending it. The `nextRecordsUrl` passed to `queryMore` and the `path` passed to `makeRequest` must be an absolute path (they have to begin with a single `/`), and the fully resolved URL must keep the scheme, host and port of the configured Salesforce instance URL. A value that does not meet these rules now fails fast with a `SalesforceException` instead of being sent. Legitimate `nextRecordsUrl` values returned by Salesforce and raw paths that begin with `/` are unaffected. In addition, the record `id` segment of the `getSObject`, `updateSObject`, `updateSObjectMultipart`, `deleteSObject` and `getBlobField` operations is now URL-encoded, matching the operations that already encode their path values.
+
+### camel-braintree - each endpoint uses the environment, keys and HTTP options configured on it
+
+Each `braintree` endpoint now uses a Braintree gateway created from its own `environment`, `merchantId`, `publicKey`, `privateKey` (or `accessToken`), proxy, read timeout and logging options. Endpoints share a gateway only when all these options are the same. Before, the endpoints with the same `merchantId` (or the same `accessToken`) reused the gateway of the first of them, with the environment, keys and HTTP options of that first endpoint. The gateways are also created again when the component is restarted, so changed keys are used after a restart.
+
+### camel-aws2-kinesis - each endpoint uses its own client
+
+Each `aws2-kinesis` endpoint now uses the Kinesis client of its own configuration (`region`, credentials, `uriEndpointOverride`, or `amazonKinesisClient` / `amazonKinesisAsyncClient`). Before, all endpoints of the component used the client of the endpoint that started first, and stopping one endpoint (for example by removing its route) closed that client for every other endpoint.
+
+Camel now closes only the clients it created. A client set with `amazonKinesisClient` or `amazonKinesisAsyncClient`, on the component or on an endpoint, is no longer closed when Camel stops: close it yourself when you no longer need it.
 
 ### camel-ibm-watsonx-data - the OAuth token of oauthProfile is sent as a Bearer token
 

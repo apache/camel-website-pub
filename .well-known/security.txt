@@ -1,4 +1,4 @@
 Canonical: https://camel.apache.org/.well-known/security.txt
 Contact: mailto:security@apache.org
 Policy: https://www.apache.org/security/
-Expires: 2027-12-08T07:12:36Z
+Expires: 2027-12-08T11:07:51Z

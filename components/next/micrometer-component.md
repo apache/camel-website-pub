@@ -133,7 +133,7 @@ Enum values:
 
 
  |  | String |
-| **decrement** (producer) | The amount to subtract from the counter for the counter type, as a number or a Simple expression that gives one. Micrometer counters are meant to only increase, and some registries, such as Prometheus, ignore a decrement. |  | String |
+| **decrement** (producer) | **Deprecated** The amount to subtract from the counter for the counter type, as a number or a Simple expression that gives one. Micrometer counters are meant to only increase, and some registries, such as Prometheus, ignore a decrement. Deprecated: use a gauge instead for values that can decrease. |  | String |
 | **increment** (producer) | The amount to add to the counter for the counter type, as a number or a Simple expression that gives one. If neither increment nor decrement is set, the counter is incremented by 1. If both are set, increment is used. |  | String |
 | **metricsDescription** (producer) | The description of the meter. Micrometer uses it only when the meter is first registered. |  | String |
 | **tags** (producer) | The tags of the meter, one tags.key=value parameter per tag. The keys and values support Simple expressions. Camel also adds the camelContext tag with the name of the CamelContext. This is a multi-value option with prefix: tags. |  | Map |

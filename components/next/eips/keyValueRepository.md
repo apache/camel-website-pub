@@ -442,12 +442,13 @@ Optional properties:
 -   `createTableIfNotExists` — auto-create the table at startup if absent (default: `true`).
     
 
-The auto-created table schema is shown below; with `tableName` set, the table has that name and the same columns. `ITEM_VALUE` holds the serialized value, and `EXPIRES_AT` the expiry time in epoch milliseconds (`0` for an entry without a TTL):
+The auto-created table schema is shown below; with `tableName` set, the table has that name and the same columns. `ITEM_VALUE` holds the value as it is (a `String` as its UTF-8 text, a `byte[]` as it is, never Java serialization), `VALUE_TYPE` its type (`TEXT`, `BINARY` or `NULL`), and `EXPIRES_AT` the expiry time in epoch milliseconds (`0` for an entry without a TTL):
 
 ```sql
 CREATE TABLE CAMEL_KEYVALUE (
     ITEM_KEY   VARCHAR(512) NOT NULL,
-    ITEM_VALUE BLOB NOT NULL,
+    ITEM_VALUE BLOB,
+    VALUE_TYPE VARCHAR(16) NOT NULL,
     EXPIRES_AT BIGINT NOT NULL DEFAULT 0,
     PRIMARY KEY (ITEM_KEY)
 );
@@ -575,7 +576,11 @@ Required property:
 
 Optional properties:
 
--   `table` — Cassandra table name (default: `"camel_keyvalue"`). The repository does not create the table.
+-   `table` — Cassandra table name (default: `"camel_keyvalue"`). The repository does not create the table: create it with a `value_type` column, which holds the type of the value (`TEXT`, `BINARY` or `NULL`) stored as it is in the `value` column:
+    
+    ```sql
+    CREATE TABLE camel_keyvalue (key text PRIMARY KEY, value blob, value_type text);
+    ```
     
 -   `readConsistencyLevel` — `ConsistencyLevel` for reads (default: `LOCAL_ONE`).
     
@@ -721,14 +726,14 @@ For non-atomic backends, use the Cache EIP (where idempotency is not required) o
 | `EhcacheKeyValueRepository` | ✓ | `ExpiryPolicy` configured on the `CacheManager`; Cache EIP TTL forwarded when possible |
 | `JCacheKeyValueRepository` | ✓ (provider) | `javax.cache.expiry.ExpiryPolicy` on the `MutableConfiguration` |
 | `HazelcastKeyValueRepository` | ✓ | `MapConfig.timeToLiveSeconds`; per-entry TTL also available via `IMap.put(k, v, ttl, unit)` |
-| `RedisKeyValueRepository` | ✓ | `EXPIRE` set atomically alongside each `PUT`; Cache EIP `ttl` forwarded as `EX` seconds |
+| `RedisKeyValueRepository` | ✓ | `PEXPIRE` set in the same Lua script as each write; Cache EIP `ttl` forwarded in milliseconds |
 | `InfinispanRemoteKeyValueRepository` | ✓ | Per-entry `lifespan` (max-idle also available); Cache EIP `ttl` forwarded |
 | `JdbcKeyValueRepository` | ✗ | Client-side expiry envelope; a periodic cleanup query is needed to purge expired rows |
 | `JpaKeyValueRepository` | ✗ | Client-side expiry envelope; schedule a `DELETE … WHERE expires < now()` query |
 | `CassandraKeyValueRepository` | ✓ | `USING TTL <seconds>` clause; Cache EIP `ttl` forwarded; expired rows deleted by Cassandra |
 | `KafkaKeyValueRepository` | ✗ | Topic-level retention only; all entries expire at the same time based on `retention.ms` |
 > **Note**
-> For backends **without native TTL**, the Cache EIP stores an expiry timestamp inside the serialized value and skips (evicts on read) entries whose timestamp has passed. This means the storage layer may accumulate stale entries that are never explicitly deleted — size them accordingly or run periodic cleanup jobs.
+> For backends **without native TTL**, the repository stores an expiry timestamp next to the value and skips (evicts on read) entries whose timestamp has passed. This means the storage layer may accumulate stale entries that are never explicitly deleted — size them accordingly or run periodic cleanup jobs.
 
 ## Distributed Deployment
 
@@ -742,7 +747,7 @@ When running multiple Camel instances (e.g. behind a load balancer or in a Kuber
 | `EhcacheKeyValueRepository` | ✗ (unless clustered) | ✗ | ❌ | JVM-local by default. Ehcache clustering requires additional configuration outside of this integration. |
 | `JCacheKeyValueRepository` | Depends on provider | Depends on provider | ⚠️ | With a distributed provider (Hazelcast, Infinispan), state is shared. CAS atomicity depends on the provider. |
 | `HazelcastKeyValueRepository` | ✓ | ✓ | ✅ | Distributed `IMap` with cluster-wide `putIfAbsent`, `replace`, and `remove(key, value)`. |
-| `RedisKeyValueRepository` | ✓ | ✓ | ✅ | Shared Redis server. `setIfAbsent` and `compareAndSet` are atomic. `replace` with TTL has a brief non-atomic window (see Javadoc). |
+| `RedisKeyValueRepository` | ✓ | ✓ | ✅ | Shared Redis server. Every write to an entry is a Lua script, so `putIfAbsent`, `replace` (with its TTL) and `delete(key, expected)` are atomic. |
 | `InfinispanRemoteKeyValueRepository` | ✓ | ✓ | ✅ | Remote cache with version-based optimistic CAS via `replaceWithVersion` / `removeWithVersion`. |
 | `JdbcKeyValueRepository` | ✓ | ✓ | ✅ | Shared database. `putIfAbsent` uses unique-key constraint; `replace` and `delete(key, expected)` use SQL `WHERE value = ?`. |
 | `JpaKeyValueRepository` | ✓ | ⚠️ | ⚠️ | Shared database. `putIfAbsent` catches constraint violations, but `replace` and `delete(key, expected)` fall back to non-atomic defaults (read-compare-write in Java). |
@@ -890,7 +895,7 @@ from("direct:start")
 ```
 
 > **Note**
-> `KeyValueAggregationRepository` serializes the entire `Exchange` to the backing store. For backends without native TTL (JDBC, JPA, Kafka), aggregation-in-progress entries persist until completion. Use a backend with durable storage (JDBC, JPA, Infinispan) when crash recovery of in-flight aggregations is required.
+> `KeyValueAggregationRepository` stores the entire `Exchange` as a `byte[]` in the backing store, encoded with Java serialization, and reads it back through its `deserializationFilter` (see [Value types](../../../manual/key-value-repository.html#_value_types)). For backends without native TTL (JDBC, JPA, Kafka), aggregation-in-progress entries persist until completion. Use a backend with durable storage (JDBC, JPA, Infinispan) when crash recovery of in-flight aggregations is required.
 
 > **Note**
 > Every aggregator without an `aggregationRepository` wraps the same auto-discovered `KeyValueRepository`, and keeps its completed exchanges for recovery under its route id and aggregator id (`<routeId>/<id>`), so it recovers only its own. With a persistent store, set explicit route and aggregator ids: Camel generates them (`route1`, `aggregate1`) when they are not set, and they can change when routes are added or reordered between restarts. When several aggregators use one `KeyValueRepository` through explicit `KeyValueAggregationRepository` beans, create the beans with the `KeyValueAggregationRepository(repository, recoveryName)` constructor and a different name for each aggregator. Without a name, the completed exchanges of all the aggregators are kept under the same prefix, and each aggregator recovers, and sends again on its own route, the exchanges of the others.

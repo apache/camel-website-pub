@@ -45,7 +45,7 @@ The Topology view has been upgraded to offer two types of visualization for rout
 
 Previously, changing the initial Component or Kamelet of a route (`from`) required manually editing the YAML file—a tedious and error-prone task. With this release, users can now change the initial Component or Kamelet directly through the user interface, eliminating the need for manual edits and reducing the risk of errors.
 
-![change-from](change-from.gif)
+[change-from](change-from.mp4)
 
 ### To Commit or Not to Commit
 

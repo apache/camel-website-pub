@@ -146,6 +146,17 @@ The message body at each side of the Cache EIP: _EIP input_ is the body it needs
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../../manual/body-types.md).
 
+## What is cached
+
+The cache stores the message body at the end of the steps, as a `String` or a `byte[]`, the only types a `KeyValueRepository` stores. A store outside the JVM (Redis, a database, Kafka, …​) keeps a `String` as its text, so another application can read a cached JSON or XML body as it is. A body read from a stream is stored as bytes: use `convertBodyTo(String.class)` inside the block to store it as text.
+
+-   A stream body, such as the body after an HTTP call, is read into a `byte[]` (or into a `String` for a character stream) before it is stored, and the message continues with that value. It is cached in every store, and every message that gets it from the cache gets the whole content. A failure to read the stream fails the exchange, as it would without the cache.
+    
+-   A body of another type, such as a `Map` or a POJO after `unmarshal`, is not cached: the cache logs a WARN such as `The cache value must be a String or byte[], but was HashMap. Convert the body inside the cache block (convertBodyTo String).` (the first time, then at DEBUG), and the steps run again for the next message. Cache the text (unmarshal after the cache block) or convert the body inside the block, for example with `convertBodyTo(String.class)`.
+    
+-   A `null` body is cached only with `cacheNull` enabled.
+    
+
 ## Error Handling
 
 Cache errors are handled gracefully:
@@ -172,8 +183,8 @@ Cache with an auto-created in-memory store (zero config):
 from("direct:start")
     .cache(simple("${header.productId}"))
         .to("http://product-service/api/product")
-        .unmarshal().json()
     .end()
+    .unmarshal().json()
     .to("direct:continue");
 ```
 
@@ -183,10 +194,10 @@ from("direct:start")
   <cache>
     <simple>${header.productId}</simple>
     <to uri="http://product-service/api/product"/>
-    <unmarshal>
-      <json/>
-    </unmarshal>
   </cache>
+  <unmarshal>
+    <json/>
+  </unmarshal>
   <to uri="direct:continue"/>
 </route>
 ```
@@ -203,8 +214,8 @@ from("direct:start")
             steps:
               - to:
                   uri: http://product-service/api/product
-              - unmarshal:
-                  json: {}
+        - unmarshal:
+            json: {}
         - to:
             uri: direct:continue
 ```

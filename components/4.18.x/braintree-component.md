@@ -1882,6 +1882,10 @@ In addition to the parameters above, the braintree API can also use any of the [
 
 Any of the parameters can be provided in either the endpoint URI, or dynamically in a message header. The message header name must be of the format `CamelBraintree.parameter`. The `inBody` parameter overrides message header, i.e., the endpoint parameter `inBody=myParameterNameHere` would override a `CamelBraintree.myParameterNameHere` header.
 
+## Braintree gateways
+
+Each endpoint calls Braintree through a gateway of the Braintree Java SDK, created from the endpoint options: `accessToken`, or `environment`, `merchantId`, `publicKey` and `privateKey`, together with the proxy, read timeout and logging options. Endpoints share a gateway only when all these options are the same. The gateways are created again when the component is restarted.
+
 ## Examples
 
 ```java
