@@ -13,6 +13,16 @@ Generated consumer agent cards now publish a `supportedInterfaces` entry for the
 
 If a proxy rewrites the host or mount path, or terminates TLS, check the URL in the served card. If it differs from the address clients must use, configure `supportedInterfaces` in the consumer’s card with the public URL, binding, and protocol version before upgrading. The same applies if the transport advertises a bind address.
 
+### camel-a2a - HTTP headers on server-sent events
+
+The A2A consumer now leaves connection persistence to the HTTP transport. When a client requests `Connection: close` on a streaming call to an A2A consumer running on `netty-http`, the response now includes `Connection: close`. If a custom HTTP binding relied on A2A setting `Cache-Control: no-cache` for streams, configure that directive at the HTTP server or proxy.
+
+### camel-a2a - the producer sends only the credentials configured on the endpoint
+
+When the agent card of the remote agent requires a security scheme, the producer now sends only the credential configured on the endpoint (`bearerToken`, `apiKey` or `oauthProfile`). Before, when no credential was configured for the scheme, the producer took the `Authorization` header, the `Cookie` header, or the header named by an `apiKey` scheme of the card, from the message and sent it to the remote agent. A header on the message no longer satisfies a security requirement of the card. When no alternative requirement of the card can be satisfied, the call fails with an exception that names the scheme.
+
+If a route relied on such a header on the message to authenticate to the remote agent, configure `bearerToken`, `apiKey` or `oauthProfile` on the endpoint instead. A custom `A2ASecuritySchemeHandler` now contributes only the credential header of its scheme (`Authorization`, `Cookie`, or the `apiKey` header); other headers that it sets are not added to the request.
+
 ### camel-core - intercept no longer intercepts the steps of onCompletion and of other intercepts
 
 The [intercept](../components/4.22.x/eips/intercept.md) is for the main route path. The `onCompletion` and the steps inside an `onCompletion` are no longer intercepted, as the steps of `onException`, `interceptFrom` and `interceptSendToEndpoint` already were not. For example, a route with two steps and an `onCompletion` with two steps was intercepted 5 times, and is now intercepted 2 times.
@@ -40,9 +50,29 @@ Some components evaluate an endpoint option as an expression for each message, f
 -   The options are those marked with `supportSimpleExpression` in the component metadata. They are now also listed by the new `EndpointUriFactory.expressionPropertyNames()` method, which the build generates for each component. `recipientList`, `routingSlip` and `dynamicRouter` are not changed.
     
 
+### camel-a2a - SendMessage task history
+
+Previously, the history in a blocking `SendMessage` reply contained only the final route reply. It now includes accepted client messages, route-emitted messages, and route replies in turn order. The consumer retains the last 100 messages per task by default. Configure `maxTaskHistory` to change this limit or set it to zero to disable history. Set `configuration.historyLength` to limit the number of messages returned. This response limit leaves the retained history available to `GetTask`. A new message addressed to a completed, failed, canceled, or rejected task returns `UnsupportedOperationError` before the route runs. To start another task in the same conversation, send its `contextId` and omit the terminal `taskId`.
+
+`SendStreamingMessage` previously created a new task even when `message.taskId` was supplied. It now continues the identified task and returns `TaskNotFoundError` for an unknown ID. Omit `taskId` when creating a task. Previously, a successful streaming turn always ended in `TASK_STATE_COMPLETED`. For task replies, `SendStreamingMessage` now stores the state selected by `CamelA2AReplyTaskState` and sends it in the last status update before closing the stream. Clients can continue a task left in `TASK_STATE_INPUT_REQUIRED`. Blocking, asynchronous, and streaming turns now publish `SUBMITTED` and `WORKING` to existing subscribers. An overlapping send to a queued or executing task returns `ServerBusyError`. Retry after the turn returns if the task still accepts input. A blocking continuation with `CamelA2AReplyType=message` now completes the existing task, matching asynchronous and streaming continuations. Previously the task could retain its earlier state, such as `INPUT_REQUIRED`. To keep a conversation open for more input, return a task with `CamelA2AReplyTaskState=TASK_STATE_INPUT_REQUIRED`. For both `SendMessage` and `SendStreamingMessage`, omit `message.contextId` on a continuation or send the stored context ID. A conflicting value now returns `InvalidParamsError`.
+
+For custom task stores and subscribers, `notifySubscribers`, `updateStatusAndNotify`, and `A2AProgress.emit*` can now return before `onEvent` runs. Another thread already delivering events for that task can invoke the callback in task order.
+
+Custom `A2ATaskStore` implementations with writers outside Camel’s store lock must override `putIfNotTerminal` to check the current state and write atomically in the backing store. A losing writer returns `false` and preserves the terminal task.
+
+### camel-sql - a dynamic uri keeps the expression parameters of the query
+
+With a dynamic uri (`toD`, `enrich` with an expression, and `wireTap` with a dynamic uri), the expression parameters of a `sql` query (`:#${…​}`, `:#$simple{…​}` and `:#in:${…​}`) now keep the text that is written in the uri, and the producer binds their values for each message, as with a static `to`. Before, the dynamic uri evaluated them and their values became part of the query text, so `toD("sql:select * from projects where project = :#${header.p}")` looked up a parameter named after the value of the header.
+
+An expression parameter that is not in the uri as written in the route, and only comes up in the computed uri (for example with `toD("sql:${header.myQuery}")` where the header holds `:#${…​}`), now fails with a `ResolveEndpointFailedException`. Write such parameters in the uri of the route instead. Named parameters (`:#name`) in the computed uri work as before. A computed query that loads the SQL from a resource (`file:`, `classpath:`, `http:`, `ref:` or `bean:`) is rejected as well, unless the uri as written in the route starts with that resource. With `allowOptimisedComponents=false` on the `toD`, the uri is computed as before.
+
 ### camel-opentelemetry2 - OTEL\_BAGGAGE\_ headers removed
 
 The deprecated `OTEL_BAGGAGE_<name>` message headers are no longer converted into OpenTelemetry baggage. Set an Exchange property named `CamelBaggage_<name>` instead, for example `.setProperty("CamelBaggage_tenant.id", constant("1234"))`, as described in the [OpenTelemetry2](../components/4.22.x/others/opentelemetry2.md) component documentation.
+
+### camel-netty-http - connection closure on streamed responses
+
+With `disableStreamCache=true`, a consumer now finishes writing a streamed response before honoring `Connection: close`. If writing the headers, reading the source stream, or writing the body fails, the consumer’s exception handler receives a `CamelExchangeException` wrapping the original failure. If both the headers and body fail, the header failure is its cause. A client can receive a success status followed by an incomplete body, even if the source fails on its first read. The default handler uses `serverClosedChannelExceptionCaughtLogLevel` (default `DEBUG`) for a `ClosedChannelException` in the cause chain and `serverExceptionCaughtLogLevel` (default `WARN`) for other failures, including a peer reset or broken pipe reported as an ordinary `IOException`.
 
 ### camel-netty-http - CamelHttpScheme, CamelHttpHost and CamelHttpPort populated for relative request lines
 
@@ -142,6 +172,22 @@ The producer body metadata for KEM operations now declares the standard `javax.c
 ### camel-pqc - HashicorpVaultKeyLifecycleManager namespace path consistency
 
 When `cloud=true` and `namespace` is configured on `HashicorpVaultKeyLifecycleManager`, key writes, metadata updates, and deletes now use the same `<namespace>/<secretsEngine>` path prefix as reads and lists. Keys previously written with `cloud=true` and a `namespace` were stored under `<secretsEngine>/data/…​` without the namespace prefix, so they will no longer be found at `<namespace>/<secretsEngine>/data/…​` after upgrading and must be re-stored or moved to the namespaced path. If your `VaultTemplate` already sends the `X-Vault-Namespace` header, pass `cloud=false` to avoid double-prefixing the namespace.
+
+### camel-pqc - keyStore, key rotation age, autowiring and exportKey
+
+A `keyStore` alone no longer turns off the default key material: the endpoint reads its key pair from the KeyStore only when `keyPairAlias` is set too. Before, a single `KeyStore` bean in the registry (the option is autowired) was enough to leave the endpoint without a key pair, and signing failed with a `NullPointerException`. An autowired `keyStore` without `keyPairAlias` is now ignored; a `keyStore` or `keyStorePassword` set on the endpoint URI without `keyPairAlias` fails the endpoint creation. When `keyPairAlias` is set, the producer now fails to start if `keyStore` or `keyStorePassword` is missing, or if the KeyStore has no private key entry with a certificate under that alias. Before, a missing `keyStore` or `keyStorePassword` fell back silently to `keyPair` (or to no key pair at all).
+
+The `sign`, `verify`, `generateSecretKeyEncapsulation` and `extractSecretKeyEncapsulation` producers now fail to start when no key pair is configured. This happens when a `signer` or `keyGenerator` (both autowired, so a single bean in the registry is enough) is set without a `keyPair`: the default key pair is not used then. Before, the first exchange failed with a `NullPointerException`. Set `keyPair` too, or remove the bean.
+
+The key lifecycle managers compare `keyRotationMaxAge` (and the `maxAge` argument of `needsRotation`) with the exact age of the key. Before, both were truncated to whole days: a maximum age below one day rotated keys only after the first full day, and `90d` rotated a key once it was 91 full days old. Keys now rotate up to one day earlier than before. A custom `KeyLifecycleManager` should compare `KeyMetadata.getAge()` with `maxAge` too.
+
+`classicalKeyPair` and `classicalSigner` are no longer autowired. A single `KeyPair` or `Signature` bean in the registry filled both the PQC and the classical slot, so one half of a hybrid operation got a key (or `Signature`) of the wrong algorithm. Set `classicalKeyPair` and `classicalSigner` explicitly (for example `classicalKeyPair=#myEcKeyPair`) when you relied on autowiring. `classicalKeyAgreement` is still autowired, as no PQC option has its type.
+
+With `keyRotationSchedulerEnabled=true` and no `keyLifecycleManager` on the component, a manager set on endpoints now gets its own scheduler, created with the first endpoint that uses it. The component no longer fails to start in this case: it logs a warning when no endpoint has set a manager yet. When the component has a manager, only its keys are rotated, as before. A non-positive `keyRotationCheckInterval` still fails the start.
+
+`exportKey` exports the key named in the `CamelPQCKeyId` header when that header is set, and fails when it is blank or names no key. Before, it always exported the endpoint key pair. Remove the header from the exchange to keep the old behavior. As `CamelPQCKeyId` and `CamelPQCIncludePrivate` now choose which stored key, and whether its private key, is exported, never set them from untrusted input.
+
+The `CamelPQCSignature` header is declared as `byte[]`, the type that `sign` sets and `verify` reads. It was documented as `String`.
 
 ### camel-kafka, camel-kafka-share - sslContextParameters now configures the complete TLS engine
 
@@ -285,6 +331,16 @@ Without `maxKeys`, the producer now asks for 999 objects per request. Before, it
 
 The `alibaba-oss` producer now reads the `CamelAlibabaOssMaxKeys` header only for `listObjects`. The `alibaba-sls` producer reads `CamelAlibabaSlsFrom`, `CamelAlibabaSlsTo`, `CamelAlibabaSlsLine` and `CamelAlibabaSlsOffset` only for `getLogs`. It reads `CamelAlibabaSlsListOffset` and `CamelAlibabaSlsSize` only for `listLogStores`. The same holds for the exchange properties of the same names. Before, the producers read them for every operation. An empty or non-numeric text then failed each operation with a `TypeConversionException`. They treated some other values that do not convert, such as a `Boolean`, as not set. Now an empty or blank text counts as not set. A value that does not convert to the type of the header now fails only the operation that uses it. Its `IllegalArgumentException` names the header or the exchange property. A route that sets such a value for that operation must remove it or set a number of that type. A route that handles the `TypeConversionException` of these headers, or its `NumberFormatException` cause, must handle the `IllegalArgumentException` now.
 
+### camel-alibaba-oss - the consumer does not download the rest of an object that the route did not read
+
+With `includeBody=false`, the `alibaba-oss` consumer now aborts the stream of an object when the exchange is done. So it no longer downloads the rest of an object that the route did not read to its end. Before, closing the stream read the rest of the object to use the connection again. The SDK now drops the connection of such a stream. A route needs no change.
+
+### camel-whatsapp - a rejected webhook verification request no longer reaches the route
+
+In webhook mode, the verification request of WhatsApp (a `GET` with `hub.mode`, `hub.verify_token` and `hub.challenge`) that is rejected is now answered without calling the route: with `403` when `hub.mode` is not `subscribe` or `hub.verify_token` does not match `webhookVerifyToken`, and with `400` when a parameter is missing. Before, the route was called with no body. This is the same as an event without a valid `X-Hub-Signature-256`, which is already answered with `403` without reaching the route. Only a verification request that succeeds reaches the route, with the `hub.challenge` as the body.
+
+An empty `webhookVerifyToken` now counts as not set: a verification request is then answered with `403`. Before, it matched an empty `hub.verify_token`.
+
 ### camel-xmlsecurity - non-GCM data ciphers rejected when GCM is configured
 
 When `XMLSecurityDataFormat` is configured with an AES-GCM `xmlCipherAlgorithm` (including the default `AES_256_GCM`), `unmarshal()` now rejects incoming XML payloads encrypted with non-GCM data ciphers (such as AES-CBC or 3DES). Previously, `unmarshal()` accepted any data cipher declared in the incoming `EncryptedData` element regardless of the configured `xmlCipherAlgorithm`.
@@ -394,6 +450,10 @@ In every earlier release the raw PubNub timetoken (a count of 100-nanosecond int
 
 The raw timetoken is still available on the `CamelPubNubTimeToken` header.
 
+### camel-google-calendar, camel-google-drive, camel-google-mail, camel-google-sheets - oauthToken, key, quotaUser, userIp and callback are not set on the request
+
+The producers no longer set the standard Google API parameters `oauthToken`, `key`, `quotaUser`, `userIp` and `callback` on the request from headers such as `CamelGoogleDrive.quotaUser` (the names are matched ignoring case). These headers are now ignored: the client always calls the API with the credential configured on the endpoint, and the quota is charged to that credential. Other standard parameters, such as `fields` and `alt`, are still set from headers.
+
 ### camel-salesforce - REST and raw request URLs must stay on the configured instance
 
 The REST client `queryMore` operation and the raw client `makeRequest` operation now validate the request URL they build before sending it. The `nextRecordsUrl` passed to `queryMore` and the `path` passed to `makeRequest` must be an absolute path (they have to begin with a single `/`), and the fully resolved URL must keep the scheme, host and port of the configured Salesforce instance URL. A value that does not meet these rules now fails fast with a `SalesforceException` instead of being sent. Legitimate `nextRecordsUrl` values returned by Salesforce and raw paths that begin with `/` are unaffected. In addition, the record `id` segment of the `getSObject`, `updateSObject`, `updateSObjectMultipart`, `deleteSObject` and `getBlobField` operations is now URL-encoded, matching the operations that already encode their path values.
@@ -413,6 +473,10 @@ If you rely on `pkChunking*` options being silently ignored — for example if y
 The SNMPv3 producers and the `POLL` consumer now use a USM of their own, which holds only the user of the endpoint, as the `TRAP` consumer already did. They no longer register a USM in the JVM-wide `SecurityModels.getInstance()` of SNMP4J when they start, and no longer remove it when they stop. A USM or users that the application adds to `SecurityModels.getInstance()` are not used by the Camel endpoints: configure the user on the endpoint with `securityName`, `authenticationProtocol`, `authenticationPassphrase`, `privacyProtocol` and `privacyPassphrase`. Several SNMPv3 endpoints with different users can now be used in the same application.
 
 All SNMPv3 endpoints, the `TRAP` consumer included, now register the default security protocols of SNMP4J when they start, so the SHA-2 authentication protocols and the privacy protocols are available without registering them.
+
+### camel-salesforce - Pub/Sub API event classes trusted by Avro automatically
+
+Since Apache Avro 1.12.2, the Pub/Sub API operations needed the `org.apache.avro.SERIALIZABLE_CLASSES` or `org.apache.avro.SERIALIZABLE_PACKAGES` JVM system property to publish or receive events with the generated `SpecificRecord` classes of the `com.sforce.eventbus` package or with a `pubSubPojoClass`. When a Pub/Sub endpoint starts, Camel now adds these classes, and the records, enums and fixed types their schemas refer to (except `java`, `javax`, `jdk` and `sun` classes), to the Avro `ClassSecurityValidator`. The trust applies to the whole JVM, so to every Avro reader and writer in it, and is added on top of a custom validator installed with `ClassSecurityValidator.setGlobal`. The system properties can be removed if they only listed these classes.
 
 ### camel-spring-redis - SpringRedisIdempotentRepository.clear() deletes only the set of the repository
 
@@ -450,6 +514,10 @@ Note: a `MailConfiguration` set directly on an endpoint (via `endpoint.setConfig
 ### camel-duckdb - an insert of a list of maps fails when the rows have different keys
 
 The `insert` operation of the `duckdb` producer took the columns from the keys of the first `Map` only. A key that only a later row had was dropped silently, and a later element that was not a `Map` failed with a `ClassCastException`. Now every element must be a `Map`, and a row whose keys differ from the keys of the first row fails with a `DuckDbException` that names the row. A route that inserts rows with different keys must give every row the same keys (with `null` for a missing value).
+
+### camel-duckdb - a quoted table or column name must be one quoted identifier
+
+The `insert` and `copy` operations of the `duckdb` producer put table and column names in double quotes. A name that already started with a double quote was used as it was. Now such a name must be one complete quoted identifier: it ends with the closing double quote, and every double quote inside it is doubled (`"we""ird"`). A name with text after the closing quote, or without a closing quote, fails with a `DuckDbException` before a statement is run. A qualified table name is split at the dots outside of quotes, so `main."Events"` and `"my.schema"."events"` work, and a qualified name with an empty segment (such as `main.`) fails. Names that do not start with a double quote are quoted as before.
 
 ### camel-resilience4j - the config option is used
 
@@ -616,6 +684,14 @@ The scheme of the address now decides whether a call uses TLS. Before, an `http:
 
 The comma-separated names of `camel.vault.aws.secrets`, `camel.vault.azure.secrets`, `camel.vault.gcp.secrets`, `camel.vault.ibm.secrets`, `camel.vault.hashicorp.secrets`, `camel.vault.kubernetes.secrets` and `camel.vault.kubernetescm.configmaps` are now trimmed, and an empty entry is skipped: before, `a, b` did not match `b`, and an empty entry, as in `a,,b`, matched every secret, so any secret update reloaded the `CamelContext`.
 
+### camel-box - the sslContextParameters option is used
+
+The `sslContextParameters` option of the box component and endpoint was never read, so the connections to Box always used the default TLS settings of the JVM. It is now used: the Box API connections use its trust managers (for all authentication types, from the first token request), and the login page requests of `STANDARD_AUTHENTICATION` use the whole `SSLContext`. If you set this option, its trust store must trust the certificates that Box (or the proxy in between) presents. The Box SDK does not accept key managers, so a client certificate is only sent by the login page requests.
+
+### camel-elasticsearch, camel-opensearch - the document class header is used only when allowDocumentClassFromHeader is enabled
+
+The `CamelElasticsearchDocumentClass` and `CamelOpensearchDocumentClass` headers, which set the class to which the documents of GetById, Update, Search, MultiGet and MultiSearch are deserialized, are now ignored unless the new `allowDocumentClassFromHeader` endpoint option is set to `true`. Without it, the producer uses the `documentClass` option, which defaults to the Jackson `ObjectNode`. Routes that set the header must either set `allowDocumentClassFromHeader=true` or set the `documentClass` option on the endpoint instead.
+
 ### camel-ftp, camel-mina-sftp, camel-azure-files, camel-smb - activePortRange, reconnect attempts, sftp compression and other option fixes
 
 -   `maximumReconnectAttempts` of ftp, ftps, sftp and mina-sftp now counts the attempts after the first one, as its name says: with the default of 3, the endpoint makes up to 4 attempts to connect, where it made up to 3 before. 0 or less still means a single attempt. To keep the previous number of attempts, lower the option by one.
@@ -642,3 +718,34 @@ The comma-separated names of `camel.vault.aws.secrets`, `camel.vault.azure.secre
 The `httpMethodRestrict` option now accepts several methods separated by commas, such as `GET,POST`, as camel-servlet does. Before, a value with more than one method answered every request with the 405 status code. The methods are compared ignoring case.
 
 The consumer hands its requests to Atmosphere, so the endpoint options `disableStreamCache`, `transferException`, `httpBinding`, `async`, `chunked`, `logException`, `muteException`, `responseBufferSize`, `eagerCheckContentAvailable`, `mapHttpMessageBody`, `mapHttpMessageHeaders`, `mapHttpMessageFormUrlEncodedBody`, `optionsEnabled` and `bridgeEndpoint`, which it inherited from camel-servlet, never had an effect. They are no longer listed in the documentation and the catalog, and the Endpoint DSL no longer has methods for them, so a route that calls one of these methods must remove the call. An endpoint URI that still sets one of these options keeps working.
+
+### camel-console - fixes to the output of several dev consoles
+
+Several dev consoles return different data, which matters to a tool that reads their JSON output:
+
+-   `browse`: `tail` returns the last messages of the endpoint, and no more than `limit` of them. To find them, all the messages of the endpoint are browsed, as with `freshSize`, so `queueSize` is the real number of messages. Before, only the first `limit` messages were browsed and `tail` returned the last of those.
+    
+-   `health`: a check that is both a readiness and a liveness check, such as the `context` check, is listed once in `checks`, with its result that is not UP when the two differ, and `check.kind` in its `details` is `ALL`. Before, it was listed twice. `camel get health` shows one `RL` row for such a check.
+    
+-   `internal-tasks`: `error` is left out when the task has not failed, instead of being an empty string.
+    
+-   `source`: `code` is left out when the source of the route cannot be read, instead of being an empty list.
+    
+-   `jfr-memory-leak`: the sample groups are returned with the largest sampled size first, and `limit` applies to the `stop`, `query` and `compare` commands, also after a recording that stopped on its own. Before, `limit` only applied to the `stop` command and kept the first groups in the order the recording saw them.
+    
+-   `sql-query`: `truncated` is false when `maxRows` is 0 (no limit).
+    
+-   `reload`: with `wait=true`, a reload that fails or does not complete within 30 seconds reports the status `failed`.
+    
+-   `jvm`: `showClasspath=false` leaves out the classpath and the boot classpath.
+    
+
+### camel-whatsapp - requestTimeout, apiVersion default and deprecated component phoneNumberId
+
+The new `requestTimeout` option of the `whatsapp` endpoint, `30000` milliseconds by default, is the time to wait for the response headers of the WhatsApp Cloud API. Before, a request had no timeout, so an exchange stayed pending forever when the server accepted the request and never answered. Now such an exchange fails with a `java.net.http.HttpTimeoutException` as the cause. Set `requestTimeout=0` to wait without a timeout as before.
+
+The default `apiVersion` is now `v27.0`. Before, it was `v13.0`, a Graph API version that Meta has retired. Set the `apiVersion` option on the component or the endpoint to pin a specific version.
+
+The `phoneNumberId` option of the component is deprecated and no longer required: it was never used, as the phone number ID is always taken from the endpoint URI (`whatsapp:phoneNumberId`). The `authorizationToken` option of the component is no longer marked as required either, since an endpoint `authorizationToken` is enough.
+
+When the endpoint stops, it now shuts down the `HttpClient` that it created, which aborts the requests still in flight, and creates a new one, with a new `WhatsAppService`, when it starts again. A client set in the `httpClient` option of the endpoint or the `client` option of the component is neither closed nor replaced.

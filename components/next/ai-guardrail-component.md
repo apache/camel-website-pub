@@ -100,7 +100,7 @@ With the following _path_ and _query_ parameters:
 | --- | --- | --- | --- |
 | **implicitSuccess** (consumer) | When true, a route that ends without the CamelAiGuardrailOutcome header passes the text, unless the route failed (an exception it handled, a recovered redelivery, an unsuccessful circuit breaker). By default the outcome is required and a route without one rejects the text (fatal). | false | boolean |
 | **order** (consumer) | The guardrails of a tag run by ascending order, then by name. | 0 | int |
-| **tags** (consumer) | **Required** Comma-separated tags. CamelRouteInputGuardrail and CamelRouteOutputGuardrail of camel-langchain4j-core run the guardrails of their tags. |  | String |
+| **tags** (consumer) | **Required** Comma-separated tags. CamelRouteInputGuardrail and CamelRouteOutputGuardrail of camel-langchain4j-core, and the guardrailTags option of langchain4j-agent, run the guardrails of their tags. |  | String |
 | **timeout** (consumer) | How long a call waits for the route, time in the queue included, in milliseconds or as a duration such as 30s. A timeout rejects the text (fatal). | 30000 | long |
 | **type** (consumer) | 
 **Required** What the guardrail checks: input (the user text, before the model) or output (the answer of the model).
@@ -258,6 +258,17 @@ Assistant assistant = AiServices.builder(Assistant.class)
 A rejected text ends the call with the LangChain4j `InputGuardrailException` or `OutputGuardrailException`, whose message carries `CamelAiGuardrailMessage`. Never put the checked text in it.
 
 The routes check text only, and fail closed otherwise (fatal): a user message that is not a single text (for example text and an image, such as a multimodal prompt of the `langchain4j-agent` component), and an answer of the model without text (only tool calls).
+
+### Attaching the guardrails to a LangChain4j agent
+
+The `guardrailTags` option of the [LangChain4j Agent](langchain4j-agent-component.md) component attaches the guardrail routes of its tags to the agent. It is used by agents defined in YAML or XML.
+
+```java
+from("direct:support")
+    .to("langchain4j-agent:support?agentConfiguration=#supportAgentConfig&guardrailTags=support");
+```
+
+Once the context has started all routes, the agent checks the prompt with the tags that have an `input` route, and the answer with the tags that have an `output` route. A route of a type that a tag had none of is picked up at the next call. A tag with no route at all fails the startup when the agent starts with the context; the calls of an agent route added later fail until the tag has a route.
 
 ### Pitfalls
 

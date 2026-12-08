@@ -19,6 +19,7 @@ camel catalog [options]
 | [kamelet](camel-jbang-catalog-kamelet.md) | List Kamelets from the Kamelet Catalog |
 | [language](camel-jbang-catalog-language.md) | List expression languages from the Camel Catalog |
 | [other](camel-jbang-catalog-other.md) | List miscellaneous components from the Camel Catalog |
+| [recipe](camel-jbang-catalog-recipe.md) | Search and display curated Camel integration-pattern recipes |
 | [transformer](camel-jbang-catalog-transformer.md) | List data type transformers from the Camel Catalog |
 
 ## Options

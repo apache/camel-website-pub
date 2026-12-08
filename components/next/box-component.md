@@ -102,7 +102,7 @@ Enum values:
 | **privateKeyFile** (security) | The path of the file with the PEM encoded private key that signs the JWT assertion, for APP\_USER\_AUTHENTICATION and APP\_ENTERPRISE\_AUTHENTICATION. |  | String |
 | **privateKeyPassword** (security) | The password that decrypts the private key of privateKeyFile. |  | String |
 | **publicKeyId** (security) | The ID of the public key that Box uses to verify the signature of the JWT assertion, for APP\_USER\_AUTHENTICATION and APP\_ENTERPRISE\_AUTHENTICATION. |  | String |
-| **sslContextParameters** (security) | To configure security using SSLContextParameters. |  | SSLContextParameters |
+| **sslContextParameters** (security) | To configure TLS using SSLContextParameters, for example a trust store with the certificate authority of a proxy in between. The Box API connections use its trust managers, and the login page requests of STANDARD\_AUTHENTICATION use the whole SSLContext. |  | SSLContextParameters |
 | **userName** (security) | The login (email address) of the Box user, which the component enters in the Box login form for STANDARD\_AUTHENTICATION. |  | String |
 | **userPassword** (security) | The password of the Box user, which the component enters in the Box login form for STANDARD\_AUTHENTICATION. |  | String |
 
@@ -204,7 +204,7 @@ Enum values:
 | **privateKeyFile** (security) | The path of the file with the PEM encoded private key that signs the JWT assertion, for APP\_USER\_AUTHENTICATION and APP\_ENTERPRISE\_AUTHENTICATION. |  | String |
 | **privateKeyPassword** (security) | The password that decrypts the private key of privateKeyFile. |  | String |
 | **publicKeyId** (security) | The ID of the public key that Box uses to verify the signature of the JWT assertion, for APP\_USER\_AUTHENTICATION and APP\_ENTERPRISE\_AUTHENTICATION. |  | String |
-| **sslContextParameters** (security) | To configure security using SSLContextParameters. |  | SSLContextParameters |
+| **sslContextParameters** (security) | To configure TLS using SSLContextParameters, for example a trust store with the certificate authority of a proxy in between. The Box API connections use its trust managers, and the login page requests of STANDARD\_AUTHENTICATION use the whole SSLContext. |  | SSLContextParameters |
 | **userName** (security) | The login (email address) of the Box user, which the component enters in the Box login form for STANDARD\_AUTHENTICATION. |  | String |
 | **userPassword** (security) | The password of the Box user, which the component enters in the Box login form for STANDARD\_AUTHENTICATION. |  | String |
 

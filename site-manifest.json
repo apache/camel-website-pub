@@ -1,6 +1,6 @@
 {
   "version": "3-dj.1",
-  "generated": 1796657702733,
+  "generated": 1796713878695,
   "url": "https://camel.apache.org",
   "components": [
     {
@@ -8775,6 +8775,12 @@
               "path": "reference/extensions/activemq6.adoc",
               "url": "/camel-quarkus/next/reference/extensions/activemq6.html",
               "title": "ActiveMQ 6.x"
+            },
+            {
+              "module": "ROOT",
+              "path": "reference/extensions/ai-prompt.adoc",
+              "url": "/camel-quarkus/next/reference/extensions/ai-prompt.html",
+              "title": "AI Prompt"
             },
             {
               "module": "ROOT",
@@ -36172,6 +36178,12 @@
               "path": "jbang-commands/camel-jbang-catalog-other.adoc",
               "url": "/manual/jbang-commands/camel-jbang-catalog-other.html",
               "title": "camel catalog other"
+            },
+            {
+              "module": "ROOT",
+              "path": "jbang-commands/camel-jbang-catalog-recipe.adoc",
+              "url": "/manual/jbang-commands/camel-jbang-catalog-recipe.html",
+              "title": "camel catalog recipe"
             },
             {
               "module": "ROOT",

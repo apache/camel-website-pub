@@ -219,6 +219,8 @@ The producer supports:
 -   `ping` — `SELECT 1` connectivity check; sets `CamelDuckDbPingOk`
     
 
+The keys of the `Map` rows are the column names of the `insert`. Camel puts each table and column name in double quotes, and doubles a double quote inside the name, so a reserved word or any other text is used as one name. A name that is already in double quotes, such as `"MixedCase"` or `main."Events"`, is used as it is. It must be one complete quoted identifier (with every inner double quote doubled), otherwise the operation fails with a `DuckDbException` and no statement is run. A dot inside a quoted segment of a table name, as in `"my.schema"."events"`, is part of the name.
+
 The `CamelDuckDbOperation` header takes the operation name (case-insensitive); an unknown value fails with an error that lists the valid operations.
 
 The SQL for `execute` and `query` is taken from the `CamelDuckDbQuery` header, else from the `query` option, else from the message body. So when the `query` option is set, the message body is not used as SQL.

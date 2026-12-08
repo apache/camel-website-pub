@@ -104,6 +104,7 @@ The LangChain4j Agent component supports the following options which are listed 
 | **compensateOnToolErrors** (producer) | Whether LangChain4j runs the compensating actions when a tool fails: the methods annotated with CompensateFor for the tools that already ran. When set, it replaces the value of the agentConfiguration. Only works when Camel creates the agent, from agentConfiguration or provider. |  | Boolean |
 | **configuration** (producer) | The configuration shared by the endpoints. Each endpoint starts from a copy of it. |  | LangChain4jAgentConfiguration |
 | **executeToolsConcurrently** (producer) | Whether LangChain4j runs the tools that the model requests in one response concurrently, on the executor of the agentConfiguration or else on a Camel thread pool; each route tool runs on a copy of the exchange. When set, it replaces the value of the agentConfiguration. Only works when Camel creates the agent, from agentConfiguration or provider. |  | Boolean |
+| **guardrailTags** (producer) | A comma-separated list of guardrail tags. The agent checks each message with the routes that start from an ai-guardrail endpoint with one of these tags: the input routes before the model is called, the output routes on its answer. A tag may have input routes, output routes or both. A tag without any route fails the startup when the agent starts with the context; for an agent route added later, its calls fail until the tag has a route. Requires camel-ai-guardrail on the classpath. Only works when Camel creates the agent, from agentConfiguration or provider: an endpoint with agent or agentFactory, or with an Agent bean from the registry (autowired or looked up by the agent id), fails to start, also when the option is set on the component. |  | String |
 | **jsonSchema** (producer) | The JSON schema that the answer of the model must follow, inline or as a resource (classpath:, file:, …​). Camel sends it to the model as the response format, and the body is the answer as JSON text. Only works when Camel creates the agent, from agentConfiguration or provider, and not together with outputClass: otherwise the producer fails to start. |  | String |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **maxToolCallingRoundTrips** (producer) | The maximum number of tool-calling round trips per message, each one model call and the tools that this call requests. A value above 0 replaces the value of the agentConfiguration; with 0, that value applies, or the LangChain4j default when it is not set either. Only works when Camel creates the agent, from agentConfiguration or provider. | 0 | int |
@@ -195,6 +196,7 @@ With the following _path_ and _query_ parameters:
 | **agentFactory** (producer) | **Autowired** The factory whose createAgent method the producer calls for each message, to create the agent that answers it. It takes precedence over agent and agentConfiguration. |  | AgentFactory |
 | **compensateOnToolErrors** (producer) | Whether LangChain4j runs the compensating actions when a tool fails: the methods annotated with CompensateFor for the tools that already ran. When set, it replaces the value of the agentConfiguration. Only works when Camel creates the agent, from agentConfiguration or provider. |  | Boolean |
 | **executeToolsConcurrently** (producer) | Whether LangChain4j runs the tools that the model requests in one response concurrently, on the executor of the agentConfiguration or else on a Camel thread pool; each route tool runs on a copy of the exchange. When set, it replaces the value of the agentConfiguration. Only works when Camel creates the agent, from agentConfiguration or provider. |  | Boolean |
+| **guardrailTags** (producer) | A comma-separated list of guardrail tags. The agent checks each message with the routes that start from an ai-guardrail endpoint with one of these tags: the input routes before the model is called, the output routes on its answer. A tag may have input routes, output routes or both. A tag without any route fails the startup when the agent starts with the context; for an agent route added later, its calls fail until the tag has a route. Requires camel-ai-guardrail on the classpath. Only works when Camel creates the agent, from agentConfiguration or provider: an endpoint with agent or agentFactory, or with an Agent bean from the registry (autowired or looked up by the agent id), fails to start, also when the option is set on the component. |  | String |
 | **jsonSchema** (producer) | The JSON schema that the answer of the model must follow, inline or as a resource (classpath:, file:, …​). Camel sends it to the model as the response format, and the body is the answer as JSON text. Only works when Camel creates the agent, from agentConfiguration or provider, and not together with outputClass: otherwise the producer fails to start. |  | String |
 | **maxToolCallingRoundTrips** (producer) | The maximum number of tool-calling round trips per message, each one model call and the tools that this call requests. A value above 0 replaces the value of the agentConfiguration; with 0, that value applies, or the LangChain4j default when it is not set either. Only works when Camel creates the agent, from agentConfiguration or provider. | 0 | int |
 | **outputClass** (producer) | The Java class, a POJO with public fields or getters, from which Camel derives the JSON schema that the answer of the model must follow. The body is the answer as JSON text, not an instance of the class. Only works when Camel creates the agent, from agentConfiguration or provider, and not together with jsonSchema: otherwise the producer fails to start. |  | Class |
@@ -528,6 +530,85 @@ AgentConfiguration configuration = new AgentConfiguration()
 ```
 
 The customizer runs in `AbstractAgent.configureBuilder()` after all standard Camel wiring (tool providers, MCP, guardrails, RAG, and the first-class tool-calling options above) and before `build()` is called.
+
+#### Route guardrails
+
+With the `guardrailTags` option, Camel routes check the prompt and the answer of the agent: the routes that start from an [AI Guardrail](ai-guardrail-component.md) endpoint with one of the tags. The `input` routes run before the model is called, the `output` routes on its answer. A route passes the text (outcome `success`), replaces it (`rewrite`) or rejects it (`failure` or `fatal`, LangChain4j then throws an `InputGuardrailException` or `OutputGuardrailException`). The outcome is required: a route that sets none rejects the text, unless its endpoint sets `implicitSuccess=true`.
+
+The option is used by agents defined in YAML or XML. Outside this component, attach the `CamelRouteInputGuardrail` and `CamelRouteOutputGuardrail` classes of `camel-langchain4j-core` to the AI service (see the [AI Guardrail](ai-guardrail-component.md) component). An agent without `guardrailTags` is not guarded by routes.
+
+A tag may have `input` routes, `output` routes or both: once the context has started all routes, the agent checks the prompt with the tags that have an `input` route, and the answer with the tags that have an `output` route. The rules:
+
+-   **Startup check**: a tag with no route at all fails the start of the agent route when it starts with the context, or at each start with the supervising route controller, so the agent is never silently unguarded. The startup logs one `INFO` line per tag and producer (two routes that send to the same endpoint URI each log it):
+    
+    ai-guardrail: agent support: tag 'support': input=1 route(s), output=0 route(s)
+    
+-   **Late routes**: the split by type is made once all routes are started (or at the first call of an agent route added or restarted later), and made again at the next call once a tag has a route of a type it had none of. So the guardrail routes may be defined after the agent route, or added later; one with `autoStartup=false` counts, and fails the calls closed until it starts. A call before all routes are started checks both types for every tag, so a type with no route yet fails it closed. The calls of an agent route added later fail closed until the tag has a route.
+    
+-   **Removed guardrail routes**: a type is not dropped while the agent endpoint exists: once all guardrail routes of a type of a tag are removed, the calls fail closed until one is added again, also after the agent route restarts.
+    
+-   **Removed agent route**: removing the agent route removes its endpoint: when it is added again, only the types the tags have routes of at that time are checked.
+    
+-   **Empty value**: an empty `guardrailTags` (for example a property placeholder that resolves to empty) fails the startup.
+    
+-   **Inline agents only**: the option requires `camel-ai-guardrail` on the classpath, and only works when Camel creates the agent (from `agentConfiguration` or `provider`). An endpoint with `agent`, `agentFactory` or an `Agent` bean from the registry (autowired, or looked up by the agent id) fails the startup, also when `guardrailTags` is set on the component: remove that agent, or put the guardrails into it.
+    
+-   **lazyStartProducer**: with `lazyStartProducer=true` these startup errors surface at the first call instead, which fails.
+    
+
+_Java DSL: reject a prompt with a US social security number_
+
+```java
+from("direct:support")
+    .to("langchain4j-agent:support?agentConfiguration=#supportAgentConfig&guardrailTags=support");
+
+from("ai-guardrail:no-ssn?type=input&tags=support")
+    .choice()
+        .when(body().regex("(?s).*\\b\\d{3}-\\d{2}-\\d{4}\\b.*"))
+            .setHeader("CamelAiGuardrailOutcome", constant("failure"))
+            .setHeader("CamelAiGuardrailMessage", constant("SSN is not allowed"))
+        .otherwise()
+            .setHeader("CamelAiGuardrailOutcome", constant("success"))
+    .end();
+```
+
+_YAML DSL: the same agent and guardrail route_
+
+```yaml
+- route:
+    from:
+      uri: direct:support
+      steps:
+        - to:
+            uri: langchain4j-agent:support
+            parameters:
+              agentConfiguration: "#supportAgentConfig"
+              guardrailTags: support
+- route:
+    from:
+      uri: ai-guardrail:no-ssn
+      parameters:
+        type: input
+        tags: support
+      steps:
+        - choice:
+            when:
+              - simple: "${body} regex '(?s).*\\b\\d{3}-\\d{2}-\\d{4}\\b.*'"
+                steps:
+                  - setHeader:
+                      name: CamelAiGuardrailOutcome
+                      constant: failure
+                  - setHeader:
+                      name: CamelAiGuardrailMessage
+                      constant: SSN is not allowed
+            otherwise:
+              steps:
+                - setHeader:
+                    name: CamelAiGuardrailOutcome
+                    constant: success
+```
+
+The route guardrails run before the guardrail classes of the `AgentConfiguration` (`withInputGuardrailClasses`, `withOutputGuardrailClasses`), which get the rewritten text. They replace the guardrail instances that an `aiServicesCustomizer` sets, only for the types (input, output) that the tags have routes of.
 
 #### Concurrent tool execution
 

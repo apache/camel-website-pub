@@ -10,9 +10,23 @@
 		
 		
 		
-			<lastBuildDate>Mon, 07 Dec 2026 00:00:00 +0000</lastBuildDate>
+			<lastBuildDate>Tue, 08 Dec 2026 00:00:00 +0000</lastBuildDate>
 		
 			<atom:link href="https://camel.apache.org/categories/Tooling/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>Chaos in Camel 4.24, part 1: break your routes on purpose, before production does</title>
+				<link>https://camel.apache.org/blog/2026/12/camel-chaos/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/12/camel-chaos/</guid>
+				<description>&lt;p&gt;Camel has had error handling for a long time: redelivery, &lt;code&gt;onException&lt;/code&gt;, the dead letter channel and the circuit&#xA;breaker. Usually you only find out whether your configuration works when a remote service is down in production.&lt;/p&gt;&#xA;&lt;p&gt;Camel 4.24 brings &lt;a href=&#34;../../components/next/others/chaos.html&#34;&gt;camel-chaos&lt;/a&gt;, which adds faults to a running integration while&#xA;you develop it. It reports per route what completed, what a retry recovered, what the dead letter channel handled, and&#xA;what was lost. Chaos is only on with profile &lt;code&gt;dev&lt;/code&gt; (the default of &lt;code&gt;camel run&lt;/code&gt;), never with &lt;code&gt;prod&lt;/code&gt;.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Chaos in Camel 4.24, part 2: let there be chaos, an AI that breaks your routes on purpose</title>
+				<link>https://camel.apache.org/blog/2026/12/let-there-be-chaos/</link>
+				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/12/let-there-be-chaos/</guid>
+				<description>&lt;p&gt;In &lt;a href=&#34;../../blog/2026/12/camel-chaos/&#34;&gt;part 1&lt;/a&gt; you added the chaos rules yourself, which means you have to know what to try.&#xA;In Camel 4.24 you can leave that to the AI of &lt;code&gt;camel ask&lt;/code&gt;:&lt;/p&gt;&#xA;&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code class=&#34;language-shell&#34; data-lang=&#34;shell&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;camel cmd chaos-explore shop --budget&lt;span class=&#34;o&#34;&gt;=&lt;/span&gt;10m&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;For ten minutes it picks faults, runs them as experiments and reads the verdicts, then writes a report of what held&#xA;and what broke, with a hint per finding. It does not change your routes.&lt;/p&gt;&#xA;&lt;p&gt;&lt;img src=&#34;let-there-be-chaos.gif&#34; alt=&#34;Let there be chaos&#34; width=&#34;1175&#34; height=&#34;515&#34; decoding=&#34;async&#34;&gt;&lt;/p&gt;</description>
+			</item>
 			<item>
 				<title>The Camel CLI in Camel 4.24 is 10 times faster</title>
 				<link>https://camel.apache.org/blog/2026/12/camel-cli-424/</link>

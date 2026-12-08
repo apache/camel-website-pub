@@ -15,6 +15,12 @@ When CORS is enabled with `Access-Control-Allow-Credentials=true` (`corsAllowCre
 
 The `sslContextParameters` of the AS2 component, and the global SSL configuration with `useGlobalSslContextParameters`, were turned into an `SSLContext` only after the endpoint had created its connection. So they were not used: `as2://client/send` connected over http, and `as2://server/listen` and `as2://receipt/receive` listened without TLS. They are now used, so an endpoint of a component with `sslContextParameters` (or with `useGlobalSslContextParameters=true`) connects and listens with TLS, and its partners must use https. An `sslContext` set on the endpoint takes precedence.
 
+### camel-a2a - the producer sends only the credentials configured on the endpoint
+
+When the agent card of the remote agent requires a security scheme, the producer now sends only the credential configured on the endpoint (`bearerToken`, `apiKey` or `oauthProfile`). Before, when no credential was configured for the scheme, the producer took the `Authorization` header, the `Cookie` header, or the header named by an `apiKey` scheme of the card, from the message and sent it to the remote agent. A header on the message no longer satisfies a security requirement of the card. When no alternative requirement of the card can be satisfied, the call fails with an exception that names the scheme.
+
+If a route relied on such a header on the message to authenticate to the remote agent, configure `bearerToken`, `apiKey` or `oauthProfile` on the endpoint instead. A custom `A2ASecuritySchemeHandler` now contributes only the credential header of its scheme (`Authorization`, `Cookie`, or the `apiKey` header); other headers that it sets are not added to the request.
+
 ### camel-core - a dynamic uri keeps the uri text of the options that a component evaluates for each message
 
 Some components evaluate an endpoint option as an expression for each message, for example the meter name and the `tags.` options of `camel-micrometer` and `camel-opentelemetry-metrics`, the `keyName` of `camel-aws2-s3`, the `parameters.` of `camel-jpa`, or the `fileName`, `move` and `filterFile` options of the file components. With a dynamic uri (`toD`, `enrich` and `pollEnrich` with an expression, and `wireTap` with a dynamic uri), these options now keep the text that is written in the uri, and the component evaluates that text once for each message, as with a static `to`. Before, the text that the dynamic uri computed from the message became the option value, and the component then evaluated that text as an expression of its own. A header value with `${…​}` in it is now used as it is. Routes that put an expression into a header for such an option need to write the expression in the uri instead.
@@ -73,6 +79,10 @@ The environment variables for the profile name, the endpoint override and the SQ
 The `tls` endpoint option of `camel-pinecone` now defaults to `true`, so the data plane (gRPC) connection to the index uses TLS, matching the default of the Pinecone client. Before, it defaulted to `false`.
 
 A route that connects to a local server that does not use TLS, such as Pinecone Local, must now set `tls=false` explicitly. A route that connects to an index in the Pinecone cloud needs no change. The control plane (REST) is unaffected: it still uses the scheme of the `host` option.
+
+### camel-duckdb - a quoted table or column name must be one quoted identifier
+
+The `insert` and `copy` operations of the `duckdb` producer put table and column names in double quotes. A name that already started with a double quote was used as it was. Now such a name must be one complete quoted identifier: it ends with the closing double quote, and every double quote inside it is doubled (`"we""ird"`). A name with text after the closing quote, or without a closing quote, fails with a `DuckDbException` before a statement is run. A qualified table name is split at the dots outside of quotes, so `main."Events"` and `"my.schema"."events"` work, and a qualified name with an empty segment (such as `main.`) fails. Names that do not start with a double quote are quoted as before.
 
 ### camel-main - an explicit useGlobalSslContextParameters=false is honoured
 

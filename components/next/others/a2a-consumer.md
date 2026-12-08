@@ -487,11 +487,15 @@ Message msg = Message.builder()
 A2AProgress.emitMessage(exchange, msg);
 ```
 
-Artifacts emitted during a blocking `SendMessage` are included in the completed task returned to the caller. For both blocking and asynchronous `SendMessage`, clients can retrieve those artifacts with `GetTask` after completion.
+A task retains artifacts and records each accepted client message, messages emitted by the route, and the route reply in turn order. The consumer keeps the most recent `maxTaskHistory` messages per task (default `100`). Set it to `0` to disable history. This setting also applies when using a registry task store. Blocking callers receive the resulting task. For asynchronous calls, use `GetTask` to retrieve it after completion. If the task is canceled while the route runs, a late route reply leaves the task canceled. Sending a new message with the ID of a completed, failed, canceled, or rejected task returns `UnsupportedOperationError` before the route runs. Use the same `contextId` and omit `taskId` to start another task in that conversation. When continuing a task, omit `message.contextId` to inherit it or supply the task’s stored value. A different value returns `InvalidParamsError` before the route runs.
+
+An accepted turn publishes `SUBMITTED` and publishes `WORKING` when its route starts. Existing subscribers receive both transitions. A send to a queued task or one whose route is still executing returns `ServerBusyError` (HTTP 429). Retry once the turn has returned and the task is ready for more input.
+
+Active streams for a task receive its events in the same order. Custom task subscribers should return promptly because a blocked callback delays later events and stream closure for that task.
 
 The consumer supports two SSE streaming patterns:
 
--   **`SendStreamingMessage`** — The stream starts with the submitted `Task`, followed by progress events from `A2AProgress` or `${a2a:emit()}`. When the route completes, the body is emitted as the final message.
+-   **`SendStreamingMessage`** — The stream starts with the submitted `Task`, followed by progress events from `A2AProgress` or `${a2a:emit()}`. When the route returns, the stream sends the reply message and the stored task status before closing. A non-terminal status such as `TASK_STATE_INPUT_REQUIRED` leaves the task open for another turn. Supply `message.taskId` to continue an existing non-terminal task. The first frame carries that task’s ID, context, and stored history. An unknown ID returns `TaskNotFoundError` (HTTP 404 or JSON-RPC `-32001`). Omit `taskId` to start a new task.
     
 -   **`SubscribeToTask`** — Clients subscribe via `POST /tasks/{id}:subscribe` to receive real-time SSE updates for an existing non-terminal task. The component uses an Event-to-Stream Bridge (`QueueStreamEmitter` + `SseQueueInputStream`) with heartbeat comments to keep the connection alive. The stream sends the current `Task` first and ends when the task later reaches a terminal state. Subscribing to an already-terminal task returns `UnsupportedOperationError`.
     
@@ -499,7 +503,7 @@ The consumer supports two SSE streaming patterns:
 > **Note**
 > **HTTP Server Component for Streaming**
 >
-> Real-time SSE streaming works with all tested HTTP server components: Vert.x/platform-http, Undertow, and Jetty.
+> Use Vert.x/platform-http, Undertow, or Jetty when clients need complete SSE events as they occur. The default `netty-http` binding buffers the response until the stream ends. With `restConfiguration().endpointProperty("disableStreamCache", "true")`, Netty HTTP sends JSON-RPC event data incrementally, in chunks that can be as small as one byte. An SSE client dispatches an event only after its terminating blank line. That line can wait for the next event, heartbeat, or end of stream, so an isolated event can be delayed by a heartbeat interval (15 seconds by default). The outbound stream also occupies a Netty I/O thread while it waits for data.
 
 SSE streaming parameters:
 
@@ -532,7 +536,7 @@ For long-running operations, enable `returnImmediately` to return a `SUBMITTED` 
 
 The `asyncTimeout` parameter (default: 300,000 ms / 5 minutes) controls how long the background processing can run before the task is marked `FAILED`.
 
-The consumer manages the task lifecycle automatically: `SUBMITTED` → `WORKING` → `COMPLETED` (or `FAILED` on error / timeout).
+The consumer publishes `SUBMITTED` on acceptance and `WORKING` when processing starts. The task defaults to `COMPLETED` on a successful reply and becomes `FAILED` on a route error or timeout.
 
 `returnImmediately` resolution priority (highest wins):
 
@@ -545,7 +549,7 @@ The consumer manages the task lifecycle automatically: `SUBMITTED` → `WORKING`
 4.  Endpoint config: `returnImmediately` URI parameter
     
 
-`SendMessageRequest.configuration` is modeled as `SendMessageConfiguration`. The consumer interprets `returnImmediately`, `blocking`, and `historyLength`; unknown fields are retained for protocol extensions and future A2A options. `configuration.historyLength` limits the task history returned by synchronous `SendMessage` task responses.
+`SendMessageRequest.configuration` is modeled as `SendMessageConfiguration`. The consumer interprets `returnImmediately`, `blocking`, and `historyLength`; unknown fields are retained for protocol extensions and future A2A options. `configuration.historyLength` limits history in a `SendMessage` reply or the initial `SendStreamingMessage` frame. A later `GetTask` can retrieve the retained history up to `maxTaskHistory`, or request fewer messages with its own `historyLength`.
 
 > **Note**
 > The REST consumer rejects `returnImmediately` for streaming operations (`SendStreamingMessage`) with 400 Bad Request.
@@ -556,7 +560,9 @@ An agent route can call an A2A producer directly. The producer uses its `operati
 
 The consumer exposes its incoming method, task ID and context ID as `CamelA2ARequestOperation`, `CamelA2ARequestTaskId` and `CamelA2ARequestContextId` headers. Copies in exchange properties with the same names preserve the consumer identity for replies and `A2AProgress` / `a2aSubTask` updates, even if the route removes or changes message headers. Treat these properties as consumer-owned state. For example, `${exchangeProperty.CamelA2ARequestTaskId}` always addresses the outer task.
 
-The existing `CamelA2ATaskId`, `CamelA2AContextId`, `CamelA2ATaskState` and `CamelA2AResponseType` headers describe the downstream operation and its result. They do not change the outer task. Set `CamelA2AReplyTaskState` to choose the state returned by `SendMessage`, or `CamelA2AReplyType` to `message` for a message-only reply. The default is a completed task. The consumer assigns its own context and task identity to reply messages, including a `Message` body returned by a producer.
+The existing `CamelA2ATaskId`, `CamelA2AContextId`, `CamelA2ATaskState` and `CamelA2AResponseType` headers describe the downstream operation and its result. They do not change the outer task. Set `CamelA2AReplyTaskState` to choose the stored state of a task reply for `SendMessage` or `SendStreamingMessage`. The stream’s last status update carries that state. The default is `TASK_STATE_COMPLETED`. Set `CamelA2AReplyType` to `message` for a message-only reply. The consumer assigns its own context and task identity to reply messages, including a `Message` body returned by a producer.
+
+A message-only reply to an existing task completes that task and records the answer in its history in blocking, asynchronous, and streaming modes. A new blocking request can return a standalone `Message` without retaining a task. To ask for another turn, return a task with `CamelA2AReplyTaskState` set to `TASK_STATE_INPUT_REQUIRED`.
 
 With `dataFormat=POJO`, forwarding the same incoming `Message` instance to a producer copies its content without the incoming task and context IDs. The original immutable message remains available in the `CamelA2ARequestMessage` exchange property; this is not a message header.
 
@@ -605,6 +611,8 @@ Push notification dispatch features:
     
 
 ### Capacity Limiting
+
+The in-memory task store uses one write lock across tasks. At capacity, finding the oldest terminal task scans the stored tasks, and eviction scans the message ID mappings. Writes to other tasks can wait for those scans.
 
 Control concurrent task processing and queue overflow:
 
@@ -716,7 +724,7 @@ REST binding responses use the A2A v1.0 error wrapper with an `error` object. Th
 | Push notification config requested but `capabilities.pushNotifications` is omitted or `false` | `405` | `UnsupportedOperationError` |
 | `returnImmediately=true` on REST `SendStreamingMessage` | `400` | `UnsupportedOperationError` |
 | Invalid parameters (for example negative `historyLength`, invalid `pageSize`, invalid `pageToken`, or rejected webhook URL) | `400` | `InvalidParamsError` |
-| Agent capacity reached | `429` | `ServerBusyError` |
+| Agent capacity reached, or a turn is already queued or executing for the same task | `429` | `ServerBusyError` |
 | Task or push notification config not found | `404` | `TaskNotFoundError` |
 | Cancel requested for a terminal task | `409` | `TaskNotCancelableError` |
 | Unhandled consumer exception | `500` | `InternalError` |

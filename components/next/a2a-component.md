@@ -27,7 +27,7 @@ Current Preview limitations:
     
 -   The REST binding uses A2A custom-method paths containing colons, such as `/message:send`. These paths collide on Vert.x/platform-http. Use `protocolBinding=JSONRPC` with platform-http, or use `httpServerComponent=undertow` or `httpServerComponent=jetty` for REST custom-method routes.
     
--   Real-time SSE streaming is verified with Vert.x/platform-http, Undertow, and Jetty.
+-   Use Vert.x/platform-http, Undertow, or Jetty when clients need SSE events as they occur. For Netty HTTP buffering and event delivery, see [HTTP Server Component Discovery](#_http_server_component_discovery).
     
 -   The default task store is in-memory and single-JVM. Register a custom `A2ATaskStore` for durable or cross-node task state.
     
@@ -201,6 +201,7 @@ Enum values:
  |  | ExchangePattern |
 | **httpServerComponent** (consumer (advanced)) | The name of the Camel component that serves the HTTP routes of the consumer, which must implement RestConsumerFactory, for example platform-http, undertow or jetty. If not set, the consumer uses the component of the REST configuration (camel.rest.component), else platform-http, else the only RestConsumerFactory among the components or in the registry. |  | String |
 | **maxConcurrentTasks** (consumer (advanced)) | The maximum number of SendMessage and SendStreamingMessage requests that the consumer processes at the same time. A request beyond the limit is rejected with a ServerBusyError, which is HTTP status 429 with protocolBinding HTTP+JSON, unless it can wait in the queue of taskQueueSize. Use 0 for no limit. | 0 | int |
+| **maxTaskHistory** (consumer (advanced)) | Maximum number of recent client and agent messages the consumer retains per task. Set to zero to disable task history. | 100 | int |
 | **sseHeartbeatInterval** (consumer (advanced)) | The interval in milliseconds at which the consumer writes a heartbeat comment line (:) to a server-sent event stream that has no event to send, so that proxies do not close the idle connection. Used for SendStreamingMessage and SubscribeToTask. | 15000 | long |
 | **sseQueueCapacity** (consumer (advanced)) | The number of server-sent events that the consumer buffers per stream for a slow client, at least 2. When the buffer is full, the consumer drops a new event and logs a warning, but for the final events of the stream it drops older events instead. | 1000 | int |
 | **taskQueueSize** (consumer (advanced)) | The number of SendMessage requests with returnImmediately that can wait in a queue, as tasks in state TASK\_STATE\_SUBMITTED, while maxConcurrentTasks requests are in progress. Only used when maxConcurrentTasks is greater than 0. Use 0 for no queue, so that these requests are rejected at once. | 0 | int |
@@ -262,8 +263,8 @@ The A2A component supports the following message header(s), which is/are listed 
 | **CamelA2ARequestOperation** (consumer) Constant: [`REQUEST_OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-a2a/latest/org/apache/camel/component/a2a/A2AConstants.html#REQUEST_OPERATION) | The A2A method of the request that the consumer passes to the route: SendMessage or SendStreamingMessage, as the consumer answers the other methods itself. Also set as an exchange property of the same name. |  | String |
 | **CamelA2ARequestTaskId** (consumer) Constant: [`REQUEST_TASK_ID`](https://javadoc.io/doc/org.apache.camel/camel-a2a/latest/org/apache/camel/component/a2a/A2AConstants.html#REQUEST_TASK_ID) | The id of the task that the consumer created or continues for the request. The reply of the consumer uses the exchange property of the same name, not this header. |  | String |
 | **CamelA2ARequestContextId** (consumer) Constant: [`REQUEST_CONTEXT_ID`](https://javadoc.io/doc/org.apache.camel/camel-a2a/latest/org/apache/camel/component/a2a/A2AConstants.html#REQUEST_CONTEXT_ID) | The context id of the request: the contextId of the message, else that of the task that it continues, else a new id. The reply of the consumer uses the exchange property of the same name, not this header. |  | String |
-| **CamelA2AReplyTaskState** (consumer) Constant: [`REPLY_TASK_STATE`](https://javadoc.io/doc/org.apache.camel/camel-a2a/latest/org/apache/camel/component/a2a/A2AConstants.html#REPLY_TASK_STATE) | The state of the task in the reply of the consumer to SendMessage, set by the route, for example TASK\_STATE\_INPUT\_REQUIRED. If not set, the task is TASK\_STATE\_COMPLETED, and an unknown value gives TASK\_STATE\_UNSPECIFIED. Not used for SendStreamingMessage, whose task ends as TASK\_STATE\_COMPLETED. |  | String |
-| **CamelA2AReplyType** (consumer) Constant: [`REPLY_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-a2a/latest/org/apache/camel/component/a2a/A2AConstants.html#REPLY_TYPE) | The kind of reply of the consumer to SendMessage, set by the route: task, the default, for a task that holds the reply message, or message for the reply message alone. The consumer does not keep a task that it created for a request answered with a message. |  | String |
+| **CamelA2AReplyTaskState** (consumer) Constant: [`REPLY_TASK_STATE`](https://javadoc.io/doc/org.apache.camel/camel-a2a/latest/org/apache/camel/component/a2a/A2AConstants.html#REPLY_TASK_STATE) | The state to store when the route returns a task for SendMessage or SendStreamingMessage. The stream ends with this status, even for TASK\_STATE\_INPUT\_REQUIRED. Defaults to TASK\_STATE\_COMPLETED. An unknown value gives TASK\_STATE\_UNSPECIFIED. |  | String |
+| **CamelA2AReplyType** (consumer) Constant: [`REPLY_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-a2a/latest/org/apache/camel/component/a2a/A2AConstants.html#REPLY_TYPE) | The kind of route reply: task (default) or message. A message reply completes the tracked task. A blocking SendMessage returns the message directly and keeps no task for a new request. |  | String |
 | **CamelA2ATaskId** (producer) Constant: [`TASK_ID`](https://javadoc.io/doc/org.apache.camel/camel-a2a/latest/org/apache/camel/component/a2a/A2AConstants.html#TASK_ID) | The id of the task for the producer operations TASK\_GET, TASK\_CANCEL, TASK\_SUBSCRIBE and the PUSH\_CONFIG operations. The producer sets it to the id of the task of the response of MESSAGE\_SEND, TASK\_GET and TASK\_CANCEL. MESSAGE\_SEND and MESSAGE\_STREAM do not read it: to continue a task, send a Message whose taskId is set. |  | String |
 | **CamelA2APushConfigId** (common) Constant: [`PUSH_CONFIG_ID`](https://javadoc.io/doc/org.apache.camel/camel-a2a/latest/org/apache/camel/component/a2a/A2AConstants.html#PUSH_CONFIG_ID) | The id of the push notification config for the producer operations PUSH\_CONFIG\_GET and PUSH\_CONFIG\_DELETE, which the producer sets from the response of PUSH\_CONFIG\_CREATE and PUSH\_CONFIG\_GET. With protocolBinding HTTP+JSON, these two operations do not read it, and take the task id and the config id from the CamelA2ATaskId header written as taskId:configId. |  | String |
 | **CamelA2AContextId** (producer) Constant: [`CONTEXT_ID`](https://javadoc.io/doc/org.apache.camel/camel-a2a/latest/org/apache/camel/component/a2a/A2AConstants.html#CONTEXT_ID) | The context id that the producer sets on the message that it sends with MESSAGE\_SEND or MESSAGE\_STREAM, unless the body is a SendMessageRequest. The producer sets it to the context id of the task of the response of MESSAGE\_SEND, TASK\_GET and TASK\_CANCEL. |  | String |
@@ -283,8 +284,8 @@ The A2A component supports the following message header(s), which is/are listed 
 | **CamelA2AListStatus** (common) Constant: [`LIST_STATUS`](https://javadoc.io/doc/org.apache.camel/camel-a2a/latest/org/apache/camel/component/a2a/A2AConstants.html#LIST_STATUS) | Only list the tasks in these states, a comma-separated list such as TASK\_STATE\_WORKING,TASK\_STATE\_COMPLETED, for the producer operation TASK\_LIST. |  | String |
 | **CamelA2AExtensions** (consumer) Constant: [`EXTENSIONS`](https://javadoc.io/doc/org.apache.camel/camel-a2a/latest/org/apache/camel/component/a2a/A2AConstants.html#EXTENSIONS) | The URIs of the A2A extensions that the client requested in the A2A-Extensions HTTP header and that the agent card of the consumer declares. Also set as an exchange property of the same name. |  | List |
 | **Content-Type** (producer) Constant: [`HEADER_CONTENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-a2a/latest/org/apache/camel/component/a2a/A2AConstants.html#HEADER_CONTENT_TYPE) | The content type of the response, which the producer sets with dataFormat RAW: application/a2a+json with protocolBinding HTTP+JSON, application/json with JSONRPC, or text/event-stream for MESSAGE\_STREAM and TASK\_SUBSCRIBE. |  | String |
-| **Authorization** (producer) Constant: [`HEADER_AUTHORIZATION`](https://javadoc.io/doc/org.apache.camel/camel-a2a/latest/org/apache/camel/component/a2a/A2AConstants.html#HEADER_AUTHORIZATION) | The HTTP Authorization header that the producer sends to the remote agent when its agent card asks for a security scheme of type http, oauth2 or openIdConnect, or for an apiKey in this header. The producer takes the value from oauthProfile, bearerToken or apiKey for the call only, and else sends the value of this header of the message. |  | String |
-| **Cookie** (producer) Constant: [`HEADER_COOKIE`](https://javadoc.io/doc/org.apache.camel/camel-a2a/latest/org/apache/camel/component/a2a/A2AConstants.html#HEADER_COOKIE) | The HTTP Cookie header that the producer sends to the remote agent when its agent card asks for an apiKey in a cookie. The producer sets it from the apiKey option for the call only, and else sends the value of this header of the message. |  | String |
+| **Authorization** (producer) Constant: [`HEADER_AUTHORIZATION`](https://javadoc.io/doc/org.apache.camel/camel-a2a/latest/org/apache/camel/component/a2a/A2AConstants.html#HEADER_AUTHORIZATION) | The HTTP Authorization header that the producer sends to the remote agent when its agent card asks for a security scheme of type http, oauth2 or openIdConnect, or for an apiKey in this header. The producer sets the value from oauthProfile, bearerToken or apiKey for the call only. A value of this header on the message is not sent. |  | String |
+| **Cookie** (producer) Constant: [`HEADER_COOKIE`](https://javadoc.io/doc/org.apache.camel/camel-a2a/latest/org/apache/camel/component/a2a/A2AConstants.html#HEADER_COOKIE) | The HTTP Cookie header that the producer sends to the remote agent when its agent card asks for an apiKey in a cookie. The producer sets it from the apiKey option for the call only. A value of this header on the message is not sent. |  | String |
 
 ## Message Body
 
@@ -447,7 +448,7 @@ steps:
 | `CamelA2ARequestOperation` | `String` | Incoming method name, such as `SendMessage` or `SendStreamingMessage`. Also retained as an exchange property. |
 | `CamelA2ARequestTaskId` | `String` | Consumer task ID. Also retained as an exchange property used for replies and progress updates. |
 | `CamelA2ARequestContextId` | `String` | Consumer context ID. Also retained as an exchange property used for replies. |
-| `CamelA2AReplyTaskState` | `String` | State of the task returned by `SendMessage`; defaults to `TASK_STATE_COMPLETED`. Producer results do not change it. |
+| `CamelA2AReplyTaskState` | `String` | State stored when the route returns a task for `SendMessage` or `SendStreamingMessage`. The stream ends with that status. Defaults to `TASK_STATE_COMPLETED`. Producer results do not change it. |
 | `CamelA2AReplyType` | `String` | `SendMessage` reply type: `task` (default) or `message`. Producer results do not change it. |
 | `CamelA2AReturnImmediately` | `Boolean` | Override `returnImmediately` per-request. Takes precedence over endpoint-level config. |
 | `CamelA2AHistoryLength` | `Integer` | Producer request field for `GetTask` and `SubscribeToTask`. |
@@ -509,7 +510,8 @@ public class MutualTlsHandler implements A2ASecuritySchemeHandler {
 
     public void applyCredentials(Exchange exchange, SecurityScheme scheme,
             A2AConfiguration config, CamelContext context) {
-        // producer: configure mTLS
+        // producer: the TLS handshake carries the client certificate,
+        // so this handler has no HTTP credential header to add
     }
 
     public A2AUserProfile validateCredentials(Exchange exchange,
@@ -521,6 +523,8 @@ public class MutualTlsHandler implements A2ASecuritySchemeHandler {
     }
 }
 ```
+
+The producer sends only the `Authorization`, `Cookie` or `apiKey` header that a handler sets. A scheme without such a header, such as mutual TLS, cannot satisfy a security requirement of the card on the producer side.
 
 ### Security Scheme Priority
 
@@ -570,11 +574,11 @@ All valid task states (wire values use the A2A v1.0 proto names shown below; the
 
 The consumer manages transitions automatically:
 
--   `SUBMITTED` — when `returnImmediately=true` and the task is accepted
+-   `SUBMITTED` — when the consumer accepts a turn
     
--   `WORKING` — when the route starts processing (async tasks)
+-   `WORKING` — when the route starts processing the turn
     
--   `COMPLETED` — when `setBody` produces a non-null response
+-   `COMPLETED` — the default when the route returns. For a task reply, the route can choose another state with `CamelA2AReplyTaskState`.
     
 -   `FAILED` — when the route throws an exception or `asyncTimeout` expires
     
@@ -680,6 +684,8 @@ Tested behavior in this Preview release:
     
 -   `camel-undertow` and `camel-jetty` - suitable for REST custom-method paths and real-time SSE streaming.
     
+-   `camel-netty-http` - buffers the response until the stream ends by default. With the REST endpoint property `disableStreamCache=true`, a JSON-RPC client can receive event data incrementally, but the terminating blank line can wait for the next event, heartbeat, or end of stream. Reading the open stream occupies a Netty I/O thread while it waits for data.
+    
 
 ## Data Format
 
@@ -736,6 +742,10 @@ The following settings are configurable programmatically on the `InMemoryTaskSto
 | `stuckTaskTtlMs` | `0` (disabled) | TTL for non-terminal stuck tasks (`SUBMITTED`, `WORKING`). When set to a positive value, tasks older than this duration are marked `FAILED` on read or periodic cleanup, and subscribers are notified. This preview safety net is disabled by default; prefer `asyncTimeout` on the endpoint for normal timeout handling. |
 
 To customize, register a bean implementing `A2ATaskStore` in the Camel registry. The preview SPI is also split into narrower parent contracts (`A2ATaskRepository`, `A2ATaskSubscriptions`, `A2APushConfigStore`, and `A2ATaskCleanup`) so custom stores can keep storage, subscription, push-config, and cleanup responsibilities separate. Registry-provided stores are wrapped by a guard that enforces terminal-state protection, delegates subscriber registration and notification to the custom store, tracks endpoint subscribers for terminal-event cleanup, validates push webhook URLs, and normalizes push config IDs/task IDs on the endpoint path. Custom stores still need to preserve durable storage and any cross-node notification semantics inside their own implementation; the dispatcher revalidates webhook URLs before delivery.
+
+A custom store with writers outside Camel’s store lock, including writers in another JVM, must override `putIfNotTerminal`. Check the current state and write the snapshot atomically in the backing store. Return `false` if a terminal task already exists.
+
+The pending queue is in memory even when the task store is durable. If the JVM stops after admission and before the route starts, the stored task can remain `SUBMITTED` with no status message. A continuation then receives `ServerBusyError`. On recovery, verify that no worker still owns the turn before resuming the work or marking the orphaned task `FAILED`.
 
 Custom subscribers can be registered on a task-store bean for audit logging, metrics, or custom delivery:
 

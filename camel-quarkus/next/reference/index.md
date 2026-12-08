@@ -9,7 +9,7 @@
 >     
 > -   You may try your luck using the given camel component on Quarkus directly (without an extension). Most probably it will work in the JVM mode and fail in the native mode. Do not hesitate to [report](https://github.com/apache/camel-quarkus/issues) any issues you encounter.
 
-There are 336 extensions (6 deprecated, 60 JVM only)
+There are 337 extensions (6 deprecated, 60 JVM only)
 
      
 | Extension | Artifact | JVM  
@@ -20,6 +20,7 @@ level | Description |
 | [A2A](extensions/a2a.md) | camel-quarkus-a2a | 3.38.0 | 3.38.0 | Stable | Expose a route as an agent and call remote agents with the Agent2Agent (A2A) protocol. |
 | [ActiveMQ](extensions/activemq.md) | camel-quarkus-activemq | 1.0.0 | 1.0.0 | Stable | Send messages to (or consume from) Apache ActiveMQ 5.x. This component extends the Camel JMS component. |
 | [ActiveMQ 6.x](extensions/activemq6.md) | camel-quarkus-activemq6 | 3.30.0 | 3.30.0 | Stable | Send messages to (or consume from) Apache ActiveMQ 6.x. This component extends the Camel JMS component. |
+| [AI Prompt](extensions/ai-prompt.md) | camel-quarkus-ai-prompt | 4.0.0 | 4.0.0 | Preview | Expose a Camel route as a prompt that MCP clients list and get through the Camel MCP server. |
 | [AI Resource](extensions/ai-resource.md) | camel-quarkus-ai-resource | 4.0.0 | 4.0.0 | Preview | Framework-agnostic consumer endpoint that registers a Camel route as a read-only AI resource in the shared AiResourceRegistry. |
 | [AI Tool](extensions/ai-tool.md) | camel-quarkus-ai-tool | 3.39.0 | 3.39.0 | Stable | Expose a Camel route as a tool that a model calls through a Camel AI producer, or that MCP clients call through the Camel MCP server. |
 | [AMQP](extensions/amqp.md) | camel-quarkus-amqp | 1.0.0 | 1.0.0 | Stable | Send and receive messages over AMQP 1.0 with the Apache Qpid JMS client. |

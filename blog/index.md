@@ -2,7 +2,9 @@
 
 Blog posts about Apache Camel and related topics.
 
-posts[273]{title,link,pubDate,description}:
+posts[275]{title,link,pubDate,description}:
+  Chaos in Camel 4.24, part 1: break your routes on purpose, before production does|https://camel.apache.org/blog/2026/12/camel-chaos/index.md|Tue, 08 Dec 2026 00:00:00 +0000|<p>Camel has had error handling for a long time: redelivery, <code>onException</code>, the dead letter channel and the circuit breaker. Usually you only find out whether your configuration works when 
+  Chaos in Camel 4.24, part 2: let there be chaos, an AI that breaks your routes on purpose|https://camel.apache.org/blog/2026/12/let-there-be-chaos/index.md|Tue, 08 Dec 2026 00:00:00 +0000|<p>In <a href="../blog/2026/12/camel-chaos/">part 1</a> you added the chaos rules yourself, which means you have to know what to try. In Camel 4.24 you can leave that to the AI of <code>camel ask</cod
   The Camel CLI in Camel 4.24 is 10 times faster|https://camel.apache.org/blog/2026/12/camel-cli-424/index.md|Mon, 07 Dec 2026 00:00:00 +0000|<p>In Camel 4.24 a Camel CLI command takes about 100 ms, where 4.23 took more than a second. The CLI also has documented exit codes and output, and it has moved from picocli to a new command line libr
   Apache Camel 4.24 What's New|https://camel.apache.org/blog/2026/12/camel424-whatsnew/index.md|Thu, 03 Dec 2026 00:00:00 +0000|<p>Apache Camel 4.24 has just been <a href="../blog/2026/12/RELEASE-4.24.0/">released</a>.</p> <p>Camel 4.23 was the biggest Camel release in a long time, and Camel 4.24 is twice as big again. Since 4
   RELEASE 4.24.0|https://camel.apache.org/blog/2026/12/RELEASE-4.24.0/index.md|Wed, 02 Dec 2026 00:00:00 +0000|<p>The Camel community announces the immediate availability of the Camel 4.24.0 release with 2076 new features and improvements.</p> <p>The artifacts are published and ready for you to download from t

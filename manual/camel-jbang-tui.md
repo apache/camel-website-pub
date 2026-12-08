@@ -140,6 +140,17 @@ The TUI asks the terminal for the [Kitty keyboard protocol](https://sw.kovidgoya
 
 See the [keyboard shortcuts](camel-jbang-tui-source-editor.html#_keyboard_shortcuts) of the Source Editor.
 
+## Pattern Recipe Browser
+
+Open **F2** and choose **Browse Recipes…​** to browse the curated integration-pattern recipes shipped in Camel Catalog. The browser keeps the searchable recipe list on the left and the selected recipe’s Markdown guide on the right. Use **Up** and **Down** to change the selection; the guide follows the selected recipe. The guide includes the problem, components and EIPs, recommended options, pitfalls, YAML route, transport variants, requirements and related examples.
+
+-   **F6** saves the selected YAML route as `camel-recipe-<id>.yaml` in the current project directory. It never overwrites an existing file; review the recipe requirements and configure any required beans, dependencies and services.
+    
+-   **F7** launches the selected route through the TUI’s integration launcher. The example may need external brokers, credentials, beans or dependencies before it can start successfully.
+    
+-   **Esc** closes the browser. The preview can be scrolled with **Page Up** and **Page Down** or the mouse wheel.
+    
+
 ## Command Line Options
 
   
