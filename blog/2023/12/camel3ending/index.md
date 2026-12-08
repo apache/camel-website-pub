@@ -1,6 +1,6 @@
 # Apache Camel 3 - Last year of support
 
-by Claus Ibsen, Gregor Zurowski in Roadmap
+by Claus Ibsen, Gregor Zurowski in Camel
 
 Apache Camel 3 reaching end of life by end of 2024
 

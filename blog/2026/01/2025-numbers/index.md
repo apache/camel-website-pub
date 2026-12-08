@@ -1,6 +1,6 @@
 # Camel 2025 in Numbers
 
-by Claus Ibsen in Roadmap
+by Claus Ibsen in Community
 
 Quick summary of the Apache Camel project in 2025 by numbers
 

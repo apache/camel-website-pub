@@ -1,6 +1,6 @@
 # Camel 2019 in Numbers
 
-by Claus Ibsen in Roadmap
+by Claus Ibsen in Community
 
 Summary of the Apache Camel project in 2019
 

@@ -1,6 +1,6 @@
 # Apache Camel 3 - End of Life
 
-by Claus Ibsen, Gregor Zurowski in Roadmap
+by Claus Ibsen, Gregor Zurowski in Camel
 
 Apache Camel 3 is end of life
 

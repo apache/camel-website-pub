@@ -1,6 +1,6 @@
 # Camel K 2.8.0
 
-by Pasquale Congiusti in Releases, Roadmap
+by Pasquale Congiusti in Releases, Camel K
 
 What's new in Camel K 2.8.0!
 

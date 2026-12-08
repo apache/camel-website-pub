@@ -965,9 +965,6 @@
     <loc>https://camel.apache.org/releases/k-2.10.0/</loc>
     <lastmod>2026-04-13T00:00:00+00:00</lastmod>
   </url><url>
-    <loc>https://camel.apache.org/categories/Roadmap/</loc>
-    <lastmod>2026-04-13T00:00:00+00:00</lastmod>
-  </url><url>
     <loc>https://camel.apache.org/releases/kamelets-4.18.1/</loc>
     <lastmod>2026-04-03T00:00:00+00:00</lastmod>
   </url><url>
@@ -1244,13 +1241,13 @@
     <loc>https://camel.apache.org/blog/2025/09/camel-k-2-8/</loc>
     <lastmod>2025-09-22T00:00:00+00:00</lastmod>
   </url><url>
+    <loc>https://camel.apache.org/releases/k-2.8.0/</loc>
+    <lastmod>2025-09-22T00:00:00+00:00</lastmod>
+  </url><url>
     <loc>https://camel.apache.org/blog/2025/09/camel-quarkus-3.27.0/</loc>
     <lastmod>2025-09-22T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://camel.apache.org/releases/q-3.27.0/</loc>
-    <lastmod>2025-09-22T00:00:00+00:00</lastmod>
-  </url><url>
-    <loc>https://camel.apache.org/releases/k-2.8.0/</loc>
     <lastmod>2025-09-22T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://camel.apache.org/releases/release-4.8.9/</loc>
@@ -2111,13 +2108,13 @@
     <loc>https://camel.apache.org/blog/2023/01/camel-k-yaks/</loc>
     <lastmod>2023-01-31T00:00:00+00:00</lastmod>
   </url><url>
-    <loc>https://camel.apache.org/releases/ckc-3.20.0/</loc>
-    <lastmod>2023-01-30T00:00:00+00:00</lastmod>
-  </url><url>
     <loc>https://camel.apache.org/releases/k-1.10.4/</loc>
     <lastmod>2023-01-30T00:00:00+00:00</lastmod>
   </url><url>
-    <loc>https://camel.apache.org/releases/k-1.11.0/</loc>
+    <loc>https://camel.apache.org/releases/k-1.11.1/</loc>
+    <lastmod>2023-01-30T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://camel.apache.org/releases/ckc-3.20.0/</loc>
     <lastmod>2023-01-30T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://camel.apache.org/releases/kamelets-0.9.4/</loc>
@@ -2582,13 +2579,13 @@
     <loc>https://camel.apache.org/releases/release-3.7.4/</loc>
     <lastmod>2021-05-03T00:00:00+00:00</lastmod>
   </url><url>
-    <loc>https://camel.apache.org/blog/2021/04/s3-streaming-upload-3.10.0/</loc>
-    <lastmod>2021-04-20T00:00:00+00:00</lastmod>
-  </url><url>
     <loc>https://camel.apache.org/releases/k-1.4.0/</loc>
     <lastmod>2021-04-20T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://camel.apache.org/releases/k-runtime-1.7.0/</loc>
+    <lastmod>2021-04-20T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://camel.apache.org/blog/2021/04/s3-streaming-upload-3.10.0/</loc>
     <lastmod>2021-04-20T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://camel.apache.org/releases/q-1.8.1/</loc>

@@ -338,7 +338,7 @@ Every release of every Camel project, newest first. Supported releases are on th
 | [1.12.1](../releases/k-1.12.1/) | 2023-06-12 |  |
 | [1.12.0](../releases/k-1.12.0/) | 2023-02-27 |  |
 | [1.10.4](../releases/k-1.10.4/) | 2023-01-30 |  |
-| [1.11.1](../releases/k-1.11.0/) | 2023-01-30 |  |
+| [1.11.1](../releases/k-1.11.1/) | 2023-01-30 |  |
 | [1.11.0](../releases/k-1.11.0/) | 2022-12-07 |  |
 | [1.10.3](../releases/k-1.10.3/) | 2022-11-14 |  |
 | [1.10.2](../releases/k-1.10.2/) | 2022-10-20 |  |
@@ -500,7 +500,7 @@ Every release of every Camel project, newest first. Supported releases are on th
 | [4.8.2](../releases/karaf-4.8.2/) | 2025-01-29 |  |
 | [4.8.1](../releases/karaf-4.8.1/) | 2024-07-19 |  |
 
-## Releases of Apache Camel-K Runtime
+## Releases of Apache Camel K Runtime
 
 | Version | Release date | Description |
 | --- | --- | --- |

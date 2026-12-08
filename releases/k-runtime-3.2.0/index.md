@@ -6,7 +6,7 @@
 
 This version supports Java 17.
 
-## Apache Camel-K Runtime
+## Apache Camel K Runtime
 
 | Download | Signature and checksum |
 | --- | --- |

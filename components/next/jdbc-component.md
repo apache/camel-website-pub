@@ -257,7 +257,7 @@ You can also store the header values in a `java.util.Map` and store the map on t
 
 ### Using plain ? placeholders
 
-A query with plain `?` placeholders (and no named parameters) takes the values of the placeholders, in order, only from the `CamelJdbcParameters` header, as a `java.util.List` (a `java.util.Map` works too, with its values taken in the order of its entries, so use a `LinkedHashMap`). An object array works like a `List`, and any other value is the value of a query with one `?` placeholder: a `String` is not split by comma, and a `byte[]` is one value. The other message headers are not used. When the header is not set, or has more or fewer values than the query has `?` placeholders, the exchange fails.
+A query with plain `?` placeholders (and no named parameters) takes the values of the placeholders, in order, only from the `CamelJdbcParameters` header, as a `java.util.List` (a `java.util.Map` works too, with its values taken in the order of its entries, so use a `LinkedHashMap`). An object array works like a `List`, and any other value is the value of a query with one `?` placeholder: a `String` is not split by comma, and a `byte[]` is one value. The other message headers are not used. When the header is not set, or has more or fewer values than the query has `?` placeholders, the exchange fails. With `allowNamedParameters=false`, the text `:?name` (for example in a string literal) is not a named parameter, so a query that contains it also takes its values only from the `CamelJdbcParameters` header.
 
 _Java-only: inline Processor that sets the List of the values_
 

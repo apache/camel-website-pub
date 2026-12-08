@@ -69,9 +69,19 @@ Each `aws2-kinesis` endpoint now uses the Kinesis client of its own configuratio
 
 Camel now closes only the clients it created. A client set with `amazonKinesisClient` or `amazonKinesisAsyncClient`, on the component or on an endpoint, is no longer closed when Camel stops: close it yourself when you no longer need it.
 
+### camel-elasticsearch, camel-opensearch - the document class header is used only when allowDocumentClassFromHeader is enabled
+
+The `CamelElasticsearchDocumentClass` and `CamelOpensearchDocumentClass` headers, which set the class to which the documents of GetById, Update, Search, MultiGet and MultiSearch are deserialized, are now ignored unless the new `allowDocumentClassFromHeader` endpoint option is set to `true`. Without it, the producer uses the `documentClass` option, which defaults to the Jackson `ObjectNode`. Routes that set the header must either set `allowDocumentClassFromHeader=true` or set the `documentClass` option on the endpoint instead.
+
 ### camel-azure-eventgrid, camel-azure-servicebus, camel-azure-eventhubs - a DefaultAzureCredential set as tokenCredential is used
 
 With `credentialType` `AZURE_IDENTITY`, which these components also choose when the `tokenCredential` option is a `DefaultAzureCredential`, the clients now authenticate with the configured `tokenCredential` instance. Before, they built a new `DefaultAzureCredential` with the default settings, so a credential built with `managedIdentityClientId(…​)`, `tenantId(…​)` or other settings was not used. Without `tokenCredential`, `AZURE_IDENTITY` still builds a new `DefaultAzureCredential`. In camel-azure-eventgrid, an explicit `credentialType` `TOKEN_CREDENTIAL` or `AZURE_IDENTITY` is no longer replaced when `tokenCredential` is set. In camel-azure-servicebus and camel-azure-eventhubs on 4.18.x, the components still choose the `credentialType` from `tokenCredential` when it is set, also over an explicit `credentialType`: `AZURE_IDENTITY` for a `DefaultAzureCredential` and `TOKEN_CREDENTIAL` for any other credential. Both use the `tokenCredential` instance.
+
+### camel-pinecone - the tls option now defaults to true, as documented
+
+The `tls` endpoint option of `camel-pinecone` now defaults to `true`, as its documentation says, so the data plane (gRPC) connection to the index uses TLS, matching the default of the Pinecone client. Before, the option was `false` when it was not set, although it was documented with the default `true`.
+
+A route that connects to a local server that does not use TLS, such as Pinecone Local, must now set `tls=false` explicitly. A route that connects to an index in the Pinecone cloud needs no change. The control plane (REST) is unaffected: it still uses the scheme of the `host` option.
 
 ### camel-aws-secrets-manager, camel-aws-parameter-store - the environment variables use the CAMEL\_VAULT\_AWS\_ prefix
 

@@ -1,4 +1,4 @@
-urls[1017]{loc,lastmod}:
+urls[1016]{loc,lastmod}:
   https://camel.apache.org/categories/AI/,2026-12-08T00:00:00+00:00
   https://camel.apache.org/blog/,2026-12-08T00:00:00+00:00
   https://camel.apache.org/categories/Camel/,2026-12-08T00:00:00+00:00
@@ -320,7 +320,6 @@ urls[1017]{loc,lastmod}:
   https://camel.apache.org/blog/2026/04/RELEASE-4.19.0/,2026-04-16T00:00:00+00:00
   https://camel.apache.org/blog/2026/04/camel-k-2-10/,2026-04-13T00:00:00+00:00
   https://camel.apache.org/releases/k-2.10.0/,2026-04-13T00:00:00+00:00
-  https://camel.apache.org/categories/Roadmap/,2026-04-13T00:00:00+00:00
   https://camel.apache.org/releases/kamelets-4.18.1/,2026-04-03T00:00:00+00:00
   https://camel.apache.org/releases/ckc-4.14.5/,2026-03-30T00:00:00+00:00
   https://camel.apache.org/releases/ckc-4.18.0/,2026-03-30T00:00:00+00:00
@@ -413,9 +412,9 @@ urls[1017]{loc,lastmod}:
   https://camel.apache.org/releases/release-4.10.7/,2025-09-24T00:00:00+00:00
   https://camel.apache.org/blog/2025/09/RELEASE-4.10.7/,2025-09-24T00:00:00+00:00
   https://camel.apache.org/blog/2025/09/camel-k-2-8/,2025-09-22T00:00:00+00:00
+  https://camel.apache.org/releases/k-2.8.0/,2025-09-22T00:00:00+00:00
   https://camel.apache.org/blog/2025/09/camel-quarkus-3.27.0/,2025-09-22T00:00:00+00:00
   https://camel.apache.org/releases/q-3.27.0/,2025-09-22T00:00:00+00:00
-  https://camel.apache.org/releases/k-2.8.0/,2025-09-22T00:00:00+00:00
   https://camel.apache.org/releases/release-4.8.9/,2025-09-17T00:00:00+00:00
   https://camel.apache.org/blog/2025/09/RELEASE-4.8.9/,2025-09-17T00:00:00+00:00
   https://camel.apache.org/blog/2025/09/kaoto-release-2.7.0/,2025-09-05T00:00:00+00:00
@@ -702,9 +701,9 @@ urls[1017]{loc,lastmod}:
   https://camel.apache.org/releases/release-3.20.2/,2023-02-07T00:00:00+00:00
   https://camel.apache.org/releases/release-4.0.0-M1/,2023-02-04T00:00:00+00:00
   https://camel.apache.org/blog/2023/01/camel-k-yaks/,2023-01-31T00:00:00+00:00
-  https://camel.apache.org/releases/ckc-3.20.0/,2023-01-30T00:00:00+00:00
   https://camel.apache.org/releases/k-1.10.4/,2023-01-30T00:00:00+00:00
-  https://camel.apache.org/releases/k-1.11.0/,2023-01-30T00:00:00+00:00
+  https://camel.apache.org/releases/k-1.11.1/,2023-01-30T00:00:00+00:00
+  https://camel.apache.org/releases/ckc-3.20.0/,2023-01-30T00:00:00+00:00
   https://camel.apache.org/releases/kamelets-0.9.4/,2023-01-30T00:00:00+00:00
   https://camel.apache.org/releases/kamelets-3.20.1.1/,2023-01-30T00:00:00+00:00
   https://camel.apache.org/releases/q-2.16.0/,2023-01-25T00:00:00+00:00
@@ -859,9 +858,9 @@ urls[1017]{loc,lastmod}:
   https://camel.apache.org/blog/2021/05/new-camel-k-logging-features/,2021-05-10T00:00:00+00:00
   https://camel.apache.org/blog/2021/05/multicast-failure-routing/,2021-05-10T00:00:00+00:00
   https://camel.apache.org/releases/release-3.7.4/,2021-05-03T00:00:00+00:00
-  https://camel.apache.org/blog/2021/04/s3-streaming-upload-3.10.0/,2021-04-20T00:00:00+00:00
   https://camel.apache.org/releases/k-1.4.0/,2021-04-20T00:00:00+00:00
   https://camel.apache.org/releases/k-runtime-1.7.0/,2021-04-20T00:00:00+00:00
+  https://camel.apache.org/blog/2021/04/s3-streaming-upload-3.10.0/,2021-04-20T00:00:00+00:00
   https://camel.apache.org/releases/q-1.8.1/,2021-04-07T00:00:00+00:00
   https://camel.apache.org/releases/ckc-0.9.0/,2021-04-02T00:00:00+00:00
   https://camel.apache.org/blog/2021/03/Camel39-Whatsnew/,2021-03-29T00:00:00+00:00

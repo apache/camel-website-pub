@@ -1,6 +1,6 @@
 # Camel 4 on Camel K
 
-by Pasquale Congiusti in Releases, Camel K, Roadmap
+by Pasquale Congiusti in Releases, Camel K
 
 Camel K Runtime 3.2.0 release, aka, how to run Camel 4 with Camel K.
 

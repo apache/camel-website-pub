@@ -1,6 +1,6 @@
 # Camel 2022 in Numbers
 
-by Claus Ibsen in Roadmap
+by Claus Ibsen in Community
 
 Quick summary of the Apache Camel project in 2022 by numbers
 

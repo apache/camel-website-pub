@@ -133,7 +133,7 @@
 				<description></description>
 			</item>
 			<item>
-				<title>Camel-K 2.11.0</title>
+				<title>Camel K 2.11.0</title>
 				<link>https://camel.apache.org/releases/k-2.11.0/</link>
 				<pubDate>Mon, 07 Sep 2026 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/releases/k-2.11.0/</guid>
@@ -266,21 +266,21 @@
 				<description></description>
 			</item>
 			<item>
-				<title>Camel-K 2.10.1</title>
+				<title>Camel K 2.10.1</title>
 				<link>https://camel.apache.org/releases/k-2.10.1/</link>
 				<pubDate>Mon, 18 May 2026 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/releases/k-2.10.1/</guid>
 				<description></description>
 			</item>
 			<item>
-				<title>Camel-K 2.8.1</title>
+				<title>Camel K 2.8.1</title>
 				<link>https://camel.apache.org/releases/k-2.8.1/</link>
 				<pubDate>Mon, 18 May 2026 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/releases/k-2.8.1/</guid>
 				<description></description>
 			</item>
 			<item>
-				<title>Camel-K 2.9.2</title>
+				<title>Camel K 2.9.2</title>
 				<link>https://camel.apache.org/releases/k-2.9.2/</link>
 				<pubDate>Mon, 18 May 2026 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/releases/k-2.9.2/</guid>
@@ -371,7 +371,7 @@
 				<description>&lt;p&gt;This release is the new Camel 4.19.0 release.&lt;/p&gt;</description>
 			</item>
 			<item>
-				<title>Camel-K 2.10.0</title>
+				<title>Camel K 2.10.0</title>
 				<link>https://camel.apache.org/releases/k-2.10.0/</link>
 				<pubDate>Mon, 13 Apr 2026 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/releases/k-2.10.0/</guid>
@@ -483,7 +483,7 @@
 				<description>&lt;p&gt;This release is the new Camel 4.10.9 release.&lt;/p&gt;</description>
 			</item>
 			<item>
-				<title>Camel-K 2.9.1</title>
+				<title>Camel K 2.9.1</title>
 				<link>https://camel.apache.org/releases/k-2.9.1/</link>
 				<pubDate>Wed, 11 Feb 2026 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/releases/k-2.9.1/</guid>
@@ -553,7 +553,7 @@
 				<description>&lt;p&gt;This release is the new Camel 4.14.3 LTS release.&lt;/p&gt;</description>
 			</item>
 			<item>
-				<title>Camel-K 2.9.0</title>
+				<title>Camel K 2.9.0</title>
 				<link>https://camel.apache.org/releases/k-2.9.0/</link>
 				<pubDate>Tue, 23 Dec 2025 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/releases/k-2.9.0/</guid>
@@ -693,17 +693,17 @@
 				<description>&lt;p&gt;This release is the new Camel 4.10.7 release.&lt;/p&gt;</description>
 			</item>
 			<item>
+				<title>Camel K 2.8.0</title>
+				<link>https://camel.apache.org/releases/k-2.8.0/</link>
+				<pubDate>Mon, 22 Sep 2025 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/releases/k-2.8.0/</guid>
+				<description></description>
+			</item>
+			<item>
 				<title>Camel Quarkus release 3.27.0</title>
 				<link>https://camel.apache.org/releases/q-3.27.0/</link>
 				<pubDate>Mon, 22 Sep 2025 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/releases/q-3.27.0/</guid>
-				<description></description>
-			</item>
-			<item>
-				<title>Camel-K 2.8.0</title>
-				<link>https://camel.apache.org/releases/k-2.8.0/</link>
-				<pubDate>Mon, 22 Sep 2025 00:00:00 +0000</pubDate>
-				<guid>https://camel.apache.org/releases/k-2.8.0/</guid>
 				<description></description>
 			</item>
 			<item>
@@ -840,7 +840,7 @@
 				<description></description>
 			</item>
 			<item>
-				<title>Camel-K 2.7.0</title>
+				<title>Camel K 2.7.0</title>
 				<link>https://camel.apache.org/releases/k-2.7.0/</link>
 				<pubDate>Tue, 24 Jun 2025 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/releases/k-2.7.0/</guid>
@@ -1001,7 +1001,7 @@
 				<description></description>
 			</item>
 			<item>
-				<title>Camel-K Runtime release 3.15.3</title>
+				<title>Camel K Runtime release 3.15.3</title>
 				<link>https://camel.apache.org/releases/k-runtime-3.15.3/</link>
 				<pubDate>Mon, 24 Mar 2025 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/releases/k-runtime-3.15.3/</guid>
@@ -1113,7 +1113,7 @@
 				<description></description>
 			</item>
 			<item>
-				<title>Camel-K 2.6.0</title>
+				<title>Camel K 2.6.0</title>
 				<link>https://camel.apache.org/releases/k-2.6.0/</link>
 				<pubDate>Sat, 15 Feb 2025 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/releases/k-2.6.0/</guid>
@@ -1134,14 +1134,14 @@
 				<description>&lt;p&gt;This release is the new Camel 4.10.0 release.&lt;/p&gt;</description>
 			</item>
 			<item>
-				<title>Camel-K 2.5.1</title>
+				<title>Camel K 2.5.1</title>
 				<link>https://camel.apache.org/releases/k-2.5.1/</link>
 				<pubDate>Fri, 07 Feb 2025 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/releases/k-2.5.1/</guid>
 				<description></description>
 			</item>
 			<item>
-				<title>Camel-K Runtime release 3.15.2</title>
+				<title>Camel K Runtime release 3.15.2</title>
 				<link>https://camel.apache.org/releases/k-runtime-3.15.2/</link>
 				<pubDate>Sat, 01 Feb 2025 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/releases/k-runtime-3.15.2/</guid>
@@ -1267,7 +1267,7 @@
 				<description></description>
 			</item>
 			<item>
-				<title>Camel-K 2.5.0</title>
+				<title>Camel K 2.5.0</title>
 				<link>https://camel.apache.org/releases/k-2.5.0/</link>
 				<pubDate>Sun, 03 Nov 2024 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/releases/k-2.5.0/</guid>
@@ -1302,7 +1302,7 @@
 				<description>&lt;p&gt;This release is the new Camel 4.4.4 LTS patch release.&lt;/p&gt;</description>
 			</item>
 			<item>
-				<title>Camel-K Runtime release 3.15.0</title>
+				<title>Camel K Runtime release 3.15.0</title>
 				<link>https://camel.apache.org/releases/k-runtime-3.15.0/</link>
 				<pubDate>Thu, 10 Oct 2024 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/releases/k-runtime-3.15.0/</guid>
@@ -1365,7 +1365,7 @@
 				<description>&lt;p&gt;This release is the new Camel 4.0.6 LTS patch release.&lt;/p&gt;</description>
 			</item>
 			<item>
-				<title>Camel-K 2.4.0</title>
+				<title>Camel K 2.4.0</title>
 				<link>https://camel.apache.org/releases/k-2.4.0/</link>
 				<pubDate>Wed, 07 Aug 2024 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/releases/k-2.4.0/</guid>
@@ -1435,14 +1435,14 @@
 				<description>&lt;p&gt;This release is the new Camel 3.21.5 LTS patch release.&lt;/p&gt;</description>
 			</item>
 			<item>
-				<title>Camel-K 2.3.3</title>
+				<title>Camel K 2.3.3</title>
 				<link>https://camel.apache.org/releases/k-2.3.3/</link>
 				<pubDate>Mon, 10 Jun 2024 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/releases/k-2.3.3/</guid>
 				<description></description>
 			</item>
 			<item>
-				<title>Camel-K 2.3.2</title>
+				<title>Camel K 2.3.2</title>
 				<link>https://camel.apache.org/releases/k-2.3.2/</link>
 				<pubDate>Tue, 04 Jun 2024 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/releases/k-2.3.2/</guid>
@@ -1477,7 +1477,7 @@
 				<description>&lt;p&gt;This release is the new Camel 4.6.0 release.&lt;/p&gt;</description>
 			</item>
 			<item>
-				<title>Camel-K 2.3.1</title>
+				<title>Camel K 2.3.1</title>
 				<link>https://camel.apache.org/releases/k-2.3.1/</link>
 				<pubDate>Mon, 06 May 2024 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/releases/k-2.3.1/</guid>
@@ -1526,7 +1526,7 @@
 				<description>&lt;p&gt;This release is the new Camel 4.4.2 LTS patch release.&lt;/p&gt;</description>
 			</item>
 			<item>
-				<title>Camel-K 2.3.0</title>
+				<title>Camel K 2.3.0</title>
 				<link>https://camel.apache.org/releases/k-2.3.0/</link>
 				<pubDate>Mon, 08 Apr 2024 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/releases/k-2.3.0/</guid>
@@ -1540,7 +1540,7 @@
 				<description></description>
 			</item>
 			<item>
-				<title>Camel-K Runtime release 3.8.1</title>
+				<title>Camel K Runtime release 3.8.1</title>
 				<link>https://camel.apache.org/releases/k-runtime-3.8.1/</link>
 				<pubDate>Mon, 01 Apr 2024 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/releases/k-runtime-3.8.1/</guid>
@@ -1645,7 +1645,7 @@
 				<description></description>
 			</item>
 			<item>
-				<title>Camel-K 2.2.0</title>
+				<title>Camel K 2.2.0</title>
 				<link>https://camel.apache.org/releases/k-2.2.0/</link>
 				<pubDate>Mon, 08 Jan 2024 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/releases/k-2.2.0/</guid>
@@ -1673,14 +1673,14 @@
 				<description>&lt;p&gt;This release is the new Camel 4.3.0 release.&lt;/p&gt;</description>
 			</item>
 			<item>
-				<title>Camel-K Runtime release 3.2.3</title>
+				<title>Camel K Runtime release 3.2.3</title>
 				<link>https://camel.apache.org/releases/k-runtime-3.2.3/</link>
 				<pubDate>Fri, 15 Dec 2023 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/releases/k-runtime-3.2.3/</guid>
 				<description></description>
 			</item>
 			<item>
-				<title>Camel-K Runtime release 3.6.0</title>
+				<title>Camel K Runtime release 3.6.0</title>
 				<link>https://camel.apache.org/releases/k-runtime-3.6.0/</link>
 				<pubDate>Fri, 15 Dec 2023 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/releases/k-runtime-3.6.0/</guid>
@@ -1785,7 +1785,7 @@
 				<description></description>
 			</item>
 			<item>
-				<title>Camel-K 2.1.0</title>
+				<title>Camel K 2.1.0</title>
 				<link>https://camel.apache.org/releases/k-2.1.0/</link>
 				<pubDate>Mon, 23 Oct 2023 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/releases/k-2.1.0/</guid>
@@ -1855,14 +1855,14 @@
 				<description></description>
 			</item>
 			<item>
-				<title>Camel-K Runtime release 3.2.0</title>
+				<title>Camel K Runtime release 3.2.0</title>
 				<link>https://camel.apache.org/releases/k-runtime-3.2.0/</link>
 				<pubDate>Sat, 09 Sep 2023 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/releases/k-runtime-3.2.0/</guid>
 				<description></description>
 			</item>
 			<item>
-				<title>Camel-K 2.0.1</title>
+				<title>Camel K 2.0.1</title>
 				<link>https://camel.apache.org/releases/k-2.0.1/</link>
 				<pubDate>Mon, 04 Sep 2023 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/releases/k-2.0.1/</guid>
@@ -1904,7 +1904,7 @@
 				<description>&lt;p&gt;This release is the second release candidate towards the Camel 4.0.0 release.&lt;/p&gt;</description>
 			</item>
 			<item>
-				<title>Camel-K 2.0.0</title>
+				<title>Camel K 2.0.0</title>
 				<link>https://camel.apache.org/releases/k-2.0.0/</link>
 				<pubDate>Mon, 24 Jul 2023 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/releases/k-2.0.0/</guid>
@@ -1925,7 +1925,7 @@
 				<description></description>
 			</item>
 			<item>
-				<title>Camel-K Runtime release 2.16.0</title>
+				<title>Camel K Runtime release 2.16.0</title>
 				<link>https://camel.apache.org/releases/k-runtime-2.16.0/</link>
 				<pubDate>Tue, 04 Jul 2023 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/releases/k-runtime-2.16.0/</guid>
@@ -1981,14 +1981,14 @@
 				<description>&lt;p&gt;This release is the new Camel 3.18.8 LTS patch release.&lt;/p&gt;</description>
 			</item>
 			<item>
-				<title>Camel-K 1.12.1</title>
+				<title>Camel K 1.12.1</title>
 				<link>https://camel.apache.org/releases/k-1.12.1/</link>
 				<pubDate>Mon, 12 Jun 2023 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/releases/k-1.12.1/</guid>
 				<description></description>
 			</item>
 			<item>
-				<title>Camel-K Runtime release 1.17.1</title>
+				<title>Camel K Runtime release 1.17.1</title>
 				<link>https://camel.apache.org/releases/k-runtime-1.17.1/</link>
 				<pubDate>Mon, 12 Jun 2023 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/releases/k-runtime-1.17.1/</guid>
@@ -2135,14 +2135,14 @@
 				<description></description>
 			</item>
 			<item>
-				<title>Camel-K 1.12.0</title>
+				<title>Camel K 1.12.0</title>
 				<link>https://camel.apache.org/releases/k-1.12.0/</link>
 				<pubDate>Mon, 27 Feb 2023 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/releases/k-1.12.0/</guid>
 				<description></description>
 			</item>
 			<item>
-				<title>Camel-K Runtime release 1.17.0</title>
+				<title>Camel K Runtime release 1.17.0</title>
 				<link>https://camel.apache.org/releases/k-runtime-1.17.0/</link>
 				<pubDate>Mon, 27 Feb 2023 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/releases/k-runtime-1.17.0/</guid>
@@ -2163,25 +2163,25 @@
 				<description>&lt;p&gt;This release is the first milestone towards the Camel 4.0.0 release.&lt;/p&gt;</description>
 			</item>
 			<item>
-				<title>Camel Kafka Connector release 3.20.0</title>
-				<link>https://camel.apache.org/releases/ckc-3.20.0/</link>
-				<pubDate>Mon, 30 Jan 2023 00:00:00 +0000</pubDate>
-				<guid>https://camel.apache.org/releases/ckc-3.20.0/</guid>
-				<description>&lt;p&gt;This release is the new Camel Kafka Connector 3.20.0 LTS release.&lt;/p&gt;</description>
-			</item>
-			<item>
-				<title>Camel-K 1.10.4</title>
+				<title>Camel K 1.10.4</title>
 				<link>https://camel.apache.org/releases/k-1.10.4/</link>
 				<pubDate>Mon, 30 Jan 2023 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/releases/k-1.10.4/</guid>
 				<description></description>
 			</item>
 			<item>
-				<title>Camel-K 1.11.1</title>
-				<link>https://camel.apache.org/releases/k-1.11.0/</link>
+				<title>Camel K 1.11.1</title>
+				<link>https://camel.apache.org/releases/k-1.11.1/</link>
 				<pubDate>Mon, 30 Jan 2023 00:00:00 +0000</pubDate>
-				<guid>https://camel.apache.org/releases/k-1.11.0/</guid>
+				<guid>https://camel.apache.org/releases/k-1.11.1/</guid>
 				<description></description>
+			</item>
+			<item>
+				<title>Camel Kafka Connector release 3.20.0</title>
+				<link>https://camel.apache.org/releases/ckc-3.20.0/</link>
+				<pubDate>Mon, 30 Jan 2023 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/releases/ckc-3.20.0/</guid>
+				<description>&lt;p&gt;This release is the new Camel Kafka Connector 3.20.0 LTS release.&lt;/p&gt;</description>
 			</item>
 			<item>
 				<title>Kamelets 0.9.4</title>
@@ -2268,7 +2268,7 @@
 				<description></description>
 			</item>
 			<item>
-				<title>Camel-K 1.11.0</title>
+				<title>Camel K 1.11.0</title>
 				<link>https://camel.apache.org/releases/k-1.11.0/</link>
 				<pubDate>Wed, 07 Dec 2022 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/releases/k-1.11.0/</guid>
@@ -2289,21 +2289,21 @@
 				<description>&lt;p&gt;This release is the new Camel 3.18.4 LTS patch release.&lt;/p&gt;</description>
 			</item>
 			<item>
-				<title>Camel-K Runtime release 1.16.0</title>
+				<title>Camel K Runtime release 1.16.0</title>
 				<link>https://camel.apache.org/releases/k-runtime-1.16.0/</link>
 				<pubDate>Mon, 28 Nov 2022 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/releases/k-runtime-1.16.0/</guid>
 				<description></description>
 			</item>
 			<item>
-				<title>Camel-K 1.10.3</title>
+				<title>Camel K 1.10.3</title>
 				<link>https://camel.apache.org/releases/k-1.10.3/</link>
 				<pubDate>Mon, 14 Nov 2022 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/releases/k-1.10.3/</guid>
 				<description></description>
 			</item>
 			<item>
-				<title>Camel-K Runtime release 1.15.2</title>
+				<title>Camel K Runtime release 1.15.2</title>
 				<link>https://camel.apache.org/releases/k-runtime-1.15.2/</link>
 				<pubDate>Mon, 14 Nov 2022 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/releases/k-runtime-1.15.2/</guid>
@@ -2359,28 +2359,28 @@
 				<description></description>
 			</item>
 			<item>
-				<title>Camel-K 1.10.2</title>
+				<title>Camel K 1.10.2</title>
 				<link>https://camel.apache.org/releases/k-1.10.2/</link>
 				<pubDate>Thu, 20 Oct 2022 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/releases/k-1.10.2/</guid>
 				<description></description>
 			</item>
 			<item>
-				<title>Camel-K Runtime release 1.15.1</title>
+				<title>Camel K Runtime release 1.15.1</title>
 				<link>https://camel.apache.org/releases/k-runtime-1.15.1/</link>
 				<pubDate>Thu, 20 Oct 2022 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/releases/k-runtime-1.15.1/</guid>
 				<description></description>
 			</item>
 			<item>
-				<title>Camel-K 1.10.1</title>
+				<title>Camel K 1.10.1</title>
 				<link>https://camel.apache.org/releases/k-1.10.1/</link>
 				<pubDate>Thu, 13 Oct 2022 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/releases/k-1.10.1/</guid>
 				<description></description>
 			</item>
 			<item>
-				<title>Camel-K Runtime release 1.15.0</title>
+				<title>Camel K Runtime release 1.15.0</title>
 				<link>https://camel.apache.org/releases/k-runtime-1.15.0/</link>
 				<pubDate>Thu, 13 Oct 2022 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/releases/k-runtime-1.15.0/</guid>
@@ -2422,14 +2422,14 @@
 				<description>&lt;p&gt;This release is the new Camel 3.18.2 LTS patch release.&lt;/p&gt;</description>
 			</item>
 			<item>
-				<title>Camel-K 1.10.0</title>
+				<title>Camel K 1.10.0</title>
 				<link>https://camel.apache.org/releases/k-1.10.0/</link>
 				<pubDate>Mon, 05 Sep 2022 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/releases/k-1.10.0/</guid>
 				<description></description>
 			</item>
 			<item>
-				<title>Camel-K Runtime release 1.14.0</title>
+				<title>Camel K Runtime release 1.14.0</title>
 				<link>https://camel.apache.org/releases/k-runtime-1.14.0/</link>
 				<pubDate>Mon, 05 Sep 2022 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/releases/k-runtime-1.14.0/</guid>
@@ -2499,7 +2499,7 @@
 				<description></description>
 			</item>
 			<item>
-				<title>Camel-K 1.9.2</title>
+				<title>Camel K 1.9.2</title>
 				<link>https://camel.apache.org/releases/k-1.9.2/</link>
 				<pubDate>Mon, 23 May 2022 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/releases/k-1.9.2/</guid>
@@ -2513,7 +2513,7 @@
 				<description>&lt;p&gt;This release is the new Camel 3.17.0 release.&lt;/p&gt;</description>
 			</item>
 			<item>
-				<title>Camel-K 1.9.1</title>
+				<title>Camel K 1.9.1</title>
 				<link>https://camel.apache.org/releases/k-1.9.1/</link>
 				<pubDate>Fri, 13 May 2022 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/releases/k-1.9.1/</guid>
@@ -2548,14 +2548,14 @@
 				<description>&lt;p&gt;This release is the new Camel 3.11.7 LTS patch release.&lt;/p&gt;</description>
 			</item>
 			<item>
-				<title>Camel-K 1.9.0</title>
+				<title>Camel K 1.9.0</title>
 				<link>https://camel.apache.org/releases/k-1.9.0/</link>
 				<pubDate>Tue, 26 Apr 2022 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/releases/k-1.9.0/</guid>
 				<description></description>
 			</item>
 			<item>
-				<title>Camel-K Runtime release 1.13.0</title>
+				<title>Camel K Runtime release 1.13.0</title>
 				<link>https://camel.apache.org/releases/k-runtime-1.13.0/</link>
 				<pubDate>Tue, 19 Apr 2022 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/releases/k-runtime-1.13.0/</guid>
@@ -2611,21 +2611,21 @@
 				<description>&lt;p&gt;This release is the new Camel 3.14.2 LTS patch release.&lt;/p&gt;</description>
 			</item>
 			<item>
-				<title>Camel-K 1.8.2</title>
+				<title>Camel K 1.8.2</title>
 				<link>https://camel.apache.org/releases/k-1.8.2/</link>
 				<pubDate>Mon, 07 Mar 2022 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/releases/k-1.8.2/</guid>
 				<description></description>
 			</item>
 			<item>
-				<title>Camel-K 1.8.1</title>
+				<title>Camel K 1.8.1</title>
 				<link>https://camel.apache.org/releases/k-1.8.1/</link>
 				<pubDate>Mon, 28 Feb 2022 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/releases/k-1.8.1/</guid>
 				<description></description>
 			</item>
 			<item>
-				<title>Camel-K Runtime release 1.12.0</title>
+				<title>Camel K Runtime release 1.12.0</title>
 				<link>https://camel.apache.org/releases/k-runtime-1.12.0/</link>
 				<pubDate>Mon, 28 Feb 2022 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/releases/k-runtime-1.12.0/</guid>
@@ -2660,14 +2660,14 @@
 				<description>&lt;p&gt;This release is the new Camel 3.14.1 LTS patch release.&lt;/p&gt;</description>
 			</item>
 			<item>
-				<title>Camel-K 1.8.0</title>
+				<title>Camel K 1.8.0</title>
 				<link>https://camel.apache.org/releases/k-1.8.0/</link>
 				<pubDate>Tue, 18 Jan 2022 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/releases/k-1.8.0/</guid>
 				<description></description>
 			</item>
 			<item>
-				<title>Camel-K Runtime release 1.11.0</title>
+				<title>Camel K Runtime release 1.11.0</title>
 				<link>https://camel.apache.org/releases/k-runtime-1.11.0/</link>
 				<pubDate>Tue, 18 Jan 2022 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/releases/k-runtime-1.11.0/</guid>
@@ -2744,14 +2744,14 @@
 				<description>&lt;p&gt;This release is the new Camel 3.11.4 LTS patch release.&lt;/p&gt;</description>
 			</item>
 			<item>
-				<title>Camel-K 1.7.0</title>
+				<title>Camel K 1.7.0</title>
 				<link>https://camel.apache.org/releases/k-1.7.0/</link>
 				<pubDate>Mon, 15 Nov 2021 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/releases/k-1.7.0/</guid>
 				<description></description>
 			</item>
 			<item>
-				<title>Camel-K Runtime release 1.10.0</title>
+				<title>Camel K Runtime release 1.10.0</title>
 				<link>https://camel.apache.org/releases/k-runtime-1.10.0/</link>
 				<pubDate>Mon, 15 Nov 2021 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/releases/k-runtime-1.10.0/</guid>
@@ -2779,14 +2779,14 @@
 				<description></description>
 			</item>
 			<item>
-				<title>Camel-K 1.6.1</title>
+				<title>Camel K 1.6.1</title>
 				<link>https://camel.apache.org/releases/k-1.6.1/</link>
 				<pubDate>Wed, 27 Oct 2021 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/releases/k-1.6.1/</guid>
 				<description></description>
 			</item>
 			<item>
-				<title>Camel-K Runtime release 1.9.1</title>
+				<title>Camel K Runtime release 1.9.1</title>
 				<link>https://camel.apache.org/releases/k-runtime-1.9.1/</link>
 				<pubDate>Wed, 27 Oct 2021 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/releases/k-runtime-1.9.1/</guid>
@@ -2835,7 +2835,7 @@
 				<description>&lt;p&gt;This release is the new Camel 3.11.2 LTS patch release.&lt;/p&gt;</description>
 			</item>
 			<item>
-				<title>Camel-K 1.6.0</title>
+				<title>Camel K 1.6.0</title>
 				<link>https://camel.apache.org/releases/k-1.6.0/</link>
 				<pubDate>Tue, 07 Sep 2021 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/releases/k-1.6.0/</guid>
@@ -2856,7 +2856,7 @@
 				<description></description>
 			</item>
 			<item>
-				<title>Camel-K 1.5.1</title>
+				<title>Camel K 1.5.1</title>
 				<link>https://camel.apache.org/releases/k-1.5.1/</link>
 				<pubDate>Tue, 31 Aug 2021 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/releases/k-1.5.1/</guid>
@@ -2884,21 +2884,21 @@
 				<description>&lt;p&gt;This release is the new Camel 3.7.5 LTS release.&lt;/p&gt;</description>
 			</item>
 			<item>
-				<title>Camel-K 1.5.0</title>
+				<title>Camel K 1.5.0</title>
 				<link>https://camel.apache.org/releases/k-1.5.0/</link>
 				<pubDate>Fri, 09 Jul 2021 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/releases/k-1.5.0/</guid>
 				<description></description>
 			</item>
 			<item>
-				<title>Camel-K Runtime release 1.8.0</title>
+				<title>Camel K Runtime release 1.8.0</title>
 				<link>https://camel.apache.org/releases/k-runtime-1.8.0/</link>
 				<pubDate>Fri, 09 Jul 2021 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/releases/k-runtime-1.8.0/</guid>
 				<description></description>
 			</item>
 			<item>
-				<title>Camel-K 1.4.1</title>
+				<title>Camel K 1.4.1</title>
 				<link>https://camel.apache.org/releases/k-1.4.1/</link>
 				<pubDate>Mon, 05 Jul 2021 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/releases/k-1.4.1/</guid>
@@ -2968,14 +2968,14 @@
 				<description>&lt;p&gt;This release is the new Camel 3.7.4 LTS release.&lt;/p&gt;</description>
 			</item>
 			<item>
-				<title>Camel-K 1.4.0</title>
+				<title>Camel K 1.4.0</title>
 				<link>https://camel.apache.org/releases/k-1.4.0/</link>
 				<pubDate>Tue, 20 Apr 2021 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/releases/k-1.4.0/</guid>
 				<description></description>
 			</item>
 			<item>
-				<title>Camel-K Runtime release 1.7.0</title>
+				<title>Camel K Runtime release 1.7.0</title>
 				<link>https://camel.apache.org/releases/k-runtime-1.7.0/</link>
 				<pubDate>Tue, 20 Apr 2021 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/releases/k-runtime-1.7.0/</guid>
@@ -3010,7 +3010,7 @@
 				<description>&lt;p&gt;This release is the new Camel 3.9.0 minor release.&lt;/p&gt;</description>
 			</item>
 			<item>
-				<title>Camel-K 1.3.2</title>
+				<title>Camel K 1.3.2</title>
 				<link>https://camel.apache.org/releases/k-1.3.2/</link>
 				<pubDate>Tue, 23 Mar 2021 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/releases/k-1.3.2/</guid>
@@ -3073,7 +3073,7 @@
 				<description>&lt;p&gt;This release is the new Camel 3.7.2 LTS release.&lt;/p&gt;</description>
 			</item>
 			<item>
-				<title>Camel-K 1.3.1</title>
+				<title>Camel K 1.3.1</title>
 				<link>https://camel.apache.org/releases/k-1.3.1/</link>
 				<pubDate>Mon, 01 Feb 2021 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/releases/k-1.3.1/</guid>
@@ -3094,7 +3094,7 @@
 				<description>&lt;p&gt;This release is the new Camel 3.7.1 LTS release.&lt;/p&gt;</description>
 			</item>
 			<item>
-				<title>Camel-K 1.3.0</title>
+				<title>Camel K 1.3.0</title>
 				<link>https://camel.apache.org/releases/k-1.3.0/</link>
 				<pubDate>Tue, 29 Dec 2020 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/releases/k-1.3.0/</guid>
@@ -3122,7 +3122,7 @@
 				<description>&lt;p&gt;This release is the new Camel 3.4.5 patch release.&lt;/p&gt;</description>
 			</item>
 			<item>
-				<title>Camel-K Runtime release 1.6.0</title>
+				<title>Camel K Runtime release 1.6.0</title>
 				<link>https://camel.apache.org/releases/k-runtime-1.6.0/</link>
 				<pubDate>Tue, 22 Dec 2020 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/releases/k-runtime-1.6.0/</guid>
@@ -3136,7 +3136,7 @@
 				<description>&lt;p&gt;This release is the new Camel 3.7.0 LTS release.&lt;/p&gt;</description>
 			</item>
 			<item>
-				<title>Camel-K Runtime release 1.5.0</title>
+				<title>Camel K Runtime release 1.5.0</title>
 				<link>https://camel.apache.org/releases/k-runtime-1.5.0/</link>
 				<pubDate>Tue, 01 Dec 2020 13:01:58 +0100</pubDate>
 				<guid>https://camel.apache.org/releases/k-runtime-1.5.0/</guid>
@@ -3164,7 +3164,7 @@
 				<description></description>
 			</item>
 			<item>
-				<title>Camel-K 1.2.1</title>
+				<title>Camel K 1.2.1</title>
 				<link>https://camel.apache.org/releases/k-1.2.1/</link>
 				<pubDate>Fri, 27 Nov 2020 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/releases/k-1.2.1/</guid>

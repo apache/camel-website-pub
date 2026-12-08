@@ -97,5 +97,47 @@
 				<guid>https://camel.apache.org/blog/2026/06/camel-by-the-numbers/</guid>
 				<description>&lt;p&gt;When the first commit landed on March 19, 2007, Apache Camel was a routing library with a handful of components and a single contributor. Nineteen years later, the git repository has crossed &lt;strong&gt;100,000 commits&lt;/strong&gt; from &lt;strong&gt;1,500+ contributors&lt;/strong&gt; representing &lt;strong&gt;450+ companies&lt;/strong&gt; across more than &lt;strong&gt;20 countries&lt;/strong&gt;. The project ships &lt;strong&gt;311 integration components&lt;/strong&gt;, has published &lt;strong&gt;300+ releases&lt;/strong&gt;, and runs in production at organizations where downtime means grounded flights, blocked payments, or missed diagnoses.&lt;/p&gt;</description>
 			</item>
+			<item>
+				<title>Apache Camel 2025 Download Statistics</title>
+				<link>https://camel.apache.org/blog/2026/02/2025-downloads/</link>
+				<pubDate>Mon, 09 Feb 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/02/2025-downloads/</guid>
+				<description>&lt;p&gt;In 2025, Apache Camel&amp;rsquo;s adoption continued to surge, as shown by monthly download statistics from Maven Central.&lt;/p&gt;&#xA;&lt;p&gt;The graph below tracks downloads over the last 12 months (December 2024 to December 2025).&#xA;It starts at approximately 29 million downloads in December 2024 and shows steady overall growth,&#xA;with some fluctuations along the way. Monthly figures rose progressively, reaching peaks around 47 million in July and&#xA;over 50 million in October, before settling at about 44.8 million by December 2025. Year-over-year growth&#xA;from December 2024 to December 2025 was roughly 54%, while peak months demonstrated even stronger increases—highlighting&#xA;robust demand. The total comes roughly to half a billion (500 million) downloads across 2025.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Camel 2025 in Numbers</title>
+				<link>https://camel.apache.org/blog/2026/01/2025-numbers/</link>
+				<pubDate>Thu, 01 Jan 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/01/2025-numbers/</guid>
+				<description>&lt;p&gt;It&amp;rsquo;s the time of the year when we take a look back at 2025, and compile a brief summary (by numbers) of the Apache Camel project(s).&lt;/p&gt;&#xA;&lt;p&gt;You can find previous year &lt;a href=&#34;../../blog/2025/01/2024-numbers/&#34;&gt;2024 numbers here&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;h2 id=&#34;camel-2025-in-numbers&#34;&gt;Camel 2025 in Numbers&lt;/h2&gt;&#xA;&lt;p&gt;Number of Camel Core / Camel Spring Boot releases in 2025: &lt;strong&gt;25&lt;/strong&gt;&lt;/p&gt;&#xA;&lt;p&gt;Number of Camel Quarkus releases in 2025: &lt;strong&gt;18&lt;/strong&gt;&lt;/p&gt;&#xA;&lt;p&gt;Number of Camel Karavan releases in 2025: &lt;strong&gt;3&lt;/strong&gt;&lt;/p&gt;&#xA;&lt;p&gt;Number of Camel K releases in 2025: &lt;strong&gt;5&lt;/strong&gt;&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Camel 2024 in Numbers</title>
+				<link>https://camel.apache.org/blog/2025/01/2024-numbers/</link>
+				<pubDate>Wed, 01 Jan 2025 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2025/01/2024-numbers/</guid>
+				<description>&lt;p&gt;It&amp;rsquo;s the time of the year when we take a look back at 2024, and compile a brief summary (by numbers) of the Apache Camel project(s).&lt;/p&gt;&#xA;&lt;p&gt;You can find previous year &lt;a href=&#34;../../blog/2024/01/2023-numbers/&#34;&gt;2023 numbers here&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;h2 id=&#34;camel-2024-in-numbers&#34;&gt;Camel 2024 in Numbers&lt;/h2&gt;&#xA;&lt;p&gt;Number of Camel Core / Camel Spring Boot releases in 2024: &lt;strong&gt;20&lt;/strong&gt;&lt;/p&gt;&#xA;&lt;p&gt;Number of Camel Quarkus releases in 2024: &lt;strong&gt;16&lt;/strong&gt;&lt;/p&gt;&#xA;&lt;p&gt;Number of Camel Karavan releases in 2024: &lt;strong&gt;5&lt;/strong&gt;&lt;/p&gt;&#xA;&lt;p&gt;Number of Camel K releases in 2024: &lt;strong&gt;7&lt;/strong&gt;&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Camel 2023 in Numbers</title>
+				<link>https://camel.apache.org/blog/2024/01/2023-numbers/</link>
+				<pubDate>Mon, 01 Jan 2024 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2024/01/2023-numbers/</guid>
+				<description>&lt;p&gt;It&amp;rsquo;s the time of the year when we take a look back at 2023, and compile a brief summary (by numbers) of the Apache Camel project(s).&lt;/p&gt;&#xA;&lt;p&gt;You can find previous year &lt;a href=&#34;../../blog/2023/01/2022-Numbers/&#34;&gt;2022 numbers here&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;h2 id=&#34;camel-2023-in-numbers&#34;&gt;Camel 2023 in Numbers&lt;/h2&gt;&#xA;&lt;p&gt;Number of Camel Core releases in 2023: &lt;strong&gt;33&lt;/strong&gt;&lt;/p&gt;&#xA;&lt;p&gt;Number of Camel Quarkus releases in 2023: &lt;strong&gt;13&lt;/strong&gt;&lt;/p&gt;&#xA;&lt;p&gt;Number of Camel K releases in 2023: &lt;strong&gt;7&lt;/strong&gt;&lt;/p&gt;&#xA;&lt;p&gt;Number of Camel Kafka Connector releases in 2023: &lt;strong&gt;5&lt;/strong&gt;&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Camel 2022 in Numbers</title>
+				<link>https://camel.apache.org/blog/2023/01/2022-Numbers/</link>
+				<pubDate>Tue, 03 Jan 2023 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2023/01/2022-Numbers/</guid>
+				<description>&lt;p&gt;It&amp;rsquo;s the time of the year when we take a look back at 2022, and compile a brief summary (by numbers) of the Apache Camel project(s).&lt;/p&gt;&#xA;&lt;h2 id=&#34;camel-2022-in-numbers&#34;&gt;Camel 2022 in Numbers&lt;/h2&gt;&#xA;&lt;p&gt;Number of Camel Core releases in 2022: &lt;strong&gt;19&lt;/strong&gt;&lt;/p&gt;&#xA;&lt;p&gt;Number of Camel Quarkus releases in 2022: &lt;strong&gt;15&lt;/strong&gt;&lt;/p&gt;&#xA;&lt;p&gt;Number of Camel K releases in 2022: &lt;strong&gt;11&lt;/strong&gt;&lt;/p&gt;&#xA;&lt;p&gt;Number of Camel Kafka Connector releases in 2022: &lt;strong&gt;4&lt;/strong&gt;&lt;/p&gt;&#xA;&lt;p&gt;Number of commits in 2022: &lt;strong&gt;6162&lt;/strong&gt; [1]&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Camel 2019 in Numbers</title>
+				<link>https://camel.apache.org/blog/2019/12/2019-Numbers/</link>
+				<pubDate>Tue, 31 Dec 2019 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2019/12/2019-Numbers/</guid>
+				<description>&lt;p&gt;It&amp;rsquo;s the time of the year where we take a look back at 2019, and compile a brief summary of the Apache Camel project.&lt;/p&gt;&#xA;&lt;p&gt;The big news of 2019 was the much anticipated release of Apache Camel 3.&lt;/p&gt;&#xA;&lt;h2 id=&#34;family-of-projects&#34;&gt;Family of projects&lt;/h2&gt;&#xA;&lt;p&gt;It was also in 2019 that the Camel project became a family of projects by introducing:&lt;/p&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;Camel K&lt;/li&gt;&#xA;&lt;li&gt;Camel Quarkus&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;p&gt;Making Apache Camel a trilogy. But it does not stop there; in early 2020 three will become five when we release:&lt;/p&gt;</description>
+			</item>
 	</channel>
 </rss>

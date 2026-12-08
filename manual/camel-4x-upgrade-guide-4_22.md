@@ -107,6 +107,10 @@ A route that connects to a local server that does not use TLS, such as Pinecone 
 
 The `insert` and `copy` operations of the `duckdb` producer put table and column names in double quotes. A name that already started with a double quote was used as it was. Now such a name must be one complete quoted identifier: it ends with the closing double quote, and every double quote inside it is doubled (`"we""ird"`). A name with text after the closing quote, or without a closing quote, fails with a `DuckDbException` before a statement is run. A qualified table name is split at the dots outside of quotes, so `main."Events"` and `"my.schema"."events"` work, and a qualified name with an empty segment (such as `main.`) fails. Names that do not start with a double quote are quoted as before.
 
+### camel-elasticsearch, camel-opensearch - the document class header is used only when allowDocumentClassFromHeader is enabled
+
+The `CamelElasticsearchDocumentClass` and `CamelOpensearchDocumentClass` headers, which set the class to which the documents of GetById, Update, Search, MultiGet and MultiSearch are deserialized, are now ignored unless the new `allowDocumentClassFromHeader` endpoint option is set to `true`. Without it, the producer uses the `documentClass` option, which defaults to the Jackson `ObjectNode`. Routes that set the header must either set `allowDocumentClassFromHeader=true` or set the `documentClass` option on the endpoint instead.
+
 ### camel-main - an explicit useGlobalSslContextParameters=false is honoured
 
 When global SSL is enabled (`camel.ssl.enabled=true`), the HTTP server and the HTTP management server use it automatically, unless `useGlobalSslContextParameters` is configured. An explicit `camel.server.useGlobalSslContextParameters=false` or `camel.management.useGlobalSslContextParameters=false` was ignored, so the server used HTTPS anyway. It is now honoured, and that server uses plain HTTP.

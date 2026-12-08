@@ -21,11 +21,32 @@
 				<description>&lt;p&gt;During the last years we&amp;rsquo;ve worked hard to bring cloud native operations capabilities for your Camel workloads on Kubernetes. Camel K was the first historic initiative and it gave us the possibility to experiment several features that we&amp;rsquo;ve decided to move off into a brand new project: &lt;a href=&#34;https://camel-tooling.github.io/camel-dashboard/docs/installation-guide/advanced/operator/&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;&lt;strong&gt;Camel Monitor Operator&lt;/strong&gt;&lt;/a&gt; (formerly known as Camel Dashboard operator).&lt;/p&gt;&#xA;&lt;p&gt;Whilst Camel K will keep the focus and excel on the building and deploying part of a Camel application on the cloud, the goal of the new project is to focus on the monitoring part only. Separating the two major concerns (build/deploy and monitor) will give us the possibility to better deliver and maintain the projects. It will also give you the possibility to use both projects (or any of the two) in combination with other technologies (i.e., cicd, pipelines, &amp;hellip;) and provide a full operational flexibility.&lt;/p&gt;</description>
 			</item>
 			<item>
+				<title>Camel K 2.10.0</title>
+				<link>https://camel.apache.org/blog/2026/04/camel-k-2-10/</link>
+				<pubDate>Mon, 13 Apr 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/04/camel-k-2-10/</guid>
+				<description>&lt;p&gt;&lt;em&gt;© Smithsonian Magazine&lt;/em&gt;&lt;/p&gt;&#xA;&lt;p&gt;Here a new fresh release of Camel K: version 2.10.0 is ready to go. We&amp;rsquo;ve worked to several improvements around the GitOps and Git features introduced lately. We&amp;rsquo;ve stabilized a few bugs discovered and upgraded dependencies as well.&lt;/p&gt;&#xA;&lt;h2 id=&#34;gitops-pipe&#34;&gt;GitOps Pipe&lt;/h2&gt;&#xA;&lt;p&gt;We&amp;rsquo;ve worked to make sure the &lt;strong&gt;Camel GitOps&lt;/strong&gt; is available not only for Integrations but also for Pipes. The principle is exactly the same. You need to configure the &lt;code&gt;gitops&lt;/code&gt; trait on the Pipe you want to include in your GitOps flow and the operator will be in charge to provide a PR on the Git repository with the Pipe custom resource.&lt;/p&gt;</description>
+			</item>
+			<item>
 				<title>Camel GitOps on Cloud</title>
 				<link>https://camel.apache.org/blog/2026/02/camel-k-gitops-apps/</link>
 				<pubDate>Tue, 24 Feb 2026 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/blog/2026/02/camel-k-gitops-apps/</guid>
 				<description>&lt;p&gt;With Camel K version 2.9 we have enhanced the GitOps capability of the operator to run a builtin opinionated &lt;a href=&#34;../../camel-k/next/running/gitops.html&#34;&gt;GitOps strategy&lt;/a&gt;. In this blog we are going to expand with a complete example and show how to enabled with a sample Camel application we build on an environment and we promote to another environment controlled with a gateway.&lt;/p&gt;&#xA;&lt;p&gt;The process will be the following: a development team (the &amp;ldquo;citizen integrator&amp;rdquo;?) is in charge to develop and test a given Camel application on a development environment. At every change, the operator will be in charge to create the GitOps structure that a CICD tool (&lt;a href=&#34;https://argo-cd.readthedocs.io&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;ArgoCD&lt;/a&gt; in our case) will be watching. The CICD is in charge to deploy on a production environment. A Pull Request is issued so that a release manager can control, verify and also change any configuration that has to be delivered in the production environment. When the new Integration is tested and ready to go, the release manager will merge the PR and the CICD pipeline will react consequently releasing the application changes on the production environment.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Camel K 2.9.0</title>
+				<link>https://camel.apache.org/blog/2025/12/camel-k-2-9/</link>
+				<pubDate>Tue, 23 Dec 2025 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2025/12/camel-k-2-9/</guid>
+				<description>&lt;p&gt;&lt;em&gt;© ‘Camel Caravan’ by D.Damdinsuren&lt;/em&gt;&lt;/p&gt;&#xA;&lt;p&gt;Last release of 2025! A present just in time for those celebrating Christmas. And this time, a very big package you&amp;rsquo;ll be happy to open! &lt;strong&gt;Camel K version 2.9.0&lt;/strong&gt; is bringing a lot of new features, improved traits and a new shiny &lt;strong&gt;GitOps&lt;/strong&gt; operator assisted strategy. Let&amp;rsquo;s unfold it together.&lt;/p&gt;&#xA;&lt;h2 id=&#34;gitops-operator-side&#34;&gt;GitOps operator side&lt;/h2&gt;&#xA;&lt;p&gt;During 2025 we have introduced several enhancements around &lt;strong&gt;GitOps&lt;/strong&gt;. We had introduced the possibility to use a &lt;strong&gt;Kustomize based overlay structure&lt;/strong&gt; already in the &lt;code&gt;kamel promote&lt;/code&gt; CLI. In 2.9.0 we&amp;rsquo;re closing the circle and add some automation on the operator side, in order to transfer to the operator the responsibility to create the Integration overlay structure and push to a Git repository of your choice. We believe this is the definitive step to have a complete &lt;strong&gt;GitOps&lt;/strong&gt; strategy driven by Camel K.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Camel K 2.8.0</title>
+				<link>https://camel.apache.org/blog/2025/09/camel-k-2-8/</link>
+				<pubDate>Mon, 22 Sep 2025 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2025/09/camel-k-2-8/</guid>
+				<description>&lt;p&gt;&lt;em&gt;© Paul Klee - Kunstsammlung Nordrhein-Westfalen&lt;/em&gt;&lt;/p&gt;&#xA;&lt;p&gt;Here we are with &lt;strong&gt;Camel K 2.8.0&lt;/strong&gt;. We are please to announce the general availability of a new Camel K version. There are a few new exciting features we want to share within this release.&lt;/p&gt;&#xA;&lt;h2 id=&#34;git-branchtagcommit&#34;&gt;Git branch/tag/commit&lt;/h2&gt;&#xA;&lt;p&gt;In version 2.7.0 we announced the possibility to build a Camel application directly &lt;strong&gt;from Git source&lt;/strong&gt;. We have worked in this release to include the possibility to specify a branch, tag or generically a commit to the configuration. This should improve your GitOps experience, or, more in general the deployment of Camel in Kubernetes via Git operations.&lt;/p&gt;</description>
 			</item>
 			<item>
 				<title>Camel K runtimes with Knative</title>

@@ -22,6 +22,7 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 ## URI format
 
 ai-guardrail:name?type=input|output&tags=tag1,tag2\[&order=10\]\[&implicitSuccess=true\]\[&timeout=30000\]
+ai-guardrail:name?configuration=#bean
 
 ## Configuring Options
 
@@ -76,7 +77,29 @@ The AI Guardrail component supports the following options which are listed below
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
+| **configuration** (consumer) | The configuration that every endpoint starts from. The endpoint copies it, and the options of the endpoint URI replace its values. |  | AiGuardrailConfiguration |
+| **implicitSuccess** (consumer) | When true, a route that ends without the CamelAiGuardrailOutcome header passes the text, unless the route failed (an exception it handled, a recovered redelivery, an unsuccessful circuit breaker). By default the outcome is required and a route without one rejects the text (fatal). | false | boolean |
+| **order** (consumer) | The guardrails of a tag run by ascending order, then by name. | 0 | int |
+| **tags** (consumer) | **Required** Comma-separated tags. CamelRouteInputGuardrail and CamelRouteOutputGuardrail of camel-langchain4j-core, and the guardrailTags option of langchain4j-agent, run the guardrails of their tags. |  | String |
+| **timeout** (consumer) | How long a call waits for the route, time in the queue included, in milliseconds or as a duration such as 30s. A timeout rejects the text (fatal). | 30000 | long |
+| **type** (consumer) | 
+**Required** What the guardrail checks: input (the user text, before the model) or output (the answer of the model).
+
+Enum values:
+
+-   input
+    
+-   output
+    
+
+
+
+
+
+ |  | AiGuardrailType |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **concurrency** (advanced) | Number of calls the route runs in parallel. | 4 | int |
+| **queueCapacity** (advanced) | Number of calls that may wait for a free thread. Beyond it a call is rejected (fatal). | 64 | int |
 
 ## Endpoint Options
 
@@ -136,6 +159,7 @@ Enum values:
 
  |  | ExchangePattern |
 | **concurrency** (advanced) | Number of calls the route runs in parallel. | 4 | int |
+| **configuration** (advanced) | A configuration bean (#bean) for this endpoint: its values replace the ones of the component, and the options of the endpoint URI replace its values. |  | AiGuardrailConfiguration |
 | **queueCapacity** (advanced) | Number of calls that may wait for a free thread. Beyond it a call is rejected (fatal). | 64 | int |
 
 ## Message Headers
@@ -242,6 +266,28 @@ These reject the text (fatal):
     
 
 A graceful stop of a route lets the calls already admitted finish; a new call meanwhile is fatal. If the stop times out and is aborted, the route keeps running and accepts calls again. A graceful stop of the context also admits new calls until the route is stopped, so the exchanges still in flight can complete. The message of a fatal names the guardrail, never the exception text, and the component never logs the checked text. The LangChain4j adapters log the cause of a fatal at `DEBUG`, and an exception text may quote the checked text: keep `DEBUG` off for `org.apache.camel.component.langchain4j.core.guardrails` where that matters.
+
+### With a configuration bean
+
+The options can also come from an `AiGuardrailConfiguration` bean, given as the `configuration` option of the component or of an endpoint:
+
+-   On the component, an option set on the component wins over the value of the bean, in whatever order the two are set.
+    
+-   On an endpoint, an option set on the endpoint wins over the value of the bean. An option that neither the endpoint nor the bean sets takes the value of the component.
+    
+
+An option set to its default value (for example `implicitSuccess=false`) still counts as set.
+
+```java
+from("ai-guardrail:no-ssn?configuration=#supportInputGuardrail&order=10")
+    .to("direct:check-ssn");
+```
+
+### Monitoring
+
+A `failure` or `fatal` result fires an `org.apache.camel.component.ai.guardrail.AiGuardrailEvent`, an `org.apache.camel.ai.AiEvent` (a `CamelEvent` of type `Ai`, provider `ai-guardrail`). It carries the guardrail name, its tags and type, the outcome and a reason (`getReason()`): `FAILURE` and `FATAL` when the route returned them, or the fail-closed case (`NO_OUTCOME`, `ROUTE_ERROR`, `TIMEOUT`, `REJECTED`, `NOT_RUNNING`, `STOPPED`, `NO_ROUTE`, …​). It never carries the checked text, the message of the route or an exception, as they may quote the text. Register an `EventNotifier` to count or alert on them.
+
+The consumer of each guardrail route counts its calls since it was created: `CallCount`, `SuccessCount`, `RewriteCount`, `FailureCount`, `FatalCount` (timeouts and rejections included), `TimeoutCount` and `RejectedCount`. With `camel-management` they are attributes of the consumer MBean (`org.apache.camel:type=consumers,…​`).
 
 ### Using the guardrails with LangChain4j
 

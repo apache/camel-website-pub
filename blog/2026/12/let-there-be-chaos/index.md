@@ -2,9 +2,9 @@
 
 by Claus Ibsen in Camel, Tooling, AI
 
-In Camel 4.24 the AI of camel ask can run chaos experiments by itself for a fixed time budget, and write a report and scenarios you can replay.
+In Camel 4.24 camel cmd chaos-explore lets an AI run chaos experiments by itself for a fixed time budget, and write a report and scenarios you can replay.
 
-In [part 1](../../../../blog/2026/12/camel-chaos/index.md) you added the chaos rules yourself, which means you have to know what to try. In Camel 4.24 you can leave that to the AI of `camel ask`:
+In [part 1](../../../../blog/2026/12/camel-chaos/index.md) you added the chaos rules yourself, which means you have to know what to try. In Camel 4.24 you can leave that to an AI. `camel cmd chaos-explore` runs the AI of `camel ask`, with the same model options (a local model, or one behind an API key), and lets it explore by itself:
 
 ```shell
 camel cmd chaos-explore shop --budget=10m

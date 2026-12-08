@@ -458,6 +458,10 @@ A header of another type, such as an `Integer`, now fails the exchange with an `
 
 The producer health check of `aws2-ses` now reports DOWN when the `GetSendStatistics` probe fails with an AWS service error, such as throttling, an `AccessDenied` error or rejected credentials. Before, that branch fell through and the check reported UP, so a least-privilege policy that grants only `ses:SendEmail` and `ses:SendRawEmail` showed a healthy producer. A deployment with such a policy that has the producer health check enabled now sees DOWN after upgrading. Either grant `ses:GetSendStatistics` as well, or disable the check with the component option `camel.component.aws2-ses.healthCheckProducerEnabled=false`.
 
+### camel-dropbox - the CamelDropboxLocalPath header needs allowLocalPathFromHeader
+
+The `put` operation now uses the local file or folder named by the `CamelDropboxLocalPath` header only when the new endpoint option `allowLocalPathFromHeader` is `true`. It defaults to `false`, and a message with this header then fails the exchange with an `IllegalArgumentException` that names the option. A route that sets this header must either set `allowLocalPathFromHeader=true` on the endpoint, or use the `localPath` option instead. Without the header, `localPath` and the message body work as before.
+
 ### camel-robotframework - obsolete options suppressed, variables passthrough fixed
 
 Five endpoint options that were forwarded to Robot Framework but no longer exist in Robot Framework 4.1.2 (the version bundled with this component) now no longer cause the run to fail with return code 252. Setting them is now a silent no-op:
@@ -559,6 +563,12 @@ Since Apache Avro 1.12.2, the Pub/Sub API operations needed the `org.apache.avro
 Inside a Spring transaction, the `spring-jdbc` producer used the connection of the transaction, but with the default `resetAutoCommit=true` it committed after each statement and then closed the connection, so the work could no longer be rolled back and the transaction manager failed on the closed connection. With `resetAutoCommit=false` it also closed the connection when the exchange was done. The producer now leaves such a connection to the transaction manager, whatever the value of `resetAutoCommit`, and gives it back with `DataSourceUtils.releaseConnection`. Setting `resetAutoCommit=false` as a workaround is no longer needed.
 
 `org.apache.camel.component.jdbc.ConnectionStrategy` has a new default method `releaseConnection(Connection, DataSource)`, which the producer calls instead of `Connection.close()`.
+
+### camel-jdbc, camel-spring-jdbc - with allowNamedParameters=false, :?name text in the query is not a named parameter
+
+With `useHeadersAsParameters=true` and `allowNamedParameters=false`, a query that contains the text `:?name` (for example inside a string literal) was still read as a query with named parameters: its `?` placeholders took the values of those names from the `CamelJdbcParameters` header when it is a `Map`, or else from the message headers, or the exchange failed with `Cannot find key [name]`. Its `?` placeholders now take their values, in order, only from the `CamelJdbcParameters` header, as in any query with plain `?` placeholders.
+
+`DefaultJdbcPrepareStatementStrategy.createPopulateIterator` now takes the named values only when the prepared query no longer has the `:?name` parameters, so a subclass whose `prepareQuery` keeps them in the query gets the values of plain `?` placeholders, unless it also overrides `createPopulateIterator`.
 
 ### camel-nats - request-reply (InOut) waits up to requestTimeout
 
