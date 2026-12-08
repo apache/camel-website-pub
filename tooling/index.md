@@ -68,6 +68,12 @@ Generates metadata and configuration Java classes for custom Camel components.
 
 Generates REST DSL routes and DTOs from OpenAPI v3 specification files for a contract-first approach.
 
+## Upgrading
+
+[Camel Upgrade Recipes](../manual/camel-upgrade-recipes-tool.md)
+
+OpenRewrite recipes that automate common steps of a Camel upgrade, to the latest release or the latest patch of an LTS line. Run them with the OpenRewrite Maven plugin or camel update run.
+
 ## Maven Archetypes
 
 Camel provides [Maven Archetypes](../manual/camel-maven-archetypes.md) to quickly scaffold new projects.

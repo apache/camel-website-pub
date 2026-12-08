@@ -1,6 +1,6 @@
 # One request, several agents: semantic routing with Apache Camel and Jev
 
-by Luigi De Masi in AI, EIP
+by Luigi De Masi in AI
 
 Bring agent coordination into small, readable Camel routes: semantic decisions, parallel A2A calls, and bounded retries using familiar EIPs.
 

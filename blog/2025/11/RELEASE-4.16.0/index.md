@@ -1,4 +1,4 @@
-# RELEASE 4.16.0
+# Apache Camel 4.16.0 released
 
 by Gregor Zurowski in Releases
 

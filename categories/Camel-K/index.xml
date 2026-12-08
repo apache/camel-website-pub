@@ -137,7 +137,7 @@
 				<link>https://camel.apache.org/blog/2021/05/new-camel-k-logging-features/</link>
 				<pubDate>Mon, 10 May 2021 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/blog/2021/05/new-camel-k-logging-features/</guid>
-				<description>New Camel K Logging Features for Camel K 1.5</description>
+				<description>&lt;p&gt;As part of our continuous work to improve Camel K and improve its stability, features and&#xA;usefulness to our community, we recently worked on logging improvements for different&#xA;parts of Camel K and the integrations it generated.&lt;/p&gt;&#xA;&lt;p&gt;During the 1.5 development release we dedicated some time to review the logging capabilities&#xA;of Camel K. This version introduces a new &lt;a href=&#34;../../camel-k/2.11.x/traits/logging.html&#34;&gt;logging trait&lt;/a&gt; that simplifies access to the logging configuration available on the runtime.&lt;/p&gt;</description>
 			</item>
 	</channel>
 </rss>

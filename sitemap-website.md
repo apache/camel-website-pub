@@ -1,4 +1,4 @@
-urls[1016]{loc,lastmod}:
+urls[1014]{loc,lastmod}:
   https://camel.apache.org/categories/AI/,2026-12-08T00:00:00+00:00
   https://camel.apache.org/blog/,2026-12-08T00:00:00+00:00
   https://camel.apache.org/categories/Camel/,2026-12-08T00:00:00+00:00
@@ -63,16 +63,16 @@ urls[1016]{loc,lastmod}:
   https://camel.apache.org/security/CVE-2026-135917.md,2026-12-02T10:00:00+01:00
   https://camel.apache.org/security/CVE-2026-135918.md,2026-12-02T10:00:00+01:00
   https://camel.apache.org/security/CVE-2026-135919.md,2026-12-02T10:00:00+01:00
-  https://camel.apache.org/releases/release-4.24.0/,2026-12-02T00:00:00+00:00
   https://camel.apache.org/blog/2026/12/RELEASE-4.24.0/,2026-12-02T00:00:00+00:00
+  https://camel.apache.org/releases/release-4.24.0/,2026-12-02T00:00:00+00:00
   https://camel.apache.org/releases/,2026-12-02T00:00:00+00:00
   https://camel.apache.org/security/CVE-2026-103873.md,2026-11-30T10:00:00+01:00
   https://camel.apache.org/security/CVE-2026-105966.md,2026-11-30T10:00:00+01:00
   https://camel.apache.org/security/CVE-2026-105968.md,2026-11-30T10:00:00+01:00
-  https://camel.apache.org/releases/release-4.18.6/,2026-11-29T00:00:00+00:00
   https://camel.apache.org/blog/2026/11/RELEASE-4.18.6/,2026-11-29T00:00:00+00:00
-  https://camel.apache.org/releases/release-4.22.3/,2026-11-26T00:00:00+00:00
+  https://camel.apache.org/releases/release-4.18.6/,2026-11-29T00:00:00+00:00
   https://camel.apache.org/blog/2026/11/RELEASE-4.22.3/,2026-11-26T00:00:00+00:00
+  https://camel.apache.org/releases/release-4.22.3/,2026-11-26T00:00:00+00:00
   https://camel.apache.org/blog/2026/11/wanaku-0.3.0/,2026-11-20T00:00:00+00:00
   https://camel.apache.org/blog/2026/11/camel-quarkus-3.40.1/,2026-11-16T00:00:00+00:00
   https://camel.apache.org/releases/q-3.40.1/,2026-11-16T00:00:00+00:00
@@ -94,8 +94,8 @@ urls[1016]{loc,lastmod}:
   https://camel.apache.org/security/CVE-2026-95629.md,2026-10-22T10:00:00+02:00
   https://camel.apache.org/security/CVE-2026-95663.md,2026-10-22T10:00:00+02:00
   https://camel.apache.org/security/CVE-2026-95664.md,2026-10-22T10:00:00+02:00
-  https://camel.apache.org/releases/release-4.22.2/,2026-10-22T00:00:00+00:00
   https://camel.apache.org/blog/2026/10/RELEASE-4.22.2/,2026-10-22T00:00:00+00:00
+  https://camel.apache.org/releases/release-4.22.2/,2026-10-22T00:00:00+00:00
   https://camel.apache.org/blog/2026/10/camel-local-model-benchmark-round-4/,2026-10-21T00:00:00+00:00
   https://camel.apache.org/security/CVE-2026-88900.md,2026-10-19T10:00:00+02:00
   https://camel.apache.org/blog/2026/10/camel-security-advisories-4.23.0/,2026-10-16T00:00:00+00:00
@@ -141,16 +141,15 @@ urls[1016]{loc,lastmod}:
   https://camel.apache.org/security/CVE-2026-88901.md,2026-10-15T10:00:00+02:00
   https://camel.apache.org/security/CVE-2026-91858.md,2026-10-15T10:00:00+02:00
   https://camel.apache.org/blog/2026/10/camel423-whatsnew/,2026-10-15T00:00:00+00:00
-  https://camel.apache.org/releases/release-4.23.0/,2026-10-15T00:00:00+00:00
   https://camel.apache.org/blog/2026/10/RELEASE-4.23.0/,2026-10-15T00:00:00+00:00
+  https://camel.apache.org/releases/release-4.23.0/,2026-10-15T00:00:00+00:00
   https://camel.apache.org/blog/2026/10/camel-yaml-dsl-testing/,2026-10-14T00:00:00+00:00
   https://camel.apache.org/blog/2026/10/camel-mcp-talk-to-your-crm/,2026-10-12T00:00:00+00:00
-  https://camel.apache.org/releases/release-4.18.5/,2026-10-11T00:00:00+00:00
   https://camel.apache.org/blog/2026/10/RELEASE-4.18.5/,2026-10-11T00:00:00+00:00
+  https://camel.apache.org/releases/release-4.18.5/,2026-10-11T00:00:00+00:00
   https://camel.apache.org/blog/2026/10/camel-local-model-benchmark-round-3/,2026-10-09T00:00:00+00:00
   https://camel.apache.org/security/CVE-2026-103412.md,2026-10-07T11:00:00+02:00
   https://camel.apache.org/security/CVE-2026-103413.md,2026-10-07T11:00:00+02:00
-  https://camel.apache.org/categories/EIP/,2026-10-02T00:00:00+00:00
   https://camel.apache.org/blog/2026/10/semantic-agent-routing/,2026-10-02T00:00:00+00:00
   https://camel.apache.org/blog/2026/10/thirty-years-of-cli/,2026-10-02T00:00:00+00:00
   https://camel.apache.org/security/CVE-2026-88789.md,2026-09-30T09:39:19+01:00
@@ -163,11 +162,11 @@ urls[1016]{loc,lastmod}:
   https://camel.apache.org/blog/2026/09/camelbee-route-observability/,2026-09-21T00:00:00+00:00
   https://camel.apache.org/releases/kamelets-4.22.1/,2026-09-21T00:00:00+00:00
   https://camel.apache.org/blog/2026/09/camel-simple-customfunction/,2026-09-20T00:00:00+00:00
+  https://camel.apache.org/blog/2026/09/RELEASE-4.22.1/,2026-09-17T00:00:00+00:00
   https://camel.apache.org/blog/2026/09/securing-ai-agent-tools/,2026-09-17T00:00:00+00:00
   https://camel.apache.org/blog/2026/09/camel-quarkus-3.33.3/,2026-09-17T00:00:00+00:00
   https://camel.apache.org/releases/q-3.33.3/,2026-09-17T00:00:00+00:00
   https://camel.apache.org/releases/release-4.22.1/,2026-09-17T00:00:00+00:00
-  https://camel.apache.org/blog/2026/09/RELEASE-4.22.1/,2026-09-17T00:00:00+00:00
   https://camel.apache.org/blog/2026/09/camel-website-rebuilt/,2026-09-17T00:00:00+00:00
   https://camel.apache.org/blog/2026/09/camel-local-model-benchmark/,2026-09-15T00:00:00+00:00
   https://camel.apache.org/blog/2026/09/camel-karaf-4.18.4/,2026-09-09T00:00:00+00:00
@@ -192,20 +191,19 @@ urls[1016]{loc,lastmod}:
   https://camel.apache.org/security/CVE-2026-78329.md,2026-08-24T10:00:00+02:00
   https://camel.apache.org/blog/2026/08/camel-quarkus-release-3.39.0/,2026-08-24T00:00:00+00:00
   https://camel.apache.org/releases/q-3.39.0/,2026-08-24T00:00:00+00:00
-  https://camel.apache.org/releases/release-4.18.4/,2026-08-17T00:00:00+00:00
   https://camel.apache.org/blog/2026/08/RELEASE-4.18.4/,2026-08-17T00:00:00+00:00
-  https://camel.apache.org/releases/release-4.14.9/,2026-08-16T00:00:00+00:00
+  https://camel.apache.org/releases/release-4.18.4/,2026-08-17T00:00:00+00:00
   https://camel.apache.org/blog/2026/08/RELEASE-4.14.9/,2026-08-16T00:00:00+00:00
+  https://camel.apache.org/releases/release-4.14.9/,2026-08-16T00:00:00+00:00
   https://camel.apache.org/blog/2026/08/camel-clickhouse-analytics/,2026-08-12T00:00:00+00:00
   https://camel.apache.org/blog/2026/08/camel422-whatsnew/,2026-08-11T00:00:00+00:00
+  https://camel.apache.org/blog/2026/08/RELEASE-4.22.0/,2026-08-11T00:00:00+00:00
   https://camel.apache.org/blog/2026/08/camel-tui-editor/,2026-08-11T00:00:00+00:00
   https://camel.apache.org/releases/release-4.22.0/,2026-08-11T00:00:00+00:00
-  https://camel.apache.org/blog/2026/08/RELEASE-4.22.0/,2026-08-11T00:00:00+00:00
   https://camel.apache.org/blog/2026/08/camel-ai-tools-mcp-422/,2026-08-07T00:00:00+00:00
   https://camel.apache.org/blog/2026/07/camel-security-advisories-4.21.0/,2026-07-29T00:00:00+00:00
   https://camel.apache.org/blog/2026/07/camel-quarkus-release-3.38.0/,2026-07-29T00:00:00+00:00
   https://camel.apache.org/releases/q-3.38.0/,2026-07-29T00:00:00+00:00
-  https://camel.apache.org/categories/Features/,2026-07-27T00:00:00+00:00
   https://camel.apache.org/blog/2026/07/camel-tui/,2026-07-27T00:00:00+00:00
   https://camel.apache.org/blog/2026/07/echonect-fifteen-years-apache-camel/,2026-07-24T00:00:00+00:00
   https://camel.apache.org/blog/2026/07/camel-not-afraid-of-ai/,2026-07-20T00:00:00+00:00
@@ -220,8 +218,8 @@ urls[1016]{loc,lastmod}:
   https://camel.apache.org/blog/2026/07/camel-elevates-citrus/,2026-07-06T00:00:00+00:00
   https://camel.apache.org/security/CVE-2026-43866.md,2026-07-05T10:00:00+02:00
   https://camel.apache.org/security/CVE-2026-43867.md,2026-07-05T10:00:00+02:00
-  https://camel.apache.org/releases/release-4.14.8/,2026-07-04T00:00:00+00:00
   https://camel.apache.org/blog/2026/07/RELEASE-4.14.8/,2026-07-04T00:00:00+00:00
+  https://camel.apache.org/releases/release-4.14.8/,2026-07-04T00:00:00+00:00
   https://camel.apache.org/security/CVE-2026-40047.md,2026-07-03T10:00:00+02:00
   https://camel.apache.org/security/CVE-2026-40859.md,2026-07-03T10:00:00+02:00
   https://camel.apache.org/security/CVE-2026-43865.md,2026-07-03T10:00:00+02:00
@@ -253,11 +251,11 @@ urls[1016]{loc,lastmod}:
   https://camel.apache.org/security/CVE-2026-55994.md,2026-07-03T10:00:00+02:00
   https://camel.apache.org/security/CVE-2026-56139.md,2026-07-03T10:00:00+02:00
   https://camel.apache.org/security/CVE-2026-56140.md,2026-07-03T10:00:00+02:00
-  https://camel.apache.org/releases/release-4.18.3/,2026-07-03T00:00:00+00:00
   https://camel.apache.org/blog/2026/07/RELEASE-4.18.3/,2026-07-03T00:00:00+00:00
+  https://camel.apache.org/releases/release-4.18.3/,2026-07-03T00:00:00+00:00
   https://camel.apache.org/blog/2026/07/camel421-whatsnew/,2026-07-02T00:00:00+00:00
-  https://camel.apache.org/releases/release-4.21.0/,2026-07-01T00:00:00+00:00
   https://camel.apache.org/blog/2026/07/RELEASE-4.21.0/,2026-07-01T00:00:00+00:00
+  https://camel.apache.org/releases/release-4.21.0/,2026-07-01T00:00:00+00:00
   https://camel.apache.org/blog/2026/07/camel-who-maintains/,2026-07-01T00:00:00+00:00
   https://camel.apache.org/releases/kamelets-4.21.0/,2026-06-30T00:00:00+00:00
   https://camel.apache.org/blog/2026/06/camel-route-topology/,2026-06-26T00:00:00+00:00
@@ -296,8 +294,8 @@ urls[1016]{loc,lastmod}:
   https://camel.apache.org/security/CVE-2026-42527.md,2026-04-29T10:00:00+02:00
   https://camel.apache.org/blog/2026/04/camel420-whatsnew/,2026-04-27T00:00:00+00:00
   https://camel.apache.org/releases/q-3.35.0/,2026-04-27T00:00:00+00:00
-  https://camel.apache.org/releases/release-4.20.0/,2026-04-25T00:00:00+00:00
   https://camel.apache.org/blog/2026/04/RELEASE-4.20.0/,2026-04-25T00:00:00+00:00
+  https://camel.apache.org/releases/release-4.20.0/,2026-04-25T00:00:00+00:00
   https://camel.apache.org/security/CVE-2026-27172.md,2026-04-24T09:00:00+02:00
   https://camel.apache.org/security/CVE-2026-33454.md,2026-04-24T09:00:00+02:00
   https://camel.apache.org/security/CVE-2026-40022.md,2026-04-24T09:00:00+02:00
@@ -306,25 +304,25 @@ urls[1016]{loc,lastmod}:
   https://camel.apache.org/security/CVE-2026-40473.md,2026-04-24T09:00:00+02:00
   https://camel.apache.org/security/CVE-2026-40858.md,2026-04-24T09:00:00+02:00
   https://camel.apache.org/security/CVE-2026-40860.md,2026-04-24T09:00:00+02:00
-  https://camel.apache.org/releases/release-4.14.7/,2026-04-24T00:00:00+00:00
   https://camel.apache.org/blog/2026/04/RELEASE-4.14.7/,2026-04-24T00:00:00+00:00
-  https://camel.apache.org/releases/release-4.18.2/,2026-04-22T00:00:00+00:00
+  https://camel.apache.org/releases/release-4.14.7/,2026-04-24T00:00:00+00:00
   https://camel.apache.org/blog/2026/04/RELEASE-4.18.2/,2026-04-22T00:00:00+00:00
+  https://camel.apache.org/releases/release-4.18.2/,2026-04-22T00:00:00+00:00
+  https://camel.apache.org/blog/2026/04/RELEASE-4.14.6/,2026-04-18T00:00:00+00:00
   https://camel.apache.org/blog/2026/04/camel-karaf-4.18.1/,2026-04-18T00:00:00+00:00
   https://camel.apache.org/releases/karaf-4.18.1/,2026-04-18T00:00:00+00:00
   https://camel.apache.org/releases/release-4.14.6/,2026-04-18T00:00:00+00:00
-  https://camel.apache.org/blog/2026/04/RELEASE-4.14.6/,2026-04-18T00:00:00+00:00
   https://camel.apache.org/blog/2026/04/camel419-whatsnew/,2026-04-17T00:00:00+00:00
+  https://camel.apache.org/blog/2026/04/RELEASE-4.19.0/,2026-04-16T00:00:00+00:00
   https://camel.apache.org/blog/2026/04/email-triage-agent/,2026-04-16T00:00:00+00:00
   https://camel.apache.org/releases/release-4.19.0/,2026-04-16T00:00:00+00:00
-  https://camel.apache.org/blog/2026/04/RELEASE-4.19.0/,2026-04-16T00:00:00+00:00
   https://camel.apache.org/blog/2026/04/camel-k-2-10/,2026-04-13T00:00:00+00:00
   https://camel.apache.org/releases/k-2.10.0/,2026-04-13T00:00:00+00:00
   https://camel.apache.org/releases/kamelets-4.18.1/,2026-04-03T00:00:00+00:00
   https://camel.apache.org/releases/ckc-4.14.5/,2026-03-30T00:00:00+00:00
   https://camel.apache.org/releases/ckc-4.18.0/,2026-03-30T00:00:00+00:00
-  https://camel.apache.org/releases/release-4.18.1/,2026-03-27T00:00:00+00:00
   https://camel.apache.org/blog/2026/03/RELEASE-4.18.1/,2026-03-27T00:00:00+00:00
+  https://camel.apache.org/releases/release-4.18.1/,2026-03-27T00:00:00+00:00
   https://camel.apache.org/blog/2026/03/camel-quarkus-3.33.0/,2026-03-25T00:00:00+00:00
   https://camel.apache.org/releases/q-3.33.0/,2026-03-25T00:00:00+00:00
   https://camel.apache.org/blog/2026/03/kaoto-release-2.10.0/,2026-03-25T00:00:00+00:00
@@ -344,12 +342,12 @@ urls[1016]{loc,lastmod}:
   https://camel.apache.org/blog/2026/02/camel418-whatsnew/,2026-02-19T00:00:00+00:00
   https://camel.apache.org/security/CVE-2026-25747.md,2026-02-18T09:00:00+02:00
   https://camel.apache.org/security/CVE-2026-23552.md,2026-02-17T09:00:00+02:00
-  https://camel.apache.org/releases/release-4.18.0/,2026-02-17T00:00:00+00:00
   https://camel.apache.org/blog/2026/02/RELEASE-4.18.0/,2026-02-17T00:00:00+00:00
-  https://camel.apache.org/releases/release-4.14.5/,2026-02-13T00:00:00+00:00
+  https://camel.apache.org/releases/release-4.18.0/,2026-02-17T00:00:00+00:00
   https://camel.apache.org/blog/2026/02/RELEASE-4.14.5/,2026-02-13T00:00:00+00:00
-  https://camel.apache.org/releases/release-4.10.9/,2026-02-12T00:00:00+00:00
+  https://camel.apache.org/releases/release-4.14.5/,2026-02-13T00:00:00+00:00
   https://camel.apache.org/blog/2026/02/RELEASE-4.10.9/,2026-02-12T00:00:00+00:00
+  https://camel.apache.org/releases/release-4.10.9/,2026-02-12T00:00:00+00:00
   https://camel.apache.org/releases/k-2.9.1/,2026-02-11T00:00:00+00:00
   https://camel.apache.org/blog/2026/02/camel-jbang-mcp/,2026-02-10T00:00:00+00:00
   https://camel.apache.org/blog/2026/02/2025-downloads/,2026-02-09T00:00:00+00:00
@@ -364,19 +362,19 @@ urls[1016]{loc,lastmod}:
   https://camel.apache.org/blog/2026/01/camel-openai/,2026-01-14T00:00:00+00:00
   https://camel.apache.org/security/CVE-2025-66169.md,2026-01-13T07:30:42+02:00
   https://camel.apache.org/blog/2026/01/camel417-whatsnew/,2026-01-13T00:00:00+00:00
-  https://camel.apache.org/releases/release-4.17.0/,2026-01-12T00:00:00+00:00
   https://camel.apache.org/blog/2026/01/RELEASE-4.17.0/,2026-01-12T00:00:00+00:00
-  https://camel.apache.org/releases/release-4.14.4/,2026-01-10T00:00:00+00:00
+  https://camel.apache.org/releases/release-4.17.0/,2026-01-12T00:00:00+00:00
   https://camel.apache.org/blog/2026/01/RELEASE-4.14.4/,2026-01-10T00:00:00+00:00
+  https://camel.apache.org/releases/release-4.14.4/,2026-01-10T00:00:00+00:00
   https://camel.apache.org/blog/2026/01/camel-quarkus-3.27.2/,2026-01-08T00:00:00+00:00
   https://camel.apache.org/releases/q-3.27.2/,2026-01-08T00:00:00+00:00
+  https://camel.apache.org/blog/2026/01/RELEASE-4.14.3/,2026-01-01T00:00:00+00:00
   https://camel.apache.org/blog/2026/01/2025-numbers/,2026-01-01T00:00:00+00:00
   https://camel.apache.org/releases/release-4.14.3/,2026-01-01T00:00:00+00:00
-  https://camel.apache.org/blog/2026/01/RELEASE-4.14.3/,2026-01-01T00:00:00+00:00
   https://camel.apache.org/blog/2025/12/camel-k-2-9/,2025-12-23T00:00:00+00:00
   https://camel.apache.org/releases/k-2.9.0/,2025-12-23T00:00:00+00:00
-  https://camel.apache.org/releases/release-4.10.8/,2025-12-13T00:00:00+00:00
   https://camel.apache.org/blog/2025/12/RELEASE-4.10.8/,2025-12-13T00:00:00+00:00
+  https://camel.apache.org/releases/release-4.10.8/,2025-12-13T00:00:00+00:00
   https://camel.apache.org/blog/2025/11/camel-quarkus-3.30.0/,2025-11-26T00:00:00+00:00
   https://camel.apache.org/releases/q-3.30.0/,2025-11-24T00:00:00+00:00
   https://camel.apache.org/releases/upgrade-recipes-4.16.0/,2025-11-24T00:00:00+00:00
@@ -385,12 +383,12 @@ urls[1016]{loc,lastmod}:
   https://camel.apache.org/releases/kamelets-4.14.2/,2025-11-10T00:00:00+00:00
   https://camel.apache.org/releases/kamelets-4.16.0/,2025-11-10T00:00:00+00:00
   https://camel.apache.org/blog/2025/11/camel416-whatsnew/,2025-11-06T00:00:00+00:00
-  https://camel.apache.org/releases/release-4.16.0/,2025-11-05T00:00:00+00:00
   https://camel.apache.org/blog/2025/11/RELEASE-4.16.0/,2025-11-05T00:00:00+00:00
+  https://camel.apache.org/releases/release-4.16.0/,2025-11-05T00:00:00+00:00
   https://camel.apache.org/blog/2025/11/camel-quarkus-3.27.1/,2025-11-03T00:00:00+00:00
   https://camel.apache.org/releases/q-3.27.1/,2025-11-03T00:00:00+00:00
-  https://camel.apache.org/releases/release-4.14.2/,2025-11-01T00:00:00+00:00
   https://camel.apache.org/blog/2025/11/RELEASE-4.14.2/,2025-11-01T00:00:00+00:00
+  https://camel.apache.org/releases/release-4.14.2/,2025-11-01T00:00:00+00:00
   https://camel.apache.org/blog/2025/10/camel-quarkus-3.29.0/,2025-10-29T00:00:00+00:00
   https://camel.apache.org/blog/2025/10/camel-quarkus-3.20.3/,2025-10-28T00:00:00+00:00
   https://camel.apache.org/releases/q-3.20.3/,2025-10-27T00:00:00+00:00
@@ -402,21 +400,21 @@ urls[1016]{loc,lastmod}:
   https://camel.apache.org/releases/kamelets-4.15.0/,2025-10-14T00:00:00+00:00
   https://camel.apache.org/releases/upgrade-recipes-4.15.0/,2025-10-14T00:00:00+00:00
   https://camel.apache.org/blog/2025/10/camel415-whatsnew/,2025-10-09T00:00:00+00:00
-  https://camel.apache.org/releases/release-4.15.0/,2025-10-07T00:00:00+00:00
   https://camel.apache.org/blog/2025/10/RELEASE-4.15.0/,2025-10-07T00:00:00+00:00
+  https://camel.apache.org/releases/release-4.15.0/,2025-10-07T00:00:00+00:00
   https://camel.apache.org/releases/kamelets-4.14.1/,2025-10-06T00:00:00+00:00
-  https://camel.apache.org/releases/release-4.14.1/,2025-10-01T00:00:00+00:00
   https://camel.apache.org/blog/2025/10/RELEASE-4.14.1/,2025-10-01T00:00:00+00:00
+  https://camel.apache.org/releases/release-4.14.1/,2025-10-01T00:00:00+00:00
   https://camel.apache.org/releases/ckc-4.14.0/,2025-09-29T00:00:00+00:00
   https://camel.apache.org/releases/kamelets-4.10.7/,2025-09-29T00:00:00+00:00
-  https://camel.apache.org/releases/release-4.10.7/,2025-09-24T00:00:00+00:00
   https://camel.apache.org/blog/2025/09/RELEASE-4.10.7/,2025-09-24T00:00:00+00:00
+  https://camel.apache.org/releases/release-4.10.7/,2025-09-24T00:00:00+00:00
   https://camel.apache.org/blog/2025/09/camel-k-2-8/,2025-09-22T00:00:00+00:00
   https://camel.apache.org/releases/k-2.8.0/,2025-09-22T00:00:00+00:00
   https://camel.apache.org/blog/2025/09/camel-quarkus-3.27.0/,2025-09-22T00:00:00+00:00
   https://camel.apache.org/releases/q-3.27.0/,2025-09-22T00:00:00+00:00
-  https://camel.apache.org/releases/release-4.8.9/,2025-09-17T00:00:00+00:00
   https://camel.apache.org/blog/2025/09/RELEASE-4.8.9/,2025-09-17T00:00:00+00:00
+  https://camel.apache.org/releases/release-4.8.9/,2025-09-17T00:00:00+00:00
   https://camel.apache.org/blog/2025/09/kaoto-release-2.7.0/,2025-09-05T00:00:00+00:00
   https://camel.apache.org/releases/upgrade-recipes-4.14.0.1/,2025-09-04T00:00:00+00:00
   https://camel.apache.org/releases/kamelets-4.14.0/,2025-08-28T00:00:00+00:00
@@ -424,8 +422,8 @@ urls[1016]{loc,lastmod}:
   https://camel.apache.org/blog/2025/08/camel-quarkus-3.26.0/,2025-08-25T00:00:00+00:00
   https://camel.apache.org/releases/q-3.26.0/,2025-08-25T00:00:00+00:00
   https://camel.apache.org/blog/2025/08/camel414-whatsnew/,2025-08-20T00:00:00+00:00
-  https://camel.apache.org/releases/release-4.14.0/,2025-08-19T00:00:00+00:00
   https://camel.apache.org/blog/2025/08/RELEASE-4.14.0/,2025-08-19T00:00:00+00:00
+  https://camel.apache.org/releases/release-4.14.0/,2025-08-19T00:00:00+00:00
   https://camel.apache.org/releases/upgrade-recipes-4.13.0/,2025-08-01T00:00:00+00:00
   https://camel.apache.org/releases/q-3.25.0/,2025-07-28T00:00:00+00:00
   https://camel.apache.org/blog/2025/07/camel-jbang-infra/,2025-07-21T00:00:00+00:00
@@ -743,8 +741,8 @@ urls[1016]{loc,lastmod}:
   https://camel.apache.org/releases/k-1.10.1/,2022-10-13T00:00:00+00:00
   https://camel.apache.org/releases/k-runtime-1.15.0/,2022-10-13T00:00:00+00:00
   https://camel.apache.org/releases/kamelets-0.9.1/,2022-10-13T00:00:00+00:00
-  https://camel.apache.org/blog/2022/10/ContentBasedRoutingWithCamelDroolsQuarkusKogitoAltasMapApacheKafka/,2022-10-10T11:56:35+02:00
   https://camel.apache.org/blog/2022/10/camel319-whatsnew/,2022-10-10T00:00:00+00:00
+  https://camel.apache.org/blog/2022/10/ContentBasedRoutingWithCamelDroolsQuarkusKogitoAltasMapApacheKafka/,2022-10-10T00:00:00+00:00
   https://camel.apache.org/blog/2022/10/camel-k-cicd/,2022-10-06T00:00:00+00:00
   https://camel.apache.org/releases/release-3.19.0/,2022-10-03T00:00:00+00:00
   https://camel.apache.org/releases/q-2.13.0/,2022-09-26T00:00:00+00:00
@@ -894,9 +892,9 @@ urls[1016]{loc,lastmod}:
   https://camel.apache.org/releases/q-1.5.0/,2020-12-01T00:00:00+00:00
   https://camel.apache.org/releases/ckc-0.6.1/,2020-11-30T00:00:00+00:00
   https://camel.apache.org/releases/k-1.2.1/,2020-11-27T00:00:00+00:00
-  https://camel.apache.org/blog/2020/10/mocking-beans-with-camel-quarkus/,2020-10-31T17:02:10+02:00
+  https://camel.apache.org/blog/2020/10/mocking-beans-with-camel-quarkus/,2020-10-31T00:00:00+00:00
   https://camel.apache.org/blog/2020/10/Camel36-Whatsnew/,2020-10-21T00:00:00+00:00
-  https://camel.apache.org/blog/2020/10/ApacheCon-at-Home-videos/,2020-10-19T11:27:14+02:00
+  https://camel.apache.org/blog/2020/10/ApacheCon-at-Home-videos/,2020-10-19T00:00:00+00:00
   https://camel.apache.org/blog/2020/10/camel-aws2-eventbridge-intro/,2020-10-17T00:00:00+00:00
   https://camel.apache.org/releases/release-3.4.4/,2020-09-28T00:00:00+00:00
   https://camel.apache.org/releases/release-3.6.0/,2020-09-20T00:00:00+00:00
@@ -938,7 +936,7 @@ urls[1016]{loc,lastmod}:
   https://camel.apache.org/releases/release-3.0.0-RC2/,2019-10-06T00:00:00+00:00
   https://camel.apache.org/releases/release-2.23.4/,2019-09-22T00:00:00+00:00
   https://camel.apache.org/releases/release-2.24.2/,2019-09-13T00:00:00+00:00
-  https://camel.apache.org/blog/2019/09/ApacheConNA-2019/,2019-09-10T16:45:32+02:00
+  https://camel.apache.org/blog/2019/09/ApacheConNA-2019/,2019-09-10T00:00:00+00:00
   https://camel.apache.org/releases/release-3.0.0-RC1/,2019-09-01T00:00:00+00:00
   https://camel.apache.org/releases/release-2.24.1/,2019-06-20T00:00:00+00:00
   https://camel.apache.org/releases/release-2.23.3/,2019-06-09T00:00:00+00:00

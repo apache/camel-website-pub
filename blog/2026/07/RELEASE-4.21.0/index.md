@@ -1,4 +1,4 @@
-# RELEASE 4.21.0
+# Apache Camel 4.21.0 released
 
 by Gregor Zurowski in Releases
 

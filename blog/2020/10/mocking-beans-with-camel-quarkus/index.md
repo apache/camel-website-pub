@@ -2,6 +2,8 @@
 
 by Alexandre Gallice in Howtos, Camel Quarkus
 
+How a Quarkus feature that plays nice with Camel helps to mock beans in tests.
+
 Even implementing a simple stateless micro-service, one could face situations where testing becomes hard. A lot of tools and techniques could help, but having something at hand quickly is very handy. In this post, I’m introducing a Quarkus feature that plays nice with Camel in order to mock beans for test purpose.
 
 ## Camel and Quarkus together for mocking beans

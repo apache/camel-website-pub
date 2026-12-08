@@ -1,6 +1,6 @@
 # TypeSafe Jev meets Apache Camel: semantic decisions in Camel routes
 
-by Luigi De Masi in AI, EIP
+by Luigi De Masi in AI
 
 Use Camel's Semantic language with Jev to classify messages, score ticket severity, validate actions, group related feedback, and review outgoing messages in camel routes.
 

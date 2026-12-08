@@ -1,6 +1,6 @@
 # Introducing Camel TUI — A Terminal Dashboard for Apache Camel
 
-by Claus Ibsen in Features
+by Claus Ibsen in Tooling
 
 Camel TUI is an interactive terminal dashboard that gives you a live view of your Camel integrations — route topology, message tracing, error diagnosis, and AI agent integration, all from a single terminal window.
 

@@ -1,4 +1,4 @@
-# RELEASE 4.14.1
+# Apache Camel 4.14.1 (LTS) released
 
 by Gregor Zurowski in Releases
 

@@ -1,4 +1,4 @@
-# RELEASE 4.14.8
+# Apache Camel 4.14.8 (LTS) released
 
 by Gregor Zurowski in Releases
 

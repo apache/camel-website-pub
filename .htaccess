@@ -1082,6 +1082,12 @@ Redirect 301 /docs/getting-started /manual/getting-started.html
 # the Camel K release posts to Camel K and the Camel 3 end-of-life posts to Camel
 RedirectMatch 301 ^/categories/Roadmap/index\.xml$ /categories/Community/index.xml
 RedirectMatch 301 ^/categories/Roadmap(/.*)?$ /categories/Community/
+# the Features and EIP blog categories were retired (#1881): their posts moved to Camel,
+# Tooling, Community and AI (data/blog-categories.yaml lists the categories in use)
+RedirectMatch 301 ^/categories/Features/index\.xml$ /categories/Camel/index.xml
+RedirectMatch 301 ^/categories/Features(/.*)?$ /categories/Camel/
+RedirectMatch 301 ^/categories/EIP/index\.xml$ /categories/AI/index.xml
+RedirectMatch 301 ^/categories/EIP(/.*)?$ /categories/AI/
 
 # old blog posts redirects to not break published links that do not conform with the new blog layout
 Redirect 301 /blog/release-2-24-0.html /releases/release-2.24.0/
@@ -1607,11 +1613,11 @@ RedirectMatch 302 "^/components/(?![0-9].*|next/)(.+)$" "/components/4.22.x/$1"
 Redirect 302 /manual/latest /manual
 
 
-Redirect 301 /_/img/algolia.svg /_/img/algolia-f4ab98e0de.svg
+Redirect 301 /_/img/algolia.svg /_/img/algolia-10f93184fe.svg
 Redirect 301 /_/img/apache-kafka.svg /_/img/apache-kafka-88809b7472.svg
 Redirect 301 /_/img/apache-karaf.svg /_/img/apache-karaf-7bdb5ce2e3.svg
 Redirect 301 /_/img/back.svg /_/img/back-e8d811f74c.svg
-Redirect 301 /_/img/books.svg /_/img/books-77a59b07e1.svg
+Redirect 301 /_/img/books.svg /_/img/books-28d5788d03.svg
 Redirect 301 /_/img/brand-logos.svg /_/img/brand-logos-a2b35bbdec.svg
 Redirect 301 /_/img/bugfix.svg /_/img/bugfix-4280bf9490.svg
 Redirect 301 /_/img/calendar.svg /_/img/calendar-b4b3ab1bf7.svg
@@ -1630,11 +1636,11 @@ Redirect 301 /_/img/jbang.svg /_/img/jbang-e88e00f7fa.svg
 Redirect 301 /_/img/karavan.svg /_/img/karavan-8621354711.svg
 Redirect 301 /_/img/knative.svg /_/img/knative-5010ee4773.svg
 Redirect 301 /_/img/kubernetes.svg /_/img/kubernetes-07ba46aaa2.svg
-Redirect 301 /_/img/logo-d.svg /_/img/logo-d-a567cee6fa.svg
+Redirect 301 /_/img/logo-d.svg /_/img/logo-d-484e024353.svg
 Redirect 301 /_/img/menu.svg /_/img/menu-8775cec4be.svg
 Redirect 301 /_/img/quarkus.svg /_/img/quarkus-446ffca541.svg
 Redirect 301 /_/img/read.svg /_/img/read-d475016106.svg
-Redirect 301 /_/img/search.svg /_/img/search-a73cfec790.svg
+Redirect 301 /_/img/search.svg /_/img/search-ea64338385.svg
 Redirect 301 /_/img/security.svg /_/img/security-fc3bc5f778.svg
 Redirect 301 /_/img/sparkle.svg /_/img/sparkle-da54b1f43c.svg
 Redirect 301 /_/img/spring-boot.svg /_/img/spring-boot-0a7cb95564.svg

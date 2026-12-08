@@ -1,4 +1,4 @@
-# RELEASE 4.18.6
+# Apache Camel 4.18.6 (LTS) released
 
 by Gregor Zurowski in Releases
 

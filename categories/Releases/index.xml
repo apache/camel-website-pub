@@ -21,21 +21,21 @@
 				<description>&lt;p&gt;Apache Camel 4.24 has just been &lt;a href=&#34;../../blog/2026/12/RELEASE-4.24.0/&#34;&gt;released&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;p&gt;Camel 4.23 was the biggest Camel release in a long time, and Camel 4.24 is twice as big again. Since 4.23 we have resolved&#xA;&lt;strong&gt;2076 JIRA tickets&lt;/strong&gt;: 1233 bug fixes, 533 improvements and 46 new features, made in over 3100 commits by 63 contributors.&lt;/p&gt;&#xA;&lt;p&gt;More than 90% of the commits that were not made by bots were made with an AI coding assistant &amp;ndash; the rest are mostly&#xA;dependency and container image upgrades. Every change still went&#xA;through the usual Apache process &amp;ndash; JIRA, pull request, CI and review by the Camel committers.&lt;/p&gt;</description>
 			</item>
 			<item>
-				<title>RELEASE 4.24.0</title>
+				<title>Apache Camel 4.24.0 released</title>
 				<link>https://camel.apache.org/blog/2026/12/RELEASE-4.24.0/</link>
 				<pubDate>Wed, 02 Dec 2026 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/blog/2026/12/RELEASE-4.24.0/</guid>
 				<description>&lt;p&gt;The Camel community announces the immediate availability of the Camel 4.24.0 release with 2076 new features and improvements.&lt;/p&gt;&#xA;&lt;p&gt;The artifacts are published and ready for you to download from the Central Maven repository. For more details please take a look at the &lt;a href=&#34;../../releases/release-4.24.0/&#34;&gt;release notes&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;p&gt;Many thanks to all who made this release possible.&lt;/p&gt;&#xA;&lt;p&gt;On behalf of the Camel PMC,&lt;br&gt;&#xA;Gregor Zurowski&lt;/p&gt;</description>
 			</item>
 			<item>
-				<title>RELEASE 4.18.6</title>
+				<title>Apache Camel 4.18.6 (LTS) released</title>
 				<link>https://camel.apache.org/blog/2026/11/RELEASE-4.18.6/</link>
 				<pubDate>Sun, 29 Nov 2026 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/blog/2026/11/RELEASE-4.18.6/</guid>
 				<description>&lt;p&gt;The Camel community announces the immediate availability of the Camel 4.18.6 LTS release with 148 new features and improvements.&lt;/p&gt;&#xA;&lt;p&gt;The artifacts are published and ready for you to download from the Central Maven repository. For more details please take a look at the &lt;a href=&#34;../../releases/release-4.18.6/&#34;&gt;release notes&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;p&gt;Many thanks to all who made this release possible.&lt;/p&gt;&#xA;&lt;p&gt;On behalf of the Camel PMC,&lt;br&gt;&#xA;Gregor Zurowski&lt;/p&gt;</description>
 			</item>
 			<item>
-				<title>RELEASE 4.22.3</title>
+				<title>Apache Camel 4.22.3 (LTS) released</title>
 				<link>https://camel.apache.org/blog/2026/11/RELEASE-4.22.3/</link>
 				<pubDate>Thu, 26 Nov 2026 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/blog/2026/11/RELEASE-4.22.3/</guid>
@@ -53,17 +53,17 @@
 				<link>https://camel.apache.org/blog/2026/11/camel-quarkus-3.40.1/</link>
 				<pubDate>Mon, 16 Nov 2026 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/blog/2026/11/camel-quarkus-3.40.1/</guid>
-				<description>Camel Quarkus 3.40.1 release</description>
+				<description>&lt;p&gt;&lt;sub&gt;&lt;sup&gt;Image by &lt;a href=&#34;https://www.flickr.com/photos/lanzen/5984113332&#34;&gt;Anders Lanzen&lt;/a&gt; &lt;a href=&#34;https://creativecommons.org/licenses/by-nc-sa/2.0&#34;&gt;CC BY-NC-SA 2.0&lt;/a&gt;&lt;/sup&gt;&lt;/sub&gt;&lt;/p&gt;&#xA;&lt;p&gt;We are pleased to announce the 3.40.1 LTS release of Camel Quarkus.&lt;/p&gt;&#xA;&lt;p&gt;Camel Quarkus 3.40.1 aligns with the Camel 4.22.2 LTS and Quarkus 3.40.1.2 LTS releases.&lt;/p&gt;&#xA;&lt;p&gt;For more information, please check the &lt;a href=&#34;../../releases/q-3.40.1/&#34;&gt;Release notes&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;h2 id=&#34;camel-4222&#34;&gt;Camel 4.22.2&lt;/h2&gt;&#xA;&lt;p&gt;Please refer to the &lt;a href=&#34;../../blog/2026/10/RELEASE-4.22.2/&#34;&gt;Camel 4.22.2 release announcement&lt;/a&gt; for more details.&lt;/p&gt;&#xA;&lt;h2 id=&#34;quarkus-34012&#34;&gt;Quarkus 3.40.1.2&lt;/h2&gt;&#xA;&lt;p&gt;You can find the Quarkus 3.40.1.2 release announcement on the &lt;a href=&#34;https://quarkus.io/blog/quarkus-3-40-1-2-released/&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Quarkus Blog&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;h2 id=&#34;quarkus-3402&#34;&gt;Quarkus 3.40.2&lt;/h2&gt;&#xA;&lt;p&gt;Quarkus 3.40.2 is currently scheduled for release on December 2nd. The &lt;code&gt;quarkus-camel-bom&lt;/code&gt; in this release will be aligned with Camel Quarkus 3.40.1.&lt;/p&gt;</description>
 			</item>
 			<item>
 				<title>Camel Quarkus 3.33.4 Released</title>
 				<link>https://camel.apache.org/blog/2026/11/camel-quarkus-3.33.4/</link>
 				<pubDate>Fri, 13 Nov 2026 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/blog/2026/11/camel-quarkus-3.33.4/</guid>
-				<description>Camel Quarkus 3.33.4 release</description>
+				<description>&lt;p&gt;&lt;sub&gt;&lt;sup&gt;Image by &lt;a href=&#34;https://www.flickr.com/photos/lanzen/5984113332&#34;&gt;Anders Lanzen&lt;/a&gt; &lt;a href=&#34;https://creativecommons.org/licenses/by-nc-sa/2.0&#34;&gt;CC BY-NC-SA 2.0&lt;/a&gt;&lt;/sup&gt;&lt;/sub&gt;&lt;/p&gt;&#xA;&lt;p&gt;We are pleased to announce the 3.33.4 LTS release of Camel Quarkus.&lt;/p&gt;&#xA;&lt;p&gt;Camel Quarkus 3.33.4 aligns with the Camel 4.18.5 LTS and Quarkus 3.33.4.1 LTS releases.&lt;/p&gt;&#xA;&lt;p&gt;For more information, please check the &lt;a href=&#34;../../releases/q-3.33.4/&#34;&gt;Release notes&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;h2 id=&#34;camel-4185&#34;&gt;Camel 4.18.5&lt;/h2&gt;&#xA;&lt;p&gt;Please refer to the &lt;a href=&#34;../../blog/2026/10/RELEASE-4.18.5/&#34;&gt;Camel 4.18.5 release announcement&lt;/a&gt; for more details.&lt;/p&gt;&#xA;&lt;h2 id=&#34;quarkus-33341&#34;&gt;Quarkus 3.33.4.1&lt;/h2&gt;&#xA;&lt;p&gt;You can find the Quarkus 3.33.4.1 release announcement on the &lt;a href=&#34;https://quarkus.io/blog/quarkus-3-33-4-1-released/&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Quarkus Blog&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;h2 id=&#34;quarkus-33342&#34;&gt;Quarkus 3.33.4.2&lt;/h2&gt;&#xA;&lt;p&gt;Following the Camel Quarkus 3.33.4 release, Quarkus 3.33.4.2 was published to address further CVEs. Camel Quarkus 3.33.4 users are encouraged to upgrade their Quarkus version to 3.33.4.2.&lt;/p&gt;</description>
 			</item>
 			<item>
-				<title>RELEASE 4.22.2</title>
+				<title>Apache Camel 4.22.2 (LTS) released</title>
 				<link>https://camel.apache.org/blog/2026/10/RELEASE-4.22.2/</link>
 				<pubDate>Thu, 22 Oct 2026 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/blog/2026/10/RELEASE-4.22.2/</guid>
@@ -77,14 +77,14 @@
 				<description>&lt;p&gt;Apache Camel 4.23 has just been &lt;a href=&#34;../../blog/2026/10/RELEASE-4.23.0/&#34;&gt;released&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;p&gt;This is the biggest Camel release in a long time. Since 4.22 we have resolved &lt;strong&gt;1030 JIRA tickets&lt;/strong&gt;&#xA;(nearly twice as many as in 4.22): 503 bug fixes, 362 improvements and 53 new features,&#xA;made in over 2000 commits by 63 contributors.&lt;/p&gt;&#xA;&lt;p&gt;As in Camel 4.22, AI-assisted development is now the norm rather than the exception:&#xA;almost 90% of the commits that were not made by bots were made with an AI coding assistant. Every change&#xA;still went through the usual Apache process &amp;ndash; JIRA, pull request, CI and review by the Camel committers &amp;ndash;&#xA;but having AI coding assistants on the team has allowed us to go much deeper on bug fixing, security hardening&#xA;and documentation than we could before, and still have time for new features.&lt;/p&gt;</description>
 			</item>
 			<item>
-				<title>RELEASE 4.23.0</title>
+				<title>Apache Camel 4.23.0 released</title>
 				<link>https://camel.apache.org/blog/2026/10/RELEASE-4.23.0/</link>
 				<pubDate>Thu, 15 Oct 2026 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/blog/2026/10/RELEASE-4.23.0/</guid>
 				<description>&lt;p&gt;The Camel community announces the immediate availability of the Camel 4.23.0 release with 1034 new features and improvements.&lt;/p&gt;&#xA;&lt;p&gt;The artifacts are published and ready for you to download from the Central Maven repository. For more details please take a look at the &lt;a href=&#34;../../releases/release-4.23.0/&#34;&gt;release notes&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;p&gt;Many thanks to all who made this release possible.&lt;/p&gt;&#xA;&lt;p&gt;On behalf of the Camel PMC,&lt;br&gt;&#xA;Gregor Zurowski&lt;/p&gt;</description>
 			</item>
 			<item>
-				<title>RELEASE 4.18.5</title>
+				<title>Apache Camel 4.18.5 (LTS) released</title>
 				<link>https://camel.apache.org/blog/2026/10/RELEASE-4.18.5/</link>
 				<pubDate>Sun, 11 Oct 2026 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/blog/2026/10/RELEASE-4.18.5/</guid>
@@ -95,28 +95,28 @@
 				<link>https://camel.apache.org/blog/2026/09/camel-quarkus-release-3.40.0/</link>
 				<pubDate>Wed, 30 Sep 2026 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/blog/2026/09/camel-quarkus-release-3.40.0/</guid>
-				<description>Camel Quarkus 3.40.0 release</description>
+				<description>&lt;p&gt;&lt;sub&gt;&lt;sup&gt;Image by &lt;a href=&#34;https://www.flickr.com/photos/lanzen/5984113332&#34;&gt;Anders Lanzen&lt;/a&gt; &lt;a href=&#34;https://creativecommons.org/licenses/by-nc-sa/2.0&#34;&gt;CC BY-NC-SA 2.0&lt;/a&gt;&lt;/sup&gt;&lt;/sub&gt;&lt;/p&gt;&#xA;&lt;p&gt;We are pleased to announce the 3.40.0 LTS release of Camel Quarkus.&lt;/p&gt;&#xA;&lt;p&gt;Camel Quarkus 3.40.0 aligns with the Camel 4.22.1 LTS and Quarkus 3.40.1 LTS releases.&lt;/p&gt;&#xA;&lt;p&gt;For more information, please check the &lt;a href=&#34;../../releases/q-3.40.0/&#34;&gt;Release notes&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;h2 id=&#34;camel-4221&#34;&gt;Camel 4.22.1&lt;/h2&gt;&#xA;&lt;p&gt;Please refer to the &lt;a href=&#34;../../blog/2026/08/camel422-whatsnew/&#34;&gt;Camel 4.22 what&amp;rsquo;s new blog post&lt;/a&gt; for more details.&lt;/p&gt;&#xA;&lt;h2 id=&#34;quarkus-3401&#34;&gt;Quarkus 3.40.1&lt;/h2&gt;&#xA;&lt;p&gt;Please refer to the &lt;a href=&#34;https://github.com/quarkusio/quarkus/releases/tag/3.40.0&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Quarkus 3.40.0 release notes&lt;/a&gt; and &lt;a href=&#34;https://github.com/quarkusio/quarkus/releases/tag/3.40.1&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Quarkus 3.40.1 release notes&lt;/a&gt; for more details.&lt;/p&gt;</description>
 			</item>
 			<item>
-				<title>Camel Quarkus 3.33.3 Released</title>
-				<link>https://camel.apache.org/blog/2026/09/camel-quarkus-3.33.3/</link>
-				<pubDate>Thu, 17 Sep 2026 00:00:00 +0000</pubDate>
-				<guid>https://camel.apache.org/blog/2026/09/camel-quarkus-3.33.3/</guid>
-				<description>Camel Quarkus 3.33.3 release</description>
-			</item>
-			<item>
-				<title>RELEASE 4.22.1</title>
+				<title>Apache Camel 4.22.1 (LTS) released</title>
 				<link>https://camel.apache.org/blog/2026/09/RELEASE-4.22.1/</link>
 				<pubDate>Thu, 17 Sep 2026 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/blog/2026/09/RELEASE-4.22.1/</guid>
 				<description>&lt;p&gt;The Camel community announces the immediate availability of the Camel 4.22.1 LTS release with 120 bug fixes and improvements.&lt;/p&gt;&#xA;&lt;p&gt;The artifacts are published and ready for you to download from the Central Maven repository. For more details please take a look at the &lt;a href=&#34;../../releases/release-4.22.1/&#34;&gt;release notes&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;p&gt;Many thanks to all who made this release possible.&lt;/p&gt;&#xA;&lt;p&gt;On behalf of the Camel PMC,&lt;br&gt;&#xA;Gregor Zurowski&lt;/p&gt;</description>
 			</item>
 			<item>
+				<title>Camel Quarkus 3.33.3 Released</title>
+				<link>https://camel.apache.org/blog/2026/09/camel-quarkus-3.33.3/</link>
+				<pubDate>Thu, 17 Sep 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/09/camel-quarkus-3.33.3/</guid>
+				<description>&lt;p&gt;&lt;sub&gt;&lt;sup&gt;Image by &lt;a href=&#34;https://www.flickr.com/photos/lanzen/5984113332&#34;&gt;Anders Lanzen&lt;/a&gt; &lt;a href=&#34;https://creativecommons.org/licenses/by-nc-sa/2.0&#34;&gt;CC BY-NC-SA 2.0&lt;/a&gt;&lt;/sup&gt;&lt;/sub&gt;&lt;/p&gt;&#xA;&lt;p&gt;We are pleased to announce the 3.33.3 LTS release of Camel Quarkus.&lt;/p&gt;&#xA;&lt;p&gt;Camel Quarkus 3.33.3 aligns with the Camel 4.18.4 LTS and Quarkus 3.33.3.2 LTS releases.&lt;/p&gt;&#xA;&lt;p&gt;For more information, please check the &lt;a href=&#34;../../releases/q-3.33.3/&#34;&gt;Release notes&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;h2 id=&#34;camel-4184&#34;&gt;Camel 4.18.4&lt;/h2&gt;&#xA;&lt;p&gt;Please refer to the &lt;a href=&#34;../../blog/2026/08/RELEASE-4.18.4/&#34;&gt;Camel 4.18.4 release announcement&lt;/a&gt; for more details.&lt;/p&gt;&#xA;&lt;h2 id=&#34;quarkus-33332&#34;&gt;Quarkus 3.33.3.2&lt;/h2&gt;&#xA;&lt;p&gt;You can find the Quarkus 3.33.3.2 release announcement on the &lt;a href=&#34;https://quarkus.io/blog/quarkus-3-39-2-released/&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Quarkus Blog&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;h2 id=&#34;quarkus-3334&#34;&gt;Quarkus 3.33.4&lt;/h2&gt;&#xA;&lt;p&gt;Quarkus 3.33.4 is currently scheduled for release on September 30th. The &lt;code&gt;quarkus-camel-bom&lt;/code&gt; in this release will be aligned with Camel Quarkus 3.33.3.&lt;/p&gt;</description>
+			</item>
+			<item>
 				<title>Camel Karaf 4.18.4 Released</title>
 				<link>https://camel.apache.org/blog/2026/09/camel-karaf-4.18.4/</link>
 				<pubDate>Wed, 09 Sep 2026 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/blog/2026/09/camel-karaf-4.18.4/</guid>
-				<description>Camel Karaf 4.18.4 release</description>
+				<description>&lt;p&gt;We are pleased to announce the 4.18.4 release of Camel Karaf.&lt;/p&gt;&#xA;&lt;p&gt;Camel Karaf 4.18.4 provides Camel 4.18.4 support for Karaf 4.x.&lt;/p&gt;&#xA;&lt;p&gt;For more information, please check the &lt;a href=&#34;../../releases/karaf-4.18.4/&#34;&gt;Release notes&lt;/a&gt;.&lt;/p&gt;</description>
 			</item>
 			<item>
 				<title>Camel K 2.11.0</title>
@@ -130,17 +130,17 @@
 				<link>https://camel.apache.org/blog/2026/08/camel-quarkus-release-3.39.0/</link>
 				<pubDate>Mon, 24 Aug 2026 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/blog/2026/08/camel-quarkus-release-3.39.0/</guid>
-				<description>Camel Quarkus 3.39.0 release</description>
+				<description>&lt;p&gt;&lt;sub&gt;&lt;sup&gt;Image by &lt;a href=&#34;https://www.flickr.com/photos/lanzen/5984113332&#34;&gt;Anders Lanzen&lt;/a&gt; &lt;a href=&#34;https://creativecommons.org/licenses/by-nc-sa/2.0&#34;&gt;CC BY-NC-SA 2.0&lt;/a&gt;&lt;/sup&gt;&lt;/sub&gt;&lt;/p&gt;&#xA;&lt;p&gt;We are pleased to announce the 3.39.0 release of Camel Quarkus.&lt;/p&gt;&#xA;&lt;p&gt;Camel Quarkus 3.39.0 aligns with the Camel 4.22.0 and Quarkus 3.39.0 releases.&lt;/p&gt;&#xA;&lt;p&gt;For more information, please check the &lt;a href=&#34;../../releases/q-3.39.0/&#34;&gt;Release notes&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;h2 id=&#34;camel-4220&#34;&gt;Camel 4.22.0&lt;/h2&gt;&#xA;&lt;p&gt;Please refer to the &lt;a href=&#34;../../blog/2026/08/camel422-whatsnew/&#34;&gt;Camel 4.22 what&amp;rsquo;s new blog post&lt;/a&gt; for more details.&lt;/p&gt;&#xA;&lt;h2 id=&#34;quarkus-3390&#34;&gt;Quarkus 3.39.0&lt;/h2&gt;&#xA;&lt;p&gt;Please refer to the &lt;a href=&#34;https://github.com/quarkusio/quarkus/releases/tag/3.39.0&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Quarkus 3.39.0 release notes&lt;/a&gt; for more details.&lt;/p&gt;</description>
 			</item>
 			<item>
-				<title>RELEASE 4.18.4</title>
+				<title>Apache Camel 4.18.4 (LTS) released</title>
 				<link>https://camel.apache.org/blog/2026/08/RELEASE-4.18.4/</link>
 				<pubDate>Mon, 17 Aug 2026 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/blog/2026/08/RELEASE-4.18.4/</guid>
 				<description>&lt;p&gt;The Camel community announces the immediate availability of the Camel 4.18.4 LTS release with 66 new features and improvements.&lt;/p&gt;&#xA;&lt;p&gt;The artifacts are published and ready for you to download from the Central Maven repository. For more details please take a look at the &lt;a href=&#34;../../releases/release-4.18.4/&#34;&gt;release notes&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;p&gt;Many thanks to all who made this release possible.&lt;/p&gt;&#xA;&lt;p&gt;On behalf of the Camel PMC,&lt;br&gt;&#xA;Gregor Zurowski&lt;/p&gt;</description>
 			</item>
 			<item>
-				<title>RELEASE 4.14.9</title>
+				<title>Apache Camel 4.14.9 (LTS) released</title>
 				<link>https://camel.apache.org/blog/2026/08/RELEASE-4.14.9/</link>
 				<pubDate>Sun, 16 Aug 2026 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/blog/2026/08/RELEASE-4.14.9/</guid>
@@ -154,7 +154,7 @@
 				<description>&lt;p&gt;Apache Camel 4.22 LTS has just been &lt;a href=&#34;../../blog/2026/08/RELEASE-4.22.0/&#34;&gt;released&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;p&gt;This is a &lt;strong&gt;Long Term Support (LTS)&lt;/strong&gt; release, which means it will receive patch releases with&#xA;bug fixes and security updates for approximately one year. The supported LTS lines are now&#xA;&lt;strong&gt;4.18.x&lt;/strong&gt; and &lt;strong&gt;4.22.x&lt;/strong&gt; (4.14.x reaches end of life with this release).&lt;/p&gt;&#xA;&lt;p&gt;This release introduces a large set of new features and noticeable improvements that we will cover in this blog post.&lt;/p&gt;&#xA;&lt;p&gt;The headline features in this release are:&lt;/p&gt;</description>
 			</item>
 			<item>
-				<title>RELEASE 4.22.0</title>
+				<title>Apache Camel 4.22.0 (LTS) released</title>
 				<link>https://camel.apache.org/blog/2026/08/RELEASE-4.22.0/</link>
 				<pubDate>Tue, 11 Aug 2026 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/blog/2026/08/RELEASE-4.22.0/</guid>
@@ -165,31 +165,31 @@
 				<link>https://camel.apache.org/blog/2026/07/camel-quarkus-release-3.38.0/</link>
 				<pubDate>Wed, 29 Jul 2026 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/blog/2026/07/camel-quarkus-release-3.38.0/</guid>
-				<description>Camel Quarkus 3.38.0 release</description>
+				<description>&lt;p&gt;&lt;sub&gt;&lt;sup&gt;Image by &lt;a href=&#34;https://www.flickr.com/photos/lanzen/5984113332&#34;&gt;Anders Lanzen&lt;/a&gt; &lt;a href=&#34;https://creativecommons.org/licenses/by-nc-sa/2.0&#34;&gt;CC BY-NC-SA 2.0&lt;/a&gt;&lt;/sup&gt;&lt;/sub&gt;&lt;/p&gt;&#xA;&lt;p&gt;We are pleased to announce the 3.38.0 release of Camel Quarkus.&lt;/p&gt;&#xA;&lt;p&gt;Camel Quarkus 3.38.0 aligns with the Camel 4.21.0 and Quarkus 3.38.0 releases.&lt;/p&gt;&#xA;&lt;p&gt;For more information, please check the &lt;a href=&#34;../../releases/q-3.38.0/&#34;&gt;Release notes&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;h2 id=&#34;camel-4210&#34;&gt;Camel 4.21.0&lt;/h2&gt;&#xA;&lt;p&gt;Please refer to the &lt;a href=&#34;../../blog/2026/07/camel421-whatsnew/&#34;&gt;Camel 4.21 what&amp;rsquo;s new blog post&lt;/a&gt; for more details.&lt;/p&gt;&#xA;&lt;h2 id=&#34;quarkus-3380&#34;&gt;Quarkus 3.38.0&lt;/h2&gt;&#xA;&lt;p&gt;Please refer to the &lt;a href=&#34;https://github.com/quarkusio/quarkus/releases/tag/3.38.0&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Quarkus 3.38.0 release notes&lt;/a&gt; for more details.&lt;/p&gt;</description>
 			</item>
 			<item>
 				<title>Camel Quarkus 3.27.5 Released</title>
 				<link>https://camel.apache.org/blog/2026/07/camel-quarkus-3.27.5/</link>
 				<pubDate>Mon, 13 Jul 2026 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/blog/2026/07/camel-quarkus-3.27.5/</guid>
-				<description>Camel Quarkus 3.27.5 release</description>
+				<description>&lt;p&gt;&lt;sub&gt;&lt;sup&gt;Image by &lt;a href=&#34;https://www.flickr.com/photos/lanzen/5984113332&#34;&gt;Anders Lanzen&lt;/a&gt; &lt;a href=&#34;https://creativecommons.org/licenses/by-nc-sa/2.0&#34;&gt;CC BY-NC-SA 2.0&lt;/a&gt;&lt;/sup&gt;&lt;/sub&gt;&lt;/p&gt;&#xA;&lt;p&gt;We are pleased to announce the 3.27.5 LTS release of Camel Quarkus.&lt;/p&gt;&#xA;&lt;p&gt;Camel Quarkus 3.27.5 aligns with the Camel 4.14.8 LTS and Quarkus 3.27.4.1 LTS releases.&lt;/p&gt;&#xA;&lt;p&gt;For more information, please check the &lt;a href=&#34;../../releases/q-3.27.5/&#34;&gt;Release notes&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;h2 id=&#34;camel-4148&#34;&gt;Camel 4.14.8&lt;/h2&gt;&#xA;&lt;p&gt;Please refer to the &lt;a href=&#34;../../blog/2026/07/RELEASE-4.14.8/&#34;&gt;Camel 4.14.8 release announcement&lt;/a&gt; for more details.&lt;/p&gt;&#xA;&lt;h2 id=&#34;quarkus-32741&#34;&gt;Quarkus 3.27.4.1&lt;/h2&gt;&#xA;&lt;p&gt;You can find the Quarkus 3.27.4.1 release announcement on the &lt;a href=&#34;https://quarkus.io/blog/CVE-2026-50559/&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Quarkus Blog&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;h2 id=&#34;quarkus-3275&#34;&gt;Quarkus 3.27.5&lt;/h2&gt;&#xA;&lt;p&gt;Quarkus 3.27.5 is currently scheduled for release on July 29th. The &lt;code&gt;quarkus-camel-bom&lt;/code&gt; in this release will be aligned with Camel Quarkus 3.27.5.&lt;/p&gt;</description>
 			</item>
 			<item>
 				<title>Camel Quarkus 3.33.2 Released</title>
 				<link>https://camel.apache.org/blog/2026/07/camel-quarkus-3.33.2/</link>
 				<pubDate>Mon, 13 Jul 2026 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/blog/2026/07/camel-quarkus-3.33.2/</guid>
-				<description>Camel Quarkus 3.33.2 release</description>
+				<description>&lt;p&gt;&lt;sub&gt;&lt;sup&gt;Image by &lt;a href=&#34;https://www.flickr.com/photos/lanzen/5984113332&#34;&gt;Anders Lanzen&lt;/a&gt; &lt;a href=&#34;https://creativecommons.org/licenses/by-nc-sa/2.0&#34;&gt;CC BY-NC-SA 2.0&lt;/a&gt;&lt;/sup&gt;&lt;/sub&gt;&lt;/p&gt;&#xA;&lt;p&gt;We are pleased to announce the 3.33.2 LTS release of Camel Quarkus.&lt;/p&gt;&#xA;&lt;p&gt;Camel Quarkus 3.33.2 aligns with the Camel 4.18.3 LTS and Quarkus 3.33.2.1 LTS releases.&lt;/p&gt;&#xA;&lt;p&gt;For more information, please check the &lt;a href=&#34;../../releases/q-3.33.2/&#34;&gt;Release notes&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;h2 id=&#34;camel-4183&#34;&gt;Camel 4.18.3&lt;/h2&gt;&#xA;&lt;p&gt;Please refer to the &lt;a href=&#34;../../blog/2026/07/RELEASE-4.18.3/&#34;&gt;Camel 4.18.3 release announcement&lt;/a&gt; for more details.&lt;/p&gt;&#xA;&lt;h2 id=&#34;quarkus-33321&#34;&gt;Quarkus 3.33.2.1&lt;/h2&gt;&#xA;&lt;p&gt;You can find the Quarkus 3.33.2.1 release announcement on the &lt;a href=&#34;https://quarkus.io/blog/CVE-2026-50559/&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Quarkus Blog&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;h2 id=&#34;quarkus-3333&#34;&gt;Quarkus 3.33.3&lt;/h2&gt;&#xA;&lt;p&gt;Quarkus 3.33.3 is currently scheduled for release on July 29th. The &lt;code&gt;quarkus-camel-bom&lt;/code&gt; in this release will be aligned with Camel Quarkus 3.33.3.&lt;/p&gt;</description>
 			</item>
 			<item>
-				<title>RELEASE 4.14.8</title>
+				<title>Apache Camel 4.14.8 (LTS) released</title>
 				<link>https://camel.apache.org/blog/2026/07/RELEASE-4.14.8/</link>
 				<pubDate>Sat, 04 Jul 2026 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/blog/2026/07/RELEASE-4.14.8/</guid>
 				<description>&lt;p&gt;The Camel community announces the immediate availability of the Camel 4.14.8 patch release with 43 bug fixes and improvements.&lt;/p&gt;&#xA;&lt;p&gt;The artifacts are published and ready for you to download from the Central Maven repository. For more details please take a look at the &lt;a href=&#34;../../releases/release-4.14.8/&#34;&gt;release notes&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;p&gt;Many thanks to all who made this release possible.&lt;/p&gt;&#xA;&lt;p&gt;On behalf of the Camel PMC,&lt;br&gt;&#xA;Gregor Zurowski&lt;/p&gt;</description>
 			</item>
 			<item>
-				<title>RELEASE 4.18.3</title>
+				<title>Apache Camel 4.18.3 (LTS) released</title>
 				<link>https://camel.apache.org/blog/2026/07/RELEASE-4.18.3/</link>
 				<pubDate>Fri, 03 Jul 2026 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/blog/2026/07/RELEASE-4.18.3/</guid>
@@ -203,7 +203,7 @@
 				<description>&lt;p&gt;Apache Camel 4.21 has just been &lt;a href=&#34;../../blog/2026/07/RELEASE-4.21.0/&#34;&gt;released&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;p&gt;This release introduces a large set of new features and noticeable improvements that we will cover in this blog post.&lt;/p&gt;&#xA;&lt;h2 id=&#34;camel-core&#34;&gt;Camel Core&lt;/h2&gt;&#xA;&lt;h3 id=&#34;error-registry&#34;&gt;Error Registry&lt;/h3&gt;&#xA;&lt;p&gt;The Error Registry has been enhanced to capture rich exchange data snapshots at error time,&#xA;following the same pattern as BacklogTracer. This includes the message body, headers, exchange properties,&#xA;and variables — giving you a complete picture of what was happening when the error occurred.&lt;/p&gt;</description>
 			</item>
 			<item>
-				<title>RELEASE 4.21.0</title>
+				<title>Apache Camel 4.21.0 released</title>
 				<link>https://camel.apache.org/blog/2026/07/RELEASE-4.21.0/</link>
 				<pubDate>Wed, 01 Jul 2026 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/blog/2026/07/RELEASE-4.21.0/</guid>
@@ -228,42 +228,42 @@
 				<link>https://camel.apache.org/blog/2026/05/camel-quarkus-release-3.36.0/</link>
 				<pubDate>Thu, 28 May 2026 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/blog/2026/05/camel-quarkus-release-3.36.0/</guid>
-				<description>Camel Quarkus 3.36.0 release</description>
+				<description>&lt;p&gt;&lt;sub&gt;&lt;sup&gt;Image by &lt;a href=&#34;https://www.flickr.com/photos/lanzen/5984113332&#34;&gt;Anders Lanzen&lt;/a&gt; &lt;a href=&#34;https://creativecommons.org/licenses/by-nc-sa/2.0&#34;&gt;CC BY-NC-SA 2.0&lt;/a&gt;&lt;/sup&gt;&lt;/sub&gt;&lt;/p&gt;&#xA;&lt;p&gt;We are pleased to announce the 3.36.0 release of Camel Quarkus.&lt;/p&gt;&#xA;&lt;p&gt;Camel Quarkus 3.36.0 aligns with the Camel 4.20.0 and Quarkus 3.36.0 releases.&lt;/p&gt;&#xA;&lt;p&gt;For more information, please check the &lt;a href=&#34;../../releases/q-3.36.0/&#34;&gt;Release notes&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;h2 id=&#34;camel-4200&#34;&gt;Camel 4.20.0&lt;/h2&gt;&#xA;&lt;p&gt;Please refer to the &lt;a href=&#34;../../blog/2026/04/camel420-whatsnew/&#34;&gt;Camel 4.20 what&amp;rsquo;s new blog post&lt;/a&gt; for more details.&lt;/p&gt;&#xA;&lt;h2 id=&#34;quarkus-3360&#34;&gt;Quarkus 3.36.0&lt;/h2&gt;&#xA;&lt;p&gt;Please refer to the &lt;a href=&#34;https://github.com/quarkusio/quarkus/releases/tag/3.36.0&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Quarkus 3.36.0 release notes&lt;/a&gt; for more details.&#xA;You can find the full release announcement on the &lt;a href=&#34;https://quarkus.io/blog/quarkus-3-36-released/&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Quarkus Blog&lt;/a&gt;.&lt;/p&gt;</description>
 			</item>
 			<item>
 				<title>Camel Karaf 4.14.7 Released</title>
 				<link>https://camel.apache.org/blog/2026/05/camel-karaf-4.14.7/</link>
 				<pubDate>Sun, 24 May 2026 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/blog/2026/05/camel-karaf-4.14.7/</guid>
-				<description>Camel Karaf 4.14.7 release</description>
+				<description>&lt;p&gt;We are pleased to announce the 4.14.7 release of Camel Karaf.&lt;/p&gt;&#xA;&lt;p&gt;Camel Karaf 4.14.7 provides Camel 4.14.7 support for Karaf 4.x.&lt;/p&gt;&#xA;&lt;p&gt;For more information, please check the &lt;a href=&#34;../../releases/karaf-4.14.7/&#34;&gt;Release notes&lt;/a&gt;.&lt;/p&gt;</description>
 			</item>
 			<item>
 				<title>Camel Karaf 4.18.2 Released</title>
 				<link>https://camel.apache.org/blog/2026/05/camel-karaf-4.18.2/</link>
 				<pubDate>Sun, 24 May 2026 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/blog/2026/05/camel-karaf-4.18.2/</guid>
-				<description>Camel Karaf 4.18.2 release</description>
+				<description>&lt;p&gt;We are pleased to announce the 4.18.2 release of Camel Karaf.&lt;/p&gt;&#xA;&lt;p&gt;Camel Karaf 4.18.2 provides Camel 4.18.2 support for Karaf 4.x.&lt;/p&gt;&#xA;&lt;p&gt;For more information, please check the &lt;a href=&#34;../../releases/karaf-4.18.2/&#34;&gt;Release notes&lt;/a&gt;.&lt;/p&gt;</description>
 			</item>
 			<item>
 				<title>Camel Quarkus 3.27.4 Released</title>
 				<link>https://camel.apache.org/blog/2026/05/camel-quarkus-3.27.4/</link>
 				<pubDate>Thu, 07 May 2026 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/blog/2026/05/camel-quarkus-3.27.4/</guid>
-				<description>Camel Quarkus 3.27.4 release</description>
+				<description>&lt;p&gt;&lt;sub&gt;&lt;sup&gt;Image by &lt;a href=&#34;https://www.flickr.com/photos/lanzen/5984113332&#34;&gt;Anders Lanzen&lt;/a&gt; &lt;a href=&#34;https://creativecommons.org/licenses/by-nc-sa/2.0&#34;&gt;CC BY-NC-SA 2.0&lt;/a&gt;&lt;/sup&gt;&lt;/sub&gt;&lt;/p&gt;&#xA;&lt;p&gt;We are pleased to announce the 3.27.4 LTS release of Camel Quarkus.&lt;/p&gt;&#xA;&lt;p&gt;Camel Quarkus 3.27.4 aligns with the Camel 4.14.7 LTS and Quarkus 3.27.3.1 LTS releases.&lt;/p&gt;&#xA;&lt;p&gt;For more information, please check the &lt;a href=&#34;../../releases/q-3.27.4/&#34;&gt;Release notes&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;h2 id=&#34;camel-4147&#34;&gt;Camel 4.14.7&lt;/h2&gt;&#xA;&lt;p&gt;Please refer to the &lt;a href=&#34;../../blog/2026/04/RELEASE-4.14.7/&#34;&gt;Camel 4.14.7 release announcement&lt;/a&gt; for more details.&lt;/p&gt;&#xA;&lt;h2 id=&#34;quarkus-32731&#34;&gt;Quarkus 3.27.3.1&lt;/h2&gt;&#xA;&lt;p&gt;You can find the Quarkus 3.27.3.1 release announcement on the &lt;a href=&#34;https://quarkus.io/blog/CVE-2026-39852/&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Quarkus Blog&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;h2 id=&#34;quarkus-3274&#34;&gt;Quarkus 3.27.4&lt;/h2&gt;&#xA;&lt;p&gt;Quarkus 3.27.4 is currently scheduled for release on May 26th. The &lt;code&gt;quarkus-camel-bom&lt;/code&gt; in this release will be aligned with Camel Quarkus 3.27.4.&lt;/p&gt;</description>
 			</item>
 			<item>
 				<title>Camel Quarkus 3.33.1 Released</title>
 				<link>https://camel.apache.org/blog/2026/05/camel-quarkus-3.33.1/</link>
 				<pubDate>Thu, 07 May 2026 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/blog/2026/05/camel-quarkus-3.33.1/</guid>
-				<description>Camel Quarkus 3.33.1 release</description>
+				<description>&lt;p&gt;&lt;sub&gt;&lt;sup&gt;Image by &lt;a href=&#34;https://www.flickr.com/photos/lanzen/5984113332&#34;&gt;Anders Lanzen&lt;/a&gt; &lt;a href=&#34;https://creativecommons.org/licenses/by-nc-sa/2.0&#34;&gt;CC BY-NC-SA 2.0&lt;/a&gt;&lt;/sup&gt;&lt;/sub&gt;&lt;/p&gt;&#xA;&lt;p&gt;We are pleased to announce the 3.33.1 LTS release of Camel Quarkus.&lt;/p&gt;&#xA;&lt;p&gt;Camel Quarkus 3.33.1 aligns with the Camel 4.18.2 LTS and Quarkus 3.33.1.1 LTS releases.&lt;/p&gt;&#xA;&lt;p&gt;For more information, please check the &lt;a href=&#34;../../releases/q-3.33.1/&#34;&gt;Release notes&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;h2 id=&#34;camel-4182&#34;&gt;Camel 4.18.2&lt;/h2&gt;&#xA;&lt;p&gt;Please refer to the &lt;a href=&#34;../../blog/2026/04/RELEASE-4.18.2/&#34;&gt;Camel 4.18.2 release announcement&lt;/a&gt; for more details.&lt;/p&gt;&#xA;&lt;h2 id=&#34;quarkus-33311&#34;&gt;Quarkus 3.33.1.1&lt;/h2&gt;&#xA;&lt;p&gt;You can find the Quarkus 3.33.1.1 release announcement on the &lt;a href=&#34;https://quarkus.io/blog/CVE-2026-39852/&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Quarkus Blog&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;h2 id=&#34;quarkus-3332&#34;&gt;Quarkus 3.33.2&lt;/h2&gt;&#xA;&lt;p&gt;Quarkus 3.33.2 is currently scheduled for release on May 26th. The &lt;code&gt;quarkus-camel-bom&lt;/code&gt; in this release will be aligned with Camel Quarkus 3.33.1.&lt;/p&gt;</description>
 			</item>
 			<item>
 				<title>Camel Quarkus 3.35.0 Released</title>
 				<link>https://camel.apache.org/blog/2026/04/camel-quarkus-release-3.35.0/</link>
 				<pubDate>Thu, 30 Apr 2026 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/blog/2026/04/camel-quarkus-release-3.35.0/</guid>
-				<description>Camel Quarkus 3.35.0 release</description>
+				<description>&lt;p&gt;&lt;sub&gt;&lt;sup&gt;Image by &lt;a href=&#34;https://www.flickr.com/photos/lanzen/5984113332&#34;&gt;Anders Lanzen&lt;/a&gt; &lt;a href=&#34;https://creativecommons.org/licenses/by-nc-sa/2.0&#34;&gt;CC BY-NC-SA 2.0&lt;/a&gt;&lt;/sup&gt;&lt;/sub&gt;&lt;/p&gt;&#xA;&lt;p&gt;We are pleased to announce the 3.35.0 release of Camel Quarkus.&lt;/p&gt;&#xA;&lt;p&gt;Camel Quarkus 3.35.0 aligns with the Camel 4.20.0 and Quarkus 3.35.0 releases.&lt;/p&gt;&#xA;&lt;p&gt;For more information, please check the &lt;a href=&#34;../../releases/q-3.35.0/&#34;&gt;Release notes&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;h2 id=&#34;camel-4190--4200&#34;&gt;Camel 4.19.0 &amp;amp; 4.20.0&lt;/h2&gt;&#xA;&lt;p&gt;Please refer to the &lt;a href=&#34;../../blog/2026/04/camel419-whatsnew/&#34;&gt;Camel 4.19 what&amp;rsquo;s new blog post&lt;/a&gt; and the &lt;a href=&#34;../../blog/2026/04/camel420-whatsnew/&#34;&gt;Camel 4.20 what&amp;rsquo;s new blog post&lt;/a&gt; for more details.&lt;/p&gt;&#xA;&lt;h2 id=&#34;quarkus-3350&#34;&gt;Quarkus 3.35.0&lt;/h2&gt;&#xA;&lt;p&gt;Please refer to the &lt;a href=&#34;https://github.com/quarkusio/quarkus/releases/tag/3.35.0&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Quarkus 3.35.0 release notes&lt;/a&gt; for more details.&#xA;You can find the full release announcement on the &lt;a href=&#34;https://quarkus.io/blog/tag/release/&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Quarkus Blog&lt;/a&gt;.&lt;/p&gt;</description>
 			</item>
 			<item>
 				<title>Apache Camel 4.20 What&#39;s New</title>
@@ -273,39 +273,39 @@
 				<description>&lt;p&gt;Apache Camel 4.20 has just been &lt;a href=&#34;../../blog/2026/04/RELEASE-4.20.0/&#34;&gt;released&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;p&gt;This release is an expedited security fix release on top of the previous &lt;a href=&#34;../../blog/2026/04/camel419-whatsnew&#34;&gt;4.19 release&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;h2 id=&#34;jdk25-compatibility&#34;&gt;JDK25 compatibility&lt;/h2&gt;&#xA;&lt;p&gt;This is the first release supporting JDK25.&lt;/p&gt;&#xA;&lt;p&gt;However, there are a few 3rd party libraries that does not yet fully support JDK25,&#xA;see more in &lt;a href=&#34;https://issues.apache.org/jira/browse/CAMEL-22114&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;CAMEL-22114&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;h2 id=&#34;camel-jbang&#34;&gt;Camel JBang&lt;/h2&gt;&#xA;&lt;p&gt;You can now easier configure HTTPS for development purposes with self-signed certificates, so you can host services&#xA;via HTTPS locally in Camel.&lt;/p&gt;</description>
 			</item>
 			<item>
-				<title>RELEASE 4.20.0</title>
+				<title>Apache Camel 4.20.0 released</title>
 				<link>https://camel.apache.org/blog/2026/04/RELEASE-4.20.0/</link>
 				<pubDate>Sat, 25 Apr 2026 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/blog/2026/04/RELEASE-4.20.0/</guid>
 				<description>&lt;p&gt;The Camel community announces the immediate availability of the Camel 4.20.0 release with 25 new features and improvements.&lt;/p&gt;&#xA;&lt;p&gt;The artifacts are published and ready for you to download from the Central Maven repository. For more details please take a look at the &lt;a href=&#34;../../releases/release-4.20.0/&#34;&gt;release notes&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;p&gt;Many thanks to all who made this release possible.&lt;/p&gt;&#xA;&lt;p&gt;On behalf of the Camel PMC,&lt;br&gt;&#xA;Gregor Zurowski&lt;/p&gt;</description>
 			</item>
 			<item>
-				<title>RELEASE 4.14.7</title>
+				<title>Apache Camel 4.14.7 (LTS) released</title>
 				<link>https://camel.apache.org/blog/2026/04/RELEASE-4.14.7/</link>
 				<pubDate>Fri, 24 Apr 2026 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/blog/2026/04/RELEASE-4.14.7/</guid>
 				<description>&lt;p&gt;The Camel community announces the immediate availability of the Camel 4.14.7 patch release with 3 bug fixes and improvements.&lt;/p&gt;&#xA;&lt;p&gt;The artifacts are published and ready for you to download from the Central Maven repository. For more details please take a look at the &lt;a href=&#34;../../releases/release-4.14.7/&#34;&gt;release notes&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;p&gt;Many thanks to all who made this release possible.&lt;/p&gt;&#xA;&lt;p&gt;On behalf of the Camel PMC,&lt;br&gt;&#xA;Gregor Zurowski&lt;/p&gt;</description>
 			</item>
 			<item>
-				<title>RELEASE 4.18.2</title>
+				<title>Apache Camel 4.18.2 (LTS) released</title>
 				<link>https://camel.apache.org/blog/2026/04/RELEASE-4.18.2/</link>
 				<pubDate>Wed, 22 Apr 2026 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/blog/2026/04/RELEASE-4.18.2/</guid>
 				<description>&lt;p&gt;The Camel community announces the immediate availability of the Camel 4.18.2 LTS release with 26 new features and improvements.&lt;/p&gt;&#xA;&lt;p&gt;The artifacts are published and ready for you to download from the Central Maven repository. For more details please take a look at the &lt;a href=&#34;../../releases/release-4.18.2/&#34;&gt;release notes&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;p&gt;Many thanks to all who made this release possible.&lt;/p&gt;&#xA;&lt;p&gt;On behalf of the Camel PMC,&lt;br&gt;&#xA;Gregor Zurowski&lt;/p&gt;</description>
 			</item>
 			<item>
-				<title>Camel Karaf 4.18.1 Released</title>
-				<link>https://camel.apache.org/blog/2026/04/camel-karaf-4.18.1/</link>
-				<pubDate>Sat, 18 Apr 2026 00:00:00 +0000</pubDate>
-				<guid>https://camel.apache.org/blog/2026/04/camel-karaf-4.18.1/</guid>
-				<description>Camel Karaf 4.18.1 release</description>
-			</item>
-			<item>
-				<title>RELEASE 4.14.6</title>
+				<title>Apache Camel 4.14.6 (LTS) released</title>
 				<link>https://camel.apache.org/blog/2026/04/RELEASE-4.14.6/</link>
 				<pubDate>Sat, 18 Apr 2026 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/blog/2026/04/RELEASE-4.14.6/</guid>
 				<description>&lt;p&gt;The Camel community announces the immediate availability of the Camel 4.14.6 patch release with 26 bug fixes and improvements.&lt;/p&gt;&#xA;&lt;p&gt;The artifacts are published and ready for you to download from the Central Maven repository. For more details please take a look at the &lt;a href=&#34;../../releases/release-4.14.6/&#34;&gt;release notes&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;p&gt;Many thanks to all who made this release possible.&lt;/p&gt;&#xA;&lt;p&gt;On behalf of the Camel PMC,&lt;br&gt;&#xA;Gregor Zurowski&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Camel Karaf 4.18.1 Released</title>
+				<link>https://camel.apache.org/blog/2026/04/camel-karaf-4.18.1/</link>
+				<pubDate>Sat, 18 Apr 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/04/camel-karaf-4.18.1/</guid>
+				<description>&lt;p&gt;We are pleased to announce the 4.18.1 release of Camel Karaf.&lt;/p&gt;&#xA;&lt;p&gt;Camel Karaf 4.18.1 provides Camel 4.18.1 support for Karaf 4.x.&lt;/p&gt;&#xA;&lt;p&gt;For more information, please check the &lt;a href=&#34;../../releases/karaf-4.18.1/&#34;&gt;Release notes&lt;/a&gt;.&lt;/p&gt;</description>
 			</item>
 			<item>
 				<title>Apache Camel 4.19 What&#39;s New</title>
@@ -315,7 +315,7 @@
 				<description>&lt;p&gt;Apache Camel 4.19 has just been &lt;a href=&#34;../../blog/2026/04/RELEASE-4.19.0/&#34;&gt;released&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;p&gt;This release introduces a set of new features and noticeable improvements that we will cover in this blog post.&lt;/p&gt;&#xA;&lt;h2 id=&#34;camel-spring-boot&#34;&gt;Camel Spring Boot&lt;/h2&gt;&#xA;&lt;p&gt;This is our first release that supports Spring Boot v4.&#xA;Spring Boot v3 is no longer supported.&lt;/p&gt;&#xA;&lt;h3 id=&#34;camel-jackson-3-components&#34;&gt;Camel Jackson 3 Components&lt;/h3&gt;&#xA;&lt;p&gt;Four new components have been added which provide Jackson 3 support - they are named similarly to the previously existing camel-jackson components.&#xA;Jackson 3 operates under a different package name (&lt;code&gt;tools.jackson.*&lt;/code&gt; vs &lt;code&gt;com.fasterxml.jackson&lt;/code&gt;) and there are a number of&#xA;API changes between Jackson 2 and Jackson 3.&lt;/p&gt;</description>
 			</item>
 			<item>
-				<title>RELEASE 4.19.0</title>
+				<title>Apache Camel 4.19.0 released</title>
 				<link>https://camel.apache.org/blog/2026/04/RELEASE-4.19.0/</link>
 				<pubDate>Thu, 16 Apr 2026 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/blog/2026/04/RELEASE-4.19.0/</guid>
@@ -329,7 +329,7 @@
 				<description>&lt;p&gt;&lt;em&gt;© Smithsonian Magazine&lt;/em&gt;&lt;/p&gt;&#xA;&lt;p&gt;Here a new fresh release of Camel K: version 2.10.0 is ready to go. We&amp;rsquo;ve worked to several improvements around the GitOps and Git features introduced lately. We&amp;rsquo;ve stabilized a few bugs discovered and upgraded dependencies as well.&lt;/p&gt;&#xA;&lt;h2 id=&#34;gitops-pipe&#34;&gt;GitOps Pipe&lt;/h2&gt;&#xA;&lt;p&gt;We&amp;rsquo;ve worked to make sure the &lt;strong&gt;Camel GitOps&lt;/strong&gt; is available not only for Integrations but also for Pipes. The principle is exactly the same. You need to configure the &lt;code&gt;gitops&lt;/code&gt; trait on the Pipe you want to include in your GitOps flow and the operator will be in charge to provide a PR on the Git repository with the Pipe custom resource.&lt;/p&gt;</description>
 			</item>
 			<item>
-				<title>RELEASE 4.18.1</title>
+				<title>Apache Camel 4.18.1 (LTS) released</title>
 				<link>https://camel.apache.org/blog/2026/03/RELEASE-4.18.1/</link>
 				<pubDate>Fri, 27 Mar 2026 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/blog/2026/03/RELEASE-4.18.1/</guid>
@@ -340,7 +340,7 @@
 				<link>https://camel.apache.org/blog/2026/03/camel-quarkus-3.33.0/</link>
 				<pubDate>Wed, 25 Mar 2026 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/blog/2026/03/camel-quarkus-3.33.0/</guid>
-				<description>Camel Quarkus 3.33.0 release</description>
+				<description>&lt;p&gt;&lt;sub&gt;&lt;sup&gt;Image by &lt;a href=&#34;https://www.flickr.com/photos/lanzen/5984113332&#34;&gt;Anders Lanzen&lt;/a&gt; &lt;a href=&#34;https://creativecommons.org/licenses/by-nc-sa/2.0&#34;&gt;CC BY-NC-SA 2.0&lt;/a&gt;&lt;/sup&gt;&lt;/sub&gt;&lt;/p&gt;&#xA;&lt;p&gt;We are pleased to announce the 3.33.0 LTS release of Apache Camel Quarkus.&lt;/p&gt;&#xA;&lt;p&gt;Camel Quarkus 3.33.0 aligns with the Camel 4.18.0 LTS and Quarkus 3.33.0 LTS releases.&lt;/p&gt;&#xA;&lt;p&gt;For more information, please check the &lt;a href=&#34;../../releases/q-3.33.0/&#34;&gt;Release notes&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;h2 id=&#34;camel-4180-lts&#34;&gt;Camel 4.18.0 LTS&lt;/h2&gt;&#xA;&lt;p&gt;Please refer to the &lt;a href=&#34;../../blog/2026/02/RELEASE-4.18.0/&#34;&gt;Camel 4.18.0 release announcement&lt;/a&gt; and the &lt;a href=&#34;../../blog/2026/02/camel418-whatsnew/&#34;&gt;Camel 4.18 what&amp;rsquo;s new blog post&lt;/a&gt; for more details.&lt;/p&gt;&#xA;&lt;h2 id=&#34;quarkus-3330-lts&#34;&gt;Quarkus 3.33.0 LTS&lt;/h2&gt;&#xA;&lt;p&gt;Please refer to the &lt;a href=&#34;https://github.com/quarkusio/quarkus/releases/tag/3.33.0&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Quarkus 3.33.0 release notes&lt;/a&gt; for more details.&#xA;You can find the full release announcement on the &lt;a href=&#34;https://quarkus.io/blog/tag/release/&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Quarkus Blog&lt;/a&gt;.&lt;/p&gt;</description>
 			</item>
 			<item>
 				<title>Kaoto v2.10 release</title>
@@ -354,28 +354,28 @@
 				<link>https://camel.apache.org/blog/2026/03/camel-karaf-4.14.5/</link>
 				<pubDate>Tue, 17 Mar 2026 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/blog/2026/03/camel-karaf-4.14.5/</guid>
-				<description>Camel Karaf 4.14.5 release</description>
+				<description>&lt;p&gt;We are pleased to announce the 4.14.5 release of Camel Karaf.&lt;/p&gt;&#xA;&lt;p&gt;Camel Karaf 4.14.5 provides Camel 4.14.5 support for Karaf 4.x.&#xA;It includes:&lt;/p&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;Add org.apache.camel.model packages import in camel-xml-jaxb bundle&lt;/li&gt;&#xA;&lt;li&gt;Add optional import to org.apache.camel.component.cxf.common.header package in camel-cxf transport bundles&lt;/li&gt;&#xA;&lt;li&gt;Fix camel-ehcache feature&lt;/li&gt;&#xA;&lt;li&gt;Fix camel-elasticsearch feature&lt;/li&gt;&#xA;&lt;li&gt;Fix xml-specs-api feature start levels&lt;/li&gt;&#xA;&lt;li&gt;Register CXF servlet via OSGi Servlet Whiteboard to restore service listing page&lt;/li&gt;&#xA;&lt;li&gt;Add camel-dsl-support and camel-xml-io-dsl bundles and features&lt;/li&gt;&#xA;&lt;li&gt;Replace init() with build() in OsgiDefaultCamelContext&lt;/li&gt;&#xA;&lt;li&gt;Invalidate OsgiTypeConverter delegate when new TypeConverterLoader arrives&lt;/li&gt;&#xA;&lt;li&gt;Fix bean method resolution for OSGi Blueprint proxy classes&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;p&gt;For more information, please check the &lt;a href=&#34;../../releases/karaf-4.14.5/&#34;&gt;Release notes&lt;/a&gt;.&lt;/p&gt;</description>
 			</item>
 			<item>
 				<title>Camel Quarkus 3.27.3 Released</title>
 				<link>https://camel.apache.org/blog/2026/03/camel-quarkus-3.27.3/</link>
 				<pubDate>Fri, 06 Mar 2026 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/blog/2026/03/camel-quarkus-3.27.3/</guid>
-				<description>Camel Quarkus 3.27.3 release</description>
+				<description>&lt;p&gt;&lt;sub&gt;&lt;sup&gt;Image by &lt;a href=&#34;https://www.flickr.com/photos/lanzen/5984113332&#34;&gt;Anders Lanzen&lt;/a&gt; &lt;a href=&#34;https://creativecommons.org/licenses/by-nc-sa/2.0&#34;&gt;CC BY-NC-SA 2.0&lt;/a&gt;&lt;/sup&gt;&lt;/sub&gt;&lt;/p&gt;&#xA;&lt;p&gt;We are pleased to announce the 3.27.3 LTS release of Camel Quarkus.&lt;/p&gt;&#xA;&lt;p&gt;Camel Quarkus 3.27.3 aligns with the Camel 4.14.5 LTS and Quarkus 3.27.2 LTS releases.&lt;/p&gt;&#xA;&lt;p&gt;For more information, please check the &lt;a href=&#34;../../releases/q-3.27.3/&#34;&gt;Release notes&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;h2 id=&#34;camel-4145&#34;&gt;Camel 4.14.5&lt;/h2&gt;&#xA;&lt;p&gt;Please refer to the &lt;a href=&#34;../../blog/2026/02/RELEASE-4.14.5/&#34;&gt;Camel 4.14.5 release announcement&lt;/a&gt; for more details.&lt;/p&gt;&#xA;&lt;h2 id=&#34;quarkus-3272&#34;&gt;Quarkus 3.27.2&lt;/h2&gt;&#xA;&lt;p&gt;You can find the Quarkus 3.27.2 release announcement on the &lt;a href=&#34;https://quarkus.io/blog/quarkus-3-27-2-released/&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Quarkus Blog&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;h2 id=&#34;quarkus-3273&#34;&gt;Quarkus 3.27.3&lt;/h2&gt;&#xA;&lt;p&gt;Quarkus 3.27.3 is currently scheduled for release on March 25th. The &lt;code&gt;quarkus-camel-bom&lt;/code&gt; in this release will be aligned with Camel Quarkus 3.27.3.&lt;/p&gt;</description>
 			</item>
 			<item>
 				<title>Camel Quarkus 3.32.0 Released</title>
 				<link>https://camel.apache.org/blog/2026/02/camel-quarkus-3.32.0/</link>
 				<pubDate>Mon, 23 Feb 2026 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/blog/2026/02/camel-quarkus-3.32.0/</guid>
-				<description>Camel Quarkus 3.32.0 release</description>
+				<description>&lt;p&gt;&lt;sub&gt;&lt;sup&gt;Image by &lt;a href=&#34;https://www.flickr.com/photos/lanzen/5984113332&#34;&gt;Anders Lanzen&lt;/a&gt; &lt;a href=&#34;https://creativecommons.org/licenses/by-nc-sa/2.0&#34;&gt;CC BY-NC-SA 2.0&lt;/a&gt;&lt;/sup&gt;&lt;/sub&gt;&lt;/p&gt;&#xA;&lt;p&gt;We are pleased to announce the 3.32.0 release of Apache Camel Quarkus.&lt;/p&gt;&#xA;&lt;p&gt;Camel Quarkus 3.32.0 aligns with the Camel 4.18.0 and Quarkus 3.32.0 releases.&lt;/p&gt;&#xA;&lt;p&gt;For more information, please check the &lt;a href=&#34;../../releases/q-3.32.0/&#34;&gt;Release notes&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;h2 id=&#34;camel-4180&#34;&gt;Camel 4.18.0&lt;/h2&gt;&#xA;&lt;p&gt;Please refer to the &lt;a href=&#34;../../blog/2026/02/RELEASE-4.18.0/&#34;&gt;Camel 4.18.0 release announcement&lt;/a&gt; and the &lt;a href=&#34;../../blog/2026/02/camel418-whatsnew/&#34;&gt;Camel 4.18 what&amp;rsquo;s new blog post&lt;/a&gt; for more details.&lt;/p&gt;&#xA;&lt;h2 id=&#34;quarkus-3320&#34;&gt;Quarkus 3.32.0&lt;/h2&gt;&#xA;&lt;p&gt;Please refer to the &lt;a href=&#34;https://github.com/quarkusio/quarkus/releases/tag/3.32.0&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Quarkus 3.32.0 release notes&lt;/a&gt; for more details.&#xA;You can find the full release announcement on the &lt;a href=&#34;https://quarkus.io/blog/tag/release/&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Quarkus Blog&lt;/a&gt;.&lt;/p&gt;</description>
 			</item>
 			<item>
 				<title>Camel Karaf 4.8.9 Released</title>
 				<link>https://camel.apache.org/blog/2026/02/camel-karaf-release-4.8.9/</link>
 				<pubDate>Sun, 22 Feb 2026 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/blog/2026/02/camel-karaf-release-4.8.9/</guid>
-				<description>Camel Karaf 4.8.9 release</description>
+				<description>&lt;p&gt;We are pleased to announce the 4.8.9 release of Camel Karaf.&lt;/p&gt;&#xA;&lt;p&gt;Camel Karaf 4.8.9 provide Camel 4.8.9 support for Karaf 4.x.&#xA;It includes:&lt;/p&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;upgrade to CXF 4.0.9&lt;/li&gt;&#xA;&lt;li&gt;fix azure component dependencies&lt;/li&gt;&#xA;&lt;li&gt;use bundle symbolic name as camel context name by default&lt;/li&gt;&#xA;&lt;li&gt;fix the camel-ehcache feature by using the jakarta namespace&lt;/li&gt;&#xA;&lt;li&gt;add optional import org.apache.camel.component.cxf.common.header package in camel-cxf transport bundles&lt;/li&gt;&#xA;&lt;li&gt;add org.apache.camel.model packages import in camel-xml-jaxb bundle&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;p&gt;For more information, please check the &lt;a href=&#34;../../releases/karaf-4.8.9/&#34;&gt;Release notes&lt;/a&gt;.&lt;/p&gt;</description>
 			</item>
 			<item>
 				<title>Apache Camel 4.18 What&#39;s New</title>
@@ -385,21 +385,21 @@
 				<description>&lt;p&gt;Apache Camel 4.18 LTS has just been &lt;a href=&#34;../../blog/2026/02/RELEASE-4.18.0/&#34;&gt;released&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;p&gt;This release introduces a set of new features and noticeable improvements that we will cover in this blog post.&lt;/p&gt;&#xA;&lt;h2 id=&#34;camel-core&#34;&gt;Camel Core&lt;/h2&gt;&#xA;&lt;p&gt;Added the possibility to add &lt;code&gt;note&lt;/code&gt;(s) to EIPs. This is intended for developer notes or other kind of notes,&#xA;that is convention to have at the source code. The note has no impaction on the running Camel. Another use case is&#xA;to build tutorials with half complete code, and have note(s) that describe what to do.&lt;/p&gt;</description>
 			</item>
 			<item>
-				<title>RELEASE 4.18.0</title>
+				<title>Apache Camel 4.18.0 (LTS) released</title>
 				<link>https://camel.apache.org/blog/2026/02/RELEASE-4.18.0/</link>
 				<pubDate>Tue, 17 Feb 2026 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/blog/2026/02/RELEASE-4.18.0/</guid>
 				<description>&lt;p&gt;The Camel community announces the immediate availability of the Camel 4.18.0 LTS release with 174 new features and improvements.&lt;/p&gt;&#xA;&lt;p&gt;The artifacts are published and ready for you to download from the Central Maven repository. For more details please take a look at the &lt;a href=&#34;../../releases/release-4.18.0/&#34;&gt;release notes&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;p&gt;Many thanks to all who made this release possible.&lt;/p&gt;&#xA;&lt;p&gt;On behalf of the Camel PMC,&lt;br&gt;&#xA;Gregor Zurowski&lt;/p&gt;</description>
 			</item>
 			<item>
-				<title>RELEASE 4.14.5</title>
+				<title>Apache Camel 4.14.5 (LTS) released</title>
 				<link>https://camel.apache.org/blog/2026/02/RELEASE-4.14.5/</link>
 				<pubDate>Fri, 13 Feb 2026 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/blog/2026/02/RELEASE-4.14.5/</guid>
 				<description>&lt;p&gt;The Camel community announces the immediate availability of the Camel 4.14.5 patch release with 21 bug fixes and improvements.&lt;/p&gt;&#xA;&lt;p&gt;The artifacts are published and ready for you to download from the Central Maven repository. For more details please take a look at the &lt;a href=&#34;../../releases/release-4.14.5/&#34;&gt;release notes&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;p&gt;Many thanks to all who made this release possible.&lt;/p&gt;&#xA;&lt;p&gt;On behalf of the Camel PMC,&lt;br&gt;&#xA;Gregor Zurowski&lt;/p&gt;</description>
 			</item>
 			<item>
-				<title>RELEASE 4.10.9</title>
+				<title>Apache Camel 4.10.9 (LTS) released</title>
 				<link>https://camel.apache.org/blog/2026/02/RELEASE-4.10.9/</link>
 				<pubDate>Thu, 12 Feb 2026 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/blog/2026/02/RELEASE-4.10.9/</guid>
@@ -410,14 +410,14 @@
 				<link>https://camel.apache.org/blog/2026/01/camel-quarkus-3.31.0/</link>
 				<pubDate>Wed, 28 Jan 2026 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/blog/2026/01/camel-quarkus-3.31.0/</guid>
-				<description>Camel Quarkus 3.31.0 release</description>
+				<description>&lt;p&gt;&lt;sub&gt;&lt;sup&gt;Image by &lt;a href=&#34;https://www.flickr.com/photos/lanzen/5984113332&#34;&gt;Anders Lanzen&lt;/a&gt; &lt;a href=&#34;https://creativecommons.org/licenses/by-nc-sa/2.0&#34;&gt;CC BY-NC-SA 2.0&lt;/a&gt;&lt;/sup&gt;&lt;/sub&gt;&lt;/p&gt;&#xA;&lt;p&gt;We are pleased to announce the 3.31.0 release of Apache Camel Quarkus.&lt;/p&gt;&#xA;&lt;p&gt;Camel Quarkus 3.31.0 aligns with the Camel 4.17.0 and Quarkus 3.31.0 releases.&lt;/p&gt;&#xA;&lt;p&gt;For more information, please check the &lt;a href=&#34;../../releases/q-3.31.0/&#34;&gt;Release notes&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;h2 id=&#34;camel-4170&#34;&gt;Camel 4.17.0&lt;/h2&gt;&#xA;&lt;p&gt;Please refer to the &lt;a href=&#34;../../blog/2026/01/RELEASE-4.17.0/&#34;&gt;Camel 4.17.0 release announcement&lt;/a&gt; and the &lt;a href=&#34;../../blog/2026/01/camel417-whatsnew/&#34;&gt;Camel 4.17 what&amp;rsquo;s new blog post&lt;/a&gt; for more details.&lt;/p&gt;&#xA;&lt;h2 id=&#34;quarkus-3310&#34;&gt;Quarkus 3.31.0&lt;/h2&gt;&#xA;&lt;p&gt;Please refer to the &lt;a href=&#34;https://github.com/quarkusio/quarkus/releases/tag/3.31.0&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Quarkus 3.31.0 release notes&lt;/a&gt; for more details.&#xA;You can find the full release announcement on the &lt;a href=&#34;https://quarkus.io/blog/tag/release/&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Quarkus Blog&lt;/a&gt;.&lt;/p&gt;</description>
 			</item>
 			<item>
 				<title>Camel Quarkus 3.20.4 Released</title>
 				<link>https://camel.apache.org/blog/2026/01/camel-quarkus-3.20.4/</link>
 				<pubDate>Mon, 19 Jan 2026 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/blog/2026/01/camel-quarkus-3.20.4/</guid>
-				<description>Camel Quarkus 3.20.4 release</description>
+				<description>&lt;p&gt;&lt;sub&gt;&lt;sup&gt;Image by &lt;a href=&#34;https://www.flickr.com/photos/lanzen/5984113332&#34;&gt;Anders Lanzen&lt;/a&gt; &lt;a href=&#34;https://creativecommons.org/licenses/by-nc-sa/2.0&#34;&gt;CC BY-NC-SA 2.0&lt;/a&gt;&lt;/sup&gt;&lt;/sub&gt;&lt;/p&gt;&#xA;&lt;p&gt;We are pleased to announce the 3.20.4 LTS release of Camel Quarkus.&lt;/p&gt;&#xA;&lt;p&gt;Camel Quarkus 3.20.4 aligns with the Camel 4.10.8 LTS and Quarkus 3.20.5 LTS releases.&lt;/p&gt;&#xA;&lt;p&gt;For more information, please check the &lt;a href=&#34;../../releases/q-3.20.4/&#34;&gt;Release notes&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;h2 id=&#34;camel-4108&#34;&gt;Camel 4.10.8&lt;/h2&gt;&#xA;&lt;p&gt;Please refer to the &lt;a href=&#34;../../blog/2025/12/RELEASE-4.10.8/&#34;&gt;Camel 4.10.8 release announcement&lt;/a&gt; for more details.&lt;/p&gt;&#xA;&lt;h2 id=&#34;quarkus-3205&#34;&gt;Quarkus 3.20.5&lt;/h2&gt;&#xA;&lt;p&gt;Quarkus 3.20.5 is currently scheduled for release on January 21st. The quarkus-camel-bom in this release will be aligned with Camel Quarkus 3.20.4.&lt;/p&gt;</description>
 			</item>
 			<item>
 				<title>Apache Camel 4.17 What&#39;s New</title>
@@ -427,14 +427,14 @@
 				<description>&lt;p&gt;Apache Camel 4.17 has just been &lt;a href=&#34;../../blog/2026/01/RELEASE-4.17.0/&#34;&gt;released&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;p&gt;This release introduces a set of new features and noticeable improvements that we will cover in this blog post.&lt;/p&gt;&#xA;&lt;h2 id=&#34;camel-core&#34;&gt;Camel Core&lt;/h2&gt;&#xA;&lt;p&gt;We have marked up important headers in various EIPs and components for tooling and troubleshooting assistance.&lt;/p&gt;&#xA;&lt;p&gt;If you have the need to trigger only once and are using a timer such as &lt;code&gt;timer:tick?repeatCount=1&lt;/code&gt;,&#xA;then we have added the &lt;code&gt;once&lt;/code&gt; component to trigger only once on startup, and made it much easier to pre configure&#xA;the message body and headers as needed.&lt;/p&gt;</description>
 			</item>
 			<item>
-				<title>RELEASE 4.17.0</title>
+				<title>Apache Camel 4.17.0 released</title>
 				<link>https://camel.apache.org/blog/2026/01/RELEASE-4.17.0/</link>
 				<pubDate>Mon, 12 Jan 2026 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/blog/2026/01/RELEASE-4.17.0/</guid>
 				<description>&lt;p&gt;The Camel community announces the immediate availability of the Camel 4.17.0 release with 160 new features and improvements.&lt;/p&gt;&#xA;&lt;p&gt;The artifacts are published and ready for you to download from the Central Maven repository. For more details please take a look at the &lt;a href=&#34;../../releases/release-4.17.0/&#34;&gt;release notes&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;p&gt;Many thanks to all who made this release possible.&lt;/p&gt;&#xA;&lt;p&gt;On behalf of the Camel PMC,&lt;br&gt;&#xA;Gregor Zurowski&lt;/p&gt;</description>
 			</item>
 			<item>
-				<title>RELEASE 4.14.4</title>
+				<title>Apache Camel 4.14.4 (LTS) released</title>
 				<link>https://camel.apache.org/blog/2026/01/RELEASE-4.14.4/</link>
 				<pubDate>Sat, 10 Jan 2026 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/blog/2026/01/RELEASE-4.14.4/</guid>
@@ -445,10 +445,10 @@
 				<link>https://camel.apache.org/blog/2026/01/camel-quarkus-3.27.2/</link>
 				<pubDate>Thu, 08 Jan 2026 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/blog/2026/01/camel-quarkus-3.27.2/</guid>
-				<description>Camel Quarkus 3.27.2 release</description>
+				<description>&lt;p&gt;&lt;sub&gt;&lt;sup&gt;Image by &lt;a href=&#34;https://www.flickr.com/photos/lanzen/5984113332&#34;&gt;Anders Lanzen&lt;/a&gt; &lt;a href=&#34;https://creativecommons.org/licenses/by-nc-sa/2.0&#34;&gt;CC BY-NC-SA 2.0&lt;/a&gt;&lt;/sup&gt;&lt;/sub&gt;&lt;/p&gt;&#xA;&lt;p&gt;We are pleased to announce the 3.27.2 LTS release of Camel Quarkus.&lt;/p&gt;&#xA;&lt;p&gt;Camel Quarkus 3.27.2 aligns with the Camel 4.14.3 LTS and Quarkus 3.27.1 LTS releases.&lt;/p&gt;&#xA;&lt;p&gt;For more information, please check the &lt;a href=&#34;../../releases/q-3.27.2/&#34;&gt;Release notes&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;h2 id=&#34;camel-4143&#34;&gt;Camel 4.14.3&lt;/h2&gt;&#xA;&lt;p&gt;Please refer to the &lt;a href=&#34;../../blog/2026/01/RELEASE-4.14.3/&#34;&gt;Camel 4.14.3 release announcement&lt;/a&gt; for more details.&lt;/p&gt;&#xA;&lt;h2 id=&#34;quarkus-3271&#34;&gt;Quarkus 3.27.1&lt;/h2&gt;&#xA;&lt;p&gt;You can find the Quarkus 3.27.1 release announcement on the &lt;a href=&#34;https://quarkus.io/blog/quarkus-3-27-1-released/&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Quarkus Blog&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;h2 id=&#34;quarkus-3272&#34;&gt;Quarkus 3.27.2&lt;/h2&gt;&#xA;&lt;p&gt;Quarkus 3.27.2 is currently scheduled for release on Jan 21th. The &lt;code&gt;quarkus-camel-bom&lt;/code&gt; in this release will be aligned with Camel Quarkus 3.27.2.&lt;/p&gt;</description>
 			</item>
 			<item>
-				<title>RELEASE 4.14.3</title>
+				<title>Apache Camel 4.14.3 (LTS) released</title>
 				<link>https://camel.apache.org/blog/2026/01/RELEASE-4.14.3/</link>
 				<pubDate>Thu, 01 Jan 2026 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/blog/2026/01/RELEASE-4.14.3/</guid>
@@ -462,7 +462,7 @@
 				<description>&lt;p&gt;&lt;em&gt;© ‘Camel Caravan’ by D.Damdinsuren&lt;/em&gt;&lt;/p&gt;&#xA;&lt;p&gt;Last release of 2025! A present just in time for those celebrating Christmas. And this time, a very big package you&amp;rsquo;ll be happy to open! &lt;strong&gt;Camel K version 2.9.0&lt;/strong&gt; is bringing a lot of new features, improved traits and a new shiny &lt;strong&gt;GitOps&lt;/strong&gt; operator assisted strategy. Let&amp;rsquo;s unfold it together.&lt;/p&gt;&#xA;&lt;h2 id=&#34;gitops-operator-side&#34;&gt;GitOps operator side&lt;/h2&gt;&#xA;&lt;p&gt;During 2025 we have introduced several enhancements around &lt;strong&gt;GitOps&lt;/strong&gt;. We had introduced the possibility to use a &lt;strong&gt;Kustomize based overlay structure&lt;/strong&gt; already in the &lt;code&gt;kamel promote&lt;/code&gt; CLI. In 2.9.0 we&amp;rsquo;re closing the circle and add some automation on the operator side, in order to transfer to the operator the responsibility to create the Integration overlay structure and push to a Git repository of your choice. We believe this is the definitive step to have a complete &lt;strong&gt;GitOps&lt;/strong&gt; strategy driven by Camel K.&lt;/p&gt;</description>
 			</item>
 			<item>
-				<title>RELEASE 4.10.8</title>
+				<title>Apache Camel 4.10.8 (LTS) released</title>
 				<link>https://camel.apache.org/blog/2025/12/RELEASE-4.10.8/</link>
 				<pubDate>Sat, 13 Dec 2025 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/blog/2025/12/RELEASE-4.10.8/</guid>
@@ -473,7 +473,7 @@
 				<link>https://camel.apache.org/blog/2025/11/camel-quarkus-3.30.0/</link>
 				<pubDate>Wed, 26 Nov 2025 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/blog/2025/11/camel-quarkus-3.30.0/</guid>
-				<description>Camel Quarkus 3.30.0 release</description>
+				<description>&lt;p&gt;&lt;sub&gt;&lt;sup&gt;Image by &lt;a href=&#34;https://www.flickr.com/photos/lanzen/5984113332&#34;&gt;Anders Lanzen&lt;/a&gt; &lt;a href=&#34;https://creativecommons.org/licenses/by-nc-sa/2.0&#34;&gt;CC BY-NC-SA 2.0&lt;/a&gt;&lt;/sup&gt;&lt;/sub&gt;&lt;/p&gt;&#xA;&lt;p&gt;We are pleased to announce the 3.30.0 release of Camel Quarkus.&lt;/p&gt;&#xA;&lt;p&gt;Camel Quarkus 3.30.0 aligns with the Camel 4.16.0 and Quarkus 3.30.0 releases.&lt;/p&gt;&#xA;&lt;p&gt;For more information, please check the &lt;a href=&#34;../../releases/q-3.30.0/&#34;&gt;Release notes&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;h2 id=&#34;camel-4160&#34;&gt;Camel 4.16.0&lt;/h2&gt;&#xA;&lt;p&gt;Please refer to the &lt;a href=&#34;../../blog/2025/11/RELEASE-4.16.0/&#34;&gt;Camel 4.16.0 release announcement&lt;/a&gt; and the &lt;a href=&#34;../../blog/2025/11/camel416-whatsnew/&#34;&gt;Camel 4.16 what&amp;rsquo;s new blog post&lt;/a&gt; for more details.&lt;/p&gt;&#xA;&lt;h2 id=&#34;quarkus-3300&#34;&gt;Quarkus 3.30.0&lt;/h2&gt;&#xA;&lt;p&gt;Please refer to the &lt;a href=&#34;https://github.com/quarkusio/quarkus/releases/tag/3.30.0&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Quarkus 3.30.0 release notes&lt;/a&gt; for more details.&#xA;You can find the full release announcement on the &lt;a href=&#34;https://quarkus.io/blog/tag/release/&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Quarkus Blog&lt;/a&gt;.&lt;/p&gt;</description>
 			</item>
 			<item>
 				<title>Kaoto v2.8 release</title>
@@ -490,7 +490,7 @@
 				<description>&lt;p&gt;Apache Camel 4.16 has just been &lt;a href=&#34;../../blog/2025/11/RELEASE-4.16.0/&#34;&gt;released&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;p&gt;This release introduces a set of new features and noticeable improvements that we will cover in this blog post.&lt;/p&gt;&#xA;&lt;h2 id=&#34;camel-core&#34;&gt;Camel Core&lt;/h2&gt;&#xA;&lt;p&gt;You can now add note(s) to EIPs in the DSL. The notes have no impact on running Camel, but makes it&#xA;consistent to include code comments or other notes that are valuable for developers for maintaining.&#xA;You can of course still use code comments, but &lt;code&gt;note&lt;/code&gt; make them available for Camel tooling.&lt;/p&gt;</description>
 			</item>
 			<item>
-				<title>RELEASE 4.16.0</title>
+				<title>Apache Camel 4.16.0 released</title>
 				<link>https://camel.apache.org/blog/2025/11/RELEASE-4.16.0/</link>
 				<pubDate>Wed, 05 Nov 2025 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/blog/2025/11/RELEASE-4.16.0/</guid>
@@ -501,10 +501,10 @@
 				<link>https://camel.apache.org/blog/2025/11/camel-quarkus-3.27.1/</link>
 				<pubDate>Mon, 03 Nov 2025 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/blog/2025/11/camel-quarkus-3.27.1/</guid>
-				<description>Camel Quarkus 3.27.1 release</description>
+				<description>&lt;p&gt;&lt;sub&gt;&lt;sup&gt;Image by &lt;a href=&#34;https://www.flickr.com/photos/lanzen/5984113332&#34;&gt;Anders Lanzen&lt;/a&gt; &lt;a href=&#34;https://creativecommons.org/licenses/by-nc-sa/2.0&#34;&gt;CC BY-NC-SA 2.0&lt;/a&gt;&lt;/sup&gt;&lt;/sub&gt;&lt;/p&gt;&#xA;&lt;p&gt;We are pleased to announce the 3.27.1 LTS release of Camel Quarkus.&lt;/p&gt;&#xA;&lt;p&gt;Camel Quarkus 3.27.1 aligns with the Camel 4.14.2 LTS and Quarkus 3.27.0 LTS releases.&lt;/p&gt;&#xA;&lt;p&gt;For more information, please check the &lt;a href=&#34;../../releases/q-3.27.1/&#34;&gt;Release notes&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;h2 id=&#34;camel-4142&#34;&gt;Camel 4.14.2&lt;/h2&gt;&#xA;&lt;p&gt;Please refer to the &lt;a href=&#34;../../blog/2025/11/RELEASE-4.14.2/&#34;&gt;Camel 4.14.2 release announcement&lt;/a&gt; for more details.&lt;/p&gt;&#xA;&lt;h2 id=&#34;quarkus-3270&#34;&gt;Quarkus 3.27.0&lt;/h2&gt;&#xA;&lt;p&gt;You can find the Quarkus 3.27.0 release announcement on the &lt;a href=&#34;https://quarkus.io/blog/quarkus-3-27-released/&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Quarkus Blog&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;h2 id=&#34;quarkus-3271&#34;&gt;Quarkus 3.27.1&lt;/h2&gt;&#xA;&lt;p&gt;Quarkus 3.27.1 is currently scheduled for release on Nov 19th. The &lt;code&gt;quarkus-camel-bom&lt;/code&gt; in this release will be aligned with Camel Quarkus 3.27.1.&lt;/p&gt;</description>
 			</item>
 			<item>
-				<title>RELEASE 4.14.2</title>
+				<title>Apache Camel 4.14.2 (LTS) released</title>
 				<link>https://camel.apache.org/blog/2025/11/RELEASE-4.14.2/</link>
 				<pubDate>Sat, 01 Nov 2025 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/blog/2025/11/RELEASE-4.14.2/</guid>
@@ -515,21 +515,21 @@
 				<link>https://camel.apache.org/blog/2025/10/camel-quarkus-3.29.0/</link>
 				<pubDate>Wed, 29 Oct 2025 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/blog/2025/10/camel-quarkus-3.29.0/</guid>
-				<description>Camel Quarkus 3.29.0 release</description>
+				<description>&lt;p&gt;&lt;sub&gt;&lt;sup&gt;Image by &lt;a href=&#34;https://www.flickr.com/photos/lanzen/5984113332&#34;&gt;Anders Lanzen&lt;/a&gt; &lt;a href=&#34;https://creativecommons.org/licenses/by-nc-sa/2.0&#34;&gt;CC BY-NC-SA 2.0&lt;/a&gt;&lt;/sup&gt;&lt;/sub&gt;&lt;/p&gt;&#xA;&lt;p&gt;We are pleased to announce the 3.29.0 release of Camel Quarkus.&lt;/p&gt;&#xA;&lt;p&gt;Camel Quarkus 3.29.0 aligns with the Camel 4.15.0 and Quarkus 3.29.0 releases.&lt;/p&gt;&#xA;&lt;p&gt;For more information, please check the &lt;a href=&#34;../../releases/q-3.29.0/&#34;&gt;Release notes&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;h2 id=&#34;camel-4150&#34;&gt;Camel 4.15.0&lt;/h2&gt;&#xA;&lt;p&gt;Please refer to the &lt;a href=&#34;../../blog/2025/10/RELEASE-4.15.0/&#34;&gt;Camel 4.15.0 release announcement&lt;/a&gt; and the &lt;a href=&#34;../../blog/2025/10/camel415-whatsnew/&#34;&gt;Camel 4.15 what&amp;rsquo;s new blog post&lt;/a&gt; for more details.&lt;/p&gt;&#xA;&lt;h2 id=&#34;quarkus-3290&#34;&gt;Quarkus 3.29.0&lt;/h2&gt;&#xA;&lt;p&gt;Please refer to the &lt;a href=&#34;https://github.com/quarkusio/quarkus/releases/tag/3.29.0&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Quarkus 3.29.0 release notes&lt;/a&gt; for more details.&#xA;You can find the full release announcement on the &lt;a href=&#34;https://quarkus.io/blog/tag/release/&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Quarkus Blog&lt;/a&gt;.&lt;/p&gt;</description>
 			</item>
 			<item>
 				<title>Camel Quarkus 3.20.3 Released</title>
 				<link>https://camel.apache.org/blog/2025/10/camel-quarkus-3.20.3/</link>
 				<pubDate>Tue, 28 Oct 2025 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/blog/2025/10/camel-quarkus-3.20.3/</guid>
-				<description>Camel Quarkus 3.20.3 release</description>
+				<description>&lt;p&gt;&lt;sub&gt;&lt;sup&gt;Image by &lt;a href=&#34;https://www.flickr.com/photos/lanzen/5984113332&#34;&gt;Anders Lanzen&lt;/a&gt; &lt;a href=&#34;https://creativecommons.org/licenses/by-nc-sa/2.0&#34;&gt;CC BY-NC-SA 2.0&lt;/a&gt;&lt;/sup&gt;&lt;/sub&gt;&lt;/p&gt;&#xA;&lt;p&gt;We are pleased to announce the 3.20.3 LTS release of Camel Quarkus.&lt;/p&gt;&#xA;&lt;p&gt;Camel Quarkus 3.20.3 aligns with the Camel 4.10.7 LTS and Quarkus 3.20.3 LTS releases.&lt;/p&gt;&#xA;&lt;p&gt;For more information, please check the &lt;a href=&#34;../../releases/q-3.20.3/&#34;&gt;Release notes&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;h2 id=&#34;camel-4107&#34;&gt;Camel 4.10.7&lt;/h2&gt;&#xA;&lt;p&gt;Please refer to the &lt;a href=&#34;../../blog/2025/09/RELEASE-4.10.7/&#34;&gt;Camel 4.10.7 release announcement&lt;/a&gt; for more details.&lt;/p&gt;&#xA;&lt;h2 id=&#34;quarkus-3203&#34;&gt;Quarkus 3.20.3&lt;/h2&gt;&#xA;&lt;p&gt;You can find the Quarkus 3.20.3 release announcement on the &lt;a href=&#34;https://quarkus.io/blog/quarkus-3-20-3-released/&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Quarkus Blog&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;h2 id=&#34;quarkus-3204&#34;&gt;Quarkus 3.20.4&lt;/h2&gt;&#xA;&lt;p&gt;Quarkus 3.20.4 is currently scheduled for release on November 19th. The quarkus-camel-bom in this release will be aligned with Camel Quarkus 3.20.3.&lt;/p&gt;</description>
 			</item>
 			<item>
 				<title>Camel Karaf 4.10.7 Released</title>
 				<link>https://camel.apache.org/blog/2025/10/camel-karaf-release-4.10.7/</link>
 				<pubDate>Sun, 26 Oct 2025 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/blog/2025/10/camel-karaf-release-4.10.7/</guid>
-				<description>Camel Karaf 4.10.7 release</description>
+				<description>&lt;p&gt;We are pleased to announce the 4.10.7 release of Camel Karaf.&lt;/p&gt;&#xA;&lt;p&gt;It includes:&lt;/p&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;Upgrade to Camel 4.10.7&lt;/li&gt;&#xA;&lt;li&gt;fix on the camel-kafka component&lt;/li&gt;&#xA;&lt;li&gt;fix on the camel-jms feature&lt;/li&gt;&#xA;&lt;li&gt;fix on the camel-cxf bundle to deal with SOAP exchange&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;p&gt;For more information, please check the &lt;a href=&#34;../../releases/karaf-4.10.7/&#34;&gt;Release notes&lt;/a&gt;.&lt;/p&gt;</description>
 			</item>
 			<item>
 				<title>Apache Camel 4.15 What&#39;s New</title>
@@ -539,21 +539,21 @@
 				<description>&lt;p&gt;Apache Camel 4.15 has just been &lt;a href=&#34;../../blog/2025/10/RELEASE-4.15.0/&#34;&gt;released&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;p&gt;This release introduces a set of new features and noticeable improvements that we will cover in this blog post.&lt;/p&gt;&#xA;&lt;h2 id=&#34;camel-core&#34;&gt;Camel Core&lt;/h2&gt;&#xA;&lt;p&gt;You can now easier extend Camel via 3d-party dependencies via Java ServiceLoader using the &lt;code&gt;ContextServicePlugin&lt;/code&gt; SPI.&lt;/p&gt;&#xA;&lt;p&gt;You can add custom sensitive keys to &lt;code&gt;camel.main.additionalSensitiveKeywords&lt;/code&gt; which Camel will mask in logging.&lt;/p&gt;&#xA;&lt;h2 id=&#34;camel-jbang&#34;&gt;Camel JBang&lt;/h2&gt;&#xA;&lt;p&gt;&lt;code&gt;camel debug&lt;/code&gt; now also supports debugging Camel Quarkus applications, by executing &lt;code&gt;camel debug pom.xml&lt;/code&gt; which will&#xA;detect that it&amp;rsquo;s a Camel Quarkus Maven project, and then startup Quarkus via &lt;code&gt;mvn quarkus:dev&lt;/code&gt; and attach&#xA;the Camel route debugger automatically.&lt;/p&gt;</description>
 			</item>
 			<item>
-				<title>RELEASE 4.15.0</title>
+				<title>Apache Camel 4.15.0 released</title>
 				<link>https://camel.apache.org/blog/2025/10/RELEASE-4.15.0/</link>
 				<pubDate>Tue, 07 Oct 2025 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/blog/2025/10/RELEASE-4.15.0/</guid>
 				<description>&lt;p&gt;The Camel community announces the immediate availability of the Camel 4.15.0 release with 123 new features and improvements.&lt;/p&gt;&#xA;&lt;p&gt;The artifacts are published and ready for you to download from the Central Maven repository. For more details please take a look at the &lt;a href=&#34;../../releases/release-4.15.0/&#34;&gt;release notes&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;p&gt;Many thanks to all who made this release possible.&lt;/p&gt;&#xA;&lt;p&gt;On behalf of the Camel PMC,&lt;br&gt;&#xA;Gregor Zurowski&lt;/p&gt;</description>
 			</item>
 			<item>
-				<title>RELEASE 4.14.1</title>
+				<title>Apache Camel 4.14.1 (LTS) released</title>
 				<link>https://camel.apache.org/blog/2025/10/RELEASE-4.14.1/</link>
 				<pubDate>Wed, 01 Oct 2025 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/blog/2025/10/RELEASE-4.14.1/</guid>
 				<description>&lt;p&gt;The Camel community announces the immediate availability of the Camel 4.14.1 patch release with 45 bug fixes and improvements.&lt;/p&gt;&#xA;&lt;p&gt;The artifacts are published and ready for you to download from the Central Maven repository. For more details please take a look at the &lt;a href=&#34;../../releases/release-4.14.1/&#34;&gt;release notes&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;p&gt;Many thanks to all who made this release possible.&lt;/p&gt;&#xA;&lt;p&gt;On behalf of the Camel PMC,&lt;br&gt;&#xA;Gregor Zurowski&lt;/p&gt;</description>
 			</item>
 			<item>
-				<title>RELEASE 4.10.7</title>
+				<title>Apache Camel 4.10.7 (LTS) released</title>
 				<link>https://camel.apache.org/blog/2025/09/RELEASE-4.10.7/</link>
 				<pubDate>Wed, 24 Sep 2025 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/blog/2025/09/RELEASE-4.10.7/</guid>
@@ -571,10 +571,10 @@
 				<link>https://camel.apache.org/blog/2025/09/camel-quarkus-3.27.0/</link>
 				<pubDate>Mon, 22 Sep 2025 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/blog/2025/09/camel-quarkus-3.27.0/</guid>
-				<description>Camel Quarkus 3.27.0 release</description>
+				<description>&lt;p&gt;&lt;sub&gt;&lt;sup&gt;Image by &lt;a href=&#34;https://www.flickr.com/photos/lanzen/5984113332&#34;&gt;Anders Lanzen&lt;/a&gt; &lt;a href=&#34;https://creativecommons.org/licenses/by-nc-sa/2.0&#34;&gt;CC BY-NC-SA 2.0&lt;/a&gt;&lt;/sup&gt;&lt;/sub&gt;&lt;/p&gt;&#xA;&lt;p&gt;We are pleased to announce the 3.27.0 release of Camel Quarkus.&lt;/p&gt;&#xA;&lt;p&gt;Camel Quarkus 3.27.0 aligns with the Camel 4.14.0 and Quarkus 3.27.0 releases.&lt;/p&gt;&#xA;&lt;p&gt;For more information, please check the &lt;a href=&#34;../../releases/q-3.27.0/&#34;&gt;Release notes&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;h2 id=&#34;quarkus-3270&#34;&gt;Quarkus 3.27.0&lt;/h2&gt;&#xA;&lt;p&gt;Please refer to the &lt;a href=&#34;https://github.com/quarkusio/quarkus/releases/tag/3.27.0&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Quarkus 3.27.0 release notes&lt;/a&gt; for more details.&#xA;You can find the full release announcement on the &lt;a href=&#34;https://quarkus.io/blog/tag/release/&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Quarkus Blog&lt;/a&gt;.&lt;/p&gt;</description>
 			</item>
 			<item>
-				<title>RELEASE 4.8.9</title>
+				<title>Apache Camel 4.8.9 (LTS) released</title>
 				<link>https://camel.apache.org/blog/2025/09/RELEASE-4.8.9/</link>
 				<pubDate>Wed, 17 Sep 2025 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/blog/2025/09/RELEASE-4.8.9/</guid>
@@ -592,7 +592,7 @@
 				<link>https://camel.apache.org/blog/2025/08/camel-quarkus-3.26.0/</link>
 				<pubDate>Mon, 25 Aug 2025 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/blog/2025/08/camel-quarkus-3.26.0/</guid>
-				<description>Camel Quarkus 3.26.0 release</description>
+				<description>&lt;p&gt;&lt;sub&gt;&lt;sup&gt;Image by &lt;a href=&#34;https://www.flickr.com/photos/lanzen/5984113332&#34;&gt;Anders Lanzen&lt;/a&gt; &lt;a href=&#34;https://creativecommons.org/licenses/by-nc-sa/2.0&#34;&gt;CC BY-NC-SA 2.0&lt;/a&gt;&lt;/sup&gt;&lt;/sub&gt;&lt;/p&gt;&#xA;&lt;p&gt;We are pleased to announce the 3.26.0 release of Camel Quarkus.&lt;/p&gt;&#xA;&lt;p&gt;Camel Quarkus 3.26.0 aligns with the Camel 4.14.0 and Quarkus 3.26.0 releases.&lt;/p&gt;&#xA;&lt;p&gt;For more information, please check the &lt;a href=&#34;../../releases/q-3.26.0/&#34;&gt;Release notes&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;h2 id=&#34;camel-4140&#34;&gt;Camel 4.14.0&lt;/h2&gt;&#xA;&lt;p&gt;Please refer to the &lt;a href=&#34;../../blog/2025/08/RELEASE-4.14.0/&#34;&gt;Camel 4.14.0 release announcement&lt;/a&gt; and the &lt;a href=&#34;../../blog/2025/08/camel414-whatsnew/&#34;&gt;Camel 4.13 what&amp;rsquo;s new blog post&lt;/a&gt; for more details.&lt;/p&gt;&#xA;&lt;h2 id=&#34;quarkus-3260&#34;&gt;Quarkus 3.26.0&lt;/h2&gt;&#xA;&lt;p&gt;Please refer to the &lt;a href=&#34;https://github.com/quarkusio/quarkus/releases/tag/3.26.0&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Quarkus 3.26.0 release notes&lt;/a&gt; for more details.&#xA;You can find the full release announcement on the &lt;a href=&#34;https://quarkus.io/blog/tag/release/&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Quarkus Blog&lt;/a&gt;.&lt;/p&gt;</description>
 			</item>
 			<item>
 				<title>Apache Camel 4.14 What&#39;s New</title>
@@ -602,7 +602,7 @@
 				<description>&lt;p&gt;Apache Camel 4.14 LTS has just been &lt;a href=&#34;../../blog/2025/08/RELEASE-4.14.0/&#34;&gt;released&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;p&gt;This release introduces a set of new features and noticeable improvements that we will cover in this blog post.&lt;/p&gt;&#xA;&lt;h2 id=&#34;camel-core&#34;&gt;Camel Core&lt;/h2&gt;&#xA;&lt;p&gt;Camel consumers will now eagerly setup MDC logging which makes it possible to include details such as &lt;code&gt;routeId&lt;/code&gt; in logs while the consumer&#xA;is being created and started up.&lt;/p&gt;&#xA;&lt;p&gt;The Intercept EIP now includes more details where the message was intercepted (node id and other information).&lt;/p&gt;</description>
 			</item>
 			<item>
-				<title>RELEASE 4.14.0</title>
+				<title>Apache Camel 4.14.0 (LTS) released</title>
 				<link>https://camel.apache.org/blog/2025/08/RELEASE-4.14.0/</link>
 				<pubDate>Tue, 19 Aug 2025 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/blog/2025/08/RELEASE-4.14.0/</guid>

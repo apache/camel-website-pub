@@ -91,6 +91,13 @@
 				<description>&lt;p&gt;Apache Camel 4.21 has just been &lt;a href=&#34;../../blog/2026/07/RELEASE-4.21.0/&#34;&gt;released&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;p&gt;This release introduces a large set of new features and noticeable improvements that we will cover in this blog post.&lt;/p&gt;&#xA;&lt;h2 id=&#34;camel-core&#34;&gt;Camel Core&lt;/h2&gt;&#xA;&lt;h3 id=&#34;error-registry&#34;&gt;Error Registry&lt;/h3&gt;&#xA;&lt;p&gt;The Error Registry has been enhanced to capture rich exchange data snapshots at error time,&#xA;following the same pattern as BacklogTracer. This includes the message body, headers, exchange properties,&#xA;and variables — giving you a complete picture of what was happening when the error occurred.&lt;/p&gt;</description>
 			</item>
 			<item>
+				<title>See How Your Routes Connect: Route Topology Diagrams in Apache Camel</title>
+				<link>https://camel.apache.org/blog/2026/06/camel-route-topology/</link>
+				<pubDate>Fri, 26 Jun 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/06/camel-route-topology/</guid>
+				<description>&lt;p&gt;When you have a handful of Camel routes, understanding the message flow is straightforward.&#xA;But as your application grows to tens or hundreds of routes connected through &lt;code&gt;direct&lt;/code&gt;, &lt;code&gt;seda&lt;/code&gt;, Kafka topics,&#xA;and external services, it becomes harder to see the big picture. Which route feeds into which?&#xA;Where does a message end up after three hops? Which external systems are involved?&lt;/p&gt;&#xA;&lt;p&gt;Apache Camel 4.21 introduces &lt;strong&gt;route topology diagrams&lt;/strong&gt; to answer exactly these questions.&lt;/p&gt;</description>
+			</item>
+			<item>
 				<title>Apache Camel 4.20 What&#39;s New</title>
 				<link>https://camel.apache.org/blog/2026/04/camel420-whatsnew/</link>
 				<pubDate>Mon, 27 Apr 2026 00:00:00 +0000</pubDate>
@@ -382,7 +389,7 @@
 				<link>https://camel.apache.org/blog/2021/07/camel-jbang/</link>
 				<pubDate>Mon, 26 Jul 2021 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/blog/2021/07/camel-jbang/</guid>
-				<description>Bringing the world of Java scripting to Camel</description>
+				<description>&lt;p&gt;One of the new features we are introducing with Camel 3.12 is a command-line utility that leverages &lt;a href=&#34;https://www.jbang.dev/&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;JBang&lt;/a&gt; in order to make it possible to benefit from the large set of Apache Camel features, without the need of writing a full blown application.&lt;/p&gt;&#xA;&lt;h1 id=&#34;what-is-jbang&#34;&gt;What is JBang?&lt;/h1&gt;&#xA;&lt;p&gt;Before showing what it can do, it&amp;rsquo;s important to give a brief overview of what JBang is. According to their website, JBang lets us &amp;quot; … create, edit and run self-contained source-only Java programs with unprecedented ease&amp;quot;. In practice, this means that it lets us run Java applications without the need to write an application, going through the usual build/compile/deploy cycle. It turns Java into a scripting language, in a similar fashion to Python, Shell Script and others. With easy access to the dependency management, configuration, debugging and other features, it makes it very easy for Java developers to use all the power that Java and its ecosystem of components can offer.&lt;/p&gt;</description>
 			</item>
 			<item>
 				<title>Apache Camel 3.11 What&#39;s New</title>
@@ -403,7 +410,7 @@
 				<link>https://camel.apache.org/blog/2021/04/s3-streaming-upload-3.10.0/</link>
 				<pubDate>Tue, 20 Apr 2021 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/blog/2021/04/s3-streaming-upload-3.10.0/</guid>
-				<description>The S3 Streaming upload feature will arrive on Camel 3.10.0</description>
+				<description>&lt;p&gt;In the last weeks I was focused on a particular feature for the Camel AWS S3 component: the streaming upload feature.&lt;/p&gt;&#xA;&lt;p&gt;In this post I&amp;rsquo;m going to summarize what it is an how to use it.&lt;/p&gt;&#xA;&lt;h2 id=&#34;streaming-upload&#34;&gt;Streaming upload&lt;/h2&gt;&#xA;&lt;p&gt;The AWS S3 component had already a multipart upload feature in his producer operations: the main &amp;ldquo;problem&amp;rdquo; with it, was the need of knowing the size of the upload ahead of time.&lt;/p&gt;</description>
 			</item>
 			<item>
 				<title>Apache Camel 3.9 What&#39;s New</title>

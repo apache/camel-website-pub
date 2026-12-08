@@ -1,4 +1,4 @@
-# RELEASE 4.22.3
+# Apache Camel 4.22.3 (LTS) released
 
 by Gregor Zurowski in Releases
 

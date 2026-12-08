@@ -226,7 +226,7 @@
 			<item>
 				<title>The Camel: mocking more than ever helped by Quarkus friend</title>
 				<link>https://camel.apache.org/blog/2020/10/mocking-beans-with-camel-quarkus/</link>
-				<pubDate>Sat, 31 Oct 2020 17:02:10 +0200</pubDate>
+				<pubDate>Sat, 31 Oct 2020 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/blog/2020/10/mocking-beans-with-camel-quarkus/</guid>
 				<description>&lt;p&gt;Even implementing a simple stateless micro-service, one could face situations where testing becomes hard.&#xA;A lot of tools and techniques could help, but having something at hand quickly is very handy.&#xA;In this post, I&amp;rsquo;m introducing a Quarkus feature that plays nice with Camel in order to mock beans for test purpose.&lt;/p&gt;&#xA;&lt;h2 id=&#34;camel-and-quarkus-together-for-mocking-beans&#34;&gt;Camel and Quarkus together for mocking beans&lt;/h2&gt;&#xA;&lt;p&gt;It&amp;rsquo;s long known that Camel offers great support for Java beans. Every time a developer needs custom code, this feature comes to the rescue.&lt;/p&gt;</description>
 			</item>

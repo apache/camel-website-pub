@@ -98,6 +98,13 @@
 				<description>&lt;p&gt;Two weeks ago we &lt;a href=&#34;../../blog/2026/07/camel-tui/&#34;&gt;introduced the Camel TUI&lt;/a&gt; &amp;ndash; a terminal dashboard for&#xA;monitoring and managing Apache Camel integrations. Since then, development has continued at a rapid&#xA;pace. This post covers the latest additions landing in Camel 4.22.&lt;/p&gt;&#xA;&lt;h2 id=&#34;open-any-project&#34;&gt;Open Any Project&lt;/h2&gt;&#xA;&lt;p&gt;You can now launch the TUI directly from any existing Camel project &amp;ndash; Spring Boot, Quarkus,&#xA;or Camel Main &amp;ndash; by pointing it at the project directory:&lt;/p&gt;&#xA;&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code class=&#34;language-bash&#34; data-lang=&#34;bash&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;camel tui .&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;The TUI detects the project type from &lt;code&gt;pom.xml&lt;/code&gt;, opens it, runs it (via F10), and gives you the full dashboard&#xA;experience for troubleshooting or light development. No extra setup, no plugins to install &amp;ndash;&#xA;just point the TUI at your project and go.&lt;/p&gt;</description>
 			</item>
 			<item>
+				<title>Introducing Camel TUI — A Terminal Dashboard for Apache Camel</title>
+				<link>https://camel.apache.org/blog/2026/07/camel-tui/</link>
+				<pubDate>Mon, 27 Jul 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/07/camel-tui/</guid>
+				<description>&lt;p&gt;Apache Camel has always excelled at connecting systems, but observing what happens inside your&#xA;running integrations has traditionally meant switching between CLI commands, log files,&#xA;or firing up a web console. With Camel 4.21, we are introducing something new.&lt;/p&gt;&#xA;&lt;p&gt;&lt;strong&gt;Camel TUI&lt;/strong&gt; is an interactive terminal dashboard that gives you a live view of your Camel&#xA;integrations as they run on your local machine. Built on top of the Camel CLI, it renders&#xA;real-time data with a modern terminal UI — mouse support, keyboard navigation, Unicode&#xA;graphics, and even pixel-rendered route diagrams.&lt;/p&gt;</description>
+			</item>
+			<item>
 				<title>Installing the Apache Camel CLI Launcher</title>
 				<link>https://camel.apache.org/blog/2026/07/camel-cli-launcher-installers/</link>
 				<pubDate>Mon, 20 Jul 2026 00:00:00 +0000</pubDate>
