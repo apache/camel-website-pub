@@ -20,7 +20,7 @@ Select the CLI used for Main routes during initialization. Spring Boot and Quark
 
 ## Initialize through Camel Launcher
 
-Backend selection is available in the development Kit. Install a full JDK 21 or later and build Kit using the instructions below. The Java source launcher requires the `jdk.compiler` module. The development plugin requires an Aesh-compatible Camel 4.24 host. Run these commands with that distribution’s script. In PowerShell, invoke `& 'C:\path to Camel\bin\camel.bat'` in place of the quoted Unix path.
+Backend selection is available in the development Kit. Install a full JDK 21 or later and build Kit using the instructions below. The Java source launcher requires the `jdk.compiler` module. The development plugin targets the Camel CLI `4.25.0-SNAPSHOT` host. Run these commands with that distribution’s script. In PowerShell, invoke `& 'C:\path to Camel\bin\camel.bat'` in place of the quoted Unix path.
 
 ```bash
 "/path to Camel/bin/camel.sh" plugin add kit --gav org.apache.camel:camel-jbang-plugin-kit:0.4.2-SNAPSHOT
@@ -37,7 +37,7 @@ camel kit graph find --type mule:flow --graph-file .camel-kit/project-graph.json
 
 With Launcher, replace `camel` with its distribution script in both commands. The second command lists the flows the parser recognized. A missing required parser fails generation and names its provider ID. Check the installed plugin GAV and the pack selection if you see that diagnostic.
 
-Doctor warns about a runtime version mismatch during planning. Once the workspace contains a Main project, a mismatch fails the check. Before running Doctor on a Main project, set `CAMEL_KIT_LAUNCHER` to the executable that matches the project Camel version. Camel 4.22.1 and the development Kit plugin use different plugin APIs. If you use both under one account, keep the 4.24 Kit host in your regular Java home and isolate the 4.22.1 runtime’s plugin registry. For example, save this executable script outside the project and point `CAMEL_KIT_LAUNCHER` at it. Set the JAR path to the one in your Launcher distribution.
+Doctor warns about a runtime version mismatch during planning. Once the workspace contains a Main project, a mismatch fails the check. Before running Doctor on a Main project, set `CAMEL_KIT_LAUNCHER` to the executable that matches the project Camel version. Camel 4.22.1 and the development Kit plugin use different plugin APIs. If you use both under one account, keep the `4.25.0-SNAPSHOT` Kit host in your regular Java home and isolate the 4.22.1 runtime’s plugin registry. For example, save this executable script outside the project and point `CAMEL_KIT_LAUNCHER` at it. Set the JAR path to the one in your Launcher distribution.
 
 ```sh
 #!/bin/sh
@@ -136,7 +136,14 @@ Source-built Knowledge uses `org.apache.camel` Maven coordinates and Java packag
 
 ## Development CLI host compatibility
 
-The development CLI uses Aesh in both entry points. To test a source build or Kit snapshot, use Camel CLI `4.24.0` with Java 21 or later. Older Picocli-based hosts cannot load the new plugin. These requirements do not change the released 0.4.1 plugin.
+The development CLI uses Aesh in both entry points. To test a source build or Kit snapshot, use Camel CLI `4.25.0-SNAPSHOT` with Java 21 or later. Older Picocli-based hosts cannot load the new plugin. These requirements do not change the released 0.4.1 plugin.
+
+The development host is available from the Apache snapshot repository. To run it through JBang:
+
+```bash
+jbang run --repos maven-central=https://repo.maven.apache.org/maven2/,apache-snapshots=https://repository.apache.org/snapshots \
+  --main main.CamelJBang org.apache.camel:camel-jbang-main:4.25.0-SNAPSHOT kit --help
+```
 
 The standalone `camel-kit` launcher and source-built Knowledge also require Java 21 or later. Standalone Kit supplies its own parser and does not require a Camel host to parse commands. The existing JLine/TamboUI rendering remains in place. The host pin `camel.cli.version` is independent of `camel.main.version`, so upgrading the CLI host does not change the defaults or supported versions of generated integrations. All pins live in `distribution.properties`.
 

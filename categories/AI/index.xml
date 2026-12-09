@@ -10,9 +10,16 @@
 		
 		
 		
-			<lastBuildDate>Tue, 08 Dec 2026 00:00:00 +0000</lastBuildDate>
+			<lastBuildDate>Wed, 09 Dec 2026 00:00:00 +0000</lastBuildDate>
 		
 			<atom:link href="https://camel.apache.org/categories/AI/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>Round 5: a new local model, and one week from 74 to 93 percent</title>
+				<link>https://camel.apache.org/blog/2026/12/camel-local-model-benchmark-round-5/</link>
+				<pubDate>Wed, 09 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/12/camel-local-model-benchmark-round-5/</guid>
+				<description>&lt;p&gt;This is the fifth post in a series about making Camel easy to use for any AI model: the frontier models in the cloud, and especially the models that are small enough to run on your own laptop or a mini PC. The &lt;a href=&#34;../../blog/2026/09/camel-local-model-benchmark/&#34;&gt;first&lt;/a&gt;, &lt;a href=&#34;../../blog/2026/09/camel-local-model-benchmark-round-2/&#34;&gt;second&lt;/a&gt;, &lt;a href=&#34;../../blog/2026/10/camel-local-model-benchmark-round-3/&#34;&gt;third&lt;/a&gt; and &lt;a href=&#34;../../blog/2026/10/camel-local-model-benchmark-round-4/&#34;&gt;fourth&lt;/a&gt; posts show how it works. A local model builds and changes Camel routes, with the &lt;a href=&#34;../../manual/camel-jbang-mcp.html&#34;&gt;camel-jbang-mcp server&lt;/a&gt; as its tools. A frontier model reads every step that failed. We fix whatever in Camel made it fail, and run again.&lt;/p&gt;</description>
+			</item>
 			<item>
 				<title>Chaos in Camel 4.24, part 2: let there be chaos, an AI that breaks your routes on purpose</title>
 				<link>https://camel.apache.org/blog/2026/12/let-there-be-chaos/</link>
