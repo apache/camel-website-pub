@@ -13,7 +13,7 @@ The Camel Maven Plugin supports the following goals
 
 ## camel:run
 
-The `camel:run` goal of the Camel Maven Plugin is used to run your Camel Spring configurations in a forked JVM from Maven. A good example application to get you started is the Spring Example.
+The `camel:run` goal of the Camel Maven Plugin is used to run your Camel application from Maven, inside the Maven JVM. A good example application to get you started is the Spring Example.
 
 ```bash
 cd examples/camel-example-spring

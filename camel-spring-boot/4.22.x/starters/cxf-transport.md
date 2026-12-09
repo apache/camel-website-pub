@@ -1,4 +1,6 @@
-# Cxf Transport
+# CXF Transport
+
+Camel Transport for Apache CXF
 
 ## Maven coordinates
 

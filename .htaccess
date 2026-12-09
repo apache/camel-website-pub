@@ -1124,6 +1124,11 @@ Redirect 301 /blog/release-3-4-4.html /releases/release-3.4.4/
 Redirect 301 /blog/release-3-5-0.html /releases/release-3.5.0/
 Redirect 301 /blog/release-3-6-0.html /releases/release-3.6.0/
 
+# Camel Spring Boot: in next and 4.22.x these pages only say "This page has moved to starters/..."
+# since the per-starter pages were generated (apache/camel-spring-boot#1821). Do not add 4.18.x:
+# there the same paths are the real Jolokia and cluster service pages, with no starters/ copy
+RedirectMatch 301 ^/camel-spring-boot/(next|4\.22\.x)/((consul|file|infinispan|jgroups-raft|kubernetes|zookeeper)-cluster-service|jolokia)\.html$ /camel-spring-boot/$1/starters/$2.html
+
 Redirect 302 /camel-core/latest /camel-core
 Redirect 301 /camel-k/next/camel.html /camel-k/next/apis/camel-k.html
 Redirect 302 /camel-k/latest /camel-k/2.11.x
@@ -1610,6 +1615,8 @@ Redirect 302 /components/latest /components/4.22.x
 RedirectMatch 302 "^/components(/?)$" "/components/4.22.x/"
 RedirectMatch 301 "^/components/next$" "/components/next/"
 RedirectMatch 302 "^/components/(?![0-9].*|next/)(.+)$" "/components/4.22.x/$1"
+Redirect 301 /manual/book-getting-started.html /camel-core/getting-started/index.html
+Redirect 301 /manual/building.html /camel-core/contributing/building.html
 Redirect 302 /manual/latest /manual
 
 

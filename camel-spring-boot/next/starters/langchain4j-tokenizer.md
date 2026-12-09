@@ -1,4 +1,6 @@
-# Langchain4j Tokenizer
+# LangChain4j Tokenizer
+
+Split text into chunks by paragraph, sentence, line, word or character with the LangChain4j document splitters, for example to store them in a vector database
 
 ## Maven coordinates
 

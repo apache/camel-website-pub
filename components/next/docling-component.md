@@ -167,7 +167,7 @@ Enum values:
 
 
  | CONVERT\_TO\_MARKDOWN | DoclingOperations |
-| **outputFormat** (common) | Output format of the SUBMIT\_ASYNC\_CONVERSION operation; the other operations always use their own format. The html\_split\_page value is rejected, as docling-serve does not return the split pages; use html instead. | markdown | String |
+| **outputFormat** (common) | Output format of the SUBMIT\_ASYNC\_CONVERSION operation; the other operations always use their own format. The html\_split\_page value is rejected, as docling-serve does not return the split pages; use html instead. An unknown value, such as a typo, is rejected as well. | markdown | String |
 | **useDoclingServe** (common) | Whether to call the docling-serve API at doclingServeUrl instead of running the docling CLI. The async, batch and chunking operations require it. | false | boolean |
 | **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
@@ -184,6 +184,7 @@ Enum values:
 | **doPictureClassification** (advanced) | Whether docling-serve classifies the pictures of the documents. When not set, the server default applies. Used by the docling-serve conversions only. |  | Boolean |
 | **doPictureDescription** (advanced) | Whether docling-serve describes the pictures of the documents with a vision-language model. When not set, the server default applies. Used by the docling-serve conversions only. |  | Boolean |
 | **doTableStructure** (advanced) | Whether docling-serve extracts the structure of the tables. When not set, the server default applies, except EXTRACT\_STRUCTURED\_DATA and BATCH\_EXTRACT\_STRUCTURED\_DATA, which send true. Used by the docling-serve conversions only. |  | Boolean |
+| **failOnPartialSuccess** (advanced) | Whether a document that docling-serve converted only in part (status partial\_success), for example because the documentTimeout ran out, fails like a document that it could not convert. When false, the content that was converted is returned, and the CamelDoclingDocumentStatus and CamelDoclingDocumentErrors headers tell that it is partial. docling-serve chunks only the documents that it converted completely, so the chunking operations return no chunks for such a document. Used with docling-serve by the conversion, chunking and batch operations, by CHECK\_CONVERSION\_STATUS and by the consumer. | false | boolean |
 | **forceOcr** (advanced) | Whether docling-serve replaces the existing text of the documents with the text from OCR (force\_ocr). When not set, the server default applies. Used by the docling-serve conversions only. |  | Boolean |
 | **imageExportMode** (advanced) | How docling-serve puts the images in the Markdown, HTML or JSON output: EMBEDDED, PLACEHOLDER or REFERENCED. When not set, the server default applies. Used by the docling-serve conversions only. |  | String |
 | **imagesScale** (advanced) | Scale factor of the images that docling-serve exports. When not set, the server default applies. Used by the docling-serve conversions only. |  | Double |
@@ -302,7 +303,7 @@ Enum values:
 
 
  | CONVERT\_TO\_MARKDOWN | DoclingOperations |
-| **outputFormat** (common) | Output format of the SUBMIT\_ASYNC\_CONVERSION operation; the other operations always use their own format. The html\_split\_page value is rejected, as docling-serve does not return the split pages; use html instead. | markdown | String |
+| **outputFormat** (common) | Output format of the SUBMIT\_ASYNC\_CONVERSION operation; the other operations always use their own format. The html\_split\_page value is rejected, as docling-serve does not return the split pages; use html instead. An unknown value, such as a typo, is rejected as well. | markdown | String |
 | **useDoclingServe** (common) | Whether to call the docling-serve API at doclingServeUrl instead of running the docling CLI. The async, batch and chunking operations require it. | false | boolean |
 | **sendEmptyMessageWhenIdle** (consumer) | If the polling consumer did not poll any files, you can enable this option to send an empty message (no body) instead. | false | boolean |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
@@ -337,6 +338,7 @@ Enum values:
 | **doPictureClassification** (advanced) | Whether docling-serve classifies the pictures of the documents. When not set, the server default applies. Used by the docling-serve conversions only. |  | Boolean |
 | **doPictureDescription** (advanced) | Whether docling-serve describes the pictures of the documents with a vision-language model. When not set, the server default applies. Used by the docling-serve conversions only. |  | Boolean |
 | **doTableStructure** (advanced) | Whether docling-serve extracts the structure of the tables. When not set, the server default applies, except EXTRACT\_STRUCTURED\_DATA and BATCH\_EXTRACT\_STRUCTURED\_DATA, which send true. Used by the docling-serve conversions only. |  | Boolean |
+| **failOnPartialSuccess** (advanced) | Whether a document that docling-serve converted only in part (status partial\_success), for example because the documentTimeout ran out, fails like a document that it could not convert. When false, the content that was converted is returned, and the CamelDoclingDocumentStatus and CamelDoclingDocumentErrors headers tell that it is partial. docling-serve chunks only the documents that it converted completely, so the chunking operations return no chunks for such a document. Used with docling-serve by the conversion, chunking and batch operations, by CHECK\_CONVERSION\_STATUS and by the consumer. | false | boolean |
 | **forceOcr** (advanced) | Whether docling-serve replaces the existing text of the documents with the text from OCR (force\_ocr). When not set, the server default applies. Used by the docling-serve conversions only. |  | Boolean |
 | **imageExportMode** (advanced) | How docling-serve puts the images in the Markdown, HTML or JSON output: EMBEDDED, PLACEHOLDER or REFERENCED. When not set, the server default applies. Used by the docling-serve conversions only. |  | String |
 | **imagesScale** (advanced) | Scale factor of the images that docling-serve exports. When not set, the server default applies. Used by the docling-serve conversions only. |  | Double |
@@ -535,6 +537,8 @@ Enum values:
 | **CamelDoclingTaskProgress** (common) Constant: [`TASK_PROGRESS`](https://javadoc.io/doc/org.apache.camel/camel-docling/latest/org/apache/camel/component/docling/DoclingHeaders.html#TASK_PROGRESS) | Progress of the async conversion task, when the server reports one. |  | Integer |
 | **CamelDoclingResult** (common) Constant: [`TASK_RESULT`](https://javadoc.io/doc/org.apache.camel/camel-docling/latest/org/apache/camel/component/docling/DoclingHeaders.html#TASK_RESULT) | The converted document of a completed async conversion task. |  | String |
 | **CamelDoclingErrorMessage** (common) Constant: [`TASK_ERROR_MESSAGE`](https://javadoc.io/doc/org.apache.camel/camel-docling/latest/org/apache/camel/component/docling/DoclingHeaders.html#TASK_ERROR_MESSAGE) | The error message of a failed async conversion task. |  | String |
+| **CamelDoclingDocumentStatus** (common) Constant: [`DOCUMENT_STATUS`](https://javadoc.io/doc/org.apache.camel/camel-docling/latest/org/apache/camel/component/docling/DoclingHeaders.html#DOCUMENT_STATUS) | The status that docling-serve reports for the document, when it is not success: partial\_success when it converted only part of it, for example when the documentTimeout ran out. Set by the operations that convert or chunk a document with docling-serve, by CHECK\_CONVERSION\_STATUS for a completed task, and by the consumer. A document whose status is failure or skipped fails the exchange instead. The batch operations give the status of each document in its BatchConversionResult. |  | String |
+| **CamelDoclingDocumentErrors** (common) Constant: [`DOCUMENT_ERRORS`](https://javadoc.io/doc/org.apache.camel/camel-docling/latest/org/apache/camel/component/docling/DoclingHeaders.html#DOCUMENT_ERRORS) | The errors that docling-serve reports for the document, such as the reason why it converted only part of it. Set when the server reports errors. |  | List |
 
 ## Message Body
 
@@ -1241,6 +1245,8 @@ When `contentInBody=true`, the exchange body is set to a `List<Chunk>` (`ai.docl
 
 When `contentInBody=false`, the full `ChunkDocumentResponse` is returned.
 
+docling-serve chunks only the documents that it converted completely. A document that it could not convert fails the exchange, and one that it converted only in part gives no chunks, with the `CamelDoclingDocumentStatus` header set to `partial_success` (see [Document status](#_document_status)).
+
 ### Basic Chunking
 
 -   Java
@@ -1566,7 +1572,7 @@ The consumer scans the tasks submitted via `SUBMIT_ASYNC_CONVERSION` on the same
 
 -   a successful conversion carries the converted content as the message body — extracted in the `outputFormat` the task was **submitted** with (the `CamelDoclingOutputFormat` header, or the submitting endpoint’s `outputFormat`), because docling-serve returns only the requested format — and the task id in the `CamelDoclingTaskId` header;
     
--   a failed conversion completes the exchange with the underlying exception, so the route’s `onException` machinery applies.
+-   a failed conversion completes the exchange with the underlying exception, so the route’s `onException` machinery applies. A document that docling-serve could not convert fails the exchange with a `DoclingConversionException`, and one that it converted only in part carries its content and the document status headers (see [Document status](#_document_status)).
     
 
 It is a scheduled polling consumer, so the poll interval and the other scheduler options (`delay`, `initialDelay`, `useFixedDelay`, …​) are configured on the endpoint as usual.
@@ -1594,6 +1600,35 @@ The component handles various error scenarios:
     
 -   **Authentication errors**: Invalid or missing authentication credentials will result in 401 Unauthorized errors from the docling-serve API
     
+-   **Documents that docling-serve could not convert**: see [Document status](#_document_status)
+    
+
+### Document status
+
+docling-serve answers with HTTP 200 also when it could not convert the document, and gives the status of the document and the errors in the response:
+
+-   `success`: the content is returned. The `CamelDoclingDocumentStatus` header is not set.
+    
+-   `partial_success`: docling-serve converted only part of the document, for example because the `documentTimeout` ran out. The content that was converted is returned, and the `CamelDoclingDocumentStatus` header is set to `partial_success`. The errors that docling-serve reports, such as the reason, are in the `CamelDoclingDocumentErrors` header (a `List<String>`), which is not set when it reports none. With `failOnPartialSuccess=true`, such a document fails like a document that could not be converted.
+    
+-   `failure` or `skipped`: the exchange fails with a `DoclingConversionException`, whose message gives the errors of the server. Its `getDocumentStatus()` and `getDocumentErrors()` methods return them too, so a route can handle such a document apart from a failure to reach the server.
+    
+
+This applies to the docling-serve conversion, `EXTRACT_METADATA` and chunking operations, and to the consumer. The headers describe the document of the last docling operation: an operation removes those that an earlier one set. `CHECK_CONVERSION_STATUS` reports a task of `SUBMIT_ASYNC_CONVERSION` whose document could not be converted as a `FAILED` task, with the errors of the server in its error message. The batch operations count such a document as a failure, and give the status and the errors of each document in the `documentStatus` and `documentErrors` of its `BatchConversionResult`; with `batchFailOnFirstError=true`, the exception that stops the batch has the `DoclingConversionException` as its cause.
+
+```java
+from("direct:convert")
+    .onException(DoclingConversionException.class)
+        .handled(true)
+        .log("docling-serve could not convert the document: ${exception.message}")
+        .to("direct:not-converted")
+    .end()
+    .to("docling:convert?operation=CONVERT_TO_MARKDOWN&useDoclingServe=true&documentTimeout=120")
+    .filter(header("CamelDoclingDocumentStatus").isEqualTo("partial_success"))
+        .log("Only part of the document was converted: ${header.CamelDoclingDocumentErrors}")
+    .end()
+    .to("direct:converted");
+```
 
 ## Performance Considerations
 

@@ -1,5 +1,7 @@
 # Diagram
 
+Camel Route Diagram rendering
+
 ## Maven coordinates
 
 ```xml

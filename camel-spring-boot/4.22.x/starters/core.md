@@ -1,4 +1,6 @@
-# Core
+# Core Engine
+
+Just the Camel Core engine without any core components
 
 ## Maven coordinates
 

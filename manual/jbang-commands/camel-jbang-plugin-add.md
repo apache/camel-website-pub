@@ -1,6 +1,6 @@
 # camel plugin add
 
-Add new plugin
+Add a plugin, such as kubernetes or tui, which adds its own commands to this CLI
 
 ## Usage
 

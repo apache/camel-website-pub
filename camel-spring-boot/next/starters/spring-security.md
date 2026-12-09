@@ -1,5 +1,7 @@
 # Spring Security
 
+Role-based authorization of routes with Spring Security, with a policy that lets only a principal with the required authority run the route
+
 ## Maven coordinates
 
 ```xml

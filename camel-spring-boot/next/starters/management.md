@@ -1,5 +1,7 @@
 # Management
 
+JMX management of Camel: MBeans for the CamelContext, routes, processors, endpoints, components, thread pools and services, with performance statistics
+
 ## Maven coordinates
 
 ```xml

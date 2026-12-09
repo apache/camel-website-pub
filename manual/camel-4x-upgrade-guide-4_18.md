@@ -55,6 +55,15 @@ A recursive consumer with `stepwise=true` (the default) changes into each sub di
 
 The `fop` producer now applies only the `CamelFop.Render.` **and `CamelFop.Encrypt.`** headers that the [FOP](../components/4.22.x/fop-component.md) component page lists, and uses their values as given, converted to the type of the option. Before, these headers were bound onto the FOP user agent and the PDF encryption parameters like endpoint options, so a value with `{{` `}}` or a value that starts with `#` was resolved as a property placeholder or a bean reference, and any property of these objects could be set. A route that needs a property placeholder or a bean in such a header resolves it before the `fop` endpoint, for example with the Simple language. Other names are ignored, and a WARN is logged. Set other FOP user agent settings in the FOP configuration file (`userConfigURL`) or on a custom `FopFactory`.
 
+### camel-freemarker - templates from headers
+
+With `allowTemplateFromHeader=true`, these changes apply to the `CamelFreemarkerTemplate` and `CamelFreemarkerResourceUri` headers:
+
+-   A template from one of these headers uses the `SAFER_RESOLVER` class resolver of FreeMarker for the `?new` built-in, so it can no longer instantiate the `ObjectConstructor`, `Execute` and `JythonRuntime` classes of FreeMarker. When the FreeMarker `Configuration` has a class resolver other than the default one, that class resolver is used as before. Templates of the `resourceUri` of the endpoint are not affected.
+    
+-   The endpoint renders the template that `CamelFreemarkerResourceUri` names itself, with its own options. Before, it created another `freemarker` endpoint for the value of the header, with the URI of the endpoint in which the resource name was replaced by that value. A `?name=value` text in the header is now part of the name of the template instead of an endpoint option, no endpoint is created for each value of the header, and a resource with a scheme, such as `file:` or `http:`, is read on each exchange instead of being cached. The public `findOrCreateEndpoint` method of `FreemarkerEndpoint` is deprecated and no longer used.
+    
+
 ### camel-salesforce - REST and raw request URLs must stay on the configured instance
 
 The REST client `queryMore` operation and the raw client `makeRequest` operation now validate the request URL they build before sending it. The `nextRecordsUrl` passed to `queryMore` and the `path` passed to `makeRequest` must be an absolute path (they have to begin with a single `/`), and the fully resolved URL must keep the scheme, host and port of the configured Salesforce instance URL. A value that does not meet these rules now fails fast with a `SalesforceException` instead of being sent. Legitimate `nextRecordsUrl` values returned by Salesforce and raw paths that begin with `/` are unaffected. In addition, the record `id` segment of the `getSObject`, `updateSObject`, `updateSObjectMultipart`, `deleteSObject` and `getBlobField` operations is now URL-encoded, matching the operations that already encode their path values.

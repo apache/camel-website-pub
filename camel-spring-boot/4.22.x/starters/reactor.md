@@ -1,5 +1,7 @@
 # Reactor
 
+Reactor based back-end for Camel’s reactive streams component
+
 ## Maven coordinates
 
 ```xml

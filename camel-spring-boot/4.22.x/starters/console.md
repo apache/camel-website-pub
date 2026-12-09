@@ -1,5 +1,7 @@
 # Console
 
+Camel Developer Console
+
 ## Maven coordinates
 
 ```xml

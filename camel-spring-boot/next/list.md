@@ -1434,7 +1434,7 @@ Number of miscellaneous extensions: 0 in 0 JAR artifacts (0 deprecated)
 | [AI Observability](../../components/next/others/ai-observability.md) | camel-ai-observability-starter | Preview | 4.23 | GenAI observability support for Camel AI components (OpenTelemetry and Micrometer) |
 | [Attachments](../../components/next/others/attachments.md) | camel-attachments-starter | Stable | 3.0 | Attachments (Jakarta Activation DataHandler) on Camel messages, as used by the mail, CXF and HTTP components, and the attachment functions of the simple language |
 | [AWS Bedrock - Examples](../../components/next/others/aws-bedrock-examples.md) | undefined-starter |  |  |  |
-| [AWS Bedrock - Supported Models](../../components/next/others/aws-bedrock-models.md) | undefined-starter |  |  |  |
+| [AWS Bedrock - Supported Models](../../components/next/others/aws-bedrock-models.md) | undefined-starter |  |  | The models the Camel AWS Bedrock component supports (Amazon Titan, AI21 Jurassic-2 and Anthropic Claude), with the JSON schema of each request. |
 | [AWS S3 - Consumer Examples](../../components/next/others/aws2-s3-consumer-examples.md) | undefined-starter |  |  |  |
 | [AWS S3 - Producer Operations](../../components/next/others/aws2-s3-producer-operations.md) | undefined-starter |  |  |  |
 | [AWS S3 - Streaming Upload](../../components/next/others/aws2-s3-streaming.md) | undefined-starter |  |  |  |
@@ -1453,7 +1453,7 @@ Number of miscellaneous extensions: 0 in 0 JAR artifacts (0 deprecated)
 | [Docling - Asynchronous Processing](../../components/next/others/docling-async-processing.md) | undefined-starter |  |  |  |
 | [Docling - Batch Processing](../../components/next/others/docling-batch-processing.md) | undefined-starter |  |  |  |
 | [Docling - Using Docling-Serve API](../../components/next/others/docling-serve.md) | undefined-starter |  |  |  |
-| [DSL](../../components/next/others/dsl.md) | undefined-starter |  |  |  |
+| [DSL](../../components/next/others/dsl.md) | undefined-starter |  |  | The Camel components that load routes from files in the supported DSLs, such as Java, XML and YAML. |
 | [DSL Modeline](../../components/next/others/dsl-modeline.md) | camel-dsl-modeline-starter | Stable-deprecated | 3.16 | Read the JBang //DEPS comment lines of route source files, so the Camel CLI adds these dependencies when it runs the routes |
 | [IBM watsonx.ai - Examples](../../components/next/others/ibm-watsonx-ai-examples.md) | undefined-starter |  |  |  |
 | [Jandex](../../components/next/others/jandex.md) | camel-jandex-starter | Stable | 4.12 | Classpath scanning that reads the META-INF/jandex.idx index of the JARs to find annotated classes and subclasses, instead of scanning the JARs |
@@ -1549,9 +1549,9 @@ The following cluster service starters provide high-availability clustering supp
   
 | Cluster Service | Artifact | Description |
 | --- | --- | --- |
-| [Consul Cluster Service](consul-cluster-service.md) | camel-consul-cluster-service-starter | Cluster service implementation using HashiCorp Consul for distributed coordination and leader election. |
-| [File Cluster Service](file-cluster-service.md) | camel-file-cluster-service-starter | Cluster service implementation using file-based locking for simple clustering scenarios. |
-| [Infinispan Cluster Service](infinispan-cluster-service.md) | camel-infinispan-cluster-service-starter | Cluster service implementation using Infinispan distributed cache for clustering. |
-| [JGroups Raft Cluster Service](jgroups-raft-cluster-service.md) | camel-jgroups-raft-cluster-service-starter | Cluster service implementation using JGroups with Raft consensus protocol. |
-| [Kubernetes Cluster Service](kubernetes-cluster-service.md) | camel-kubernetes-cluster-service-starter | Cluster service implementation using Kubernetes native mechanisms for clustering. |
-| [Zookeeper Cluster Service](zookeeper-cluster-service.md) | camel-zookeeper-cluster-service-starter | Cluster service implementation using Apache Zookeeper for distributed coordination. |
+| [Consul Cluster Service](starters/consul-cluster-service.md) | camel-consul-cluster-service-starter | Cluster service implementation using HashiCorp Consul for distributed coordination and leader election. |
+| [File Cluster Service](starters/file-cluster-service.md) | camel-file-cluster-service-starter | Cluster service implementation using file-based locking for simple clustering scenarios. |
+| [Infinispan Cluster Service](starters/infinispan-cluster-service.md) | camel-infinispan-cluster-service-starter | Cluster service implementation using Infinispan distributed cache for clustering. |
+| [JGroups Raft Cluster Service](starters/jgroups-raft-cluster-service.md) | camel-jgroups-raft-cluster-service-starter | Cluster service implementation using JGroups with Raft consensus protocol. |
+| [Kubernetes Cluster Service](starters/kubernetes-cluster-service.md) | camel-kubernetes-cluster-service-starter | Cluster service implementation using Kubernetes native mechanisms for clustering. |
+| [Zookeeper Cluster Service](starters/zookeeper-cluster-service.md) | camel-zookeeper-cluster-service-starter | Cluster service implementation using Apache Zookeeper for distributed coordination. |

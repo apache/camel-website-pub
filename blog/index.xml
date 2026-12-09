@@ -14,6 +14,13 @@
 		
 			<atom:link href="https://camel.apache.org/blog/index.xml" rel="self" type="application/rss+xml" />
 			<item>
+				<title>Camel Quarkus 4.0.0 Released</title>
+				<link>https://camel.apache.org/blog/2026/12/camel-quarkus-release-4.0.0/</link>
+				<pubDate>Wed, 09 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/12/camel-quarkus-release-4.0.0/</guid>
+				<description>&lt;p&gt;We&amp;rsquo;re happy to announce the release of &lt;strong&gt;Camel Quarkus 4.0.0&lt;/strong&gt;!&lt;/p&gt;&#xA;&lt;p&gt;Back when we &lt;a href=&#34;../blog/2026/09/camel-quarkus-release-3.40.0/&#34;&gt;released Camel Quarkus 3.40.0&lt;/a&gt;, we promised that Quarkus 4 support was coming soon. Here it is. Camel Quarkus 4.0.0 aligns with &lt;strong&gt;Camel 4.24.0&lt;/strong&gt; and &lt;strong&gt;Quarkus 4.0&lt;/strong&gt;. Thanks to everyone who contributed to this release!&lt;/p&gt;&#xA;&lt;p&gt;For the full list of changes, see the &lt;a href=&#34;https://github.com/apache/camel-quarkus/releases/tag/4.0.0&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;release notes&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;h2 id=&#34;camel-4240&#34;&gt;Camel 4.24.0&lt;/h2&gt;&#xA;&lt;p&gt;Camel 4.24 is a big release. It has chaos testing, deterministic simulation tests, more than 1200 bug fixes and plenty more. For details, read the &lt;a href=&#34;../blog/2026/12/camel424-whatsnew/&#34;&gt;Camel 4.24 what&amp;rsquo;s new blog post&lt;/a&gt;.&lt;/p&gt;</description>
+			</item>
+			<item>
 				<title>CVE audit in Camel 4.24: which version fixes it, and do my routes even use it?</title>
 				<link>https://camel.apache.org/blog/2026/12/camel-cve-audit/</link>
 				<pubDate>Wed, 09 Dec 2026 00:00:00 +0000</pubDate>

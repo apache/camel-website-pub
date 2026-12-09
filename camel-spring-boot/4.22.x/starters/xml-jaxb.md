@@ -1,5 +1,7 @@
 # Xml Jaxb
 
+Camel XML JAXB
+
 ## Maven coordinates
 
 ```xml

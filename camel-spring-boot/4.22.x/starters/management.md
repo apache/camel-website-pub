@@ -1,5 +1,7 @@
 # Management
 
+Camel Management
+
 ## Maven coordinates
 
 ```xml

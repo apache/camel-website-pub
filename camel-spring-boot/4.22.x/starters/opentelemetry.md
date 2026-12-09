@@ -1,4 +1,4 @@
-# Opentelemetry
+# OpenTelemetry
 
 Spring Boot auto-configuration for Camel OpenTelemetry (legacy).
 

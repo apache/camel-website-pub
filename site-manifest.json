@@ -1,6 +1,6 @@
 {
   "version": "3-dj.1",
-  "generated": 1796844088408,
+  "generated": 1796849969324,
   "url": "https://camel.apache.org",
   "components": [
     {
@@ -23,7 +23,10 @@
               "module": "contributing",
               "path": "building.adoc",
               "url": "/camel-core/contributing/building.html",
-              "title": "Building Camel from Source"
+              "title": "Building Camel from Source",
+              "attributes": {
+                "page-aliases": "manual::building.adoc"
+              }
             },
             {
               "module": "contributing",
@@ -47,7 +50,10 @@
               "module": "getting-started",
               "path": "index.adoc",
               "url": "/camel-core/getting-started/index.html",
-              "title": "Getting Started"
+              "title": "Getting Started",
+              "attributes": {
+                "page-aliases": "manual::book-getting-started.adoc"
+              }
             },
             {
               "module": "reference",
@@ -8751,12 +8757,6 @@
             },
             {
               "module": "ROOT",
-              "path": "reference/components/stringtemplate.adoc",
-              "url": "/camel-quarkus/next/reference/components/stringtemplate.html",
-              "title": "String Template"
-            },
-            {
-              "module": "ROOT",
               "path": "reference/dataformats.adoc",
               "url": "/camel-quarkus/next/reference/dataformats.html",
               "title": "Camel data formats supported on Quarkus"
@@ -16991,21 +16991,9 @@
           "pages": [
             {
               "module": "ROOT",
-              "path": "consul-cluster-service.adoc",
-              "url": "/camel-spring-boot/next/consul-cluster-service.html",
-              "title": "Consul Cluster Service"
-            },
-            {
-              "module": "ROOT",
               "path": "contributing.adoc",
               "url": "/camel-spring-boot/next/contributing.html",
               "title": "Contributing"
-            },
-            {
-              "module": "ROOT",
-              "path": "file-cluster-service.adoc",
-              "url": "/camel-spring-boot/next/file-cluster-service.html",
-              "title": "File Cluster Service"
             },
             {
               "module": "ROOT",
@@ -17015,33 +17003,9 @@
             },
             {
               "module": "ROOT",
-              "path": "infinispan-cluster-service.adoc",
-              "url": "/camel-spring-boot/next/infinispan-cluster-service.html",
-              "title": "Infinispan Cluster Service"
-            },
-            {
-              "module": "ROOT",
               "path": "jackson.adoc",
               "url": "/camel-spring-boot/next/jackson.html",
               "title": "Jackson 2 and Jackson 3"
-            },
-            {
-              "module": "ROOT",
-              "path": "jgroups-raft-cluster-service.adoc",
-              "url": "/camel-spring-boot/next/jgroups-raft-cluster-service.html",
-              "title": "Jgroups Raft Cluster Service"
-            },
-            {
-              "module": "ROOT",
-              "path": "jolokia.adoc",
-              "url": "/camel-spring-boot/next/jolokia.html",
-              "title": "Jolokia"
-            },
-            {
-              "module": "ROOT",
-              "path": "kubernetes-cluster-service.adoc",
-              "url": "/camel-spring-boot/next/kubernetes-cluster-service.html",
-              "title": "Kubernetes Cluster Service"
             },
             {
               "module": "ROOT",
@@ -17089,7 +17053,7 @@
               "module": "ROOT",
               "path": "starters/ai-observability.adoc",
               "url": "/camel-spring-boot/next/starters/ai-observability.html",
-              "title": "Ai Observability"
+              "title": "AI Observability"
             },
             {
               "module": "ROOT",
@@ -17641,7 +17605,7 @@
               "module": "ROOT",
               "path": "starters/core.adoc",
               "url": "/camel-spring-boot/next/starters/core.html",
-              "title": "Core"
+              "title": "Core Engine"
             },
             {
               "module": "ROOT",
@@ -17695,7 +17659,7 @@
               "module": "ROOT",
               "path": "starters/cxf-transport.adoc",
               "url": "/camel-spring-boot/next/starters/cxf-transport.html",
-              "title": "Cxf Transport"
+              "title": "CXF Transport"
             },
             {
               "module": "ROOT",
@@ -18373,7 +18337,7 @@
               "module": "ROOT",
               "path": "starters/jfr.adoc",
               "url": "/camel-spring-boot/next/starters/jfr.html",
-              "title": "Jfr"
+              "title": "JFR"
             },
             {
               "module": "ROOT",
@@ -18595,7 +18559,7 @@
               "module": "ROOT",
               "path": "starters/langchain4j-tokenizer.adoc",
               "url": "/camel-spring-boot/next/starters/langchain4j-tokenizer.html",
-              "title": "Langchain4j Tokenizer"
+              "title": "LangChain4j Tokenizer"
             },
             {
               "module": "ROOT",
@@ -18631,7 +18595,7 @@
               "module": "ROOT",
               "path": "starters/lra.adoc",
               "url": "/camel-spring-boot/next/starters/lra.html",
-              "title": "Lra"
+              "title": "LRA"
             },
             {
               "module": "ROOT",
@@ -18691,7 +18655,7 @@
               "module": "ROOT",
               "path": "starters/mdc.adoc",
               "url": "/camel-spring-boot/next/starters/mdc.html",
-              "title": "Mdc"
+              "title": "MDC Logging"
             },
             {
               "module": "ROOT",
@@ -18703,7 +18667,7 @@
               "module": "ROOT",
               "path": "starters/micrometer-observability.adoc",
               "url": "/camel-spring-boot/next/starters/micrometer-observability.html",
-              "title": "Micrometer Observability"
+              "title": "Micrometer Observability 2"
             },
             {
               "module": "ROOT",
@@ -18829,7 +18793,7 @@
               "module": "ROOT",
               "path": "starters/observation.adoc",
               "url": "/camel-spring-boot/next/starters/observation.html",
-              "title": "Observation"
+              "title": "Micrometer Observability"
             },
             {
               "module": "ROOT",
@@ -18919,7 +18883,7 @@
               "module": "ROOT",
               "path": "starters/opentelemetry.adoc",
               "url": "/camel-spring-boot/next/starters/opentelemetry.html",
-              "title": "Opentelemetry"
+              "title": "OpenTelemetry"
             },
             {
               "module": "ROOT",
@@ -19004,6 +18968,12 @@
               "path": "starters/printer.adoc",
               "url": "/camel-spring-boot/next/starters/printer.html",
               "title": "Printer"
+            },
+            {
+              "module": "ROOT",
+              "path": "starters/protobuf-schema.adoc",
+              "url": "/camel-spring-boot/next/starters/protobuf-schema.html",
+              "title": "Protobuf Schema"
             },
             {
               "module": "ROOT",
@@ -19129,7 +19099,7 @@
               "module": "ROOT",
               "path": "starters/rxjava.adoc",
               "url": "/camel-spring-boot/next/starters/rxjava.html",
-              "title": "Rxjava"
+              "title": "RxJava"
             },
             {
               "module": "ROOT",
@@ -19700,12 +19670,6 @@
               "path": "starters/zookeeper.adoc",
               "url": "/camel-spring-boot/next/starters/zookeeper.html",
               "title": "ZooKeeper"
-            },
-            {
-              "module": "ROOT",
-              "path": "zookeeper-cluster-service.adoc",
-              "url": "/camel-spring-boot/next/zookeeper-cluster-service.html",
-              "title": "Zookeeper Cluster Service"
             }
           ]
         },
@@ -19716,21 +19680,9 @@
           "pages": [
             {
               "module": "ROOT",
-              "path": "consul-cluster-service.adoc",
-              "url": "/camel-spring-boot/4.22.x/consul-cluster-service.html",
-              "title": "Consul Cluster Service"
-            },
-            {
-              "module": "ROOT",
               "path": "contributing.adoc",
               "url": "/camel-spring-boot/4.22.x/contributing.html",
               "title": "Contributing"
-            },
-            {
-              "module": "ROOT",
-              "path": "file-cluster-service.adoc",
-              "url": "/camel-spring-boot/4.22.x/file-cluster-service.html",
-              "title": "File Cluster Service"
             },
             {
               "module": "ROOT",
@@ -19740,33 +19692,9 @@
             },
             {
               "module": "ROOT",
-              "path": "infinispan-cluster-service.adoc",
-              "url": "/camel-spring-boot/4.22.x/infinispan-cluster-service.html",
-              "title": "Infinispan Cluster Service"
-            },
-            {
-              "module": "ROOT",
               "path": "jackson.adoc",
               "url": "/camel-spring-boot/4.22.x/jackson.html",
               "title": "Jackson 2 and Jackson 3"
-            },
-            {
-              "module": "ROOT",
-              "path": "jgroups-raft-cluster-service.adoc",
-              "url": "/camel-spring-boot/4.22.x/jgroups-raft-cluster-service.html",
-              "title": "Jgroups Raft Cluster Service"
-            },
-            {
-              "module": "ROOT",
-              "path": "jolokia.adoc",
-              "url": "/camel-spring-boot/4.22.x/jolokia.html",
-              "title": "Jolokia"
-            },
-            {
-              "module": "ROOT",
-              "path": "kubernetes-cluster-service.adoc",
-              "url": "/camel-spring-boot/4.22.x/kubernetes-cluster-service.html",
-              "title": "Kubernetes Cluster Service"
             },
             {
               "module": "ROOT",
@@ -20288,7 +20216,7 @@
               "module": "ROOT",
               "path": "starters/core.adoc",
               "url": "/camel-spring-boot/4.22.x/starters/core.html",
-              "title": "Core"
+              "title": "Core Engine"
             },
             {
               "module": "ROOT",
@@ -20348,7 +20276,7 @@
               "module": "ROOT",
               "path": "starters/cxf-transport.adoc",
               "url": "/camel-spring-boot/4.22.x/starters/cxf-transport.html",
-              "title": "Cxf Transport"
+              "title": "CXF Transport"
             },
             {
               "module": "ROOT",
@@ -21026,7 +20954,7 @@
               "module": "ROOT",
               "path": "starters/jfr.adoc",
               "url": "/camel-spring-boot/4.22.x/starters/jfr.html",
-              "title": "Jfr"
+              "title": "JFR"
             },
             {
               "module": "ROOT",
@@ -21242,7 +21170,7 @@
               "module": "ROOT",
               "path": "starters/langchain4j-tokenizer.adoc",
               "url": "/camel-spring-boot/4.22.x/starters/langchain4j-tokenizer.html",
-              "title": "Langchain4j Tokenizer"
+              "title": "LangChain4j Tokenizer"
             },
             {
               "module": "ROOT",
@@ -21290,7 +21218,7 @@
               "module": "ROOT",
               "path": "starters/lra.adoc",
               "url": "/camel-spring-boot/4.22.x/starters/lra.html",
-              "title": "Lra"
+              "title": "LRA"
             },
             {
               "module": "ROOT",
@@ -21350,7 +21278,7 @@
               "module": "ROOT",
               "path": "starters/mdc.adoc",
               "url": "/camel-spring-boot/4.22.x/starters/mdc.html",
-              "title": "Mdc"
+              "title": "MDC Logging"
             },
             {
               "module": "ROOT",
@@ -21362,7 +21290,7 @@
               "module": "ROOT",
               "path": "starters/micrometer-observability.adoc",
               "url": "/camel-spring-boot/4.22.x/starters/micrometer-observability.html",
-              "title": "Micrometer Observability"
+              "title": "Micrometer Observability 2"
             },
             {
               "module": "ROOT",
@@ -21482,7 +21410,7 @@
               "module": "ROOT",
               "path": "starters/observation.adoc",
               "url": "/camel-spring-boot/4.22.x/starters/observation.html",
-              "title": "Observation"
+              "title": "Micrometer Observability"
             },
             {
               "module": "ROOT",
@@ -21554,7 +21482,7 @@
               "module": "ROOT",
               "path": "starters/opentelemetry.adoc",
               "url": "/camel-spring-boot/4.22.x/starters/opentelemetry.html",
-              "title": "Opentelemetry"
+              "title": "OpenTelemetry"
             },
             {
               "module": "ROOT",
@@ -21740,7 +21668,7 @@
               "module": "ROOT",
               "path": "starters/rxjava.adoc",
               "url": "/camel-spring-boot/4.22.x/starters/rxjava.html",
-              "title": "Rxjava"
+              "title": "RxJava"
             },
             {
               "module": "ROOT",
@@ -22275,12 +22203,6 @@
               "path": "starters/zookeeper.adoc",
               "url": "/camel-spring-boot/4.22.x/starters/zookeeper.html",
               "title": "ZooKeeper"
-            },
-            {
-              "module": "ROOT",
-              "path": "zookeeper-cluster-service.adoc",
-              "url": "/camel-spring-boot/4.22.x/zookeeper-cluster-service.html",
-              "title": "Zookeeper Cluster Service"
             }
           ]
         },
@@ -35293,21 +35215,9 @@
             },
             {
               "module": "ROOT",
-              "path": "book-getting-started.adoc",
-              "url": "/manual/book-getting-started.html",
-              "title": "Getting Started with Apache Camel"
-            },
-            {
-              "module": "ROOT",
               "path": "browsable-endpoint.adoc",
               "url": "/manual/browsable-endpoint.html",
               "title": "BrowsableEndpoint"
-            },
-            {
-              "module": "ROOT",
-              "path": "building.adoc",
-              "url": "/manual/building.html",
-              "title": "Building Camel from Source"
             },
             {
               "module": "ROOT",

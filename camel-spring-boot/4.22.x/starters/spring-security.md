@@ -1,5 +1,7 @@
 # Spring Security
 
+Security using Spring Security
+
 ## Maven coordinates
 
 ```xml

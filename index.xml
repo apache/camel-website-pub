@@ -14,6 +14,13 @@
 		
 			<atom:link href="https://camel.apache.org/index.xml" rel="self" type="application/rss+xml" />
 			<item>
+				<title>Camel Quarkus 4.0.0 Released</title>
+				<link>https://camel.apache.org/blog/2026/12/camel-quarkus-release-4.0.0/</link>
+				<pubDate>Wed, 09 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/12/camel-quarkus-release-4.0.0/</guid>
+				<description>&lt;p&gt;We&amp;rsquo;re happy to announce the release of &lt;strong&gt;Camel Quarkus 4.0.0&lt;/strong&gt;!&lt;/p&gt;&#xA;&lt;p&gt;Back when we &lt;a href=&#34;./blog/2026/09/camel-quarkus-release-3.40.0/&#34;&gt;released Camel Quarkus 3.40.0&lt;/a&gt;, we promised that Quarkus 4 support was coming soon. Here it is. Camel Quarkus 4.0.0 aligns with &lt;strong&gt;Camel 4.24.0&lt;/strong&gt; and &lt;strong&gt;Quarkus 4.0&lt;/strong&gt;. Thanks to everyone who contributed to this release!&lt;/p&gt;&#xA;&lt;p&gt;For the full list of changes, see the &lt;a href=&#34;https://github.com/apache/camel-quarkus/releases/tag/4.0.0&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;release notes&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;h2 id=&#34;camel-4240&#34;&gt;Camel 4.24.0&lt;/h2&gt;&#xA;&lt;p&gt;Camel 4.24 is a big release. It has chaos testing, deterministic simulation tests, more than 1200 bug fixes and plenty more. For details, read the &lt;a href=&#34;./blog/2026/12/camel424-whatsnew/&#34;&gt;Camel 4.24 what&amp;rsquo;s new blog post&lt;/a&gt;.&lt;/p&gt;</description>
+			</item>
+			<item>
 				<title>CVE audit in Camel 4.24: which version fixes it, and do my routes even use it?</title>
 				<link>https://camel.apache.org/blog/2026/12/camel-cve-audit/</link>
 				<pubDate>Wed, 09 Dec 2026 00:00:00 +0000</pubDate>
@@ -47,6 +54,13 @@
 				<pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
 				<guid>https://camel.apache.org/blog/2026/12/let-there-be-chaos/</guid>
 				<description>&lt;p&gt;In &lt;a href=&#34;./blog/2026/12/camel-chaos/&#34;&gt;part 1&lt;/a&gt; you added the chaos rules yourself, which means you have to know what to try.&#xA;In Camel 4.24 you can leave that to an AI. &lt;code&gt;camel cmd chaos-explore&lt;/code&gt; runs the AI of &lt;code&gt;camel ask&lt;/code&gt;, with the same model&#xA;options (a local model, or one behind an API key), and lets it explore by itself:&lt;/p&gt;&#xA;&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code class=&#34;language-shell&#34; data-lang=&#34;shell&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;camel cmd chaos-explore shop --budget&lt;span class=&#34;o&#34;&gt;=&lt;/span&gt;10m&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;For ten minutes it picks faults, runs them as experiments and reads the verdicts, then writes a report of what held&#xA;and what broke, with a hint per finding. It does not change your routes.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Camel Quarkus release 4.0.0</title>
+				<link>https://camel.apache.org/releases/q-4.0.0/</link>
+				<pubDate>Mon, 07 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/releases/q-4.0.0/</guid>
+				<description></description>
 			</item>
 			<item>
 				<title>The Camel CLI in Camel 4.24 is 10 times faster</title>

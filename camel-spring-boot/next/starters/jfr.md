@@ -1,4 +1,6 @@
-# Jfr
+# JFR
+
+Diagnose Camel applications with Java Flight Recorder
 
 ## Maven coordinates
 

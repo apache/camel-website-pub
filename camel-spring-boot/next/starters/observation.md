@@ -1,4 +1,4 @@
-# Observation
+# Micrometer Observability
 
 Spring Boot auto-configuration for Camel Observation.
 

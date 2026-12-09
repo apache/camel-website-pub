@@ -23,7 +23,7 @@ For a deeper and better understanding of Apache Camel, an [Introduction](faq/wha
 
 -   [Getting Started](getting-started.md)
     
--   [Longer Getting Started Guide](book-getting-started.md)
+-   [Longer Getting Started Guide](../camel-core/getting-started/index.md)
     
 -   [FAQ](faq/index.md)
     
@@ -65,7 +65,7 @@ For a deeper and better understanding of Apache Camel, an [Introduction](faq/wha
 
 -   [Getting Started](getting-started.md)
     
--   [Longer Getting Started Guide](book-getting-started.md)
+-   [Longer Getting Started Guide](../camel-core/getting-started/index.md)
     
 -   [Working with Camel and Spring](spring.md)
     
@@ -214,4 +214,4 @@ For a deeper and better understanding of Apache Camel, an [Introduction](faq/wha
 
 ## Developers
 
--   [Building Camel from Source](building.md)
+-   [Building Camel from Source](../camel-core/contributing/building.md)

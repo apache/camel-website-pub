@@ -1,6 +1,6 @@
 # camel tui
 
-Camel TUI
+Terminal UI to monitor and manage running Camel integrations
 
 > **Note**
 > This command is provided by the `tui` plugin. Install it with `camel plugin add tui`.

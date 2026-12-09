@@ -1,5 +1,7 @@
 # Openapi Validator
 
+Validate the requests and responses of Rest DSL services against the OpenAPI specification with the Atlassian Swagger Request Validator
+
 ## Maven coordinates
 
 ```xml

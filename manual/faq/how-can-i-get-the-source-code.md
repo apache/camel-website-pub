@@ -6,4 +6,4 @@ From GitHub you can checkout the code, and contribute back by sending Pull Reque
 
 ## Building the code
 
-To then build the code see [Building](../building.md).
+To then build the code see [Building](../../camel-core/contributing/building.md).

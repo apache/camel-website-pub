@@ -14,7 +14,7 @@ Number of Miscellaneous Components: 112 in 76 JAR artifacts (5 deprecated)
 | [AI Observability](ai-observability.md) | camel-ai-observability | Preview | 4.23 | GenAI observability support for Camel AI components (OpenTelemetry and Micrometer) |
 | [Attachments](attachments.md) | camel-attachments | Stable | 3.0 | Attachments (Jakarta Activation DataHandler) on Camel messages, as used by the mail, CXF and HTTP components, and the attachment functions of the simple language |
 | [AWS Bedrock - Examples](aws-bedrock-examples.md) |  |  |  |  |
-| [AWS Bedrock - Supported Models](aws-bedrock-models.md) |  |  |  |  |
+| [AWS Bedrock - Supported Models](aws-bedrock-models.md) |  |  |  | The models the Camel AWS Bedrock component supports (Amazon Titan, AI21 Jurassic-2 and Anthropic Claude), with the JSON schema of each request. |
 | [AWS S3 - Consumer Examples](aws2-s3-consumer-examples.md) |  |  |  |  |
 | [AWS S3 - Producer Operations](aws2-s3-producer-operations.md) |  |  |  |  |
 | [AWS S3 - Streaming Upload](aws2-s3-streaming.md) |  |  |  |  |
@@ -33,7 +33,7 @@ Number of Miscellaneous Components: 112 in 76 JAR artifacts (5 deprecated)
 | [Docling - Asynchronous Processing](docling-async-processing.md) |  |  |  |  |
 | [Docling - Batch Processing](docling-batch-processing.md) |  |  |  |  |
 | [Docling - Using Docling-Serve API](docling-serve.md) |  |  |  |  |
-| [DSL](dsl.md) |  |  |  |  |
+| [DSL](dsl.md) |  |  |  | The Camel components that load routes from files in the supported DSLs, such as Java, XML and YAML. |
 | [DSL Modeline](dsl-modeline.md) | camel-dsl-modeline | Stable-deprecated | 3.16 | Read the JBang //DEPS comment lines of route source files, so the Camel CLI adds these dependencies when it runs the routes |
 | [IBM watsonx.ai - Examples](ibm-watsonx-ai-examples.md) |  |  |  |  |
 | [Jandex](jandex.md) | camel-jandex | Stable | 4.12 | Classpath scanning that reads the META-INF/jandex.idx index of the JARs to find annotated classes and subclasses, instead of scanning the JARs |

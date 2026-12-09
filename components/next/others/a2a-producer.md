@@ -256,37 +256,41 @@ Streaming requests use `asyncTimeout` (default 5 minutes, `0` for no timeout) in
 `TASK_LIST` sets the `CamelA2AListNextPageToken` header to the `nextPageToken` of the response, and removes it on the last page. Send it as `CamelA2AListPageToken` to read the next page:
 
 ```yaml
-- setHeader:
-    name: CamelA2AOperation
-    expression:
-      constant:
-        expression: TASK_LIST
-- setHeader:
-    name: CamelA2AListPageSize
-    expression:
-      constant:
-        expression: 50
-- to:
-    uri: a2a:https://agent.example.com
-- log:
-    message: "Tasks: ${body}"
-- loop:
-    doWhile: true
-    expression:
-      simple:
-        expression: "${header.CamelA2AListNextPageToken} != null"
-    steps:
-      - setHeader:
-          name: CamelA2AListPageToken
-          expression:
-            simple:
-              expression: "${header.CamelA2AListNextPageToken}"
-      - to:
-          uri: a2a:https://agent.example.com
-      - log:
-          message: "Tasks: ${body}"
-- removeHeader:
-    name: CamelA2AListPageToken
+- route:
+    from:
+      uri: direct:list-tasks
+      steps:
+        - setHeader:
+            name: CamelA2AOperation
+            expression:
+              constant:
+                expression: TASK_LIST
+        - setHeader:
+            name: CamelA2AListPageSize
+            expression:
+              constant:
+                expression: 50
+        - to:
+            uri: a2a:https://agent.example.com
+        - log:
+            message: "Tasks: ${body}"
+        - loop:
+            doWhile: true
+            expression:
+              simple:
+                expression: "${header.CamelA2AListNextPageToken} != null"
+            steps:
+              - setHeader:
+                  name: CamelA2AListPageToken
+                  expression:
+                    simple:
+                      expression: "${header.CamelA2AListNextPageToken}"
+              - to:
+                  uri: a2a:https://agent.example.com
+              - log:
+                  message: "Tasks: ${body}"
+        - removeHeader:
+            name: CamelA2AListPageToken
 ```
 
 Remove the `CamelA2AListPageToken` header after the loop, before another `TASK_LIST`, and keep the same filter headers while paging.

@@ -1,5 +1,7 @@
 # Jsoup
 
+Cleanup HTML content
+
 ## Maven coordinates
 
 ```xml

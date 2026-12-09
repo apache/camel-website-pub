@@ -1,5 +1,7 @@
 # Jandex
 
+Custom class and resource loader using jandex.idx
+
 ## Maven coordinates
 
 ```xml

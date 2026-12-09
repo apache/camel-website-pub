@@ -403,7 +403,9 @@ The batch operations return a `BatchProcessingResults` object with:
 
 **Helper Methods:** - `getSuccessful()`: Returns list of successful results - `getFailed()`: Returns list of failed results - `isAllSuccessful()`: Returns true if all documents succeeded - `hasAnySuccessful()`: Returns true if at least one document succeeded - `hasAnyFailures()`: Returns true if at least one document failed - `getSuccessRate()`: Returns success rate as percentage (0.0-100.0)
 
-**BatchConversionResult Properties:** - `documentId`: Unique identifier for the document - `originalPath`: Original file path or URL - `result`: Converted content (if successful) - `success`: Whether conversion succeeded - `errorMessage`: Error message (if failed) - `processingTimeMs`: Processing time for this document - `batchIndex`: Index in the batch (0-based)
+**BatchConversionResult Properties:** - `documentId`: Unique identifier for the document - `originalPath`: Original file path or URL - `result`: Converted content (if successful) - `success`: Whether conversion succeeded - `errorMessage`: Error message (if failed) - `documentStatus`: The status that docling-serve reports for the document: `success`, `partial_success`, `failure` or `skipped` (null if docling-serve did not report one, for example when it could not be reached) - `documentErrors`: The errors that docling-serve reports for the document (empty if none) - `processingTimeMs`: Processing time for this document - `batchIndex`: Index in the batch (0-based)
+
+A document whose status is `failure` or `skipped` counts as a failed document, with the errors of the server in its `errorMessage`, and stops the batch with `batchFailOnFirstError=true`. A document whose status is `partial_success` counts as a successful one, with the content that was converted, unless `failOnPartialSuccess=true`.
 
 ## Splitting Batch Results into Individual Exchanges
 

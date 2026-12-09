@@ -1,5 +1,7 @@
 # Diagram
 
+Render routes as diagrams, as PNG images or ASCII art text, for the Camel API, the Camel CLI and a developer console
+
 ## Maven coordinates
 
 ```xml

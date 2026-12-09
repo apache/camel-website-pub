@@ -1,5 +1,7 @@
 # Cloudevents
 
+Camel support for the CloudEvents specification
+
 ## Maven coordinates
 
 ```xml

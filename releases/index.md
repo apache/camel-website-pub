@@ -216,6 +216,7 @@ Every release of every Camel project, newest first. Supported releases are on th
 
 | Version | Release date | Description |
 | --- | --- | --- |
+| [4.0.0](../releases/q-4.0.0/) | 2026-12-07 |  |
 | [3.40.1](../releases/q-3.40.1/) LTS | 2026-11-16 |  |
 | [3.33.4](../releases/q-3.33.4/) LTS | 2026-11-13 |  |
 | [3.40.0](../releases/q-3.40.0/) LTS | 2026-09-28 |  |

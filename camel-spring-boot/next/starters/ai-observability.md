@@ -1,4 +1,4 @@
-# Ai Observability
+# AI Observability
 
 Spring Boot auto-configuration for Camel GenAI observability.
 

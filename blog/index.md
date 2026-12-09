@@ -2,7 +2,8 @@
 
 Blog posts about Apache Camel and related topics.
 
-posts[277]{title,link,pubDate,description}:
+posts[278]{title,link,pubDate,description}:
+  Camel Quarkus 4.0.0 Released|https://camel.apache.org/blog/2026/12/camel-quarkus-release-4.0.0/index.md|Wed, 09 Dec 2026 00:00:00 +0000|<p>We&rsquo;re happy to announce the release of <strong>Camel Quarkus 4.0.0</strong>!</p> <p>Back when we <a href="../blog/2026/09/camel-quarkus-release-3.40.0/">released Camel Quarkus 3.40.0</a>, we 
   CVE audit in Camel 4.24: which version fixes it, and do my routes even use it?|https://camel.apache.org/blog/2026/12/camel-cve-audit/index.md|Wed, 09 Dec 2026 00:00:00 +0000|<p>Any scanner gives you a list of CVEs in your dependencies. Camel 4.24 also tells you which version fixes the JAR you have, how it got onto your classpath, and whether your routes use it. The audit 
   Round 5: a new local model, and one week from 74 to 93 percent|https://camel.apache.org/blog/2026/12/camel-local-model-benchmark-round-5/index.md|Wed, 09 Dec 2026 00:00:00 +0000|<p>This is the fifth post in a series about making Camel easy to use for any AI model: the frontier models in the cloud, and especially the models that are small enough to run on your own laptop or a 
   Chaos in Camel 4.24, part 1: break your routes on purpose, before production does|https://camel.apache.org/blog/2026/12/camel-chaos/index.md|Tue, 08 Dec 2026 00:00:00 +0000|<p>Camel has had error handling for a long time: redelivery, <code>onException</code>, the dead letter channel and the circuit breaker. Usually you only find out whether your configuration works when 

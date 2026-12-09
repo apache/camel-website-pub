@@ -1,5 +1,7 @@
 # Openapi Validator
 
+OpenAPI validator for Camel Rest DSL
+
 ## Maven coordinates
 
 ```xml

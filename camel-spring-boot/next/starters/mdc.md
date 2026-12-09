@@ -1,4 +1,4 @@
-# Mdc
+# MDC Logging
 
 Spring Boot auto-configuration for Camel MDC (Mapped Diagnostic Context) logging.
 

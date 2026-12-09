@@ -33,6 +33,8 @@ WebSocket
 undertow:ws://hostname\[:port\]\[/resourceUri\]\[?options\]
 undertow:wss://hostname\[:port\]\[/resourceUri\]\[?options\]
 
+A consumer or a WebSocket producer with an `https` or `wss` URI needs an SSL configuration: the `sslContextParameters` option of the endpoint or of the component, or `useGlobalSslContextParameters=true` with global SSL context parameters. Without one, the route fails to start. The endpoints that share a host and port share one Undertow server, so they must all use TLS, or none. An `http` or `ws` endpoint that gets an SSL configuration, for example from the component, starts the server with TLS, and a warning is logged.
+
 ## Configuring Options
 
 Camel components are configured on two separate levels:
@@ -141,7 +143,7 @@ Enum values:
 
 
  |  | ExchangePattern |
-| **handlers** (consumer (advanced)) | A comma-separated list of the names of beans in the registry that implement CamelUndertowHttpHandler, an io.undertow.server.HttpHandler with a next handler, for example to add security. The consumer wraps its handler with them: the last one in the list is the outermost, so it handles a request first. On a WebSocket endpoint, they handle the upgrade request. Each endpoint needs its own handler beans, as the consumer sets the next handler on them. |  | String |
+| **handlers** (consumer (advanced)) | A comma-separated list of the names of beans in the registry that implement CamelUndertowHttpHandler, an io.undertow.server.HttpHandler with a next handler, for example to add security. The consumer wraps its handler with them: the last one in the list is the outermost, so it handles a request first. On a WebSocket endpoint, they handle the upgrade request. A handler bean can be shared by several endpoints, such as all the rest-dsl consumers when it is set with endpointProperty of the rest configuration: a request then continues with the handlers, the options and the route of the endpoint it was sent to. |  | String |
 | **cookieHandler** (producer) | The cookie handler, such as InstanceCookieHandler or ExchangeCookieHandler, that stores the cookies of the responses and sends them with the next requests, to keep an HTTP session. |  | CookieHandler |
 | **keepAlive** (producer) | Whether the producer sets the SO\_KEEPALIVE socket option on its connections, so that the operating system sends TCP keep-alive probes on an idle connection. This is not HTTP keep-alive. | true | Boolean |
 | **options** (producer) | Additional XNIO options of the HTTP producer, for its XNIO worker and its connections. The name is a constant of org.xnio.Options, in any case and with dashes or underscores, prefixed with option., such as option.send-buffer=8192&option.close-abort=true. An option set here takes precedence over keepAlive, tcpNoDelay and reuseAddresses. This is a multi-value option with prefix: option. |  | Map |
@@ -453,6 +455,10 @@ On WebSocket endpoints (`ws://` and `wss://`), the security provider and the `al
 All the endpoints of a WebSocket path share its connections, including the producers that send to its peers. The security settings of the consumer apply to the whole path, and keep applying while the consumer is stopped. On a path that only has producers, the settings of the producers apply. A connection that was opened before the current settings applied, for example while the path only had producers without security settings, does not receive the messages of the producers, and it is closed when it sends a message.
 
 The `handlers` and `accessLog` options apply to WebSocket consumers as well, before the upgrade.
+
+### Custom handlers
+
+The `handlers` option names beans that implement `CamelUndertowHttpHandler`. A handler bean can be shared by several endpoints, for example when it is set for all the rest-dsl consumers with `restConfiguration().endpointProperty("handlers", "#myHandler")`. A request then continues with the handlers, the options (such as `allowedRoles` and `oauthProfile`) and the route of the endpoint it was sent to, whatever the order in which the routes started.
 
 ## Examples
 

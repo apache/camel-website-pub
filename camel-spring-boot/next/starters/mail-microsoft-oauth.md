@@ -1,5 +1,7 @@
 # Mail Microsoft Oauth
 
+Camel Mail OAuth2 Authenticator for Microsoft Exchange Online
+
 ## Maven coordinates
 
 ```xml

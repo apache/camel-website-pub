@@ -1,4 +1,4 @@
-# Lra
+# LRA
 
 Spring Boot auto-configuration for the Camel LRA (Long Running Actions) Saga Service.
 

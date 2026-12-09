@@ -1,4 +1,6 @@
-# Langchain4j Tokenizer
+# LangChain4j Tokenizer
+
+LangChain4j Tokenizer
 
 ## Maven coordinates
 

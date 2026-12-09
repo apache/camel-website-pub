@@ -13,7 +13,7 @@ camel plugin [options]
  
 | Subcommand | Description |
 | --- | --- |
-| [add](camel-jbang-plugin-add.md) | Add new plugin |
+| [add](camel-jbang-plugin-add.md) | Add a plugin, such as kubernetes or tui, which adds its own commands to this CLI |
 | [delete](camel-jbang-plugin-delete.md) | Removes a plugin |
 | [get](camel-jbang-plugin-get.md) | Get installed plugins |
 | [list](camel-jbang-plugin-list.md) | List all available plugins |

@@ -1,5 +1,7 @@
 # Jandex
 
+Classpath scanning that reads the META-INF/jandex.idx index of the JARs to find annotated classes and subclasses, instead of scanning the JARs
+
 ## Maven coordinates
 
 ```xml

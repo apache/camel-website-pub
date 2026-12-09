@@ -67,7 +67,7 @@ If you are looking at contributing to Apache Camel, these guides may also help:
     
 -   [Notify builder](../../manual/notify-builder.md)
     
--   [Building Camel From Source](../../manual/building.md)
+-   [Building Camel From Source](../contributing/building.md)
     
 -   [Improving the documentation](../../manual/improving-the-documentation.md)
     

@@ -1470,9 +1470,9 @@ The following cluster service starters provide high-availability clustering supp
   
 | Cluster Service | Artifact | Description |
 | --- | --- | --- |
-| [Consul Cluster Service](consul-cluster-service.md) | camel-consul-cluster-service-starter | Cluster service implementation using HashiCorp Consul for distributed coordination and leader election. |
-| [File Cluster Service](file-cluster-service.md) | camel-file-cluster-service-starter | Cluster service implementation using file-based locking for simple clustering scenarios. |
-| [Infinispan Cluster Service](infinispan-cluster-service.md) | camel-infinispan-cluster-service-starter | Cluster service implementation using Infinispan distributed cache for clustering. |
-| [JGroups Raft Cluster Service](jgroups-raft-cluster-service.md) | camel-jgroups-raft-cluster-service-starter | Cluster service implementation using JGroups with Raft consensus protocol. |
-| [Kubernetes Cluster Service](kubernetes-cluster-service.md) | camel-kubernetes-cluster-service-starter | Cluster service implementation using Kubernetes native mechanisms for clustering. |
-| [Zookeeper Cluster Service](zookeeper-cluster-service.md) | camel-zookeeper-cluster-service-starter | Cluster service implementation using Apache Zookeeper for distributed coordination. |
+| [Consul Cluster Service](starters/consul-cluster-service.md) | camel-consul-cluster-service-starter | Cluster service implementation using HashiCorp Consul for distributed coordination and leader election. |
+| [File Cluster Service](starters/file-cluster-service.md) | camel-file-cluster-service-starter | Cluster service implementation using file-based locking for simple clustering scenarios. |
+| [Infinispan Cluster Service](starters/infinispan-cluster-service.md) | camel-infinispan-cluster-service-starter | Cluster service implementation using Infinispan distributed cache for clustering. |
+| [JGroups Raft Cluster Service](starters/jgroups-raft-cluster-service.md) | camel-jgroups-raft-cluster-service-starter | Cluster service implementation using JGroups with Raft consensus protocol. |
+| [Kubernetes Cluster Service](starters/kubernetes-cluster-service.md) | camel-kubernetes-cluster-service-starter | Cluster service implementation using Kubernetes native mechanisms for clustering. |
+| [Zookeeper Cluster Service](starters/zookeeper-cluster-service.md) | camel-zookeeper-cluster-service-starter | Cluster service implementation using Apache Zookeeper for distributed coordination. |

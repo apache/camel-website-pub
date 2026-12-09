@@ -1,5 +1,7 @@
 # Console
 
+Developer consoles that show the internals of a running Camel application (context, routes, endpoints, health, threads, memory, traces and more) to the Camel CLI and the /q/dev HTTP endpoint
+
 ## Maven coordinates
 
 ```xml

@@ -1,5 +1,7 @@
 # Shiro
 
+Security using Shiro
+
 ## Maven coordinates
 
 ```xml
