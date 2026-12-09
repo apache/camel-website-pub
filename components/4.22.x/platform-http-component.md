@@ -121,7 +121,7 @@ Enum values:
  | Lax | CookieSameSite |
 | **cookieSecure** (consumer) | Sets whether the cookie is only sent to the server with an encrypted request over HTTPS. | false | boolean |
 | **handleWriteResponseError** (consumer) | When Camel is complete processing the message, and the HTTP server is writing response. This option controls whether Camel should catch any failure during writing response and store this on the Exchange, which allows onCompletion/UnitOfWork to regard the Exchange as failed and have access to the caused exception from the HTTP server. | false | boolean |
-| **httpMethodRestrict** (consumer) | A comma separated list of HTTP methods to serve, e.g. GET,POST . If no methods are specified, all methods will be served. |  | String |
+| **httpMethodRestrict** (consumer) | A comma separated list of the HTTP methods that this endpoint serves, such as GET,POST. Each method is trimmed and compared ignoring case. Use all, or leave the option unset, to serve all methods. A blank value fails the consumer at startup. |  | String |
 | **matchOnUriPrefix** (consumer) | Whether or not the consumer should try to find a target consumer by matching the URI prefix if no exact match is found. | false | boolean |
 | **muteException** (consumer) | If enabled and an Exchange failed processing on the consumer side the response’s body won’t contain the exception’s stack trace. | true | boolean |
 | **populateBodyWithForm** (consumer) | Whether to populate the message Body with a Map containing application/x-www-form-urlencoded form properties. | true | boolean |

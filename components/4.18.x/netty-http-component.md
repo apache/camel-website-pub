@@ -329,7 +329,7 @@ Enum values:
 
 
  |  | ExchangePattern |
-| **httpMethodRestrict** (consumer (advanced)) | To disable HTTP methods on the Netty HTTP consumer. You can specify multiple separated by comma. |  | String |
+| **httpMethodRestrict** (consumer (advanced)) | The HTTP methods that the consumer accepts, separated by comma, such as GET,POST. Each method is trimmed and compared ignoring case. Other methods are answered with HTTP status code 405 (Method Not Allowed). Use all, or leave the option unset, to accept all methods. A blank value fails the consumer at startup. |  | String |
 | **logWarnOnBadRequest** (consumer (advanced)) | Whether Netty HTTP server should log a WARN if decoding the HTTP request failed and a HTTP Status 400 (bad request) is returned. | true | boolean |
 | **mapHeaders** (consumer (advanced)) | If this option is enabled, then during binding from Netty to Camel Message then the headers will be mapped as well (eg added as header to the Camel Message as well). You can turn off this option to disable this. The headers can still be accessed from the org.apache.camel.component.netty.http.NettyHttpMessage message with the method getHttpRequest() that returns the Netty HTTP request io.netty.handler.codec.http.HttpRequest instance. | true | boolean |
 | **maxChunkSize** (consumer (advanced)) | The maximum length of the content or each chunk. If the content length (or the length of each chunk) exceeds this value, the content or chunk will be split into multiple io.netty.handler.codec.http.HttpContents whose length is maxChunkSize at maximum. See io.netty.handler.codec.http.HttpObjectDecoder. | 8192 | int |
@@ -472,7 +472,7 @@ The Netty HTTP component supports 24 message header(s), which is/are listed belo
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelHttpAuthentication** (common) Constant: [`HTTP_AUTHENTICATION`](https://javadoc.io/doc/org.apache.camel/camel-netty-http/latest/org/apache/camel/component/netty/http/NettyHttpConstants.html#HTTP_AUTHENTICATION) | If the user was authenticated using HTTP Basic then this header is added with the value Basic. |  | String |
+| **CamelHttpAuthentication** (common) Constant: [`HTTP_AUTHENTICATION`](https://javadoc.io/doc/org.apache.camel/camel-netty-http/latest/org/apache/camel/component/netty/http/NettyHttpConstants.html#HTTP_AUTHENTICATION) | Set by the consumer to the value Basic when Camel checked the HTTP Basic login of the request (the endpoint has a securityConfiguration with the Basic constraint and the resource is restricted). It is not set when Camel did not check the login, also when the request has an Authorization header. |  | String |
 | **Content-Type** (common) Constant: [`CONTENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-netty-http/latest/org/apache/camel/component/netty/http/NettyHttpConstants.html#CONTENT_TYPE) | To set the content-type of the HTTP body. For example: text/plain; charset=UTF-8. |  | String |
 | **connection** (common) Constant: [`CONNECTION`](https://javadoc.io/doc/org.apache.camel/camel-netty-http/latest/org/apache/camel/component/netty/http/NettyHttpConstants.html#CONNECTION) | The value of the HTTP header connection to use. |  | String |
 | **CamelNettyCloseChannelWhenComplete** (common) Constant: [`NETTY_CLOSE_CHANNEL_WHEN_COMPLETE`](https://javadoc.io/doc/org.apache.camel/camel-netty-http/latest/org/apache/camel/component/netty/http/NettyHttpConstants.html#NETTY_CLOSE_CHANNEL_WHEN_COMPLETE) | Indicates whether the channel should be closed after complete. |  | Boolean |
@@ -520,7 +520,9 @@ The Netty HTTP consumer supports HTTP basic authentication by specifying the sec
 
 The realm name is mandatory to enable basic authentication. By default, the JAAS based authenticator is used, which will use the realm name specified (`_someRealm_` in the example above) and use the JAAS realm and the `JAAS \{{LoginModule}}s` of this realm for authentication.
 
-Once the credential of a request has been checked, the `Authorization` header is removed from the message, so it is not passed on to the route. The `CamelHttpAuthentication` header is still set to `Basic`. A request to a resource that the security constraint does not restrict keeps the header as sent.
+Once the credential of a request has been checked, the `Authorization` header is removed from the message, so it is not passed on to the route, and the `CamelHttpAuthentication` header is set to `Basic`. A request to a resource that the security constraint does not restrict keeps the `Authorization` header as sent.
+
+The `CamelHttpAuthentication` header is only set when Camel checked the login, so a route can use it to know that the user logged in with HTTP Basic. When the endpoint has no `securityConfiguration`, or the resource is not restricted, the header is not set, even if the request has an `Authorization` header. In that case the consumer also removes a `CamelHttpAuthentication` header that a custom `nettyHttpBinding` set.
 
 #### Specifying ACL on web resources
 
@@ -618,6 +620,17 @@ from("netty-http:http://0.0.0.0:8123?matchOnUriPrefix=true").to("mock:foo");
 In the same CamelContext you can have multiple routes from Netty HTTP that shares the same port (e.g., a `io.netty.bootstrap.ServerBootstrap` instance). Doing this requires a number of bootstrap options to be identical in the routes, as the routes will share the same `io.netty.bootstrap.ServerBootstrap` instance. The instance will be configured with the options from the first route created.
 
 The options the routes must be identical configured is all the options defined in the `org.apache.camel.component.netty.NettyServerBootstrapConfiguration` configuration class. If you have configured another route with different options, Camel will throw an exception on startup, indicating the options are not identical. To mitigate this ensure all options are identical.
+
+The options that must be identical are:
+
+-   the server bootstrap options, such as `workerCount`, `bossCount`, `backlog`, `keepAlive`, `reuseAddress`, `tcpNoDelay`, `options`, `networkInterface`, `bossGroup` and `workerGroup`
+    
+-   the SSL options: `ssl`, `sslHandler`, `sslContextParameters`, `needClientAuth`, `enabledProtocols`, `keyStoreResource`, `trustStoreResource`, `keyStoreFormat`, `securityProvider` and `passphrase`. An option that is set on only one of the routes is also a difference, for example a `trustStoreResource` on the second route only.
+    
+-   the options of the HTTP pipeline: `compression`, `maxHeaderSize`, `maxInitialLineLength`, `maxChunkSize`, `chunkedMaxContentLength`, `disableStreamCache`, `decoders` and `encoders`
+    
+
+The options that only apply to the route, such as `securityConfiguration`, `httpMethodRestrict`, `matchOnUriPrefix` or `mapHeaders`, can be different. The `nettySharedHttpServer` option does not check the options, as the shared server has its own configuration.
 
 Here is an example with two routes that share the same port.
 

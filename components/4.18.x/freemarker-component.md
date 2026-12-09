@@ -75,7 +75,7 @@ The Freemarker component supports 7 options, which are listed below.
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **allowContextMapAll** (producer) | Sets whether the context map should allow access to all details. By default only the message body and headers can be accessed. This option can be enabled for full access to the current Exchange and CamelContext. Doing so impose a potential security risk as this opens access to the full power of CamelContext API. | false | boolean |
-| **allowTemplateFromHeader** (producer) | Whether to allow to use resource template from header or not (default false). Enabling this allows to specify dynamic templates via message header. However this can be seen as a potential security vulnerability if the header is coming from a malicious user, so use this with care. | false | boolean |
+| **allowTemplateFromHeader** (producer) | Whether the producer reads the CamelFreemarkerResourceUri, CamelFreemarkerTemplate and CamelFreemarkerDataModel headers. If false, the producer ignores all three headers. A template from a header uses the SAFER class resolver of FreeMarker for the new built-in, unless the Configuration has a class resolver other than the default, and can do all else that FreeMarker allows, such as calling the methods of the objects in the data model and including other templates. The CamelFreemarkerResourceUri header can name any resource, such as a file or an http URL, and selects only the template: the options of the endpoint stay as they are. Enable it only when the route sets these headers, not a message sender. | false | boolean |
 | **contentCache** (producer) | Sets whether to use resource content cache or not. | true | boolean |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **localizedLookup** (producer) | Enables/disables localized template lookup. Disabled by default. | false | boolean |
@@ -103,7 +103,7 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **allowContextMapAll** (producer) | Sets whether the context map should allow access to all details. By default only the message body and headers can be accessed. This option can be enabled for full access to the current Exchange and CamelContext. Doing so impose a potential security risk as this opens access to the full power of CamelContext API. | false | boolean |
-| **allowTemplateFromHeader** (producer) | Whether to allow to use resource template from header or not (default false). Enabling this allows to specify dynamic templates via message header. However this can be seen as a potential security vulnerability if the header is coming from a malicious user, so use this with care. | false | boolean |
+| **allowTemplateFromHeader** (producer) | Whether the producer reads the CamelFreemarkerResourceUri, CamelFreemarkerTemplate and CamelFreemarkerDataModel headers. If false, the producer ignores all three headers. A template from a header uses the SAFER class resolver of FreeMarker for the new built-in, unless the Configuration has a class resolver other than the default, and can do all else that FreeMarker allows, such as calling the methods of the objects in the data model and including other templates. The CamelFreemarkerResourceUri header can name any resource, such as a file or an http URL, and selects only the template: the options of the endpoint stay as they are. Enable it only when the route sets these headers, not a message sender. | false | boolean |
 | **configuration** (producer) | Sets the Freemarker configuration to use. |  | Configuration |
 | **contentCache** (producer) | Sets whether to use resource content cache or not. | true | boolean |
 | **encoding** (producer) | Sets the encoding to be used for loading the template file. |  | String |
@@ -117,7 +117,7 @@ The Freemarker component supports 3 message header(s), which is/are listed below
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelFreemarkerResourceUri** (producer) Constant: [`FREEMARKER_RESOURCE_URI`](https://javadoc.io/doc/org.apache.camel/camel-freemarker/latest/org/apache/camel/component/freemarker/FreemarkerConstants.html#FREEMARKER_RESOURCE_URI) | A URI for the template resource to use instead of the endpoint configured. |  | String |
+| **CamelFreemarkerResourceUri** (producer) Constant: [`FREEMARKER_RESOURCE_URI`](https://javadoc.io/doc/org.apache.camel/camel-freemarker/latest/org/apache/camel/component/freemarker/FreemarkerConstants.html#FREEMARKER_RESOURCE_URI) | The URI of a template that the producer renders in place of the template of resourceUri, in the same form as resourceUri (a path on the classpath, or a URI with a scheme such as file: or http:). Only used when allowTemplateFromHeader is true. The producer removes the header and renders that template with the options of this endpoint: the whole value is the name of the template, so it cannot set endpoint options. A URI with a scheme is read on each exchange, without the content cache. The text of a CamelFreemarkerTemplate header is rendered instead if one is set. |  | String |
 | **CamelFreemarkerTemplate** (producer) Constant: [`FREEMARKER_TEMPLATE`](https://javadoc.io/doc/org.apache.camel/camel-freemarker/latest/org/apache/camel/component/freemarker/FreemarkerConstants.html#FREEMARKER_TEMPLATE) | The template to use instead of the endpoint configured. |  | String |
 | **CamelFreemarkerDataModel** (producer) Constant: [`FREEMARKER_DATA_MODEL`](https://javadoc.io/doc/org.apache.camel/camel-freemarker/latest/org/apache/camel/component/freemarker/FreemarkerConstants.html#FREEMARKER_DATA_MODEL) | The data model. |  | Object |
 
@@ -166,6 +166,15 @@ The FreeMarker template resource is by default **not** hot reloadable for both f
 ### Dynamic templates
 
 Camel provides two headers by which you can define a different resource location for a template or the template content itself. If any of these headers is set, then Camel uses this over the endpoint configured resource. This allows you to provide a dynamic template at runtime.
+
+-   `CamelFreemarkerTemplate` holds the text of the template.
+    
+-   `CamelFreemarkerResourceUri` names the template resource, in the same form as `resourceUri`. The endpoint renders that template with its own options: the whole value is the name of the template, so it cannot set endpoint options, and no other endpoint is created. A resource with a scheme, such as `file:` or `http:`, is read on each exchange. When both headers are set, the text of `CamelFreemarkerTemplate` is used.
+    
+
+A template from one of these headers uses the `SAFER_RESOLVER` class resolver of FreeMarker for the `?new` built-in, which does not instantiate the `ObjectConstructor`, `Execute` and `JythonRuntime` classes of FreeMarker. When the `Configuration` has a class resolver other than the default one, that class resolver is used instead. The templates of `resourceUri` use the class resolver of the `Configuration` as before.
+
+Such a template can still do all else that FreeMarker allows, such as calling the methods of the objects in the data model and including other templates. Enable `allowTemplateFromHeader` only when the route sets these headers, not a message sender.
 
 ## Examples
 

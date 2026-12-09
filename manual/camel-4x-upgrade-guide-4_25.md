@@ -956,3 +956,7 @@ The `readTimeout` option is now the read timeout of the connection to `httpUrl`.
 ### camel-solr - username without password, or password without username, fails at startup
 
 The client that Camel creates sends HTTP basic authentication credentials only when both the `username` and the `password` options are set (on the endpoint, or else on the component). When only one of them was set, the client sent no credentials and nothing was logged, so a Solr server that requires authentication answered with HTTP 401. Now the endpoint fails at startup with an `IllegalArgumentException` that names the missing option. This includes a URI with a user name but no password in its user info, such as `solr://admin@localhost:8983`. Set both options, or remove the one that is not used. A client that is set with the `solrClient` option is not checked, as these options do not apply to it.
+
+### camel-timer - fixedRate with a period of 0 or less fires once
+
+A timer with `fixedRate=true` and a `period` of 0 or less used to fail when the route started, because `java.util.Timer` rejects such a fixed-rate schedule. It now fires once, as a timer without `fixedRate` already does. `runLoggingLevel=OFF` now also turns off the "Timer task started" and "Timer task completed" lines, which were logged at TRACE before.

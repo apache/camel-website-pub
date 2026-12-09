@@ -82,10 +82,10 @@ The Docker component supports 21 options, which are listed below.
 | **parameters** (advanced) | Additional configuration parameters as key/value pairs. |  | Map |
 | **serverAddress** (advanced) | Server address for docker registry. | [https://index.docker.io/v1/](https://index.docker.io/v1/) | String |
 | **socket** (advanced) | Socket connection mode. | true | boolean |
-| **certPath** (security) | Location containing the SSL certificate chain. |  | String |
+| **certPath** (security) | The directory with the CA certificate, and the certificate and the key of the client (ca.pem, cert.pem and key.pem), used when secure or tlsVerify is enabled. |  | String |
 | **password** (security) | Password to authenticate with. |  | String |
-| **secure** (security) | Use HTTPS communication. | false | boolean |
-| **tlsVerify** (security) | Check TLS. | false | boolean |
+| **secure** (security) | Whether to connect to the Docker daemon with TLS (HTTPS), using the certificates in certPath, which is then required. Creating the client fails when certPath is not a directory with the files ca.pem, cert.pem and key.pem. | false | boolean |
+| **tlsVerify** (security) | Whether to connect to the Docker daemon with TLS (HTTPS), as the DOCKER\_TLS\_VERIFY environment variable does for the Docker CLI. The same as secure: the certificates in certPath are then required, and the daemon is verified with the CA certificate in ca.pem. | false | boolean |
 | **username** (security) | User name to authenticate with. |  | String |
 
 ## Endpoint Options
@@ -222,10 +222,10 @@ Enum values:
 | **parameters** (advanced) | Additional configuration parameters as key/value pairs. |  | Map |
 | **serverAddress** (advanced) | Server address for docker registry. | [https://index.docker.io/v1/](https://index.docker.io/v1/) | String |
 | **socket** (advanced) | Socket connection mode. | true | boolean |
-| **certPath** (security) | Location containing the SSL certificate chain. |  | String |
+| **certPath** (security) | The directory with the CA certificate, and the certificate and the key of the client (ca.pem, cert.pem and key.pem), used when secure or tlsVerify is enabled. |  | String |
 | **password** (security) | Password to authenticate with. |  | String |
-| **secure** (security) | Use HTTPS communication. | false | boolean |
-| **tlsVerify** (security) | Check TLS. | false | boolean |
+| **secure** (security) | Whether to connect to the Docker daemon with TLS (HTTPS), using the certificates in certPath, which is then required. Creating the client fails when certPath is not a directory with the files ca.pem, cert.pem and key.pem. | false | boolean |
+| **tlsVerify** (security) | Whether to connect to the Docker daemon with TLS (HTTPS), as the DOCKER\_TLS\_VERIFY environment variable does for the Docker CLI. The same as secure: the certificates in certPath are then required, and the daemon is verified with the CA certificate in ca.pem. | false | boolean |
 | **username** (security) | User name to authenticate with. |  | String |
 
 ## Message Headers
@@ -236,13 +236,13 @@ The Docker component supports 82 message header(s), which is/are listed below:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **CamelDockerRequestTimeout** (common) Constant: [`DOCKER_API_REQUEST_TIMEOUT`](https://javadoc.io/doc/org.apache.camel/camel-docker/latest/org/apache/camel/component/docker/DockerConstants.html#DOCKER_API_REQUEST_TIMEOUT) | The request timeout for response (in seconds). |  | Integer |
-| **CamelDockerCertPath** (common) Constant: [`DOCKER_CERT_PATH`](https://javadoc.io/doc/org.apache.camel/camel-docker/latest/org/apache/camel/component/docker/DockerConstants.html#DOCKER_CERT_PATH) | The location containing the SSL certificate chain. |  | String |
+| **CamelDockerCertPath** (common) Constant: [`DOCKER_CERT_PATH`](https://javadoc.io/doc/org.apache.camel/camel-docker/latest/org/apache/camel/component/docker/DockerConstants.html#DOCKER_CERT_PATH) | The directory with the certificates and the key of the client, used when secure or tlsVerify is enabled. |  | String |
 | **CamelDockerHost** (common) Constant: [`DOCKER_HOST`](https://javadoc.io/doc/org.apache.camel/camel-docker/latest/org/apache/camel/component/docker/DockerConstants.html#DOCKER_HOST) | The docker host. |  | String |
 | **CamelDockerPort** (common) Constant: [`DOCKER_PORT`](https://javadoc.io/doc/org.apache.camel/camel-docker/latest/org/apache/camel/component/docker/DockerConstants.html#DOCKER_PORT) | The docker port. |  | Integer |
 | **CamelDockerMaxPerRouteConnections** (common) Constant: [`DOCKER_MAX_PER_ROUTE_CONNECTIONS`](https://javadoc.io/doc/org.apache.camel/camel-docker/latest/org/apache/camel/component/docker/DockerConstants.html#DOCKER_MAX_PER_ROUTE_CONNECTIONS) | The maximum route connections. |  | Integer |
 | **CamelDockerMaxTotalConnections** (common) Constant: [`DOCKER_MAX_TOTAL_CONNECTIONS`](https://javadoc.io/doc/org.apache.camel/camel-docker/latest/org/apache/camel/component/docker/DockerConstants.html#DOCKER_MAX_TOTAL_CONNECTIONS) | The maximum total connections. |  | Integer |
 | **CamelDockerSecure** (common) Constant: [`DOCKER_SECURE`](https://javadoc.io/doc/org.apache.camel/camel-docker/latest/org/apache/camel/component/docker/DockerConstants.html#DOCKER_SECURE) | Use HTTPS communication. | false | Boolean |
-| **CamelDockerTlsVerify** (common) Constant: [`DOCKER_TLSVERIFY`](https://javadoc.io/doc/org.apache.camel/camel-docker/latest/org/apache/camel/component/docker/DockerConstants.html#DOCKER_TLSVERIFY) | Check TLS. | false | Boolean |
+| **CamelDockerTlsVerify** (common) Constant: [`DOCKER_TLSVERIFY`](https://javadoc.io/doc/org.apache.camel/camel-docker/latest/org/apache/camel/component/docker/DockerConstants.html#DOCKER_TLSVERIFY) | Whether to connect with TLS, the same as the secure option. | false | Boolean |
 | **CamelDockerSocketEnabled** (common) Constant: [`DOCKER_SOCKET_ENABLED`](https://javadoc.io/doc/org.apache.camel/camel-docker/latest/org/apache/camel/component/docker/DockerConstants.html#DOCKER_SOCKET_ENABLED) | Socket connection mode. | true | Boolean |
 | **CamelDockerCmdExecFactory** (common) Constant: [`DOCKER_CMD_EXEC_FACTORY`](https://javadoc.io/doc/org.apache.camel/camel-docker/latest/org/apache/camel/component/docker/DockerConstants.html#DOCKER_CMD_EXEC_FACTORY) | The fully qualified class name of the DockerCmdExecFactory implementation to use. |  | String |
 | **CamelDockerFilter** (common) Constant: [`DOCKER_FILTER`](https://javadoc.io/doc/org.apache.camel/camel-docker/latest/org/apache/camel/component/docker/DockerConstants.html#DOCKER_FILTER) | With label filter. |  | String |
@@ -319,6 +319,20 @@ The Docker component supports 82 message header(s), which is/are listed below:
 | **CamelDockerExecId** (common) Constant: [`DOCKER_EXEC_ID`](https://javadoc.io/doc/org.apache.camel/camel-docker/latest/org/apache/camel/component/docker/DockerConstants.html#DOCKER_EXEC_ID) | The Exec ID. |  | String |
 
 ## Usage
+
+### Connecting with TLS
+
+To connect to a Docker daemon that listens with TLS (usually on port `2376`), set `secure=true` and `certPath` to a directory with the CA certificate, and the certificate and the key of the client, in the files `ca.pem`, `cert.pem` and `key.pem`, as the `DOCKER_CERT_PATH` environment variable does for the Docker CLI:
+
+```java
+from("timer:info?repeatCount=1")
+    .to("docker:info?host=myhost&port=2376&secure=true&certPath=/etc/docker/client-certs")
+    .log("${body}");
+```
+
+`tlsVerify=true` does the same as `secure=true`, as `DOCKER_TLS_VERIFY=1` does for the Docker CLI. The daemon is verified with the CA certificate in `ca.pem`.
+
+Creating the client fails with an `IllegalArgumentException` when `certPath` is not set, is not a directory, or misses one of the three files. The default `NettyDockerCmdExecFactory` reads the files again for each new connection, and such a connection fails when one of them is no longer there.
 
 ### Header Strategy
 

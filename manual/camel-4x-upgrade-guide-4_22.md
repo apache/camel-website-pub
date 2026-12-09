@@ -81,6 +81,14 @@ Each `aws2-kinesis` endpoint now uses the Kinesis client of its own configuratio
 
 Camel now closes only the clients it created. A client set with `amazonKinesisClient` or `amazonKinesisAsyncClient`, on the component or on an endpoint, is no longer closed when Camel stops: close it yourself when you no longer need it.
 
+### camel-vertx-http - the sslContextParameters of an endpoint no longer change a shared webClientOptions
+
+An endpoint with `sslContextParameters` applied its SSL settings (key and trust options, enabled protocols and cipher suites) to the `webClientOptions` it was given, and that object may be shared: the `webClientOptions` of the component is used by every endpoint that does not set its own, and one `webClientOptions` bean can be set on several endpoints. The endpoints that started after it then used those SSL settings too. Each endpoint now applies its SSL settings to its own copy of the `webClientOptions`, so a shared `webClientOptions` is no longer changed. If you relied on one endpoint’s `sslContextParameters` being used by other endpoints, set `sslContextParameters` on each of them, or on the component.
+
+### camel-vertx-http - the component headerFilterStrategy is used
+
+The `headerFilterStrategy` option of the vertx-http component was ignored: the endpoints always used the default `VertxHttpHeaderFilterStrategy`. It is now used by the endpoints that do not set their own `headerFilterStrategy`. An endpoint `headerFilterStrategy` still takes precedence, and without any configuration the default strategy is used as before. The rest producer keeps its own default strategy unless a `headerFilterStrategy` parameter is given.
+
 ### camel-jira - the producers check the CamelJiraIssueKey header
 
 The producers that work on an existing issue (`addComment`, `addWorkLog`, `attach`, `deleteIssue`, `fetchComments`, `fetchIssue`, `transitionIssue`, `updateIssue` and `watchers`) now check the value of the `CamelJiraIssueKey` header before they call Jira. The value must be an issue key, such as `CAMEL-123` (a project key that starts with a letter and has letters, digits or underscores, a dash and a number), or a numeric issue id, such as `10001`. Any other value, for example one with spaces, slashes or other separators, now fails the exchange with an `IllegalArgumentException`, and no request is sent to Jira. Before, the producers passed the value to the Jira client as given.
@@ -137,11 +145,47 @@ The `put` operation now uses the local file or folder named by the `CamelDropbox
 
 The `sslContextParameters` option of `iggy`, and `useGlobalSslContextParameters` of its component, never had an effect: the Iggy Java client has no option for these TLS settings, so they only turned TLS on, and the configured trust store, key store (client certificate), protocols and cipher suites were not used. The server certificate was checked with `tlsCertificatePath` or the default trust store of the JVM. An endpoint with `sslContextParameters`, or with `useGlobalSslContextParameters=true` and a global `SSLContextParameters`, now fails to start. Remove the option, and use `tlsEnabled` and `tlsCertificatePath`. Without `tlsCertificatePath`, the server certificate is checked with the default trust store of the JVM, which the `javax.net.ssl.*` system properties configure.
 
+### camel-docker - secure needs a complete certPath, and tlsVerify enables TLS
+
+With `secure=true`, creating the Docker client now fails with an `IllegalArgumentException` when `certPath` is not a directory with the files `ca.pem`, `cert.pem` and `key.pem`. Before, the client was created without TLS when one of these files was missing, and connected to the daemon over plain HTTP. With the default `NettyDockerCmdExecFactory`, which reads the files for each new connection, a connection now fails when one of them is no longer there.
+
+`tlsVerify=true` now connects with TLS, as `secure=true` does, and as `DOCKER_TLS_VERIFY=1` does for the Docker CLI. Before, the option had no effect. An endpoint that sets `tlsVerify=true` without `secure=true` now needs `certPath` with the three files, or must remove `tlsVerify`.
+
 ### camel-main - an explicit useGlobalSslContextParameters=false is honoured
 
 When global SSL is enabled (`camel.ssl.enabled=true`), the HTTP server and the HTTP management server use it automatically, unless `useGlobalSslContextParameters` is configured. An explicit `camel.server.useGlobalSslContextParameters=false` or `camel.management.useGlobalSslContextParameters=false` was ignored, so the server used HTTPS anyway. It is now honoured, and that server uses plain HTTP.
 
 If you set one of them to `false` and rely on that server serving HTTPS, remove the option or set it to `true`.
+
+### camel-netty-http, camel-servlet, camel-jetty, camel-undertow, camel-atmosphere-websocket, camel-platform-http - httpMethodRestrict compares whole method names
+
+The `httpMethodRestrict` option of the HTTP consumers is a comma-separated list of HTTP method names. These consumers now all check it the same way: each entry is trimmed, and the method of a request must equal one of the entries, ignoring case. Before, `camel-netty-http`, `camel-servlet` and the Rest DSL lookup of the consumer for a request (in `camel-netty-http`, `camel-servlet`, `camel-jetty` and `camel-undertow`) checked whether the method name was contained in the configured text, so a method name that was only a part of a configured name was accepted. `camel-netty-http` and `camel-servlet` compared case-sensitively, so `httpMethodRestrict=post` did not accept `POST`, and `camel-undertow` did not trim the entries, so `GET, POST` did not accept `POST`.
+
+-   `camel-atmosphere-websocket` now accepts several methods, such as `GET,POST`, and compares them ignoring case. Before, it accepted a single method, compared case-sensitively, and a value with more than one method answered every request with 405 (Method Not Allowed).
+    
+-   The new value `all` (ignoring case) accepts every method, the same as leaving the option unset.
+    
+-   A blank value, or a list with only empty entries such as `,`, now fails the consumer at startup with a message that says to use `all` or to leave the option unset. Before, such a value was accepted, and depending on the component every request was answered with 405 (Method Not Allowed), or every method was accepted.
+    
+-   `camel-platform-http` still accepts only the standard HTTP method names in the list, and now also trims a single entry such as \` GET\`.
+    
+
+### camel-netty-http - CamelHttpAuthentication is set only after Camel checked the login
+
+The `CamelHttpAuthentication` header is now set to `Basic` only when the consumer checked the HTTP Basic login of the request, that is when the endpoint has a `securityConfiguration` with the Basic constraint and the resource is restricted. Before, the header was set for any request with a Basic `Authorization` header, also when the endpoint had no `securityConfiguration` or the resource was not restricted. In the other cases the consumer removes the header, also when a custom `nettyHttpBinding` set it.
+
+### camel-netty-http - routes on the same port must use the same options
+
+Several routes can use the same host and port, and share the Netty pipeline that the first route creates. A route whose options differ from the route that already uses the port now fails to start, with a message that lists the options of both routes. Before, the following options were not compared, and the second route started with the values of the first route:
+
+-   `compression`, `maxHeaderSize`, `maxInitialLineLength`, `maxChunkSize`, `chunkedMaxContentLength`, `disableStreamCache`, `decoders` and `encoders`
+    
+-   `enabledProtocols`
+    
+-   `keyStoreResource`, `trustStoreResource`, `keyStoreFormat`, `securityProvider`, `passphrase` and `networkInterface` when only the second route sets them (a value set on only one of the routes is now a difference)
+    
+
+Set these options to the same values on all routes that use the same port. Routes that use the `nettySharedHttpServer` option are not checked.
 
 ### camel-elasticsearch, camel-elasticsearch-rest-client and camel-opensearch - the nodes that the sniffer finds get the scheme of the configured hosts
 
