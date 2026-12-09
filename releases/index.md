@@ -366,6 +366,7 @@ Every release of every Camel project, newest first. Supported releases are on th
 
 | Version | Release date | Description |
 | --- | --- | --- |
+| [4.24.0](../releases/kamelets-4.24.0/) | 2026-12-09 |  |
 | [4.22.2](../releases/kamelets-4.22.2/) | 2026-11-10 |  |
 | [4.23.0](../releases/kamelets-4.23.0/) | 2026-10-23 |  |
 | [4.22.1](../releases/kamelets-4.22.1/) | 2026-09-21 |  |

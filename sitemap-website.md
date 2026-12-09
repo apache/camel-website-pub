@@ -1,8 +1,10 @@
-urls[1015]{loc,lastmod}:
+urls[1016]{loc,lastmod}:
   https://camel.apache.org/blog/,2026-12-09T00:00:00+00:00
   https://camel.apache.org/categories/Camel/,2026-12-09T00:00:00+00:00
   https://camel.apache.org/blog/2026/12/camel-cve-audit/,2026-12-09T00:00:00+00:00
   https://camel.apache.org/,2026-12-09T00:00:00+00:00
+  https://camel.apache.org/releases/kamelets-4.24.0/,2026-12-09T00:00:00+00:00
+  https://camel.apache.org/releases/,2026-12-09T00:00:00+00:00
   https://camel.apache.org/categories/Security/,2026-12-09T00:00:00+00:00
   https://camel.apache.org/categories/Tooling/,2026-12-09T00:00:00+00:00
   https://camel.apache.org/categories/AI/,2026-12-08T00:00:00+00:00
@@ -67,7 +69,6 @@ urls[1015]{loc,lastmod}:
   https://camel.apache.org/security/CVE-2026-135919.md,2026-12-02T10:00:00+01:00
   https://camel.apache.org/blog/2026/12/RELEASE-4.24.0/,2026-12-02T00:00:00+00:00
   https://camel.apache.org/releases/release-4.24.0/,2026-12-02T00:00:00+00:00
-  https://camel.apache.org/releases/,2026-12-02T00:00:00+00:00
   https://camel.apache.org/security/CVE-2026-103873.md,2026-11-30T10:00:00+01:00
   https://camel.apache.org/security/CVE-2026-105966.md,2026-11-30T10:00:00+01:00
   https://camel.apache.org/security/CVE-2026-105968.md,2026-11-30T10:00:00+01:00

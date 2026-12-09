@@ -10,9 +10,16 @@
 		
 		
 		
-			<lastBuildDate>Wed, 02 Dec 2026 00:00:00 +0000</lastBuildDate>
+			<lastBuildDate>Wed, 09 Dec 2026 00:00:00 +0000</lastBuildDate>
 		
 			<atom:link href="https://camel.apache.org/releases/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>Kamelets 4.24.0</title>
+				<link>https://camel.apache.org/releases/kamelets-4.24.0/</link>
+				<pubDate>Wed, 09 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/releases/kamelets-4.24.0/</guid>
+				<description></description>
+			</item>
 			<item>
 				<title>Release 4.24.0</title>
 				<link>https://camel.apache.org/releases/release-4.24.0/</link>
