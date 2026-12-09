@@ -81,6 +81,16 @@ Each `aws2-kinesis` endpoint now uses the Kinesis client of its own configuratio
 
 Camel now closes only the clients it created. A client set with `amazonKinesisClient` or `amazonKinesisAsyncClient`, on the component or on an endpoint, is no longer closed when Camel stops: close it yourself when you no longer need it.
 
+### camel-jira - the producers check the CamelJiraIssueKey header
+
+The producers that work on an existing issue (`addComment`, `addWorkLog`, `attach`, `deleteIssue`, `fetchComments`, `fetchIssue`, `transitionIssue`, `updateIssue` and `watchers`) now check the value of the `CamelJiraIssueKey` header before they call Jira. The value must be an issue key, such as `CAMEL-123` (a project key that starts with a letter and has letters, digits or underscores, a dash and a number), or a numeric issue id, such as `10001`. Any other value, for example one with spaces, slashes or other separators, now fails the exchange with an `IllegalArgumentException`, and no request is sent to Jira. Before, the producers passed the value to the Jira client as given.
+
+### camel-whatsapp - a rejected webhook verification request no longer reaches the route
+
+In webhook mode, the verification request of WhatsApp (a `GET` with `hub.mode`, `hub.verify_token` and `hub.challenge`) that is rejected is now answered without calling the route: with `403` when `hub.mode` is not `subscribe` or `hub.verify_token` does not match `webhookVerifyToken`, and with `400` when a parameter is missing. Before, the route was called with no body. This is the same as an event without a valid `X-Hub-Signature-256`, which is already answered with `403` without reaching the route. Only a verification request that succeeds reaches the route, with the `hub.challenge` as the body.
+
+An empty `webhookVerifyToken` now counts as not set: a verification request is then answered with `403`. Before, it matched an empty `hub.verify_token`.
+
 ### camel-ibm-watsonx-data - the OAuth token of oauthProfile is sent as a Bearer token
 
 With `oauthProfile`, the endpoint used to obtain an access token once at startup and use it as `apiKey`, so the token was posted to IBM Cloud IAM as if it were an IBM Cloud API key, which IAM rejects. The token is now sent to watsonx.data as a `Bearer` token, and asked from `camel-oauth` again for every request, so it is renewed when it expires; the endpoint fails to start when the profile gives no token. The identity provider must therefore issue tokens that watsonx.data accepts. `apiKey` is no longer marked as required in the catalog, as `oauthProfile` can take its place; an endpoint with neither still fails to start.
@@ -110,6 +120,10 @@ The `insert` and `copy` operations of the `duckdb` producer put table and column
 ### camel-elasticsearch, camel-opensearch - the document class header is used only when allowDocumentClassFromHeader is enabled
 
 The `CamelElasticsearchDocumentClass` and `CamelOpensearchDocumentClass` headers, which set the class to which the documents of GetById, Update, Search, MultiGet and MultiSearch are deserialized, are now ignored unless the new `allowDocumentClassFromHeader` endpoint option is set to `true`. Without it, the producer uses the `documentClass` option, which defaults to the Jackson `ObjectNode`. Routes that set the header must either set `allowDocumentClassFromHeader=true` or set the `documentClass` option on the endpoint instead.
+
+### camel-iggy - sslContextParameters fails the endpoint
+
+The `sslContextParameters` option of `iggy`, and `useGlobalSslContextParameters` of its component, never had an effect: the Iggy Java client has no option for these TLS settings, so they only turned TLS on, and the configured trust store, key store (client certificate), protocols and cipher suites were not used. The server certificate was checked with `tlsCertificatePath` or the default trust store of the JVM. An endpoint with `sslContextParameters`, or with `useGlobalSslContextParameters=true` and a global `SSLContextParameters`, now fails to start. Remove the option, and use `tlsEnabled` and `tlsCertificatePath`. Without `tlsCertificatePath`, the server certificate is checked with the default trust store of the JVM, which the `javax.net.ssl.*` system properties configure.
 
 ### camel-main - an explicit useGlobalSslContextParameters=false is honoured
 

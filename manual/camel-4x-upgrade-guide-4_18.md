@@ -73,6 +73,16 @@ Camel now closes only the clients it created. A client set with `amazonKinesisCl
 
 The `CamelElasticsearchDocumentClass` and `CamelOpensearchDocumentClass` headers, which set the class to which the documents of GetById, Update, Search, MultiGet and MultiSearch are deserialized, are now ignored unless the new `allowDocumentClassFromHeader` endpoint option is set to `true`. Without it, the producer uses the `documentClass` option, which defaults to the Jackson `ObjectNode`. Routes that set the header must either set `allowDocumentClassFromHeader=true` or set the `documentClass` option on the endpoint instead.
 
+### camel-jira - the producers check the CamelJiraIssueKey header
+
+The producers that work on an existing issue (`addComment`, `addWorkLog`, `attach`, `deleteIssue`, `fetchComments`, `fetchIssue`, `transitionIssue`, `updateIssue` and `watchers`) now check the value of the `CamelJiraIssueKey` header before they call Jira. The value must be an issue key, such as `CAMEL-123` (a project key that starts with a letter and has letters, digits or underscores, a dash and a number), or a numeric issue id, such as `10001`. Any other value, for example one with spaces, slashes or other separators, now fails the exchange with an `IllegalArgumentException`, and no request is sent to Jira. Before, the producers passed the value to the Jira client as given.
+
+### camel-whatsapp - a rejected webhook verification request no longer reaches the route
+
+In webhook mode, the verification request of WhatsApp (a `GET` with `hub.mode`, `hub.verify_token` and `hub.challenge`) that is rejected is now answered without calling the route: with `403` when `hub.mode` is not `subscribe` or `hub.verify_token` does not match `webhookVerifyToken`, and with `400` when a parameter is missing. Before, the route was called with no body. This is the same as an event without a valid `X-Hub-Signature-256`, which is already answered with `403` without reaching the route. Only a verification request that succeeds reaches the route, with the `hub.challenge` as the body.
+
+An empty `webhookVerifyToken` now counts as not set: a verification request is then answered with `403`. Before, it matched an empty `hub.verify_token`.
+
 ### camel-azure-eventgrid, camel-azure-servicebus, camel-azure-eventhubs - a DefaultAzureCredential set as tokenCredential is used
 
 With `credentialType` `AZURE_IDENTITY`, which these components also choose when the `tokenCredential` option is a `DefaultAzureCredential`, the clients now authenticate with the configured `tokenCredential` instance. Before, they built a new `DefaultAzureCredential` with the default settings, so a credential built with `managedIdentityClientId(…​)`, `tenantId(…​)` or other settings was not used. Without `tokenCredential`, `AZURE_IDENTITY` still builds a new `DefaultAzureCredential`. In camel-azure-eventgrid, an explicit `credentialType` `TOKEN_CREDENTIAL` or `AZURE_IDENTITY` is no longer replaced when `tokenCredential` is set. In camel-azure-servicebus and camel-azure-eventhubs on 4.18.x, the components still choose the `credentialType` from `tokenCredential` when it is set, also over an explicit `credentialType`: `AZURE_IDENTITY` for a `DefaultAzureCredential` and `TOKEN_CREDENTIAL` for any other credential. Both use the `tokenCredential` instance.

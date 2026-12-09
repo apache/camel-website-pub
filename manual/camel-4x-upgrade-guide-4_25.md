@@ -267,6 +267,10 @@ Because Kafka now uses the Camel-created `SSLContext`, explicit `namedGroups` an
 
 Without `sslContextParameters`, the existing Kafka `ssl.*` endpoint options and `additionalProperties` behavior is unchanged.
 
+### camel-iggy - sslContextParameters fails the endpoint
+
+The `sslContextParameters` option of `iggy`, and `useGlobalSslContextParameters` of its component, never had an effect: the Iggy Java client has no option for these TLS settings, so they only turned TLS on, and the configured trust store, key store (client certificate), protocols and cipher suites were not used. The server certificate was checked with `tlsCertificatePath` or the default trust store of the JVM. An endpoint with `sslContextParameters`, or with `useGlobalSslContextParameters=true` and a global `SSLContextParameters`, now fails to start. Remove the option, and use `tlsEnabled` and `tlsCertificatePath`. Without `tlsCertificatePath`, the server certificate is checked with the default trust store of the JVM, which the `javax.net.ssl.*` system properties configure.
+
 ### camel-openai - oauthProfile takes precedence over apiKey
 
 When both `oauthProfile` and `apiKey` are set on a `camel-openai` endpoint, `oauthProfile` now takes precedence and the `apiKey` is ignored. Before, `apiKey` took precedence over `oauthProfile`. This reversal matches the option descriptions and the behaviour of the other AI components. Applications that intentionally configured both options relying on `apiKey` taking precedence must remove the `oauthProfile` option or set it to empty to restore the previous resolution order.
@@ -462,6 +466,10 @@ The producer health check of `aws2-ses` now reports DOWN when the `GetSendStatis
 
 The `put` operation now uses the local file or folder named by the `CamelDropboxLocalPath` header only when the new endpoint option `allowLocalPathFromHeader` is `true`. It defaults to `false`, and a message with this header then fails the exchange with an `IllegalArgumentException` that names the option. A route that sets this header must either set `allowLocalPathFromHeader=true` on the endpoint, or use the `localPath` option instead. Without the header, `localPath` and the message body work as before.
 
+### camel-aws2-lambda - the CamelAwsLambdaZipFile header needs allowZipFileFromHeader
+
+The `createFunction` and `updateFunction` operations now use the local file named by the `CamelAwsLambdaZipFile` header only when the new endpoint option `allowZipFileFromHeader` is `true`. It defaults to `false`, and a message with this header then fails the exchange with an `IllegalArgumentException` that names the option. A route that sets this header must either set `allowZipFileFromHeader=true` on the endpoint, or set the zip file as the message body instead, for example as a `File` or an `InputStream`. The S3 headers and the message body work as before.
+
 ### camel-robotframework - obsolete options suppressed, variables passthrough fixed
 
 Five endpoint options that were forwarded to Robot Framework but no longer exist in Robot Framework 4.1.2 (the version bundled with this component) now no longer cause the run to fail with return code 252. Setting them is now a silent no-op:
@@ -502,6 +510,10 @@ With the file schema history, `schemaHistoryInternalFileFilename` is required: a
 `camel-infinispan` and `camel-infinispan-common` no longer depend on `org.infinispan:infinispan-query`. That artifact is the Infinispan embedded query engine, which Hot Rod clients don’t need: the query API that the component uses ships in `infinispan-commons`. Remote queries and continuous queries work as before.
 
 As a result, applications that use `camel-infinispan` no longer get `infinispan-query`, `infinispan-core`, JGroups, Hibernate Search or Lucene on their classpath through it. If your application also starts an embedded cache manager or uses the embedded query engine, use `camel-infinispan-embedded`, or add these dependencies yourself.
+
+### camel-jira - the producers check the CamelJiraIssueKey header
+
+The producers that work on an existing issue (`addComment`, `addWorkLog`, `attach`, `deleteIssue`, `fetchComments`, `fetchIssue`, `transitionIssue`, `updateIssue` and `watchers`) now check the value of the `CamelJiraIssueKey` header before they call Jira. The value must be an issue key, such as `CAMEL-123` (a project key that starts with a letter and has letters, digits or underscores, a dash and a number), or a numeric issue id, such as `10001`. Any other value, for example one with spaces, slashes or other separators, now fails the exchange with an `IllegalArgumentException`, and no request is sent to Jira. Before, the producers passed the value to the Jira client as given.
 
 ### camel-mina-sftp - readBufferSize, writeBufferSize and bulkRequests now take effect
 

@@ -10,9 +10,16 @@
 		
 		
 		
-			<lastBuildDate>Tue, 08 Dec 2026 00:00:00 +0000</lastBuildDate>
+			<lastBuildDate>Wed, 09 Dec 2026 00:00:00 +0000</lastBuildDate>
 		
 			<atom:link href="https://camel.apache.org/blog/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>CVE audit in Camel 4.24: which version fixes it, and do my routes even use it?</title>
+				<link>https://camel.apache.org/blog/2026/12/camel-cve-audit/</link>
+				<pubDate>Wed, 09 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/12/camel-cve-audit/</guid>
+				<description>&lt;p&gt;Any scanner gives you a list of CVEs in your dependencies. Camel 4.24 also tells you which version fixes the JAR you&#xA;have, how it got onto your classpath, and whether your routes use it. The audit is on the CVE Audit screen of the&#xA;&lt;a href=&#34;../manual/camel-jbang-tui.html&#34;&gt;Camel TUI&lt;/a&gt;, in a new command, &lt;code&gt;camel dependency audit&lt;/code&gt;, and in a Maven goal,&#xA;&lt;code&gt;camel-report:audit&lt;/code&gt;.&lt;/p&gt;&#xA;&lt;h2 id=&#34;try-it-with-the-example&#34;&gt;Try it with the example&lt;/h2&gt;&#xA;&lt;p&gt;The new &lt;a href=&#34;https://github.com/apache/camel-jbang-examples/tree/main/security/cve-audit&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;CVE audit example&lt;/a&gt; declares two&#xA;outdated libraries on purpose:&lt;/p&gt;</description>
+			</item>
 			<item>
 				<title>Chaos in Camel 4.24, part 1: break your routes on purpose, before production does</title>
 				<link>https://camel.apache.org/blog/2026/12/camel-chaos/</link>

@@ -1,11 +1,13 @@
-urls[1014]{loc,lastmod}:
+urls[1015]{loc,lastmod}:
+  https://camel.apache.org/blog/,2026-12-09T00:00:00+00:00
+  https://camel.apache.org/categories/Camel/,2026-12-09T00:00:00+00:00
+  https://camel.apache.org/blog/2026/12/camel-cve-audit/,2026-12-09T00:00:00+00:00
+  https://camel.apache.org/,2026-12-09T00:00:00+00:00
+  https://camel.apache.org/categories/Security/,2026-12-09T00:00:00+00:00
+  https://camel.apache.org/categories/Tooling/,2026-12-09T00:00:00+00:00
   https://camel.apache.org/categories/AI/,2026-12-08T00:00:00+00:00
-  https://camel.apache.org/blog/,2026-12-08T00:00:00+00:00
-  https://camel.apache.org/categories/Camel/,2026-12-08T00:00:00+00:00
   https://camel.apache.org/blog/2026/12/camel-chaos/,2026-12-08T00:00:00+00:00
   https://camel.apache.org/blog/2026/12/let-there-be-chaos/,2026-12-08T00:00:00+00:00
-  https://camel.apache.org/,2026-12-08T00:00:00+00:00
-  https://camel.apache.org/categories/Tooling/,2026-12-08T00:00:00+00:00
   https://camel.apache.org/blog/2026/12/camel-cli-424/,2026-12-07T00:00:00+00:00
   https://camel.apache.org/security/CVE-2026-110471.md,2026-12-03T10:00:00+01:00
   https://camel.apache.org/security/,2026-12-03T10:00:00+01:00
@@ -101,7 +103,6 @@ urls[1014]{loc,lastmod}:
   https://camel.apache.org/blog/2026/10/camel-security-advisories-4.23.0/,2026-10-16T00:00:00+00:00
   https://camel.apache.org/blog/2026/10/camel-testing-pitfalls/,2026-10-16T00:00:00+00:00
   https://camel.apache.org/categories/Howtos/,2026-10-16T00:00:00+00:00
-  https://camel.apache.org/categories/Security/,2026-10-16T00:00:00+00:00
   https://camel.apache.org/security/CVE-2026-78162.md,2026-10-15T10:00:00+02:00
   https://camel.apache.org/security/CVE-2026-78163.md,2026-10-15T10:00:00+02:00
   https://camel.apache.org/security/CVE-2026-78164.md,2026-10-15T10:00:00+02:00

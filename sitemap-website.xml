@@ -2,25 +2,31 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
   xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
-    <loc>https://camel.apache.org/categories/AI/</loc>
-    <lastmod>2026-12-08T00:00:00+00:00</lastmod>
-  </url><url>
     <loc>https://camel.apache.org/blog/</loc>
-    <lastmod>2026-12-08T00:00:00+00:00</lastmod>
+    <lastmod>2026-12-09T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://camel.apache.org/categories/Camel/</loc>
+    <lastmod>2026-12-09T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://camel.apache.org/blog/2026/12/camel-cve-audit/</loc>
+    <lastmod>2026-12-09T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://camel.apache.org/</loc>
+    <lastmod>2026-12-09T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://camel.apache.org/categories/Security/</loc>
+    <lastmod>2026-12-09T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://camel.apache.org/categories/Tooling/</loc>
+    <lastmod>2026-12-09T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://camel.apache.org/categories/AI/</loc>
     <lastmod>2026-12-08T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://camel.apache.org/blog/2026/12/camel-chaos/</loc>
     <lastmod>2026-12-08T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://camel.apache.org/blog/2026/12/let-there-be-chaos/</loc>
-    <lastmod>2026-12-08T00:00:00+00:00</lastmod>
-  </url><url>
-    <loc>https://camel.apache.org/</loc>
-    <lastmod>2026-12-08T00:00:00+00:00</lastmod>
-  </url><url>
-    <loc>https://camel.apache.org/categories/Tooling/</loc>
     <lastmod>2026-12-08T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://camel.apache.org/blog/2026/12/camel-cli-424/</loc>
@@ -306,9 +312,6 @@
     <lastmod>2026-10-16T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://camel.apache.org/categories/Howtos/</loc>
-    <lastmod>2026-10-16T00:00:00+00:00</lastmod>
-  </url><url>
-    <loc>https://camel.apache.org/categories/Security/</loc>
     <lastmod>2026-10-16T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://camel.apache.org/security/CVE-2026-78162.html</loc>

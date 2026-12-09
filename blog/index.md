@@ -2,7 +2,8 @@
 
 Blog posts about Apache Camel and related topics.
 
-posts[275]{title,link,pubDate,description}:
+posts[276]{title,link,pubDate,description}:
+  CVE audit in Camel 4.24: which version fixes it, and do my routes even use it?|https://camel.apache.org/blog/2026/12/camel-cve-audit/index.md|Wed, 09 Dec 2026 00:00:00 +0000|<p>Any scanner gives you a list of CVEs in your dependencies. Camel 4.24 also tells you which version fixes the JAR you have, how it got onto your classpath, and whether your routes use it. The audit 
   Chaos in Camel 4.24, part 1: break your routes on purpose, before production does|https://camel.apache.org/blog/2026/12/camel-chaos/index.md|Tue, 08 Dec 2026 00:00:00 +0000|<p>Camel has had error handling for a long time: redelivery, <code>onException</code>, the dead letter channel and the circuit breaker. Usually you only find out whether your configuration works when 
   Chaos in Camel 4.24, part 2: let there be chaos, an AI that breaks your routes on purpose|https://camel.apache.org/blog/2026/12/let-there-be-chaos/index.md|Tue, 08 Dec 2026 00:00:00 +0000|<p>In <a href="../blog/2026/12/camel-chaos/">part 1</a> you added the chaos rules yourself, which means you have to know what to try. In Camel 4.24 you can leave that to an AI. <code>camel cmd chaos-e
   The Camel CLI in Camel 4.24 is 10 times faster|https://camel.apache.org/blog/2026/12/camel-cli-424/index.md|Mon, 07 Dec 2026 00:00:00 +0000|<p>In Camel 4.24 a Camel CLI command takes about 100 ms, where 4.23 took more than a second. The CLI also has documented exit codes and output, and it has moved from picocli to a new command line libr

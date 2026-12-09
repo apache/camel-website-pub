@@ -19,7 +19,7 @@ Write a route in YAML, Java, or XML. Run it. Debug it. Trace messages flowing th
 
 **Terminal-native and AI-ready.** Every capability is a structured CLI command — designed for both human operators and AI coding assistants that work through terminal prompts. The [Camel CLI MCP Server](camel-jbang-mcp.md) exposes the full Camel catalog to AI tools (Claude Code, GitHub Copilot, JetBrains AI, and others), and the [Camel TUI](camel-jbang-tui.md) provides a visual dashboard in the terminal — useful over SSH, in containers, in CI, or in any environment where a browser is not available.
 
-**300+ connectors, one CLI.** The entire Apache Camel ecosystem — Kafka, AWS, databases, REST, messaging, files, and hundreds more — is available through a single `camel run` command. No dependency management required.
+**350+ connectors, one CLI.** The entire Apache Camel ecosystem — Kafka, AWS, databases, REST, messaging, files, and hundreds more — is available through a single `camel run` command. No dependency management required.
 
 **Graduated path to production.** Start with flat files for fast prototyping. When the integration is ready, use `camel export` to generate a full Maven project targeting Spring Boot, Quarkus, or standalone Camel Main. Your prototype code becomes your production code.
 

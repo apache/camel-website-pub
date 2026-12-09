@@ -67,7 +67,7 @@ In native mode, an `outputSchema` loaded from `classpath:` must be [embedded in 
 
 ### Caller identity
 
-For authenticated HTTP requests, the MCP bridge propagates the validated Quarkus caller principal, roles and (when available) JWT subject, scopes and claims to Camel tool exchanges. The synthetic `raw_token` claim is omitted.
+For authenticated HTTP requests, the MCP bridge propagates the validated Quarkus caller principal, roles and (when available) JWT subject, scopes and claims to Camel tool, resource and prompt exchanges. The synthetic `raw_token` claim is omitted.
 
 The corresponding Camel exchange properties are:
 
@@ -90,7 +90,7 @@ quarkus.http.auth.permission.mcp.paths=/mcp,/mcp/*
 quarkus.http.auth.permission.mcp.policy=authenticated
 ```
 
-Identity propagation is not authorization. Check caller roles or scopes in each tool route before accessing tenant data or privileged operations.
+Identity propagation is not authorization. Check caller roles or scopes in each route before accessing tenant data or privileged operations.
 
 The built-in Origin/DNS-rebinding check is not a configurable Origin allow-list. For deployments exposed on non-loopback interfaces, enforce an explicit Origin policy at the ingress or reverse proxy. Applications without Quarkus security run anonymously.
 

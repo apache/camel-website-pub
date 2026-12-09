@@ -1,6 +1,6 @@
 {
   "version": "3-dj.1",
-  "generated": 1796767077666,
+  "generated": 1796802775321,
   "url": "https://camel.apache.org",
   "components": [
     {
@@ -8724,6 +8724,12 @@
               "path": "migration-guide/4.0.0.adoc",
               "url": "/camel-quarkus/next/migration-guide/4.0.0.html",
               "title": "Camel Quarkus 4.0.0 Migration Guide"
+            },
+            {
+              "module": "ROOT",
+              "path": "migration-guide/4.1.0.adoc",
+              "url": "/camel-quarkus/next/migration-guide/4.1.0.html",
+              "title": "Camel Quarkus 4.1.0 Migration Guide"
             },
             {
               "module": "ROOT",

@@ -65,7 +65,7 @@ dependencies {
 
 By default, Camel Quarkus will automatically discover the package paths of your `@Mapper` annotated interfaces or abstract classes and pass them to the Camel MapStruct component.
 
-If you want finer control over the specific packages that are scanned, then you can set a configuration property in `application.properties`.
+If you want finer control over the specific packages that are scanned, then you can set a configuration property in `application.properties`. Subpackages of the configured packages are also scanned.
 
 ```properties
 camel.component.mapstruct.mapper-package-name = com.first.package,org.second.package
