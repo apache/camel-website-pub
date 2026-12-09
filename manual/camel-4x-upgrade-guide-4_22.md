@@ -121,6 +121,14 @@ The `insert` and `copy` operations of the `duckdb` producer put table and column
 
 The `CamelElasticsearchDocumentClass` and `CamelOpensearchDocumentClass` headers, which set the class to which the documents of GetById, Update, Search, MultiGet and MultiSearch are deserialized, are now ignored unless the new `allowDocumentClassFromHeader` endpoint option is set to `true`. Without it, the producer uses the `documentClass` option, which defaults to the Jackson `ObjectNode`. Routes that set the header must either set `allowDocumentClassFromHeader=true` or set the `documentClass` option on the endpoint instead.
 
+### camel-aws2-lambda - the CamelAwsLambdaZipFile header needs allowZipFileFromHeader
+
+The `createFunction` and `updateFunction` operations now use the local file named by the `CamelAwsLambdaZipFile` header only when the new endpoint option `allowZipFileFromHeader` is `true`. It defaults to `false`, and a message with this header then fails the exchange with an `IllegalArgumentException` that names the option. A route that sets this header must either set `allowZipFileFromHeader=true` on the endpoint, or set the content of the zip file as the message body instead, for example as a `byte[]`. With the option enabled, a message body still takes precedence over the header, as before. The S3 headers work as before.
+
+### camel-dropbox - the CamelDropboxLocalPath header needs allowLocalPathFromHeader
+
+The `put` operation now uses the local file or folder named by the `CamelDropboxLocalPath` header only when the new endpoint option `allowLocalPathFromHeader` is `true`. It defaults to `false`, and a message with this header then fails the exchange with an `IllegalArgumentException` that names the option. A route that sets this header must either set `allowLocalPathFromHeader=true` on the endpoint, or use the `localPath` option instead. Without the header, `localPath` and the message body work as before.
+
 ### camel-iggy - sslContextParameters fails the endpoint
 
 The `sslContextParameters` option of `iggy`, and `useGlobalSslContextParameters` of its component, never had an effect: the Iggy Java client has no option for these TLS settings, so they only turned TLS on, and the configured trust store, key store (client certificate), protocols and cipher suites were not used. The server certificate was checked with `tlsCertificatePath` or the default trust store of the JVM. An endpoint with `sslContextParameters`, or with `useGlobalSslContextParameters=true` and a global `SSLContextParameters`, now fails to start. Remove the option, and use `tlsEnabled` and `tlsCertificatePath`. Without `tlsCertificatePath`, the server certificate is checked with the default trust store of the JVM, which the `javax.net.ssl.*` system properties configure.

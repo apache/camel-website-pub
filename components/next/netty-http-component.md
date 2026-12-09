@@ -331,7 +331,7 @@ Enum values:
 
 
  |  | ExchangePattern |
-| **httpMethodRestrict** (consumer (advanced)) | The HTTP methods that the consumer accepts, separated by comma, such as GET,POST. Other methods are answered with HTTP status code 405 (Method Not Allowed), and OPTIONS with the methods that are allowed. By default all methods are accepted. |  | String |
+| **httpMethodRestrict** (consumer (advanced)) | The HTTP methods that the consumer accepts, separated by comma, such as GET,POST. Each method is trimmed and compared ignoring case. Other methods are answered with HTTP status code 405 (Method Not Allowed), and OPTIONS with the methods that are allowed. Use all, or leave the option unset, to accept all methods. A blank value fails the consumer at startup. |  | String |
 | **logWarnOnBadRequest** (consumer (advanced)) | Whether Netty HTTP server should log a WARN if decoding the HTTP request failed and a HTTP Status 400 (bad request) is returned. | true | boolean |
 | **nettyServerBootstrapFactory** (consumer (advanced)) | A custom NettyServerBootstrapFactory that the consumer starts instead of creating its own server bootstrap. The consumer does not initialize it, and serverInitializerFactory is then not used. Not used by netty-http. |  | NettyServerBootstrapFactory |
 | **nettySharedHttpServer** (consumer (advanced)) | **Deprecated** To use a shared Netty HTTP server, so that several applications in one JVM can use the same port. Deprecation note: The shared Netty HTTP server was added for OSGi/Karaf, so that several applications in one JVM could use the same port. Use a netty-http consumer per port, where several routes can use the same port, or the platform-http component. |  | NettySharedHttpServer |

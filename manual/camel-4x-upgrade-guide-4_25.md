@@ -180,6 +180,17 @@ The `fileNameExtWhitelist` option of the HTTP consumers (`camel-servlet`, `camel
 
 A consumer that set `fileNameExtWhitelist` and relied on uploads with no extension passing through should widen the list explicitly, for example by adding the expected extensions or by using `*` to accept every name. This matches the behaviour already applied by `camel-platform-http-starter`.
 
+### camel-netty-http, camel-servlet, camel-jetty, camel-undertow, camel-atmosphere-websocket, camel-platform-http - httpMethodRestrict compares whole method names
+
+The `httpMethodRestrict` option of the HTTP consumers is a comma-separated list of HTTP method names. These consumers now all check it the same way: each entry is trimmed, and the method of a request must equal one of the entries, ignoring case. Before, `camel-netty-http`, `camel-servlet` and the Rest DSL lookup of the consumer for a request (in `camel-netty-http`, `camel-servlet`, `camel-jetty` and `camel-undertow`) checked whether the method name was contained in the configured text, so a method name that was only a part of a configured name was accepted. `camel-netty-http` and `camel-servlet` compared case-sensitively, so `httpMethodRestrict=post` did not accept `POST`, and `camel-undertow` did not trim the entries, so `GET, POST` did not accept `POST`.
+
+-   The new value `all` (ignoring case) accepts every method, the same as leaving the option unset.
+    
+-   A blank value, or a list with only empty entries such as `,`, now fails the consumer at startup with a message that says to use `all` or to leave the option unset. Before, such a value was accepted, and depending on the component every request was answered with 405 (Method Not Allowed), or every method was accepted.
+    
+-   `camel-platform-http` still accepts only the standard HTTP method names in the list.
+    
+
 ### camel-langchain4j-agent - deprecate response model header
 
 The `CamelLangChain4jAgentResponseModel` header is now deprecated because the LangChain4j agent `Result` does not expose the response model name. The producer did not populate this header, so applications should not rely on it.
@@ -361,6 +372,12 @@ A row operation of the `alibaba-ots` producer now gives a `BINARY` value of the 
 
 Java code that casts such a value to `String` now fails with a `ClassCastException`. A type conversion to `String`, as in the Simple language, decodes such a value with the charset of the exchange. A log of `${body}` shows such a value as `[B@` and a hash code. The JSON Jackson data format writes it as Base64 text. To get the former text, pass the `byte[]` to `Arrays.toString`.
 
+### camel-docker - secure needs a complete certPath, and tlsVerify enables TLS
+
+With `secure=true`, creating the Docker client now fails with an `IllegalArgumentException` when `certPath` is not a directory with the files `ca.pem`, `cert.pem` and `key.pem`. Before, the client was created without TLS when one of these files was missing, and connected to the daemon over plain HTTP. With the default `NettyDockerCmdExecFactory`, which reads the files for each new connection, a connection now fails when one of them is no longer there.
+
+`tlsVerify=true` now connects with TLS, as `secure=true` does, and as `DOCKER_TLS_VERIFY=1` does for the Docker CLI. Before, the option had no effect. An endpoint that sets `tlsVerify=true` without `secure=true` now needs `certPath` with the three files, or must remove `tlsVerify`.
+
 ### camel-alibaba-sms - sendSms fails the exchange for a Code other than OK
 
 The `sendSms` operation of `alibaba-sms` now fails the exchange for a response with a `Code` other than `OK`. A response without a `Code` or without a body fails the exchange too. Short Message Service gives some error codes, such as `InternalError`, the HTTP status 200. Only the `Code` `OK` means success. Before, the exchange completed, and the `code` key of the body held the error code.
@@ -410,6 +427,17 @@ With `includeBody=false`, the `alibaba-oss` consumer now aborts the stream of an
 ### camel-braintree - each endpoint uses the environment, keys and HTTP options configured on it
 
 Each `braintree` endpoint now uses a Braintree gateway created from its own `environment`, `merchantId`, `publicKey`, `privateKey` (or `accessToken`), proxy, read timeout and logging options. Endpoints share a gateway only when all these options are the same. Before, the endpoints with the same `merchantId` (or the same `accessToken`) reused the gateway of the first of them, with the environment, keys and HTTP options of that first endpoint. The gateways are also created again when the component is restarted, so changed keys are used after a restart.
+
+### camel-freemarker - templates from headers
+
+With `allowTemplateFromHeader=true`, these changes apply to the `CamelFreemarkerTemplate` and `CamelFreemarkerResourceUri` headers:
+
+-   A template from one of these headers uses the `SAFER_RESOLVER` class resolver of FreeMarker for the `?new` built-in, so it can no longer instantiate the `ObjectConstructor`, `Execute` and `JythonRuntime` classes of FreeMarker. When the FreeMarker `Configuration` has a class resolver other than the default one, that class resolver is used as before. Templates of the `resourceUri` of the endpoint are not affected.
+    
+-   The endpoint renders the template that `CamelFreemarkerResourceUri` names itself, with its own options. Before, it created another `freemarker` endpoint for the value of the header, with the URI of the endpoint in which the resource name was replaced by that value. A `?name=value` text in the header is now part of the name of the template instead of an endpoint option, no endpoint is created for each value of the header, and a resource with a scheme, such as `file:` or `http:`, is read on each exchange instead of being cached. The public `findOrCreateEndpoint` method of `FreemarkerEndpoint` is removed.
+    
+-   The `allowTemplateFromHeader` option of the endpoint and the component is now in the `security` group and marked `security = "insecure:dev"`. When it is set to `true`, the [security policy](security-policy.md) check logs a warning by default, and fails the startup with `camel.main.profile = prod` unless you relax `camel.security.insecureDevPolicy`.
+    
 
 ### camel-whatsapp - a rejected webhook verification request no longer reaches the route
 

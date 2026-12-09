@@ -67,7 +67,7 @@ The following two sections list all the options, firstly for the component follo
 
 ## Component Options
 
-The AWS Lambda component supports 22 options, which are listed below.
+The AWS Lambda component supports 23 options, which are listed below.
 
    
 | Name | Description | Default | Type |
@@ -269,6 +269,7 @@ Enum values:
 
  | HTTPS | Protocol |
 | **accessKey** (security) | Amazon AWS Access Key. |  | String |
+| **allowZipFileFromHeader** (security) | Whether createFunction and updateFunction may take the code of the function from the local .zip file named by the CamelAwsLambdaZipFile header. Disabled by default, and then a message with this header fails; set the file as the message body instead. Enable it only when the source of the header is trusted, since it lets a message choose the local file that is uploaded. | false | boolean |
 | **profileCredentialsName** (security) | If using a profile credentials provider, this parameter will set the profile name. |  | String |
 | **secretKey** (security) | Amazon AWS Secret Key. |  | String |
 | **sessionToken** (security) | Amazon AWS Session Token used when the user needs to assume an IAM role. |  | String |
@@ -292,7 +293,7 @@ With the following _path_ and _query_ parameters:
 | --- | --- | --- | --- |
 | **function** (producer) | **Required** Name of the Lambda function. |  | String |
 
-### Query Parameters (18 parameters)
+### Query Parameters (19 parameters)
 
    
 | Name | Description | Default | Type |
@@ -490,6 +491,7 @@ Enum values:
 
  | HTTPS | Protocol |
 | **accessKey** (security) | Amazon AWS Access Key. |  | String |
+| **allowZipFileFromHeader** (security) | Whether createFunction and updateFunction may take the code of the function from the local .zip file named by the CamelAwsLambdaZipFile header. Disabled by default, and then a message with this header fails; set the file as the message body instead. Enable it only when the source of the header is trusted, since it lets a message choose the local file that is uploaded. | false | boolean |
 | **profileCredentialsName** (security) | If using a profile credentials provider, this parameter will set the profile name. |  | String |
 | **secretKey** (security) | Amazon AWS Secret Key. |  | String |
 | **sessionToken** (security) | Amazon AWS Session Token used when the user needs to assume an IAM role. |  | String |
@@ -509,7 +511,7 @@ The AWS Lambda component supports 56 message header(s), which is/are listed belo
 | **CamelAwsLambdaS3Bucket** (createFunction) Constant: [`S3_BUCKET`](https://javadoc.io/doc/org.apache.camel/camel-aws2-lambda/latest/org/apache/camel/component/aws2/lambda/Lambda2Constants.html#S3_BUCKET) | Amazon S3 bucket name where the .zip file containing your deployment package is stored. This bucket must reside in the same AWS region where you are creating the Lambda function. |  | String |
 | **CamelAwsLambdaS3Key** (createFunction) Constant: [`S3_KEY`](https://javadoc.io/doc/org.apache.camel/camel-aws2-lambda/latest/org/apache/camel/component/aws2/lambda/Lambda2Constants.html#S3_KEY) | The Amazon S3 object (the deployment package) key name you want to upload. |  | String |
 | **CamelAwsLambdaS3ObjectVersion** (createFunction) Constant: [`S3_OBJECT_VERSION`](https://javadoc.io/doc/org.apache.camel/camel-aws2-lambda/latest/org/apache/camel/component/aws2/lambda/Lambda2Constants.html#S3_OBJECT_VERSION) | The Amazon S3 object (the deployment package) version you want to upload. |  | String |
-| **CamelAwsLambdaZipFile** (createFunction) Constant: [`ZIP_FILE`](https://javadoc.io/doc/org.apache.camel/camel-aws2-lambda/latest/org/apache/camel/component/aws2/lambda/Lambda2Constants.html#ZIP_FILE) | The local path of the zip file (the deployment package). Content of zip file can also be put in Message body. |  | String |
+| **CamelAwsLambdaZipFile** (createFunction) Constant: [`ZIP_FILE`](https://javadoc.io/doc/org.apache.camel/camel-aws2-lambda/latest/org/apache/camel/component/aws2/lambda/Lambda2Constants.html#ZIP_FILE) | The local path of the zip file (the deployment package). It is used only when the allowZipFileFromHeader option is true; otherwise a message with this header fails. Content of zip file can also be put in Message body. |  | String |
 | **CamelAwsLambdaDescription** (createFunction) Constant: [`DESCRIPTION`](https://javadoc.io/doc/org.apache.camel/camel-aws2-lambda/latest/org/apache/camel/component/aws2/lambda/Lambda2Constants.html#DESCRIPTION) | The user-provided description. |  | String |
 | **CamelAwsLambdaRole** (createFunction) Constant: [`ROLE`](https://javadoc.io/doc/org.apache.camel/camel-aws2-lambda/latest/org/apache/camel/component/aws2/lambda/Lambda2Constants.html#ROLE) | **Required** The Amazon Resource Name (ARN) of the IAM role that Lambda assumes when it executes your function to access any other Amazon Web Services (AWS) resources. |  | String |
 | **CamelAwsLambdaRuntime** (createFunction) Constant: [`RUNTIME`](https://javadoc.io/doc/org.apache.camel/camel-aws2-lambda/latest/org/apache/camel/component/aws2/lambda/Lambda2Constants.html#RUNTIME) | **Required** The runtime environment for the Lambda function you are uploading. (nodejs, nodejs4.3, nodejs6.10, java8, python2.7, python3.6, dotnetcore1.0, odejs4.3-edge). |  | String |
@@ -695,6 +697,8 @@ and by sending
             }
         });
 ```
+
+The `CamelAwsLambdaZipFile` header is used only when the endpoint sets `allowZipFileFromHeader=true`; otherwise a message with this header fails. To deploy a local zip file without this option, set the file as the message body, as in the example above.
 
 ### Function URL Operations
 

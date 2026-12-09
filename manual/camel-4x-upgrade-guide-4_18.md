@@ -73,6 +73,14 @@ Camel now closes only the clients it created. A client set with `amazonKinesisCl
 
 The `CamelElasticsearchDocumentClass` and `CamelOpensearchDocumentClass` headers, which set the class to which the documents of GetById, Update, Search, MultiGet and MultiSearch are deserialized, are now ignored unless the new `allowDocumentClassFromHeader` endpoint option is set to `true`. Without it, the producer uses the `documentClass` option, which defaults to the Jackson `ObjectNode`. Routes that set the header must either set `allowDocumentClassFromHeader=true` or set the `documentClass` option on the endpoint instead.
 
+### camel-aws2-lambda - the CamelAwsLambdaZipFile header needs allowZipFileFromHeader
+
+The `createFunction` and `updateFunction` operations now use the local file named by the `CamelAwsLambdaZipFile` header only when the new endpoint option `allowZipFileFromHeader` is `true`. It defaults to `false`, and a message with this header then fails the exchange with an `IllegalArgumentException` that names the option. A route that sets this header must either set `allowZipFileFromHeader=true` on the endpoint, or set the content of the zip file as the message body instead, for example as a `byte[]`. With the option enabled, a message body still takes precedence over the header, as before. The S3 headers work as before.
+
+### camel-dropbox - the CamelDropboxLocalPath header needs allowLocalPathFromHeader
+
+The `put` operation now uses the local file or folder named by the `CamelDropboxLocalPath` header only when the new endpoint option `allowLocalPathFromHeader` is `true`. It defaults to `false`, and a message with this header then fails the exchange with an `IllegalArgumentException` that names the option. A route that sets this header must either set `allowLocalPathFromHeader=true` on the endpoint, or use the `localPath` option instead. Without the header, `localPath` and the message body work as before.
+
 ### camel-jira - the producers check the CamelJiraIssueKey header
 
 The producers that work on an existing issue (`addComment`, `addWorkLog`, `attach`, `deleteIssue`, `fetchComments`, `fetchIssue`, `transitionIssue`, `updateIssue` and `watchers`) now check the value of the `CamelJiraIssueKey` header before they call Jira. The value must be an issue key, such as `CAMEL-123` (a project key that starts with a letter and has letters, digits or underscores, a dash and a number), or a numeric issue id, such as `10001`. Any other value, for example one with spaces, slashes or other separators, now fails the exchange with an `IllegalArgumentException`, and no request is sent to Jira. Before, the producers passed the value to the Jira client as given.
