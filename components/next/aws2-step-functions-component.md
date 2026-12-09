@@ -84,7 +84,7 @@ The AWS StepFunctions component supports the following options which are listed 
 | **configuration** (producer) | The configuration that the endpoints of the component start from. Each endpoint uses a copy of it, in which its own URI options replace the values. |  | StepFunctions2Configuration |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **operation** (producer) | 
-**Required** The operation that the producer performs. The CamelAwsStepFunctionsOperation header replaces this option.
+The operation that the producer performs. The CamelAwsStepFunctionsOperation header replaces this option.
 
 Enum values:
 
@@ -128,7 +128,6 @@ Enum values:
  |  | StepFunctions2Operations |
 | **overrideEndpoint** (producer) | Whether to send the requests to the URI of the uriEndpointOverride option instead of the endpoint of the region. It has no effect when uriEndpointOverride is not set. | false | boolean |
 | **pojoRequest** (producer) | Whether the body is the request object of the AWS SDK for the operation, such as a StartExecutionRequest, which the producer sends as it is. The headers that give the input of the operation are then not used, and a body of another type fails the exchange. | false | boolean |
-| **profileCredentialsName** (producer) | The name of the profile in the AWS shared credentials and config files, used when useProfileCredentialsProvider is true. If not set, the AWS SDK uses its default profile, which the AWS\_PROFILE environment variable can change. |  | String |
 | **region** (producer) | 
 
 The AWS region of Step Functions, as a region ID such as eu-west-1, which is the value of Region.EU\_WEST\_1.id(). If not set, the AWS SDK takes the region from its default region provider chain, for example the AWS\_REGION environment variable.
@@ -227,8 +226,6 @@ Enum values:
  |  | String |
 | **trustAllCertificates** (producer) | Whether the HTTP client of Step Functions trusts every TLS certificate without checking it. It applies to any endpoint, not only to an overridden one, so use it only for testing, for example against a local emulator. | false | boolean |
 | **uriEndpointOverride** (producer) | The URI of the endpoint to use instead of the endpoint of the region, for example [http://localhost:4566](http://localhost:4566) for a local emulator. It is used only when overrideEndpoint is true, and then the AWS SDK does not put the sync- prefix before its host for startSyncExecution. |  | String |
-| **useDefaultCredentialsProvider** (producer) | Whether to load the credentials with the default credentials provider chain of the AWS SDK, which looks in system properties, environment variables, the shared credentials and config files, and the container or instance role. It takes precedence over the other credentials options. | false | boolean |
-| **useProfileCredentialsProvider** (producer) | Whether to load the credentials from a profile of the AWS shared credentials and config files, the one of the profileCredentialsName option. It is not used when useDefaultCredentialsProvider is true, and it takes precedence over the session and static credentials. | false | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
 | **awsSfnClient** (advanced) | **Autowired** To use a custom software.amazon.awssdk.services.sfn.SfnClient. When this option is set or autowired, the credentials, region, proxy, endpoint override and trustAllCertificates options are not used. The Camel endpoint does not close a client that is set or autowired. |  | SfnClient |
 | **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
@@ -252,8 +249,11 @@ Enum values:
 
  | HTTPS | Protocol |
 | **accessKey** (security) | The access key ID of the AWS credentials, used together with the secretKey option. It is required, unless awsSfnClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also required when useSessionCredentials is true. |  | String |
+| **profileCredentialsName** (security) | The name of the profile in the AWS shared credentials and config files, used when useProfileCredentialsProvider is true. If not set, the AWS SDK uses its default profile, which the AWS\_PROFILE environment variable can change. |  | String |
 | **secretKey** (security) | The secret access key of the AWS credentials, used together with the accessKey option. It is required, unless awsSfnClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also required when useSessionCredentials is true. |  | String |
 | **sessionToken** (security) | The session token of temporary AWS credentials, for example of an assumed IAM role. It is used only when useSessionCredentials is true, together with the accessKey and secretKey options. All three are then required: if one of the three is missing, creating the client fails. |  | String |
+| **useDefaultCredentialsProvider** (security) | Whether to load the credentials with the default credentials provider chain of the AWS SDK, which looks in system properties, environment variables, the shared credentials and config files, and the container or instance role. It takes precedence over the other credentials options. | false | boolean |
+| **useProfileCredentialsProvider** (security) | Whether to load the credentials from a profile of the AWS shared credentials and config files, the one of the profileCredentialsName option. It is not used when useDefaultCredentialsProvider is true, and it takes precedence over the session and static credentials. | false | boolean |
 | **useSessionCredentials** (security) | Whether to use temporary credentials made of the accessKey, secretKey and sessionToken options, for example those of an assumed IAM role. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is true. | false | boolean |
 
 ## Endpoint Options
@@ -277,7 +277,7 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **operation** (producer) | 
-**Required** The operation that the producer performs. The CamelAwsStepFunctionsOperation header replaces this option.
+The operation that the producer performs. The CamelAwsStepFunctionsOperation header replaces this option.
 
 Enum values:
 
@@ -321,7 +321,6 @@ Enum values:
  |  | StepFunctions2Operations |
 | **overrideEndpoint** (producer) | Whether to send the requests to the URI of the uriEndpointOverride option instead of the endpoint of the region. It has no effect when uriEndpointOverride is not set. | false | boolean |
 | **pojoRequest** (producer) | Whether the body is the request object of the AWS SDK for the operation, such as a StartExecutionRequest, which the producer sends as it is. The headers that give the input of the operation are then not used, and a body of another type fails the exchange. | false | boolean |
-| **profileCredentialsName** (producer) | The name of the profile in the AWS shared credentials and config files, used when useProfileCredentialsProvider is true. If not set, the AWS SDK uses its default profile, which the AWS\_PROFILE environment variable can change. |  | String |
 | **region** (producer) | 
 
 The AWS region of Step Functions, as a region ID such as eu-west-1, which is the value of Region.EU\_WEST\_1.id(). If not set, the AWS SDK takes the region from its default region provider chain, for example the AWS\_REGION environment variable.
@@ -420,8 +419,6 @@ Enum values:
  |  | String |
 | **trustAllCertificates** (producer) | Whether the HTTP client of Step Functions trusts every TLS certificate without checking it. It applies to any endpoint, not only to an overridden one, so use it only for testing, for example against a local emulator. | false | boolean |
 | **uriEndpointOverride** (producer) | The URI of the endpoint to use instead of the endpoint of the region, for example [http://localhost:4566](http://localhost:4566) for a local emulator. It is used only when overrideEndpoint is true, and then the AWS SDK does not put the sync- prefix before its host for startSyncExecution. |  | String |
-| **useDefaultCredentialsProvider** (producer) | Whether to load the credentials with the default credentials provider chain of the AWS SDK, which looks in system properties, environment variables, the shared credentials and config files, and the container or instance role. It takes precedence over the other credentials options. | false | boolean |
-| **useProfileCredentialsProvider** (producer) | Whether to load the credentials from a profile of the AWS shared credentials and config files, the one of the profileCredentialsName option. It is not used when useDefaultCredentialsProvider is true, and it takes precedence over the session and static credentials. | false | boolean |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **awsSfnClient** (advanced) | **Autowired** To use a custom software.amazon.awssdk.services.sfn.SfnClient. When this option is set or autowired, the credentials, region, proxy, endpoint override and trustAllCertificates options are not used. The Camel endpoint does not close a client that is set or autowired. |  | SfnClient |
 | **proxyHost** (proxy) | The host name of the proxy that the HTTP client of Step Functions connects through. The proxy is used only when the proxyPort option is set too. |  | String |
@@ -443,8 +440,11 @@ Enum values:
 
  | HTTPS | Protocol |
 | **accessKey** (security) | The access key ID of the AWS credentials, used together with the secretKey option. It is required, unless awsSfnClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also required when useSessionCredentials is true. |  | String |
+| **profileCredentialsName** (security) | The name of the profile in the AWS shared credentials and config files, used when useProfileCredentialsProvider is true. If not set, the AWS SDK uses its default profile, which the AWS\_PROFILE environment variable can change. |  | String |
 | **secretKey** (security) | The secret access key of the AWS credentials, used together with the accessKey option. It is required, unless awsSfnClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also required when useSessionCredentials is true. |  | String |
 | **sessionToken** (security) | The session token of temporary AWS credentials, for example of an assumed IAM role. It is used only when useSessionCredentials is true, together with the accessKey and secretKey options. All three are then required: if one of the three is missing, creating the client fails. |  | String |
+| **useDefaultCredentialsProvider** (security) | Whether to load the credentials with the default credentials provider chain of the AWS SDK, which looks in system properties, environment variables, the shared credentials and config files, and the container or instance role. It takes precedence over the other credentials options. | false | boolean |
+| **useProfileCredentialsProvider** (security) | Whether to load the credentials from a profile of the AWS shared credentials and config files, the one of the profileCredentialsName option. It is not used when useDefaultCredentialsProvider is true, and it takes precedence over the session and static credentials. | false | boolean |
 | **useSessionCredentials** (security) | Whether to use temporary credentials made of the accessKey, secretKey and sessionToken options, for example those of an assumed IAM role. It is not used when useDefaultCredentialsProvider or useProfileCredentialsProvider is true. | false | boolean |
 
 ## Message Headers
@@ -475,6 +475,7 @@ The AWS StepFunctions component supports the following message header(s), which 
 | **CamelAwsStepFunctionsExecutionHistoryIncludeExecutionData** (producer) Constant: [`EXECUTION_HISTORY_INCLUDE_EXECUTION_DATA`](https://javadoc.io/doc/org.apache.camel/camel-aws2-step-functions/latest/org/apache/camel/component/aws2/stepfunctions/StepFunctions2Constants.html#EXECUTION_HISTORY_INCLUDE_EXECUTION_DATA) | Whether getExecutionHistory returns the execution data, that is the input and output of the history events. If not set, Step Functions returns it. |  | Boolean |
 | **CamelAwsStepFunctionsExecutionHistoryReverseOrder** (producer) Constant: [`EXECUTION_HISTORY_REVERSE_ORDER`](https://javadoc.io/doc/org.apache.camel/camel-aws2-step-functions/latest/org/apache/camel/component/aws2/stepfunctions/StepFunctions2Constants.html#EXECUTION_HISTORY_REVERSE_ORDER) | Whether getExecutionHistory lists the events in descending order of their timestamp, the latest first. If not set, the events are in ascending order. |  | Boolean |
 | **CamelAwsStepFunctionsExecutionMaxResults** (producer) Constant: [`EXECUTIONS_MAX_RESULTS`](https://javadoc.io/doc/org.apache.camel/camel-aws2-step-functions/latest/org/apache/camel/component/aws2/stepfunctions/StepFunctions2Constants.html#EXECUTIONS_MAX_RESULTS) | The maximum number of executions of the state machine that listExecutions returns, at most 1000. If not set or 0, Step Functions returns up to 100. The response holds one page only, with a nextToken when there are more. |  | Integer |
+| **CamelAwsStepFunctionsNextToken** (listStateMachines listActivities listExecutions getExecutionHistory) Constant: [`NEXT_TOKEN`](https://javadoc.io/doc/org.apache.camel/camel-aws2-step-functions/latest/org/apache/camel/component/aws2/stepfunctions/StepFunctions2Constants.html#NEXT_TOKEN) | The token of the page to return: the nextToken of the response of the previous call of the same operation. If not set, the first page is returned. The producer does not set this header from the response, so read the nextToken of the response in the body, and remove this header before calling another operation that reads it. |  | String |
 
 ## Message Body
 
@@ -569,6 +570,8 @@ Camel-AWS Step Functions component provides the following operation on the produ
 The startExecution and startSyncExecution operations take the input of the execution from the `CamelAwsStepFunctionsExecutionInput` header, which must be JSON text (a String, a byte array or a stream). A value of another type, such as a `Map`, is not turned into JSON: the exchange fails.
 
 The startSyncExecution operation waits for the execution to end, and sets the body to the `StartSyncExecutionResponse` of the AWS SDK, which holds the output. It sets the `CamelAwsStepFunctionsExecutionStatus` header to the status of the execution (`SUCCEEDED`, `FAILED` or `TIMED_OUT`), and, when the execution failed, the `CamelAwsStepFunctionsExecutionError` and `CamelAwsStepFunctionsExecutionCause` headers. The exchange does not fail when the execution did not succeed: check the status header.
+
+The listStateMachines, listActivities, listExecutions and getExecutionHistory operations return one page of results, the response of the AWS SDK, which has a `nextToken()` when there are more. To read the next page, set the `CamelAwsStepFunctionsNextToken` header to that token and call the operation again. The producer does not set this header from the response, so remove it before calling another of these operations.
 
 ## Examples
 

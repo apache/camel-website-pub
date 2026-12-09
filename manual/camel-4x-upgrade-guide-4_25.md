@@ -23,6 +23,18 @@ When the agent card of the remote agent requires a security scheme, the producer
 
 If a route relied on such a header on the message to authenticate to the remote agent, configure `bearerToken`, `apiKey` or `oauthProfile` on the endpoint instead. A custom `A2ASecuritySchemeHandler` now contributes only the credential header of its scheme (`Authorization`, `Cookie`, or the `apiKey` header); other headers that it sets are not added to the request.
 
+### camel-a2a - historyLength option, streaming with returnImmediately, push config id and task list paging
+
+The `historyLength` endpoint option was not used. The producer now sends it as the history length of `TASK_GET` and `TASK_LIST` when the `CamelA2AHistoryLength` header (`TASK_GET`) or the `CamelA2AListHistoryLength` header (`TASK_LIST`) is not set. With `protocolBinding` `HTTP+JSON`, `TASK_GET` now sends the history length of the header or the option as the `historyLength` query parameter; before, it was not sent. Remove the option from an endpoint that should keep getting the history that the remote agent returns by default.
+
+The consumer no longer rejects a `SendStreamingMessage` request with `HTTP+JSON` when `returnImmediately` is set on the endpoint or in the configuration of the request: as with `JSONRPC`, the request is streamed. The A2A specification says that `returnImmediately` has no effect on streaming operations.
+
+With `HTTP+JSON`, `PUSH_CONFIG_GET` and `PUSH_CONFIG_DELETE` now use the `CamelA2APushConfigId` header, and call the path of that config. Before, a `CamelA2ATaskId` header without a colon sent the request to the path of the list of configs. A `CamelA2ATaskId` header written as `taskId:configId` works as before.
+
+`TASK_LIST` sets the new `CamelA2AListNextPageToken` header to the `nextPageToken` of the response, and removes it on the last page. Send it as `CamelA2AListPageToken` to read the next page.
+
+The `CamelA2AReturnImmediately` header is deprecated. It was never read: the consumer removes the `Camel*` headers of the HTTP request.
+
 ### camel-core - intercept no longer intercepts the steps of onCompletion and of other intercepts
 
 The [intercept](../components/4.22.x/eips/intercept.md) is for the main route path. The `onCompletion` and the steps inside an `onCompletion` are no longer intercepted, as the steps of `onException`, `interceptFrom` and `interceptSendToEndpoint` already were not. For example, a route with two steps and an `onCompletion` with two steps was intercepted 5 times, and is now intercepted 2 times.
@@ -170,6 +182,23 @@ The `mapHeaders`, `chunkedMaxContentLength`, `maxHeaderSize`, `maxInitialLineLen
 
 The `configuration` option of the component takes a `NettyHttpConfiguration`. In the Component DSL, the `configuration` method of the `netty-http` builder now takes a `NettyHttpConfiguration` instead of a `NettyConfiguration`.
 
+### camel-netty-http - CamelHttpAuthentication is set only after Camel checked the login
+
+The `CamelHttpAuthentication` header is now set to `Basic` only when the consumer checked the HTTP Basic login of the request, that is when the endpoint has a `securityConfiguration` with the Basic constraint and the resource is restricted. Before, the header was set for any request with a Basic `Authorization` header, also when the endpoint had no `securityConfiguration` or the resource was not restricted. In the other cases the consumer removes the header, also when a custom `nettyHttpBinding` set it.
+
+### camel-netty-http - routes on the same port must use the same options
+
+Several routes can use the same host and port, and share the Netty pipeline that the first route creates. A route whose options differ from the route that already uses the port now fails to start, with a message that lists the options of both routes. Before, the following options were not compared, and the second route started with the values of the first route:
+
+-   `compression`, `maxHeaderSize`, `maxInitialLineLength`, `maxChunkSize`, `chunkedMaxContentLength`, `disableStreamCache`, `decoders` and `encoders`
+    
+-   `enabledProtocols`
+    
+-   `keyStoreResource`, `trustStoreResource`, `keyStoreFormat`, `securityProvider`, `passphrase` and `networkInterface` when only the second route sets them (a value set on only one of the routes is now a difference)
+    
+
+Set these options to the same values on all routes that use the same port. Routes that use the deprecated `nettySharedHttpServer` option are not checked.
+
 ### Rest DSL - CORS credentials require a configured origin
 
 When CORS is enabled with `Access-Control-Allow-Credentials=true` (`corsAllowCredentials(true)`) and `Access-Control-Allow-Origin` is left at its default `*`, the response no longer echoes the `Origin` of the request and leaves out `Access-Control-Allow-Credentials`. Camel logs a WARN when the routes start. To allow credentials, configure the allowed origin, for example `corsHeaderProperty("Access-Control-Allow-Origin", "https://app.example.com")`. This matches what `platform-http-vertx` and `camel-a2a` already do.
@@ -199,11 +228,21 @@ The `CamelLangChain4jAgentResponseModel` header is now deprecated because the La
 
 The `CamelLangChain4jAgentExcludeTags` and `CamelLangChain4jAgentExcludeMcpServers` headers now correctly handle whitespace around comma-separated names.
 
+### camel-spring-ai-vector-store - ADD of a vector adds no metadata, and DELETE without ids does not look at the filter
+
+ADD of a `float[]` or a List of `float[]` body (the output of spring-ai-embeddings) no longer puts the vector in the `embedding` metadata of the document, with `precomputed_embedding` set to `true`. The Spring AI vector stores did not use this metadata as the vector: they embedded the text again, as they still do. An embedding model that also embeds the metadata, such as the OpenAI one with its default `MetadataMode.EMBED`, embedded the text together with lines like `embedding: [F@…​`, so with such a model the vectors of ADD now change, and documents added this way before can be deleted and added again (ADD gives each document a new id, so adding them again alone makes a second copy). The metadata was also stored with the document, so the vector ended up in the payload of a Qdrant point, for example. ADD now gives the vector store a document of the text alone. To store the vector of spring-ai-embeddings itself, use the UPSERT operation.
+
+A DELETE without ids, in the body or in the `CamelSpringAiVectorStoreDocumentIds` header, now always fails with an `IllegalArgumentException`. Before, it failed with an `UnsupportedOperationException` when the `filterExpression` option or the `CamelSpringAiVectorStoreFilterExpression` header was set. DELETE does not delete by filter; the filter is only used by SIMILARITY\_SEARCH.
+
 ### camel-micrometer - counter decrement is deprecated
 
 The `decrement` option and the `CamelMetricsCounterDecrement` header of the counter type are deprecated. Micrometer counters are monotonic (they can only increase), and many registries, most notably Prometheus, silently ignore negative increments. When a decrement is used, the producer now logs a deprecation warning.
 
 For values that can both increase and decrease, use a gauge instead. The gauge type of the `camel-micrometer` component, or the `camel-opentelemetry-metrics` component, can track such values.
+
+### camel-metrics - a counter header wins over both counter options
+
+On a `metrics:counter` endpoint, the `CamelMetricsCounterDecrement` header now decrements the counter also when the endpoint sets `increment`. Before, the counter was incremented by the `increment` option and the header had no effect. A `CamelMetricsCounterIncrement` header still wins over a `CamelMetricsCounterDecrement` header, and without headers the `increment` option still wins over `decrement`.
 
 ### Modeline (//DEPS lines in route files) deprecated
 
@@ -424,6 +463,10 @@ The `alibaba-oss` producer now reads the `CamelAlibabaOssMaxKeys` header only fo
 
 With `includeBody=false`, the `alibaba-oss` consumer now aborts the stream of an object when the exchange is done. So it no longer downloads the rest of an object that the route did not read to its end. Before, closing the stream read the rest of the object to use the connection again. The SDK now drops the connection of such a stream. A route needs no change.
 
+### camel-huaweicloud-functiongraph - log lines about the region and the XCffLogType property
+
+A producer whose `endpoint` option is set without the `region` option now logs a WARN when it starts, as the URN of the invoked function then has `null` as its region. The line `No XCffLogType given`, which was logged at WARN for every message without the `CamelHwCloudFgXCffLogType` exchange property, is now logged at DEBUG.
+
 ### camel-braintree - each endpoint uses the environment, keys and HTTP options configured on it
 
 Each `braintree` endpoint now uses a Braintree gateway created from its own `environment`, `merchantId`, `publicKey`, `privateKey` (or `accessToken`), proxy, read timeout and logging options. Endpoints share a gateway only when all these options are the same. Before, the endpoints with the same `merchantId` (or the same `accessToken`) reused the gateway of the first of them, with the environment, keys and HTTP options of that first endpoint. The gateways are also created again when the component is restarted, so changed keys are used after a restart.
@@ -610,6 +653,12 @@ With `useHeadersAsParameters=true` and `allowNamedParameters=false`, a query tha
 
 `DefaultJdbcPrepareStatementStrategy.createPopulateIterator` now takes the named values only when the prepared query no longer has the `:?name` parameters, so a subclass whose `prepareQuery` keeps them in the query gets the values of plain `?` placeholders, unless it also overrides `createPopulateIterator`.
 
+### camel-sql - with allowNamedParameters=false, :#name text in the query is not a named parameter
+
+With `allowNamedParameters=false`, a query that contains the text `:#name` (for example inside a string literal) was still read as a query with named parameters: its parameters took the values of those names, or the exchange failed with `Cannot find key [name]`. Its parameters now take their values, in order, from the message body, as in any query without named parameters, and text such as `:#${header.name}` is no longer evaluated as a Simple expression. The same applies to the text `:?name` in a query that `useMessageBodyForSql=true` takes from the message body: its parameters take their values, in order, from the `CamelSqlParameters` header.
+
+`DefaultSqlPrepareStatementStrategy.createPopulateIterator` now takes the named values only when the prepared query no longer has the named parameters, so a subclass whose `prepareQuery` keeps them in the query gets the values in order, unless it also overrides `createPopulateIterator`.
+
 ### camel-nats - request-reply (InOut) waits up to requestTimeout
 
 For a request-reply message (exchangePattern=InOut), the NATS client used to give up on the reply after `requestCleanupInterval` to twice that (5 to 10 seconds with the defaults), whatever the `requestTimeout`, and the exchange failed with a `java.util.concurrent.CancellationException`. Now the producer waits up to `requestTimeout` (20 seconds by default) and the exchange fails with an `org.apache.camel.ExchangeTimedOutException`. Routes that relied on the shorter wait should lower `requestTimeout`, and error handlers that caught `CancellationException` for a missing reply should catch `ExchangeTimedOutException`. With a connection that Camel creates, a request with no subscriber on the subject still fails with a `CancellationException`.
@@ -742,6 +791,10 @@ The entity class in the path of a `jpa` endpoint (`jpa:com.foo.MyEntity`) must n
 
 The polling consumer (`pollEnrich`, or `receive` of a `ConsumerTemplate`) now closes the EntityManager it creates when the polled exchange is done, instead of leaving it open. With `pollEnrich` this happens when the enriched exchange completes. With a `ConsumerTemplate`, call `doneUoW(exchange)` when you are done with the received exchange, as for any other polled endpoint.
 
+### camel-jooq - a consumer or a NONE producer whose entityType class cannot be found fails to start
+
+When the class name in the URI path cannot be found (for example a typo, as in `jooq:com.foo.BokRecord`), creating a consumer or a producer with the operation `NONE` now fails with an `IllegalArgumentException` that names the class, so the route does not start (with `lazyStartProducer`, the first message fails). Before, the route started, and then the consumer failed at every poll, and the producer for every message, with a `NullPointerException` (wrapped in a `RuntimeCamelException` for the consumer) that did not name the class. A producer with the operation `EXECUTE` or `FETCH` does not use the `entityType`, and still starts.
+
 ### camel-core - route reload removes the route configurations a file no longer declares
 
 When the routes are reloaded (`camel.main.routesReloadEnabled`, or `RoutesLoader.updateRoutes`), the route configurations of a reloaded file are replaced by those the file declares now. A route configuration removed from the file, or the route configurations of a deleted file, are removed. Before, they stayed and the routes created after the reload still used them. The routes that keep running are not created again, so they keep the route configuration they were created with until their own file is reloaded (with the default `removeAllRoutes=true` all routes are created again).
@@ -801,6 +854,10 @@ The `kubernetes-secrets` and `kubernetes-configmaps` dev consoles now list these
 ### camel-vertx-http - an http:// address is called without TLS
 
 The scheme of the address now decides whether a call uses TLS. Before, an `http://` address called without a proxy used TLS as soon as `sslContextParameters` was configured (on the endpoint, on the component, or with `useGlobalSslContextParameters`), or a custom `webClientOptions` had `ssl` enabled, so a call to a plain HTTP server failed. An `http://` address is now always called without TLS, and a `WARN` is logged when such an endpoint starts with `sslContextParameters`: use an `https://` address to call a server with TLS. A `webClientOptions` shared by several endpoints, or set on the component, is no longer changed by the `sslContextParameters` of an endpoint.
+
+### camel-vertx-http - the component headerFilterStrategy is used
+
+The `headerFilterStrategy` option of the vertx-http component was ignored: the endpoints always used the default `VertxHttpHeaderFilterStrategy`. It is now used by the endpoints that do not set their own `headerFilterStrategy`. An endpoint `headerFilterStrategy` still takes precedence, and without any configuration the default strategy is used as before. The rest producer keeps its own default strategy unless a `headerFilterStrategy` parameter is given.
 
 ### Vault refresh - the configured secret names are trimmed
 
@@ -872,6 +929,26 @@ The `phoneNumberId` option of the component is deprecated and no longer required
 
 When the endpoint stops, it now shuts down the `HttpClient` that it created, which aborts the requests still in flight, and creates a new one, with a new `WhatsAppService`, when it starts again. A client set in the `httpClient` option of the endpoint or the `client` option of the component is neither closed nor replaced.
 
+### camel-cm-sms - GSM extension characters count as two, and a host with a scheme fails
+
+A character of the GSM 03.38 extension table, such as `€` or `[`, is now counted as two characters, as it is sent as an escape character and the character. A GSM message with such characters may now be sent in more parts, and a message of 160 characters or fewer that does not fit in one part is now sent with `MAXIMUMNUMBEROFMESSAGEPARTS`.
+
+An endpoint whose host contains a scheme, such as `cm-sms:https://sgw01.cm.nl/gateway.ashx`, now fails when it is created. The component prepends `https://` to the host, so such an endpoint could not send a message.
+
 ### camel-google-pubsub - invalid synchronousPullRetryableCodes fails at configuration
 
 Setting an invalid status code name (such as a typo or a lowercase name) in the `synchronousPullRetryableCodes` component option now fails immediately with an `IllegalArgumentException` when the option is configured or when the component initializes. Blank entries are ignored, and a blank value is treated as unset. Previously, the route started with an invalid value, and the synchronous pull consumer retried every 5 seconds and could not acknowledge messages.
+
+### camel-stream - groupLines with kind in, fileWatcher in the current directory, and the options of kind http
+
+With `groupLines`, a `stream:in` consumer now groups the lines of System.in, and sends the lines left when System.in ends. Before, each line was sent alone, with `CamelStreamComplete` set to true. Now only the exchange with the lines left at the end has `CamelStreamComplete` set to true, so when the number of lines is a multiple of `groupLines`, no exchange has it. Without `groupLines` nothing changes.
+
+With `fileWatcher`, a `fileName` without a directory (such as `app.log`) is now watched in the current directory. Before, it was not watched, so with `scanStream` and `retry` the file was never read again.
+
+A consumer with `scanStream` and without `retry` now logs a WARN when the file of kind file cannot be read when it starts, as it does not open the file again.
+
+The `httpHeaders` option now splits each pair at its first `=` or `:`, so a value can contain `=` and `:`, such as a URL or a Base64 token. Before, a pair with `=` or `:` inside its value was skipped, and a value that ended with `=` or `:` lost them. A pair whose value is empty, such as `name=`, is now set on the connection with an empty value instead of being skipped. A pair without `=` or `:` is skipped with a WARN.
+
+A `stream:http` consumer now reads lines in the charset of the `encoding` option, as kinds in and file do. Before, it used the JVM default charset. Without `encoding`, the JVM default charset is used, as before.
+
+The `readTimeout` option is now the read timeout of the connection to `httpUrl`. Before, it was not used. The default, 0, waits without a timeout, as before.

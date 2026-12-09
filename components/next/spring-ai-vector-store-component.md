@@ -76,7 +76,7 @@ The Spring AI Vector Store component supports the following options which are li
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **configuration** (producer) | The configuration that the endpoints start from. Each endpoint uses a copy, so its own options replace the options of this configuration. |  | SpringAiVectorStoreConfiguration |
-| **filterExpression** (producer) | The filter on the metadata of the documents for SIMILARITY\_SEARCH, in the portable filter expression syntax of Spring AI, for example country == 'UK' && year >= 2020. The CamelSpringAiVectorStoreFilterExpression header replaces this option. DELETE does not delete by filter. |  | String |
+| **filterExpression** (producer) | The filter on the metadata of the documents for SIMILARITY\_SEARCH, in the portable filter expression syntax of Spring AI, for example country == 'UK' && year >= 2020. The CamelSpringAiVectorStoreFilterExpression header replaces this option. Only SIMILARITY\_SEARCH uses it: DELETE does not delete by filter, and fails without ids. |  | String |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **operation** (producer) | 
 The operation that the producer performs: ADD adds documents, which the vector store embeds; UPSERT writes documents with their vectors as they are, and replaces a document with the same id; DELETE deletes documents by id; SIMILARITY\_SEARCH finds the documents most similar to a query. The CamelSpringAiVectorStoreOperation header replaces this option.
@@ -123,7 +123,7 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **filterExpression** (producer) | The filter on the metadata of the documents for SIMILARITY\_SEARCH, in the portable filter expression syntax of Spring AI, for example country == 'UK' && year >= 2020. The CamelSpringAiVectorStoreFilterExpression header replaces this option. DELETE does not delete by filter. |  | String |
+| **filterExpression** (producer) | The filter on the metadata of the documents for SIMILARITY\_SEARCH, in the portable filter expression syntax of Spring AI, for example country == 'UK' && year >= 2020. The CamelSpringAiVectorStoreFilterExpression header replaces this option. Only SIMILARITY\_SEARCH uses it: DELETE does not delete by filter, and fails without ids. |  | String |
 | **operation** (producer) | 
 The operation that the producer performs: ADD adds documents, which the vector store embeds; UPSERT writes documents with their vectors as they are, and replaces a document with the same id; DELETE deletes documents by id; SIMILARITY\_SEARCH finds the documents most similar to a query. The CamelSpringAiVectorStoreOperation header replaces this option.
 
@@ -177,7 +177,7 @@ Enum values:
  |  | SpringAiVectorStoreOperation |
 | **CamelSpringAiVectorStoreTopK** (producer) Constant: [`TOP_K`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-vector-store/latest/org/apache/camel/component/springai/vectorstore/SpringAiVectorStoreHeaders.html#TOP_K) | The maximum number of documents that SIMILARITY\_SEARCH returns. It replaces the topK option. |  | Integer |
 | **CamelSpringAiVectorStoreSimilarityThreshold** (producer) Constant: [`SIMILARITY_THRESHOLD`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-vector-store/latest/org/apache/camel/component/springai/vectorstore/SpringAiVectorStoreHeaders.html#SIMILARITY_THRESHOLD) | The minimum similarity score, from 0 to 1, of the documents that SIMILARITY\_SEARCH returns. It replaces the similarityThreshold option. |  | Double |
-| **CamelSpringAiVectorStoreFilterExpression** (producer) Constant: [`FILTER_EXPRESSION`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-vector-store/latest/org/apache/camel/component/springai/vectorstore/SpringAiVectorStoreHeaders.html#FILTER_EXPRESSION) | The filter on the metadata of the documents for SIMILARITY\_SEARCH, in the portable filter expression syntax of Spring AI. It replaces the filterExpression option. |  | String |
+| **CamelSpringAiVectorStoreFilterExpression** (producer) Constant: [`FILTER_EXPRESSION`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-vector-store/latest/org/apache/camel/component/springai/vectorstore/SpringAiVectorStoreHeaders.html#FILTER_EXPRESSION) | The filter on the metadata of the documents for SIMILARITY\_SEARCH, in the portable filter expression syntax of Spring AI. It replaces the filterExpression option. DELETE does not use it. |  | String |
 | **CamelSpringAiVectorStoreUpsertDocumentId** (producer) Constant: [`UPSERT_DOCUMENT_ID`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-vector-store/latest/org/apache/camel/component/springai/vectorstore/SpringAiVectorStoreHeaders.html#UPSERT_DOCUMENT_ID) | The id of the document that UPSERT writes from a float\[\] body: the document with this id is replaced. Without it, the document gets a random UUID. |  | String |
 | **CamelSpringAiVectorStoreUpsertDocumentIds** (producer) Constant: [`UPSERT_DOCUMENT_IDS`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-vector-store/latest/org/apache/camel/component/springai/vectorstore/SpringAiVectorStoreHeaders.html#UPSERT_DOCUMENT_IDS) | The ids of the documents that UPSERT writes from a List of float\[\] body, one per vector: the documents with these ids are replaced. Without it, each document gets a random UUID. |  | List |
 | **CamelSpringAiVectorStoreDocumentIds** (producer) Constant: [`DOCUMENT_IDS`](https://javadoc.io/doc/org.apache.camel/camel-spring-ai-vector-store/latest/org/apache/camel/component/springai/vectorstore/SpringAiVectorStoreHeaders.html#DOCUMENT_IDS) | The ids of the documents that ADD or UPSERT wrote, or that SIMILARITY\_SEARCH found. DELETE reads the ids to delete from this header when the message has no body. |  | List |
@@ -193,7 +193,7 @@ The message body at each side of the Spring AI Vector Store component: _Consumer
 | Side | Body | Description |
 | --- | --- | --- |
 | **Producer input** | `any` | 
-ADD takes a Document, a List of Document or of texts, or text (another body is added as its text); a List with another element fails. After spring-ai-embeddings it adds the float\[\] (or List of float\[\]) body with the text of the CamelSpringAiEmbeddingInputText(s) header, and a vector without its text fails. DELETE takes the id, a Document, or a List of ids or Documents (such as the result of SIMILARITY\_SEARCH); the CamelSpringAiVectorStoreDocumentIds header is used only without a body. SIMILARITY\_SEARCH takes the query text, or after spring-ai-embeddings the float\[\] body with the CamelSpringAiEmbeddingInputText header, or the float\[\] alone with searchByVector. UPSERT writes the float\[\] (or List of float\[\]) body of spring-ai-embeddings as it is, with the text of the CamelSpringAiEmbeddingInputText(s) header, or takes an EmbeddedDocument or a List of EmbeddedDocument. Otherwise no body fails. The CamelSpringAiVectorStoreOperation header overrides operation.
+ADD takes a Document, a List of Document or of texts, or text (another body is added as its text); a List with another element fails. After spring-ai-embeddings, for a float\[\] (or List of float\[\]) body it adds the text of the CamelSpringAiEmbeddingInputText(s) header, which the vector store embeds again (the vector is not stored, UPSERT stores it), and a vector without its text fails. DELETE takes the id, a Document, or a List of ids or Documents (such as the result of SIMILARITY\_SEARCH); the CamelSpringAiVectorStoreDocumentIds header is used only without a body, and without ids DELETE fails (it does not delete by filter). SIMILARITY\_SEARCH takes the query text, or after spring-ai-embeddings the float\[\] body with the CamelSpringAiEmbeddingInputText header, or the float\[\] alone with searchByVector. UPSERT writes the float\[\] (or List of float\[\]) body of spring-ai-embeddings as it is, with the text of the CamelSpringAiEmbeddingInputText(s) header, or takes an EmbeddedDocument or a List of EmbeddedDocument. Otherwise no body fails. The CamelSpringAiVectorStoreOperation header overrides operation.
 
 -   With `operation=DELETE`: `text`, `list`, `pojo` or `null`
     
@@ -236,12 +236,12 @@ Stores documents in the vector store. Can accept:
     
 -   List of Documents or of String texts (an element of another type fails)
     
--   Output from the spring-ai-embeddings component (semi-automatic integration, this depends on the underlying Spring AI Vectore Store implementation): a `float[]` body with the `CamelSpringAiEmbeddingInputText` header, or a List of `float[]` body with the `CamelSpringAiEmbeddingInputTexts` header with one text per vector. A vector without its text fails.
+-   Output from the spring-ai-embeddings component: a `float[]` body with the `CamelSpringAiEmbeddingInputText` header, or a List of `float[]` body with the `CamelSpringAiEmbeddingInputTexts` header with one text per vector. ADD stores the text, not the vector (see below). A vector without its text fails.
     
 
 The `CamelSpringAiEmbeddingInputText(s)` headers are only used together with a vector body, so a header left over from an earlier spring-ai-embeddings call does not replace a Document or text body.
 
-ADD of a vector stores its text, and the vector store embeds the text again with its own embedding model. The vector only goes in the `embedding` metadata of the document. To store the vector itself, use UPSERT.
+ADD of a vector stores its text, and the vector store embeds the text again with its own embedding model, because a Spring AI `Document` has no vector and `VectorStore.add` always embeds. The vector of the body is not stored, and ADD gives the vector store a document without metadata. To store the vector itself, use UPSERT.
 
 After documents are added, the component sets the `CamelSpringAiVectorStoreDocumentIds` header containing a list of the IDs of the added documents. This allows you to reference or track the stored documents in subsequent processing steps.
 
@@ -259,7 +259,7 @@ Writes vectors that are already computed, such as the output of the spring-ai-em
 -   A Spring AI `EmbeddedDocument` (a Document with its vector), or a List of `EmbeddedDocument`. The ID and the metadata are the ones of the Document, and the ID headers are not used.
     
 
-A vector without its text fails, and so does a List of texts or of IDs with another size than the List of vectors. UPSERT does not write the `embedding` and `precomputed_embedding` metadata of ADD.
+A vector without its text fails, and so does a List of texts or of IDs with another size than the List of vectors.
 
 Like ADD, UPSERT sets the `CamelSpringAiVectorStoreDocumentsAdded` header to the number of documents written, and the `CamelSpringAiVectorStoreDocumentIds` header to their IDs. UPSERT does not read the IDs from `CamelSpringAiVectorStoreDocumentIds`, as ADD, UPSERT and SIMILARITY\_SEARCH set this header to their own output IDs.
 
@@ -268,6 +268,8 @@ The vector store must support UPSERT. In Spring AI 2.1, the Chroma, Couchbase, E
 ### DELETE Operation
 
 Removes documents from the vector store by their IDs. The body has the documents to delete: an ID, a Document, or a List of IDs or of Documents (such as the result of SIMILARITY\_SEARCH). Only when there is no body, the IDs are taken from the `CamelSpringAiVectorStoreDocumentIds` header. The body comes first because ADD and SIMILARITY\_SEARCH set this header to their own output IDs.
+
+DELETE does not delete by filter: the `filterExpression` option and the `CamelSpringAiVectorStoreFilterExpression` header are only used by SIMILARITY\_SEARCH. Without IDs in the body or the header, DELETE fails with an `IllegalArgumentException`, and nothing is deleted.
 
 The `CamelSpringAiVectorStoreDocumentsDeleted` header is the number of IDs given to the vector store. The Spring AI `VectorStore` API does not tell how many of them existed, so IDs that are not in the store are counted too.
 
@@ -337,7 +339,7 @@ This single-step approach is simpler and more efficient than manually chaining t
 
 ### Add from Embeddings Component (Alternative)
 
-If you need explicit control over the embedding process or want to manipulate embeddings before storing, you can chain the components:
+ADD also takes the output of the spring-ai-embeddings component, for example in a route that needs the vectors for something else too. ADD stores the text of the `CamelSpringAiEmbeddingInputText` header, and the vector store embeds it again, so the vectors of the embeddings component are not stored:
 
 -   Java
     
@@ -376,7 +378,7 @@ from("direct:embedAndStore")
 ```
 
 > **Note**
-> This approach is only necessary when you need to access or modify the embeddings between generation and storage. For most use cases, the direct ADD operation (shown above) is preferred. With ADD, the vector store embeds the text again: to store the vectors of the embeddings component, use UPSERT (shown below).
+> A change to the vectors between the two endpoints has no effect with ADD. To store the vectors of the embeddings component, use UPSERT (shown below). For most use cases, the direct ADD operation (shown above) is preferred.
 
 ### Store and Search with the Vectors of the Embeddings Component
 
@@ -570,6 +572,6 @@ from("direct:start")
     
 -   `similarityThreshold` - Minimum similarity score 0-1 (default: 0.0)
     
--   `filterExpression` - Metadata-based filter expression
+-   `filterExpression` - Metadata-based filter expression (SIMILARITY\_SEARCH only, DELETE does not use it)
     
 -   `searchByVector` - Search with the `float[]` body instead of the text of the `CamelSpringAiEmbeddingInputText` header (default: false)

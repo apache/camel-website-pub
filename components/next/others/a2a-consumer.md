@@ -544,15 +544,15 @@ The consumer publishes `SUBMITTED` on acceptance and `WORKING` when processing s
     
 2.  Per-request: `configuration.blocking=false` in the `SendMessageRequest` body (typed inverse of immediate return)
     
-3.  Per-exchange: `CamelA2AReturnImmediately` header
+3.  Endpoint config: `returnImmediately` URI parameter
     
-4.  Endpoint config: `returnImmediately` URI parameter
-    
+
+The `CamelA2AReturnImmediately` header is deprecated and not used: the consumer removes the `Camel*` headers of the HTTP request before it reads the request.
 
 `SendMessageRequest.configuration` is modeled as `SendMessageConfiguration`. The consumer interprets `returnImmediately`, `blocking`, and `historyLength`; unknown fields are retained for protocol extensions and future A2A options. `configuration.historyLength` limits history in a `SendMessage` reply or the initial `SendStreamingMessage` frame. A later `GetTask` can retrieve the retained history up to `maxTaskHistory`, or request fewer messages with its own `historyLength`.
 
 > **Note**
-> The REST consumer rejects `returnImmediately` for streaming operations (`SendStreamingMessage`) with 400 Bad Request.
+> `returnImmediately` has no effect on streaming operations (`SendStreamingMessage`), as the A2A specification says: with both bindings, the consumer streams the updates of the task, also when the endpoint option or the configuration of the request sets `returnImmediately`.
 
 ### Calling another agent
 
@@ -722,7 +722,6 @@ REST binding responses use the A2A v1.0 error wrapper with an `error` object. Th
 | Request body larger than `maxPayloadSize` | `413` | `ContentTypeNotSupportedError` |
 | Streaming or task subscription requested but `capabilities.streaming` is omitted or `false` | `405` | `UnsupportedOperationError` |
 | Push notification config requested but `capabilities.pushNotifications` is omitted or `false` | `405` | `UnsupportedOperationError` |
-| `returnImmediately=true` on REST `SendStreamingMessage` | `400` | `UnsupportedOperationError` |
 | Invalid parameters (for example negative `historyLength`, invalid `pageSize`, invalid `pageToken`, or rejected webhook URL) | `400` | `InvalidParamsError` |
 | Agent capacity reached, or a turn is already queued or executing for the same task | `429` | `ServerBusyError` |
 | Task or push notification config not found | `404` | `TaskNotFoundError` |

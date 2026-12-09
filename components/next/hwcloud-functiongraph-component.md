@@ -101,15 +101,15 @@ With the following _path_ and _query_ parameters:
 | **functionPackage** (producer) | The package of the function, which is part of the URN of the function. The CamelHwCloudFgPackage exchange property replaces this option. | default | String |
 | **projectId** (producer) | **Required** The ID of the Huawei Cloud project of the function. The producer uses it in the URN of the function and in the credentials of the requests. |  | String |
 | **region** (producer) | **Required** The region ID of FunctionGraph, for example cn-north-4. The producer uses it in the URN of the function, and to build the client when the endpoint option is not set. |  | String |
-| **serviceKeys** (producer) | The AK/SK pair as an org.apache.camel.component.huaweicloud.common.models.ServiceKeys. When set, its accessKey and secretKey replace the accessKey and secretKey options. |  | ServiceKeys |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **proxyHost** (proxy) | The host name or IP address of the proxy server. The producer uses a proxy only when both this option and the proxyPort option are set. |  | String |
 | **proxyPassword** (proxy) | The password to authenticate with the proxy server. It is used only when the proxyUser option is set. |  | String |
 | **proxyPort** (proxy) | The port of the proxy server. The producer uses a proxy only when both this option and the proxyHost option are set. |  | int |
 | **proxyUser** (proxy) | The user name to authenticate with the proxy server. It is used only when the proxyHost and proxyPort options are set. |  | String |
-| **accessKey** (security) | **Required** The access key ID (AK) of the Huawei Cloud credentials. It is not used when the serviceKeys option is set. |  | String |
+| **accessKey** (security) | The access key ID (AK) of the Huawei Cloud credentials. It is not used when the serviceKeys option is set. |  | String |
 | **ignoreSslVerification** (security) | Whether to skip the verification of the TLS certificate of the server. This makes the connection insecure: use it only for testing. | false | boolean |
-| **secretKey** (security) | **Required** The secret access key (SK) of the Huawei Cloud credentials. It is not used when the serviceKeys option is set. |  | String |
+| **secretKey** (security) | The secret access key (SK) of the Huawei Cloud credentials. It is not used when the serviceKeys option is set. |  | String |
+| **serviceKeys** (security) | The AK/SK pair as an org.apache.camel.component.huaweicloud.common.models.ServiceKeys. When set, its accessKey and secretKey replace the accessKey and secretKey options. |  | ServiceKeys |
 
 ## Message Body
 
@@ -162,12 +162,12 @@ After the call, the body of the message is the result of the function as text:
 
 ### Using ServiceKey Configuration Bean
 
-Access key and secret keys are required to authenticate against cloud FunctionGraph service. You can avoid having them being exposed and scattered over in your endpoint uri by wrapping them inside a bean of class `org.apache.camel.component.huaweicloud.functiongraph.models.ServiceKeys`. Add it to the registry and let Camel look it up by referring the object via endpoint query parameter `serviceKeys`.
+Access key and secret keys are required to authenticate against cloud FunctionGraph service. You can avoid having them being exposed and scattered over in your endpoint uri by wrapping them inside a bean of class `org.apache.camel.component.huaweicloud.common.models.ServiceKeys`. Add it to the registry and let Camel look it up by referring the object via endpoint query parameter `serviceKeys`.
 
 Check the following code snippets:
 
 ```xml
-<bean id="myServiceKeyConfig" class="org.apache.camel.component.huaweicloud.functiongraph.models.ServiceKeys">
+<bean id="myServiceKeyConfig" class="org.apache.camel.component.huaweicloud.common.models.ServiceKeys">
    <property name="accessKey" value="your_access_key" />
    <property name="secretKey" value="your_secret_key" />
 </bean>

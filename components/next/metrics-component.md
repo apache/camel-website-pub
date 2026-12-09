@@ -91,7 +91,7 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **metricsType** (producer) | 
-**Required** The type of the metric. If the URI gives only a name, as in metrics:myName, the type is meter.
+The type of the metric. If the URI gives only a name, as in metrics:myName, the type is meter.
 
 Enum values:
 
@@ -110,7 +110,7 @@ Enum values:
 
 
 
- |  | MetricsType |
+ | meter | MetricsType |
 | **metricsName** (producer) | **Required** The name of the metric in the MetricRegistry. A CamelMetricsName header that is not empty replaces this option. |  | String |
 
 ### Query Parameters
@@ -134,7 +134,7 @@ Enum values:
 
  |  | MetricsTimerAction |
 | **decrement** (producer) | For the counter type: the amount to subtract from the counter, used only when no increment is set by the option or the CamelMetricsCounterIncrement header. The CamelMetricsCounterDecrement header replaces this option. |  | Long |
-| **increment** (producer) | For the counter type: the amount to add to the counter. It wins over decrement, and if neither is set the counter is incremented by one. The CamelMetricsCounterIncrement header replaces this option. |  | Long |
+| **increment** (producer) | For the counter type: the amount to add to the counter. It wins over the decrement option, and if neither is set the counter is incremented by one. The CamelMetricsCounterIncrement header replaces this option, and a CamelMetricsCounterDecrement header wins over it. |  | Long |
 | **mark** (producer) | For the meter type: the number of events to mark on the meter. If not set, the meter marks one event. The CamelMetricsMeterMark header replaces this option. |  | Long |
 | **subject** (producer) | For the gauge type: the object that the gauge returns as its value, for example a bean reference. The producer registers the gauge with it when the producer starts, and the CamelMetricsGaugeSubject header replaces the value of the gauge. |  | Object |
 | **value** (producer) | For the histogram type: the value to add to the histogram. If not set, the producer logs a warning and does not update the histogram. The CamelMetricsHistogramValue header replaces this option. |  | Long |
@@ -164,7 +164,7 @@ Enum values:
  |  | MetricsTimerAction |
 | **CamelMetricsMeterMark** (producer) Constant: [`HEADER_METER_MARK`](https://javadoc.io/doc/org.apache.camel/camel-metrics/latest/org/apache/camel/component/metrics/MetricsConstants.html#HEADER_METER_MARK) | The number of events to mark on the meter, for the meter type. It replaces the mark option. |  | long |
 | **CamelMetricsHistogramValue** (producer) Constant: [`HEADER_HISTOGRAM_VALUE`](https://javadoc.io/doc/org.apache.camel/camel-metrics/latest/org/apache/camel/component/metrics/MetricsConstants.html#HEADER_HISTOGRAM_VALUE) | The value to add to the histogram, for the histogram type. It replaces the value option. |  | long |
-| **CamelMetricsCounterDecrement** (producer) Constant: [`HEADER_COUNTER_DECREMENT`](https://javadoc.io/doc/org.apache.camel/camel-metrics/latest/org/apache/camel/component/metrics/MetricsConstants.html#HEADER_COUNTER_DECREMENT) | The amount to subtract from the counter, for the counter type. It replaces the decrement option, and is used only when no increment is set. |  | long |
+| **CamelMetricsCounterDecrement** (producer) Constant: [`HEADER_COUNTER_DECREMENT`](https://javadoc.io/doc/org.apache.camel/camel-metrics/latest/org/apache/camel/component/metrics/MetricsConstants.html#HEADER_COUNTER_DECREMENT) | The amount to subtract from the counter, for the counter type. It replaces the decrement option and wins over the increment option, and is used only when no CamelMetricsCounterIncrement header is set. |  | long |
 | **CamelMetricsCounterIncrement** (producer) Constant: [`HEADER_COUNTER_INCREMENT`](https://javadoc.io/doc/org.apache.camel/camel-metrics/latest/org/apache/camel/component/metrics/MetricsConstants.html#HEADER_COUNTER_INCREMENT) | The amount to add to the counter, for the counter type. It replaces the increment option. |  | long |
 | **CamelMetricsGaugeSubject** (producer) Constant: [`HEADER_GAUGE_SUBJECT`](https://javadoc.io/doc/org.apache.camel/camel-metrics/latest/org/apache/camel/component/metrics/MetricsConstants.html#HEADER_GAUGE_SUBJECT) | The object that the gauge returns as its value, for the gauge type. It replaces the value of the gauge, or registers the gauge if it does not exist yet. |  | Object |
 | **CamelMetricsName** (producer) Constant: [`HEADER_METRIC_NAME`](https://javadoc.io/doc/org.apache.camel/camel-metrics/latest/org/apache/camel/component/metrics/MetricsConstants.html#HEADER_METRIC_NAME) | The name of the metric. If not empty, it replaces the metricsName of the endpoint. |  | String |
@@ -236,7 +236,7 @@ from("direct:in")
 
 will update counter with name `new.name` instead of `name.not.used`.
 
-All Metrics specific headers are removed from the message once Metrics endpoint finishes processing of exchange. While processing exchange Metrics endpoint will catch all exceptions and write log entry using level `warn`.
+All Metrics specific headers are removed from the message once Metrics endpoint finishes processing of exchange. When the update of a metric fails, the exception is set on the exchange, so the error handler of the route handles it.
 
 ### Metrics type counter
 
@@ -357,7 +357,7 @@ from("direct:in")
 
 #### Headers
 
-Message headers can be used to override `increment` and `decrement` values specified in Metrics component URI.
+Message headers can be used to override `increment` and `decrement` values specified in Metrics component URI. A header wins over both options: with the `CamelMetricsCounterDecrement` header, an endpoint with `increment` decrements the counter. When both headers are set, the increment header is used.
 
   
 | Name | Description | Expected type |
