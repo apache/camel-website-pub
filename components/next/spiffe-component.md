@@ -681,6 +681,10 @@ Both report the most recent update timestamp and the state of the watch (`not-st
 
 No token, private key, certificate contents or exception text is retained or published by the check. A configured `workloadApiClient` is not actively probed: it can address a different API from `spiffeSocketPath`, and the SDK offers no independent unsubscribe handle for a borrowed client. Supply your own health check for that injected client. If `allowOperationHeader=true` is explicitly enabled, changing an individual message’s operation does not retarget the readiness observer, which always reflects the endpoint’s configured operation.
 
+## Routing threads
+
+Producer calls to the Workload API block in the SDK. For routes from asynchronous consumers that need to keep their routing threads available under load, place the [Threads EIP](eips/threads-eip.md) before the identity or authorization step, or use virtual threads as described in the [Threading Model](../../manual/threading-model.md). The exchange still waits for the result; moving the call to a worker changes thread usage, not the work required.
+
 ## Authorization observations
 
 See [Authorization observations](../../manual/authorization-observability.md) for optional decision events, low-cardinality metrics and verified-identity composition examples. Observations preserve the component’s existing decision headers and error handling.

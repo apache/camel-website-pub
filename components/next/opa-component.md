@@ -804,6 +804,12 @@ Neither check is registered when an `opaClient` was injected: that client may po
 -   The component decides; it does not authenticate. Establish **who** the caller is first — with SPIFFE workload identity, a verified JWT, or the surrounding transport’s authentication — and hand the policy that identity through `includeProperties` rather than through a header, as [Authorizing an identity](#authorizing-an-identity) explains.
     
 
+## Routing threads
+
+OPA REST calls block in the client. For routes from asynchronous consumers that need to keep their routing threads available under load, place the [Threads EIP](eips/threads-eip.md) before the authorization step, or use virtual threads as described in the [Threading Model](../../manual/threading-model.md). The exchange still waits for the decision.
+
+WASM evaluation is in-process CPU work; moving it to another thread does not make the evaluation faster. `borrowTimeout` bounds waiting for a free WASM instance, not the evaluation itself.
+
 ## Authorization observations
 
 See [Authorization observations](../../manual/authorization-observability.md) for optional decision events, low-cardinality metrics and verified-identity composition examples. Observations preserve the component’s existing decision headers and error handling.

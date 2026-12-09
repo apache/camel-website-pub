@@ -91,6 +91,10 @@ In webhook mode, the verification request of WhatsApp (a `GET` with `hub.mode`, 
 
 An empty `webhookVerifyToken` now counts as not set: a verification request is then answered with `403`. Before, it matched an empty `hub.verify_token`.
 
+### camel-google-calendar, camel-google-drive, camel-google-mail, camel-google-sheets - oauthToken, key, quotaUser, userIp and callback are not set on the request
+
+The producers no longer set the standard Google API parameters `oauthToken`, `key`, `quotaUser`, `userIp` and `callback` on the request from headers such as `CamelGoogleDrive.quotaUser` (the names are matched ignoring case). These headers are now ignored: the client always calls the API with the credential configured on the endpoint, and the quota is charged to that credential. Other standard parameters, such as `fields` and `alt`, are still set from headers.
+
 ### camel-azure-eventgrid, camel-azure-servicebus, camel-azure-eventhubs - a DefaultAzureCredential set as tokenCredential is used
 
 With `credentialType` `AZURE_IDENTITY`, which these components also choose when the `tokenCredential` option is a `DefaultAzureCredential`, the clients now authenticate with the configured `tokenCredential` instance. Before, they built a new `DefaultAzureCredential` with the default settings, so a credential built with `managedIdentityClientId(…​)`, `tenantId(…​)` or other settings was not used. Without `tokenCredential`, `AZURE_IDENTITY` still builds a new `DefaultAzureCredential`. In camel-azure-eventgrid, an explicit `credentialType` `TOKEN_CREDENTIAL` or `AZURE_IDENTITY` is no longer replaced when `tokenCredential` is set. In camel-azure-servicebus and camel-azure-eventhubs on 4.18.x, the components still choose the `credentialType` from `tokenCredential` when it is set, also over an explicit `credentialType`: `AZURE_IDENTITY` for a `DefaultAzureCredential` and `TOKEN_CREDENTIAL` for any other credential. Both use the `tokenCredential` instance.

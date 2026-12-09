@@ -136,7 +136,7 @@ repo.setCacheManager(myCacheManager);
 repo.setCacheName("camel-kvr");
 ```
 
-TTL is managed via a wrapper with lazy eviction on read (Ehcache 3 does not support per-entry TTL natively).
+TTL is managed by storing the expiry time with each value, with lazy eviction on read (Ehcache 3 does not support per-entry TTL natively). A cache configured in the `CacheManager` must have `String` keys and `String` values.
 
 ### JCache (JSR-107)
 
@@ -187,7 +187,7 @@ Fully atomic CAS operations including `replace` with TTL in a single native call
 
 A `KeyValueRepository` stores a `String`, a `byte[]` or `null`, and nothing else: every backend, in memory or not, rejects a value of another type with an `IllegalArgumentException`, such as `The value must be a String or byte[], but was Integer`.
 
-The persistent backends (JDBC, JPA, Cassandra, Kafka, Hazelcast, Redis and Infinispan) never use Java serialization: they store a `String` as its UTF-8 text, so that another application, a SQL query or `redis-cli` reads a JSON or XML value as it is, and a `byte[]` as it is. Each backend keeps the type of the value next to it, so a value is read back with the type it was stored with:
+The persistent backends (JDBC, JPA, Cassandra, Kafka, Hazelcast, Redis and Infinispan) never use Java serialization: they store a `String` as its UTF-8 text, so that another application, a SQL query or `redis-cli` reads a JSON or XML value as it is, and a `byte[]` as it is. Each backend keeps the type of the value next to it, so a value is read back with the type it was stored with, and so do the Ehcache and JCache backends, whose caches may be off-heap, on disk or on other nodes as well:
 
  
 | Backend | Where the type is kept |
@@ -197,10 +197,11 @@ The persistent backends (JDBC, JPA, Cassandra, Kafka, Hazelcast, Redis and Infin
 | Redis | each entry is a hash: the field `v` holds the value and the field `t` its type (read it with `HGET <keyPrefix><key> v`, such as `HGET camel-kvr:mykey v`) |
 | Kafka | the first byte of each put record |
 | Hazelcast, Infinispan | the value itself, stored as a `String` or `byte[]` with the built-in serializers of the data grid; `null` is stored as `Boolean.FALSE` |
+| Ehcache, JCache | a `String` of the form `<expiresAt>:<type>:<value>`, with the text of a `String`, the Base64 of a `byte[]`, or nothing for `null` (such as `9223372036854775807:TEXT:hello`) |
 
 Compare-and-swap operations (`replace` and `delete(key, value)`) compare a `byte[]` by its content, and a `String` never equals a `byte[]` with the same bytes.
 
-The Ehcache and JCache backends keep each value in a `KeyValueTtlValue` wrapper, which holds the expiry time. A cache that stores the values by value (the JCache default), off-heap, on disk or on other nodes copies that wrapper with the serializer of the provider, which is Java serialization for most providers. The wrapper holds only a `String`, a `byte[]` or `null`.
+The Ehcache and JCache backends keep the expiry time of each value in the cache with it, as these caches have no time to live per entry, so their caches hold `String` values only. A cache that stores the values by value (the JCache default), off-heap, on disk or on other nodes copies a `String` with the copier or serializer of the provider (most store it natively), so it never serializes or deserializes an object of another class, and compares two of them by their text in its compare-and-swap operations. Configure such a cache with `String` keys and `String` values.
 
 `KeyValueIdempotentRepository` stores the text `1` as the value of each key. `KeyValueAggregationRepository` keeps each exchange as a `DefaultExchangeHolder` object in a `MemoryKeyValueRepository` (its default). In any other store, it encodes the holder itself to a `byte[]` with Java serialization, and reads it back through a JEP-290 `java.io.ObjectInputFilter` that only allows standard Java and Apache Camel types by default. Widen it with its `deserializationFilter` option when the exchanges carry your own classes:
 

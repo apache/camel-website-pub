@@ -287,7 +287,7 @@ from("ai-guardrail:no-ssn?configuration=#supportInputGuardrail&order=10")
 
 A `failure` or `fatal` result fires an `org.apache.camel.component.ai.guardrail.AiGuardrailEvent`, an `org.apache.camel.ai.AiEvent` (a `CamelEvent` of type `Ai`, provider `ai-guardrail`). It carries the guardrail name, its tags and type, the outcome and a reason (`getReason()`): `FAILURE` and `FATAL` when the route returned them, or the fail-closed case (`NO_OUTCOME`, `ROUTE_ERROR`, `TIMEOUT`, `REJECTED`, `NOT_RUNNING`, `STOPPED`, `NO_ROUTE`, …​). It never carries the checked text, the message of the route or an exception, as they may quote the text. Register an `EventNotifier` to count or alert on them.
 
-The consumer of each guardrail route counts its calls since it was created: `CallCount`, `SuccessCount`, `RewriteCount`, `FailureCount`, `FatalCount` (timeouts and rejections included), `TimeoutCount` and `RejectedCount`. With `camel-management` they are attributes of the consumer MBean (`org.apache.camel:type=consumers,…​`).
+The consumer of each guardrail route counts its calls since it was created or last reset: `CallCount`, `SuccessCount`, `RewriteCount`, `FailureCount`, `FatalCount` (timeouts and rejections included), `TimeoutCount` and `RejectedCount`. With `camel-management` they are attributes of the consumer MBean (`org.apache.camel:type=consumers,…​`). The JMX operation `resetCounters()` zeroes all of them. The reset is not atomic across the counters under load, like other Camel JMX counters.
 
 ### Using the guardrails with LangChain4j
 

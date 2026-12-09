@@ -166,6 +166,7 @@ Enum values:
 | **checkpointRepository** (consumer) | The StateRepository that stores the continuation token of the change log, so the readChanges consumer resumes where it stopped after a restart. Required for the consumer. The token is saved only after the whole page was routed successfully, so a page that failed is read again. A repository that is not started yet is started and stopped with the consumer. |  | StateRepository |
 | **changePollTimeout** (consumer (advanced)) | How long the readChanges consumer waits for the change log request of one poll before the poll fails. Must be positive. | 30000 | long |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **asyncProcessing** (producer (advanced)) | Complete OpenFGA operations from SDK futures rather than blocking a routing thread while waiting for the server. The exchange still waits for the result. | false | boolean |
 | **streamingClient** (producer (advanced)) | **Autowired** The OpenFgaStreamingClient that opens the HTTP request of streamedListObjects. Required when openFgaClient is set; otherwise the component builds one from apiUrl, the credentials and sslContextParameters. The application owns the lifecycle of a client set here. |  | OpenFgaStreamingClient |
 | **streamMaxLineLength** (producer (advanced)) | The maximum length, in characters, of one line (one JSON record) of the streamedListObjects response. A longer line fails the iteration. Must be positive. | 65536 | int |
 | **streamMaxResults** (producer (advanced)) | The maximum number of objects streamedListObjects returns. When the server streams more, the iteration fails instead of returning a truncated result. Must be positive. | 10000 | int |
@@ -344,6 +345,7 @@ Enum values:
 
  |  | ExchangePattern |
 | **pollStrategy** (consumer (advanced)) | A pluggable org.apache.camel.PollingConsumerPollingStrategy allowing you to provide your custom implementation to control error handling usually occurred during the poll operation before an Exchange have been created and being routed in Camel. |  | PollingConsumerPollStrategy |
+| **asyncProcessing** (producer (advanced)) | Complete OpenFGA operations from SDK futures rather than blocking a routing thread while waiting for the server. The exchange still waits for the result. | false | boolean |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **streamingClient** (producer (advanced)) | **Autowired** The OpenFgaStreamingClient that opens the HTTP request of streamedListObjects. Required when openFgaClient is set; otherwise the component builds one from apiUrl, the credentials and sslContextParameters. The application owns the lifecycle of a client set here. |  | OpenFgaStreamingClient |
 | **streamMaxLineLength** (producer (advanced)) | The maximum length, in characters, of one line (one JSON record) of the streamedListObjects response. A longer line fails the iteration. Must be positive. | 65536 | int |
@@ -1189,3 +1191,20 @@ from("platform-http:/orders/{orderId}")
 ## Authorization observations
 
 See [Authorization observations](../../manual/authorization-observability.md) for optional decision events, low-cardinality metrics and verified-identity composition examples. Observations preserve the component’s existing decision headers and error handling.
+
+## Asynchronous SDK requests
+
+Set `asyncProcessing=true` to complete producer operations from the SDK’s `CompletableFuture` instead of blocking a routing thread while OpenFGA answers. The default is false. The exchange still waits for the decision, so this does not answer a request sooner. It improves routing-thread usage for asynchronous consumers such as platform-http on Vert.x or Netty HTTP under load.
+
+```java
+.to("openfga:check?storeId={{fga.store}}&user=user:anne"
+    + "&relation=reader&object=document:budget&asyncProcessing=true")
+```
+
+Request preparation runs on the invoking thread; the SDK performs the network request asynchronously. There is no authorization worker pool or submission queue. A Camel-managed completion executor delivers routing callbacks, so route processing does not occupy the deadline scheduler. Control downstream concurrency with the route’s normal concurrency and throttling options.
+
+The existing `connectTimeout`, `readTimeout` and `maxRetries` determine the request budget, including the same safety margin and batch waves as the synchronous path. There is no separate asynchronous timeout option. A backend timeout follows the same `failOpen` rules as a synchronous timeout; cancellation and shutdown remain fail-closed. Stopping cancels pending SDK futures and completes each in-flight request once. SDK cancellation is best effort, but a late response cannot replace a cancelled exchange result with an allow.
+
+The producer captures resolved request fields before returning. It preserves the input body for operations whose synchronous contract preserves it. A synchronous `ProducerTemplate` call still waits for the same result and exception contract. Cancelling the producer’s `processAsync` future cancels its pending SDK request; Camel’s own template future and wait lifecycle may stop waiting independently.
+
+`OpenFgaSecurityPolicy` supports the same flag through `setAsyncProcessing(true)`. The guarded processor is resumed only after authorization succeeds. `streamedListObjects` keeps its lazy, closeable iterator handoff in either mode: iteration and early closure remain the caller’s responsibility.

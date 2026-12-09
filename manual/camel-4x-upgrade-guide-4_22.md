@@ -91,6 +91,10 @@ In webhook mode, the verification request of WhatsApp (a `GET` with `hub.mode`, 
 
 An empty `webhookVerifyToken` now counts as not set: a verification request is then answered with `403`. Before, it matched an empty `hub.verify_token`.
 
+### camel-google-calendar, camel-google-drive, camel-google-mail, camel-google-sheets - oauthToken, key, quotaUser, userIp and callback are not set on the request
+
+The producers no longer set the standard Google API parameters `oauthToken`, `key`, `quotaUser`, `userIp` and `callback` on the request from headers such as `CamelGoogleDrive.quotaUser` (the names are matched ignoring case). These headers are now ignored: the client always calls the API with the credential configured on the endpoint, and the quota is charged to that credential. Other standard parameters, such as `fields` and `alt`, are still set from headers.
+
 ### camel-ibm-watsonx-data - the OAuth token of oauthProfile is sent as a Bearer token
 
 With `oauthProfile`, the endpoint used to obtain an access token once at startup and use it as `apiKey`, so the token was posted to IBM Cloud IAM as if it were an IBM Cloud API key, which IAM rejects. The token is now sent to watsonx.data as a `Bearer` token, and asked from `camel-oauth` again for every request, so it is renewed when it expires; the endpoint fails to start when the profile gives no token. The identity provider must therefore issue tokens that watsonx.data accepts. `apiKey` is no longer marked as required in the catalog, as `oauthProfile` can take its place; an endpoint with neither still fails to start.
