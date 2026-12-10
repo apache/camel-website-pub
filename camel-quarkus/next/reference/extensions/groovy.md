@@ -64,6 +64,8 @@ from("direct:start")
 
 In native mode, a `RouteBuilder` with Groovy expressions must not use CDI injected values, such as `@Inject` or `@ConfigProperty` fields, in its `configure()` method. Use property placeholders instead.
 
+In native mode, Groovy expressions cannot contain `import` statements or method definitions. Use fully qualified class names instead.
+
 #### InvokeDynamic support in native mode
 
 This extension disables Groovy [InvokeDynamic](https://docs.groovy-lang.org/next/html/documentation/invokedynamic-support.md) support during script compilation.

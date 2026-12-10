@@ -7,7 +7,7 @@
 The LangChain4j Chat Component allows you to integrate with any Large Language Model (LLM) supported by [LangChain4j](https://github.com/langchain4j/langchain4j).
 
 > **Tip**
-> Not sure whether to use this component or [OpenAI](openai-component.md)? See the [LLM Integration Guide](ai-llm-integration-guide.md) decision matrix. If you need streaming responses, structured output (`outputClass` / `jsonSchema`), or MCP tool calling, see the [OpenAI](openai-component.md) component.
+> Not sure whether to use this component or [OpenAI](openai-component.md)? See the [LLM Integration Guide](ai-llm-integration-guide.md) decision matrix. For provider-agnostic structured JSON output, see [Structured output](#_structured_output) below. For streaming responses or OpenAI-specific features, see the [OpenAI](openai-component.md) component.
 
 Maven users will need to add the following dependency to their `pom.xml` for this component:
 
@@ -96,7 +96,9 @@ Enum values:
 
  | CHAT\_SINGLE\_MESSAGE | LangChain4jChatOperations |
 | **configuration** (producer) | The configuration shared by the endpoints. Each endpoint starts from a copy of it. |  | LangChain4jChatConfiguration |
+| **jsonSchema** (producer) | A JSON schema (a JSON object) that the answer must follow (structured output), sent as a JSON response format. Inline JSON, or a resource such as resource:classpath:schema.json. Camel does not validate the answer against it. Cannot be combined with responseFormat. |  | String |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **responseFormat** (producer) | The LangChain4j response format to request from the model. Supply a ResponseFormat bean, for example one containing a JSON Schema, by referencing it from the endpoint (responseFormat=#myResponseFormat). |  | ResponseFormat |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
 | **chatModel** (advanced) | **Autowired** The LangChain4j ChatModel that answers the messages, such as an OpenAiChatModel or OllamaChatModel bean. Autowired when the registry has exactly one ChatModel. When it is not set, the model is created from provider or customProvider; with neither, the producer fails to start. |  | ChatModel |
 | **baseUrl** (model) | The URL of the provider’s API ([http://localhost:11434](http://localhost:11434) for a local Ollama), when the model is created from the provider. Ollama has no default and needs it; OpenAI uses [https://api.openai.com/v1](https://api.openai.com/v1) when it is not set. |  | String |
@@ -176,6 +178,8 @@ Enum values:
 
 
  | CHAT\_SINGLE\_MESSAGE | LangChain4jChatOperations |
+| **jsonSchema** (producer) | A JSON schema (a JSON object) that the answer must follow (structured output), sent as a JSON response format. Inline JSON, or a resource such as resource:classpath:schema.json. Camel does not validate the answer against it. Cannot be combined with responseFormat. |  | String |
+| **responseFormat** (producer) | The LangChain4j response format to request from the model. Supply a ResponseFormat bean, for example one containing a JSON Schema, by referencing it from the endpoint (responseFormat=#myResponseFormat). |  | ResponseFormat |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **chatModel** (advanced) | **Autowired** The LangChain4j ChatModel that answers the messages, such as an OpenAiChatModel or OllamaChatModel bean. Autowired when the registry has exactly one ChatModel. When it is not set, the model is created from provider or customProvider; with neither, the producer fails to start. |  | ChatModel |
 | **baseUrl** (model) | The URL of the provider’s API ([http://localhost:11434](http://localhost:11434) for a local Ollama), when the model is created from the provider. Ollama has no default and needs it; OpenAI uses [https://api.openai.com/v1](https://api.openai.com/v1) when it is not set. |  | String |
@@ -516,6 +520,64 @@ from("direct:chat")
 
 > **Note**
 > To switch to another Large Language Model and its corresponding dependency, replace the `langchain4j-open-ai` dependency with the appropriate dependency for the desired model. Update the initialization parameters accordingly in the code snippet provided above.
+
+### Structured output
+
+The component supports provider-agnostic structured JSON output. Use the `jsonSchema` endpoint option when the schema is part of the route configuration. It accepts inline JSON or a resource reference such as `resource:classpath:person-schema.json`, so it can be configured directly in Java, YAML, and XML routes.
+
+Configure a JSON Schema in YAML
+
+```yaml
+- route:
+    from:
+      uri: direct:person
+      steps:
+        - to:
+            uri: langchain4j-chat:person
+            parameters:
+              chatModel: "#chatModel"
+              jsonSchema: "resource:classpath:person-schema.json"
+```
+
+The referenced `person-schema.json` resource can contain a standard JSON Schema object, for example:
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "name": { "type": "string" },
+    "age": { "type": "integer" }
+  },
+  "required": ["name", "age"]
+}
+```
+
+The schema can also be supplied as inline JSON. Camel resolves property placeholders and loads resource references when the producer starts. The `jsonSchema` option cannot be combined with `responseFormat`. Camel converts supported schema keywords to LangChain4j’s typed JSON Schema elements; support for structured output and individual schema features depends on the selected model provider. The model response remains a `String`; Camel does not validate the response against the schema.
+
+#### Advanced: configure a LangChain4j ResponseFormat bean in Java
+
+For Java routes, or when a response format needs to be built programmatically, configure a LangChain4j `ResponseFormat` bean and reference it with `responseFormat=#personResponseFormat`:
+
+```java
+ResponseFormat personResponseFormat = ResponseFormat.builder()
+        .type(ResponseFormatType.JSON)
+        .jsonSchema(JsonSchema.builder()
+                .name("Person")
+                .rootElement(JsonObjectSchema.builder()
+                        .addStringProperty("name")
+                        .addIntegerProperty("age")
+                        .required("name", "age")
+                        .build())
+                .build())
+        .build();
+camelContext.getRegistry().bind("personResponseFormat", personResponseFormat);
+
+from("direct:person")
+    .to("langchain4j-chat:person?chatModel=#chatModel&responseFormat=#personResponseFormat");
+```
+
+The `responseFormat` endpoint option accepts a LangChain4j `ResponseFormat` object, not raw JSON text. It is applied to each request and does not mutate the shared `ChatModel`; model-level default request parameters are preserved. Use a provider/model that supports the requested format.
 
 ### Send a prompt with variables
 

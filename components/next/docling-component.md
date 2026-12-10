@@ -63,7 +63,7 @@ The component supports the following operations:
 | `EXTRACT_TEXT` | Extract plain text content from document |
 | `EXTRACT_STRUCTURED_DATA` | Extract structured data with table structure recognition enabled by default. Returns a `DoclingDocument` object in both API and CLI modes. Additional enrichment features (code, formula, picture classification) can be enabled via configuration. |
 | `EXTRACT_METADATA` | Extract document metadata (title, page count, document type, MIME type, file name and size) |
-| `SUBMIT_ASYNC_CONVERSION` | Submit an async conversion and return task ID (docling-serve only) |
+| `SUBMIT_ASYNC_CONVERSION` | Submit an async conversion and return task ID (docling-serve only). The result is in the format of the `outputFormat` option or of the `CamelDoclingOutputFormat` header; `doclang` is DocLang, the native format of Granite-Docling v2 |
 | `CHECK_CONVERSION_STATUS` | Check the status of an async conversion task (docling-serve only) |
 | `CHUNK_HYBRID` | Chunk document using HybridChunker — token-aware and structure-aware (docling-serve only) |
 | `CHUNK_HIERARCHICAL` | Chunk document using HierarchicalChunker — structure-aware (docling-serve only) |
@@ -167,7 +167,7 @@ Enum values:
 
 
  | CONVERT\_TO\_MARKDOWN | DoclingOperations |
-| **outputFormat** (common) | Output format of the SUBMIT\_ASYNC\_CONVERSION operation; the other operations always use their own format. The html\_split\_page value is rejected, as docling-serve does not return the split pages; use html instead. An unknown value, such as a typo, is rejected as well. | markdown | String |
+| **outputFormat** (common) | Output format of the SUBMIT\_ASYNC\_CONVERSION operation; the other operations always use their own format. The html\_split\_page value is rejected, as docling-serve does not return the split pages; use html instead. doclang is DocLang, the native format of Granite-Docling v2. An unknown value, such as a typo, is rejected as well. | markdown | String |
 | **useDoclingServe** (common) | Whether to call the docling-serve API at doclingServeUrl instead of running the docling CLI. The async, batch and chunking operations require it. | false | boolean |
 | **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
@@ -176,11 +176,15 @@ Enum values:
 | **asyncTaskTtl** (advanced) | Time in milliseconds that a task of SUBMIT\_ASYNC\_CONVERSION is kept in memory. A task that is older is cancelled and removed, and can no longer be checked or consumed. Only the value of the component configuration is used. | 86400000 | long |
 | **asyncTimeout** (advanced) | Maximum time in milliseconds for an async docling-serve task to complete, with useAsyncMode and SUBMIT\_ASYNC\_CONVERSION. A task that takes longer fails. It must be greater than 0. | 300000 | long |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **chartExtractionPreset** (advanced) | The preset of the chart extraction model of docling-serve (chart\_extraction\_preset), with doChartExtraction, such as granite\_vision\_v4, or default for the default preset of the server. The server must allow the preset. When not set, the server default applies. Used by the docling-serve conversions only. |  | String |
+| **codeFormulaPreset** (advanced) | The preset of the model of docling-serve that recognizes code and formulas (code\_formula\_preset), with doCodeEnrichment or doFormulaEnrichment: default for the default preset of the server, or another preset that the server allows. When not set, the server default applies. Used by the docling-serve conversions only. |  | String |
+| **doChartExtraction** (advanced) | Whether docling-serve extracts the data of the bar, pie and line charts with a vision-language model (do\_chart\_extraction). When not set, the server default (false) applies. Used by the docling-serve conversions only. |  | Boolean |
 | **doclingCommand** (advanced) | The docling CLI command to run: a name found on the PATH, or the path of the executable. Not used with useDoclingServe. |  | String |
 | **doCodeEnrichment** (advanced) | Whether docling-serve runs the code enrichment model on the code blocks. When not set, the server default applies. Used by the docling-serve conversions only. |  | Boolean |
 | **documentTimeout** (advanced) | Timeout in seconds for docling-serve to process each document. When not set, the server default applies. Used by the docling-serve conversions only. |  | Long |
 | **doFormulaEnrichment** (advanced) | Whether docling-serve recognizes the formulas and returns them as LaTeX. When not set, the server default applies. Used by the docling-serve conversions only. |  | Boolean |
 | **doOcr** (advanced) | The do\_ocr value sent to docling-serve. When not set, false is sent if enableOCR is false, true if ocrLanguage is set, and otherwise nothing, so the server default applies. Used by the docling-serve conversions only. |  | Boolean |
+| **doPdfHeadingHierarchy** (advanced) | Whether docling-serve infers the levels of the section headers of PDF and image documents from the bookmarks, the numbering and the font style of the headings (do\_pdf\_heading\_hierarchy), with the default settings of the server. When false, every heading has level 1. Standard pipeline only. Used by the docling-serve conversions only. | false | boolean |
 | **doPictureClassification** (advanced) | Whether docling-serve classifies the pictures of the documents. When not set, the server default applies. Used by the docling-serve conversions only. |  | Boolean |
 | **doPictureDescription** (advanced) | Whether docling-serve describes the pictures of the documents with a vision-language model. When not set, the server default applies. Used by the docling-serve conversions only. |  | Boolean |
 | **doTableStructure** (advanced) | Whether docling-serve extracts the structure of the tables. When not set, the server default applies, except EXTRACT\_STRUCTURED\_DATA and BATCH\_EXTRACT\_STRUCTURED\_DATA, which send true. Used by the docling-serve conversions only. |  | Boolean |
@@ -189,14 +193,23 @@ Enum values:
 | **imageExportMode** (advanced) | How docling-serve puts the images in the Markdown, HTML or JSON output: EMBEDDED, PLACEHOLDER or REFERENCED. When not set, the server default applies. Used by the docling-serve conversions only. |  | String |
 | **imagesScale** (advanced) | Scale factor of the images that docling-serve exports. When not set, the server default applies. Used by the docling-serve conversions only. |  | Double |
 | **includeImages** (advanced) | Whether docling-serve extracts the images of the documents. When not set, the server default applies. Used by the docling-serve conversions only. |  | Boolean |
+| **includePageImages** (advanced) | Whether docling-serve generates an image of each whole page and includes it in the output (include\_page\_images), independently of includeImages, which covers the pictures only. When not set, the server default (false) applies. Used by the docling-serve conversions only. |  | Boolean |
+| **layoutPreset** (advanced) | The preset of the layout model of docling-serve (layout\_preset): default for the default preset of the server, or another preset that the server allows. When not set, the server default applies. Used by the docling-serve conversions only. |  | String |
+| **mdCompactTables** (advanced) | Whether the tables of the Markdown output of docling-serve are compact, without padding in the columns (md\_compact\_tables), which suits large tables and further processing. When not set, the server default (false) applies. Used by the docling-serve conversions only. |  | Boolean |
 | **mdPageBreakPlaceholder** (advanced) | Text that docling-serve puts between the pages of the Markdown output. Used by the docling-serve conversions only. |  | String |
-| **ocrEngine** (advanced) | The OCR engine of docling-serve. When not set, the server default applies. Used by the docling-serve conversions only. |  | String |
+| **ocrEngine** (advanced) | **Deprecated** The OCR engine of docling-serve (ocr\_engine). When not set, the server default applies. Used by the docling-serve conversions only. Deprecation note: docling-serve deprecates ocr\_engine in favour of ocr\_preset: use ocrPreset, with the engine in lower case, such as ocrPreset=tesseract. ocrPreset wins when both are set. The --ocr-engine flag of the docling CLI is not deprecated. |  | String |
+| **ocrPreset** (advanced) | The OCR preset of docling-serve (ocr\_preset): an OCR engine such as auto, easyocr, rapidocr, tesserocr, tesseract or ocrmac, or a custom OCR preset of the server (docling-serve 1.37.0 or later). Unlike the other presets, there is no built-in default preset: docling-serve rejects default unless a custom OCR preset has that name. It replaces ocrEngine, and wins over it when both are set. When not set, the server default applies. Used by the docling-serve conversions only. |  | String |
+| **pageRange** (advanced) | The pages that docling-serve converts (page\_range): FIRST-LAST, such as 2-5, or a single page. The first page is 1. When not set, all the pages are converted. Used by the docling-serve conversions only. |  | String |
 | **pdfBackend** (advanced) | The backend docling-serve uses to parse PDF files. When not set, the server default applies. Used by the docling-serve conversions only. |  | String |
+| **pictureClassificationPreset** (advanced) | The preset of the picture classification model of docling-serve (picture\_classification\_preset), with doPictureClassification: default for the default preset of the server, or another preset that the server allows. When not set, the server default applies. Used by the docling-serve conversions only. |  | String |
+| **pictureDescriptionPreset** (advanced) | The preset of the vision-language model that describes the pictures in docling-serve (picture\_description\_preset), with doPictureDescription, such as smolvlm or granite\_vision, or default for the default preset of the server. The server must allow the preset. When not set, the server default applies. Used by the docling-serve conversions only. |  | String |
 | **pipeline** (advanced) | The pipeline docling-serve uses to process the documents: STANDARD, VLM (vision-language model) or ASR (speech recognition for audio). When not set, the server default applies. Used by the docling-serve conversions only. |  | String |
 | **processTimeout** (advanced) | Timeout in milliseconds. With the docling CLI, the time to wait for the process to exit before it is killed. With docling-serve, the read timeout of each HTTP request, which also bounds a sync conversion; it must be greater than 0. | 30000 | long |
 | **tableCellMatching** (advanced) | Whether docling-serve matches the predicted table cells back to the cells of the PDF. When false, the table structure model defines the text cells. When not set, the server default applies. Used by the docling-serve conversions only. |  | Boolean |
 | **tableMode** (advanced) | The mode of the TableFormer model that recognizes the table structure: ACCURATE or FAST. When not set, the server default applies. Used by the docling-serve conversions only. |  | String |
+| **tableStructurePreset** (advanced) | The preset of the table structure model of docling-serve (table\_structure\_preset), such as tableformer\_v1\_accurate, tableformer\_v1\_fast, tableformer\_v2, or default for the default preset of the server. The server must allow the preset. When set, docling-serve ignores tableMode and tableCellMatching. When not set, the server default applies. Used by the docling-serve conversions only. |  | String |
 | **useAsyncMode** (advanced) | Whether the conversions use the async API of docling-serve: the task is submitted, its status is polled every asyncPollInterval, and the producer waits for the result up to asyncTimeout. Applies to the conversion and batch operations, not to EXTRACT\_METADATA and the chunking operations. The CamelDoclingUseAsyncMode header overrides it per message. | false | boolean |
+| **vlmPipelinePreset** (advanced) | The preset of the VLM pipeline of docling-serve (vlm\_pipeline\_preset), sent as it is: default for the default preset of the server (Granite-Docling v2 granite\_docling\_v2\_500m since docling-serve 1.41.0), or the ID of a preset such as granite\_docling\_v2\_2b. The server must allow the preset. When not set, docling-serve runs the VLM pipeline with the legacy Granite-Docling model, not with its default preset. Used by the docling-serve conversions only. |  | String |
 | **workingDirectory** (advanced) | Working directory of the docling CLI process. When not set, the process runs in the working directory of the JVM. Not used with useDoclingServe. |  | String |
 | **batchFailOnFirstError** (batch) | Whether the batch stops at the first failed document: the documents not started yet are skipped and the exchange fails. When false, all documents are converted and the failures are in the results. The CamelDoclingBatchFailOnFirstError header overrides it per message. | true | boolean |
 | **batchParallelism** (batch) | Number of threads that convert the documents of a batch in parallel. The CamelDoclingBatchParallelism header overrides it per message. | 4 | int |
@@ -303,7 +316,7 @@ Enum values:
 
 
  | CONVERT\_TO\_MARKDOWN | DoclingOperations |
-| **outputFormat** (common) | Output format of the SUBMIT\_ASYNC\_CONVERSION operation; the other operations always use their own format. The html\_split\_page value is rejected, as docling-serve does not return the split pages; use html instead. An unknown value, such as a typo, is rejected as well. | markdown | String |
+| **outputFormat** (common) | Output format of the SUBMIT\_ASYNC\_CONVERSION operation; the other operations always use their own format. The html\_split\_page value is rejected, as docling-serve does not return the split pages; use html instead. doclang is DocLang, the native format of Granite-Docling v2. An unknown value, such as a typo, is rejected as well. | markdown | String |
 | **useDoclingServe** (common) | Whether to call the docling-serve API at doclingServeUrl instead of running the docling CLI. The async, batch and chunking operations require it. | false | boolean |
 | **sendEmptyMessageWhenIdle** (consumer) | If the polling consumer did not poll any files, you can enable this option to send an empty message (no body) instead. | false | boolean |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
@@ -330,11 +343,15 @@ Enum values:
 | **asyncPollInterval** (advanced) | Interval in milliseconds between the status polls of an async docling-serve task, with useAsyncMode and SUBMIT\_ASYNC\_CONVERSION. It must be greater than 0. | 2000 | long |
 | **asyncTaskTtl** (advanced) | Time in milliseconds that a task of SUBMIT\_ASYNC\_CONVERSION is kept in memory. A task that is older is cancelled and removed, and can no longer be checked or consumed. Only the value of the component configuration is used. | 86400000 | long |
 | **asyncTimeout** (advanced) | Maximum time in milliseconds for an async docling-serve task to complete, with useAsyncMode and SUBMIT\_ASYNC\_CONVERSION. A task that takes longer fails. It must be greater than 0. | 300000 | long |
+| **chartExtractionPreset** (advanced) | The preset of the chart extraction model of docling-serve (chart\_extraction\_preset), with doChartExtraction, such as granite\_vision\_v4, or default for the default preset of the server. The server must allow the preset. When not set, the server default applies. Used by the docling-serve conversions only. |  | String |
+| **codeFormulaPreset** (advanced) | The preset of the model of docling-serve that recognizes code and formulas (code\_formula\_preset), with doCodeEnrichment or doFormulaEnrichment: default for the default preset of the server, or another preset that the server allows. When not set, the server default applies. Used by the docling-serve conversions only. |  | String |
+| **doChartExtraction** (advanced) | Whether docling-serve extracts the data of the bar, pie and line charts with a vision-language model (do\_chart\_extraction). When not set, the server default (false) applies. Used by the docling-serve conversions only. |  | Boolean |
 | **doclingCommand** (advanced) | The docling CLI command to run: a name found on the PATH, or the path of the executable. Not used with useDoclingServe. |  | String |
 | **doCodeEnrichment** (advanced) | Whether docling-serve runs the code enrichment model on the code blocks. When not set, the server default applies. Used by the docling-serve conversions only. |  | Boolean |
 | **documentTimeout** (advanced) | Timeout in seconds for docling-serve to process each document. When not set, the server default applies. Used by the docling-serve conversions only. |  | Long |
 | **doFormulaEnrichment** (advanced) | Whether docling-serve recognizes the formulas and returns them as LaTeX. When not set, the server default applies. Used by the docling-serve conversions only. |  | Boolean |
 | **doOcr** (advanced) | The do\_ocr value sent to docling-serve. When not set, false is sent if enableOCR is false, true if ocrLanguage is set, and otherwise nothing, so the server default applies. Used by the docling-serve conversions only. |  | Boolean |
+| **doPdfHeadingHierarchy** (advanced) | Whether docling-serve infers the levels of the section headers of PDF and image documents from the bookmarks, the numbering and the font style of the headings (do\_pdf\_heading\_hierarchy), with the default settings of the server. When false, every heading has level 1. Standard pipeline only. Used by the docling-serve conversions only. | false | boolean |
 | **doPictureClassification** (advanced) | Whether docling-serve classifies the pictures of the documents. When not set, the server default applies. Used by the docling-serve conversions only. |  | Boolean |
 | **doPictureDescription** (advanced) | Whether docling-serve describes the pictures of the documents with a vision-language model. When not set, the server default applies. Used by the docling-serve conversions only. |  | Boolean |
 | **doTableStructure** (advanced) | Whether docling-serve extracts the structure of the tables. When not set, the server default applies, except EXTRACT\_STRUCTURED\_DATA and BATCH\_EXTRACT\_STRUCTURED\_DATA, which send true. Used by the docling-serve conversions only. |  | Boolean |
@@ -343,14 +360,23 @@ Enum values:
 | **imageExportMode** (advanced) | How docling-serve puts the images in the Markdown, HTML or JSON output: EMBEDDED, PLACEHOLDER or REFERENCED. When not set, the server default applies. Used by the docling-serve conversions only. |  | String |
 | **imagesScale** (advanced) | Scale factor of the images that docling-serve exports. When not set, the server default applies. Used by the docling-serve conversions only. |  | Double |
 | **includeImages** (advanced) | Whether docling-serve extracts the images of the documents. When not set, the server default applies. Used by the docling-serve conversions only. |  | Boolean |
+| **includePageImages** (advanced) | Whether docling-serve generates an image of each whole page and includes it in the output (include\_page\_images), independently of includeImages, which covers the pictures only. When not set, the server default (false) applies. Used by the docling-serve conversions only. |  | Boolean |
+| **layoutPreset** (advanced) | The preset of the layout model of docling-serve (layout\_preset): default for the default preset of the server, or another preset that the server allows. When not set, the server default applies. Used by the docling-serve conversions only. |  | String |
+| **mdCompactTables** (advanced) | Whether the tables of the Markdown output of docling-serve are compact, without padding in the columns (md\_compact\_tables), which suits large tables and further processing. When not set, the server default (false) applies. Used by the docling-serve conversions only. |  | Boolean |
 | **mdPageBreakPlaceholder** (advanced) | Text that docling-serve puts between the pages of the Markdown output. Used by the docling-serve conversions only. |  | String |
-| **ocrEngine** (advanced) | The OCR engine of docling-serve. When not set, the server default applies. Used by the docling-serve conversions only. |  | String |
+| **ocrEngine** (advanced) | **Deprecated** The OCR engine of docling-serve (ocr\_engine). When not set, the server default applies. Used by the docling-serve conversions only. Deprecation note: docling-serve deprecates ocr\_engine in favour of ocr\_preset: use ocrPreset, with the engine in lower case, such as ocrPreset=tesseract. ocrPreset wins when both are set. The --ocr-engine flag of the docling CLI is not deprecated. |  | String |
+| **ocrPreset** (advanced) | The OCR preset of docling-serve (ocr\_preset): an OCR engine such as auto, easyocr, rapidocr, tesserocr, tesseract or ocrmac, or a custom OCR preset of the server (docling-serve 1.37.0 or later). Unlike the other presets, there is no built-in default preset: docling-serve rejects default unless a custom OCR preset has that name. It replaces ocrEngine, and wins over it when both are set. When not set, the server default applies. Used by the docling-serve conversions only. |  | String |
+| **pageRange** (advanced) | The pages that docling-serve converts (page\_range): FIRST-LAST, such as 2-5, or a single page. The first page is 1. When not set, all the pages are converted. Used by the docling-serve conversions only. |  | String |
 | **pdfBackend** (advanced) | The backend docling-serve uses to parse PDF files. When not set, the server default applies. Used by the docling-serve conversions only. |  | String |
+| **pictureClassificationPreset** (advanced) | The preset of the picture classification model of docling-serve (picture\_classification\_preset), with doPictureClassification: default for the default preset of the server, or another preset that the server allows. When not set, the server default applies. Used by the docling-serve conversions only. |  | String |
+| **pictureDescriptionPreset** (advanced) | The preset of the vision-language model that describes the pictures in docling-serve (picture\_description\_preset), with doPictureDescription, such as smolvlm or granite\_vision, or default for the default preset of the server. The server must allow the preset. When not set, the server default applies. Used by the docling-serve conversions only. |  | String |
 | **pipeline** (advanced) | The pipeline docling-serve uses to process the documents: STANDARD, VLM (vision-language model) or ASR (speech recognition for audio). When not set, the server default applies. Used by the docling-serve conversions only. |  | String |
 | **processTimeout** (advanced) | Timeout in milliseconds. With the docling CLI, the time to wait for the process to exit before it is killed. With docling-serve, the read timeout of each HTTP request, which also bounds a sync conversion; it must be greater than 0. | 30000 | long |
 | **tableCellMatching** (advanced) | Whether docling-serve matches the predicted table cells back to the cells of the PDF. When false, the table structure model defines the text cells. When not set, the server default applies. Used by the docling-serve conversions only. |  | Boolean |
 | **tableMode** (advanced) | The mode of the TableFormer model that recognizes the table structure: ACCURATE or FAST. When not set, the server default applies. Used by the docling-serve conversions only. |  | String |
+| **tableStructurePreset** (advanced) | The preset of the table structure model of docling-serve (table\_structure\_preset), such as tableformer\_v1\_accurate, tableformer\_v1\_fast, tableformer\_v2, or default for the default preset of the server. The server must allow the preset. When set, docling-serve ignores tableMode and tableCellMatching. When not set, the server default applies. Used by the docling-serve conversions only. |  | String |
 | **useAsyncMode** (advanced) | Whether the conversions use the async API of docling-serve: the task is submitted, its status is polled every asyncPollInterval, and the producer waits for the result up to asyncTimeout. Applies to the conversion and batch operations, not to EXTRACT\_METADATA and the chunking operations. The CamelDoclingUseAsyncMode header overrides it per message. | false | boolean |
+| **vlmPipelinePreset** (advanced) | The preset of the VLM pipeline of docling-serve (vlm\_pipeline\_preset), sent as it is: default for the default preset of the server (Granite-Docling v2 granite\_docling\_v2\_500m since docling-serve 1.41.0), or the ID of a preset such as granite\_docling\_v2\_2b. The server must allow the preset. When not set, docling-serve runs the VLM pipeline with the legacy Granite-Docling model, not with its default preset. Used by the docling-serve conversions only. |  | String |
 | **workingDirectory** (advanced) | Working directory of the docling CLI process. When not set, the process runs in the working directory of the JVM. Not used with useDoclingServe. |  | String |
 | **batchFailOnFirstError** (batch) | Whether the batch stops at the first failed document: the documents not started yet are skipped and the exchange fails. When false, all documents are converted and the failures are in the results. The CamelDoclingBatchFailOnFirstError header overrides it per message. | true | boolean |
 | **batchParallelism** (batch) | Number of threads that convert the documents of a batch in parallel. The CamelDoclingBatchParallelism header overrides it per message. | 4 | int |
@@ -877,7 +903,7 @@ from("file:///data/documents?include=.*\\.pdf")
 ```java
 from("file:///data/documents?include=.*\\.pdf")
     .process(exchange -> {
-        List<String> customArgs = Arrays.asList("--verbose", "--preserve-tables");
+        List<String> customArgs = Arrays.asList("--verbose", "--ocr-mode", "full_page");
         exchange.getIn().setHeader("CamelDoclingCustomArguments", customArgs);
     })
     .to("docling:CONVERT_TO_MARKDOWN")
@@ -911,24 +937,38 @@ When passing custom CLI arguments via the `CamelDoclingCustomArguments` header, 
 | Category | Allowed flags |
 | --- | --- |
 | Input/output format | `--from`, `--to` |
-| Pipeline | `--pipeline`, `--vlm-model`, `--asr-model` |
-| OCR | `--ocr`, `--no-ocr`, `--force-ocr`, `--no-force-ocr`, `--ocr-engine`, `--ocr-lang`, `--psm` |
-| Tables | `--tables`, `--no-tables`, `--table-mode` |
-| PDF | `--pdf-backend`, `--pdf-password` |
-| Enrichment | `--enrich-code`, `--no-enrich-code`, `--enrich-formula`, `--no-enrich-formula`, `--enrich-picture-classes`, `--no-enrich-picture-classes`, `--enrich-picture-description`, `--no-enrich-picture-description`, `--enrich-chart-extraction`, `--no-enrich-chart-extraction` |
+| Pipeline | `--pipeline`, `--vlm-model`, `--asr-model`, `--vlm-max-new-tokens`, `--doclang-tasks`, `--asr-language` |
+| OCR | `--ocr`, `--no-ocr`, `--force-ocr`, `--no-force-ocr`, `--ocr-engine`, `--ocr-lang`, `--psm`, `--ocr-mode`, `--ocr-option`, `--replace-broken-text-layer`, `--no-replace-broken-text-layer` |
+| Layout | `--layout-engine`, `--layout-option` |
+| Tables | `--tables`, `--no-tables`, `--table-mode`, `--table-structure-engine`, `--table-structure-option` |
+| PDF | `--pdf-backend`, `--pdf-password`, `--page-range`, `--parser-threads`, `--heading-hierarchy`, `--no-heading-hierarchy`, `--extract-form-fields`, `--no-extract-form-fields` |
+| Enrichment | `--enrich-code`, `--no-enrich-code`, `--enrich-formula`, `--no-enrich-formula`, `--enrich-picture-classes`, `--no-enrich-picture-classes`, `--enrich-picture-description`, `--no-enrich-picture-description`, `--enrich-chart-extraction`, `--no-enrich-chart-extraction`, `--chart-extraction-preset` |
 | Output formatting | `--image-export-mode`, `--show-layout`, `--no-show-layout` |
 | Advanced | `--headers`, `--artifacts-path`, `--enable-remote-services`, `--no-enable-remote-services`, `--allow-external-plugins`, `--no-allow-external-plugins`, `--show-external-plugins`, `--no-show-external-plugins`, `--document-timeout`, `--device`, `--num-threads`, `--page-batch-size` |
-| Debug | `--verbose`, `-v` / `-vv` / `-vvv`, `--debug-visualize-cells`, `--no-debug-visualize-cells`, `--debug-visualize-ocr`, `--no-debug-visualize-ocr`, `--debug-visualize-layout`, `--no-debug-visualize-layout`, `--debug-visualize-tables`, `--no-debug-visualize-tables` |
-| Performance | `--abort-on-error`, `--no-abort-on-error`, `--profiling`, `--no-profiling`, `--save-profiling`, `--no-save-profiling` |
+| Debug | `--verbose`, `-v` / `-vv` / `-vvv`, `--quiet` / `-q`, `--debug-visualize-cells`, `--no-debug-visualize-cells`, `--debug-visualize-ocr`, `--no-debug-visualize-ocr`, `--debug-visualize-layout`, `--no-debug-visualize-layout`, `--debug-visualize-tables`, `--no-debug-visualize-tables` |
+| Performance and error handling | `--abort-on-error`, `--no-abort-on-error`, `--fail-on`, `--profiling`, `--no-profiling`, `--save-profiling`, `--no-save-profiling` |
 | Info | `--version`, `--help`, `--logo` |
 
-The `--output` (`-o`) flag is **not permitted** because the output directory is managed by the producer. Use the `CamelDoclingOutputFilePath` header or endpoint configuration instead. That header must be a relative path, or, when `outputBaseDirectory` is set, a path inside that directory (see the security options above).
+docling deprecates `--force-ocr` and `--psm`, which stay allowed: use `--ocr-mode full_page` instead of `--force-ocr`, and `--ocr-option psm=N` instead of `--psm N` with the `tesseract` and `tesserocr` engines only (`--ocr-engine tesseract`). The other engines ignore `--psm`, but reject the `psm` option.
+
+The `--output` (`-o`) and `--output-file` flags are **not permitted** because the output is managed by the producer. Use the `CamelDoclingOutputFilePath` header or endpoint configuration instead. That header must be a relative path, or, when `outputBaseDirectory` is set, a path inside that directory (see the security options above).
+
+The `--trust-remote-code`, `--html-image-fetch`, `--html-image-headers` and `--html-image-headers-origin` flags are left out on purpose: the first runs the code of a model repository, and the others make docling fetch the images of an HTML document, with the given headers.
+
+The value of `--ocr-option`, `--layout-option` and `--table-structure-option` must be an engine option in the `KEY=VALUE` form, such as `--ocr-option psm=6`, where `KEY` is the name of an option. docling reads the argument after these flags as their value, even when it starts with a dash, so these flags cannot be the last argument. The value is checked as follows:
+
+-   The options that choose an executable, a remote endpoint or the headers sent to it are rejected: the keys that end in `_cmd`, such as `tesseract_cmd`, which chooses the executable that the Tesseract engine runs, the keys that contain `url` or `endpoint`, such as `url`, the remote endpoint of the KServe engines, and `headers`.
+    
+-   `VALUE` is a plain value, such as `fast`, `0.6` or `false`: a JSON string, list or object is rejected. For the OCR languages, which are a list, use the `ocrLanguage` option or the `CamelDoclingOCRLanguage` header.
+    
+-   `VALUE` follows the same path restrictions as the other arguments.
+    
 
 Additionally, the following are rejected:
 
 -   **Shell metacharacters**: `;`, `|`, `` ` `` , `$()` — blocked as defense-in-depth even though ProcessBuilder does not interpret them.
     
--   **Path traversal**: `../`, `..\`, and paths that resolve to traversal after normalization.
+-   **Absolute paths and path traversal**: absolute paths, paths that start with `/`, `\` or a drive such as `C:`, a `..` component, and paths that resolve to traversal after normalization.
     
 -   **Unknown flags**: any flag not in the allowlist above.
     
@@ -1210,7 +1250,7 @@ public class FilePathProcessor implements Processor {
 @Component("customArgsBean")
 public class CustomArgsBean {
     public List<String> createCustomArgs() {
-        return Arrays.asList("--verbose", "--preserve-tables");
+        return Arrays.asList("--verbose", "--ocr-mode", "full_page");
     }
 }
 ```
@@ -1359,6 +1399,8 @@ from("direct:ingest-pdf")
                   uri: direct:store-embedding
 ```
 
+This split embeds only the text of each chunk: its file name, page numbers and headings are lost. To store them as the metadata of each chunk, map the chunks with a data type transformer: `langchain4j-embeddings:docling-chunks` to LangChain4j ``TextSegment`s (see [LangChain4j Embeddings](langchain4j-embeddings-component.html#_docling_chunks)), or `spring-ai-vector-store:docling-chunks`` to Spring AI \`Document\`s (see [Spring AI Vector Store](spring-ai-vector-store-component.html#_add_docling_chunks)). Both pages have an ingest route and the metadata keys.
+
 ### Hierarchical Chunking
 
 Use hierarchical chunking when you want to preserve complete structural units without token limits:
@@ -1417,7 +1459,8 @@ When using docling-serve API mode (`useDoclingServe=true`), the component expose
 | `doOcr` | _not set_ | Enable OCR processing in docling-serve API mode. When not set, OCR is turned on if `ocrLanguage` is set, and otherwise the server uses its own defaults. Set `enableOCR` to `false` to explicitly disable OCR. |
 | `ocrLanguage` | _not set_ | Language for OCR. When set, it is sent as `ocr_lang` with `do_ocr=true`, unless `enableOCR` or `doOcr` is `false`. When not set, the server uses its own default languages. |
 | `forceOcr` | _not set_ | Force OCR processing even for digital documents (documents with selectable text). |
-| `ocrEngine` | _not set_ | OCR engine to use. Supported values: `AUTO`, `EASYOCR`, `OCRMAC`, `RAPIDOCR`, `TESSEROCR`, `TESSERACT`. |
+| `ocrPreset` | _not set_ | OCR preset, sent as `ocr_preset`: an OCR engine such as `auto`, `easyocr`, `rapidocr`, `tesserocr`, `tesseract` or `ocrmac`, or a custom OCR preset of the server (docling-serve 1.37.0 or later). Unlike the other presets, there is no built-in `default` preset: docling-serve rejects `default` unless a custom OCR preset has that name. It wins over `ocrEngine` when both are set. |
+| `ocrEngine` | _not set_ | **Deprecated**: use `ocrPreset`, with the engine in lower case. OCR engine to use, sent as `ocr_engine`, which docling-serve deprecates. Supported values: `AUTO`, `EASYOCR`, `OCRMAC`, `RAPIDOCR`, `TESSEROCR`, `TESSERACT`. |
 > **Note**
 > In API mode, use `doOcr` to explicitly control OCR behavior. When `doOcr` is not set, a configured `ocrLanguage` turns OCR on, the same way as the `CamelDoclingOCRLanguage` header; otherwise the server uses its own defaults. Setting `enableOCR=false` will send `doOcr(false)` to the server to disable OCR. In CLI mode, `ocrLanguage` defaults to `en` when it is not set.
 
@@ -1429,6 +1472,9 @@ When using docling-serve API mode (`useDoclingServe=true`), the component expose
 | `doTableStructure` | _not set_ | Enable table structure recognition. Automatically enabled for `EXTRACT_STRUCTURED_DATA` operations. |
 | `tableMode` | _not set_ | Table structure recognition mode. Supported values: `ACCURATE`, `FAST`. |
 | `tableCellMatching` | _not set_ | Enable table cell matching post-processing for better cell boundary detection. |
+| `tableStructurePreset` | _not set_ | Preset of the table structure model, such as `tableformer_v1_accurate`, `tableformer_v1_fast`, `tableformer_v2` or `default`. When it is set, docling-serve ignores `tableMode` and `tableCellMatching`. |
+| `layoutPreset` | _not set_ | Preset of the layout model: `default`, or another preset that the server allows. |
+| `doPdfHeadingHierarchy` | `false` | Infer the levels of the section headers of PDF and image documents from the bookmarks, the numbering and the font style of the headings, with the default settings of the server. Otherwise every heading has level 1. Standard pipeline only. |
 
 ### Enrichment Options
 
@@ -1437,8 +1483,15 @@ When using docling-serve API mode (`useDoclingServe=true`), the component expose
 | --- | --- | --- |
 | `doCodeEnrichment` | _not set_ | Enable code enrichment in document processing. Identifies and annotates code blocks. |
 | `doFormulaEnrichment` | _not set_ | Enable formula enrichment in document processing. Detects and processes mathematical formulas. |
+| `codeFormulaPreset` | _not set_ | Preset of the model that recognizes code and formulas, with `doCodeEnrichment` or `doFormulaEnrichment`. |
 | `doPictureClassification` | _not set_ | Enable picture classification (e.g., chart, photo, diagram). May require additional ML models on the server. |
+| `pictureClassificationPreset` | _not set_ | Preset of the picture classification model, with `doPictureClassification`. |
 | `doPictureDescription` | _not set_ | Enable picture description generation. May require a Vision Language Model (VLM) on the server. |
+| `pictureDescriptionPreset` | _not set_ | Preset of the model that describes the pictures, with `doPictureDescription`, such as `smolvlm` or `granite_vision`. |
+| `doChartExtraction` | _not set_ | Extract the data of the bar, pie and line charts. Requires a Vision Language Model (VLM) on the server. |
+| `chartExtractionPreset` | _not set_ | Preset of the chart extraction model, with `doChartExtraction`, such as `granite_vision_v4`. |
+
+The presets are sent to docling-serve as they are configured. docling-serve accepts only the presets that it allows, and `default` selects the preset that its administrator chose for the stage (except for `ocrPreset`). When a preset is not set, the server default applies.
 
 ### Pipeline and Output Options
 
@@ -1446,13 +1499,19 @@ When using docling-serve API mode (`useDoclingServe=true`), the component expose
 | Parameter | Default | Description |
 | --- | --- | --- |
 | `pipeline` | _not set_ | Processing pipeline to use. Supported values: `ASR`, `STANDARD`, `VLM`. |
+| `vlmPipelinePreset` | _not set_ | Preset of the VLM pipeline, sent as it is: `default` for the default preset of the server, or the ID of a preset such as `granite_docling_v2_500m` or `granite_docling_v2_2b`. See the note below. |
 | `pdfBackend` | _not set_ | PDF parsing backend. Supported values: `DLPARSE_V1`, `DLPARSE_V2`, `DLPARSE_V4`, `PYPDFIUM2`. |
+| `pageRange` | _not set_ | The pages to convert: `FIRST-LAST`, such as `2-5`, or a single page. The first page is `1`. |
 | `includeImages` | _not set_ | Include images in the conversion output. |
+| `includePageImages` | _not set_ | Include an image of each whole page in the output, independently of `includeImages`, which covers the pictures only. |
 | `imageExportMode` | _not set_ | Image export mode for referenced images. Supported values: `EMBEDDED`, `PLACEHOLDER`, `REFERENCED`. |
 | `imagesScale` | _not set_ | Scale factor for exported images (e.g., `2.0` for double resolution). |
 | `mdPageBreakPlaceholder` | _not set_ | Placeholder string for page breaks in markdown output. |
+| `mdCompactTables` | _not set_ | Write the Markdown tables without padding in the columns, which suits large tables and further processing. |
 | `abortOnError` | _not set_ | Abort processing on error instead of continuing with partial results. |
 | `documentTimeout` | _not set_ | Document processing timeout in seconds (server-side timeout). |
+> **Note**
+> With `pipeline=VLM` and no `vlmPipelinePreset`, docling-serve does not use its default VLM preset: it falls back to the legacy Granite-Docling model. Set `vlmPipelinePreset=default` to use the default preset of the server, which is Granite-Docling v2 (`granite_docling_v2_500m`) since docling-serve 1.41.0, or name a preset. docling-serve accepts the presets of docling that it allows (`allowed_vlm_presets`, all of them when it is not set) and the presets of its administrator. A custom VLM configuration, which this component does not send, also needs `allow_custom_vlm_config` on the server.
 
 ### Example: Advanced Processing Configuration
 
@@ -1466,7 +1525,7 @@ from("file:///data/documents?include=.*\\.pdf")
     .to("docling:EXTRACT_STRUCTURED_DATA?" +
         "useDoclingServe=true&" +
         "doOcr=true&" +
-        "ocrEngine=TESSERACT&" +
+        "ocrPreset=tesseract&" +
         "doTableStructure=true&" +
         "tableMode=ACCURATE&" +
         "doCodeEnrichment=true&" +
@@ -1491,7 +1550,7 @@ from("file:///data/documents?include=.*\\.pdf")
             parameters:
               useDoclingServe: true
               doOcr: true
-              ocrEngine: "TESSERACT"
+              ocrPreset: "tesseract"
               doTableStructure: true
               tableMode: "ACCURATE"
               doCodeEnrichment: true

@@ -38,20 +38,22 @@ When a single persistence unit is used, the Camel Quarkus JPA extension will aut
 
 ### Configuring JpaMessageIdRepository
 
-It needs to use `EntityManagerFactory` and `TransactionStrategy` from the CDI container to configure the `JpaMessageIdRepository`:
+Use the `EntityManagerFactory` from the CDI container to configure the `JpaMessageIdRepository`:
 
 ```java
 @Inject
 EntityManagerFactory entityManagerFactory;
 
-@Inject
-TransactionStrategy transactionStrategy;
-
 from("direct:idempotent")
     .idempotentConsumer(
         header("messageId"),
-        new JpaMessageIdRepository(entityManagerFactory, transactionStrategy, "idempotentProcessor"));
+        new JpaMessageIdRepository(entityManagerFactory, "idempotentProcessor"));
 ```
+
+When no `TransactionStrategy` is passed, `QuarkusTransactionStrategy`, based on the Quarkus TX API, is used. `JpaKeyValueRepository` falls back to the same default.
+
+> **Note**
+> Until Camel 4.25, `JpaKeyValueRepository` stores values with Java serialization. In native mode, the classes of the stored values must be registered for serialization, e.g. `@RegisterForReflection(targets = { String.class }, serialization = true)`. See [#9678](https://github.com/apache/camel-quarkus/issues/9678) for details.
 
 > **Note**
 > Since it excludes the `spring-orm` dependency, some options such as `sharedEntityManager`, `transactionManager` are not supported.

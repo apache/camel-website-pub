@@ -2,6 +2,16 @@
 
 Camel Kit migrates MuleSoft Mule 3.x and 4.x applications to Camel 4 with YAML DSL routes. It understands Mule XML flows and sub-flows, DataWeave 1.0 and 2.0 scripts, connectors, error handlers, choice routers, scatter-gather and flow references. The shared steps, the migration package, the approval scope and the evidence rules are described in [Migration workflow](migration.md); this page covers what is specific to Mule.
 
+## Discovery and source scope
+
+Camel Kit detects Mule from Mule XML namespaces and Mule Maven coordinates or version properties. Initialize with automatic detection when the project contains only Mule sources, or select the pack explicitly:
+
+```bash
+camel-kit init --here --ai claude --source-platform mule
+```
+
+The graph scope includes the Mule application module and its contributing resources, such as DataWeave scripts under `src/main/resources`. If Mule and another family have similarly strong detection evidence, `--source-platform auto` reports both candidates without initializing the workspace. If you want Mule when another family has stronger evidence, select it explicitly with `--source-platform mule`. Conversely, when Mule evidence is clearly stronger, automatic detection selects Mule even if the workspace also contains BizTalk sources in another directory; to migrate the BizTalk sources in that layout, select `--source-platform biztalk` explicitly. See [Initialize the project for migration](migration.html#init) for the shared selection behavior and mixed-project example.
+
 ## What is parsed
 
  

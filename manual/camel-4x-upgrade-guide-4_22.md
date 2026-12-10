@@ -154,6 +154,14 @@ The `put` operation now uses the local file or folder named by the `CamelDropbox
 
 The `sslContextParameters` option of `iggy`, and `useGlobalSslContextParameters` of its component, never had an effect: the Iggy Java client has no option for these TLS settings, so they only turned TLS on, and the configured trust store, key store (client certificate), protocols and cipher suites were not used. The server certificate was checked with `tlsCertificatePath` or the default trust store of the JVM. An endpoint with `sslContextParameters`, or with `useGlobalSslContextParameters=true` and a global `SSLContextParameters`, now fails to start. Remove the option, and use `tlsEnabled` and `tlsCertificatePath`. Without `tlsCertificatePath`, the server certificate is checked with the default trust store of the JVM, which the `javax.net.ssl.*` system properties configure.
 
+### camel-xmlsecurity - the CamelXmlSignatureSchemaResourceUri header is used only when allowSchemaFromHeader is enabled
+
+The `xmlsecurity-sign` and `xmlsecurity-verify` endpoints now ignore the `CamelXmlSignatureSchemaResourceUri` header unless the new option `allowSchemaFromHeader` is set to `true` (on the endpoint or the component), as the templating components do with `allowTemplateFromHeader`. The schema of the `schemaResourceUri` option is then used. When the option is enabled, the header value is loaded from the classpath when it has no scheme, and may use only the `classpath:`, `file:`, `http:` and `https:` schemes; another scheme fails the exchange with an `XmlSignatureException`.
+
+An empty header value now counts as not set, so the schema of the `schemaResourceUri` option applies. Before, an empty value turned off the schema validation of the endpoint. `XmlSignatureChecker.Input.isXmlSchemaValidationExecuted()` now returns `true` only when a schema was used.
+
+A route that sets the header to choose the schema for each message must enable `allowSchemaFromHeader`.
+
 ### camel-docker - secure needs a complete certPath, and tlsVerify enables TLS
 
 With `secure=true`, creating the Docker client now fails with an `IllegalArgumentException` when `certPath` is not a directory with the files `ca.pem`, `cert.pem` and `key.pem`. Before, the client was created without TLS when one of these files was missing, and connected to the daemon over plain HTTP. With the default `NettyDockerCmdExecFactory`, which reads the files for each new connection, a connection now fails when one of them is no longer there.
@@ -196,6 +204,14 @@ Several routes can use the same host and port, and share the Netty pipeline that
 
 Set these options to the same values on all routes that use the same port. Routes that use the `nettySharedHttpServer` option are not checked.
 
+### camel-undertow - https and wss endpoints need an SSL configuration, shared handler beans, rest-dsl binding options
+
+A consumer, or a WebSocket producer, with an `https` or `wss` URI now fails to start when it has no SSL configuration (`sslContextParameters` on the endpoint or the component, or `useGlobalSslContextParameters=true`). Before, it started an Undertow server without TLS. This also applies to rest-dsl with `restConfiguration().scheme("https")`. The endpoints on the same host and port must now all use TLS, or none: an endpoint that does not match the server that already runs on its port fails to start. An `http` or `ws` endpoint that gets an SSL configuration, for example from the component, still starts the server with TLS, and now logs a warning.
+
+A handler bean of the `handlers` option can now be shared by several endpoints, for example with `restConfiguration().endpointProperty("handlers", "#myHandler")`: each request continues with the handlers, options and route of the endpoint it was sent to. Before, the endpoint that started last set the next handler of the bean, so the requests to the other endpoints that use the bean continued with the handlers, options and route of that endpoint. A handler bean now always gets an internal handler as its next handler, which continues with the chain of the endpoint of the request; a bean that keeps the next handler should call it as before.
+
+The rest-dsl consumers now apply the `headerFilterStrategy` and `transferException` options of the endpoint, for example set with `restConfiguration().endpointProperty(…​)`. Before, only `muteException` was applied, and the default header filter strategy and `transferException=false` were used.
+
 ### camel-elasticsearch, camel-elasticsearch-rest-client and camel-opensearch - the nodes that the sniffer finds get the scheme of the configured hosts
 
 With `enableSniffer=true`, the nodes that the sniffer finds now get the scheme of the configured hosts. When the hosts use https (`enableSSL=true` on `elasticsearch` and `opensearch`, or `https://` hosts in the `hostAddressesList` of `elasticsearch-rest-client`), the client now sends its requests to these nodes over https. Before, the sniffer always gave them http, so after its first read of the nodes the client sent its requests over http.
@@ -203,6 +219,22 @@ With `enableSniffer=true`, the nodes that the sniffer finds now get the scheme o
 With `enableSniffer=true`, the `hostAddressesList` of `elasticsearch-rest-client` can no longer mix `http://` and `https://` hosts: the producer then fails to start with an `IllegalArgumentException`, as the sniffer gives the same scheme to every node.
 
 The `user` and `password` are now only offered to the nodes whose scheme is one of the schemes of the configured hosts.
+
+### camel-keycloak - JWKS public key resolution rate limiting
+
+`KeycloakSecurityPolicy` now rate limits the refresh of the public keys from the JWKS endpoint of Keycloak (`/protocol/openid-connect/certs`), so that a burst of tokens with unknown `kid` headers, or a key rotation, no longer contacts the endpoint once per request.
+
+The new option `minJwksRefreshInterval` is the minimum interval in seconds between two refresh attempts, `10` by default. A token with an unknown `kid` triggers a refresh only when no attempt was made within that interval. Otherwise the token is rejected, because its key is not in the cache, and the endpoint is contacted again only once the interval has elapsed. A failed attempt counts as an attempt.
+
+The cached keys are refreshed on a request once they are older than the new option `jwksRefreshInterval`, in seconds and `300` by default. There is no background refresh.
+
+### camel-xmpp - one endpoint per participant and user, and one connection per account
+
+XMPP URIs that differ only in the participant or the user are now separate endpoints. Before, the component could return an endpoint that was created for another participant or user, and messages went to the wrong participant.
+
+All the consumers and producers of one account (the same host, port, service name, user, password, resource and login settings) now share one XMPP connection, also across endpoints. So an account has one session on the server instead of one per endpoint, and the server no longer closes one of them with a `conflict` error. The connection is closed when the last route that uses the account stops. With the `connectionConfig` option, endpoints share a connection only when they refer to the same `ConnectionConfiguration` instance (for example the same bean in the registry).
+
+`XmppEndpoint.createConnection()` now creates a new connection on every call, instead of returning the connection of the endpoint, and an endpoint no longer disconnects a connection when it stops.
 
 ## Upgrading from 4.22.2 to 4.22.3
 

@@ -3,8 +3,8 @@
 Camel dependencies matrix      
 | Camel K Version | Last release | Default Quarkus Platform | Camel Quarkus | Camel | Branch |
 | --- | --- | --- | --- | --- | --- |
-| [Next (Pre-release)](../../next/index.md) | 2.11.0 | 3.33.2 | 3.33.1 | 4.18.0 | [main](https://github.com/apache/camel-k) |
-| [2.11.x](../index.md) | 2.11.0 | 3.33.2 | 3.33.1 | 4.18.0 | [release-2.11.x](https://github.com/apache/camel-k/tree/release-2.11.x) |
+| [Next (Pre-release)](../../next/index.md) | 2.12.0 | 3.33.2 | 3.33.1 | 4.18.0 | [main](https://github.com/apache/camel-k) |
+| [2.11.x](../index.md) | 2.11.1 | 3.33.2 | 3.33.1 | 4.18.0 | [release-2.11.x](https://github.com/apache/camel-k/tree/release-2.11.x) |
 | [2.10.x](../../2.10.x/index.md) | 2.10.2 | 3.15.4 | 3.15.3 | 4.8.5 | [release-2.10.x](https://github.com/apache/camel-k/tree/release-2.10.x) |
 > **Note**
 > you can use any available Camel Quarkus runtime version. Alternatively you can also build any other Camel runtimes building from a Git hosted repository.

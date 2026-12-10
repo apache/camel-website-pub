@@ -33,6 +33,8 @@ WebSocket
 undertow:ws://hostname\[:port\]\[/resourceUri\]\[?options\]
 undertow:wss://hostname\[:port\]\[/resourceUri\]\[?options\]
 
+A consumer or a WebSocket producer with an `https` or `wss` URI needs an SSL configuration: the `sslContextParameters` option of the endpoint or of the component, or `useGlobalSslContextParameters=true` with global SSL context parameters. Without one, the route fails to start. The endpoints that share a host and port share one Undertow server, so they must all use TLS, or none. An `http` or `ws` endpoint that gets an SSL configuration, for example from the component, starts the server with TLS, and a warning is logged.
+
 ## Configuring Options
 
 Camel components are configured on two separate levels:
@@ -141,7 +143,7 @@ Enum values:
 
 
  |  | ExchangePattern |
-| **handlers** (consumer (advanced)) | Specifies a comma-delimited set of io.undertow.server.HttpHandler instances to lookup in your Registry. These handlers are added to the Undertow handler chain (for example, to add security). Important: You can not use different handlers with different Undertow endpoints using the same port number. The handlers is associated to the port number. If you need different handlers, then use different port numbers. |  | String |
+| **handlers** (consumer (advanced)) | A comma-separated list of the names of beans in the registry that implement CamelUndertowHttpHandler, an io.undertow.server.HttpHandler with a next handler, for example to add security. The consumer wraps its handler with them: the last one in the list is the outermost, so it handles a request first. On a WebSocket endpoint, they handle the upgrade request. A handler bean can be shared by several endpoints, such as all the rest-dsl consumers when it is set with endpointProperty of the rest configuration: a request then continues with the handlers, the options and the route of the endpoint it was sent to. |  | String |
 | **cookieHandler** (producer) | Configure a cookie handler to maintain a HTTP session. |  | CookieHandler |
 | **keepAlive** (producer) | Setting to ensure socket is not closed due to inactivity. | true | Boolean |
 | **options** (producer) | Sets additional channel options. The options that can be used are defined in org.xnio.Options. To configure from endpoint uri, then prefix each option with option., such as option.close-abort=true&option.send-buffer=8192. This is a multi-value option with prefix: option. |  | Map |
@@ -409,6 +411,10 @@ On WebSocket endpoints (`ws://` and `wss://`), the security provider and the `al
 All the endpoints of a WebSocket path share its connections, including the producers that send to its peers. The security settings of the consumer apply to the whole path, and keep applying while the consumer is stopped. On a path that only has producers, the settings of the producers apply. A connection that was opened before the current settings applied, for example while the path only had producers without security settings, does not receive the messages of the producers, and it is closed when it sends a message.
 
 The `handlers` and `accessLog` options apply to WebSocket consumers as well, before the upgrade.
+
+### Custom handlers
+
+The `handlers` option names beans that implement `CamelUndertowHttpHandler`. A handler bean can be shared by several endpoints, for example when it is set for all the rest-dsl consumers with `restConfiguration().endpointProperty("handlers", "#myHandler")`. A request then continues with the handlers, the options (such as `allowedRoles` and `oauthProfile`) and the route of the endpoint it was sent to, whatever the order in which the routes started.
 
 ## Examples
 

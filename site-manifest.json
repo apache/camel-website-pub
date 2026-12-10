@@ -1,6 +1,6 @@
 {
   "version": "3-dj.1",
-  "generated": 1796889151756,
+  "generated": 1796906530683,
   "url": "https://camel.apache.org",
   "components": [
     {
@@ -8436,7 +8436,13 @@
               "module": "ROOT",
               "path": "migration-camel-upgrade.adoc",
               "url": "/camel-kit/next/migration-camel-upgrade.html",
-              "title": "Camel 2.x and 3.x upgrade"
+              "title": "Apache Camel upgrade (2.x/3.x → 4.x)"
+            },
+            {
+              "module": "ROOT",
+              "path": "migration-fuse.adoc",
+              "url": "/camel-kit/next/migration-fuse.html",
+              "title": "JBoss Fuse migration"
             },
             {
               "module": "ROOT",
@@ -20240,7 +20246,7 @@
               "module": "ROOT",
               "path": "starters/csimple-joor.adoc",
               "url": "/camel-spring-boot/4.22.x/starters/csimple-joor.html",
-              "title": "Csimple Joor"
+              "title": "CSimple jOOR"
             },
             {
               "module": "ROOT",
@@ -21194,7 +21200,7 @@
               "module": "ROOT",
               "path": "starters/leveldb.adoc",
               "url": "/camel-spring-boot/4.22.x/starters/leveldb.html",
-              "title": "Leveldb"
+              "title": "LevelDB"
             },
             {
               "module": "ROOT",
@@ -37341,7 +37347,13 @@
               "module": "ROOT",
               "path": "rest-dsl-binding.adoc",
               "url": "/manual/rest-dsl-binding.html",
-              "title": "Rest DSL - Binding and Configuration"
+              "title": "Rest DSL - Binding"
+            },
+            {
+              "module": "ROOT",
+              "path": "rest-dsl-configuration.adoc",
+              "url": "/manual/rest-dsl-configuration.html",
+              "title": "Rest DSL - Configuration"
             },
             {
               "module": "ROOT",

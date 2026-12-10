@@ -179,7 +179,23 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **protocol** (common) | **Required** The transport protocol: tcp, udp or vm (a pipe within the same JVM). |  | String |
+| **protocol** (common) | 
+**Required** The transport protocol: tcp, udp or vm (a pipe within the same JVM).
+
+Enum values:
+
+-   tcp
+    
+-   udp
+    
+-   vm
+    
+
+
+
+
+
+ |  | String |
 | **host** (common) | **Required** The host name or IP address. A consumer listens on this address (use 0.0.0.0 for all network interfaces); a producer, or a consumer in client mode, connects to the server at this address. Not used by the vm protocol. |  | String |
 | **port** (common) | **Required** The port number. With the vm protocol the port identifies the pipe within the JVM. |  | int |
 

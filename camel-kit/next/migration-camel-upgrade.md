@@ -1,6 +1,19 @@
-# Camel 2.x and 3.x upgrade
+# Apache Camel upgrade (2.x/3.x → 4.x)
 
-Camel Kit modernizes Camel 2.x and 3.x projects, including JBoss Fuse 6.x and 7.x projects, to Camel 4 with YAML DSL routes. The agent analyzes the existing routes, configuration and deployment artifacts, then generates the updated project for the runtime you choose: Camel Main, Spring Boot or Quarkus. The shared steps, the migration package, the approval scope and the evidence rules are described in [Migration workflow](migration.md); this page covers what is specific to a Camel upgrade. The Camel project’s own [Camel 4 migration guide](../../manual/camel-4-migration-guide.md) lists every breaking change.
+Camel Kit modernizes upstream Apache Camel 2.x and 3.x projects to Camel 4 with YAML DSL routes. The agent analyzes the existing routes, configuration and deployment artifacts, then generates the updated project for the runtime you choose: Camel Main, Spring Boot or Quarkus. The shared steps, the migration package, the approval scope and the evidence rules are described in [Migration workflow](migration.md); this page covers what is specific to a Camel upgrade. The Camel project’s own [Camel 4 migration guide](../../manual/camel-4-migration-guide.md) lists every breaking change.
+
+> **Note**
+> JBoss Fuse 6.x and 7.x projects are now handled by a separate migration pack. See [JBoss Fuse migration](migration-fuse.md) for Fuse-specific migration guidance. This pack handles only upstream Apache Camel projects (without `redhat-` or `fuse-` version qualifiers).
+
+## Discovery and source scope
+
+Camel Kit detects upstream Camel 2.x and 3.x from Maven dependencies and route evidence. Automatic detection selects this pack when the project is unambiguous. To select it in a mixed workspace, initialize with:
+
+```bash
+camel-kit init --here --ai claude --source-platform camel-upgrade
+```
+
+The selected source directory is saved for graph generation and migration. Fuse BOMs and `.fuse-` qualifiers select the Fuse pack; `.redhat-` qualifiers identify Fuse only on Camel 2.x. Red Hat Camel 3.x is excluded from both the Fuse and upstream Camel 2.x/3.x upgrade packs. When multiple families have similarly strong evidence, `auto` lists the candidates and asks you to choose. See [Initialize the project for migration](migration.html#init) for the shared behavior.
 
 ## What is parsed
 
@@ -13,7 +26,10 @@ Camel Kit modernizes Camel 2.x and 3.x projects, including JBoss Fuse 6.x and 7.
 | Karaf features | Dependency bundles and feature declarations |
 | fabric8 descriptors | Container metadata and deployment configuration |
 
-The platform is detected from `pom.xml` and the sources: `camel-blueprint`, `karaf-maven-plugin`, `maven-bundle-plugin` or `<blueprint>` XML for ServiceMix/Karaf, `camel-spring-boot-starter` for Spring Boot, `camel-spring` or `<camelContext>` for Spring XML, and `RouteBuilder` classes without those dependencies for plain Java DSL. Fuse projects are recognized by `redhat-` or `fuse-` version qualifiers in the Maven dependencies, for example `camel-core-2.23.2.fuse-7_11_1-00015`; initialize them with `--source-platform camel` (or let `auto` detect them) and the migration records Red Hat-specific notes.
+The platform is detected from `pom.xml` and the sources: `camel-blueprint`, `karaf-maven-plugin`, `maven-bundle-plugin` or `<blueprint>` XML for ServiceMix/Karaf, `camel-spring-boot-starter` for Spring Boot, `camel-spring` or `<camelContext>` for Spring XML, and `RouteBuilder` classes without those dependencies for plain Java DSL.
+
+> **Important**
+> Camel dependencies with `.fuse-` qualifiers, and Camel 2.x dependencies with `.redhat-` qualifiers, are automatically routed to the Fuse migration pack ([JBoss Fuse migration](migration-fuse.md)). Red Hat Camel 3.x is excluded from both the Fuse and upstream Camel upgrade packs. To explicitly select this Camel upgrade pack, specify `--source-platform camel-upgrade`.
 
 ## Evidence and retirement
 

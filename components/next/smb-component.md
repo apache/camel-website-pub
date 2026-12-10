@@ -379,7 +379,7 @@ Enum values:
  | MILLISECONDS | TimeUnit |
 | **useFixedDelay** (scheduler) | Controls if fixed delay or fixed rate is used. See ScheduledExecutorService in JDK for details. | true | boolean |
 | **domain** (security) | The domain of the user, for the NTLM login. |  | String |
-| **encryptData** (security) | Whether to use SMB 3 encryption: the client offers it to the server, and when the server supports it, the messages after the login, including the file content, are encrypted (AES-128-GCM or AES-128-CCM). When the server negotiates SMB 2 or does not support encryption, or the login is a guest login, the messages are sent unencrypted, without an error. A share that requires encryption (for Samba, smb encrypt = required) refuses the connection with STATUS\_ACCESS\_DENIED unless this option is enabled. By default, the messages are not encrypted. | false | boolean |
+| **encryptData** (security) | Whether to use SMB 3 encryption: the client offers it to the server, and when the server supports it, the messages after the login, including the file content, are encrypted (AES-128-GCM or AES-128-CCM). When the server negotiates SMB 2 or does not support encryption, or the login is a guest login, the session cannot be encrypted and the connection fails, instead of continuing unencrypted. A share that requires encryption (for Samba, smb encrypt = required) refuses the connection with STATUS\_ACCESS\_DENIED unless this option is enabled. By default, the messages are not encrypted. | false | boolean |
 | **password** (security) | The password of the user. When not set, the login uses an empty password. |  | String |
 | **username** (security) | The user name to log in to the SMB server with (NTLM authentication). Required: for a guest login, set it to Guest and set no password. |  | String |
 | **shuffle** (sort) | To shuffle the list of files (sort in random order). | false | boolean |
@@ -577,7 +577,7 @@ The `username` is required: an anonymous login (no username) is not supported, a
 
 ## Encryption and timeouts
 
-A share that requires encryption (for Samba `smb encrypt = required`) refuses the connection with `STATUS_ACCESS_DENIED` unless `encryptData=true` is set. With `encryptData=true` the messages to and from the server, including the file content, are encrypted with SMB 3 encryption, also on a share that does not require it. When the server negotiates SMB 2 or does not support encryption, or the login is a guest login, the messages are sent unencrypted, without an error.
+A share that requires encryption (for Samba `smb encrypt = required`) refuses the connection with `STATUS_ACCESS_DENIED` unless `encryptData=true` is set. With `encryptData=true` the messages to and from the server, including the file content, are encrypted with SMB 3 encryption, also on a share that does not require it. When the server negotiates SMB 2 or does not support encryption, or the login is a guest login, the session cannot be encrypted; Camel then fails the connection instead of transferring the file content over an unencrypted session.
 
 The timeouts of the SMB client are the `connectTimeout` (5 seconds by default), `readTimeout` and `writeTimeout` (of the file content, 60 seconds by default) and `transactTimeout` options (of the other requests, such as listing a directory, opening, renaming or deleting a file, 60 seconds by default):
 

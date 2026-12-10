@@ -6,8 +6,9 @@ This release is the new Camel 4.24.0 release.
 
 ## Security fixes in this release
 
-This release fixes the following 53 published vulnerabilities. See the [security advisories](../../security/) for all advisories.
+This release fixes the following 54 published vulnerabilities. See the [security advisories](../../security/) for all advisories.
 
+-   [CVE-2026-132172](../../security/CVE-2026-132172.md) High spring-rabbitmq Kamelets Disable TLS Certificate and Host Name Verification for amqps
 -   [CVE-2026-110471](../../security/CVE-2026-110471.md) Medium Camel-PQC: shared secret confusion between concurrent exchanges - one KeyGenerator instance, and for the hybrid operations one KeyAgreement instance, was shared across concurrent key encapsulation operations without synchronization, so an operation could return the encapsulation and the secret key of another exchange
 -   [CVE-2026-135919](../../security/CVE-2026-135919.md) Medium Camel-XMPP endpoint cache can deliver messages to the wrong participant or send them from the wrong account
 -   [CVE-2026-135918](../../security/CVE-2026-135918.md) Medium Camel-AWS2-Kinesis endpoints reused the first endpoint's client across region and credential configurations

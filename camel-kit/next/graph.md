@@ -21,11 +21,15 @@ In the default distribution, `camel-kit graph generate` runs nine content parser
 | `DataWeaveParser` | DataWeave version, content types, functions, field access patterns | `*.dwl` |
 | `BizTalkParser` | Orchestrations, maps, pipelines and bindings, through four StAX sub-parsers | `.odx`, `.btm`, `.btp`, binding `.xml` |
 
-The post-processors run on the assembled graph: `CrossLinker` links producer and consumer routes through `direct` and `seda` endpoints, maps component usage to Maven artifacts, binds configuration to endpoints and creates the interface shortcuts described below; `PropertyBindingParser` then reads the property values for Camel’s `PropertyBindingSupport` syntax. Mule and BizTalk files are detected by their namespaces and extensions, so no configuration is needed; `init --source-platform` only hints the platform for unusual layouts. `camel-kit graph visualize` writes an interactive page to `.camel-kit/project-graph.html`.
+The post-processors run on the assembled graph: `CrossLinker` links producer and consumer routes through `direct` and `seda` endpoints, maps component usage to Maven artifacts, binds configuration to endpoints and creates the interface shortcuts described below; `PropertyBindingParser` then reads the property values for Camel’s `PropertyBindingSupport` syntax. Mule and BizTalk files are detected by their namespaces and extensions, so no configuration is needed for parsing the files in the selected graph scope. Migration pack availability is controlled by the assembled distribution catalog: Mule, DataWeave and BizTalk parsers are active only when their providers are included. `init --source-platform` selects the migration family and source scope; `graph generate` reuses a saved selection, while `--require-parser` checks provider availability in the distribution and still honors that scope.
+
+For a migration scoped to a Maven module, the graph can resolve an imported BOM from a sibling module. It uses a sibling BOM when a reactor declares the selected module, directly or through another aggregator. That reactor can be an enclosing directory or a parent POM beside the module, such as a shared `build-parent`. Module paths can use properties the declaring POM defines or inherits, including declarations in profiles marked `activeByDefault`. When two such profiles set the same property, the later declaration wins, as it does in Maven’s effective POM. An independent application can still inherit dependency management from its declared Maven parent. This static lookup uses the POM defaults. A Maven invocation with different active profiles can produce different dependency scopes.
+
+`camel-kit graph visualize` writes an interactive page to `.camel-kit/project-graph.html`.
 
 ## Migration parser providers
 
-The distribution catalog identifies migration parsers by `provider/<id>`. The default catalog includes `provider/mule-xml`. Excluding this provider removes Mule XML parsing. DataWeave and BizTalk remain built in. To inventory a Mule project, run these commands from its source directory.
+The distribution catalog identifies migration parsers by `provider/<id>`. The default distribution includes the selected migration pack providers. Excluding a provider removes that parser even when its implementation class is present on the runtime classpath. To inventory a Mule project, run these commands from its source directory or use the initialized workspace scope.
 
 ```shell
 camel-kit graph generate --require-parser mule-xml

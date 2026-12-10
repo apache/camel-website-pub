@@ -597,7 +597,9 @@ In this example the last two REST endpoints are configured with `disabled`. You 
 
 For detailed documentation on specific topics, see the following sub-pages:
 
--   [Binding and Configuration](rest-dsl-binding.md) — POJO binding, Jackson JSON features, CORS, OAuth Bearer token validation
+-   [Binding](rest-dsl-binding.md) — POJO binding, Jackson JSON features
+    
+-   [Configuration](rest-dsl-configuration.md) — Rest DSL configuration options, OAuth Bearer token validation, CORS
     
 -   [Error Handling and Validation](rest-dsl-validation.md) — Custom error messages, request/response validation, parameter defaults
     

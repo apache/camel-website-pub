@@ -1528,7 +1528,7 @@ Number of miscellaneous extensions: 0 in 0 JAR artifacts (0 deprecated)
 | [Spring XML](../../components/next/others/spring-xml.md) | camel-spring-xml-starter | Stable | 3.9 | XML DSL inside Spring XML files: the camelContext element and the Camel factory beans in a beans file |
 | [Springdoc](../../components/next/others/springdoc.md) | openapi-java-starter |  | 3.14 | Springdoc Swagger UI for openapi-java in spring boot |
 | [Telemetry](../../components/next/others/telemetry.md) | camel-telemetry-starter | Preview | 4.11 | Common tracing API of camel-opentelemetry2, camel-micrometer-observability and camel-telemetry-dev, not used directly |
-| [Telemetry Dev](../../components/next/others/telemetry-dev.md) | camel-telemetry-dev-starter | Preview | 4.11 | Write the traces of Camel routes to the application log, in default, tree or JSON format, to check tracing during development |
+| [Telemetry Dev](../../components/next/others/telemetry-dev.md) | camel-telemetry-dev-starter | Preview-deprecated | 4.11 | Write the traces of Camel routes to the application log, in default, tree or JSON format, to check tracing during development |
 | [Test DST](../../components/next/others/test-dst.md) | camel-test-dst-starter | Preview | 4.24 | Deterministic simulation testing for Camel consumers: seeded virtual-time scheduler, fault injection, invariants and seed replay |
 | [Test JUnit5](../../components/next/others/test-junit5.md) | camel-test-junit5-starter | Stable | 3.0 | Camel unit testing with JUnit 5 |
 | [Test JUnit6](../../components/next/others/test-junit6.md) | camel-test-junit6-starter | Stable | 4.17 | Camel unit testing with JUnit 6 |

@@ -1,6 +1,12 @@
 # Telemetry Dev
 
+> **Warning**
+> **Deprecated:** This telemetry-dev is deprecated and may be removed in a future release.
+
 **Since Camel 4.11**
+
+> **Note**
+> This component is deprecated since 4.25, and will be removed in a future release. To see the traces of your routes during development, use [`camel-opentelemetry2`](opentelemetry2.md) instead: `camel run --observe` keeps the spans in memory with no collector needed, and `camel cmd span` shows them.
 
 This module is a basic implementation of the common `camel-telemetry` interface. You can use this component as a basic tracing component when you can’t use any other production grade telemetry component in order to troubleshoot or test the telemetry of your application.
 

@@ -89,7 +89,7 @@ Generated CLAUDE.md and skills
 
 `init` does not run your project’s build or tests. The baseline test status is recorded as `not_run`. The test baseline has to exist **before** anything is edited, because results captured afterwards would include the new changes and hide regressions. There are two ways to get it:
 
--   Pass `--record-baseline` to `init`. It runs `./mvnw test` once in your project and writes `.camel-kit/baseline-test-results.json`.
+-   Pass `--record-baseline` to `init`. It runs `./mvnw test` once in your project and writes `.camel-kit/baseline-test-results.json`. For a migration scoped to a module, it selects that module in the reactor the wrapper builds (`-pl <module> -am`) when the reactor declares it, and builds the module’s own POM (`-f <module>/pom.xml`) when it does not. Module paths written as properties are resolved the way the declaring POM resolves them, including `-D` overrides the project sets in `.mvn/maven.config`.
     
 -   Otherwise `/camel-execute` captures it as its first step, before the first edit.
     

@@ -59,9 +59,9 @@ Deprecated: Use service type instead.
       traits:
         service:
           enabled: true
-          network-policy-enabled: true
-          network-policy-namespace-selector:
+          networkPolicyEnabled: true
+          networkPolicyNamespaceSelector:
             kubernetes.io/metadata.name: backend
-          network-policy-pod-selector:
+          networkPolicyPodSelector:
             app: my-client
     ```

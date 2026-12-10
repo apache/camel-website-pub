@@ -10,9 +10,16 @@
 		
 		
 		
-			<lastBuildDate>Thu, 10 Dec 2026 00:00:00 +0000</lastBuildDate>
+			<lastBuildDate>Thu, 10 Dec 2026 10:00:00 +0100</lastBuildDate>
 		
 			<atom:link href="https://camel.apache.org/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>Apache Camel Security Advisory - CVE-2026-132172</title>
+				<link>https://camel.apache.org/security/CVE-2026-132172.html</link>
+				<pubDate>Thu, 10 Dec 2026 10:00:00 +0100</pubDate>
+				<guid>https://camel.apache.org/security/CVE-2026-132172.html</guid>
+				<description>spring-rabbitmq Kamelets Disable TLS Certificate and Host Name Verification for amqps</description>
+			</item>
 			<item>
 				<title>Kamelets 4.24: documented, tested, and with data types that fit together</title>
 				<link>https://camel.apache.org/blog/2026/12/kamelets-424/</link>

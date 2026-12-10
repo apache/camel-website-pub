@@ -16,7 +16,7 @@ $ kubectl create namespace tenant-b
 
 Apply the overlay for the Camel K version you want to install:
 
-$ kubectl apply -k github.com/apache/camel-k/install/overlays/multi-namespace?ref=v2.11.0 --server-side
+$ kubectl apply -k github.com/apache/camel-k/install/overlays/multi-namespace?ref=v2.12.0 --server-side
 
 The example creates the `camel-k-operator-tenant-ab` ServiceAccount in `operators`. Each tenant RoleBinding points to that ServiceAccount across namespaces, so the binding must be installed in every namespace listed in `WATCH_NAMESPACE`. Granting the operator access to only one tenant namespace will leave it unable to reconcile resources in the other namespaces.
 

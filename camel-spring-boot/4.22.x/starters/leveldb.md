@@ -1,4 +1,6 @@
-# Leveldb
+# LevelDB
+
+Using LevelDB as persistent EIP store
 
 ## Maven coordinates
 

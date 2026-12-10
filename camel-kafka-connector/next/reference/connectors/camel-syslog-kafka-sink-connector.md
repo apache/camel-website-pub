@@ -1,5 +1,7 @@
 # camel-syslog-kafka-connector sink configuration
 
+Connector Description: Send syslog messages (RFC3164 and RFC5424) over TCP or UDP with Netty 4.x.
+
 When using camel-syslog-kafka-connector as sink make sure to use the following Maven dependency to have support for the connector:
 
 ```xml

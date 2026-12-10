@@ -7,10 +7,12 @@ The migration workflow converts an existing integration to Camel 4 with YAML DSL
 | --- | --- | --- |
 | MuleSoft Mule | 3.x, 4.x | XML namespace `mulesoft.org`; `pom.xml` groupId `org.mule` or `com.mulesoft` |
 | Microsoft BizTalk Server | 2004 to 2020 | XML namespace `schemas.microsoft.com/BizTalk`; `.odx`, `.btm`, `.btp` files |
-| Apache Camel | 2.x, 3.x | `pom.xml` with older `org.apache.camel` dependencies |
-| JBoss Fuse | 6.x, 7.x | `pom.xml` with the `org.jboss.redhat-fuse` BOM or `redhat-`/`fuse-` version qualifiers |
+| Apache Camel | 2.x, 3.x | `pom.xml` with older `org.apache.camel` dependencies (without `redhat-` or `fuse-` qualifiers) |
+| JBoss Fuse | 6.x, 7.x | `pom.xml` with the `org.jboss.redhat-fuse` BOM or supported Camel 2.x `redhat-`/`fuse-` qualifiers |
+> **Note**
+> Starting with this release, each migration family is managed as a separate migration pack with its own source detection, parsers, graph adapters, guides, and version-specific rules. Only one migration scope is active per run. When multiple candidate packs have similar confidence, initialization reports the candidates and source scopes and asks you to select one explicitly. If one family has clearly stronger evidence, auto-detection may select it; use `--source-platform` to choose another family in a mixed workspace.
 
-The platform pages describe the artifact formats, the mappings and the known limitations: [MuleSoft migration](migration-mulesoft.md), [BizTalk migration](migration-biztalk.md) and [Camel 2.x and 3.x upgrade](migration-camel-upgrade.md) (which also covers Fuse).
+The platform pages describe the artifact formats, the mappings and the known limitations: [MuleSoft migration](migration-mulesoft.md), [BizTalk migration](migration-biztalk.md), [Apache Camel upgrade (2.x/3.x → 4.x)](migration-camel-upgrade.md), and [JBoss Fuse migration](migration-fuse.md) (now separate from Camel upgrade).
 
 ## Initialize the project for migration
 
@@ -21,7 +23,22 @@ cd my-existing-project
 camel-kit init --here --ai claude --source-platform mulesoft
 ```
 
-`--source-platform` accepts `mulesoft`, `biztalk`, `camel` (which also covers Fuse) or `auto`, the default, which detects the platform from the sources. `init` adds the agent assets, the MCP configuration, the empty scaffolds (`docs/flows/`, `test/data/`, `schemas/`), `.camel-kit/` and the Maven wrapper files, as described in [Create a project](getting-started.html#init).
+`--source-platform` accepts `mule`, `biztalk`, `camel-upgrade`, `fuse`, or `auto` (the default), which detects the platform from the sources. Each value selects a specific migration pack:
+
+-   `mule` - MuleSoft Mule 3.x/4.x to Camel 4 (enabled by default for auto-detection)
+    
+-   `biztalk` - Microsoft BizTalk Server to Camel 4
+    
+-   `camel-upgrade` - Apache Camel 2.x/3.x to Camel 4 (excludes Fuse)
+    
+-   `fuse` - JBoss Fuse 6.x/7.x to Camel 4 (separate from Camel upgrade)
+    
+-   `auto` - Automatic detection (default)
+    
+
+When `auto` is used and multiple sources are detected with similar confidence scores, Camel Kit will warn you and list each candidate with its source directory. Specify one explicitly to continue, for example `camel-kit init --here --ai claude --source-platform biztalk`. If contributing source files live in separate top-level directories, the source scope is the project root so all files for the selected migration remain available. The selected family is available to guided `/camel-migrate` and direct migration mode, so both modes follow the same source-specific discovery and mapping rules. If one family has several independent Maven application modules (for example `billing/` and `orders/`), Camel Kit does not merge them into a common parent directory, because that would also pull in unrelated applications. `init` and `graph generate` stop and list the modules. Run the command from the module you want to migrate, for example `cd billing && camel-kit init --here --ai claude --source-platform fuse`. A workspace-root scope is saved as `.`. After successful initialization, Camel Kit saves the selected family and source directory in `.camel-kit/config.properties`. `graph generate` and `/camel-migrate` reuse that selection by default; an explicit source choice or path for another migration takes precedence.
+
+`init` adds the agent assets, the MCP configuration, the empty scaffolds (`docs/flows/`, `test/data/`, `schemas/`), `.camel-kit/` and the Maven wrapper files, as described in [Create a project](getting-started.html#init).
 
 ## Select the destination
 

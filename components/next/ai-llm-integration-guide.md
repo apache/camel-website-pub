@@ -15,7 +15,7 @@ Camel ships several AI components. Each documents itself well in isolation, but 
 | Use case | Recommended component | Why |
 | --- | --- | --- |
 | OpenAI or OpenAI-compatible chat (Ollama, vLLM, LM Studio, OpenRouter, Azure OpenAI) | [OpenAI](openai-component.md) | Native OpenAI SDK integration, MCP tool calling, agentic loops, embeddings, audio, structured JSON output via `jsonSchema` / `outputClass` |
-| Multi-provider chat without tying routes to one vendor | [LangChain4j Chat](langchain4j-chat-component.md) | Provider-agnostic `ChatModel` beans (OpenAI, Anthropic, Ollama, Vertex, and more via LangChain4j). Strong fit for RAG pipelines with [Embedding Store](langchain4j-embeddingstore-component.md) and content enricher |
+| Multi-provider chat without tying routes to one vendor | [LangChain4j Chat](langchain4j-chat-component.md) | Provider-agnostic `ChatModel` beans (OpenAI, Anthropic, Ollama, Vertex, and more via LangChain4j), with structured JSON output via `jsonSchema` or a `ResponseFormat` bean. Strong fit for RAG pipelines with [Embedding Store](langchain4j-embeddingstore-component.md) and content enricher |
 | Autonomous agents with Camel route tools and/or MCP servers | [LangChain4j Agent](langchain4j-agent-component.md) | Multi-turn tool calling, guardrails, memory, concurrent tool execution. Complements [MCP Tool Calling](others/openai-mcp.md) for OpenAI-native agentic loops |
 | Spring Boot + Spring AI stack | [Spring AI Chat](spring-ai-chat-component.md) | When the application already standardizes on Spring AI beans |
 | Vector search / semantic retrieval only | [OpenAI embeddings](others/openai-operations.md) or [LangChain4j Embeddings](langchain4j-embeddings-component.md) | Generate embeddings, then store/query via [PGVector](pgvector-component.md), [Milvus](milvus-component.md), etc. |
@@ -44,7 +44,7 @@ Both components can call the same underlying models. The difference is abstracti
 
 ## Structured output (recommended for extraction)
 
-For tasks like resume parsing, invoice extraction, or classification, **do not hand-roll JSON parsing** in a follow-up processor unless you have a specific reason. The OpenAI component can constrain the model to return JSON matching a schema.
+For tasks like resume parsing, invoice extraction, or classification, **do not hand-roll JSON parsing** in a follow-up processor unless you have a specific reason. The OpenAI and LangChain4j Chat components can request structured JSON responses matching a schema.
 
 ### JSON Schema (works in Java, XML, and YAML routes)
 
@@ -72,6 +72,24 @@ For tasks like resume parsing, invoice extraction, or classification, **do not h
 The `jsonSchema` option (or `CamelOpenAIJsonSchema` header) tells the model to emit JSON conforming to your schema. The response body is a JSON **string** — use Camel’s Jackson data format or `json-validator` if you need typed objects or strict validation.
 
 See [Structured Output with JSON Schema](openai-component.html#_structured_output_with_json_schema) for header-based and inline schema examples.
+
+### LangChain4j Chat (provider-agnostic)
+
+For routes that use different LangChain4j providers, configure the `jsonSchema` endpoint option with inline JSON or a resource. The same option is available to YAML and XML routes; the Java `responseFormat` bean remains available for programmatic configuration. See [LangChain4j Chat — Structured output](langchain4j-chat-component.html#_structured_output).
+
+```yaml
+- route:
+    from:
+      uri: direct:extract-person
+      steps:
+        - to:
+            uri: langchain4j-chat:person
+            parameters:
+              chatModel: "#chatModel"
+              jsonSchema: "resource:classpath:schemas/person.schema.json"
+```
+
+The model response remains a JSON `String`. Provider support for structured output and individual JSON Schema features varies; Camel does not validate the returned body against the schema.
 
 ### Java classes (Java DSL only)
 

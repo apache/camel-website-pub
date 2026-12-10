@@ -1,4 +1,6 @@
-# Csimple Joor
+# CSimple jOOR
+
+jOOR compiler for csimple language
 
 ## Maven coordinates
 

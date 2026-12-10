@@ -86,7 +86,7 @@ $ camel cmd send --body=file:payload.json --uri='paho-mqtt5:temperature?brokerUr
 For complex components (Kafka, AWS, etc.), a Kamelet is often simpler:
 
 ```bash
-$ camel cmd send --body=file:payload.json --uri='kamelet:mqtt-sink?brokerUrl=tcp://mybroker:1883&topic=temperature'
+$ camel cmd send --body=file:payload.json --uri='kamelet:mqtt5-sink?brokerUrl=tcp://mybroker:1883&topic=temperature'
 ```
 
 Without a name, a message for an integration goes to the integration that runs: with no `--endpoint` (the first route), or an endpoint that only an integration has (`direct:`, `seda:`, `stub:`, a route id or pattern), such as after `camel run --stub=jms`. When several integrations run, give the name or pid of the one to send to.

@@ -236,6 +236,8 @@ Stores documents in the vector store. Can accept:
     
 -   List of Documents or of String texts (an element of another type fails)
     
+-   The chunks of Docling, once the `spring-ai-vector-store:docling-chunks` transformer has mapped them to Documents (see [Add Docling Chunks](#_add_docling_chunks))
+    
 -   Output from the spring-ai-embeddings component: a `float[]` body with the `CamelSpringAiEmbeddingInputText` header, or a List of `float[]` body with the `CamelSpringAiEmbeddingInputTexts` header with one text per vector. ADD stores the text, not the vector (see below). A vector without its text fails.
     
 
@@ -336,6 +338,69 @@ from("direct:store")
 When you send plain text to this route, the component automatically: 1. Generates embeddings using the embedding model configured in the vector store 2. Creates a Document object 3. Stores it in the vector store
 
 This single-step approach is simpler and more efficient than manually chaining the embeddings component.
+
+### Add Docling Chunks
+
+The `CHUNK_HYBRID` and `CHUNK_HIERARCHICAL` operations of the [Docling](docling-component.md) component split a document into chunks (`ai.docling.serve.api.chunk.response.Chunk`): a `ChunkDocumentResponse` body, or the `List` of its chunks with `contentInBody=true`. The `spring-ai-vector-store:docling-chunks` data type transformer maps them to a `List` of Spring AI `Document`, in their order, which `ADD` stores with one `VectorStore.add` call (how the embeddings are computed in batches depends on the vector store). A single `Chunk`, after a split, becomes a `Document`.
+
+The text of a document is the text of the chunk as Docling gives it (`Chunk.getText()`), not its raw text. Its metadata has these keys, without the ones whose value is absent, as a `Document` takes no null value:
+
+  
+| Key | Type | Value |
+| --- | --- | --- |
+| `filename` | `String` | The file name of the source document. |
+| `chunk_index` | `Integer` | The zero-based index of the chunk in the document. |
+| `page_numbers` | `String` | The pages the chunk is on, as a JSON array in the order of the chunk, such as `[1,2]`. |
+| `headings` | `String` | The headings the chunk is under, as a JSON array in the order of the chunk, such as `["Report","Intro"]`. |
+
+The page numbers and the headings are JSON text, as in the `TextSegment` of the `langchain4j-embeddings:docling-chunks` transformer of the [LangChain4j Embeddings](langchain4j-embeddings-component.md) component, whose metadata takes no `List`: both give the same metadata. A search can filter on the `filename` and `chunk_index` keys, such as `filename == 'report.pdf' && chunk_index > 3`. The captions, the number of tokens, the document items and the metadata map of the chunk are not mapped. A chunk without text fails the exchange. Each document gets a new random id. The mapping uses the Docling API (`ai.docling:docling-serve-api`), which `camel-docling` brings: it is an optional dependency of this component, so a route without Docling does not get it.
+
+A document that docling-serve converted only in part gives no chunks (see the [document status](docling-component.html#_document_status) of the Docling component), and a vector store such as `SimpleVectorStore` fails to add an empty `List`. The route below skips `ADD` then; or set `failOnPartialSuccess=true` on the Docling endpoint to fail such a document instead.
+
+-   Java
+    
+-   YAML
+    
+
+```java
+from("file:///data/documents?include=.*\\.pdf")
+    .setHeader("CamelDoclingInputFilePath", simple("${file:absolute.path}"))
+    .to("docling:CHUNK_HYBRID?useDoclingServe=true")
+    .transformDataType(new DataType("spring-ai-vector-store:docling-chunks"))
+    .filter(simple("${size()} > 0"))
+        .to("spring-ai-vector-store:myStore?operation=ADD&vectorStore=#vectorStore")
+    .end();
+```
+
+```yaml
+- route:
+    from:
+      uri: file:///data/documents
+      parameters:
+        include: ".*\\.pdf"
+      steps:
+        - setHeader:
+            name: CamelDoclingInputFilePath
+            expression:
+              simple:
+                expression: "${file:absolute.path}"
+        - to:
+            uri: docling:CHUNK_HYBRID
+            parameters:
+              useDoclingServe: true
+        - transformDataType:
+            toType: "spring-ai-vector-store:docling-chunks"
+        - filter:
+            expression:
+              simple:
+                expression: "${size()} > 0"
+            steps:
+              - to:
+                  uri: spring-ai-vector-store:myStore
+                  parameters:
+                    operation: ADD
+                    vectorStore: "#vectorStore"
+```
 
 ### Add from Embeddings Component (Alternative)
 

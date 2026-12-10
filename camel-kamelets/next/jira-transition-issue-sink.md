@@ -12,7 +12,7 @@ Input: the `ce-issueKey` header (the key of the issue, such as `SHOP-42`) and th
 
 Output: the body afterwards is the comment, as text, and the `Content-Type` header is `text/plain`.
 
-Good to know: a message without one of the two headers fails, and so does a transition that the workflow does not allow from the current status of the issue. Jira lists the transitions possible for an issue, with their IDs, at `<jiraUrl>/rest/api/2/issue/<key>/transitions`. Log in either with `username` and `password`, or with `personal-token`. Headers that start with `CamelJira` are removed from the message first, so they cannot change what the Kamelet does.
+Good to know: a message without one of the two headers fails, and so does a transition that the workflow does not allow from the current status of the issue. Jira lists the transitions possible for an issue, with their IDs, at `<jiraUrl>/rest/api/2/issue/<key>/transitions`. Log in either with `username` and `password`, or with `personal-token`. Headers that start with `CamelJira` are removed from the message first, so they cannot change what the Kamelet does. A `ce-issueKey` that is not an issue key such as `SHOP-42` or a numeric issue ID is not used, so the message fails as if it had none.
 
 ## Configuration Options
 

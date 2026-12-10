@@ -1,5 +1,7 @@
 # Observability Services
 
+Camel Observability Services
+
 ## Maven coordinates
 
 ```xml

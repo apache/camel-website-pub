@@ -1029,7 +1029,7 @@ A `remove` or `clear` in a transaction takes the key (or the keys) out of the ca
 
 Only when an Exchange has been successfully processed it will be marked as complete which happens when the `confirm` method is invoked on the `AggregationRepository`. This means if the same Exchange fails again, it will be kept retried until success.
 
-You can use option `maximumRedeliveries` to limit the maximum number of redelivery attempts for a given recovered Exchange. You must also set the `deadLetterUri` option so Camel knows where to send the Exchange when the `maximumRedeliveries` was hit. The aggregator counts the redelivery attempts in memory: the count is kept when the route is stopped and started, but it starts again when the route is removed, when the CamelContext is stopped, or when the JVM is restarted. A recovered Exchange then gets up to `maximumRedeliveries` attempts again.
+You can use option `maximumRedeliveries` to limit the maximum number of redelivery attempts for a given recovered Exchange. You must also set the `deadLetterUri` option so Camel knows where to send the Exchange when the `maximumRedeliveries` was hit. Without a `deadLetterUri`, the `maximumRedeliveries` option has no effect, and the recovered Exchange is redelivered until it succeeds. The aggregator counts the redelivery attempts in memory: the count is kept when the route is stopped and started, but it starts again when the route is removed, when the CamelContext is stopped, or when the JVM is restarted. A recovered Exchange then gets up to `maximumRedeliveries` attempts again.
 
 You can see some examples in the unit tests of camel-sql, for example `JdbcAggregateRecoverDeadLetterChannelTest.java`
 

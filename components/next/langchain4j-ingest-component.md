@@ -170,8 +170,8 @@ The message body at each side of the LangChain4j Ingest component: _Consumer_ is
   
 | Side | Body | Description |
 | --- | --- | --- |
-| **Producer input** | `text`, `bytes`, `stream`, `file` or `null` | 
-The document read as text, then split and embedded; a LangChain4j TextSegment or Document gives its text, and another body, such as a Map or a POJO, fails. With modality=MEDIA it is read as bytes and embedded whole, and a Map or a POJO fails. No body or a blank one writes nothing. The document id comes from the CamelLangChain4jIngestDocumentId header or exchange property.
+| **Producer input** | `text`, `bytes`, `stream`, `file`, `list` or `null` | 
+The document read as text, then split and embedded; a LangChain4j TextSegment or Document gives its text, a List of TextSegments is a document already split, embedded as it is with the metadata of each segment, and another body, such as a Map, a POJO or a List of anything else, fails. With modality=MEDIA it is read as bytes and embedded whole, and a Map or a POJO fails. No body, a blank one or an empty List writes nothing. The document id comes from the CamelLangChain4jIngestDocumentId header or exchange property.
 
 -   With `modality=MEDIA`: `bytes`, `stream`, `file` or `null`
     
@@ -257,9 +257,9 @@ from("aws2-s3://product-docs?region=eu-west-1&deleteAfterRead=false")
 
 Mind each component’s own defaults: the `aws2-s3` consumer **deletes objects after reading them** unless `deleteAfterRead=false` is set. Without a `documentIdHeader` the producer expects the `CamelLangChain4jIngestDocumentId` header and fails the exchange when no id is found — identity is what update and delete semantics are built on, so a generated fallback would silently break replacement.
 
-The body is read as text: a String, bytes, a stream, a `Reader` or a file. A LangChain4j `TextSegment` or `Document` gives its text; its metadata is not ingested, the written segments carry the identity metadata above. Any other body, such as a `Map` or a POJO, fails the exchange with an `InvalidPayloadException` instead of being ingested as its `toString()`: turn it into text first, with a marshal step, say. With `modality=media` the body is read as bytes instead (see below).
+The body is read as text: a String, bytes, a stream, a `Reader` or a file. A LangChain4j `TextSegment` or `Document` gives its text; its metadata is not ingested, the written segments carry the identity metadata above. A `List` of `TextSegment` is a document that is already split, written with its segments and their metadata (see [below](#_ingesting_segments_that_are_already_split)). Any other body, such as a `Map` or a POJO, fails the exchange with an `InvalidPayloadException` instead of being ingested as its `toString()`: turn it into text first, with a marshal step, say. With `modality=media` the body is read as bytes instead (see below).
 
-After ingestion the message body is replaced with the `IngestResult`, so a request-reply caller receives the outcome of its call: the pipeline, the document id, the number of segments written and the outcome — `ingested`, `empty` (blank document, nothing written), `skipped` (duplicate id, see below) or `filtered` (rejected by a filter option, or media of a type that cannot be told; see below).
+After ingestion the message body is replaced with the `IngestResult`, so a request-reply caller receives the outcome of its call: the pipeline, the document id, the number of segments written and the outcome — `ingested`, `empty` (blank document or empty list of segments, nothing written), `skipped` (duplicate id, see below) or `filtered` (rejected by a filter option, or media of a type that cannot be told; see below).
 
 ### Filtering deliveries
 
@@ -375,11 +375,78 @@ Each format needs its Tika parser module on the classpath: camel-tika ships the 
 
 `TikaTextDecode` ships with this component for exactly this route shape: it decodes Tika’s text output as the pinned UTF-8 without consulting the exchange — a plain `getBody(String.class)` resolves its charset from the `CamelCharsetName` **header** first (then the property), so a message-supplied `CamelCharsetName` surviving up to the conversion would steer the decode. Since CAMEL-25034, `convertBodyTo(String.class, "UTF-8")` also overrides that header while it converts, but `TikaTextDecode` keeps the decode independent of how the route converts the body. Tika also copies the parsed document’s remaining metadata over the message headers (Camel-namespace names are filtered out by camel-tika); when the route continues past ingestion, sweep them with a `removeHeaders` step — the same hygiene the docling recipe applies to `CamelDocling*` — so document-chosen values do not leak into later steps.
 
+### Ingesting segments that are already split
+
+A splitter that counts characters cuts where the size runs out: in the middle of a table, or between a heading and the paragraph under it. A structure-aware chunker splits along the structure of the document instead and can size each chunk with the tokenizer of the embedding model; Docling’s hybrid chunker is one. To keep those boundaries, send the segments themselves: in text mode, a `List` of LangChain4j `TextSegment` is one document that is already split.
+
+-   **Identity:** the list is one document under the usual document id, the `CamelLangChain4jIngestDocumentId` exchange property, else the header that `documentIdHeader` names. The segment metadata is never a source of identity: `camel_ingest_pipeline` and `camel_ingest_document_id` are stamped on every segment and override the same keys in its metadata, and a `camel_ingest_content_type` key, which marks a media document, is removed.
+    
+-   **Segments:** nothing is split again, so `maxSegmentSize`, `maxOverlapSize` and a `documentSplitter` do not apply. Each segment keeps its text and the rest of its metadata, such as the headings or the page numbers the chunker found, and hands it to the store; some stores keep only the metadata keys they are configured with, so configure the ones retrieval needs. Keeping every segment within what the embedding model accepts is up to the chunker.
+    
+-   **Checks:** every element must be a `TextSegment`. Any other element, `null` included, fails the exchange with an `InvalidPayloadException` naming its index, before anything is embedded; with `maxDocumentSize` set, the elements after the segment that crosses it are not looked at, as the document is refused for its size. A list of Strings fails as well, as Strings carry no metadata and a list of texts is as often several documents as one: build the segments with `TextSegment.from(text, metadata)`, or send the document as text to have it split. The id patterns, the dedup claim and `documentFilter` act in the same order as for text, the predicate seeing the `List`. `maxDocumentSize` and `minDocumentSize` count the sum of the segment texts, and an empty list answers `empty`.
+    
+-   **Writing:** the segments are embedded in batches of `embeddingBatchSize` and written to the store in one call once every batch has succeeded, as for a document the endpoint splits itself. A failed batch writes nothing; whether the one write is atomic depends on the store, see the limits of deduplication above.
+    
+
+A processor before the endpoint turns the document into segments, here one per second-level Markdown section, with its heading as metadata; a chunker would take its place:
+
+```java
+public class MarkdownSections implements Processor {
+
+    @Override
+    public void process(Exchange exchange) {
+        String markdown = exchange.getMessage().getBody(String.class);
+        List<TextSegment> segments = new ArrayList<>();
+        for (String section : markdown.split("\n(?=## )")) {
+            if (!section.isBlank()) {
+                String heading = section.lines().findFirst().orElse("").replaceFirst("^#+\\s*", "");
+                segments.add(TextSegment.from(section, Metadata.from("heading", heading)));
+            }
+        }
+        exchange.getMessage().setBody(segments);
+    }
+}
+```
+
+-   Java
+    
+-   YAML
+    
+
+```java
+from("file:/var/data/manuals?noop=true&readLock=changed&charset=UTF-8&antInclude=*.md")
+    .process(new MarkdownSections())
+    .to("langchain4j-ingest:manuals?documentIdHeader=CamelFileName");
+```
+
+```yaml
+- beans:
+    - name: markdownSections
+      type: com.example.MarkdownSections
+- route:
+    from:
+      uri: file:/var/data/manuals
+      parameters:
+        noop: true
+        readLock: changed
+        charset: UTF-8
+        antInclude: "*.md"
+      steps:
+        - process:
+            ref: markdownSections
+        - to:
+            uri: langchain4j-ingest:manuals
+            parameters:
+              documentIdHeader: CamelFileName
+```
+
+The written segments are the sections as they are, each with its `heading` beside the identity metadata, whatever the section length.
+
 ### Limiting document size
 
 The pipeline holds a document in memory whole — the parsed text, its segments and their embeddings all exist at once — so a single oversized document can exhaust the heap. The `maxDocumentSize` option caps it: unset (the default) means no limit, which is fine for a directory of documents you control, while a consumer-fed pipeline accepts whatever its source delivers and should set the cap.
 
-The cap counts the text handed to the endpoint, in characters, before splitting — a route with a parse step in front should bound the raw payload as well, since a parse is itself memory- and CPU-expensive and a small file can still parse into a lot of text. An oversized document fails the exchange like any other error (see below) and releases its dedup claim, so a trimmed re-delivery under the same id still ingests.
+The cap counts the text handed to the endpoint, in characters, before splitting — a route with a parse step in front should bound the raw payload as well, since a parse is itself memory- and CPU-expensive and a small file can still parse into a lot of text. For a `List` of segments it counts the sum of their texts, and the list is looked at only up to the segment that crosses the cap. An oversized document fails the exchange like any other error (see below) and releases its dedup claim, so a trimmed re-delivery under the same id still ingests.
 
 A body that is not yet a String, such as a file or a stream, is read only one character past the cap. Stream caching, on by default, reads a stream into memory before the route reaches the endpoint, unless it spools to disk: on a consumer-fed pipeline, limit the size at the consumer as well, or enable spooling.
 

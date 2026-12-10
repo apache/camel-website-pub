@@ -2,6 +2,16 @@
 
 Camel Kit migrates Microsoft BizTalk Server applications (2004 through 2020) to Camel 4 with YAML DSL routes. It parses orchestrations, maps, pipelines, schemas and port bindings into migration candidates; unsupported or ambiguous constructs are kept explicit for manual review. The shared steps, the migration package, the approval scope and the evidence rules are described in [Migration workflow](migration.md); this page covers what is specific to BizTalk.
 
+## Discovery and source scope
+
+Camel Kit detects BizTalk through its XML namespace and orchestration, map and pipeline files. For a BizTalk-only project, automatic detection selects the pack. In a mixed workspace, choose it explicitly:
+
+```bash
+camel-kit init --here --ai claude --source-platform biztalk
+```
+
+When Mule and BizTalk have similarly strong detection evidence, automatic detection lists each candidate and its source directory without initializing the workspace. If Mule has clearly stronger evidence but you want to migrate BizTalk, select `--source-platform biztalk` explicitly. The selected family and source directory are saved for `graph generate` and `/camel-migrate`; see [Initialize the project for migration](migration.html#init) for the shared mixed-project selection behavior.
+
 ## What is parsed
 
   

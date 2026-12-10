@@ -2,13 +2,19 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
   xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
+    <loc>https://camel.apache.org/security/CVE-2026-132172.html</loc>
+    <lastmod>2026-12-10T10:00:00+01:00</lastmod>
+  </url><url>
+    <loc>https://camel.apache.org/</loc>
+    <lastmod>2026-12-10T10:00:00+01:00</lastmod>
+  </url><url>
+    <loc>https://camel.apache.org/security/</loc>
+    <lastmod>2026-12-10T10:00:00+01:00</lastmod>
+  </url><url>
     <loc>https://camel.apache.org/blog/</loc>
     <lastmod>2026-12-10T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://camel.apache.org/categories/Camel/</loc>
-    <lastmod>2026-12-10T00:00:00+00:00</lastmod>
-  </url><url>
-    <loc>https://camel.apache.org/</loc>
     <lastmod>2026-12-10T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://camel.apache.org/blog/2026/12/kamelets-424/</loc>
@@ -54,9 +60,6 @@
     <lastmod>2026-12-07T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://camel.apache.org/security/CVE-2026-110471.html</loc>
-    <lastmod>2026-12-03T10:00:00+01:00</lastmod>
-  </url><url>
-    <loc>https://camel.apache.org/security/</loc>
     <lastmod>2026-12-03T10:00:00+01:00</lastmod>
   </url><url>
     <loc>https://camel.apache.org/blog/2026/12/camel424-whatsnew/</loc>

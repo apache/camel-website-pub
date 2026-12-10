@@ -4,7 +4,7 @@ Index of other Camel components.
 
 # Miscellaneous Components
 
-Number of Miscellaneous Components: 112 in 76 JAR artifacts (5 deprecated)
+Number of Miscellaneous Components: 112 in 76 JAR artifacts (6 deprecated)
 
     
 | Component | Artifact | Support Level | Since | Description |
@@ -108,7 +108,7 @@ Number of Miscellaneous Components: 112 in 76 JAR artifacts (5 deprecated)
 | [Spring XML](spring-xml.md) | camel-spring-xml | Stable | 3.9 | XML DSL inside Spring XML files: the camelContext element and the Camel factory beans in a beans file |
 | [Springdoc](springdoc.md) | openapi-java |  | 3.14 | Springdoc Swagger UI for openapi-java in spring boot |
 | [Telemetry](telemetry.md) | camel-telemetry | Preview | 4.11 | Common tracing API of camel-opentelemetry2, camel-micrometer-observability and camel-telemetry-dev, not used directly |
-| [Telemetry Dev](telemetry-dev.md) | camel-telemetry-dev | Preview | 4.11 | Write the traces of Camel routes to the application log, in default, tree or JSON format, to check tracing during development |
+| [Telemetry Dev](telemetry-dev.md) | camel-telemetry-dev | Preview-deprecated | 4.11 | Write the traces of Camel routes to the application log, in default, tree or JSON format, to check tracing during development |
 | [Test DST](test-dst.md) | camel-test-dst | Preview | 4.24 | Deterministic simulation testing for Camel consumers: seeded virtual-time scheduler, fault injection, invariants and seed replay |
 | [Test JUnit5](test-junit5.md) | camel-test-junit5 | Stable | 3.0 | Camel unit testing with JUnit 5 |
 | [Test JUnit6](test-junit6.md) | camel-test-junit6 | Stable | 4.17 | Camel unit testing with JUnit 6 |

@@ -31,7 +31,9 @@ The server exposes seven `camel_docs_*` tools. The workflow manifest allowlists 
 
 General searches blend Lucene BM25 keyword scoring (20 percent) with a KNN vector search over 384-dimensional Granite embeddings (80 percent), then rerank the candidates with a local cross-encoder before applying the result limit. Keywords keep exact identifiers such as `kafka`, `CVE-2024-22369` or `autoOffsetReset` from being displaced by semantically similar results; vectors find documents whose wording differs from the question. Component lookup uses exact field matching first and marks any full-text fallback as fuzzy.
 
-If the embedding model is unavailable or does not match the index, the server disables vector retrieval and continues with BM25 and the reranker; if the reranker is unavailable, it returns the retrieval order. Embedding and reranking run locally through ONNX Runtime; queries are not sent to an external model API.
+The development Knowledge runner uses ONNX Runtime 1.32.0 to embed queries and rerank results locally. Query text stays on the host. On macOS, these models require Apple Silicon, macOS 14 (Sonoma) or later, and an ARM64 Java 21+ runtime. The distribution omits native libraries for Intel Macs and for Intel JVMs running under Rosetta. On an unsupported host, a native library can fail to load on the first Knowledge search, before keyword fallback.
+
+When a model file is missing or the index uses a different embedding model, the server can still retrieve documents with BM25. If the reranker is available, it reranks the results. Otherwise the server returns them in retrieval order.
 
  
 | Model | Value |
