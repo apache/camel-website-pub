@@ -584,7 +584,7 @@ Number of miscellaneous extensions: 26 in 26 JAR artifacts (2 deprecated)
 | [Azure Schema Registry](../../components/4.18.x/others/azure-schema-registry.md) | camel-azure-schema-registry-starter | Stable | 4.2 | Azure Schema Registry Component for utilities to deal with authentication |
 | [Camel YAML DSL Validator Maven Plugin](../../components/4.18.x/others/camel-yaml-dsl-validator-maven-plugin.md) | undefined-starter |  |  |  |
 | [CLI Connector](../../components/4.18.x/others/cli-connector.md) | camel-cli-connector-starter | Stable | 3.19 | Runtime adapter connecting with Camel CLI |
-| [DSL](../../components/4.18.x/others/dsl.md) | undefined-starter |  |  |  |
+| [DSL](../../components/4.18.x/others/dsl.md) | undefined-starter |  |  | The Camel components that load routes from files in the supported DSLs, such as Java, XML and YAML. |
 | [DSL Modeline](../../components/4.18.x/others/dsl-modeline.md) | camel-dsl-modeline-starter | Stable | 3.16 | Camel DSL modeline |
 | [Elytron](../../components/4.18.x/others/elytron.md) | camel-elytron-starter | Stable-deprecated | 3.1 | Elytron Security Provider for camel-undertow |
 | [Headersmap](../../components/4.18.x/others/headersmap.md) | camel-headersmap-starter | Stable | 2.20 | Fast case-insensitive headers map implementation |

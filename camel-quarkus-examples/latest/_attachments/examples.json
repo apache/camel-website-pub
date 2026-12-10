@@ -1,5 +1,15 @@
 [
   {
+    "title": "A2A Support Ticket Triage with OpenAI",
+    "description": "Shows how to build an AI agent that triages customer support tickets with OpenAI and delegates them to specialist agents using the Agent-to-Agent (A2A) protocol",
+    "link": "https://github.com/apache/camel-quarkus-examples/tree/main/a2a-openai"
+  },
+  {
+    "title": "AI Tool Support Desk with LangChain4j and MCP",
+    "description": "Shows how to serve Camel routes as AI tools to a LangChain4j agent and, over MCP, to the AI assistant of the support staff",
+    "link": "https://github.com/apache/camel-quarkus-examples/tree/main/ai-tool-support-desk"
+  },
+  {
     "title": "AMQP",
     "description": "Shows how to produce and consume messages to an ActiveMQ Artemis broker using AMQP.",
     "link": "https://github.com/apache/camel-quarkus-examples/tree/main/amqp"
@@ -50,24 +60,19 @@
     "link": "https://github.com/apache/camel-quarkus-examples/tree/main/file-bindy-ftp"
   },
   {
-    "title": "HTTP with Post-Quantum Cryptography (PQC) (Java 17)",
-    "description": "Shows how to implement quantum-resistant authentication using hybrid certificates that combine RSA with post-quantum ML-DSA-65 signatures on Java 17 using application-level validation",
-    "link": "https://github.com/apache/camel-quarkus-examples/tree/main/http-pqc-j17"
+    "title": "HTTP with Post-Quantum Cryptography (PQC)",
+    "description": "Shows how to implement quantum-resistant TLS using the BouncyCastle JSSE provider for native PQC support with hybrid cipher suites",
+    "link": "https://github.com/apache/camel-quarkus-examples/tree/main/http-pqc"
   },
   {
-    "title": "HTTP with Post-Quantum Cryptography (PQC) (Java 21)",
-    "description": "Shows how to implement quantum-resistant TLS using Java 21 with BouncyCastle JSSE provider for native PQC support with hybrid cipher suites",
-    "link": "https://github.com/apache/camel-quarkus-examples/tree/main/http-pqc-j21"
+    "title": "HTTP with Post-Quantum Cryptography (PQC) (Java 25)",
+    "description": "Shows how to implement quantum-resistant TLS using the JDK\u0027s own hybrid X25519MLKEM768 key exchange, configured through the Quarkus TLS registry, without Bouncy Castle",
+    "link": "https://github.com/apache/camel-quarkus-examples/tree/main/http-pqc-j25"
   },
   {
     "title": "HTTP with vanilla JAX-RS or with Camel `platform-http` component",
     "description": "Shows how to create HTTP endpoints using either the RESTEasy",
     "link": "https://github.com/apache/camel-quarkus-examples/tree/main/http-log"
-  },
-  {
-    "title": "Health",
-    "description": "Shows how to use Camel health-checks with Quarkus.",
-    "link": "https://github.com/apache/camel-quarkus-examples/tree/main/health"
   },
   {
     "title": "JMS and JPA",
@@ -148,6 +153,11 @@
     "title": "Saga and LRA",
     "description": "Shows how to use saga and lra",
     "link": "https://github.com/apache/camel-quarkus-examples/tree/main/saga"
+  },
+  {
+    "title": "Secure Partner Gateway",
+    "description": "Shows how to secure and audit an HTTP API: OIDC authentication, RBAC, tenant isolation, idempotency and a tamper-evident audit trail",
+    "link": "https://github.com/apache/camel-quarkus-examples/tree/main/secure-partner-gateway"
   },
   {
     "title": "Send and receive messages from Redis",

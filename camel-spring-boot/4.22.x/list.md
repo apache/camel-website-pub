@@ -1362,7 +1362,7 @@ Number of miscellaneous extensions: 0 in 0 JAR artifacts (0 deprecated)
 | [A2A - Producer Guide](../../components/4.22.x/others/a2a-producer.md) | undefined-starter |  |  |  |
 | [Attachments](../../components/4.22.x/others/attachments.md) | camel-attachments-starter | Stable | 3.0 | Support for attachments on Camel messages |
 | [AWS Bedrock - Examples](../../components/4.22.x/others/aws-bedrock-examples.md) | undefined-starter |  |  |  |
-| [AWS Bedrock - Supported Models](../../components/4.22.x/others/aws-bedrock-models.md) | undefined-starter |  |  |  |
+| [AWS Bedrock - Supported Models](../../components/4.22.x/others/aws-bedrock-models.md) | undefined-starter |  |  | The models the Camel AWS Bedrock component supports (Amazon Titan, AI21 Jurassic-2 and Anthropic Claude), with the JSON schema of each request. |
 | [AWS S3 - Consumer Examples](../../components/4.22.x/others/aws2-s3-consumer-examples.md) | undefined-starter |  |  |  |
 | [AWS S3 - Producer Operations](../../components/4.22.x/others/aws2-s3-producer-operations.md) | undefined-starter |  |  |  |
 | [AWS S3 - Streaming Upload](../../components/4.22.x/others/aws2-s3-streaming.md) | undefined-starter |  |  |  |
@@ -1380,7 +1380,7 @@ Number of miscellaneous extensions: 0 in 0 JAR artifacts (0 deprecated)
 | [Docling - Asynchronous Processing](../../components/4.22.x/others/docling-async-processing.md) | undefined-starter |  |  |  |
 | [Docling - Batch Processing](../../components/4.22.x/others/docling-batch-processing.md) | undefined-starter |  |  |  |
 | [Docling - Using Docling-Serve API](../../components/4.22.x/others/docling-serve.md) | undefined-starter |  |  |  |
-| [DSL](../../components/4.22.x/others/dsl.md) | undefined-starter |  |  |  |
+| [DSL](../../components/4.22.x/others/dsl.md) | undefined-starter |  |  | The Camel components that load routes from files in the supported DSLs, such as Java, XML and YAML. |
 | [DSL Modeline](../../components/4.22.x/others/dsl-modeline.md) | camel-dsl-modeline-starter | Stable | 3.16 | Camel DSL modeline |
 | [Headersmap](../../components/4.22.x/others/headersmap.md) | camel-headersmap-starter | Stable-deprecated | 2.20 | Fast case-insensitive headers map implementation |
 | [IBM watsonx.ai - Examples](../../components/4.22.x/others/ibm-watsonx-ai-examples.md) | undefined-starter |  |  |  |

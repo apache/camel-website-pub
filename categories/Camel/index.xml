@@ -10,9 +10,16 @@
 		
 		
 		
-			<lastBuildDate>Wed, 09 Dec 2026 00:00:00 +0000</lastBuildDate>
+			<lastBuildDate>Thu, 10 Dec 2026 00:00:00 +0000</lastBuildDate>
 		
 			<atom:link href="https://camel.apache.org/categories/Camel/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>Kamelets 4.24: documented, tested, and with data types that fit together</title>
+				<link>https://camel.apache.org/blog/2026/12/kamelets-424/</link>
+				<pubDate>Thu, 10 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/12/kamelets-424/</guid>
+				<description>&lt;p&gt;The Kamelet catalog in Camel 4.24 has its biggest overhaul since Kamelets were introduced. Here is a short tour, followed by an example of the new data type handling.&lt;/p&gt;&#xA;&lt;h2 id=&#34;every-kamelet-is-documented&#34;&gt;Every Kamelet is documented&lt;/h2&gt;&#xA;&lt;p&gt;Every Kamelet has a new description: a one-line summary, then what to use it for, its input and output, and its defaults, limits and error behaviour. The descriptions are written for integrators who do not know Camel, and for AI assistants, which often read only the Kamelet YAML. Every fact in them was checked by running the Kamelet.&lt;/p&gt;</description>
+			</item>
 			<item>
 				<title>CVE audit in Camel 4.24: which version fixes it, and do my routes even use it?</title>
 				<link>https://camel.apache.org/blog/2026/12/camel-cve-audit/</link>

@@ -2,11 +2,13 @@
 
 We offer several examples in [Camel Quarkus examples repository](https://github.com/apache/camel-quarkus-examples). To learn how to use them, please follow the [First steps](first-steps.md) chapter of the User guide.
 
-Number of Examples: 37
+Number of Examples: 39
 
  
 | Example | Description |
 | --- | --- |
+| [A2A Support Ticket Triage with OpenAI](https://github.com/apache/camel-quarkus-examples/tree/main/a2a-openai) | Shows how to build an AI agent that triages customer support tickets with OpenAI and delegates them to specialist agents using the Agent-to-Agent (A2A) protocol |
+| [AI Tool Support Desk with LangChain4j and MCP](https://github.com/apache/camel-quarkus-examples/tree/main/ai-tool-support-desk) | Shows how to serve Camel routes as AI tools to a LangChain4j agent and, over MCP, to the AI assistant of the support staff |
 | [AMQP](https://github.com/apache/camel-quarkus-examples/tree/main/amqp) | Shows how to produce and consume messages to an ActiveMQ Artemis broker using AMQP. |
 | [Artemis to ElasticSearch](https://github.com/apache/camel-quarkus-examples/tree/main/artemis-elasticsearch) | Shows how the message is consumed from the Apache Artemis broker using MQTT protocol, transformed and loaded into ElasticSearch |
 | [Camel Quarkus CXF SOAP example](https://github.com/apache/camel-quarkus-examples/tree/main/cxf-soap) | Shows how to use Camel CXF SOAP component. |
@@ -17,10 +19,9 @@ Number of Examples: 37
 | [Extract, Transform and Load between two databases](https://github.com/apache/camel-quarkus-examples/tree/main/jdbc-datasource) | Shows how to extract, transform and load between two databases |
 | [FHIR](https://github.com/apache/camel-quarkus-examples/tree/main/fhir) | Shows how to use Camel FHIR with Quarkus. |
 | [File consumer with Bindy & FTP](https://github.com/apache/camel-quarkus-examples/tree/main/file-bindy-ftp) | Shows how to consume CSV files, marshal & unmarshal the data and send it onwards via FTP |
-| [HTTP with Post-Quantum Cryptography (PQC) (Java 17)](https://github.com/apache/camel-quarkus-examples/tree/main/http-pqc-j17) | Shows how to implement quantum-resistant authentication using hybrid certificates that combine RSA with post-quantum ML-DSA-65 signatures on Java 17 using application-level validation |
-| [HTTP with Post-Quantum Cryptography (PQC) (Java 21)](https://github.com/apache/camel-quarkus-examples/tree/main/http-pqc-j21) | Shows how to implement quantum-resistant TLS using Java 21 with BouncyCastle JSSE provider for native PQC support with hybrid cipher suites |
+| [HTTP with Post-Quantum Cryptography (PQC)](https://github.com/apache/camel-quarkus-examples/tree/main/http-pqc) | Shows how to implement quantum-resistant TLS using the BouncyCastle JSSE provider for native PQC support with hybrid cipher suites |
+| [HTTP with Post-Quantum Cryptography (PQC) (Java 25)](https://github.com/apache/camel-quarkus-examples/tree/main/http-pqc-j25) | Shows how to implement quantum-resistant TLS using the JDK’s own hybrid X25519MLKEM768 key exchange, configured through the Quarkus TLS registry, without Bouncy Castle |
 | [HTTP with vanilla JAX-RS or with Camel `platform-http` component](https://github.com/apache/camel-quarkus-examples/tree/main/http-log) | Shows how to create HTTP endpoints using either the RESTEasy |
-| [Health](https://github.com/apache/camel-quarkus-examples/tree/main/health) | Shows how to use Camel health-checks with Quarkus. |
 | [JMS and JPA](https://github.com/apache/camel-quarkus-examples/tree/main/jms-jpa) | Shows how to run a Camel Quarkus application that supports JTA transactions on three external transactional resources: a database (MySQL), a messaging broker (Artemis) and a simulated XAResource which can demonstrate the commit, rollback and crash recovery. |
 | [JPA idempotent repository](https://github.com/apache/camel-quarkus-examples/tree/main/jpa-idempotent-repository) | Shows how to consume a message only once, even when the message is delivered multiple times |
 | [JTA and JPA](https://github.com/apache/camel-quarkus-examples/tree/main/jta-jpa) | Shows how to run a Camel Quarkus application that supports JTA transactions on two external transactional resources: a database (MySQL) and a simulate XAResource which can demonstrate the commit, rollback and crash recovery. |
@@ -37,6 +38,7 @@ Number of Examples: 37
 | [REST with Jackson](https://github.com/apache/camel-quarkus-examples/tree/main/rest-json) | Demonstrates how to create a REST service using the Camel REST DSL and Jackson. |
 | [REST with Jackson: A Quarkus based example](https://github.com/apache/camel-quarkus-examples/tree/main/quarkus-rest-json) | Demonstrates how to use REST (Jackson) endpoints from a Quarkus project and invoke Camel routes. |
 | [Saga and LRA](https://github.com/apache/camel-quarkus-examples/tree/main/saga) | Shows how to use saga and lra |
+| [Secure Partner Gateway](https://github.com/apache/camel-quarkus-examples/tree/main/secure-partner-gateway) | Shows how to secure and audit an HTTP API: OIDC authentication, RBAC, tenant isolation, idempotency and a tamper-evident audit trail |
 | [Send and receive messages from Redis](https://github.com/apache/camel-quarkus-examples/tree/main/spring-redis) | Shows how to produce and consume messages from Redis, using both basic operations and pub/sub messaging. |
 | [Timer Hello World](https://github.com/apache/camel-quarkus-examples/tree/main/timer-log) | Uses the Camel timer component to output a Hello world message to the console |
 | [Tokenize a CSV file](https://github.com/apache/camel-quarkus-examples/tree/main/file-split-log-xml) | Shows how to define a Camel route in XML for tokenizing a CSV a file. |

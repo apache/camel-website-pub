@@ -1,10 +1,11 @@
-urls[1019]{loc,lastmod}:
+urls[1020]{loc,lastmod}:
+  https://camel.apache.org/blog/,2026-12-10T00:00:00+00:00
+  https://camel.apache.org/categories/Camel/,2026-12-10T00:00:00+00:00
+  https://camel.apache.org/,2026-12-10T00:00:00+00:00
+  https://camel.apache.org/blog/2026/12/kamelets-424/,2026-12-10T00:00:00+00:00
   https://camel.apache.org/categories/AI/,2026-12-09T00:00:00+00:00
-  https://camel.apache.org/blog/,2026-12-09T00:00:00+00:00
-  https://camel.apache.org/categories/Camel/,2026-12-09T00:00:00+00:00
   https://camel.apache.org/blog/2026/12/camel-quarkus-release-4.0.0/,2026-12-09T00:00:00+00:00
   https://camel.apache.org/blog/2026/12/camel-cve-audit/,2026-12-09T00:00:00+00:00
-  https://camel.apache.org/,2026-12-09T00:00:00+00:00
   https://camel.apache.org/releases/kamelets-4.24.0/,2026-12-09T00:00:00+00:00
   https://camel.apache.org/categories/Releases/,2026-12-09T00:00:00+00:00
   https://camel.apache.org/releases/,2026-12-09T00:00:00+00:00

@@ -15,7 +15,7 @@ Number of Miscellaneous Components: 70 in 69 JAR artifacts (3 deprecated)
 | [CSimple jOOR](csimple-joor.md) | camel-csimple-joor | Stable | 3.7 | jOOR compiler for csimple language |
 | [CXF Transport](cxf-transport.md) | camel-cxf-transport | Stable | 2.8 | Camel Transport for Apache CXF |
 | [Debug](debug.md) | camel-debug | Stable | 3.15 | Enables Camel Route Debugging |
-| [DSL](dsl.md) |  |  |  |  |
+| [DSL](dsl.md) |  |  |  | The Camel components that load routes from files in the supported DSLs, such as Java, XML and YAML. |
 | [DSL Modeline](dsl-modeline.md) | camel-dsl-modeline | Stable | 3.16 | Camel DSL modeline |
 | [Elytron](elytron.md) | camel-elytron | Stable-deprecated | 3.1 | Elytron Security Provider for camel-undertow |
 | [Headersmap](headersmap.md) | camel-headersmap | Stable | 2.20 | Fast case-insensitive headers map implementation |

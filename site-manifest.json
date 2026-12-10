@@ -1,6 +1,6 @@
 {
   "version": "3-dj.1",
-  "generated": 1796849969324,
+  "generated": 1796889151756,
   "url": "https://camel.apache.org",
   "components": [
     {
@@ -11586,12 +11586,6 @@
             },
             {
               "module": "ROOT",
-              "path": "reference/components/stringtemplate.adoc",
-              "url": "/camel-quarkus/3.40.x/reference/components/stringtemplate.html",
-              "title": "String Template"
-            },
-            {
-              "module": "ROOT",
               "path": "reference/dataformats.adoc",
               "url": "/camel-quarkus/3.40.x/reference/dataformats.html",
               "title": "Camel data formats supported on Quarkus"
@@ -14415,12 +14409,6 @@
               "path": "reference/components.adoc",
               "url": "/camel-quarkus/3.33.x/reference/components.html",
               "title": "Camel components supported on Quarkus"
-            },
-            {
-              "module": "ROOT",
-              "path": "reference/components/stringtemplate.adoc",
-              "url": "/camel-quarkus/3.33.x/reference/components/stringtemplate.html",
-              "title": "String Template"
             },
             {
               "module": "ROOT",
