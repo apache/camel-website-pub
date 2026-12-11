@@ -10,6 +10,10 @@
     "springBoot": "4.2",
     "releaseNotes": "https://camel.apache.org/releases/release-4.24.0/",
     "docs": "https://camel.apache.org/components/next/",
+    "yamlSchema": {
+      "canonical": "https://camel.apache.org/schema/yaml-dsl/camelYamlDsl-canonical-4.24.0.json",
+      "classic": "https://camel.apache.org/schema/yaml-dsl/camelYamlDsl-4.24.0.json"
+    },
     "lts": false
   },
   "lts": [
@@ -25,7 +29,11 @@
       ],
       "springBoot": "4.1",
       "releaseNotes": "https://camel.apache.org/releases/release-4.22.3/",
-      "docs": "https://camel.apache.org/components/4.22.x/"
+      "docs": "https://camel.apache.org/components/4.22.x/",
+      "yamlSchema": {
+        "canonical": "https://camel.apache.org/schema/yaml-dsl/camelYamlDsl-canonical-4.22.3.json",
+        "classic": "https://camel.apache.org/schema/yaml-dsl/camelYamlDsl-4.22.3.json"
+      }
     },
     {
       "line": "4.18.x",
@@ -38,12 +46,19 @@
       ],
       "springBoot": "3.5",
       "releaseNotes": "https://camel.apache.org/releases/release-4.18.6/",
-      "docs": "https://camel.apache.org/components/4.18.x/"
+      "docs": "https://camel.apache.org/components/4.18.x/",
+      "yamlSchema": {
+        "classic": "https://camel.apache.org/schema/yaml-dsl/camelYamlDsl-4.18.6.json"
+      }
     }
   ],
   "next": {
     "version": "4.25",
-    "docs": "https://camel.apache.org/components/next/"
+    "docs": "https://camel.apache.org/components/next/",
+    "yamlSchema": {
+      "canonical": "https://raw.githubusercontent.com/apache/camel/main/dsl/camel-yaml-dsl/camel-yaml-dsl/src/generated/resources/schema/camelYamlDsl-canonical.json",
+      "classic": "https://raw.githubusercontent.com/apache/camel/main/dsl/camel-yaml-dsl/camel-yaml-dsl/src/generated/resources/schema/camelYamlDsl.json"
+    }
   },
   "nextLts": "4.26",
   "download": "https://camel.apache.org/download/"
