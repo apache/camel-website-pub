@@ -1,6 +1,6 @@
 # Apache Camel
 
-> Apache Camel is an open source integration framework with 350+ connectors for databases, APIs, message brokers, and cloud services. Write routes in Java, YAML, or XML. Develop with instant hot-reload, live message tracing, and a terminal dashboard — no IDE or Java knowledge required. Deploy on Spring Boot, Quarkus, or standalone. In production since 2007, used by thousands of companies worldwide. 83,000+ commits, 1,500+ contributors, median 1-day bug fix time. Apache License 2.0 — zero license fees.
+> Apache Camel is an open source integration framework with 350+ connectors for databases, APIs, message brokers, and cloud services. Write routes in Java, YAML, or XML. Develop with instant hot-reload, live message tracing, and a terminal dashboard — no IDE or Java knowledge required. Deploy on Spring Boot, Quarkus, or standalone. In production since 2007, at 100+ known organizations. 88,000+ commits, 1,500+ contributors, median 1-day bug fix time. Apache License 2.0 — zero license fees.
 
 All Apache Camel documentation pages are available in LLM-friendly Markdown format by replacing `.html` with `.md` in any URL.
 For example:
@@ -10,6 +10,20 @@ For example:
 Website content pages have URLs that end in `/`; append `index.md` to read one as Markdown (list pages, such as the home, download and community pages, have no Markdown version):
 - HTML: `https://camel.apache.org/what-is-apache-camel/`
 - Markdown: `https://camel.apache.org/what-is-apache-camel/index.md`
+
+## Versions and documentation
+
+- Latest release: **Camel 4.24.0** (December 2026, Java 21 and 25), [release notes](https://camel.apache.org/releases/release-4.24.0/index.md). It is not an LTS release, so it has no documentation of its own: read `next`, and the [4.24 upgrade guide](https://camel.apache.org/manual/camel-4x-upgrade-guide-4_24.md) for what changed in it.
+- LTS releases, with bug and security fixes for up to one year:
+  - **Camel 4.22.3** (4.22.x LTS, end of life August 2027, Java 17, 21 and 25). Documentation: `https://camel.apache.org/components/4.22.x/`, which `latest` redirects to.
+  - **Camel 4.18.6** (4.18.x LTS, end of life February 2027, Java 17 and 21). Documentation: `https://camel.apache.org/components/4.18.x/`.
+- `next` (`https://camel.apache.org/components/next/`) is built from the main branch, which becomes Camel 4.25. The next LTS release is Camel 4.26.
+
+To read a page for an LTS release, replace `next` with its version: `https://camel.apache.org/components/next/languages/simple-language.md` becomes `https://camel.apache.org/components/4.22.x/languages/simple-language.md`.
+
+Only LTS releases get documentation of their own, at `/components/<version>.x/` and the same path for Camel Spring Boot (`/camel-spring-boot/<version>.x/`). A release that is not LTS has none: use `next`, the documentation of the upcoming release, which has everything that release has plus what was added since. The user manual and the Camel CLI pages (`/manual/`) have no versions: they are built from the main branch.
+
+Links in this file point to `next`. Before you rely on an option or a feature for a user on an LTS release, check the page for their version; when a feature is newer than their release, say so. The [upgrade guides](https://camel.apache.org/manual/migration-and-upgrade.md) list what changed in each release.
 
 ## Offline documentation bundles
 
@@ -453,9 +467,23 @@ Both runtimes use the same Camel routes, components, and EIPs — only the depen
 - [Camel Catalog (JSON)](https://github.com/apache/camel/tree/main/catalog/camel-catalog/src/generated/resources/org/apache/camel/catalog): Machine-readable JSON metadata for all components, EIPs, languages, and data formats. Same data served by the Camel MCP server.
 - [Other Components](https://camel.apache.org/components/next/others/index.md): Additional Camel components and utilities.
 
+### New in Camel 4.24
+
+Camel 4.24 is not an LTS release. See [Apache Camel 4.24 What's New](https://camel.apache.org/blog/2026/12/camel424-whatsnew/) for the full overview, and the [4.24 upgrade guide](https://camel.apache.org/manual/camel-4x-upgrade-guide-4_24.md) before upgrading.
+
+- **Java 21** is the minimum runtime version; Java 17 is no longer supported. Camel is upgraded to Spring Boot 4.2 and Spring AI 2.1.
+- **Camel CLI**: about 10 times faster per command, now built on aesh instead of picocli, with [exit codes and output](https://camel.apache.org/manual/camel-jbang-exit-codes.md) as a contract, `camel status`, `camel get timeline`, and `camel cmd reload --wait --json`. See [The Camel CLI in Camel 4.24](https://camel.apache.org/blog/2026/12/camel-cli-424/).
+- **CVE audit**: [`camel dependency audit`](https://camel.apache.org/manual/jbang-commands/camel-jbang-dependency-audit.md) tells which version fixes a vulnerable JAR, how it got onto the classpath, and whether the routes use it.
+- **Chaos and simulation testing**: [Chaos](https://camel.apache.org/components/next/others/chaos.md), [Test DST](https://camel.apache.org/components/next/others/test-dst.md) and [Sanitizer](https://camel.apache.org/components/next/others/sanitizer.md).
+- **SOAP without generated classes**: the [XSD JSON](https://camel.apache.org/components/next/dataformats/xsdJson-dataformat.md) data format maps XML to JSON and back with an XML Schema or WSDL, and `camel generate wsdl` scaffolds a route from a WSDL.
+- **Kafka**: exactly-once Kafka-to-Kafka routes (`exactlyOnce=true`), see [Kafka](https://camel.apache.org/components/next/kafka-component.md).
+- **AI**: [AI Prompt](https://camel.apache.org/components/next/ai-prompt-component.md) (a route as an MCP prompt template), [Cedar](https://camel.apache.org/components/next/cedar-component.md) (embedded authorization policies), the [OpenAI decisions expert](https://camel.apache.org/components/next/others/semantic-openai.md) and [Semantic Micrometer](https://camel.apache.org/components/next/others/semantic-micrometer.md) for the Semantic language.
+- **Connectors**: [Apicurio Registry](https://camel.apache.org/components/next/apicurio-registry-component.md), [AWS Parameter Store](https://camel.apache.org/components/next/aws-parameter-store-component.md), [Azure Event Grid](https://camel.apache.org/components/next/azure-eventgrid-component.md), [Azure IoT Hub](https://camel.apache.org/components/next/azure-iothub-component.md), [Hibernate](https://camel.apache.org/components/next/hibernate-component.md), [MTConnect](https://camel.apache.org/components/next/mtconnect-component.md), [Vert.x MQTT](https://camel.apache.org/components/next/vertx-mqtt-component.md) and [Citrus](https://camel.apache.org/components/next/citrus-component.md).
+- **Removed**: the OGNL and WASM languages. `camel-observability-services` and `camel-lra` are promoted to Stable; `camel-openstack` is deprecated.
+
 ### New in Camel 4.23
 
-See [Apache Camel 4.23 What's New](https://camel.apache.org/blog/2026/10/camel423-whatsnew/) for the full overview.
+Camel 4.23 is not an LTS release. See [Apache Camel 4.23 What's New](https://camel.apache.org/blog/2026/10/camel423-whatsnew/) for the full overview.
 
 - [Switch EIP](https://camel.apache.org/components/next/eips/switch-eip.md): evaluates a selector once and dispatches to a fixed endpoint by literal value — a decision table, simpler than `choice` when every branch compares the same value.
 - [Cache EIP](https://camel.apache.org/components/next/eips/cache-eip.md): read-through caching of a block of steps; on a cache hit the block is skipped and the body comes from the cache.
@@ -464,17 +492,6 @@ See [Apache Camel 4.23 What's New](https://camel.apache.org/blog/2026/10/camel42
 - Security for agents and services: [OPA](https://camel.apache.org/components/next/opa-component.md) (Rego policies), [OpenFGA](https://camel.apache.org/components/next/openfga-component.md) (relationship-based authorization), [SPIFFE](https://camel.apache.org/components/next/spiffe-component.md) (workload identity and rotating mutual TLS) — see [Authorizing what an AI agent may do](https://camel.apache.org/blog/2026/09/securing-ai-agent-tools/) and [Workload identity with SPIFFE](https://camel.apache.org/blog/2026/09/camel-spiffe-workload-identity/).
 - Connectors: [OData](https://camel.apache.org/components/next/odata-component.md), [HiveMQ](https://camel.apache.org/components/next/hivemq-component.md), [State Store](https://camel.apache.org/components/next/state-store-component.md) (pluggable key-value store), [REST Postman](https://camel.apache.org/components/next/rest-postman-component.md) (a Postman collection as REST contract), and Alibaba Cloud (OSS, MNS, FC, SMS, KMS, EventBridge, SLS, Tablestore).
 - Languages and data formats: [Python 3](https://camel.apache.org/components/next/languages/python3-language.md), [QuickJS](https://camel.apache.org/components/next/languages/quickjs-language.md) (JavaScript), [TOON](https://camel.apache.org/components/next/dataformats/toon-dataformat.md) (Token-Oriented Object Notation), [UBL](https://camel.apache.org/components/next/dataformats/ubl-dataformat.md) (UBL 2.1 business documents).
-
-### Coming in Camel 4.24 (in development)
-
-The `next` documentation is the main branch, which becomes Camel 4.24. Check the [4.24 upgrade guide](https://camel.apache.org/manual/camel-4x-upgrade-guide-4_24.md) before relying on these in a released version.
-
-- **Java 21** is the minimum runtime version; Java 17 is no longer supported.
-- **Camel CLI**: about 10 times faster per command, now built on aesh instead of picocli, with [exit codes and output](https://camel.apache.org/manual/camel-jbang-exit-codes.md) as a contract, `camel status`, `camel get timeline`, and `camel cmd reload --wait --json`. See [The Camel CLI in Camel 4.24](https://camel.apache.org/blog/2026/12/camel-cli-424/).
-- **Chaos and simulation testing**: [Chaos](https://camel.apache.org/components/next/others/chaos.md), [Test DST](https://camel.apache.org/components/next/others/test-dst.md) and [Sanitizer](https://camel.apache.org/components/next/others/sanitizer.md).
-- **AI**: [AI Prompt](https://camel.apache.org/components/next/ai-prompt-component.md) (a route as an MCP prompt template), [Cedar](https://camel.apache.org/components/next/cedar-component.md) (embedded authorization policies), the [OpenAI decisions expert](https://camel.apache.org/components/next/others/semantic-openai.md) and [Semantic Micrometer](https://camel.apache.org/components/next/others/semantic-micrometer.md) for the Semantic language.
-- **Connectors**: [Apicurio Registry](https://camel.apache.org/components/next/apicurio-registry-component.md), [AWS Parameter Store](https://camel.apache.org/components/next/aws-parameter-store-component.md), [Azure Event Grid](https://camel.apache.org/components/next/azure-eventgrid-component.md), [Azure IoT Hub](https://camel.apache.org/components/next/azure-iothub-component.md), [Hibernate](https://camel.apache.org/components/next/hibernate-component.md), [MTConnect](https://camel.apache.org/components/next/mtconnect-component.md), [Vert.x MQTT](https://camel.apache.org/components/next/vertx-mqtt-component.md) and [Citrus](https://camel.apache.org/components/next/citrus-component.md).
-- **Removed**: the OGNL and WASM languages. `camel-observability-services` and `camel-lra` are promoted to Stable; `camel-openstack` is deprecated.
 
 ## AI Integration
 
@@ -502,7 +519,7 @@ The model is not a security boundary, so the decision about what an agent may do
 - [AI Patterns](https://camel.apache.org/components/next/eips/ai-patterns.md): Common AI and modern design pattern terms mapped to Camel EIPs — fan-out, scatter-gather, circuit breaker, retry, tokenize, and more.
 - [Camel LangChain4j](https://camel.apache.org/components/next/langchain4j-chat-component.md): LLM integration via LangChain4j — connect Camel routes to large language models. The [LangChain4j Agent](https://camel.apache.org/components/next/langchain4j-agent-component.md) component adds tool calling, moderation and tool-calling limits. Models can be configured with properties only, for example `camel.component.langchain4j-agent.provider=ollama` with `modelName` and `baseUrl`.
 - [LLM (OpenAI-compatible)](https://camel.apache.org/components/next/openai-component.md): the `llm:` component (with `openai:` as an alias) for OpenAI and any OpenAI-compatible API, such as OpenRouter, Ollama, vLLM and LM Studio. It also covers moderation (block a flagged message before it reaches the model), the [Batch API](https://camel.apache.org/components/next/others/openai-batch.md) (asynchronous, at half the price), the Responses API with hosted tools, MCP tool calling with a token budget, and rate-limit errors as headers for `onException`.
-- [Spring AI](https://camel.apache.org/components/next/spring-ai-chat-component.md): chat, embeddings, image and vector store components on Spring AI 2.0 (Spring Boot 4.1).
+- [Spring AI](https://camel.apache.org/components/next/spring-ai-chat-component.md): chat, embeddings, image and vector store components on Spring AI 2.1 (Spring Boot 4.2) since Camel 4.24.
 - [LangChain4j Ingest](https://camel.apache.org/components/next/langchain4j-ingest-component.md): Split, embed and store documents into an embedding store for retrieval-augmented generation. See [Document Ingestion for RAG in Camel 4.23](https://camel.apache.org/blog/2026/11/camel-document-ingestion-rag/) and [Building an Agentic RAG Application with Apache Camel and LangChain4j](https://camel.apache.org/blog/2026/10/agentic-rag-apache-camel/).
 - [Semantic language](https://camel.apache.org/components/next/languages/semantic-language.md): Decisions, categories, scores and labels about message content, for routing and filtering by meaning. See the next section.
 - [AI Observability](https://camel.apache.org/components/next/others/ai-observability.md): OpenTelemetry spans and Micrometer metrics for every LLM call.

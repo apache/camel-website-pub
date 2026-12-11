@@ -180,6 +180,8 @@ The bodies are the ones with the default options. A side that is not listed is n
 
 By default, the result of a select is returned in the OUT body as an `ArrayList<LinkedHashMap<String, Object>>`. The `List` object contains the list of rows and the `Map` objects contain each row with the `String` key as the column name. You can use the option `outputType` to control the result: `SelectOne` gives the `Map` of the one row, the value of its column when it has one column, or `null` when there is no row, and `StreamList` gives an `Iterator` of the rows, which can be read once. A statement that is not a select leaves the body as it is, with the count in the `CamelJdbcUpdateCount` header.
 
+With `outputClass`, each row is a new instance of that class instead of a `Map`. The value of each column is set on the property that `beanRowMapper` maps the column name to, as the JDBC driver returns it, converted to the type of the property. A text with `{{` `}}` or a text that starts with `#` is set as it is: it is not resolved as a property placeholder or a bean reference.
+
 When reading a row of a `StreamList` fails (for example, the connection is lost), the iterator keeps failing instead of ending, so a split that is redelivered over it fails too, rather than succeeding with the rows read before the failure. The same applies when a row cannot be mapped to the `outputClass` (for example, a value that does not convert to the type of its property): the iterator keeps failing instead of going on with the next row, so a redelivered split does not skip that row.
 
 **Note:** This component fetches `ResultSetMetaData` to be able to return the column name as the key in the `Map`.

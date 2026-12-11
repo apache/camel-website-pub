@@ -37,3 +37,28 @@ Deprecated: In favor of `paths` - left for backward compatibility.
 | `ingress.tlsIssuerKind` | `string` | The kind of the cert-manager issuer to use: `Issuer` (namespaced) or `ClusterIssuer` (cluster-scoped). Defaults to `ClusterIssuer` when tlsIssuerName is set without a kind. |
 > **Note**
 > the variable names are "snake case" if you’re using in `kamel` CLI, for example `trait.myParam` has to be translated as `-t trait.my-param`
+
+## Cert-manager example
+
+The Ingress trait can ask [cert-manager](https://cert-manager.io) to issue the TLS certificate for the exposed host. This requires cert-manager to be installed in the cluster, as described in the documentation.
+
+The following example enables the automatic discovery of a cert-manager Issuer or ClusterIssuer for the host `cert-manager-it.example.com`:
+
+```console
+$ kamel run --trait ingress.enabled=true \
+    --trait ingress.host=cert-manager-it.example.com \
+    --trait ingress.tls-cert-manager-auto=true \
+    integration.yaml
+```
+
+With `tls-cert-manager-auto` enabled, the trait discovers an available ClusterIssuer and annotates the generated Ingress with `cert-manager.io/cluster-issuer`. cert-manager then populates the TLS secret named `<integration-name>-tls` with `tls.crt` and `tls.key` for the configured host.
+
+To select a specific issuer instead of relying on auto-discovery, set `tls-issuer-name` and, when it is a namespaced Issuer, `tls-issuer-kind`:
+
+```console
+$ kamel run --trait ingress.enabled=true \
+    --trait ingress.host=cert-manager-it.example.com \
+    --trait ingress.tls-issuer-name=selfsigned-cluster-issuer \
+    --trait ingress.tls-issuer-kind=ClusterIssuer \
+    integration.yaml
+```

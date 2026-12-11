@@ -754,6 +754,10 @@ With `useHeadersAsParameters=true` and `allowNamedParameters=false`, a query tha
 
 `DefaultJdbcPrepareStatementStrategy.createPopulateIterator` now takes the named values only when the prepared query no longer has the `:?name` parameters, so a subclass whose `prepareQuery` keeps them in the query gets the values of plain `?` placeholders, unless it also overrides `createPopulateIterator`.
 
+### camel-jdbc, camel-spring-jdbc - with outputClass, the column values are set on the bean as given
+
+With `outputClass`, the `jdbc` and `spring-jdbc` producers now set the value of each column on the bean as the JDBC driver returns it, converted to the type of the property, with every `outputType`. Before, the row was bound onto the bean like endpoint options, so a text value with `{{` `}}` or a value that starts with `#` was resolved as a property placeholder or a bean reference: for example `#bean:name` or `#name` was replaced by the bean of that name in the registry, and a value with a placeholder of a property that does not exist failed the exchange. A route that needs such a value resolved does it after the `jdbc` endpoint, for example in a processor.
+
 ### camel-sql - with allowNamedParameters=false, :#name text in the query is not a named parameter
 
 With `allowNamedParameters=false`, a query that contains the text `:#name` (for example inside a string literal) was still read as a query with named parameters: its parameters took the values of those names, or the exchange failed with `Cannot find key [name]`. Its parameters now take their values, in order, from the message body, as in any query without named parameters, and text such as `:#${header.name}` is no longer evaluated as a Simple expression. The same applies to the text `:?name` in a query that `useMessageBodyForSql=true` takes from the message body: its parameters take their values, in order, from the `CamelSqlParameters` header.
