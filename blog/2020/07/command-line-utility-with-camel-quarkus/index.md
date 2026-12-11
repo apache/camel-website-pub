@@ -4,7 +4,7 @@ by Peter Palaga in Howtos, Camel Quarkus
 
 How to write a command line utility with Camel Quarkus
 
-[Camel](../../../../) and [Camel Quarkus](../../../../camel-quarkus/next/index.md) are typically used to create integration applications that run as long living processes, a.k.a. daemons or services. In this blog post, we are going to explain a slightly different use case: using Camel Quarkus in programs that exit by themselves after performing some desired tasks.
+[Camel](../../../../index.md) and [Camel Quarkus](../../../../camel-quarkus/next/index.md) are typically used to create integration applications that run as long living processes, a.k.a. daemons or services. In this blog post, we are going to explain a slightly different use case: using Camel Quarkus in programs that exit by themselves after performing some desired tasks.
 
 ## Where can this be useful?
 

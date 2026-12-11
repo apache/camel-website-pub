@@ -13,7 +13,7 @@ MongoDB is a very popular NoSQL solution. The camel-mongodb component integrates
 MongoDB revolves around the concepts of documents (not as is office documents, but rather hierarchical data defined in JSON/BSON) and collections. This component page will assume you are familiar with them. Otherwise, visit [http://www.mongodb.org/](http://www.mongodb.org/).
 
 > **Note**
-> The MongoDB Camel component uses Mongo Java Driver 4.x.
+> The MongoDB Camel component uses the MongoDB Java Driver 5.x.
 
 Maven users will need to add the following dependency to their `pom.xml` for this component:
 
@@ -187,26 +187,6 @@ Enum values:
 
 
  |  | MongoDbOperation |
-| **outputType** (common) | 
-
-The type of the result of the findAll and aggregate operations: MongoIterable gives the iterable of the driver (the query runs when the body is iterated), DocumentList (or no value) gives a List of the documents. Document has no effect.
-
-Enum values:
-
--   DocumentList
-    
--   Document
-    
--   MongoIterable
-    
-
-
-
-
-
- |  | MongoDbOutputType |
-| **changeStreamToken** (consumer) | A resume token of the change stream, as JSON text, that the change streams consumer resumes after when it starts. When changeStreamTokenRepository holds a token, the consumer resumes after that token instead, so this one is the starting point until a token has been stored. |  | String |
-| **changeStreamTokenRepository** (consumer) | The state repository where the change streams consumer stores the resume token of the last change it routed (under the key routeId/collection), to resume after it when it starts again. |  | StateRepository |
 | **consumerType** (consumer) | 
 
 The type of the consumer: tailable (a tailable cursor on a capped collection) or changeStreams (a change stream of the collection).
@@ -223,33 +203,14 @@ Enum values:
 
 
  | tailable | String |
-| **fullDocument** (consumer) | 
-
-Whether the change events of updates contain the full document: default (no), updateLookup (the current version of the document), whenAvailable (the document after the update, when the collection records it) or required (the same, and an error when it is not available). The full document is the message body.
-
-Enum values:
-
--   default
-    
--   updateLookup
-    
--   required
-    
--   whenAvailable
-    
-
-
-
-
-
- | default | FullDocument |
 | **persistentId** (consumer) | The id of the tail tracking document of this consumer in the tail tracking collection. Set it when persistentTailTracking is enabled, and give each consumer that shares the collection its own id. |  | String |
 | **persistentTailTracking** (consumer) | Whether the tailable consumer stores the last value of tailTrackIncreasingField in the tail tracking collection, so that after a restart it goes on after the last document it routed instead of from the start of the collection. | false | boolean |
-| **tailTrackCollection** (consumer) | The collection that stores the tail tracking documents. Defaults to camelTailTracking. |  | String |
+| **tailTrackCollection** (consumer) | The collection that stores the tail tracking documents. | camelTailTracking | String |
 | **tailTrackDb** (consumer) | The database of the tail tracking collection. Defaults to the database of the endpoint. |  | String |
-| **tailTrackField** (consumer) | The field of the tail tracking document that stores the last tracked value. Defaults to lastTrackingValue. |  | String |
+| **tailTrackField** (consumer) | The field of the tail tracking document that stores the last tracked value. | lastTrackingValue | String |
 | **tailTrackIncreasingField** (consumer) | The field of the documents whose value increases with each insert, such as a sequence number or a timestamp. The tailable consumer keeps the value of the last document it routed, and opens a new cursor on the documents whose field is greater than that value. It must be a top-level field of the document (dot notation is not supported). |  | String |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
+| **cursorRegenerationDelay** (consumer (advanced)) | The time to wait before the consumer opens a new cursor, after the server closed the previous one or opening it failed. 0 opens the new cursor at once. | 1000 | long |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
 | **exchangePattern** (consumer (advanced)) | 
 
@@ -267,11 +228,28 @@ Enum values:
 
 
  |  | ExchangePattern |
+| **outputType** (producer) | 
+
+The type of the result of the findAll and aggregate operations: MongoIterable gives the iterable of the driver (the query runs when the body is iterated), DocumentList (or no value) gives a List of the documents. Document has no effect.
+
+Enum values:
+
+-   DocumentList
+    
+-   Document
+    
+-   MongoIterable
+    
+
+
+
+
+
+ |  | MongoDbOutputType |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **appName** (advanced) | The name of the application, which the driver sends to the server, where it shows in the server logs, the slow query logs and the profile collection. |  | String |
 | **compressors** (advanced) | The compression algorithms the driver offers the server for the messages between them, as a comma-separated list in order of preference: zlib, snappy or zstd. snappy and zstd need the snappy-java and zstd-jni libraries. |  | String |
 | **connectTimeoutMS** (advanced) | Specifies the maximum amount of time, in milliseconds, the Java driver waits for a connection to open before timing out. A value of 0 instructs the driver to never time out while waiting for a connection to open. Default: 10000 (10 seconds). | 10000 | Integer |
-| **cursorRegenerationDelay** (advanced) | The time to wait before the consumer opens a new cursor, after the server closed the previous one or opening it failed. 0 opens the new cursor at once. | 1000 | long |
 | **directConnection** (advanced) | Whether the driver connects directly to the single host given, instead of discovering the members of the replica set or sharded cluster. Cannot be used with several hosts. | false | boolean |
 | **dynamicity** (advanced) | Whether the producer reads the database and the collection from the CamelMongoDbDatabase and CamelMongoDbCollection headers, which then override the database and collection options. Off by default. | false | boolean |
 | **heartbeatFrequencyMS** (advanced) | The interval, in milliseconds, between the checks of the state of each server of the deployment, counted from the end of one check to the start of the next. The driver default is 10000 (10 seconds). |  | Integer |
@@ -342,6 +320,28 @@ Enum values:
  |  | String |
 | **writeResultAsHeader** (advanced) | For the insert, save, update and remove operations: keep the message body, and put the result of the operation in the CamelMongoWriteResult header instead of the body. | false | boolean |
 | **zlibCompressionLevel** (advanced) | The zlib compression level, from -1 to 9: lower values compress faster, higher values compress smaller, -1 is the default level of zlib. Only used when zlib is one of the compressors. |  | Integer |
+| **changeStreamToken** (changeStream) | A resume token of the change stream, as JSON text, that the change streams consumer resumes after when it starts. When changeStreamTokenRepository holds a token, the consumer resumes after that token instead, so this one is the starting point until a token has been stored. |  | String |
+| **changeStreamTokenRepository** (changeStream) | The state repository where the change streams consumer stores the resume token of the last change it routed (under the key routeId/collection), to resume after it when it starts again. |  | StateRepository |
+| **fullDocument** (changeStream) | 
+
+Whether the change events of updates contain the full document: default (no), updateLookup (the current version of the document), whenAvailable (the document after the update, when the collection records it) or required (the same, and an error when it is not available). The full document is the message body.
+
+Enum values:
+
+-   default
+    
+-   updateLookup
+    
+-   required
+    
+-   whenAvailable
+    
+
+
+
+
+
+ | default | FullDocument |
 | **streamFilter** (changeStream) | A JSON document with one aggregation pipeline stage, such as a $match, that the change stream applies to the change events. |  | String |
 | **authSource** (security) | The name of the database that holds the credentials of the user (the authentication database). |  | String |
 | **password** (security) | The password to authenticate with. |  | String |
@@ -358,8 +358,8 @@ The MongoDB component supports the following message header(s), which is/are lis
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **CamelMongoDbOperation** (producer) Constant: [`OPERATION_HEADER`](https://javadoc.io/doc/org.apache.camel/camel-mongodb/latest/org/apache/camel/component/mongodb/MongoDbConstants.html#OPERATION_HEADER) | The operation to run, instead of the operation option. |  | MongoDbOperation or String |
-| **CamelMongoDbResultTotalSize** (producer findAll) Constant: [`RESULT_TOTAL_SIZE`](https://javadoc.io/doc/org.apache.camel/camel-mongodb/latest/org/apache/camel/component/mongodb/MongoDbConstants.html#RESULT_TOTAL_SIZE) | Set by the findById and findOneByQuery operations: 1 when they found a document, 0 otherwise. |  | Integer |
-| **CamelMongoDbResultPageSize** (producer findAll) Constant: [`RESULT_PAGE_SIZE`](https://javadoc.io/doc/org.apache.camel/camel-mongodb/latest/org/apache/camel/component/mongodb/MongoDbConstants.html#RESULT_PAGE_SIZE) | The number of documents that findAll or aggregate returned in a List (not with outputType=MongoIterable), or the number of values that findDistinct returned. |  | Integer |
+| **CamelMongoDbResultTotalSize** (producer findById findOneByQuery) Constant: [`RESULT_TOTAL_SIZE`](https://javadoc.io/doc/org.apache.camel/camel-mongodb/latest/org/apache/camel/component/mongodb/MongoDbConstants.html#RESULT_TOTAL_SIZE) | Set by the findById and findOneByQuery operations: 1 when they found a document, 0 otherwise. |  | Integer |
+| **CamelMongoDbResultPageSize** (producer findAll findDistinct aggregate) Constant: [`RESULT_PAGE_SIZE`](https://javadoc.io/doc/org.apache.camel/camel-mongodb/latest/org/apache/camel/component/mongodb/MongoDbConstants.html#RESULT_PAGE_SIZE) | The number of documents that findAll or aggregate returned in a List (not with outputType=MongoIterable), or the number of values that findDistinct returned. |  | Integer |
 | **CamelMongoDbCriteria** (producer) Constant: [`CRITERIA`](https://javadoc.io/doc/org.apache.camel/camel-mongodb/latest/org/apache/camel/component/mongodb/MongoDbConstants.html#CRITERIA) | The query filter of the findAll, findOneByQuery, count, update, findOneAndUpdate and findOneAndReplace operations, instead of the body (update and findOneAndUpdate then take the update from the body). For save, it is combined with the filter on the \_id, for example to give the shard key. |  | Bson |
 | **CamelMongoDbFieldsProjection** (producer) Constant: [`FIELDS_PROJECTION`](https://javadoc.io/doc/org.apache.camel/camel-mongodb/latest/org/apache/camel/component/mongodb/MongoDbConstants.html#FIELDS_PROJECTION) | The projection: the fields of the documents that the find operations return. |  | Bson |
 | **CamelMongoDbBatchSize** (producer findAll aggregate) Constant: [`BATCH_SIZE`](https://javadoc.io/doc/org.apache.camel/camel-mongodb/latest/org/apache/camel/component/mongodb/MongoDbConstants.html#BATCH_SIZE) | The number of documents per batch that the server returns. |  | Integer |
@@ -371,13 +371,13 @@ The MongoDB component supports the following message header(s), which is/are lis
 | **CamelMongoDbSortBy** (producer) Constant: [`SORT_BY`](https://javadoc.io/doc/org.apache.camel/camel-mongodb/latest/org/apache/camel/component/mongodb/MongoDbConstants.html#SORT_BY) | The sort order of the findAll, findOneByQuery, findOneAndDelete, findOneAndReplace and findOneAndUpdate operations. |  | Document |
 | **CamelMongoDbDatabase** (common) Constant: [`DATABASE`](https://javadoc.io/doc/org.apache.camel/camel-mongodb/latest/org/apache/camel/component/mongodb/MongoDbConstants.html#DATABASE) | The name of the database. The producer uses it instead of the database option when dynamicity is enabled. The consumer sets it to the database of the endpoint. |  | String |
 | **CamelMongoDbCollection** (common) Constant: [`COLLECTION`](https://javadoc.io/doc/org.apache.camel/camel-mongodb/latest/org/apache/camel/component/mongodb/MongoDbConstants.html#COLLECTION) | The name of the collection. The producer uses it instead of the collection option when dynamicity is enabled. The consumer sets it to the collection of the endpoint. |  | String |
-| **CamelMongoDbCollectionIndex** (producer) Constant: [`COLLECTION_INDEX`](https://javadoc.io/doc/org.apache.camel/camel-mongodb/latest/org/apache/camel/component/mongodb/MongoDbConstants.html#COLLECTION_INDEX) | The indexes to create on the collection of the CamelMongoDbCollection header, instead of those of collectionIndex. Used only when dynamicity is enabled. |  | List |
+| **CamelMongoDbCollectionIndex** (producer) Constant: [`COLLECTION_INDEX`](https://javadoc.io/doc/org.apache.camel/camel-mongodb/latest/org/apache/camel/component/mongodb/MongoDbConstants.html#COLLECTION_INDEX) | The indexes to create on the collection of the CamelMongoDbCollection header, instead of those of collectionIndex. The producer creates each index once per collection, and again after it is restarted. Used only when dynamicity is enabled. |  | List |
 | **CamelMongoDbLimit** (producer findAll) Constant: [`LIMIT`](https://javadoc.io/doc/org.apache.camel/camel-mongodb/latest/org/apache/camel/component/mongodb/MongoDbConstants.html#LIMIT) | The maximum number of documents that findAll returns. |  | Integer |
 | **CamelMongoDbTailable** (consumer) Constant: [`FROM_TAILABLE`](https://javadoc.io/doc/org.apache.camel/camel-mongodb/latest/org/apache/camel/component/mongodb/MongoDbConstants.html#FROM_TAILABLE) | Set to true by the consumer on the messages it creates. |  | Boolean |
 | **CamelMongoWriteResult** (producer) Constant: [`WRITERESULT`](https://javadoc.io/doc/org.apache.camel/camel-mongodb/latest/org/apache/camel/component/mongodb/MongoDbConstants.html#WRITERESULT) | The result of the insert, save, update or remove operation, when writeResultAsHeader is enabled. |  | Object |
 | **CamelMongoOid** (producer) Constant: [`OID`](https://javadoc.io/doc/org.apache.camel/camel-mongodb/latest/org/apache/camel/component/mongodb/MongoDbConstants.html#OID) | The \_id of the document that insert or save wrote, or a List of the \_id values when insert wrote a List of documents. |  | Object or List |
 | **CamelMongoDbDistinctQueryField** (producer) Constant: [`DISTINCT_QUERY_FIELD`](https://javadoc.io/doc/org.apache.camel/camel-mongodb/latest/org/apache/camel/component/mongodb/MongoDbConstants.html#DISTINCT_QUERY_FIELD) | The name of the field whose distinct values findDistinct returns. |  | String |
-| **CamelMongoDbAllowDiskUse** (producer findAll aggregate) Constant: [`ALLOW_DISK_USE`](https://javadoc.io/doc/org.apache.camel/camel-mongodb/latest/org/apache/camel/component/mongodb/MongoDbConstants.html#ALLOW_DISK_USE) | Whether the server may write temporary files to disk for the findAll, findById, findOneByQuery and aggregate operations (allowDiskUse). The find operations need MongoDB 4.4 or later for it. |  | Boolean |
+| **CamelMongoDbAllowDiskUse** (producer findAll findById findOneByQuery aggregate) Constant: [`ALLOW_DISK_USE`](https://javadoc.io/doc/org.apache.camel/camel-mongodb/latest/org/apache/camel/component/mongodb/MongoDbConstants.html#ALLOW_DISK_USE) | Whether the server may write temporary files to disk for the findAll, findById, findOneByQuery and aggregate operations (allowDiskUse). The find operations need MongoDB 4.4 or later for it. |  | Boolean |
 | **CamelMongoDbBulkOrdered** (producer bulkWrite) Constant: [`BULK_ORDERED`](https://javadoc.io/doc/org.apache.camel/camel-mongodb/latest/org/apache/camel/component/mongodb/MongoDbConstants.html#BULK_ORDERED) | Whether bulkWrite runs the writes in order and stops at the first error (true), or in any order and goes on after an error (false). | TRUE | Boolean |
 | **\_id** (consumer changeStreams) Constant: [`MONGO_ID`](https://javadoc.io/doc/org.apache.camel/camel-mongodb/latest/org/apache/camel/component/mongodb/MongoDbConstants.html#MONGO_ID) | The \_id of the document created or modified by the insert, replace, delete or update operation (i.e. CRUD operations). It is an org.bson.types.ObjectId when MongoDB generated the id, and otherwise the id in its natural Java type: a String, a number, or a Document for a compound key. The header is absent on the events that do not belong to a single document, such as invalidate, drop, rename and dropDatabase. |  | Object |
 | **CamelMongoDbStreamOperationType** (consumer changeStreams) Constant: [`STREAM_OPERATION_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-mongodb/latest/org/apache/camel/component/mongodb/MongoDbConstants.html#STREAM_OPERATION_TYPE) | The type of operation that occurred. Can be any of the following values: insert, delete, replace, update, drop, rename, dropDatabase, invalidate. |  | String |
@@ -540,7 +540,7 @@ The worlds and their tests are in the test sources of the component. How to run 
 
 The following Spring XML creates a bean defining the connection to a MongoDB instance.
 
-Since mongo java driver 3, the WriteConcern and readPreference options have not been dynamically modifiable. They are defined in the mongoClient object:
+The `MongoClient` object can also define the write concern and the read preference:
 
 ```xml
 <beans xmlns="http://www.springframework.org/schema/beans"
@@ -923,7 +923,7 @@ This is not a limitation of the component, but it is how things work in MongoDB 
 
 OID(s) of the inserted record(s) are stored in the message header under `CamelMongoOid` key. The value stored is `org.bson.types.ObjectId` for single insert or `java.util.List<org.bson.types.ObjectId>` if multiple records have been inserted.
 
-In MongoDB Java Driver 3.x the insertOne and insertMany operation return void. The Camel insert operation return the document or list of documents inserted. Note that each document is updated by a new OID if needed.
+The Camel insert operation returns the document or list of documents inserted. Note that each document is updated by a new OID if needed.
 
 ##### save
 
@@ -1045,7 +1045,7 @@ Object result = template.requestBodyAndHeader("direct:update", updateObj, "Camel
 
 ##### remove
 
-Remove matching records from the collection. The IN message body will act as the removal filter query, and is expected to be of type `DBObject` or a type convertible to it.  
+Remove matching records from the collection. The IN message body will act as the removal filter query, and is expected to be of type `Bson` or a type convertible to it.  
 The following example will remove all objects whose field 'conditionField' equals true, in the science database, notableScientists collection:
 
 _Java-only: Java test API with Bson filter_
@@ -1217,7 +1217,7 @@ _Java-only: Java test API (ProducerTemplate)_
 
 ```java
 // route: from("command").to("mongodb:myDb?database=science&operation=command");
-DBObject commandBody = new BasicDBObject("hostInfo", "1");
+Document commandBody = new Document("hostInfo", "1");
 Object result = template.requestBody("direct:command", commandBody);
 ```
 

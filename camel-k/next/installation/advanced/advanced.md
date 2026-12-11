@@ -46,7 +46,7 @@ The following environment variables can be configured on the operator Deployment
 | `NAMESPACE` | _auto-detected_ | The namespace where the operator pod is running. |
 | `POD_NAME` | _auto-detected_ | The name of the operator pod. |
 | `KAMEL_OPERATOR_ID` | `camel-k` | The operator ID used to identify which operator instance manages specific resources. Can also be set via `OPERATOR_ID`. |
-| `KAMEL_BASE_IMAGE` | `eclipse-temurin:17-jdk@sha256:<digest>` | The base image used for building Integration images. Can also be set via `RELATED_IMAGE_BASE`. |
+| `KAMEL_BASE_IMAGE` | `eclipse-temurin:21-jdk@sha256:<digest>` | The base image used for building Integration images. Can also be set via `RELATED_IMAGE_BASE`. |
 | `CAMEL_MONITOR_OPERATOR_LABEL` | `camel.apache.org/monitor` | If it exists, the operator add this label beside regular Camel K labels in order to let the Camel Monitor operator discover and monitor the application. |
 | `METRICS_CERT_DIR` | _empty_ | Directory containing `tls.crt` and `tls.key` for the operator metrics endpoint. When set, the metrics endpoint is served over HTTPS; when not set or empty, it falls back to HTTP. |
 | `LOG_LEVEL` | `info` | The log level for the operator. Valid values: `debug`, `info`, `warn`, `error`. |

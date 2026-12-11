@@ -155,8 +155,8 @@ Enum values:
 | **compress** (advanced) | Whether to compress the request bodies (of POST, PUT and PATCH requests) with GZIP, and set the Content-Encoding: gzip header. | false | boolean |
 | **configuration** (advanced) | The shared configuration of the endpoints: the options set in it apply to every endpoint, unless the endpoint sets them. |  | FhirConfiguration |
 | **connectionTimeout** (advanced) | The timeout in milliseconds to establish the TCP connection to the server. | 10000 | Integer |
-| **deferModelScanning** (advanced) | Whether the FhirContext scans a model class for its children only when they are first accessed, rather than up front. This makes the startup faster. | false | boolean |
-| **fhirContext** (advanced) | The HAPI FHIR FhirContext to use. A FhirContext is expensive to create, so set it to share one between endpoints. When set, fhirVersion is not used. |  | FhirContext |
+| **deferModelScanning** (advanced) | Whether the FhirContext scans a model class for its children only when they are first accessed, rather than up front. This makes the startup faster. Not applied when fhirContext is set. | false | boolean |
+| **fhirContext** (advanced) | The HAPI FHIR FhirContext to use. A FhirContext is expensive to create, so set it to share one between endpoints. When set, fhirVersion is not used. Timeout, proxy and validationMode options are applied to the shared context’s client factory, so endpoints sharing one context also share those settings. |  | FhirContext |
 | **forceConformanceCheck** (advanced) | Whether to fetch and check the capability statement of the server when the endpoint creates its client, whatever validationMode is set to. | false | boolean |
 | **sessionCookie** (advanced) | The value of the Cookie header to add to each request, such as name=value for an HTTP session cookie. |  | String |
 | **socketTimeout** (advanced) | The socket timeout in milliseconds: the longest time to wait for data from the server. | 10000 | Integer |
@@ -203,8 +203,8 @@ Enum values:
 | **proxyPort** (proxy) | The port of the HTTP proxy to connect through. Used only together with proxyHost. |  | Integer |
 | **proxyUser** (proxy) | The user name to authenticate to the HTTP proxy with. |  | String |
 | **accessToken** (security) | The access token sent as a bearer token in the Authorization header of each request, such as an OAuth 2.0 access token. |  | String |
-| **password** (security) | The password for HTTP basic authentication, used when username is set. |  | String |
-| **username** (security) | The user name for HTTP basic authentication. The password option is used with it. |  | String |
+| **password** (security) | The password for HTTP basic authentication, used when username is set. Not used when accessToken is set. |  | String |
+| **username** (security) | The user name for HTTP basic authentication. The password option is used with it. Not used when accessToken is set. |  | String |
 
 ## Endpoint Options
 
@@ -333,8 +333,8 @@ Enum values:
 | **clientFactory** (advanced) | The HAPI FHIR IRestfulClientFactory that the FhirContext uses to create the HTTP client. The timeout, proxy and validationMode options are applied to it. |  | IRestfulClientFactory |
 | **compress** (advanced) | Whether to compress the request bodies (of POST, PUT and PATCH requests) with GZIP, and set the Content-Encoding: gzip header. | false | boolean |
 | **connectionTimeout** (advanced) | The timeout in milliseconds to establish the TCP connection to the server. | 10000 | Integer |
-| **deferModelScanning** (advanced) | Whether the FhirContext scans a model class for its children only when they are first accessed, rather than up front. This makes the startup faster. | false | boolean |
-| **fhirContext** (advanced) | The HAPI FHIR FhirContext to use. A FhirContext is expensive to create, so set it to share one between endpoints. When set, fhirVersion is not used. |  | FhirContext |
+| **deferModelScanning** (advanced) | Whether the FhirContext scans a model class for its children only when they are first accessed, rather than up front. This makes the startup faster. Not applied when fhirContext is set. | false | boolean |
+| **fhirContext** (advanced) | The HAPI FHIR FhirContext to use. A FhirContext is expensive to create, so set it to share one between endpoints. When set, fhirVersion is not used. Timeout, proxy and validationMode options are applied to the shared context’s client factory, so endpoints sharing one context also share those settings. |  | FhirContext |
 | **forceConformanceCheck** (advanced) | Whether to fetch and check the capability statement of the server when the endpoint creates its client, whatever validationMode is set to. | false | boolean |
 | **sessionCookie** (advanced) | The value of the Cookie header to add to each request, such as name=value for an HTTP session cookie. |  | String |
 | **socketTimeout** (advanced) | The socket timeout in milliseconds: the longest time to wait for data from the server. | 10000 | Integer |
@@ -444,8 +444,8 @@ Enum values:
  | MILLISECONDS | TimeUnit |
 | **useFixedDelay** (scheduler) | Controls if fixed delay or fixed rate is used. See ScheduledExecutorService in JDK for details. | true | boolean |
 | **accessToken** (security) | The access token sent as a bearer token in the Authorization header of each request, such as an OAuth 2.0 access token. |  | String |
-| **password** (security) | The password for HTTP basic authentication, used when username is set. |  | String |
-| **username** (security) | The user name for HTTP basic authentication. The password option is used with it. |  | String |
+| **password** (security) | The password for HTTP basic authentication, used when username is set. Not used when accessToken is set. |  | String |
+| **username** (security) | The user name for HTTP basic authentication. The password option is used with it. Not used when accessToken is set. |  | String |
 
 ## API Parameters (13 APIs)
 

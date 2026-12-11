@@ -4,7 +4,7 @@ by Andrea Cosentino in Security
 
 Camel 4.21.0 shipped with 32 security fixes, and both LTS lines were patched within four days. Here is how the release process makes that possible, why so many advisories landed at once, and what you need to upgrade to.
 
-Camel [4.21.0](../../../../blog/2026/07/RELEASE-4.21.0/index.md) shipped on 1 July with 32 security fixes. [4.18.3](../../../../blog/2026/07/RELEASE-4.18.3/index.md) followed on 3 July with 34, and [4.14.8](../../../../blog/2026/07/RELEASE-4.14.8/index.md) on 4 July with 27. All three supported release lines were patched inside four days, and every finding got a signed public [advisory](../../../../security/).
+Camel [4.21.0](../../../../blog/2026/07/RELEASE-4.21.0/index.md) shipped on 1 July with 32 security fixes. [4.18.3](../../../../blog/2026/07/RELEASE-4.18.3/index.md) followed on 3 July with 34, and [4.14.8](../../../../blog/2026/07/RELEASE-4.14.8/index.md) on 4 July with 27. All three supported release lines were patched inside four days, and every finding got a signed public [advisory](../../../../security/index.md).
 
 A batch of 32 gets noticed, usually for the wrong reason. So I want to write about the process that produced it rather than walk through the list. If you are running Camel in production, the number of advisories in a release tells you very little. What tells you something is whether the fix reaches the line you are actually on, and how long that takes.
 
@@ -170,11 +170,11 @@ A project with a quiet advisory page is not a project without vulnerabilities. I
 
 What is worth checking is the response. Do findings get fixed on the line you are running, or only on `main`? Does that take days or quarters? When a fix turns out to be incomplete, does anyone say so in public? And is the record complete enough that you can verify any of this without taking our word for it?
 
-Camel’s [advisory history](../../../../security/) goes back to 2013 and is complete, signed and public. That includes the vulnerability we introduced ourselves, the two fixes that turned out to be incomplete, and the one with no exploit path at all. We would rather have those on the record than a shorter page.
+Camel’s [advisory history](../../../../security/index.md) goes back to 2013 and is complete, signed and public. That includes the vulnerability we introduced ourselves, the two fixes that turned out to be incomplete, and the one with no exploit path at all. We would rather have those on the record than a shorter page.
 
 ## Learn more
 
--   [Security advisories](../../../../security/), every Camel advisory since 2013, PGP-signed
+-   [Security advisories](../../../../security/index.md), every Camel advisory since 2013, PGP-signed
 -   [Reproducers](https://github.com/oscerd?tab=repositories&q=CVE-&type=public), a runnable proof of concept per CVE, 31 of the 32 in this batch
 -   [Security model](../../../../manual/security-model.md), where the trust boundaries sit and what is in scope
 -   [Camel 4.21 What’s New](../../../../blog/2026/07/camel421-whatsnew/index.md), the rest of the release
@@ -184,4 +184,4 @@ Camel’s [advisory history](../../../../security/) goes back to 2013 and is com
 
 * * *
 
-_Release dates and advisory data in this post come from the published [Apache Camel release announcements](../../../../blog/) and [security advisories](../../../../security/). Report vulnerabilities privately to [security@apache.org](mailto:security@apache.org)._
+_Release dates and advisory data in this post come from the published [Apache Camel release announcements](../../../../blog/) and [security advisories](../../../../security/index.md). Report vulnerabilities privately to [security@apache.org](mailto:security@apache.org)._

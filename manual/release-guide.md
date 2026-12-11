@@ -426,6 +426,10 @@ Progress is recorded in `target/jreleaser/publish-state.json`; re-running the sa
 
 -   On [https://github.com/apache/camel-website/tree/main/static/schema](https://github.com/apache/camel-website/tree/main/static/schema) the xsd related to cxf,spring-security and spring must be pushed to make them available to end users.
     
+-   The YAML DSL JSON Schemas (`camelYamlDsl-<version>.json` and `camelYamlDsl-canonical-<version>.json`) must be pushed to [https://github.com/apache/camel-website/tree/main/static/schema/yaml-dsl](https://github.com/apache/camel-website/tree/main/static/schema/yaml-dsl) in the same commit: llms.txt links the schemas of the latest and LTS releases from there.
+    
+-   `etc/scripts/release-website.sh` (see above) copies all of them into a camel-website checkout, in the folders they are published from.
+    
 
 ## Tagging examples
 

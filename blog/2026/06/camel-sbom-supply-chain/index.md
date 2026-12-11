@@ -18,7 +18,7 @@ The value is straightforward: feed an SBOM into a vulnerability scanner, and you
 
 ## What Camel ships
 
-Since release 4.0.3 (November 2023), every Apache Camel release includes PGP-signed CycloneDX SBOMs in both JSON and XML formats. You will find them on the [download page](../../../../download/) right next to the source archive and its checksums.
+Since release 4.0.3 (November 2023), every Apache Camel release includes PGP-signed CycloneDX SBOMs in both JSON and XML formats. You will find them on the [download page](../../../../download/index.md) right next to the source archive and its checksums.
 
 These SBOMs cover the entire Camel distribution: all modules, all dependencies, all transitive dependencies. Combined with Camel’s track record of [2,449 dependency updates across 20 releases](../../../../blog/2026/06/camel-dependency-updates/index.md), you get a framework where the supply chain is not just documented — it is actively maintained.
 
@@ -87,7 +87,7 @@ Any of these will give you an immediate, actionable list of known vulnerabilitie
 SBOMs are one piece of Camel’s supply chain security story. The full picture includes:
 
 -   **[500+ dependencies kept current](../../../../blog/2026/06/camel-dependency-updates/index.md)** — 2,449 version updates across 20 releases, so you are not stuck on a vulnerable library waiting for an upstream bump
--   **[Security advisories](../../../../security/)** — every vulnerability handled through the ASF’s coordinated disclosure process with full PGP-signed advisories going back to 2013
+-   **[Security advisories](../../../../security/index.md)** — every vulnerability handled through the ASF’s coordinated disclosure process with full PGP-signed advisories going back to 2013
 -   **[Security model](../../../../manual/security-model.md)** — a canonical reference documenting where trust boundaries sit and what is in or out of scope
 -   **[A 99.8% bug fix rate](../../../../blog/2026/06/camel-bug-fix-track-record/index.md)** with a median fix time of one day
 

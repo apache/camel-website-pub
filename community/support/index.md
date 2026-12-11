@@ -8,7 +8,7 @@ Many questions are already answered in the [FAQ](../../manual/faq/index.md), the
 
 ### Check that your version is supported
 
-Bug and security fixes go into the supported release lines only. Before reporting a problem, check that your Camel version is on the list of [supported releases](../../download/). If it is not, please try a supported release first: the problem may already be fixed, and a fix for an unsupported version will not be released.
+Bug and security fixes go into the supported release lines only. Before reporting a problem, check that your Camel version is on the list of [supported releases](../../download/index.md). If it is not, please try a supported release first: the problem may already be fixed, and a fix for an unsupported version will not be released.
 
 ### Reporting bugs
 
@@ -20,7 +20,7 @@ Please keep conversations about Camel on the public mailing lists and chat, rath
 
 ### Reporting security issues
 
-If you have found a security issue in Camel, please report it privately to the Apache Software Foundation [security team](https://www.apache.org/security/), and do not share the details in public (chat, issues, or the user and developer mailing lists). The [Security Model](../../manual/security-model.md) explains what Camel considers a vulnerability. We will look at your report as soon as possible, and may contact you for more details. Published advisories are listed on the [security page](../../security/).
+If you have found a security issue in Camel, please report it privately to the Apache Software Foundation [security team](https://www.apache.org/security/), and do not share the details in public (chat, issues, or the user and developer mailing lists). The [Security Model](../../manual/security-model.md) explains what Camel considers a vulnerability. We will look at your report as soon as possible, and may contact you for more details. Published advisories are listed on the [security page](../../security/index.md).
 
 ### Other places to ask
 

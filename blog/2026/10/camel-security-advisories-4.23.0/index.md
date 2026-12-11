@@ -4,7 +4,7 @@ by Andrea Cosentino in Security
 
 We have published 38 security advisories for Apache Camel. All of them are fixed in Camel 4.18.5, 4.22.1 and 4.23.0, and we recommend upgrading.
 
-On 15 October we published 38 [security advisories](../../../../security/) for Apache Camel. All of them are fixed in [4.22.1](../../../../blog/2026/09/RELEASE-4.22.1/index.md), [4.18.5](../../../../blog/2026/10/RELEASE-4.18.5/index.md) and [4.23.0](../../../../blog/2026/10/RELEASE-4.23.0/index.md), and we recommend upgrading.
+On 15 October we published 38 [security advisories](../../../../security/index.md) for Apache Camel. All of them are fixed in [4.22.1](../../../../blog/2026/09/RELEASE-4.22.1/index.md), [4.18.5](../../../../blog/2026/10/RELEASE-4.18.5/index.md) and [4.23.0](../../../../blog/2026/10/RELEASE-4.23.0/index.md), and we recommend upgrading.
 
 Thirteen of the advisories are rated HIGH and twenty-five MEDIUM. Twenty-eight come from findings made by Claude as part of the Glasswing initiative at the Apache Software Foundation, and ten were reported by security researchers.
 
@@ -82,7 +82,7 @@ If you find a security issue in Apache Camel, please report it privately to [sec
 
 ## Learn more
 
--   [Security advisories](../../../../security/), every Apache Camel advisory, PGP-signed
+-   [Security advisories](../../../../security/index.md), every Apache Camel advisory, PGP-signed
 -   Release announcements for [4.22.1](../../../../blog/2026/09/RELEASE-4.22.1/index.md), [4.18.5](../../../../blog/2026/10/RELEASE-4.18.5/index.md) and [4.23.0](../../../../blog/2026/10/RELEASE-4.23.0/index.md)
 -   Upgrade guides for [4.23](../../../../manual/camel-4x-upgrade-guide-4_23.md), [4.22](../../../../manual/camel-4x-upgrade-guide-4_22.md) and [4.18](../../../../manual/camel-4x-upgrade-guide-4_18.md)
 -   [Security model](../../../../manual/security-model.md)

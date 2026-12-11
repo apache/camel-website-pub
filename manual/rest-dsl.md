@@ -103,13 +103,16 @@ A simple REST service can be defined as follows, where we use `- rest:` to defin
     path: "/say"
     get:
       - path: "/hello"
-        to: "direct:hello"
+        to:
+          uri: "direct:hello"
       - path: "/bye"
         consumes: "application/json"
-        to: "direct:bye"
+        to:
+          uri: "direct:bye"
     post:
       - path: "/bye"
-        to: "direct:update"
+        to:
+          uri: "direct:update"
 - route:
     from:
       uri: direct:hello
@@ -186,7 +189,8 @@ from("direct:one-sku")
     path: /stock
     get:
       - path: "/{sku}"
-        to: direct:one-sku
+        to:
+          uri: direct:one-sku
 - route:
     from:
       uri: direct:one-sku
@@ -253,12 +257,15 @@ rest("/customers/")
     path: "/customers/"
     get:
       - path: "/{id}"
-        to: "direct:customerDetails"
+        to:
+          uri: "direct:customerDetails"
       - path: "/{id}/orders"
-        to: "direct:customerOrders"
+        to:
+          uri: "direct:customerOrders"
     post:
       - path: "/neworder"
-        to: "direct:customerNewOrder"
+        to:
+          uri: "direct:customerNewOrder"
 ```
 
 > **Tip**
@@ -298,12 +305,15 @@ rest()
 - rest:
     get:
       - path: "/customers/{id}"
-        to: "direct:customerDetails"
+        to:
+          uri: "direct:customerDetails"
       - path: "/customers/{id}/orders"
-        to: "direct:customerOrders"
+        to:
+          uri: "direct:customerOrders"
     post:
       - path: "/customers/neworder"
-        to: "direct:customerNewOrder"
+        to:
+          uri: "direct:customerNewOrder"
 ```
 
 You can combine path parameters to build complex expressions.
@@ -336,7 +346,8 @@ For example the following defines a path for a getting an item as if it was a fi
     path: "items/"
     get:
       - path: "{id}/{filename}.{content-type}"
-        to: "direct:item"
+        to:
+          uri: "direct:item"
 ```
 
 ## Managing Rest services
@@ -406,12 +417,15 @@ rest("/customers/")
 - rest:
     get:
       - path: "/customers/{id}"
-        to: "direct:customerDetails"
+        to:
+          uri: "direct:customerDetails"
       - path: "/customers/{id}/orders"
-        to: "direct:customerOrders"
+        to:
+          uri: "direct:customerOrders"
     post:
       - path: "/customers/neworder"
-        to: "direct:customerNewOrder"
+        to:
+          uri: "direct:customerNewOrder"
 ```
 
 If you use Camel Main, Camel Spring Boot, Camel Quarkus or Camel CLI, you can also enable this in `application.properties` such as:
@@ -517,12 +531,15 @@ from("kafka:new-order")
     path: "/customers/"
     get:
       - path: "/{id}"
-        to: "direct:customerDetails"
+        to:
+          uri: "direct:customerDetails"
       - path: "/{id}/orders"
-        to: "direct:customerOrders"
+        to:
+          uri: "direct:customerOrders"
     post:
       - path: "/neworder"
-        to: "direct:customerNewOrder"
+        to:
+          uri: "direct:customerNewOrder"
 - route:
     from:
       uri: direct:customerNewOrder
@@ -581,13 +598,16 @@ rest("/customers/")
 - rest:
     get:
       - path: "/customers/{id}"
-        to: "direct:customerDetails"
+        to:
+          uri: "direct:customerDetails"
       - path: "/customers/{id}/orders"
-        to: "direct:customerOrders"
+        to:
+          uri: "direct:customerOrders"
         disabled: "{{ordersEnabled}}"
     post:
       - path: "/customers/neworder"
-        to: "direct:customerNewOrder"
+        to:
+          uri: "direct:customerNewOrder"
         disabled: true
 ```
 

@@ -3,14 +3,14 @@
 ## Overview
 
 -   [Blog](../blog/)
--   [Security](../security/)
+-   [Security](../security/index.md)
 -   [Releases archive](../releases/)
 -   [All Camel Projects](../projects/)
 -   [Apache Camel Core](../camel-core/index.md)
 -   [Camel DNA](../camel-dna/index.md)
 -   [Community](../community/)
 -   [Documentation](../docs/)
--   [Downloads](../download/)
+-   [Downloads](../download/index.md)
 -   [Miscellaneous](../misc/index.md)
 -   [Tooling](../tooling/index.md)
 -   [What is Apache Camel?](../what-is-apache-camel/index.md)

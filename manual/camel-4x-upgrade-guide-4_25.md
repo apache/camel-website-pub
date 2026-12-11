@@ -47,6 +47,19 @@ The `CamelA2AReturnImmediately` header is deprecated. It was never read: the con
 
 With `protocolBinding` `HTTP+JSON`, the producer now percent-encodes the `CamelA2ATaskId` and `CamelA2APushConfigId` headers as path segments: every character other than letters, digits, `-`, `.`, `_` and `~` is sent as `%XX` of its UTF-8 bytes. Before, the ids were put into the path as they were, so an id with a `/`, `:`, `?` or `#` was sent to another path or read by the remote agent as another id, and an id with a space failed the exchange. Ids made only of those characters, such as the UUIDs that the camel-a2a consumer creates, are sent as before. A `CamelA2ATaskId` header written as `taskId:configId` is still split at its first colon, and each of the two ids is encoded. If a route percent-encoded the ids itself, remove that encoding, as the `%` is now encoded again.
 
+### camel-fhir
+
+The `camel-fhir` component has the following behavior changes in Camel 4.25:
+
+-   `FhirOperation.onInstance()` now calls HAPI’s `onInstance(id)` which strips the version from the resource URL. Previously it called `onInstanceVersion(id)`, which kept the version and caused servers without versioned-operation support to reject the request. If you need the old behavior (sending a versioned resource URL), use `onInstanceVersion` instead.
+    
+-   `FhirRead.resourceById()` and related methods no longer call `ifVersionMatches()` when none of `returnNull`, `returnResource` or `throwError` is set. Previously, setting `throwError=false` with an `ifVersionMatches` value still sent an `If-None-Match` header, causing a `NotModifiedException` on a 304 response.
+    
+-   When both `username`/`password` and `accessToken` are configured on a FHIR endpoint, only the bearer token (`accessToken`) is sent. Previously both a `BasicAuthInterceptor` and a `BearerTokenAuthInterceptor` were registered, sending two `Authorization` headers which is invalid per the HTTP specification. Remove the `username`/`password` options if `accessToken` is set.
+    
+-   The `deferModelScanning` option has no effect when a user-provided `fhirContext` is set. The user controls the performance options of their own context.
+    
+
 ### camel-core - intercept no longer intercepts the steps of onCompletion and of other intercepts
 
 The [intercept](../components/4.22.x/eips/intercept.md) is for the main route path. The `onCompletion` and the steps inside an `onCompletion` are no longer intercepted, as the steps of `onException`, `interceptFrom` and `interceptSendToEndpoint` already were not. For example, a route with two steps and an `onCompletion` with two steps was intercepted 5 times, and is now intercepted 2 times.
@@ -54,6 +67,25 @@ The [intercept](../components/4.22.x/eips/intercept.md) is for the main route pa
 The steps of an `intercept` are no longer intercepted by another `intercept` either. Before, with several `intercept`, an `intercept` also intercepted the steps of the `intercept` declared after it, so it ran more than once before a step. Now each `intercept` runs once before each step of the main route path. The order of several `intercept` is unchanged.
 
 The `intercept` is now also kept when a route is created again from its definition, such as when `CamelContext` is stopped and started again, or when a route definition is removed and added again. Before, the intercept was lost.
+
+### camel-core - the breadcrumb is kept on the exchange
+
+When breadcrumbs are enabled (`useBreadcrumb=true`), Camel now also keeps the breadcrumb on the exchange, as the `CamelBreadcrumbId` exchange property. Before, the breadcrumb was only the `breadcrumbId` header, so Camel lost it when the route removed the headers, or when the message was replaced, such as with `useOriginalMessage` on `onException`, the dead letter channel or `onCompletion`.
+
+The exchange keeps the breadcrumb it starts with. When Camel itself removes the header (`removeHeader`, `removeHeaders`) or restores the original message, it first keeps the breadcrumb of the header, so a breadcrumb that the route has set is not lost.
+
+The `breadcrumbId` header of the message is not changed: Camel sets it when the exchange starts as before, a header that is present takes precedence, and `useOriginalMessage` restores the message as it was received (without a breadcrumb that Camel generated). What changes is what Camel does when the message has no such header:
+
+-   The MDC (`camel.breadcrumbId`, with [camel-mdc](../components/4.22.x/others/mdc.md) and with the deprecated `useMDCLogging`), the backlog tracer, the debugger and the semantic audit report the breadcrumb of the exchange. Before, they reported none, so removing the header no longer hides the breadcrumb from them.
+    
+-   A new exchange that is created from the exchange and starts its own unit of work (split, wireTap, `onCompletion`, a `seda` endpoint) gets the breadcrumb of the exchange as its `breadcrumbId` header, and sends it. Before, it got a new breadcrumb.
+    
+
+So a route can no longer remove the `breadcrumbId` header to let the exchanges that are created afterwards start a new breadcrumb. To do that, also remove the exchange property, after the header: `removeHeader("breadcrumbId")` and then `removeProperty("CamelBreadcrumbId")`. The order matters, as removing the header keeps its breadcrumb on the exchange. The exchange then has no breadcrumb for the rest of the route, as before. Another way is to set the `breadcrumbId` header to a new value, which the exchange and the exchanges created from it then use.
+
+The exchange property is listed with the other exchange properties, for example in a trace, and it is one more MDC key with `camel.mdc.customExchangeProperties=*`.
+
+None of this applies when breadcrumbs are disabled, which is the default: the breadcrumb is then only the header, as before.
 
 ### camel-core - Aggregate EIP: maximumRedeliveries without deadLetterUri
 
@@ -972,7 +1004,7 @@ A global route configuration (one without an id) now stays global when route con
 
 As a result, reloading a file with a global route configuration now replaces the old one, and `removeRouteConfiguration` of a global route configuration removes it. Before, the old copy stayed in the list under a generated id, and still applied to routes with `routeConfigurationId="*"` or a pattern. `getRouteConfigurationDefinition` of an id that does not exist returns `null`, and `getRouteConfigurationDefinition(null)` returns the first global route configuration.
 
-### camel-mongodb - consumer validation, writeConcern, findDistinct and the change stream token
+### camel-mongodb - consumer validation, writeConcern, findDistinct, the change stream token and dynamic indexes
 
 -   A tailable consumer (the default `consumerType`) now fails to start without `tailTrackIncreasingField`, and with `persistentTailTracking=true` but no `persistentId`. These checks ran before the consumer type was known, so they never applied: such a consumer started, and every new cursor read the whole capped collection again. A producer endpoint with the `consumerType` option is rejected, as other consumer options are.
     
@@ -983,6 +1015,10 @@ As a result, reloading a file with a global route configuration now replaces the
 -   When both `changeStreamToken` and `changeStreamTokenRepository` are set, the change streams consumer resumes after the token stored in the repository, and uses `changeStreamToken` only until a token has been stored. Previously `changeStreamToken` always won, so the consumer resumed from it after each restart. To start again from `changeStreamToken`, remove the stored token from the repository.
     
 -   The `username` and `password` of an endpoint with `hosts` are percent-encoded in the connection string, so characters such as `@`, `:`, `/` and `%` reach the server as they are. If you percent-encoded them yourself to work around this, for example `password=RAW(p%40ss)` for the password `p@ss`, set the plain value now (`password=RAW(p@ss)`): an encoded value is encoded again and fails to authenticate.
+    
+-   With `dynamicity=true` and the `CamelMongoDbCollection` header, the producer creates each index of `collectionIndex` or of the `CamelMongoDbCollectionIndex` header once for a collection, instead of asking the server to create it on every exchange. When the collection is dropped while the route runs, its indexes are created again after a restart of the route.
+    
+-   In the endpoint DSL, `outputType` is now only on the producer builder and `cursorRegenerationDelay` only on the advanced consumer builder, as the endpoint rejects them on the other side. On the `mongodb(…​)` builder, `outputType(…​)` therefore returns `MongoDbEndpointProducerBuilder` and `advanced().cursorRegenerationDelay(…​)` returns `AdvancedMongoDbEndpointConsumerBuilder`. Code that assigns the result to `MongoDbEndpointBuilder` or `AdvancedMongoDbEndpointBuilder` no longer compiles: use the returned type for the variable.
     
 
 ### camel-pulsar - batchingMaxMessages, keySharedPolicy and the client of the endpoint
@@ -1141,6 +1177,23 @@ The `readTimeout` option is now the read timeout of the connection to `httpUrl`.
 
 The client that Camel creates sends HTTP basic authentication credentials only when both the `username` and the `password` options are set (on the endpoint, or else on the component). When only one of them was set, the client sent no credentials and nothing was logged, so a Solr server that requires authentication answered with HTTP 401. Now the endpoint fails at startup with an `IllegalArgumentException` that names the missing option. This includes a URI with a user name but no password in its user info, such as `solr://admin@localhost:8983`. Set both options, or remove the one that is not used. A client that is set with the `solrClient` option is not checked, as these options do not apply to it.
 
+### camel-solr - upgraded to Solr 10.1
+
+The Solr client libraries (`solr-solrj`) are upgraded from 10.0 to 10.1. In SolrJ 10.1 the abstract class `org.apache.solr.client.solrj.impl.HttpSolrClientBase` is renamed `org.apache.solr.client.solrj.impl.HttpSolrClient`, and `NamedList.asShallowMap(boolean)` is removed in favor of `NamedList.asMap(int)`.
+
+With the `async` option (the default), the producer needs a client that extends `HttpSolrClient`, such as the `HttpJdkSolrClient` that Camel creates. This is the same requirement as before under the old class name, and it only matters to an application that sets a client with the `solrClient` option or that compiles against the old class name. With another client the producer still sends the requests synchronously. An application that uses `camel-solr` together with its own SolrJ dependency must use SolrJ 10.1 too.
+
+The public method `SolrUtils.parseAsMap` now returns a copy of the response, with the nested `NamedList` of the first level as `LinkedHashMap` (and a `List` for a name that is repeated), instead of a view of the `NamedList` of the response. So a change to the returned `Map` does not change the response.
+
+SolrJ 10.1 deprecates `SolrPing` and `SolrPingResponse`, because the `/admin/ping` handler is deprecated there and is going to be removed. The `PING` operation now sends a `HealthCheckRequest` to the `/admin/info/health` handler of the node, instead of a `SolrPing` to `/admin/ping` of the collection. As a result:
+
+-   a `PING` no longer fails when the collection does not exist, as the health check is of the node and the collection is not used. It still fails when the Solr node cannot be reached or is not healthy;
+    
+-   the response has the status of the node (`status` is `OK`) and no longer the content of the ping handler. Convert it to a `HealthCheckResponse` (or a `Map`) instead of a `SolrPingResponse` to read it.
+    
+
+A message body that is a `SolrPing` is still sent as it is, and a `SolrPingResponse` is still available as a type conversion, but both are deprecated, and are removed together with the ping handler of Solr. Use a `HealthCheckRequest` and a `HealthCheckResponse`.
+
 ### camel-timer - fixedRate with a period of 0 or less fires once
 
 A timer with `fixedRate=true` and a `period` of 0 or less used to fail when the route started, because `java.util.Timer` rejects such a fixed-rate schedule. It now fires once, as a timer without `fixedRate` already does. `runLoggingLevel=OFF` now also turns off the "Timer task started" and "Timer task completed" lines, which were logged at TRACE before.
@@ -1158,3 +1211,9 @@ A platform-http consumer on the Vert.x engine no longer decodes an `application/
 The route now gets such a body as it is: the form fields no longer become message headers, and the body is not a `Map` of them with `populateBodyWithForm`. A `multipart/form-data` body has no form fields and no attachments, and as Vert.x does not keep the raw body of a multipart request, the message body is empty, or `null` when the `preallocateBodyBuffer` option of the body handler is `false`; on Camel Quarkus it is `null`. With `useStreaming=true` the body of such a request is streamed as it is, and a `multipart/form-data` request no longer fails.
 
 Unchanged: a consumer whose `consumes` is not set (and not derived from the binding mode), contains a form content type or contains a wildcard (such as `application/` **or** `/*`) still decodes a form body with these limits, also when `consumes` names only the other form content type than the one of the request. With `serverRequestValidation=true`, the default, the HTTP server answers a form request to a consumer whose `consumes` accepts no form with 415 before the body is read, as before; a contract-first API with `unmatchedRequestHandling=camel` passes such a request on to its catch-all route, which decodes it as before.
+
+### camel-rss - the feed is read with timeouts, and the data format writes in the encoding of the feed
+
+The `rss` consumer now reads the feed with a connect timeout and a read timeout, set with the new `connectTimeout` and `readTimeout` endpoint options, which default to 30 seconds each. Before, the consumer had no timeouts, so a server that did not answer blocked the poll thread forever. A poll now fails when the server does not connect or send data within these timeouts. The new defaults take precedence over the `sun.net.client.defaultConnectTimeout` and `sun.net.client.defaultReadTimeout` system properties. Set the options to 0 to keep the previous behaviour, where these system properties apply, and without them there is no limit. As the endpoint has lenient properties, a uri that already had a `connectTimeout` or `readTimeout` query parameter for the server of the feed now sets these options instead, and the parameter is no longer sent to the server.
+
+The `rss` data format now writes the XML in the encoding of the feed (`SyndFeed.getEncoding()`), or in UTF-8 when the feed has no encoding. Before, it used the default charset of the JVM, so a feed with another encoding got an XML prolog that did not match its bytes.

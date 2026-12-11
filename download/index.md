@@ -4,7 +4,7 @@ We do frequent releases, a release almost every month, and even though we strive
 
 Unless you need the latest features, you might consider using a Long Term Support (LTS) version that will receive bug and security fixes for a longer time - up to one year.
 
-A good strategy to prepare for future LTS releases might be to test the latest releases. You can do this on less impactful projects or by running tests of your codebase against newer releases. Please do [report any issues](https://camel.apache.org/community/contributing/) with functionality or backward compatibility so they can be addressed in time for the LTS version.
+A good strategy to prepare for future LTS releases might be to test the latest releases. You can do this on less impactful projects or by running tests of your codebase against newer releases. Please do [report any issues](https://camel.apache.org/community/contributing/index.md) with functionality or backward compatibility so they can be addressed in time for the LTS version.
 
 To see what a release brings, read its *What's New* post on the [blog](https://camel.apache.org/blog/).
 
@@ -20,7 +20,7 @@ The Camel CLI is the fastest way to try Camel, build a prototype or let an AI ag
 curl -fsSL https://camel.apache.org/install.sh | sh
 ```
 
-On Windows: `irm https://camel.apache.org/install.ps1 | iex`. See the [installation guide](https://camel.apache.org/download/camel-cli-launcher/).
+On Windows: `irm https://camel.apache.org/install.ps1 | iex`. See the [installation guide](https://camel.apache.org/download/camel-cli-launcher/index.md).
 
 ## Current versions as JSON
 

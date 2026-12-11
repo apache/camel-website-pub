@@ -93,7 +93,7 @@ The topology and architecture views show the same between routes and groups of r
 
 ## CVE Audit
 
-Any scanner gives you a list of CVEs in your dependencies. `camel dependency audit` also answers the questions that come next: which version fixes the JAR you have, how it got onto your classpath, and whether your routes use it at all. It checks [OSV.dev](https://osv.dev/) and the [Apache Camel security advisories](../../../../security/), or a local copy of the vulnerability database if your dependency list must not leave the machine. It can fail your build, and Maven builds get the same checks from the `camel-report:audit` goal. A blog post on the CVE audit follows next week.
+Any scanner gives you a list of CVEs in your dependencies. `camel dependency audit` also answers the questions that come next: which version fixes the JAR you have, how it got onto your classpath, and whether your routes use it at all. It checks [OSV.dev](https://osv.dev/) and the [Apache Camel security advisories](../../../../security/index.md), or a local copy of the vulnerability database if your dependency list must not leave the machine. It can fail your build, and Maven builds get the same checks from the `camel-report:audit` goal. A blog post on the CVE audit follows next week.
 
 ## Kamelets
 

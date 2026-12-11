@@ -8,21 +8,21 @@ That kind of reliance has to be earned, and it cannot be claimed with a logo or 
 
 Camel ships a new release almost every month, so fixes and improvements reach you in weeks rather than years. Designated **Long Term Support (LTS)** releases receive bug and security fixes for up to a year, giving you a stable target you can plan around. We treat backward compatibility as a feature: the rare breaking change is always documented in the [Migration and Upgrade](../manual/migration-and-upgrade.md) guide, so an upgrade never holds a surprise. The data backs this up: [280+ releases over 19 years with zero gaps](../blog/2026/06/camel-always-on/index.md) and a core API so stable that [code from the first commit in 2007 still compiles unchanged](../blog/2026/06/camel-dna-19-years/index.md).
 
-[See the releases](../download/)
+[See the releases](../download/index.md)
 
 ## Security handled in the open
 
 Every reported vulnerability is handled through the Apache Software Foundation’s coordinated disclosure process and published as a full, PGP-signed advisory, an unbroken public track record that goes back to 2013. A canonical [Security Model](../manual/security-model.md) documents exactly where the trust boundaries sit and what is in or out of scope, fixes are delivered across every supported LTS line, and we proactively review and harden the framework rather than wait for someone else to find the problem.
 
-[Security & advisories](../security/)
+[Security & advisories](../security/index.md)
 
 ## A busy advisory page is a good sign
 
-In October 2026 we disclosed [**38 vulnerabilities**](../security/) in one batch, and every one of them got a full public advisory. The fixes had already shipped in Camel 4.23.0 and in both supported LTS lines, 4.22.1 and 4.18.5, by the day the advisories went out. That is what an active security effort looks like from the outside, not a framework springing leaks. Researchers across the industry report their findings to the ASF’s private security list, and we go looking ourselves: when one component turns out to mishandle inbound message headers, we sweep the connector portfolio for the same pattern instead of patching only the one that was reported. That is why advisories arrive in families, and why every reporter is credited by name in the advisory that follows.
+In October 2026 we disclosed [**38 vulnerabilities**](../security/index.md) in one batch, and every one of them got a full public advisory. The fixes had already shipped in Camel 4.23.0 and in both supported LTS lines, 4.22.1 and 4.18.5, by the day the advisories went out. That is what an active security effort looks like from the outside, not a framework springing leaks. Researchers across the industry report their findings to the ASF’s private security list, and we go looking ourselves: when one component turns out to mishandle inbound message headers, we sweep the connector portfolio for the same pattern instead of patching only the one that was reported. That is why advisories arrive in families, and why every reporter is credited by name in the advisory that follows.
 
 Each one costs work you never see: triage against the [Security Model](../manual/security-model.md), a fix with regression tests, a CVE assignment, and a written, signed advisory carrying the affected version ranges and a workaround you can apply today — and then the backport. **All 38 fixes were carried back to both LTS lines**, so teams on the older 4.18.x LTS got them without a major upgrade. None of it becomes public until the fixes have shipped, and we publish even when a hardening change has no known exploit path — because the alternative is asking you to trust a silence you cannot check. Read [the October 2026 advisories](../blog/2026/10/camel-security-advisories-4.23.0/index.md) for the latest batch, and [Built to Patch Fast](../blog/2026/07/camel-security-advisories-4.21.0/index.md) for the full timeline and the process behind the July 2026 one — including two fixes that turned out to be incomplete and a vulnerability we introduced ourselves.
 
-[See every advisory](../security/)
+[See every advisory](../security/index.md)
 
 ## A vendor-neutral community
 

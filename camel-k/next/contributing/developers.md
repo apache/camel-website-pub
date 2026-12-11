@@ -43,7 +43,7 @@ In order to build the project, you need to comply with the following requirement
 
 The Camel K Java runtime (camel-k-runtime) requires:
 
--   **Java 17**: needed for compilation
+-   **Java 21**: needed for compilation
     
 -   **Maven**: needed for building
     

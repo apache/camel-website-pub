@@ -120,7 +120,7 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **async** (producer) | Whether the producer sends the requests asynchronously. This needs a client that extends HttpSolrClientBase, such as the HttpJdkSolrClient that Camel creates; with another client the producer sends the requests synchronously. | true | boolean |
+| **async** (producer) | Whether the producer sends the requests asynchronously. This needs a client that extends HttpSolrClient, such as the HttpJdkSolrClient that Camel creates; with another client the producer sends the requests synchronously. | true | boolean |
 | **autoCommit** (producer) | Whether the producer adds the commit=true parameter to each request, so that Solr commits an insert or a delete at once. | false | boolean |
 | **collection** (producer) | The name of the collection that the requests go to. The CamelSolrCollection header replaces this option. If not set, the defaultCollection option of the component is used, or the default collection of the solrClient. |  | String |
 | **connectionTimeout** (producer) | The time in milliseconds that the client that Camel creates waits to connect to Solr. If not set, the connectionTimeout option of the component is used. | 60000 | Long |
@@ -193,7 +193,7 @@ What the operation needs: INSERT a Map or a SolrInputDocument, a List of them or
 
 
  |
-| **Producer output** | `map` | The response of Solr as a Map (a SimpleOrderedMap) with the responseHeader and, for a search, the documents under response as a SolrDocumentList. Convert it to a QueryResponse or a SolrPingResponse to read it with SolrJ. |
+| **Producer output** | `map` | The response of Solr as a Map (a SimpleOrderedMap) with the responseHeader and, for a search, the documents under response as a SolrDocumentList. Convert it to a QueryResponse or a HealthCheckResponse to read it with SolrJ. |
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
 
@@ -223,7 +223,7 @@ The following Solr operations are currently supported. Set the operation with th
 | `INSERT` | String | inserts/updates the documents of the given JSON or XML text: a JSON array of documents, or XML documents (an `<add>` element is added when the text does not start with one) |
 | `DELETE` | String or Collection<String> | delete a record by ID (or collection of ids), or by a query (or a collection of queries) when the header `CamelSolrDeleteByQuery` or the option `deleteByQuery` is true (false by default) |
 | `DELETE` | n/a | sends only the solr parameters (such as a commit) |
-| `PING` | n/a | Pings the solr instance |
+| `PING` | n/a | Checks the health of the solr node with a `HealthCheckRequest` (the `/admin/info/health` handler); the collection is not used. A body that is a `SolrPing`, deprecated in SolrJ 10.1, is still sent as it is |
 | `SEARCH` | SolrQuery | Performs a search request to the solr instance |
 | `SEARCH` | QueryRequest | Performs a search request to the solr instance |
 | `SEARCH` | String | Performs a search request with the body as the query |

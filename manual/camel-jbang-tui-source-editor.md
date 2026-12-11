@@ -94,6 +94,8 @@ In the editor, a line with a problem has a red line number, the title shows how 
 
 A route that sends to a `direct` or `seda` endpoint no route consumes gets a note on that line, such as `to: direct:cheese` while no route has `from: direct:cheese`. This works for YAML, Java and XML routes, and the routes of the other YAML, Java and XML files of the project count too. They are read in the background each time a file opens, and again while you type once the last read is a few seconds old. It is a note rather than an error, as the route that consumes it is often the next one you write. The check says nothing when the other files cannot tell, such as a route whose input is a property placeholder or a route template, or a project with more files than the check reads.
 
+A deprecated component, endpoint option, EIP or EIP option is also reported as a note, with the reason the catalog gives, such as `the option forceWrites of file is deprecated`, in YAML, Java and XML routes.
+
 ![A misspelled seda option marked while typing](_images/jbang/camel-tui-source-problems.png)
 
 ### Saving
@@ -145,6 +147,8 @@ In edit mode, **Tab** completes what the cursor is on. Type to filter the list (
 What can be completed:
 
 -   **Java and XML routes** — in the endpoint URI of `from`, `to`, `toD`, `wireTap`, `enrich`, `pollEnrich` and `poll` (the string given to them in Java, their `uri` attribute in XML): the component name before the `:`, the endpoint options after `?` or `&` (consumer or producer options, depending on where the endpoint is, and without the ones already given), and the value of an option after `=`.
+    
+-   **The path of a URI**, in YAML, Java and XML routes — after `kamelet:` the Kamelets: the sources in a `from`, the sinks and actions in a `to` (the project’s own Kamelet files, and the Kamelet catalog the project runs with). For an API component, the API names and then the methods of the API (`box:files/getFileInfo`, `zendesk:getTicket`). The path of other components is their own, so nothing is offered there.
     
 -   **Java routes** — after a dot in a route chain, the methods that compile there: first the options of the EIP the chain is on (after `.split(body())` the `parallelProcessing`, `streaming`…​ of the split), then the EIPs, and the `end()`, `endChoice()` or `endDoTry()` that closes the block you are in. The chain is followed from its `from` through its blocks, so after `.end()` the options of the split are gone again, and after `.split().` the languages of the expression come. The method goes in with its parentheses, the cursor inside them when it takes arguments (`.split(|)`). The documentation comes from the catalog. In an argument the chain of the argument is completed (`.filter(header("priority").` offers `isEqualTo`, `isNotNull`, `contains`…​), and so are the REST DSL (`rest("/api").get("/orders").`, with `param()` …​ `endParam()`), `restConfiguration()` and route templates.
     
@@ -268,7 +272,7 @@ A Kamelet file (`name.kamelet.yaml`) in the project opens and edits like a route
 -   **Dependencies** — a `camel:` dependency the template does not use, and `camel:core`, which every Camel runtime has, are marked as notes. **Shift+F9** removes the line (and the `dependencies:` key when it was the last one).
     
 
-**Tab** under the `parameters:` of a `kamelet:` endpoint lists the properties of the Kamelet first, the required ones on top, with their type, default and description. Below a divider come the options of the kamelet component itself (`routeId`, `timeout`…​), which are for special uses only.
+**Tab** under the `parameters:` of a `kamelet:` endpoint lists the properties of the Kamelet first, the required ones on top, with their type, default and description. Below a divider come the options of the kamelet component itself (`routeId`, `timeout`…​), which are for special uses only. **Tab** after `kamelet:` in the URI lists the Kamelets themselves, and so does **Tab** on the `name` of the `kamelet` EIP.
 
 ![Tab under the parameters of a kamelet: endpoint lists the properties of the Kamelet first](_images/jbang/camel-tui-source-kamelet-completion.png)
 
