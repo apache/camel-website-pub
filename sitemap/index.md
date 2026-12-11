@@ -15,7 +15,8 @@
 -   [Tooling](../tooling/index.md)
 -   [What is Apache Camel?](../what-is-apache-camel/index.md)
 -   [When to use Apache Camel](../when-to-use/index.md)
--   [Why Apache Camel](../trust/index.md)
+-   [Why Camel](../why-camel/)
+-   [Why teams trust Apache Camel](../trust/index.md)
 
 [
 

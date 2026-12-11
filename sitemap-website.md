@@ -1,4 +1,4 @@
-urls[1024]{loc,lastmod}:
+urls[1025]{loc,lastmod}:
   https://camel.apache.org/blog/,2026-12-11T00:00:00+00:00
   https://camel.apache.org/blog/2026/12/camel-k-2-12/,2026-12-11T00:00:00+00:00
   https://camel.apache.org/,2026-12-11T00:00:00+00:00
@@ -1022,4 +1022,5 @@ urls[1024]{loc,lastmod}:
   https://camel.apache.org/what-is-apache-camel/,
   https://camel.apache.org/when-to-use/,
   https://camel.apache.org/community/user-stories/,
+  https://camel.apache.org/why-camel/,
   https://camel.apache.org/trust/,

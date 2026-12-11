@@ -124,7 +124,7 @@ SQL has `SELECT * FROM`. Camel has `from().to()`.
 
 Both are ideas so fundamental that they outlasted every technology shift around them — new languages, new runtimes, new architectures, cloud, containers, AI. The world changed; the abstraction didn’t need to.
 
-[100+ known production users](../community/user-stories/index.md). Billions of messages. 350+ connectors. 65+ patterns. 88,000+ commits. 1,500+ contributors. Nearly two decades of production use.
+[100+ known production users](../community/user-stories/index.md), billions of messages, and nearly two decades of production use. The rest of the numbers are on [What is Apache Camel](../what-is-apache-camel/index.md#the-numbers).
 
 It all started with one line:
 
@@ -133,3 +133,5 @@ from("test-jms:queue:test.queue").to("file://test");
 ```
 
 _That’s Camel._
+
+**Read next:** [Getting Started](../manual/getting-started.md), to write your first route, or back to [Why Camel](../why-camel/).
