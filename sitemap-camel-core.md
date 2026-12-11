@@ -1,9 +1,9 @@
 urls[8]{loc,lastmod}:
-  https://camel.apache.org/camel-core/advanced-camel-core-guides/index.md,2026-12-11T16:53:46.684Z
-  https://camel.apache.org/camel-core/contributing/building.md,2026-12-11T16:53:46.684Z
-  https://camel.apache.org/camel-core/contributing/expectations.md,2026-12-11T16:53:46.684Z
-  https://camel.apache.org/camel-core/contributing/index.md,2026-12-11T16:53:46.684Z
-  https://camel.apache.org/camel-core/contributing/testing-camel.md,2026-12-11T16:53:46.684Z
-  https://camel.apache.org/camel-core/getting-started/index.md,2026-12-11T16:53:46.684Z
-  https://camel.apache.org/camel-core/reference/index.md,2026-12-11T16:53:46.684Z
-  https://camel.apache.org/camel-core/working-with-camel-core/index.md,2026-12-11T16:53:46.684Z
+  https://camel.apache.org/camel-core/advanced-camel-core-guides/index.md,
+  https://camel.apache.org/camel-core/contributing/building.md,
+  https://camel.apache.org/camel-core/contributing/expectations.md,
+  https://camel.apache.org/camel-core/contributing/index.md,
+  https://camel.apache.org/camel-core/contributing/testing-camel.md,
+  https://camel.apache.org/camel-core/getting-started/index.md,
+  https://camel.apache.org/camel-core/reference/index.md,
+  https://camel.apache.org/camel-core/working-with-camel-core/index.md,
