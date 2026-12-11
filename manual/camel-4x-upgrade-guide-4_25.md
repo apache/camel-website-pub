@@ -1021,7 +1021,7 @@ As a result, reloading a file with a global route configuration now replaces the
 -   In the endpoint DSL, `outputType` is now only on the producer builder and `cursorRegenerationDelay` only on the advanced consumer builder, as the endpoint rejects them on the other side. On the `mongodb(…​)` builder, `outputType(…​)` therefore returns `MongoDbEndpointProducerBuilder` and `advanced().cursorRegenerationDelay(…​)` returns `AdvancedMongoDbEndpointConsumerBuilder`. Code that assigns the result to `MongoDbEndpointBuilder` or `AdvancedMongoDbEndpointBuilder` no longer compiles: use the returned type for the variable.
     
 
-### camel-pulsar - batchingMaxMessages, keySharedPolicy and the client of the endpoint
+### camel-pulsar - batchingMaxMessages, keySharedPolicy, the client of the endpoint and Pulsar 5
 
 -   The producer now passes `batchingMaxMessages` as the maximum number of messages in a batch. Previously it passed `maxPendingMessages`, so a route that changed `maxPendingMessages` also changed the batch size. Both default to 1000. To keep the batch size of such a route, set `batchingMaxMessages` to the same value, for example `maxPendingMessages=5000&batchingMaxMessages=5000`.
     
@@ -1030,6 +1030,8 @@ As a result, reloading a file with a global route configuration now replaces the
 -   `maxPendingMessages` above `maxPendingMessagesAcrossPartitions` (50000 by default) no longer makes the producer fail: the larger of the two is passed. `batchingMaxPublishDelayMicros` is passed only when `batchingEnabled` is true, so a value below 1000 no longer fails a producer without batching.
     
 -   An endpoint that creates its own `PulsarClient` (from `serviceUrl`, without a `pulsarClient`) closes it when the endpoint stops, so its threads and broker connections do not stay. A client given to the endpoint or the component is not closed.
+    
+-   The Pulsar client is upgraded from 4.2 to 5.0. Its implementation classes moved from `org.apache.pulsar.client.impl` to `org.apache.pulsar.shade.org.apache.pulsar.client.impl`, and those of the admin client from `org.apache.pulsar.client.admin.internal` to `org.apache.pulsar.shade.org.apache.pulsar.client.admin.internal`. Code that uses them no longer compiles. In particular, a `MultiplierRedeliveryBackoff` for `ackTimeoutRedeliveryBackoff` or `negativeAckRedeliveryBackoff` must be imported from the new package, or replaced with your own implementation of `RedeliveryBackoff`, which did not move. Create clients with `PulsarClient.builder()` and `PulsarAdmin.builder()`. The `authenticationClass` option still accepts the previous names of the built-in token, TLS and basic authentication classes, such as `org.apache.pulsar.client.impl.auth.AuthenticationToken`.
     
 
 ### camel-kubernetes - the reload on secret and config map updates tracks the ones in use

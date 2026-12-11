@@ -1316,6 +1316,7 @@ Redirect 302 /camel-quarkus/latest /camel-quarkus/3.40.x
 RedirectMatch 302 "^/camel-quarkus(/?)$" "/camel-quarkus/3.40.x/"
 RedirectMatch 301 "^/camel-quarkus/next$" "/camel-quarkus/next/"
 RedirectMatch 302 "^/camel-quarkus/(?![0-9].*|next/)(.+)$" "/camel-quarkus/3.40.x/$1"
+RedirectMatch 301 "^/camel-quarkus/(?!(?:3\.33\.x|3\.40\.x)(?:/|$))\d+\.\d+\.x(?:/(.*))?$" "/camel-quarkus/latest/$1"
 Redirect 301 /camel-quarkus/3.40.x/cdi.html /camel-quarkus/3.40.x/user-guide/cdi.html
 Redirect 301 /camel-quarkus/3.40.x/ci.html /camel-quarkus/3.40.x/contributor-guide/ci.html
 Redirect 301 /camel-quarkus/3.40.x/contributor-guide.html /camel-quarkus/3.40.x/contributor-guide/index.html
@@ -1620,10 +1621,12 @@ Redirect 302 /camel-spring-boot/latest /camel-spring-boot/4.22.x
 RedirectMatch 302 "^/camel-spring-boot(/?)$" "/camel-spring-boot/4.22.x/"
 RedirectMatch 301 "^/camel-spring-boot/next$" "/camel-spring-boot/next/"
 RedirectMatch 302 "^/camel-spring-boot/(?![0-9].*|next/)(.+)$" "/camel-spring-boot/4.22.x/$1"
+RedirectMatch 301 "^/camel-spring-boot/(?!(?:4\.18\.x|4\.22\.x)(?:/|$))\d+\.\d+\.x(?:/(.*))?$" "/camel-spring-boot/latest/$1"
 Redirect 302 /components/latest /components/4.22.x
 RedirectMatch 302 "^/components(/?)$" "/components/4.22.x/"
 RedirectMatch 301 "^/components/next$" "/components/next/"
 RedirectMatch 302 "^/components/(?![0-9].*|next/)(.+)$" "/components/4.22.x/$1"
+RedirectMatch 301 "^/components/(?!(?:4\.18\.x|4\.22\.x)(?:/|$))\d+\.\d+\.x(?:/(.*))?$" "/components/latest/$1"
 Redirect 301 /manual/book-getting-started.html /camel-core/getting-started/index.html
 Redirect 301 /manual/building.html /camel-core/contributing/building.html
 Redirect 302 /manual/latest /manual
