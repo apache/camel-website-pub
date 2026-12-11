@@ -117,6 +117,7 @@ The A2A component supports the following options which are listed below.
 | **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **useGlobalSslContextParameters** (security) | Whether to use the CamelContext SSL configuration for HTTPS card discovery and producer calls when the endpoint has no sslContextParameters. Global TLS key managers restrict the initial producer destination to host or the HTTP(S) agentCardSource origin. Enabling followRedirects allows subsequent requests to other HTTPS origins. | false | boolean |
 
 ## Endpoint Options
 
@@ -131,7 +132,7 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **agentCardSource** (common) | **Required** Where the agent card comes from: a JSON file on the classpath (classpath:) or in the file system (file:), an http:// or https:// URL that the endpoint downloads the card from when it starts, or a plain name, which is the agent name when no card gives one. A URL that does not end with .json gets the path /.well-known/agent-card.json. The consumer serves the card as its own. The producer calls the URL that the card gives for protocolBinding, or this URL without the well-known path when the card gives none or when apiKey, bearerToken or oauthProfile is set. |  | String |
+| **agentCardSource** (common) | **Required** Where the agent card comes from: a JSON file on the classpath (classpath:) or in the file system (file:), an http:// or https:// URL that the endpoint downloads the card from when it starts, or a plain name, which is the agent name when no card gives one. A URL that does not end with .json gets the path /.well-known/agent-card.json. The consumer serves the card as its own. The producer calls the URL that the card gives for protocolBinding, or this URL without the well-known path when the card gives none or when apiKey, bearerToken, oauthProfile or TLS key managers are configured. |  | String |
 
 ### Query Parameters
 
@@ -250,6 +251,7 @@ Enum values:
 | **apiKeyHeader** (security) | The name of the header, query parameter or cookie that holds the API key, for a security scheme of type apiKey in the agent card that gives no name. | Authorization | String |
 | **bearerToken** (security) | The bearer token, for the security schemes of type http in the agent card. The producer sends it in the Authorization header when oauthProfile is not set or gives no token. The consumer compares the bearer token of each request with it, also for the oauth2 and openIdConnect schemes, when validateAuth is true and oauthProfile is not set. |  | String |
 | **oauthProfile** (security) | The name of a camel-oauth profile, for the security schemes of type oauth2, openIdConnect and http in the agent card. The producer gets an access token with the OAuth 2.0 client credentials grant, from the client-id, client-secret and token-endpoint properties of the profile under camel.oauth, and sends it as a bearer token. The consumer validates the bearer token of each request with this profile when validateAuth is true. Requires camel-oauth, or for the consumer another OAuthTokenValidationFactory. |  | String |
+| **sslContextParameters** (security) | SSL configuration for HTTPS card discovery on producers and consumers, and for producer calls. Configure key managers with a client key for mutual TLS. Any configured TLS key managers restrict the initial producer destination to host or the HTTP(S) agentCardSource origin. Enabling followRedirects allows subsequent requests to other HTTPS origins. |  | SSLContextParameters |
 | **validateAuth** (security) | Whether the consumer checks the credentials of each request, except the request for the agent card, against the security requirements of its agent card, with the apiKey, bearerToken or oauthProfile option. If true, the card must declare securitySchemes, or every request is rejected. If false, the consumer accepts requests without credentials. The producer does not use it. | true | boolean |
 
 ## Message Headers
@@ -489,7 +491,7 @@ The built-in JSON-RPC consumer dispatches `SendMessage`, `SendStreamingMessage`,
 
 ## Pluggable Authentication
 
-Authentication uses a strategy-per-scheme pattern via the `A2ASecuritySchemeHandler` SPI. One handler covers both producer (apply credentials) and consumer (validate credentials) for a given security scheme type.
+Authentication uses a strategy-per-scheme pattern via the `A2ASecuritySchemeHandler` SPI. Handlers apply producer credentials and validate consumer credentials. The producer handles mutual TLS during the HTTPS handshake.
 
 Default handlers:
 
@@ -501,32 +503,20 @@ Default handlers:
 | `oauth2` | `OAuth2SchemeHandler` | Token via `camel-oauth` SPI |
 | `openIdConnect` | `OpenIdConnectSchemeHandler` | Same as OAuth2, stores OIDC discovery URL |
 
-Override or extend by registering a custom handler bean:
-
-_Java-only: implementing a custom A2ASecuritySchemeHandler_
+Register an `A2ASecuritySchemeHandler` bean to override the handler for its scheme type. For example, a route can supply its own bearer token provider while keeping the built-in consumer validation:
 
 ```java
-@BindToRegistry("myCustomAuth")
-public class MutualTlsHandler implements A2ASecuritySchemeHandler {
-    public String schemeType() { return "mutualTls"; }
-
+context.getRegistry().bind("agentBearer", new HttpBearerSchemeHandler() {
+    @Override
     public void applyCredentials(Exchange exchange, SecurityScheme scheme,
             A2AConfiguration config, CamelContext context) {
-        // producer: the TLS handshake carries the client certificate,
-        // so this handler has no HTTP credential header to add
+        exchange.getMessage().setHeader(A2AConstants.HEADER_AUTHORIZATION,
+                "Bearer " + tokenProvider.get());
     }
-
-    public A2AUserProfile validateCredentials(Exchange exchange,
-            SecurityScheme scheme, A2AConfiguration config) {
-        // consumer: extract client certificate
-        return A2AUserProfile.fromMap(Map.of(
-                "scheme", "mutualTls",
-                "subject", "CN=client"));
-    }
-}
+});
 ```
 
-The producer sends only the `Authorization`, `Cookie` or `apiKey` header that a handler sets. A scheme without such a header, such as mutual TLS, cannot satisfy a security requirement of the card on the producer side.
+The producer copies only the credential header for the handler’s scheme. It handles query API keys directly. For `mtls`, configure [`sslContextParameters`](others/a2a-producer.md) with the CA used to verify the agent and a client key. A registered `mtls` handler can validate the authenticated peer on the consumer side. Configure inbound client authentication on the underlying HTTP server.
 
 ### Security Scheme Priority
 
@@ -541,7 +531,7 @@ When the agent card declares multiple security schemes, selection is based on co
 -   No hint → schemes tried in agent card declaration order
     
 
-On the producer, the first matching handler applies credentials. On the consumer, all declared schemes are tried until one succeeds (or all fail with 401).
+The producer selects the first security requirement for which it can supply every credential. On the consumer, all declared schemes are tried until one succeeds (or all fail with 401).
 
 ## Task State Machine
 
