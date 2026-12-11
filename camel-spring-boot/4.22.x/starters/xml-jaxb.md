@@ -1,6 +1,6 @@
-# Xml Jaxb
+# XML JAXB
 
-Camel XML JAXB
+Dump routes, beans and data formats as XML, and read XML into the route model, using JAXB
 
 ## Maven coordinates
 

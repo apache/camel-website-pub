@@ -1,6 +1,6 @@
 {
   "version": "3-dj.1",
-  "generated": 1797016779928,
+  "generated": 1797018973181,
   "url": "https://camel.apache.org",
   "components": [
     {
@@ -22082,13 +22082,13 @@
               "module": "ROOT",
               "path": "starters/xml-jaxb.adoc",
               "url": "/camel-spring-boot/4.22.x/starters/xml-jaxb.html",
-              "title": "Xml Jaxb"
+              "title": "XML JAXB"
             },
             {
               "module": "ROOT",
               "path": "starters/xml-jaxp.adoc",
               "url": "/camel-spring-boot/4.22.x/starters/xml-jaxp.html",
-              "title": "Xml Jaxp"
+              "title": "XML JAXP"
             },
             {
               "module": "ROOT",
