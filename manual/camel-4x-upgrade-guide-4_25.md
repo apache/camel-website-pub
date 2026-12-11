@@ -219,6 +219,12 @@ Several routes can use the same host and port, and share the Netty pipeline that
 
 Set these options to the same values on all routes that use the same port. Routes that use the deprecated `nettySharedHttpServer` option are not checked.
 
+### camel-netty-http - securityConstraint below a context path that ends with a slash, and the path that selects the route
+
+The inclusions and exclusions of a `SecurityConstraintMapping` are matched against the request path relative to the context path of the endpoint, for example `/admin/x` for a request to `/api/admin/x` on `netty-http:http://0.0.0.0:8080/api`. When the context path ended with a slash, as in `netty-http:http://0.0.0.0:8080/` or `netty-http:http://0.0.0.0:8080/api/`, the relative path had no leading slash (`admin/x`), so patterns that start with a slash, such as `/` **and `/admin/`**, did not match it. The relative path now keeps its leading slash, and the patterns match the same requests whether or not the context path ends with a slash. The requests that such a pattern restricts now need valid credentials, and answer with status 401 without them. A request path that only shares a prefix with the context path, such as `/apix` below `/api/`, is not relative to it and is matched as a whole.
+
+The route of a request is now selected by the path of its request target only: the path of the URI for an absolute-form target (`GET [http://host:8080/api/x](http://host:8080/api/x) HTTP/1.1`), and the target itself for an origin-form target (`GET /api/x HTTP/1.1`). Before, the consumer removed the part of the request target up to the first `:` followed by its port, which is meant for the host and port of an absolute-form target, also from an origin-form target. An absolute-form target that is not a valid URI now answers with status 404.
+
 ### Rest DSL - CORS credentials require a configured origin
 
 When CORS is enabled with `Access-Control-Allow-Credentials=true` (`corsAllowCredentials(true)`) and `Access-Control-Allow-Origin` is left at its default `*`, the response no longer echoes the `Origin` of the request and leaves out `Access-Control-Allow-Credentials`. Camel logs a WARN when the routes start. To allow credentials, configure the allowed origin, for example `corsHeaderProperty("Access-Control-Allow-Origin", "https://app.example.com")`. This matches what `platform-http-vertx` and `camel-a2a` already do.
@@ -323,6 +329,16 @@ The `camel-cedar` component converts the `context` expression result, the entity
 ### camel-azure-key-vault - EventhubsReloadTriggerTask now checkpoints after processing
 
 `EventhubsReloadTriggerTask` now writes an Event Hubs checkpoint after each event. Previously no checkpoint was written, so after a restart the task started at `EventPosition.latest()` and ignored `SecretNewVersionCreated` events that arrived while the application was down (the application resolves the current secret values when it starts). Now a restart replays the `SecretNewVersionCreated` events since the last checkpoint, up to the retention of the hub, and a matching event triggers a context reload right after startup.
+
+### camel-azure-functions - runtimeVersion now defaults to '~4' and is sent to the SDK
+
+The `runtimeVersion` option and the `CamelAzureFunctionsRuntimeVersion` header of the `createFunctionApp` operation were previously documented as "Not used yet": `createFunctionApp` always set Functions runtime version 4 regardless of the option value. They are now fully wired into the Azure SDK builder.
+
+If a route already sets `runtimeVersion` or the header to a non-`~4` value, that value will be passed to the SDK on the next restart and will create the app on a different runtime. Remove the option (or the header) to keep the default `~4` behaviour, or leave it and ensure the value is the one you want.
+
+The `createFunctionApp` operation now also requires the storage account named in the `storageAccountConnectionString` connection string to already exist in the same resource group as the function app. Previously the SDK silently created a new STANDARD\_LRS storage account; that extra account is no longer created. A storage account in a different resource group or subscription is not supported: `createFunctionApp` looks up the account by name within the function app’s resource group via `storageAccounts().getByResourceGroup()`. The credential used by the component must have read access to the storage account and permission to list its keys. The `storageAccountConnectionString` is still set as the `AzureWebJobsStorage` app setting on the created function app.
+
+A connection string without an `AccountName` segment — such as a SAS URL (`BlobEndpoint=…​;SharedAccessSignature=…​`) or `UseDevelopmentStorage=true` — will cause `createFunctionApp` to fail with an `IllegalArgumentException`. Only standard account-key connection strings (`DefaultEndpointsProtocol=…​;AccountName=…​;AccountKey=…​`) are supported.
 
 ### camel-pqc - default-material accessors and provider resolution
 
@@ -610,6 +626,12 @@ Two sentinel-value ambiguities in the SEDA component are fixed:
 -   `concurrentConsumers=1` together with `virtualThreadPerTask=true` is now preserved. Previously the value 1 was always reset to 0 (no limit). An endpoint with `?virtualThreadPerTask=true&concurrentConsumers=1` now processes at most one message at a time, where it previously had no limit. When `concurrentConsumers` is not set at all and `virtualThreadPerTask=true`, the behaviour is unchanged: the default of 1 is still changed to 0 (no limit).
     
 
+### camel-servicenow - each identifier value is sent as one path segment
+
+The producer now sends each value that it puts into the path of a request as exactly one path segment: the table name (`CamelServiceNowTable` header or `table` option), the record id (`CamelServiceNowSysId` header), the user id and the cart item id of the service catalog cart (`CamelServiceNowUserId` and `CamelServiceNowCartItemId` headers), the API version (`CamelServiceNowApiVersion` header or `apiVersion` option), and the `table` and `sys_id` of the import result that `retrieveTargetRecordOnImport` reads back. The value is percent-encoded as UTF-8: a `/`, `:`, `?`, `#` or `%` is sent as `%XX`, and a space as `%20`. Before, the values were put into the path as they were, so a value with a `/` was sent as several segments, and a `%XX` sequence in a value was sent as an escape instead of as its characters. A value of `.` or `..` now fails the exchange with an `IllegalArgumentException` before any request is sent. Values made of letters, digits and `_`, such as sys\_ids, table names and API versions like `v1`, are sent as before. If a route percent-encoded such a value itself, remove that encoding, as the `%` is now encoded again.
+
+The `Authorization` header (Basic or OAuth) is added only to requests for the scheme, host and port of the configured `apiUrl`; the client does not send a request for another address.
+
 ### camel-test-citrus - missing binary validation module now fails instead of silently falling back
 
 When a `citrus:validate/…​?messageType=BINARY` (or `BINARY_BASE64`, `GZIP_BASE64`) endpoint cannot find a Citrus message validator and no other validator matches, validation now fails with a `CitrusRuntimeException` naming the type and listing the modules to add (for example `citrus-validation-binary` for `binary` and `binary_base64`, or `citrus-validation-text` for `gzip_base64` and for the `plaintext` type).
@@ -686,6 +708,14 @@ As a result, applications that use `camel-infinispan` no longer get `infinispan-
 ### camel-jira - the producers check the CamelJiraIssueKey header
 
 The producers that work on an existing issue (`addComment`, `addWorkLog`, `attach`, `deleteIssue`, `fetchComments`, `fetchIssue`, `transitionIssue`, `updateIssue` and `watchers`) now check the value of the `CamelJiraIssueKey` header before they call Jira. The value must be an issue key, such as `CAMEL-123` (a project key that starts with a letter and has letters, digits or underscores, a dash and a number), or a numeric issue id, such as `10001`. Any other value, for example one with spaces, slashes or other separators, now fails the exchange with an `IllegalArgumentException`, and no request is sent to Jira. Before, the producers passed the value to the Jira client as given.
+
+### camel-jira - the producers send their requests to the configured jiraUrl
+
+The `addComment`, `addWorkLog`, `attach`, `transitionIssue` and `watchers` producers, and `addIssue` when the `CamelJiraIssueWatchersAdd` header is set, now build the URL of their request from the configured `jiraUrl` and the issue key, for example `<jiraUrl>/rest/api/latest/issue/CAMEL-123/comment`, as the other operations do. Before, they read the issue and sent the request to the links in the issue that Jira returned, which Jira builds from its own base URL setting. When that base URL differs from `jiraUrl`, for example another host name, port or scheme behind a reverse proxy, these requests now go to `jiraUrl` as well.
+
+The Jira client that the component creates adds the authentication of the endpoint (basic authentication, the personal access token or the OAuth signature) only to the requests for the scheme, host and port of `jiraUrl`. The `OAuthHttpClientDecorator` class takes the URI of the Jira server as a new constructor argument.
+
+`addIssue` now fails the exchange with an `IllegalStateException`, and sends no further request, when Jira returns a key for the created issue that is not an issue key or a numeric issue id.
 
 ### camel-mina-sftp - readBufferSize, writeBufferSize and bulkRequests now take effect
 
@@ -767,6 +797,14 @@ With `allowNamedParameters=false`, a query that contains the text `:#name` (for 
 ### camel-nats - request-reply (InOut) waits up to requestTimeout
 
 For a request-reply message (exchangePattern=InOut), the NATS client used to give up on the reply after `requestCleanupInterval` to twice that (5 to 10 seconds with the defaults), whatever the `requestTimeout`, and the exchange failed with a `java.util.concurrent.CancellationException`. Now the producer waits up to `requestTimeout` (20 seconds by default) and the exchange fails with an `org.apache.camel.ExchangeTimedOutException`. Routes that relied on the shorter wait should lower `requestTimeout`, and error handlers that caught `CancellationException` for a missing reply should catch `ExchangeTimedOutException`. With a connection that Camel creates, a request with no subscriber on the subject still fails with a `CancellationException`.
+
+### camel-cxf-transport - Camel message headers are no longer copied into the CXF message properties
+
+The Camel transport for CXF (`camel://` addresses) passed the headers of the Camel message to CXF as protocol headers of the CXF message (`Message.PROTOCOL_HEADERS`), through the `HeaderFilterStrategy`, and also as properties of the CXF message, under the same names. Now they are passed only as protocol headers. This applies to the request that a route sends to a CXF service published on a `camel://` address, and to the reply that a CXF client using a `camel://` address receives from the route.
+
+A CXF interceptor or service that read a Camel header as a property of the CXF message (`message.get(name)`, or the JAX-WS `MessageContext`) reads it from the protocol headers instead, which JAX-WS names `MessageContext.HTTP_REQUEST_HEADERS`. In the same way, the response context of a JAX-WS client no longer has an entry for each header of the reply: read them from `MessageContext.HTTP_RESPONSE_HEADERS`. The `Content-Type` and `CamelHttpResponseCode` headers still set the content type and the response code of the CXF message, and the HTTP request data that the destination sets on the CXF message (request URI, base path, method, path, query string, `Accept` and encoding) does not change. Other headers that the `HeaderFilterStrategy` filters out, for example the `Camel*` headers with the default strategy of the `CamelTransportFactory`, no longer reach CXF. Set the CXF properties that a service or a client needs on the CXF endpoint, for example with `<jaxws:properties>`, or in a CXF interceptor.
+
+A `CamelDestination` or `CamelConduit` created without a `HeaderFilterStrategy` (the constructors without that argument) now passes no Camel headers to CXF. The `CamelTransportFactory` always gives its destinations and conduits its strategy, which you can set with its `headerFilterStrategy` property.
 
 ### camel-mail - To default derived from username now only applied when no recipient is configured
 
@@ -906,6 +944,14 @@ When the routes are reloaded (`camel.main.routesReloadEnabled`, or `RoutesLoader
 
 Each route configuration now has the resource it was loaded from, also those of XML and Java files. The new method `CamelContext.removeRouteConfigurationsFromResources(pattern)` removes the route configurations of the resources whose location matches the pattern.
 
+### camel-as2 - client/send - httpSocketTimeout below 1 second now applies
+
+A `httpSocketTimeout` below one second was silently truncated to zero (= no socket timeout, reads hang indefinitely) because the value was converted with `Timeout.ofSeconds(duration.getSeconds())`, which drops the sub-second part. It is now converted with `Timeout.ofMilliseconds(duration.toMillis())`, so a value such as `500ms` is applied as configured. Users who relied on the accidental no-timeout behaviour by setting an `httpSocketTimeout` below 1 second should either switch to a value of 1 second or more, or set it to `0` (no timeout). Note that removing the option restores the default of 5 seconds, not no timeout.
+
+### camel-as2 - client/send - httpConnectionPoolSize above 5 now opens more connections per route
+
+`setDefaultMaxPerRoute()` was not called when configuring the HTTP connection pool, so a `httpConnectionPoolSize` above 5 was accepted but only 5 connections per route were opened (the HttpClient 5 pool default). The option now sets both `maxTotal` and `defaultMaxPerRoute` on the pool manager, making pool sizes above 5 effective per route as documented.
+
 ### camel-as2 - server/listen - MIC of a message signed, then compressed, then encrypted
 
 The `Received-Content-MIC` of the MDN for a message that was signed, then compressed, then encrypted is now computed over the signed part exactly as it was received, as it already was for a message that is only signed, signed and encrypted, or compressed, then signed, then encrypted. Previously the `multipart/signed` inside the compressed entity of an encrypted message was not found, and the MIC was computed over a re-serialisation of the parsed part, which the sender could not match when the part has folded headers or a `base64` or `quoted-printable` body encoded with a different line length or escaping.
@@ -1007,6 +1053,19 @@ The `CamelElasticsearchDocumentClass` and `CamelOpensearchDocumentClass` headers
 -   sftp, mina-sftp: `knownHostsFile` and `knownHostsUri` are no longer marked as secret, as they are the location of a file, so tools no longer mask their values.
     
 -   The ftps client no longer calls `setNeedClientAuth(true)` when `ftpClient.keyStore.*` is set: this setting of Apache Commons Net only applies when the client works in server mode (`ftpClient.useClientMode=false`), where it required a certificate from the FTP server.
+    
+
+### camel-docker - URI type conversion, HostConfig overwrites, and connection options
+
+-   The `CamelDockerHostConfig` header for `containercreate` no longer drops the individual `CamelDockerCapAdd`, `CamelDockerCapDrop`, `CamelDockerCpuShares`, `CamelDockerDns`, `CamelDockerMemoryLimit`, `CamelDockerMemorySwap`, `CamelDockerBinds` and `CamelDockerVolumesFrom` headers. When `CamelDockerHostConfig` is set, it is applied first, and then the individual headers apply their values on top of it.
+    
+-   The `initialRange` option of the events consumer now works correctly: it converts to `Long` and replays past events. Before, the conversion silently failed and `initialRange` was ignored.
+    
+-   The `maxTotalConnections` and `maxPerRouteConnections` options are now applied when using `JerseyDockerCmdExecFactory`. The default of 100 for each now takes effect. Before, the component did not pass these values to the factory, so the number of connections was unlimited.
+    
+-   The `requestTimeout` option, with `NettyDockerCmdExecFactory`, also applies as a read timeout to long-running streaming commands such as the events stream, `waitcontainer`, log follow, attach and stats. These commands fail when no data arrives within the timeout. Leave `requestTimeout` unset for streaming endpoints.
+    
+-   The `CamelDockerRequestTimeout`, `CamelDockerMaxTotalConnections`, `CamelDockerMaxPerRouteConnections` and `CamelDockerEmail` headers are now read through the same `allowConnectionAndCredentialsFromHeaders` gate as the other connection headers. Before this change, `CamelDockerRequestTimeout` could override the endpoint’s connect timeout on any exchange without opting in (`CamelDockerMaxTotalConnections` and `CamelDockerMaxPerRouteConnections` were never passed to the factory and had no effect; `CamelDockerEmail` overrode the endpoint’s email credential). Set `allowConnectionAndCredentialsFromHeaders=true` on the endpoint to restore the previous behaviour.
     
 
 ### camel-smb - the connection fails when encryption is requested but the session is not encrypted

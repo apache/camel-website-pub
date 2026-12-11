@@ -148,15 +148,25 @@ Enum values:
     
 -   addTextEvidence
     
+-   adjustAuthorization
+    
+-   all
+    
 -   cancel
     
 -   cancelRelease
     
 -   cloneTransaction
     
+-   connectUrl
+    
 -   create
     
 -   createForCurrency
+    
+-   createTokenFromCode
+    
+-   createTokenFromRefreshToken
     
 -   credit
     
@@ -172,9 +182,11 @@ Enum values:
     
 -   grant
     
--   holdInEscrow
+-   packageTracking
     
 -   parse
+    
+-   parseWithoutSignatureVerification
     
 -   refund
     
@@ -184,7 +196,11 @@ Enum values:
     
 -   retryCharge
     
+-   reverse
+    
 -   revoke
+    
+-   revokeAccessToken
     
 -   sale
     
@@ -197,6 +213,8 @@ Enum values:
 -   transactionLevelFees
     
 -   update
+    
+-   updateCustomFields
     
 -   updateDetails
     

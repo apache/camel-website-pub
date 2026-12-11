@@ -229,7 +229,7 @@ Enum values:
 | **serverPortNumber** (common) | The port that the server/listen consumer listens on. The consumers with the same port share one listener. |  | Integer |
 | **subject** (common) | For client/send, the value of the Subject header of the message. For server/listen, a prefix put before the subject of the received message in the Subject header of the receipt (MDN) returned in the response, in place of the default prefix MDN Response To:. |  | String |
 | **targetHostname** (common) | The host name or IP address of the AS2 partner that the client sends to. |  | String |
-| **targetPortNumber** (common) | The port of the AS2 partner that the client sends to. The default 80 also applies when an sslContext makes the connection https. | 80 | Integer |
+| **targetPortNumber** (common) | The port of the AS2 partner that the client sends to. The default 80 also applies when an sslContext makes the connection https. Set -1 to use the default port of the scheme: 80 for http, 443 for https. | 80 | Integer |
 | **userAgent** (common) | The value of the User-Agent header of the messages that the client sends. | Camel AS2 Client Endpoint | String |
 | **muteException** (consumer) | If enabled and an Exchange failed processing on the consumer side (server listen or receipt receive), the HTTP response only says that the message or the receipt could not be processed, and not the message of the exception. | true | boolean |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
