@@ -77,7 +77,7 @@ The Box component supports the following options which are listed below.
 | **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **httpParams** (advanced) | The proxy of STANDARD\_AUTHENTICATION: the entry http.route.default-proxy (an HttpHost of Apache HttpComponents 5) is the proxy of the requests to the Box login page, and the entry http.route.socks-proxy set to true makes it a SOCKS proxy. The calls to the Box API do not use this proxy. |  | Map |
+| **httpParams** (advanced) | The proxy for Box connections: the entry http.route.default-proxy (an HttpHost of Apache HttpComponents 5 or a host:port String) is the proxy of the Box API connections and of the requests to the Box login page of STANDARD\_AUTHENTICATION, and the entry http.route.socks-proxy set to true makes it a SOCKS proxy. |  | Map |
 | **authenticationType** (authentication) | How the component authenticates to Box: APP\_USER\_AUTHENTICATION (OAuth 2.0 with a JWT assertion, as the app user of userId), APP\_ENTERPRISE\_AUTHENTICATION (OAuth 2.0 with a JWT assertion, as the service account of the enterprise of enterpriseId) or STANDARD\_AUTHENTICATION (OAuth 2.0 with an authorization code, which the component gets by logging in to Box with userName and userPassword; it fails when the account uses 2-step verification). | APP\_USER\_AUTHENTICATION | String |
 | **accessTokenCache** (security) | The cache of the access tokens of APP\_USER\_AUTHENTICATION and APP\_ENTERPRISE\_AUTHENTICATION. When not set, an in-memory LRU cache with maxCacheEntries entries is used. |  | IAccessTokenCache |
 | **clientSecret** (security) | The client secret of the Box application. |  | String |
@@ -178,7 +178,7 @@ Enum values:
 
  |  | ExchangePattern |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **httpParams** (advanced) | The proxy of STANDARD\_AUTHENTICATION: the entry http.route.default-proxy (an HttpHost of Apache HttpComponents 5) is the proxy of the requests to the Box login page, and the entry http.route.socks-proxy set to true makes it a SOCKS proxy. The calls to the Box API do not use this proxy. |  | Map |
+| **httpParams** (advanced) | The proxy for Box connections: the entry http.route.default-proxy (an HttpHost of Apache HttpComponents 5 or a host:port String) is the proxy of the Box API connections and of the requests to the Box login page of STANDARD\_AUTHENTICATION, and the entry http.route.socks-proxy set to true makes it a SOCKS proxy. |  | Map |
 | **authenticationType** (authentication) | How the component authenticates to Box: APP\_USER\_AUTHENTICATION (OAuth 2.0 with a JWT assertion, as the app user of userId), APP\_ENTERPRISE\_AUTHENTICATION (OAuth 2.0 with a JWT assertion, as the service account of the enterprise of enterpriseId) or STANDARD\_AUTHENTICATION (OAuth 2.0 with an authorization code, which the component gets by logging in to Box with userName and userPassword; it fails when the account uses 2-step verification). | APP\_USER\_AUTHENTICATION | String |
 | **accessTokenCache** (security) | The cache of the access tokens of APP\_USER\_AUTHENTICATION and APP\_ENTERPRISE\_AUTHENTICATION. When not set, an in-memory LRU cache with maxCacheEntries entries is used. |  | IAccessTokenCache |
 | **clientSecret** (security) | The client secret of the Box application. |  | String |
@@ -574,7 +574,7 @@ The 21 method(s) is(are) listed in the table below, followed by detailed syntax 
 | [**getDownloadURL**](#_api_files_method_getDownloadURL) | url | Get an expiring URL for downloading a file directly from Box |
 | [**getFileInfo**](#_api_files_method_getFileInfo) | info | Get file information |
 | [**getFileMetadata**](#_api_files_method_getFileMetadata) | metadata | Gets the metadata of a file, of the properties template or of the given template |
-| [**getFilePreviewLink**](#_api_files_method_getFilePreviewLink) |  | Get an expiring URL for creating an embedded preview session |
+| [**getFilePreviewLink**](#_api_files_method_getFilePreviewLink) | preview | Get an expiring URL for creating an embedded preview session |
 | [**getFileVersions**](#_api_files_method_getFileVersions) | versions | Get any previous versions of file |
 | [**moveFile**](#_api_files_method_moveFile) | move | Move file to destination folder while optionally giving it a new name |
 | [**promoteFileVersion**](#_api_files_method_promoteFileVersion) | promoteVersion | Promote a previous version of file |
@@ -646,8 +646,8 @@ The box/createFileSharedLink API method has the parameters listed in the table b
 | --- | --- | --- |
 | **access** | The access level of the shared link: DEFAULT, OPEN, COMPANY or COLLABORATORS. | Access |
 | **fileId** | The id of the file to create shared link on | String |
-| **permissions** | The permissions of the shared link: whether it allows to download, preview and edit the file; the method fails when it is not set. | Permissions |
-| **unshareDate** | The date and time at which the shared link expires; the method fails when it is not set. | Date |
+| **permissions** | The permissions of the shared link: whether it allows to download, preview and edit the file; if not set, the field is not sent and the default permissions of the access level apply. | Permissions |
+| **unshareDate** | The date and time at which the shared link expires; if not set, the field is not sent and Box applies its default (for a new link, no expiry date). | Date |
 
 #### Method deleteFile
 
@@ -910,9 +910,9 @@ The box/uploadNewFileVersion API method has the parameters listed in the table b
 | --- | --- | --- |
 | **fileContent** | A stream containing contents of the file to upload | InputStream |
 | **fileId** | The id of the file to upload a new version of | String |
-| **fileSize** | The size of the content in bytes, sent as the length of the content and used to report the progress to the listener; used only when modified is set. | Long |
-| **listener** | A ProgressListener that is told the progress of the upload; used only when modified is set. | ProgressListener |
-| **modified** | The content modified date that will be given to the new version; fileSize and listener are used only when it is set. | Date |
+| **fileSize** | The size of the content in bytes, sent as the length of the content and used to report the progress to the listener. | Long |
+| **listener** | A ProgressListener that is told the progress of the upload | ProgressListener |
+| **modified** | The content modified date that will be given to the new version | Date |
 
 In addition to the parameters above, the box API can also use any of the [Query Parameters](#_query_parameters).
 
@@ -993,8 +993,8 @@ The box/createFolderSharedLink API method has the parameters listed in the table
 | --- | --- | --- |
 | **access** | The access level of the shared link: DEFAULT, OPEN, COMPANY or COLLABORATORS. | Access |
 | **folderId** | The id of folder to create shared link on | String |
-| **permissions** | The permissions of the shared link: whether it allows to download and preview the files; the method fails when it is not set. | Permissions |
-| **unshareDate** | The date and time at which the shared link expires; the method fails when it is not set. | Date |
+| **permissions** | The permissions of the shared link: whether it allows to download and preview the files; if not set, the field is not sent and the default permissions of the access level apply. | Permissions |
+| **unshareDate** | The date and time at which the shared link expires; if not set, the field is not sent and Box applies its default (for a new link, no expiry date). | Date |
 
 #### Method deleteFolder
 
@@ -1609,7 +1609,7 @@ The box/getAllEnterpriseOrExternalUsers API method has the parameters listed in 
   
 | Parameter | Description | Type |
 | --- | --- | --- |
-| **fields** | The fields to retrieve for each user, used only with filterTerm; set it whenever filterTerm is set, to an empty array for the standard fields, else the method fails | String\[\] |
+| **fields** | The fields to retrieve; if null the standard fields are retrieved. | String\[\] |
 | **filterTerm** | The text that the name or login of the users starts with; if null all managed users are returned. | String |
 
 #### Method getCurrentUser

@@ -2,22 +2,37 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
   xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
-    <loc>https://camel.apache.org/security/CVE-2026-132172.html</loc>
-    <lastmod>2026-12-10T10:00:00+01:00</lastmod>
+    <loc>https://camel.apache.org/blog/</loc>
+    <lastmod>2026-12-11T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://camel.apache.org/blog/2026/12/camel-k-2-12/</loc>
+    <lastmod>2026-12-11T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://camel.apache.org/</loc>
+    <lastmod>2026-12-11T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://camel.apache.org/categories/Releases/</loc>
+    <lastmod>2026-12-11T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://camel.apache.org/security/CVE-2026-132172.html</loc>
     <lastmod>2026-12-10T10:00:00+01:00</lastmod>
   </url><url>
     <loc>https://camel.apache.org/security/</loc>
     <lastmod>2026-12-10T10:00:00+01:00</lastmod>
   </url><url>
-    <loc>https://camel.apache.org/blog/</loc>
-    <lastmod>2026-12-10T00:00:00+00:00</lastmod>
-  </url><url>
     <loc>https://camel.apache.org/categories/Camel/</loc>
     <lastmod>2026-12-10T00:00:00+00:00</lastmod>
   </url><url>
+    <loc>https://camel.apache.org/releases/k-2.11.1/</loc>
+    <lastmod>2026-12-10T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://camel.apache.org/releases/k-2.12.0/</loc>
+    <lastmod>2026-12-10T00:00:00+00:00</lastmod>
+  </url><url>
     <loc>https://camel.apache.org/blog/2026/12/kamelets-424/</loc>
+    <lastmod>2026-12-10T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://camel.apache.org/releases/</loc>
     <lastmod>2026-12-10T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://camel.apache.org/categories/AI/</loc>
@@ -30,12 +45,6 @@
     <lastmod>2026-12-09T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://camel.apache.org/releases/kamelets-4.24.0/</loc>
-    <lastmod>2026-12-09T00:00:00+00:00</lastmod>
-  </url><url>
-    <loc>https://camel.apache.org/categories/Releases/</loc>
-    <lastmod>2026-12-09T00:00:00+00:00</lastmod>
-  </url><url>
-    <loc>https://camel.apache.org/releases/</loc>
     <lastmod>2026-12-09T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://camel.apache.org/blog/2026/12/camel-local-model-benchmark-round-5/</loc>

@@ -4444,6 +4444,8 @@ The Mount trait can be used to configure volumes mounted on the Integration Pods
 \[\]string | A list of configuration pointing to configmap/secret. The configuration are expected to be UTF-8 resources as they are processed by runtime Camel Context and tried to be parsed as property files. They are also made available on the classpath in order to ease their usage directly from the Route. Syntax: \[configmap|secret\]:name\[/key\], where name represents the resource name and key optionally represents the resource key to be filtered |
 | `resources`  
 \[\]string | A list of resources (text or binary content) pointing to configmap/secret. The resources are expected to be any resource type (text or binary content). The destination path can be either a default location or any path specified by the user. Syntax: \[configmap|secret\]:name\[/key\]\[@path\], where name represents the resource name, key optionally represents the resource key to be filtered and path represents the destination path |
+| `projectedVolumes`  
+bool | Enable projected volumes for resources targeting the same directory. Defaults to false. |
 | `volumes`  
 \[\]string | A list of Persistent Volume Claims to be mounted. Syntax: \[pvcname:/container/path\]. If the PVC is not found, the Integration fails. You can use the syntax \[pvcname:/container/path:size:accessMode<:storageClass>\] to create a dynamic PVC based on the Storage Class provided or the default cluster Storage Class. However, if the PVC exists, the operator would mount it. |
 | `emptyDirs`  

@@ -27,6 +27,7 @@ A run is an export with a run on top, and the classes of the run extend those of
 | `ExportRequest` | `RunRequest` | What to export or run: the options of `camel export` and `camel run`, as public fields. `RunRequest` adds the options that only a run has (dev mode, the source directory, stubs, tracing, the execution limits, …​). |
 | `ExportContext` | `RunContext` | What the caller provides: where to print, how to ask for confirmation, the plugins, and listeners such as what to report when the integration fails to start. |
 | `ProjectExporter` | `ProjectRunner` | Exports a project, or runs the integration. |
+| `ProjectDependencies` |  | The Maven dependencies of an integration, as `camel dependency list` shows them. |
 |  | `RunningIntegration` | The handle of a running integration: its pid, wait for it to end, stop it. |
 
 The classes of the export are in the `org.apache.camel.dsl.jbang.run.export` package, and the classes of the run in `org.apache.camel.dsl.jbang.run`.
@@ -59,6 +60,42 @@ int exit = new ProjectExporter(context).export(request);
 By default, the export prints to the console (`System.out` and `System.err`), confirms everything, and has no plugins. `camel export` logs what `camel validate yaml` says about a YAML route that did not load, with the start failure listener.
 
 To find the dependencies of the integration, the export boots it silently in the same JVM, the same way as `camel run` does. This is done by the `SilentRunDependencyResolver` of the module, which `camel export` uses as well; you can set your own `DependencyResolver` with `ExportContext.withDependencyResolver`.
+
+### The dependencies of an integration
+
+**Since Camel 4.25**
+
+`ProjectDependencies` gives the Maven dependencies of an integration, the ones `camel dependency list` shows:
+
+```java
+ExportRequest request = new ExportRequest();
+request.files.add("hello.camel.yaml");
+request.runtime = RuntimeType.quarkus; // Camel Main when none is set
+
+ProjectDependencies.Result result = new ProjectDependencies(context).resolve(request);
+List<MavenGav> dependencies = result.getDependencies(); // when result.getExitCode() is 0
+```
+
+The integration is exported to a temporary project in the work directory of the request (`request.workDir`), which is deleted once the dependencies are read from its `pom.xml`. As with `ProjectExporter`, `prepare` and `resolve(baseDir, request)` do this in two steps.
+
+### Exporting for Kubernetes
+
+**Since Camel 4.25**
+
+`camel kubernetes export` is built on the same API, with `KubernetesExportRequest` and `KubernetesExporter` in the `camel-jbang-plugin-kubernetes` module (which depends on `camel-jbang-core`). The request is an `ExportRequest` with the options of `camel kubernetes export` as public fields (the image, the cluster type, the traits, …​):
+
+```java
+KubernetesExportRequest request = new KubernetesExportRequest();
+request.files.add("hello.camel.yaml");
+request.exportDir = "target/hello";
+request.image = "quay.io/acme/hello:1.0"; // also names the project, when there is no GAV
+request.clusterType = "minikube";
+request.traits = new String[] { "container.port=8088" };
+
+int exit = new KubernetesExporter(context).export(request);
+```
+
+The project is a Quarkus project unless the request has another runtime, and it builds and deploys with the Eclipse JKube Maven plugin, as one that `camel kubernetes export` writes (see [Camel CLI on Kubernetes](camel-jbang-kubernetes.md)). As with `ProjectExporter`, `prepare` and `Prepared.export()` do the export in two steps.
 
 ## Running an integration
 

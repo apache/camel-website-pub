@@ -36,6 +36,8 @@ Any checks provided by your application are automatically discovered and bound t
 
 You can also provide custom `HealthCheckRepository` implementations and these are also automatically discovered and bound to the Camel registry for you.
 
+Checks and repositories can also be CDI beans (e.g. annotated with `@ApplicationScoped`). In this case, they are resolved from the Camel registry as CDI beans, and can therefore use `@Inject`.
+
 Refer to the [Quarkus health guide](https://quarkus.io/guides/health-guide) for further information.
 
 ### Provided health checks

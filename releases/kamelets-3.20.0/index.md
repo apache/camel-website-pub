@@ -4,7 +4,7 @@
 
 ## Supported Java version
 
-This version supports Java 11.
+This version supports Java 11 and 17.
 
 ## Apache Camel Kamelets
 

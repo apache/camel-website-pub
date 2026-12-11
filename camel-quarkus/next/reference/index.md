@@ -9,7 +9,7 @@
 >     
 > -   You may try your luck using the given camel component on Quarkus directly (without an extension). Most probably it will work in the JVM mode and fail in the native mode. Do not hesitate to [report](https://github.com/apache/camel-quarkus/issues) any issues you encounter.
 
-There are 337 extensions (6 deprecated, 60 JVM only)
+There are 338 extensions (6 deprecated, 60 JVM only)
 
      
 | Extension | Artifact | JVM  
@@ -200,6 +200,7 @@ level | Description |
 | [Kudu](extensions/kudu.md) | camel-quarkus-kudu | 1.0.0 | 1.0.0 | Stable | Insert, update, upsert, delete and scan rows of Apache Kudu tables, and create tables. |
 | [LangChain4j Agent](extensions/langchain4j-agent.md) | camel-quarkus-langchain4j-agent | 3.26.0 | 3.27.0 | Preview | Send a message to an AI agent of LangChain4j, which can call Camel routes and MCP servers as tools, and return its answer. |
 | [LangChain4j Chat](extensions/langchain4j-chat.md) | camel-quarkus-langchain4j-chat | 3.11.0 | 3.12.0 | Preview | LangChain4j Chat component |
+| [LangChain4j Content Retriever](extensions/langchain4j-content-retriever.md) | camel-quarkus-langchain4j-content-retriever | 4.1.0 | 4.1.0 | Experimental | Use Camel endpoints as LangChain4j content retrievers for retrieval-augmented generation |
 | [LangChain4j Embedding Store](extensions/langchain4j-embeddingstore.md) | camel-quarkus-langchain4j-embeddingstore | 3.29.0 | 3.29.0 | Preview | Perform operations on the LangChain4jEmbeddingStores. |
 | [LangChain4j Embeddings](extensions/langchain4j-embeddings.md) | camel-quarkus-langchain4j-embeddings | 3.10.0 | 3.29.0 | Preview | LangChain4j Embeddings |
 | [LangChain4j Ingest](extensions/langchain4j-ingest.md) | camel-quarkus-langchain4j-ingest | 3.39.0 | 3.39.0 | Experimental | Ingest documents into a LangChain4j EmbeddingStore: split, embed and store the message body. |

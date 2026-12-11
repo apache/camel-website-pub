@@ -169,8 +169,9 @@ The AI Guardrail component supports the following message header(s), which is/ar
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelAiGuardrailOutcome** (consumer) Constant: [`OUTCOME`](https://javadoc.io/doc/org.apache.camel/camel-ai-guardrail/latest/org/apache/camel/component/ai/guardrail/AiGuardrailConstants.html#OUTCOME) | The outcome the guardrail route returns: success, rewrite, failure or fatal. Required: absent is fatal, unless the endpoint sets implicitSuccess=true (then absent means success, unless the route failed). A blank or unknown value is always fatal. The body is the new text only with rewrite, and is ignored otherwise. A failure lets the other guardrails of the chain run; fatal stops the chain. |  | String |
-| **CamelAiGuardrailMessage** (consumer) Constant: [`MESSAGE`](https://javadoc.io/doc/org.apache.camel/camel-ai-guardrail/latest/org/apache/camel/component/ai/guardrail/AiGuardrailConstants.html#MESSAGE) | The message of a failure or fatal outcome. The messages of all failures of a chain are joined by '; '. |  | String |
+| **CamelAiGuardrailOutcome** (consumer) Constant: [`OUTCOME`](https://javadoc.io/doc/org.apache.camel/camel-ai-guardrail/latest/org/apache/camel/component/ai/guardrail/AiGuardrailConstants.html#OUTCOME) | The outcome the guardrail route returns: success, rewrite, failure, fatal, or (output guardrails only) retry or reprompt. Required: absent is fatal, unless the endpoint sets implicitSuccess=true (then absent means success, unless the route failed). A blank or unknown value is always fatal. The body is the new text only with rewrite, and is ignored otherwise. A failure lets the other guardrails of the chain run; fatal stops the chain. Retry and reprompt stop the chain too, and the AI framework calls the model again, up to its max retries. |  | String |
+| **CamelAiGuardrailMessage** (consumer) Constant: [`MESSAGE`](https://javadoc.io/doc/org.apache.camel/camel-ai-guardrail/latest/org/apache/camel/component/ai/guardrail/AiGuardrailConstants.html#MESSAGE) | The message of a failure, fatal, retry or reprompt outcome. The messages of all failures of a chain are joined by '; '. |  | String |
+| **CamelAiGuardrailReprompt** (consumer) Constant: [`REPROMPT`](https://javadoc.io/doc/org.apache.camel/camel-ai-guardrail/latest/org/apache/camel/component/ai/guardrail/AiGuardrailConstants.html#REPROMPT) | The new prompt of a reprompt outcome, sent to the model as a user message for the next attempt. Required with reprompt: absent or blank is fatal. Never put secrets in it. |  | String |
 
 ## Message Body
 
@@ -195,6 +196,8 @@ A guardrail route gets the text to check as the body: the user text (`input`) or
 | `rewrite` | the body replaces the text (the body is the new text **only** with `rewrite`) |
 | `failure` | the text is rejected with `CamelAiGuardrailMessage`; the next guardrails still run |
 | `fatal` | the text is rejected with `CamelAiGuardrailMessage`, and no other guardrail runs |
+| `retry` | `output` only: the answer is rejected, no other guardrail runs, and the model is called again |
+| `reprompt` | `output` only: as `retry`, and the text of `CamelAiGuardrailReprompt` is sent to the model as a new user message |
 
 The guardrails of the tags of a call run by ascending `order`, then by name. A `rewrite` passes the new text to the next guardrail, the `failure` messages are joined by \`; \`.
 
@@ -246,7 +249,11 @@ These reject the text (fatal):
 
 -   no outcome, unless `implicitSuccess=true`;
     
--   a blank, `null` or unknown outcome (`retry` and `reprompt` are not supported yet);
+-   a blank, `null` or unknown outcome;
+    
+-   `retry` or `reprompt` on an `input` route;
+    
+-   `reprompt` without a `CamelAiGuardrailReprompt` text (absent or blank);
     
 -   `rewrite` without a body;
     
@@ -267,6 +274,37 @@ These reject the text (fatal):
 
 A graceful stop of a route lets the calls already admitted finish; a new call meanwhile is fatal. If the stop times out and is aborted, the route keeps running and accepts calls again. A graceful stop of the context also admits new calls until the route is stopped, so the exchanges still in flight can complete. The message of a fatal names the guardrail, never the exception text, and the component never logs the checked text. The LangChain4j adapters log the cause of a fatal at `DEBUG`, and an exception text may quote the checked text: keep `DEBUG` off for `org.apache.camel.component.langchain4j.core.guardrails` where that matters.
 
+### Retry and reprompt
+
+An `output` route can ask the AI framework to call the model again, as the LangChain4j `retry` and `reprompt` results do:
+
+```java
+from("ai-guardrail:concise?type=output&tags=support")
+    .choice()
+        .when(simple("${body.length} > 500"))
+            .setHeader("CamelAiGuardrailOutcome", constant("reprompt"))
+            .setHeader("CamelAiGuardrailMessage", constant("Answer too long"))
+            .setHeader("CamelAiGuardrailReprompt", constant("Answer in at most three sentences"))
+        .otherwise()
+            .setHeader("CamelAiGuardrailOutcome", constant("success"))
+    .end();
+```
+
+The rules are the ones of LangChain4j:
+
+-   A `retry` or `reprompt` stops the chain; the later guardrails do not run. The `failure` results of the chain before it are dropped: the next answer is checked by all guardrails again.
+    
+-   After a `rewrite` earlier in the chain, a `retry` or `reprompt` is fatal ("Retry or reprompt is not allowed after a rewritten output").
+    
+-   The number of attempts is the `maxRetries` of the LangChain4j output guardrails config: the checks of an answer, the first one included (default `2`, one retry; `0` or `1` disables retries). Set it with `AiServices#outputGuardrailsConfig(…​)`, `@OutputGuardrails(maxRetries = …​)`, in Quarkus with `quarkus.langchain4j.guardrails.max-retries` (default `3`), or with the `guardrailMaxRetries` option of the [LangChain4j Agent](langchain4j-agent-component.md) component.
+    
+-   `CamelAiGuardrailUserMessage` stays the user message of the first attempt, also after a `reprompt`.
+    
+-   When the attempts are exhausted, the call fails with an `OutputGuardrailException` ("The guardrails have reached the maximum number of retries"), with the `CamelAiGuardrailMessage` of the last attempt.
+    
+
+Each attempt runs the guardrail routes again, so keep them idempotent. A call takes up to `maxRetries` times a model call plus the timeouts of the routes. The reprompt text is sent to the model: never put secrets in it. A route error or a timeout is fatal, never a retry.
+
 ### With a configuration bean
 
 The options can also come from an `AiGuardrailConfiguration` bean, given as the `configuration` option of the component or of an endpoint:
@@ -285,9 +323,9 @@ from("ai-guardrail:no-ssn?configuration=#supportInputGuardrail&order=10")
 
 ### Monitoring
 
-A `failure` or `fatal` result fires an `org.apache.camel.component.ai.guardrail.AiGuardrailEvent`, an `org.apache.camel.ai.AiEvent` (a `CamelEvent` of type `Ai`, provider `ai-guardrail`). It carries the guardrail name, its tags and type, the outcome and a reason (`getReason()`): `FAILURE` and `FATAL` when the route returned them, or the fail-closed case (`NO_OUTCOME`, `ROUTE_ERROR`, `TIMEOUT`, `REJECTED`, `NOT_RUNNING`, `STOPPED`, `NO_ROUTE`, …​). It never carries the checked text, the message of the route or an exception, as they may quote the text. Register an `EventNotifier` to count or alert on them.
+A `failure`, `fatal`, `retry` or `reprompt` result fires an `org.apache.camel.component.ai.guardrail.AiGuardrailEvent`, an `org.apache.camel.ai.AiEvent` (a `CamelEvent` of type `Ai`, provider `ai-guardrail`). It carries the guardrail name, its tags and type, the outcome and a reason (`getReason()`): `FAILURE`, `FATAL`, `RETRY` and `REPROMPT` when the route returned them, or the fail-closed case (`NO_OUTCOME`, `ROUTE_ERROR`, `TIMEOUT`, `REJECTED`, `NOT_RUNNING`, `STOPPED`, `NO_ROUTE`, `REPROMPT_WITHOUT_TEXT`, …​). It never carries the checked text, the message of the route or an exception, as they may quote the text. Register an `EventNotifier` to count or alert on them.
 
-The consumer of each guardrail route counts its calls since it was created or last reset: `CallCount`, `SuccessCount`, `RewriteCount`, `FailureCount`, `FatalCount` (timeouts and rejections included), `TimeoutCount` and `RejectedCount`. With `camel-management` they are attributes of the consumer MBean (`org.apache.camel:type=consumers,…​`). The JMX operation `resetCounters()` zeroes all of them. The reset is not atomic across the counters under load, like other Camel JMX counters.
+The consumer of each guardrail route counts its calls since it was created or last reset: `CallCount`, `SuccessCount`, `RewriteCount`, `FailureCount`, `FatalCount` (timeouts and rejections included), `RetryCount`, `RepromptCount`, `TimeoutCount` and `RejectedCount`. With `camel-management` they are attributes of the consumer MBean (`org.apache.camel:type=consumers,…​`). The JMX operation `resetCounters()` zeroes all of them. The reset is not atomic across the counters under load, like other Camel JMX counters.
 
 ### Using the guardrails with LangChain4j
 

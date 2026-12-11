@@ -330,6 +330,16 @@ A `MultiBuildItem` bearing info about a jOOR language expression that needs to g
 
  |
 
+## LangChain4j Content Retriever
+
+ 
+| Class name | Attributes |
+| --- | --- |
+| [`org.apache.camel.quarkus.component.langchain4j.content.retriever.deployment.CamelRetrieverDeclaringClassesBuildItem`](https://github.com/apache/camel-quarkus/blob/main/extensions/langchain4j-content-retriever/deployment/src/main/java/org/apache/camel/quarkus/component/langchain4j/content/retriever/deployment/CamelRetrieverDeclaringClassesBuildItem.java)
+The classes declaring a valid `@Retriever` method, whose bean resolution is checked once ArC has discovered the beans.
+
+ | `Set<String> declaringClasses` |
+
 ## LangChain4j Embedding Store
 
  
@@ -395,6 +405,16 @@ _No Javadoc found_
 `boolean instantiateWithCamelContext`
 
  |
+
+## Support Langchain4j Content Retriever SPI
+
+ 
+| Class name | Attributes |
+| --- | --- |
+| [`org.apache.camel.quarkus.component.support.langchain4j.content.retriever.spi.deployment.CamelRetrieverNamesBuildItem`](https://github.com/apache/camel-quarkus/blob/main/extensions-support/langchain4j-content-retriever-spi/deployment/src/main/java/org/apache/camel/quarkus/component/support/langchain4j/content/retriever/spi/deployment/CamelRetrieverNamesBuildItem.java)
+The names of every valid Camel retriever, declared in configuration or with `@Retriever`, so that the RAG bridge can check the retrievers its augmentors reference. Multi, so a consumer gets an empty list when the `langchain4j-content-retriever` extension is not present.
+
+ | `Set<String> names` |
 
 ## Support Language
 

@@ -23,12 +23,23 @@ The following configuration options are available:
 | `mount.enabled` | `bool` | Deprecated: no longer in use. |
 | `mount.configs` | `[]string` | A list of configuration pointing to configmap/secret. The configuration are expected to be UTF-8 resources as they are processed by runtime Camel Context and tried to be parsed as property files. They are also made available on the classpath in order to ease their usage directly from the Route. Syntax: \[configmap|secret\]:name\[/key\], where name represents the resource name and key optionally represents the resource key to be filtered |
 | `mount.resources` | `[]string` | A list of resources (text or binary content) pointing to configmap/secret. The resources are expected to be any resource type (text or binary content). The destination path can be either a default location or any path specified by the user. Syntax: \[configmap|secret\]:name\[/key\]\[@path\], where name represents the resource name, key optionally represents the resource key to be filtered and path represents the destination path |
+| `mount.projectedVolumes` | `bool` | Enable projected volumes for resources targeting the same directory. Defaults to false. |
 | `mount.volumes` | `[]string` | A list of Persistent Volume Claims to be mounted. Syntax: \[pvcname:/container/path\]. If the PVC is not found, the Integration fails. You can use the syntax \[pvcname:/container/path:size:accessMode<:storageClass>\] to create a dynamic PVC based on the Storage Class provided or the default cluster Storage Class. However, if the PVC exists, the operator would mount it. |
 | `mount.emptyDirs` | `[]string` | A list of EmptyDir volumes to be mounted. An optional size limit may be configured (default 500Mi). Syntax: name:/container/path\[:sizeLimit\] |
 | `mount.hotReload` | `bool` | Enable "hot reload" when a secret/configmap mounted is edited (default `false`). The configmap/secret must be marked with `camel.apache.org/integration` label to be taken in account. The resource will be watched for any kind change, also for changes in metadata. |
 | `mount.scanKameletsImplicitLabelSecrets` | `bool` | Deprecated: no longer available since version 2.5. |
 > **Note**
 > the variable names are "snake case" if you’re using in `kamel` CLI, for example `trait.myParam` has to be translated as `-t trait.my-param`
+
+## Projected resource volumes
+
+By default, each resource is mounted using its own volume. Set `mount.projected-volumes` to `true` to combine ConfigMaps and Secrets that target the same directory into a single Kubernetes projected volume. When selecting an individual key, use the destination file path so the selected key is projected under that filename. Conflicts between explicitly selected keys are rejected. If no key is selected, Kubernetes projects all keys from that source.
+
+For example, the following command mounts the selected key from each resource under a distinct file name in the same directory:
+
+```console
+$ kamel run my-integration.yaml --resource configmap:cm1/data@/etc/camel/resources/config.txt --resource secret:secret1/password@/etc/camel/resources/password.txt -t mount.projected-volumes=true
+```
 
 ## Dynamic creation of PersistentVolumeClaims
 

@@ -315,6 +315,8 @@ Every release of every Camel project, newest first. Supported releases are on th
 
 | Version | Release date | Description |
 | --- | --- | --- |
+| [2.11.1](../releases/k-2.11.1/) | 2026-12-10 |  |
+| [2.12.0](../releases/k-2.12.0/) | 2026-12-10 |  |
 | [2.11.0](../releases/k-2.11.0/) | 2026-09-07 |  |
 | [2.10.1](../releases/k-2.10.1/) | 2026-05-18 |  |
 | [2.8.1](../releases/k-2.8.1/) | 2026-05-18 |  |

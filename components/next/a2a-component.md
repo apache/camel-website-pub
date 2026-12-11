@@ -27,7 +27,7 @@ Current Preview limitations:
     
 -   The REST binding uses A2A custom-method paths containing colons, such as `/message:send`. These paths collide on Vert.x/platform-http. Use `protocolBinding=JSONRPC` with platform-http, or use `httpServerComponent=undertow` or `httpServerComponent=jetty` for REST custom-method routes.
     
--   Use Vert.x/platform-http, Undertow, or Jetty when clients need SSE events as they occur. For Netty HTTP buffering and event delivery, see [HTTP Server Component Discovery](#_http_server_component_discovery).
+-   Use Vert.x/platform-http, Undertow, or Jetty when clients need SSE events as they occur.
     
 -   The default task store is in-memory and single-JVM. Register a custom `A2ATaskStore` for durable or cross-node task state.
     
@@ -686,7 +686,7 @@ Tested behavior in this Preview release:
     
 -   `camel-undertow` and `camel-jetty` - suitable for REST custom-method paths and real-time SSE streaming.
     
--   `camel-netty-http` - buffers the response until the stream ends by default. With the REST endpoint property `disableStreamCache=true`, a JSON-RPC client can receive event data incrementally, but the terminating blank line can wait for the next event, heartbeat, or end of stream. Reading the open stream occupies a Netty I/O thread while it waits for data.
+-   `camel-netty-http` - not suited for SSE streaming: it buffers the response until the stream ends.
     
 
 ## Data Format

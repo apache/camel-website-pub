@@ -2,7 +2,8 @@
 
 Release feed for Apache Camel and related projects.
 
-releases[130]{title,link,pubDate,description}:
+releases[131]{title,link,pubDate,description}:
+  Camel K 2.12.0|https://camel.apache.org/blog/2026/12/camel-k-2-12/index.md|Fri, 11 Dec 2026 00:00:00 +0000|<p>*© Museo Nacional del Romanticismo, Madrid</p> <p>We&rsquo;re happy to announce the availability of Apache Camel K version 2.12.0. This last release of the year has many new features that <strong>e
   Camel Quarkus 4.0.0 Released|https://camel.apache.org/blog/2026/12/camel-quarkus-release-4.0.0/index.md|Wed, 09 Dec 2026 00:00:00 +0000|<p>We&rsquo;re happy to announce the release of <strong>Camel Quarkus 4.0.0</strong>!</p> <p>Back when we <a href="../../blog/2026/09/camel-quarkus-release-3.40.0/">released Camel Quarkus 3.40.0</a>, 
   Apache Camel 4.24 What's New|https://camel.apache.org/blog/2026/12/camel424-whatsnew/index.md|Thu, 03 Dec 2026 00:00:00 +0000|<p>Apache Camel 4.24 has just been <a href="../../blog/2026/12/RELEASE-4.24.0/">released</a>.</p> <p>Camel 4.23 was the biggest Camel release in a long time, and Camel 4.24 is twice as big again. Sinc
   Apache Camel 4.24.0 released|https://camel.apache.org/blog/2026/12/RELEASE-4.24.0/index.md|Wed, 02 Dec 2026 00:00:00 +0000|<p>The Camel community announces the immediate availability of the Camel 4.24.0 release with 2076 new features and improvements.</p> <p>The artifacts are published and ready for you to download from t

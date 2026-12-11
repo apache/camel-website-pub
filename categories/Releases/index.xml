@@ -10,9 +10,16 @@
 		
 		
 		
-			<lastBuildDate>Wed, 09 Dec 2026 00:00:00 +0000</lastBuildDate>
+			<lastBuildDate>Fri, 11 Dec 2026 00:00:00 +0000</lastBuildDate>
 		
 			<atom:link href="https://camel.apache.org/categories/Releases/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>Camel K 2.12.0</title>
+				<link>https://camel.apache.org/blog/2026/12/camel-k-2-12/</link>
+				<pubDate>Fri, 11 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/12/camel-k-2-12/</guid>
+				<description>&lt;p&gt;*© Museo Nacional del Romanticismo, Madrid&lt;/p&gt;&#xA;&lt;p&gt;We&amp;rsquo;re happy to announce the availability of Apache Camel K version 2.12.0. This last release of the year has many new features that &lt;strong&gt;enrich the ecosystem around Camel K&lt;/strong&gt; and will let you better integrate with side projects such as &lt;a href=&#34;https://camel-tooling.github.io/camel-dashboard/docs/installation-guide/advanced/operator/&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;Camel Monitor operator&lt;/a&gt;, &lt;a href=&#34;https://keda.sh/&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;KEDA&lt;/a&gt; and &lt;a href=&#34;https://cert-manager.io/&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;CertManager&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;p&gt;See the warning emoji (⚠️) to understand which new feature can impact the upgrade process.&lt;/p&gt;</description>
+			</item>
 			<item>
 				<title>Camel Quarkus 4.0.0 Released</title>
 				<link>https://camel.apache.org/blog/2026/12/camel-quarkus-release-4.0.0/</link>

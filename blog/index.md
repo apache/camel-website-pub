@@ -2,7 +2,8 @@
 
 Blog posts about Apache Camel and related topics.
 
-posts[279]{title,link,pubDate,description}:
+posts[280]{title,link,pubDate,description}:
+  Camel K 2.12.0|https://camel.apache.org/blog/2026/12/camel-k-2-12/index.md|Fri, 11 Dec 2026 00:00:00 +0000|<p>*© Museo Nacional del Romanticismo, Madrid</p> <p>We&rsquo;re happy to announce the availability of Apache Camel K version 2.12.0. This last release of the year has many new features that <strong>e
   Kamelets 4.24: documented, tested, and with data types that fit together|https://camel.apache.org/blog/2026/12/kamelets-424/index.md|Thu, 10 Dec 2026 00:00:00 +0000|<p>The Kamelet catalog in Camel 4.24 has its biggest overhaul since Kamelets were introduced. Here is a short tour, followed by an example of the new data type handling.</p> <h2 id="every-kamelet-is-d
   Camel Quarkus 4.0.0 Released|https://camel.apache.org/blog/2026/12/camel-quarkus-release-4.0.0/index.md|Wed, 09 Dec 2026 00:00:00 +0000|<p>We&rsquo;re happy to announce the release of <strong>Camel Quarkus 4.0.0</strong>!</p> <p>Back when we <a href="../blog/2026/09/camel-quarkus-release-3.40.0/">released Camel Quarkus 3.40.0</a>, we 
   CVE audit in Camel 4.24: which version fixes it, and do my routes even use it?|https://camel.apache.org/blog/2026/12/camel-cve-audit/index.md|Wed, 09 Dec 2026 00:00:00 +0000|<p>Any scanner gives you a list of CVEs in your dependencies. Camel 4.24 also tells you which version fixes the JAR you have, how it got onto your classpath, and whether your routes use it. The audit 

@@ -1,6 +1,6 @@
-# Xml Jaxp
+# XML JAXP
 
-Camel XML JAXP
+XML support with JAXP: type converters for DOM, SAX and StAX sources, and the XML schema validation used by the validator component
 
 ## Maven coordinates
 

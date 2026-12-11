@@ -960,6 +960,10 @@ The scheme of the address now decides whether a call uses TLS. Before, an `http:
 
 The `headerFilterStrategy` option of the vertx-http component was ignored: the endpoints always used the default `VertxHttpHeaderFilterStrategy`. It is now used by the endpoints that do not set their own `headerFilterStrategy`. An endpoint `headerFilterStrategy` still takes precedence, and without any configuration the default strategy is used as before. The rest producer keeps its own default strategy unless a `headerFilterStrategy` parameter is given.
 
+### camel-cxfrs - response headers named after CXF request properties keep their names
+
+When the `cxfrs` producer copies the headers of a response to the message, a header named after one of the CXF request properties `org.apache.cxf.request.uri`, `org.apache.cxf.request.method`, `org.apache.cxf.message.Message.PATH_INFO` and `org.apache.cxf.message.Message.QUERY_STRING` was set as `CamelHttpUri`, `CamelHttpMethod`, `CamelHttpPath` or `CamelHttpQuery`. Such a header now keeps its own name. The header filter strategy now also applies to the Camel header name that a response header is mapped to: with the default `CxfRsHeaderFilterStrategy`, a response header named `org.apache.cxf.message.Message.ENCODING` or `org.apache.cxf.message.Message.RESPONSE_CODE` no longer sets `CamelHttpCharacterEncoding` or `CamelHttpResponseCode`. `Content-Type` is mapped as before, and the producer still sets `CamelHttpResponseCode` from the status of the response.
+
 ### Vault refresh - the configured secret names are trimmed
 
 The comma-separated names of `camel.vault.aws.secrets`, `camel.vault.azure.secrets`, `camel.vault.gcp.secrets`, `camel.vault.ibm.secrets`, `camel.vault.hashicorp.secrets`, `camel.vault.kubernetes.secrets` and `camel.vault.kubernetescm.configmaps` are now trimmed, and an empty entry is skipped: before, `a, b` did not match `b`, and an empty entry, as in `a,,b`, matched every secret, so any secret update reloaded the `CamelContext`.
@@ -967,6 +971,14 @@ The comma-separated names of `camel.vault.aws.secrets`, `camel.vault.azure.secre
 ### camel-box - the sslContextParameters option is used
 
 The `sslContextParameters` option of the box component and endpoint was never read, so the connections to Box always used the default TLS settings of the JVM. It is now used: the Box API connections use its trust managers (for all authentication types, from the first token request), and the login page requests of `STANDARD_AUTHENTICATION` use the whole `SSLContext`. If you set this option, its trust store must trust the certificates that Box (or the proxy in between) presents. The Box SDK does not accept key managers, so a client certificate is only sent by the login page requests.
+
+### camel-box - the httpParams proxy is used for Box API connections
+
+The `httpParams` option (`http.route.default-proxy` and `http.route.socks-proxy`) previously configured the proxy only for the login page requests of `STANDARD_AUTHENTICATION`. It is now also configured on the Box API connections for all authentication types (`STANDARD_AUTHENTICATION`, `APP_USER_AUTHENTICATION` and `APP_ENTERPRISE_AUTHENTICATION`), starting from the first token request. Routes that configure `httpParams` now send Box API calls through that proxy as well.
+
+### camel-box - getAllEnterpriseOrExternalUsers honors fields without filterTerm
+
+The `getAllEnterpriseOrExternalUsers` operation of the `users` API now forwards the `fields` parameter even when `filterTerm` is not set. Before, `fields` was ignored unless `filterTerm` was also provided, so callers passing `fields` without `filterTerm` now receive only the requested fields instead of the default fields.
 
 ### camel-elasticsearch, camel-opensearch - the document class header is used only when allowDocumentClassFromHeader is enabled
 
@@ -1075,3 +1087,11 @@ A timer with `fixedRate=true` and a `period` of 0 or less used to fail when the 
 The exchange pattern of a `mina` endpoint now follows the `sync` option of the endpoint uri: `InOut` with `sync=true` (the default) and `InOnly` with `sync=false`. An `exchangePattern` in the uri takes precedence. Before, the pattern was set before the uri options were applied, so it followed only the `sync` of the component configuration, and was `InOut` even with `sync=false` in the uri. The consumer also no longer sets the exchange pattern of its endpoint to `InOut`.
 
 As a result, the exchanges of a consumer with `sync=false` are now `InOnly`. A route that relies on them being `InOut`, for example to wait for the reply of a request-reply endpoint such as `jms`, must set `exchangePattern=InOut` on the consumer. Whether the consumer replies still depends only on `sync`, as before.
+
+### camel-platform-http-vertx - a form body is not decoded when consumes accepts no form
+
+A platform-http consumer on the Vert.x engine no longer decodes an `application/x-www-form-urlencoded` or `multipart/form-data` body as a form when its `consumes` accepts no form content type, such as a REST operation that consumes only `application/json`, also when `consumes` is derived from the binding mode and the `type` of the operation. Before, the form decoder of Vert.x failed such a request beyond one of its limits, such as a body of more than 1024 bytes without `=` and `&` (for example JSON), more than 256 fields or a field value of more than 8192 bytes, with a plain `400 Bad Request` before the route was called. So with `serverRequestValidation=false` on the component, the REST client request validation answered 415 to a small form body and 400 to a large one; now it answers 415 for every size.
+
+The route now gets such a body as it is: the form fields no longer become message headers, and the body is not a `Map` of them with `populateBodyWithForm`. A `multipart/form-data` body has no form fields and no attachments, and as Vert.x does not keep the raw body of a multipart request, the message body is empty, or `null` when the `preallocateBodyBuffer` option of the body handler is `false`; on Camel Quarkus it is `null`. With `useStreaming=true` the body of such a request is streamed as it is, and a `multipart/form-data` request no longer fails.
+
+Unchanged: a consumer whose `consumes` is not set (and not derived from the binding mode), contains a form content type or contains a wildcard (such as `application/` **or** `/*`) still decodes a form body with these limits, also when `consumes` names only the other form content type than the one of the request. With `serverRequestValidation=true`, the default, the HTTP server answers a form request to a consumer whose `consumes` accepts no form with 415 before the body is read, as before; a contract-first API with `unmatchedRequestHandling=camel` passes such a request on to its catch-all route, which decodes it as before.
