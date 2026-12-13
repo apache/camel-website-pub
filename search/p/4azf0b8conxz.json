@@ -1,0 +1,1 @@
+{"u":"/camel-quarkus/3.40.x/reference/extensions/crypto-pgp.html","t":"PGP","d":"Encrypt and decrypt messages using Java Cryptographic Extension (JCE) and PGP","c":"Camel Quarkus · 3.40.x","h":[["Camel Quarkus limitations","extensions-crypto-pgp-camel-quarkus-limitations"],["FIPS","extensions-crypto-pgp-limitations-fips"]]}

@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-46592.html","t":"CVE-2026-46592","d":"Camel-CXF: The SOAP operation-selection headers used non-Camel-prefixed names (operationName, operationNamespace) that bypass the HTTP header filter, allowing an HTTP client to redirect the invoked SOAP operation","c":"Security"}

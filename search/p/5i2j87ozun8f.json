@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-95629.html","t":"CVE-2026-95629","d":"Camel-Docling: Unvalidated output path header enables writing conversion output to an arbitrary directory in DoclingProducer","c":"Security"}

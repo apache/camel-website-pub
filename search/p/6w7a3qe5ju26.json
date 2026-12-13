@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-46585.html","t":"CVE-2026-46585","d":"Camel-Lucene: The query control headers used non-Camel-prefixed names (QUERY, RETURN_LUCENE_DOCS) that bypass the HTTP header filter, allowing an HTTP client to inject the full-text search query","c":"Security"}

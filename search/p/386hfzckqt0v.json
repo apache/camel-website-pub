@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-85312.html","t":"CVE-2026-85312","d":"Camel-Core: saga hijacking - the saga processor consulted a Long-Running-Action header that sits outside the filtered Camel namespace, so an external sender could name the saga an exchange joined","c":"Security"}

@@ -1,0 +1,1 @@
+{"u":"/camel-quarkus/3.40.x/reference/extensions/hashicorp-vault.html","t":"Hashicorp Vault","d":"Manage secrets in HashiCorp Vault Service","c":"Camel Quarkus · 3.40.x","h":[["Usage","extensions-hashicorp-vault-usage"],["Using a POJO for the createSecret operation in native mode","extensions-hashicorp-vault-usage-using-a-pojo-for-the-createsecret-operation-in-native-mode"]]}

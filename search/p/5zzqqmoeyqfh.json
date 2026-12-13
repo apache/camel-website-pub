@@ -1,0 +1,1 @@
+{"u":"/components/4.22.x/eips/pausable-eip.html","t":"Pausable","d":"Pauses a consumer based on a condition, allowing it to be resumed later from the last known offset. Useful for controlling ingestion rate on polling consumers.","c":"EIP · Camel Components · 4.22.x (LTS)","h":[["EIP options","_eip_options"],["Example","_example"],["See Also","_see_also"]]}

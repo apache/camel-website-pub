@@ -138,9 +138,9 @@ Custom `A2ATaskStore` implementations with writers outside Camel’s store lock 
 
 ### camel-sql - a dynamic uri keeps the expression parameters of the query
 
-With a dynamic uri (`toD`, `enrich` with an expression, and `wireTap` with a dynamic uri), the expression parameters of a `sql` query (`:#${…​}`, `:#$simple{…​}` and `:#in:${…​}`) now keep the text that is written in the uri, and the producer binds their values for each message, as with a static `to`. Before, the dynamic uri evaluated them and their values became part of the query text, so `toD("sql:select * from projects where project = :#${header.p}")` looked up a parameter named after the value of the header.
+With a dynamic uri (`toD`, `enrich` with an expression, and `wireTap` with a dynamic uri), the expression parameters of a `sql` query (`:#${...}`, `:#$simple{...}` and `:#in:${...}`) now keep the text that is written in the uri, and the producer binds their values for each message, as with a static `to`. Before, the dynamic uri evaluated them and their values became part of the query text, so `toD("sql:select * from projects where project = :#${header.p}")` looked up a parameter named after the value of the header.
 
-An expression parameter that is not in the uri as written in the route, and only comes up in the computed uri (for example with `toD("sql:${header.myQuery}")` where the header holds `:#${…​}`), now fails with a `ResolveEndpointFailedException`. Write such parameters in the uri of the route instead. Named parameters (`:#name`) in the computed uri work as before. A computed query that loads the SQL from a resource (`file:`, `classpath:`, `http:`, `ref:` or `bean:`) is rejected as well, unless the uri as written in the route starts with that resource. With `allowOptimisedComponents=false` on the `toD`, the uri is computed as before.
+An expression parameter that is not in the uri as written in the route, and only comes up in the computed uri (for example with `toD("sql:${header.myQuery}")` where the header holds `:#${...}`), now fails with a `ResolveEndpointFailedException`. Write such parameters in the uri of the route instead. Named parameters (`:#name`) in the computed uri work as before. A computed query that loads the SQL from a resource (`file:`, `classpath:`, `http:`, `ref:` or `bean:`) is rejected as well, unless the uri as written in the route starts with that resource. With `allowOptimisedComponents=false` on the `toD`, the uri is computed as before.
 
 ### camel-sql - the sql: properties function
 
@@ -210,6 +210,12 @@ The `state-store` component fails a `put` or `putIfAbsent` of a body that is not
 
 The default `replace` and `delete(key, expected)` of `KeyValueRepository` now match a stored `null` with an expected `null`, as the stores that override them do, and the default `putIfAbsent` no longer replaces a stored `null`.
 
+### camel-core - bean constructor and factory method arguments resolve #name
+
+A constructor or factory method argument of a bean (`constructors` in the YAML and XML DSL, or the arguments of a `#class:` value in property binding) that is a plain `#name` now refers to the bean of that name in the registry, as `#bean:name` does. Before, the text `#name` was passed on: an argument of another type than `String` got `null` (for example `#kvStore` for the repository of `KeyValueIdempotentRepository` failed with "repository must be specified"), and a `String` argument got the text `#name`. Now a `String` argument still gets the text when there is no bean of that name, and an argument of another type fails with `NoSuchBeanException` instead of getting `null`. Note that when a bean of that name exists in the registry, a `String` argument gets that bean (converted to a `String`) and not the text: there is no escape for the text `#name` when it is also the name of a bean, so rename the bean or change the text.
+
+A `factoryBean` that refers to an existing bean by its id can now use an instance (non-static) factory method of that bean; before, only static methods were called.
+
 ### camel-opentelemetry2 - OTEL\_BAGGAGE\_ headers removed
 
 The deprecated `OTEL_BAGGAGE_<name>` message headers are no longer converted into OpenTelemetry baggage. Set an Exchange property named `CamelBaggage_<name>` instead, for example `.setProperty("CamelBaggage_tenant.id", constant("1234"))`, as described in the [OpenTelemetry2](../components/4.22.x/others/opentelemetry2.md) component documentation.
@@ -277,7 +283,7 @@ Set these options to the same values on all routes that use the same port. Route
 
 ### camel-netty-http - securityConstraint below a context path that ends with a slash, and the path that selects the route
 
-The inclusions and exclusions of a `SecurityConstraintMapping` are matched against the request path relative to the context path of the endpoint, for example `/admin/x` for a request to `/api/admin/x` on `netty-http:http://0.0.0.0:8080/api`. When the context path ended with a slash, as in `netty-http:http://0.0.0.0:8080/` or `netty-http:http://0.0.0.0:8080/api/`, the relative path had no leading slash (`admin/x`), so patterns that start with a slash, such as `/` **and `/admin/`**, did not match it. The relative path now keeps its leading slash, and the patterns match the same requests whether or not the context path ends with a slash. The requests that such a pattern restricts now need valid credentials, and answer with status 401 without them. A request path that only shares a prefix with the context path, such as `/apix` below `/api/`, is not relative to it and is matched as a whole.
+The inclusions and exclusions of a `SecurityConstraintMapping` are matched against the request path relative to the context path of the endpoint, for example `/admin/x` for a request to `/api/admin/x` on `netty-http:http://0.0.0.0:8080/api`. When the context path ended with a slash, as in `netty-http:http://0.0.0.0:8080/` or `netty-http:http://0.0.0.0:8080/api/`, the relative path had no leading slash (`admin/x`), so patterns that start with a slash, such as `/*` and `/admin/*`, did not match it. The relative path now keeps its leading slash, and the patterns match the same requests whether or not the context path ends with a slash. The requests that such a pattern restricts now need valid credentials, and answer with status 401 without them. A request path that only shares a prefix with the context path, such as `/apix` below `/api/`, is not relative to it and is matched as a whole.
 
 The route of a request is now selected by the path of its request target only: the path of the URI for an absolute-form target (`GET [http://host:8080/api/x](http://host:8080/api/x) HTTP/1.1`), and the target itself for an origin-form target (`GET /api/x HTTP/1.1`). Before, the consumer removed the part of the request target up to the first `:` followed by its port, which is meant for the host and port of an absolute-form target, also from an origin-form target. An absolute-form target that is not a valid URI now answers with status 404.
 
@@ -972,7 +978,7 @@ The Camel CLI (`camel-kamelet-main`) no longer ships Spring Framework (`spring-c
 
 ### camel-sql and camel-sql-stored - usePlaceholder, maxRows, outputHeader and batch expressions
 
-The `usePlaceholder` option of a `sql` endpoint now applies to the query in the URI and to the `onConsume`, `onConsumeFailed` and `onConsumeBatchComplete` queries. Before, these queries followed only the `usePlaceholder` option of the component, so `usePlaceholder=false` on the endpoint did not keep a in them. An endpoint with `usePlaceholder=false` now sends to the database as is: replace it with `?` in such a query.
+The `usePlaceholder` option of a `sql` endpoint now applies to the query in the URI and to the `onConsume`, `onConsumeFailed` and `onConsumeBatchComplete` queries. Before, these queries followed only the `usePlaceholder` option of the component, so `usePlaceholder=false` on the endpoint did not keep a `#` in them. An endpoint with `usePlaceholder=false` now sends `#` to the database as is: replace it with `?` in such a query.
 
 The `sql` consumer no longer resets `template.maxRows` when `maxMessagesPerPoll` is not set (`0`, the default), so `template.maxRows` now limits the rows of a poll. When `maxMessagesPerPoll` is set, it still takes precedence.
 
@@ -1256,7 +1262,7 @@ A platform-http consumer on the Vert.x engine no longer decodes an `application/
 
 The route now gets such a body as it is: the form fields no longer become message headers, and the body is not a `Map` of them with `populateBodyWithForm`. A `multipart/form-data` body has no form fields and no attachments, and as Vert.x does not keep the raw body of a multipart request, the message body is empty, or `null` when the `preallocateBodyBuffer` option of the body handler is `false`; on Camel Quarkus it is `null`. With `useStreaming=true` the body of such a request is streamed as it is, and a `multipart/form-data` request no longer fails.
 
-Unchanged: a consumer whose `consumes` is not set (and not derived from the binding mode), contains a form content type or contains a wildcard (such as `application/` **or** `/*`) still decodes a form body with these limits, also when `consumes` names only the other form content type than the one of the request. With `serverRequestValidation=true`, the default, the HTTP server answers a form request to a consumer whose `consumes` accepts no form with 415 before the body is read, as before; a contract-first API with `unmatchedRequestHandling=camel` passes such a request on to its catch-all route, which decodes it as before.
+Unchanged: a consumer whose `consumes` is not set (and not derived from the binding mode), contains a form content type or contains a wildcard (such as `application/*` or `*/*`) still decodes a form body with these limits, also when `consumes` names only the other form content type than the one of the request. With `serverRequestValidation=true`, the default, the HTTP server answers a form request to a consumer whose `consumes` accepts no form with 415 before the body is read, as before; a contract-first API with `unmatchedRequestHandling=camel` passes such a request on to its catch-all route, which decodes it as before.
 
 ### camel-rss - the feed is read with timeouts, and the data format writes in the encoding of the feed
 
@@ -1277,3 +1283,17 @@ Against a server that offers both, such as OpenSSH 9.9 or later, these endpoints
 ```text
 sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com,mlkem768x25519-sha256,mlkem1024nistp384-sha384,mlkem768nistp256-sha256,curve25519-sha256,curve25519-sha256@libssh.org,curve448-sha512,ecdh-sha2-nistp521,ecdh-sha2-nistp384,ecdh-sha2-nistp256,diffie-hellman-group-exchange-sha256,diffie-hellman-group18-sha512,diffie-hellman-group17-sha512,diffie-hellman-group16-sha512,diffie-hellman-group15-sha512,diffie-hellman-group14-sha256
 ```
+
+### camel-xml-jaxp-util - XmlStringHelper moved to the org.apache.camel.util.xml.helper package
+
+The `XmlStringHelper` class, added in Camel 4.24 for the XML functions of the Simple language, is moved from `org.apache.camel.util.xml` to `org.apache.camel.util.xml.helper`. The `org.apache.camel.util.xml` package belongs to `camel-xml-jaxp`, so the class split that package across two JARs. Code that uses `XmlStringHelper` directly must change its import to `org.apache.camel.util.xml.helper.XmlStringHelper`.
+
+### camel-telegram - a callback query sets the CamelTelegramChatId header
+
+The `telegram` consumer now sets the `CamelTelegramChatId` header for a callback query, from a button of an inline keyboard of a message, to the chat of that message. Before, the header was set only for a received message or channel post. A route that sends a reply to a `telegram` producer with a `chatId` option now sends it to the chat of the button, as the header takes precedence over the option. Remove the header before the producer to keep sending to the chat of the `chatId` option.
+
+### camel-route-parser - the Java DSL parser is deprecated
+
+The Java DSL parser of `camel-route-parser` (`RouteBuilderParser`, `RestDslParser`, `CamelJavaParserHelper`, `CamelJavaRestDslParserHelper`, `CamelJavaTreeParserHelper`, `ParserCommon` and the classes of the `org.apache.camel.parser.roaster` package) is deprecated, and will be removed in a future release. It is built on Roaster, and Camel itself no longer uses it: the Camel CLI and the `validate` and `route-coverage` goals of `camel-report-maven-plugin` read Java routes with `LwJavaParser` of `camel-java-io`. To read the routes of a Java source, use `org.apache.camel.java.in.LwJavaParser`: it reads them into the Camel model without compiling the source.
+
+The XML parsers (`XmlRouteParser`, `XmlRestDslParser`), their helpers and the `org.apache.camel.parser.model` classes are not deprecated.

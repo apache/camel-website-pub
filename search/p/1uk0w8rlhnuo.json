@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-53913.html","t":"CVE-2026-53913","d":"Camel-Keycloak: KeycloakSecurityPolicy verifies the bearer access token only inside its role and permission checks, so in the default configuration (no required roles or permissions) the token is never verified and any non-null bearer value is accepted - a fail-open authentication bypass","c":"Security"}

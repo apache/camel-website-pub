@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-42527.html","t":"CVE-2026-42527","d":"Permissive default ObjectInputFilter pattern admits java.net.** and enables DNS-based information disclosure","c":"Security"}

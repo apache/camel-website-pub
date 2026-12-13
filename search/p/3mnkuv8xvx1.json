@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-84176.html","t":"CVE-2026-84176","d":"Camel-Platform-HTTP-Vertx: cross-origin credential exposure - Access-Control-Allow-Credentials was set outside the origin check and the caller's own Origin was reflected back when no origin list was configured, producing a credentialed any-origin CORS policy","c":"Security"}

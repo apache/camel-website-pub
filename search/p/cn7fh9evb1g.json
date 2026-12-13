@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-80354.html","t":"CVE-2026-80354","d":"Camel K Builder trait mavenProfiles ValueSources resolve tenant-named secrets in operator namespace","c":"Security"}

@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2017-5643.html","t":"CVE-2017-5643","d":"Apache Camel's Validation Component is vulnerable against SSRF via remote DTDs and XXE","c":"Security"}

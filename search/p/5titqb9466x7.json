@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-95664.html","t":"CVE-2026-95664","d":"Camel-AWS2-S3: The producer evaluated an object key taken from the CamelAwsS3Key header as a Simple expression, so a route forwarding objects between buckets evaluated object names chosen by anyone able to upload to the source bucket","c":"Security"}

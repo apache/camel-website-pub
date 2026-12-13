@@ -1,0 +1,1 @@
+{"u":"/blog/2022/01/camel-keda/","t":"Camel meets KEDA","d":"Camel K integrations can leverage KEDA to scale based on the number of incoming events","c":"Blog · 2022-01-21","h":[["Why KEDA and Camel K?","why-keda-and-camel-k"],["How does it work?","how-does-it-work"],["A binding example","a-binding-example"],["Demo","demo"],["Next steps","next-steps"]]}

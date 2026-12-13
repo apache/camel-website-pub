@@ -1,0 +1,1 @@
+{"u":"/components/4.22.x/dataformats/zipDeflater-dataformat.html","t":"Zip Deflater","d":"Compress and decompress streams using java.util.zip.Deflater and java.util.zip.Inflater","c":"Data format · Camel Components · 4.22.x (LTS)","h":[["Options","_options"],["Marshal","_marshal"],["Unmarshal","_unmarshal"],["Dependencies","_dependencies"]]}

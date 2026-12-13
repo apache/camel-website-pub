@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2013-4330.html","t":"CVE-2013-4330","d":"Writing files using FILE or FTP components, can potentially be exploited by a malicious user.","c":"Security"}

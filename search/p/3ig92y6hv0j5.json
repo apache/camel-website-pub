@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-66908.html","t":"CVE-2026-66908","d":"Camel-platform-http-main: when JWT authentication was configured with a keystore but no issuer or audience, the iss and aud claims were never validated, so any unexpired token signed by a trusted key was accepted","c":"Security"}

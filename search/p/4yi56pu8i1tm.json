@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-111476.html","t":"CVE-2026-111476","d":"Camel-Undertow: the HTTP producer decoded percent-encoded characters in the request path and query, allowing CRLF injection into the requests it sent","c":"Security"}

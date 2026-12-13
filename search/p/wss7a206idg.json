@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-27172.html","t":"CVE-2026-27172","d":"Apache Camel: Unsafe Java deserialization in camel-consul ConsulRegistry allows arbitrary code execution via malicious values read from the Consul KV store","c":"Security"}

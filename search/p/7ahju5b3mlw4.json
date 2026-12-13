@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2014-0003.html","t":"CVE-2014-0003","d":"The Apache Camel XSLT component allows XSL stylesheets to perform calls to external Java methods.","c":"Security"}

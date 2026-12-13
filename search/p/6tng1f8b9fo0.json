@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-135915.html","t":"CVE-2026-135915","d":"Camel-Undertow WebSocket OAuth token validation is shared across endpoints, allowing authentication bypass","c":"Security"}

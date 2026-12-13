@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-85254.html","t":"CVE-2026-85254","d":"Camel-Platform-HTTP: request-header echo suppression bypass - the check that stops a request header being echoed into the response compared header names case sensitively, so a differently cased name defeated it, and under HTTP/2 it never matched at all","c":"Security"}

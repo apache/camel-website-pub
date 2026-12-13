@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-43867.html","t":"CVE-2026-43867","d":"Camel-PQC: The AWS Secrets Manager key-lifecycle manager deserializes persisted key metadata with java.io.ObjectInputStream and no ObjectInputFilter (same defect as CVE-2026-46590, reported independently)","c":"Security"}

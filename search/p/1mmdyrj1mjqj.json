@@ -1,0 +1,1 @@
+{"u":"/camel-quarkus/3.40.x/reference/extensions/crypto.html","t":"Crypto (JCE)","d":"Sign and verify exchanges using the Signature Service of the Java Cryptographic Extension (JCE).","c":"Camel Quarkus · 3.40.x","h":[["Usage","extensions-crypto-usage"],["FIPS","extensions-crypto-usage-fips"],["SSL in native mode","extensions-crypto-ssl-in-native-mode"]]}

@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-107485.html","t":"CVE-2026-107485","d":"Camel-Platform-HTTP-Main management server access restrictions are not applied when it shares the HTTP server port","c":"Security"}

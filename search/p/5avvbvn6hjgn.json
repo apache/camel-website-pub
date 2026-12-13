@@ -1,0 +1,1 @@
+{"u":"/camel-quarkus/3.40.x/reference/extensions/bindy.html","t":"Bindy","d":"Marshal and unmarshal between POJOs on one side and Comma separated values (CSV), fixed field length or key-value pair (KVP) formats on the other side using…","c":"Camel Quarkus · 3.40.x","h":[["Camel Quarkus limitations","extensions-bindy-camel-quarkus-limitations"]]}

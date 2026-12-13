@@ -1,0 +1,1 @@
+{"u":"/camel-quarkus/3.40.x/reference/extensions/zipfile.html","t":"Zip File","d":"Compression and decompress streams using java.util.zip.Zip*Stream","c":"Camel Quarkus · 3.40.x","h":[["Usage","extensions-zipfile-usage"],["Reading ZSTD compressed ZIP entries","extensions-zipfile-usage-reading-zstd-compressed-zip-entries"]]}

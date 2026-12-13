@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2015-5348.html","t":"CVE-2015-5348","d":"Apache Camel's Jetty/Servlet usage is vulnerable to Java object de-serialisation vulnerability.","c":"Security"}

@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-120400.html","t":"CVE-2026-120400","d":"Camel-Netty-HTTP endpoints that differ only in options share one producer, reusing another endpoint's TLS and header filter","c":"Security"}

@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-85246.html","t":"CVE-2026-85246","d":"Camel-Mina: information disclosure - the consumer wrote the route's exception straight back over the socket, handing the remote peer its class and message over a textline codec and its serialised form over the object codec","c":"Security"}

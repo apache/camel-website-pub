@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-78329.html","t":"CVE-2026-78329","d":"Camel-Undertow: the endpoint discarded the undertow-specific header filter strategy in favour of the base HTTP one, so the undertow filtering never ran on endpoint-configured routes","c":"Security"}

@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-43866.html","t":"CVE-2026-43866","d":"Camel JMS deserialization filter bypass: a forged DefaultExchangeHolder carried in a JMS ObjectMessage passes the CVE-2026-40860 class check and is unmarshalled into the Exchange, letting an attacker who can publish an ObjectMessage inject the message body, headers, exchange properties, variables …","c":"Security"}

@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-46591.html","t":"CVE-2026-46591","d":"Camel-Neo4j: JSON property names from the CamelNeo4jMatchProperties header are interpolated into the Cypher WHERE clause without validation, allowing Cypher injection (incomplete remediation of CVE-2025-66169)","c":"Security"}

@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-135917.html","t":"CVE-2026-135917","d":"Camel-A2A nested agent route shares control headers between the consumer and producer, letting a remote caller alter the outbound request and the reply identity","c":"Security"}

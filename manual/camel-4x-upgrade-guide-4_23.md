@@ -1139,7 +1139,7 @@ A header whose name is the name of a Camel constant in another case, such as `co
 
 `URISupport.normalizeUri()` computes the endpoint registry cache key so that two logically identical endpoint URIs (differing only in query parameter order) resolve to a single shared `Endpoint`. A fast-path optimization only re-encoded query parameter values when the parameter keys were **not** already in alphabetical order, so two semantically identical URIs could normalize to two different strings whenever a value needed encoding (for example a colon in a `host:port` value) - depending purely on whether the original, incidental parameter order happened to already be sorted. `CamelContext.getEndpoint()` would then silently create a duplicate `Endpoint` (and duplicate producers/consumers, connections, threads) instead of reusing the cached one, with no error or log warning.
 
-Normalization is now always order-independent. As part of the fix, the encoding applied when rebuilding the query string is also less aggressive: characters that are legal unescaped in a URI query per RFC 3986 (`:`, `/`, `,`, `'`, etc. - for example a MIME type such as `produces=application/json`, or a `host:port` value) are no longer percent-encoded, as long as no key or value in the query needs a percent escape. A value with `=` or (for example `secretKey=abc/def==`) needs one, and then the whole query is form-encoded as in earlier releases, the same way as an endpoint URI that is already percent-encoded, so normalizing a normalized URI gives the same URI. Such a URI is then normalized as a whole like a percent-encoded URI, so a in the path becomes `%23`, and in a user info with more than one `@` (an email address as the user) every `@` but the last becomes `%40`, for example `sftp://me%40example.com@host/in?password=pa%3Dss`.
+Normalization is now always order-independent. As part of the fix, the encoding applied when rebuilding the query string is also less aggressive: characters that are legal unescaped in a URI query per RFC 3986 (`:`, `/`, `,`, `'`, etc. - for example a MIME type such as `produces=application/json`, or a `host:port` value) are no longer percent-encoded, as long as no key or value in the query needs a percent escape. A value with `=` or `#` (for example `secretKey=abc/def==`) needs one, and then the whole query is form-encoded as in earlier releases, the same way as an endpoint URI that is already percent-encoded, so normalizing a normalized URI gives the same URI. Such a URI is then normalized as a whole like a percent-encoded URI, so a `#` in the path becomes `%23`, and in a user info with more than one `@` (an email address as the user) every `@` but the last becomes `%40`, for example `sftp://me%40example.com@host/in?password=pa%3Dss`.
 
 Code that asserts a literal, fully-normalized endpoint URI string containing one of those characters in a query value may need to update the expected string to the form described above.
 
@@ -1191,7 +1191,7 @@ Message headers are case-insensitive, and components now also match the header n
 
 #### Rest DSL response Content-Type
 
-Under json or xml binding, a response without a Content-Type header again takes it from the `produces` of the rest verb, as before Camel 4.18.4 and 4.22.0. Those releases used `application/json` (or `application/xml`) whenever the binding mode allowed it and marshalled the body, so a verb producing `text/plain` answered with a json-quoted body and a binary body failed. When `produces` lists several media types, the first json (or xml) type is used, otherwise the first one. Wildcards such as `**/**` are skipped, falling back to `application/json` or `application/xml`.
+Under json or xml binding, a response without a Content-Type header again takes it from the `produces` of the rest verb, as before Camel 4.18.4 and 4.22.0. Those releases used `application/json` (or `application/xml`) whenever the binding mode allowed it and marshalled the body, so a verb producing `text/plain` answered with a json-quoted body and a binary body failed. When `produces` lists several media types, the first json (or xml) type is used, otherwise the first one. Wildcards such as `*/*` are skipped, falling back to `application/json` or `application/xml`.
 
 #### Rest DSL - consumes and produces from the binding mode of the rest configuration
 
@@ -1980,7 +1980,7 @@ Some configuration options of camel-main were not applied, and are now:
     
 -   Wildcard component options (such as `camel.component.seda*.queueSize=123`) are now also applied to components that are created after startup, such as when a route uses the component the first time. Previously they were only applied to the components that existed at startup.
     
--   Options of `metrics`, `otel` and `lra` configured using the Java API (such as `main.configure().metrics().withEnabled(true).withEnableMessageHistory(true)`) are now applied. When no `camel.metrics.` **(or `camel.opentelemetry.`** or `camel.lra.*`) properties are configured, the service is only enabled when `withEnabled(true)` is set (previously configuring the service using the Java API always enabled it).
+-   Options of `metrics`, `otel` and `lra` configured using the Java API (such as `main.configure().metrics().withEnabled(true).withEnableMessageHistory(true)`) are now applied. When no `camel.metrics.*` (or `camel.opentelemetry.*` or `camel.lra.*`) properties are configured, the service is only enabled when `withEnabled(true)` is set (previously configuring the service using the Java API always enabled it).
     
 -   The documented `camel.main.cloudPropertiesLocation` option is now used (previously only `camel.main.cloud-properties-location` worked), and override properties are no longer lost when cloud properties are loaded.
     
@@ -2009,7 +2009,7 @@ The `camel.main.routesReloadPattern` option now also matches a pattern with a di
 
 When `camel.main.autoConfigurationFailFast=false`, camel-main now logs a WARN for each `camel.*` property that could not be applied (such as a typo in the name of an option), for example `Property not auto-configured: camel.rest.contxtPath=/api`. These warnings were never logged before. The values of sensitive options (such as passwords) are masked. With fail-fast (the default) an unknown property fails the startup as before.
 
-When `camel.opentelemetry.` **properties are configured but OpenTelemetry is disabled (`camel.opentelemetry.enabled=false`), the `camel.opentelemetry2.`** or `camel.telemetryDev.` **properties are now used. Previously they were ignored whenever any `camel.opentelemetry.`** property was configured.
+When `camel.opentelemetry.*` properties are configured but OpenTelemetry is disabled (`camel.opentelemetry.enabled=false`), the `camel.opentelemetry2.*` or `camel.telemetryDev.*` properties are now used. Previously they were ignored whenever any `camel.opentelemetry.*` property was configured.
 
 #### `CAMEL_COMPONENT_*`, `CAMEL_DATAFORMAT_*`, `CAMEL_LANGUAGE_*` environment variables now take effect
 
@@ -2049,7 +2049,7 @@ The JMX `browse` operation of the `DefaultInflightRepository` MBean and the `lis
 
 `InflightRepository.InflightExchange` and `AsyncProcessorAwaitManager.AwaitThread` gained a `getNodeSource()` method for the same value. Both are `default` methods returning `null`, so existing implementations continue to compile.
 
-A CamelContext name (or management name) with `, = : " * ?` or a line feed made the CamelContext fail to start with JMX. These characters are now replaced with `_` in the management name, the `context` key of the object names (the `CamelId` attribute keeps the name). A CamelContext whose management name is already the `context` key of another CamelContext now gets the next free management name, or fails to start with a fixed management name pattern; before, both started and the second one had no MBeans for its routes, processors and services. A fixed management name pattern is a pattern without `counter` set on the `ManagementNameStrategy` (such as the `managementNamePattern` of `<camelContext>` in Spring XML); the `jmxManagementNamePattern` option of camel-main and Spring Boot (default `name`) is the pattern of the management agent, and with it the next free management name is used.
+A CamelContext name (or management name) with `, = : " * ?` or a line feed made the CamelContext fail to start with JMX. These characters are now replaced with `_` in the management name, the `context` key of the object names (the `CamelId` attribute keeps the name). A CamelContext whose management name is already the `context` key of another CamelContext now gets the next free management name, or fails to start with a fixed management name pattern; before, both started and the second one had no MBeans for its routes, processors and services. A fixed management name pattern is a pattern without `#counter#` set on the `ManagementNameStrategy` (such as the `managementNamePattern` of `<camelContext>` in Spring XML); the `jmxManagementNamePattern` option of camel-main and Spring Boot (default `#name#`) is the pattern of the management agent, and with it the next free management name is used.
 
 The `Redeliveries` statistic now also counts a redelivery attempt that succeeds, and it is only counted where the redelivery happened. For a processor it is the number of redelivery attempts of that processor. For a route it is the number of exchanges that were redelivered by a processor of that route, and for the CamelContext the number of exchanges that were redelivered. Before, only redelivery attempts that failed were counted (so a processor that succeeded on its second redelivery reported 1 instead of 2, and a route whose exchange was redelivered and then completed reported 0), and a processor or route that the exchange went through after a redelivery could count that redelivery as well.
 
@@ -2229,7 +2229,7 @@ The `camel-openai` component now registers the `llm` URI scheme alongside the ex
     
 -   Existing routes using `openai:chat-completion` continue to work unchanged.
     
--   Component configuration properties accept both prefixes: `camel.component.llm.` **and `camel.component.openai.`** create independent component instances when both are set.
+-   Component configuration properties accept both prefixes: `camel.component.llm.*` and `camel.component.openai.*` create independent component instances when both are set.
     
 
 Java packages, exchange headers (`CamelOpenAI*`), and the Maven artifact id are unchanged.

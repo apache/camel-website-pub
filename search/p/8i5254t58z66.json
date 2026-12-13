@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-90885.html","t":"CVE-2026-90885","d":"Camel-Saxon: XML external entity processing - XQueryBuilder parsed a message body that was already a javax.xml.transform.Source with Saxon's default parser settings, so an external entity declared in that body was resolved","c":"Security"}

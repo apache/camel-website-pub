@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-49098.html","t":"CVE-2026-49098","d":"Camel-Kafka: The kafka.OVERRIDE_TOPIC (and other kafka.*) Exchange header constants used non-Camel-prefixed names that bypass the upstream HTTP header filter, allowing an HTTP client to redirect Kafka messages to an arbitrary topic","c":"Security"}

@@ -1,0 +1,1 @@
+{"u":"/manual/mdc.html","t":"Mapped Diagnostic Context (MDC)","d":"The Mapped Diagnostic Context is a technology used in Java to provide a set of customized information into each log trace. The major logging frameworks…","c":"User manual","h":[["Enabling MDC","_enabling_mdc"],["User values","_user_values"],["Context propagation","_context_propagation"]]}

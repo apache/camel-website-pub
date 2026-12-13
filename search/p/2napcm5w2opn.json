@@ -1,0 +1,1 @@
+{"u":"/manual/bean-integration.html","t":"Bean Integration","d":"Camel supports the integration of beans and POJOs in a number of ways.","c":"User manual","h":[["Annotations","_annotations"],["Using @PropertyInject","_using_propertyinject"],["Using @PropertyInject with arrays, lists, sets or maps","_using_propertyinject_with_arrays_lists_sets_or_maps"],["See Also","_see_also"]]}

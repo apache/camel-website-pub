@@ -1,0 +1,1 @@
+{"u":"/camel-quarkus/3.40.x/reference/extensions/jq.html","t":"JQ","d":"Evaluates a JQ expression against a JSON message body","c":"Camel Quarkus · 3.40.x","h":[["Usage","extensions-jq-usage"],["JQ transformations to custom result types in native mode","extensions-jq-usage-jq-transformations-to-custom-result-types-in-native-mode"]]}

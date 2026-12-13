@@ -1,0 +1,1 @@
+{"u":"/camel-quarkus/3.40.x/reference/extensions/debezium-sqlserver.html","t":"Debezium SQL Server Connector","d":"Capture changes from an SQL Server database.","c":"Camel Quarkus · 3.40.x","h":[["Usage","extensions-debezium-sqlserver-usage"],["Camel Quarkus limitations","extensions-debezium-sqlserver-camel-quarkus-limitations"]]}

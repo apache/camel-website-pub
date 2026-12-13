@@ -440,7 +440,7 @@ A producer that calls this service:
               wsSecurityPasswordType: Digest
 ```
 
-Other WS-Security features, such as a Timestamp, a signature or encryption, are set up with the CXF properties in `properties.`**, or with CXF interceptors or a `cxfConfigurer` in Java code. A value of `properties.`** that is a `#bean:name` reference is resolved from the registry, for example `properties.security.callback-handler=#bean:myCallbackHandler`. A plain `#name` is not resolved.
+Other WS-Security features, such as a Timestamp, a signature or encryption, are set up with the CXF properties in `properties.*`, or with CXF interceptors or a `cxfConfigurer` in Java code. A value of `properties.*` that is a `#bean:name` reference is resolved from the registry, for example `properties.security.callback-handler=#bean:myCallbackHandler`. A plain `#name` is not resolved.
 
 ## Usage
 

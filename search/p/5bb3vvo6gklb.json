@@ -1,0 +1,1 @@
+{"u":"/components/next/others/cxf-platform-http.html","t":"CXF Platform HTTP","d":"Serve the SOAP services of cxf consumers on the platform-http server (Vert.x) in Camel Main and Camel JBang","c":"Camel Components · Next (Pre-release)","h":[["The address of a service","_the_address_of_a_service"],["Options","_options"],["Security","_security"]]}

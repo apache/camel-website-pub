@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-78165.html","t":"CVE-2026-78165","d":"Camel-Spring-Redis: The default JdkSerializationRedisSerializer deserializes Redis payloads with no ObjectInputFilter, allowing an actor who can publish to the subscribed channel to achieve remote code execution","c":"Security"}

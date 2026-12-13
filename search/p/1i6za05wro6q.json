@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-40473.html","t":"CVE-2026-40473","d":"Camel-Mina: Unsafe Deserialization in MinaConverter.toObjectInput() via TCP/UDP","c":"Security"}

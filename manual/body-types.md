@@ -349,7 +349,7 @@ To know the body a step leaves, or the bodies it needs, read its side with the o
 
 1.  **No side:** not known.
     
-2.  **A `byOption` entry for any value (**) whose option the step sets:\* its carriers, whatever the rest of the side says, `from` and `dependsOn` too. When two of them say different bodies: not known. When the step does not set the option, but it can be set elsewhere: not known.
+2.  **A `byOption` entry for any value (`*`) whose option the step sets:** its carriers, whatever the rest of the side says, `from` and `dependsOn` too. When two of them say different bodies: not known. When the step does not set the option, but it can be set elsewhere: not known.
     
 3.  **A side with `from`:** when the step sets an option of `dependsOn`, not known. Otherwise, read the side `from` names on the model the step uses (the language of its expression, its data format, its endpoint, or the data type transformer of its `toType`), with the options of that model. `steps` is the body the steps of the EIP end with.
     

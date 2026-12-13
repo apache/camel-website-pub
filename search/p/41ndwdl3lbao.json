@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-80312.html","t":"CVE-2026-80312","d":"Camel-OAuth: authentication bypass - the OAuth processors returned control to the route instead of stopping it when authentication could not be completed, so a request that failed authentication was processed as if it had succeeded","c":"Security"}

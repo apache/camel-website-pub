@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-49042.html","t":"CVE-2026-49042","d":"Camel-Langchain4j-Tools: Tool argument headers are not filtered against declared parameters, allowing an LLM to inject arbitrary Exchange headers via tool call arguments","c":"Security"}

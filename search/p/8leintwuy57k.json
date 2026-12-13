@@ -1,0 +1,1 @@
+{"u":"/camel-quarkus/3.40.x/migration-guide/2.11.0.html","t":"Camel Quarkus 2.11.0 Migration Guide","d":"The following guide outlines how to adapt your code to changes that were made in Camel Quarkus 2.11.0 & Quarkus 2.11.0.Final.","c":"Camel Quarkus · 3.40.x","h":[["Changes to Quartz clustering support","_changes_to_quartz_clustering_support"]]}

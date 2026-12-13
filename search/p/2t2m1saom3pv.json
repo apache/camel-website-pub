@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-111557.html","t":"CVE-2026-111557","d":"Camel-Elasticsearch-Rest-Client discloses configured credentials to cross-origin redirect targets","c":"Security"}

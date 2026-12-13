@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-43865.html","t":"CVE-2026-43865","d":"Camel-Hazelcast: Unsafe Java deserialization in default-configured managed Hazelcast instances enables remote code execution","c":"Security"}

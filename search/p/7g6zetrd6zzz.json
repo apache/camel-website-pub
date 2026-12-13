@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-49099.html","t":"CVE-2026-49099","d":"Camel-Salesforce: Non-Camel-prefixed Exchange header constants (sObjectQuery, sObjectSearch, apexUrl, ...) bypass the HTTP header filter, allowing an HTTP client to inject SOQL/SOSL queries, override the target SObject, and redirect Apex REST calls using the connected Salesforce user's permissions","c":"Security"}

@@ -1,0 +1,1 @@
+{"u":"/components/4.22.x/dataformats/lzf-dataformat.html","t":"LZF Deflate Compression","d":"Compress and decompress streams using LZF deflate algorithm","c":"Data format · Camel Components · 4.22.x (LTS)","h":[["Options","_options"],["Marshal","_marshal"],["Unmarshal","_unmarshal"],["Dependencies","_dependencies"]]}

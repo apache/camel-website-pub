@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-48206.html","t":"CVE-2026-48206","d":"Camel-JIRA: A set of non-Camel-prefixed Exchange header constants (IssueKey, ProjectKey, IssueTransitionId, ...) bypass the HTTP header filter, allowing an HTTP client to drive arbitrary JIRA issue operations using the endpoint's configured credentials","c":"Security"}

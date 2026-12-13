@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-85296.html","t":"CVE-2026-85296","d":"Camel-AS2: cross-partner signing key confusion - per-request signing material was held in state shared across requests, so a receipt could be signed with the key belonging to a different trading partner","c":"Security"}

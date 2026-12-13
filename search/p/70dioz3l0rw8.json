@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-46587.html","t":"CVE-2026-46587","d":"Camel-Couchbase: Non-Camel-prefixed Exchange headers bypass HeaderFilterStrategy allowing operation override from untrusted input","c":"Security"}

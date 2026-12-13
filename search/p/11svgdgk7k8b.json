@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-63621.html","t":"CVE-2026-63621","d":"Camel-Knative: CloudEvent extension fields received in structured content mode were mapped onto message headers without applying any header filter strategy, so an untrusted sender could inject Camel-internal headers","c":"Security"}

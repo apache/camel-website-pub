@@ -1,0 +1,1 @@
+{"u":"/components/4.22.x/eips/loadBalance-eip.html","t":"Load Balance","d":"Distributes messages across multiple endpoints using a load balancing strategy such as round-robin, random, failover, or weighted","c":"EIP · Camel Components · 4.22.x (LTS)","h":[["Built-in load balancing policies","_built_in_load_balancing_policies"]]}

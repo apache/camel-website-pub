@@ -184,7 +184,7 @@ The location of a configuration file with the following [structure](https://xmlg
 
 ### Message Operations
 
-The `CamelFop.Render.` **headers set the metadata and rendering options of each document, and the `CamelFop.Encrypt.`** headers encrypt a PDF document. The option names are matched case-insensitively (`CamelFop.Render.Creator` sets the creator too). The values are used as given and converted to the type of the option, so a route that needs a property placeholder or a bean in such a value resolves it before the `fop` endpoint, for example with the [Simple](languages/simple-language.md) language. Other names are ignored, and a WARN is logged. Other FOP user agent settings are set in the [Configuration file](#_configuration_file) or on a custom `FopFactory`.
+The `CamelFop.Render.*` headers set the metadata and rendering options of each document, and the `CamelFop.Encrypt.*` headers encrypt a PDF document. The option names are matched case-insensitively (`CamelFop.Render.Creator` sets the creator too). The values are used as given and converted to the type of the option, so a route that needs a property placeholder or a bean in such a value resolves it before the `fop` endpoint, for example with the [Simple](languages/simple-language.md) language. Other names are ignored, and a WARN is logged. Other FOP user agent settings are set in the [Configuration file](#_configuration_file) or on a custom `FopFactory`.
 
   
 | name | default value | description |

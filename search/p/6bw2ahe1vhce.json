@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-78162.html","t":"CVE-2026-78162","d":"Camel-Hazelcast: Incomplete fix for CVE-2026-43865 leaves managed instances without a Java deserialization filter, enabling remote code execution","c":"Security"}

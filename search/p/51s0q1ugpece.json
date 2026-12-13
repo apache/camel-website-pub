@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-49086.html","t":"CVE-2026-49086","d":"Camel-Dapr: The Dapr Pub/Sub consumer copied the inbound CloudEvent's pub/sub-name and topic into producer-direction routing headers, allowing an actor who can publish to the subscribed topic to redirect the re-published message to an arbitrary Dapr Pub/Sub component and topic","c":"Security"}

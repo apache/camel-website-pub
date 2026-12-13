@@ -1,0 +1,1 @@
+{"u":"/components/4.22.x/eips/a2aSubTask-eip.html","t":"A2A Sub Task","d":"Groups route steps and emits A2A (Agent-to-Agent) protocol progress events before, after, or when the grouped work fails","c":"EIP · Camel Components · 4.22.x (LTS)","h":[["EIP options","_eip_options"],["Example","_example"],["Behavior","_behavior"],["See Also","_see_also"]]}

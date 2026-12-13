@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-40047.html","t":"CVE-2026-40047","d":"Camel-Docling: Insufficient validation of custom CLI arguments enables argument injection and path traversal in DoclingProducer","c":"Security"}

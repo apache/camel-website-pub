@@ -1,0 +1,1 @@
+{"u":"/components/4.22.x/eips/topicLoadBalancer-eip.html","t":"Topic Load Balancer","d":"Load balancer that sends every message to all destination endpoints, similar to a publish-subscribe pattern","c":"EIP · Camel Components · 4.22.x (LTS)","h":[["Options","_options"],["Exchange properties","_exchange_properties"],["Examples","_examples"]]}

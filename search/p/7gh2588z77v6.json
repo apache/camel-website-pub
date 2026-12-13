@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-132828.html","t":"CVE-2026-132828","d":"Camel-Vertx-HTTP sends requests to an https:// address over plain HTTP when no sslContextParameters is configured","c":"Security"}

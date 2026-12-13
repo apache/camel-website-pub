@@ -1,0 +1,1 @@
+{"u":"/components/4.22.x/eips/setHeader-eip.html","t":"Set Header","d":"Sets a message header to a value computed by an expression","c":"EIP · Camel Components · 4.22.x (LTS)","h":[["Options","_options"],["Exchange properties","_exchange_properties"],["Using Set Header","_using_set_header"],["Setting a header from another header","_setting_a_header_from_another_header"]]}

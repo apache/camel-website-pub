@@ -1,0 +1,1 @@
+{"u":"/components/4.22.x/dataformats/grok-dataformat.html","t":"Grok","d":"Unmarshal unstructured data to objects using Logstash based Grok patterns","c":"Data format · Camel Components · 4.22.x (LTS)","h":[["Usage","_usage"],["Preregistered patterns","_preregistered_patterns"],["Custom patterns","_custom_patterns"],["Grok Data format Options","_grok_data_format_options"]]}

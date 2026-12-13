@@ -1,0 +1,1 @@
+{"u":"/camel-quarkus/3.40.x/reference/extensions/cron.html","t":"Cron","d":"A generic interface for triggering events at times specified through the Unix cron syntax.","c":"Camel Quarkus · 3.40.x","h":[["Additional Camel Quarkus configuration","extensions-cron-additional-camel-quarkus-configuration"]]}

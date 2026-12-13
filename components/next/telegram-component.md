@@ -239,7 +239,7 @@ The Telegram component supports the following message header(s), which is/are li
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelTelegramChatId** (producer) Constant: [`TELEGRAM_CHAT_ID`](https://javadoc.io/doc/org.apache.camel/camel-telegram/latest/org/apache/camel/component/telegram/TelegramConstants.html#TELEGRAM_CHAT_ID) | The identifier of the chat. The consumer sets it for a received message or channel post. The producer sends to this chat when the message in the body has no chat id, and uses the chatId option when this header is not set either. |  | Object |
+| **CamelTelegramChatId** (common) Constant: [`TELEGRAM_CHAT_ID`](https://javadoc.io/doc/org.apache.camel/camel-telegram/latest/org/apache/camel/component/telegram/TelegramConstants.html#TELEGRAM_CHAT_ID) | The identifier of the chat. The consumer sets it for a received message or channel post, and for a callback query from a button of a message. The producer sends to this chat when the message in the body has no chat id, and uses the chatId option when this header is not set either. |  | Object |
 | **CamelTelegramMediaType** (common) Constant: [`TELEGRAM_MEDIA_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-telegram/latest/org/apache/camel/component/telegram/TelegramConstants.html#TELEGRAM_MEDIA_TYPE) | The type of the media that the producer sends from a body of binary data, such as a byte array, a stream or a file: TEXT, PHOTO\_PNG, PHOTO\_JPG, AUDIO, VIDEO or DOCUMENT, as a TelegramMediaType or its name. Without this header, a byte array fails, and a stream or a file is sent as text. |  | TelegramMediaType or String |
 | **CamelTelegramMediaTitleCaption** (common) Constant: [`TELEGRAM_MEDIA_TITLE_CAPTION`](https://javadoc.io/doc/org.apache.camel/camel-telegram/latest/org/apache/camel/component/telegram/TelegramConstants.html#TELEGRAM_MEDIA_TITLE_CAPTION) | The caption of a photo, video or document, or the title of an audio, that the producer sends from a body of binary data as the CamelTelegramMediaType header sets. |  | String |
 | **CamelTelegramMediaMarkup** (common) Constant: [`TELEGRAM_MEDIA_MARKUP`](https://javadoc.io/doc/org.apache.camel/camel-telegram/latest/org/apache/camel/component/telegram/TelegramConstants.html#TELEGRAM_MEDIA_MARKUP) | The reply markup, such as an inline keyboard, of a photo, audio, video or document that the producer sends from a body of binary data. It is not used for a text message. |  | ReplyMarkup |
@@ -259,6 +259,7 @@ Enum values:
 
  |  | TelegramParseMode |
 | **CamelMessageTimestamp** (common) Constant: [`MESSAGE_TIMESTAMP`](https://javadoc.io/doc/org.apache.camel/camel-telegram/latest/org/apache/camel/component/telegram/TelegramConstants.html#MESSAGE_TIMESTAMP) | The date of a received message or channel post, in milliseconds since the epoch. The consumer sets it. |  | long |
+| **CamelTelegramCommand** (consumer) Constant: [`TELEGRAM_COMMAND`](https://javadoc.io/doc/org.apache.camel/camel-telegram/latest/org/apache/camel/component/telegram/TelegramConstants.html#TELEGRAM_COMMAND) | The bot command at the start of a received message or channel post, such as /start, with the name of the bot after it when the command has one. The consumer sets it from the first bot\_command entity of the message; the arguments of the command are in the text of the message. |  | String |
 | **X-Telegram-Bot-Api-Secret-Token** (consumer) Constant: [`WEBHOOK_SECRET_TOKEN`](https://javadoc.io/doc/org.apache.camel/camel-telegram/latest/org/apache/camel/component/telegram/TelegramConstants.html#WEBHOOK_SECRET_TOKEN) | The secret token that Telegram sends with each webhook request, an HTTP header. The webhook consumer compares it with the webhookSecretToken when the token is enabled, and removes the header before the route gets the update. |  | String |
 | **CamelHttpResponseCode** (consumer) Constant: [`HTTP_RESPONSE_CODE`](https://javadoc.io/doc/org.apache.camel/camel-telegram/latest/org/apache/camel/component/telegram/TelegramConstants.html#HTTP_RESPONSE_CODE) | The HTTP status code of the webhook response. The webhook consumer sets it to 403 when a request has a missing or wrong secret token, and does not route that request. |  | Integer |
 
@@ -321,7 +322,7 @@ When using the producer endpoint without specifying the **chat id** option, the 
 | Java Type | Description |
 | --- | --- |
 | `OutgoingTextMessage` | To send a text message to a chat |
-| `OutgoingPhotoMessage` | To send a photo (JPG, PNG) to a chat |
+| `OutgoingPhotoMessage` | To send a photo (JPG, PNG) to a chat, as bytes, or with `photoUrl` as an HTTP URL (Telegram downloads the photo) or the `file_id` of a photo already on the Telegram servers |
 | `OutgoingAudioMessage` | To send a mp3 audio to a chat |
 | `OutgoingVideoMessage` | To send a mp4 video to a chat |
 | `OutgoingDocumentMessage` | To send a file to a chat (any media type) |
@@ -409,9 +410,9 @@ Supported types for incoming messages are
  
 | Java Type | Description |
 | --- | --- |
-| `IncomingMessage` | The full object representation of an incoming message or channel post, with the chat id in the `CamelTelegramChatId` header |
+| `IncomingMessage` | The full object representation of an incoming message or channel post, with the chat id in the `CamelTelegramChatId` header, and a bot command at the start of the text, such as `/start`, in the `CamelTelegramCommand` header |
 | `String` | The content of the message, for text messages only |
-| `IncomingCallbackQuery` | A callback query, from a button of an inline keyboard |
+| `IncomingCallbackQuery` | A callback query, from a button of an inline keyboard, with the chat id of the message of the button in the `CamelTelegramChatId` header (a button of an inline message has no chat) |
 | `IncomingInlineQuery` | An inline query |
 | `PreCheckoutQuery`, `ShippingQuery`, `PaidMediaPurchased` | The payment updates, of the package `org.apache.camel.component.telegram.model.payments` |
 

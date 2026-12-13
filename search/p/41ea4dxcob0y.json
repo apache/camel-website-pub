@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-85245.html","t":"CVE-2026-85245","d":"Camel-Thrift: cross-exchange data disclosure - unmarshalling deserialized into the shared defaultInstance rather than a copy, so fields set by one message remained visible to the next","c":"Security"}

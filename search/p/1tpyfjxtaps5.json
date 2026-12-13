@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-46453.html","t":"CVE-2026-46453","d":"Camel-Elasticsearch-Rest-Client: Exchange header constants without the Camel prefix bypass inbound HTTP header filtering, allowing untrusted clients to override the Elasticsearch query and operation","c":"Security"}

@@ -1,0 +1,1 @@
+{"u":"/components/4.22.x/dataformats/cbor-dataformat.html","t":"CBOR","d":"Unmarshal a CBOR payload to POJO and back","c":"Data format · Camel Components · 4.22.x (LTS)","h":[["Usage","_usage"],["CBOR Options","_cbor_options"],["Using CBOR in Spring DSL","_using_cbor_in_spring_dsl"],["Dependencies","_dependencies"]]}

@@ -1,0 +1,1 @@
+{"u":"/manual/jbang-commands/camel-jbang-kubernetes-delete.html","t":"camel kubernetes delete","d":"Delete Camel application from Kubernetes. This operation will delete all resources associated to this app, such as: Deployment, Routes, Services, etc…","c":"User manual","h":[["Usage","_usage"],["Options","_options"]]}

@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-46726.html","t":"CVE-2026-46726","d":"Camel-Vertx-Websocket: The inbound consumer maps externally-supplied WebSocket query and path parameters into the Exchange without a HeaderFilterStrategy, allowing injection of Camel control headers - enabling server-side request forgery and disclosure of secrets when bridged to an HTTP producer","c":"Security"}

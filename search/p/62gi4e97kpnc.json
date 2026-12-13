@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-71569.html","t":"CVE-2026-71569","d":"Camel-A2A: Push notification webhook guard accepts IPv6 unique local addresses reached through a host name, enabling blind server-side request forgery","c":"Security"}

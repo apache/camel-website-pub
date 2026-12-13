@@ -58,7 +58,7 @@ The following Camel related variables are made available:
 | getVariable(name) | Object | the exchange variable by the given name |
 | getVariable(name, type) | Type | the exchange variable by the given name as the given type |
 
-`getHeader`, `getProperty` and `getVariable` are methods on the root object, so they are called by their full name, as in `{getHeader('foo')}` or `{getVariable('foo')}`. The maps can be read as `{headers.foo}` or `{variables['foo']}`. `getVariable` also resolves global and route variables, such as `#{getVariable('global:foo')}`, which are not in the `variables` map.
+`getHeader`, `getProperty` and `getVariable` are methods on the root object, so they are called by their full name, as in `#{getHeader('foo')}` or `#{getVariable('foo')}`. The maps can be read as `#{headers.foo}` or `#{variables['foo']}`. `getVariable` also resolves global and route variables, such as `#{getVariable('global:foo')}`, which are not in the `variables` map.
 
 ## Example
 

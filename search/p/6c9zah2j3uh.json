@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-95663.html","t":"CVE-2026-95663","d":"Camel-Keycloak: Security policy accepts expired access tokens because cached token introspection results are not bounded by the token expiry","c":"Security"}

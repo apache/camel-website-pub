@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-59230.html","t":"CVE-2026-59230","d":"Camel-Mail: the MimeMultipart data format copied MIME headers onto the Camel message without a header filter strategy when unmarshalling with headersInline enabled, so a crafted message could inject Camel-internal headers","c":"Security"}

@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-48205.html","t":"CVE-2026-48205","d":"Camel-DNS: The dns.* and term Exchange header constants used non-Camel-prefixed names that bypass the HTTP header filter, allowing an HTTP client to redirect DNS queries to an attacker-controlled server (server-side request forgery) and enumerate internal hostnames","c":"Security"}

@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-121149.html","t":"CVE-2026-121149","d":"Camel-JPA: String values of CamelJpaParameters header are evaluated as Simple expressions","c":"Security"}

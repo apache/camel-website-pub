@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-85248.html","t":"CVE-2026-85248","d":"Camel-PQC: signature verification bypass - one java.security.Signature instance was shared across concurrent exchanges without synchronization, so interleaved use could make a verification succeed for data it never covered","c":"Security"}

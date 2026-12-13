@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-85301.html","t":"CVE-2026-85301","d":"Camel-Keycloak: issuer validation bypass - the issuer check was skipped rather than failed when the token introspection response carried no iss claim, so a token from an unintended issuer could be accepted","c":"Security"}

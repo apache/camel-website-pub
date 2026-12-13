@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-121883.html","t":"CVE-2026-121883","d":"Camel-Netty unmarshalls DefaultExchangeHolder without the transferExchange gate when using ObjectDecoder","c":"Security"}

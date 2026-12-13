@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-40859.html","t":"CVE-2026-40859","d":"Camel-Vertx-Http and Camel-Netty-Http: Unsafe Java deserialization of HTTP response bodies via a raw ObjectInputStream when transferException is enabled","c":"Security"}

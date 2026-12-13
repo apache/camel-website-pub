@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-126635.html","t":"CVE-2026-126635","d":"Camel-OData can disclose configured backend authentication in HTTP response headers","c":"Security"}

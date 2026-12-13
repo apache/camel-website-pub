@@ -385,6 +385,20 @@ For example as shown below:
 
 The `constructors` is index based so the keys must be numbers starting from zero.
 
+A constructor argument can refer to another bean in the registry with `#bean:name` (or `#name`):
+
+```yaml
+- beans:
+  - name: kvStore
+    type: org.apache.camel.support.MemoryKeyValueRepository
+  - name: myRepo
+    type: org.apache.camel.support.KeyValueIdempotentRepository
+    constructors:
+      0: "#bean:kvStore"
+```
+
+A missing bean fails the creation of the bean. The one exception is `#name` for an argument of type `String`: there it is text when there is no bean of that name (such as a color `#ff0000`).
+
 > **Tip**
 > You can use both constructors and properties.
 
@@ -450,7 +464,7 @@ public class MyHelper {
 ```
 
 > **Note**
-> The factory method must be `public static`.
+> The factory method must be `public static`, unless `factoryBean` refers to an existing bean by its id: then the factory method can also be a (public) method of that bean instance.
 
 ### Creating beans from builder classes
 

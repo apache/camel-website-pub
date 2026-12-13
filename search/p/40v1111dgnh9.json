@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-128984.html","t":"CVE-2026-128984","d":"Camel-SFTP passes file names to JSch as glob patterns, so wildcards act on other files in the directory","c":"Security"}

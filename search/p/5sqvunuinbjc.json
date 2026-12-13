@@ -1,0 +1,1 @@
+{"u":"/manual/route-builder.html","t":"RouteBuilder","d":"The RouteBuilder is a base class which is derived from to create routing rules using the Java DSL. Instances of RouteBuilder are then added to the CamelContext.","c":"User manual","h":[["RouteBuilder example","_routebuilder_example"],["More Information","_more_information"]]}

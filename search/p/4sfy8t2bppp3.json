@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-132829.html","t":"CVE-2026-132829","d":"Camel-FTP FTPS endpoints trust any server certificate within its validity dates when no trust material is configured","c":"Security"}

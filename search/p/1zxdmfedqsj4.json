@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-85316.html","t":"CVE-2026-85316","d":"Camel-Platform-HTTP: unintended proxy mode - proxy mode was selected by testing whether the configured path started with proxy, so any path beginning with those characters silently became a proxy endpoint","c":"Security"}

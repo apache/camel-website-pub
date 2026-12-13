@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-56140.html","t":"CVE-2026-56140","d":"Camel-AWS2-SNS: An inbound Camel-namespace filter was added to Sns2HeaderFilterStrategy to align it with sibling components; because camel-aws2-sns is producer-only (no consumer) there is no reachable inbound header-injection path, so this is a defense-in-depth hardening change related to the …","c":"Security"}

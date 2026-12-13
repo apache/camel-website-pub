@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-49097.html","t":"CVE-2026-49097","d":"Camel-IRC: The irc.sendTo (and other irc.*) Exchange header constants used non-Camel-prefixed names that bypass the HTTP header filter, allowing an HTTP client to redirect outgoing IRC messages to arbitrary channels or users","c":"Security"}

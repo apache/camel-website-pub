@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-48203.html","t":"CVE-2026-48203","d":"Camel-Solr: The SolrParam. and SolrField. Exchange header prefixes used non-Camel-prefixed names that bypass the HTTP header filter, allowing an HTTP client to inject Solr query parameters (server-side request forgery) and document fields","c":"Security"}

@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-46584.html","t":"CVE-2026-46584","d":"Camel-Mail: The mail producer applied attacker-supplied mail.smtp.* / mail.smtps.* message headers as JavaMail session properties, allowing an attacker to weaken the SMTP transport security and, on releases before 4.19.0, redirect the connection and steal the configured SMTP credentials","c":"Security"}

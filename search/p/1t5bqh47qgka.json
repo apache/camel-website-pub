@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-109146.html","t":"CVE-2026-109146","d":"Camel-Chunk expands untrusted message data as template code, disclosing other headers and variables","c":"Security"}

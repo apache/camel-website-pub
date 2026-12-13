@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-71300.html","t":"CVE-2026-71300","d":"Camel-Atmosphere-Websocket: WebSocket dispatch header injection - the producer selected its target peers through Exchange headers whose names sat outside the filtered Camel namespace, so an external sender could take over the dispatch decision","c":"Security"}

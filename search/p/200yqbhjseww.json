@@ -1,0 +1,1 @@
+{"u":"/camel-quarkus/3.40.x/reference/extensions/xslt-saxon.html","t":"XSLT Saxon","d":"Transform XML payloads using an XSLT template using Saxon.","c":"Camel Quarkus · 3.40.x","h":[["Usage","extensions-xslt-saxon-usage"],["Access to external resources from stylesheets","extensions-xslt-saxon-usage-access-to-external-resources-from-stylesheets"]]}

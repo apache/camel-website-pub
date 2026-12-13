@@ -1,0 +1,1 @@
+{"u":"/manual/jbang-commands/camel-jbang-status.html","t":"camel status","d":"The state of a running Camel integration in one call: where it runs and its files, its routes, health, last errors and last reload, its JVM, and the end of…","c":"User manual","h":[["Usage","_usage"],["Options","_options"]]}

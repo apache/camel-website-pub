@@ -1,0 +1,1 @@
+{"u":"/manual/bean-injection.html","t":"Bean Injection","d":"We support the injection of various resources using @EndpointInject or @BeanInject. This can be used to inject","c":"User manual","h":[["Using @BeanInject","_using_beaninject"],["Bean Injection with Quarkus","_bean_injection_with_quarkus"],["Bean Injection with Spring Boot","_bean_injection_with_spring_boot"]]}

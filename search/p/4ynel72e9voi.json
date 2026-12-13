@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-130612.html","t":"CVE-2026-130612","d":"Camel-Core: message-supplied option values of a dynamic endpoint (toD, enrich, pollEnrich) are resolved as property placeholders and #class: references, allowing disclosure of configuration secrets and instantiation of attacker-selected classes","c":"Security"}

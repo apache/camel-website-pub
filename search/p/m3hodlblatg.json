@@ -1,0 +1,1 @@
+{"u":"/manual/jbang-commands/camel-jbang-cmd.html","t":"camel cmd","d":"Performs commands in the running Camel integrations, such as start/stop route, or change logging levels.","c":"User manual","h":[["Usage","_usage"],["Subcommands","_subcommands"],["Options","_options"]]}

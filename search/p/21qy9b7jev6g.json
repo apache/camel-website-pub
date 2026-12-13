@@ -1,0 +1,1 @@
+{"u":"/camel-quarkus/3.40.x/reference/extensions/pgevent.html","t":"PostgresSQL Event","d":"Send and receive PostgreSQL events via LISTEN and NOTIFY commands.","c":"Camel Quarkus · 3.40.x","h":[["Additional Camel Quarkus configuration","extensions-pgevent-additional-camel-quarkus-configuration"]]}

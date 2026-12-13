@@ -34,9 +34,9 @@ Some components evaluate an endpoint option as an expression for each message, f
 
 ### camel-sql - a dynamic uri keeps the expression parameters of the query
 
-With a dynamic uri (`toD`, `enrich` with an expression, and `wireTap` with a dynamic uri), the expression parameters of a `sql` query (`:#${…​}`, `:#$simple{…​}` and `:#in:${…​}`) now keep the text that is written in the uri, and the producer binds their values for each message, as with a static `to`. Before, the dynamic uri evaluated them and their values became part of the query text, so `toD("sql:select * from projects where project = :#${header.p}")` looked up a parameter named after the value of the header.
+With a dynamic uri (`toD`, `enrich` with an expression, and `wireTap` with a dynamic uri), the expression parameters of a `sql` query (`:#${...}`, `:#$simple{...}` and `:#in:${...}`) now keep the text that is written in the uri, and the producer binds their values for each message, as with a static `to`. Before, the dynamic uri evaluated them and their values became part of the query text, so `toD("sql:select * from projects where project = :#${header.p}")` looked up a parameter named after the value of the header.
 
--   An expression parameter that is not in the uri as written in the route, and only comes up in the computed uri (for example with `toD("sql:${header.myQuery}")` where the header holds `:#${…​}`), now fails with a `ResolveEndpointFailedException`. Write such parameters in the uri of the route instead. Named parameters (`:#name`) in the computed uri work as before.
+-   An expression parameter that is not in the uri as written in the route, and only comes up in the computed uri (for example with `toD("sql:${header.myQuery}")` where the header holds `:#${...}`), now fails with a `ResolveEndpointFailedException`. Write such parameters in the uri of the route instead. Named parameters (`:#name`) in the computed uri work as before.
     
 -   A computed query that loads the SQL from a resource (`file:`, `classpath:`, `http:`, `ref:` or `bean:`) is rejected as well, unless the uri as written in the route starts with that resource, such as `toD("sql:classpath:sql/${header.name}.sql")`.
     
@@ -65,7 +65,7 @@ A recursive consumer with `stepwise=true` (the default) changes into each sub di
 
 ### camel-fop - the CamelFop.Render and CamelFop.Encrypt headers are applied as given
 
-The `fop` producer now applies only the `CamelFop.Render.` **and `CamelFop.Encrypt.`** headers that the [FOP](../components/4.22.x/fop-component.md) component page lists, and uses their values as given, converted to the type of the option. Before, these headers were bound onto the FOP user agent and the PDF encryption parameters like endpoint options, so a value with `{{` `}}` or a value that starts with `#` was resolved as a property placeholder or a bean reference, and any property of these objects could be set. A route that needs a property placeholder or a bean in such a header resolves it before the `fop` endpoint, for example with the Simple language. Other names are ignored, and a WARN is logged. Set other FOP user agent settings in the FOP configuration file (`userConfigURL`) or on a custom `FopFactory`.
+The `fop` producer now applies only the `CamelFop.Render.*` and `CamelFop.Encrypt.*` headers that the [FOP](../components/4.22.x/fop-component.md) component page lists, and uses their values as given, converted to the type of the option. Before, these headers were bound onto the FOP user agent and the PDF encryption parameters like endpoint options, so a value with `{{` `}}` or a value that starts with `#` was resolved as a property placeholder or a bean reference, and any property of these objects could be set. A route that needs a property placeholder or a bean in such a header resolves it before the `fop` endpoint, for example with the Simple language. Other names are ignored, and a WARN is logged. Set other FOP user agent settings in the FOP configuration file (`userConfigURL`) or on a custom `FopFactory`.
 
 ### camel-freemarker - templates from headers
 
@@ -339,7 +339,7 @@ With `idempotent=true` (or `noop=true`) and `readLock=idempotent`, `idempotent-c
 
 ### camel-ftp - sftp uses remote file and directory names as given
 
-The `sftp` component now uses a remote file or directory name exactly as given, also when it contains **or `?`. Before, the JSch library read** and `?` in the name as wildcards, so storing, retrieving, deleting, renaming, listing or changing to a directory could resolve the name to another file or directory whose name matched. If you relied on a wildcard to select a file, use the real name of the file in the producer, and the `include` or `antInclude` option of a consumer that lists the directory instead of a wildcard in `fileName` with `useList=false`. See the [SFTP component](../components/4.22.x/sftp-component.md).
+The `sftp` component now uses a remote file or directory name exactly as given, also when it contains `*` or `?`. Before, the JSch library read `*` and `?` in the name as wildcards, so storing, retrieving, deleting, renaming, listing or changing to a directory could resolve the name to another file or directory whose name matched. If you relied on a wildcard to select a file, use the real name of the file in the producer, and the `include` or `antInclude` option of a consumer that lists the directory instead of a wildcard in `fileName` with `useList=false`. See the [SFTP component](../components/4.22.x/sftp-component.md).
 
 ### camel-ftp - ftp and ftps refuse a file or directory name with a carriage return or a line feed
 
@@ -410,7 +410,7 @@ Camel now fails to start when the management server shares the port and one of t
 
 ### camel-platform-http-vertx - the HTTP server fails to start when it cannot listen on its port
 
-The Vert.x HTTP server of platform-http now fails to start when it cannot listen on its port, for example because another process already uses the port, and so Camel fails to start, with the bind error as the cause. This also applies to the HTTP server and the HTTP management server of camel-platform-http-main (`camel.server.` **and `camel.management.`**), which `camel run` uses: a second `camel run` with the same `--port` now fails to start. Before, the failure was only logged at WARN, and Camel started, with its platform-http routes reported as started, although nothing listened on the port.
+The Vert.x HTTP server of platform-http now fails to start when it cannot listen on its port, for example because another process already uses the port, and so Camel fails to start, with the bind error as the cause. This also applies to the HTTP server and the HTTP management server of camel-platform-http-main (`camel.server.*` and `camel.management.*`), which `camel run` uses: a second `camel run` with the same `--port` now fails to start. Before, the failure was only logged at WARN, and Camel started, with its platform-http routes reported as started, although nothing listened on the port.
 
 ### camel-whatsapp - webhook events are verified by default
 
@@ -563,7 +563,7 @@ When both a `TrustManager` and a keystore are configured on `TrustManagersParame
 
 ### camel-cometd - the CORS filter allows credentials only for listed origins
 
-With `crossOriginFilterOn=true`, the CORS responses now include `Access-Control-Allow-Credentials: true` only when `allowedOrigins` lists the origins explicitly, without any **or `null`. When `allowedOrigins` is not set, is** , or has an entry with a wildcard such as `[https://*](https://*)` or an entry `null`, the origin is still allowed, but without credentials. Previously credentials were allowed for every origin. A cross-origin client that sends cookies or other credentials must have its origin listed in `allowedOrigins`.
+With `crossOriginFilterOn=true`, the CORS responses now include `Access-Control-Allow-Credentials: true` only when `allowedOrigins` lists the origins explicitly, without any `*` or `null`. When `allowedOrigins` is not set, is `*`, or has an entry with a wildcard such as `https://*` or an entry `null`, the origin is still allowed, but without credentials. Previously credentials were allowed for every origin. A cross-origin client that sends cookies or other credentials must have its origin listed in `allowedOrigins`.
 
 ### camel-undertow - a WebSocket connection opened before a consumer with custom handlers started is no longer served
 
@@ -803,7 +803,7 @@ A route that called an `https://` address of a server that only speaks plain HTT
 
 `RedisAggregationRepository` now stores the exchanges in its Redis hashes as Java serialization, with the correlation key (or the exchange id) as a plain string field, and reads them back through an `ObjectInputFilter`. Before, the fields and values were encoded with the codec of the Redisson client, by default the Redisson `Kryo5Codec`. The codec of a `RedissonClient` given with the `redisson` option is no longer used for these hashes.
 
-The new option `deserializationFilter` sets the filter pattern, in the syntax of the `jdk.serialFilter` system property. When it is not set, the JVM-wide `jdk.serialFilter` applies if it is set, otherwise the default filter `!java.net.**;java.**;javax.**;org.apache.camel.**;maxdepth=20;maxrefs=10000;maxbytes=10485760;!`**. It allows the `java`, `javax` and `org.apache.camel` packages, except `java.net`, and rejects the other classes. It also limits the size of a stored exchange: `maxdepth=20` (the depth of the object graph), `maxrefs=10000` (the number of objects in it) and `maxbytes=10485760` (10 MB). Before, there was no such limit. An exchange over a limit cannot be read back, and its aggregation does not complete, for example a `List` body that collects more than 10000 strings, or a body of more than 10 MB. If the bodies or headers are instances of your own classes, or are larger, set `deserializationFilter`. It replaces the whole default pattern, so keep its other parts, for example `!java.net.**;com.foo.model.**;java.**;javax.**;org.apache.camel.`**`*;maxdepth=50;maxrefs=1000000;maxbytes=104857600;!*`, or leave out the `maxdepth`, `maxrefs` and `maxbytes` parts to have no limits. The objects that a body or header value refers to must be `java.io.Serializable`.
+The new option `deserializationFilter` sets the filter pattern, in the syntax of the `jdk.serialFilter` system property. When it is not set, the JVM-wide `jdk.serialFilter` applies if it is set, otherwise the default filter `!java.net.**;java.**;javax.**;org.apache.camel.**;maxdepth=20;maxrefs=10000;maxbytes=10485760;!*`. It allows the `java`, `javax` and `org.apache.camel` packages, except `java.net`, and rejects the other classes. It also limits the size of a stored exchange: `maxdepth=20` (the depth of the object graph), `maxrefs=10000` (the number of objects in it) and `maxbytes=10485760` (10 MB). Before, there was no such limit. An exchange over a limit cannot be read back, and its aggregation does not complete, for example a `List` body that collects more than 10000 strings, or a body of more than 10 MB. If the bodies or headers are instances of your own classes, or are larger, set `deserializationFilter`. It replaces the whole default pattern, so keep its other parts, for example `!java.net.**;com.foo.model.**;java.**;javax.**;org.apache.camel.**;maxdepth=50;maxrefs=1000000;maxbytes=104857600;!*`, or leave out the `maxdepth`, `maxrefs` and `maxbytes` parts to have no limits. The objects that a body or header value refers to must be `java.io.Serializable`.
 
 A completed exchange that cannot be read back is skipped by the recovery, with a WARN that gives its exchange id, so the recovery of the other completed exchanges goes on.
 
@@ -859,7 +859,7 @@ Before, the header was passed on to the route, and from there to the steps that 
 
 ### camel-google-sheets, camel-google-drive, camel-google-mail, camel-google-calendar - the OAuth access token is sent only in the Authorization header
 
-The credential options (`clientId`, `clientSecret`, `accessToken`, `refreshToken`, `serviceAccountKey`, `delegate`, and `p12FileName` for calendar) are no longer set on the request of the Google API, whether they are given as endpoint options or as `CamelGoogleSheets.`**, `CamelGoogleDrive.`**, `CamelGoogleMail.` **or `CamelGoogleCalendar.`** headers (in any case). Before, an `accessToken` option or header could also be added to the request URL as the `access_token` query parameter. The access token is now sent only in the `Authorization` header, as the client already did.
+The credential options (`clientId`, `clientSecret`, `accessToken`, `refreshToken`, `serviceAccountKey`, `delegate`, and `p12FileName` for calendar) are no longer set on the request of the Google API, whether they are given as endpoint options or as `CamelGoogleSheets.*`, `CamelGoogleDrive.*`, `CamelGoogleMail.*` or `CamelGoogleCalendar.*` headers (in any case). Before, an `accessToken` option or header could also be added to the request URL as the `access_token` query parameter. The access token is now sent only in the `Authorization` header, as the client already did.
 
 A route that used a `CamelGoogleXxx.accessToken` header to change the token for one request no longer gets that; configure the token on the endpoint or the component instead.
 
@@ -1031,7 +1031,7 @@ The keywords added with `camel.main.additionalSensitiveKeywords` (or `URISupport
 
 ### camel-core - Rest DSL response Content-Type
 
-Under json or xml binding, a response without a Content-Type header again takes it from the `produces` of the rest verb, as before Camel 4.18.4 and 4.22.0. Those releases used `application/json` (or `application/xml`) whenever the binding mode allowed it and marshalled the body, so a verb producing `text/plain` answered with a json-quoted body and a binary body failed. When `produces` lists several media types, the first json (or xml) type is used, otherwise the first one. Wildcards such as `**/**` are skipped, falling back to `application/json` or `application/xml`.
+Under json or xml binding, a response without a Content-Type header again takes it from the `produces` of the rest verb, as before Camel 4.18.4 and 4.22.0. Those releases used `application/json` (or `application/xml`) whenever the binding mode allowed it and marshalled the body, so a verb producing `text/plain` answered with a json-quoted body and a binary body failed. When `produces` lists several media types, the first json (or xml) type is used, otherwise the first one. Wildcards such as `*/*` are skipped, falling back to `application/json` or `application/xml`.
 
 ### camel-mustache, camel-chunk - potential breaking change
 

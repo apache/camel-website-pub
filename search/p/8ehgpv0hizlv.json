@@ -1,0 +1,1 @@
+{"u":"/components/4.22.x/dataformats/gzipDeflater-dataformat.html","t":"GZip Deflater","d":"Compress and decompress messages using java.util.zip.GZIP*Stream","c":"Data format · Camel Components · 4.22.x (LTS)","h":[["Options","_options"],["Marshal","_marshal"],["Unmarshal","_unmarshal"],["Dependencies","_dependencies"]]}

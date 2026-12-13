@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-80343.html","t":"CVE-2026-80343","d":"Camel-Netty-HTTP: security constraint bypass - the security constraint matched the request path case sensitively while dispatch to the route did not, so altering the case of a path segment skipped the constraint and still reached the endpoint","c":"Security"}

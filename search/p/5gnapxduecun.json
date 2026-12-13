@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-101259.html","t":"CVE-2026-101259","d":"Camel-CoAP: information disclosure - when the consumer could not build its response once the route had completed, the exception's message was sent to the CoAP client as the payload of the 5.00 response, so an internal error message reached an external client","c":"Security"}

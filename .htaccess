@@ -1632,7 +1632,6 @@ Redirect 301 /manual/building.html /camel-core/contributing/building.html
 Redirect 302 /manual/latest /manual
 
 
-Redirect 301 /_/img/algolia.svg /_/img/algolia-10f93184fe.svg
 Redirect 301 /_/img/apache-kafka.svg /_/img/apache-kafka-88809b7472.svg
 Redirect 301 /_/img/apache-karaf.svg /_/img/apache-karaf-7bdb5ce2e3.svg
 Redirect 301 /_/img/back.svg /_/img/back-e8d811f74c.svg
@@ -1940,7 +1939,7 @@ AddDefaultCharset utf-8
 
 <IfModule mod_headers.c>
     #                                   (1)                 (2)              (3)                 (4)                     (5)
-    Header set Content-Security-Policy "default-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests; connect-src https://*.algolia.net https://*.algolianet.com; child-src https://www.youtube-nocookie.com" "expr=%{CONTENT_TYPE} =~ m#text/html#i"
+    Header set Content-Security-Policy "default-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests; child-src https://www.youtube-nocookie.com" "expr=%{CONTENT_TYPE} =~ m#text/html#i"
 </IfModule>
 
 # ----------------------------------------------------------------------

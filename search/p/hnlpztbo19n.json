@@ -1,0 +1,1 @@
+{"u":"/camel-quarkus/3.40.x/user-guide/defining-camel-routes.html","t":"Defining Camel routes","d":"Camel Quarkus supports several domain specific languages (DSLs) to define Camel Routes.","c":"Camel Quarkus · 3.40.x","h":[["Java DSL","_java_dsl"],["Endpoint DSL","_endpoint_dsl"],["XML DSL","_xml_dsl"],["YAML DSL","_yaml_dsl"],["What’s next?","_whats_next"]]}

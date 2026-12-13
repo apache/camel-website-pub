@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-40453.html","t":"CVE-2026-40453","d":"Incomplete fix for CVE-2025-27636 in non-HTTP HeaderFilterStrategies (camel-jms, camel-sjms, camel-coap, camel-google-pubsub) allows case-variant header injection","c":"Security"}

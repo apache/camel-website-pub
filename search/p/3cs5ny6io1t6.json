@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-40860.html","t":"CVE-2026-40860","d":"Unsafe Deserialization of JMS ObjectMessage in camel-jms, camel-sjms, camel-sjms2 and camel-amqp","c":"Security"}
