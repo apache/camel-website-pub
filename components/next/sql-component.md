@@ -1260,6 +1260,12 @@ To use this feature, add the following dependencies to your spring boot pom.xml 
 
 You should also include the specific database driver, if needed.
 
+## Reading secrets from a database table
+
+The `sql` properties function reads property placeholders, such as `{{sql:dbPassword}}`, from a table of key/value secrets, configured with the `camel.vault.sql.*` options. See [Configuration Security using Vaults](../../manual/security.md) for how to configure it.
+
+The `sql` properties function has no secret refresh of its own. The Secret Rotation section below is about the connection pools of the DataSources that the `sql:` endpoints use.
+
 ## Secret Rotation
 
 The SQL component implements `SecretRotationAware`. When a secret rotation event is triggered (e.g. by a vault provider), the component evicts stale connections from its connection pools. This covers the component-level DataSource as well as any DataSources resolved by active endpoints (e.g. `sql:…​?dataSource=#myDs`), with identity-based deduplication so each pool is evicted at most once.

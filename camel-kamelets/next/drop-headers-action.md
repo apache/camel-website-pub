@@ -12,7 +12,7 @@ Input: any message.
 
 Output: the same body, without the headers that match `pattern`. The headers that match `excludePattern` are kept.
 
-Good to know: a pattern is compared with each header name first as an exact name, then as a wildcard when it ends with **(`x-`** matches every name that starts with `x-`), and then as a Java regular expression, such as `x-(one|two)`. None of these comparisons is case-sensitive.
+Good to know: a pattern is compared with each header name first as an exact name, then as a wildcard when it ends with `*` (`x-*` matches every name that starts with `x-`), and then as a Java regular expression, such as `x-(one|two)`. None of these comparisons is case-sensitive.
 
 ## Configuration Options
 

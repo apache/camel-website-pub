@@ -21,7 +21,7 @@ The following table summarizes the configuration options available for the `file
 | --- | --- | --- | --- | --- | --- |
 | **events** | Events | **Required** The kinds of change to send, as a comma-separated list of `CREATE`, `MODIFY` and `DELETE`. For example, `CREATE` sends only the new files. | string | CREATE,MODIFY,DELETE | CREATE |
 | **filePath** | Directory to Watch | **Required** The full path of the local directory to watch. It must be a directory, not a single file: to follow one file, watch its directory. Changes in its subdirectories are sent too, unless `recursive` is false. | string |  | /data/incoming |
-| **antInclude** | Include Files (Wildcards) | A wildcard pattern that the path of a file must match for its changes to be sent, such as `**/**.csv****`****. The path is relative to `filePath`, such as `2026/orders.csv`.** matches any part of a name, and** any number of directories: `**.csv**` **matches the CSV files in `filePath` only, and** `*/*.csv` those in the subdirectories too. Upper and lower case differ. When it is not set, the changes of all the files are sent. | string |  | **\*/**.csv |
+| **antInclude** | Include Files (Wildcards) | A wildcard pattern that the path of a file must match for its changes to be sent, such as `**/*.csv`. The path is relative to `filePath`, such as `2026/orders.csv`. `*` matches any part of a name, and `**` any number of directories: `*.csv` matches the CSV files in `filePath` only, and `**/*.csv` those in the subdirectories too. Upper and lower case differ. When it is not set, the changes of all the files are sent. | string |  | **\*/**.csv |
 | **recursive** | Recursive | If true, the changes in the subdirectories of `filePath` are sent too, new subdirectories included. If false, only the changes of the files and directories directly in `filePath` are sent. | boolean | true |  |
 
 ## Dependencies
@@ -164,7 +164,7 @@ This example monitors for file creation and deletion events in the documents dir
             uri: "kamelet:log-sink"
 ```
 
-This sends a message for each new CSV file in `/data/incoming` and its subdirectories, and for no other file or directory. The pattern matches the path below `filePath`, such as `2026/orders.csv`: **matches any part of a name and** `*` any number of directories, so `*.csv` alone matches only the files directly in `/data/incoming`. Upper and lower case differ. With `recursive: false`, only the changes directly in `filePath` are sent, which includes a new subdirectory itself but not the files in it.
+This sends a message for each new CSV file in `/data/incoming` and its subdirectories, and for no other file or directory. The pattern matches the path below `filePath`, such as `2026/orders.csv`: `*` matches any part of a name and `**` any number of directories, so `*.csv` alone matches only the files directly in `/data/incoming`. Upper and lower case differ. With `recursive: false`, only the changes directly in `filePath` are sent, which includes a new subdirectory itself but not the files in it.
 
 ## Kamelet source file
 

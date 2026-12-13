@@ -106,7 +106,7 @@ A property carrying a credential that is not declared `format: password` with th
 
 The following are **not** Kamelet Catalog vulnerabilities and will be closed as such, with a reference to this page.
 
--   **A route author or operator binding a Kamelet property to untrusted data.** `{{template}}`, `{{query}}`, `{{expression}}`, `{{url}}`, `{{executable}}`, file paths and credentials are configuration. The catalog cannot decide on the operator’s behalf whether a bound value is trusted. Template-language Kamelets (`velocity-template-action`, `jslt-action`, `freemarker-template-action`, `mvel-template-action`, `mustache-template-action`, `xj-template-action`, `string-template-action`) and SQL/NoSQL/GraphQL Kamelets (`postgresql-`**, `mysql-`**, `mariadb-`**, `sqlserver-`**, `oracle-database-`**, `cassandra-`**, `mongodb-`**, `snowflake-`**, `graphql-sink`, …​) evaluate or build their template/query from an operator-bound property. Wiring an untrusted source into that property is route-author error, exactly as in the Camel model.
+-   **A route author or operator binding a Kamelet property to untrusted data.** `{{template}}`, `{{query}}`, `{{expression}}`, `{{url}}`, `{{executable}}`, file paths and credentials are configuration. The catalog cannot decide on the operator’s behalf whether a bound value is trusted. Template-language Kamelets (`velocity-template-action`, `jslt-action`, `freemarker-template-action`, `mvel-template-action`, `mustache-template-action`, `xj-template-action`, `string-template-action`) and SQL/NoSQL/GraphQL Kamelets (`postgresql-*`, `mysql-*`, `mariadb-*`, `sqlserver-*`, `oracle-database-*`, `cassandra-*`, `mongodb-*`, `snowflake-*`, `graphql-sink`, …​) evaluate or build their template/query from an operator-bound property. Wiring an untrusted source into that property is route-author error, exactly as in the Camel model.
     
 -   **A Kamelet doing, by design, the dangerous thing it is named for.** `exec-sink` ("Execute system commands") runs `exec:{{executable}}` with the executable bound by the operator; `ssh-sink`, `scp-sink`, `ssh-source` run remote commands/transfers. Placing such a Kamelet downstream of untrusted input is operator responsibility - the behaviour is the Kamelet’s documented contract, analogous to Camel’s "bean-based dispatch via internal headers is intentional" limitation.
     
@@ -154,7 +154,7 @@ Single highest-value note for an integrator:
     
 -   **A `pattern:` regex looks like input security; it is operator-typo containment.** It restricts scheme/shape, not trust.
     
--   `-secured-` **in a Kamelet name means "auth options exist", not "auth is on by default".** The operator must configure them.
+-   **`*-secured-*` in a Kamelet name means "auth options exist", not "auth is on by default".** The operator must configure them.
     
 -   **`kamelet.verified=true` looks like a security seal; it is a test marker.**
     
@@ -169,7 +169,7 @@ For these assumptions to hold, the route author and operator must:
     
 -   **Bind every property from trusted configuration** - never bind `{{template}}` / `{{query}}` / `{{expression}}` / `{{url}}` / `{{executable}}` / credentials / file paths from untrusted message data.
     
--   **Strip `Camel`** headers from untrusted producers\* before a sink Kamelet, even though many templates also do this for the dispatch headers they know:
+-   **Strip `Camel*` headers from untrusted producers** before a sink Kamelet, even though many templates also do this for the dispatch headers they know:
     
     ```yaml
     - from:

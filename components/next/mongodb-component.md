@@ -1504,6 +1504,10 @@ The post batch resume token is not passed to a resume strategy, which only gets 
 
 If the oplog no longer has the token to resume after (MongoDB answers ChangeStreamHistoryLost), for example because the route was stopped for longer than the oplog window, the consumer logs a WARN and opens the change stream at the current time: the changes made since that token may not have been consumed.
 
+### Key-value repository
+
+Since Camel 4.25, the `MongoDbKeyValueRepository` stores key-value entries in a MongoDB collection, with an optional time to live. Use it as the store of the Idempotent Consumer, the Aggregator, the Cache EIP and the State Store component. See [KeyValueRepository Backends](eips/keyValueRepository.md).
+
 ### Type conversions
 
 The `MongoDbBasicConverters` type converter included with the camel-mongodb component provides the following conversions:

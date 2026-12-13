@@ -138,7 +138,7 @@ git checkout camel-4.22.3
 
 Here is a list of all the issues that have been resolved for this release
 
-### Bug (112)
+### Bug (111)
 
 [CAMEL-27449](https://issues.apache.org/jira/browse/CAMEL-27449)
 
@@ -535,10 +535,6 @@ camel-elasticsearch-rest-client - bind the basic authentication credentials to t
 [CAMEL-25706](https://issues.apache.org/jira/browse/CAMEL-25706)
 
 camel-elasticsearch - bind the basic authentication credentials to the cluster nodes
-
-[CAMEL-25705](https://issues.apache.org/jira/browse/CAMEL-25705)
-
-camel-netty-http - normalize dot-segments in the request path used for security constraint matching
 
 [CAMEL-25704](https://issues.apache.org/jira/browse/CAMEL-25704)
 

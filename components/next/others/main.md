@@ -608,6 +608,22 @@ The camel.vault.cyberark supports 9 options, which are listed below.
 | `camel.vault.cyberark.username` | The Conjur login (user or host ID) to authenticate as, with apiKey or password. |  | String |
 | `camel.vault.cyberark.verifySsl` | Whether to verify SSL certificates | true | boolean |
 
+### Camel SQL database Vault configurations
+
+The camel.vault.sql supports 8 options, which are listed below.
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| `camel.vault.sql.dataSource` | The name of the DataSource bean in the registry to read the secrets with. When it is not set, the url, username, password and driverClassName are used to connect to the database. |  | String |
+| `camel.vault.sql.driverClassName` | The class name of the JDBC driver, used when no dataSource is set and the driver is not found from the url |  | String |
+| `camel.vault.sql.keyColumn` | The column of the table with the name (key) of the secret |  | String |
+| `camel.vault.sql.password` | The password of the user, used when no dataSource is set |  | String |
+| `camel.vault.sql.table` | The table that holds the secrets, optionally with its schema (schema.table) |  | String |
+| `camel.vault.sql.url` | The JDBC url of the database, used when no dataSource is set. Do not put credentials in the url (it is not masked): set them with username and password. |  | String |
+| `camel.vault.sql.username` | The user to connect to the database with, used when no dataSource is set |  | String |
+| `camel.vault.sql.valueColumn` | The column of the table with the value of the secret |  | String |
+
 ### Camel OpenTelemetry configurations
 
 The camel.opentelemetry supports 11 options, which are listed below.

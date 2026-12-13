@@ -48,6 +48,7 @@ Camel provides the following `KeyValueRepository` implementations out of the box
 | **JDBC** | `JdbcKeyValueRepository` | `camel-sql` | `expires_at` column | No (default) |
 | **JPA** | `JpaKeyValueRepository` | `camel-jpa` | `expiresAt` field | No (default) |
 | **Cassandra** | `CassandraKeyValueRepository` | `camel-cassandraql` | Native `USING TTL` | No (default) |
+| **MongoDB** | `MongoDbKeyValueRepository` | `camel-mongodb` | TTL index on `expiresAt` | Yes (fully atomic) |
 | **Kafka** | `KafkaKeyValueRepository` | `camel-kafka` | Envelope timestamp | No (default) |
 | **Caffeine** | `CaffeineKeyValueRepository` | `camel-caffeine` | Native per-entry `Expiry` | Yes (`computeIfPresent`) |
 | **Ehcache** | `EhcacheKeyValueRepository` | `camel-ehcache` | Lazy eviction | No (default) |
@@ -102,6 +103,17 @@ TTL uses Cassandra’s native `USING TTL` (converted from `Duration` to seconds)
 ```sql
 CREATE TABLE camel_keyvalue (key text PRIMARY KEY, value blob, value_type text);
 ```
+
+### MongoDB
+
+Stores each entry as a document in a MongoDB collection.
+
+```java
+MongoDbKeyValueRepository repo = new MongoDbKeyValueRepository(mongoClient, "myapp");
+repo.setCollectionName("camel_keyvalue");  // optional, defaults to "camel_keyvalue"
+```
+
+The repository creates a TTL index on the `expiresAt` field when it starts, so that MongoDB removes the expired entries. All CAS operations are atomic. Since Camel 4.25.
 
 ### Kafka
 
@@ -187,13 +199,14 @@ Fully atomic CAS operations including `replace` with TTL in a single native call
 
 A `KeyValueRepository` stores a `String`, a `byte[]` or `null`, and nothing else: every backend, in memory or not, rejects a value of another type with an `IllegalArgumentException`, such as `The value must be a String or byte[], but was Integer`.
 
-The persistent backends (JDBC, JPA, Cassandra, Kafka, Hazelcast, Redis and Infinispan) never use Java serialization: they store a `String` as its UTF-8 text, so that another application, a SQL query or `redis-cli` reads a JSON or XML value as it is, and a `byte[]` as it is. Each backend keeps the type of the value next to it, so a value is read back with the type it was stored with, and so do the Ehcache and JCache backends, whose caches may be off-heap, on disk or on other nodes as well:
+The persistent backends (JDBC, JPA, Cassandra, MongoDB, Kafka, Hazelcast, Redis and Infinispan) never use Java serialization: they store a `String` as its UTF-8 text, so that another application, a SQL query or `redis-cli` reads a JSON or XML value as it is, and a `byte[]` as it is. Each backend keeps the type of the value next to it, so a value is read back with the type it was stored with, and so do the Ehcache and JCache backends, whose caches may be off-heap, on disk or on other nodes as well:
 
  
 | Backend | Where the type is kept |
 | --- | --- |
 | JDBC, JPA | the `VALUE_TYPE` column (`TEXT`, `BINARY` or `NULL`) |
 | Cassandra | the `value_type` column |
+| MongoDB | the BSON type of the `value` field (string, binary data or null) |
 | Redis | each entry is a hash: the field `v` holds the value and the field `t` its type (read it with `HGET <keyPrefix><key> v`, such as `HGET camel-kvr:mykey v`) |
 | Kafka | the first byte of each put record |
 | Hazelcast, Infinispan | the value itself, stored as a `String` or `byte[]` with the built-in serializers of the data grid; `null` is stored as `Boolean.FALSE` |

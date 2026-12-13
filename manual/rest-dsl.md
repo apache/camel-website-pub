@@ -220,6 +220,55 @@ from("direct:one-sku")
 
 When the route throws an exception that is not handled, the client gets a `500`. To answer with a specific status for an exception, handle it in `onException` and set `CamelHttpResponseCode` there.
 
+## Documenting the responses
+
+The API description that Camel serves (`apiContextPath`, with `camel-openapi-java`) shows what each operation answers. Without more information, an operation has only a `default` response with no body. A client or a contract test that checks the answer against the description then fails, because the answer has a body the description does not show.
+
+Use `outType` for the type of the body of a successful answer (`200`). Use `responseMessage` for each status code the operation answers with: its `code`, a `message` that describes it, and the `responseModel` (a class name) when the answer has a body:
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+rest("/orders")
+    .get("/{id}").outType(Order.class)
+        .responseMessage().code(200).message("The order").responseModel(Order.class).endResponseMessage()
+        .responseMessage().code(404).message("No order with that id").endResponseMessage()
+        .to("direct:get-order");
+```
+
+```xml
+<rest path="/orders">
+  <get path="/{id}" outType="com.example.Order">
+    <responseMessage code="200" message="The order" responseModel="com.example.Order"/>
+    <responseMessage code="404" message="No order with that id"/>
+    <to uri="direct:get-order"/>
+  </get>
+</rest>
+```
+
+```yaml
+- rest:
+    path: /orders
+    get:
+      - path: "/{id}"
+        outType: com.example.Order
+        responseMessage:
+          - code: "200"
+            message: The order
+            responseModel: com.example.Order
+          - code: "404"
+            message: No order with that id
+        to:
+          uri: "direct:get-order"
+```
+
+The `type` option does the same for the body of the request (such as for a `post`).
+
 ## Using a base path
 
 The REST DSL allows defining a base path to help applying the _"don’t repeat yourself"_ (DRY) practice. For example, to define a customer path, we can set the base path in `rest("/customer")` and then provide the uri templates in the verbs, as shown below:

@@ -16,6 +16,8 @@ In the route configuration, you can set up common strategies for:
     
 -   [Intercept EIP](../components/4.22.x/eips/intercept.md)
     
+-   [Transactional Client](../components/4.22.x/eips/transactional-client.md) (transacted)
+    
 
 ## Route Configuration Builder in Java DSL
 
@@ -219,6 +221,54 @@ In the example above, the `_nameless_` configuration has an error handler with a
 
 > **Important**
 > Routes that have a local error handler defined, will always use this error handler, instead of the error handler from route configurations. A route can only have one error handler.
+
+### Route Configuration with Transacted
+
+Since Camel 4.25, a route configuration can also make the routes it applies to transacted, so each route does not need its own `transacted`:
+
+```java
+public class MyTransactedConfiguration extends RouteConfigurationBuilder {
+
+    @Override
+    public void configuration() throws Exception {
+        routeConfiguration("tx")
+            .transacted("PROPAGATION_REQUIRED");
+    }
+}
+```
+
+The routes that use the `_tx_` configuration (`routeConfigurationId("tx")`) are then wrapped in a transaction, as if they started with `.transacted("PROPAGATION_REQUIRED")`. The settings are the same as those of the [Transactional Client](../components/4.22.x/eips/transactional-client.md).
+
+The `transacted` of a route configuration only holds settings: it cannot have steps of its own, as it wraps the steps of the routes it applies to. The rules are:
+
+-   A route that has a `transacted` of its own keeps it, and the one of the route configuration is not used.
+    
+-   When several route configurations of a route have a `transacted`, the last one is used, as for the error handler.
+    
+-   Each route gets its own copy of the `transacted`, without the id set on the `transacted` of the route configuration, so the node ids stay unique.
+    
+-   Routes from the Rest DSL and routes of a Kamelet do not get the `transacted`. The route that the Rest DSL calls (for example `to("direct:hello")`) gets it, and so does the route that uses the Kamelet. When the Rest DSL inlines that route (the default), the rest route gets it with the inlined steps. For a route that starts from a Kamelet (`from("kamelet:…​")`), the steps of the Kamelet itself are not wrapped. A rest verb that calls an endpoint that is not a route (for example `to("bean:…​")` or `to("jms:…​")`) runs without the `transacted`.
+    
+
+> **Important**
+> A route configuration without an id applies to every route that does not select a route configuration of its own. With a `transacted`, that includes the routes that the Rest DSL calls (or inlines), and the routes that use a Kamelet. Give such a route configuration an id, and select it with `routeConfigurationId` on the routes that need it.
+
+In XML:
+
+```xml
+<routeConfiguration id="tx">
+    <transacted ref="PROPAGATION_REQUIRED"/>
+</routeConfiguration>
+```
+
+And in YAML:
+
+```yaml
+- routeConfiguration:
+    id: tx
+    transacted:
+      ref: PROPAGATION_REQUIRED
+```
 
 ## Route Configuration in XML
 

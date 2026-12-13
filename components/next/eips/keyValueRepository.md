@@ -28,6 +28,7 @@ Choosing the right backend is typically a matter of:
 | `JdbcKeyValueRepository` | `camel-sql` | Any JDBC DataSource; portable; optional auto-DDL; ACID via DataSource transactions | ✓ (primary key) | ✗ (client-side) |
 | `JpaKeyValueRepository` | `camel-jpa` | JPA entity-backed; works with any JPA 2 provider (Hibernate, EclipseLink…) | ✓ (primary key) | ✗ (client-side) |
 | `CassandraKeyValueRepository` | `camel-cassandraql` | Cassandra wide-column store; configurable consistency levels; naturally distributed | ✗ (non-atomic) | ✓ (Cassandra TTL) |
+| `MongoDbKeyValueRepository` | `camel-mongodb` | MongoDB collection with one document per entry; values readable in the database | ✓ | ✓ (TTL index) |
 | `KafkaKeyValueRepository` | `camel-kafka` | Kafka topic as a compacted key-value log; state rebuilt on startup; eventually consistent | ✗ (non-atomic) | ✗ (topic retention) |
 > **Note**
 > _Atomic CAS_ means `putIfAbsent` is implemented without an external lock — required for safe concurrent use as an Idempotent Repository. Non-atomic backends can still be used with the Cache EIP and Aggregator when access is serialized or best-effort semantics are acceptable.
@@ -633,6 +634,64 @@ Cassandra supports native TTL via the `USING TTL` clause on `INSERT`/`UPDATE`. T
 
 `putIfAbsent` uses Cassandra’s lightweight transaction (`INSERT … IF NOT EXISTS`). Although this is CAS at the Cassandra level, it is _not_ classified as fully atomic in the table above because it is subject to Paxos latency and only provides linearizability within a single partition.
 
+### MongoDbKeyValueRepository
+
+```xml
+<dependency>
+  <groupId>org.apache.camel</groupId>
+  <artifactId>camel-mongodb</artifactId>
+</dependency>
+```
+
+Required properties:
+
+-   `mongoClient` — a `com.mongodb.client.MongoClient` bean. The repository does not close it.
+    
+-   `dbName` — name of the database.
+    
+
+Optional properties:
+
+-   `collectionName` — name of the collection (default: `"camel_keyvalue"`). Do not use the collection for anything else: `clear` removes all its documents.
+    
+-   `createTtlIndex` — whether to create the TTL index when the repository starts (default: `true`). Set it to `false` when the MongoDB user may not create an index, or when the collection already has an index on `expiresAt` with other options (the repository then fails to start), and create the index yourself: `db.camel_keyvalue.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 })`.
+    
+
+-   Java DSL
+    
+-   YAML DSL
+    
+
+```java
+import com.mongodb.client.MongoClient;
+import com.mongodb.client.MongoClients;
+import org.apache.camel.component.mongodb.processor.keyvalue.MongoDbKeyValueRepository;
+
+@BindToRegistry("mongoClient")
+public MongoClient mongoClient() {
+    return MongoClients.create("mongodb://localhost:27017");
+}
+
+@BindToRegistry("mongoKvr")
+public KeyValueRepository mongoKvr(MongoClient mongoClient) {
+    return new MongoDbKeyValueRepository(mongoClient, "myapp", "product_cache");
+}
+```
+
+```yaml
+- beans:
+    - name: mongoKvr
+      type: org.apache.camel.component.mongodb.processor.keyvalue.MongoDbKeyValueRepository
+      properties:
+        mongoClient: "#bean:mongoClient"
+        dbName: myapp
+        collectionName: product_cache
+```
+
+Each entry is a document, with the key in `_id`, the value in `value`, and in `expiresAt` the date at which an entry with a TTL expires. An expired entry is never returned, and MongoDB removes it in the background, usually within a minute or two. The size of a document, and so of a value, is limited to 16 MB.
+
+`putIfAbsent`, `replace` and `delete(key, expected)` are single commands that MongoDB runs atomically. The expiry is computed and checked with the clock of each node, so keep their clocks synchronized. To keep the entries when the primary of a replica set changes, use the write concern `majority`, which is the default of MongoDB 5.0 and later.
+
 ### KafkaKeyValueRepository
 
 ```xml
@@ -712,6 +771,7 @@ The `putIfAbsent(key, value)` method is the critical operation for the [Idempote
 | `JdbcKeyValueRepository` | ✓ | `UPDATE … WHERE value = ?` — single-statement CAS within a transaction |
 | `JpaKeyValueRepository` | ✗ | Optimistic INSERT + constraint catch; `replace` / `delete(key, expected)` fall back to non-atomic defaults |
 | `CassandraKeyValueRepository` | ✓ | Lightweight transactions: `INSERT … IF NOT EXISTS`, `UPDATE … IF value = ?`, `DELETE … IF value = ?` |
+| `MongoDbKeyValueRepository` | ✓ | Single-document commands: an upsert that fails on the unique `_id`, and a replace or delete that matches the expected value |
 | `KafkaKeyValueRepository` | ✗ | In-memory replica check — no distributed coordination |
 
 For non-atomic backends, use the Cache EIP (where idempotency is not required) or accept at-least-once semantics in idempotency-sensitive flows. Alternatively, front a non-atomic backend with a distributed lock (e.g. via `camel-hazelcast` `ILock`).
@@ -731,6 +791,7 @@ For non-atomic backends, use the Cache EIP (where idempotency is not required) o
 | `JdbcKeyValueRepository` | ✗ | Client-side expiry envelope; a periodic cleanup query is needed to purge expired rows |
 | `JpaKeyValueRepository` | ✗ | Client-side expiry envelope; schedule a `DELETE … WHERE expires < now()` query |
 | `CassandraKeyValueRepository` | ✓ | `USING TTL <seconds>` clause; Cache EIP `ttl` forwarded; expired rows deleted by Cassandra |
+| `MongoDbKeyValueRepository` | ✓ | `expiresAt` date with a TTL index; expired entries are ignored until MongoDB removes them |
 | `KafkaKeyValueRepository` | ✗ | Topic-level retention only; all entries expire at the same time based on `retention.ms` |
 > **Note**
 > For backends **without native TTL**, the repository stores an expiry timestamp next to the value and skips (evicts on read) entries whose timestamp has passed. This means the storage layer may accumulate stale entries that are never explicitly deleted — size them accordingly or run periodic cleanup jobs.
@@ -752,11 +813,12 @@ When running multiple Camel instances (e.g. behind a load balancer or in a Kuber
 | `JdbcKeyValueRepository` | ✓ | ✓ | ✅ | Shared database. `putIfAbsent` uses unique-key constraint; `replace` and `delete(key, expected)` use SQL `WHERE value = ?`. |
 | `JpaKeyValueRepository` | ✓ | ⚠️ | ⚠️ | Shared database. `putIfAbsent` catches constraint violations, but `replace` and `delete(key, expected)` fall back to non-atomic defaults (read-compare-write in Java). |
 | `CassandraKeyValueRepository` | ✓ | ✓ | ✅ | Shared cluster. Full lightweight transaction (LWT) support: `IF NOT EXISTS`, `IF value = ?`. |
+| `MongoDbKeyValueRepository` | ✓ | ✓ | ✅ | Shared database. Every write is an atomic command on one document, and reads go to the primary. |
 | `KafkaKeyValueRepository` | ✓ (eventually) | ✗ | ⚠️ | State is shared via the topic, but CAS is local-only. Suitable for best-effort deduplication, not strict exactly-once across nodes. |
 
 **Recommendations:**
 
--   **Idempotent Consumer in a cluster** — use Hazelcast, Redis, Infinispan, JDBC, or Cassandra for guaranteed exactly-once deduplication.
+-   **Idempotent Consumer in a cluster** — use Hazelcast, Redis, Infinispan, JDBC, Cassandra, or MongoDB for guaranteed exactly-once deduplication.
     
 -   **Aggregator in a cluster** — use any shared-state backend (recovery requires the same backend to be visible from the recovering node).
     

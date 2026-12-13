@@ -325,7 +325,7 @@ No additional dependency is needed beyond `camel-state-store`.
 
 ### Other backends
 
-Camel provides `KeyValueRepository` implementations for JDBC, JPA, Cassandra, Kafka, Caffeine, Ehcache, JCache, Hazelcast, Redis, and Infinispan. Any of these can be used as the backend for the State Store component, the Idempotent Consumer, the Aggregator, and the Cache EIP.
+Camel provides `KeyValueRepository` implementations for JDBC, JPA, Cassandra, MongoDB, Kafka, Caffeine, Ehcache, JCache, Hazelcast, Redis, and Infinispan. Any of these can be used as the backend for the State Store component, the Idempotent Consumer, the Aggregator, and the Cache EIP.
 
 See the KeyValueRepository section in the User Manual for the full list of available backends, configuration examples, and instructions for writing a custom backend.
 

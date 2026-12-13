@@ -22,7 +22,7 @@ Please refer to the above links for usage and configuration details.
 
 ## Spring Boot Auto-Configuration
 
-The starter auto-configures both the TypeSafe AI component (`camel.component.typesafe-ai.`**) and the TypeSafe AI language (`camel.language.typesafe-ai.`**). Component properties configure the API client and producer defaults. Language properties configure the `typesafe-ai` language independently: `endpoint`, `threshold`, `uncertainty`, `uncertainty-policy`, and `state`.
+The starter auto-configures both the TypeSafe AI component (`camel.component.typesafe-ai.*`) and the TypeSafe AI language (`camel.language.typesafe-ai.*`). Component properties configure the API client and producer defaults. Language properties configure the `typesafe-ai` language independently: `endpoint`, `threshold`, `uncertainty`, `uncertainty-policy`, and `state`.
 
 ```properties
 camel.component.typesafe-ai.base-url=https://api.typesafe.ai

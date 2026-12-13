@@ -140,7 +140,7 @@ public class MyRouter extends RouteBuilder {
 
 ### Removed configuration prefixes
 
-The `camel.springboot.` **options were removed in Camel 4.13. Use the `camel.main.`** option of the same name instead, such as `camel.main.name` for `camel.springboot.name`. The run controller option is `camel.main.run-controller`, and the route controller options are under `camel.routecontroller.*`, such as `camel.routecontroller.enabled`. Only `camel.springboot.lenient-configuration-binding` keeps its name.
+The `camel.springboot.*` options were removed in Camel 4.13. Use the `camel.main.*` option of the same name instead, such as `camel.main.name` for `camel.springboot.name`. The run controller option is `camel.main.run-controller`, and the route controller options are under `camel.routecontroller.*`, such as `camel.routecontroller.enabled`. Only `camel.springboot.lenient-configuration-binding` keeps its name.
 
 The options under the following prefixes were renamed. An option keeps its name under the new prefix, such as `camel.cluster.file.root` for `camel.component.file.cluster.service.root`:
 
@@ -159,7 +159,7 @@ The options under the following prefixes were renamed. An option keeps its name 
 | `camel.dataformat.securexml` | `camel.dataformat.xml-security` | 3.15 | `camel-spring-boot-starter` |
 | `camel.dataformat.yaml-snakeyaml` | `camel.dataformat.snake-yaml` | 3.15 | `camel-spring-boot-starter` |
 
-The `camel.supervising.controller.default-back-off.` **options are `camel.routecontroller.back-off-`**, such as `camel.routecontroller.back-off-delay`. The `camel.springboot.xml-routes`, `camel.springboot.xml-rests` and `camel.springboot.xml-route-templates` options are replaced by `camel.main.routes-include-pattern`.
+The `camel.supervising.controller.default-back-off.*` options are `camel.routecontroller.back-off-*`, such as `camel.routecontroller.back-off-delay`. The `camel.springboot.xml-routes`, `camel.springboot.xml-rests` and `camel.springboot.xml-route-templates` options are replaced by `camel.main.routes-include-pattern`.
 
 Two health check options were removed: `camel.health.components-enabled` is `camel.health.producers-enabled` since Camel 4.0, and the `camel.health.config[id].*` options were replaced by `camel.health.exclude-pattern` in Camel 3.16.
 
@@ -184,7 +184,7 @@ Spring Boot ignores a property that no configuration class binds, so an option u
 Property camel.springboot.name (class path resource [application.properties] - 3:1) has no effect, as the camel.springboot. prefix was removed in Camel 4.13. Use camel.main.name instead.
 ```
 
-Camel also logs a `WARN` for any other `camel.main.` **property that is not an option of Camel on Spring Boot, such as a typo or an option of Camel Main standalone. As Spring Boot does for the properties it does not know, it does not check the environment variables and the system properties for these, as the name of an environment variable cannot tell a dash from a dot. The old `camel.main.`** options of the table above are logged from every property source, with the option to use instead:
+Camel also logs a `WARN` for any other `camel.main.*` property that is not an option of Camel on Spring Boot, such as a typo or an option of Camel Main standalone. As Spring Boot does for the properties it does not know, it does not check the environment variables and the system properties for these, as the name of an environment variable cannot tell a dash from a dot. The old `camel.main.*` options of the table above are logged from every property source, with the option to use instead:
 
 ```text
 Property camel.main.backlog-tracing (class path resource [application.properties] - 4:1) has no effect, as Camel on Spring Boot has no camel.main option of this name. Use camel.trace.enabled instead.

@@ -119,7 +119,7 @@ Prompt routes follow the same tag selection and route lifecycle rules as tools a
 
 ### Combining the Camel and quarkus-mcp-server configuration
 
-The configuration is split by ownership: `quarkus.camel.mcp-server.` **decides \*which tools and resources exist and how they execute** (semantics owned by the `camel-mcp-server-api` bridge, except for the tool and resource clashes refused by quarkus-mcp-server), while `quarkus.mcp.server.` **decides \*how the server is exposed**. Both are set side by side in `application.properties`:
+The configuration is split by ownership: `quarkus.camel.mcp-server.*` decides **which tools and resources exist and how they execute** (semantics owned by the `camel-mcp-server-api` bridge, except for the tool and resource clashes refused by quarkus-mcp-server), while `quarkus.mcp.server.*` decides **how the server is exposed**. Both are set side by side in `application.properties`:
 
 ```properties
 # Camel-owned: tool and resource selection and execution

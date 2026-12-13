@@ -24,7 +24,7 @@ The following table summarizes the configuration options available for the `ftp-
 | **directoryName** | Directory Name | **Required** The directory on the server to read the files from. A path without a leading `/` is relative to the home directory of the user. | string |  | outgoing/orders |
 | **password** | Password | **Required** The password of `username` on the FTP server. | string |  |  |
 | **username** | Username | **Required** The user to log in to the FTP server as. | string |  |  |
-| **antInclude** | Include Files (Wildcards) | Wildcard patterns, separated by commas, that the path of a file must match to be read, such as `**.csv,**.xml`. The path is relative to `directoryName`, such as `2026/orders.csv` when `recursive` is true. **matches any part of a name and **any number of directories, so** `.csv` matches the CSV files in `directoryName` only, and** `/*.csv` those in the subdirectories too. Upper and lower case differ. When it is not set, all the files are read. | string |  | **\*/**.csv |
+| **antInclude** | Include Files (Wildcards) | Wildcard patterns, separated by commas, that the path of a file must match to be read, such as `*.csv,*.xml`. The path is relative to `directoryName`, such as `2026/orders.csv` when `recursive` is true. `*` matches any part of a name and `**` any number of directories, so `*.csv` matches the CSV files in `directoryName` only, and `**/*.csv` those in the subdirectories too. Upper and lower case differ. When it is not set, all the files are read. | string |  | **\*/**.csv |
 | **autoCreate** | Autocreate Missing Directories | If true, `directoryName` is created on the server when it does not exist. | boolean | true |  |
 | **binary** | Binary Mode | If true, files are transferred in binary mode, byte for byte. When false, they are transferred in ASCII mode, which is meant for text. Set it to true for files that are not text, such as images, archives or PDF files. | boolean | false |  |
 | **connectTimeout** | Connect Timeout | How long to wait for the connection to the FTP server, in milliseconds, and then for its first answer. A connection that fails is tried 3 times before the poll is skipped. When it is not set, 10000. | integer |  | 10000 |
@@ -131,7 +131,7 @@ The FTP Source Kamelet supports the following configurations:
     
 -   **Exclude Files**: A regular expression for the names of the files not to read; it wins over **Include Files** and **Include Files (Wildcards)** (not set by default)
     
--   **Include Files (Wildcards)**: Wildcard patterns for the path below the directory, such as `**.csv**` **or** `*/*.csv`; upper and lower case differ (not set by default)
+-   **Include Files (Wildcards)**: Wildcard patterns for the path below the directory, such as `*.csv` or `***/**.csv`; upper and lower case differ (not set by default)
     
 -   **Move Before Read**: Where to move each file before it is read, such as `.inprogress` (not set by default)
     

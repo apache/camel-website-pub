@@ -10,7 +10,7 @@ Since version 4.19, Camel Spring Boot is based on Spring Boot 4, which uses Jack
 | [`camel-jackson-avro-starter`](starters/jackson-avro.md) | [`camel-jackson3-avro-starter`](starters/jackson3-avro.md) |
 | [`camel-jackson-protobuf-starter`](starters/jackson-protobuf.md) | [`camel-jackson3-protobuf-starter`](starters/jackson3-protobuf.md) |
 
-Both lines register the same data format names (`jackson`, `jacksonXml`, `avroJackson`, `protobufJackson`), the same data type transformers (`application-json`, …​) and the same configuration prefix (`camel.dataformat.jackson.`**), so routes and properties do not need to change when switching. As a consequence, \*only one line can be used in an application**.
+Both lines register the same data format names (`jackson`, `jacksonXml`, `avroJackson`, `protobufJackson`), the same data type transformers (`application-json`, …​) and the same configuration prefix (`camel.dataformat.jackson.*`), so routes and properties do not need to change when switching. As a consequence, **only one line can be used in an application**.
 
 Many Camel components (for example Kafka, Salesforce, OpenAPI, Micrometer) use Jackson 2 internally, so the Jackson 2 libraries are often on the classpath next to Spring Boot’s Jackson 3. This is expected and supported: the two lines use different Java packages. Only the Camel Jackson modules listed above must not be mixed.
 
@@ -48,7 +48,7 @@ Spring Boot 4 no longer creates a Jackson 2 `ObjectMapper`. If you relied on `ca
     }
     ```
     
--   or add `org.springframework.boot:spring-boot-jackson2` (deprecated in Spring Boot 4) and rename your `spring.jackson.` **properties to `spring.jackson2.`**. Properties under `spring.jackson.*` only configure Spring Boot’s Jackson 3 mapper.
+-   or add `org.springframework.boot:spring-boot-jackson2` (deprecated in Spring Boot 4) and rename your `spring.jackson.*` properties to `spring.jackson2.*`. Properties under `spring.jackson.*` only configure Spring Boot’s Jackson 3 mapper.
     
 
 Custom mappers given to components that use Jackson 2 internally (for example the `objectMapper` option of camel-salesforce or camel-servicenow) must be Jackson 2 `ObjectMapper` instances.
@@ -134,9 +134,9 @@ Spring Boot customizations of the Jackson mapper change as well:
     
     Feature names that were removed in Jackson 3 also fail at startup, with `IllegalArgumentException: Enable feature: …​ cannot be converted to an accepted enum`.
     
--   **Reusing the Spring Boot mapper.** Set `camel.dataformat.jackson.auto-discover-object-mapper=true` so routes use the `JsonMapper` that Spring Boot creates: routes and Spring MVC controllers then produce the same JSON, and `spring.jackson.` **applies to both. Without it, Camel uses its own mapper and `spring.jackson.`** has no effect on routes. Two things to know:
+-   **Reusing the Spring Boot mapper.** Set `camel.dataformat.jackson.auto-discover-object-mapper=true` so routes use the `JsonMapper` that Spring Boot creates: routes and Spring MVC controllers then produce the same JSON, and `spring.jackson.*` applies to both. Without it, Camel uses its own mapper and `spring.jackson.*` has no effect on routes. Two things to know:
     
-    -   Camel does not apply its own `camel.dataformat.jackson.` **customizations, such as features, modules, `timezone` or `naming-strategy`, to a discovered mapper. Configure them with `spring.jackson.`** or a `JsonMapperBuilderCustomizer` instead.
+    -   Camel does not apply its own `camel.dataformat.jackson.*` customizations, such as features, modules, `timezone` or `naming-strategy`, to a discovered mapper. Configure them with `spring.jackson.*` or a `JsonMapperBuilderCustomizer` instead.
         
     -   Discovery only works when exactly one Jackson 3 `ObjectMapper` bean exists. Otherwise Camel silently creates its own default mapper.
         

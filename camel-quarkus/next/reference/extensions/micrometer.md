@@ -112,7 +112,7 @@ Log metrics when application is shutting down. (default, `false`).
  | `boolean` | `false` |
 | `[quarkus.camel.metrics.log-metrics-on-shutdown-filters](#quarkus-camel-metrics-log-metrics-on-shutdown-filters)`
 
-List of metrics (comma separated) to log when application is shutting down. You can use **character to log any metrics containing the wildcard, for example `camel.exchanges.`** (default to all metrics available).
+List of metrics (comma separated) to log when application is shutting down. You can use `*` character to log any metrics containing the wildcard, for example `camel.exchanges.*` (default to all metrics available).
 
  | List of `string` |  |
 

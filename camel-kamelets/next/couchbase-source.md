@@ -8,9 +8,9 @@ Runs a SQL++ (N1QL) query on a Couchbase bucket again and again, and sends each 
 
 Use it to pass the documents of a Couchbase bucket on to another system, for example to copy them to a search index or a data warehouse. To store documents, use `couchbase-sink`.
 
-Output: the body is one result row as JSON text. Without `statement`, the query reads all the documents of the default collection, and a row is `{"<bucket>":<the document>,"_id":"<document ID>"}_`_. With `collection` set, it reads that collection of `scope`, and a row is `{"<collection>":<the document>,"`_`id":"<document ID>"}`. The `CamelCouchbaseId` header holds the ID of the document.
+Output: the body is one result row as JSON text. Without `statement`, the query reads all the documents of the default collection, and a row is `{"<bucket>":<the document>,"__id":"<document ID>"}`. With `collection` set, it reads that collection of `scope`, and a row is `{"<collection>":<the document>,"__id":"<document ID>"}`. The `CamelCouchbaseId` header holds the ID of the document.
 
-Good to know: the query runs again every `delay` milliseconds and, unless `processedStrategy` is `delete`, nothing marks a document as read, so the same documents are sent on every run. With `delete`, each document is deleted once its message has been processed. A `statement` must name the document ID `_id_` _(`SELECT META().id AS`_ `id, …​`), or its rows are skipped. With `fullDocument` set to true, the body is an object of the Couchbase SDK instead of JSON text. The connection is not encrypted, also with `protocol` set to `https`.
+Good to know: the query runs again every `delay` milliseconds and, unless `processedStrategy` is `delete`, nothing marks a document as read, so the same documents are sent on every run. With `delete`, each document is deleted once its message has been processed. A `statement` must name the document ID `__id` (`SELECT META().id AS __id, ...`), or its rows are skipped. With `fullDocument` set to true, the body is an object of the Couchbase SDK instead of JSON text. The connection is not encrypted, also with `protocol` set to `https`.
 
 ## Configuration Options
 

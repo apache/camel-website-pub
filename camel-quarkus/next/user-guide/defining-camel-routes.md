@@ -60,7 +60,7 @@ camel.main.routes-include-pattern = routes/routes.xml, rests/rests.xml, template
 ```
 
 > **Note**
-> By default, routes are loaded from `classpath:camel/`**, `classpath:camel-template/`** and `classpath:camel-rest/`**. Setting `camel.main.routes-include-pattern` replaces these defaults. Patterns may contain wildcards, e.g. `classpath:routes/`**`.xml`.
+> By default, routes are loaded from `classpath:camel/*`, `classpath:camel-template/*` and `classpath:camel-rest/*`. Setting `camel.main.routes-include-pattern` replaces these defaults. Patterns may contain wildcards, e.g. `classpath:routes/*.xml`.
 
 Route
 

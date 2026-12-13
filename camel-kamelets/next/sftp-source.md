@@ -22,7 +22,7 @@ The following table summarizes the configuration options available for the `sftp
 | **connectionHost** | Connection Host | **Required** The host name or IP address of the SFTP server, without `sftp://` and without a port. | string |  | sftp.example.com |
 | **connectionPort** | Connection Port | **Required** The port of the SFTP server, which is its SSH port, usually 22. | string | 22 |  |
 | **directoryName** | Directory Name | **Required** The directory on the server to read the files from. A path without a leading `/` is relative to the home directory of the user. | string |  | outgoing/orders |
-| **antInclude** | Include Files (Wildcards) | Wildcard patterns, separated by commas, that the path of a file must match to be read, such as `**.csv,**.xml`. The path is relative to `directoryName`, such as `2026/orders.csv` when `recursive` is true. **matches any part of a name and **any number of directories, so** `.csv` matches the CSV files in `directoryName` only, and** `/*.csv` those in the subdirectories too. Upper and lower case differ. When it is not set, all the files are read. | string |  | **\*/**.csv |
+| **antInclude** | Include Files (Wildcards) | Wildcard patterns, separated by commas, that the path of a file must match to be read, such as `*.csv,*.xml`. The path is relative to `directoryName`, such as `2026/orders.csv` when `recursive` is true. `*` matches any part of a name and `**` any number of directories, so `*.csv` matches the CSV files in `directoryName` only, and `**/*.csv` those in the subdirectories too. Upper and lower case differ. When it is not set, all the files are read. | string |  | **\*/**.csv |
 | **autoCreate** | Autocreate Missing Directories | If true, `directoryName` is created on the server when it does not exist. | boolean | true |  |
 | **binary** | Binary Mode | A setting of FTP that has no effect on SFTP, which always transfers files byte for byte. Leave it unset. | boolean | false |  |
 | **connectTimeout** | Connect Timeout | How long to wait for the connection to the SFTP server, in milliseconds. A connection that fails is tried 3 times before the poll is skipped. When it is not set, 10000. | integer |  | 10000 |
@@ -135,7 +135,7 @@ The SFTP Source Kamelet supports the following configurations:
     
 -   **Exclude Files**: A regular expression for the names of the files not to read; it wins over **Include Files** and **Include Files (Wildcards)** (not set by default)
     
--   **Include Files (Wildcards)**: Wildcard patterns for the path below the directory, such as `**.csv**` **or** `*/*.csv`; upper and lower case differ (not set by default)
+-   **Include Files (Wildcards)**: Wildcard patterns for the path below the directory, such as `*.csv` or `***/**.csv`; upper and lower case differ (not set by default)
     
 -   **Move Before Read**: Where to move each file before it is read, such as `.inprogress` (not set by default)
     

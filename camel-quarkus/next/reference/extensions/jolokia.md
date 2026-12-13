@@ -441,7 +441,7 @@ It is not needed on Kubernetes when `quarkus.camel.jolokia.kubernetes.client-aut
 
 Origins from which the default Camel Jolokia restrictor accepts cross-origin requests, in addition to loopback origins and requests that carry no `Origin` header. That loopback exception still applies once `quarkus.camel.jolokia.remote-access-allowed` has opened the agent to clients on other hosts.
 
-Each value is matched against the scheme, host and port of the request `Origin` header, for example `[https://myhost.example.com](https://myhost.example.com)`. A port that is the default for the scheme is optional. Matching is case-insensitive and **is a wildcard, as in the `<allow-origin>` rules of a Jolokia access policy, so** `://**.example.com**` **covers a whole domain and** on its own accepts any origin.
+Each value is matched against the scheme, host and port of the request `Origin` header, for example `[https://myhost.example.com](https://myhost.example.com)`. A port that is the default for the scheme is optional. Matching is case-insensitive and `*` is a wildcard, as in the `<allow-origin>` rules of a Jolokia access policy, so `**://**.example.com` covers a whole domain and `*` on its own accepts any origin.
 
 Jolokia falls back to the `Referer` header when a request carries no `Origin`. Such a value is reduced to its origin before being matched, so only the origin needs listing.
 

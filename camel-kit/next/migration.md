@@ -42,7 +42,7 @@ When `auto` is used and multiple sources are detected with similar confidence sc
 
 ## Select the destination
 
-`/camel-migrate` keeps the source versions that init found in `project.`**. If modules use different runtimes, core versions or BOMs, choose the destination for the affected modules. The workflow saves that selection in `target.`** in `.camel-kit/config.properties`. Both direct and planned migrations use it.
+`/camel-migrate` keeps the source versions that init found in `project.*`. If modules use different runtimes, core versions or BOMs, choose the destination for the affected modules. The workflow saves that selection in `target.*` in `.camel-kit/config.properties`. Both direct and planned migrations use it.
 
 Choose the application BOM first. Its published dependency management identifies the compatible core and runtime artifacts. For Spring Boot, verify the framework version and catalog provider in the selected starter release. A vendor BOM can use a different Maven group and version from its catalog provider. For example:
 
@@ -133,7 +133,7 @@ The agent records flow-specific requirements and technical decisions in four art
 | Artifact | Content |
 | --- | --- |
 | `business-requirements.md` | Business logic supported by the inspected source evidence, per flow, plus the `Migration Strategy` decision |
-| `migration-analysis.md` | Behavioral assumptions, evidence gaps and source-retirement findings with stable IDs (`MIG-`, `SRC-`) and a `Confirmed`, `Inferred` or `Unknown` status for each |
+| `migration-analysis.md` | Behavioral assumptions, evidence gaps and source-retirement findings with stable IDs (`MIG-###`, `SRC-#`) and a `Confirmed`, `Inferred` or `Unknown` status for each |
 | `design-spec.md` | The technical specification of the complete migration: per-flow components, EIPs and test cases, with unresolved IDs carried into scope constraints, validation obligations or unresolved decisions |
 | `migration-runbook.md` | The operator-owned handoff: scope, prerequisites, configuration and data readiness, deployment sequence, cutover criteria, operational validation, rollback, reconciliation, escalation, soak and the source-retirement decision |
 
