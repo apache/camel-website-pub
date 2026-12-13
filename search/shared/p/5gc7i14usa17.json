@@ -1,0 +1,1 @@
+{"u":"/manual/lifecycle.html","t":"Camel Lifecycle","d":"Camel uses a simple lifecycle interface called Service which has start() and stop() methods.","c":"User manual","h":[["CamelContext Lifecycle","_camelcontext_lifecycle"],["Service lifecycle","_service_lifecycle"],["Startup Lifecycle","_startup_lifecycle"]]}

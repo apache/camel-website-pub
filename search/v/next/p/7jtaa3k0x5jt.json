@@ -1,0 +1,1 @@
+{"u":"/components/next/others/jandex.html","t":"Jandex","d":"Classpath scanning that reads the META-INF/jandex.idx index of the JARs to find annotated classes and subclasses, instead of scanning the JARs","c":"Camel Components · Next (Pre-release)","h":[["Limitations","_limitations"]]}

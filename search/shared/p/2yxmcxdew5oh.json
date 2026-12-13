@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-48204.html","t":"CVE-2026-48204","d":"Camel-MongoDB-GridFS: The gridfs.* control headers used non-Camel-prefixed names that bypass the HTTP header filter, allowing an HTTP client to switch the GridFS operation - including destructive file deletion - in the default configuration","c":"Security"}

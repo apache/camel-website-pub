@@ -1,0 +1,1 @@
+{"u":"/camel-quarkus/next/reference/extensions/splunk-hec.html","t":"Splunk HEC","d":"The splunk component allows publishing events in Splunk using the HTTP Event Collector.","c":"Camel Quarkus · Next (Pre-release)","h":[["SSL in native mode","extensions-splunk-hec-ssl-in-native-mode"]]}

@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-103412.html","t":"CVE-2026-103412","d":"Karavan project file names escape the project directory when a project is committed to Git","c":"Security"}

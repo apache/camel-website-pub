@@ -1,0 +1,1 @@
+{"u":"/camel-quarkus/3.33.x/reference/extensions/quartz.html","t":"Quartz","d":"Schedule sending of messages using the Quartz 2.x scheduler.","c":"Camel Quarkus · 3.33.x","h":[["Usage","extensions-quartz-usage"],["Clustering","extensions-quartz-usage-advanced-clustering"]]}

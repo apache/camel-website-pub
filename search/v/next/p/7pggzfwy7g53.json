@@ -1,0 +1,1 @@
+{"u":"/components/next/eips/unmarshal-eip.html","t":"Unmarshal","d":"Deserializes the message body from a specific data format such as JSON, XML, CSV, or Protobuf into a Java object","c":"EIP · Camel Components · Next (Pre-release)","h":[["Example","_example"],["Allow Null Body","_allow_null_body"]]}

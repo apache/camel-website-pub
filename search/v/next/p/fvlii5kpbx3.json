@@ -1,0 +1,1 @@
+{"u":"/components/next/dataformats/lzf-dataformat.html","t":"LZF Deflate Compression","d":"Compress and decompress streams using LZF deflate algorithm","c":"Data format · Camel Components · Next (Pre-release)","h":[["Options","_options"],["Message Body","_message_body"],["Marshal","_marshal"],["Unmarshal","_unmarshal"],["Dependencies","_dependencies"]]}

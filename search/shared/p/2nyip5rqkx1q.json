@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-133005.html","t":"CVE-2026-133005","d":"Camel-Redis RedisAggregationRepository deserializes Redis values with Redisson's default Kryo5Codec without a class filter","c":"Security"}

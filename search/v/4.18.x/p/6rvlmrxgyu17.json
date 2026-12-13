@@ -1,0 +1,1 @@
+{"u":"/camel-quarkus/3.33.x/contributor-guide/extension-metadata.html","t":"Extension metadata","d":"The quarkus-extension.yaml file of a Camel Quarkus extension, which the Quarkus project generator reads, and how cq-maven-plugin generates it.","c":"Camel Quarkus · 3.33.x","h":[["quarkus-extension.yaml","_quarkus_extension_yaml"]]}

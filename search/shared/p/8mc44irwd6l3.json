@@ -1,0 +1,1 @@
+{"u":"/manual/writing-components.html","t":"Writing Components","d":"Apache Camel is designed to make it very easy to drop in new components whether they be routing components, transformers, transports etc. The idea of a…","c":"User manual","h":[["Writing Endpoints","_writing_endpoints"],["Annotating your Endpoint","_annotating_your_endpoint"],["Options","_options"]]}

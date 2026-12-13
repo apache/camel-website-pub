@@ -1,0 +1,1 @@
+{"u":"/camel-quarkus/next/reference/extensions/hazelcast.html","t":"Hazelcast","d":"Perform operations on Hazelcast distributed data structures such as map, multimap, list, set, queue, topic and ringbuffer.","c":"Camel Quarkus · Next (Pre-release)","h":[["Additional Camel Quarkus configuration","extensions-hazelcast-additional-camel-quarkus-configuration"]]}

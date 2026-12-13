@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2016-8749.html","t":"CVE-2016-8749","d":"Apache Camel's Jackson and JacksonXML unmarshalling operation are vulnerable to Remote Code Execution attacks","c":"Security"}

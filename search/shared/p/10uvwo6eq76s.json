@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-66907.html","t":"CVE-2026-66907","d":"Camel-Google-Storage: the consumer appended the remote object name to the configured downloadFileName directory without constraining the result, so an object name containing traversal segments could write outside that directory","c":"Security"}

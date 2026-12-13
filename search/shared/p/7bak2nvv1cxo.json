@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-85317.html","t":"CVE-2026-85317","d":"Camel-HTTP: OAuth2 token confusion - the JVM-global token cache was keyed on fewer fields than shape the token, so an endpoint could be served a cached token minted for a different scope, resource or token endpoint","c":"Security"}

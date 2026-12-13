@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-88900.html","t":"CVE-2026-88900","d":"Camel-JGroups: Unsafe Java deserialization of cluster messages in the JGroups consumer can lead to remote code execution","c":"Security"}

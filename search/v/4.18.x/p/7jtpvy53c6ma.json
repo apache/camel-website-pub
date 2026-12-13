@@ -1,0 +1,1 @@
+{"u":"/components/4.18.x/eips/competing-consumers.html","t":"Competing Consumers","d":"Camel supports the Competing Consumers from the EIP patterns book.","c":"EIP · Camel Components · 4.18.x (LTS)","h":[["Competing Consumers with JMS","_competing_consumers_with_jms"],["Competing Consumers with Thread Pool","_competing_consumers_with_thread_pool"]]}

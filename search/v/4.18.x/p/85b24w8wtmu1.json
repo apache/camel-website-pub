@@ -1,0 +1,1 @@
+{"u":"/components/4.18.x/dataformats/fhirXml-dataformat.html","t":"FHIR XML","d":"Marshall and unmarshall FHIR objects to/from XML.","c":"Data format · Camel Components · 4.18.x (LTS)","h":[["FHIR XML Format Options","_fhir_xml_format_options"],["Spring Boot Auto-Configuration","_spring_boot_auto_configuration"]]}

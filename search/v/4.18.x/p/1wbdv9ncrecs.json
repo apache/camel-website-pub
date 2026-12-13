@@ -1,0 +1,1 @@
+{"u":"/camel-quarkus/3.33.x/migration-guide/3.33.0.html","t":"Camel Quarkus 3.33.0 Migration Guide","d":"The following guide outlines how to adapt your code to changes that were made in Camel Quarkus 3.33.0.","c":"Camel Quarkus · 3.33.x","h":[["camel-quarkus-jolokia register-management-endpoint removed","_camel_quarkus_jolokia_register_management_endpoint_removed"]]}

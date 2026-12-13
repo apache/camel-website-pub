@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-103873.html","t":"CVE-2026-103873","d":"Camel-Spring-WS: the HeaderFilterStrategy is not applied to outbound SOAP responses, disclosing Camel-internal headers to the remote client","c":"Security"}

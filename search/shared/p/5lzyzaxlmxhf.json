@@ -1,0 +1,1 @@
+{"u":"/manual/batch-consumer.html","t":"Batch Consumer","d":"Batch Consumer is basically a Polling Consumer that is capable of polling multiple Exchanges in a single pool.","c":"User manual","h":[["Options","_options"],["Exchange Properties","_exchange_properties"]]}

@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-109120.html","t":"CVE-2026-109120","d":"Camel-OAuth login cross-site request forgery because the bearer token processor was stateful and bound token request parameters to the browser session","c":"Security"}

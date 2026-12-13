@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-110477.html","t":"CVE-2026-110477","d":"Camel-GraphQL follows cross-origin redirects and re-sends the configured credentials to the new origin","c":"Security"}

@@ -1,0 +1,1 @@
+{"u":"/components/next/others/azure-schema-registry.html","t":"Azure Schema Registry","d":"TokenCredential with a no-argument constructor that delegates to the DefaultAzureCredential of Azure Identity, so the Azure Schema Registry serializers can be given it by class name","c":"Camel Components · Next (Pre-release)"}

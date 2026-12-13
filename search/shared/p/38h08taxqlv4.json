@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-107489.html","t":"CVE-2026-107489","d":"Camel-A2A derives the task owner from a shared API key or a missing token subject, exposing tasks across callers","c":"Security"}

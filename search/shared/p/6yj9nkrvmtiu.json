@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-84178.html","t":"CVE-2026-84178","d":"Camel-OAuth: login cross-site request forgery - the authorization code callback was not bound to the flow that started it, so a code obtained in any browser could be redeemed at the callback and bound to whichever session presented it","c":"Security"}

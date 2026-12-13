@@ -1,0 +1,1 @@
+{"u":"/components/next/others/kamelet-main.html","t":"Kamelet Main","d":"Main class that the Camel CLI uses to run routes and Kamelets from source files, downloading the dependencies they need at startup","c":"Camel Components · Next (Pre-release)","h":[["Initial configuration","_initial_configuration"]]}

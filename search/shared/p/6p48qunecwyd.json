@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-135916.html","t":"CVE-2026-135916","d":"Camel-JSch SCP producer protocol injection via a line feed or NUL character in the file name","c":"Security"}

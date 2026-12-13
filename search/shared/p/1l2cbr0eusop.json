@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-113632.html","t":"CVE-2026-113632","d":"Camel-Google-Mail, -Drive, -Calendar, -Sheets: credential confusion - the component kept one API client built from the credentials of the first endpoint and served it to every endpoint, so a route configured for one Google account read and changed the data of another account","c":"Security"}

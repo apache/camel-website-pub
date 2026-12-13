@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-119026.html","t":"CVE-2026-119026","d":"Camel-OAuth: Missing Audience and Authorized Party Validation for Access Tokens in ServletOAuth","c":"Security"}

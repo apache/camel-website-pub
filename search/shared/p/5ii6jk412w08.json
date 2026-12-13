@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-60093.html","t":"CVE-2026-60093","d":"Camel-Azure-Storage-DataLake: the downloadToFile operation built the local download target from the remote path name without constraining it to the configured fileDir, so a name containing traversal segments could write outside that directory","c":"Security"}

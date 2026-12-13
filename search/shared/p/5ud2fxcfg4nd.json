@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-85251.html","t":"CVE-2026-85251","d":"Camel-HTTP: credential disclosure - with followRedirects enabled the Authorization header was re-attached to whatever host the Location header named, so the remote server chose which host received the credentials","c":"Security"}

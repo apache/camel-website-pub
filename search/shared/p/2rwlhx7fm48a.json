@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-78164.html","t":"CVE-2026-78164","d":"Camel HTTP producers: property placeholders were resolved on the message-supplied endpoint-URI override headers, so an unauthenticated sender able to influence those headers could have configuration values and vault secrets expanded into the outbound request and no-argument registry bean methods …","c":"Security"}

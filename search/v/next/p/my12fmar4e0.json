@@ -1,0 +1,1 @@
+{"u":"/components/next/eips/message-bus.html","t":"Message Bus","d":"Camel supports the Message Bus from the EIP patterns. You could view Camel as a Message Bus itself as it allows producers and consumers to be decoupled.","c":"EIP · Camel Components · Next (Pre-release)","h":[["Example","_example"]]}

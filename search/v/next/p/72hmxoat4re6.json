@@ -1,0 +1,1 @@
+{"u":"/camel-quarkus/next/reference/extensions/ai-resource.html","t":"AI Resource","d":"Framework-agnostic consumer endpoint that registers a Camel route as a read-only AI resource in the shared AiResourceRegistry.","c":"Camel Quarkus · Next (Pre-release)","h":[["Usage","extensions-ai-resource-usage"]]}

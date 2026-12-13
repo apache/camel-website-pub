@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-85260.html","t":"CVE-2026-85260","d":"Camel-MLLP: protected health information disclosure - logPhi defaulted to true so HL7 payload content was written to the log out of the box, and two code paths logged it regardless of the setting","c":"Security"}

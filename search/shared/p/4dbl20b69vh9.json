@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-95628.html","t":"CVE-2026-95628","d":"Camel-Docling: Custom CLI argument path validation does not reject absolute paths (incomplete fix of CVE-2026-40047)","c":"Security"}

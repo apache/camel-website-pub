@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-78163.html","t":"CVE-2026-78163","d":"Camel-Docling: Unvalidated message body input source enables server-side request forgery and local file disclosure in DoclingProducer","c":"Security"}

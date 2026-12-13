@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-94386.html","t":"CVE-2026-94386","d":"Camel-OAuth: Cross-scope token reuse via an under-keyed JVM-global client credentials token cache","c":"Security"}

@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-85249.html","t":"CVE-2026-85249","d":"Camel-Tika: header injection - metadata parsed out of the submitted document was mapped onto the Exchange as headers without filtering, so the document could set headers the route relies on, such as CamelFileName","c":"Security"}

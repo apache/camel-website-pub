@@ -1,0 +1,1 @@
+{"u":"/camel-quarkus/next/reference/extensions/smooks.html","t":"Smooks","d":"Use Smooks to transform, route, and bind both XML and non-XML data, including EDI, CSV, JSON, and YAML.","c":"Camel Quarkus · Next (Pre-release)","h":[["Usage","extensions-smooks-usage"],["EDI","extensions-smooks-usage-edi"]]}

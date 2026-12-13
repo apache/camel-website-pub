@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-85250.html","t":"CVE-2026-85250","d":"Camel-XPath: XML external entity processing - the documentType=InputSource option handed the payload to an XPath engine that built its own parser with JDK defaults, so a DOCTYPE refused on the default document type was accepted and its external entity resolved","c":"Security"}

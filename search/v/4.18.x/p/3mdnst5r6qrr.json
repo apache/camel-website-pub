@@ -1,0 +1,1 @@
+{"u":"/camel-quarkus/3.33.x/contributor-guide/create-jvm-only-extension.html","t":"Create a JVM-only extension","d":"First, Quarkus works really well on stock JVMs, such as OpenJDK. While the memory consumption and start times are not as good as in native mode, they are…","c":"Camel Quarkus · 3.33.x","h":[["Why JVM-only extensions","_why_jvm_only_extensions"]]}

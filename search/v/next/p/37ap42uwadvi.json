@@ -1,0 +1,1 @@
+{"u":"/camel-quarkus/next/reference/extensions/stream.html","t":"Stream","d":"Read from System.in, a file or an HTTP URL, and write to System.out, System.err, a file or an output stream in a message header.","c":"Camel Quarkus · Next (Pre-release)","h":[["Additional Camel Quarkus configuration","extensions-stream-additional-camel-quarkus-configuration"]]}

@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-105968.html","t":"CVE-2026-105968","d":"Camel-Netty-HTTP: security-constraint roles are matched by substring instead of exact value, allowing an authorization bypass","c":"Security"}

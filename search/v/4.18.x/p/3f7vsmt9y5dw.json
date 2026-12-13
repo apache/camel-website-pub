@@ -1,0 +1,1 @@
+{"u":"/camel-quarkus/3.33.x/contributor-guide/create-new-extension.html","t":"Create a new extension","d":"Compilation performed immediately after generating the modules should pass flawlessly but running the tests will fail because the test project needs to get…","c":"Camel Quarkus · 3.33.x"}

@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-85247.html","t":"CVE-2026-85247","d":"Camel-Knative: improper certificate validation - enabling SSL without configuring a truststore fell back to trusting every certificate, so turning TLS on was the thing that turned certificate validation off","c":"Security"}

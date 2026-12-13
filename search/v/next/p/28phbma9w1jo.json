@@ -1,0 +1,1 @@
+{"u":"/components/next/dataformats/jsonb-dataformat.html","t":"JSON JSON-B","d":"Marshal POJOs to JSON and back using JSON-B.","c":"Data format · Camel Components · Next (Pre-release)","h":[["JSON-B Options","_json_b_options"],["Message Body","_message_body"],["A body that is already JSON","_a_body_that_is_already_json"],["Dependencies","_dependencies"]]}

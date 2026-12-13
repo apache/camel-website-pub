@@ -1,0 +1,1 @@
+{"u":"/camel-quarkus/3.33.x/reference/extensions/xmlsecurity.html","t":"XML Security Sign","d":"Sign XML payloads using the XML signature specification.","c":"Camel Quarkus · 3.33.x","h":[["Camel Quarkus limitations","extensions-xmlsecurity-camel-quarkus-limitations"],["SSL in native mode","extensions-xmlsecurity-ssl-in-native-mode"]]}

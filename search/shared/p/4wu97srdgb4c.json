@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-85300.html","t":"CVE-2026-85300","d":"Camel-PQC: private key disclosure - generated key material was written to disk with the process default file permissions rather than restricted to the owner, so any local account able to read the directory could read the private key","c":"Security"}

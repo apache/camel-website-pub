@@ -1,0 +1,1 @@
+{"u":"/camel-quarkus/next/reference/extensions/cron.html","t":"Cron","d":"Trigger events at the times of a cron expression, using a cron implementation such as camel-quartz or camel-spring.","c":"Camel Quarkus · Next (Pre-release)","h":[["Additional Camel Quarkus configuration","extensions-cron-additional-camel-quarkus-configuration"]]}

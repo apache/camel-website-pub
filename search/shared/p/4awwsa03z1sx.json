@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-129902.html","t":"CVE-2026-129902","d":"Camel-FTP command injection - a CR or LF in a file or directory name sends an extra FTP command","c":"Security"}

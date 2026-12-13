@@ -1,0 +1,1 @@
+{"u":"/components/next/eips/convertBodyTo-eip.html","t":"Convert Body To","d":"Converts the message body to a specified Java type using Camel's built-in type converters","c":"EIP · Camel Components · Next (Pre-release)","h":[["Message Body","_message_body"],["Exchange properties","_exchange_properties"],["Example","_example"]]}

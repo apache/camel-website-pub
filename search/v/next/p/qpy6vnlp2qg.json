@@ -1,0 +1,1 @@
+{"u":"/components/next/eips/stickyLoadBalancer-eip.html","t":"Sticky Load Balancer","d":"Load balancer that routes messages to the same endpoint based on a correlation expression, ensuring session affinity","c":"EIP · Camel Components · Next (Pre-release)","h":[["Options","_options"],["Exchange properties","_exchange_properties"],["Examples","_examples"]]}

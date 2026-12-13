@@ -1,0 +1,1 @@
+{"u":"/components/4.18.x/eips/roundRobinLoadBalancer-eip.html","t":"Round Robin Load Balancer","d":"The destination endpoints are selected in a round-robin fashion. This is a well-known and classic policy, which spreads the load evenly.","c":"EIP · Camel Components · 4.18.x (LTS)","h":[["Options","_options"],["Exchange properties","_exchange_properties"],["Example","_example"]]}

@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-91858.html","t":"CVE-2026-91858","d":"Camel-FOP: XML external entity processing - FopProducer created a TransformerFactory with only secure processing enabled, so when a third-party JAXP TransformerFactory such as Saxon-HE was on the classpath, an external DTD or entity declared in the XSL-FO input was resolved and expanded","c":"Security"}

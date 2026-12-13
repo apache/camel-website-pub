@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-112253.html","t":"CVE-2026-112253","d":"Camel-XSLT-Saxon: XML external entity processing - XsltSaxonAggregationStrategy built a Saxon TransformerFactory without external-access restrictions, so an external entity or DTD in an already-Source message body being aggregated was resolved","c":"Security"}

@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-46456.html","t":"CVE-2026-46456","d":"Camel-AWS2-SQS: Inbound message attributes are mapped into the Exchange without an inbound HeaderFilterStrategy, allowing a message sender to inject Camel control headers","c":"Security"}

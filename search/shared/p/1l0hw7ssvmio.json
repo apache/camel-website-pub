@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-107505.html","t":"CVE-2026-107505","d":"Camel-Thrift: the SSL consumer does not fully apply the configured SSL settings, so the configured trust managers and the required client authentication are not enforced on the consumer","c":"Security"}

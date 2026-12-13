@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-83531.html","t":"CVE-2026-83531","d":"Camel-Dynamic-Router: The dynamic-router-control endpoint compiled the subscription predicate from an expression and an expression language supplied by the control message, allowing an actor who can send messages to a route that forwards them to the control endpoint to execute code in the Camel …","c":"Security"}

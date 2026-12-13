@@ -1,0 +1,1 @@
+{"u":"/camel-quarkus/3.33.x/reference/extensions/aws2-ddb.html","t":"AWS 2 DynamoDB","d":"Store and retrieve data from AWS DynamoDB service or receive messages from AWS DynamoDB Stream using AWS SDK version 2.x.","c":"Camel Quarkus · 3.33.x","h":[["SSL in native mode","extensions-aws2-ddb-ssl-in-native-mode"]]}

@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2015-5344.html","t":"CVE-2015-5344","d":"Apache Camel's XStream usage is vulnerable to Remote Code Execution attacks.","c":"Security"}

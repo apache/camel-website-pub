@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-127042.html","t":"CVE-2026-127042","d":"Camel-WhatsApp: the WhatsApp producer logs the full REST response body at INFO, exposing message recipient identifiers","c":"Security"}

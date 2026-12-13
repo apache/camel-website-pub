@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-85313.html","t":"CVE-2026-85313","d":"Camel-Jetty: cross-origin credential exposure - setting enableCORS installed Jetty's CrossOriginFilter with its allow-all defaults, so every origin was accepted and credentials were granted to all of them","c":"Security"}

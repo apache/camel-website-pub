@@ -1,0 +1,1 @@
+{"u":"/components/4.18.x/eips/correlation-identifier.html","t":"Correlation Identifier","d":"Camel supports the Correlation Identifier from the EIP patterns by getting or setting a header on the Message.","c":"EIP · Camel Components · 4.18.x (LTS)","h":[["EIPs using correlation identifiers","_eips_using_correlation_identifiers"],["Example","_example"]]}

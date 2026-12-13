@@ -1,0 +1,1 @@
+{"u":"/camel-quarkus/next/user-guide/kubernetes.html","t":"Kubernetes","d":"This guide describes different ways to configure and deploy a Camel Quarkus application on kubernetes. It also describes some specific use cases for Knative…","c":"Camel Quarkus · Next (Pre-release)","h":[["Knative","_knative"],["Service binding","_service_binding"]]}

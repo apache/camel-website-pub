@@ -1,0 +1,1 @@
+{"u":"/components/next/others/cli-debug.html","t":"CLI Debug","d":"Turn on the Camel debugger at startup and wait for the Camel CLI to attach with camel debug --remote-attach, for development only","c":"Camel Components · Next (Pre-release)","h":[["Auto-detection from classpath","_auto_detection_from_classpath"],["Debugging","_debugging"]]}

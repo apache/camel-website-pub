@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-84181.html","t":"CVE-2026-84181","d":"Camel-Shiro: authentication bypass - the presented credentials were not verified when the Shiro subject already bound to the thread matched the incoming principal, so a request could reuse an authentication it never performed","c":"Security"}

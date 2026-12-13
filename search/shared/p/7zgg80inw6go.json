@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-135918.html","t":"CVE-2026-135918","d":"Camel-AWS2-Kinesis endpoints reused the first endpoint's client across region and credential configurations","c":"Security"}

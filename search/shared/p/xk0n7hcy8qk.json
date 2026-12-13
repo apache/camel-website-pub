@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-85257.html","t":"CVE-2026-85257","d":"Camel-CXF: information disclosure - an exception thrown by the route was described back to the SOAP client in the fault, exposing internal exception types and messages that were never part of the service contract","c":"Security"}

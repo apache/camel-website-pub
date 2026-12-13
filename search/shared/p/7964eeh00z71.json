@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-88901.html","t":"CVE-2026-88901","d":"Camel-Smooks: XML external entity processing - the Smooks data format and component parsed the incoming XML message body with the reader Smooks resolves by default, which resolves external general and parameter entities and loads external DTDs, so an external entity declared in that body could read …","c":"Security"}

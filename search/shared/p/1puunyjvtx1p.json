@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-110471.html","t":"CVE-2026-110471","d":"Camel-PQC: shared secret confusion between concurrent exchanges - one KeyGenerator instance, and for the hybrid operations one KeyAgreement instance, was shared across concurrent key encapsulation operations without synchronization, so an operation could return the encapsulation and the secret key …","c":"Security"}

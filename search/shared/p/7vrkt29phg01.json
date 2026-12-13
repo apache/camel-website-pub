@@ -1,0 +1,1 @@
+{"u":"/manual/delay-interceptor.html","t":"Delayer","d":"The Delayer is used for slowing processing of messages.","c":"User manual","h":[["Using Delayer","_using_delayer"],["Configuring using Java","_configuring_using_java"],["Configuring using Spring XML","_configuring_using_spring_xml"],["Configuring on route level","_configuring_on_route_level"]]}

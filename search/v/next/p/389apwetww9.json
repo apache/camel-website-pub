@@ -1,0 +1,1 @@
+{"u":"/camel-quarkus/next/contributor-guide/promote-jvm-to-native.html","t":"Promote JVM extension to Native","d":"where cq.artifactIdBase needs to be set to the unique part of the artifactId of the extension you are promoting. E.g. if you are promoting an extension with…","c":"Camel Quarkus · Next (Pre-release)"}

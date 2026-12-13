@@ -1,0 +1,1 @@
+{"u":"/camel-quarkus/next/reference/extensions/master.html","t":"Master","d":"Have only a single consumer in a cluster consuming from a given endpoint; with automatic failover if the JVM dies.","c":"Camel Quarkus · Next (Pre-release)","h":[["Additional Camel Quarkus configuration","extensions-master-additional-camel-quarkus-configuration"]]}

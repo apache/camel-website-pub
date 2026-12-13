@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-129893.html","t":"CVE-2026-129893","d":"Camel-Main logs secret jwtKeystorePassword and camel.vault options unmasked in the startup summary","c":"Security"}

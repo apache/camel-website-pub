@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-107486.html","t":"CVE-2026-107486","d":"Camel-Thrift: a consumer configured for the SSL negotiation type in the default asynchronous mode started a plaintext server, and the unsupported SASL negotiation type was silently treated as plaintext on both the consumer and the producer, so a transport the operator configured to be secure …","c":"Security"}

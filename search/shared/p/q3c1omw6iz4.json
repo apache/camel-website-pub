@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-85315.html","t":"CVE-2026-85315","d":"Camel-gRPC: information disclosure - the route exception's message was placed into the gRPC status description, which is transmitted to the caller, so an internal error message reached an external client","c":"Security"}

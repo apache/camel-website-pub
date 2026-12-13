@@ -1,0 +1,1 @@
+{"u":"/components/next/others/resilience4j-micrometer.html","t":"Resilience4j Micrometer","d":"Publish the metrics of the Resilience4j circuit breakers, time limiters and bulkheads of the Circuit Breaker EIP to Micrometer","c":"Camel Components · Next (Pre-release)","h":[["Configuring Resilience4j Micrometer","_configuring_resilience4j_micrometer"]]}

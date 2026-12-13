@@ -1,0 +1,1 @@
+{"u":"/camel-spring-boot/next/starters/langchain4j-agent.html","t":"LangChain4j Agent","d":"Send a message to an AI agent of LangChain4j, which can call Camel routes and MCP servers as tools, and return its answer.","c":"Camel Spring Boot · Next (Pre-release)","h":[["Providing an agent model","_providing_an_agent_model"]]}

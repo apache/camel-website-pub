@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-46455.html","t":"CVE-2026-46455","d":"Camel-Keycloak: The access-token validity window is not verified because the IS_ACTIVE check is missing from the TokenVerifier, allowing expired tokens to be accepted","c":"Security"}

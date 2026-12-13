@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-128982.html","t":"CVE-2026-128982","d":"Camel-WordPress keeps site credentials in JVM-wide shared state, so one endpoint can use another endpoint's site or credentials","c":"Security"}

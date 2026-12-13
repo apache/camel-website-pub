@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-135919.html","t":"CVE-2026-135919","d":"Camel-XMPP endpoint cache can deliver messages to the wrong participant or send them from the wrong account","c":"Security"}

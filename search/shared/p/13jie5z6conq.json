@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-80344.html","t":"CVE-2026-80344","d":"Camel-AS2: server-side request forgery and credential disclosure - the asynchronous MDN delivery address supplied by the remote partner was used as the destination for the receipt, so the sender chose where the Camel instance would connect and what credentials it would present","c":"Security"}

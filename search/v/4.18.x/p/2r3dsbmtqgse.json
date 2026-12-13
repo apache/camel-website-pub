@@ -1,0 +1,1 @@
+{"u":"/camel-quarkus/3.33.x/reference/extensions/ref.html","t":"Ref","d":"Route messages to an endpoint looked up dynamically by name in the Camel Registry.","c":"Camel Quarkus · 3.33.x","h":[["Usage","extensions-ref-usage"]]}

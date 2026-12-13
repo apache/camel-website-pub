@@ -1,0 +1,1 @@
+{"u":"/manual/lambda-route-builder.html","t":"LambdaRouteBuilder","d":"The LambdaRouteBuilder is a functional interface which is used for creating a routing rule using the DSL, using Java lambda style.","c":"User manual","h":[["Usage","_usage"],["LambdaEndpointRouteBuilder","_lambdaendpointroutebuilder"]]}

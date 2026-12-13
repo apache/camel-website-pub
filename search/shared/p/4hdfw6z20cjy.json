@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-49365.html","t":"CVE-2026-49365","d":"Camel-Netty-HTTP: The muteException consumer option defaulted to false, so a processing error returned the full Java stack trace in the HTTP response body, disclosing sensitive internal information to unauthenticated clients","c":"Security"}

@@ -1,0 +1,1 @@
+{"u":"/components/next/dataformats/zipDeflater-dataformat.html","t":"Zip Deflater","d":"Compress and decompress streams using java.util.zip.Deflater and java.util.zip.Inflater","c":"Data format · Camel Components · Next (Pre-release)","h":[["Options","_options"],["Message Body","_message_body"],["Marshal","_marshal"],["Unmarshal","_unmarshal"],["Dependencies","_dependencies"]]}

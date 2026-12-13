@@ -1,0 +1,1 @@
+{"u":"/camel-quarkus/next/migration-guide/3.38.0.html","t":"Camel Quarkus 3.38.0 Migration Guide","d":"The following guide outlines how to adapt your code to changes that were made in Camel Quarkus 3.38.0.","c":"Camel Quarkus · Next (Pre-release)","h":[["CXF SOAP - WS-Security dependency is now optional","_cxf_soap_ws_security_dependency_is_now_optional"]]}

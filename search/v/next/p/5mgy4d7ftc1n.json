@@ -1,0 +1,1 @@
+{"u":"/camel-quarkus/next/reference/extensions/tika.html","t":"Tika","d":"Parse documents and extract metadata and text using Apache Tika.","c":"Camel Quarkus · Next (Pre-release)","h":[["Usage","extensions-tika-usage"],["Parser modules","extensions-tika-usage-parser-modules"],["Character encodings in native mode","extensions-tika-usage-character-encodings-in-native-mode"]]}

@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-46590.html","t":"CVE-2026-46590","d":"Camel-PQC: The HashiCorp Vault and AWS Secrets Manager key-lifecycle managers deserialize persisted key metadata with java.io.ObjectInputStream and no ObjectInputFilter (incomplete remediation of CVE-2026-40048)","c":"Security"}

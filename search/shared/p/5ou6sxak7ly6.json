@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2024-22371.html","t":"CVE-2024-22371","d":"Exposure of sensitive data by by crafting a malicious EventFactory and providing a custom ExchangeCreatedEvent that exposes sensitive data","c":"Security"}

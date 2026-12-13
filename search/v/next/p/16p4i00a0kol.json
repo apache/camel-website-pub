@@ -1,0 +1,1 @@
+{"u":"/camel-quarkus/next/migration-guide/2.6.0.html","t":"Camel Quarkus 2.6.0 Migration Guide","d":"The following guide outlines how to adapt your code to changes that were made in Camel Quarkus 2.6.0 & Quarkus 2.6.0.Final.","c":"Camel Quarkus · Next (Pre-release)","h":[["Graceful shutdown strategy is used by default","_graceful_shutdown_strategy_is_used_by_default"]]}

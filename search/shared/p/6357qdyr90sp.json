@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-85314.html","t":"CVE-2026-85314","d":"Camel-Mail: header injection - the MimeMultipart data format mapped mail.smtp headers onto the Exchange without applying the filter, leaving open the path that CVE-2026-46584 was intended to close","c":"Security"}

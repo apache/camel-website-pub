@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-85243.html","t":"CVE-2026-85243","d":"Camel-Crypto-PGP: integrity verification downgrade - the modification detection code was verified only when the message used the integrity protected packet, so a sender choosing the legacy packet skipped the check entirely","c":"Security"}

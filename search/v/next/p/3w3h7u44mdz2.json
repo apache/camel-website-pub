@@ -1,0 +1,1 @@
+{"u":"/components/next/others/wal.html","t":"Write Ahead Log Strategy for Resume API","d":"Resume strategy that keeps the records in processing and processed in a local write-ahead log, wrapping another resume strategy","c":"Camel Components · Next (Pre-release)","h":[["Usage","_usage"]]}

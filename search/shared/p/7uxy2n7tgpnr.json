@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-122029.html","t":"CVE-2026-122029","d":"Camel-Hazelcast hazelcast-seda consumer unmarshals a DefaultExchangeHolder without the transferExchange gate","c":"Security"}

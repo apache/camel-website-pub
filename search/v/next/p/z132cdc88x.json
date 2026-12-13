@@ -1,0 +1,1 @@
+{"u":"/camel-spring-boot/next/starters/langchain4j-chat.html","t":"LangChain4j Chat","d":"Send a message, a prompt template filled with variables, or a conversation to a chat model of LangChain4j and return its answer as text.","c":"Camel Spring Boot · Next (Pre-release)","h":[["Providing a ChatModel","_providing_a_chatmodel"]]}

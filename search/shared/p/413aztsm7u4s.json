@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-79983.html","t":"CVE-2026-79983","d":"Camel-FTP: the consumer built the remote path of a polled file from the name reported in the server directory listing without constraining it to the polled directory, so a crafted listing entry could be retrieved, deleted or renamed outside it","c":"Security"}

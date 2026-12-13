@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-56139.html","t":"CVE-2026-56139","d":"Camel-Undertow: The muteException consumer option defaulted to false, so a processing error returned the full Java stack trace in the HTTP response body, disclosing sensitive internal information to unauthenticated clients - and the option was not honoured at all for Rest DSL consumers","c":"Security"}

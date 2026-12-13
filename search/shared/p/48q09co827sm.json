@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2014-0002.html","t":"CVE-2014-0002","d":"The Apache Camel XSLT component will resolve entities in XML messages when transforming them using an xslt route.","c":"Security"}

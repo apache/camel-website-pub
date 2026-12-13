@@ -1,0 +1,1 @@
+{"u":"/camel-quarkus/next/reference/extensions/mongodb-gridfs.html","t":"MongoDB GridFS","d":"Store, read and remove files in a MongoDB GridFS bucket, and receive the files that are uploaded to it.","c":"Camel Quarkus · Next (Pre-release)","h":[["Additional Camel Quarkus configuration","extensions-mongodb-gridfs-additional-camel-quarkus-configuration"]]}

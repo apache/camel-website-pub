@@ -1,0 +1,1 @@
+{"u":"/components/next/eips/loadBalance-eip.html","t":"Load Balance","d":"Distributes messages across multiple endpoints using a load balancing strategy such as round-robin, random, failover, or weighted","c":"EIP · Camel Components · Next (Pre-release)","h":[["Built-in load balancing policies","_built_in_load_balancing_policies"]]}

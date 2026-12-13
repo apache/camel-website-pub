@@ -1,0 +1,1 @@
+{"u":"/manual/component-dsl.html","t":"Component DSL","d":"Component-DSL is a builder API that allows using type-safe construction of Camel Components and injecting them directly to the Camel Context instead of…","c":"User manual","h":[["Using Component DSL","_using_component_dsl"],["Type Safety","_type_safety"],["Dependency","_dependency"]]}

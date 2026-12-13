@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-120397.html","t":"CVE-2026-120397","d":"Camel-Mina synchronous producer can return a previous request's reply to a later exchange when disconnectOnNoReply is false","c":"Security"}

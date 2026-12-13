@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-84180.html","t":"CVE-2026-84180","d":"Camel-Knative: information disclosure - a route failure was written back to the remote caller as the response body, so the exception class, message and stack trace of an internal error reached an external sender","c":"Security"}

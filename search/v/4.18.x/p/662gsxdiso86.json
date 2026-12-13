@@ -1,0 +1,1 @@
+{"u":"/camel-quarkus/3.33.x/reference/extensions/couchdb.html","t":"CouchDB","d":"Consume changesets for inserts, updates and deletes in a CouchDB database, as well as get, save, update and delete documents from a CouchDB database.","c":"Camel Quarkus · 3.33.x","h":[["Camel Quarkus limitations","extensions-couchdb-camel-quarkus-limitations"]]}

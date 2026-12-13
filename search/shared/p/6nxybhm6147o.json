@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-105966.html","t":"CVE-2026-105966","d":"Camel-Undertow: the configured security provider and allowed roles are not enforced on WebSocket endpoints","c":"Security"}

@@ -1,0 +1,1 @@
+{"u":"/components/next/others/observation.html","t":"Micrometer Observability","d":"Create Micrometer Observations for the messages that Camel routes receive and send, for tracing or metrics through the ObservationRegistry","c":"Camel Components · Next (Pre-release)","h":[["Configuration","_configuration"],["Spring Boot","_spring_boot"],["MDC Logging","_mdc_logging"]]}

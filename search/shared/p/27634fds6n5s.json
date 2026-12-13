@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2015-0264.html","t":"CVE-2015-0264","d":"The XPath handling in Apache Camel for invalid XML Strings or invalid XML GenericFile objects allows remote attackers to read arbitrary files via an XML External Entity (XXE) declaration. The XML External Entity (XXE) will be resolved before the Exception is thrown.","c":"Security"}

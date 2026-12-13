@@ -1,0 +1,1 @@
+{"u":"/components/next/others/java-xml-jaxb-dsl.html","t":"Jaxb XML Dsl","d":"Load routes, route templates and REST DSL from XML files (.xml, .camel.xml) with JAXB, slower than the parser of camel-xml-io-dsl","c":"Camel Components · Next (Pre-release)","h":[["See Also","_see_also"]]}

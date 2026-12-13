@@ -1,0 +1,1 @@
+{"u":"/components/next/dataformats/gzipDeflater-dataformat.html","t":"GZip Deflater","d":"Compress and decompress messages using java.util.zip.GZIP*Stream","c":"Data format · Camel Components · Next (Pre-release)","h":[["Options","_options"],["Message Body","_message_body"],["Marshal","_marshal"],["Unmarshal","_unmarshal"],["Dependencies","_dependencies"]]}
