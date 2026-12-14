@@ -171,7 +171,7 @@ Enum values:
 
 
  | StatusValueTimestamp | DataChangeTrigger |
-| **defaultAwaitWrites** (common) | Whether the producer waits for the outcome of its request and sets it as the body: the StatusCode of a write, the CallMethodResult of a method call, or the List of DataValue of a read. If false, the route goes on at once and a failed request is not reported. The CamelMiloAwait header replaces this option. | false | boolean |
+| **defaultAwaitWrites** (common) | Whether the producer waits for the outcome of a write or method call and sets it as the body: the StatusCode of a write, or the CallMethodResult of a method call. If false, the route goes on at once and a failed request is not reported. The CamelMiloAwait header replaces this option. Reads (with the CamelMiloNodeIds header) always wait and set the List of DataValue of the nodes read. | false | boolean |
 | **discoveryEndpointSuffix** (common) | A suffix that the client appends to the endpoint URI to get the URI of the discovery endpoint, for example /discovery. Not used when discoveryEndpointUri is set. |  | String |
 | **discoveryEndpointUri** (common) | The URI of the discovery endpoint that the client gets the endpoint descriptions of the server from, instead of the endpoint URI. It takes precedence over discoveryEndpointSuffix. |  | String |
 | **method** (common) | The node ID of a method. When set, the producer calls this method on the object of the node option, with the input arguments from the body, instead of writing the body to the node. |  | String |
@@ -246,7 +246,7 @@ The OPC UA Client component supports the following message header(s), which is/a
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **CamelMiloNodeIds** (producer) Constant: [`HEADER_NODE_IDS`](https://javadoc.io/doc/org.apache.camel/camel-milo/latest/org/apache/camel/component/milo/MiloConstants.html#HEADER_NODE_IDS) | A List of node IDs. The milo-client producer reads the values of these nodes instead of writing the body. The milo-browse producer browses from these nodes instead of the node option, and sets the header to the List of the node IDs that it found. |  | List |
-| **CamelMiloAwait** (producer) Constant: [`HEADER_AWAIT`](https://javadoc.io/doc/org.apache.camel/camel-milo/latest/org/apache/camel/component/milo/MiloConstants.html#HEADER_AWAIT) | Whether the producer waits for the outcome of the write, method call or read, and sets it as the body. It replaces the defaultAwaitWrites option. |  | Boolean |
+| **CamelMiloAwait** (producer) Constant: [`HEADER_AWAIT`](https://javadoc.io/doc/org.apache.camel/camel-milo/latest/org/apache/camel/component/milo/MiloConstants.html#HEADER_AWAIT) | Whether the producer waits for the outcome of a write or method call, and sets it as the body. It replaces the defaultAwaitWrites option. Reads always wait. |  | Boolean |
 | **CamelMiloNodeId** (consumer) Constant: [`HEADER_NODE_ID`](https://javadoc.io/doc/org.apache.camel/camel-milo/latest/org/apache/camel/component/milo/MiloConstants.html#HEADER_NODE_ID) | The node ID of the value, as configured in the node or nodes option. Not to be confused with CamelMiloNodeIds, the list of nodes that the producer reads. |  | String |
 
 ## Message Body
@@ -259,7 +259,7 @@ The message body at each side of the OPC UA Client component: _Consumer_ is the 
 | **Consumer** | `pojo` (`org.eclipse.milo.opcua.stack.core.types.builtin.DataValue`) | The Milo DataValue of each change of a monitored node: its getValue().getValue() is the value, and the status code tells a good value from a lost connection. The node is in the CamelMiloNodeId header. |
 | **Producer input** | `text`, `bytes`, `value`, `pojo` or `null` | The value to write to the node, or the input arguments of the method: an OPC UA built-in value such as a String, a number, a boolean, a Variant or a DataValue. A stream, a file, a Map or a bean fails with Bad\_EncodingError. With the CamelMiloNodeIds header the body is not read: the producer reads the values of those nodes. |
 | **Producer output** | `unchanged` | 
-The producer does not wait, unless the CamelMiloAwait header or defaultAwaitWrites says so; it then sets the result: the StatusCode of a write, the CallMethodResult of a method call, or a List of DataValue of the nodes read.
+For writes and method calls, the producer does not wait unless the CamelMiloAwait header or defaultAwaitWrites says so, in which case it sets the StatusCode of a write or the CallMethodResult of a method call. Reads (with the CamelMiloNodeIds header) always wait and set the List of DataValue of the nodes read.
 
 -   With `defaultAwaitWrites=true`: `pojo` or `list`
     
@@ -415,7 +415,6 @@ Example:
 ```java
 from("direct:start")
     .setHeader("CamelMiloNodeIds", constant(Arrays.asList("nsu=urn:org:apache:camel;s=myitem1")))
-    .setHeader("CamelMiloAwait", constant(true)) // CamelMiloAwait: parameter "defaultAwaitWrites"
         .enrich("milo-client:opc.tcp://localhost:4334", new AggregationStrategy() {
 
             @Override
@@ -435,11 +434,6 @@ from("direct:start")
             expression:
               groovy:
                 expression: "['nsu=urn:org:apache:camel;s=myitem1']"
-        - setHeader:
-            name: CamelMiloAwait
-            expression:
-              constant:
-                expression: "true"
         - enrich:
             expression:
               constant:
@@ -448,7 +442,7 @@ from("direct:start")
             uri: mock:test1
 ```
 
-The read is asynchronous. Without the `CamelMiloAwait` header, or `defaultAwaitWrites=true` on the endpoint, the route goes on before the values are in the body.
+The read always waits for the result from the server and sets the body to the list of `DataValue` objects, even when `defaultAwaitWrites` is `false`.
 
 ### Custom data types: accessing the underlying milo OpcUaClient
 

@@ -20,7 +20,7 @@ For new major / minor version releases:
 
 For patch version releases:
 
--   Create and immediately close an empty milestone for the patch version you plan to release. This is required for the Camel Website release metadata.
+-   Close the GitHub release [milestone](https://github.com/apache/camel-quarkus/milestones) for the patch version you plan to release, creating it first if it does not exist. This is required for the Camel Website release metadata.
     
 
 ## Set up a release branch

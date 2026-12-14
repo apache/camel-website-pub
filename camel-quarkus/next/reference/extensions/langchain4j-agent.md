@@ -30,6 +30,8 @@ Check the [User guide](../../user-guide/index.md) for more information about wri
 
 The `sse` MCP transport type is not available. It is backed by `HttpMcpTransport`, which was removed in LangChain4j 1.19.0. Use the `streamableHttp` transport type instead.
 
+In native mode, the model class named by the `customProvider` option must be registered for reflection, together with its builder class and the superclasses of the builder. For example, with `quarkus.camel.native.reflection.include-patterns`.
+
 ## LangChain4j usage
 
 ### Dependency management

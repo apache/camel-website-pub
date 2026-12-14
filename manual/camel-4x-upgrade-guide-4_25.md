@@ -93,6 +93,10 @@ The exchange property is listed with the other exchange properties, for example 
 
 None of this applies when breadcrumbs are disabled, which is the default: the breadcrumb is then only the header, as before.
 
+### camel-core - a failure before the first step is reported at the route input
+
+When an exchange fails before the first step of a route runs, such as an invalid request body in the rest-dsl binding, a failed input type validation, or a consumer failure with `bridgeErrorHandler`, the failure is now reported at the route input: the `Failed delivery …​ at` log, and the `CamelFailureNodeId` and `CamelFailureLocation` exchange properties, name the route id and the line of its `from`. Before, they named the first step of the route, which did not run.
+
 ### camel-core - duplicate node ids inside transacted and saga are detected
 
 The check for duplicate node ids now also looks at the steps inside a `transacted` and a `saga`. Before, these steps were not checked, so a custom id of a step inside a `transacted` (or `saga`) could repeat an id of the same route or of another route. Now this is rejected with `Duplicate id detected`, as for the other steps. Give such steps unique ids.
@@ -209,6 +213,10 @@ The Cache EIP reads a stream body (such as the body after an HTTP call) into a `
 The `state-store` component fails a `put` or `putIfAbsent` of a body that is not a `String`, a `byte[]`, a stream (converted as before) or `null`, such as a `List` or a `Map`, which the stores kept before (a persistent store when it was `Serializable`). Convert the body first.
 
 The default `replace` and `delete(key, expected)` of `KeyValueRepository` now match a stored `null` with an expected `null`, as the stores that override them do, and the default `putIfAbsent` no longer replaces a stored `null`.
+
+### camel-ftp - streamDownload with stepwise fails at start
+
+The ftp and ftps consumer cannot use `streamDownload=true` together with `stepwise=true` (the default) when no `localWorkDirectory` is set. The consumer now fails at start with a message that says to set `stepwise=false`. Before, the route started, and each poll logged a WARN that the file could not be retrieved, so the route never processed a file.
 
 ### camel-core - bean constructor and factory method arguments resolve #name
 
@@ -446,6 +454,10 @@ Because Kafka now uses the Camel-created `SSLContext`, explicit `namedGroups` an
 
 Without `sslContextParameters`, the existing Kafka `ssl.*` endpoint options and `additionalProperties` behavior is unchanged.
 
+### camel-main - a class in routesBuilderClasses that cannot be found fails the start
+
+A class in `camel.main.routesBuilderClasses` that cannot be found (such as a typo in the name) was only logged as `WARN Unable to resolve class`, and Camel started without the routes of that class. Now it fails the start, as other route loading errors do. With `camel.main.routesCollectorIgnoreLoadingError=true` it is logged as a WARN, and Camel starts with the other routes. Spaces around the class names are now allowed.
+
 ### camel-iggy - sslContextParameters fails the endpoint
 
 The `sslContextParameters` option of `iggy`, and `useGlobalSslContextParameters` of its component, never had an effect: the Iggy Java client has no option for these TLS settings, so they only turned TLS on, and the configured trust store, key store (client certificate), protocols and cipher suites were not used. The server certificate was checked with `tlsCertificatePath` or the default trust store of the JVM. An endpoint with `sslContextParameters`, or with `useGlobalSslContextParameters=true` and a global `SSLContextParameters`, now fails to start. Remove the option, and use `tlsEnabled` and `tlsCertificatePath`. Without `tlsCertificatePath`, the server certificate is checked with the default trust store of the JVM, which the `javax.net.ssl.*` system properties configure.
@@ -610,6 +622,10 @@ In `alibaba-oss` and `alibaba-mns`, a removed consumer route no longer closes th
 
 With `deleteAfterRead=true`, the `alibaba-mns` consumer deletes a message once its exchange completes. If the endpoint has no client by then, the exception handler now gets an `IllegalStateException` that says so. Before, it got a `NullPointerException`. In both cases the message is not deleted, and it becomes visible again after the visibility timeout of the queue. An exception handler that tests for the `NullPointerException` must test for the `IllegalStateException` now.
 
+### camel-alibaba-oss - putObject can keep the folders of a file of the file component
+
+Without an object name, `putObject` of `alibaba-oss` stored a file under its file name, without its folders. So with a recursive route of the `file` component, a file replaced a same-named file of another folder. Now `putObject` can take the folders of such a file from its `CamelFileName` header. For that, the body must be a `GenericFile`. The header must be a relative path whose last part is the name of the file. Folders that a route sets in the header count too. A route from `file:inbox?recursive=true` now stores the file `one/report.csv` of that folder under `one/report.csv`, and no longer under `report.csv`. With `preMove`, the body is a `java.io.File`, which keeps its file name. To keep the old names, set the `CamelAlibabaOssObjectName` header to the value of the `CamelFileNameOnly` header.
+
 ### camel-alibaba-oss - listBuckets returns every bucket, and listObjects uses ListObjectsV2
 
 The `listBuckets` operation of `alibaba-oss` now returns every bucket of the account. Before, it returned only the first page of the listing, which Object Storage Service limits to 100 buckets by default. It now asks for 1000 buckets per request, and sends requests until the listing ends.
@@ -621,6 +637,10 @@ Without `maxKeys`, the producer now asks for 999 objects per request. Before, it
 ### camel-alibaba-oss and camel-alibaba-sls - the producers read a number header only for its operation
 
 The `alibaba-oss` producer now reads the `CamelAlibabaOssMaxKeys` header only for `listObjects`. The `alibaba-sls` producer reads `CamelAlibabaSlsFrom`, `CamelAlibabaSlsTo`, `CamelAlibabaSlsLine` and `CamelAlibabaSlsOffset` only for `getLogs`. It reads `CamelAlibabaSlsListOffset` and `CamelAlibabaSlsSize` only for `listLogStores`. The same holds for the exchange properties of the same names. Before, the producers read them for every operation. An empty or non-numeric text then failed each operation with a `TypeConversionException`. They treated some other values that do not convert, such as a `Boolean`, as not set. Now an empty or blank text counts as not set. A value that does not convert to the type of the header now fails only the operation that uses it. Its `IllegalArgumentException` names the header or the exchange property. A route that sets such a value for that operation must remove it or set a number of that type. A route that handles the `TypeConversionException` of these headers, or its `NumberFormatException` cause, must handle the `IllegalArgumentException` now.
+
+### camel-alibaba-oss - the region option is needed also when the endpoint option is set
+
+The `alibaba-oss` endpoint now needs the `region` option to create its client, also when the `endpoint` option is set. Before, it accepted the `endpoint` option without a region. Object Storage Service then refused each request, as the SDK signs each request with the region. Now a route that consumes without `region` does not start, and a `pollEnrich` without it fails. A producer without it fails at its first exchange. Set `region` to the region of the bucket. An endpoint with a custom client, set or autowired, needs no region.
 
 ### camel-alibaba-oss - the consumer does not download the rest of an object that the route did not read
 
@@ -1297,3 +1317,9 @@ The `telegram` consumer now sets the `CamelTelegramChatId` header for a callback
 The Java DSL parser of `camel-route-parser` (`RouteBuilderParser`, `RestDslParser`, `CamelJavaParserHelper`, `CamelJavaRestDslParserHelper`, `CamelJavaTreeParserHelper`, `ParserCommon` and the classes of the `org.apache.camel.parser.roaster` package) is deprecated, and will be removed in a future release. It is built on Roaster, and Camel itself no longer uses it: the Camel CLI and the `validate` and `route-coverage` goals of `camel-report-maven-plugin` read Java routes with `LwJavaParser` of `camel-java-io`. To read the routes of a Java source, use `org.apache.camel.java.in.LwJavaParser`: it reads them into the Camel model without compiling the source.
 
 The XML parsers (`XmlRouteParser`, `XmlRestDslParser`), their helpers and the `org.apache.camel.parser.model` classes are not deprecated.
+
+### camel-milo - client reads always wait for the result and anonymous server authentication
+
+The `milo-client` producer now always waits for the read result when the `CamelMiloNodeIds` header is set, and sets the body to the returned `List<DataValue>` before continuing the route, even when `defaultAwaitWrites` is `false` (its default) or `CamelMiloAwait` is not set. Previously, the exchange continued immediately with its previous body while the read updated the message asynchronously in the background. A failed read now sets the exception on the exchange instead of silently losing the failure, so error handlers may fire where they did not before. `defaultAwaitWrites` and `CamelMiloAwait` continue to control whether writes and method calls wait.
+
+On the `milo-server` component, setting `enableAnonymousAuthentication=true` now accepts anonymous OPC UA clients as configured (both alone and alongside `userAuthenticationCredentials`), whereas previously a standalone username validator was installed and rejected anonymous connections.

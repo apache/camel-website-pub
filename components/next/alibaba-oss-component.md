@@ -101,9 +101,9 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **endpoint** (common) | The endpoint of Object Storage Service, for example oss-cn-hangzhou.aliyuncs.com. If not set, the SDK builds it from the region option. |  | String |
+| **endpoint** (common) | The endpoint of Object Storage Service, for example oss-cn-hangzhou.aliyuncs.com. If not set, the SDK builds it from the region option. The region option is needed as well. |  | String |
 | **prefix** (common) | The prefix of the names of the objects to list, for the consumer and for listObjects. The CamelAlibabaOssPrefix exchange property replaces this option for the producer, and a header of the same name replaces both. |  | String |
-| **region** (common) | The region ID of Object Storage Service, for example cn-hangzhou. The SDK uses it to sign requests, and to build the endpoint when the endpoint option is not set. |  | String |
+| **region** (common) | The region ID of the bucket, for example cn-hangzhou. The SDK uses it to sign requests, and to build the endpoint when the endpoint option is not set. The Camel endpoint needs it to create its client, also when the endpoint option is set. |  | String |
 | **deleteAfterRead** (consumer) | Whether to delete the object from the bucket after it is processed successfully. If false, the consumer consumes the object again in a later poll. | false | boolean |
 | **includeBody** (consumer) | If true, the content of each consumed object is read into a byte array, which is the body. If false, the body is the stream of the content of the object, which is closed when the exchange is done. For large objects, also disable stream caching for the route, or let stream caching spool to disk, so that an object is not read into memory. | true | boolean |
 | **maxMessagesPerPoll** (consumer) | The maximum number of objects that the consumer lists in one poll. Object Storage Service accepts a value of at most 1000. The consumer treats a value of 0 or less as 10. | 10 | int |
@@ -293,7 +293,7 @@ The content of the object as a byte array, one message per object, with its buck
  |
 | **Producer input** | `any` | 
 
-The content to upload for putObject: text, bytes, a stream or a file (a file without objectName is stored under its file name). A Map, a List or a POJO fails: marshal it first. The other operations do not read the body, they take their input from options and headers.
+The content to upload for putObject: text, bytes, a stream or a file. Without objectName, putObject stores a java.io.File or a GenericFile of the file component under its file name. For that GenericFile, the CamelFileName header can add its folders in front of that name. A Map, a List or a POJO fails: marshal it first. The other operations do not read the body, they take their input from options and headers.
 
 -   With `operation=putObject`: `text`, `bytes`, `stream` or `file`
     

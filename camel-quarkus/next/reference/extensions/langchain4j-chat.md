@@ -26,6 +26,10 @@ Or add the coordinates to your existing project:
 
 Check the [User guide](../../user-guide/index.md) for more information about writing Camel Quarkus applications.
 
+## Camel Quarkus limitations
+
+In native mode, the model class named by the `customProvider` option must be registered for reflection, together with its builder class and the superclasses of the builder. For example, with `quarkus.camel.native.reflection.include-patterns`.
+
 ## LangChain4j usage
 
 ### Dependency management

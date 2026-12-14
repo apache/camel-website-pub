@@ -234,7 +234,7 @@ from("direct:start")
         .enrich("milo-client:opc.tcp://localhost:4334", (oldExchange, newExchange) -> newExchange)
 ```
 
-In YAML, the browse result can go straight to the client. The browse producer sets the `CamelMiloNodeIds` header to the node IDs it found, and that is the header the milo-client producer reads. `defaultAwaitWrites` makes the client wait for the values, so the next step has them in the body. This route reads the values of the items of the [OPC UA Server](milo-server-component.md) example:
+In YAML, the browse result can go straight to the client. The browse producer sets the `CamelMiloNodeIds` header to the node IDs it found, and that is the header the milo-client producer reads. The client always waits for the read values, so the next step has them in the body. This route reads the values of the items of the [OPC UA Server](milo-server-component.md) example:
 
 ```yaml
 - route:
@@ -258,7 +258,6 @@ In YAML, the browse result can go straight to the client. The browse producer se
               username: camel
               password: secret
               allowedSecurityPolicies: None
-              defaultAwaitWrites: true
         - log:
             message: "Values: ${body}"
 ```
