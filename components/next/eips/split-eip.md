@@ -388,7 +388,7 @@ You can control this by using a custom `AggregationStrategy`.
 
 The split messages are copies of the input message, and the Splitter returns the original input message when it is complete. So a header, property or variable that you set while processing a split message is gone after the split.
 
-To do something once all the messages are split, such as logging how many lines a file had, use a [Filter](filter-eip.md) inside the split that matches only the last split message. The exchange property `CamelSplitComplete` is `true` for the last split message, and `CamelSplitSize` holds the total number of split messages. This also works in streaming mode, where `CamelSplitSize` is only set on the last split message.
+To do something once all the messages are split, such as logging how many lines a file had, use a [Filter](filter-eip.md) inside the split that matches only the last split message. The exchange property `CamelSplitComplete` is `true` for the last split message, and `CamelSplitSize` holds the total number of split messages. This also works in streaming mode, where `CamelSplitSize` is only set on the last split message (unless the iterator only finds its end after the last element, see [Reading one element at a time](#_reading_one_element_at_a_time)).
 
 -   Java
     
@@ -616,6 +616,14 @@ The bean should just return something that the splitter can work with when split
 
 > **Tip**
 > The bean method `splitMe` uses `Exchange` as parameter, however, Camel supports [Bean Parameter Binding](../../../manual/bean-binding.md), which allows using other parameters types instead.
+
+#### Reading one element at a time
+
+In streaming mode (without parallel processing and without `group`), the Splitter takes the next element from the iterator only when the previous split message is done, also when it completes asynchronously. So an element can be a stream, such as a part of a multipart message read from one input stream, that the route consumes before the next element is read.
+
+Such an iterator often cannot tell whether there is a next element without reading it. The Splitter calls `hasNext()` right after `next()`, before it routes the element, so `hasNext()` must not wait for the element to be consumed: it can answer `true`, and `next()` returns `null` when it finds that there are no more elements, with `hasNext()` answering `false` from then on. The Splitter skips the `null` element and completes; a `null` element while `hasNext()` still answers `true` is skipped too, and the split goes on.
+
+As the end of such an iterator is not known when the last element is routed, the Splitter sets `CamelSplitComplete` to `false` on all the split messages, and does not set `CamelSplitSize` on any of them. To do something after the last element, use the steps after the Split, or the `onCompletion` method of the `AggregationStrategy`. In the default (non-streaming) mode, the Splitter reads all the elements before it routes the first one (dropping the `null` element), so the size is known and the last split message is complete.
 
 ### Streaming big XML payloads
 

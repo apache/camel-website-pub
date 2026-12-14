@@ -1,4 +1,4 @@
-urls[789]{loc,lastmod}:
+urls[790]{loc,lastmod}:
   https://camel.apache.org/components/next/ai-guardrail-component.md,
   https://camel.apache.org/components/next/ai-prompt-component.md,
   https://camel.apache.org/components/next/ai-resource-component.md,
@@ -30,6 +30,7 @@ urls[789]{loc,lastmod}:
   https://camel.apache.org/components/next/languages/quickjs-language.md,
   https://camel.apache.org/components/next/languages/semantic-language.md,
   https://camel.apache.org/components/next/languages/typesafe-ai-language.md,
+  https://camel.apache.org/components/next/microsoft-teams-component.md,
   https://camel.apache.org/components/next/mtconnect-component.md,
   https://camel.apache.org/components/next/odata-component.md,
   https://camel.apache.org/components/next/opa-component.md,

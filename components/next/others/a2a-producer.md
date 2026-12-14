@@ -72,7 +72,7 @@ steps:
         oauthProfile: my-profile
 ```
 
-Acquires a token via client-credentials grant, caches it, and refreshes on expiry.
+Acquires a token via client-credentials grant, caches it, and refreshes on expiry. The token is sent for the `oauth2`, `openIdConnect` and HTTP bearer schemes of the card. When the token cannot be acquired, the producer does not send the `bearerToken` option in its place: the scheme is not satisfied, and when no alternative security requirement of the card can be satisfied, the call fails with an error that names the cause.
 
 #### API Key
 
@@ -94,6 +94,8 @@ steps:
       parameters:
         bearerToken: "{{my.token}}"
 ```
+
+The producer sends the static `bearerToken` only when `oauthProfile` is not set.
 
 ### JSON-RPC Producer
 

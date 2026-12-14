@@ -47,7 +47,7 @@ Number of Core Components: 29 in 26 JAR artifacts (0 deprecated)
 
 Below is the list of non-core components that are provided by Apache Camel.
 
-Number of Non-Core Components: 399 in 325 JAR artifacts (11 deprecated)
+Number of Non-Core Components: 400 in 326 JAR artifacts (11 deprecated)
 
     
 | Component | Artifact | Support Level | Since | Description |
@@ -314,6 +314,7 @@ Number of Non-Core Components: 399 in 325 JAR artifacts (11 deprecated)
 | [Master](master-component.md) | camel-master | Stable | 2.20 | Consume from an endpoint on only one node of a cluster at a time, with automatic failover to another node when that node loses the leadership. |
 | [Metrics](metrics-component.md) | camel-metrics | Stable | 2.14 | Update counters, gauges, histograms, meters and timers of a Dropwizard Metrics registry from Camel routes. |
 | [Micrometer](micrometer-component.md) | camel-micrometer | Stable | 2.22 | Collect various metrics directly from Camel routes using the Micrometer library. |
+| [Microsoft Teams](microsoft-teams-component.md) | camel-microsoft-teams | Preview | 4.25 | Receive the new messages of a Microsoft Teams channel and post messages to it. |
 | [Milvus](milvus-component.md) | camel-milvus | Stable | 4.5 | Create collections and indexes, and insert, upsert, delete, search and query entities in the Milvus vector database. |
 | [Mina](mina-component.md) | camel-mina | Stable | 2.10 | Send and receive data over TCP or UDP sockets, or over a pipe within the same JVM, with Apache MINA 2.x. |
 | [MINA SFTP](mina-sftp-component.md) | camel-mina-sftp | Stable | 4.18 | Upload and download files to/from SFTP servers using Apache MINA SSHD. |

@@ -1,6 +1,6 @@
 {
   "version": "3-dj.1",
-  "generated": 1797262789577,
+  "generated": 1797266032713,
   "url": "https://camel.apache.org",
   "components": [
     {
@@ -25878,6 +25878,12 @@
               "path": "micrometer-component.adoc",
               "url": "/components/next/micrometer-component.html",
               "title": "Micrometer"
+            },
+            {
+              "module": "ROOT",
+              "path": "microsoft-teams-component.adoc",
+              "url": "/components/next/microsoft-teams-component.html",
+              "title": "Microsoft Teams"
             },
             {
               "module": "ROOT",

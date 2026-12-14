@@ -1148,6 +1148,7 @@ Number of Camel components: 0 in 0 JAR artifacts (0 deprecated)
 | [Master](../../components/next/master-component.md) | camel-master-starter | Stable | 2.20 | Consume from an endpoint on only one node of a cluster at a time, with automatic failover to another node when that node loses the leadership. |
 | [Metrics](../../components/next/metrics-component.md) | camel-metrics-starter | Stable | 2.14 | Update counters, gauges, histograms, meters and timers of a Dropwizard Metrics registry from Camel routes. |
 | [Micrometer](../../components/next/micrometer-component.md) | camel-micrometer-starter | Stable | 2.22 | Collect various metrics directly from Camel routes using the Micrometer library. |
+| [Microsoft Teams](../../components/next/microsoft-teams-component.md) | camel-microsoft-teams-starter | Preview | 4.25 | Receive the new messages of a Microsoft Teams channel and post messages to it. |
 | [Milvus](../../components/next/milvus-component.md) | camel-milvus-starter | Stable | 4.5 | Create collections and indexes, and insert, upsert, delete, search and query entities in the Milvus vector database. |
 | [Mina](../../components/next/mina-component.md) | camel-mina-starter | Stable | 2.10 | Send and receive data over TCP or UDP sockets, or over a pipe within the same JVM, with Apache MINA 2.x. |
 | [MINA SFTP](../../components/next/mina-sftp-component.md) | camel-mina-sftp-starter | Stable | 4.18 | Upload and download files to/from SFTP servers using Apache MINA SSHD. |
