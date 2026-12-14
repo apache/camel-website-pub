@@ -14,7 +14,7 @@ The Camel CLI, powered by [JBang](https://www.jbang.dev/), lets you get started 
 
 `camel cmd send` Send test messages to running Camel routes for quick testing and debugging
 
-`camel test` Run tests for your Camel routes (a plugin, installed with camel plugin add test)
+`camel test` Run Citrus tests for your Camel routes, written in YAML (built into the Camel CLI installer; a JBang install adds the plugin the first time you run camel test)
 
 `camel export` Export your Camel project to Spring Boot, Quarkus, or standalone Java for production deployment
 

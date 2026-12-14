@@ -204,7 +204,7 @@ The message body at each side of the SCP component: _Consumer_ is the body of th
 | Side | Body | Description |
 | --- | --- | --- |
 | **Producer input** | `text`, `bytes`, `stream` or `file` | 
-The content of the file: text, bytes, a stream or a file, which is read into memory first to send its size. A Map or a List fails: marshal it first.
+The content of the file: text, bytes, a stream or a file. The scp protocol sends the size of the file first: a stream whose length is not known is copied with stream caching first. A Map or a List fails: marshal it first.
 
 -   With `allowNullBody=true`: `null`, `text`, `bytes`, `stream` or `file`
     
@@ -277,3 +277,7 @@ See the [SFTP component](sftp-component.md) documentation for more details on ce
 ## Limitations
 
 Currently, camel-jsch only supports a [Producer](https://www.javadoc.io/doc/org.apache.camel/camel-api/current/org/apache/camel/Producer.md) (i.e., copy files to another host).
+
+The scp protocol sends the size of a file before its content. The producer takes the size from the message body when it is known without reading the body: a `java.io.File`, a file from the file consumer (unless it is read with `charset`), a `byte[]` or a stream cache. A `String` (or a `Reader`) is converted to bytes in memory first. Any other body, such as a stream of unknown length, is first copied with [stream caching](../../manual/stream-caching.md), so a large body is held in memory unless spooling to disk is enabled. See [Large payloads](../../manual/large-payloads.md).
+
+Exactly that many bytes are sent: a body with fewer or more bytes (such as a file that changed after its size was read) fails the transfer. The remote scp keeps what it has written, so a failed transfer can leave a partial file on the remote host.
