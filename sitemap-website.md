@@ -1,7 +1,9 @@
-urls[1025]{loc,lastmod}:
-  https://camel.apache.org/blog/,2026-12-11T00:00:00+00:00
+urls[1026]{loc,lastmod}:
+  https://camel.apache.org/blog/2026/12/website-search/,2026-12-15T00:00:00+00:00
+  https://camel.apache.org/blog/,2026-12-15T00:00:00+00:00
+  https://camel.apache.org/categories/Community/,2026-12-15T00:00:00+00:00
+  https://camel.apache.org/,2026-12-15T00:00:00+00:00
   https://camel.apache.org/blog/2026/12/camel-k-2-12/,2026-12-11T00:00:00+00:00
-  https://camel.apache.org/,2026-12-11T00:00:00+00:00
   https://camel.apache.org/categories/Releases/,2026-12-11T00:00:00+00:00
   https://camel.apache.org/security/CVE-2026-132172.md,2026-12-10T10:00:00+01:00
   https://camel.apache.org/security/,2026-12-10T10:00:00+01:00
@@ -87,7 +89,6 @@ urls[1025]{loc,lastmod}:
   https://camel.apache.org/blog/2026/11/wanaku-0.3.0/,2026-11-20T00:00:00+00:00
   https://camel.apache.org/blog/2026/11/camel-quarkus-3.40.1/,2026-11-16T00:00:00+00:00
   https://camel.apache.org/releases/q-3.40.1/,2026-11-16T00:00:00+00:00
-  https://camel.apache.org/categories/Community/,2026-11-16T00:00:00+00:00
   https://camel.apache.org/blog/2026/11/camel-core-ci-improvements/,2026-11-16T00:00:00+00:00
   https://camel.apache.org/blog/2026/11/camel-quarkus-3.33.4/,2026-11-13T00:00:00+00:00
   https://camel.apache.org/releases/q-3.33.4/,2026-11-13T00:00:00+00:00

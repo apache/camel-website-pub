@@ -465,6 +465,12 @@ camel run my-route.yaml --observe
 camel cmd span my-route
 ```
 
+### Tokenizer EIP and camel-langchain4j-tokenizer - deprecated
+
+The [Tokenizer EIP](../components/4.22.x/eips/tokenizer-eip.md) (`.tokenize(tokenizer()…​)` in Java, `tokenizer` in XML and YAML) and the `camel-langchain4j-tokenizer` module are deprecated, and will be removed in a future release. Use the new Chunk EIP (`.chunk(chunker()…​)` in Java, `chunker` in XML and YAML) of the new `camel-langchain4j-chunker` module instead, which packs the parts of the text into segments of at most `maxSegmentSize` with an overlap, and can parse documents such as PDF files. The page of the Chunk EIP has a migration table.
+
+Routes that use the Tokenizer EIP keep working, with the same results. The implementation of the Tokenizer EIP moved, in the same package, to `camel-langchain4j-chunker`, and `camel-langchain4j-tokenizer` is now an empty module that depends on `camel-langchain4j-chunker`: either dependency runs the Tokenizer EIP. The Tokenizer EIP still needs the LangChain4j module of its `tokenizerType` (`langchain4j-open-ai`, `langchain4j-azure-open-ai` or `langchain4j-community-dashscope`) when it sets a `modelName`.
+
 ### camel-azure-schema-registry - deprecated
 
 The `camel-azure-schema-registry` component is deprecated, and will be removed in a future release. Its only class, `DefaultAzureCredentialWrapper`, gave the Azure Schema Registry serializers of Kafka a `DefaultAzureCredential` created by class name; the Kamelets that used it were removed from the Kamelet catalog. Create the credential as a bean with the builder of Azure Identity instead:
@@ -547,6 +553,12 @@ A class in `camel.main.routesBuilderClasses` that cannot be found (such as a typ
 When `KeyManagersParameters.keyPassword` is not configured, Camel now uses `KeyStoreParameters.password` to initialize the `KeyManagerFactory`. Previously, the `KeyManagerFactory` was initialized with a `null` password.
 
 This change also applies to existing JKS and PKCS12 keystores, not only PEM keystores. If a private-key entry uses a password different from the keystore password, configure `KeyManagersParameters.keyPassword` explicitly. This includes entries protected with an empty password; set `keyPassword` to an empty string in that case. An explicitly configured `keyPassword` continues to take precedence.
+
+### camel-kafka - batching with breakOnFirstError consumes the failed batch again
+
+With `batching=true` and `breakOnFirstError=true`, and without manual commit, a failed batch was committed: the consumer reconnected after the batch, and the records of the failed batch were not consumed again. Now the failed batch is not committed: Camel commits the offset of its first record, so the consumer consumes the batch again after it reconnects, as the documentation describes and as a failed record in streaming mode. All records of the batch are consumed again, also those that were processed before the error.
+
+A batch that always fails is now consumed again and again, and the consumer does not go past it. Handle such records in the route, for example send them to a dead letter topic, so the batch can complete.
 
 ### camel-iggy - sslContextParameters fails the endpoint
 
@@ -1414,6 +1426,12 @@ A platform-http consumer on the Vert.x engine no longer decodes an `application/
 The route now gets such a body as it is: the form fields no longer become message headers, and the body is not a `Map` of them with `populateBodyWithForm`. A `multipart/form-data` body has no form fields and no attachments, and as Vert.x does not keep the raw body of a multipart request, the message body is empty, or `null` when the `preallocateBodyBuffer` option of the body handler is `false`; on Camel Quarkus it is `null`. With `useStreaming=true` the body of such a request is streamed as it is, and a `multipart/form-data` request no longer fails.
 
 Unchanged: a consumer whose `consumes` is not set (and not derived from the binding mode), contains a form content type or contains a wildcard (such as `application/*` or `*/*`) still decodes a form body with these limits, also when `consumes` names only the other form content type than the one of the request. With `serverRequestValidation=true`, the default, the HTTP server answers a form request to a consumer whose `consumes` accepts no form with 415 before the body is read, as before; a contract-first API with `unmatchedRequestHandling=camel` passes such a request on to its catch-all route, which decodes it as before.
+
+### camel-odata - response headers CamelODataNextLink, CamelODataCount and CamelODataETag are cleared before each response
+
+The `CamelODataNextLink`, `CamelODataCount` and `CamelODataETag` headers are now removed before reading each OData response, so that a pagination loop that reuses the same exchange sees only the headers of the current page and not the values carried over from a previous one. Before, `CamelODataNextLink` from page N survived on page N+1 when page N+1 had no next link, causing pagination loops to never terminate. Similarly, `CamelODataCount` from the first page (which OData servers only include on that page) persisted on subsequent pages.
+
+The removal of `CamelODataETag` before reading the response is a companion to the existing removal that happened earlier during request preparation (where it was moved to `If-Match`): a response without an `ETag` header no longer carries the stale ETag from the previous response. Code that relied on `CamelODataETag` surviving across requests without the server echoing it back must be updated to store the value explicitly.
 
 ### camel-rss - the feed is read with timeouts, and the data format writes in the encoding of the feed
 

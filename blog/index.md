@@ -2,7 +2,8 @@
 
 Blog posts about Apache Camel and related topics.
 
-posts[280]{title,link,pubDate,description}:
+posts[281]{title,link,pubDate,description}:
+  A new search on the Camel website|https://camel.apache.org/blog/2026/12/website-search/index.md|Tue, 15 Dec 2026 00:00:00 +0000|<p>The search box on camel.apache.org has a new engine. Until a few days ago every query went to Algolia DocSearch, which crawled the site on its own schedule. Now the site builds its own search index
   Camel K 2.12.0|https://camel.apache.org/blog/2026/12/camel-k-2-12/index.md|Fri, 11 Dec 2026 00:00:00 +0000|<p>*© Museo Nacional del Romanticismo, Madrid</p> <p>We&rsquo;re happy to announce the availability of Apache Camel K version 2.12.0. This last release of the year has many new features that <strong>e
   Kamelets 4.24: documented, tested, and with data types that fit together|https://camel.apache.org/blog/2026/12/kamelets-424/index.md|Thu, 10 Dec 2026 00:00:00 +0000|<p>The Kamelet catalog in Camel 4.24 has its biggest overhaul since Kamelets were introduced. Here is a short tour, followed by an example of the new data type handling.</p> <h2 id="every-kamelet-is-d
   Camel Quarkus 4.0.0 Released|https://camel.apache.org/blog/2026/12/camel-quarkus-release-4.0.0/index.md|Wed, 09 Dec 2026 00:00:00 +0000|<p>We&rsquo;re happy to announce the release of <strong>Camel Quarkus 4.0.0</strong>!</p> <p>Back when we <a href="../blog/2026/09/camel-quarkus-release-3.40.0/">released Camel Quarkus 3.40.0</a>, we 

@@ -143,7 +143,7 @@ These worlds are in the Camel code base and are the examples to copy. Each world
 
 
 
- | CAMEL-25313, CAMEL-25756, CAMEL-26967 |
+ | CAMEL-25313, CAMEL-25756, CAMEL-26967, CAMEL-28300 |
 | camel-kafka-share | `KafkaShareWorld` (`KafkaShareConsumerDstTest`) | FakeShareGroup: a share group (KIP-932) of one topic with one partition, behind ShareConsumer | 
 
 -   explicit acknowledgement with onFailure RELEASE or REJECT

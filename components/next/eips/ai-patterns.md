@@ -15,6 +15,7 @@ See also the full [Enterprise Integration Patterns](enterprise-integration-patte
 | Scatter-Gather | [Scatter-Gather](scatter-gather.md) | Send a message to multiple recipients and aggregate their replies. |
 | Map / Transform | [Transform](transform-eip.md), [Set Body](setBody-eip.md) | Transform or replace the message content. |
 | Split / Chunk | [Splitter](split-eip.md) | Break a message into smaller pieces for individual processing. |
+| Text chunking / Document splitting (RAG) | [Chunk](chunker-eip.md) | Cut a text or a document, such as a PDF, into segments of bounded size, for embedding and retrieval-augmented generation. |
 | Merge | [Aggregator](aggregate-eip.md) | Merge multiple messages into one using a correlation key and aggregation strategy. |
 | Filter | [Message Filter](filter-eip.md) | Discard messages that do not match a predicate. |
 | Router / Dispatch | [Content-Based Router](choice-eip.md), [Switch](switch-eip.md), [Dynamic Router](dynamicRouter-eip.md) | Route messages to different destinations based on content or rules. |
@@ -97,4 +98,4 @@ See also the full [Enterprise Integration Patterns](enterprise-integration-patte
 | LLM observability | [AI Observability](../others/ai-observability.md) | Record an OpenTelemetry span and Micrometer metrics (model, tokens, duration) for each call of the LangChain4j, OpenAI and Spring AI chat producers, inside the route’s trace. |
 | RAG ingestion | [LangChain4j Ingest](../langchain4j-ingest-component.md) | Split, embed and store documents in an embedding store for retrieval-augmented generation. |
 | Agent-to-Agent / A2A | [A2A](../a2a-component.md) | Google’s Agent-to-Agent protocol for communication between AI agents. |
-| Tokenize / Chunk (for LLM) | [LangChain4j Tokenizer](../others/langchain4j-tokenizer.md) | Split text into tokens or chunks sized for LLM context windows, using LangChain4j tokenizer strategies. |
+| Chunk (for LLM) | [LangChain4j Chunker](../others/langchain4j-chunker.md) | Provides the [Chunk EIP](chunker-eip.md), with the document splitters and parsers of LangChain4j: cut a text or a document into segments sized in characters or tokens for embedding models and LLM context windows. |

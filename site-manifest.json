@@ -1,6 +1,6 @@
 {
   "version": "3-dj.1",
-  "generated": 1797322953630,
+  "generated": 1797343921509,
   "url": "https://camel.apache.org",
   "components": [
     {
@@ -22683,6 +22683,12 @@
             },
             {
               "module": "eips",
+              "path": "chunker-eip.adoc",
+              "url": "/components/next/eips/chunker-eip.html",
+              "title": "Chunk"
+            },
+            {
+              "module": "eips",
               "path": "circuitBreaker-eip.adoc",
               "url": "/components/next/eips/circuitBreaker-eip.html",
               "title": "Circuit Breaker"
@@ -23802,6 +23808,12 @@
               "path": "langchain4j-agent-multimodal.adoc",
               "url": "/components/next/others/langchain4j-agent-multimodal.html",
               "title": "LangChain4j Agent - Multimodal Content Support"
+            },
+            {
+              "module": "others",
+              "path": "langchain4j-chunker.adoc",
+              "url": "/components/next/others/langchain4j-chunker.html",
+              "title": "LangChain4j Chunker"
             },
             {
               "module": "others",

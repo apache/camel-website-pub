@@ -10,9 +10,16 @@
 		
 		
 		
-			<lastBuildDate>Fri, 11 Dec 2026 00:00:00 +0000</lastBuildDate>
+			<lastBuildDate>Tue, 15 Dec 2026 00:00:00 +0000</lastBuildDate>
 		
 			<atom:link href="https://camel.apache.org/blog/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>A new search on the Camel website</title>
+				<link>https://camel.apache.org/blog/2026/12/website-search/</link>
+				<pubDate>Tue, 15 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/12/website-search/</guid>
+				<description>&lt;p&gt;The search box on camel.apache.org has a new engine. Until a few days ago every query went to Algolia DocSearch, which&#xA;crawled the site on its own schedule. Now the site builds its own search index when it is published, and your browser&#xA;searches it. No query leaves camel.apache.org.&lt;/p&gt;&#xA;&lt;p&gt;Open it with the search button in the header, or press Ctrl+K (⌘K on a Mac) or &lt;code&gt;/&lt;/code&gt; on any page.&lt;/p&gt;</description>
+			</item>
 			<item>
 				<title>Camel K 2.12.0</title>
 				<link>https://camel.apache.org/blog/2026/12/camel-k-2-12/</link>

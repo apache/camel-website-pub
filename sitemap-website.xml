@@ -2,13 +2,19 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
   xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
-    <loc>https://camel.apache.org/blog/</loc>
-    <lastmod>2026-12-11T00:00:00+00:00</lastmod>
+    <loc>https://camel.apache.org/blog/2026/12/website-search/</loc>
+    <lastmod>2026-12-15T00:00:00+00:00</lastmod>
   </url><url>
-    <loc>https://camel.apache.org/blog/2026/12/camel-k-2-12/</loc>
-    <lastmod>2026-12-11T00:00:00+00:00</lastmod>
+    <loc>https://camel.apache.org/blog/</loc>
+    <lastmod>2026-12-15T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://camel.apache.org/categories/Community/</loc>
+    <lastmod>2026-12-15T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://camel.apache.org/</loc>
+    <lastmod>2026-12-15T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://camel.apache.org/blog/2026/12/camel-k-2-12/</loc>
     <lastmod>2026-12-11T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://camel.apache.org/categories/Releases/</loc>
@@ -264,9 +270,6 @@
     <lastmod>2026-11-16T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://camel.apache.org/releases/q-3.40.1/</loc>
-    <lastmod>2026-11-16T00:00:00+00:00</lastmod>
-  </url><url>
-    <loc>https://camel.apache.org/categories/Community/</loc>
     <lastmod>2026-11-16T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://camel.apache.org/blog/2026/11/camel-core-ci-improvements/</loc>

@@ -66,7 +66,7 @@ The Dapr component supports the following options which are listed below.
 | --- | --- | --- | --- |
 | **client** (common) | **Autowired** The DaprClient for service invocation, state, publishing to pub/sub, bindings, secrets and configuration (also the configuration consumer). When not set, the endpoint builds one with DaprClientBuilder, which connects to the Dapr sidecar given by the Dapr properties, such as DAPR\_SIDECAR\_IP and DAPR\_GRPC\_PORT. |  | DaprClient |
 | **configKeys** (common) | The keys of the configuration items to get (producer) or whose changes to receive (consumer) with the configuration operation, as a comma-separated list. Required for the configuration operation. |  | String |
-| **configStore** (common) | The name of the Dapr configuration store component of the configuration operation, to get configuration items (producer) or to subscribe to their changes (consumer). |  | String |
+| **configStore** (common) | The name of the Dapr configuration store component of the configuration operation, to get configuration items (producer) or to subscribe to their changes (consumer). Required for the configuration operation. |  | String |
 | **configuration** (common) | The configuration shared by the endpoints of this component. |  | DaprConfiguration |
 | **contentType** (common) | The content type of the event data that the pubSub producer publishes. When not set, the Dapr client uses the content type of its serializer, application/json by default. |  | String |
 | **previewClient** (common) | **Autowired** The DaprPreviewClient for the lock operation and the pubSub consumer (streaming subscription to a topic). When not set, one is built with DaprClientBuilder from the Dapr properties. |  | DaprPreviewClient |
@@ -251,7 +251,7 @@ Enum values:
 | --- | --- | --- | --- |
 | **client** (common) | **Autowired** The DaprClient for service invocation, state, publishing to pub/sub, bindings, secrets and configuration (also the configuration consumer). When not set, the endpoint builds one with DaprClientBuilder, which connects to the Dapr sidecar given by the Dapr properties, such as DAPR\_SIDECAR\_IP and DAPR\_GRPC\_PORT. |  | DaprClient |
 | **configKeys** (common) | The keys of the configuration items to get (producer) or whose changes to receive (consumer) with the configuration operation, as a comma-separated list. Required for the configuration operation. |  | String |
-| **configStore** (common) | The name of the Dapr configuration store component of the configuration operation, to get configuration items (producer) or to subscribe to their changes (consumer). |  | String |
+| **configStore** (common) | The name of the Dapr configuration store component of the configuration operation, to get configuration items (producer) or to subscribe to their changes (consumer). Required for the configuration operation. |  | String |
 | **contentType** (common) | The content type of the event data that the pubSub producer publishes. When not set, the Dapr client uses the content type of its serializer, application/json by default. |  | String |
 | **previewClient** (common) | **Autowired** The DaprPreviewClient for the lock operation and the pubSub consumer (streaming subscription to a topic). When not set, one is built with DaprClientBuilder from the Dapr properties. |  | DaprPreviewClient |
 | **pubSubName** (common) | The name of the Dapr pub/sub component to publish to (producer) or to subscribe to (consumer) with the pubSub operation. Required for the pubSub operation. |  | String |

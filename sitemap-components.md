@@ -1,4 +1,4 @@
-urls[790]{loc,lastmod}:
+urls[792]{loc,lastmod}:
   https://camel.apache.org/components/next/ai-guardrail-component.md,
   https://camel.apache.org/components/next/ai-prompt-component.md,
   https://camel.apache.org/components/next/ai-resource-component.md,
@@ -19,6 +19,7 @@ urls[790]{loc,lastmod}:
   https://camel.apache.org/components/next/dataformats/ubl-dataformat.md,
   https://camel.apache.org/components/next/dataformats/xsdJson-dataformat.md,
   https://camel.apache.org/components/next/eips/cache-eip.md,
+  https://camel.apache.org/components/next/eips/chunker-eip.md,
   https://camel.apache.org/components/next/eips/keyValueRepository.md,
   https://camel.apache.org/components/next/eips/switch-eip.md,
   https://camel.apache.org/components/next/hibernate-component.md,
@@ -40,6 +41,7 @@ urls[790]{loc,lastmod}:
   https://camel.apache.org/components/next/others/chaos.md,
   https://camel.apache.org/components/next/others/cxf-platform-http.md,
   https://camel.apache.org/components/next/others/kamelet-custom.md,
+  https://camel.apache.org/components/next/others/langchain4j-chunker.md,
   https://camel.apache.org/components/next/others/langchain4j-content-retriever.md,
   https://camel.apache.org/components/next/others/openai-batch.md,
   https://camel.apache.org/components/next/others/openai-webhooks.md,

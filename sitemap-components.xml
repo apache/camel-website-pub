@@ -61,6 +61,9 @@
 <loc>https://camel.apache.org/components/next/eips/cache-eip.html</loc>
 </url>
 <url>
+<loc>https://camel.apache.org/components/next/eips/chunker-eip.html</loc>
+</url>
+<url>
 <loc>https://camel.apache.org/components/next/eips/keyValueRepository.html</loc>
 </url>
 <url>
@@ -122,6 +125,9 @@
 </url>
 <url>
 <loc>https://camel.apache.org/components/next/others/kamelet-custom.html</loc>
+</url>
+<url>
+<loc>https://camel.apache.org/components/next/others/langchain4j-chunker.html</loc>
 </url>
 <url>
 <loc>https://camel.apache.org/components/next/others/langchain4j-content-retriever.html</loc>
