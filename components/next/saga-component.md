@@ -151,24 +151,26 @@ The example below uses the in-memory saga service, which is not meant for produc
                 expression:
                   simple:
                     expression: "${header.orderId}"
-        - to:
-            uri: seda:payment
+            steps:
+              - to:
+                  uri: seda:payment
 - route:
     from:
       uri: seda:paymentResult
       steps:
         - saga:
             propagation: MANDATORY
-        - choice:
-            when:
-              - expression:
-                  simple:
-                    expression: "${body} == 'paid'"
-                steps:
-                  - to:
-                      uri: saga:complete
-            otherwise:
-              steps:
-                - to:
-                    uri: saga:compensate
+            steps:
+              - choice:
+                  when:
+                    - expression:
+                        simple:
+                          expression: "${body} == 'paid'"
+                      steps:
+                        - to:
+                            uri: saga:complete
+                  otherwise:
+                    steps:
+                      - to:
+                          uri: saga:compensate
 ```

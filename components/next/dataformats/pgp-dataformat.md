@@ -16,7 +16,7 @@ The PGP (Pretty Good Privacy Cryptographic) dataformat supports the following op
 | Name | Default | Java Type | Description |
 | --- | --- | --- | --- |
 | **keyUserid** (common) |  | `String` | The user ID of the key in the PGP keyring used during encryption. Can also be only a part of a user ID. |
-| **signatureKeyUserid** (common) |  | `String` | User ID of the key in the PGP keyring used for signing (during encryption) or signature verification (during decryption). |
+| **signatureKeyUserid** (common) |  | `String` | User ID of the key in the PGP keyring used for signing (during encryption) or signature verification (during decryption). If no User ID is set for the signature verification, then any public key of the public keyring can be used. |
 | **password** (common) |  | `String` | Password used when opening the private key (not used for encryption). |
 | **signaturePassword** (common) |  | `String` | Password used when opening the private key used for signing (during encryption). |
 | **keyFileName** (common) |  | `String` | Filename of the keyring; must be accessible as a classpath resource (but you can specify a location in the file system by using the file: prefix). |
@@ -24,11 +24,11 @@ The PGP (Pretty Good Privacy Cryptographic) dataformat supports the following op
 | **signatureKeyRing** (common) |  | `String` | Keyring used for signing/verifying as byte array. You cannot set the signatureKeyFileName and signatureKeyRing at the same time. |
 | **armored** (common) | `false` | `Boolean` | This option will cause PGP to base64 encode the encrypted text, making it available for copy/paste, etc. |
 | **integrity** (common) | `true` | `Boolean` | Adds an integrity check/sign into the encryption file. |
-| **provider** (common) |  | `String` | Java Cryptography Extension (JCE) provider, default is Bouncy Castle (BC). Alternatively you can use, for example, the IAIK JCE provider. |
+| **provider** (common) |  | `String` | Java Cryptography Extension (JCE) provider, default is Bouncy Castle (BC). Alternatively you can use, for example, the IAIK JCE provider. The Sun JCE provider does not work. |
 | **algorithm** (common) | `9` | `Integer` | Symmetric key encryption algorithm; possible values are defined in org.bouncycastle.bcpg.SymmetricKeyAlgorithmTags; for example 9 (= AES\_256), 8 (= AES\_192), 7 (= AES\_128), 3 (= CAST5). Only relevant for encrypting. |
 | **compressionAlgorithm** (common) |  | `Integer` | Compression algorithm; possible values are defined in org.bouncycastle.bcpg.CompressionAlgorithmTags. Only relevant for encrypting. |
 | **hashAlgorithm** (common) | `8` | `Integer` | Signature hash algorithm; possible values are defined in org.bouncycastle.bcpg.HashAlgorithmTags; for example 8 (= SHA256), 9 (= SHA384), 10 (= SHA512), 11 (= SHA224), 2 (= SHA1). Only relevant for signing. |
-| **signatureVerificationOption** (common) |  | `String` | Controls the behavior for verifying the signature during unmarshaling. Possible values: optional, required, ignore, no\_signature\_allowed. |
+| **signatureVerificationOption** (common) |  | `String` | Controls the behavior for verifying the signature during unmarshaling. Possible values: optional, required, ignore, no\_signature\_allowed. optional verifies the signatures when there are any, required fails without a signature, ignore skips the verification, and no\_signature\_allowed fails when the message is signed. |
 | **requireIntegrityProtection** (common) | `true` | `Boolean` | Whether a message must be integrity protected in order to be decrypted. The legacy symmetrically encrypted data packet carries no modification detection code, and the packet type is chosen by whoever produced the message, so accepting it lets the sender decide whether the integrity check applies. Set to false only to interoperate with a sender that still emits the legacy packet. |
 
 ## Message Body

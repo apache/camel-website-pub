@@ -25,6 +25,9 @@
 <loc>https://camel.apache.org/camel-quarkus/next/reference/extensions/odata.html</loc>
 </url>
 <url>
+<loc>https://camel.apache.org/camel-quarkus/next/reference/extensions/pgvector.html</loc>
+</url>
+<url>
 <loc>https://camel.apache.org/camel-quarkus/next/reference/extensions/xsd-json.html</loc>
 </url>
 <url>

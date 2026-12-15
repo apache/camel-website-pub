@@ -1,6 +1,6 @@
 # Camel components supported on Quarkus
 
-There are 308 components (10 deprecated, 53 JVM only)
+There are 309 components (10 deprecated, 53 JVM only)
 
      
 | Component | Artifact | JVM  
@@ -241,6 +241,7 @@ level | Description |
 | [PDF](extensions/pdf.md) | camel-quarkus-pdf | 0.3.1 | 0.3.1 | Stable | Create, modify or extract content from PDF documents. |
 | [PostgreSQL Replication Slot](extensions/pg-replication-slot.md) | camel-quarkus-pg-replication-slot | 1.1.0 | 1.2.0 | Stable | Receive the changes of a PostgreSQL database from a logical replication slot. |
 | [PostgreSQL Event](extensions/pgevent.md) | camel-quarkus-pgevent | 1.1.0 | 1.2.0 | Stable | Send and receive PostgreSQL events via LISTEN and NOTIFY commands. |
+| [PGVector](extensions/pgvector.md) | camel-quarkus-pgvector | 4.0.0 | 4.0.0 | Stable | Store, delete and search vector embeddings in a PostgreSQL table with the pgvector extension. |
 | [Pinecone](extensions/pinecone.md) | camel-quarkus-pinecone | 3.12.0 | 3.12.0 | Stable | Perform operations on the Pinecone Vector Database. |
 | [Platform HTTP](extensions/platform-http.md) | camel-quarkus-platform-http | 0.3.0 | 0.3.0 | Stable | Expose HTTP endpoints using the HTTP server available in the current platform. |
 | [PQC Algorithms](extensions/pqc.md) | camel-quarkus-pqc | 3.24.0 | 3.35.0 | Stable | Post Quantum Cryptography Signature and Verification component. |

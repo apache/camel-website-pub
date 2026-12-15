@@ -47,7 +47,7 @@ Enum values:
 | **noNamespaceSchemaLocation** (advanced) |  | `String` | To define the location of the namespaceless schema. |
 | **jaxbProviderProperties** (advanced) |  | `String` | Refers to a custom java.util.Map to lookup in the registry containing custom JAXB provider properties to be used with the JAXB marshaller. |
 | **contentTypeHeader** (common) | `true` | `Boolean` | Whether the data format should set the Content-Type header with the type from the data format. For example application/xml for data formats marshalling to XML, or application/json for data formats marshalling to JSON. |
-| **accessExternalSchemaProtocols** (security) |  | `String` | Only in use if schema validation has been enabled. Restrict access to the protocols specified for external reference set by the schemaLocation attribute, Import and Include element. |
+| **accessExternalSchemaProtocols** (security) |  | `String` | Only in use if schema validation has been enabled. Restrict access to the protocols specified for external reference set by the schemaLocation attribute, Import and Include element. Use false or none to deny all access, a protocol such as file to allow only that protocol, or all to allow all protocols. |
 
 ## Message Body
 

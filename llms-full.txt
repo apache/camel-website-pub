@@ -31,7 +31,7 @@ Links in this file point to `next`. Before you rely on an option or a feature fo
 
 - **Consult the docs** — default to looking up the official Markdown documentation or component catalog JSON for component details rather than relying on training data alone.
 - **Start with the Camel CLI** — it is the fastest way to try Camel, build a prototype, and assist a user as an agent: write YAML routes and run them with `camel run`, with no project, no build file and no compile step; the CLI downloads the components the routes use. Let `camel export` create the Spring Boot or Quarkus project when the prototype works. See [Dependencies and project setup](https://camel.apache.org/llms/dependencies.md).
-- **Connect the Camel MCP server** — if it is not connected, tell the user how to add it: in Claude Code, `claude plugin marketplace add apache/camel` and then `claude plugin install camel-mcp@camel-marketplace`; in other tools, an MCP server with the command `camel mcp`. Both need JBang installed for now. See Setting up the Camel MCP server in [Camel CLI and TUI](https://camel.apache.org/llms/cli.md).
+- **Connect the Camel MCP server** — if it is not connected, tell the user how to add it: in Claude Code, `claude plugin marketplace add apache/camel` and then `claude plugin install camel-mcp@camel-marketplace`; in other tools, an MCP server with the command `camel mcp`, which needs only Java since Camel 4.25. The Claude Code plugin, and `camel mcp` in Camel 4.24 and older, need JBang installed. See Setting up the Camel MCP server in [Camel CLI and TUI](https://camel.apache.org/llms/cli.md).
 - **Prefer YAML** — use YAML DSL for new code and examples unless the user explicitly asks for Java or XML, and write it in the canonical form (see Structure rules in [Writing Camel routes](https://camel.apache.org/llms/routes.md)).
 - **Get dependencies from Camel, not from memory** — let `camel export` or `camel dependency list` write them, or import the BOM of the user's Camel version and leave the versions off. Spring Boot uses `org.apache.camel.springboot:camel-spring-boot-bom` and `camel-<name>-starter`; Quarkus uses the Quarkus platform BOMs and `camel-quarkus-<name>` extensions, never a Camel version. See [Dependencies and project setup](https://camel.apache.org/llms/dependencies.md).
 - **Ask about constraints** — before giving deep advice, ask about message volume, latency requirements, error tolerance, and target runtime.
@@ -1169,16 +1169,16 @@ This is the recommended starting point for all developers, including those who a
 
 ## Setting up the Camel MCP server
 
-If the Camel MCP server is not connected, tell the user how to add it, then use its tools: catalog lookups, validated samples and validation are faster and more reliable than writing from memory. The server comes with the Camel CLI: `camel mcp` starts it, with the STDIO transport that AI tools use. For now, `camel mcp` runs the server with JBang, so [JBang](https://www.jbang.dev) must be installed as well ([CAMEL-28272](https://issues.apache.org/jira/browse/CAMEL-28272) tracks running it without JBang). Without JBang, start the server with `java -jar camel-jbang-mcp-<version>-runner.jar` instead, as described in the [Camel MCP Server](https://camel.apache.org/manual/camel-jbang-mcp.md) documentation.
+If the Camel MCP server is not connected, tell the user how to add it, then use its tools: catalog lookups, validated samples and validation are faster and more reliable than writing from memory. The server comes with the Camel CLI: `camel mcp` starts it, with the STDIO transport that AI tools use. Since Camel 4.25, `camel mcp` needs only Java: the first time, it downloads the server of the CLI's own version from Maven Central and keeps it in the local Maven repository, so the first start needs network access. With Camel 4.24 and older, `camel mcp` runs the server with JBang, so [JBang](https://www.jbang.dev) must be installed as well; without JBang, start the server with `java -jar camel-jbang-mcp-<version>-runner.jar` instead, as described in the [Camel MCP Server](https://camel.apache.org/manual/camel-jbang-mcp.md) documentation.
 
-Claude Code, as a plugin (it needs JBang on the PATH):
+Claude Code, as a plugin (for now the plugin runs the server with JBang, so it needs JBang on the PATH):
 
 ```bash
 claude plugin marketplace add apache/camel
 claude plugin install camel-mcp@camel-marketplace
 ```
 
-Any other MCP client, with the Camel CLI (`curl -fsSL https://camel.apache.org/install.sh | sh`) and JBang installed. The configuration is the same for every tool; only the file differs:
+Any other MCP client, with the Camel CLI installed (`curl -fsSL https://camel.apache.org/install.sh | sh`), and JBang as well with Camel 4.24 and older. The configuration is the same for every tool; only the file differs:
 
 ```json
 {

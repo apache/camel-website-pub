@@ -9,7 +9,7 @@
 >     
 > -   You may try your luck using the given camel component on Quarkus directly (without an extension). Most probably it will work in the JVM mode and fail in the native mode. Do not hesitate to [report](https://github.com/apache/camel-quarkus/issues) any issues you encounter.
 
-There are 338 extensions (6 deprecated, 60 JVM only)
+There are 339 extensions (6 deprecated, 60 JVM only)
 
      
 | Extension | Artifact | JVM  
@@ -258,6 +258,7 @@ level | Description |
 | [Paho MQTT5](extensions/paho-mqtt5.md) | camel-quarkus-paho-mqtt5 | 1.8.0 | 1.8.0 | Stable | Communicate with MQTT message brokers using Eclipse Paho MQTT v5 Client. |
 | [PDF](extensions/pdf.md) | camel-quarkus-pdf | 0.3.1 | 0.3.1 | Stable | Create, modify or extract content from PDF documents. |
 | [PGP](extensions/crypto-pgp.md) | camel-quarkus-crypto-pgp | 3.13.0 | 3.13.0 | Stable | Encrypt and decrypt messages using Java Cryptographic Extension (JCE) and PGP |
+| [PGVector](extensions/pgvector.md) | camel-quarkus-pgvector | 4.0.0 | 4.0.0 | Stable | Store, delete and search vector embeddings in a PostgreSQL table with the pgvector extension. |
 | [Pinecone](extensions/pinecone.md) | camel-quarkus-pinecone | 3.12.0 | 3.12.0 | Preview | Perform operations on the Pinecone Vector Database. |
 | [Platform HTTP](extensions/platform-http.md) | camel-quarkus-platform-http | 0.3.0 | 0.3.0 | Stable | Expose HTTP endpoints using the HTTP server available in the current platform. |
 | [PostgresSQL Event](extensions/pgevent.md) | camel-quarkus-pgevent | 1.1.0 | 1.2.0 | Stable | Send and receive PostgreSQL events via LISTEN and NOTIFY commands. |

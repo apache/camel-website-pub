@@ -75,7 +75,7 @@ The Alibaba Object Storage Service (OSS) component supports the following option
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
+| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
 | **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
@@ -108,7 +108,7 @@ With the following _path_ and _query_ parameters:
 | **includeBody** (consumer) | If true, the content of each consumed object is read into a byte array, which is the body. If false, the body is the stream of the content of the object, which is closed when the exchange is done. For large objects, also disable stream caching for the route, or let stream caching spool to disk, so that an object is not read into memory. | true | boolean |
 | **maxMessagesPerPoll** (consumer) | The maximum number of objects that the consumer lists in one poll. Object Storage Service accepts a value of at most 1000. The consumer treats a value of 0 or less as 10. | 10 | int |
 | **sendEmptyMessageWhenIdle** (consumer) | If the polling consumer did not poll any files, you can enable this option to send an empty message (no body) instead. | false | boolean |
-| **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
+| **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
 | **exchangePattern** (consumer (advanced)) | 
 Sets the exchange pattern when the consumer creates an exchange.
@@ -125,7 +125,7 @@ Enum values:
 
 
  |  | ExchangePattern |
-| **pollStrategy** (consumer (advanced)) | A pluggable org.apache.camel.PollingConsumerPollingStrategy allowing you to provide your custom implementation to control error handling usually occurred during the poll operation before an Exchange have been created and being routed in Camel. |  | PollingConsumerPollStrategy |
+| **pollStrategy** (consumer (advanced)) | A pluggable org.apache.camel.spi.PollingConsumerPollStrategy allowing you to provide your custom implementation to control error handling usually occurred during the poll operation before an Exchange have been created and being routed in Camel. In other words the error occurred while the polling was gathering information, for instance access to a file network failed so Camel cannot access it to scan for files. The default implementation will log the caused exception at WARN level and ignore it. |  | PollingConsumerPollStrategy |
 | **maxKeys** (producer) | The maximum number of objects that the producer returns for listObjects, or all of them if no value is set. The producer asks for at most 999 objects per request. The CamelAlibabaOssMaxKeys exchange property replaces this option, and a header of the same name replaces both. |  | Integer |
 | **objectName** (producer) | The name of the object for the producer, or of the destination object for copyObject. The CamelAlibabaOssObjectName exchange property replaces this option, and a header of the same name replaces both. |  | String |
 | **operation** (producer) | 
@@ -188,8 +188,8 @@ Enum values:
 
 
  | TRACE | LoggingLevel |
-| **scheduledExecutorService** (scheduler) | Allows for configuring a custom/shared thread pool to use for the consumer. By default each consumer has its own single threaded thread pool. |  | ScheduledExecutorService |
-| **scheduler** (scheduler) | To use a cron scheduler from either camel-spring or camel-quartz component. Use value spring or quartz for built in scheduler. | none | Object |
+| **scheduledExecutorService** (scheduler) | Allows for configuring a custom/shared thread pool to use for the consumer. By default each consumer has its own single threaded thread pool. This option allows you to share a thread pool among multiple consumers. |  | ScheduledExecutorService |
+| **scheduler** (scheduler) | The scheduler that fires the polls of the consumer: none (the default) uses the built-in scheduler of the consumer, spring or quartz uses the scheduler of camel-spring or camel-quartz, and a reference such as #myScheduler uses a custom org.apache.camel.spi.ScheduledPollConsumerScheduler from the registry. With a scheduler other than none, the options initialDelay, useFixedDelay, timeUnit and scheduledExecutorService may not be in use. | none | Object |
 | **schedulerProperties** (scheduler) | To configure additional properties when using a custom scheduler or any of the Quartz, Spring based scheduler. This is a multi-value option with prefix: scheduler. |  | Map |
 | **startScheduler** (scheduler) | Whether the scheduler should be auto started. | true | boolean |
 | **timeUnit** (scheduler) | 
@@ -270,8 +270,12 @@ Enum values:
 | **CamelAlibabaOssContentMD5** (common) Constant: [`CONTENT_MD5`](https://javadoc.io/doc/org.apache.camel/camel-alibaba-oss/latest/org/apache/camel/component/alibaba/oss/constants/OSSHeaders.html#CONTENT_MD5) | The 128-bit Base64-encoded digest of the object. |  | String |
 | **CamelAlibabaOssObjectType** (common) Constant: [`OBJECT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-alibaba-oss/latest/org/apache/camel/component/alibaba/oss/constants/OSSHeaders.html#OBJECT_TYPE) | Shows whether the object is a file or a folder. |  | String |
 | **CamelAlibabaOssContentLength** (common) Constant: [`CONTENT_LENGTH`](https://javadoc.io/doc/org.apache.camel/camel-alibaba-oss/latest/org/apache/camel/component/alibaba/oss/constants/OSSHeaders.html#CONTENT_LENGTH) | The size of the object body in bytes. |  | Long |
-| **CamelAlibabaOssContentType** (common) Constant: [`CONTENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-alibaba-oss/latest/org/apache/camel/component/alibaba/oss/constants/OSSHeaders.html#CONTENT_TYPE) | The type of content stored in the object. |  | String |
-| **CamelFileName** (common) Constant: [`FILE_NAME`](https://javadoc.io/doc/org.apache.camel/camel-alibaba-oss/latest/org/apache/camel/component/alibaba/oss/constants/OSSHeaders.html#FILE_NAME) | The name of the object. The consumer sets it for a consumed object, and the producer for getObject. |  | String |
+| **CamelAlibabaOssContentType** (common) Constant: [`CONTENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-alibaba-oss/latest/org/apache/camel/component/alibaba/oss/constants/OSSHeaders.html#CONTENT_TYPE) | The content type of the object. The consumer sets it for a consumed object, and the producer for getObject. putObject stores it as the content type of the object. When it is not set, the SDK client derives the content type from the extension of the object name by default. |  | String |
+| **CamelAlibabaOssContentEncoding** (common) Constant: [`CONTENT_ENCODING`](https://javadoc.io/doc/org.apache.camel/camel-alibaba-oss/latest/org/apache/camel/component/alibaba/oss/constants/OSSHeaders.html#CONTENT_ENCODING) | The content encoding of the object, for example gzip. The consumer sets it for a consumed object, and the producer for getObject. putObject stores it with the object. |  | String |
+| **CamelAlibabaOssContentDisposition** (common) Constant: [`CONTENT_DISPOSITION`](https://javadoc.io/doc/org.apache.camel/camel-alibaba-oss/latest/org/apache/camel/component/alibaba/oss/constants/OSSHeaders.html#CONTENT_DISPOSITION) | The content disposition of the object, for example attachment. The consumer sets it for a consumed object, and the producer for getObject. putObject stores it with the object. |  | String |
+| **CamelAlibabaOssCacheControl** (common) Constant: [`CACHE_CONTROL`](https://javadoc.io/doc/org.apache.camel/camel-alibaba-oss/latest/org/apache/camel/component/alibaba/oss/constants/OSSHeaders.html#CACHE_CONTROL) | The cache control of the object, for example no-cache. The consumer sets it for a consumed object, and the producer for getObject. putObject stores it with the object. |  | String |
+| **CamelAlibabaOssMetadata** (common) Constant: [`METADATA`](https://javadoc.io/doc/org.apache.camel/camel-alibaba-oss/latest/org/apache/camel/component/alibaba/oss/constants/OSSHeaders.html#METADATA) | The user metadata of the object, as a Map of names and text values. A name has no x-oss-meta- prefix. The consumer sets it for a consumed object, and the producer for getObject. putObject stores it with the object. |  | Map |
+| **CamelFileName** (common) Constant: [`FILE_NAME`](https://javadoc.io/doc/org.apache.camel/camel-alibaba-oss/latest/org/apache/camel/component/alibaba/oss/constants/OSSHeaders.html#FILE_NAME) | The name of the object. The consumer sets it for a consumed object, and the producer for getObject. Without an object name, putObject can take the folders of a file of the file component from it. |  | String |
 
 ## Message Body
 
@@ -330,7 +334,7 @@ The bodies are the ones with the default options. A side that is not listed is n
     
 -   listObjects - `bucketName` parameter is **required**
     
--   putObject - `bucketName` and `objectName` parameters are **required** (unless uploading a `File`)
+-   putObject - `bucketName` and `objectName` parameters are **required** (a file can go without `objectName`, [see below](#_a_file_without_an_object_name))
     
 -   getObject - `bucketName` and `objectName` parameters are **required**
     
@@ -340,6 +344,27 @@ The bodies are the ones with the default options. A side that is not listed is n
     
 -   headObject - `bucketName` and `objectName` parameters are **required**
     
+
+### A file without an object name
+
+Without an object name, `putObject` stores a `java.io.File` under its file name. It does the same for a file of the `file` component. For such a file, the `CamelFileName` header can add its folders in front of that name. For that, the header must be a relative path whose last part is the name of the file. A header with an empty part, or with a part `.` or `..`, does not count. So a route from `file:inbox?recursive=true` stores the file `one/report.csv` of that folder under `one/report.csv`. To store such a file under its name only, set the `CamelAlibabaOssObjectName` header to the value of the `CamelFileNameOnly` header. With the `preMove` option of the `file` component, the body is the moved `java.io.File`. So `putObject` stores it under the name of the moved file, without its folders. Each other body needs an object name.
+
+### The metadata of an object
+
+Five headers describe an object and its content:
+
+-   `CamelAlibabaOssContentType`: the content type
+    
+-   `CamelAlibabaOssContentEncoding`: the content encoding, for example `gzip`
+    
+-   `CamelAlibabaOssContentDisposition`: the content disposition
+    
+-   `CamelAlibabaOssCacheControl`: the cache control
+    
+-   `CamelAlibabaOssMetadata`: the user metadata, as a `Map` of names and text values
+    
+
+The consumer and `getObject` set them from the object. For a value that the object does not have, the header is an empty text, and the `Map` is empty. `putObject` stores each of the five values whose header is not empty or blank. For the content type, the SDK client otherwise derives it from the extension of the object name by default. So a route from the consumer or `getObject` to `putObject` keeps these values. Before `putObject`, a route that changed the content of an object sets or removes each header that no longer fits. For example, a route that decompresses an object removes the `CamelAlibabaOssContentEncoding` header. A route that stores an object under a name with another extension sets or removes the `CamelAlibabaOssContentType` header. The same holds for a route that stores other content after it read an object. A `CamelAlibabaOssMetadata` header that is not empty or blank must be a `Map`. Each of its entries needs a name and a value. If not, the put fails, and it sends no request. The `Map` of `headObject` has the same five values, under the keys `contentType`, `contentEncoding`, `contentDisposition`, `cacheControl` and `metadata`.
 
 ### Listing buckets and objects
 

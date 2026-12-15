@@ -1,4 +1,4 @@
-urls[422]{loc,lastmod}:
+urls[423]{loc,lastmod}:
   https://camel.apache.org/camel-quarkus/next/contributor-guide/build-items.md,
   https://camel.apache.org/camel-quarkus/next/migration-guide/4.0.0.md,
   https://camel.apache.org/camel-quarkus/next/migration-guide/4.1.0.md,
@@ -7,6 +7,7 @@ urls[422]{loc,lastmod}:
   https://camel.apache.org/camel-quarkus/next/reference/extensions/chaos.md,
   https://camel.apache.org/camel-quarkus/next/reference/extensions/langchain4j-content-retriever.md,
   https://camel.apache.org/camel-quarkus/next/reference/extensions/odata.md,
+  https://camel.apache.org/camel-quarkus/next/reference/extensions/pgvector.md,
   https://camel.apache.org/camel-quarkus/next/reference/extensions/xsd-json.md,
   https://camel.apache.org/camel-quarkus/next/user-guide/quarkus-agent-mcp.md,
   https://camel.apache.org/camel-quarkus/next/user-guide/testing/camel-quarkus-test-support.md,

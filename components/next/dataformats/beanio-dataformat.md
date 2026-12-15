@@ -19,7 +19,7 @@ The BeanIO dataformat supports the following options which are listed below.
 | **ignoreUnexpectedRecords** (common) | `false` | `Boolean` | Whether to ignore unexpected records. |
 | **ignoreInvalidRecords** (common) | `false` | `Boolean` | Whether to ignore invalid records. |
 | **encoding** (advanced) |  | `String` | The charset to use. Is by default the JVM platform default charset. |
-| **beanReaderErrorHandlerType** (advanced) |  | `String` | To use a custom org.apache.camel.dataformat.beanio.BeanIOErrorHandler as error handler while parsing. Configure the fully qualified class name of the error handler. |
+| **beanReaderErrorHandlerType** (advanced) |  | `String` | To use a custom org.apache.camel.dataformat.beanio.BeanIOErrorHandler as error handler while parsing. Configure the fully qualified class name of the error handler. The options ignoreUnidentifiedRecords, ignoreUnexpectedRecords and ignoreInvalidRecords may not be in use with a custom error handler. |
 | **unmarshalSingleObject** (advanced) | `false` | `Boolean` | This option controls whether to unmarshal as a list of objects or as a single object only. |
 
 ## Message Body

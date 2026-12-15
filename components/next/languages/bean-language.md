@@ -17,7 +17,7 @@ The Bean Method language supports the following options which are listed below.
 | **method** (common) |  | `String` | Name of method to call. |
 | **beanType** (common) |  | `String` | Class name (fully qualified) of the bean to use. Will lookup in registry and if there is a single instance of the same type, then the existing bean is used, otherwise a new bean is created (requires a default no-arg constructor). |
 | **scope** (advanced) | `Singleton` | `Enum` | 
-Scope of bean. When using singleton scope (default) the bean is created or looked up only once and reused for the lifetime of the endpoint.
+Scope of bean. When using singleton scope (default) the bean is created or looked up only once and reused for the lifetime of the endpoint. A singleton bean must be thread-safe. Request scope creates or looks up the bean once per exchange, and prototype scope on every call (a lookup then depends on the bean registry).
 
 Enum values:
 

@@ -15,9 +15,9 @@ The Camel TUI has an MCP server of its own, `camel tui --mcp`, that also lets an
 
 The quickest way to get started:
 
-1.  Install [JBang](https://www.jbang.dev/) (one-time)
+1.  Install the Camel CLI (one-time, see [Installation](camel-jbang-installation.md)), which needs only Java: `curl -fsSL https://camel.apache.org/install.sh | sh`
     
-2.  Run `camel mcp` (or `jbang org.apache.camel:camel-jbang-mcp:LATEST:runner`)
+2.  Run `camel mcp`
     
 3.  Connect your AI assistant (see [Setup](#Setup) below)
     
@@ -30,7 +30,7 @@ There are three ways to run the MCP server.
 
 ### Using the Camel CLI (recommended)
 
-The `camel mcp` command launches the MCP server as a first-class CLI command:
+The `camel mcp` command launches the MCP server as a first-class CLI command. It needs only the Camel CLI and Java:
 
 ```bash
 camel mcp
@@ -43,11 +43,16 @@ camel mcp --http
 camel mcp --http --port 9090
 ```
 
+The MCP server is a JAR of its own (`org.apache.camel:camel-jbang-mcp`, classifier `runner`) of the same version as the Camel CLI. The first time, `camel mcp` downloads it from Maven Central into the local Maven repository (`~/.m2/repository`, about 70 MB), with the Maven settings of the Camel CLI (repositories, mirrors, proxy). Later runs use the downloaded JAR and need no network access. `camel mcp` runs the server with the Java of the Camel CLI.
+
+> **Note**
+> Before Camel 4.25, `camel mcp` ran the server with JBang, which had to be installed as well.
+
 See [`camel mcp` Options](#Options) for all available flags.
 
 ### Using JBang directly
 
-If you have [JBang](https://www.jbang.dev/) installed:
+If you have [JBang](https://www.jbang.dev/) installed, it can run the server without the Camel CLI:
 
 ```bash
 # STDIO transport (default)
@@ -57,9 +62,9 @@ jbang org.apache.camel:camel-jbang-mcp:LATEST:runner
 jbang -Dquarkus.http.host-enabled=true -Dquarkus.http.port=8080 org.apache.camel:camel-jbang-mcp:LATEST:runner
 ```
 
-### Using java -jar (no JBang needed)
+### Using java -jar
 
-Download the MCP server uber-JAR from Maven Central and run it directly:
+Download the MCP server uber-JAR from Maven Central and run it directly, without the Camel CLI:
 
 ```bash
 # Download (replace VERSION with the desired Camel version, e.g., 4.21.0)
@@ -122,10 +127,9 @@ Add the server to your MCP configuration file. The JSON is the same for all tool
 {
   "mcpServers": {
     "camel": {
-      "command": "jbang",
+      "command": "camel",
       "args": [
-        "-Dquarkus.log.level=WARN",
-        "org.apache.camel:camel-jbang-mcp:LATEST:runner"
+        "mcp"
       ]
     }
   }
@@ -134,6 +138,8 @@ Add the server to your MCP configuration file. The JSON is the same for all tool
 
 > **Note**
 > For VS Code, the top-level key is `"servers"` instead of `"mcpServers"`.
+
+Without the Camel CLI, run the server with JBang (`"command": "jbang"`, `"args": ["-Dquarkus.log.level=WARN", "org.apache.camel:camel-jbang-mcp:LATEST:runner"]`) or with `java -jar` (see Using java -jar above).
 
 ### Inspecting with MCP Inspector
 
@@ -153,7 +159,7 @@ Open [http://localhost:6274/](http://localhost:6274/), set Transport Type to `SS
 | `--http` | `false` | Enable HTTP transport (Streamable HTTP and SSE). Without this flag, the server uses STDIO transport. |
 | `--port` | `8080` | HTTP server port (only used with `--http`). |
 | `--log-level` | `WARN` | Log level: `ERROR`, `WARN`, `INFO`, `DEBUG`, `TRACE`. |
-| `--version` | _(current Camel version)_ | Camel CLI MCP server version to use. Defaults to the version of the Camel CLI. |
+| `--version` | _(current Camel version)_ | Camel CLI MCP server version to use. Defaults to the version of the Camel CLI. A version that is not in the local Maven repository yet is downloaded the first time. |
 
 ## Examples
 
@@ -194,7 +200,7 @@ The assistant discovers components, looks up documentation, builds a YAML route,
 
 -   _"Explain what this route does"_ — uses `camel_route_context` for catalog-enriched analysis
     
--   _"Analyze this route for security concerns"_ — uses `camel_route_harden_context` to detect hardcoded credentials, plain-text protocols, known CVE advisories, etc.
+-   _"Analyze this route for security concerns"_ — uses `camel_security_scan` with `includeContext=true` to detect hardcoded credentials, plain-text protocols, known CVE advisories, etc.
     
 -   _"Is my Camel 4.10.1 project affected by known CVEs?"_ — uses `camel_security_advisories` to match the published Apache Camel security advisories against a Camel version or component
     
@@ -215,7 +221,7 @@ The assistant discovers components, looks up documentation, builds a YAML route,
 
 ### Migration
 
--   _"Migrate my project to the latest version (here’s my pom.xml)"_ — uses `camel_migration_analyze` → `camel_migration_compatibility` → `camel_migration_recipes`
+-   _"Migrate my project to the latest version (here’s my pom.xml)"_ — uses `camel_dependency_check` → `camel_migration_recipes`
     
 -   _"What changed with direct-vm in Camel 4?"_ — uses `camel_migration_guide_search`
     
@@ -263,7 +269,7 @@ MCP clients that support prompts expose these as selectable workflows:
 
 -   `camel_build_integration` — 7-step guided workflow: discover components → select EIPs → build → validate → security review
     
--   `camel_migrate_project` — 6-step migration: analyze → compatibility → recipes → guide search → summary
+-   `camel_migrate_project` — 6-step migration: analyze → target version → WildFly/Karaf guidance → recipes → guide search → summary
     
 -   `camel_security_review` — 3-step audit: analyze vulnerabilities → understand data flow → produce checklist
     
@@ -377,9 +383,8 @@ The checks of `camel_validate_source` and the file tools then look up the `kamel
  
 | Tool | Description |
 | --- | --- |
-| `camel_route_harden_context` | Analyzes a route for security concerns. Identifies security-sensitive components, assigns risk levels, detects issues like hardcoded credentials or plain-text protocols, and returns structured security findings alongside best practices and the known published CVE advisories affecting the components used by the route at the given Camel version. |
 | `camel_security_advisories` | Lists the published Apache Camel CVE security advisories (the data behind [camel.apache.org/security](/security/)), optionally filtered by Camel version, component and severity. Each advisory includes the summary, affected and fixed versions, mitigation, and a best-effort verdict on whether the given Camel version is affected, with the release to upgrade to from that version (`upgradeTo`: the fixed release of the same line when there is one, such as 4.18.3 for 4.18.1). Use it to answer questions such as "is my Camel 4.10.1 project affected by known CVEs?". |
-| `camel_security_scan` | Scans a route for security anti-patterns by static analysis: secrets exposed in URIs, insecure configuration options (`trustAllCertificates`, `allowJavaSerializedObject` and the like), missing `Camel*` header filters on consumers, unencrypted protocols and other violations of the Camel security model. Each finding carries a severity, a line number and remediation guidance. Distinct from `camel_route_harden_context`, which gives general security context and the CVE advisories. |
+| `camel_security_scan` | Scans a route for security anti-patterns by static analysis: secrets exposed in URIs, insecure configuration options (`trustAllCertificates`, `allowJavaSerializedObject` and the like), missing `Camel*` header filters on consumers, unencrypted protocols and other violations of the Camel security model. Each finding carries a severity, a line number and remediation guidance. With `includeContext=true` it also returns the security-sensitive components of the route, with their risk level and considerations, and the published CVE advisories that affect any component of the route at the given Camel version. `advisoriesNote` says which version was checked. |
 
 #### Security advisory data
 
@@ -390,7 +395,7 @@ The advisory data ships with the Camel catalog bundled in the MCP server, where 
  
 | Tool | Description |
 | --- | --- |
-| `camel_dependency_check` | Checks Camel project dependency hygiene given a `pom.xml` and optional route definitions. Detects outdated Camel versions compared to the latest Camel release, identifies missing Maven dependencies for components used in routes (a Spring Boot starter or Camel Quarkus extension counts as its component, and the snippet uses the project’s runtime artifact; a component only in `dependencyManagement` is not declared), and flags version conflicts between the Camel BOM and explicit dependency overrides. Returns actionable recommendations with corrected dependency snippets. Its `security` section lists the published Camel CVE advisories that affect the declared dependencies at the project’s Camel version (see [Security advisory data](#_security_advisory_data)), with the severity, the affected and fixed versions, the Camel release that fixes each for the project’s version (`upgradeTo`), and, when routes are given, whether the routes use the vulnerable component (`reachable`). The security recommendation names the one Camel release that fixes all of them. Spring Boot starters and Camel Quarkus extensions are checked as the component they provide. When the `pom.xml` does not set the Camel version (parent-managed), the answer says so in `security.warnings` and checks the `camelVersion` argument, or without it lists every advisory of the declared components. Advisories that name no component cannot be matched to a dependency and are listed as `uncheckedAdvisories`; `security.clean` is only true when there are none. |
+| `camel_dependency_check` | Checks Camel project dependency hygiene given a `pom.xml` and optional route definitions. Its `projectInfo` reports the runtime type (`main`, `spring-boot`, `quarkus`, `wildfly`, `karaf`), Camel version, Java version and Camel dependencies (`camelComponents`), so it is also the first step of a migration. A WAR is `wildfly` only without Spring Boot or Quarkus, and the dependencies are the declared ones, not those in `dependencyManagement` or of a plugin. Detects outdated Camel versions compared to the latest Camel release, identifies missing Maven dependencies for components used in routes (a Spring Boot starter or Camel Quarkus extension counts as its component, and the snippet uses the project’s runtime artifact; a component only in `dependencyManagement` is not declared), and flags version conflicts between the Camel BOM and explicit dependency overrides. Returns actionable recommendations with corrected dependency snippets. Its `security` section lists the published Camel CVE advisories that affect the declared dependencies at the project’s Camel version (see [Security advisory data](#_security_advisory_data)), with the severity, the affected and fixed versions, the Camel release that fixes each for the project’s version (`upgradeTo`), and, when routes are given, whether the routes use the vulnerable component (`reachable`). The security recommendation names the one Camel release that fixes all of them. Spring Boot starters and Camel Quarkus extensions are checked as the component they provide. When the `pom.xml` does not set the Camel version (parent-managed), the answer says so in `security.warnings` and checks the `camelVersion` argument, or without it lists every advisory of the declared components. Advisories that name no component cannot be matched to a dependency and are listed as `uncheckedAdvisories`; `security.clean` is only true when there are none. |
 
 ### Validation and Transformation
 
@@ -433,11 +438,9 @@ These tools do what `camel generate wsdl` does, from the content of a WSDL 1.1 d
  
 | Tool | Description |
 | --- | --- |
-| `camel_migration_analyze` | Analyzes a Camel project’s `pom.xml` to detect the runtime type (`main`, `spring-boot`, `quarkus`, `wildfly`, `karaf`), Camel version, Java version, and Camel component dependencies. This is the first step in a migration workflow. A WAR is `wildfly` only without Spring Boot or Quarkus, and the dependencies are the declared ones, not those in `dependencyManagement` or of a plugin. |
-| `camel_migration_compatibility` | Checks whether a migration between two Camel versions is possible on the project’s Java version, from the JDK versions each release supports in the catalog (as `camel_version_list` reports them), and returns the relevant migration guide URLs. The LLM consults the migration guides for detailed component rename mappings and API changes. |
-| `camel_migration_recipes` | Returns Maven commands to run Camel OpenRewrite migration recipes for upgrading between versions: the `CamelMigrationRecipe` of `camel-upgrade-recipes` for Camel Main, the `CamelSpringBootMigrationRecipe` of `camel-spring-boot-upgrade-recipes` for Spring Boot, and the `update` goal of the `quarkus-maven-plugin` for Quarkus, at the Quarkus platform version given as `quarkusPlatformVersion` (the one `camel_version_list` reports for the target Camel version), else at the latest recommended platform. The project must compile successfully before running the recipes, as OpenRewrite requires a compilable project to parse and transform the code. |
+| `camel_migration_recipes` | Returns Maven commands to run Camel OpenRewrite migration recipes for upgrading between versions: the `CamelMigrationRecipe` of `camel-upgrade-recipes` for Camel Main, the `CamelSpringBootMigrationRecipe` of `camel-spring-boot-upgrade-recipes` for Spring Boot, and the `update` goal of the `quarkus-maven-plugin` for Quarkus, at the Quarkus platform version given as `quarkusPlatformVersion` (the one `camel_version_list` reports for the target Camel version), else at the latest recommended platform. The project must compile successfully before running the recipes, as OpenRewrite requires a compilable project to parse and transform the code. With `javaVersion`, it also checks the target release against it, from the JDK versions each release supports in the catalog (as `camel_version_list` reports them): see `compatible` and `javaCompatibility`. Both are absent when not checked (no readable `javaVersion`, or no release data), and `warnings` says why. The answer has the relevant migration guide URLs. |
 | `camel_migration_guide_search` | Searches Camel migration and upgrade guides for a specific term or component name. Each result is one topic entry of a release (e.g. `Upgrading Camel 4.20 to 4.21 / camel-cxf`) with the lines around the best match, version info and URL. Results are ranked by relevance with typo tolerance, generic words such as camel, migration or upgrade are ignored, and no results are returned when nothing is relevant. The optional `currentVersion` and `targetVersion` arguments (e.g. `2.25` and `4.22`) restrict the search to the guides of that migration and rank the 2.x to 3.0 and 3.x to 4.0 migration guides higher. Use this instead of web search when looking up migration-related changes, removed components, API renames, or breaking changes. |
-| `camel_migration_wildfly_karaf` | Provides migration guidance for Camel projects running on WildFly, Karaf, or WAR-based application servers. Returns the Maven archetype command to create a new target project, migration steps, and relevant migration guide URLs. |
+| `camel_migration_wildfly_karaf` | Provides migration guidance for Camel projects running on WildFly, Karaf, or WAR-based application servers. Takes the `sourceRuntime` (`wildfly`, also for a plain WAR, or `karaf`), and returns the Maven archetype command to create a new target project, migration steps, and relevant migration guide URLs. |
 
 ### Version Management
 
@@ -590,7 +593,7 @@ MCP clients that support prompts (such as Claude Desktop) expose them as selecta
 | Prompt | Arguments | Description |
 | --- | --- | --- |
 | `camel_build_integration` | `requirements` (required), `runtime` (optional) | Guided workflow to build a Camel integration from natural-language requirements. Walks through seven steps: identify components, identify EIPs, get component documentation, build the YAML route, validate it with the YAML DSL schema, run a security review, and present the final result with explanations and run instructions. |
-| `camel_migrate_project` | `pomContent` (required), `targetVersion` (optional) | Guided workflow to migrate a Camel project to a newer version. Walks through six steps: analyze the project’s `pom.xml`, determine the target version, check compatibility (including WildFly/Karaf detection), get OpenRewrite migration recipes, search migration guides for breaking changes per component, and produce a structured migration summary with blockers, breaking changes, commands, and manual steps. |
+| `camel_migrate_project` | `pomContent` (required), `targetVersion` (optional) | Guided workflow to migrate a Camel project to a newer version. Walks through six steps: analyze the project’s `pom.xml`, determine the target version, get the replatforming guidance for WildFly/Karaf, get OpenRewrite migration recipes with the Java version check, search migration guides for breaking changes per component, and produce a structured migration summary with blockers, breaking changes, commands, and manual steps. |
 | `camel_security_review` | `route` (required), `format` (optional) | Guided workflow to perform a security audit of a Camel route. Walks through three steps: analyze the route for security-sensitive components and vulnerabilities, understand the route structure and data flow, and produce an actionable audit checklist organized into critical issues, warnings, positive findings, recommendations, and compliance notes. |
 | `camel_diagnose_route` | `routeId` (optional), `symptom` (optional) | Guided workflow to diagnose issues with a running Camel route: gather runtime state, errors, health, message history, and produce a root cause analysis with actionable fixes. |
 | `camel_optimize_route` | `routeId` (optional), `goal` (optional) | Guided workflow to optimize a Camel application’s performance: analyze throughput, identify bottlenecks, review resource usage, and produce prioritized optimization recommendations. |

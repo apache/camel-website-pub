@@ -7,6 +7,14 @@ This document is for helping you upgrade your Apache Camel application from Came
 
 ## Upgrading Camel 4.24 to 4.25
 
+### Camel CLI - configuration keys auto-applied from application.properties
+
+Several options that could be set via `camel run --option` are now also read from `application.properties` (or the active profile file) and applied to the run request. Setting them in the file is equivalent to passing them on the command line; the command-line value wins when the option is given explicitly.
+
+The newly honoured keys are: `camel.jbang.ignoreLoadingError`, `camel.jbang.lazyBean`, `camel.jbang.localKameletDir`, `camel.jbang.jfr`, `camel.jbang.jfr-profile`, and `camel.jbang.prompt`.
+
+Note that `camel.jbang.prompt=true` and `camel.jbang.jfr=true` in a file are ignored during `camel export` (and other silent runs such as dependency resolution), because those operations do not use an interactive console or add JFR instrumentation.
+
 ### camel-jcr - numeric headers and consumer filters
 
 The insert operation now stores `Integer` and `Long` headers as JCR `LONG` properties, `Double` as `DOUBLE`, and `BigDecimal` as `DECIMAL`. Previously these headers were not stored. The `CamelJcrGetById` operation now returns single-valued `LONG`, `DOUBLE`, and `DECIMAL` properties as `Long`, `Double`, and `BigDecimal` headers respectively. Other numeric header types are not supported by the built-in JCR converters.
@@ -109,6 +117,44 @@ When an exchange fails before the first step of a route runs, such as an invalid
 
 The check for duplicate node ids now also looks at the steps inside a `transacted` and a `saga`. Before, these steps were not checked, so a custom id of a step inside a `transacted` (or `saga`) could repeat an id of the same route or of another route. Now this is rejected with `Duplicate id detected`, as for the other steps. Give such steps unique ids.
 
+### camel-core - Saga EIP is a block, and only covers its own steps
+
+The `saga` EIP no longer applies to the entire route. It is now a block, as `circuitBreaker`: only the steps nested in the saga take part in it. With the default `AUTO` completion mode, a saga started by the block completes (or compensates) when the block ends, not when the route ends. A block that joins the saga of the exchange (such as `MANDATORY`) does not complete it, as before.
+
+Before, all the steps of the route were moved into the saga: the steps before it, its nested steps and the steps after it. Now:
+
+-   In the XML DSL, the steps written before and after the `saga` element run outside the saga. A failure after it no longer compensates the saga, which has already completed. The same applies in the YAML DSL to a `saga` with its own `steps`. A YAML `saga` without `steps` takes the steps written after it, as in the Java DSL, so such a route works as before (except for the steps before the `saga`). Camel logs a hint at INFO level at startup for a saga that starts a saga (`REQUIRED` or `REQUIRES_NEW`, with `AUTO` completion) and has other steps in the route next to it.
+    
+-   In the Java DSL, the steps written before `.saga()` run outside the saga. The steps after `.saga()` are still in the saga until `.end()`, so a route such as `from("direct:a").saga().to("direct:b").to("direct:c")` works as before. Check for a superfluous `.end()`: one more `.end()` than the EIPs nested in the saga now ends the saga, and the steps after it run outside the saga.
+    
+-   With `adviceWith`, `weaveAddFirst()` and `weaveAddLast()` on a route with a saga add the steps outside the saga block, as the saga is now a step of the route. To add a step inside the saga, weave it next to a step of the saga, for example with `weaveById(…​).after()`.
+    
+-   A saga without nested steps fails at startup with `The saga in route …​ has no steps`, instead of silently running the steps after it outside the saga. This is the case of the common XML idiom of an empty `<saga>` element followed by the steps (a YAML `saga` without `steps` is not affected, see above). Move these steps into the saga:
+    
+    ```xml
+    <!-- before -->
+    <saga compensation="direct:cancelOrder"/>
+    <to uri="direct:reserveCredit"/>
+    
+    <!-- after -->
+    <saga compensation="direct:cancelOrder">
+        <to uri="direct:reserveCredit"/>
+    </saga>
+    ```
+    
+-   A `transacted` inside a saga (such as `.saga().transacted()` in the Java DSL) fails with `The transacted cannot be inside a saga`, as `transacted` still applies to the entire route. Place the `transacted` before the saga.
+    
+-   The same applies to `onException`, `onCompletion` and `intercept` inside a saga (such as `.saga().onException(…​)` in the Java DSL), which were accepted before. Place them at the top of the route, before the saga.
+    
+-   A route can have more than one saga, and a saga can be nested in a saga or in another EIP. The propagation mode of the inner saga decides whether it joins the outer saga (`REQUIRED`, the default) or runs as a saga of its own (`REQUIRES_NEW`).
+    
+-   The custom id of a `saga` is now checked for duplicates, as the id of any other step.
+    
+-   In the catalog, the `saga` model is no longer `abstract`.
+    
+
+This replaces the saga part of the 4.24 change about the order of the steps of a `saga` and a `transacted` (CAMEL-17129), which still applies to `transacted`.
+
 ### camel-core - Aggregate EIP: maximumRedeliveries without deadLetterUri
 
 The `maximumRedeliveries` option of a recoverable aggregation repository only applies when a `deadLetterUri` is set. Before, a recovered exchange that reached `maximumRedeliveries` without a `deadLetterUri` failed with a `NullPointerException` on every recovery scan, and stayed in the repository without being sent again. Now it is redelivered on each recovery scan until it succeeds. This was the default setup of the Caffeine, Ehcache, Hazelcast, Infinispan and Redis aggregation repositories and of `KeyValueAggregationRepository`, which default to `maximumRedeliveries=3`. Set a `deadLetterUri` to limit the number of redelivery attempts.
@@ -165,6 +211,10 @@ The `setAttachment` function of the Simple language now always stores the value 
 Loading the content from a file or the classpath by writing `resource:` in the function works as before, with a fixed location such as `${setAttachment(mydata.xml,resource:file:/inbox/mydata.xml)}` or with one built from a variable such as `${setAttachment(mydata.xml,resource:file:${variable.fileName})}`. A route that wrote a location without the `resource:` prefix, such as `${setAttachment(mydata.xml,file:/inbox/mydata.xml)}`, now stores that text.
 
 Note that the content of a `resource:` location is read as text and evaluated as a Simple expression, whereas the removed behavior read the location as raw bytes. Adding the `resource:` prefix therefore suits text content without `${…​}` in it: a binary file (such as a PDF, an image or a zip file) can be corrupted, and a `${…​}` in the file is evaluated. For binary content, or content to keep as it is, set a `java.io.File`, a `byte[]` or a stream as the value instead, for example `${setAttachment(mydata.pdf,${variable.myFile})}`.
+
+### camel-sql - onConsumeBatchComplete does not run when a row of the poll failed
+
+The SQL consumer no longer runs the `onConsumeBatchComplete` query when the exchange of a row of the poll failed, or was marked rollback only. The query cannot tell the rows apart, so a bulk query, such as `update orders set processed = true where processed = false` or `delete from projects`, also marked or deleted the rows that failed, and they were not consumed again. The consumer now logs a WARN, and the failed rows are consumed again by the next poll, together with the rows of the poll that were processed (unless `onConsume` or `onConsumeFailed` changed them so that the query of the consumer no longer selects them).
 
 ### camel-support - KeyValueRepository stores text as text and binary as byte\[\], never Java serialization
 
@@ -564,8 +614,20 @@ These tools of the Camel CLI MCP server (`camel mcp`) are removed:
     
 -   `camel_runtime_route_analysis`, `camel_runtime_eip_stats` and `camel_runtime_config_drift`: each returned the answers of two other tools together (two of them with fixed hint texts) and did no analysis of its own. Call those tools instead: `camel_runtime_route_structure` and `camel_runtime_route_dump` for the routes, `camel_runtime_top` for the processor statistics, and `camel_runtime_route_source` for the source files.
     
+-   `camel_route_harden_context`: call `camel_security_scan` with `includeContext=true`. It returns the findings, the security-sensitive components and the known CVE advisories. The list of security best practices is in the `camel://security/best-practices` resource, and the positive findings and summary flags are no longer returned. The concern about SSL/TLS being disabled, raised for any route with `sslContextParameters` and `false`, is gone. `knownSecurityAdvisories` covers every component of the route, and `advisoriesNote` says which Camel version was checked.
+    
+-   `camel_migration_analyze`: call `camel_dependency_check`. Its `projectInfo` has the runtime, Camel version, Java version and the Camel dependencies (`camelComponents`).
+    
+-   `camel_migration_compatibility`: call `camel_migration_recipes`, which now also returns `compatible`, `javaCompatibility`, `warnings` and `migrationGuideUrls`. It requires `currentVersion`. The `blockers` field is gone: a Java version that is too old is reported as `compatible=false`, with the reason in `javaUpgradeSuggestions`. `compatible` is absent when the Java version was not checked, and `warnings` says why.
+    
 
-`camel ask` and the MCP server of `camel run --mcp` no longer offer the tools behind the last three, which are `get_route_analysis`, `get_eip_stats` and `detect_config_drift`.
+`camel_migration_wildfly_karaf` has new arguments. The `pomContent` and `sanitizePom` arguments are replaced by the required `sourceRuntime` (`wildfly`, also for a plain WAR, or `karaf`). The answer no longer has `sourceCamelVersion` and `detectedDependencies`: get them from `camel_dependency_check`.
+
+`camel ask` and the MCP server of `camel run --mcp` no longer offer the tools behind `camel_runtime_route_analysis`, `camel_runtime_eip_stats` and `camel_runtime_config_drift`, which are `get_route_analysis`, `get_eip_stats` and `detect_config_drift`.
+
+### Camel CLI - camel mcp runs the MCP server without JBang
+
+`camel mcp` no longer starts the MCP server with JBang. It downloads the runner JAR of the server (`org.apache.camel:camel-jbang-mcp:jar:runner`, of the version of the CLI, or of `--version`) the first time, with the Maven settings of the Camel CLI, and runs it with `java -jar`, with the Java that the Camel CLI runs on. JBang is no longer needed for `camel mcp`, and JBang settings (such as its Java version or `JBANG_REPO`) no longer apply to it. The first start needs network access to Maven Central, or to the Maven repositories configured for the Camel CLI. See [Camel CLI MCP Server](camel-jbang-mcp.md).
 
 ### camel-alibaba-eventbridge - the producer checks the values that it reads, and names the host of a network error
 
@@ -677,7 +739,7 @@ With `deleteAfterRead=true`, the `alibaba-mns` consumer deletes a message once i
 
 ### camel-alibaba-oss - putObject can keep the folders of a file of the file component
 
-Without an object name, `putObject` of `alibaba-oss` stored a file under its file name, without its folders. So with a recursive route of the `file` component, a file replaced a same-named file of another folder. Now `putObject` can take the folders of such a file from its `CamelFileName` header. For that, the body must be a `GenericFile`. The header must be a relative path whose last part is the name of the file. Folders that a route sets in the header count too. A route from `file:inbox?recursive=true` now stores the file `one/report.csv` of that folder under `one/report.csv`, and no longer under `report.csv`. With `preMove`, the body is a `java.io.File`, which keeps its file name. To keep the old names, set the `CamelAlibabaOssObjectName` header to the value of the `CamelFileNameOnly` header.
+Without an object name, `putObject` of `alibaba-oss` stored a file under its file name, without its folders. So with a recursive route of the `file` component, a file replaced a same-named file of another folder. Now `putObject` can take the folders of such a file from its `CamelFileName` header. For that, the body must be a `GenericFile`. The header must be a relative path whose last part is the name of the file. Folders that a route sets in the header count too. A route from `file:inbox?recursive=true` now stores the file `one/report.csv` of that folder under `one/report.csv`, and no longer under `report.csv`. With `preMove`, the body is the moved `java.io.File`. So `putObject` stores it under the name of the moved file, without its folders. To keep the old names, set the `CamelAlibabaOssObjectName` header to the value of the `CamelFileNameOnly` header.
 
 ### camel-alibaba-oss - listBuckets returns every bucket, and listObjects uses ListObjectsV2
 
@@ -702,6 +764,14 @@ With `includeBody=false`, the `alibaba-oss` consumer now aborts the stream of an
 ### camel-alibaba-oss - a producer after the consumer or getObject uses the bucket of its own endpoint
 
 The `alibaba-oss` consumer and `getObject` now set the bucket of the object in the new `CamelAlibabaOssObjectBucket` header. They no longer set `CamelAlibabaOssBucketName`, which the producer reads as the bucket to use. Before, an operation after the consumer or after `getObject` used the bucket of that object. It ignored the bucket of its own endpoint. So a route from one bucket to another with `putObject` wrote the object back into the first bucket. With `deleteAfterRead=true` and the same key, the consumer then deleted it. A route that reads the bucket of the object from `CamelAlibabaOssBucketName` must read `CamelAlibabaOssObjectBucket`. A route can still set `CamelAlibabaOssBucketName` to choose the bucket of the producer.
+
+### camel-alibaba-oss - the consumer deletes an object whose key is white space, and wrapIOException is removed
+
+With `deleteAfterRead=true`, the `alibaba-oss` consumer now also deletes a consumed object whose key is white space. Before, it never deleted such an object, and a later poll consumed it again. `OSSUtils` no longer has the public `wrapIOException` method, as nothing in Camel called it.
+
+### camel-alibaba-oss - putObject stores the content type and the metadata from the message headers
+
+`putObject` of `alibaba-oss` now stores the value of the `CamelAlibabaOssContentType` header as the content type of the object. It also stores the values of four new headers: `CamelAlibabaOssContentEncoding`, `CamelAlibabaOssContentDisposition`, `CamelAlibabaOssCacheControl` and `CamelAlibabaOssMetadata`, a `Map` of the user metadata. The consumer and `getObject` set these five headers from the object. For a value that the object does not have, the header is an empty text, and the `Map` is empty. So a route from the consumer or `getObject` to `putObject` now stores the new object with these values. Before, `putObject` ignored the content type header, and the SDK derived the type from the extension of the object name. It still does when the header is empty, blank or not set. Before `putObject`, a route that changed the content must set or remove each header that no longer fits. For example, a route that decompresses an object must remove the `CamelAlibabaOssContentEncoding` header. A route that stores an object under a name with another extension must set or remove the `CamelAlibabaOssContentType` header. The same holds for a route that stores other content after it read an object. A `CamelAlibabaOssMetadata` header that is not empty or blank must be a `Map`. Each of its entries needs a name and a value, or the put fails. The `Map` of `headObject` has three new keys: `contentEncoding`, `contentDisposition` and `cacheControl`.
 
 ### camel-huaweicloud-functiongraph - log lines about the region and the XCffLogType property
 
@@ -843,6 +913,14 @@ With the file schema history, `schemaHistoryInternalFileFilename` is required: a
 `camel-infinispan` and `camel-infinispan-common` no longer depend on `org.infinispan:infinispan-query`. That artifact is the Infinispan embedded query engine, which Hot Rod clients don’t need: the query API that the component uses ships in `infinispan-commons`. Remote queries and continuous queries work as before.
 
 As a result, applications that use `camel-infinispan` no longer get `infinispan-query`, `infinispan-core`, JGroups, Hibernate Search or Lucene on their classpath through it. If your application also starts an embedded cache manager or uses the embedded query engine, use `camel-infinispan-embedded`, or add these dependencies yourself.
+
+### camel-infinispan - remote aggregation repository connection options
+
+The remote aggregation repository (`InfinispanRemoteAggregationRepository`) now uses the `hosts`, `username`, `password`, `configurationUri`, and `configurationProperties` options when neither `cacheContainer` nor `cacheContainerConfiguration` is set. Previously, it always connected to `127.0.0.1:11222` in that case, ignoring the connection options.
+
+Setting `hosts` is now required when neither `cacheContainer` nor `cacheContainerConfiguration` is set. Omitting all three now fails at startup with a clear error message, instead of silently connecting to `127.0.0.1:11222`.
+
+Additionally, setting `secure=true` without both `username` and `password` now fails at startup with a clear error message, instead of silently connecting without authentication and failing later at the Infinispan server.
 
 ### camel-jira - the producers check the CamelJiraIssueKey header
 
@@ -1371,8 +1449,48 @@ The Java DSL parser of `camel-route-parser` (`RouteBuilderParser`, `RestDslParse
 
 The XML parsers (`XmlRouteParser`, `XmlRestDslParser`), their helpers and the `org.apache.camel.parser.model` classes are not deprecated.
 
+### camel-oaipmh - header constant and Endpoint DSL method renames
+
+The OAI-PMH header constant names have been corrected from `CamelOaimph*` to `CamelOaiPmh*`:
+
+ 
+| Old name | New name |
+| --- | --- |
+| `CamelOaimphResumptionToken` | `CamelOaiPmhResumptionToken` |
+| `CamelOaimphVerb` | `CamelOaiPmhVerb` |
+| `CamelOaimphFrom` | `CamelOaiPmhFrom` |
+| `CamelOaimphUntil` | `CamelOaiPmhUntil` |
+| `CamelOaimphSet` | `CamelOaiPmhSet` |
+| `CamelOaimphIdentifier` | `CamelOaiPmhIdentifier` |
+| `CamelOaimphUrl` | `CamelOaiPmhUrl` |
+| `CamelOaimphEndpointUrl` | `CamelOaiPmhEndpointUrl` |
+| `CamelOaimphMetadataPrefix` | `CamelOaiPmhMetadataPrefix` |
+| `CamelOaimphOnlyFirst` | `CamelOaiPmhOnlyFirst` |
+| `CamelOaimphHttpHeaders` | `CamelOaiPmhHttpHeaders` |
+
+The Endpoint DSL builder methods are renamed accordingly: `oaimphResumptionToken()` becomes `oaiPmhResumptionToken()`, and `oaimphHttpHeaders()` becomes `oaiPmhHttpHeaders()`. Java DSL routes using these methods will not compile until updated.
+
+The `from` and `until` parameters now also accept date-only format (`YYYY-MM-DD`) in addition to the full datetime format (`YYYY-MM-DDThh:mm:ssZ`). Timezone offsets (`+HH:MM`) are not accepted. Values that do not match the accepted format now throw `IllegalArgumentException` at endpoint startup or at send time.
+
+The verb argument matrix is now enforced per request: for example, `GetRecord` only sends `metadataPrefix` and `identifier`, and `ListMetadataFormats` only sends `identifier`. Previously, the verb set by header was not applied to argument filtering (only the endpoint-configured verb was checked), and `identifier` was sent with ListRecords/ListIdentifiers.
+
+The consumer re-harvests from the configured `from` date on each scheduled poll. After a full pass (all pages followed), the harvester resets and the next poll starts from the same `from` again. This is the standard `ScheduledPollConsumer` behavior and ensures no records are missed between polls.
+
 ### camel-milo - client reads always wait for the result and anonymous server authentication
 
 The `milo-client` producer now always waits for the read result when the `CamelMiloNodeIds` header is set, and sets the body to the returned `List<DataValue>` before continuing the route, even when `defaultAwaitWrites` is `false` (its default) or `CamelMiloAwait` is not set. Previously, the exchange continued immediately with its previous body while the read updated the message asynchronously in the background. A failed read now sets the exception on the exchange instead of silently losing the failure, so error handlers may fire where they did not before. `defaultAwaitWrites` and `CamelMiloAwait` continue to control whether writes and method calls wait.
 
 On the `milo-server` component, setting `enableAnonymousAuthentication=true` now accepts anonymous OPC UA clients as configured (both alone and alongside `userAuthenticationCredentials`), whereas previously a standalone username validator was installed and rejected anonymous connections.
+
+### camel-test-infra - weaviate, fhir and pulsar use other host ports in fixed port mode
+
+When they run with fixed ports, for example with `camel infra run`, these services no longer bind their HTTP port on host port `8080`. This means they can run at the same time as each other and as other services that use `8080`:
+
+-   weaviate: host port `8084` (was `8080`)
+    
+-   fhir: host port `8087` (was `8080`)
+    
+-   pulsar: the admin (HTTP) port is on host port `8089` (was `8080`)
+    
+
+The port inside the container is still `8080`. Use the new host port to connect to these services from the host.

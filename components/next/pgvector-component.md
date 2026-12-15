@@ -84,7 +84,7 @@ The shape of the body tells a batch from a single vector, never a header:
 -   an empty `List` is a vector without dimensions, which PostgreSQL rejects, not an empty batch.
     
 
-A single vector with one of the `List` headers fails, rather than storing the record without the ID, text or metadata of that header. This happens with the [OpenAI](openai-component.md) component, which returns a single vector, not a `List` of one, for a `List` of one text: put the vector in a `List`, as the example of [Ingesting the chunks of a document](#_ingesting_the_chunks_of_a_document) does.
+A single vector with one of the `List` headers fails, rather than storing the record without the ID, text or metadata of that header. This happens with the [OpenAI](openai-component.md) component, which returns a single vector, not a `List` of one, for a `List` of one text: use the `pgvector:batch-embeddings` transformer, which makes it a batch of one, as the example of [Ingesting the chunks of a document](#_ingesting_the_chunks_of_a_document) does, or put the vector in a `List`.
 
 ## Delete by filter
 
@@ -147,7 +147,7 @@ The default header filter strategy of Camel stops the sender of a message from s
 
 ## OpenAI Integration
 
-The component works directly with the [OpenAI](openai-component.md) component for embedding generation. The OpenAI embeddings endpoint returns a `List<Float>`, which is exactly the body format expected by the pgvector UPSERT and SIMILARITY\_SEARCH actions.
+The component works directly with the [OpenAI](openai-component.md) component for embedding generation. For one text, the OpenAI embeddings endpoint returns a `List<Float>`, which is exactly the body format expected by the pgvector UPSERT and SIMILARITY\_SEARCH actions. To store the embeddings of a `List` of texts in one [batch UPSERT](#_batch_upsert), use the `pgvector:batch-embeddings` transformer, as in [Ingesting the chunks of a document](#_ingesting_the_chunks_of_a_document).
 
 -   Java
     
@@ -226,7 +226,7 @@ This component provides data type transformers for [LangChain4j Embeddings](lang
 
 -   `pgvector:embeddings` - Transforms LangChain4j embedding output into a format suitable for the PGVector UPSERT action
     
--   `pgvector:batch-embeddings` - Transforms the LangChain4j embeddings of a `List` of texts, in the `CamelLangChain4jEmbeddingsEmbeddings` and `CamelLangChain4jEmbeddingsTextSegments` headers, into a [batch UPSERT](#_batch_upsert): the vectors become the body, as a `List<float[]>`, and the texts and the metadata of the text segments, as JSON objects, the `CamelPgVectorTextContents` and `CamelPgVectorMetadatas` headers. The IDs are the `CamelPgVectorRecordIds` header when the route sets it, otherwise random UUIDs
+-   `pgvector:batch-embeddings` - Transforms the LangChain4j embeddings of a `List` of texts, in the `CamelLangChain4jEmbeddingsEmbeddings` and `CamelLangChain4jEmbeddingsTextSegments` headers, into a [batch UPSERT](#_batch_upsert): the vectors become the body, as a `List<float[]>`, and the texts and the metadata of the text segments, as JSON objects, the `CamelPgVectorTextContents` and `CamelPgVectorMetadatas` headers. The IDs are the `CamelPgVectorRecordIds` header when the route sets it, otherwise random UUIDs. It also takes the embeddings of the [OpenAI](openai-component.md) component, see [Ingesting the chunks of a document](#_ingesting_the_chunks_of_a_document)
     
 -   `pgvector:rag` - Transforms similarity search results into a `List<String>` for RAG pipelines
     
@@ -316,7 +316,18 @@ from("direct:search")
 
 A retrieval-augmented generation (RAG) pipeline splits each document into chunks, embeds them, and stores them. The route below embeds all the chunks of a document in one call to the [OpenAI](openai-component.md) component, and stores them in one [batch UPSERT](#_batch_upsert), with the name of the document in the metadata of every chunk. Before that, it deletes the chunks of the version of the document that was ingested before, by that name, so a shorter version leaves no chunk behind. The body is the `List` of the text chunks of one document, such as the output of a chunking step, and the `CamelFileName` header names the document.
 
-The `DELETE_BY_FILTER` and the `UPSERT` are two transactions: when the `UPSERT` fails, the document has no chunks until it is ingested again. Ingest the versions of a document one at a time: when two exchanges ingest the same file name at the same time, both can delete before either stores its chunks, and the chunks of both versions are kept.
+The `pgvector:batch-embeddings` transformer turns the output of OpenAI into the message of the batch UPSERT:
+
+-   the vectors of the body, a `List<List<Float>>`, become the body, as a `List<float[]>`. For a document of one chunk, OpenAI returns a single vector, a `List<Float>`, which becomes a batch of one;
+    
+-   the texts of the `CamelOpenAIOriginalText` header, a `List<String>`, or the `String` of a single chunk, become the `CamelPgVectorTextContents` header, in the same order. A number of texts other than the number of vectors fails;
+    
+-   OpenAI gives no metadata per text: the transformer removes the `CamelPgVectorMetadatas` header, so the `CamelPgVectorMetadata` header is the metadata of every chunk. A route with metadata per chunk sets `CamelPgVectorMetadatas` after the transformer.
+    
+
+The transformer reads the headers of LangChain4j first: a route that embeds with both [LangChain4j Embeddings](langchain4j-embeddings-component.md) and OpenAI removes the `CamelLangChain4jEmbeddingsEmbeddings` and `CamelLangChain4jEmbeddingsTextSegments` headers before it calls OpenAI.
+
+The `DELETE_BY_FILTER` and the `UPSERT` are two transactions: when the embedding, the transformer or the `UPSERT` fails, the document has no chunks until it is ingested again. Ingest the versions of a document one at a time: when two exchanges ingest the same file name at the same time, both can delete before either stores its chunks, and the chunks of both versions are kept.
 
 The example uses the `nomic-embed-text` model of Ollama, as the [OpenAI Integration](#_openai_integration) above: set the `baseUrl` of the OpenAI component to the Ollama server, such as `[http://localhost:11434/v1](http://localhost:11434/v1)`, and create the table with `dimension=768`, the number of dimensions of the vectors of this model. With another model, use the number of dimensions of its vectors.
 
@@ -336,14 +347,10 @@ from("direct:ingest")
     // embed all the chunks in one call
     .setBody().variable("chunks")
     .to("openai:embeddings?embeddingModel=nomic-embed-text")
-    // OpenAI returns a single vector, not a List of one, for a document of one chunk
-    .choice()
-        .when(simple("${header.CamelOpenAIEmbeddingCount} == 1"))
-            .setBody().simple("${list(${body})}")
-    .end()
+    // the vectors and the texts of the chunks, also of a document of one chunk, become a batch
+    .transformDataType(new DataType("pgvector:batch-embeddings"))
     // store all the chunks in one batch, with the name of the document as the metadata of each
     .setHeader(PgVectorHeaders.ACTION).constant(PgVectorAction.UPSERT)
-    .setHeader(PgVectorHeaders.TEXT_CONTENTS).variable("chunks")
     .setHeader(PgVectorHeaders.METADATA).simple("{\"source\":\"${escape(json,${header.CamelFileName})}\"}")
     .to("pgvector:documents");
 ```
@@ -380,26 +387,13 @@ from("direct:ingest")
             uri: openai:embeddings
             parameters:
               embeddingModel: nomic-embed-text
-        - choice:
-            when:
-              - expression:
-                  simple:
-                    expression: "${header.CamelOpenAIEmbeddingCount} == 1"
-                steps:
-                  - setBody:
-                      expression:
-                        simple:
-                          expression: "${list(${body})}"
+        - transformDataType:
+            toType: "pgvector:batch-embeddings"
         - setHeader:
             name: CamelPgVectorAction
             expression:
               constant:
                 expression: UPSERT
-        - setHeader:
-            name: CamelPgVectorTextContents
-            expression:
-              simple:
-                expression: "${variable.chunks}"
         - setHeader:
             name: CamelPgVectorMetadata
             expression:
@@ -616,7 +610,7 @@ Enum values:
 | **CamelPgVectorMetadata** (producer) Constant: [`METADATA`](https://javadoc.io/doc/org.apache.camel/camel-pgvector/latest/org/apache/camel/component/pgvector/PgVectorHeaders.html#METADATA) | The metadata that UPSERT stores in the metadata column of the record, a TEXT column. For a batch, it is the metadata of every row that has none in the CamelPgVectorMetadatas header, such as the source of the chunks of a document. The producer does not check the value; the pgvector:embeddings transformer sets it as a JSON object. |  | String |
 | **CamelPgVectorRecordIds** (producer) Constant: [`RECORD_IDS`](https://javadoc.io/doc/org.apache.camel/camel-pgvector/latest/org/apache/camel/component/pgvector/PgVectorHeaders.html#RECORD_IDS) | The ids of the rows of a batch UPSERT, a List with one id of at most 36 characters per vector of the body, in the same order. A missing header, or a null element, gets a random UUID. The ids must be distinct. A single vector with this header fails. |  | List |
 | **CamelPgVectorTextContents** (producer) Constant: [`TEXT_CONTENTS`](https://javadoc.io/doc/org.apache.camel/camel-pgvector/latest/org/apache/camel/component/pgvector/PgVectorHeaders.html#TEXT_CONTENTS) | The texts of the rows of a batch UPSERT, a List with one text per vector of the body, in the same order, such as the chunks that were embedded. A null element stores no text. A single vector with this header fails. |  | List |
-| **CamelPgVectorMetadatas** (producer) Constant: [`METADATAS`](https://javadoc.io/doc/org.apache.camel/camel-pgvector/latest/org/apache/camel/component/pgvector/PgVectorHeaders.html#METADATAS) | The metadata of the rows of a batch UPSERT, a List with one value per vector of the body, in the same order. A row whose element is null takes the CamelPgVectorMetadata header, if set. The pgvector:batch-embeddings transformer sets JSON objects. A single vector with this header fails. |  | List |
+| **CamelPgVectorMetadatas** (producer) Constant: [`METADATAS`](https://javadoc.io/doc/org.apache.camel/camel-pgvector/latest/org/apache/camel/component/pgvector/PgVectorHeaders.html#METADATAS) | The metadata of the rows of a batch UPSERT, a List with one value per vector of the body, in the same order. A row whose element is null takes the CamelPgVectorMetadata header, if set. The pgvector:batch-embeddings transformer sets the metadata of the text segments of langchain4j-embeddings, as JSON objects, and removes the header for openai embeddings, which give no metadata per text. A single vector with this header fails. |  | List |
 | **CamelPgVectorFilter** (producer) Constant: [`FILTER`](https://javadoc.io/doc/org.apache.camel/camel-pgvector/latest/org/apache/camel/component/pgvector/PgVectorHeaders.html#FILTER) | The SQL predicate of SIMILARITY\_SEARCH, as its WHERE clause. It reads the id, text\_content and metadata columns, such as metadata::jsonb→>'category' = ?, with the values of its ? placeholders in the CamelPgVectorFilterParams header. DELETE\_BY\_FILTER fails when it is set: its predicate is the deleteFilter endpoint option. WARNING: the producer appends the predicate to the SQL as it is: set it in the route, and pass a value from a message only as a parameter, never in the predicate, as this could lead to SQL injection. |  | String |
 | **CamelPgVectorFilterParams** (producer) Constant: [`FILTER_PARAMS`](https://javadoc.io/doc/org.apache.camel/camel-pgvector/latest/org/apache/camel/component/pgvector/PgVectorHeaders.html#FILTER_PARAMS) | The values of the ? placeholders of the CamelPgVectorFilter header of SIMILARITY\_SEARCH, or of the deleteFilter option of DELETE\_BY\_FILTER, in order. For example the filter text\_content LIKE ? AND metadata::jsonb→>'category' = ? with the List \[%hello%, science\]. SIMILARITY\_SEARCH binds it only when the CamelPgVectorFilter header is set. DELETE\_BY\_FILTER fails when it is not a List or an array. |  | List |
 

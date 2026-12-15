@@ -13,7 +13,7 @@ The Pausable eip supports the following options which are listed below.
 | **description** | The description for this node. |  | String |
 | **disabled** | Whether to disable this EIP from the route during build time. Once an EIP has been disabled then it cannot be enabled later at runtime. | false | Boolean |
 | **consumerListener** | **Required** The consumer listener to use for pausing and resuming the consumer. |  | ConsumerListener |
-| **untilCheck** | **Required** Predicate to evaluate whether the processing can resume. Returns true if consumption can resume, or false otherwise. |  | Predicate |
+| **untilCheck** | **Required** Predicate to evaluate whether the processing can resume. Returns true if consumption can resume, or false otherwise. When the predicate is called depends on the component. |  | Predicate |
 
 ## Message Body
 

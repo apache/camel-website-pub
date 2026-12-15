@@ -1,6 +1,6 @@
 {
   "version": "3-dj.1",
-  "generated": 1797266032713,
+  "generated": 1797322953630,
   "url": "https://camel.apache.org",
   "components": [
     {
@@ -10473,6 +10473,12 @@
               "path": "reference/extensions/pgevent.adoc",
               "url": "/camel-quarkus/next/reference/extensions/pgevent.html",
               "title": "PostgresSQL Event"
+            },
+            {
+              "module": "ROOT",
+              "path": "reference/extensions/pgvector.adoc",
+              "url": "/camel-quarkus/next/reference/extensions/pgvector.html",
+              "title": "PGVector"
             },
             {
               "module": "ROOT",

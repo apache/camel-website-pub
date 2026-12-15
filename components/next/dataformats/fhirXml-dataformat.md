@@ -41,7 +41,7 @@ Enum values:
 | **preferTypes** (advanced) |  | `String` | If set (FQN class names), when parsing resources the parser will try to use the given types when possible. Multiple class names can be separated by comma. |
 | **forceResourceId** (advanced) |  | `String` | When encoding, force this resource ID to be encoded as the resource ID. Reference to object of type org.hl7.fhir.instance.model.api.IIdType. |
 | **serverBaseUrl** (advanced) |  | `String` | Sets the server’s base URL used by this parser. If a value is set, resource references will be turned into relative references if they are provided as absolute URLs but have a base matching the given base. |
-| **omitResourceId** (advanced) | `false` | `Boolean` | If set to true (default is false) the ID of any resources being encoded will not be included in the output. |
+| **omitResourceId** (advanced) | `false` | `Boolean` | If set to true (default is false) the ID of any resources being encoded will not be included in the output. This applies only to root resources, not to contained resources. |
 | **encodeElementsAppliesToChildResourcesOnly** (advanced) | `false` | `Boolean` | If set to true (default is false), the values supplied to setEncodeElements will not be applied to the root resource (typically a Bundle), but will be applied to any sub-resources contained within it. |
 | **encodeElements** (advanced) |  | `String` | If provided, specifies the elements which should be encoded, to the exclusion of all others. Multiple elements can be separated by comma. |
 | **dontEncodeElements** (advanced) |  | `String` | If provided, specifies the elements which should NOT be encoded. Multiple elements can be separated by comma. |

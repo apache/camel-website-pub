@@ -260,8 +260,10 @@ actions:
 The `resources` are the files the route needs next to it, relative to the route file. The integration is named after the route file, without `.yaml`. Run the test from the directory of the route:
 
 ```bash
-camel plugin add test
 camel test run test/orders.citrus.it.yaml
 ```
+
+> **Note**
+> The Camel CLI adds the `test` plugin the first time you run `camel test`, if it does not have it yet.
 
 A test that only checks that something was logged also passes when a Kamelet does nothing. Check what the Kamelet changes, as the allowed field here, and the body and headers it gives. The tests of the Kamelet catalog show more ways to check a source, a sink and an action, such as with an HTTP server or a database in a container; see the page Testing a Kamelet in the Kamelet Catalog documentation.

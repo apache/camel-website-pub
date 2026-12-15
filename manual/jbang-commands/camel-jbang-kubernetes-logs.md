@@ -3,7 +3,7 @@
 Print the logs of a Kubernetes pod
 
 > **Note**
-> This command is provided by the `kubernetes` plugin. Install it with `camel plugin add kubernetes`.
+> This command is provided by the `kubernetes` plugin. Run the command, and the Camel CLI adds the plugin if it does not have it yet; `camel plugin add kubernetes` adds it ahead of time.
 
 ## Usage
 

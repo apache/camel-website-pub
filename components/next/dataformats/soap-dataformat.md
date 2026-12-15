@@ -17,7 +17,7 @@ The SOAP dataformat supports the following options which are listed below.
 | --- | --- | --- | --- |
 | **contextPath** (common) |  | `String` | **Required** Package name where your JAXB classes are located. |
 | **encoding** (common) |  | `String` | To overrule and use a specific encoding. |
-| **elementNameStrategy** (advanced) |  | `Object` | Refers to an element strategy to lookup from the registry. |
+| **elementNameStrategy** (advanced) |  | `Object` | Refers to an element strategy to lookup from the registry. Out of the box there are QNameStrategy, TypeNameStrategy and ServiceInterfaceStrategy (for stub code generated with cxf-codegen) in the package org.apache.camel.dataformat.soap.name. |
 | **version** (common) | `1.1` | `Enum` | 
 SOAP version should either be 1.1 or 1.2. Is by default 1.1.
 
@@ -35,7 +35,7 @@ Enum values:
  |
 | **namespacePrefix** (advanced) |  | `Object` | When marshalling using JAXB or SOAP then the JAXB implementation will automatic assign namespace prefixes. To control this mapping, Camel allows you to refer to a map which contains the desired mapping. |
 | **schema** (common) |  | `String` | To validate against an existing schema. You can use the prefix classpath:, file: or http: to specify how the resource should be resolved. You can separate multiple schema files by using the ',' character. |
-| **ignoreUnmarshalledHeaders** (advanced) | `false` | `Boolean` | Whether to ignore headers that were not unmarshalled. |
+| **ignoreUnmarshalledHeaders** (advanced) | `false` | `Boolean` | Whether to ignore headers that were not unmarshalled. If false, such headers are stored in the header org.apache.camel.dataformat.soap.UNMARSHALLED\_HEADER\_LIST. |
 
 ## Message Body
 

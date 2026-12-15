@@ -39,6 +39,14 @@ With a dynamic uri (`toD`, `enrich` with an expression, and `wireTap` with a dyn
 -   This change comes with `camel-sql` itself, in addition to the components listed in the `camel-core` note above.
     
 
+### camel-jdbc, camel-spring-jdbc - with outputClass, the column values are set on the bean as given
+
+With `outputClass`, the `jdbc` and `spring-jdbc` producers now set the value of each column on the bean as the JDBC driver returns it, converted to the type of the property, with every `outputType`. Before, the row was bound onto the bean like endpoint options. A text value with `{{` `}}` or a value that starts with `#` was resolved as a property placeholder or a bean reference: for example, `#bean:name` or `#name` was replaced by the bean of that name in the registry, and a value with a placeholder of a property that does not exist failed the exchange. A route that needs such a value resolved does it after the `jdbc` endpoint, for example in a processor.
+
+A column whose name contains a dot, such as `address.street`, is no longer set on a nested bean (`getAddress().setStreet(…​)`) of the `outputClass`: the column name must match a property of the bean itself, and a dotted name now fails the exchange with `Cannot map all properties`. Use a column alias without a dot, or map the row onto the nested bean after the `jdbc` endpoint, for example in a processor. With the default `beanRowMapper`, which lower-cases every letter that does not follow a `_` or `-`, the alias `address_street` sets the property `addressStreet` (`SELECT street AS address_street …​`).
+
+An `outputClass` that is a `Map` type, such as `java.util.LinkedHashMap`, no longer gets the columns as entries, and the exchange fails with `Cannot map all properties`. Leave `outputClass` out to get each row as a `Map` of the column names (with `outputType=SelectOne`, a row with a single column gives the value of that column).
+
 ### camel-ftp, camel-mina-sftp, camel-jsch, camel-azure-files - the starting directory check resolves a name as a server does
 
 The check that a file is in the starting directory (`jailStartingDirectory=true`, the default, for a producer, and the same check of a consumer) now resolves the `.` and `..` segments of a name the way a server does, and refuses a name with a `..` segment that goes above the start of the name, also when the endpoint has no directory or its directory is the root (`/`). A name that starts like a scheme or a drive, such as `http:`, `file:` or `C:`, is resolved like any other name. For example, a producer without a directory now refuses `/../report.txt`, which a server wrote as `/report.txt`. The exchange fails with an `IllegalArgumentException` stating that the filename is jailed to the starting directory. Remove the `..` segments from such a name.
@@ -126,6 +134,14 @@ In webhook mode, the verification request of WhatsApp (a `GET` with `hub.mode`, 
 
 An empty `webhookVerifyToken` now counts as not set: a verification request is then answered with `403`. Before, it matched an empty `hub.verify_token`.
 
+### camel-cxf-transport - Camel message headers are no longer copied into the CXF message properties
+
+The Camel transport for CXF (`camel://` addresses) passed the headers of the Camel message to CXF as protocol headers of the CXF message (`Message.PROTOCOL_HEADERS`), through the `HeaderFilterStrategy`. It also passed them as properties of the CXF message, under the same names. Now they are passed only as protocol headers. This applies to the request that a route sends to a CXF service published on a `camel://` address, and to the reply that a CXF client using a `camel://` address receives from the route.
+
+A CXF interceptor or service that read a Camel header as a property of the CXF message (`message.get(name)`, or the JAX-WS `MessageContext`) reads it from the protocol headers instead, which JAX-WS names `MessageContext.HTTP_REQUEST_HEADERS`. In the same way, the response context of a JAX-WS client no longer has an entry for each header of the reply: read them from `MessageContext.HTTP_RESPONSE_HEADERS`. The `Content-Type` header still sets the content type of the CXF message, and the HTTP request data that the destination sets on the CXF message (request URI, base path, method, path, query string, `Accept` and encoding) does not change. As in Camel 4.21 and later, the headers that are mapped to a CXF name now reach CXF under that name even when the `HeaderFilterStrategy` filters them out. With the default strategy of the `CamelTransportFactory`, `CamelHttpResponseCode` now sets the response code of the CXF message, and `CamelHttpUri`, `CamelHttpMethod`, `CamelHttpPath`, `CamelHttpQuery` and `CamelHttpCharacterEncoding` are now passed as protocol headers under their CXF names. Other headers that the `HeaderFilterStrategy` filters out, for example the other `Camel*` headers with the default strategy of the `CamelTransportFactory`, no longer reach CXF. Set the CXF properties that a service or a client needs on the CXF endpoint, for example with `<jaxws:properties>`, or in a CXF interceptor.
+
+A `CamelDestination` or `CamelConduit` created without a `HeaderFilterStrategy` (the constructors without that argument) now passes no Camel headers to CXF. The `CamelTransportFactory` always gives its destinations and conduits its strategy, which you can set with its `headerFilterStrategy` property.
+
 ### camel-xmlsecurity - the CamelXmlSignatureSchemaResourceUri header is used only when allowSchemaFromHeader is enabled
 
 The `xmlsecurity-sign` and `xmlsecurity-verify` endpoints now ignore the `CamelXmlSignatureSchemaResourceUri` header unless the new option `allowSchemaFromHeader` is set to `true` (on the endpoint or the component), as the templating components do with `allowTemplateFromHeader`. The schema of the `schemaResourceUri` option is then used. When the option is enabled, the header value is loaded from the classpath when it has no scheme, and may use only the `classpath:`, `file:`, `http:` and `https:` schemes; another scheme fails the exchange with an `XmlSignatureException`.
@@ -187,6 +203,10 @@ Several routes can use the same host and port, and share the Netty pipeline that
     
 
 Set these options to the same values on all routes that use the same port. Routes that use the `nettySharedHttpServer` option are not checked.
+
+### camel-netty-http - securityConfiguration.securityAuthenticator and securityConfiguration.securityConstraint only accept a whole object
+
+The `SecurityAuthenticator` and `SecurityConstraint` of a `securityConfiguration` are shared between the component and all of the endpoints created from it. A nested endpoint option that reaches into one of them, for example `securityConfiguration.securityAuthenticator.name` or `securityConfiguration.securityConstraint.inclusions`, now fails when the endpoint is resolved, because it would change the object that the other endpoints use. Configure a complete object by reference instead, for example `securityConfiguration.securityAuthenticator=#myAuthenticator` or `securityConfiguration.securityConstraint=#myConstraint`, which applies only to the endpoint that is resolved. The single-valued `securityConfiguration` options (`authenticate`, `constraint`, `realm` and `loginDeniedLoggingLevel`) are not affected.
 
 ### camel-netty-http - securityConstraint below a context path that ends with a slash, and the path that selects the route
 

@@ -45,6 +45,14 @@ With a dynamic uri (`toD`, `enrich` with an expression, and `wireTap` with a dyn
 -   This change comes with `camel-sql` itself, in addition to the components listed in the `camel-core` note above.
     
 
+### camel-jdbc, camel-spring-jdbc - with outputClass, the column values are set on the bean as given
+
+With `outputClass`, the `jdbc` and `spring-jdbc` producers now set the value of each column on the bean as the JDBC driver returns it, converted to the type of the property, with every `outputType`. Before, the row was bound onto the bean like endpoint options. A text value with `{{` `}}` or a value that starts with `#` was resolved as a property placeholder or a bean reference: for example, `#bean:name` or `#name` was replaced by the bean of that name in the registry, and a value with a placeholder of a property that does not exist failed the exchange. A route that needs such a value resolved does it after the `jdbc` endpoint, for example in a processor.
+
+A column whose name contains a dot, such as `address.street`, is no longer set on a nested bean (`getAddress().setStreet(…​)`) of the `outputClass`: the column name must match a property of the bean itself, and a dotted name now fails the exchange with `Cannot map all properties`. Use a column alias without a dot, or map the row onto the nested bean after the `jdbc` endpoint, for example in a processor. With the default `beanRowMapper`, which lower-cases every letter that does not follow a `_` or `-`, the alias `address_street` sets the property `addressStreet` (`SELECT street AS address_street …​`).
+
+An `outputClass` that is a `Map` type, such as `java.util.LinkedHashMap`, no longer gets the columns as entries, and the exchange fails with `Cannot map all properties`. Leave `outputClass` out to get each row as a `Map` of the column names (with `outputType=SelectOne`, a row with a single column gives the value of that column).
+
 ### camel-openai, camel-spring-ai-chat - the path of the mcpServer url is the endpoint of the MCP server
 
 With `transportType=streamableHttp` (camel-openai) or `transportType=sse` (camel-openai and camel-spring-ai-chat), the path and the query of `mcpServer.<name>.url` are now used: the Streamable HTTP requests, and the request that opens the SSE stream, go to that URL. The SSE messages still go to the message endpoint that the server sends. Before, the MCP SDK replaced the path of the URL with `/mcp` (Streamable HTTP) or `/sse` (SSE) and dropped its query, so `url=http://host:8080/api/mcp` sent the requests to `[http://host:8080/mcp](http://host:8080/mcp)`, and an MCP server on another path could not be reached. A URL without a path, such as `[http://host:8080](http://host:8080)`, still uses `/mcp` or `/sse`.
@@ -125,6 +133,14 @@ The Jira client that the component creates adds the authentication of the endpoi
 In webhook mode, the verification request of WhatsApp (a `GET` with `hub.mode`, `hub.verify_token` and `hub.challenge`) that is rejected is now answered without calling the route: with `403` when `hub.mode` is not `subscribe` or `hub.verify_token` does not match `webhookVerifyToken`, and with `400` when a parameter is missing. Before, the route was called with no body. This is the same as an event without a valid `X-Hub-Signature-256`, which is already answered with `403` without reaching the route. Only a verification request that succeeds reaches the route, with the `hub.challenge` as the body.
 
 An empty `webhookVerifyToken` now counts as not set: a verification request is then answered with `403`. Before, it matched an empty `hub.verify_token`.
+
+### camel-cxf-transport - Camel message headers are no longer copied into the CXF message properties
+
+The Camel transport for CXF (`camel://` addresses) passed the headers of the Camel message to CXF as protocol headers of the CXF message (`Message.PROTOCOL_HEADERS`), through the `HeaderFilterStrategy`. It also passed them as properties of the CXF message, under the same names. Now they are passed only as protocol headers. This applies to the request that a route sends to a CXF service published on a `camel://` address, and to the reply that a CXF client using a `camel://` address receives from the route.
+
+A CXF interceptor or service that read a Camel header as a property of the CXF message (`message.get(name)`, or the JAX-WS `MessageContext`) reads it from the protocol headers instead, which JAX-WS names `MessageContext.HTTP_REQUEST_HEADERS`. In the same way, the response context of a JAX-WS client no longer has an entry for each header of the reply: read them from `MessageContext.HTTP_RESPONSE_HEADERS`. The `Content-Type` and `CamelHttpResponseCode` headers still set the content type and the response code of the CXF message, and the HTTP request data that the destination sets on the CXF message (request URI, base path, method, path, query string, `Accept` and encoding) does not change. Other headers that the `HeaderFilterStrategy` filters out, for example the `Camel*` headers with the default strategy of the `CamelTransportFactory`, no longer reach CXF. Set the CXF properties that a service or a client needs on the CXF endpoint, for example with `<jaxws:properties>`, or in a CXF interceptor.
+
+A `CamelDestination` or `CamelConduit` created without a `HeaderFilterStrategy` (the constructors without that argument) now passes no Camel headers to CXF. The `CamelTransportFactory` always gives its destinations and conduits its strategy, which you can set with its `headerFilterStrategy` property.
 
 ### camel-google-calendar, camel-google-drive, camel-google-mail, camel-google-sheets - oauthToken, key, quotaUser, userIp and callback are not set on the request
 
@@ -221,6 +237,10 @@ Several routes can use the same host and port, and share the Netty pipeline that
     
 
 Set these options to the same values on all routes that use the same port. Routes that use the `nettySharedHttpServer` option are not checked.
+
+### camel-netty-http - securityConfiguration.securityAuthenticator and securityConfiguration.securityConstraint only accept a whole object
+
+The `SecurityAuthenticator` and `SecurityConstraint` of a `securityConfiguration` are shared between the component and all of the endpoints created from it. A nested endpoint option that reaches into one of them, for example `securityConfiguration.securityAuthenticator.name` or `securityConfiguration.securityConstraint.inclusions`, now fails when the endpoint is resolved, because it would change the object that the other endpoints use. Configure a complete object by reference instead, for example `securityConfiguration.securityAuthenticator=#myAuthenticator` or `securityConfiguration.securityConstraint=#myConstraint`, which applies only to the endpoint that is resolved. The single-valued `securityConfiguration` options (`authenticate`, `constraint`, `realm` and `loginDeniedLoggingLevel`) are not affected.
 
 ### camel-netty-http - securityConstraint below a context path that ends with a slash, and the path that selects the route
 

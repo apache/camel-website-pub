@@ -21,8 +21,8 @@ The Idempotent Consumer eip supports the following options which are listed belo
 | **expression** | **Required** The expression to compute the unique message ID used for duplicate detection. Messages with the same ID are treated as duplicates and skipped. |  | ExpressionDefinition |
 | **idempotentRepository** | **Required** Sets the reference name of the message id repository to use for storing processed message ids to detect duplicates. |  | IdempotentRepository |
 | **eager** | Sets whether to eagerly add the key to the idempotent repository or wait until the exchange is complete. Eager is default enabled. | true | Boolean |
-| **completionEager** | Sets whether to complete the idempotent consumer eager or when the exchange is done. | false | Boolean |
-| **skipDuplicate** | Sets whether to skip duplicates or not. The default behavior is to skip duplicates. | true | Boolean |
+| **completionEager** | Sets whether to complete the idempotent consumer eager or when the exchange is done. If eager, then what happens to the exchange after the idempotent consumer block does not affect the state; otherwise a later failure rolls back the state. | false | Boolean |
+| **skipDuplicate** | Sets whether to skip duplicates or not. The default behavior is to skip duplicates. A duplicate message has the exchange property CamelDuplicateMessage set to true. | true | Boolean |
 | **removeOnFailure** | Sets whether to remove or keep the key on failure. The default behavior is to remove the key on failure. | true | Boolean |
 | **outputs** | **Required** |  | List |
 

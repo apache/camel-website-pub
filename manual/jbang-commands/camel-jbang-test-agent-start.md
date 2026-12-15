@@ -3,7 +3,7 @@
 Starts the Citrus agent as a server
 
 > **Note**
-> This command is provided by the `test` plugin. Install it with `camel plugin add test`.
+> This command is provided by the `test` plugin. Run the command, and the Camel CLI adds the plugin if it does not have it yet; `camel plugin add test` adds it ahead of time.
 
 ## Usage
 

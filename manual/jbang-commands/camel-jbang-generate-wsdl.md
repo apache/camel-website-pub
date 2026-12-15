@@ -3,7 +3,7 @@
 List the services, ports and operations of a WSDL, or scaffold a cxf route in PAYLOAD mode
 
 > **Note**
-> This command is provided by the `generate` plugin. Install it with `camel plugin add generate`.
+> This command is provided by the `generate` plugin. Run the command, and the Camel CLI adds the plugin if it does not have it yet; `camel plugin add generate` adds it ahead of time.
 
 ## Usage
 

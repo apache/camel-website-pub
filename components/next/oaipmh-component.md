@@ -19,7 +19,7 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-oaipmh:url\[?options\]
+oaipmh:baseUrl\[?options\]
 
 ## Configuring Options
 
@@ -73,7 +73,7 @@ The OAI-PMH component supports the following options which are listed below.
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
+| **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
 | **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
@@ -99,16 +99,39 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **from** (common) | The lower bound (from argument) for datestamp-based selective harvesting, as a UTC date and time without milliseconds, such as 2020-01-31T00:00:00Z. |  | String |
-| **identifier** (common) | The unique identifier of the item to request, for the GetRecord verb. Not sent with the Identify, ListMetadataFormats and ListSets verbs. |  | String |
+| **from** (common) | The lower bound (from argument) for datestamp-based selective harvesting, as a UTC date (YYYY-MM-DD) or date-time without milliseconds (YYYY-MM-DDThh:mm:ssZ), such as 2020-01-31 or 2020-01-31T00:00:00Z. Timezone offsets are not accepted. |  | String |
+| **identifier** (common) | The unique identifier of the item to request. Used by GetRecord (required) and ListMetadataFormats (optional). Not sent with Identify, ListRecords, ListIdentifiers or ListSets. |  | String |
 | **metadataPrefix** (common) | The metadataPrefix argument: the metadata format of the returned records, such as oai\_dc. Used by the ListRecords, ListIdentifiers and GetRecord verbs; not sent with the Identify, ListMetadataFormats and ListSets verbs. | oai\_dc | String |
 | **set** (common) | The setSpec of the set to harvest, for set-based selective harvesting. Not sent with the Identify, ListMetadataFormats and ListSets verbs. |  | String |
-| **until** (common) | The upper bound (until argument) for datestamp-based selective harvesting, as a UTC date and time without milliseconds, such as 2020-12-31T23:59:59Z. |  | String |
-| **verb** (common) | The OAI-PMH verb (request type): ListRecords, ListIdentifiers, GetRecord, Identify, ListMetadataFormats or ListSets. | ListRecords | String |
+| **until** (common) | The upper bound (until argument) for datestamp-based selective harvesting, as a UTC date (YYYY-MM-DD) or date-time without milliseconds (YYYY-MM-DDThh:mm:ssZ), such as 2020-12-31 or 2020-12-31T23:59:59Z. Timezone offsets are not accepted. |  | String |
+| **verb** (common) | 
+The OAI-PMH verb (request type): ListRecords, ListIdentifiers, GetRecord, Identify, ListMetadataFormats or ListSets.
+
+Enum values:
+
+-   ListRecords
+    
+-   ListIdentifiers
+    
+-   GetRecord
+    
+-   Identify
+    
+-   ListMetadataFormats
+    
+-   ListSets
+    
+
+
+
+
+
+ | ListRecords | String |
 | **sendEmptyMessageWhenIdle** (consumer) | If the polling consumer did not poll any files, you can enable this option to send an empty message (no body) instead. | false | boolean |
-| **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
+| **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
 | **exchangePattern** (consumer (advanced)) | 
+
 Sets the exchange pattern when the consumer creates an exchange.
 
 Enum values:
@@ -123,8 +146,8 @@ Enum values:
 
 
  |  | ExchangePattern |
-| **pollStrategy** (consumer (advanced)) | A pluggable org.apache.camel.PollingConsumerPollingStrategy allowing you to provide your custom implementation to control error handling usually occurred during the poll operation before an Exchange have been created and being routed in Camel. |  | PollingConsumerPollStrategy |
-| **onlyFirst** (producer) | Whether to make only one request and return its response, with the resumption token for the next page in the CamelOaimphResumptionToken header when more data is available. Otherwise the producer follows the resumption tokens and returns the responses of all the pages. | false | boolean |
+| **pollStrategy** (consumer (advanced)) | A pluggable org.apache.camel.spi.PollingConsumerPollStrategy allowing you to provide your custom implementation to control error handling usually occurred during the poll operation before an Exchange have been created and being routed in Camel. In other words the error occurred while the polling was gathering information, for instance access to a file network failed so Camel cannot access it to scan for files. The default implementation will log the caused exception at WARN level and ignore it. |  | PollingConsumerPollStrategy |
+| **onlyFirst** (producer) | Whether to make only one request and return its response, with the resumption token for the next page in the CamelOaiPmhResumptionToken header when more data is available. Otherwise the producer follows the resumption tokens and returns the responses of all the pages. | false | boolean |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **httpHeaders** (advanced) | Custom HTTP headers to send with each request to the OAI-PMH repository, for example for Authorization or Accept-Language. This is a multi-value option with prefix: httpHeader. |  | Map |
 | **backoffErrorThreshold** (scheduler) | The number of subsequent error polls (failed due some error) that should happen before the backoffMultipler should kick-in. |  | int |
@@ -159,8 +182,8 @@ Enum values:
 
 
  | TRACE | LoggingLevel |
-| **scheduledExecutorService** (scheduler) | Allows for configuring a custom/shared thread pool to use for the consumer. By default each consumer has its own single threaded thread pool. |  | ScheduledExecutorService |
-| **scheduler** (scheduler) | To use a cron scheduler from either camel-spring or camel-quartz component. Use value spring or quartz for built in scheduler. | none | Object |
+| **scheduledExecutorService** (scheduler) | Allows for configuring a custom/shared thread pool to use for the consumer. By default each consumer has its own single threaded thread pool. This option allows you to share a thread pool among multiple consumers. |  | ScheduledExecutorService |
+| **scheduler** (scheduler) | The scheduler that fires the polls of the consumer: none (the default) uses the built-in scheduler of the consumer, spring or quartz uses the scheduler of camel-spring or camel-quartz, and a reference such as #myScheduler uses a custom org.apache.camel.spi.ScheduledPollConsumerScheduler from the registry. With a scheduler other than none, the options initialDelay, useFixedDelay, timeUnit and scheduledExecutorService may not be in use. | none | Object |
 | **schedulerProperties** (scheduler) | To configure additional properties when using a custom scheduler or any of the Quartz, Spring based scheduler. This is a multi-value option with prefix: scheduler. |  | Map |
 | **startScheduler** (scheduler) | Whether the scheduler should be auto started. | true | boolean |
 | **timeUnit** (scheduler) | 
@@ -200,8 +223,39 @@ The OAI-PMH component supports the following message header(s), which is/are lis
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelOaimphResumptionToken** (producer) Constant: [`RESUMPTION_TOKEN`](https://javadoc.io/doc/org.apache.camel/camel-oaipmh/latest/org/apache/camel/oaipmh/component/model/OAIPMHConstants.html#RESUMPTION_TOKEN) | The resumption token for the next page, set on the result when onlyFirst is enabled and the repository has more data. Set it on the incoming message to continue a harvest from that token. |  | String |
-| **CamelOaimphHttpHeaders** (producer) Constant: [`HTTP_HEADERS`](https://javadoc.io/doc/org.apache.camel/camel-oaipmh/latest/org/apache/camel/oaipmh/component/model/OAIPMHConstants.html#HTTP_HEADERS) | Custom HTTP headers to send with the request, replacing the httpHeader.\* headers of the endpoint. |  | Map |
+| **CamelOaiPmhResumptionToken** (producer) Constant: [`RESUMPTION_TOKEN`](https://javadoc.io/doc/org.apache.camel/camel-oaipmh/latest/org/apache/camel/oaipmh/component/model/OAIPMHConstants.html#RESUMPTION_TOKEN) | The resumption token for the next page, set on the result when onlyFirst is enabled and the repository has more data. Set it on the incoming message to continue a harvest from that token. |  | String |
+| **CamelOaiPmhUrl** (producer) Constant: [`URL`](https://javadoc.io/doc/org.apache.camel/camel-oaipmh/latest/org/apache/camel/oaipmh/component/model/OAIPMHConstants.html#URL) | The base URL of the OAI-PMH repository to send the request to, overriding the endpoint URL. |  | String |
+| **CamelOaiPmhEndpointUrl** (producer) Constant: [`ENDPOINT_URL`](https://javadoc.io/doc/org.apache.camel/camel-oaipmh/latest/org/apache/camel/oaipmh/component/model/OAIPMHConstants.html#ENDPOINT_URL) | The base URL of the OAI-PMH repository to send the request to, overriding the endpoint URL and CamelOaiPmhUrl when both are set. |  | String |
+| **CamelOaiPmhVerb** (producer) Constant: [`VERB`](https://javadoc.io/doc/org.apache.camel/camel-oaipmh/latest/org/apache/camel/oaipmh/component/model/OAIPMHConstants.html#VERB) | 
+The OAI-PMH verb (request type): ListRecords, ListIdentifiers, GetRecord, Identify, ListMetadataFormats or ListSets.
+
+Enum values:
+
+-   ListRecords
+    
+-   ListIdentifiers
+    
+-   GetRecord
+    
+-   Identify
+    
+-   ListMetadataFormats
+    
+-   ListSets
+    
+
+
+
+
+
+ |  | String |
+| **CamelOaiPmhMetadataPrefix** (producer) Constant: [`METADATA_PREFIX`](https://javadoc.io/doc/org.apache.camel/camel-oaipmh/latest/org/apache/camel/oaipmh/component/model/OAIPMHConstants.html#METADATA_PREFIX) | The metadataPrefix argument: the metadata format of the returned records, such as oai\_dc. |  | String |
+| **CamelOaiPmhOnlyFirst** (producer) Constant: [`ONLY_FIRST`](https://javadoc.io/doc/org.apache.camel/camel-oaipmh/latest/org/apache/camel/oaipmh/component/model/OAIPMHConstants.html#ONLY_FIRST) | Whether to make only one request and return its response, with the resumption token for the next page in the CamelOaiPmhResumptionToken header when more data is available. |  | Boolean |
+| **CamelOaiPmhUntil** (producer) Constant: [`UNTIL`](https://javadoc.io/doc/org.apache.camel/camel-oaipmh/latest/org/apache/camel/oaipmh/component/model/OAIPMHConstants.html#UNTIL) | The upper bound (until argument) for datestamp-based selective harvesting, as a UTC date and time such as 2020-12-31T23:59:59Z or a date such as 2020-12-31. Timezone offsets are not accepted. |  | String |
+| **CamelOaiPmhFrom** (producer) Constant: [`FROM`](https://javadoc.io/doc/org.apache.camel/camel-oaipmh/latest/org/apache/camel/oaipmh/component/model/OAIPMHConstants.html#FROM) | The lower bound (from argument) for datestamp-based selective harvesting, as a UTC date and time such as 2020-01-31T00:00:00Z or a date such as 2020-01-31. Timezone offsets are not accepted. |  | String |
+| **CamelOaiPmhSet** (producer) Constant: [`SET`](https://javadoc.io/doc/org.apache.camel/camel-oaipmh/latest/org/apache/camel/oaipmh/component/model/OAIPMHConstants.html#SET) | The setSpec of the set to harvest, for set-based selective harvesting. |  | String |
+| **CamelOaiPmhIdentifier** (producer) Constant: [`IDENTIFIER`](https://javadoc.io/doc/org.apache.camel/camel-oaipmh/latest/org/apache/camel/oaipmh/component/model/OAIPMHConstants.html#IDENTIFIER) | The unique identifier of the item to request. Used by GetRecord (required) and ListMetadataFormats (optional). |  | String |
+| **CamelOaiPmhHttpHeaders** (producer) Constant: [`HTTP_HEADERS`](https://javadoc.io/doc/org.apache.camel/camel-oaipmh/latest/org/apache/camel/oaipmh/component/model/OAIPMHConstants.html#HTTP_HEADERS) | Custom HTTP headers to send with the request, replacing the httpHeader.\* headers of the endpoint. |  | Map |
 
 ## Message Body
 
@@ -211,8 +265,8 @@ The message body at each side of the OAI-PMH component: _Consumer_ is the body o
 | Side | Body | Description |
 | --- | --- | --- |
 | **Consumer** | `text` (`java.lang.String`), as xml | The XML response of one OAI-PMH request as a String: one message per page, following the resumption tokens until the last page. |
-| **Producer input** | `any` | The body is not read: the request comes from the options, which the CamelOaimph headers override. |
-| **Producer output** | `list` (`java.util.List`) | A List of Strings, the XML response of each page of the request until the last; with onlyFirst only the first page, and the token for the next page in the CamelOaimphResumptionToken header. |
+| **Producer input** | `any` | The body is not read: the request comes from the options, which the CamelOaiPmh headers override. |
+| **Producer output** | `list` (`java.util.List`) | A List of Strings, the XML response of each page of the request until the last; with onlyFirst only the first page, and the token for the next page in the CamelOaiPmhResumptionToken header. |
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
 
@@ -256,6 +310,8 @@ The result is a set of pages in XML format with all the records of the consulted
 ### Consumer Example
 
 The following is a basic example of how to receive all messages from an OAI-PMH Server.
+
+The consumer uses the `ScheduledPollConsumer` pattern. On each scheduled poll, it fetches one page from the OAI-PMH server (following resumption tokens across successive polls). After a full pass through all pages, the harvester resets and the next poll re-harvests from the same `from` date, ensuring that records added since the last pass are not missed. With the default `delay` of 500 ms, this means the full repository is re-harvested every pass; consider raising `delay` or using an Idempotent Consumer to avoid reprocessing records already seen.
 
 -   Java
     

@@ -19,7 +19,7 @@ The Validate eip supports the following options which are listed below.
 | **description** | The description for this node. |  | String |
 | **disabled** | Whether to disable this EIP from the route during build time. Once an EIP has been disabled then it cannot be enabled later at runtime. | false | Boolean |
 | **expression** | **Required** The predicate expression to validate against the current message. If the predicate returns false, a PredicateValidationException is thrown. |  | ExpressionDefinition |
-| **predicateExceptionFactory** | Reference to a custom PredicateExceptionFactory for creating the exception when validation fails. |  | PredicateExceptionFactory |
+| **predicateExceptionFactory** | Reference to a custom PredicateExceptionFactory for creating the exception when validation fails. By default Camel throws PredicateValidationException. |  | PredicateExceptionFactory |
 
 ## Message Body
 
