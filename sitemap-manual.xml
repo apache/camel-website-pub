@@ -310,6 +310,9 @@
 <loc>https://camel.apache.org/manual/camel-jbang-validation.html</loc>
 </url>
 <url>
+<loc>https://camel.apache.org/manual/camel-jbang-verify.html</loc>
+</url>
+<url>
 <loc>https://camel.apache.org/manual/camel-jbang.html</loc>
 </url>
 <url>
@@ -1028,6 +1031,9 @@
 </url>
 <url>
 <loc>https://camel.apache.org/manual/jbang-commands/camel-jbang-validate.html</loc>
+</url>
+<url>
+<loc>https://camel.apache.org/manual/jbang-commands/camel-jbang-verify.html</loc>
 </url>
 <url>
 <loc>https://camel.apache.org/manual/jbang-commands/camel-jbang-version-get.html</loc>

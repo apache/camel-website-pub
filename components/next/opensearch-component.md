@@ -116,7 +116,7 @@ With the following _path_ and _query_ parameters:
 | **from** (producer) | The offset of the first hit that Search returns when the body is JSON text or a Map. It replaces the from of the body, and the CamelOpensearchFrom header replaces this option. |  | Integer |
 | **hostAddresses** (producer) | The comma-separated list of the nodes to connect to, each as host:port or \[host\]:port for IPv6, for example os1:9200,os2:9200. The port is 9200 if not set, and the scheme is https when enableSSL is set. Required unless the client option of the component or the openSearchClient option is set. |  | String |
 | **indexName** (producer) | The name of the index that the operation acts on. Bulk uses it as the default index of its operations, and DeleteIndex deletes this index instead of the one named by the body. The CamelOpensearchIndexName header replaces this option, and a request of the OpenSearch Java client in the body keeps its own index. |  | String |
-| **maxRetryTimeout** (producer) | **Deprecated** Deprecated: this option has no effect. It was used by the old low-level REST client and is ignored by the current client. | 30000 | int |
+| **maxRetryTimeout** (producer) | **Deprecated** Deprecated: this option has no effect. It was used by the old low-level REST client and is ignored by the current client. Deprecation note: This option has no effect and is ignored by the current client. | 30000 | int |
 | **operation** (producer) | 
 The operation that the producer performs. The CamelOpensearchOperation header replaces this option. A request of the OpenSearch Java client in the body, such as an IndexRequest or a SearchRequest, sets the operation by its type and replaces both.
 
@@ -643,3 +643,34 @@ context.getRegistry().bind("myOpenSearchClient", customClient);
 ```
 
 The component will automatically pick up the `OpenSearchClient` from the registry via autowiring. When both a `RestClient` and an `OpenSearchClient` are available, the `OpenSearchClient` takes precedence.
+
+### JSON data type transformer
+
+The `opensearch:application-json` data type transformer converts OpenSearch Java client response payloads to JSON strings. It accepts:
+
+-   A `JsonpSerializable` body (`SearchResponse`, `GetResponse`, `HitsMetadata`, `BulkResponse`, etc.) — serializes to JSON via the JSONP SPI that the `opensearch-java` client provides.
+    
+-   A `List` or `Iterable` of `JsonpSerializable` elements (such as `List<BulkResponseItem>` from a Bulk operation, or `List<MultiGetResponseItem>` from a MultiGet) — serializes each element and wraps them in a JSON array.
+    
+-   A `String` or `byte[]` body — passes through unchanged.
+    
+-   Other body types (`Boolean` from `Exists`/`Ping`, `String` id from `Index`/`Update`, `Result` enum from `Delete`, `OpensearchScrollRequestIterator` from a scroll `Search`, etc.) pass through unchanged without a `Content-Type` header. The scroll iterator is an `Iterator`, not an `Iterable`, so it is not drained by the transformer.
+    
+
+The transformer sets the `Content-Type` header to `application/json` when it converts a body.
+
+```yaml
+- route:
+    from:
+      uri: direct:search
+      steps:
+        - to:
+            uri: opensearch:myCluster
+            parameters:
+              operation: Search
+              indexName: myIndex
+        - transformDataType:
+            toType: opensearch:application-json
+        - log:
+            message: "JSON result: ${body}"
+```

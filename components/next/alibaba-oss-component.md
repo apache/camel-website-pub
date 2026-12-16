@@ -102,10 +102,10 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **endpoint** (common) | The endpoint of Object Storage Service, for example oss-cn-hangzhou.aliyuncs.com. If not set, the SDK builds it from the region option. The region option is needed as well. |  | String |
+| **includeBody** (common) | If true, the content of an object is read into a byte array, which is the body. If false, the body is the stream of the content of the object, which is closed when the exchange is done. The option holds for each consumed object and for the getObject operation. For large objects, also disable stream caching for the route, or let stream caching spool to disk, so that an object is not read into memory. | true | boolean |
 | **prefix** (common) | The prefix of the names of the objects to list, for the consumer and for listObjects. The CamelAlibabaOssPrefix exchange property replaces this option for the producer, and a header of the same name replaces both. |  | String |
 | **region** (common) | The region ID of the bucket, for example cn-hangzhou. The SDK uses it to sign requests, and to build the endpoint when the endpoint option is not set. The Camel endpoint needs it to create its client, also when the endpoint option is set. |  | String |
 | **deleteAfterRead** (consumer) | Whether to delete the object from the bucket after it is processed successfully. If false, the consumer consumes the object again in a later poll. | false | boolean |
-| **includeBody** (consumer) | If true, the content of each consumed object is read into a byte array, which is the body. If false, the body is the stream of the content of the object, which is closed when the exchange is done. For large objects, also disable stream caching for the route, or let stream caching spool to disk, so that an object is not read into memory. | true | boolean |
 | **maxMessagesPerPoll** (consumer) | The maximum number of objects that the consumer lists in one poll. Object Storage Service accepts a value of at most 1000. The consumer treats a value of 0 or less as 10. | 10 | int |
 | **sendEmptyMessageWhenIdle** (consumer) | If the polling consumer did not poll any files, you can enable this option to send an empty message (no body) instead. | false | boolean |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
@@ -309,9 +309,9 @@ The content to upload for putObject: text, bytes, a stream or a file. Without ob
  |
 | **Producer output** | `map` | 
 
-A Map of the result for putObject, deleteObject, copyObject and headObject, such as the eTag and the status code. getObject gives the content of the object as a byte array with its metadata in headers, listObjects and listBuckets a List of a Map per object or bucket.
+A Map of the result for putObject, deleteObject, copyObject and headObject, such as the eTag and the status code. getObject gives the content of the object as a byte array with its metadata in headers, or as a stream with includeBody=false, listObjects and listBuckets a List of a Map per object or bucket.
 
--   With `operation=getObject`: `bytes` (`byte[]`)
+-   With `operation=getObject`: `bytes` or `stream`
     
 -   With `operation=listObjects`: `list` (`java.util.List<java.util.Map<String, Object>>`)
     
@@ -336,7 +336,7 @@ The bodies are the ones with the default options. A side that is not listed is n
     
 -   putObject - `bucketName` and `objectName` parameters are **required** (a file can go without `objectName`, [see below](#_a_file_without_an_object_name))
     
--   getObject - `bucketName` and `objectName` parameters are **required**
+-   getObject - `bucketName` and `objectName` parameters are **required** (the body is a `byte[]`, or [a stream](#_the_content_of_an_object_as_a_stream))
     
 -   deleteObject - `bucketName` and `objectName` parameters are **required**
     
@@ -378,7 +378,17 @@ The consumer gets each listed object right before it routes the exchange of the 
 
 The batch properties count the listed objects, other than folders and objects that an earlier exchange still processes. The consumer skips an object that no longer exists, or that it fails to get, but counts it in `CamelBatchSize`. A skipped object leaves a gap in `CamelBatchIndex`, and if it is last, no exchange of the poll has `CamelBatchComplete=true`.
 
-By default (`includeBody=true`) the consumer reads the content of each object into a `byte[]`, which is the body, so an object needs as much memory as its size. With `includeBody=false` the body is the `InputStream` of the content of the object instead, which the consumer closes when the exchange is done. Stream caching, which is enabled by default, would still read the stream into memory at the start of the route: to keep large objects out of memory, disable stream caching for the route, as in the example below, or enable the spooling of stream caching to disk. When the exchange is done, the consumer aborts the stream before it closes it. So it does not download the rest of an object that the route did not read to its end. The SDK drops the connection of such a stream, and does not use it again. With the default HTTP client of the SDK, this needs version 0.6.2 or later of `alibabacloud-oss-v2`. An older version still reads the rest of the object on the abort. A route that closes the stream itself before its end still downloads the rest of the object. The HTTP client of the SDK reads the rest to reuse the connection.
+The body of the exchange of an object is a `byte[]`, or with `includeBody=false` a stream, [see below](#_the_content_of_an_object_as_a_stream).
+
+### The content of an object as a stream
+
+By default (`includeBody=true`), the consumer and `getObject` read the content of an object into a `byte[]`, which is the body. So an object needs at least as much memory as its size. An object of 2 GiB or more does not fit into a `byte[]`, so its read fails: get such an object with `includeBody=false`.
+
+With `includeBody=false`, the body is the `InputStream` of the content of the object instead. The component closes the stream when the exchange is done. Stream caching, which is enabled by default, would still read the stream into memory: to keep large objects out of memory, disable stream caching for the route, as in the examples below, or enable the spooling of stream caching to disk. Without stream caching, a route can read the stream only once.
+
+An EIP such as `split` or `circuitBreaker` runs the steps of its block on a copy of the exchange. The component can then close the stream of a `getObject` in that block before the step after the block, so read the stream inside the block. After an `enrich` of the `getObject` endpoint, the steps after the `enrich` can read the stream. An `enrich` of a route that calls `getObject` can return a stream that is closed already. A call of a `ProducerTemplate` can return a stream that is closed already. When the template needs the content, keep the default `includeBody=true`.
+
+When the exchange is done, the component aborts the stream before it closes it. So it does not download the rest of an object that the route did not read to its end. The SDK drops the connection of such a stream, and does not use it again. With the default HTTP client of the SDK, this needs version 0.6.2 or later of `alibabacloud-oss-v2`. An older version still reads the rest of the object on the abort. A route that closes the stream itself before its end still downloads the rest of the object. The HTTP client of the SDK reads the rest to reuse the connection.
 
 ## Examples
 
@@ -417,7 +427,7 @@ In YAML, the object name is the `objectName` option, which the producer uses whe
               secretKey: "{{alibaba.secret-key}}"
 ```
 
-The `getObject` operation returns the content of the object as a `byte[]` in the message body, with its metadata in headers. `listObjects` and `listBuckets` return a `List<Map>`, and the other operations return the response metadata as a `Map`.
+The `getObject` operation returns the content of the object as a `byte[]` in the message body, or as a stream with `includeBody=false`, with its metadata in headers. `listObjects` and `listBuckets` return a `List<Map>`, and the other operations return the response metadata as a `Map`.
 
 ### Consume objects from a bucket
 
@@ -471,6 +481,41 @@ from("alibaba-oss:my-bucket?region=cn-hangzhou&accessKey=xxx&secretKey=yyy&inclu
         secretKey: "{{alibaba.secret-key}}"
         includeBody: false
       steps:
+        - to:
+            uri: file:/data/objects
+```
+
+### Get a large object as a stream
+
+With `includeBody=false` and stream caching disabled for the route, `getObject` gives the stream of the object, and the file producer writes it to a file named after its key, without reading the object into memory:
+
+-   Java
+    
+-   YAML
+    
+
+```java
+from("direct:download")
+  .streamCache(false)
+  .to("alibaba-oss:my-bucket?operation=getObject&objectName=backup.zip&region=cn-hangzhou&accessKey=xxx&secretKey=yyy&includeBody=false")
+  .to("file:/data/objects");
+```
+
+```yaml
+- route:
+    streamCache: false
+    from:
+      uri: direct:download
+      steps:
+        - to:
+            uri: alibaba-oss:my-bucket
+            parameters:
+              operation: getObject
+              objectName: backup.zip
+              region: cn-hangzhou
+              accessKey: "{{alibaba.access-key}}"
+              secretKey: "{{alibaba.secret-key}}"
+              includeBody: false
         - to:
             uri: file:/data/objects
 ```

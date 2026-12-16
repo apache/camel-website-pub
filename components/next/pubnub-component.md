@@ -248,9 +248,9 @@ The message to publish or fire, serialized to JSON by the PubNub client: text is
  |
 | **Producer output** | `unchanged` | 
 
-PUBLISH and FIRE leave the body unchanged, with the timetoken in the CamelPubNubTimeToken header. GETHISTORY gives a List of PNHistoryItemResult; GETSTATE, HERENOW and SETSTATE the result object of the PubNub client.
+PUBLISH and FIRE leave the body unchanged, with the timetoken in the CamelPubNubTimeToken header. GETHISTORY, GETSTATE, HERENOW and SETSTATE give the result object of the PubNub client.
 
--   With `operation=GETHISTORY`: `list` or `unchanged`
+-   With `operation=GETHISTORY`: `pojo` (`com.pubnub.api.models.consumer.history.PNFetchMessagesResult`)
     
 -   With `operation=GETSTATE`: `pojo` (`com.pubnub.api.models.consumer.presence.PNGetStateResult`)
     
@@ -289,21 +289,21 @@ _Java-only: publishing events with a bean processor_
 from("timer:mytimer")
     // generate some data as POJO.
     .bean(PojoBean.class)
-    .to("pubnub:iot?publishKey=mypublishKey");
+    .to("pubnub:iot?publishKey=mypublishKey&subscribeKey=mySubscribeKey&uuid=myuuid");
 ```
 
-### Fire events aka BLOCKS Event Handlers
+### Fire events (PubNub Functions event handlers)
 
-See [blocks catalog](https://www.pubnub.com/blocks-catalog/) for all kinds of serverless functions that can be invoked. Example of geolocation lookup
+See the [Functions catalog](https://www.pubnub.com/docs/admin-api/functions-catalog-introduction) for all kinds of serverless functions that can be invoked. Example of geolocation lookup
 
 _Java-only: fire events with geolocation lookup_
 
 ```java
 from("timer:geotimer")
     .process(exchange -> exchange.getIn().setBody(new Foo("bar", "TEXT")))
-    .to("pubnub:eon-maps-geolocation-input?operation=fire&publishKey=mypubkey&subscribeKey=mysubkey");
+    .to("pubnub:eon-maps-geolocation-input?operation=fire&publishKey=mypubkey&subscribeKey=mysubkey&uuid=myuuid");
 
-from("pubnub:eon-map-geolocation-output?subscribeKey=mysubkey)
+from("pubnub:eon-map-geolocation-output?subscribeKey=mysubkey&uuid=myuuid")
     // geolocation output will be logged here
     .log("${body}");
 ```
@@ -320,14 +320,14 @@ The following snippet listens for events on the iot channel. If you can add the 
     
 
 ```java
-from("pubnub:iot?subscribeKey=mySubscribeKey")
+from("pubnub:iot?subscribeKey=mySubscribeKey&uuid=myuuid")
     .log("${body}")
     .to("mock:result");
 ```
 
 ```xml
 <route>
-  <from uri="pubnub:iot?subscribeKey=mySubscribeKey"/>
+  <from uri="pubnub:iot?subscribeKey=mySubscribeKey&amp;uuid=myuuid"/>
   <log message="${body}"/>
   <to uri="mock:result"/>
 </route>
@@ -339,6 +339,7 @@ from("pubnub:iot?subscribeKey=mySubscribeKey")
       uri: pubnub:iot
       parameters:
         subscribeKey: mySubscribeKey
+        uuid: myuuid
       steps:
         - log:
             message: "${body}"
@@ -360,14 +361,14 @@ from("pubnub:iot?subscribeKey=mySubscribeKey")
 
 ```java
 from("direct:control")
-    .to("pubnub:myChannel?publishKey=mypublishKey&subscribeKey=mySubscribeKey&operation=herenow")
+    .to("pubnub:myChannel?publishKey=mypublishKey&subscribeKey=mySubscribeKey&operation=herenow&uuid=myuuid")
     .to("mock:result");
 ```
 
 ```xml
 <route>
   <from uri="direct:control"/>
-  <to uri="pubnub:myChannel?publishKey=mypublishKey&amp;subscribeKey=mySubscribeKey&amp;operation=herenow"/>
+  <to uri="pubnub:myChannel?publishKey=mypublishKey&amp;subscribeKey=mySubscribeKey&amp;operation=herenow&amp;uuid=myuuid"/>
   <to uri="mock:result"/>
 </route>
 ```
@@ -383,6 +384,7 @@ from("direct:control")
               publishKey: mypublishKey
               subscribeKey: mySubscribeKey
               operation: herenow
+              uuid: myuuid
         - to:
             uri: mock:result
 ```
@@ -410,13 +412,13 @@ from("direct:control")
 
 ```java
 from("direct:control")
-    .to("pubnub:myChannel?publishKey=mypublishKey&subscribeKey=mySubscribeKey&operation=gethistory");
+    .to("pubnub:myChannel?publishKey=mypublishKey&subscribeKey=mySubscribeKey&operation=gethistory&uuid=myuuid");
 ```
 
 ```xml
 <route>
   <from uri="direct:control"/>
-  <to uri="pubnub:myChannel?publishKey=mypublishKey&amp;subscribeKey=mySubscribeKey&amp;operation=gethistory"/>
+  <to uri="pubnub:myChannel?publishKey=mypublishKey&amp;subscribeKey=mySubscribeKey&amp;operation=gethistory&amp;uuid=myuuid"/>
 </route>
 ```
 
@@ -431,4 +433,5 @@ from("direct:control")
               publishKey: mypublishKey
               subscribeKey: mySubscribeKey
               operation: gethistory
+              uuid: myuuid
 ```

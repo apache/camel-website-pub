@@ -121,7 +121,7 @@ The Docling component supports the following options which are listed below.
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **configuration** (common) | The shared configuration of the endpoints: each endpoint starts from a copy of it. |  | DoclingConfiguration |
-| **contentInBody** (common) | With the docling CLI, whether the message body is the content of the output file, which is then deleted. When false, the body is the path of the output file, which is moved to the directory of the input file. With the chunking operations, whether the body is the List of chunks instead of the ChunkDocumentResponse. The other docling-serve operations always return the content. | false | boolean |
+| **contentInBody** (common) | With the docling CLI, whether the message body is the content of the output file, which is then deleted. When false, the body is the path of the output file; when the CamelDoclingOutputFilePath header is set the file stays in that directory, otherwise it is moved next to the input file. When the body is a String, byte\[\] or InputStream (temp input), the conversion fails because the output would be placed in the temp input directory, which is deleted when the exchange completes. Use contentInBody=true or set the CamelDoclingOutputFilePath header instead. With the chunking operations, whether the body is the List of chunks instead of the ChunkDocumentResponse. The other docling-serve operations always return the content. | false | boolean |
 | **doclingServeUrl** (common) | Base URL of the docling-serve API, used with useDoclingServe. | [http://localhost:5001](http://localhost:5001) | String |
 | **enableOCR** (common) | Whether to run OCR on the bitmap content of the documents, such as scanned pages. When false, the docling CLI gets --no-ocr and docling-serve gets do\_ocr=false. When true, the docling CLI runs OCR, and docling-serve uses doOcr, ocrLanguage or its own default. The CamelDoclingEnableOCR header overrides it per message. | true | boolean |
 | **includeLayoutInfo** (common) | Whether to pass --show-layout to the docling CLI, which draws the bounding boxes of the items on the page images. The docling CLI applies it only to the html\_split\_page output, which this component does not request. Not used with useDoclingServe. | false | boolean |
@@ -270,7 +270,7 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **contentInBody** (common) | With the docling CLI, whether the message body is the content of the output file, which is then deleted. When false, the body is the path of the output file, which is moved to the directory of the input file. With the chunking operations, whether the body is the List of chunks instead of the ChunkDocumentResponse. The other docling-serve operations always return the content. | false | boolean |
+| **contentInBody** (common) | With the docling CLI, whether the message body is the content of the output file, which is then deleted. When false, the body is the path of the output file; when the CamelDoclingOutputFilePath header is set the file stays in that directory, otherwise it is moved next to the input file. When the body is a String, byte\[\] or InputStream (temp input), the conversion fails because the output would be placed in the temp input directory, which is deleted when the exchange completes. Use contentInBody=true or set the CamelDoclingOutputFilePath header instead. With the chunking operations, whether the body is the List of chunks instead of the ChunkDocumentResponse. The other docling-serve operations always return the content. | false | boolean |
 | **doclingServeUrl** (common) | Base URL of the docling-serve API, used with useDoclingServe. | [http://localhost:5001](http://localhost:5001) | String |
 | **enableOCR** (common) | Whether to run OCR on the bitmap content of the documents, such as scanned pages. When false, the docling CLI gets --no-ocr and docling-serve gets do\_ocr=false. When true, the docling CLI runs OCR, and docling-serve uses doOcr, ocrLanguage or its own default. The CamelDoclingEnableOCR header overrides it per message. | true | boolean |
 | **includeLayoutInfo** (common) | Whether to pass --show-layout to the docling CLI, which draws the bounding boxes of the items on the page images. The docling CLI applies it only to the html\_split\_page output, which this component does not request. Not used with useDoclingServe. | false | boolean |
@@ -530,7 +530,7 @@ Enum values:
  |  | DoclingOperations |
 | **CamelDoclingOutputFormat** (common) Constant: [`OUTPUT_FORMAT`](https://javadoc.io/doc/org.apache.camel/camel-docling/latest/org/apache/camel/component/docling/DoclingHeaders.html#OUTPUT_FORMAT) | The output format of SUBMIT\_ASYNC\_CONVERSION, overriding the outputFormat option. |  | String |
 | **CamelDoclingInputFilePath** (common) Constant: [`INPUT_FILE_PATH`](https://javadoc.io/doc/org.apache.camel/camel-docling/latest/org/apache/camel/component/docling/DoclingHeaders.html#INPUT_FILE_PATH) | The input file path of the document. When it is set, the message body is not read. |  | String |
-| **CamelDoclingOutputFilePath** (common) Constant: [`OUTPUT_FILE_PATH`](https://javadoc.io/doc/org.apache.camel/camel-docling/latest/org/apache/camel/component/docling/DoclingHeaders.html#OUTPUT_FILE_PATH) | The output file path for saving the result. |  | String |
+| **CamelDoclingOutputFilePath** (common) Constant: [`OUTPUT_FILE_PATH`](https://javadoc.io/doc/org.apache.camel/camel-docling/latest/org/apache/camel/component/docling/DoclingHeaders.html#OUTPUT_FILE_PATH) | The output directory for saving the CLI result. The docling CLI writes the converted file into this directory; with contentInBody=true the producer reads and deletes it, with contentInBody=false the body is the path of the file inside this directory. |  | String |
 | **CamelDoclingProcessingOptions** (common) Constant: [`PROCESSING_OPTIONS`](https://javadoc.io/doc/org.apache.camel/camel-docling/latest/org/apache/camel/component/docling/DoclingHeaders.html#PROCESSING_OPTIONS) | Not used by the component. |  | Map |
 | **CamelDoclingEnableOCR** (common) Constant: [`ENABLE_OCR`](https://javadoc.io/doc/org.apache.camel/camel-docling/latest/org/apache/camel/component/docling/DoclingHeaders.html#ENABLE_OCR) | Whether to run OCR on this message, overriding the enableOCR option. |  | Boolean |
 | **CamelDoclingOCRLanguage** (common) Constant: [`OCR_LANGUAGE`](https://javadoc.io/doc/org.apache.camel/camel-docling/latest/org/apache/camel/component/docling/DoclingHeaders.html#OCR_LANGUAGE) | The OCR language of this message, overriding the ocrLanguage option. With docling-serve, it also turns OCR on unless OCR is turned off. |  | String |
@@ -565,6 +565,7 @@ Enum values:
 | **CamelDoclingErrorMessage** (common) Constant: [`TASK_ERROR_MESSAGE`](https://javadoc.io/doc/org.apache.camel/camel-docling/latest/org/apache/camel/component/docling/DoclingHeaders.html#TASK_ERROR_MESSAGE) | The error message of a failed async conversion task. |  | String |
 | **CamelDoclingDocumentStatus** (common) Constant: [`DOCUMENT_STATUS`](https://javadoc.io/doc/org.apache.camel/camel-docling/latest/org/apache/camel/component/docling/DoclingHeaders.html#DOCUMENT_STATUS) | The status that docling-serve reports for the document, when it is not success: partial\_success when it converted only part of it, for example when the documentTimeout ran out. Set by the operations that convert or chunk a document with docling-serve, by CHECK\_CONVERSION\_STATUS for a completed task, and by the consumer. A document whose status is failure or skipped fails the exchange instead. The batch operations give the status of each document in its BatchConversionResult. |  | String |
 | **CamelDoclingDocumentErrors** (common) Constant: [`DOCUMENT_ERRORS`](https://javadoc.io/doc/org.apache.camel/camel-docling/latest/org/apache/camel/component/docling/DoclingHeaders.html#DOCUMENT_ERRORS) | The errors that docling-serve reports for the document, such as the reason why it converted only part of it. Set when the server reports errors. |  | List |
+| **CamelDoclingChunkMetadatas** (common) Constant: [`CHUNK_METADATAS`](https://javadoc.io/doc/org.apache.camel/camel-docling/latest/org/apache/camel/component/docling/DoclingHeaders.html#CHUNK_METADATAS) | The metadata of the chunks, set by the docling:chunk-texts transformer: one JSON object per text of the body, in the same order, with the filename (a string), chunk\_index (a number), page\_numbers and headings (JSON arrays written as strings) of the chunk, without the absent ones. Every docling operation removes it. |  | List |
 
 ## Message Body
 
@@ -688,7 +689,7 @@ The component behavior depends on the `contentInBody` configuration option:
 
 -   When `contentInBody=true` (default: false): The converted content is placed in the exchange body and the output file is automatically deleted
     
--   When `contentInBody=false`: The file path to the generated output file is returned in the exchange body
+-   When `contentInBody=false`: The file path to the generated output file is returned in the exchange body. When the `CamelDoclingOutputFilePath` header is set, the file is in that directory. Otherwise it is moved next to the input file. When the body is a String, byte\[\] or InputStream (temp input), the conversion fails: the output would be placed in the temp input directory, which is deleted when the exchange completes. Use `contentInBody=true` or set the `CamelDoclingOutputFilePath` header instead.
     
 
 ## Examples
@@ -1339,7 +1340,26 @@ from("file:///data/documents?include=.*\\.pdf")
 
 ### Chunking for RAG Pipelines
 
-A common use case is to chunk documents, generate embeddings, and store them in a vector database:
+A common use case is to chunk documents, generate embeddings, and store them in a vector database. The `docling:chunk-texts` data type transformer turns the chunks into what an embeddings call takes, so that all the chunks of a document are embedded in one call, with their metadata:
+
+-   the body becomes the `List<String>` of the texts of the chunks, in their order. The text of a chunk is its `text`, with the context of its headings, as docling-serve gives it;
+    
+-   the `CamelDoclingChunkMetadatas` header becomes a `List<String>` with the metadata of each chunk, a JSON object, in the same order.
+    
+
+The transformer takes the `List<Chunk>` of `contentInBody=true`, the `ChunkDocumentResponse` of `contentInBody=false`, or a single `Chunk`, which gives a `List` of one text. The metadata has the keys and the types of the `langchain4j-embeddings:docling-chunks` transformer, so that a document gets the same metadata whatever the path:
+
+  
+| Key | Type | Value |
+| --- | --- | --- |
+| `filename` | string | The file name of the source document. Left out when docling-serve gives none. |
+| `chunk_index` | number | The zero-based position of the chunk in the document. |
+| `page_numbers` | string | The pages of the chunk, a JSON array written as a string, such as `"[1,2]"`. Left out when there are none. |
+| `headings` | string | The headings the chunk is under, a JSON array written as a string, such as `"[\"Report\",\"Intro\"]"`. Left out when there are none. |
+
+A chunk without text fails, and so does a file name with a NUL character (U+0000), which PostgreSQL `jsonb` cannot store. No chunks give an empty `List` and an empty `CamelDoclingChunkMetadatas` header. Every docling operation removes the `CamelDoclingChunkMetadatas` header, so that it is not paired with the texts of another document.
+
+The route below embeds the chunks of a document with the [OpenAI](openai-component.md) component, in requests of at most 256 texts (see the `maxEmbeddingInputsPerRequest` option), and stores them in one batch UPSERT of the [PGVector](pgvector-component.md) component, with the metadata of each chunk. The `pgvector:batch-embeddings` transformer turns the vectors and the texts into the message of the batch, and removes the `CamelPgVectorMetadatas` header, as OpenAI gives no metadata: the route sets it after the transformer, from the `CamelDoclingChunkMetadatas` header. The example needs the `baseUrl` of the embeddings server, a `DataSource` and a table with the dimensions of the vectors of the model (see the [PGVector](pgvector-component.html#_ingesting_the_chunks_of_a_document) page).
 
 -   Java
     
@@ -1355,11 +1375,14 @@ from("direct:ingest-pdf")
         "chunkingTokenizer={{embedding.tokenizer}}&" +
         "chunkingMaxTokens={{embedding.max-tokens}}&" +
         "chunkingMergePeers=true")
-    .split(body())
-        .setBody(simple("${body.text}"))
-        .to("openai:embeddings?embeddingModel={{embedding.model}}")
-        // store embedding in vector database
-        .to("direct:store-embedding")
+    .transformDataType(new DataType("docling:chunk-texts"))
+    // a document that docling-serve converted only in part gives no chunks, and embeddings need a text
+    .filter(simple("${size()} > 0"))
+        .to("openai:embeddings?embeddingModel={{embedding.model}}&maxEmbeddingInputsPerRequest=256")
+        .transformDataType(new DataType("pgvector:batch-embeddings"))
+        .setHeader("CamelPgVectorMetadatas", header("CamelDoclingChunkMetadatas"))
+        .setHeader("CamelPgVectorAction", constant("UPSERT"))
+        .to("pgvector:documents")
     .end();
 ```
 
@@ -1382,24 +1405,41 @@ from("direct:ingest-pdf")
               chunkingTokenizer: "{{embedding.tokenizer}}"
               chunkingMaxTokens: "{{embedding.max-tokens}}"
               chunkingMergePeers: true
-        - split:
+        - transformDataType:
+            toType: "docling:chunk-texts"
+        - filter:
             expression:
               simple:
-                expression: "${body}"
+                expression: "${size()} > 0"
             steps:
-              - setBody:
-                  expression:
-                    simple:
-                      expression: "${body.text}"
               - to:
                   uri: openai:embeddings
                   parameters:
                     embeddingModel: "{{embedding.model}}"
+                    maxEmbeddingInputsPerRequest: 256
+              - transformDataType:
+                  toType: "pgvector:batch-embeddings"
+              - setHeader:
+                  name: CamelPgVectorMetadatas
+                  expression:
+                    simple:
+                      expression: "${header.CamelDoclingChunkMetadatas}"
+              - setHeader:
+                  name: CamelPgVectorAction
+                  expression:
+                    constant:
+                      expression: UPSERT
               - to:
-                  uri: direct:store-embedding
+                  uri: pgvector:documents
 ```
 
-This split embeds only the text of each chunk: its file name, page numbers and headings are lost. To store them as the metadata of each chunk, map the chunks with a data type transformer: `langchain4j-embeddings:docling-chunks` to LangChain4j ``TextSegment`s (see [LangChain4j Embeddings](langchain4j-embeddings-component.html#_docling_chunks)), or `spring-ai-vector-store:docling-chunks`` to Spring AI \`Document\`s (see [Spring AI Vector Store](spring-ai-vector-store-component.html#_add_docling_chunks)). Both pages have an ingest route and the metadata keys.
+The filter skips a document without chunks, such as one that docling-serve converted only in part (see [Document status](#_document_status)), which the embeddings call would fail. Set `failOnPartialSuccess=true` to fail such a document instead; keep the filter for a document that docling-serve converted but that gives no chunks.
+
+Apply the transformer to all the chunks that are embedded together, after any split of the `List`: a split, such as `${collate(100)}`, gives each part a copy of the headers, so the `CamelDoclingChunkMetadatas` header would hold the metadata of all the chunks, not of the chunks of the part. The `maxEmbeddingInputsPerRequest` option of OpenAI already sends a large `List` in several requests, and keeps the vectors in the order of the texts.
+
+Each UPSERT stores new rows with new IDs: to ingest a document again, delete its rows before, or set the `CamelPgVectorRecordIds` header to IDs that the route computes again (see [Ingesting the chunks of a document](pgvector-component.html#_ingesting_the_chunks_of_a_document)).
+
+To store the chunks with LangChain4j or Spring AI, map them with the `langchain4j-embeddings:docling-chunks` data type transformer to LangChain4j ``TextSegment`s (see [LangChain4j Embeddings](langchain4j-embeddings-component.html#_docling_chunks)), or with `spring-ai-vector-store:docling-chunks`` to Spring AI \`Document\`s (see [Spring AI Vector Store](spring-ai-vector-store-component.html#_add_docling_chunks)). Both pages have an ingest route and the metadata keys.
 
 ### Hierarchical Chunking
 

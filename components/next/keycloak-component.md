@@ -97,7 +97,7 @@ The Keycloak component supports the following options which are listed below.
 | **keycloakClient** (common) | **Autowired** An existing Keycloak admin client (org.keycloak.admin.client.Keycloak) to use. When set, the endpoint does not build its own admin client from serverUrl, authRealm and the credentials, and does not close it when it stops. revokeAccessToken, revokeRefreshToken, introspectToken and evaluatePermission still call serverUrl with clientId and clientSecret. |  | Keycloak |
 | **maxResults** (common) | The number of events the first poll retrieves, and the page size of the later polls, which read every event since the previous poll. | 100 | int |
 | **operation** (common) | 
-The operation to perform.
+The operation to perform. You can configure a default operation on the component level, or the operation as part of the endpoint. With allowOperationHeader enabled, a message header with the key CamelKeycloakOperation overrides it.
 
 Enum values:
 
@@ -369,7 +369,7 @@ With the following _path_ and _query_ parameters:
 | **keycloakClient** (common) | **Autowired** An existing Keycloak admin client (org.keycloak.admin.client.Keycloak) to use. When set, the endpoint does not build its own admin client from serverUrl, authRealm and the credentials, and does not close it when it stops. revokeAccessToken, revokeRefreshToken, introspectToken and evaluatePermission still call serverUrl with clientId and clientSecret. |  | Keycloak |
 | **maxResults** (common) | The number of events the first poll retrieves, and the page size of the later polls, which read every event since the previous poll. | 100 | int |
 | **operation** (common) | 
-The operation to perform.
+The operation to perform. You can configure a default operation on the component level, or the operation as part of the endpoint. With allowOperationHeader enabled, a message header with the key CamelKeycloakOperation overrides it.
 
 Enum values:
 

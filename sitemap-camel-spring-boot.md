@@ -1,4 +1,4 @@
-urls[465]{loc,lastmod}:
+urls[466]{loc,lastmod}:
   https://camel.apache.org/camel-spring-boot/next/starters/ai-observability.md,
   https://camel.apache.org/camel-spring-boot/next/starters/ai-resource.md,
   https://camel.apache.org/camel-spring-boot/next/starters/alibaba-eventbridge.md,
@@ -17,6 +17,7 @@ urls[465]{loc,lastmod}:
   https://camel.apache.org/camel-spring-boot/next/starters/hivemq.md,
   https://camel.apache.org/camel-spring-boot/next/starters/ibm-watsonx-data.md,
   https://camel.apache.org/camel-spring-boot/next/starters/kafka-share.md,
+  https://camel.apache.org/camel-spring-boot/next/starters/langchain4j-chunker.md,
   https://camel.apache.org/camel-spring-boot/next/starters/langchain4j-ingest.md,
   https://camel.apache.org/camel-spring-boot/next/starters/mtconnect.md,
   https://camel.apache.org/camel-spring-boot/next/starters/odata.md,

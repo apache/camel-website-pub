@@ -335,10 +335,14 @@ A `MultiBuildItem` bearing info about a jOOR language expression that needs to g
  
 | Class name | Attributes |
 | --- | --- |
-| [`org.apache.camel.quarkus.component.langchain4j.content.retriever.deployment.CamelRetrieverDeclaringClassesBuildItem`](https://github.com/apache/camel-quarkus/blob/main/extensions/langchain4j-content-retriever/deployment/src/main/java/org/apache/camel/quarkus/component/langchain4j/content/retriever/deployment/CamelRetrieverDeclaringClassesBuildItem.java)
-The classes declaring a valid `@Retriever` method, whose bean resolution is checked once ArC has discovered the beans.
+| [`org.apache.camel.quarkus.component.langchain4j.content.retriever.deployment.CamelRetrieverDeclarationsBuildItem`](https://github.com/apache/camel-quarkus/blob/main/extensions/langchain4j-content-retriever/deployment/src/main/java/org/apache/camel/quarkus/component/langchain4j/content/retriever/deployment/CamelRetrieverDeclarationsBuildItem.java)
+The valid retriever declarations, carried from discovery to the steps that need the beans discovered: the check of the `@Retriever` declaring beans and the creation of the ArC invoker of each `@Retriever` method.
 
- | `Set<String> declaringClasses` |
+ | `List<String> configNames`
+
+`SortedMap<String,MethodInfo> builderMethods`
+
+ |
 
 ## LangChain4j Embedding Store
 

@@ -55,6 +55,9 @@
 <loc>https://camel.apache.org/camel-spring-boot/next/starters/kafka-share.html</loc>
 </url>
 <url>
+<loc>https://camel.apache.org/camel-spring-boot/next/starters/langchain4j-chunker.html</loc>
+</url>
+<url>
 <loc>https://camel.apache.org/camel-spring-boot/next/starters/langchain4j-ingest.html</loc>
 </url>
 <url>

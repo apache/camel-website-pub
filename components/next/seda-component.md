@@ -156,6 +156,7 @@ Enum values:
 | **offerTimeout** (producer (advanced)) | The time in milliseconds a producer waits for free space in a full queue, when blockWhenFull is enabled, before it fails with IllegalStateException. 0 waits without a time limit. |  | long |
 | **browseLimit** (advanced) | Not used by this endpoint: browsing it returns all the messages waiting in the queue. The value is only shown as the browse limit in JMX. | 100 | int |
 | **queue** (advanced) | A custom BlockingQueue to use as the queue, instead of one that the queue factory creates. Its remaining capacity becomes the size. It is only used when no queue with this name exists yet; otherwise the existing queue is used. |  | BlockingQueue |
+| **queueFactory** (advanced) | A custom BlockingQueueFactory to use when creating queues. It is only used when no queue with this name exists yet; otherwise the existing queue is used. Set it to PriorityBlockingQueueFactory to use a priority queue. The queue option takes precedence over this option. |  | BlockingQueueFactory |
 
 ## Message Body
 

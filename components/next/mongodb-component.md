@@ -249,7 +249,7 @@ Enum values:
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **appName** (advanced) | The name of the application, which the driver sends to the server, where it shows in the server logs, the slow query logs and the profile collection. |  | String |
 | **compressors** (advanced) | The compression algorithms the driver offers the server for the messages between them, as a comma-separated list in order of preference: zlib, snappy or zstd. snappy and zstd need the snappy-java and zstd-jni libraries. |  | String |
-| **connectTimeoutMS** (advanced) | Specifies the maximum amount of time, in milliseconds, the Java driver waits for a connection to open before timing out. A value of 0 instructs the driver to never time out while waiting for a connection to open. Default: 10000 (10 seconds). | 10000 | Integer |
+| **connectTimeoutMS** (advanced) | Specifies the maximum amount of time, in milliseconds, the Java driver waits for a connection to open before timing out. A value of 0 instructs the driver to never time out while waiting for a connection to open. | 10000 | Integer |
 | **directConnection** (advanced) | Whether the driver connects directly to the single host given, instead of discovering the members of the replica set or sharded cluster. Cannot be used with several hosts. | false | boolean |
 | **dynamicity** (advanced) | Whether the producer reads the database and the collection from the CamelMongoDbDatabase and CamelMongoDbCollection headers, which then override the database and collection options. Off by default. | false | boolean |
 | **heartbeatFrequencyMS** (advanced) | The interval, in milliseconds, between the checks of the state of each server of the deployment, counted from the end of one check to the start of the next. The driver default is 10000 (10 seconds). |  | Integer |
@@ -285,8 +285,8 @@ Enum values:
  | PRIMARY | String |
 | **readPreferenceTags** (advanced) | A representation of a tag set as a comma-separated list of colon-separated key-value pairs, e.g. dc:ny,rack:1. Spaces are stripped from the beginning and end of all keys and values. To specify a list of tag sets, separate them with semicolons, e.g. dc:ny,rack:1;dc:ny; (the form dc:ny,rack:1;readPreferenceTags=dc:ny;readPreferenceTags= of a connection string is accepted too). Note the empty tag set at the end, which means match any secondary as a last resort. Order matters when using multiple tag sets. The tag sets need a readPreference other than PRIMARY. |  | String |
 | **replicaSet** (advanced) | The name of the replica set. The driver connects only to members of a replica set with this name, and discovers the other members from the hosts given. |  | String |
-| **retryReads** (advanced) | Specifies that the driver must retry supported read operations if they fail due to a network error. Default: true. | true | boolean |
-| **retryWrites** (advanced) | Specifies that the driver must retry supported write operations if they fail due to a network error. Default: true. | true | boolean |
+| **retryReads** (advanced) | Specifies that the driver must retry supported read operations if they fail due to a network error. | true | boolean |
+| **retryWrites** (advanced) | Specifies that the driver must retry supported write operations if they fail due to a network error. | true | boolean |
 | **serverSelectionTimeoutMS** (advanced) | How long, in milliseconds, the driver waits to find a suitable server for an operation before it throws an exception. | 30000 | Integer |
 | **socketTimeoutMS** (advanced) | The time, in milliseconds, the driver waits for a read from a socket before it times out. 0 means no timeout. | 0 | Integer |
 | **srvMaxHosts** (advanced) | The maximum number of hosts from the SRV DNS records the driver connects to. 0 means no limit. Only used with a mongodb+srv connection string. |  | Integer |
@@ -346,8 +346,8 @@ Enum values:
 | **authSource** (security) | The name of the database that holds the credentials of the user (the authentication database). |  | String |
 | **password** (security) | The password to authenticate with. |  | String |
 | **sslContextParameters** (security) | SSL configuration using a Camel SSLContextParameters object. When configured, TLS is automatically enabled on the connection. |  | SSLContextParameters |
-| **tls** (security) | Specifies that all communication with MongoDB instances should use TLS. Supersedes the ssl option. Applies to the client the endpoint creates from hosts or connectionUriString. Default: false. | false | boolean |
-| **tlsAllowInvalidHostnames** (security) | Specifies that the driver should allow invalid hostnames in the certificate for TLS connections. Supersedes sslInvalidHostNameAllowed. Has the same effect as tlsInsecure by setting tlsAllowInvalidHostnames to true. Default: false. | false | boolean |
+| **tls** (security) | Specifies that all communication with MongoDB instances should use TLS. Supersedes the ssl option. Applies to the client the endpoint creates from hosts or connectionUriString. | false | boolean |
+| **tlsAllowInvalidHostnames** (security) | Specifies that the driver should allow invalid hostnames in the certificate for TLS connections. Supersedes sslInvalidHostNameAllowed. Has the same effect as tlsInsecure by setting tlsAllowInvalidHostnames to true. | false | boolean |
 | **username** (security) | The username to authenticate with. |  | String |
 
 ## Message Headers

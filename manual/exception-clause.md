@@ -13,6 +13,7 @@ For example if you want to perform a specific piece of processing if a certain e
 
 ```java
 onException(ValidationException.class)
+    .handled(true)
     .to("activemq:validationFailed");
 
 from("seda:inputA")
@@ -26,6 +27,9 @@ from("seda:inputB")
 ```xml
 <onException>
     <exception>org.apache.camel.ValidationException</exception>
+    <handled>
+        <constant>true</constant>
+    </handled>
     <to uri="activemq:validationFailed"/>
 </onException>
 
@@ -47,6 +51,8 @@ from("seda:inputB")
 - onException:
     exception:
       - org.apache.camel.ValidationException
+    handled:
+      constant: "true"
     steps:
       - to:
           uri: activemq:validationFailed
@@ -72,6 +78,8 @@ from("seda:inputB")
 
 Here if the processing of **`seda:inputA`** or **`seda:inputB`** cause a **`ValidationException`** to be thrown (such as due to the XSD validation of the [Validation](../components/4.22.x/validator-component.md) component), then the message will be sent to the **`activemq:validationFailed`** queue.
 
+The `handled` option marks the exception as handled: the exchange ends after the steps of the **`onException`**, without an error. Without `handled` (or `continued`), the steps of the **`onException`** run, and then the exchange still fails with the exception: the caller gets the exception, and a consumer such as the [File](../components/4.22.x/file-component.md) component rolls back. With `continued`, the route goes on after the step that failed. See [Handling Patterns](exception-handling-patterns.md) for `handled` and `continued`.
+
 You can define multiple **`onException`** clauses for different behavior:
 
 -   Java
@@ -83,9 +91,11 @@ You can define multiple **`onException`** clauses for different behavior:
 
 ```java
 onException(ValidationException.class)
+    .handled(true)
     .to("activemq:validationFailed");
 
 onException(com.foo.ShipOrderException.class)
+    .handled(true)
     .to("activemq:shipFailed");
 
 from("seda:order")
@@ -95,10 +105,16 @@ from("seda:order")
 ```xml
 <onException>
     <exception>org.apache.camel.ValidationException</exception>
+    <handled>
+        <constant>true</constant>
+    </handled>
     <to uri="activemq:validationFailed"/>
 </onException>
 <onException>
     <exception>com.foo.ShipOrderException</exception>
+    <handled>
+        <constant>true</constant>
+    </handled>
     <to uri="activemq:shipFailed"/>
 </onException>
 
@@ -112,12 +128,16 @@ from("seda:order")
 - onException:
     exception:
       - org.apache.camel.ValidationException
+    handled:
+      constant: "true"
     steps:
       - to:
           uri: activemq:validationFailed
 - onException:
     exception:
       - com.foo.ShipOrderException
+    handled:
+      constant: "true"
     steps:
       - to:
           uri: activemq:shipFailed

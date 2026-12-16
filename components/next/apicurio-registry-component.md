@@ -136,7 +136,7 @@ Enum values:
  |  | String |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
 | **configuration** (advanced) | The component configuration. |  | ApicurioRegistryConfiguration |
-| **vertx** (advanced) | **Autowired** To use an existing Vert.x instance for the registry clients. If not set, the component creates one shared Vert.x instance on first use and closes it when the component stops. |  | Vertx |
+| **vertx** (advanced) | **Autowired** To use an existing Vert.x instance for the registry clients. If not set, the component creates one shared Vert.x instance on first use and closes it when the component stops. The component never closes a Vert.x instance set here. |  | Vertx |
 | **proxyHost** (proxy) | The proxy host to use for registry (and OAuth2 token) requests. |  | String |
 | **proxyPassword** (proxy) | The password for proxy authentication. |  | String |
 | **proxyPort** (proxy) | The port of the proxy set with proxyHost. If not set, Vert.x uses port 3128. |  | Integer |

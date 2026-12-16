@@ -403,6 +403,68 @@ from("direct:ingest")
             uri: pgvector:documents
 ```
 
+### The chunks of Docling, with their metadata
+
+The [Docling](docling-component.md) component chunks a document along its structure, and its `docling:chunk-texts` transformer turns the chunks into the `List` of their texts, with their metadata in the `CamelDoclingChunkMetadatas` header: one JSON object per chunk, in the same order, with the `filename`, the `chunk_index`, the `page_numbers` and the `headings` of the chunk (see [Chunking for RAG Pipelines](docling-component.html#_chunking_for_rag_pipelines)). As the `pgvector:batch-embeddings` transformer removes the `CamelPgVectorMetadatas` header after OpenAI, the route copies the metadata of the chunks to it after the transformer. The `maxEmbeddingInputsPerRequest` option of OpenAI sends the texts of a large document in several requests, and keeps one vector per text, in the order of the texts.
+
+-   Java
+    
+-   YAML
+    
+
+```java
+from("direct:ingest-chunks")
+    // the List<Chunk> of docling:CHUNK_HYBRID with contentInBody=true
+    .transformDataType(new DataType("docling:chunk-texts"))
+    .filter(simple("${size()} > 0"))
+        .to("openai:embeddings?embeddingModel=nomic-embed-text&maxEmbeddingInputsPerRequest=256")
+        .transformDataType(new DataType("pgvector:batch-embeddings"))
+        // the metadata of each chunk, after the transformer
+        .setHeader(PgVectorHeaders.METADATAS).header("CamelDoclingChunkMetadatas")
+        .setHeader(PgVectorHeaders.ACTION).constant(PgVectorAction.UPSERT)
+        .to("pgvector:documents")
+    .end();
+```
+
+```yaml
+- route:
+    from:
+      uri: direct:ingest-chunks
+      steps:
+        - transformDataType:
+            toType: "docling:chunk-texts"
+        - filter:
+            expression:
+              simple:
+                expression: "${size()} > 0"
+            steps:
+              - to:
+                  uri: openai:embeddings
+                  parameters:
+                    embeddingModel: nomic-embed-text
+                    maxEmbeddingInputsPerRequest: 256
+              - transformDataType:
+                  toType: "pgvector:batch-embeddings"
+              - setHeader:
+                  name: CamelPgVectorMetadatas
+                  expression:
+                    simple:
+                      expression: "${header.CamelDoclingChunkMetadatas}"
+              - setHeader:
+                  name: CamelPgVectorAction
+                  expression:
+                    constant:
+                      expression: UPSERT
+              - to:
+                  uri: pgvector:documents
+```
+
+The metadata of each chunk is stored as it is. The `CamelPgVectorMetadata` header is only the metadata of a record whose element of `CamelPgVectorMetadatas` is `null`, and it is not merged into the metadata of the chunks: the rows have no `source` key. To delete the chunks of the version of a document that was ingested before, as the `direct:ingest` route above does with the `source` key, filter on the `filename` key, with `deleteFilter=RAW(metadata::jsonb→>'filename' = ?)` and the file name in the `CamelPgVectorFilterParams` header.
+
+The `filename` is the name that docling-serve got for the document: the name of the file without its directory, or a generated name when the body of the docling step is the content of the document rather than a file. Delete by it only when it names one document, and the same document every time, such as the files of one directory: otherwise the delete removes the chunks of another document with the same name, or none.
+
+Each UPSERT stores the chunks as new records, with new IDs. A route that ingests the same document again can also set the `CamelPgVectorRecordIds` header to IDs that it computes again, of at most 36 characters, such as a name-based UUID of an identifier of the document that the route knows, such as the absolute path of the file, and of the `chunk_index` of each chunk: an UPSERT then updates the records of the chunks that are still there, but keeps those of a longer earlier version.
+
 ## Configuring Options
 
 Camel components are configured on two separate levels:
@@ -612,7 +674,7 @@ Enum values:
 | **CamelPgVectorTextContents** (producer) Constant: [`TEXT_CONTENTS`](https://javadoc.io/doc/org.apache.camel/camel-pgvector/latest/org/apache/camel/component/pgvector/PgVectorHeaders.html#TEXT_CONTENTS) | The texts of the rows of a batch UPSERT, a List with one text per vector of the body, in the same order, such as the chunks that were embedded. A null element stores no text. A single vector with this header fails. |  | List |
 | **CamelPgVectorMetadatas** (producer) Constant: [`METADATAS`](https://javadoc.io/doc/org.apache.camel/camel-pgvector/latest/org/apache/camel/component/pgvector/PgVectorHeaders.html#METADATAS) | The metadata of the rows of a batch UPSERT, a List with one value per vector of the body, in the same order. A row whose element is null takes the CamelPgVectorMetadata header, if set. The pgvector:batch-embeddings transformer sets the metadata of the text segments of langchain4j-embeddings, as JSON objects, and removes the header for openai embeddings, which give no metadata per text. A single vector with this header fails. |  | List |
 | **CamelPgVectorFilter** (producer) Constant: [`FILTER`](https://javadoc.io/doc/org.apache.camel/camel-pgvector/latest/org/apache/camel/component/pgvector/PgVectorHeaders.html#FILTER) | The SQL predicate of SIMILARITY\_SEARCH, as its WHERE clause. It reads the id, text\_content and metadata columns, such as metadata::jsonb→>'category' = ?, with the values of its ? placeholders in the CamelPgVectorFilterParams header. DELETE\_BY\_FILTER fails when it is set: its predicate is the deleteFilter endpoint option. WARNING: the producer appends the predicate to the SQL as it is: set it in the route, and pass a value from a message only as a parameter, never in the predicate, as this could lead to SQL injection. |  | String |
-| **CamelPgVectorFilterParams** (producer) Constant: [`FILTER_PARAMS`](https://javadoc.io/doc/org.apache.camel/camel-pgvector/latest/org/apache/camel/component/pgvector/PgVectorHeaders.html#FILTER_PARAMS) | The values of the ? placeholders of the CamelPgVectorFilter header of SIMILARITY\_SEARCH, or of the deleteFilter option of DELETE\_BY\_FILTER, in order. For example the filter text\_content LIKE ? AND metadata::jsonb→>'category' = ? with the List \[%hello%, science\]. SIMILARITY\_SEARCH binds it only when the CamelPgVectorFilter header is set. DELETE\_BY\_FILTER fails when it is not a List or an array. |  | List |
+| **CamelPgVectorFilterParams** (producer) Constant: [`FILTER_PARAMS`](https://javadoc.io/doc/org.apache.camel/camel-pgvector/latest/org/apache/camel/component/pgvector/PgVectorHeaders.html#FILTER_PARAMS) | The values of the ? placeholders of the CamelPgVectorFilter header of SIMILARITY\_SEARCH, or of the deleteFilter option of DELETE\_BY\_FILTER, in order. For example the filter text\_content LIKE ? AND metadata::jsonb→>'category' = ? with the List \["%hello%", "science"\]. SIMILARITY\_SEARCH binds it only when the CamelPgVectorFilter header is set. DELETE\_BY\_FILTER fails when it is not a List or an array. |  | List |
 
 ## Message Body
 

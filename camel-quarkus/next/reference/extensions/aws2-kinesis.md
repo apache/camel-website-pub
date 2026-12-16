@@ -28,6 +28,12 @@ Or add the coordinates to your existing project:
 
 Check the [User guide](../../user-guide/index.md) for more information about writing Camel Quarkus applications.
 
+## Camel Quarkus limitations
+
+### KCL consumer not supported in native mode
+
+The Kinesis Client Library (KCL) consumer, enabled with `useKclConsumers=true`, is not supported in native mode. It works in JVM mode.
+
 ## SSL in native mode
 
 This extension auto-enables SSL support in native mode. Hence you do not need to add `quarkus.ssl.native=true` to your `application.properties` yourself. See also [Quarkus SSL guide](https://quarkus.io/guides/native-and-ssl).

@@ -37,7 +37,7 @@ Enum values:
 | **mustBeJAXBElement** (advanced) | `false` | `Boolean` | Whether marshalling must be java objects with JAXB annotations. By default, any other message body is written as it is, such as when the data is already in XML format. Set this option to true to fail with an InvalidPayloadException instead. |
 | **filterNonXmlChars** (advanced) | `false` | `Boolean` | To ignore non xml characters and replace them with an empty space. |
 | **encoding** (common) |  | `String` | To overrule and use a specific encoding. |
-| **fragment** (advanced) | `false` | `Boolean` | To omit the XML declaration when marshalling, by setting the JAXB\_FRAGMENT property on the JAXB marshaller. To marshal or unmarshal only part of the tree, or classes without the XmlRootElement annotation, use partClass and partNamespace instead. |
+| **fragment** (advanced) | `false` | `Boolean` | To omit the XML declaration when marshalling, by setting the JAXB\_FRAGMENT property on the JAXB marshaller. To marshal or unmarshal only part of the tree, or classes without the @XmlRootElement annotation, use partClass and partNamespace instead. |
 | **partClass** (advanced) |  | `String` | Name of class used for fragment parsing. |
 | **partNamespace** (advanced) |  | `String` | XML namespace to use for fragment parsing. |
 | **allowPartClassFromHeader** (advanced) | `false` | `Boolean` | Whether the CamelJaxbPartClass and CamelJaxbPartNamespace headers are used, when set, instead of the partClass and partNamespace options when marshalling and unmarshalling. Enable it only when the route sets these headers itself, not on routes that receive them from external systems. |

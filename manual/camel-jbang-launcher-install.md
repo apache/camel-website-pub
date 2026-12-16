@@ -189,6 +189,9 @@ The version you install is the version of the Camel CLI itself, as shown by `cam
 
 A Camel CLI installed with JBang can run integrations with a different Camel version than the installed CLI, with `camel run --camel-version=X.Y.Z` or a persistent `camel version set X.Y.Z` (see [Camel CLI - Projects](camel-jbang-projects.md)). This does not change the installed CLI version, and `camel self-update` and the installers described here do not affect it.
 
+> **Important**
+> Use the same Camel version as the Camel CLI. An older Camel version with `--camel-version` is supported on a best-effort basis only: not everything works with it, and such problems are not always fixed. For an older Camel version, install the Camel CLI of that version.
+
 ## Detecting conflicting installations
 
 If a machine has more than one Camel CLI installation (for example, both `install.sh` and Homebrew), whichever one is first on `PATH` is the one that actually runs; the others sit unused. `camel doctor` reports every installation it finds and marks the active one:

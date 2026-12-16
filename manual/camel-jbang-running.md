@@ -39,6 +39,9 @@ camel dev foo.yaml
 > **Note**
 > Live reload is for development purposes. If you encounter JVM class loading issues, restart the integration. Java files are not live-reloadable in Spring Boot runtime.
 
+> **Note**
+> With the Spring Boot and Quarkus runtimes, dev mode links the exported project to your source files. Windows only allows such symbolic links with Developer Mode turned on, or with administrator rights. Without them, `camel run` prints a warning and runs a copy of the files: restart it to pick up a change.
+
 When a YAML route file does not load, at start or after a save in dev mode, `camel run` prints the report of `camel validate yaml` for the file before the loader’s error, so the message says what to write:
 
 ```text
@@ -316,10 +319,10 @@ camel run foo.java --download=false
 
 The dependencies given with `--dep` or `camel.jbang.dependencies` are resolved together, as one dependency graph, and Camel CLI resolves with the breadth-first collector of Maven Resolver, which downloads the POMs in parallel (10 threads). Set the `aether.dependencyCollector.impl=df` system property to use the depth-first collector of Maven instead.
 
-A repository that cannot be connected to (the host does not resolve, refuses the connection, or does not answer within the connect timeout of 10 seconds) is logged once with a WARN and not used for the rest of the run, so each download does not wait for it again. A repository that stops sending data fails the download after 60 seconds. Set the `aether.connector.connectTimeout` and `aether.connector.requestTimeout` system properties (in millis) to change the timeouts:
+A repository that cannot be connected to (the host does not resolve, refuses the connection, or does not answer within the connect timeout of 30 seconds) is logged once with a WARN and not used for the rest of the run, so each download does not wait for it again. A repository that stops sending data fails the download after 60 seconds. Set the `aether.transport.http.connectTimeout` and `aether.transport.http.requestTimeout` system properties (in millis) to change the timeouts:
 
 ```bash
-export JAVA_TOOL_OPTIONS="-Daether.connector.requestTimeout=180000"
+export JAVA_TOOL_OPTIONS="-Daether.transport.http.requestTimeout=180000"
 ```
 
 ### Advanced: how a class becomes a dependency
@@ -381,6 +384,8 @@ The options `--profile`, `--port`, `--prop`, `--max-seconds`, `--max-messages`, 
 
 Limitations compared to the `jbang` runtime:
 
+-   With Quarkus, `--jvm-args` and `--jfr` are only supported in dev mode (`--dev`), as the `quarkus:run` goal has no option for JVM arguments. They are ignored with a warning otherwise. Use `--prop` to set a property.
+    
 -   Startup is slower, as the project must be built with Maven first (the first run also downloads the Maven wrapper and plugins).
     
 -   New components cannot be auto-detected while running (stop and run again to update dependencies).
@@ -401,8 +406,8 @@ Limitations compared to the `jbang` runtime:
     
 
 ```bash
-camel run foo.camel.yaml --runtime=spring-boot --spring-boot-version=3.2.3 --camel-version=4.4.1
-camel run foo.camel.yaml --runtime=quarkus --quarkus-version=3.9.4
+camel run foo.camel.yaml --runtime=spring-boot --spring-boot-version=4.2.0
+camel run foo.camel.yaml --runtime=quarkus --quarkus-version=3.40.1
 ```
 
 When running an existing Maven project (`camel run pom.xml`) the runtime is detected from the `pom.xml`, as such a project cannot run in-process. The application logs to a file in `~/.camel` so `camel log` and the TUI can read the logs; see [Running a Maven based project](#_running_a_maven_based_project).

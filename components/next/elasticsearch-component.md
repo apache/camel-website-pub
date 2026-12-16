@@ -74,7 +74,7 @@ The Elasticsearch component supports the following options which are listed belo
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **connectionTimeout** (producer) | The connect timeout in milliseconds: the longest time that the client waits to establish the connection to a node. Not used when the client option is set. | 30000 | int |
-| **enableDocumentOnlyMode** (producer) | Whether the body of Update is only the partial document to merge into the document. If false, the body is the request body of the Update API, such as \\{doc: \\{…​}} or a script. Only JSON text, bytes, a stream, a file or a Map is read this way. The CamelElasticsearchEnableDocumentOnlyMode header replaces this option. | false | boolean |
+| **enableDocumentOnlyMode** (producer) | Whether the body of Update is only the partial document to merge into the document. If false, the body is the request body of the Update API, such as \\{"doc": \\{…​}} or a script. Only JSON text, bytes, a stream, a file or a Map is read this way. The CamelElasticsearchEnableDocumentOnlyMode header replaces this option. | false | boolean |
 | **hostAddresses** (producer) | The comma-separated list of the nodes to connect to, each as host:port, for example es1:9200,es2:9200. The port is 9200 if not set, and the scheme is https when enableSSL is set. Required unless the client option is set. |  | String |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **maxRetryTimeout** (producer) | **Deprecated** Deprecated: this option has no effect. It was used by the old low-level REST client and is ignored by the current client. | 30000 | int |
@@ -114,11 +114,11 @@ With the following _path_ and _query_ parameters:
 | --- | --- | --- | --- |
 | **connectionTimeout** (producer) | The connect timeout in milliseconds: the longest time that the client waits to establish the connection to a node. Not used when the client option of the component is set. | 30000 | int |
 | **disconnect** (producer) | Whether the producer creates the client for each exchange and closes it when the exchange is done, or with useScroll when the scroll iterator is closed, instead of keeping one client from its start to its stop. Not used when the client option of the component is set. | false | boolean |
-| **enableDocumentOnlyMode** (producer) | Whether the body of Update is only the partial document to merge into the document. If false, the body is the request body of the Update API, such as \\{doc: \\{…​}} or a script. Only JSON text, bytes, a stream, a file or a Map is read this way. The CamelElasticsearchEnableDocumentOnlyMode header replaces this option. | false | boolean |
+| **enableDocumentOnlyMode** (producer) | Whether the body of Update is only the partial document to merge into the document. If false, the body is the request body of the Update API, such as \\{"doc": \\{…​}} or a script. Only JSON text, bytes, a stream, a file or a Map is read this way. The CamelElasticsearchEnableDocumentOnlyMode header replaces this option. | false | boolean |
 | **from** (producer) | The offset of the first hit that Search returns when the body is JSON text or a Map. It replaces the from of the body, and the CamelElasticsearchFrom header replaces this option. |  | Integer |
 | **hostAddresses** (producer) | The comma-separated list of the nodes to connect to, each as host:port, for example es1:9200,es2:9200. The port is 9200 if not set, and the scheme is https when enableSSL is set. Required unless the client option of the component is set. |  | String |
 | **indexName** (producer) | The name of the index that the operation acts on. Bulk uses it as the default index of its operations, and DeleteIndex deletes this index instead of the one named by the body. The CamelElasticsearchIndexName header replaces this option, and a request of the Elasticsearch Java API Client in the body keeps its own index. |  | String |
-| **maxRetryTimeout** (producer) | **Deprecated** Deprecated: this option has no effect. It was used by the old low-level REST client and is ignored by the current client. | 30000 | int |
+| **maxRetryTimeout** (producer) | **Deprecated** Deprecated: this option has no effect. It was used by the old low-level REST client and is ignored by the current client. Deprecation note: This option has no effect and is ignored by the current client. | 30000 | int |
 | **operation** (producer) | 
 The operation that the producer performs. The CamelElasticsearchOperation header replaces this option. A request of the Elasticsearch Java API Client in the body, such as an IndexRequest or a SearchRequest, sets the operation by its type and replaces both.
 
@@ -644,4 +644,35 @@ MsearchRequest.Builder builder = new MsearchRequest.Builder().index("twitter").s
         new RequestItem.Builder().header(new MultisearchHeader.Builder().build())
                 .body(new MultisearchBody.Builder().query(b -> b.matchAll(x -> x)).build()).build());
 List<MultiSearchResponseItem<?>> response = template.requestBody("direct:multiSearch", builder, List.class);
+```
+
+### JSON data type transformer
+
+The `elasticsearch:application-json` data type transformer converts Elasticsearch Java client response payloads to JSON strings. It accepts:
+
+-   A `JsonpSerializable` body (`SearchResponse`, `GetResponse`, `HitsMetadata`, `BulkResponse`, etc.) — serializes to JSON via the JSONP SPI that the `elasticsearch-java` client provides.
+    
+-   A `List` or `Iterable` of `JsonpSerializable` elements (such as `List<BulkResponseItem>` from a Bulk operation, or `List<MultiGetResponseItem>` from a MultiGet) — serializes each element and wraps them in a JSON array.
+    
+-   A `String` or `byte[]` body — passes through unchanged.
+    
+-   Other body types (`Boolean` from `Exists`/`Ping`, `String` id from `Index`/`Update`, `Result` enum from `Delete`, `ElasticsearchScrollRequestIterator` from a scroll `Search`, etc.) pass through unchanged without a `Content-Type` header. The scroll iterator is an `Iterator`, not an `Iterable`, so it is not drained by the transformer.
+    
+
+The transformer sets the `Content-Type` header to `application/json` when it converts a body.
+
+```yaml
+- route:
+    from:
+      uri: direct:search
+      steps:
+        - to:
+            uri: elasticsearch:myCluster
+            parameters:
+              operation: Search
+              indexName: myIndex
+        - transformDataType:
+            toType: elasticsearch:application-json
+        - log:
+            message: "JSON result: ${body}"
 ```

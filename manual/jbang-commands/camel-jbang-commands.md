@@ -64,3 +64,4 @@ These commands are provided by plugins. A plugin is installed with `camel plugin
 | [camel test](camel-jbang-test.md) | `test` | Manage tests for Camel applications |
 | [camel tui](camel-jbang-tui.md) | `tui` | Terminal UI to monitor and manage running Camel integrations |
 | [camel validate](camel-jbang-validate.md) | `validate` | Validate Camel source code |
+| [camel verify](camel-jbang-verify.md) | `verify` | Check routes against crashes, graceful stops and failed calls, without running them (Preview) |

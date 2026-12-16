@@ -1,6 +1,6 @@
 {
   "version": "3-dj.1",
-  "generated": 1797343921509,
+  "generated": 1797436568275,
   "url": "https://camel.apache.org",
   "components": [
     {
@@ -18503,6 +18503,12 @@
             },
             {
               "module": "ROOT",
+              "path": "starters/langchain4j-chunker.adoc",
+              "url": "/camel-spring-boot/next/starters/langchain4j-chunker.html",
+              "title": "LangChain4j Chunker"
+            },
+            {
+              "module": "ROOT",
               "path": "starters/langchain4j-embeddings.adoc",
               "url": "/camel-spring-boot/next/starters/langchain4j-embeddings.html",
               "title": "LangChain4j Embeddings"
@@ -35749,6 +35755,12 @@
             },
             {
               "module": "ROOT",
+              "path": "camel-jbang-verify.adoc",
+              "url": "/manual/camel-jbang-verify.html",
+              "title": "Camel CLI - Verify (Preview)"
+            },
+            {
+              "module": "ROOT",
               "path": "camel-jbang.adoc",
               "url": "/manual/camel-jbang.html",
               "title": "Camel CLI"
@@ -37144,6 +37156,12 @@
               "path": "jbang-commands/camel-jbang-validate.adoc",
               "url": "/manual/jbang-commands/camel-jbang-validate.html",
               "title": "camel validate"
+            },
+            {
+              "module": "ROOT",
+              "path": "jbang-commands/camel-jbang-verify.adoc",
+              "url": "/manual/jbang-commands/camel-jbang-verify.html",
+              "title": "camel verify"
             },
             {
               "module": "ROOT",

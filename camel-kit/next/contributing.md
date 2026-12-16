@@ -279,6 +279,22 @@ Implement `org.apache.camel.kit.graph.parser.MigrationParser` from `org.apache.c
 Kit passes all matching files in path order to `parseFiles` once, so a parser can resolve cross-file references. With zero matching files it skips that call. The fragment starts with Maven context. Emit graph nodes and edges using core or pack-owned types. Prefix pack-specific node IDs with a stable namespace to avoid collisions. Use `GraphParser.relativeFileName` to record source-relative `file` properties with forward slashes on every platform. The example projects its private `Flow` record onto a `legacy:flow` node and links it to its source file. Return per-file observations through `warnings()` and clear them in `resetWarnings()` if the parser keeps state. A thrown exception or timeout discards that parser’s fragment. Callers of `buildWithDiagnostics` can inspect the scanned paths, warnings, failures and produced counts alongside the graph. For migration providers, the scanned paths are the files selected for parsing. A failure or timeout before content selection finishes reports an empty list. Library callers using the graph artifact alone can pass their own ID-to-parser map to `new GraphBuilder(map)`. Supply a separate parser instance for each ID. The no-argument constructor retains the standard parser set, including Mule.
 
 ```java
+/*
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the "License"); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *       http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 package example;
 
 import java.io.IOException;
@@ -343,6 +359,22 @@ Register the public, zero-argument implementation of `GraphTypeAdapter` as a `pr
 Implement `summarize` using the pack’s domain rules. Return an empty optional for a graph without matching evidence. To set the position of a matching summary in the `init` output, override `summaryOrder()`. Lower values appear first. The default is zero, and ties retain registration order. Java callers migrating from the enum API must recompile. Replace enum switches and identity comparisons with value comparisons using `equals`. Resolve filter strings with `registry.nodeType(name)` or `registry.edgeType(name)`. The registry’s `nodeNames()` and `edgeNames()` list registered names and aliases. A saved graph may also contain unregistered types. Use `GraphSerializer.read(path, registry)` for alias resolution and `GraphSerializer.read(path)` to retain the original wire names. Both can read unknown types in a supported format.
 
 ```java
+/*
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the "License"); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *       http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 package example;
 
 import java.util.Map;

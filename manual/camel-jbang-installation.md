@@ -39,6 +39,9 @@ The `--force` and `--fresh` flags ensure JBang bypasses its download cache.
 
 The installed version is the version of the Camel CLI itself, shown by `camel version`. With a JBang install, `camel run --camel-version=X.Y.Z` or `camel version set X.Y.Z` run integrations with another Camel version without changing the installed CLI. The launcher installed by the installer script does not support `--camel-version`: install another CLI version instead.
 
+> **Important**
+> Use the same Camel version as the Camel CLI. An older Camel version with `--camel-version` is supported on a best-effort basis only: not everything works with it, and such problems are not always fixed. For an older Camel version, install the Camel CLI of that version.
+
 ## Preventing automatic upgrades
 
 JBang occasionally checks upstream sources and may auto-update the installed CLI. If you need a stable, repeatable installation, use one of the options below.

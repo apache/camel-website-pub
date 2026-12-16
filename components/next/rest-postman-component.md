@@ -103,7 +103,7 @@ The REST Postman component supports the following options which are listed below
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **basePath** (common) | The base path of the API, for example /v2, in front of the path of every request, and the path the consumer serves the requests under. If not set, the context path of the REST configuration is used, or else the path that the host of the request URL carries, such as /v1 when \\{{baseUrl}} is [https://api.example.com/v1](https://api.example.com/v1). |  | String |
+| **basePath** (common) | The base path of the API, for example "/v2", in front of the path of every request, and the path the consumer serves the requests under. If not set, the context path of the REST configuration is used, or else the path that the host of the request URL carries, such as /v1 when \\{{baseUrl}} is [https://api.example.com/v1](https://api.example.com/v1). |  | String |
 | **collectionSource** (common) | The Postman Collection to use, when it is not given on the endpoint. Either a resource URI of a Collection v2.1 JSON document (classpath:, file: or http:), where a name without a scheme is loaded from the classpath, or the uid of a collection to fetch from the Postman cloud. |  | String |
 | **collectionSourceType** (common) | 
 How to interpret collectionSource. With auto, a bare collection UUID or {ownerId}-{uuid} is fetched from the Postman cloud and anything else is resolved as a resource (classpath:, file:, http:). Use resource or cloud to decide explicitly.
@@ -240,7 +240,7 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **basePath** (common) | The base path of the API, for example /v2, in front of the path of every request, and the path the consumer serves the requests under. If not set, the context path of the REST configuration is used, or else the path that the host of the request URL carries, such as /v1 when \\{{baseUrl}} is [https://api.example.com/v1](https://api.example.com/v1). |  | String |
+| **basePath** (common) | The base path of the API, for example "/v2", in front of the path of every request, and the path the consumer serves the requests under. If not set, the context path of the REST configuration is used, or else the path that the host of the request URL carries, such as /v1 when \\{{baseUrl}} is [https://api.example.com/v1](https://api.example.com/v1). |  | String |
 | **collectionSourceType** (common) | 
 How to interpret collectionSource. With auto, a bare collection UUID or {ownerId}-{uuid} is fetched from the Postman cloud and anything else is resolved as a resource (classpath:, file:, http:). Use resource or cloud to decide explicitly.
 

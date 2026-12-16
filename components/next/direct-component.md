@@ -163,6 +163,8 @@ The common causes are:
 -   With the [Rest DSL](../../manual/rest-dsl.md), a direct route that only one REST service calls is inlined into that service (the `inlineRoutes` option, enabled by default), so other routes cannot call it.
     
 
+When the shutdown of the CamelContext is forced, because its graceful shutdown timed out, or when the direct component is stopping, the producer stops waiting and the exchange fails with `RouteStoppingException`, also with `failIfNoConsumers=false`.
+
 > **Note**
 > A `ProducerTemplate` sends only once the CamelContext has started. Sending earlier, for example from a Spring `@PostConstruct` method, fails with another exception, before any direct endpoint is called.
 

@@ -33,6 +33,43 @@ camel test run test/orders.citrus.it.yaml
 
 `camel run` does not run a test: `camel run test/orders.citrus.it.yaml` exits with code `2` and says to use `camel test run`, and a test given with routes is skipped. A test usually starts the integration itself, see [Running the Camel integration](#_running_the_camel_integration).
 
+When a test fails, the last line of the output says why, so there is no need to read the whole log of the run: the test, the action that failed with its error, and the first cause of that error:
+
+```text
+First failure: orders-test: camel:cli:verify failed: ActionTimeoutException: Action timeout after 120000 milliseconds. (caused by CitrusRuntimeException: Failed to verify Camel integration 'orders' - has not printed message 'Started orders' after 60 attempts)
+```
+
+With `--json` the command prints only the result as JSON, for scripts and AI agents. The output of the run goes to the log file `.citrus-jbang/test-run.log`, which the JSON names. The exit code is the same as without `--json`:
+
+```bash
+camel test run test/orders.citrus.it.yaml --json
+```
+
+```json
+{
+  "status": "failed",
+  "exitCode": 1,
+  "tests": 1,
+  "passes": 0,
+  "failures": 1,
+  "skips": 0,
+  "durationMillis": 7054,
+  "firstFailure": "First failure: orders-api-test: openapi:receive-response failed: ValidationException: ...",
+  "results": [
+    {
+      "name": "orders-api-test",
+      "status": "failed",
+      "durationMillis": 5223,
+      "action": "openapi:receive-response",
+      "error": "ValidationException: OpenApi response validation failed for operation: GET_/orders/{id} (getOrder) ERROR - No response body is expected but one was found.: []"
+    }
+  ],
+  "log": "/home/me/orders/.citrus-jbang/test-run.log"
+}
+```
+
+The `status` is `passed`, `failed` (a test failed), or `error` when no test ran, such as for a test file that does not exist: then `error` says why.
+
 ## Project export
 
 When you export a project, the test plugin automatically includes test resources as test-scoped Maven dependencies in `src/test/java` and `src/test/resources`:

@@ -1,6 +1,6 @@
 # LangChain4j Tokenizer
 
-Split text into chunks by paragraph, sentence, line, word or character with the LangChain4j document splitters, for example to store them in a vector database
+Deprecated: use camel-langchain4j-chunker, which now contains the Tokenizer EIP implementation, and its Chunk EIP
 
 ## Maven coordinates
 

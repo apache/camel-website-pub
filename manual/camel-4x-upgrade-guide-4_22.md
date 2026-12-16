@@ -7,6 +7,16 @@ This document is for helping you upgrade your Apache Camel application from Came
 
 ## Upgrading from 4.22.3 to 4.22.4
 
+### Camel CLI - camel update run uses the rewrite-maven-plugin version of the upgrade recipes
+
+`camel update run` (Camel Main and Spring Boot) no longer runs the upgrade recipes with `rewrite-maven-plugin` 6.0.4 by default: the recipes 4.22.0 and later fail with it (`Could not load class org.openrewrite.rpc.RpcRecipe`). `--openRewriteVersion` has no default value any more. When it is not set, the command uses the `rewrite-maven-plugin.version` of the `versions.properties` of the `camel-upgrade-recipes` jar it runs (the Spring Boot recipes use the `camel-upgrade-recipes` of the same version), which the recipes declare from 4.25.0, and for the older recipes releases a version known to run them: 6.0.4 before 4.18.0, 6.46.1 from 4.18.0. Set `--openRewriteVersion` to run the recipes with another version.
+
+### Camel CLI - camel update run updates to the version of the CLI by default
+
+The version of `camel update run` is now optional for Camel Main and Spring Boot projects: without it, the project is updated to the Camel version of the Camel CLI, such as 4.22.4. A patch release of an LTS line, such as 4.22.3, can now be given as well: it runs the LTS recipe of the release of the Camel Upgrade Recipes (4.23.0 or later) that updates to it, such as the recipes 4.24.0 for 4.22.3. The recipes of a new Camel release come with a later release of the Camel Upgrade Recipes: until then, `camel update run` without a version fails and says so. `camel update list` lists these LTS releases too, and the releases of the recipes of all the repositories (Maven Central and `--repos`) for both.
+
+For Camel Main and Spring Boot, `camel update run` now fails, instead of updating, when the project uses a newer Camel version than the version to update to, as the LTS recipes set the Camel version also when it is older. With `--download=false`, the Camel CLI no longer downloads the recipes, and runs Maven with `--offline`. `--runtime=quarkus` still needs the version.
+
 ### Rest DSL - CORS credentials require a configured origin
 
 When CORS is enabled with `Access-Control-Allow-Credentials=true` (`corsAllowCredentials(true)`) and `Access-Control-Allow-Origin` is left at its default `*`, the response no longer echoes the `Origin` of the request and leaves out `Access-Control-Allow-Credentials`. Camel logs a WARN when the routes start. To allow credentials, configure the allowed origin, for example `corsHeaderProperty("Access-Control-Allow-Origin", "https://app.example.com")`.
@@ -83,6 +93,18 @@ With `allowTemplateFromHeader=true`, these changes apply to the `CamelFreemarker
     
 -   The endpoint renders the template that `CamelFreemarkerResourceUri` names itself, with its own options. Before, it created another `freemarker` endpoint for the value of the header, with the URI of the endpoint in which the resource name was replaced by that value. A `?name=value` text in the header is now part of the name of the template instead of an endpoint option, no endpoint is created for each value of the header, and a resource with a scheme, such as `file:` or `http:`, is read on each exchange instead of being cached. The public `findOrCreateEndpoint` method of `FreemarkerEndpoint` is deprecated and no longer used.
     
+
+### camel-attachments - setAttachment uses the value of its expression as the content
+
+The `setAttachment` function of the Simple language now always stores the value of its expression as the content of the attachment. Before, a `String` value that started with `resource:`, `file:`, `classpath:`, `http:`, `https:`, `ref:` or `bean:` was not stored as text: the attachment held the content that this location resolved to. Such a value is now stored as its text, like any other `String`.
+
+Loading the content from a file or the classpath by writing `resource:` in the function works as before, with a fixed location such as `${setAttachment(mydata.xml,resource:file:/inbox/mydata.xml)}` or with one built from a variable such as `${setAttachment(mydata.xml,resource:file:${variable.fileName})}`. A route that wrote a location without the `resource:` prefix, such as `${setAttachment(mydata.xml,file:/inbox/mydata.xml)}`, now stores that text.
+
+Note that the content of a `resource:` location is read as text and evaluated as a Simple expression, whereas the removed behavior read the location as raw bytes. Adding the `resource:` prefix therefore suits text content without `${…​}` in it: a binary file (such as a PDF, an image or a zip file) can be corrupted, and a `${…​}` in the file is evaluated. For binary content, or content to keep as it is, set a `java.io.File`, a `byte[]` or a stream as the value instead, for example `${setAttachment(mydata.pdf,${variable.myFile})}`.
+
+The `setAttachment` function of the csimple language now also stores a `String` value, such as the message body or a variable, as its text. A location written in the function itself is loaded as before, also without the `resource:` prefix (unlike in the Simple language), and csimple stores its content as it is.
+
+In both languages, the text of a `String` value is now stored in UTF-8. Before, it was stored in the default charset of the JVM, which is UTF-8 by default on Java 18 and later, but depends on the platform and its locale on Java 17.
 
 ### camel-salesforce - REST and raw request URLs must stay on the configured instance
 

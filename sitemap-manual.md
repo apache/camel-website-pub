@@ -1,4 +1,4 @@
-urls[416]{loc,lastmod}:
+urls[418]{loc,lastmod}:
   https://camel.apache.org/manual/advanced-configuration-of-camelcontext-using-spring.md,
   https://camel.apache.org/manual/advice-with.md,
   https://camel.apache.org/manual/architecture.md,
@@ -102,6 +102,7 @@ urls[416]{loc,lastmod}:
   https://camel.apache.org/manual/camel-jbang-tui-source-editor.md,
   https://camel.apache.org/manual/camel-jbang-tui.md,
   https://camel.apache.org/manual/camel-jbang-validation.md,
+  https://camel.apache.org/manual/camel-jbang-verify.md,
   https://camel.apache.org/manual/camel-jbang.md,
   https://camel.apache.org/manual/camel-maven-archetypes.md,
   https://camel.apache.org/manual/camel-maven-plugin.md,
@@ -342,6 +343,7 @@ urls[416]{loc,lastmod}:
   https://camel.apache.org/manual/jbang-commands/camel-jbang-validate-source.md,
   https://camel.apache.org/manual/jbang-commands/camel-jbang-validate-yaml.md,
   https://camel.apache.org/manual/jbang-commands/camel-jbang-validate.md,
+  https://camel.apache.org/manual/jbang-commands/camel-jbang-verify.md,
   https://camel.apache.org/manual/jbang-commands/camel-jbang-version-get.md,
   https://camel.apache.org/manual/jbang-commands/camel-jbang-version-list.md,
   https://camel.apache.org/manual/jbang-commands/camel-jbang-version-set.md,

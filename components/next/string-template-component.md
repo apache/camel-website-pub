@@ -101,7 +101,7 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **allowContextMapAll** (producer) | Sets whether the context map should allow access to all details. By default only the message body and headers can be accessed. This option can be enabled for full access to the current Exchange and CamelContext. Doing so impose a potential security risk as this opens access to the full power of CamelContext API. | false | boolean |
+| **allowContextMapAll** (producer) | Sets whether the context map should allow access to all details. By default only the message body and headers can be accessed. This option can be enabled for full access to the current Exchange and CamelContext. Doing so imposes a potential security risk as this opens access to the full power of CamelContext API. | false | boolean |
 | **allowTemplateFromHeader** (producer) | Whether the producer reads the CamelStringTemplateResourceUri, CamelStringTemplateTemplate and CamelStringTemplateVariableMap headers. If false, the producer ignores all three headers. Enable it only when the route sets these headers, not a message sender. | false | boolean |
 | **contentCache** (producer) | Sets whether to use resource content cache or not. | true | boolean |
 | **delimiterStart** (producer) | The character that starts an expression in the template, by default the less-than sign. The producer compiles the template with an STGroup that has this start delimiter and the delimiterStop character. Set both, for example to $ and $ to write $body$, when the template text has less-than and greater-than signs of its own, such as XML or HTML. | < | char |

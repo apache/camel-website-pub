@@ -149,7 +149,7 @@ Both commands validate against the CLI’s own Camel version. A project that run
 
 ```bash
 $ camel validate yaml --camel-version=4.18.0 orders.yaml
-$ camel validate source --runtime=quarkus --quarkus-version=3.30.1 orders.yaml application.properties
+$ camel validate source --runtime=quarkus --quarkus-version=3.40.1 orders.yaml application.properties
 Validation error detected (errors:1)
 
 	File: orders.yaml

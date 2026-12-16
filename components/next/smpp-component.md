@@ -500,7 +500,7 @@ Enum values:
 | **hostnameVerification** (security) | Whether to check that the certificate of the SMSC matches the host Camel connects to, when SSL is used. When disabled, any certificate trusted by the JVM is accepted, whatever host it was issued for. | true | boolean |
 | **password** (security) | The password with which the consumer or producer binds to the SMSC. |  | String |
 | **sslContextParameters** (security) | The SSL context parameters used to configure TLS connections to the SMSC. This option does not enable TLS by itself; use the smpps scheme or set usingSSL=true. When not set, the JVM default SSL socket factory is used. |  | SSLContextParameters |
-| **systemId** (security) | The system\_id with which the consumer or producer binds to the SMSC: the user name that the SMSC authenticates. The user info of the URI, as in smpp://userhost, sets it too. | smppclient | String |
+| **systemId** (security) | The system\_id with which the consumer or producer binds to the SMSC: the user name that the SMSC authenticates. The user info of the URI, as in smpp://user@host, sets it too. | smppclient | String |
 | **useGlobalSslContextParameters** (security) | Enable usage of global SSL context parameters. | false | boolean |
 | **usingSSL** (security) | Whether to connect to the SMSC with TLS, which the smpps scheme enables. By default, the JVM default SSL socket factory is used; sslContextParameters can configure the SSL context instead. Through an HTTP proxy, TLS runs inside the tunnel. | false | boolean |
 
@@ -878,7 +878,7 @@ Enum values:
 | **hostnameVerification** (security) | Whether to check that the certificate of the SMSC matches the host Camel connects to, when SSL is used. When disabled, any certificate trusted by the JVM is accepted, whatever host it was issued for. | true | boolean |
 | **password** (security) | The password with which the consumer or producer binds to the SMSC. |  | String |
 | **sslContextParameters** (security) | The SSL context parameters used to configure TLS connections to the SMSC. This option does not enable TLS by itself; use the smpps scheme or set usingSSL=true. When not set, the JVM default SSL socket factory is used. |  | SSLContextParameters |
-| **systemId** (security) | The system\_id with which the consumer or producer binds to the SMSC: the user name that the SMSC authenticates. The user info of the URI, as in smpp://userhost, sets it too. | smppclient | String |
+| **systemId** (security) | The system\_id with which the consumer or producer binds to the SMSC: the user name that the SMSC authenticates. The user info of the URI, as in smpp://user@host, sets it too. | smppclient | String |
 | **usingSSL** (security) | Whether to connect to the SMSC with TLS, which the smpps scheme enables. By default, the JVM default SSL socket factory is used; sslContextParameters can configure the SSL context instead. Through an HTTP proxy, TLS runs inside the tunnel. | false | boolean |
 
 ## Message Headers

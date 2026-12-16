@@ -24,6 +24,19 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 geocoder:address:name\[?options\]
 geocoder:latlng:latitude,longitude\[?options\]
 
+The path is either `address:` followed by the address, or `latlng:` followed by the latitude and longitude, never both. The syntax `geocoder:address:latlng` in the tables below names the two path parameters, `address` and `latlng`, and does not mean a URI with both of them.
+
+> **Note**
+> Always write the path, with its `address:` or `latlng:` prefix, in the URI itself, and do not set `address` or `latlng` as separate options. A URI built from separate options, for example from the `parameters` of an endpoint in the YAML DSL or by a tool, has no prefix (such as `geocoder:Paris`), and the endpoint then fails to start.
+
+```yaml
+- to:
+    uri: geocoder:address:Paris
+    parameters:
+      type: NOMINATIM
+      serverUrl: https://nominatim.openstreetmap.org
+```
+
 ## Configuring Options
 
 Camel components are configured on two separate levels:
@@ -118,10 +131,10 @@ Enum values:
 
 
 
- |  | GeoCoderType |
+ | GOOGLE | GeoCoderType |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **proxyAuthDomain** (proxy) | The domain for NTLM proxy authentication. The component does not use this option, as proxyAuthMethod accepts only Basic. |  | String |
-| **proxyAuthHost** (proxy) | The host for NTLM proxy authentication. The component does not use this option, as proxyAuthMethod accepts only Basic. |  | String |
+| **proxyAuthDomain** (proxy) | **Deprecated** The domain for NTLM proxy authentication. The component does not use this option, as proxyAuthMethod accepts only Basic. Deprecation note: NTLM proxy authentication is not supported: proxyAuthMethod accepts only Basic, and this option has no effect. |  | String |
+| **proxyAuthHost** (proxy) | **Deprecated** The host for NTLM proxy authentication. The component does not use this option, as proxyAuthMethod accepts only Basic. Deprecation note: NTLM proxy authentication is not supported: proxyAuthMethod accepts only Basic, and this option has no effect. |  | String |
 | **proxyAuthMethod** (proxy) | 
 
 The authentication method for the proxy. Only Basic is supported: when it is set, the producer authenticates to the proxy with proxyAuthUsername and proxyAuthPassword, which are sent Base64 encoded in the Proxy-Authorization header. Another value, such as Digest, fails when the producer starts.
@@ -138,8 +151,8 @@ Enum values:
  |  | String |
 | **proxyAuthPassword** (proxy) | The password for the proxy authentication, used when proxyAuthMethod is set. |  | String |
 | **proxyAuthUsername** (proxy) | The user name for the proxy authentication, used when proxyAuthMethod is set. |  | String |
-| **proxyHost** (proxy) | The host name of the HTTP proxy for the requests to Google. The proxy is used only when proxyPort is also set, and not for Nominatim. |  | String |
-| **proxyPort** (proxy) | The port of the HTTP proxy for the requests to Google. The proxy is used only when proxyHost is also set. |  | Integer |
+| **proxyHost** (proxy) | The host name of the HTTP proxy for the requests to Google or Nominatim. The proxy is used only when proxyPort is also set. |  | String |
+| **proxyPort** (proxy) | The port of the HTTP proxy for the requests to Google or Nominatim. The proxy is used only when proxyHost is also set. |  | Integer |
 | **apiKey** (security) | The API key of the Google Maps Platform, which the producer uses when clientId is not set. Google needs either this key or clientId and clientKey. It is not used for Nominatim. |  | String |
 | **clientId** (security) | The client ID of the Google Maps Platform Premium Plan. When it is set, the producer signs the requests to Google with it and clientKey instead of using apiKey. The geolocation of the address current does not accept a client ID. |  | String |
 | **clientKey** (security) | The URL signing secret (cryptographic key) that belongs to clientId, with which the producer signs the requests to Google. |  | String |
@@ -152,11 +165,11 @@ The Geocoder component supports the following message header(s), which is/are li
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **CamelGeoCoderAddress** (producer) Constant: [`ADDRESS`](https://javadoc.io/doc/org.apache.camel/camel-geocoder/latest/org/apache/camel/component/geocoder/GeoCoderConstants.html#ADDRESS) | The address. The producer reads it as the address to look up, which replaces the address of the endpoint, and sets it to the formatted address of the first result. |  | String |
-| **CamelGeoCoderLatlng** (producer) Constant: [`LATLNG`](https://javadoc.io/doc/org.apache.camel/camel-geocoder/latest/org/apache/camel/component/geocoder/GeoCoderConstants.html#LATLNG) | The latitude and longitude, separated by a comma. The producer reads it as the location to look up, which replaces the latlng of the endpoint and takes precedence over an address, and sets it to the location of the first result. For Nominatim, it sets a space after the comma. |  | String |
+| **CamelGeoCoderLatlng** (producer) Constant: [`LATLNG`](https://javadoc.io/doc/org.apache.camel/camel-geocoder/latest/org/apache/camel/component/geocoder/GeoCoderConstants.html#LATLNG) | The latitude and longitude, separated by a comma. The producer reads it as the location to look up, which replaces the latlng of the endpoint and takes precedence over an address, and sets it to the location of the first result. For Nominatim, it sets a space after the comma. For the address current, it holds the geolocated location also when the reverse lookup of the address finds nothing (status ZERO\_RESULTS). |  | String |
 | **CamelGeoCoderLat** (producer) Constant: [`LAT`](https://javadoc.io/doc/org.apache.camel/camel-geocoder/latest/org/apache/camel/component/geocoder/GeoCoderConstants.html#LAT) | The latitude of the first result, with 8 decimals. |  | String |
 | **CamelGeoCoderLng** (producer) Constant: [`LNG`](https://javadoc.io/doc/org.apache.camel/camel-geocoder/latest/org/apache/camel/component/geocoder/GeoCoderConstants.html#LNG) | The longitude of the first result, with 8 decimals. |  | String |
 | **CamelGeoCoderStatus** (producer) Constant: [`STATUS`](https://javadoc.io/doc/org.apache.camel/camel-geocoder/latest/org/apache/camel/component/geocoder/GeoCoderConstants.html#STATUS) | 
-**Required** The status of the lookup: OK, or ZERO\_RESULTS when no place is found. When Google rejects the request, it is REQUEST\_DENIED, OVER\_QUERY\_LIMIT, OVER\_DAILY\_LIMIT, INVALID\_REQUEST or UNKNOWN\_ERROR, and for an error answer of Nominatim it is ERROR. The producer sets the other headers only when the status is OK, except that for the address current it sets CamelGeoCoderLatlng to the geolocated location also when the status is ZERO\_RESULTS.
+The status of the lookup: OK, or ZERO\_RESULTS when no place is found. When Google rejects the request, it is REQUEST\_DENIED, OVER\_QUERY\_LIMIT, OVER\_DAILY\_LIMIT, INVALID\_REQUEST or UNKNOWN\_ERROR, and for an error answer of Nominatim it is ERROR. The producer sets the other headers only when the status is OK, except that for the address current it sets CamelGeoCoderLatlng to the geolocated location also when the status is ZERO\_RESULTS.
 
 Enum values:
 
@@ -184,7 +197,7 @@ Enum values:
 
 
  |  | GeocoderStatus |
-| **CamelGeoCoderRegionCode** (producer) Constant: [`REGION_CODE`](https://javadoc.io/doc/org.apache.camel/camel-geocoder/latest/org/apache/camel/component/geocoder/GeoCoderConstants.html#REGION_CODE) | The code of the first-level administrative area, such as a state. With Google, the short name of the administrative\_area\_level\_1 address component, and with Nominatim the state\_code of the address in upper case. |  | String |
+| **CamelGeoCoderRegionCode** (producer) Constant: [`REGION_CODE`](https://javadoc.io/doc/org.apache.camel/camel-geocoder/latest/org/apache/camel/component/geocoder/GeoCoderConstants.html#REGION_CODE) | The code of the first-level administrative area, such as a state. With Google, the short name of the administrative\_area\_level\_1 address component, such as CA. With Nominatim, the ISO 3166-2 code (ISO3166-2-lvl4) of the address, which starts with the country code, such as ES-AN. |  | String |
 | **CamelGeoCoderRegionName** (producer) Constant: [`REGION_NAME`](https://javadoc.io/doc/org.apache.camel/camel-geocoder/latest/org/apache/camel/component/geocoder/GeoCoderConstants.html#REGION_NAME) | The name of the first-level administrative area, such as a state. With Google, the long name of the administrative\_area\_level\_1 address component, and with Nominatim the state of the address. |  | String |
 | **CamelGeoCoderCity** (producer) Constant: [`CITY`](https://javadoc.io/doc/org.apache.camel/camel-geocoder/latest/org/apache/camel/component/geocoder/GeoCoderConstants.html#CITY) | The name of the city. With Google, the long name of the locality address component, and with Nominatim the city of the address. |  | String |
 | **CamelGeoCoderCountryLong** (producer) Constant: [`COUNTRY_LONG`](https://javadoc.io/doc/org.apache.camel/camel-geocoder/latest/org/apache/camel/component/geocoder/GeoCoderConstants.html#COUNTRY_LONG) | The name of the country, such as France. |  | String |
@@ -226,7 +239,7 @@ Camel will deliver the body as a String with the JSON response of Nominatim (the
 ### Body using a Google Server
 
 Camel will deliver the body as an array of `com.google.maps.model.GeocodingResult` (empty when there are no results).  
-If the address is `"current"` then the current location is found by geolocation, and the body is the array of `GeocodingResult` of that location as well. When Google denies the request, the body is left as-is and the `CamelGeoCoderStatus` header has the status.
+If the address is `"current"` then the current location is found by geolocation, and the body is the array of `GeocodingResult` of that location as well. When the reverse lookup finds no address for the geolocated location, the `CamelGeoCoderStatus` header is `ZERO_RESULTS`, but the `CamelGeoCoderLatlng` header still holds the geolocated location. When Google denies the request, the body is left as-is and the `CamelGeoCoderStatus` header has the status.
 
 If the option `headersOnly` is set to `true` then the message body is left as-is, and only headers will be added to the Exchange.
 

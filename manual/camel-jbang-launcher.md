@@ -60,7 +60,9 @@ CDS or AOT options in `JAVA_OPTS` (such as `-Xshare:off` or `-XX:AOTCache`) turn
 
 ## Limitations
 
-The `--camel-version` option is not supported — it requires JBang to dynamically download a different version. Use a different launcher JAR version instead, or install via JBang: `jbang app install camel@apache/camel`.
+The `--camel-version` option of `camel run` is not supported when the integration runs in the CLI itself — it requires JBang to dynamically download a different version. Use a different launcher JAR version instead, or install via JBang: `jbang app install camel@apache/camel`.
+
+In any case, use the same Camel version as the Camel CLI: an older Camel version is supported on a best-effort basis only. For an older Camel version, use the launcher of that version.
 
 ## More Information
 

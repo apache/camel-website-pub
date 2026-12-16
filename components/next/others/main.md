@@ -462,7 +462,7 @@ The camel.rest supports 31 options, which are listed below.
 
 ### Camel AWS Vault configurations
 
-The camel.vault.aws supports 13 options, which are listed below.
+The camel.vault.aws supports 14 options, which are listed below.
 
    
 | Name | Description | Default | Type |
@@ -473,6 +473,7 @@ The camel.vault.aws supports 13 options, which are listed below.
 | `camel.vault.aws.profileCredentialsProvider` | Whether to authenticate with the credentials of the profile in profileName, from the AWS shared credentials and config files, when accessKey and secretKey are not set and defaultCredentialsProvider is not enabled. | false | boolean |
 | `camel.vault.aws.profileName` | The name of the profile in the AWS shared credentials and config files, for profileCredentialsProvider. |  | String |
 | `camel.vault.aws.refreshEnabled` | Whether to reload the CamelContext when a secret is updated in AWS Secrets Manager (a PutSecretValue or UpdateSecret event). Camel looks the events up in AWS CloudTrail every refreshPeriod, or reads them from the Amazon SQS queue when useSqsNotification is enabled. | false | boolean |
+| `camel.vault.aws.refreshMaxReloadAttempts` | Maximum consecutive failed full CamelContext reload attempts for automatic secret refresh. | 10 | int |
 | `camel.vault.aws.refreshPeriod` | The period (millis) between the checks of AWS CloudTrail, or of the Amazon SQS queue, for updated secrets. | 30000 | long |
 | `camel.vault.aws.region` | The AWS region |  | String |
 | `camel.vault.aws.secretKey` | The AWS secret key |  | String |
@@ -483,13 +484,14 @@ The camel.vault.aws supports 13 options, which are listed below.
 
 ### Camel GCP Vault configurations
 
-The camel.vault.gcp supports 7 options, which are listed below.
+The camel.vault.gcp supports 8 options, which are listed below.
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | `camel.vault.gcp.projectId` | The GCP Project ID |  | String |
 | `camel.vault.gcp.refreshEnabled` | Whether to reload the CamelContext when a secret is updated in Google Secret Manager (a SECRET\_UPDATE or SECRET\_VERSION\_ADD event). Camel receives the events from the Google Cloud Pub/Sub subscription in subscriptionName. | false | boolean |
+| `camel.vault.gcp.refreshMaxReloadAttempts` | Maximum consecutive failed full CamelContext reload attempts for automatic secret refresh. | 10 | int |
 | `camel.vault.gcp.refreshPeriod` | The period (millis) between the checks that the Google Cloud Pub/Sub subscriber of the secret refresh is running; Camel starts a new subscriber when it has failed. The events trigger the reload when they arrive. | 30000 | long |
 | `camel.vault.gcp.secrets` | The secrets whose updates trigger the reload, separated by comma: a secret matches when its name contains the value, or matches it as a wildcard or regular expression pattern. The secrets that the gcp: property placeholders have read are checked as well. |  | String |
 | `camel.vault.gcp.serviceAccountKey` | The JSON key file of the service account to authenticate with, loaded as a resource: from the classpath by default, or from the file system with the file: prefix. |  | String |
@@ -498,7 +500,7 @@ The camel.vault.gcp supports 7 options, which are listed below.
 
 ### Camel Azure Key Vault configurations
 
-The camel.vault.azure supports 12 options, which are listed below.
+The camel.vault.azure supports 13 options, which are listed below.
 
    
 | Name | Description | Default | Type |
@@ -511,6 +513,7 @@ The camel.vault.azure supports 12 options, which are listed below.
 | `camel.vault.azure.clientSecret` | The client secret of the Microsoft Entra ID application in clientId. Not used when azureIdentityEnabled is enabled. |  | String |
 | `camel.vault.azure.eventhubConnectionString` | The connection string of the Azure Event Hubs event hub that receives the Azure Key Vault events of the vault (through Azure Event Grid), for the secret refresh. It must include the name of the event hub (EntityPath). |  | String |
 | `camel.vault.azure.refreshEnabled` | Whether to reload the CamelContext when a new version of a secret is created in Azure Key Vault (a Microsoft.KeyVault.SecretNewVersionCreated event). Camel receives the events from the Azure Event Hubs event hub in eventhubConnectionString. | false | boolean |
+| `camel.vault.azure.refreshMaxReloadAttempts` | Maximum consecutive failed full CamelContext reload attempts for automatic secret refresh. | 10 | int |
 | `camel.vault.azure.refreshPeriod` | The period (millis) of the secret refresh task. The secret updates arrive as Azure Event Hubs events, which trigger the reload when they arrive, so the period does not delay a reload. | 30000 | long |
 | `camel.vault.azure.secrets` | The secrets whose updates trigger the reload, separated by comma: a secret matches when its name contains the value, or matches it as a wildcard or regular expression pattern. The secrets that the azure: property placeholders have read are checked as well. |  | String |
 | `camel.vault.azure.tenantId` | The ID of the Microsoft Entra ID tenant of the application in clientId. Not used when azureIdentityEnabled is enabled. |  | String |
@@ -540,7 +543,7 @@ The camel.vault.kubernetescm supports 2 options, which are listed below.
 
 ### Camel Hashicorp Vault configurations
 
-The camel.vault.hashicorp supports 27 options, which are listed below.
+The camel.vault.hashicorp supports 28 options, which are listed below.
 
    
 | Name | Description | Default | Type |
@@ -563,6 +566,7 @@ The camel.vault.hashicorp supports 27 options, which are listed below.
 | `camel.vault.hashicorp.namespace` | The namespace of hashicorp vault on HashiCorp Cloud Platform, used when cloud is enabled: Camel logs in to the namespace, and reads the secrets with the namespace as prefix of their path. |  | String |
 | `camel.vault.hashicorp.port` | Port to access hashicorp vault |  | String |
 | `camel.vault.hashicorp.refreshEnabled` | Whether to reload the CamelContext when a new version of a secret is written in hashicorp vault. Camel reads the current version of each secret from its metadata (KV secrets engine version 2) every refreshPeriod. | false | boolean |
+| `camel.vault.hashicorp.refreshMaxReloadAttempts` | Maximum consecutive failed full CamelContext reload attempts for automatic secret refresh. | 10 | int |
 | `camel.vault.hashicorp.refreshPeriod` | The period (millis) between checking Hashicorp Vault for updated secrets. | 60000 | long |
 | `camel.vault.hashicorp.role` | The hashicorp vault role to log in as, for the kubernetes, jwt, cert, aws-iam, azure-msi, gcp-gce and gcp-iam logins. The jwt login can leave it out when the login method has a default role, the aws-iam login to log in as the role named as the IAM principal, and the cert login to let Vault pick the certificate role that trusts the certificate. |  | String |
 | `camel.vault.hashicorp.roleId` | The role ID of the AppRole, for the approle login |  | String |
@@ -575,7 +579,7 @@ The camel.vault.hashicorp supports 27 options, which are listed below.
 
 ### Camel IBM Secrets Manager Vault configurations
 
-The camel.vault.ibm supports 10 options, which are listed below.
+The camel.vault.ibm supports 12 options, which are listed below.
 
    
 | Name | Description | Default | Type |
@@ -587,13 +591,15 @@ The camel.vault.ibm supports 10 options, which are listed below.
 | `camel.vault.ibm.eventStreamTopic` | The IBM Event Streams topic to consume the IBM Secrets Manager events from, for the secret refresh. |  | String |
 | `camel.vault.ibm.eventStreamUsername` | The user name for the SASL PLAIN login to IBM Event Streams. When not set: token. |  | String |
 | `camel.vault.ibm.refreshEnabled` | Whether to reload the CamelContext when a secret is rotated in IBM Secrets Manager (a secret\_rotated event). Camel receives the events from the IBM Event Streams topic in eventStreamTopic. | false | boolean |
+| `camel.vault.ibm.refreshMaxReloadAttempts` | Maximum consecutive failed full CamelContext reload attempts for automatic secret refresh. | 10 | int |
+| `camel.vault.ibm.refreshPeriod` | The minimum period (millis) between retries of a failed IBM Event Streams secret refresh. | 30000 | long |
 | `camel.vault.ibm.secrets` | The secrets whose updates trigger the reload, separated by comma: a secret matches when its name contains the value, or matches it as a wildcard or regular expression pattern. The secrets that the ibm: property placeholders have read are checked as well. |  | String |
 | `camel.vault.ibm.serviceUrl` | Service URL to access IBM Secrets Manager vault |  | String |
 | `camel.vault.ibm.token` | The IBM Cloud API key that Camel authenticates to IBM Secrets Manager with, through IBM Cloud IAM. |  | String |
 
 ### Camel CyberArk Conjur Vault configurations
 
-The camel.vault.cyberark supports 9 options, which are listed below.
+The camel.vault.cyberark supports 12 options, which are listed below.
 
    
 | Name | Description | Default | Type |
@@ -603,7 +609,10 @@ The camel.vault.cyberark supports 9 options, which are listed below.
 | `camel.vault.cyberark.authToken` | A Conjur access token to use as it is, instead of authenticating with apiKey or password. Camel cannot renew it when it expires. |  | String |
 | `camel.vault.cyberark.certificatePath` | Path of a file with the SSL certificate to trust when connecting to CyberArk Conjur, in PEM or DER format: a path of the file system, or a resource with the file: or classpath: prefix. Other prefixes, such as http:, are not supported. |  | String |
 | `camel.vault.cyberark.password` | The password of the login in username, used when neither authToken nor apiKey is set. |  | String |
-| `camel.vault.cyberark.secrets` | Not used: Camel has no secret refresh for CyberArk Conjur, so it checks no secrets for updates. |  | String |
+| `camel.vault.cyberark.refreshEnabled` | Whether to poll CyberArk Conjur for changes to the latest versions of secrets used by cyberark: placeholders. | false | boolean |
+| `camel.vault.cyberark.refreshMaxReloadAttempts` | Maximum consecutive failed full CamelContext reload attempts for automatic secret refresh. | 10 | int |
+| `camel.vault.cyberark.refreshPeriod` | Poll period in milliseconds for checking the fingerprints of tracked CyberArk Conjur secrets. | 60000 | long |
+| `camel.vault.cyberark.secrets` | Optional comma-separated secret-name filters. Only the latest (unversioned) values resolved through cyberark: placeholders are polled; this option filters which resolved names can trigger a reload. |  | String |
 | `camel.vault.cyberark.url` | The CyberArk Conjur instance URL |  | String |
 | `camel.vault.cyberark.username` | The Conjur login (user or host ID) to authenticate as, with apiKey or password. |  | String |
 | `camel.vault.cyberark.verifySsl` | Whether to verify SSL certificates | true | boolean |
@@ -903,17 +912,17 @@ The camel.cluster.consul supports 17 options, which are listed below.
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | `camel.cluster.consul.aclToken` | The ACL token that the client sends with each request to Consul, in the X-Consul-Token header. |  | String |
-| `camel.cluster.consul.blockSeconds` | Not used: the blocking query that watches the lock key waits sessionRefreshInterval seconds. | 10 | int |
+| `camel.cluster.consul.blockSeconds` | The wait time in seconds of the blocking query that watches the lock key. The session is renewed after each answer; keep it well below sessionTtl. | 10 | int |
 | `camel.cluster.consul.configuration` | An existing configuration (ConsulClusterConfiguration). When set, the other options of this cluster service are not used. |  | ConsulClusterConfiguration |
 | `camel.cluster.consul.connectTimeout` | The connect timeout in milliseconds of the HTTP client. When not set or 0, the default of the OkHttp client (10 seconds) applies. |  | int |
-| `camel.cluster.consul.datacenter` | Not used: the cluster service always uses the datacenter of the Consul agent. |  | String |
+| `camel.cluster.consul.datacenter` | The datacenter passed to all Consul operations: the blocking watch query that watches the lock key, session operations (createSession, renewSession, destroySession), and key-value operations (acquireLock, releaseLock). When not set, the datacenter of the Consul agent is used. Consul sessions are local to a datacenter, so this option must name the same datacenter as the Consul agent’s node. Setting it to a remote datacenter will cause session creation to fail. |  | String |
 | `camel.cluster.consul.enabled` | Whether to enable this cluster service. | true | boolean |
 | `camel.cluster.consul.id` | The id of this cluster service. Consul identifies the cluster members and the leader by the ids of their Consul sessions, not by this id. |  | String |
 | `camel.cluster.consul.password` | The password for HTTP basic authentication to the Consul agent. Used only together with userName. |  | String |
 | `camel.cluster.consul.readTimeout` | The read timeout in milliseconds of the HTTP client. When not set or 0, the default of the OkHttp client (10 seconds) applies; the Consul client extends it for the blocking query that watches the lock key. |  | int |
 | `camel.cluster.consul.rootPath` | The key prefix in the Consul key/value store under which each cluster namespace has its lock key, named rootPath/namespace. | /camel | String |
 | `camel.cluster.consul.sessionLockDelay` | The lock delay in seconds of the Consul session: after Consul invalidates the session, no session can acquire the lock it held for this time. Consul accepts 0 to 60 seconds. | 5 | int |
-| `camel.cluster.consul.sessionRefreshInterval` | The wait time in seconds of the blocking query that watches the lock key; the session is renewed after each answer, so keep it well below sessionTtl. Also the time to wait before watching again after a failed query. | 5 | int |
+| `camel.cluster.consul.sessionRefreshInterval` | The time in seconds to wait before watching again after a failed query. The session is renewed before each watch attempt, so keep it well below sessionTtl. | 5 | int |
 | `camel.cluster.consul.sessionTtl` | The time to live in seconds of the Consul session of this member. When the session is not renewed within it, Consul invalidates the session and releases the lock it holds, so another member can take the leadership. Consul accepts 10 to 86400 seconds. | 60 | int |
 | `camel.cluster.consul.sslContextParameters` | The SSL configuration of the HTTPS connection to the Consul agent. |  | SSLContextParameters |
 | `camel.cluster.consul.url` | The URL of the Consul agent, such as http://localhost:8500 (the default of the Consul client when not set). Use an https URL to connect with sslContextParameters. |  | String |
