@@ -329,7 +329,7 @@ The transformer reads the headers of LangChain4j first: a route that embeds with
 
 The `DELETE_BY_FILTER` and the `UPSERT` are two transactions: when the embedding, the transformer or the `UPSERT` fails, the document has no chunks until it is ingested again. Ingest the versions of a document one at a time: when two exchanges ingest the same file name at the same time, both can delete before either stores its chunks, and the chunks of both versions are kept.
 
-The example uses the `nomic-embed-text` model of Ollama, as the [OpenAI Integration](#_openai_integration) above: set the `baseUrl` of the OpenAI component to the Ollama server, such as `[http://localhost:11434/v1](http://localhost:11434/v1)`, and create the table with `dimension=768`, the number of dimensions of the vectors of this model. With another model, use the number of dimensions of its vectors.
+The example uses the `nomic-embed-text` model of Ollama, as the [OpenAI Integration](#_openai_integration) above: set the `baseUrl` of the OpenAI component to the Ollama server, such as `[http://127.0.0.1:11434/v1](http://127.0.0.1:11434/v1)`, and create the table with `dimension=768`, the number of dimensions of the vectors of this model. With another model, use the number of dimensions of its vectors.
 
 -   Java
     
@@ -407,10 +407,7 @@ from("direct:ingest")
 
 The [Docling](docling-component.md) component chunks a document along its structure, and its `docling:chunk-texts` transformer turns the chunks into the `List` of their texts, with their metadata in the `CamelDoclingChunkMetadatas` header: one JSON object per chunk, in the same order, with the `filename`, the `chunk_index`, the `page_numbers` and the `headings` of the chunk (see [Chunking for RAG Pipelines](docling-component.html#_chunking_for_rag_pipelines)). As the `pgvector:batch-embeddings` transformer removes the `CamelPgVectorMetadatas` header after OpenAI, the route copies the metadata of the chunks to it after the transformer. The `maxEmbeddingInputsPerRequest` option of OpenAI sends the texts of a large document in several requests, and keeps one vector per text, in the order of the texts.
 
--   Java
-    
--   YAML
-    
+Java
 
 ```java
 from("direct:ingest-chunks")
@@ -425,6 +422,8 @@ from("direct:ingest-chunks")
         .to("pgvector:documents")
     .end();
 ```
+
+YAML
 
 ```yaml
 - route:

@@ -505,13 +505,13 @@ Example using MLX Audio for local transcription:
 ```java
 from("direct:transcribe")
     .to("openai:audio-transcription?audioModel=mlx-community/whisper-large-v3-turbo"
-        + "&baseUrl=http://localhost:8003/v1");
+        + "&baseUrl=http://127.0.0.1:8003/v1");
 ```
 
 ```xml
 <route>
   <from uri="direct:transcribe"/>
-  <to uri="openai:audio-transcription?audioModel=mlx-community/whisper-large-v3-turbo&amp;baseUrl=http://localhost:8003/v1"/>
+  <to uri="openai:audio-transcription?audioModel=mlx-community/whisper-large-v3-turbo&amp;baseUrl=http://127.0.0.1:8003/v1"/>
 </route>
 ```
 
@@ -524,7 +524,7 @@ from("direct:transcribe")
             uri: openai:audio-transcription
             parameters:
               audioModel: mlx-community/whisper-large-v3-turbo
-              baseUrl: http://localhost:8003/v1
+              baseUrl: http://127.0.0.1:8003/v1
 ```
 
 > **Note**

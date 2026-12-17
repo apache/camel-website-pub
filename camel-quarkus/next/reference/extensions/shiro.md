@@ -25,3 +25,32 @@ Or add the coordinates to your existing project:
 ```
 
 Check the [User guide](../../user-guide/index.md) for more information about writing Camel Quarkus applications.
+
+## Usage
+
+### Shiro in native mode
+
+#### INI configuration files
+
+Shiro INI files read from the classpath must be added to the native application image. To do this, add the `quarkus.native.resources.includes` configuration property to `application.properties`. For example:
+
+```properties
+quarkus.native.resources.includes=config/securityConfig.ini
+```
+
+More information about selecting resources for inclusion in the native executable can be found at [Embedding resources in native executable](../../user-guide/native-mode.html#embedding-resource-in-native-executable).
+
+#### Custom classes in the INI `[main]` section
+
+Shiro classes referenced in the INI `[main]` section are registered for reflection automatically. Any other classes referenced there, such as custom realms or credentials matchers, must be registered for reflection.
+
+This can be achieved with the `@RegisterForReflection` annotation or with configuration property `quarkus.camel.native.reflection.include-patterns`. For example:
+
+```java
+@RegisterForReflection
+public class MyRealm extends AuthorizingRealm {
+    ...
+}
+```
+
+Refer to the [Native mode](../../user-guide/native-mode.html#reflection) user guide for more information.

@@ -1,0 +1,1 @@
+{"u":"/security/CVE-2026-148715.html","t":"CVE-2026-148715","d":"Karavan users that are deactivated or deleted can still log in and keep their sessions and API tokens","c":"Security"}

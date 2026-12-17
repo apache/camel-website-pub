@@ -37,5 +37,4 @@ quarkus.mybatis.xmlconfig.enable=true
 quarkus.mybatis.xmlconfig.path=SqlMapConfig.xml
 ```
 
-> **Tip**
-> `quarkus.mybatis.xmlconfig.path` must be the same with `configurationUri` param in the mybatis endpoint.
+The MyBatis components use the `SqlSessionFactory` created by Quarkus MyBatis from `quarkus.mybatis.xmlconfig.path`. The component `configurationUri` option is not used.

@@ -383,6 +383,25 @@ Press `u` to look up the newer releases in the Maven repositories of your Maven 
 
 The same check is a command, `camel dependency outdated` (see [Checking for outdated dependencies](camel-jbang-projects.html#_checking_for_outdated_dependencies)).
 
+### Tests
+
+The Tests tab (under More > Project) has the [Citrus tests](camel-jbang-test.md) run from the run options form, as the Chaos tab has the reports of chaos: each run with its outcome (passed, failed, error when no test ran, or timeout), how long it took and the action that failed. The tab is listed once a test was run, also next to Overview and Source of an opened project (key **0**).
+
+Below the table, the selected run starts with the steps of the test, the actions it runs, on one line: a green arrow into an action that passed, a red one into the action that failed, and a dotted one into the actions still to come (skipped after a failure). The finally actions follow, such as the `camel:cli:stop` with which Citrus stops the integration. When the steps do not fit the line, the first ones fall out on the left, so the action that runs or failed stays in sight. The steps come from the test log as the actions end; the names of those to come are read from the test file, or from the report of an earlier run of the test.
+
+Under the steps are the error of the failed action and its cause, the end of the log of the integration the test started, and the end of the log of the test. The detail follows the end of the log while the test runs and when it passed, and starts at the error when it failed; scrolling up stops following it, and **End** follows it again.
+
+![The Tests tab of an opened project: the Citrus test of the REST API example failed](_images/jbang/camel-tui-tests.png)
+
+A test runs with `camel test run <file> --json` in the folder of the project, the folder, or a folder of its own with the files of the example, and starts the integration itself: the integration shows up and is selected as usual, and the test stops it when it ends. The tests run one at a time, as two tests of a folder would start the same integration on the same port: a test asked for while another runs waits its turn (`queued`). To stop a test early, stop the integration it started.
+
+-   **r** runs the test of the selected run again, as a new run
+    
+-   **c** clears the runs that have ended
+    
+-   **Tab** moves between the table and the detail, which **PgUp**/**PgDn** scroll
+    
+
 ### Kafka
 
 The Kafka tab (under More > Data) provides a dedicated view for Kafka consumers and their connectivity status. It shows consumer group details, topic assignments, partition offsets, and reconnection state. When a broker connection drops, the Recovery Tasks tab shows the reconnection task with its Waiting/Attempting status, retry count, and error details.

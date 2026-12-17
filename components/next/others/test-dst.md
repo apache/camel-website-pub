@@ -34,7 +34,7 @@ The world (`SqsWorld`) builds a `CamelContext` with `DstCamel.newContext(dst)`, 
 
 A `Dst` is one run. The extension creates one per seed and closes it after the seed; a test that creates its own `new Dst(seed)` closes it in a `finally`. The virtual clock is JVM-wide, so only one run may be open at a time: a second `new Dst` while another run is open throws `IllegalStateException` ("another run (seed N) is still active"), and a DST test refuses to start when JUnit runs tests in parallel (`junit.jupiter.execution.parallel.enabled=true`).
 
-These worlds are in the Camel code base and are the examples to copy. Each world class is annotated with `@DstWorld` (see step 10 of the guide below), and the build lists it in the `dstWorlds` section of the component in the Camel catalog. This table is generated from the catalog, which also has the faults each world injects and the invariants it checks:
+These worlds are in the Camel code base and are the examples to copy. Each world class is annotated with `@DstWorld` (see step 10 of the guide below), and the build lists it in the `dstWorlds` section of the component in the Camel catalog. This table is generated from the catalog, which also has the faults each world injects and the invariants it checks. The Camel CLI answers them too: `camel doc <component>` and the `camel_catalog_doc` tool of the Camel MCP server list the worlds of a component, and the MCP resource `camel://testing/dst-worlds` lists all worlds and the consumers that have none:
 
     
 | Component | World (tests) | Fake | What it covers | Issues |

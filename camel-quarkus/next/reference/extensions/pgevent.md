@@ -30,7 +30,7 @@ Check the [User guide](../../user-guide/index.md) for more information about wri
 
 You can use pgevent extension with Agroal Datasource.
 
-Add the quarkus-agroal dependency :
+Add the quarkus-agroal dependency:
 
 ```xml
 <dependency>
@@ -39,7 +39,7 @@ Add the quarkus-agroal dependency :
 </dependency>
 ```
 
-Set Agroal properties, example for named DataSource `pgDatasource` :
+Set Agroal properties, example for named DataSource `pgDatasource`:
 
 quarkus.datasource.pgDatasource.db-kind=pgsql
 quarkus.datasource.pgDatasource.jdbc.url=jdbc:pgsql://localhost:5432/myDB
@@ -47,6 +47,10 @@ quarkus.datasource.pgDatasource.username=postgres
 quarkus.datasource.pgDatasource.password=mysecretpassword
 quarkus.datasource.pgDatasource.jdbc.max-size=16
 
-Inject the DataSource name in the camel Route, example :
+If the `quarkus-jdbc-postgresql` extension is also present, set the JDBC driver explicitly for the pgevent DataSource:
+
+quarkus.datasource.pgDatasource.jdbc.driver=com.impossibl.postgres.jdbc.PGDriver
+
+Inject the DataSource name in the camel Route, example:
 
 pgevent:///postgres/testchannel?datasource=#pgDatasource

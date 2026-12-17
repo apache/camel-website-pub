@@ -30,11 +30,15 @@ The path is either `address:` followed by the address, or `latlng:` followed by 
 > Always write the path, with its `address:` or `latlng:` prefix, in the URI itself, and do not set `address` or `latlng` as separate options. A URI built from separate options, for example from the `parameters` of an endpoint in the YAML DSL or by a tool, has no prefix (such as `geocoder:Paris`), and the endpoint then fails to start.
 
 ```yaml
-- to:
-    uri: geocoder:address:Paris
-    parameters:
-      type: NOMINATIM
-      serverUrl: https://nominatim.openstreetmap.org
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - to:
+            uri: geocoder:address:Paris
+            parameters:
+              type: NOMINATIM
+              serverUrl: https://nominatim.openstreetmap.org
 ```
 
 ## Configuring Options

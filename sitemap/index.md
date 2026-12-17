@@ -2,8 +2,8 @@
 
 ## Overview
 
--   [Blog](../blog/)
 -   [Security](../security/index.md)
+-   [Blog](../blog/)
 -   [Releases archive](../releases/)
 -   [All Camel Projects](../projects/)
 -   [Apache Camel Core](../camel-core/index.md)

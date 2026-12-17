@@ -48,6 +48,16 @@ quarkus.camel.cluster.infinispan.configuration-properties."infinispan.client.hot
 quarkus.camel.cluster.infinispan.configuration-properties."infinispan.client.hotrod.connect_timeout" = 5000
 ```
 
+#### Marshaller
+
+By default, the Infinispan client used by the cluster service is configured with `org.infinispan.commons.marshall.ProtoStreamMarshaller`. To use a different marshaller, set it in the additional configuration properties or in the file referenced by `quarkus.camel.cluster.infinispan.configuration-uri`.
+
+```properties
+quarkus.camel.cluster.infinispan.configuration-properties."infinispan.client.hotrod.marshaller" = org.acme.MyMarshaller
+```
+
+In native mode, a custom marshaller class must be registered for reflection, for example with `@RegisterForReflection` or `quarkus.camel.native.reflection.include-patterns`.
+
   
 | Configuration property | Type | Default |
 | --- | --- | --- |
@@ -112,7 +122,7 @@ Security server name for authentication.
  | `string` |  |
 | `[quarkus.camel.cluster.infinispan.configuration-properties."configuration-properties"](#quarkus-camel-cluster-infinispan-configuration-properties-configuration-properties)`
 
-Additional configuration properties for the Infinispan client.
+Additional configuration properties for the Infinispan client. Unless a marshaller is configured here or in the `configuration-uri` file, the client uses `ProtoStreamMarshaller`.
 
  | `Map<String,String>` |  |
 | `[quarkus.camel.cluster.infinispan.lifespan](#quarkus-camel-cluster-infinispan-lifespan)`

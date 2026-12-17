@@ -27,7 +27,7 @@ Typically, you just derive from `DefaultEndpoint`
 
 ## Annotating your Endpoint
 
-If you want to benefit from the automatic generation of metadata documentation for all the parameters on your endpoint as part of you need to[annotate your Endpoint’s parameters](endpoint-annotations.md). This metadata allows tooling such as IDE plugins, JBang and others to better understand your custom component and provide code assistance.
+If you want to benefit from the automatic generation of metadata documentation for all the parameters on your endpoint as part of you need to [annotate your Endpoint’s parameters](endpoint-annotations.md). This metadata allows tooling such as IDE plugins, JBang and others to better understand your custom component and provide code assistance.
 
 So this means you add a `@UriEndpoint` annotation to your Endpoint class and then annotate each parameter you wish to be configured via the URI configuration mechanism with `@UriParam` (or `@UriParams` for nested configuration objects).
 

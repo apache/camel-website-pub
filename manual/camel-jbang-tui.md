@@ -76,7 +76,7 @@ The **More** menu (key **0**) opens a popup with tabs organized into groups:
     
 -   **JVM** — Classpath, Heap Memory Histogram, Memory Usage, Memory Leak, Process, Startup, Threads
     
--   **Project** — Beans, Catalog, Configuration, CVE Audit, Maven Dependencies, Type Converters, Data Type Transformers
+-   **Project** — Beans, Catalog, Configuration, CVE Audit, Maven Dependencies, Tests (listed once a Citrus test was run from the run options form), Type Converters, Data Type Transformers
     
 
 Tabs appear dynamically based on what the integration uses. For example, the Kafka tab appears when a Kafka component is in use, SQL tabs when a DataSource is present, Chaos when the integration has [camel-chaos](../components/next/others/chaos.md) (`camel run --chaos`), Circuit Breaker when resilience4j is in use, Spans when OpenTelemetry is enabled, and JFR when `camel-jfr` is on the classpath. The TUI adapts to show only what’s relevant to your integration.

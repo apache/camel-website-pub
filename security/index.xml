@@ -10,9 +10,16 @@
 		
 		
 		
-			<lastBuildDate>Thu, 10 Dec 2026 10:00:00 +0100</lastBuildDate>
+			<lastBuildDate>Thu, 17 Dec 2026 11:00:00 +0100</lastBuildDate>
 		
 			<atom:link href="https://camel.apache.org/security/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>Apache Camel Karavan Security Advisory - CVE-2026-148715</title>
+				<link>https://camel.apache.org/security/CVE-2026-148715.html</link>
+				<pubDate>Thu, 17 Dec 2026 11:00:00 +0100</pubDate>
+				<guid>https://camel.apache.org/security/CVE-2026-148715.html</guid>
+				<description>Karavan users that are deactivated or deleted can still log in and keep their sessions and API tokens</description>
+			</item>
 			<item>
 				<title>Apache Camel Security Advisory - CVE-2026-132172</title>
 				<link>https://camel.apache.org/security/CVE-2026-132172.html</link>

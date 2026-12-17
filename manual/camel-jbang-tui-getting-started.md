@@ -45,6 +45,8 @@ When the example or folder has chaos scenarios (`test/chaos/*.chaos`), ←→ on
 
 ![The run options form of the chaos example](_images/jbang/camel-tui-run-chaos-scenario.png)
 
+When the example or folder has [Citrus tests](camel-jbang-test.md) (`test/**.citrus.it.yaml**`**, marked 🍋 in the example browser), the form starts with a \*Launch** row: ←→ on it picks between running the integration, running one of the tests, or all of them. A test starts the integration itself (its `camel: cli: run:` action) and then checks it, as `camel test run <file>` does, so the other options of the form do not apply and are greyed out. The integration the test starts is selected as soon as it appears, so you can watch it on the other tabs while the test runs, and the outcome of each test is on the [Tests](camel-jbang-tui-observe.html#_tests) tab (under More > Project).
+
 The example starts running in the background. The TUI auto-selects it as soon as it appears. From there you can explore tabs, watch messages flow, inspect the route diagram, and experiment.
 
 If an example requires infrastructure (like Kafka or a database), the TUI automatically starts the required Docker containers before launching the example. A notification in the footer shows the progress.

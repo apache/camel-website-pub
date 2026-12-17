@@ -38,6 +38,10 @@ You will also need to enable serialization for the exception classes that you in
 
 ## Additional Camel Quarkus configuration
 
+### Vert.x instance
+
+The component uses the Vert.x instance managed by Quarkus, so the `vertxOptions` component option has no effect. To configure Vert.x, use the options described in the [Quarkus Vert.x reference guide](https://quarkus.io/guides/vertx-reference#customizing-the-vert-x-configuration).
+
 ## allowJavaSerializedObject option in native mode
 
 When using the `allowJavaSerializedObject` option in native mode, the support of serialization might need to be enabled. Please, refer to the [native mode user guide](../../user-guide/native-mode.html#serialization) for more information.

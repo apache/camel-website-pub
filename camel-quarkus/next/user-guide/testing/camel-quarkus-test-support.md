@@ -88,7 +88,9 @@ One of the main differences in `CamelQuarkusTestSupport` compared to `CamelTestS
 
 On Camel Quarkus, a single `CamelContext` is created for you automatically by the runtime. By default, this `CamelContext` is shared among all tests and remains started for the duration of the entire test suite execution.
 
-This can potentially have some unintended side effects for your tests. If you need to have the `CamelContext` restarted between tests, then you can create a custom [test profile](https://quarkus.io/guides/getting-started-testing#testing_different_profiles), which will force the application under test to be restarted.
+This can potentially have some unintended side effects for your tests. Unlike `CamelTestSupport`, the routes of your application (any `RouteBuilder`, XML or YAML routes not created by `createRouteBuilder`) are created only once. Changes a test makes to them are visible to the tests that run after it. For example, a route stopped in one test stays stopped in the next test. See [Advice cleanup between tests](#advice-cleanup-between-tests) for the changes that are reverted automatically.
+
+If you need to have the `CamelContext` restarted between tests, then you can create a custom [test profile](https://quarkus.io/guides/getting-started-testing#testing_different_profiles), which will force the application under test to be restarted.
 
 For example, to define a test profile:
 
@@ -224,7 +226,7 @@ class SimpleTest extends CamelQuarkusTestSupport {
 }
 ```
 
-Routes that aren’t advised are automatically started after `@BeforeEach` or `doBeforeEach` completes. Advice modifications are automatically cleaned up between test methods
+Routes that aren’t advised are automatically started after `@BeforeEach` or `doBeforeEach` completes. See [Advice cleanup between tests](#advice-cleanup-between-tests) for what is reverted between test methods.
 
 #### Per-test-method advice using `adviceRoute()`
 
@@ -292,14 +294,29 @@ Wildcard patterns like `kafka:*`, `http:*`, or `direct:*` will match **all** end
 
 #### Advice cleanup between tests
 
-Advice modifications are automatically cleaned up between test methods to prevent interference. This ensures that:
+After each test method:
 
--   Each test starts with a clean route state
+-   routes created by `createRouteBuilder` are removed
     
--   Advice from one test doesn’t affect subsequent tests
+-   components created by the test are removed, and mock endpoints are reset
     
--   Tests remain independent and can run in any order
+-   advice that changed the top-level steps of an application route is removed from the route definition only. The running route keeps the advised steps until a later test advises it again, which starts from the original steps.
     
+
+To get the same route in every test, advise it in each test that uses it, for example in `doBeforeEach`.
+
+Other changes to application routes are not reverted and are visible to the next test. For example:
+
+-   a route input replaced with `replaceFromWith`
+    
+-   advice that only changed steps nested in an EIP, such as `filter`, `split` or `choice`
+    
+-   routes stopped or added by the test
+    
+
+With `@TestInstance(Lifecycle.PER_CLASS)`, nothing is reverted between the tests of the class. The cleanup runs once, after the class. With one test method, it removes the routes from `createRouteBuilder` and restores the top-level advice, like after each test method. With two or more test methods, it is incomplete: the state saved before the last test method replaces the original one, so routes from `createRouteBuilder` and advice can stay visible to the test classes that run after it. Give such a class its own test profile, so that the application is restarted for the next test class.
+
+If a test needs an unmodified application, use a test profile to restart it, as described in [CamelContext test lifecycle](#camelcontext-test-lifecycle).
 
 ## Route dumps and route diagrams
 

@@ -25,6 +25,10 @@ The version of `camel update run` is now optional for Camel Main and Spring Boot
 
 For Camel Main and Spring Boot, `camel update run` now fails, instead of updating, when the project uses a newer Camel version than the version to update to, as the LTS recipes set the Camel version also when it is older. With `--download=false`, the Camel CLI no longer downloads the recipes, and runs Maven with `--offline`. `--runtime=quarkus` still needs the version.
 
+### Camel CLI - the short commands run with the C1 compiler only
+
+`bin/camel.sh` and `bin/camel.bat` run the short commands (`ps`, `get`, `doc`, `log`, `cmd`, `version`, `validate`, `stop` and `catalog`) with `-XX:TieredStopAtLevel=1`, which makes them start faster with less CPU. A JIT option in `JAVA_OPTS` (such as `-XX:TieredStopAtLevel=4`) turns it off. A process that the CLI starts, such as an integration of `camel run --background`, no longer inherits this option nor the class data sharing options of the command; it still inherits the other `-D` and `-X` options, such as `-Xmx`.
+
 ### camel-jcr - numeric headers and consumer filters
 
 The insert operation now stores `Integer` and `Long` headers as JCR `LONG` properties, `Double` as `DOUBLE`, and `BigDecimal` as `DECIMAL`. Previously these headers were not stored. The `CamelJcrGetById` operation now returns single-valued `LONG`, `DOUBLE`, and `DECIMAL` properties as `Long`, `Double`, and `BigDecimal` headers respectively. Other numeric header types are not supported by the built-in JCR converters.
@@ -667,9 +671,35 @@ These tools of the Camel CLI MCP server (`camel mcp`) are removed:
 -   `camel_migration_compatibility`: call `camel_migration_recipes`, which now also returns `compatible`, `javaCompatibility`, `warnings` and `migrationGuideUrls`. It requires `currentVersion`. The `blockers` field is gone: a Java version that is too old is reported as `compatible=false`, with the reason in `javaUpgradeSuggestions`. `compatible` is absent when the Java version was not checked, and `warnings` says why.
     
 
+The following tools are removed as well, their work now part of another tool:
+
+-   `camel_catalog_kamelets`: call `camel_catalog_find` with `kind=kamelet`. The `filter` argument is now `term` (omit it to list), and `type` is unchanged. With a `term`, the default `limit` is 10 (before 50). The Kamelets are in `matches`, not `kamelets`.
+    
+-   `camel_catalog_kamelet_doc`: call `camel_catalog_doc` with the Kamelet as `name` (before `kamelet`). The options are in `properties`, not `options`, and `enumValues` is now `enum`. The answer also has `yaml`, how to write the Kamelet.
+    
+-   The `kameletsVersion` argument of both is gone. The Kamelets release is `camel.jbang.kameletsVersion` of the project’s `application.properties`, else the one of the Camel CLI.
+    
+-   `camel_configuration_validate`: call `camel_validate_source` with `file=application.properties` and the lines as `content` (before `properties`). The answer has `valid`, `errors` (one message per wrong line, with its line number), `notChecked` and `summary`, and no object per line. `runtime=spring-boot` is read from the `pom.xml` of `directory` when not given. The options are checked against the catalog of the Camel version of the project, not the catalog of the runtime, so `runtime=quarkus` no longer picks a catalog. The `platformBom` argument is not available.
+    
+-   `camel_route_context`: call `camel_project_overview` with the route as `content` (before `route`) and `file` naming its DSL, such as `route.xml` (before `format`). The answer has `routes` with their steps, `components` and `eips`, each with its `name`, `title` and `description`. The `label`, `syntax`, `producerOnly`, `consumerOnly`, `summary` and `format` fields, and the `runtime` and `platformBom` arguments, are not available.
+    
+
 `camel_migration_wildfly_karaf` has new arguments. The `pomContent` and `sanitizePom` arguments are replaced by the required `sourceRuntime` (`wildfly`, also for a plain WAR, or `karaf`). The answer no longer has `sourceCamelVersion` and `detectedDependencies`: get them from `camel_dependency_check`.
 
 `camel ask` and the MCP server of `camel run --mcp` no longer offer the tools behind `camel_runtime_route_analysis`, `camel_runtime_eip_stats` and `camel_runtime_config_drift`, which are `get_route_analysis`, `get_eip_stats` and `detect_config_drift`.
+
+### Camel CLI - camel run --mcp no longer offers the tools that the camel\_\* tools replaced
+
+The MCP server of `camel run --mcp` no longer offers ten tools that the shared `camel_*` tools replaced. `camel ask` already did not offer them. Other tools that `camel run --mcp` no longer offers are in the section above. Call the `camel_*` tool instead:
+
+-   `get_errors`: call `camel_get_errors`. It also returns the bodies unescaped, and takes an optional `name` to pick another integration (for one that is not running, it says how its previous run ended).
+    
+-   `eval_expression`: call `camel_eval_expression` with the same `language` and `expression` arguments (`language` is now optional, `simple` by default). A `simple` expression with a comparison or logical operator is evaluated as a predicate and returns `true` or `false`: pass `predicate=false` to evaluate it as an expression, as before. The answer has `"status":"ok"` where the old tool returned `"status":"success"`, and a failure has `"status":"error"` with the message in `error`.
+    
+-   `catalog_components`, `catalog_eips`, `catalog_dataformats` and `catalog_languages`: call `camel_catalog_find` with the search as `term` (before `filter`) and `kind` (`component`, `eip`, `dataformat` or `language`) to limit it to one kind. `term` is required: the tool no longer lists all the entries of a kind. The matches are in `matches`, best match first, and the default `limit` is 10 (before 20). The `label` argument of `catalog_components` is not available.
+    
+-   `catalog_component_doc`, `catalog_eip_doc`, `catalog_dataformat_doc` and `catalog_language_doc`: call `camel_catalog_doc` with the name as `name` (before `component`, `eip`, `dataformat` or `language`). Add `kind=eip`, `kind=dataformat` or `kind=language` when the name is also a component’s, such as `log` or `bean`: without `kind`, the component is answered. The options leave out the advanced ones by default; `includeOptions=all` lists them.
+    
 
 ### Camel CLI - camel mcp runs the MCP server without JBang
 
@@ -1369,6 +1399,10 @@ The scheme of the address now decides whether a call uses TLS. Before, an `http:
 
 The `headerFilterStrategy` option of the vertx-http component was ignored: the endpoints always used the default `VertxHttpHeaderFilterStrategy`. It is now used by the endpoints that do not set their own `headerFilterStrategy`. An endpoint `headerFilterStrategy` still takes precedence, and without any configuration the default strategy is used as before. The rest producer keeps its own default strategy unless a `headerFilterStrategy` parameter is given.
 
+### camel-http - the component cookieStore is used
+
+The `cookieStore` option of the http component was ignored: each endpoint always had its own `BasicCookieStore`. It is now used by the endpoints that do not set their own `cookieStore`, so these endpoints share its cookies. A custom store set on the component must therefore be thread-safe. An endpoint `cookieStore` still takes precedence, an endpoint with `bridgeEndpoint` or a `cookieHandler` still keeps no cookies, and without a component `cookieStore` each endpoint keeps its own store as before.
+
 ### camel-cxfrs - response headers named after CXF request properties keep their names
 
 When the `cxfrs` producer copies the headers of a response to the message, a header named after one of the CXF request properties `org.apache.cxf.request.uri`, `org.apache.cxf.request.method`, `org.apache.cxf.message.Message.PATH_INFO` and `org.apache.cxf.message.Message.QUERY_STRING` was set as `CamelHttpUri`, `CamelHttpMethod`, `CamelHttpPath` or `CamelHttpQuery`. Such a header now keeps its own name. The header filter strategy now also applies to the Camel header name that a response header is mapped to: with the default `CxfRsHeaderFilterStrategy`, a response header named `org.apache.cxf.message.Message.ENCODING` or `org.apache.cxf.message.Message.RESPONSE_CODE` no longer sets `CamelHttpCharacterEncoding` or `CamelHttpResponseCode`. `Content-Type` is mapped as before, and the producer still sets `CamelHttpResponseCode` from the status of the response.
@@ -1650,3 +1684,31 @@ A `direct` or `kamelet` producer that waits for the consumer of a stopped route 
 With `failIfNoConsumers=false`, such an exchange now fails with `RouteStoppingException` as well. Before, it was dropped with a debug log when the timeout passed.
 
 Code that matches on the old exceptions during shutdown should also handle `RouteStoppingException`. Stopping, suspending or reloading a single route is not affected: the producer waits as before.
+
+### camel-spring-boot - starter options are no longer applied to components that extend another component
+
+The options of a starter were applied to every instance of its class, including the instances of subclasses that are Camel components of their own. For example `AMQPComponent`, and the `ActiveMQComponent` of `camel-activemq` and `camel-activemq6`, extend `JmsComponent`, so the options under `camel.component.jms` were also applied to the `amqp`, `activemq` and `activemq6` components. When the same option was set under both prefixes, which value the subclass ended up with changed from one start to the next.
+
+A subclass that is a component, data format or language of its own is now configured by its own starter only. An application that relied on the options of the parent to configure one of the following has to set them under the prefix of the subclass:
+
+ 
+| Options under | No longer applied to |
+| --- | --- |
+| `camel.component.jms` | `amqp`, `activemq`, `activemq6` |
+| `camel.component.xslt` | `xslt-saxon`, `xj` |
+| `camel.component.xslt-saxon` | `xj` |
+| `camel.component.netty` | `netty-http` |
+| `camel.component.servlet` | `atmosphere-websocket` |
+| `camel.component.ftp` | `ftps` |
+| `camel.component.sjms` | `sjms2` |
+| `camel.component.jdbc` | `spring-jdbc` |
+| `camel.component.seda` | `stub` |
+| `camel.component.mock` | `dataset`, `dataset-test` |
+| `camel.component.bean` | `class` |
+| `camel.component.disruptor` | `disruptor-vm` |
+| `camel.component.mybatis` | `mybatis-bean` |
+| `camel.dataformat.jackson` | `protobuf-jackson` |
+| `camel.dataformat.jaxb` | `soap` |
+| `camel.language.simple` | `file` |
+
+A subclass written in the application, and a component registered with a name of its own, are still configured by the starter of their class, as are the schemes that share a class (`camel.component.http` still configures the `https` component).

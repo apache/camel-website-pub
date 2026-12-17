@@ -115,5 +115,10 @@ Log metrics when application is shutting down. (default, `false`).
 List of metrics (comma separated) to log when application is shutting down. You can use `*` character to log any metrics containing the wildcard, for example `camel.exchanges.*` (default to all metrics available).
 
  | List of `string` |  |
+| `[quarkus.camel.metrics.log-metrics-on-shutdown-format](#quarkus-camel-metrics-log-metrics-on-shutdown-format)`
+
+Format used to log metrics when application is shutting down. Either json (default) or prometheus format.
+
+ | `string` | `json` |
 
 Configuration property fixed at build time. All other configuration properties are overridable at runtime.

@@ -145,6 +145,7 @@ Enum values:
 | **select** (producer) | The $select query option: a comma-separated list of the properties to return, such as ID,Name. The CamelODataSelect header overrides this option. |  | String |
 | **skip** (producer) | The $skip query option: the number of entities to skip before the first one returned. The CamelODataSkip header overrides this option. |  | Integer |
 | **top** (producer) | The $top query option: the maximum number of entities to return. The CamelODataTop header overrides this option. |  | Integer |
+| **cookieHandler** (producer (advanced)) | To use a custom CookieHandler for the HTTP session cookies of the OData service. By default each producer keeps the cookies of every exchange it sends. With org.apache.camel.http.base.cookie.ExchangeCookieHandler the cookies belong to the exchange, so a CSRF token fetched through one OData endpoint can be sent with a write through another. |  | CookieHandler |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **authBearerToken** (security) | Bearer token for Bearer authentication. |  | String |
 | **authMethod** (security) | Authentication method to use (e.g., Basic, Bearer). |  | String |
@@ -420,6 +421,72 @@ from("direct:getProducts")
 When an `Authorization` header is present on the message, it takes precedence over endpoint authentication.
 
 Take care when forwarding exchanges from an upstream HTTP consumer because the incoming `Authorization` header may be forwarded to the OData service.
+
+By default each `to` step keeps the cookies the service sets for every exchange it sends, and a service may take its session cookie before the `Authorization` header. When exchanges carry different credentials, keep the cookies with each exchange, as described in [Sessions and CSRF Tokens](#_sessions_and_csrf_tokens).
+
+## Sessions and CSRF Tokens
+
+Some services, such as SAP Gateway, protect their writes with a CSRF token: the client asks for a token with a read that sends the `x-csrf-token: Fetch` header, and sends the write with the token it got back. The service ties the token to the session cookie it set on that read, so the write must send the same cookies.
+
+By default the cookies stay with the `to` step that received them, so the read and the write work only when they go through the same step. With the `cookieHandler` option set to an `org.apache.camel.http.base.cookie.ExchangeCookieHandler`, the cookies belong to the exchange instead: they follow it through every OData step it is sent to, and another exchange starts without them. An `org.apache.camel.http.base.cookie.InstanceCookieHandler` keeps the cookies in the handler, shared by every exchange and endpoint that use it.
+
+The examples below use a bean named `exchangeCookies` of type `org.apache.camel.http.base.cookie.ExchangeCookieHandler`. The read copies the token from the response header `x-csrf-token` to the message, so the write sends it:
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+from("direct:createProduct")
+    .setHeader("x-csrf-token", constant("Fetch"))
+    .to("odata:http://my-odata-service/odata/Products?operation=READ_SET&top=1&cookieHandler=#exchangeCookies")
+    .setBody(constant("{\"Name\": \"Tablet\", \"Price\": 299.99}"))
+    .to("odata:http://my-odata-service/odata/Products?operation=CREATE&cookieHandler=#exchangeCookies");
+```
+
+```xml
+<route>
+  <from uri="direct:createProduct"/>
+  <setHeader name="x-csrf-token">
+    <constant>Fetch</constant>
+  </setHeader>
+  <to uri="odata:http://my-odata-service/odata/Products?operation=READ_SET&amp;top=1&amp;cookieHandler=#exchangeCookies"/>
+  <setBody>
+    <constant>{"Name": "Tablet", "Price": 299.99}</constant>
+  </setBody>
+  <to uri="odata:http://my-odata-service/odata/Products?operation=CREATE&amp;cookieHandler=#exchangeCookies"/>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: direct:createProduct
+      steps:
+        - setHeader:
+            name: x-csrf-token
+            expression:
+              constant:
+                expression: Fetch
+        - to:
+            uri: odata:http://my-odata-service/odata/Products
+            parameters:
+              operation: READ_SET
+              top: 1
+              cookieHandler: "#exchangeCookies"
+        - setBody:
+            expression:
+              constant:
+                expression: '{"Name": "Tablet", "Price": 299.99}'
+        - to:
+            uri: odata:http://my-odata-service/odata/Products
+            parameters:
+              operation: CREATE
+              cookieHandler: "#exchangeCookies"
+```
 
 ## ETags
 
