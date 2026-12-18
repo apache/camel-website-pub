@@ -537,6 +537,7 @@ Every release of every Camel project, newest first. Supported releases are on th
 
 | Version | Release date | Description |
 | --- | --- | --- |
+| [4.24.0](../releases/upgrade-recipes-4.24.0/) | 2026-12-18 |  |
 | [4.23.0](../releases/upgrade-recipes-4.23.0/) | 2026-11-10 |  |
 | [4.22.0](../releases/upgrade-recipes-4.22.0/) | 2026-08-31 |  |
 | [4.21.0](../releases/upgrade-recipes-4.21.0/) | 2026-07-17 |  |

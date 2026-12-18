@@ -300,6 +300,25 @@ from("direct:start")
             uri: mock:result
 ```
 
+### IN and INDEX
+
+The jq builtins `IN` and `INDEX` are not in jackson-jq, the jq engine of camel-jq, so camel-jq adds them as jq 1.7 defines them:
+
+-   `IN(s)`: whether the input is one of the values of `s`, such as `.country | IN("DK", "SE", "NO")`.
+    
+-   `IN(source; s)`: whether any value of `source` is one of the values of `s`.
+    
+-   `INDEX(idx_expr)` and `INDEX(stream; idx_expr)`: an object of the values keyed by `idx_expr`, such as `INDEX(.id)` on an array of orders.
+    
+
+For example, to filter the orders from four countries:
+
+```java
+from("direct:orders")
+    .filter().jq(".country | IN(\"DK\", \"SE\", \"NO\", \"DE\")")
+        .to("direct:nordic");
+```
+
 ### Transforming a JSon message
 
 For basic JSon transformation where you have a fixed structure, you can represent with a combination of using Camel simple and JQ language as:

@@ -29,7 +29,11 @@ Each category can be set to one of three enforcement levels:
 | --- | --- |
 | `allow` | Silently permit the configuration — no warning, no error. |
 | `warn` | Log a warning at startup but allow the application to start. This is the **default**. |
-| `fail` | Prevent the application from starting and report all violations. |
+| `fail` | Stop startup and report all properties with a `fail` violation in the same check. |
+
+Camel Main and Camel Spring Boot apply each category’s effective policy independently. For example, if two properties violate a `fail` policy and a third violates a `warn` policy, Camel logs one warning and lists the two failing properties together in the startup exception. The messages identify the property keys and omit their values.
+
+The `SecurityPolicyResult` context plugin records warnings and failures. Allowed and exempt properties do not appear in the result. When Camel Main checks beans defined in route files, it adds any new violations to the result without repeating earlier warnings.
 
 ## Configuration
 

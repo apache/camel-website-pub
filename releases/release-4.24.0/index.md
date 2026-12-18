@@ -150,7 +150,7 @@ git checkout camel-4.24.0
 
 Here is a list of all the issues that have been resolved for this release
 
-### Bug (581)
+### Bug (580)
 
 [CAMEL-27754](https://issues.apache.org/jira/browse/CAMEL-27754)
 
@@ -2472,10 +2472,6 @@ camel-core - DefaultShutdownStrategy: a shutdown task cancelled on timeout keeps
 
 camel-jetty - failed consumer stop leaves stale connector, port no longer accepts connections
 
-[CAMEL-26550](https://issues.apache.org/jira/browse/CAMEL-26550)
-
-camel-grpc - with consumerStrategy=PROPAGATION and routeControlledStreamObserver=true the route cannot control the reply
-
 ### Dependency upgrade (10)
 
 [CAMEL-27579](https://issues.apache.org/jira/browse/CAMEL-27579)
@@ -2518,7 +2514,7 @@ camel-debezium - Upgrade to Debezium 3.7.0.Final
 
 camel-spring-boot - Upgrade to SB 4.2.0
 
-### Improvement (278)
+### Improvement (279)
 
 [CAMEL-27747](https://issues.apache.org/jira/browse/CAMEL-27747)
 
@@ -3047,6 +3043,10 @@ camel-mongodb - a DST fake world for the change streams consumer
 [CAMEL-26966](https://issues.apache.org/jira/browse/CAMEL-26966)
 
 camel-sanitizer - rule R3a: process returns the value its callback is called with
+
+[CAMEL-26960](https://issues.apache.org/jira/browse/CAMEL-26960)
+
+camel-jbang - Mark the mistakes in the code of AI answers, such as unknown options
 
 [CAMEL-26958](https://issues.apache.org/jira/browse/CAMEL-26958)
 

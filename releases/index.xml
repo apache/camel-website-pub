@@ -10,9 +10,16 @@
 		
 		
 		
-			<lastBuildDate>Thu, 10 Dec 2026 00:00:00 +0000</lastBuildDate>
+			<lastBuildDate>Fri, 18 Dec 2026 00:00:00 +0000</lastBuildDate>
 		
 			<atom:link href="https://camel.apache.org/releases/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>Upgrade Recipes 4.24.0</title>
+				<link>https://camel.apache.org/releases/upgrade-recipes-4.24.0/</link>
+				<pubDate>Fri, 18 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/releases/upgrade-recipes-4.24.0/</guid>
+				<description>&lt;p&gt;This release brings the recipes for Camel and Camel Spring Boot 4.24.0, and upgrades to the latest patch release of both LTS lines: Camel 4.22.3 and Camel 4.18.6.&lt;/p&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;Recipes for &lt;a href=&#34;../manual/camel-4x-upgrade-guide-4_24.html&#34;&gt;Camel 4.24&lt;/a&gt;, among them Java 21, Spring Boot 4.2, the removed &lt;code&gt;camel-ognl&lt;/code&gt; component and the ibm-cos override bucket header.&lt;/li&gt;&#xA;&lt;li&gt;Patch recipes for Camel 4.22.3 and 4.18.6, such as the pubnub override channel and the OpenStack Swift headers.&lt;/li&gt;&#xA;&lt;li&gt;New 4.22 LTS recipes, &lt;code&gt;Camel422LTSMigrationRecipe&lt;/code&gt; and &lt;code&gt;CamelSpringBoot422LTSMigrationRecipe&lt;/code&gt;: they upgrade to Camel 4.22.3 and keep Camel Spring Boot applications on Spring Boot 4.1.&lt;/li&gt;&#xA;&lt;li&gt;The 4.18 LTS recipes now upgrade to Camel 4.18.6, and keep Camel Spring Boot applications on Spring Boot 3.5.&lt;/li&gt;&#xA;&lt;li&gt;The Spring Boot, Spring Framework, Spring Security and Spring Batch versions are only raised, never lowered: a version already at or above its target stays as it is, so running the recipes again no longer moves Spring Boot 4.2 back to 4.1.&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;h2 id=&#34;which-recipe-to-run&#34;&gt;Which recipe to run&lt;/h2&gt;&#xA;&lt;p&gt;This release has the recipes for the 4.22 and 4.18 LTS lines, up to their latest patch releases, so use it also to upgrade to an LTS release.&lt;/p&gt;</description>
+			</item>
 			<item>
 				<title>Camel K 2.11.1</title>
 				<link>https://camel.apache.org/releases/k-2.11.1/</link>

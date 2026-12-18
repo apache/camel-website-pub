@@ -33,3 +33,13 @@ Check the [User guide](../../user-guide/index.md) for more information about wri
 When performing JAXB marshal operations with a custom `ObjectFactory` to instantiate POJO classes that do not have JAXB annotations, you must register those POJO classes for reflection in order for them to be instantiated in native mode. E.g. via the `@RegisterForReflection` annotation or configuration property `quarkus.camel.native.reflection.include-patterns`.
 
 Refer to the [Native mode](../../user-guide/native-mode.html#reflection) user guide for more information.
+
+### Native mode `jaxb.index` files
+
+When the `contextPath` of the JAXB data format refers to a package that has a `jaxb.index` file instead of an `ObjectFactory` class, the `jaxb.index` file must be embedded in the native executable. E.g. via the configuration property `quarkus.native.resources.includes`.
+
+```properties
+quarkus.native.resources.includes = org/acme/model/jaxb.index
+```
+
+Refer to the [Native mode](../../user-guide/native-mode.html#embedding-resource-in-native-executable) user guide for more information.

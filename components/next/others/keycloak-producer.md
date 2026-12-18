@@ -4,6 +4,9 @@ The Keycloak producer supports administrative operations on Keycloak instances v
 
 For an overview of the Keycloak component, see [Keycloak Component](../keycloak-component.md).
 
+> **Note**
+> The producer calls Keycloak with the credentials configured on the endpoint (see the Configuration section), the same for every message, and takes the target of each operation (such as the realm, user or client) from the message headers. Except for the `evaluatePermission` operation, which evaluates the permissions of the caller whose access token is in the `CamelKeycloakAccessToken` header, it does not take credentials from the message, and it does not check the permissions of the message sender. A route whose messages come from an untrusted source should authorize the incoming request before the `keycloak` endpoint, for example on the consumer that feeds it.
+
 ## Configuration
 
 The Keycloak component supports four authentication methods:
@@ -435,7 +438,7 @@ All operations below follow the same usage pattern shown above. Set the operatio
 | `sendPasswordResetEmail` | `CamelKeycloakRealmName`, `CamelKeycloakUserId` | Send password reset email |
 | `addRequiredAction` | `CamelKeycloakRealmName`, `CamelKeycloakUserId`, `CamelKeycloakRequiredAction` | Add required action (e.g., `VERIFY_EMAIL`) |
 | `removeRequiredAction` | `CamelKeycloakRealmName`, `CamelKeycloakUserId`, `CamelKeycloakRequiredAction` | Remove a required action |
-| `executeActionsEmail` | `CamelKeycloakRealmName`, `CamelKeycloakUserId`, `CamelKeycloakActions` | Execute multiple actions via email. Optional: `CamelKeycloakRedirectUri`, `CamelKeycloakLifespan` |
+| `executeActionsEmail` | `CamelKeycloakRealmName`, `CamelKeycloakUserId`, `CamelKeycloakActions` | Execute multiple actions via email. Optional: `CamelKeycloakRedirectUri`, `CamelKeycloakLifespan`. `CamelKeycloakClientId` is required when a redirect URI is provided |
 
 ### Client Secret Management
 
@@ -658,8 +661,14 @@ All bulk operations return a consistent response format:
 {
   "total": 10,
   "success": 8,
-  "failed": 2,
+  "failed": 1,
+  "notFound": 1,
   "results": [
+    {
+      "username": "unknown.user",
+      "status": "not_found",
+      "error": "User not found: unknown.user"
+    },
     {
       "username": "user1",
       "status": "success",
@@ -684,6 +693,8 @@ All bulk operations return a consistent response format:
 3.  **Batch Size**: For very large datasets, consider splitting into smaller batches (e.g., 100-500 users per batch)
     
 4.  **Transactions**: Note that Keycloak operations are not transactional - some items may succeed while others fail
+    
+5.  **Not-found behaviour**: When `continueOnError=false`, unmatched usernames do not stop the batch — they are always recorded as `notFound`. Role lookups (`bulkAssignRolesToUser`) follow the standard `continueOnError` behaviour: a missing role stops the batch only when `continueOnError=false`; otherwise it counts as `failed`.
     
 
 ## Complete Producer Example

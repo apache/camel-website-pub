@@ -104,6 +104,82 @@ The `camel-fhir` component has the following behavior changes in Camel 4.25:
     
 -   The options `proxyAuthDomain` and `proxyAuthHost` are deprecated. They were meant for NTLM proxy authentication, which the component does not support, and never had any effect. Remove them from your endpoints.
     
+-   The two path options of the endpoint are now `operation` (`address` or `latlng`) and `value`, with the syntax `geocoder:operation:value`, instead of `address` and `latlng`. URIs written as text, such as `geocoder:address:Paris` or `geocoder:latlng:48.8566,2.3522`, are unchanged. An endpoint that sets the path as separate options, such as in the `parameters` of the YAML DSL, must now use `operation` and `value`: before, a URI built from `address` or `latlng` lost its prefix and failed to start, unless the value carried it (`address: "address:Paris"`). Tools that read the options from the catalog show the new names.
+    
+    An endpoint that still sets `address` or `latlng` as separate options, including the workaround `address: "address:Paris"`, now fails at startup with `Option operation is required when creating endpoint uri with syntax geocoder:operation:value`. Change it as follows:
+    
+    ```yaml
+    # before (the workaround)
+    - to:
+        uri: geocoder
+        parameters:
+          address: "address:Paris"
+    # after
+    - to:
+        uri: geocoder
+        parameters:
+          operation: address
+          value: Paris
+    ```
+    
+-   An endpoint without a value, such as `geocoder:address:` or `geocoder:latlng:`, takes the address or the latitude and longitude from the `CamelGeoCoderAddress` or `CamelGeoCoderLatlng` header, as before. When neither the endpoint nor a header gives a value, the exchange now fails with an `IllegalArgumentException` (`No address or latitude and longitude to look up`). Before, the producer sent an empty lookup to the service, or, for `geocoder:latlng:`, failed with a `NullPointerException`. An empty latitude and longitude of the endpoint (`geocoder:latlng:`) also no longer hides the `CamelGeoCoderAddress` header.
+    
+
+### camel-core - simple language: && binds tighter than ||, and parentheses group (Breaking change)
+
+> **Important**
+> A predicate that has a `||` before an `&&`, without parentheses, can give a different answer without any error. Check such predicates, and add parentheses where the old answer was the one you meant.
+
+In a `simple` predicate that mixes `&&` and `||`, the `&&` now binds tighter, as in Java, JavaScript and SQL: `a || b && c` is `a || (b && c)`. Before, the operators were evaluated from left to right, so it was `(a || b) && c`. A predicate that uses only `&&`, or only `||`, is unchanged, as is one where every `&&` comes before the first `||`, such as `a && b || c`.
+
+The same applies to a predicate written inside one `${ }`, and to the condition of a ternary, such as `${header.a == 'x' || header.b == 'x' && header.c == 'x' ? 'yes' : 'no'}`.
+
+To keep the old answer of a predicate such as `a || b && c`, write the parentheses, which are now supported, both around the functions and inside one `${ }`:
+
+```java
+// before 4.25: (a || b) && c
+simple("${header.a} == 'x' || ${header.b} == 'x' && ${header.c} == 'x'")
+simple("${header.a == 'x' || header.b == 'x' && header.c == 'x' ? 'yes' : 'no'}")
+// the same in 4.25
+simple("(${header.a} == 'x' || ${header.b} == 'x') && ${header.c} == 'x'")
+simple("${(header.a == 'x' || header.b == 'x') && header.c == 'x' ? 'yes' : 'no'}")
+```
+
+### camel-core - simple language: =~ is a regular expression, as in Groovy and Perl (Breaking change)
+
+The operators of the `simple` language now work as they do in Groovy, Perl and Python, which is how people and AI models write them.
+
+> **Important**
+> `=~` and `!=~` change meaning, on purpose, so that they work as in Groovy and Perl. Most predicates that use them to compare for equals ignoring case still parse, but now match a regular expression, so they can give a different answer without any error: `${header.foo} =~ 'ABC'` was true for `abc`, and is now false, and `${header.foo} =~ 'b'` was false for `abc`, and is now true. Others now fail when the route starts, see below. Replace every `=~` and `!=~` that compares for equals ignoring case with `equalsIgnoreCase` and `!equalsIgnoreCase`.
+
+-   `=~` is now a regular expression that matches a part of the value, as `=~` is in Groovy, Perl, Ruby and Bash, and `!=~` (also written `!~`) is its negation. Before, `=~` and `!=~` compared for equals ignoring case, which is now written `equalsIgnoreCase` and `!equalsIgnoreCase`:
+    
+    ```java
+    // before 4.25
+    simple("${header.foo} =~ 'bar'")
+    // the same in 4.25
+    simple("${header.foo} equalsIgnoreCase 'bar'")
+    ```
+    
+-   Like `regex`, the new `=~` takes a quoted literal or a function on its right hand side. These old uses of `=~` and `!=~` now fail with a `SimpleIllegalSyntaxException` when the route starts:
+    
+    -   a number or `null` on the right hand side, such as `${body} =~ 123` or `${body} =~ null`
+        
+    -   a quoted literal that is not a valid regular expression, such as `${body} =~ '['`
+        
+    -   a quoted literal with a function in it, such as `${body} =~ 'a${header.x}c'`: the regular expression is the quoted text as written, where `${header.x}` is not a function, and here not a valid regular expression either. Use a function on its own, such as `${body} =~ ${header.pattern}`, or `equalsIgnoreCase`, which still evaluates the functions in a quoted literal.
+        
+    
+-   A quoted literal of `regex`, `!regex`, `=~`, `!=~` and `==~` is compiled once, when the route starts. So a literal that is not a valid regular expression, such as `${body} regex '['`, now fails when the route starts, instead of with a `PatternSyntaxException` for each message.
+    
+-   `~~` and `!~~` are now written `containsIgnoreCase` and `!containsIgnoreCase`. The old forms still work, and log a deprecation warning.
+    
+-   In `in` and `!in`, the spaces after a comma are no longer part of a value: `${header.country} in 'DK, SE'` is now true for `SE`. Any other space is still part of the value, so `${header.country} in ' SE '` is false for `SE`.
+    
+-   `not in` inside a function negates `in`: `${header.foo not in 'DK'}` is now true when the header `foo` is `abc`. Before, `foo not` was taken as the name of the header, so the answer was false.
+    
+
+These are new, and were refused before: `==~` (the whole value matches a regular expression, the same as `regex`), a list in parentheses or brackets for `in` and `!in`, such as `in ('DK', 'SE')`, `in ['DK', 'SE']` or `in (-1, 0)`, with the values separated by commas, `is null` and `!is null`, and the words `and`, `or` and `not` for `&&`, `||` and `!`. The words are operators only in a predicate: in the name of a function, such as `${header.foo and bar}`, they are text, as before. `not in` is no longer deprecated.
 
 ### camel-core - intercept no longer intercepts the steps of onCompletion and of other intercepts
 
@@ -186,7 +262,7 @@ The `CamelRedeliveryMaxCounter` header is now only set on a recovered exchange w
 
 ### camel-core - Aggregate EIP: completeAllOnStop completes the groups that form while the route or CamelContext stops
 
-With `completeAllOnStop` and no `completionInterval` or `completionTimeout` (or a completion timeout expression), a group that formed after a graceful stop of the route or the CamelContext started, for example from a message that a `seda` consumer routed during the shutdown wait, was not completed. The stop then waited for the whole shutdown timeout and was forced. On a stop of the CamelContext a memory aggregation repository then dropped the group; on a stop of the route the group stayed in the repository. Now the aggregator no longer counts its groups as pending once its route has no exchange in flight, so the shutdown wait ends, and such a group is completed before the deferred consumers stop, as with `forceCompletionOnStop`. The aggregated exchange is sent on during the stop, with `CamelAggregatedCompletedBy` set to `force`. On a stop of the CamelContext, if the aggregator sends to a route through an in-memory queue (such as `seda`), the consumer of that route has already drained its queue and stopped its threads when the group is completed, so the group is not delivered there and the stop runs out of time, as with `forceCompletionOnStop`. A `direct` route still gets the group, and so does any route that keeps running when only the route of the aggregator stops. With a `completionInterval` or `completionTimeout`, the stop still waits for it as before.
+With `completeAllOnStop` and no `completionInterval` or `completionTimeout` (or a completion timeout expression), a group that formed after a graceful stop of the route or the CamelContext started, for example from a message that a `seda` consumer routed during the shutdown wait, was not completed. The stop then waited for the whole shutdown timeout and was forced. On a stop of the CamelContext a memory aggregation repository then dropped the group; on a stop of the route the group stayed in the repository. Now the aggregator no longer counts its groups as pending once its route has no exchange in flight, so the shutdown wait ends, and such a group is completed before the deferred consumers stop, as with `forceCompletionOnStop`. The aggregated exchange is sent on during the stop, with `CamelAggregatedCompletedBy` set to `force`. On a stop of the CamelContext, if the aggregator sends to a route through an in-memory queue (such as `seda`), the consumer of that route has already drained its queue and stopped its threads when the group is completed, so the group is not delivered there and the stop runs out of time, as with `forceCompletionOnStop`. A `direct` route still gets the group, and so does any route that keeps running when only the route of the aggregator stops. With a `completionInterval` or `completionTimeout`, the stop still waits for it as before, until the completed group has been sent.
 
 ### camel-opentelemetry-metrics - a summary value that does not give a number fails the exchange
 
@@ -307,6 +383,14 @@ The default `replace` and `delete(key, expected)` of `KeyValueRepository` now ma
 
 The ftp and ftps consumer cannot use `streamDownload=true` together with `stepwise=true` (the default) when no `localWorkDirectory` is set. The consumer now fails at start with a message that says to set `stepwise=false`. Before, the route started, and each poll logged a WARN that the file could not be retrieved, so the route never processed a file.
 
+### camel-kafka - closing the consumer waits at most commitTimeoutMs
+
+When the Kafka consumer is stopped, it is closed with a timeout of `commitTimeoutMs` (5 seconds by default) instead of the 30 seconds that the Kafka client waits by default. The close makes the last auto-commit and completes the pending async commits of the consumer: when the broker is gone, the stop of each consumer now waits at most `commitTimeoutMs`. Set a higher `commitTimeoutMs` when the last commit needs more time.
+
+Only the stop is bounded: when the consumer reconnects (`pollOnError=RECONNECT` or `breakOnFirstError`) or terminates on an error, the Kafka consumer is closed with `close()` as before.
+
+The bounded close calls `close(CloseOptions)` of the Kafka consumer. A consumer that a custom `KafkaClientFactory` returns is closed with `close()` instead (without the bound) when it overrides `close()` but not `close(CloseOptions)`, such as a `KafkaConsumer` subclass that releases its own resources in `close()`, or when it does not implement `close(CloseOptions)`, such as a wrapper built against a Kafka client older than 4.1. Override `close(CloseOptions)` as well to have the stop of such a consumer bounded.
+
 ### camel-core - bean constructor and factory method arguments resolve #name
 
 A constructor or factory method argument of a bean (`constructors` in the YAML and XML DSL, or the arguments of a `#class:` value in property binding) that is a plain `#name` now refers to the bean of that name in the registry, as `#bean:name` does. Before, the text `#name` was passed on: an argument of another type than `String` got `null` (for example `#kvStore` for the repository of `KeyValueIdempotentRepository` failed with "repository must be specified"), and a `String` argument got the text `#name`. Now a `String` argument still gets the text when there is no bean of that name, and an argument of another type fails with `NoSuchBeanException` instead of getting `null`. Note that when a bean of that name exists in the registry, a `String` argument gets that bean (converted to a `String`) and not the text: there is no escape for the text `#name` when it is also the name of a bean, so rename the bean or change the text.
@@ -421,6 +505,12 @@ The `CamelLangChain4jAgentExcludeTags` and `CamelLangChain4jAgentExcludeMcpServe
 
 LangChain4j is upgraded from 1.24.1 to 1.25.0 (and the beta and community artifacts from 1.24.1-beta34 to 1.25.0-beta35). `WeaviateEmbeddingStore` now throws an `UnsupportedFeatureException` when a search request carries a metadata filter. Before, the filter was silently ignored. A `camel-langchain4j-embeddingstore` route that sets the `CamelLangchain4jEmbeddingStoreFilter` header on a `SEARCH` against a Weaviate store now fails, so remove the header for Weaviate, or use an embedding store that supports filtering by metadata.
 
+### camel-langchain4j-embeddingstore - invalid Filter header and missing store fail early
+
+The `CamelLangchain4jEmbeddingStoreFilter` header must be a LangChain4j `Filter`. A value of another type that no type converter turns into a `Filter`, such as a `String`, now fails the exchange with an `IllegalArgumentException`. Before, it was ignored: `SEARCH` ran without a filter, and `REMOVE` deleted the ids in the body instead of the embeddings that the filter selects.
+
+A producer with neither `embeddingStore` nor `embeddingStoreFactory` set, or with a factory that creates no store, now fails to start with an `IllegalArgumentException`. Before, the route started and every message failed with a `NullPointerException`.
+
 ### camel-ai-tool - enum values are written in the type of the parameter
 
 The JSON Schema that `ai-tool` generates from `parameter.NAME.enum` and `outputParameter.NAME.enum` now lists the values in the type of the parameter. `parameter.level=integer` with `parameter.level.enum=1,2,3` gives `"enum":[1,2,3]`. It gave `"enum":["1","2","3"]` before, which no integer satisfies, so a client that validates the arguments (such as the MCP server) refused every call. The same applies to `number` and `boolean` parameters. `string` parameters are unchanged.
@@ -430,6 +520,12 @@ A route whose enum lists a value that is not of the declared type (for example `
 ### camel-langchain4j-embeddings - a Docling chunk is embedded with its metadata
 
 When camel-docling is on the classpath, `langchain4j-embeddings` converts a Docling `Chunk` body, or a `Chunk` element of a `List` body, to a `TextSegment` of the text of the chunk (`Chunk.getText()`) with its file name, chunk index, page numbers and headings as metadata. Before, such a body failed with an `InvalidPayloadException`, unless the application had its own type converter from `Chunk` to `String`, whose text was then embedded without metadata: the new converter to `TextSegment` now comes first. To keep embedding the text of an own converter, convert each chunk to `String` before the endpoint, for example with `convertBodyTo(String.class)` after a split.
+
+### camel-langchain4j-embeddings - the producer fails to start without an embedding model, and no null token count headers
+
+A `langchain4j-embeddings` endpoint without `embeddingModel` (set or autowired), `provider` or `customProvider` now fails to start with an `IllegalArgumentException`. Before, the route started and every message failed with a `NullPointerException`. With `lazyStartProducer=true`, or when sending with a `ProducerTemplate`, the failure comes on the first message.
+
+The token count headers (`CamelLangChain4jEmbeddingsInputTokenCount`, `CamelLangChain4jEmbeddingsOutputTokenCount` and `CamelLangChain4jEmbeddingsTotalTokenCount`) are no longer set with a `null` value when the provider does not report that count: OpenAI and Ollama report no output tokens, so `CamelLangChain4jEmbeddingsOutputTokenCount` is now absent. `getHeader(…​)` still returns `null`; only code that checks that the header exists sees the difference.
 
 ### camel-spring-ai-vector-store - ADD of a vector adds no metadata, and DELETE without ids does not look at the filter
 
@@ -650,6 +746,12 @@ The custom arguments of the docling CLI, passed in the `CamelDoclingCustomArgume
 
 `camel infra run azure storage-queue` now starts the Queue service of [Floci AZ](https://github.com/floci-io/floci-az) instead of Azurite, as the other Azure dev services already did. Floci AZ serves all its services on port `4577`, and the Queue service of the `devstoreaccount1` account under `/devstoreaccount1-queue`. A client of the dev service, such as a `QueueServiceClient` set in the `serviceClient` option of `azure-storage-queue`, needs the address `[http://localhost:4577/devstoreaccount1-queue](http://localhost:4577/devstoreaccount1-queue)` instead of `[http://localhost:10001/devstoreaccount1](http://localhost:10001/devstoreaccount1)`. The account name and key do not change. The Blob dev service still runs on Azurite.
 
+### Camel CLI - the Google Pub/Sub dev service runs on Floci GCP
+
+`camel infra run google pub-sub` now starts the Pub/Sub service of [Floci GCP](https://github.com/floci-io/floci-gcp) instead of the Cloud SDK emulator, as the other Google dev services already did. Floci GCP serves all its services on port `4588`: a client of the dev service, such as the `endpoint` option of `google-pubsub` with `authenticate=false`, needs the address `localhost:4588` instead of `localhost:8085`. The project id does not change.
+
+As the Google dev services all run Floci GCP on port `4588`, `camel infra run google pub-sub` no longer starts next to another of them, as it did on port `8085`. It does not need to: a running Google dev service, such as `camel infra run google storage`, already serves Pub/Sub on `localhost:4588`. To start a Pub/Sub dev service of its own anyway, give it another port with `--port`.
+
 ### Camel CLI - Kamelets 4.24 by default
 
 `camel run` and the other Camel CLI commands now use the Kamelet catalog 4.24.0 (Camel 4.24 used 4.23.0). This release removes Kamelets such as `mqtt-source`, `mqtt-sink`, `minio-source`, `dropbox-source`, `twitter-search-source` and the demo Kamelets `chuck-norris-source` and `wttrin-source`, and an integration that uses one fails to start with a Kamelet not found error. The [Kamelets entries of the 4.24 upgrade guide](camel-4x-upgrade-guide-4_24.html#_kamelets_removed_kamelets) list the removed Kamelets and what to use instead. To keep the old catalog, run with `--kamelets-version=4.23.0`, or set `camel.jbang.kameletsVersion=4.23.0` in `application.properties`.
@@ -687,6 +789,17 @@ The following tools are removed as well, their work now part of another tool:
 `camel_migration_wildfly_karaf` has new arguments. The `pomContent` and `sanitizePom` arguments are replaced by the required `sourceRuntime` (`wildfly`, also for a plain WAR, or `karaf`). The answer no longer has `sourceCamelVersion` and `detectedDependencies`: get them from `camel_dependency_check`.
 
 `camel ask` and the MCP server of `camel run --mcp` no longer offer the tools behind `camel_runtime_route_analysis`, `camel_runtime_eip_stats` and `camel_runtime_config_drift`, which are `get_route_analysis`, `get_eip_stats` and `detect_config_drift`.
+
+### camel-jbang-mcp - one format for headers and limits, typed arguments
+
+The tools of the Camel CLI MCP server (`camel mcp`) and of `camel ask` now read some arguments in one way. A script or prompt that calls these tools may see these differences:
+
+-   `limit` of `camel_runtime_browse` and `camel_runtime_spans`: a value that is not a number now fails the call. Before, it was ignored, and the default was used.
+    
+-   `headers` of `camel_runtime_send`, `camel_runtime_http_request`, `camel_eval_expression` and `camel_runtime_chaos_experiment` is a JSON object, or one `name=value` or `name: value` per line. The first `=` or `:` splits a line, so `a:b=c` is now the header `a` with the value `b=c`. A line without `=` or `:` now fails the call of `camel_runtime_http_request` and `camel_runtime_chaos_experiment`. Before, it was skipped. The header values of `camel_runtime_send` are now stripped of leading and trailing spaces. A JSON `null` value sends no header.
+    
+-   `maxRows`, `limit` and `duration` are now integers, `live` and `stacktrace` booleans, and `minSize` a number. A text such as `"100"` or `"true"` still works, but a value that does not convert, such as `duration="1m"` or `live="yes"`, now gets the generic "unable to convert value" error of the MCP server.
+    
 
 ### Camel CLI - camel run --mcp no longer offers the tools that the camel\_\* tools replaced
 
@@ -1326,6 +1439,15 @@ The `considerLastUpdate` option now controls whether the `updatedMin` filter is 
 
 `GoogleCalendarStreamEndpoint.getServiceUrl()` likewise now returns `null` when `user` is not configured.
 
+### camel-keycloak - executeActionsEmail, bulk operations, introspection
+
+-   `executeActionsEmail` now requires the `CamelKeycloakClientId` header when a redirect URI is provided (matching the Keycloak API signature). Previously a redirect URI or a lifespan given on its own was ignored, and when both were given the redirect URI was sent as the client id and the lifespan as the redirect URI. Now all combinations are passed to Keycloak correctly, and a redirect URI without `CamelKeycloakClientId` fails with an `IllegalArgumentException`.
+    
+-   `bulkDeleteUsers` and `bulkAssignRoleToUsers` now produce a result entry with `"status": "not_found"` for every unmatched username, increment the `notFound` summary field, and count each in `total`. Previously an unmatched username was silently skipped: no result entry was produced and it was not counted in `total`.
+    
+-   The `introspectionCacheEnabled`, `introspectionCacheTtl`, and `useTokenIntrospection` endpoint options had no effect in 4.24 either — the introspection cache was always disabled in the production code path (`false, 0`). They are now formally deprecated; remove them from your endpoint URIs.
+    
+
 ### camel-mongodb - consumer validation, writeConcern, findDistinct, the change stream token and dynamic indexes
 
 -   A tailable consumer (the default `consumerType`) now fails to start without `tailTrackIncreasingField`, and with `persistentTailTracking=true` but no `persistentId`. These checks ran before the consumer type was known, so they never applied: such a consumer started, and every new cursor read the whole capped collection again. A producer endpoint with the `consumerType` option is rejected, as other consumer options are.
@@ -1587,6 +1709,10 @@ Unchanged: a consumer whose `consumes` is not set (and not derived from the bind
 
 A colon in the path of a platform-http consumer on the Vert.x engine that does not start a path segment is now a literal character, as in the custom methods of Google style APIs (`/message:send`, `/tasks/{id}:cancel`). Before, Vert.x read it as the start of another path parameter: `/foo:bar` also matched `/fooXYZ` and set a `bar` header, and of `/message:send` and `/message:stream` the first route took the requests of both. Now such a path only matches the colon itself, and its text after the colon no longer becomes a header. A percent-encoded colon (`%3A`) in the request is not a literal colon, so `/message%3Asend` no longer matches `/message:send`. A colon that starts a segment, such as `/foo/:bar`, is a path parameter as before. To keep a parameter inside a segment, use the Camel syntax: `/foo{bar}` matches `/fooXYZ` and sets the `bar` header. A typed parameter of Vert.x, such as `/foo/:id::integer`, works as before, but cannot be used in a path that also has a literal colon: such a route fails to start.
 
+### camel-platform-http-jolokia - Jolokia 2.7 calls the MBean server as the principal jolokia
+
+Camel now uses Jolokia 2.7.0. Jolokia runs its own calls to the MBean server as a JAAS subject with a principal of the class `org.jolokia.server.core.auth.JolokiaAgentPrincipal`. Before, the name of this principal was `JolokiaAgentPrincipal`; now it is `jolokia`, which Jolokia takes from its new `jaasInternalRoleNames` option (default `jolokia`). A deployment that authorizes JMX operations by the name of the principal must now allow `jolokia`, or set the system property `-Djolokia.jaasInternalRoleNames=JolokiaAgentPrincipal` to keep the old name.
+
 ### camel-odata - response headers CamelODataNextLink, CamelODataCount and CamelODataETag are cleared before each response
 
 The `CamelODataNextLink`, `CamelODataCount` and `CamelODataETag` headers are now removed before reading each OData response, so that a pagination loop that reuses the same exchange sees only the headers of the current page and not the values carried over from a previous one. Before, `CamelODataNextLink` from page N survived on page N+1 when page N+1 had no next link, causing pagination loops to never terminate. Similarly, `CamelODataCount` from the first page (which OData servers only include on that page) persisted on subsequent pages.
@@ -1602,6 +1728,12 @@ The `rss` data format now writes the XML in the encoding of the feed (`SyndFeed.
 ### camel-file - readLock=fileLock deletes orphaned marker files on startup
 
 `readLock=fileLock` now deletes orphaned `.camelLock` files on startup, like `markerFile` and `changed`; set `readLockDeleteOrphanLockFiles=false` to keep them. This also deletes the marker files of other nodes that share the directory, and files that were stuck behind an old orphan marker now get consumed. The fileLock read lock only does this when `readLockMarkerFile=true`.
+
+### camel-file - an absolute file name is refused when the endpoint has no directory
+
+With the default `jailStartingDirectory=true`, a `file` producer whose endpoint has no directory, and which therefore writes a relative file name in the working directory of the JVM, now refuses an absolute file name: a name starting with `/` or `\`, or with a drive such as `C:/`, `C:\` or `C:` alone, on any platform. On Windows, any other name with a drive, such as `C:report.txt`, is refused too, as it is relative to the current directory of that drive. The exchange fails with an `IllegalArgumentException` stating that the filename is jailed to the starting directory, as for a name that goes above the working directory. The remote file producers (`ftp`, `ftps`, `sftp`, `mina-sftp`, `scp` and `azure-files`) refuse such a name in the same case since Camel 4.24.
+
+When the endpoint has a directory, an absolute name is relative to it, as before. To write files at absolute paths, put the directory in the endpoint uri and use a relative file name, or set `jailStartingDirectory=false` on the endpoint. The `smb` producer is not affected: without a path, it writes in the root directory of the share.
 
 ### camel-ssh, camel-mina-sftp - the ML-KEM key exchange is proposed before sntrup761
 
@@ -1712,3 +1844,43 @@ A subclass that is a component, data format or language of its own is now config
 | `camel.language.simple` | `file` |
 
 A subclass written in the application, and a component registered with a name of its own, are still configured by the starter of their class, as are the schemes that share a class (`camel.component.http` still configures the `https` component).
+
+### camel-spring-boot - with camel.main.run-controller=true, stopping the CamelContext ends the application
+
+With `camel.main.run-controller=true`, stopping the `CamelContext` now ends the application, as with Camel Main: for example with `camel stop` of the Camel CLI, from JMX, or with `CamelContext.stop()` from Java code. Before, the thread of the run controller kept the JVM running with Camel stopped, so `camel stop` did not end the application. `camel run` and `camel export` with `--runtime=spring-boot` set this option when the integration has no HTTP server.
+
+This includes a restart of the `CamelContext` from JMX: the application ends instead of running the restarted `CamelContext`. An application that has to keep running with Camel stopped or restarted needs something other than the run controller to keep the JVM running, such as the embedded web server of `spring-boot-starter-web`. Applications that already have one are not affected.
+
+### camel-netty, camel-netty-http - the Netty native transports are optional dependencies
+
+`camel-netty` no longer passes `netty-transport-native-epoll` and `netty-transport-native-kqueue` (and the `netty-transport-classes-epoll` and `netty-transport-classes-kqueue` jars that come with them) to the applications that depend on it: both are now optional dependencies. `camel-netty-http` does not depend on `netty-transport-native-epoll` at all any more.
+
+Only `nativeTransport=true` and `unixDomainSocketPath` use a native transport, so an application that uses neither needs no change, and an application that follows the "Native transport" section of the [Netty component documentation](../components/4.22.x/netty-component.md) does not either: the dependency it tells you to add, with the classifier of your platform, brings the classes jar along. An application that relied on those jars arriving transitively through `camel-netty` or `camel-netty-http` has to declare them itself, epoll on Linux and Unix:
+
+```xml
+<dependency>
+    <groupId>io.netty</groupId>
+    <artifactId>netty-transport-native-epoll</artifactId>
+    <classifier>${os.detected.classifier}</classifier>
+</dependency>
+```
+
+and kqueue on macOS and BSD:
+
+```xml
+<dependency>
+    <groupId>io.netty</groupId>
+    <artifactId>netty-transport-native-kqueue</artifactId>
+    <classifier>${os.detected.classifier}</classifier>
+</dependency>
+```
+
+Without them, `nativeTransport=true` and `unixDomainSocketPath` fail with `Unable to use native transport - both Epoll and KQueue are not available` (respectively `Unable to use unix domain sockets - …​`), as they already did when the jar of the platform was missing.
+
+### camel-netty - nativeTransport uses the native transport of the platform for UDP and for clientMode
+
+A UDP endpoint (`netty:udp:`) and a TCP consumer with `clientMode=true` used the epoll channels on every platform, while the event loops they run on are kqueue ones on macOS and BSD. Such an endpoint could not start there. They now select the transport the way the rest of the component does: kqueue when it is available, epoll otherwise.
+
+### camel-main - typeConverterStatisticsEnabled tells what the statistics really do
+
+`camel.main.typeConverterStatisticsEnabled` now tells what the type converter statistics really do. A value configured in the properties, the OS environment variables or the JVM system properties is applied before the `CamelContext` is built, also when it is `false`: it now wins over `setTypeConverterStatisticsEnabled(true)` called on the `CamelContext` in Java code, where the statistics were counted before. A different value set after the `CamelContext` is built (for example through `camel.context.typeConverterStatisticsEnabled`) has no effect, as before, but it is now set back to the value in use and a WARN is logged.

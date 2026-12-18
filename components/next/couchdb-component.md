@@ -213,6 +213,32 @@ The consumer creates one message per change of the database: the body is the cha
 > **Note**
 > To update a CouchDB document, its `id` and `rev` field must be part of the json payload routed to CouchDB by Camel.
 
+### JSON data type transformer
+
+The `couchdb:application-json` data type transformer converts CouchDB response payloads to JSON strings. It accepts:
+
+-   A Gson `JsonObject` or `JsonArray` body — calls `toString()` on it, which produces valid JSON.
+    
+-   A Cloudant `Document` body (returned by the producer’s GET method) — serialises it as compact JSON.
+    
+-   A `String` or `byte[]` body — passes through unchanged.
+    
+-   Other body types pass through unchanged without a `Content-Type` header.
+    
+
+The transformer sets the `Content-Type` header to `application/json` when it converts a body.
+
+```yaml
+- route:
+    from:
+      uri: couchdb:http://localhost:5984/mydb
+      steps:
+        - transformDataType:
+            toType: couchdb:application-json
+        - log:
+            message: "JSON result: ${body}"
+```
+
 ## Examples
 
 For example, if you wish to consume all inserts, updates and deletes from the `mydb` database of a CouchDB instance running locally, on port 9999, then you could use the following:

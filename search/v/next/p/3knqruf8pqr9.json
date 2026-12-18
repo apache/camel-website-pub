@@ -1,1 +1,1 @@
-{"u":"/camel-quarkus/next/reference/extensions/as2.html","t":"AS2","d":"Transfer data securely and reliably using the AS2 protocol (RFC4130).","c":"Camel Quarkus · Next (Pre-release)","h":[["Usage","extensions-as2-usage"]]}
+{"u":"/camel-quarkus/next/reference/extensions/as2.html","t":"AS2","d":"Transfer data securely and reliably using the AS2 protocol (RFC4130).","c":"Camel Quarkus · Next (Pre-release)","h":[["Usage","extensions-as2-usage"],["Custom MDN message templates in native mode","extensions-as2-usage-custom-mdn-message-templates-in-native-mode"]]}

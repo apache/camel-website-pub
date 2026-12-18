@@ -10,6 +10,10 @@ Apache Camel is a widely used project. As such, several companies have built pro
 
 [Cyberlogic Consulting](http://www.cyberlogic.ch) is a Swiss based consultancy. We pride ourselves in providing Swiss quality services including enterprise consulting, coding, systems integration, training and support for Apache Camel and the related Apache Open Source Software. We specialize in helping our clients to realize new projects and support the delivery of the project from end to end.
 
+## [devtech.pro](https://devtech.pro/services/integration-migration-ai/)
+
+[devtech.pro](https://devtech.pro) is an integration consultancy based in Estonia with an office in Germany. It migrates integrations from TIBCO BusinessWorks, SAP PI/PO and Boomi to Java with Spring Boot and Apache Camel, and provides architecture and development services for Apache Camel in English and German.
+
 ## [Digital Change](https://digitalchange.eu)
 
 [Digital Change](https://digitalchange.eu) is an Austrian consultancy and ISV specializing in system integration with Apache Camel and modern middleware.

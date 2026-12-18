@@ -1,6 +1,6 @@
 {
   "version": "3-dj.1",
-  "generated": 1797534395950,
+  "generated": 1797605537152,
   "url": "https://camel.apache.org",
   "components": [
     {
@@ -19640,6 +19640,12 @@
               "path": "starters/zookeeper.adoc",
               "url": "/camel-spring-boot/next/starters/zookeeper.html",
               "title": "ZooKeeper"
+            },
+            {
+              "module": "ROOT",
+              "path": "vault-ssl-bundles.adoc",
+              "url": "/camel-spring-boot/next/vault-ssl-bundles.html",
+              "title": "Using Camel vault secrets with Spring Boot SSL Bundles"
             }
           ]
         },

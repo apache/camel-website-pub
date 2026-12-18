@@ -1,6 +1,8 @@
-urls[1027]{loc,lastmod}:
+urls[1028]{loc,lastmod}:
+  https://camel.apache.org/,2026-12-18T00:00:00+00:00
+  https://camel.apache.org/releases/,2026-12-18T00:00:00+00:00
+  https://camel.apache.org/releases/upgrade-recipes-4.24.0/,2026-12-18T00:00:00+00:00
   https://camel.apache.org/security/CVE-2026-148715.md,2026-12-17T11:00:00+01:00
-  https://camel.apache.org/,2026-12-17T11:00:00+01:00
   https://camel.apache.org/security/,2026-12-17T11:00:00+01:00
   https://camel.apache.org/blog/2026/12/website-search/,2026-12-15T00:00:00+00:00
   https://camel.apache.org/blog/,2026-12-15T00:00:00+00:00
@@ -12,7 +14,6 @@ urls[1027]{loc,lastmod}:
   https://camel.apache.org/releases/k-2.11.1/,2026-12-10T00:00:00+00:00
   https://camel.apache.org/releases/k-2.12.0/,2026-12-10T00:00:00+00:00
   https://camel.apache.org/blog/2026/12/kamelets-424/,2026-12-10T00:00:00+00:00
-  https://camel.apache.org/releases/,2026-12-10T00:00:00+00:00
   https://camel.apache.org/categories/AI/,2026-12-09T00:00:00+00:00
   https://camel.apache.org/blog/2026/12/camel-quarkus-release-4.0.0/,2026-12-09T00:00:00+00:00
   https://camel.apache.org/blog/2026/12/camel-cve-audit/,2026-12-09T00:00:00+00:00

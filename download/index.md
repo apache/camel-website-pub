@@ -85,8 +85,8 @@ On Windows: `irm https://camel.apache.org/install.ps1 | iex`. See the [installat
 
 ### Apache Camel Upgrade Recipes
 
-- **Apache Camel Upgrade Recipes 4.23.0** (latest, released Nov 2026). Supports Java 17, 21 and 25. [Release notes](https://camel.apache.org/releases/upgrade-recipes-4.23.0/index.md)
-  - [Source (tar.gz)](https://www.apache.org/dyn/closer.lua/camel/camel-upgrade-recipes/4.23.0/camel-upgrade-recipes-sources-4.23.0.tar.gz) ([signature](https://downloads.apache.org/camel/camel-upgrade-recipes/4.23.0/camel-upgrade-recipes-sources-4.23.0.tar.gz.asc), [checksum](https://downloads.apache.org/camel/camel-upgrade-recipes/4.23.0/camel-upgrade-recipes-sources-4.23.0.tar.gz.sha512))
+- **Apache Camel Upgrade Recipes 4.24.0** (latest, released Dec 2026). Supports Java 17, 21 and 25. [Release notes](https://camel.apache.org/releases/upgrade-recipes-4.24.0/index.md)
+  - [Source (tar.gz)](https://www.apache.org/dyn/closer.lua/camel/camel-upgrade-recipes/4.24.0/camel-upgrade-recipes-sources-4.24.0.tar.gz) ([signature](https://downloads.apache.org/camel/camel-upgrade-recipes/4.24.0/camel-upgrade-recipes-sources-4.24.0.tar.gz.asc), [checksum](https://downloads.apache.org/camel/camel-upgrade-recipes/4.24.0/camel-upgrade-recipes-sources-4.24.0.tar.gz.sha512))
 
 ## SBOMs
 

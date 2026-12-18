@@ -82,6 +82,8 @@ Each [starter](list.md) lists configuration parameters you can configure in the 
 camel.component.paho-mqtt5.broker-url=tcp://localhost:61616
 ```
 
+See [Using Camel vault secrets with Spring Boot SSL Bundles](vault-ssl-bundles.md) for examples of resolving external secret values into Spring Boot SSL Bundle configuration.
+
 ## Adding Camel routes
 
 Camel [routes](../../manual/routes.md) are detected in the Spring application context, for example a route annotated with `org.springframework.stereotype.Component` will be loaded, added to the Camel context and run.

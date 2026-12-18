@@ -174,6 +174,12 @@ An empty header value now counts as not set, so the schema of the `schemaResourc
 
 A route that sets the header to choose the schema for each message must enable `allowSchemaFromHeader`.
 
+### camel-pqc - PQCDataFormat symmetric encryption mode and authenticated encryption from 4.22.0
+
+The PQC data format (`org.apache.camel.component.pqc.dataformat.PQCDataFormat`) establishes a symmetric key through a post-quantum KEM and then encrypts the message body with a symmetric cipher. On the 4.18.x line the cipher is obtained with a bare `Cipher.getInstance(symmetricKeyAlgorithm)` call (the defaults are `symmetricKeyAlgorithm = AES` and `symmetricKeyLength = 128`). With no mode or padding given, the JCA and Bouncy Castle providers resolve this to `AES/ECB/PKCS5Padding` (and `SM4/ECB/PKCS5Padding` for SM4); the cipher is initialised with the key only, with no IV or nonce and no authentication tag, and `unmarshal()` decrypts through `CipherInputStream`. The 4.18.x symmetric layer is therefore ECB mode without integrity protection: it is deterministic (identical plaintext blocks produce identical ciphertext blocks) and does not authenticate the ciphertext.
+
+Authenticated encryption was introduced on the main and 4.22.x line by CAMEL-23842 (first released in 4.22.0), which switched the data format to AES-GCM / ChaCha20-Poly1305 with a fresh per-message nonce and tag verification, and rejects non-AEAD algorithms at startup; the wire format was revised again by CAMEL-27548 in 4.24.0. That change is intentionally wire-format-incompatible with the earlier format (data written by a pre-4.22 release cannot be read by 4.22 or later), so it was not backported to the 4.18.x line, which keeps the original behaviour. Upgrade to 4.22.0 or later where authenticated encryption and integrity protection are required.
+
 ### camel-google-calendar, camel-google-drive, camel-google-mail, camel-google-sheets - oauthToken, key, quotaUser, userIp and callback are not set on the request
 
 The producers no longer set the standard Google API parameters `oauthToken`, `key`, `quotaUser`, `userIp` and `callback` on the request from headers such as `CamelGoogleDrive.quotaUser` (the names are matched ignoring case). These headers are now ignored: the client always calls the API with the credential configured on the endpoint, and the quota is charged to that credential. Other standard parameters, such as `fields` and `alt`, are still set from headers.
@@ -2407,11 +2413,11 @@ Routes that already supply a custom `headerFilterStrategy` or a custom `undertow
 
 ### camel-aws2-sqs
 
-`Sqs2HeaderFilterStrategy` now also configures an inbound filter aligned with the existing outbound regex. Headers starting with `Camel` / `camel` (case-insensitive), `breadcrumbId` and `org.apache.camel.*` are now filtered in both the inbound and outbound directions, aligning the component with the rest of the Camel component catalog (`camel-kafka`, `camel-mail`, `camel-coap`, `camel-google-pubsub`, …​). Routes that relied on receiving these header names from inbound SQS messages can supply a custom `headerFilterStrategy` to restore the previous behaviour.
+`Sqs2HeaderFilterStrategy` now also configures an inbound filter, as the other components do (`camel-kafka`, `camel-mail`, `camel-coap`, `camel-google-pubsub`, …​): headers starting with `Camel` / `camel` (case-insensitive) are no longer mapped from inbound SQS messages. The outbound filter is unchanged and still drops `breadcrumbId` and `org.apache.camel.*` as well; inbound, these two are still received. Routes that relied on receiving `Camel`\-prefixed header names from inbound SQS messages can supply a custom `headerFilterStrategy` to restore the previous behaviour.
 
 ### camel-aws2-sns
 
-`Sns2HeaderFilterStrategy` now also configures an inbound filter aligned with the existing outbound regex. Headers starting with `Camel` / `camel` (case-insensitive), `breadcrumbId` and `org.apache.camel.*` are now filtered in both the inbound and outbound directions, aligning the component with the rest of the Camel component catalog. Routes that relied on receiving these header names on inbound SNS messages can supply a custom `headerFilterStrategy` to restore the previous behaviour.
+The outbound filter of `Sns2HeaderFilterStrategy` is unchanged: headers starting with `Camel` / `camel` (case-insensitive), `breadcrumbId` and `org.apache.camel.*` are not sent as SNS message attributes. The strategy now also configures the same inbound filter as `camel-aws2-sqs`, but this has no effect, as the `aws2-sns` component cannot consume messages.
 
 ### camel-cxf - potential breaking change
 

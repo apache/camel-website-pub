@@ -24,19 +24,29 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 geocoder:address:name\[?options\]
 geocoder:latlng:latitude,longitude\[?options\]
 
-The path is either `address:` followed by the address, or `latlng:` followed by the latitude and longitude, never both. The syntax `geocoder:address:latlng` in the tables below names the two path parameters, `address` and `latlng`, and does not mean a URI with both of them.
+The path has two parts, the `operation` and the `value`, as in the syntax `geocoder:operation:value` in the tables below. The `operation` is `address` to look up the latitude and longitude of an address, or `latlng` to look up the address of a latitude and longitude. The `value` is the address, or the latitude and longitude. The `value` can be left out, such as in `geocoder:address` or `geocoder:latlng:`, when the `CamelGeoCoderAddress` or `CamelGeoCoderLatlng` header gives it.
 
-> **Note**
-> Always write the path, with its `address:` or `latlng:` prefix, in the URI itself, and do not set `address` or `latlng` as separate options. A URI built from separate options, for example from the `parameters` of an endpoint in the YAML DSL or by a tool, has no prefix (such as `geocoder:Paris`), and the endpoint then fails to start.
+You can write the path in the URI, or set `operation` and `value` as separate options, for example in the `parameters` of an endpoint in the YAML DSL. These two endpoints are the same:
 
 ```yaml
 - route:
     from:
-      uri: direct:start
+      uri: direct:path
       steps:
         - to:
             uri: geocoder:address:Paris
             parameters:
+              type: NOMINATIM
+              serverUrl: https://nominatim.openstreetmap.org
+- route:
+    from:
+      uri: direct:options
+      steps:
+        - to:
+            uri: geocoder
+            parameters:
+              operation: address
+              value: Paris
               type: NOMINATIM
               serverUrl: https://nominatim.openstreetmap.org
 ```
@@ -101,7 +111,7 @@ The Geocoder component supports the following options which are listed below.
 
 The Geocoder endpoint is configured using URI syntax:
 
-geocoder:address:latlng
+geocoder:operation:value
 
 With the following _path_ and _query_ parameters:
 
@@ -110,8 +120,22 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **address** (producer) | The address to look up the latitude and longitude of, such as Paris, France, written after address: in the URI. With Google, the address current looks up the location of the IP address that the request comes from. The CamelGeoCoderAddress header replaces this option. |  | String |
-| **latlng** (producer) | The latitude and longitude to look up the address of, written after latlng: in the URI as two decimal numbers separated by a comma, such as 48.8566,2.3522. The CamelGeoCoderLatlng header replaces this option. A latitude and longitude, from this option or the header, takes precedence over an address. |  | String |
+| **operation** (producer) | 
+**Required** What the value is: address to look up the latitude and longitude of an address (geocoding), or latlng to look up the address of a latitude and longitude (reverse geocoding). It is the first part of the path, such as address in geocoder:address:Paris.
+
+Enum values:
+
+-   address
+    
+-   latlng
+    
+
+
+
+
+
+ |  | String |
+| **value** (producer) | The address, such as Paris, France, or the latitude and longitude as two decimal numbers separated by a comma, such as 48.8566,2.3522, after operation in the path. With Google, the address current looks up the location of the IP address that the request comes from. The CamelGeoCoderAddress and CamelGeoCoderLatlng headers replace this option, and a latitude and longitude, from the endpoint or the header, takes precedence over an address. It can be empty, such as in geocoder:address, when the header gives the value. When neither gives a value, the exchange fails with an IllegalArgumentException. |  | String |
 
 ### Query Parameters
 
@@ -168,8 +192,8 @@ The Geocoder component supports the following message header(s), which is/are li
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelGeoCoderAddress** (producer) Constant: [`ADDRESS`](https://javadoc.io/doc/org.apache.camel/camel-geocoder/latest/org/apache/camel/component/geocoder/GeoCoderConstants.html#ADDRESS) | The address. The producer reads it as the address to look up, which replaces the address of the endpoint, and sets it to the formatted address of the first result. |  | String |
-| **CamelGeoCoderLatlng** (producer) Constant: [`LATLNG`](https://javadoc.io/doc/org.apache.camel/camel-geocoder/latest/org/apache/camel/component/geocoder/GeoCoderConstants.html#LATLNG) | The latitude and longitude, separated by a comma. The producer reads it as the location to look up, which replaces the latlng of the endpoint and takes precedence over an address, and sets it to the location of the first result. For Nominatim, it sets a space after the comma. For the address current, it holds the geolocated location also when the reverse lookup of the address finds nothing (status ZERO\_RESULTS). |  | String |
+| **CamelGeoCoderAddress** (producer) Constant: [`ADDRESS`](https://javadoc.io/doc/org.apache.camel/camel-geocoder/latest/org/apache/camel/component/geocoder/GeoCoderConstants.html#ADDRESS) | The address. The producer reads it as the address to look up, which replaces the address of the endpoint (the value when the operation is address), and sets it to the formatted address of the first result. A latitude and longitude, from the endpoint or the CamelGeoCoderLatlng header, takes precedence over it. |  | String |
+| **CamelGeoCoderLatlng** (producer) Constant: [`LATLNG`](https://javadoc.io/doc/org.apache.camel/camel-geocoder/latest/org/apache/camel/component/geocoder/GeoCoderConstants.html#LATLNG) | The latitude and longitude, separated by a comma. The producer reads it as the location to look up, which replaces the latitude and longitude of the endpoint (the value when the operation is latlng) and takes precedence over an address, and sets it to the location of the first result. For Nominatim, it sets a space after the comma. For the address current, it holds the geolocated location also when the reverse lookup of the address finds nothing (status ZERO\_RESULTS). |  | String |
 | **CamelGeoCoderLat** (producer) Constant: [`LAT`](https://javadoc.io/doc/org.apache.camel/camel-geocoder/latest/org/apache/camel/component/geocoder/GeoCoderConstants.html#LAT) | The latitude of the first result, with 8 decimals. |  | String |
 | **CamelGeoCoderLng** (producer) Constant: [`LNG`](https://javadoc.io/doc/org.apache.camel/camel-geocoder/latest/org/apache/camel/component/geocoder/GeoCoderConstants.html#LNG) | The longitude of the first result, with 8 decimals. |  | String |
 | **CamelGeoCoderStatus** (producer) Constant: [`STATUS`](https://javadoc.io/doc/org.apache.camel/camel-geocoder/latest/org/apache/camel/component/geocoder/GeoCoderConstants.html#STATUS) | 

@@ -1,4 +1,4 @@
-urls[466]{loc,lastmod}:
+urls[467]{loc,lastmod}:
   https://camel.apache.org/camel-spring-boot/next/starters/ai-observability.md,
   https://camel.apache.org/camel-spring-boot/next/starters/ai-resource.md,
   https://camel.apache.org/camel-spring-boot/next/starters/alibaba-eventbridge.md,
@@ -37,6 +37,7 @@ urls[466]{loc,lastmod}:
   https://camel.apache.org/camel-spring-boot/next/starters/ubl.md,
   https://camel.apache.org/camel-spring-boot/next/starters/vertx-mqtt.md,
   https://camel.apache.org/camel-spring-boot/next/starters/xsd-json.md,
+  https://camel.apache.org/camel-spring-boot/next/vault-ssl-bundles.md,
   https://camel.apache.org/camel-spring-boot/4.22.x/contributing.md,
   https://camel.apache.org/camel-spring-boot/4.22.x/index.md,
   https://camel.apache.org/camel-spring-boot/4.22.x/jackson.md,

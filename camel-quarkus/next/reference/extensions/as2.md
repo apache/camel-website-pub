@@ -29,3 +29,7 @@ Check the [User guide](../../user-guide/index.md) for more information about wri
 ## Usage
 
 Depending on its configuration, this component may require SSL encryption on its connections. In such a case, you will need to add `quarkus.ssl.native=true` to your `application.properties`. See also [Quarkus native SSL guide](https://quarkus.io/guides/native-and-ssl) and [Native mode](../../user-guide/native-mode.md) section of Camel Quarkus user guide.
+
+### Custom MDN message templates in native mode
+
+The `mdnMessageTemplate` option accepts a Velocity template for the MDN description. The `requestHeaders` and `responseHeaders` maps and the disposition values can be used in native mode without further configuration. If a custom template invokes methods on other objects, such as `$request`, the classes of those objects must be registered for reflection. Refer to the [native mode user guide](../../user-guide/native-mode.html#reflection) for more information.

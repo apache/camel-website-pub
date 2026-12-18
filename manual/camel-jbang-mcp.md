@@ -497,8 +497,8 @@ These tools do what `camel generate wsdl` does, from the content of a WSDL 1.1 d
 | `camel_runtime_timeline` | What happened per second in the last minutes (up to 5): per route the exchanges completed, recovered by a redelivery, handled by the error handler and failed, with their mean, p95 and max time and the redelivery attempts; the errors per second by route and exception; with camel-chaos, the faults per second of each chaos rule and the seconds a rule had a route down; the seconds a circuit breaker was open; and per second the failed, handled and recovered exchanges and the 3 slowest with the remote calls they made. It is recorded by the `timeline` dev console, which `camel run` (dev profile) turns on. |
 | `camel_runtime_memory` | Show JVM memory usage (heap/non-heap), garbage collection stats, and thread counts. |
 | `camel_runtime_heap_histogram` | Get a class-level heap histogram showing instance counts and byte usage per class. Useful for diagnosing memory leaks and understanding which classes dominate heap usage. |
-| `camel_runtime_heap_dump` | Write a heap dump (`.hprof`) from a running integration for deep memory analysis with tools such as Eclipse MAT, VisualVM or jhat. The dump is written to the process working directory, named by `file`; a `file` with a directory is refused. |
-| `camel_runtime_memory_leak` | Diagnose memory leaks in a running Camel integration using Java Flight Recorder (JFR). `start` begins a recording of `duration` seconds (default 60) and returns at once; `status` checks it, `query` (or `stop`, to end it early) returns the results, and `compare` compares the last two recordings (growth and trend per class). For a trend, record X seconds, then 2X seconds, then compare. `mode=dual` does all of this in one call that blocks for about three times the duration (90 seconds with its default of 30), longer than many MCP clients wait: use it only with a client that waits that long. |
+| `camel_runtime_heap_dump` | Write a heap dump (`.hprof`) from a running integration for deep memory analysis with tools such as Eclipse MAT, VisualVM or jhat. The dump is written to the process working directory, named by `file`; a `file` with a directory is refused. `live` is a boolean (default true; a live dump triggers a GC first). |
+| `camel_runtime_memory_leak` | Diagnose memory leaks in a running Camel integration using Java Flight Recorder (JFR). `start` begins a recording of `duration` seconds (default 60) and returns at once; `status` checks it, `query` (or `stop`, to end it early) returns the results, and `compare` compares the last two recordings (growth and trend per class). For a trend, record X seconds, then 2X seconds, then compare. `mode=dual` does all of this in one call that blocks for about three times the duration (90 seconds with its default of 30), longer than many MCP clients wait: use it only with a client that waits that long. `duration` is a number of seconds (0 stops it manually), `stacktrace` a boolean and `minSize` a number of bytes. |
 | `camel_runtime_history` | Get the message history trace of the last completed exchange. Shows the route path, processors visited, headers, body, and timing. It is recorded when message history is on and the tracer is enabled or on standby, which is the default of `camel run` (dev profile); elsewhere set `camel.main.message-history=true` and `camel.trace.standby=true`. |
 | `camel_runtime_thread_dump` | Get a JVM thread dump showing thread names, states, and stack traces. |
 
@@ -507,15 +507,15 @@ These tools do what `camel generate wsdl` does, from the content of a WSDL 1.1 d
  
 | Tool | Description |
 | --- | --- |
-| `camel_runtime_sql` | Execute a SQL statement against a DataSource of the running application: columns and rows for a SELECT, the update count otherwise. Lets the model look at the data a route reads or writes, or try a statement before putting it in a route. |
+| `camel_runtime_sql` | Execute a SQL statement against a DataSource of the running application: columns and rows for a SELECT, the update count otherwise. Lets the model look at the data a route reads or writes, or try a statement before putting it in a route. `maxRows` is a number (default 100). |
 | `camel_runtime_http_endpoints` | The HTTP endpoints the application serves (Rest DSL and platform-http): method, path, consumes/produces, route and OpenAPI operation, the server’s base URL and the contract. With `includeSpec=true` the OpenAPI contract itself is added (cut at 12000 characters). |
-| `camel_runtime_http_request` | Sends an HTTP request (method, path, headers, body) to the application’s own server on localhost and its port, and returns the status, the headers and the body (cut at 6000 characters, the answer says when). Any other host is refused, and redirects are not followed. `timeoutSeconds` bounds the wait (default 30, at most 120). |
+| `camel_runtime_http_request` | Sends an HTTP request (method, path, headers, body) to the application’s own server on localhost and its port, and returns the status, the headers and the body (cut at 6000 characters, the answer says when). Any other host is refused, and redirects are not followed. `timeoutSeconds` bounds the wait (default 30, at most 120). `headers` is a JSON object, or one `name=value` or `name: value` per line. |
 | `camel_runtime_tool_groups` | Which runtime tool groups (`sql`, `tracing`, `resilience`, `http`, `chaos`) the application needs, from what its status shows. See [Tool groups for local models](#_tool_groups_for_local_models). |
 | `camel_runtime_datasources` | Datasource connection pool status: active, idle and total connections, max pool size and waiting threads. |
 | `camel_runtime_sql_trace` | Traced SQL executions of the camel-sql and camel-jdbc components with timing, row counts, route ID and failure status. |
 | `camel_runtime_circuit_breakers` | Circuit breaker state (CLOSED/OPEN/HALF\_OPEN), call counts, failure rates and not-permitted calls. |
 | `camel_runtime_metrics` | Micrometer metrics: counters, gauges, timers and distributions (requires `--observe` or camel-micrometer). |
-| `camel_runtime_spans` | OpenTelemetry spans with trace IDs, durations, route IDs and status (requires `--observe`). |
+| `camel_runtime_spans` | OpenTelemetry spans with trace IDs, durations, route IDs and status (requires `--observe`). `limit` is a number (default 100; 0 or less gives the default). |
 | `camel_runtime_startup_steps` | Startup recorder steps with duration, level and type (requires `camel.main.startup-recorder=backlog`). |
 
 #### Chaos
@@ -570,7 +570,7 @@ The answer names the application and its pid, lists the `core` tools (the shared
  
 | Tool | Description |
 | --- | --- |
-| `camel_runtime_send` | Send a test message to a Camel endpoint in the running application. Marked destructive: the message runs through the routes and whatever they call. |
+| `camel_runtime_send` | Send a test message to a Camel endpoint in the running application. Marked destructive: the message runs through the routes and whatever they call. `headers` is a JSON object, or one `name=value` or `name: value` per line (the first `=` or `:` splits the line), the same on `camel_runtime_send`, `camel_runtime_http_request`, `camel_eval_expression` and `camel_runtime_chaos_experiment`. |
 | `camel_runtime_trace` | Enable, disable, or dump message tracing for the running Camel application. |
 | `camel_runtime_trace_dump` | Dump the traced messages, the same as `camel_runtime_trace` with `action=dump`, as a read-only tool, so a client at the `read-only` access level can read the traces. |
 | `camel_runtime_ai_trace` | 
@@ -580,7 +580,8 @@ It needs no tracer: the console records while the dev console is enabled, as wit
 console, the summary says how to turn it on. Then come the token usage, model ids, guardrail
 outcomes, completion reasons, streaming chunk counts and per-component latency of the AI components (Bedrock,
 LangChain4j, Docling, Textract, OpenAI, KServe, DJL, TensorFlow Serving, HuggingFace), from the message history
-and the processor statistics. A process that does not answer is reported as an error.
+and the processor statistics. A process that does not answer is reported as an error. \`routeFilter\` is a route id
+(or \`\*\` for all, the default); \`routeId\` is accepted for it, as on the other runtime tools.
 
 
 

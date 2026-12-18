@@ -40,7 +40,7 @@ camel dev foo.yaml
 > Live reload is for development purposes. If you encounter JVM class loading issues, restart the integration. Java files are not live-reloadable in Spring Boot runtime.
 
 > **Note**
-> With the Spring Boot and Quarkus runtimes, dev mode links the exported project to your source files. Windows only allows such symbolic links with Developer Mode turned on, or with administrator rights. Without them, `camel run` prints a warning and runs a copy of the files: restart it to pick up a change.
+> With the Spring Boot and Quarkus runtimes, dev mode links the exported project to your source files. Windows only allows such symbolic links with Developer Mode turned on, or with administrator rights. Without them, `camel run` prints a warning and runs a copy of the files: restart it to pick up a change. The `application.properties` of the exported project is not a link: `camel run` writes it from your `application.properties` and its own settings, so restart the integration to pick up a change to that file.
 
 When a YAML route file does not load, at start or after a save in dev mode, `camel run` prints the report of `camel validate yaml` for the file before the loader’s error, so the message says what to write:
 

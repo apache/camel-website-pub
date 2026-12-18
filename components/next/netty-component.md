@@ -921,6 +921,8 @@ You can find an example with the Apache Camel source code in the examples direct
 
 ### Native transport
 
+The native transports are optional dependencies of `camel-netty`: they are not on the classpath of your application unless you add them. Only `nativeTransport=true` and `unixDomainSocketPath` need them, everything else runs on the NIO transport that Netty itself provides.
+
 To enable native transport, you need to add additional dependency for epoll or kqueue depending on your OS and CPU arch. To make it easier add the following extension to your `build` section of `pom.xml`:
 
 ```xml

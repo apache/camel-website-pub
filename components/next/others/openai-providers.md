@@ -207,6 +207,8 @@ steps:
         additionalBodyProperty.max_tokens: 2000
 ```
 
+The `CamelOpenAIMaxTokens` header changes `maxTokens` for one message, but not `additionalBodyProperty.max_tokens`, which keeps the value of the endpoint.
+
 ### Embedding Models by Provider
 
   
