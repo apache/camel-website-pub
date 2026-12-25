@@ -89,7 +89,7 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **uri** (common) | The CoAP URI, such as coap://localhost:5683/sensors/temperature. A consumer listens on the port of the URI on all network interfaces (5684 when the URI has no port, whatever the scheme) and serves the resource at its path, where a path segment in braces, such as {id}, matches any segment and sets a header of that name. A producer and an observe consumer send their requests to this URI. |  | URI |
+| **uri** (common) | The CoAP URI, such as coap://localhost:5683/sensors/temperature. A consumer listens on the port of the URI on all network interfaces (when the URI has no port, the default port of the scheme: 5683 for coap and coap+tcp, 5684 for coaps and coaps+tcp) and serves the resource at its path, where a path segment in braces, such as {id}, matches any segment and sets a header of that name. A producer and an observe consumer send their requests to this URI, without its query: the options of the endpoint are not sent to the server. |  | URI |
 
 ### Query Parameters
 
@@ -224,7 +224,7 @@ The following rules determine which request method the CoAP producer will use to
 
 1.  The value of the `CamelCoapMethod` header
     
-2.  `GET` if a query string is provided on the target CoAP server URI.
+2.  `GET` if the URI of the `CoapClient` set with the `client` option has a query string.
     
 3.  `POST` if the message exchange body is not null.
     
@@ -232,6 +232,8 @@ The following rules determine which request method the CoAP producer will use to
     
 
 The payload of a `POST` or a `PUT` is the message body converted to `byte[]`, and a message without a body sends an empty payload. A body that cannot be converted, such as a `Map`, a POJO or a number, fails the exchange with an `InvalidPayloadException`: marshal it first (for example to JSON) or convert it to a `String`.
+
+The query of the endpoint URI holds the options of the endpoint, such as `lazyStartProducer=true`: it is not sent to the server, and it does not change the request method.
 
 ### Error responses from the CoAP consumer
 
@@ -282,6 +284,8 @@ Or set it in `application.properties`:
 ```properties
 camel.component.coap.configuration-file = file:/etc/myapp/Californium3.properties
 ```
+
+The configuration file is read for each server and client of the component. It does not change the standard configuration of Californium for the JVM (`Configuration.getStandard()`).
 
 The configuration file has many options, here is a sample from CoAP 3.13 release from the [cf-simplefile-server](https://github.com/eclipse-californium/californium/blob/main/demo-apps/cf-simplefile-server/README.md) example:
 

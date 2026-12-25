@@ -78,7 +78,7 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **host** (producer) | **Required** The hostname or IP address of the ChatScript server. |  | String |
-| **port** (producer) | The TCP port of the ChatScript server. The component opens a new connection for every message and waits up to 30 seconds to connect and 30 seconds for the reply. | 1024 | int |
+| **port** (producer) | The TCP port of the ChatScript server. The component opens a new connection for every message and waits up to connectTimeout to connect and up to readTimeout for the reply. | 1024 | int |
 | **botName** (producer) | **Required** The name of the bot to talk to. It is sent as the bot name of every message, in place of the botname of the message body. |  | String |
 
 ### Query Parameters
@@ -87,6 +87,8 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **chatUserName** (producer) | The user name of the conversation for a message that has no username of its own. When neither is set, the message is sent with an empty user name. |  | String |
+| **connectTimeout** (producer) | How long to wait for the connection to the ChatScript server, in milliseconds or as a duration such as 5s. It must be greater than zero. | 30000 | long |
+| **readTimeout** (producer) | How long to wait for the reply of the ChatScript server, in milliseconds or as a duration such as 5s. It must be greater than zero. | 30000 | long |
 | **resetChat** (producer) | Whether to reset the conversation of the user of the message with the ChatScript :reset command before every message, so each message starts a new conversation with the bot. | false | boolean |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 
@@ -116,7 +118,9 @@ This component expects a `ChatScriptMessage`, or its JSON as a String with the f
 
 The bot name comes from the endpoint, and the reply is the `reply` field of the `ChatScriptMessage` the producer returns (`response` in its JSON form). The headers of the message are kept.
 
-The first message of the endpoint starts the conversation of its user with an empty message, as the ChatScript protocol requires, and is then sent to the bot. A first message with an empty text only starts the conversation, and its reply is the greeting of the bot. With `resetChat=true` every message first resets the conversation of its user (the `username` of the message, or the `chatUserName` option when the message has none) and then starts a new one.
+The first message of each user starts the conversation of that user with an empty message, as the ChatScript protocol requires, and is then sent to the bot. A first message with an empty text only starts the conversation, and its reply is the greeting of the bot. The endpoint remembers which users it started a conversation for while it runs. The messages are sent in UTF-8, and the reply is the whole text the server sends back, also when it has several lines. With `resetChat=true` every message first resets the conversation of its user (the `username` of the message, or the `chatUserName` option when the message has none) and then starts a new one.
+
+Every message opens a new connection to the server. The `connectTimeout` and `readTimeout` options (30 seconds each by default, in milliseconds or as a duration such as `5s`) limit how long the component waits for the connection and for the reply; a timeout fails the message.
 
 The following route sends the message body to the bot `Harry` as the user in the `user` header:
 

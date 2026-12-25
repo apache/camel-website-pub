@@ -187,7 +187,16 @@ from("direct:start")
 
 This reorders messages using a custom sequence number with the header name mySeqNo.
 
-In batch mode, the expression should give a whole number or a `String`. The default result type of an XPath expression is `NodeList`. The batch Resequencer compares two values that both convert to a `Long` by these `Long` values. Otherwise, it compares two `NodeList` values as text, when both convert to a `String`. For an element, that text has its tags too. The conversion to a `Long` ignores the tags, so `<id>9</id>` gives 9. To compare the value alone, select an attribute or `text()`, or set the [result type](../../4.22.x/languages/xpath-language.html#_setting_a_result_type) to `String`. In the Java DSL, `xpath("/order/@id", String.class)` sets the result type to `String`. With a `NodeList` or a `String` result, two messages in which the expression selects nothing can be duplicates.
+In batch mode, the expression should give a number, a `String` or another `Comparable` value. The batch Resequencer compares two `Number` values with their decimals, so 1.2 and 1.9 are not equal. It compares every other pair of values that both convert to a `Long` by these `Long` values. So it compares two `NodeList` values with `<id>9</id>` and `<id>10</id>` as the numbers 9 and 10. It compares the `String` values `9.5` and `10.5` as texts, and as a text `10.5` is less than `9.5`. To order such values as numbers, convert them in the expression, as in `header("price").convertTo(Double.class)`.
+
+The default result type of an XPath expression is `NodeList`. The batch Resequencer compares two other `NodeList` values by their texts, when both have a text:
+
+-   The text of a `NodeList` of elements is the joined text content of the elements. The same holds for a DOM `Element` that is a `NodeList` itself, and a `Document` counts as its root element.
+    
+-   The text of every other `NodeList` is its conversion to a `String`.
+    
+
+So it compares two `NodeList` values with `<id>A1</id>` and `<id>A10</id>` as the texts `A1` and `A10`. The tags and the attributes of an element are not part of its text content. So two messages whose elements differ only in their tags or attributes can be duplicates. To order by an attribute, select the attribute, as in `/order/@id`. With a `NodeList` or a `String` result, two messages in which the expression selects nothing can be duplicates.
 
 ### Allow Duplicates
 

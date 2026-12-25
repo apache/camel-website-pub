@@ -6,7 +6,7 @@
 
 The Atom component is used for polling Atom feeds.
 
-Camel will poll the feed every 60 seconds by default.  
+Camel will poll the feed every 500 milliseconds by default (the `delay` option).  
 **Note:** The component currently only supports polling (consuming) feeds.
 
 Maven users will need to add the following dependency to their `pom.xml` for this component:

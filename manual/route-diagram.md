@@ -32,6 +32,14 @@ And you can include multiple files:
 camel cmd route-diagram MyRoute.java foo.yaml
 ```
 
+A large route makes a long text diagram: draw it smaller with `--zoom` (`compact`, `bare`, `overview`, or `fit` for the most detailed level that fits the terminal), as in the diagram of `camel tui`:
+
+```bash
+camel cmd route-diagram foo.yaml --theme=unicode --zoom=fit
+```
+
+See [Zoom Levels of a Text Diagram](../components/next/others/diagram.html#_zoom_levels_of_a_text_diagram).
+
 > **Tip**
 > See more options with `camel cmd route-diagram --help`.
 

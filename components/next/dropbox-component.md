@@ -141,8 +141,9 @@ Enum values:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **clientIdentifier** (common) | The client identifier that the Dropbox SDK sends as the HTTP User-Agent header of each request (DbxRequestConfig), typically the name and version of the app such as MyApp/1.0. When not set, the value of the clientIdentifier key of the dropbox.properties file on the classpath is used. |  | String |
-| **query** (common) | The text to search for with the search operation, the query of the Dropbox search (files/search\_v2), at most 1000 characters. Required by search: without a query the search fails. The CamelDropboxQuery header overrides it for the producer. |  | String |
-| **remotePath** (common) | The path on Dropbox, starting with /. put: where to upload to, by default the localPath; when the path does not exist yet and ends with /, the name of the local file is appended (for the message body the CamelDropboxPutFileName or CamelFileName header, else the message id). get: the file to download, or the folder whose files are downloaded (only the files directly in it: the download fails when the folder has a subfolder). del: the file or folder to delete, a folder with all its content. move: the file or folder to move. search: the folder to search in, with its subfolders. The CamelDropboxRemotePath header overrides it for the producer. |  | String |
+| **query** (common) | The text to search for with the search operation, the query of the Dropbox search (files/search\_v2), at most 1000 characters. Required by search: without a query a search consumer fails to start, and a search producer fails the exchange. The CamelDropboxQuery header overrides it for the producer. |  | String |
+| **recursive** (common) | Whether the get operation, when remotePath is a folder, downloads the files in all its subfolders as well (the recursive listing of the Dropbox list\_folder API). When false, only the files directly in the folder are downloaded and its subfolders are skipped. The downloaded files are keyed by their full path on Dropbox, so files with the same name in different subfolders are told apart. | false | boolean |
+| **remotePath** (common) | The path on Dropbox, starting with /. put: where to upload to, by default the localPath; when the path does not exist yet and ends with /, the name of the local file is appended (for the message body the CamelDropboxPutFileName or CamelFileName header, else the message id). get: the file to download, or the folder whose files are downloaded (only the files directly in it, unless recursive is enabled). del: the file or folder to delete, a folder with all its content. move: the file or folder to move. search: the folder to search in, with its subfolders (required by the search producer; when not set, a search consumer searches the whole Dropbox). The CamelDropboxRemotePath header overrides it for the producer. |  | String |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
 | **exchangePattern** (consumer (advanced)) | 
@@ -373,6 +374,7 @@ Below are listed the options for this operation:
 | Property | Mandatory | Description |
 | --- | --- | --- |
 | `remotePath` | `true` | Folder or file to download from Dropbox |
+| `recursive` | `false` | Whether the files in all subfolders of the folder are downloaded as well (default `false`: only the files directly in the folder, its subfolders are skipped). The files are keyed by their full path on Dropbox. |
 
 Downloading a single file
 
@@ -750,7 +752,7 @@ Below are listed the options for this operation:
   
 | Property | Mandatory | Description |
 | --- | --- | --- |
-| `remotePath` | `true` | Folder on Dropbox where to search in. |
+| `remotePath` | `false` | Folder on Dropbox where to search in, with its subfolders. Required by the producer; when not set, a search consumer searches the whole Dropbox. |
 | `query` | `true` | The text to search for, as the query of the Dropbox search (at most 1000 characters). The query is required to be provided in either the endpoint configuration or as a header `CamelDropboxQuery` on the Camel message. |
 
 Searching with a query in the URI

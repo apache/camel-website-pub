@@ -116,6 +116,34 @@ Enum values:
     
 -   Aes256\_Sha256\_RsaPss
     
+-   ECC\_nistP256\_AesGcm
+    
+-   ECC\_nistP256\_ChaChaPoly
+    
+-   ECC\_nistP384\_AesGcm
+    
+-   ECC\_nistP384\_ChaChaPoly
+    
+-   ECC\_brainpoolP256r1\_AesGcm
+    
+-   ECC\_brainpoolP256r1\_ChaChaPoly
+    
+-   ECC\_curve25519\_AesGcm
+    
+-   ECC\_curve25519\_ChaChaPoly
+    
+-   ECC\_curve448\_AesGcm
+    
+-   ECC\_curve448\_ChaChaPoly
+    
+-   ECC\_brainpoolP384r1\_ChaChaPoly
+    
+-   ECC\_brainpoolP384r1\_AesGcm
+    
+-   RSA\_DH\_AesGcm
+    
+-   RSA\_DH\_ChaChaPoly
+    
 
 
 

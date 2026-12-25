@@ -80,7 +80,8 @@ The Spring Batch component supports the following options which are listed below
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **jobLauncher** (producer) | **Autowired** The JobLauncher that runs the jobs of all endpoints, unless an endpoint sets its own. When not set, the component uses the single JobLauncher of the registry, or else the bean named jobLauncher. |  | JobLauncher |
+| **jobLauncher** (producer) | **Autowired** **Deprecated** The JobLauncher that runs the jobs of all endpoints with JobLauncher.run, unless an endpoint sets its own jobOperator or jobLauncher, or the component sets a jobOperator. When not set, the component uses the single JobLauncher of the registry, or else the bean named jobLauncher (a JobOperator bean is also a JobLauncher). Deprecation note: Use jobOperator, JobLauncher is deprecated for removal in Spring Batch 6. |  | JobLauncher |
+| **jobOperator** (producer) | The JobOperator that starts the jobs of all endpoints with JobOperator.start, unless an endpoint sets its own jobOperator or jobLauncher. Only used when it is set: it is not autowired, and it is used instead of the jobLauncher of the component. Note that JobOperator.start of Spring Batch ignores the job parameters (the message headers) of a job that has a JobParametersIncrementer, and starts the next instance of that job instead. |  | JobOperator |
 | **jobRegistry** (producer) | **Autowired** The JobRegistry in which the endpoints look up the job by its name, unless an endpoint sets its own. A job that is not in it, or every job when no JobRegistry is set, is looked up in the Camel registry as a Job bean. |  | JobRegistry |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
@@ -106,7 +107,8 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **jobFromHeader** (producer) | Whether the producer takes the name of the job to launch from the CamelSpringBatchJobName header of each message instead of the jobName path, and looks the job up for every message. The exchange fails when the header is missing. When false, that header is ignored. | false | boolean |
-| **jobLauncher** (producer) | The JobLauncher that runs the job, instead of the jobLauncher of the component. When neither is set, the endpoint uses the single JobLauncher of the registry and fails to start when there is none or more than one. |  | JobLauncher |
+| **jobLauncher** (producer) | **Deprecated** The JobLauncher that runs the job with JobLauncher.run, instead of the jobOperator or jobLauncher of the component. Only used when no jobOperator is set on the endpoint. When the endpoint and the component set no jobOperator and no jobLauncher, the endpoint uses the single JobLauncher of the registry (a JobOperator bean is also a JobLauncher), and fails to start when there is none or more than one. Deprecation note: Use jobOperator, JobLauncher is deprecated for removal in Spring Batch 6. |  | JobLauncher |
+| **jobOperator** (producer) | The JobOperator that starts the job with JobOperator.start, instead of the jobLauncher of the endpoint and the jobOperator or jobLauncher of the component. Only used when it is set. Note that JobOperator.start of Spring Batch ignores the job parameters (the message headers) of a job that has a JobParametersIncrementer, and starts the next instance of that job instead. |  | JobOperator |
 | **jobRegistry** (producer) | The JobRegistry in which the job is looked up by its name, instead of the jobRegistry of the component. A job that is not in it is looked up in the Camel registry as a Job bean. |  | JobRegistry |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 
@@ -148,7 +150,7 @@ The bodies are the ones with the default options. A side that is not listed is n
 
 ## Usage
 
-When the Spring Batch component receives the message, it triggers the job execution. The job runs with the first `org.springframework.batch.core.launch.JobLauncher` of:
+When the Spring Batch component receives the message, it triggers the job execution. The job runs with `JobLauncher.run(job, jobParameters)` of the first `org.springframework.batch.core.launch.JobLauncher` of:
 
 -   the `jobLauncher` option of the endpoint, such as `jobLauncher=#myJobLauncher`.
     
@@ -157,11 +159,19 @@ When the Spring Batch component receives the message, it triggers the job execut
 -   the single `JobLauncher` bean of the registry.
     
 
-When none of these gives a `JobLauncher` (also when the registry has more than one, and none of them is named `jobLauncher`), the endpoint fails to start.
+When none of these gives a `JobLauncher` (also when the registry has more than one, and none of them is named `jobLauncher`), the endpoint fails to start. A `JobOperator` is also a `JobLauncher` in Spring Batch 6, so a `JobOperator` bean of the registry (such as the `jobOperator` that Spring Boot registers) is found this way, and runs the job with `JobLauncher.run`.
 
-The registry is the one of the `CamelContext`. The beans of a Spring application context, such as the `jobOperator` (a `JobLauncher`) that `@EnableBatchProcessing` registers, are only in it when Camel runs in that Spring application context (Camel Spring Boot or camel-spring).
+When the `jobOperator` option is set, on the endpoint (such as `jobOperator=#myJobOperator`) or on the component, the job is started with `JobOperator.start(job, jobParameters)` of that `org.springframework.batch.core.launch.JobOperator` instead. The `jobOperator` of the endpoint comes first, then the `jobLauncher` of the endpoint, then the `jobOperator` of the component, then the `jobLauncher` of the component. The `jobOperator` option is only used when it is set: it is not autowired, and a `JobOperator` bean of the registry is not used as `jobOperator`.
 
-All headers found in the message are passed to the `JobLauncher` as job parameters. `Long`, `Double` and `java.util.Date` values are added as such to the `org.springframework.batch.core.job.parameters.JobParametersBuilder`, other data types are converted to Strings. Headers with a `null` value are skipped, as Spring Batch does not accept a job parameter without a value.
+> **Important**
+> `JobOperator.start` of Spring Batch ignores the job parameters (the message headers) of a job that has a `JobParametersIncrementer`, and starts the next instance of that job instead (Spring Batch logs a warning). `JobLauncher.run` uses the job parameters of the message.
+
+> **Note**
+> `JobLauncher` is deprecated for removal in Spring Batch 6, and so is the `jobLauncher` option. Use `jobOperator` instead.
+
+The registry is the one of the `CamelContext`. The beans of a Spring application context, such as the `jobOperator` that `@EnableBatchProcessing` registers, are only in it when Camel runs in that Spring application context (Camel Spring Boot or camel-spring).
+
+All headers found in the message are passed to the job as job parameters. `Long`, `Double` and `java.util.Date` values are added as such to the `org.springframework.batch.core.job.parameters.JobParametersBuilder`, other data types are converted to Strings. Headers with a `null` value are skipped, as Spring Batch does not accept a job parameter without a value.
 
 By default, the job to launch is the one named in the endpoint URI. To pick the job per message, set `jobFromHeader=true` on the endpoint and put the job name in the `CamelSpringBatchJobName` header. The exchange then fails when that header is missing. Without `jobFromHeader=true` that header is ignored when choosing the job.
 
@@ -197,7 +207,7 @@ from("direct:startBatch")
             uri: spring-batch:myJob
 ```
 
-Triggering the Spring Batch job execution with the `JobLauncher` set explicitly.
+Triggering the Spring Batch job execution with the `JobOperator` set explicitly.
 
 -   Java
     
@@ -208,13 +218,13 @@ Triggering the Spring Batch job execution with the `JobLauncher` set explicitly.
 
 ```java
 from("direct:startBatch")
-    .to("spring-batch:myJob?jobLauncher=#myJobLauncher");
+    .to("spring-batch:myJob?jobOperator=#myJobOperator");
 ```
 
 ```xml
 <route>
   <from uri="direct:startBatch"/>
-  <to uri="spring-batch:myJob?jobLauncher=#myJobLauncher"/>
+  <to uri="spring-batch:myJob?jobOperator=#myJobOperator"/>
 </route>
 ```
 
@@ -226,10 +236,10 @@ from("direct:startBatch")
         - to:
             uri: spring-batch:myJob
             parameters:
-              jobLauncher: "#myJobLauncher"
+              jobOperator: "#myJobOperator"
 ```
 
-The `JobExecution` instance returned by the `JobLauncher` becomes the body of the message; the headers stay as they were. You can use the `JobExecution` instance to perform some operations using the Spring Batch API directly.
+The `JobExecution` instance returned by the `JobOperator` (or `JobLauncher`) becomes the body of the message; the headers stay as they were. You can use the `JobExecution` instance to perform some operations using the Spring Batch API directly.
 
 _Java-only: accessing JobExecution from MockEndpoint_
 

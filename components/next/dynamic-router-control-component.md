@@ -108,11 +108,11 @@ Enum values:
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **destinationUri** (control) | The endpoint URI that the Dynamic Router sends the exchanges that match the predicate of the subscription to. The CamelDynamicRouterDestinationUri header overrides it. |  | String |
 | **expressionLanguage** (control) | The name of the language that compiles the predicate expression, such as simple or groovy. | simple | String |
-| **predicate** (control) | The predicate expression of the subscription, in the language of expressionLanguage, which the Dynamic Router evaluates against each exchange on the channel. Without a predicate and without the CamelDynamicRouterPredicateBean header, the message body must be the Predicate. |  | String |
-| **predicateBean** (control) | The name of a Predicate bean in the registry to use as the predicate of the subscription. It is only applied when the endpoint is called with toD, which passes it on as the CamelDynamicRouterPredicateBean header; with to, set that header instead. |  | Predicate |
+| **predicate** (control) | The predicate expression of the subscription, in the language of expressionLanguage, which the Dynamic Router evaluates against each exchange on the channel. Without a predicate, predicateBean and the CamelDynamicRouterPredicateBean header, the message body must be the Predicate. |  | String |
+| **predicateBean** (control) | The name of a Predicate bean in the registry to use as the predicate of the subscription. It takes precedence over the predicate option. The CamelDynamicRouterPredicateBean header overrides it. |  | Predicate |
 | **priority** (control) | The priority of the subscription, required for subscribe and update. The Dynamic Router evaluates the subscriptions of a channel in order of priority, the lowest number first (and by subscriptionId for the same priority), so with recipientMode firstMatch the matching subscription with the lowest number gets the exchange. The CamelDynamicRouterPriority header overrides it. |  | Integer |
 | **subscribeChannel** (control) | The channel of the subscription, which is the channel of the dynamic-router endpoint that routes to it. For list and statistics, the channel whose subscriptions to return. For unsubscribe, when not set, the subscription is looked up on all channels. The CamelDynamicRouterSubscribeChannel header overrides it. |  | String |
-| **subscriptionId** (control) | The ID of the subscription to add, update or remove, unique within its channel. Subscribe and update return it as the message body. The CamelDynamicRouterSubscriptionId header overrides it. |  | String |
+| **subscriptionId** (control) | The ID of the subscription to add, update or remove, unique within its channel. Subscribe and update return it as the message body. When subscribe has no ID, a unique ID is generated; update and unsubscribe need it. The CamelDynamicRouterSubscriptionId header overrides it. |  | String |
 | **allowPredicateFromMessage** (security) | Whether the subscription predicate, and the language used to compile it, may be taken from the incoming control message. When disabled, the predicate and expressionLanguage configured on this endpoint are used instead. Enabling this lets the sender of a control message choose both the expression language and the expression that the Dynamic Router compiles into a live predicate, so only enable it when control messages come from a trusted source. | false | boolean |
 
 ## Message Headers
@@ -183,6 +183,21 @@ from("kafka:subscriptions")
 When `allowPredicateFromMessage` is `false`, which is the default, a control message that supplies a `predicate` or an `expressionLanguage` is rejected with an `IllegalArgumentException`. Prefer `predicateBean`, or configure the predicate on the endpoint, when control messages arrive from outside the application.
 
 Subscription parameters that the control message does not carry fall back to the values configured on the control endpoint, so a participant can send only the parameters that identify it and let the endpoint supply the rest.
+
+## Results and failures
+
+A successful `subscribe` or `update` sets the subscription ID as the message body, and a successful `unsubscribe` sets `true`. A control message that cannot be applied fails the exchange with an `IllegalArgumentException` that names the channel and the subscription ID:
+
+-   `subscribe` with the ID of a subscription that already exists on the channel. To change a subscription, use `update`.
+    
+-   `update` of a subscription ID that does not exist on the channel.
+    
+-   `unsubscribe` of a subscription ID that does not exist on the channel, or on a channel without subscriptions.
+    
+-   `subscribe` or `update` without a subscribe channel.
+    
+
+A `list` or `statistics` of a channel without subscriptions returns an empty list (`[]`).
 
 ## Subscribing
 
@@ -374,9 +389,9 @@ String subscribeWithPredicateExpression(String, String, String, int, String, Str
 
 This operation provides the ability to subscribe to a channel with a predicate expression. The parameters, in order, are as follows:
 
--   subscription ID
-    
 -   channel name
+    
+-   subscription ID
     
 -   destination URI
     
@@ -397,9 +412,9 @@ String subscribeWithPredicateBean(String, String, String, int, String, boolean)
 
 This operation provides the ability to subscribe to a channel with the name of a Predicate that has been bound in the registry. The parameters, in order, are as follows:
 
--   subscription ID
-    
 -   channel name
+    
+-   subscription ID
     
 -   destination URI
     
@@ -418,9 +433,9 @@ String subscribeWithPredicateInstance(String, String, String, int, Object, boole
 
 This operation provides the ability to subscribe to a channel with an instance of a Predicate. The parameters, in order, are as follows:
 
--   subscription ID
-    
 -   channel name
+    
+-   subscription ID
     
 -   destination URI
     
@@ -439,10 +454,12 @@ boolean removeSubscription(String, String)
 
 This operation provides the ability to unsubscribe from a channel. The parameters, in order, are as follows:
 
--   subscription ID
-    
 -   channel name
     
+-   subscription ID
+    
+
+The subscribe operations fail with an `IllegalArgumentException` when a subscription with the same ID already exists on the channel (use `update=true` to change it), or when `update` is `true` and no subscription with the ID exists. `removeSubscription` fails with an `IllegalArgumentException` when no subscription with the ID exists on the channel.
 
 Getting the subscriptions map
 

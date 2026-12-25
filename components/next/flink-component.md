@@ -115,7 +115,7 @@ Enum values:
 | **dataStream** (producer) | The DataStream to compute on. The CamelFlinkDataStream header overrides it; when not set the dataStream of the component is used. |  | DataStream |
 | **dataStreamCallback** (producer) | The callback that the datastream endpoint type calls with the DataStream and the message body as payload (a List body gives one payload per element). The component does not run the job: the callback builds it and calls execute() on the StreamExecutionEnvironment. What the callback returns is the message body. The CamelFlinkDataStreamCallback header overrides it; when not set, the dataStreamCallback of the component is used. |  | DataStreamCallback |
 | **checkpointingMode** (producer (advanced)) | 
-The checkpointing mode: EXACTLY\_ONCE, or AT\_LEAST\_ONCE (lower latency, but records can be processed more than once after a recovery). When not set, Flink uses EXACTLY\_ONCE. An invalid value is logged and ignored. Only applies when checkpointInterval is set. Only for the datastream endpoint type; set on the StreamExecutionEnvironment of the DataStream when the first message is processed.
+The checkpointing mode: EXACTLY\_ONCE, or AT\_LEAST\_ONCE (lower latency, but records can be processed more than once after a recovery). When not set, Flink uses EXACTLY\_ONCE. An invalid value fails the start of the endpoint. Only applies when checkpointInterval is set. Only for the datastream endpoint type; set on the StreamExecutionEnvironment of a DataStream when the first message with that environment is processed.
 
 Enum values:
 
@@ -129,11 +129,11 @@ Enum values:
 
 
  |  | String |
-| **checkpointInterval** (producer (advanced)) | The interval in milliseconds between checkpoints. A value of 10 or more enables checkpointing, a value from 1 to 9 fails, and 0 or a negative value leaves checkpointing as the environment has it. checkpointingMode, checkpointTimeout and minPauseBetweenCheckpoints apply only when checkpointing is enabled by this option. Only for the datastream endpoint type; set on the StreamExecutionEnvironment of the DataStream when the first message is processed. |  | Long |
-| **checkpointTimeout** (producer (advanced)) | The time in milliseconds after which a checkpoint in progress is discarded, at least 10. When not set, Flink uses 10 minutes. Only applies when checkpointInterval is set. Only for the datastream endpoint type; set on the StreamExecutionEnvironment of the DataStream when the first message is processed. |  | Long |
+| **checkpointInterval** (producer (advanced)) | The interval in milliseconds between checkpoints. A value of 10 or more enables checkpointing, a value from 1 to 9 fails the start of the endpoint, and 0 or a negative value leaves checkpointing as the environment has it. checkpointingMode, checkpointTimeout and minPauseBetweenCheckpoints apply only when checkpointing is enabled by this option. Only for the datastream endpoint type; set on the StreamExecutionEnvironment of a DataStream when the first message with that environment is processed. |  | Long |
+| **checkpointTimeout** (producer (advanced)) | The time in milliseconds after which a checkpoint in progress is discarded, at least 10 (a lower value fails the start of the endpoint). When not set, Flink uses 10 minutes. Only applies when checkpointInterval is set. Only for the datastream endpoint type; set on the StreamExecutionEnvironment of a DataStream when the first message with that environment is processed. |  | Long |
 | **executionMode** (producer (advanced)) | 
 
-The runtime execution mode of the job: STREAMING, BATCH (for bounded streams) or AUTOMATIC (BATCH when all sources are bounded). When not set, the environment keeps its own mode, STREAMING by default. An invalid value is logged and ignored. Only for the datastream endpoint type; set on the StreamExecutionEnvironment of the DataStream when the first message is processed.
+The runtime execution mode of the job: STREAMING, BATCH (for bounded streams) or AUTOMATIC (BATCH when all sources are bounded). When not set, the environment keeps its own mode, STREAMING by default. An invalid value fails the start of the endpoint. Only for the datastream endpoint type; set on the StreamExecutionEnvironment of a DataStream when the first message with that environment is processed.
 
 Enum values:
 
@@ -149,11 +149,11 @@ Enum values:
 
 
  |  | String |
-| **jobName** (producer (advanced)) | A name for the Flink job. The component does not use this option: the dataStreamCallback names the job when it calls execute(jobName) on the StreamExecutionEnvironment. |  | String |
+| **jobName** (producer (advanced)) | The name of the Flink job when the dataStreamCallback calls execute() without a name on the StreamExecutionEnvironment (set as its pipeline.name configuration); a name given to execute(jobName) takes precedence. Only for the datastream endpoint type; set on the StreamExecutionEnvironment of a DataStream when the first message with that environment is processed. |  | String |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **maxParallelism** (producer (advanced)) | The maximum parallelism of the job, from 1 to 32768: the upper limit for rescaling and the number of key groups of keyed state. When not set, Flink derives it from the parallelism (at least 128). Only for the datastream endpoint type; set on the StreamExecutionEnvironment of the DataStream when the first message is processed. |  | Integer |
-| **minPauseBetweenCheckpoints** (producer (advanced)) | The minimum time in milliseconds between the end of a checkpoint and the start of the next one, 0 or more. When not set, Flink uses 0. Only applies when checkpointInterval is set. Only for the datastream endpoint type; set on the StreamExecutionEnvironment of the DataStream when the first message is processed. |  | Long |
-| **parallelism** (producer (advanced)) | The default parallelism of the operators of the job: at least 1, or -1 for the default of the Flink configuration. When not set, the environment keeps its own parallelism. Only for the datastream endpoint type; set on the StreamExecutionEnvironment of the DataStream when the first message is processed. |  | Integer |
+| **maxParallelism** (producer (advanced)) | The maximum parallelism of the job, from 1 to 32768 (another value fails the start of the endpoint): the upper limit for rescaling and the number of key groups of keyed state. When not set, Flink derives it from the parallelism (at least 128). Only for the datastream endpoint type; set on the StreamExecutionEnvironment of a DataStream when the first message with that environment is processed. |  | Integer |
+| **minPauseBetweenCheckpoints** (producer (advanced)) | The minimum time in milliseconds between the end of a checkpoint and the start of the next one, 0 or more (a negative value fails the start of the endpoint). When not set, Flink uses 0. Only applies when checkpointInterval is set. Only for the datastream endpoint type; set on the StreamExecutionEnvironment of a DataStream when the first message with that environment is processed. |  | Long |
+| **parallelism** (producer (advanced)) | The default parallelism of the operators of the job: at least 1, or -1 for the default of the Flink configuration; another value fails the start of the endpoint. When not set, the environment keeps its own parallelism. Only for the datastream endpoint type; set on the StreamExecutionEnvironment of a DataStream when the first message with that environment is processed. |  | Integer |
 
 ## Message Headers
 
@@ -416,6 +416,8 @@ from("direct:streamProcess")
 
 #### Configuration Options Reference
 
+These options are set on the `StreamExecutionEnvironment` of the DataStream when the first message with that environment is processed, also for a DataStream of another environment in the `CamelFlinkDataStream` header. An invalid value fails the start of the endpoint.
+
    
 | Parameter | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -426,7 +428,7 @@ from("direct:streamProcess")
 | minPauseBetweenCheckpoints | Long | 0 | Minimum time in milliseconds between consecutive checkpoints. |
 | parallelism | Integer | Default parallelism | Parallelism for the Flink job operations. |
 | maxParallelism | Integer | Derived from the parallelism (at least 128) | Maximum parallelism, which defines the upper bound for dynamic scaling. |
-| jobName | String | null | Name for the Flink job. Not used by the component: the callback names the job when it calls `execute(jobName)`. |
+| jobName | String | null | Name of the Flink job when the callback calls `execute()` without a name (set as `pipeline.name` on the environment). A name given to `execute(jobName)` takes precedence. |
 
 ### Common Patterns
 

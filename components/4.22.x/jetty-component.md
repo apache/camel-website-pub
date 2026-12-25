@@ -113,7 +113,7 @@ The Jetty component supports the following options which are listed below.
 | **sslContextParameters** (security) | To configure security using SSLContextParameters. |  | SSLContextParameters |
 | **sslKeyPassword** (security) | The key password, which is used to access the certificate’s key entry in the keystore (this is the same password that is supplied to the keystore command’s -keypass option). |  | String |
 | **sslPassword** (security) | The ssl password, which is required to access the keystore file (this is the same password that is supplied to the keystore command’s -storepass option). |  | String |
-| **sslSocketConnectorProperties** (security) | A map which contains general SSL connector properties. |  | Map |
+| **sslSocketConnectorProperties** (security) | A map which contains general SSL connector properties. They apply to all the TLS connectors that the component creates (for https endpoints, and for http endpoints with sslContextParameters). |  | Map |
 | **sslSocketConnectors** (security) | A map which contains per port number specific SSL connectors. |  | Map |
 | **useGlobalSslContextParameters** (security) | Enable usage of global SSL context parameters. | false | boolean |
 
@@ -189,7 +189,7 @@ Enum values:
 | **optionsEnabled** (consumer (advanced)) | Specifies whether to enable HTTP OPTIONS for this Servlet consumer. By default OPTIONS is turned off. | false | boolean |
 | **traceEnabled** (consumer (advanced)) | Specifies whether to enable HTTP TRACE for this Servlet consumer. By default TRACE is turned off. | false | boolean |
 | **oauthProfile** (security) | OAuth profile name for validating incoming Authorization: Bearer tokens. When set, the request is authenticated before the route is processed. This requires an OAuthTokenValidationFactory; camel-oauth provides the default implementation. This is Camel endpoint-level validation and does not replace Jetty handlers or container security. |  | String |
-| **sslContextParameters** (security) | To configure security using SSLContextParameters. |  | SSLContextParameters |
+| **sslContextParameters** (security) | To configure security using SSLContextParameters. All consumers on the same host and port share one connector, so they must use the same SSLContextParameters instance, or none. |  | SSLContextParameters |
 
 ## Message Headers
 
@@ -532,9 +532,15 @@ _XML-only: Spring bean configuration for Jetty SSL socket connectors_
 
 The value you use as keys in the above map is the port you configure Jetty to listen to.
 
+#### Several consumers on the same host and port
+
+All consumers on the same host and port share one Jetty connector, which is created from the SSL configuration of the consumer that starts first. They must therefore use the same `SSLContextParameters` instance (for example the same bean reference, the `sslContextParameters` of the component, or the global SSL context parameters), or none. A consumer whose `sslContextParameters` differ from those of the connector fails to start with an `IllegalArgumentException` naming the host and port. Use another port for consumers that need another SSL configuration, such as a client certificate.
+
+An `http` endpoint that has `sslContextParameters` (also from the component or the global SSL context parameters) gets a TLS connector, and Camel logs a WARN, as the URI does not say so. Use `https` in the URI when TLS is intended.
+
 #### Configuring general SSL properties
 
-Instead of a per-port number specific SSL socket connector (as shown above), you can now configure general properties that apply for all SSL socket connectors (that are not explicitly configured as above with the port number as entry).
+Instead of a per-port number specific SSL socket connector (as shown above), you can now configure general properties that apply for all SSL socket connectors (that are not explicitly configured as above with the port number as entry). They also apply to the TLS connector of an `http` endpoint with `sslContextParameters`.
 
 _XML-only: Spring bean configuration for general Jetty SSL properties_
 

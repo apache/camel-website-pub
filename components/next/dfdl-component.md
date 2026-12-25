@@ -107,8 +107,8 @@ Enum values:
 
  | PARSE | ParseDirection |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **rootElement** (advanced) | The name of the global element of the DFDL schema to use as the root of the infoset. It takes effect only when rootNamespace is set as well; otherwise Apache Daffodil uses the first global element declaration of the schema. |  | String |
-| **rootNamespace** (advanced) | The namespace of the root element set by rootElement. It takes effect only when rootElement is set as well, so a root element in no namespace cannot be selected. |  | String |
+| **rootElement** (advanced) | The name of the global element of the DFDL schema to use as the root of the infoset. When not set, Apache Daffodil uses the first global element declaration of the schema. |  | String |
+| **rootNamespace** (advanced) | The namespace of the root element set by rootElement. When not set, Apache Daffodil infers the namespace from the schema, which works when only one global element has that name (in a namespace or in no namespace). It is used only when rootElement is set. |  | String |
 
 ## Message Body
 

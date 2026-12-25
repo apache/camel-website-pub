@@ -423,7 +423,7 @@ The advisory data ships with the Camel catalog bundled in the MCP server, where 
  
 | Tool | Description |
 | --- | --- |
-| `camel_render_route_diagram` | Generate a diagram of Camel routes from a source file (YAML, XML, Java). Supports image themes (dark, light, transparent) written as PNG, and text themes (ascii, unicode) returned directly. Useful for visualizing route structure for review, documentation, or troubleshooting. |
+| `camel_render_route_diagram` | Generate a diagram of Camel routes from a source file (YAML, XML, Java). Supports image themes (dark, light, transparent) written as PNG, and text themes (ascii, unicode) returned directly. A text diagram takes a `zoom` level (`compact`, `bare`, `overview`, or `fit` with `rows`) to draw a large route smaller, so it fits in an answer. Useful for visualizing route structure for review, documentation, or troubleshooting. |
 
 ### OpenAPI Contract-First
 

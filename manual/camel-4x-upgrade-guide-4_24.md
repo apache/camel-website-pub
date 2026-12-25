@@ -1540,6 +1540,8 @@ The preview semantic audit API no longer records route actions. `SemanticAuditDe
 
 Camel now uses Vert.x 5. This affects `camel-vertx`, `camel-vertx-http`, `camel-vertx-websocket`, `camel-platform-http-vertx`, `camel-platform-http-main`, `camel-platform-http-jolokia`, `camel-knative-http` and `camel-oauth`. Application code that uses the Vert.x API directly, for example to create a custom `Vertx` instance, a custom `Router` handler, or an authentication provider for platform-http, must be migrated as described in the [Vert.x 5 migration guide](https://vertx.io/docs/guides/vertx-5-migration-guide/). Notably, the callback variants of asynchronous methods are removed in favour of the methods returning a `Future`.
 
+For HTTP/1.x, Vert.x 5 defaults to at most 5 connections per host in the HTTP client connection pool.
+
 A metrics or tracing factory can no longer be set on the `VertxOptions` given to a component (the `MetricsOptions.setFactory` and `TracingOptions.setFactory` methods are removed). Either create the `Vertx` instance with `Vertx.builder()` and set it on the component (or bind it to the registry), or register the factory as a `io.vertx.core.spi.VertxServiceProvider` service.
 
 `VertxPlatformHttpRouter.mountSubRouter` is removed, as it is no longer part of the Vert.x `Router` API. Use `router.route(mountPoint + "*").subRouter(subRouter)` instead.

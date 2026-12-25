@@ -24,7 +24,7 @@ The pgevent component uses the following two styles of endpoint URI notation:
 pgevent://host:port/database/channel\[?parameters\]
 pgevent:///database/channel?datasource=#myDataSource\[&parameters\]
 
-The port can be left out (`pgevent://host/database/channel`) and is then 5432. With the `datasource` option, the connection comes from the data source, and the host and port are not used.
+The port can be left out (`pgevent://host/database/channel`) and is then 5432. With only the database and the channel (`pgevent:database/channel`), the host is localhost and the port 5432. With the `datasource` option, the connection comes from the data source, and the host and port are not used.
 
 ## Configuring Options
 
@@ -98,7 +98,7 @@ With the following _path_ and _query_ parameters:
 | **host** (common) | The host name or IP address of the PostgreSQL server. Not used when datasource is set. | localhost | String |
 | **port** (common) | The TCP port of the PostgreSQL server. Not used when datasource is set. | 5432 | Integer |
 | **database** (common) | **Required** The name of the database to connect to. Not used when datasource is set. |  | String |
-| **channel** (common) | **Required** The name of the channel that the consumer listens on (LISTEN) and that the producer sends the notifications to (pg\_notify). The consumer accepts only letters, digits and underscores, not starting with a digit, and PostgreSQL folds the name to lower case when it listens; the producer sends to the name as it is given, so use a lower case name. |  | String |
+| **channel** (common) | **Required** The name of the channel that the consumer listens on (LISTEN) and that the producer sends the notifications to (pg\_notify). The name is case-sensitive: the consumer and the producer both use it as it is given (a NOTIFY with an unquoted name from another client is folded to lower case by PostgreSQL). The consumer accepts only letters, digits and underscores, not starting with a digit. |  | String |
 
 ### Query Parameters
 

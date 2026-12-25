@@ -29,6 +29,8 @@ azure-storage-datalake:accountName[/fileSystemName][?options]
 
 In the case of the consumer, both `accountName` and `fileSystemName` are required. In the case of the producer, it depends on the operation being requested.
 
+The path has no segments after `fileSystemName`: set the directory and file with the `directoryName` and `fileName` options. A URI such as `azure-storage-datalake:account/filesystem/folder/file.txt` fails at startup.
+
 You can append query options to the URI in the following format: `?option1=value&option2=value&…​`
 
 ## Configuring Options
@@ -230,7 +232,7 @@ Enum values:
 
  | CLIENT\_SECRET | CredentialType |
 | **dataCount** (common) | The number of bytes to read from fileOffset, for the consumer, getFile and downloadToFile. Only used when fileOffset is set too; otherwise the whole file is read. The CamelAzureStorageDataLakeFileRange header replaces both options for the producer. |  | Long |
-| **dataLakeServiceClient** (common) | Not used: when the endpoint starts, it replaces this client with the serviceClient option, or with a client that it creates from the other options. Use serviceClient to set the client. |  | DataLakeServiceClient |
+| **dataLakeServiceClient** (common) | The com.azure.storage.file.datalake.DataLakeServiceClient that this endpoint uses. It takes precedence over the serviceClient option. If neither is set, the endpoint creates a client from the other options when it starts. |  | DataLakeServiceClient |
 | **directoryName** (common) | The path of a directory in the file system, which createFile creates the file in and deleteDirectory deletes. The CamelAzureStorageDataLakeDirectoryName header replaces this option. The other operations and the consumer do not use it: for them, fileName is the whole path of the file. |  | String |
 | **downloadLinkExpiration** (common) | How long, in milliseconds, the link that downloadLink generates stays valid. It is rounded down to whole seconds. If not set, the link is valid for 1 hour. The link holds a service SAS with read permission, which the client can only sign with a shared key (SHARED\_KEY\_CREDENTIAL). The CamelAzureStorageDataLakeDownloadLinkExpiration header replaces this option. |  | Long |
 | **expression** (common) | The query expression of openQueryInputStream, in the SQL-like syntax of query acceleration, for example SELECT \* from BlobStorage. Required for openQueryInputStream unless the CamelAzureStorageDataLakeQueryOptions header is set. The CamelAzureStorageDataLakeExpression header replaces this option. |  | String |

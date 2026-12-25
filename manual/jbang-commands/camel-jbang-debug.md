@@ -32,7 +32,7 @@ camel debug [options]
 | `--exclude` | Exclude files by name or pattern |  | List |
 | `--fresh` | Make sure we use fresh (i.e. non-cached) resources | false | boolean |
 | `--gav` | The Maven group:artifact:version (used during exporting) |  | String |
-| `--health` _(deprecated)_ | Deprecated: use --observe instead. Health check at /q/health on local HTTP server (port 8080 by default) | false | boolean |
+| `--health` _(deprecated)_ | Deprecated: use --observe instead. Health check at /observe/health on local HTTP server (port 8080 by default) | false | boolean |
 | `--ignore-loading-error` | Whether to ignore route loading and compilation errors (use this with care!) | false | boolean |
 | `--java-version,--java` | Java version (21, 25) | 21 | String |
 | `--jfr` | Enables Java Flight Recorder, saving a recording to <name>.jfr on exit. Automatically adds JFR support for the runtime and turns on the Camel runtime instrumentation events (route, processor, exchange, etc.). | false | boolean |
@@ -61,7 +61,7 @@ camel debug [options]
 | `--mcp` | Embed dev/diagnostics MCP tools on the local HTTP management server (/mcp by default). When management shares the main HTTP port, MCP is served on the main server bind address. Also binds the management server to 127.0.0.1 (affecting health/metrics when --observe is used). | false | boolean |
 | `--mcp-stdio` | Expose tagged ai-tool routes as MCP tools over process stdin/stdout for IDE subprocess integration (no HTTP port). Requires --mcp-tags or camel.server.mcp-tags. Logging and startup summaries are routed to stderr so stdout carries MCP protocol only. | false | boolean |
 | `--mcp-tags` | Comma-separated ai-tool tags to expose on the ai-tool MCP server (maps to camel.server.mcp-tags). Use with --mcp-stdio or when camel.server.mcp-enabled is configured for HTTP transport. Not used by --mcp (dev/diagnostics MCP). |  | String |
-| `--metrics` _(deprecated)_ | Deprecated: use --observe instead. Metrics (Micrometer and Prometheus) at /q/metrics on local HTTP server (port 8080 by default) | false | boolean |
+| `--metrics` _(deprecated)_ | Deprecated: use --observe instead. Metrics (Micrometer and Prometheus) at /observe/metrics on local HTTP server (port 8080 by default) | false | boolean |
 | `--modeline` | Whether to support JBang style //DEPS to specify additional dependencies (deprecated: use camel.jbang.dependencies in application.properties or --dep instead) | true | boolean |
 | `--name` | The name of the Camel application. By default the name of the directory when running a whole directory (--source-dir, or a directory), else the name of the first file | CamelJBang | String |
 | `--observe` | Enable observability services (health, metrics, dev console, and lightweight Camel-only tracing in the TUI Spans tab) | false | boolean |
@@ -88,6 +88,7 @@ camel debug [options]
 | `--resource-dir,--resource-dirs` | Additional resource directories to include on the classpath (recursive, preserving structure) |  | List |
 | `--runtime` | Runtime (jbang, camel-main, spring-boot, quarkus). The jbang runtime runs in-process in the Camel CLI JVM which is fast and intended for prototyping. The other runtimes export to a temporary project and run in a separate JVM via Maven, similar to a production deployment. | jbang | RuntimeType |
 | `--sanitizer` | Add camel-sanitizer, which reports where the processors of the routes break the contract of AsyncProcessor, and with camel.sanitizer.checks=callback,commit,threads also where the commits of the consumers do not run exactly once (camel get sanitizer); on with profile dev, never with prod. Not with Quarkus yet |  | boolean |
+| `--show-attachments` | Show the metadata of the attachments (name, content type, file name and headers) in debug messages | true | boolean |
 | `--show-body` | Show message body in debug messages | true | boolean |
 | `--show-exception` | Show exception and stacktrace for failed messages | true | boolean |
 | `--show-exchange-properties` | Show exchange properties in debug messages | false | boolean |

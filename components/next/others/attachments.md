@@ -22,3 +22,9 @@ _Java-only: adding an attachment via Exchange API_
 AttachmentMessage attMsg = exchange.getIn(AttachmentMessage.class);
 attMsg.addAttachment("message1.xml", new DataHandler(new CamelFileDataSource(new File("myMessage1.xml"))));
 ```
+
+## Tracing and debugging
+
+The [Backlog Tracer](../../../manual/backlog-tracer.md) and the [Backlog Debugger](../../../manual/backlog-debugger.md) include the metadata of the attachments in the traced messages: the name, the content type, the file name and the headers of each attachment. The data of an attachment is never read or included, and its data source is never opened: an attachment from a URL (`jakarta.activation.URLDataSource`) has no content type (as only opening the URL tells it) and its file name is the last segment of the path of the URL, without its query. The Camel CLI shows them with `camel trace` and `camel debug`.
+
+Set `camel.trace.includeAttachments` (or `camel.debug.includeAttachments`) to `false` to leave them out.

@@ -75,7 +75,7 @@ The HiveMQ component supports the following options which are listed below.
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **cleanStart** (common) | Whether to initiate a clean session upon connecting to the broker (called clean session in MQTT 3.1.1 and clean start in MQTT 5). The two protocol versions behave differently when this is false: with MQTT 3.1.1 the broker keeps the session (subscriptions and queued QoS 1/2 messages) indefinitely, while with MQTT 5 the session still expires on disconnect, since this component does not set a session expiry interval. | true | boolean |
+| **cleanStart** (common) | Whether to initiate a clean session upon connecting to the broker (called clean session in MQTT 3.1.1 and clean start in MQTT 5). The two protocol versions behave differently when this is false: with MQTT 3.1.1 the broker keeps the session (subscriptions and queued QoS 1/2 messages) indefinitely, while with MQTT 5 the broker keeps the session only for the sessionExpiryInterval, which is 0 by default, so the session ends on disconnect. | true | boolean |
 | **clientId** (common) | The MQTT client identifier. If not set, the broker assigns one to each connection, but with MQTT 3.1.1 the broker then rejects a connection with cleanStart false. Each consumer and each producer opens its own connection, and the broker disconnects a client when another one connects with the same identifier, so a set identifier must be unique per endpoint. |  | String |
 | **configuration** (common) | To use a shared HiveMQConfiguration with the default values of the options. Each endpoint uses a copy of it, in which the options of the endpoint replace its values. |  | HiveMQConfiguration |
 | **host** (common) | The host name or IP address of the MQTT broker. | localhost | String |
@@ -113,6 +113,7 @@ Enum values:
 
 
  | AT\_LEAST\_ONCE | MqttQos |
+| **sessionExpiryInterval** (common) | The session expiry interval in seconds that the client sends when it connects with MQTT 5: how long the broker keeps the session (subscriptions and queued QoS 1/2 messages) after the client disconnects. With 0 the session ends when the client disconnects, and 4294967295 means the session never expires. Set it together with cleanStart false and a clientId, so that a consumer gets its session back when it connects again. It only applies to MQTT 5: MQTT 3.1.1 has no session expiry interval, and the option is ignored (with a WARN log). | 0 | long |
 | **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **concurrentConsumers** (consumer) | The number of messages the consumer routes at the same time. With 1, the consumer routes the messages one at a time in the order they arrive, which keeps the order MQTT gives per topic. With a higher value, the consumer routes up to that many messages in parallel on a pool of that many threads, and the messages are no longer routed in the order they arrive. | 1 | int |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
@@ -142,7 +143,7 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **cleanStart** (common) | Whether to initiate a clean session upon connecting to the broker (called clean session in MQTT 3.1.1 and clean start in MQTT 5). The two protocol versions behave differently when this is false: with MQTT 3.1.1 the broker keeps the session (subscriptions and queued QoS 1/2 messages) indefinitely, while with MQTT 5 the session still expires on disconnect, since this component does not set a session expiry interval. | true | boolean |
+| **cleanStart** (common) | Whether to initiate a clean session upon connecting to the broker (called clean session in MQTT 3.1.1 and clean start in MQTT 5). The two protocol versions behave differently when this is false: with MQTT 3.1.1 the broker keeps the session (subscriptions and queued QoS 1/2 messages) indefinitely, while with MQTT 5 the broker keeps the session only for the sessionExpiryInterval, which is 0 by default, so the session ends on disconnect. | true | boolean |
 | **clientId** (common) | The MQTT client identifier. If not set, the broker assigns one to each connection, but with MQTT 3.1.1 the broker then rejects a connection with cleanStart false. Each consumer and each producer opens its own connection, and the broker disconnects a client when another one connects with the same identifier, so a set identifier must be unique per endpoint. |  | String |
 | **host** (common) | The host name or IP address of the MQTT broker. | localhost | String |
 | **mqttVersion** (common) | 
@@ -179,6 +180,7 @@ Enum values:
 
 
  | AT\_LEAST\_ONCE | MqttQos |
+| **sessionExpiryInterval** (common) | The session expiry interval in seconds that the client sends when it connects with MQTT 5: how long the broker keeps the session (subscriptions and queued QoS 1/2 messages) after the client disconnects. With 0 the session ends when the client disconnects, and 4294967295 means the session never expires. Set it together with cleanStart false and a clientId, so that a consumer gets its session back when it connects again. It only applies to MQTT 5: MQTT 3.1.1 has no session expiry interval, and the option is ignored (with a WARN log). | 0 | long |
 | **concurrentConsumers** (consumer) | The number of messages the consumer routes at the same time. With 1, the consumer routes the messages one at a time in the order they arrive, which keeps the order MQTT gives per topic. With a higher value, the consumer routes up to that many messages in parallel on a pool of that many threads, and the messages are no longer routed in the order they arrive. | 1 | int |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
@@ -414,7 +416,18 @@ from("hivemq:some/topic"
     .to("mock:test");
 ```
 
-The `cleanStart` option behaves differently between the two protocol versions when set to `false`. With MQTT 3.1.1, the broker keeps the session (subscriptions and queued QoS 1/2 messages) indefinitely; with MQTT 5 the session still expires on disconnect, since this component does not set a session expiry interval.
+The `cleanStart` option behaves differently between the two protocol versions when set to `false`. With MQTT 3.1.1, the broker keeps the session (subscriptions and queued QoS 1/2 messages) indefinitely. With MQTT 5, the broker keeps the session only for the session expiry interval that the client sends when it connects, set with the `sessionExpiryInterval` option (in seconds). It is `0` by default, so the session ends when the client disconnects, and `cleanStart=false` has no effect. To let a consumer get its subscriptions and queued messages back when it connects again, set `cleanStart=false`, a unique `clientId`, and a `sessionExpiryInterval` (`4294967295` means the session never expires):
+
+```java
+from("hivemq:some/topic"
+    + "?host=mqtt.example.com"
+    + "&clientId=my-camel-consumer"
+    + "&cleanStart=false"
+    + "&sessionExpiryInterval=3600")
+    .to("mock:test");
+```
+
+The `sessionExpiryInterval` option only applies to MQTT 5: MQTT 3.1.1 has no session expiry interval, so it is ignored there (with a WARN log when it is set).
 
 ### Client identifier
 

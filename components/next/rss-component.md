@@ -4,7 +4,7 @@
 
 **Only consumer is supported**
 
-The RSS component is used for polling RSS feeds. By default, Camel will poll the feed every 60th second.
+The RSS component is used for polling RSS feeds. By default, Camel will poll the feed every 500 milliseconds (the `delay` option).
 
 Maven users will need to add the following dependency to their `pom.xml` for this component:
 

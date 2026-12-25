@@ -434,7 +434,7 @@ camel run hello.java --openapi-ui
 
 Swagger UI is served at [http://localhost:8080/q/openapi](http://localhost:8080/q/openapi). The OpenAPI JSON document is at [http://localhost:8080/q/openapi.json](http://localhost:8080/q/openapi.json) (configured automatically via `camel.rest.apiContextPath`).
 
-You can combine this with REST routes defined in Java, YAML, or XML DSL. The flag also works on `camel run --dev` and adds `camel-openapi-java` and `camel-platform-http-main` to the runtime classpath when needed.
+You can combine this with REST routes defined in Java, YAML, or XML DSL. The flag also works on `camel run --dev` and adds `camel-openapi-java`, `camel-platform-http-main` and the `org.webjars:swagger-ui` webjar (with the Swagger UI assets) to the runtime classpath when needed.
 
 ## Message history
 

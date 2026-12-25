@@ -129,7 +129,7 @@ With the following _path_ and _query_ parameters:
 | **executorServiceBean** (common) | The ExecutorService to use as the thread pool for parallelProcessing, instead of executorService. It is only used when parallelProcessing is enabled. |  | ExecutorService |
 | **ignoreInvalidEndpoints** (common) | Whether to skip a recipient whose destination URI cannot be resolved to an endpoint, such as one with an unknown component scheme, instead of failing the exchange. | false | boolean |
 | **onPrepare** (common) | The name of a Processor bean in the registry to call with the copy of the exchange for each recipient before it is sent, for example to deep-clone the message body. |  | String |
-| **onPrepareProcessor** (common) | A Processor to call with the copy of the exchange for each recipient before it is sent. The Dynamic Router currently ignores this option: set onPrepare to the name of a Processor bean instead. |  | Processor |
+| **onPrepareProcessor** (common) | A Processor to call with the copy of the exchange for each recipient before it is sent. It takes precedence over onPrepare. |  | Processor |
 | **parallelAggregate** (common) | Whether the aggregate method of the AggregationStrategy may be called concurrently for several replies, which requires a thread-safe AggregationStrategy. By default Camel calls it for one reply at a time. | false | boolean |
 | **parallelProcessing** (common) | Whether to send the exchange to the recipients concurrently, in a thread pool (see executorService). The route continues when all recipients are done, on the thread of the last reply unless synchronous is enabled. Only matters with recipientMode allMatch, where an exchange can have several recipients. | false | boolean |
 | **recipientMode** (common) | 
@@ -487,9 +487,9 @@ String subscribeWithPredicateExpression(String, String, String, int, String, Str
 
 This operation provides the ability to subscribe to a channel with a predicate expression. The parameters, in order, are as follows:
 
--   subscription ID
-    
 -   channel name
+    
+-   subscription ID
     
 -   destination URI
     
@@ -510,9 +510,9 @@ String subscribeWithPredicateBean(String, String, String, int, String, boolean)
 
 This operation provides the ability to subscribe to a channel with the name of a Predicate that has been bound in the registry. The parameters, in order, are as follows:
 
--   subscription ID
-    
 -   channel name
+    
+-   subscription ID
     
 -   destination URI
     
@@ -531,9 +531,9 @@ String subscribeWithPredicateInstance(String, String, String, int, Object, boole
 
 This operation provides the ability to subscribe to a channel with an instance of a Predicate. The parameters, in order, are as follows:
 
--   subscription ID
-    
 -   channel name
+    
+-   subscription ID
     
 -   destination URI
     
@@ -552,10 +552,12 @@ boolean removeSubscription(String, String)
 
 This operation provides the ability to unsubscribe from a channel. The parameters, in order, are as follows:
 
--   subscription ID
-    
 -   channel name
     
+-   subscription ID
+    
+
+The subscribe operations fail with an `IllegalArgumentException` when a subscription with the same ID already exists on the channel (use `update=true` to change it), or when `update` is `true` and no subscription with the ID exists. `removeSubscription` fails with an `IllegalArgumentException` when no subscription with the ID exists on the channel.
 
 Getting the subscriptions map
 

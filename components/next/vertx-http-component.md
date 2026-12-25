@@ -254,6 +254,9 @@ Enum values:
 | **vertxHttpBinding** (producer) | A custom VertxHttpBinding that controls how the Camel message is turned into the Vert.x HTTP request, and the HTTP response into the Camel message. When not set, the binding of the component is used. |  | VertxHttpBinding |
 | **webClientOptions** (producer) | Custom options of the Vert.x WebClient. When set, the connectTimeout, useCompression, tracingPolicy and proxy options are not applied: set them on these options instead. When not set, the options of the component are used. |  | WebClientOptions |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **maxPoolLifetime** (producer (advanced)) | The maximum lifetime of a connection in the pool, in milliseconds; 0 disables the maximum lifetime. Applied also when webClientOptions is set. | 0 | long |
+| **maxPoolSize** (producer (advanced)) | The maximum number of HTTP/1.x connections per host in the connection pool of the endpoint. More requests wait for a free connection. Applied also when webClientOptions is set. | 5 | int |
+| **maxWaitQueueSize** (producer (advanced)) | The maximum number of requests that wait for a free connection of the pool, -1 for no limit. Applied also when webClientOptions is set. | \-1 | int |
 | **proxyHost** (proxy) | The host name of the proxy server. The proxy options are not applied when webClientOptions is set. |  | String |
 | **proxyPassword** (proxy) | The proxy server password if authentication is required. |  | String |
 | **proxyPort** (proxy) | The port of the proxy server. Vert.x uses 3128 when a proxy is configured without a port. |  | Integer |
@@ -426,6 +429,24 @@ You can send HTTP form parameters in one of two ways.
 ### Multipart form data
 
 You can upload text or binary files by setting the message body as a [MultipartForm](https://vertx.io/docs/apidocs/io/vertx/ext/web/multipart/MultipartForm.md).
+
+### Connection pool
+
+Vert.x 5 uses a default maximum of 5 HTTP/1.x connections per host. The `vertx-http` producer provides endpoint options to configure the connection pool:
+
+-   `maxPoolSize` sets the maximum number of HTTP/1.x connections per host (5 by default).
+    
+-   `maxWaitQueueSize` sets the maximum number of requests waiting for a free connection (-1 means no limit).
+    
+-   `maxPoolLifetime` sets the maximum lifetime of a pooled connection in milliseconds (0 means no limit).
+    
+
+These options are applied even when `webClientOptions` is configured. For example:
+
+```java
+from("direct:start")
+    .to("vertx-http:http://localhost:8080?maxPoolSize=100");
+```
 
 ### Customizing Vert.x Web Client options
 

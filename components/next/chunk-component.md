@@ -109,8 +109,8 @@ The Chunk component supports the following message header(s), which is/are liste
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelChunkResourceUri** (producer) Constant: [`CHUNK_RESOURCE_URI`](https://javadoc.io/doc/org.apache.camel/camel-chunk/latest/org/apache/camel/component/chunk/ChunkConstants.html#CHUNK_RESOURCE_URI) | The URI of the template that the producer uses instead of the resourceUri, in the same format, for example letter or file:templates/letter.chtml. The producer reads it only when allowTemplateFromHeader is true, and removes it. It takes precedence over the CamelChunkTemplate header. |  | String |
-| **CamelChunkTemplate** (producer) Constant: [`CHUNK_TEMPLATE`](https://javadoc.io/doc/org.apache.camel/camel-chunk/latest/org/apache/camel/component/chunk/ChunkConstants.html#CHUNK_TEMPLATE) | The template text that the producer renders instead of the resourceUri. The producer reads it only when allowTemplateFromHeader is true, and removes it. |  | String |
+| **CamelChunkResourceUri** (producer) Constant: [`CHUNK_RESOURCE_URI`](https://javadoc.io/doc/org.apache.camel/camel-chunk/latest/org/apache/camel/component/chunk/ChunkConstants.html#CHUNK_RESOURCE_URI) | The URI of the template that the producer uses instead of the resourceUri, in the same format, for example letter or file:templates/letter.chtml. The producer reads it only when allowTemplateFromHeader is true, and removes it. When the CamelChunkTemplate header is set as well, that header wins and the producer only removes this one. |  | String |
+| **CamelChunkTemplate** (producer) Constant: [`CHUNK_TEMPLATE`](https://javadoc.io/doc/org.apache.camel/camel-chunk/latest/org/apache/camel/component/chunk/ChunkConstants.html#CHUNK_TEMPLATE) | The template text that the producer renders instead of the resourceUri. The producer reads it only when allowTemplateFromHeader is true, and removes it. It wins over the CamelChunkResourceUri header. |  | String |
 
 ## Message Body
 

@@ -104,8 +104,24 @@ With the following _path_ and _query_ parameters:
 | **bucket** (common) | **Required** The name of the bucket that holds the documents. |  | String |
 | **collection** (common) | The name of the collection, in the scope option, that holds the documents. When not set, the default collection of the bucket is used. |  | String |
 | **key** (common) | The id of the document the producer puts, gets or deletes, when the message has no CamelCouchbaseId header. |  | String |
-| **scope** (common) | The name of the scope of the collection option. When not set, the default scope. The consumer also runs its SQL++ queries on this scope. Without the collection option the documents are read from and written to the default collection of the bucket, whatever the scope. |  | String |
-| **consumerProcessedStrategy** (consumer) | What the consumer does with a document after its message is processed: delete removes it from the collection when the exchange completes (a failed exchange keeps it for the next poll); none and filter leave it in place, so the next poll reads it again. | none | String |
+| **scope** (common) | The name of the scope of the collection option. When not set, the default scope. The consumer also runs its SQL++ queries on this scope. When scope is set, collection must be set too for the producer, and for the consumer when it reads (fullDocument=true) or removes (consumerProcessedStrategy=delete) documents: it fails to start otherwise. |  | String |
+| **consumerProcessedStrategy** (consumer) | 
+What the consumer does with a document after its message is processed: delete removes it from the collection when the exchange completes (a failed exchange keeps it for the next poll); none leaves it in place, so the next poll reads it again. filter does not filter anything: it behaves as none. The value is not case sensitive; another value fails when the consumer is created.
+
+Enum values:
+
+-   none
+    
+-   delete
+    
+-   filter
+    
+
+
+
+
+
+ | none | String |
 | **consumerRetryPause** (consumer) | The delay in milliseconds between two tries when the consumer reads a document (fullDocument=true) or removes one (consumerProcessedStrategy=delete) and the SDK retries the failure. The read is not tried again after queryTimeout, the remove after the timeout of producerRetryAttempts. | 5000 | int |
 | **descending** (consumer) | If true, the built SQL query orders the documents by id in descending order (ORDER BY META().id DESC), and the view query returns its rows in descending key order. If false, the SQL query has no ORDER BY and the view query returns ascending order. Not used when statement is set. | false | boolean |
 | **designDocumentName** (consumer) | **Deprecated** The name of the design document that holds the view, with useView=true. Deprecated: use SQL queries, such as with the statement option, instead. Deprecation note: Use SQL queries, such as with the statement option, instead. | beer | String |
@@ -121,6 +137,7 @@ With the following _path_ and _query_ parameters:
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
 | **exchangePattern** (consumer (advanced)) | 
+
 Sets the exchange pattern when the consumer creates an exchange.
 
 Enum values:
@@ -164,7 +181,7 @@ Enum values:
 | **additionalHosts** (advanced) | More host names of nodes of the cluster to bootstrap the connection from, separated by commas. Not used when connectionString is set. |  | String |
 | **connectionString** (advanced) | The connection string of the Couchbase SDK, such as couchbase://host1,host2 or couchbases://host for TLS, with a port when the key-value port is not 11210. When set, it is used instead of the hostname, port and additionalHosts options. |  | String |
 | **connectTimeout** (advanced) | The connect timeout of the SDK in milliseconds: how long it waits to connect to a node and to open the bucket. | 30000 | long |
-| **queryTimeout** (advanced) | The timeout in milliseconds of CCB\_GET and of the read of a document by the consumer. It is also the shortest timeout of CCB\_PUT, CCB\_DEL and the remove of the consumer (see producerRetryAttempts). A value other than 2500 also sets the SQL++ query timeout of the SDK; with 2500 the SDK default of 75 seconds applies. View queries always use the SDK default. | 2500 | long |
+| **queryTimeout** (advanced) | The timeout in milliseconds of the SQL++ queries and the view queries of the consumer. 0 or not set means the SDK default (75 seconds); a negative value fails at startup. It is also the timeout of CCB\_GET and of the read of a document by the consumer, 2500 milliseconds when 0, and the shortest timeout of CCB\_PUT, CCB\_DEL and the remove of the consumer (see producerRetryAttempts). | 0 | long |
 | **backoffErrorThreshold** (scheduler) | The number of subsequent error polls (failed due some error) that should happen before the backoffMultipler should kick-in. |  | int |
 | **backoffIdleThreshold** (scheduler) | The number of subsequent idle polls that should happen before the backoffMultipler should kick-in. |  | int |
 | **backoffMultiplier** (scheduler) | To let the scheduled polling consumer backoff if there has been a number of subsequent idles/errors in a row. The multiplier is then the number of polls that will be skipped before the next actual attempt is happening again. When this option is in use then backoffIdleThreshold and/or backoffErrorThreshold must also be configured. |  | int |
@@ -240,7 +257,7 @@ The Couchbase component supports the following message header(s), which is/are l
 | --- | --- | --- | --- |
 | **CamelCouchbaseKey** (consumer) Constant: [`HEADER_KEY`](https://javadoc.io/doc/org.apache.camel/camel-couchbase/latest/org/apache/camel/component/couchbase/CouchbaseConstants.html#HEADER_KEY) | The key of the view row, as text: a key that is not a string, such as the compound key \[2024, "orders"\], as its JSON text. Only with useView=true. |  | String |
 | **CamelCouchbaseId** (common) Constant: [`HEADER_ID`](https://javadoc.io/doc/org.apache.camel/camel-couchbase/latest/org/apache/camel/component/couchbase/CouchbaseConstants.html#HEADER_ID) | The id of the document. The consumer sets it on each message, except for a row of a reduce view. The producer works on the document with this id, else on the one of the key option, and leaves the header on the message. |  | String |
-| **CamelCouchbaseTtl** (producer) Constant: [`HEADER_TTL`](https://javadoc.io/doc/org.apache.camel/camel-couchbase/latest/org/apache/camel/component/couchbase/CouchbaseConstants.html#HEADER_TTL) | The expiry of the document that CCB\_PUT stores, in seconds. 0, the default, means the document does not expire. |  | String |
+| **CamelCouchbaseTtl** (producer) Constant: [`HEADER_TTL`](https://javadoc.io/doc/org.apache.camel/camel-couchbase/latest/org/apache/camel/component/couchbase/CouchbaseConstants.html#HEADER_TTL) | The expiry of the document that CCB\_PUT stores, in seconds. 0, the default, means the document does not expire. |  | Integer |
 | **CamelCouchbaseDesignDocumentName** (consumer) Constant: [`HEADER_DESIGN_DOCUMENT_NAME`](https://javadoc.io/doc/org.apache.camel/camel-couchbase/latest/org/apache/camel/component/couchbase/CouchbaseConstants.html#HEADER_DESIGN_DOCUMENT_NAME) | The name of the design document of the view query. Only with useView=true. |  | String |
 | **CamelCouchbaseViewName** (consumer) Constant: [`HEADER_VIEWNAME`](https://javadoc.io/doc/org.apache.camel/camel-couchbase/latest/org/apache/camel/component/couchbase/CouchbaseConstants.html#HEADER_VIEWNAME) | The name of the view of the view query. Only with useView=true. |  | String |
 | **CamelCqlResumeQuery** (consumer) Constant: [`COUCHBASE_RESUME_ACTION`](https://javadoc.io/doc/org.apache.camel/camel-couchbase/latest/org/apache/camel/component/couchbase/CouchbaseConstants.html#COUCHBASE_RESUME_ACTION) | Not a message header: the name of the ResumeAction bean that the consumer looks up in the registry when it starts with a resume strategy. |  | String |
@@ -347,7 +364,7 @@ from("couchbase:http://localhost?bucket=myBucket&username=user&password=pass&lim
 
 This generates: ``SELECT META().id AS \__id, * FROM \`myBucket\``.\`\_default\\\`.\`\_default\\\` AS \`myBucket\\\` ORDER BY META().id DESC LIMIT 10\`
 
-The query runs on the scope of the endpoint (the default scope when `scope` is not set). With the `collection` option, the query reads that collection of the scope (`` FROM \`myCollection\` ``). Without it, the query reads the default collection of the bucket, which is the collection the consumer fetches the documents from.
+The query runs on the scope of the endpoint (the default scope when `scope` is not set). With the `collection` option, the query reads that collection of the scope (`` FROM \`myCollection\` ``). Without it, the query reads the default collection of the bucket, which is the collection the consumer fetches the documents from. When `scope` is set, set `collection` as well: a consumer that reads the documents (`fullDocument=true`, the default) or removes them (`consumerProcessedStrategy=delete`) fails to start with `scope` but without `collection`, and so does a producer.
 
 #### Explicit SQL++ statements
 

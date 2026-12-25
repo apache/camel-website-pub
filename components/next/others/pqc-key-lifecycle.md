@@ -918,6 +918,8 @@ if (needsRotation) {
 }
 ```
 
+The new key is generated with the parameter set of the old key, for example `ML-DSA-87`, so rotation keeps the security level. The default parameter set is used when the rotation moves to another algorithm, and for the stateful algorithms (XMSS, XMSSMT, LMS, HSS), whose parameter set cannot be selected by name.
+
 ### Automated Rotation Scheduling
 
 Rather than calling `needsRotation()`/`rotateKey()` by hand, the `KeyRotationScheduler` can evaluate all managed keys periodically in the background and rotate the ones that breach a configurable policy. It is opt-in: nothing runs until the scheduler is started.

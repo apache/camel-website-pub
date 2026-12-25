@@ -85,10 +85,10 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **abort** (producer) | Whether to throw a SchematronValidationException, which fails the exchange, when the SVRL report has a failed assert (svrl:failed-assert). By default, the validation status and the report are set as headers and routing continues. A successful report (svrl:successful-report) is not a failure. | false | boolean |
+| **abort** (producer) | Whether to throw a SchematronValidationException, which fails the exchange, when the SVRL report has a failed assert (svrl:failed-assert). By default, the validation status and the report are set as headers and routing continues. The headers are also set when the exception is thrown. A successful report (svrl:successful-report) is not a failure. | false | boolean |
 | **rules** (producer) | The compiled Schematron rules to use instead of loading the rules from the path: a javax.xml.transform.Templates of the XSLT stylesheet that the ISO Schematron pipeline produces from the rules, which must output an SVRL report. |  | Templates |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **uriResolver** (advanced) | A custom javax.xml.transform.URIResolver that resolves the files referenced by the rules, such as sch:include, when the rules are compiled. The component first looks up each URI among the ISO Schematron XSLT stylesheets it ships, and calls this resolver for the others. The rules are read without a base URI, so an sch:include of another file fails unless this resolver resolves it. |  | URIResolver |
+| **uriResolver** (advanced) | A custom javax.xml.transform.URIResolver that resolves the files referenced by the rules, such as sch:include, when the rules are compiled. The component first looks up each URI among the ISO Schematron XSLT stylesheets it ships, and calls this resolver for the others, with the location of the rules as the base URI. Without this resolver, an sch:include of another file fails, as the hardened XSLT transformer refuses to load external files. |  | URIResolver |
 
 ## Message Headers
 
@@ -97,7 +97,7 @@ The Schematron component supports the following message header(s), which is/are 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelSchematronValidationStatus** (producer) Constant: [`VALIDATION_STATUS`](https://javadoc.io/doc/org.apache.camel/camel-schematron/latest/org/apache/camel/component/schematron/SchematronConstants.html#VALIDATION_STATUS) | Set by the producer after it validated the body: FAILED when the report has a failed assertion (failed-assert), otherwise SUCCESS. When the abort option is true, a failed validation throws a SchematronValidationException instead. |  | String |
+| **CamelSchematronValidationStatus** (producer) Constant: [`VALIDATION_STATUS`](https://javadoc.io/doc/org.apache.camel/camel-schematron/latest/org/apache/camel/component/schematron/SchematronConstants.html#VALIDATION_STATUS) | Set by the producer after it validated the body: FAILED when the report has a failed assertion (an svrl:failed-assert element), otherwise SUCCESS. When the abort option is true, a failed validation also throws a SchematronValidationException. |  | String |
 | **CamelSchematronValidationReport** (producer) Constant: [`VALIDATION_REPORT`](https://javadoc.io/doc/org.apache.camel/camel-schematron/latest/org/apache/camel/component/schematron/SchematronConstants.html#VALIDATION_REPORT) | Set by the producer after it validated the body: the validation report, a Schematron Validation Report Language (SVRL) document as an XML String. |  | String |
 
 ## Message Body
@@ -227,7 +227,52 @@ from("direct:start")
 > **Tip**
 > **Where to store schematron rules?**
 >
-> Schematron rules can change with business requirement, as such it is recommended to store these rules somewhere in a file system. When the schematron component endpoint is started, the rules are compiled into XSLT as a Java Templates Object. This is done only once to minimize the overhead of instantiating Java Templates object, which can be an expensive operation for a large set of rules and given that the process goes through three pipelines of [XSLT transformations](http://www.schematron.com/implementation.md). So if you happen to store the rules in the file system, in the event of an update, all you need is to restart the route or the component. No harm in storing these rules in the class path though, but you will have to build and deploy the component to pick up the changes.
+> Schematron rules can change with business requirement, as such it is recommended to store these rules somewhere in a file system. When the schematron component endpoint is started, the rules are compiled into XSLT as a Java Templates Object. This is done only once to minimize the overhead of instantiating Java Templates object, which can be an expensive operation for a large set of rules and given that the process goes through three pipelines of [XSLT transformations](http://www.schematron.com/implementation.md). So if you happen to store the rules in the file system, in the event of an update, the endpoint must be started again to compile the changed rules, for example by restarting the CamelContext. Restarting a route is not enough, as the endpoints of a route keep running when the route stops. No harm in storing these rules in the class path though, but you will have to build and deploy the component to pick up the changes.
+
+### Rules that include other rules
+
+The component does not load the files that the rules include with `sch:include` by itself. The XSLT transformer that compiles the rules is hardened, and refuses to load external stylesheets (`ACCESS_EXTERNAL_STYLESHEET` is empty), so an include of another file fails unless you resolve it.
+
+To use `sch:include`, set the `uriResolver` option to a custom `javax.xml.transform.URIResolver` bean. The component calls it for every URI that is not one of the ISO Schematron stylesheets it ships, with the `href` of the include and the location of the rules (a classpath URL or a file URI) as the `base` URI.
+
+The following resolver loads the included files from the classpath folder of the rules:
+
+```java
+public class ClasspathIncludeResolver implements URIResolver {
+
+    private final String folder;
+
+    public ClasspathIncludeResolver(String folder) {
+        this.folder = folder;
+    }
+
+    @Override
+    public Source resolve(String href, String base) throws TransformerException {
+        String name = folder + "/" + href;
+        URL url = ClasspathIncludeResolver.class.getClassLoader().getResource(name);
+        if (url == null) {
+            throw new TransformerException("Included rules not found on the classpath: " + name);
+        }
+        try {
+            return new StreamSource(url.openStream(), url.toExternalForm());
+        } catch (IOException e) {
+            throw new TransformerException(e);
+        }
+    }
+}
+```
+
+Bind it in the registry, and refer to it in the endpoint:
+
+```java
+context.getRegistry().bind("includeResolver", new ClasspathIncludeResolver("sch"));
+
+from("direct:start")
+    .to("schematron:sch/rules-with-include.sch?uriResolver=#includeResolver")
+    .to("mock:result");
+```
+
+When the rules are on the file system, you can instead resolve the `href` against the `base` URI, for example with `URI.create(base).resolve(href)`, and return a `StreamSource` for the result.
 
 ### Schematron rules and report examples
 

@@ -321,15 +321,15 @@ Various functions to work with numbers.
   
 | Function | Response Type | Description |
 | --- | --- | --- |
-| `abs()` | `long` | Converts the message body to a long number and return the absolute value. |
-| `abs(exp)` | `Long` | Converts the message body (or expression) to a long number and return the absolute value. |
-| `average(val1,val2,…​)` | `long` | Returns the average number from all the values (integral numbers only). |
-| `ceil()` | `long` | Converts the message body to a floating number and return the ceil value (rounded up to nearest integer). |
-| `ceil(exp)` | `long` | Converts the expression to a floating number and return the ceil value (rounded up to nearest integer). |
-| `floor()` | `long` | Converts the message body to a floating number and return the floor value (rounded down to nearest integer). |
-| `floor(exp)` | `long` | Converts the expression to a floating number and return the floor value (rounded down to nearest integer). |
-| `max(val1,val2,…​)` | `long` | Returns the maximum number from all the values (integral numbers only). |
-| `min(val1,val2,…​)` | `long` | Returns the minimum number from all the values (integral numbers only). |
+| `abs()` | `Number` | Converts the message body to a number and return the absolute value. |
+| `abs(exp)` | `Number` | Converts the expression to a number and return the absolute value. |
+| `average(val1,val2,…​)` | `Number` | Returns the average (mean) of all the values. |
+| `ceil()` | `long` | Converts the message body to a number and return the ceil value (rounded up to nearest integer). |
+| `ceil(exp)` | `long` | Converts the expression to a number and return the ceil value (rounded up to nearest integer). |
+| `floor()` | `long` | Converts the message body to a number and return the floor value (rounded down to nearest integer). |
+| `floor(exp)` | `long` | Converts the expression to a number and return the floor value (rounded down to nearest integer). |
+| `max(val1,val2,…​)` | `Number` | Returns the maximum number from all the values. |
+| `min(val1,val2,…​)` | `Number` | Returns the minimum number from all the values. |
 | `random(max)` | `int` | Returns a random `Integer` between 0 (included) and max (excluded). |
 | `random(min,max)` | `int` | Returns a random `Integer` between min (included) and max (excluded). |
 | `range(max)` | `List` | Returns a list of increasing integers between 0 (included) and max (excluded). |
@@ -337,11 +337,16 @@ Various functions to work with numbers.
 | `round()` | `long` | Converts the message body to a number and rounds it half up (away from zero) to a whole number. |
 | `round(exp)` | `long` | Converts the expression to a number and rounds it half up (away from zero) to a whole number. |
 | `round(exp,digits)` | `String` | Converts the expression to a number and rounds it half up (away from zero) to the given number of decimals. The result is plain text without an exponent. |
-| `sum(val1,val2,…​)` | `long` | Sums together all the values as integral numbers. This function can also be used to subtract by using negative numbers. |
+| `sum(val1,val2,…​)` | `Number` | Sums together all the values. This function can also be used to subtract by using negative numbers. |
 
-The `abs` function returns the absolute value of a numeric value. It converts the input (either the message body or the result of an expression) to a long number and computes its absolute value. A few examples `${abs(-5)}` returns `5`, and `${abs(5)}` also returns `5`.
+The math functions read whole and decimal numbers. A result that is a whole number is a `Long`, and a result with decimals is a `BigDecimal`: `${sum(12.5,20.0)}` returns `32.5`, and `${sum(12.5,7.5)}` returns `20`. A value that is not a number fails with an error that names the function and the argument. A `null` or empty value is left out, and a function without any value returns `null`.
 
-The `average` function calculates the average (mean) of integral numbers (not floating point). Assume message body is `[10, 20, 30]` (as `List<Integer>` or similar) then `${average()}` results in `20`
+> **Note**
+> Simple has no arithmetic operators (`+ - * /`). An argument such as `${round(3 * 12.5, 2)}` is not a calculation: it fails, as `3 * 12.5` is not a number. Use another language for a calculation, such as a `groovy` expression: `body.qty * body.price`.
+
+The `abs` function returns the absolute value of a numeric value. It converts the input (either the message body or the result of an expression) to a number and computes its absolute value. A few examples `${abs(-5)}` returns `5`, `${abs(5)}` also returns `5`, and `${abs(-1.5)}` returns `1.5`.
+
+The `average` function calculates the average (mean) of the numbers. Assume message body is `[10, 20, 30]` (as `List<Integer>` or similar) then `${average()}` results in `20`, and `${average(1,2)}` results in `1.5`.
 
 The `ceil` functions returns the value of number rounded up to the nearest integer that is greater than or equal to number. For example `${ceil(5.7)}` returns `6`, and `${ceil(5.1)}` also returns `6`.
 
@@ -349,13 +354,13 @@ The `floor` functions returns the value of number rounded down to the nearest in
 
 The `round` functions round a number half up, so `.5` goes away from zero. For example `${round(5.5)}` returns `6`, `${round(5.4)}` returns `5`, and `${round(-5.5)}` returns `-6`. With digits, the result keeps that many decimals and never has an exponent, which helps in log messages: `${round(0.19288491928237286,4)}` returns `0.1929`, and `${round(1.4072709914313566E-8,4)}` returns `0.0000`. Use an empty first argument for the message body, such as `${round(,2)}`.
 
-The `max` and `min` functions in are used to find the maximum or minimum value among a set of numeric integral values. For example message body contains a list `[10, 5, 30, 15]` then `${max()}` returns `30` and `${min()}` returns `5`.
+The `max` and `min` functions in are used to find the maximum or minimum value among a set of numeric values. For example message body contains a list `[10, 5, 30, 15]` then `${max()}` returns `30` and `${min()}` returns `5`.
 
 The `random` functions returns a random number between min and max (exclusive). For example `${random(10)}` returns a random number 0..9. And `${random(18,50)}` returns a random number between 18..49.
 
 The `range` functions returns a list of increasing numbers between min and max (exclusive). For example `${range(10)}` returns the numbers `0..9`. And `${range(1,10)}` returns `1..9`.
 
-The `sum` function adds up numeric values (not floating point) and returns the result as a long. Assume message body is `[10, 20, 30]` (as `List<Integer>` or similar) then `${sum()}` results in `60` You can also use the `sum` function to add or subtract numbers. For example if you want to add 2 to a number, you can do `${sum(${body},2)}`, and likewise to subtract you use negative number, such as `${sum(${body},-2)}`.
+The `sum` function adds up numeric values. Assume message body is `[10, 20, 30]` (as `List<Integer>` or similar) then `${sum()}` results in `60` You can also use the `sum` function to add or subtract numbers. For example if you want to add 2 to a number, you can do `${sum(${body},2)}`, and likewise to subtract you use negative number, such as `${sum(${body},-2)}`.
 
 ### Other Functions
 

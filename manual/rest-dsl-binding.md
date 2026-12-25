@@ -66,6 +66,9 @@ When binding is enabled, Camel will bind the incoming and outgoing messages auto
 > **Important**
 > In `auto` binding mode, the `consumes` option is used as a **fallback** for format detection when the incoming request has no `Content-Type` header (or the header does not indicate JSON or XML). It does **not** reject requests whose `Content-Type` does not match `consumes`. For example, an endpoint configured with `.consumes("application/json").bindingMode(auto)` will still accept and deserialize an XML request if the client sends `Content-Type: application/xml` and an XML-capable data format (e.g., `camel-jaxb`) is on the classpath. If you need to enforce that the `Content-Type` matches the `consumes` declaration, enable [Client Request and Response Validation](rest-dsl-validation.html#_client_request_and_response_validation) with `clientRequestValidation(true)`, which returns HTTP 415 for mismatched content types. Alternatively, use an explicit binding mode (`json` or `xml`) to restrict which data formats are available.
 
+> **Note**
+> A form (`multipart/*` or `application/x-www-form-urlencoded`) is not JSON or XML, so the binding leaves the body of such a request as the HTTP component set it. The reply is still bound.
+
 ## The POJO type of a REST verb
 
 When using binding, you configure the POJO type to map to with `type` for the request, and optionally with `outType` for the response.

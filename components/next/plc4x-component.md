@@ -88,7 +88,7 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **autoReconnect** (common) | Whether to open a new connection to the PLC before a read or write request, when the connection is lost or could not be opened when starting. When false, a lost connection stops the endpoint and the later requests fail, and a connection that could not be opened when starting is not tried again. | false | boolean |
+| **autoReconnect** (common) | Whether to open a new connection to the PLC before a read or write request, when the connection is lost or could not be opened when starting. When false, a lost connection stops the endpoint and the later requests fail, and a connection that cannot be opened when starting fails the start of the consumer or producer. | false | boolean |
 | **period** (consumer) | The delay in milliseconds between two reads of the trigger. It is required, and must be positive, when a trigger is set, and it is not used without a trigger. |  | int |
 | **tags** (consumer) | The tags to read, as tag names to PLC4X tag addresses, such as tag.counter=holding-register:2:INT for Modbus. The syntax of a tag address depends on the driver. The tags are read in one read request, and the body is a Map of the tag names to the values read. The producer does not use them: it writes the tags in the message body. This is a multi-value option with prefix: tag. |  | Map |
 | **trigger** (consumer) | The PLC4X tag address of a Boolean tag that triggers the reading of the tags, such as coil:1 for Modbus. The consumer reads the trigger together with the tags every period milliseconds, and sends one message on each rising edge of the trigger: from false, or from no value read yet, to true. Without a trigger, the consumer reads the tags once, shortly after it starts. The polling consumer does not use it. |  | String |
@@ -187,6 +187,8 @@ The following route reads two tags once. It uses the simulated driver of PLC4X (
             message: "Tags read: ${body}"
 ```
 
+Without a trigger, a read that fails, for example because a tag cannot be read, the PLC cannot be reached or does not answer within five seconds, is reported to the exception handler of the consumer (or to the error handler of the route with `bridgeErrorHandler=true`), and the tags are not read again until the route is restarted. A connection that cannot be set up when the route starts fails the start of the route, unless `autoReconnect=true`, which tries to connect again when reading.
+
 With the `trigger` option, the consumer reads the tags each time a boolean trigger tag rises. It polls the trigger tag every `period` milliseconds on the connection of the endpoint, starting when the route starts; `period` is required with `trigger` and must be positive. On a rising edge of the trigger, from `false` (or from no value read yet) to `true`, the consumer delivers one exchange whose body is a `Map<String,Object>` of the tags, read in the same request as the trigger. The trigger tag is not part of the body; it is read under the reserved name `TRIGGER_VAR`, which no tag may use. While the trigger stays `true`, no further exchange is delivered.
 
 A poll that fails, for example because a tag cannot be read, the PLC cannot be reached or does not answer within five seconds, or the trigger reads as a value that is not a boolean (such as a number or an array), is reported to the exception handler of the consumer (or to the error handler of the route with `bridgeErrorHandler=true`), and polling continues. The default exception handler logs the first failed poll of a run at WARN with the stack trace and the following ones at DEBUG without it; the first successful poll after a run of failed polls is logged at INFO. The trigger value read before the failure is forgotten, so a trigger that is `true` at the first successful poll after a failure counts as a rising edge. Automatic recovery after a lost connection needs `autoReconnect=true`: a poll then replaces a lost connection with a new one. With the default `autoReconnect=false`, the endpoint stops on each lost connection, and the consumer fails that poll and stops polling until the route is restarted. Likewise, a connection that cannot be set up when the route starts is retried by the polls with `autoReconnect=true`, and fails the start of the route without it.
@@ -209,11 +211,11 @@ The following route reads a register of a Modbus TCP device each time coil 1 goe
 
 ### Polling Consumer
 
-The polling consumer supports consecutive reading. The input and output are the same as for the regular consumer. A read that fails, for example because the PLC does not have one of the tags, fails the exchange that it returns.
+The polling consumer supports consecutive reading. The input and output are the same as for the regular consumer. A read that fails, for example because the PLC does not have one of the tags, fails the exchange that it returns. Without `autoReconnect=true`, a connection that cannot be set up when the polling consumer starts fails its start.
 
 ### Producer
 
-To write data to the PLC, the body of the message must be a `Map<String,Map<String,Object>>`. Its keys are the names of the tags, and the value of each tag is a `Map` of one entry: the address of the tag and the value to write to it. To write several addresses, use one tag for each. A body that is not a `Map`, or a tag whose value is not a `Map` of exactly one address, fails the exchange with a `PlcInvalidTagException`, and nothing is written.
+To write data to the PLC, the body of the message must be a `Map<String,Map<String,Object>>`. Its keys are the names of the tags, and the value of each tag is a `Map` of one entry: the address of the tag and the value to write to it. To write several addresses, use one tag for each. A body that is not a `Map`, or a tag whose value is not a `Map` of exactly one address, fails the exchange with a `PlcInvalidTagException`, and nothing is written. Without `autoReconnect=true`, a connection that cannot be set up when the producer starts fails the start of the route.
 
 The following route writes `21` to the address `%DB1:DINT` under the tag name `temperature`:
 

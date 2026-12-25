@@ -828,7 +828,7 @@ Values are the BouncyCastle parameter-set names, resolved case-insensitively. Th
 | `FRODO` | `frodokem976aes` (default), `frodokem1344shake`, …​ (see `org.bouncycastle.jcajce.spec.FrodoKEMParameterSpec`) |
 | `SABER` | `lightsaberkem128r3`, …​ (see `SABERParameterSpec`) |
 
-The `parameterSpec` option is also honoured by the `generateKeyPair` lifecycle operation, which then generates the key at the configured security level.
+The `parameterSpec` option is also honoured by the `generateKeyPair` lifecycle operation, which then generates the key at the configured security level. The `rotateKey` operation does not use the option: the new key gets the parameter set of the key it replaces.
 
 > **Note**
 > `parameterSpec` is not supported for the stateful hash-based signature algorithms (XMSS, XMSSMT, LMS, HSS) nor for the hybrid operations: those either have no name-addressable BouncyCastle parameter set, or pair a fixed classical key set with a matching PQC key set. For those, register a `KeyPair` bean in the registry instead.

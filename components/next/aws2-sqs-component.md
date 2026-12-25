@@ -186,10 +186,10 @@ Enum values:
 | **kmsMasterKeyId** (consumer) | The ID, alias or ARN of the AWS KMS key that encrypts the messages of the queue, for example alias/aws/sqs for the AWS managed key of Amazon SQS. The endpoint sets it as the KmsMasterKeyId attribute of the queue when it starts, also on an existing queue, and only when serverSideEncryptionEnabled is true. |  | String |
 | **messageAttributeNames** (consumer) | The comma separated names of the message attributes that each receive request asks for; All or .\* asks for all of them, and a name that ends with .\* for those with that prefix. Amazon SQS returns no message attributes when this option is not set. Each received message attribute is set as a header of its own name, unless the headerFilterStrategy filters it, and in the CamelAwsSqsMessageAttributes header. |  | String |
 | **serverSideEncryptionEnabled** (consumer) | Whether the endpoint sets the kmsMasterKeyId and kmsDataKeyReusePeriodSeconds options as attributes of the queue when it starts, on a queue it creates and on an existing queue, to encrypt the queue with AWS KMS. False does not turn off the encryption of an existing queue. | false | boolean |
-| **sortAttributeName** (consumer) | The name of a message system attribute, such as SentTimestamp, by which the consumer sorts the messages of a poll, comparing the values as text. It applies only when maxMessagesPerPoll is above 10, as the receive requests of a poll then run at the same time and return the messages in no particular order. The consumer asks for the attribute in each receive request. All and unknown names are logged and not used. |  | String |
+| **sortAttributeName** (consumer) | The name of a message system attribute, such as SentTimestamp, by which the consumer sorts the messages of a poll, comparing whole numbers (such as ApproximateReceiveCount) by their value and other values as text; a message without the attribute comes first. It applies only when maxMessagesPerPoll is above 10, as the receive requests of a poll then run at the same time and return the messages in no particular order. The consumer asks for the attribute in each receive request. All and unknown names are logged and not used. |  | String |
 | **visibilityTimeout** (consumer) | The visibility timeout in seconds, 0 to 43,200 (12 hours), that each receive request sets on the messages it returns, so that they are hidden from other receive requests. If not set, the VisibilityTimeout attribute of the queue applies, see defaultVisibilityTimeout. It is required by extendMessageVisibility, which extends the visibility of a message by this duration. |  | Integer |
 | **waitTimeSeconds** (consumer) | The WaitTimeSeconds of each receive request: how long in seconds, 0 to 20, the request waits for a message to arrive when the queue is empty (long polling). If not set, the ReceiveMessageWaitTimeSeconds attribute of the queue applies, which is 0 by default. |  | Integer |
-| **batchSeparator** (producer) | The separator that splits a String body into the messages of the sendBatchMessage operation. It is a plain string, not a regular expression. | , | String |
+| **batchSeparator** (producer) | The separator that splits a String body, or a body of bytes or a stream read as text, into the messages of the sendBatchMessage operation. It is a plain string, not a regular expression. | , | String |
 | **delaySeconds** (producer) | The delay in seconds, 0 to 900, before a sent message becomes visible to consumers. The producer sets it as the DelaySeconds of each message, and the CamelAwsSqsDelaySeconds header replaces it; it is not set for a FIFO queue, which supports only a delay of the queue. When delayQueue is true, the endpoint sets it as the DelaySeconds attribute of the queue instead. |  | Integer |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **messageDeduplicationIdStrategy** (producer) | 
@@ -228,7 +228,7 @@ Enum values:
  |  | String |
 | **messageHeaderExceededLimit** (producer) | 
 
-What the producer does when the message has more headers to send as message attributes than the 10 that Amazon SQS accepts: WARN logs a warning for each extra header and drops it, WARN\_ONCE logs one warning and drops the extra headers, IGNORE drops them without a warning, and FAIL fails the exchange without sending the message. Only the headers that the headerFilterStrategy does not filter count.
+What the producer does when the message has more headers to send as message attributes than the 10 that Amazon SQS accepts: WARN logs a warning for each extra header and drops it, WARN\_ONCE logs one warning and drops the extra headers, IGNORE drops them without a warning, and FAIL fails the exchange without sending the message. Only the headers that the headerFilterStrategy does not filter, and whose value can be sent as a message attribute (a non-empty String, a number, a boolean, a date or bytes), count.
 
 Enum values:
 
@@ -441,7 +441,7 @@ Enum values:
 | **messageAttributeNames** (consumer) | The comma separated names of the message attributes that each receive request asks for; All or .\* asks for all of them, and a name that ends with .\* for those with that prefix. Amazon SQS returns no message attributes when this option is not set. Each received message attribute is set as a header of its own name, unless the headerFilterStrategy filters it, and in the CamelAwsSqsMessageAttributes header. |  | String |
 | **sendEmptyMessageWhenIdle** (consumer) | If the polling consumer did not poll any files, you can enable this option to send an empty message (no body) instead. | false | boolean |
 | **serverSideEncryptionEnabled** (consumer) | Whether the endpoint sets the kmsMasterKeyId and kmsDataKeyReusePeriodSeconds options as attributes of the queue when it starts, on a queue it creates and on an existing queue, to encrypt the queue with AWS KMS. False does not turn off the encryption of an existing queue. | false | boolean |
-| **sortAttributeName** (consumer) | The name of a message system attribute, such as SentTimestamp, by which the consumer sorts the messages of a poll, comparing the values as text. It applies only when maxMessagesPerPoll is above 10, as the receive requests of a poll then run at the same time and return the messages in no particular order. The consumer asks for the attribute in each receive request. All and unknown names are logged and not used. |  | String |
+| **sortAttributeName** (consumer) | The name of a message system attribute, such as SentTimestamp, by which the consumer sorts the messages of a poll, comparing whole numbers (such as ApproximateReceiveCount) by their value and other values as text; a message without the attribute comes first. It applies only when maxMessagesPerPoll is above 10, as the receive requests of a poll then run at the same time and return the messages in no particular order. The consumer asks for the attribute in each receive request. All and unknown names are logged and not used. |  | String |
 | **visibilityTimeout** (consumer) | The visibility timeout in seconds, 0 to 43,200 (12 hours), that each receive request sets on the messages it returns, so that they are hidden from other receive requests. If not set, the VisibilityTimeout attribute of the queue applies, see defaultVisibilityTimeout. It is required by extendMessageVisibility, which extends the visibility of a message by this duration. |  | Integer |
 | **waitTimeSeconds** (consumer) | The WaitTimeSeconds of each receive request: how long in seconds, 0 to 20, the request waits for a message to arrive when the queue is empty (long polling). If not set, the ReceiveMessageWaitTimeSeconds attribute of the queue applies, which is 0 by default. |  | Integer |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
@@ -463,7 +463,7 @@ Enum values:
 
  |  | ExchangePattern |
 | **pollStrategy** (consumer (advanced)) | A pluggable org.apache.camel.spi.PollingConsumerPollStrategy allowing you to provide your custom implementation to control error handling usually occurred during the poll operation before an Exchange have been created and being routed in Camel. In other words the error occurred while the polling was gathering information, for instance access to a file network failed so Camel cannot access it to scan for files. The default implementation will log the caused exception at WARN level and ignore it. |  | PollingConsumerPollStrategy |
-| **batchSeparator** (producer) | The separator that splits a String body into the messages of the sendBatchMessage operation. It is a plain string, not a regular expression. | , | String |
+| **batchSeparator** (producer) | The separator that splits a String body, or a body of bytes or a stream read as text, into the messages of the sendBatchMessage operation. It is a plain string, not a regular expression. | , | String |
 | **delaySeconds** (producer) | The delay in seconds, 0 to 900, before a sent message becomes visible to consumers. The producer sets it as the DelaySeconds of each message, and the CamelAwsSqsDelaySeconds header replaces it; it is not set for a FIFO queue, which supports only a delay of the queue. When delayQueue is true, the endpoint sets it as the DelaySeconds attribute of the queue instead. |  | Integer |
 | **messageDeduplicationIdStrategy** (producer) | 
 
@@ -501,7 +501,7 @@ Enum values:
  |  | String |
 | **messageHeaderExceededLimit** (producer) | 
 
-What the producer does when the message has more headers to send as message attributes than the 10 that Amazon SQS accepts: WARN logs a warning for each extra header and drops it, WARN\_ONCE logs one warning and drops the extra headers, IGNORE drops them without a warning, and FAIL fails the exchange without sending the message. Only the headers that the headerFilterStrategy does not filter count.
+What the producer does when the message has more headers to send as message attributes than the 10 that Amazon SQS accepts: WARN logs a warning for each extra header and drops it, WARN\_ONCE logs one warning and drops the extra headers, IGNORE drops them without a warning, and FAIL fails the exchange without sending the message. Only the headers that the headerFilterStrategy does not filter, and whose value can be sent as a message attribute (a non-empty String, a number, a boolean, a date or bytes), count.
 
 Enum values:
 
@@ -877,6 +877,40 @@ from("aws2-sqs://orders?overrideEndpoint=true&uriEndpointOverride=http://localho
             message: "${body}"
 ```
 
+### JSON data type transformer
+
+The `aws2-sqs:application-json` data type transformer converts AWS SQS response payloads to JSON strings. It accepts:
+
+-   An AWS SDK v2 response or model object, such as `SendMessageResponse`, `SendMessageBatchResponse`, `DeleteMessageResponse`, `ListQueuesResponse`, `PurgeQueueResponse`, `DeleteQueueResponse` or a `Message` — serializes it to JSON with the AWS member names of its fields.
+    
+-   A `List` of AWS SDK v2 model objects — serializes it to a JSON array.
+    
+-   A `String`, `byte[]` or stream body — passes through unchanged. The consumer sets the body of each message to its `body()` string, and the default send operation leaves the body as the message text.
+    
+-   Other body types pass through unchanged without setting a `Content-Type` header.
+    
+
+The transformer sets the `Content-Type` header to `application/json` when it converts a body. It does not set or remove the header when the body passes through.
+
+The JSON keys are the AWS member names of the SDK model fields (`MessageId`, `Body`, `MD5OfMessageBody`, …​), the names of the AWS API and CLI output, not the Java field names. Fields without a value are omitted, including the lists and maps that the SDK leaves unset; a list or map that is set to an empty value is written as `[]` or `{}`. Binary values (`SdkBytes`) are written as Base64 strings and enum members as their AWS string value (for example `running` or `STANDARD_IA`). The SDK transport metadata (`sdkHttpResponse`, `responseMetadata`) is not a modeled field and is left out.
+
+Note that the default send operation sets the response fields as headers (`CamelAwsSqsMessageId`, `CamelAwsSqsMD5OfBody`, `CamelAwsSqsSequenceNumber`) and leaves the body unchanged; `sendBatchMessage` sets the body to `SendMessageBatchResponse`, and `deleteMessage`, `listQueues`, `purgeQueue` and `deleteQueue` set their response objects as body.
+
+```yaml
+- route:
+    from:
+      uri: direct:listQueues
+      steps:
+        - to:
+            uri: aws2-sqs://myQueue
+            parameters:
+              operation: listQueues
+        - transformDataType:
+            toType: aws2-sqs:application-json
+        - log:
+            message: "JSON result: ${body}"
+```
+
 ## Examples
 
 ### Advanced AmazonSQS configuration
@@ -1029,7 +1063,7 @@ from("direct:start")
 
 ### Send Batch Message
 
-You can set a `SendMessageBatchRequest` or an `Iterable`
+You can set a `SendMessageBatchRequest`, an `Iterable`, or a `String` that the `batchSeparator` option splits into the messages. A body of bytes or a stream is read as a `String` and split in the same way.
 
 _Java-only: requires constructing a `List` body programmatically for batch messages_
 
@@ -1050,6 +1084,8 @@ from("direct:start")
 An element of the `Iterable` that is not a `String` is converted to a `String`.
 
 SQS accepts at most 10 entries in a request, so a batch of more than 10 entries (from an `Iterable` or a `String` split with the `batchSeparator` option) is sent in requests of 10.
+
+A `SendMessageBatchRequest` body is sent as it is, in one request: the producer only fills in the queue URL of the endpoint when the request has none. It does not split it into requests of 10, and it does not apply the delay and FIFO options of the endpoint to its entries. Any other body fails the exchange with an `InvalidPayloadException`.
 
 As result, you’ll get an exchange containing one `SendMessageBatchResponse` instance with the successful and the failed entries of all the requests, that you can examine to check what messages were successful and what not. The `CamelAwsSqsSuccessfulMessageCount` and `CamelAwsSqsFailedMessageCount` headers hold the number of successful and failed entries. The id set on each message of the batch will be a Random UUID.
 
@@ -1206,6 +1242,14 @@ In case you’re using a SendBatchMessage Operation, you can set two different k
 The first one will use a ExchangeIdMessageDeduplicationIdStrategy, that will use the Exchange ID as parameter The other one will use a NullMessageDeduplicationIdStrategy, that will use the body as a deduplication element.
 
 With `useExchangeId`, each message of a send batch message operation gets the Exchange ID followed by `-` and its position in the batch, so that the messages of one batch are not duplicates of each other. With `useContentBasedDeduplication`, the queue must have the `content based deduplication` option enabled.
+
+### Producer health check
+
+When producer health checks are enabled with `camel.health.producersEnabled=true` (they are disabled by default, see [Health Check](../../manual/health-check.md)), each `aws2-sqs` producer has a health check with the id `producer:aws2-sqs-<endpoint id>`. It reads the `QueueArn` attribute of the queue that the producer sends to, with `GetQueueAttributes`, which checks the credentials, the connection to Amazon SQS and that the queue exists. The check is DOWN on any SQS service error, and when the queue is not found (for example when it does not exist and `autoCreateQueue` is `false`).
+
+The `listQueues` and `deleteQueue` operations do not need the queue of the endpoint to exist: `listQueues` works on the account, and the queue is gone once `deleteQueue` has run. When the `operation` option of the endpoint is one of them, the check calls `ListQueues` with `MaxResults` 1 instead, which checks the credentials and the connection only, and needs the `sqs:ListQueues` permission. The check goes by the `operation` option of the endpoint, as it cannot know the operation that a message selects with the `CamelAwsSqsOperation` header: a route that only lists queues through the header should set `operation=listQueues` on the endpoint as well.
+
+`GetQueueAttributes` needs the `sqs:GetQueueAttributes` permission on the queue, which `sqs:SendMessage` does not imply. With a policy that grants only the sending actions, the check is DOWN with an `AccessDenied` error although the route sends messages. Either grant `sqs:GetQueueAttributes` as well, or disable the check on the component, for example with `camel.component.aws2-sqs.healthCheckProducerEnabled=false`.
 
 ### FIFO queues and the message group id
 

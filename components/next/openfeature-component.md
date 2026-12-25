@@ -105,7 +105,7 @@ Enum values:
 | **flagsResource** (common) | The location of a file with flag definitions in the flagd JSON format, for a flagd provider that evaluates the flags in this JVM. Any Camel resource location, such as classpath:flags.json or file:/etc/camel/flags.json. A file: location is read by the flagd provider itself, which reloads the file when it changes; other locations are read once when the endpoint starts. Used only when no provider bean is used. Cannot be combined with flags, and host is ignored when it is set. |  | String |
 | **host** (common) | The host name of a remote flagd service, which the flagd provider calls over gRPC for each flag evaluation. Used only when no provider bean is used and neither flags nor flagsResource is set. |  | String |
 | **port** (common) | The gRPC port of the remote flagd service set by host. | 8013 | int |
-| **provider** (common) | The name of a FeatureProvider bean in the registry that evaluates the flags (a leading # is optional). When not set, a FeatureProvider bean named flags is used when there is one, and otherwise the endpoint creates a flagd provider from flags, flagsResource or host. The flagd options do not apply to a provider bean. |  | String |
+| **provider** (common) | The name of a FeatureProvider bean in the registry that evaluates the flags (a leading # is optional). When not set, a FeatureProvider bean named flags is used when there is one, and otherwise the endpoint creates a flagd provider from flags, flagsResource or host. The flagd options do not apply to a provider bean. A provider bean, also the bean named flags, belongs to the application: Camel does not shut it down when the component stops. Because of a limitation of the OpenFeature SDK, the events of a provider bean (such as configuration changed or stale) are not forwarded to the OpenFeature API. |  | String |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **resultProperty** (producer) | The name of the exchange property that receives the flag value. When set, the message body is not changed; when not set, the flag value replaces the message body. |  | String |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
@@ -125,7 +125,7 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **domain** (producer) | **Required** The OpenFeature domain that the provider is bound to, and whose client evaluates the flags. Endpoints with the same domain share one provider: the first endpoint that starts sets it up, and the provider options of the other endpoints are ignored. |  | String |
+| **domain** (producer) | **Required** The OpenFeature domain that the provider is bound to, and whose client evaluates the flags. The endpoints with the same domain share one provider. The provider options (provider, host, port, tls, certPath, deadline, flags and flagsResource) that any endpoint of the domain sets on its URI apply to that provider, whichever endpoint starts first (when the CamelContext starts; when routes are reloaded while it runs, the first endpoint that starts creates the provider), and an endpoint that sets no provider options uses it too. Endpoints of a domain that set the same provider option to different values fail, and so does an endpoint created after the CamelContext started that sets a provider option to another value than the provider of the domain was created from. Use another domain for a different provider. |  | String |
 | **evaluationType** (producer) | 
 The type of flag evaluation: boolean and isEnabled both evaluate a boolean flag (Client.getBooleanDetails), and variant evaluates a string flag (Client.getStringDetails). It overrides the evaluationType option, and the CamelOpenFeatureEvaluationType header overrides it. When no type is set, true or false (ignoring case) in defaultValue selects a boolean evaluation, and any other value a string evaluation.
 
@@ -157,7 +157,7 @@ Enum values:
 | **flagsResource** (common) | The location of a file with flag definitions in the flagd JSON format, for a flagd provider that evaluates the flags in this JVM. Any Camel resource location, such as classpath:flags.json or file:/etc/camel/flags.json. A file: location is read by the flagd provider itself, which reloads the file when it changes; other locations are read once when the endpoint starts. Used only when no provider bean is used. Cannot be combined with flags, and host is ignored when it is set. |  | String |
 | **host** (common) | The host name of a remote flagd service, which the flagd provider calls over gRPC for each flag evaluation. Used only when no provider bean is used and neither flags nor flagsResource is set. |  | String |
 | **port** (common) | The gRPC port of the remote flagd service set by host. | 8013 | int |
-| **provider** (common) | The name of a FeatureProvider bean in the registry that evaluates the flags (a leading # is optional). When not set, a FeatureProvider bean named flags is used when there is one, and otherwise the endpoint creates a flagd provider from flags, flagsResource or host. The flagd options do not apply to a provider bean. |  | String |
+| **provider** (common) | The name of a FeatureProvider bean in the registry that evaluates the flags (a leading # is optional). When not set, a FeatureProvider bean named flags is used when there is one, and otherwise the endpoint creates a flagd provider from flags, flagsResource or host. The flagd options do not apply to a provider bean. A provider bean, also the bean named flags, belongs to the application: Camel does not shut it down when the component stops. Because of a limitation of the OpenFeature SDK, the events of a provider bean (such as configuration changed or stale) are not forwarded to the OpenFeature API. |  | String |
 | **resultProperty** (producer) | The name of the exchange property that receives the flag value. When set, the message body is not changed; when not set, the flag value replaces the message body. |  | String |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **certPath** (security) | The path of a PEM file with the CA certificates that the TLS connection to the remote flagd service trusts, in place of the default trust store of the JVM. Used only when tls is true; a path to a file that does not exist is ignored. |  | String |
@@ -210,6 +210,34 @@ The component resolves the feature flag provider in this order:
     
 3.  **Flagd fallback** (`flags`, `flagsResource`, or `host`): creates a flagd provider automatically. Use `flags` or `flagsResource` for local file-based evaluation, or `host` for a remote flagd gRPC service.
     
+
+### Provider lifecycle
+
+Camel shuts down only the providers that it creates itself: the flagd provider of `flags`, `flagsResource` or `host` is shut down when the component stops. A provider bean that you supply (with `provider`, or the bean named `flags`) belongs to your application, and Camel does not shut it down, so you can use it elsewhere or start the CamelContext again.
+
+> **Note**
+> Because of a limitation of the OpenFeature SDK, the events of a provider bean (such as configuration changed or stale) are not forwarded to the OpenFeature API.
+
+### One provider per domain
+
+OpenFeature binds one provider to a domain, so the endpoints with the same domain share one provider. The provider options (`provider`, `host`, `port`, `tls`, `certPath`, `deadline`, `flags` and `flagsResource`) that any endpoint of the domain sets on its own URI apply to that provider, whichever endpoint starts first (for routes that are reloaded while the CamelContext runs, see below). An endpoint that sets no provider options, such as the `openfeature:flags` endpoint of the [OpenFeature](languages/openfeature-language.md) language, uses the provider of the domain, with the options that the other endpoints of the domain set.
+
+Endpoints of a domain that set the same provider option to different values fail, with a message that names the domain, the option and both values. An endpoint that is created after the CamelContext started (for example a dynamic endpoint of `toD`) fails to start when it sets a provider option to another value than the provider of the domain was created from. Use another domain for a different provider.
+
+The provider options of the endpoints of a domain are merged when the CamelContext starts. When the routes of a domain are reloaded, or removed and added again, while the CamelContext runs, the domain releases its provider when its last endpoint is removed. The routes are then added one at a time, and the first endpoint of the domain that starts creates the provider from its own provider options and the component configuration. The endpoints that start after it are checked against that provider, and fail when they set a provider option to another value. So when you reload routes, set the provider options of a domain in the component configuration (`camel.component.openfeature.*`), or set the same provider options on every endpoint of the domain.
+
+For example, the provider of the `checkout` domain below is a flagd provider for the host `flagd`, with a deadline of 1000 milliseconds, for both endpoints:
+
+```java
+from("direct:a")
+    .to("openfeature:checkout?flagKey=new-checkout&host=flagd&deadline=1000");
+
+from("direct:b")
+    .to("openfeature:checkout?flagKey=express-shipping");
+```
+
+> **Note**
+> When these routes are reloaded and `direct:b` is added first, its endpoint has to create the provider of the domain from its own options. It sets none, and there is no component configuration or `flags` bean, so it fails with "No provider found for domain checkout". (With some provider options in the component configuration, it would create the provider without the `host` and `deadline` of `direct:a`, and the endpoint of `direct:a` would fail.) To reload these routes, set `host` and `deadline` on both endpoints, or in the component configuration (`camel.component.openfeature.host` and `camel.component.openfeature.deadline`).
 
 ## Evaluation type
 

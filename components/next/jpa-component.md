@@ -79,7 +79,7 @@ The JPA component supports the following options which are listed below.
 | --- | --- | --- | --- |
 | **aliases** (common) | Maps an alias to a JPA entity class. The alias can then be used in the endpoint URI (instead of the fully qualified class name). |  | Map |
 | **entityManagerFactory** (common) | **Autowired** The EntityManagerFactory that the endpoints use. If not set, each endpoint creates its own EntityManagerFactory from its persistenceUnit, so configuring one is strongly recommended. |  | EntityManagerFactory |
-| **joinTransaction** (common) | Whether the EntityManager joins the current transaction (EntityManager.joinTransaction()) before each operation. Turn it off if this does not work with your JPA provider, for example with a RESOURCE\_LOCAL persistence unit. This sets the default of all endpoints. | true | boolean |
+| **joinTransaction** (common) | Whether the EntityManager joins the current transaction (EntityManager.joinTransaction()) before each operation. Turn it off only together with sharedEntityManager=true, for example for a RESOURCE\_LOCAL EntityManagerFactory that was not built by Spring: otherwise the EntityManager has no transaction. This sets the default of all endpoints. | true | boolean |
 | **sharedEntityManager** (common) | Whether to use a Spring shared EntityManager (SharedEntityManagerCreator), which uses the EntityManager of the current Spring-managed transaction, instead of creating an EntityManager. In most cases set joinTransaction to false with it, as it is not an EXTENDED EntityManager. | false | boolean |
 | **transactionStrategy** (common) | **Autowired** The TransactionStrategy that runs the operations in a transaction. If not set, the single TransactionStrategy in the registry is used (when autowiring is enabled), otherwise a Spring based DefaultTransactionStrategy. |  | TransactionStrategy |
 | **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
@@ -109,7 +109,7 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **entityManagerFactory** (common) | The EntityManagerFactory to use. If not set, the one of the component is used, and otherwise the endpoint creates one from the persistenceUnit. |  | EntityManagerFactory |
-| **joinTransaction** (common) | Whether the EntityManager joins the current transaction (EntityManager.joinTransaction()) before each operation. Turn it off if this does not work with your JPA provider, for example with a RESOURCE\_LOCAL persistence unit. The component option sets the default of its endpoints. | true | boolean |
+| **joinTransaction** (common) | Whether the EntityManager joins the current transaction (EntityManager.joinTransaction()) before each operation. Turn it off only together with sharedEntityManager=true, for example for a RESOURCE\_LOCAL EntityManagerFactory that was not built by Spring: otherwise the EntityManager has no transaction. The component option sets the default of its endpoints. | true | boolean |
 | **maximumResults** (common) | The maximum number of results that a query retrieves (Query.setMaxResults()), for the consumer and the producer. The default -1 (or 0) sets no limit. In the producer the CamelJpaMaximumResults header overrides it. | \-1 | int |
 | **namedQuery** (common) | The name of a named query to run instead of query, such as one defined with @NamedQuery on an entity class. It takes precedence over nativeQuery. The producer runs an UPDATE or DELETE named query only with useExecuteUpdate=true. |  | String |
 | **nativeQuery** (common) | The native SQL query to run instead of query or namedQuery. Each result is an Object array (or the value, with one column), unless resultClass is set. |  | String |
@@ -484,6 +484,34 @@ If there is more than one `TransactionStrategy` in the Registry, none of them is
    <property name="entityManagerFactory" ref="myEMFactory"/>
    <property name="transactionStrategy" ref="myTransactionStrategy"/>
 </bean>
+```
+
+#### TransactionRequiredException, or nothing is written
+
+A `jakarta.persistence.TransactionRequiredException` (such as `No active transaction`, or `no transaction is in progress` with older Hibernate versions) means that the `EntityManager` is not in a transaction of the `TransactionStrategy`. When a JPA endpoint fails with it, the message names the `TransactionStrategy`, and the transaction manager of a `DefaultTransactionStrategy`.
+
+The usual cause is a `RESOURCE_LOCAL` `EntityManagerFactory` that was built outside Spring, with `Persistence.createEntityManagerFactory` or the bootstrap API of Hibernate: its `EntityManager` cannot join a Spring transaction, not even one of a `JpaTransactionManager` for the same `EntityManagerFactory`. The symptom depends on the JPA provider:
+
+-   Hibernate fails with the `TransactionRequiredException` when the `EntityManager` is flushed. With `flushOnSend=false`, the producer may not fail at all: nothing is written, and there is no exception.
+    
+-   OpenJPA fails with an `InvalidStateException`: `This broker is not configured to use managed transactions`.
+    
+
+To fix it, do one of the following:
+
+-   Let Spring build the `EntityManagerFactory`, with Spring Boot, a `LocalContainerEntityManagerFactoryBean` or a `LocalEntityManagerFactoryBean`, and keep `joinTransaction=true` (the default).
+    
+-   Set `sharedEntityManager=true` and `joinTransaction=false`. This needs a `JpaTransactionManager` for the same `EntityManagerFactory`: with another transaction manager, such as a `DataSourceTransactionManager`, it fails too. It also does not work for a producer with an update or delete query.
+    
+
+With a `RESOURCE_LOCAL` `EntityManagerFactory`, do not set only `joinTransaction=false`: without `sharedEntityManager=true`, the `EntityManager` then has no transaction.
+
+If the single `PlatformTransactionManager` in the Registry belongs to something else, set the `transactionStrategy` option of the component to a `DefaultTransactionStrategy` that does not look in the Registry (no `CamelContext`), and so creates a `JpaTransactionManager` for the `EntityManagerFactory`:
+
+_Java-only: a transaction strategy that does not use the transaction manager from the Registry_
+
+```java
+jpa.setTransactionStrategy(new DefaultTransactionStrategy(null, entityManagerFactory));
 ```
 
 ### Entity enhancement

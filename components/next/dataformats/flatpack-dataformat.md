@@ -25,6 +25,7 @@ The Flatpack dataformat supports the following options which are listed below.
 | **ignoreFirstRecord** (common) | `true` | `Boolean` | Whether the first line is ignored for delimited files (for the column headers). Is by default true. |
 | **allowShortLines** (common) | `false` | `Boolean` | Allows for lines to be shorter than expected and ignores the extra characters. |
 | **ignoreExtraColumns** (common) | `false` | `Boolean` | Allows for lines to be longer than expected and ignores the extra characters. |
+| **failOnError** (common) | `false` | `Boolean` | Whether unmarshal fails when FlatPack reports a parse error or a line that it leaves out, such as a delimited line with an odd number of text qualifiers. By default, lines that cannot be parsed are left out of the result. The lines that allowShortLines pads and ignoreExtraColumns truncates are not errors. |
 | **textQualifier** (advanced) |  | `String` | If the text is qualified with a character. Uses quote character by default. |
 | **parserFactory** (advanced) |  | `Object` | References to a custom parser factory to lookup in the registry. |
 
@@ -72,6 +73,8 @@ from("file:order/in").unmarshal(fp).to("seda:neworder");
 ```
 
 The sample above will read files from the `order/in` folder and unmarshal the input using the Flatpack configuration file `INVENTORY-Delimited.pzmap.xml` that configures the structure of the files. The result is a `DataSetList` object we store on the SEDA queue.
+
+By default, a line that FlatPack cannot parse (such as a delimited line with an odd number of text qualifiers) is left out of the `DataSetList`. Set `failOnError` to `true` to fail the unmarshal instead, with a `FlatpackException` that lists the errors and their line numbers.
 
 -   Java
     

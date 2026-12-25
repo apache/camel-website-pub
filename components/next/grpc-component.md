@@ -176,6 +176,7 @@ Enum values:
 | **toRouteControlledStreamObserver** (producer) | Whether the producer replies to the client of a consumer with routeControlledStreamObserver=true, instead of calling a server. It sends the body to the StreamObserver in the grpcResponseObserver exchange property, as the event in the CamelGrpcEventType header. The other options of the producer are not used. | false | boolean |
 | **userAgent** (producer) | The user agent that the producer sends to the server. gRPC Java adds its own user agent after this value. |  | String |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **headerFilterStrategy** (advanced) | To use a custom HeaderFilterStrategy to filter the headers that the producer sends as the metadata of the call, and the metadata of the call that the consumer sets as headers. The default GrpcHeaderFilterStrategy filters, in both directions, the headers whose names start with Camel or camel, in any case, and the jwt and authorization credentials, and on the producer the host header and the HTTP/1 connection headers that a gRPC server rejects. |  | HeaderFilterStrategy |
 | **synchronous** (advanced) | Whether to process synchronously. The producer then calls the method with a blocking stub and waits for the response, which methods with a stream request do not support. The consumer then routes unary and server streaming calls synchronously. | false | boolean |
 | **authenticationType** (security) | 
 
@@ -365,6 +366,27 @@ The table below shows the types of objects in the message body, depending on the
 | **asynchronous** | simple | stream | Object | List<Object> |
 | **asynchronous** | stream | simple | Object or List<Object> | List<Object> |
 | **asynchronous** | stream | stream | Object or List<Object> | List<Object> |
+
+### Message headers and gRPC metadata
+
+The producer sends the headers of the message as the metadata (the request headers) of the call, and the consumer sets the metadata of the call as headers of the message, through the `headerFilterStrategy` option. The default `GrpcHeaderFilterStrategy` filters, in both directions, the headers whose names start with `Camel` or `camel`, in any case, so a client cannot set the headers that Camel uses, and the `jwt` and `authorization` metadata, which carry the credentials of `authenticationType` JWT and GOOGLE. The producer also does not send the `host` header, which an HTTP consumer sets and which does not match the authority of the call, and the HTTP/1 connection headers (`connection`, `keep-alive`, `proxy-connection`, `transfer-encoding` and `upgrade`), which a gRPC server rejects.
+
+-   Metadata names are lower case. A header whose name has other characters than ASCII letters, digits, `-`, `_` and `.` is not sent, and metadata with such a name are not set as a header.
+    
+-   A header whose name ends with `-bin` is binary metadata: the producer converts its value to `byte[]`, and the consumer sets a `byte[]`. The value of any other header is sent as US-ASCII text, and set as a `String`.
+    
+-   The producer sends each element of a `Collection` or an array as a value. The consumer sets a `List` for metadata with several values.
+    
+-   With `producerStrategy=STREAMING` the metadata of the call are the headers of the exchange that starts the call.
+    
+-   The consumer also sets the metadata that gRPC adds to each call, such as `user-agent` and `grpc-accept-encoding`. gRPC sets `content-type`, `te` and `user-agent` of an outgoing call itself (see the `userAgent` option).
+    
+-   The consumer limits the size of the metadata it accepts with the `maxInboundMetadataSize` option (8 KiB by default).
+    
+-   Response metadata are not mapped: the producer does not set the response headers of the server on the message, and the consumer sends no headers to the client.
+    
+
+A gRPC proxy route therefore sends the metadata of the client call to the remote server. To filter more headers, set a custom strategy, for example a `GrpcHeaderFilterStrategy` with more names added to `getOutFilter()` or `getInFilter()`.
 
 ### gRPC Proxy
 

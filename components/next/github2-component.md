@@ -148,6 +148,7 @@ Enum values:
 | **repoOwner** (common) | **Required** The owner of the repository: the login of a user or of an organization. |  | String |
 | **commitMessageAsBody** (consumer) | Whether the commit consumer sets the commit message as the body (true), or the org.kohsuke.github.GHCommit (false). | true | boolean |
 | **sendEmptyMessageWhenIdle** (consumer) | If the polling consumer did not poll any files, you can enable this option to send an empty message (no body) instead. | false | boolean |
+| **startFromBeginning** (consumer) | Whether the consumer routes the items that already exist when it starts (true), or only the ones that arrive after it started (false). Used by the event, pullRequest, pullRequestComment and tag consumers (the commit consumer uses startingSha). Applies again each time the consumer starts. | false | boolean |
 | **startingSha** (consumer) | Where the commit consumer starts: last routes only the commits that are pushed after the consumer started, beginning routes up to the 100 newest commits of the branch on the first poll, and a commit SHA routes the commits that come after that commit on the branch. Applies again each time the consumer starts. | last | String |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **eventFetchStrategy** (consumer (advanced)) | A custom strategy that fetches the events for the event consumer. By default the consumer lists the events of the repository (GET /repos/{owner}/{repo}/events). |  | GitHub2EventFetchStrategy |
@@ -171,7 +172,7 @@ Enum values:
 | **encoding** (producer) | The charset of the content of the file for the getCommitFile producer (the default charset of the JVM if not set). |  | String |
 | **state** (producer) | 
 
-The state of the commit status that the pullRequestState producer creates. GitHub rejects the request when it is not set.
+The state of the commit status that the pullRequestState producer creates. Required by the pullRequestState producer: it fails to start when the state is not set or unknown.
 
 Enum values:
 
@@ -265,7 +266,7 @@ The GitHub2 component supports the following message header(s), which is/are lis
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **CamelGitHubPullRequest** (common) Constant: [`GITHUB_PULLREQUEST`](https://javadoc.io/doc/org.apache.camel/camel-github2/latest/org/apache/camel/component/github2/GitHub2Constants.html#GITHUB_PULLREQUEST) | The number of the pull request. Set by the pullRequest and pullRequestComment consumers, and required by the pullRequestComment, closePullRequest and pullRequestFiles producers. |  | GHPullRequest or Integer |
-| **CamelGitHubInResponseTo** (producer) Constant: [`GITHUB_INRESPONSETO`](https://javadoc.io/doc/org.apache.camel/camel-github2/latest/org/apache/camel/component/github2/GitHub2Constants.html#GITHUB_INRESPONSETO) | The id of a comment to reply to. Not used: the pullRequestComment producer always adds a new comment to the conversation of the pull request. |  | Long |
+| **CamelGitHubInResponseTo** (producer) Constant: [`GITHUB_INRESPONSETO`](https://javadoc.io/doc/org.apache.camel/camel-github2/latest/org/apache/camel/component/github2/GitHub2Constants.html#GITHUB_INRESPONSETO) | The id of a review comment (a comment on the code) of the pull request to reply to. When it is set, the pullRequestComment producer replies to that review comment; otherwise it adds a comment to the conversation of the pull request. |  | Long |
 | **CamelGitHubPullRequestHeadCommitSha** (common) Constant: [`GITHUB_PULLREQUEST_HEAD_COMMIT_SHA`](https://javadoc.io/doc/org.apache.camel/camel-github2/latest/org/apache/camel/component/github2/GitHub2Constants.html#GITHUB_PULLREQUEST_HEAD_COMMIT_SHA) | The SHA of the head commit of the pull request. Set by the pullRequest consumer, and required by the pullRequestState producer, which creates the commit status on this commit. |  | String |
 | **CamelGitHubIssueTitle** (producer) Constant: [`GITHUB_ISSUE_TITLE`](https://javadoc.io/doc/org.apache.camel/camel-github2/latest/org/apache/camel/component/github2/GitHub2Constants.html#GITHUB_ISSUE_TITLE) | The title of the issue that the createIssue producer creates (required). |  | String |
 | **CamelGitHubCommitAuthor** (consumer) Constant: [`GITHUB_COMMIT_AUTHOR`](https://javadoc.io/doc/org.apache.camel/camel-github2/latest/org/apache/camel/component/github2/GitHub2Constants.html#GITHUB_COMMIT_AUTHOR) | The name in the GitHub profile of the author of the commit, or the author name that git recorded when the user cannot be looked up. Not set when the author has no GitHub account. |  | String |
@@ -273,7 +274,7 @@ The GitHub2 component supports the following message header(s), which is/are lis
 | **CamelGitHubCommitSha** (common) Constant: [`GITHUB_COMMIT_SHA`](https://javadoc.io/doc/org.apache.camel/camel-github2/latest/org/apache/camel/component/github2/GitHub2Constants.html#GITHUB_COMMIT_SHA) | The SHA of the commit. Set by the commit consumer, and required by the getCommitFile producer, which reads the file at this commit: a full SHA of 40 hexadecimal characters, not a branch or tag name. |  | String |
 | **CamelGitHubFilePath** (producer) Constant: [`GITHUB_FILE_PATH`](https://javadoc.io/doc/org.apache.camel/camel-github2/latest/org/apache/camel/component/github2/GitHub2Constants.html#GITHUB_FILE_PATH) | The path of the file in the repository for the getCommitFile producer. If not set, the body is the path. |  | String |
 | **CamelGitHubCommitUrl** (consumer) Constant: [`GITHUB_COMMIT_URL`](https://javadoc.io/doc/org.apache.camel/camel-github2/latest/org/apache/camel/component/github2/GitHub2Constants.html#GITHUB_COMMIT_URL) | The URL of the web page of the commit on GitHub. |  | String |
-| **CamelGitHubEventPayload** (consumer) Constant: [`GITHUB_EVENT_PAYLOAD`](https://javadoc.io/doc/org.apache.camel/camel-github2/latest/org/apache/camel/component/github2/GitHub2Constants.html#GITHUB_EVENT_PAYLOAD) | The org.kohsuke.github.GHEventInfo of the event, with its actor, repository and creation time; getPayload(Class) gives the payload of the event. |  | GHEventPayload |
+| **CamelGitHubEventPayload** (consumer) Constant: [`GITHUB_EVENT_PAYLOAD`](https://javadoc.io/doc/org.apache.camel/camel-github2/latest/org/apache/camel/component/github2/GitHub2Constants.html#GITHUB_EVENT_PAYLOAD) | The org.kohsuke.github.GHEventInfo of the event, with its actor, repository and creation time; getPayload(Class) gives the payload of the event. |  | GHEventInfo |
 
 ## Message Body
 
@@ -404,15 +405,17 @@ from("github2:commit/main?repoOwner=myorg&repoName=myrepo&apiUrl=https://github.
 | commit | polling | `org.kohsuke.github.GHCommit` or `String` with commit message and headers with some metadata. This can be configured by the `commitMessageAsBody` option. |
 | event | polling | `String` with the type of the event, such as `PUSH`, and the `org.kohsuke.github.GHEventInfo` in the `CamelGitHubEventPayload` header |
 
+The pullRequest, pullRequestComment, tag and event consumers route only the items that arrive after the consumer started: the open pull requests, their comments, the tags and the events that exist when the consumer starts are not routed. Set `startFromBeginning=true` to route them on the first poll. This applies again each time the consumer starts. The commit consumer uses the `startingSha` option instead.
+
 ### Producer Endpoints
 
   
 | Endpoint | Body | Message Headers |
 | --- | --- | --- |
-| pullRequestComment | String (comment text) | \- `CamelGitHubPullRequest` (integer) (REQUIRED): Pull request number. The comment is always added to the conversation of the pull request: the `CamelGitHubInResponseTo` header is not used. |
+| pullRequestComment | String (comment text) | \- `CamelGitHubPullRequest` (integer) (REQUIRED): Pull request number. - `CamelGitHubInResponseTo` (long): The id of a review comment (a comment on the code) of the pull request. When set, the comment is a reply to that review comment, and the result is a `org.kohsuke.github.GHPullRequestReviewComment`. Otherwise the comment is added to the conversation of the pull request, and the result is a `org.kohsuke.github.GHIssueComment`. |
 | closePullRequest | none | \- `CamelGitHubPullRequest` (integer) (REQUIRED): Pull request number. |
 | createIssue | String (issue body text) | \- `CamelGitHubIssueTitle` (String) (REQUIRED): Issue Title. |
-| pullRequestState | String (description of the status) | \- `CamelGitHubPullRequestHeadCommitSha` (String) (REQUIRED): The sha of the commit to set the status on. Sets the commit status on a pull request. |
+| pullRequestState | String (description of the status) | \- `CamelGitHubPullRequestHeadCommitSha` (String) (REQUIRED): The sha of the commit to set the status on. Sets the commit status on a pull request. The `state` option (`error`, `failure`, `pending` or `success`) is required. |
 | pullRequestFiles | none | \- `CamelGitHubPullRequest` (integer) (REQUIRED): Pull request number. Returns the list of files changed in a pull request. |
 | getCommitFile | String (the path of the file, if the `CamelGitHubFilePath` header is not set) | \- `CamelGitHubCommitSha` (String) (REQUIRED): The commit id (40 hexadecimal characters; a branch or tag name is not accepted). - `CamelGitHubFilePath` (String): The path of the file in the repository, such as `docs/README.md`. If not set, the body is the path. Returns the content of the file in the tree of that commit, as a `String` (decoded with the `encoding` option, or the default charset of the JVM). |
 

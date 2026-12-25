@@ -75,7 +75,7 @@ The Stub component supports the following options which are listed below.
 | **defaultQueueFactory** (advanced) | The BlockingQueueFactory that creates the queues, unless an endpoint gives its own queue or queueFactory. The default creates a LinkedBlockingQueue. |  | BlockingQueueFactory |
 | **queueSize** (advanced) | The default capacity of the queues: the maximum number of messages a queue can hold, used when an endpoint does not set size. 0 or less creates the queues with the default capacity of the queue factory, which is unbounded (Integer.MAX\_VALUE) for the default LinkedBlockingQueue. | 1000 | int |
 | **shadow** (advanced) | Whether to also register each stub endpoint in the endpoint registry under its URI without the stub: prefix, so that looking up kafka:cheese returns the endpoint of stub:kafka:cheese. | false | boolean |
-| **shadowPattern** (advanced) | The pattern that selects which stub endpoints shadow is applied to. It is matched against the whole endpoint URI including the stub: prefix, as an exact URI, a wildcard with a trailing \* (such as stub:kafka\*), or a regular expression. If not set, shadow applies to all stub endpoints. |  | String |
+| **shadowPattern** (advanced) | The pattern that selects which stub endpoints shadow is applied to. It is matched against the whole endpoint URI including the stub: prefix, as an exact URI, a wildcard with a trailing \* (such as stub:kafka\*), or a regular expression. Several patterns can be separated by comma. A pattern can also be the name of the stubbed component, optionally with a component: prefix (such as kafka, component:kafka or jms\*), which matches every stub endpoint of that component. If not set, shadow applies to all stub endpoints. |  | String |
 
 ## Endpoint Options
 
@@ -146,7 +146,7 @@ Enum values:
 | **failIfNoConsumers** (producer (advanced)) | Whether the producer fails with SedaConsumerNotAvailableException, instead of adding the message to the queue, when no consumer is active on the queue (no route consumes from it, or its route is suspended or stopped). It takes precedence over discardIfNoConsumers. | false | boolean |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **offerTimeout** (producer (advanced)) | The time in milliseconds a producer waits for free space in a full queue, when blockWhenFull is enabled, before it fails with IllegalStateException. 0 waits without a time limit. |  | long |
-| **browseLimit** (advanced) | Not used by this endpoint: browsing it returns all the messages waiting in the queue. The value is only shown as the browse limit in JMX. | 100 | int |
+| **browseLimit** (advanced) | **Deprecated** Not used by this endpoint: browsing it returns all the messages waiting in the queue. The value is only shown as the browse limit in JMX. Deprecation note: Has no effect on this endpoint. Browsing always returns all messages waiting in the queue. | 100 | int |
 | **queue** (advanced) | A custom BlockingQueue to use as the queue, instead of one that the queue factory creates. Its remaining capacity becomes the size. It is only used when no queue with this name exists yet; otherwise the existing queue is used. |  | BlockingQueue |
 | **queueFactory** (advanced) | A custom BlockingQueueFactory to use when creating queues. It is only used when no queue with this name exists yet; otherwise the existing queue is used. Set it to PriorityBlockingQueueFactory to use a priority queue. The queue option takes precedence over this option. |  | BlockingQueueFactory |
 
@@ -167,6 +167,14 @@ The bodies are the ones with the default options. A side that is not listed is n
 ## Usage
 
 Internally, the Stub component creates [Seda](seda-component.md) endpoints. The main difference between [Stub](#) and [Seda](seda-component.md) is that [Seda](seda-component.md) will validate the URI and parameters you give it, so putting seda: in front of a typical URI with query arguments will usually fail. Stub won’t, though, as it basically ignores all query parameters to let you quickly stub out one or more endpoints in your route temporarily.
+
+### Which options apply to a stub endpoint
+
+The query parameters of a stub URI belong to the stubbed endpoint, so the stub endpoint ignores them, except for these options, which it reads from the URI: `size`, `concurrentConsumers`, `limitConcurrentConsumers`, `queue`, `queueFactory`, `blockWhenFull`, `discardWhenFull`, `offerTimeout`, `pollTimeout`, `bridgeErrorHandler`, `lazyStartProducer` and `autowiredEnabled`. The other endpoint options, such as `waitForTaskToComplete`, `timeout`, `failIfNoConsumers`, `discardIfNoConsumers`, `multipleConsumers`, `purgeWhenStopping`, `virtualThreadPerTask`, `browseLimit`, `exceptionHandler` and `exchangePattern`, have no effect when set in a stub URI. They can only be set on the `StubEndpoint` from Java.
+
+### Shadow endpoints
+
+When the `shadow` option of the component is enabled, each stub endpoint is also registered in the endpoint registry under its URI without the `stub:` prefix, so that looking up `kafka:cheese` returns the endpoint of `stub:kafka:cheese`. The `shadowPattern` option selects the stub endpoints that are shadowed. It holds one or more patterns separated by comma. Each pattern is matched against the whole stub URI (`stub:kafka:cheese`, `stub:kafka*` or a regular expression), or against the name of the stubbed component (`kafka`, `component:kafka` or `jms*`).
 
 ### Stub endpoints without a consumer
 

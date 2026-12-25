@@ -30,6 +30,7 @@ The backlog tracer allows you to pull the messages from the backlog queues on de
 | bodyIncludeFiles | `true` | Whether to include the message body of file based messages. The overhead is that the file content has to be read from the file. |
 | includeExchangeProperties | `true` | Trace messages to include exchange properties. |
 | includeExchangeVariables | `true` | Trace messages to include exchange variables. |
+| includeAttachments | `true` | Trace messages to include the metadata of the attachments (name, content type, file name and headers, but not their data), see [Attachments](../components/4.22.x/others/attachments.md). |
 | includeException | `true` | Trace messages to include exception if the message failed. |
 
 ## Operations

@@ -21,21 +21,27 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 To send or receive data from a data queue
 
-jt400://user:password@system/QSYS.LIB/library.LIB/queue.DTAQ\[?options\]
+jt400://system/QSYS.LIB/library.LIB/queue.DTAQ?userID=user&password=RAW(secret)\[&options\]
 
 To send or receive messages from a message queue
 
-jt400://user:password@system/QSYS.LIB/library.LIB/queue.MSGQ\[?options\]
+jt400://system/QSYS.LIB/library.LIB/queue.MSGQ?userID=user&password=RAW(secret)\[&options\]
 
 To call a program
 
-jt400://user:password@system/QSYS.LIB/library.LIB/program.PGM\[?options\]
+jt400://system/QSYS.LIB/library.LIB/program.PGM?userID=user&password=RAW(secret)\[&options\]
 
 To call a service program
 
-jt400://user:password@system/QSYS.LIB/library.LIB/program.SRVPGM\[?options\]
+jt400://system/QSYS.LIB/library.LIB/program.SRVPGM?userID=user&password=RAW(secret)\[&options\]
 
 The suffix of the object path (`.DTAQ`, `.MSGQ`, `.PGM` or `.SRVPGM`) selects what the endpoint works with.
+
+The user profile and its password are set with the `userID` and `password` options. Wrap the password in `RAW()` when it has characters such as `&` or `+`, so it is used as is:
+
+jt400://mysystem/QSYS.LIB/MYLIB.LIB/MYQ.DTAQ?userID=bob&password=RAW(secret)
+
+They can also be given in the user info before the system name, as in `jt400://bob:secret@mysystem/QSYS.LIB/MYLIB.LIB/MYQ.DTAQ`, or mixed, as in `jt400://bob@mysystem/QSYS.LIB/MYLIB.LIB/MYQ.DTAQ?password=RAW(secret)`. The endpoint fails to start when the user profile or the password is missing, or when the user info and the option give different values for it.
 
 ## Configuring Options
 
@@ -92,7 +98,7 @@ The JT400 component supports the following options which are listed below.
 | **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **connectionPool** (advanced) | The AS400ConnectionPool for the connections to the IBM i system. An endpoint can use another pool with the connectionPool URI parameter, a reference to a bean in the registry such as #myPool. When not set, the component creates a default pool on first use. The component closes this pool when it shuts down. |  | AS400ConnectionPool |
+| **connectionPool** (advanced) | The AS400ConnectionPool for the connections to the IBM i system. An endpoint can use another pool with the connectionPool URI parameter, a reference to a bean in the registry such as #myPool. When not set, the component creates a default pool on first use, and closes it when it shuts down. A pool that is set here is not closed by the component. |  | AS400ConnectionPool |
 | **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
 | **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
 
@@ -100,7 +106,7 @@ The JT400 component supports the following options which are listed below.
 
 The JT400 endpoint is configured using URI syntax:
 
-jt400:userID:password@systemName/objectPath
+jt400:systemName/objectPath
 
 With the following _path_ and _query_ parameters:
 
@@ -109,8 +115,6 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **userID** (security) | **Required** The user profile to sign on to the IBM i system with. |  | String |
-| **password** (security) | **Required** The password of the user profile. |  | String |
 | **systemName** (security) | **Required** The host name or IP address of the IBM i system. |  | String |
 | **objectPath** (common) | **Required** The integrated file system path of the object on the IBM i system, such as /QSYS.LIB/MYLIB.LIB/MYQUEUE.DTAQ. The suffix of the object name (not case-sensitive) selects what the endpoint works with: .DTAQ a data queue, .MSGQ a message queue, .PGM a program call and .SRVPGM a service program call. A program or service program call is a producer only. |  | String |
 
@@ -270,7 +274,9 @@ Enum values:
 
  | MILLISECONDS | TimeUnit |
 | **useFixedDelay** (scheduler) | Controls if fixed delay or fixed rate is used. See ScheduledExecutorService in JDK for details. | true | boolean |
+| **password** (security) | The password of the user profile. It can also be given in the user info of the endpoint URI, as in jt400://userID:password@systemName/objectPath. |  | String |
 | **secured** (security) | Whether to connect to the IBM i system with SSL/TLS, using a secure connection (SecureAS400) from the AS400ConnectionPool. | false | boolean |
+| **userID** (security) | The user profile to sign on to the IBM i system with. It can also be given in the user info of the endpoint URI, as in jt400://userID:password@systemName/objectPath. |  | String |
 
 ## Message Headers
 
@@ -335,6 +341,8 @@ You can explicitly configure a connection pool on the Jt400Component, or as an u
 ### Program call
 
 This endpoint expects the input to be an `Object[]` (a `List` is converted to an array), whose object types are `int`, `long`, `CharSequence` (such as `String`), or `byte[]`. All other data types in the input array will be converted to `String`. For character inputs, CCSID handling is performed through the native jt400 library mechanisms. A parameter can be _omitted_ by passing null as the value in its position (the program has to support it). The `outputFieldsIdx` option lists the output parameters (in any order); when it is not set, all parameters are input-only. The `fieldsLength` option gives the length of each parameter. A length is needed for output parameters and for text and `byte[]` input parameters, but not for `int` and `long` inputs. After the program execution, the endpoint returns an `Object[]` in the message body. Depending on _format_, the returned array will be populated with `byte[]` or `String` objects representing the values as they were returned by the program. Input-only parameters will contain the same data as the beginning of the invocation. A program call endpoint can only be used as a producer.
+
+For a service program (`.SRVPGM`), the input and output parameters and the output-only parameters are passed by reference. An input-only parameter is passed by value when it is at most 4 bytes long (such as an `int`), and by reference otherwise (such as a `long`, or a text or `byte[]` value longer than 4 bytes). When a service program call has more than 7 parameters, all of them are passed by reference, as JTOpen requires that for such a call; an input-only parameter of at most 4 bytes is then passed by reference too.
 
 ## Example
 
