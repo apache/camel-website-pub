@@ -166,7 +166,7 @@ The XML Security Sign component supports the following message header(s), which 
 | **CamelXmlSignatureContentReferenceUri** (producer) Constant: [`HEADER_CONTENT_REFERENCE_URI`](https://javadoc.io/doc/org.apache.camel/camel-xmlsecurity/latest/org/apache/camel/component/xmlsecurity/api/XmlSignatureConstants.html#HEADER_CONTENT_REFERENCE_URI) | The URI of the reference to the signed content of an enveloped signature. Replaces the contentReferenceUri option. Not used for an enveloping or detached signature. |  | String |
 | **CamelXmlSignatureContentReferenceType** (producer) Constant: [`HEADER_CONTENT_REFERENCE_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-xmlsecurity/latest/org/apache/camel/component/xmlsecurity/api/XmlSignatureConstants.html#HEADER_CONTENT_REFERENCE_TYPE) | The Type attribute of the reference to the signed content. Replaces the contentReferenceType option. |  | String |
 | **CamelXmlSignatureSchemaResourceUri** (producer) Constant: [`HEADER_SCHEMA_RESOURCE_URI`](https://javadoc.io/doc/org.apache.camel/camel-xmlsecurity/latest/org/apache/camel/component/xmlsecurity/api/XmlSignatureConstants.html#HEADER_SCHEMA_RESOURCE_URI) | The XML schema that the message body is validated against while it is parsed. Replaces the schemaResourceUri option. Used only when the allowSchemaFromHeader option is enabled. |  | String |
-| **CamelXmlSignatureXpathsToIdAttributes** (producer) Constant: [`HEADER_XPATHS_TO_ID_ATTRIBUTES`](https://javadoc.io/doc/org.apache.camel/camel-xmlsecurity/latest/org/apache/camel/component/xmlsecurity/api/XmlSignatureConstants.html#HEADER_XPATHS_TO_ID_ATTRIBUTES) | A java.util.List of javax.xml.crypto.dsig.spec.XPathFilterParameterSpec that selects the ID attributes of the elements that get a detached signature. Replaces the xpathsToIdAttributes option. Only the signer reads it. |  | String |
+| **CamelXmlSignatureXpathsToIdAttributes** (producer) Constant: [`HEADER_XPATHS_TO_ID_ATTRIBUTES`](https://javadoc.io/doc/org.apache.camel/camel-xmlsecurity/latest/org/apache/camel/component/xmlsecurity/api/XmlSignatureConstants.html#HEADER_XPATHS_TO_ID_ATTRIBUTES) | A java.util.List of javax.xml.crypto.dsig.spec.XPathFilterParameterSpec that selects the ID attributes of the elements that get a detached signature. Replaces the xpathsToIdAttributes option. Only the signer reads it. |  | List |
 | **CamelXmlSignatureTransformMethods** (producer) Constant: [`HEADER_TRANSFORM_METHODS`](https://javadoc.io/doc/org.apache.camel/camel-xmlsecurity/latest/org/apache/camel/component/xmlsecurity/api/XmlSignatureConstants.html#HEADER_TRANSFORM_METHODS) | A comma-separated list of the URIs of the transforms of the reference to the signed content, for example [http://www.w3.org/2000/09/xmldsig#enveloped-signature,http://www.w3.org/TR/2001/REC-xml-c14n-20010315](http://www.w3.org/2000/09/xmldsig#enveloped-signature,http://www.w3.org/TR/2001/REC-xml-c14n-20010315). Replaces the transformMethods option; for an enveloped signature, the enveloped-signature transform is then not added automatically. Only transforms without parameters are possible, so not XSLT, XPath or XPath Filter 2.0. |  | String |
 | **CamelXmlSignatureXAdESQualifyingPropertiesId** (producer) Constant: [`HEADER_XADES_QUALIFYING_PROPERTIES_ID`](https://javadoc.io/doc/org.apache.camel/camel-xmlsecurity/latest/org/apache/camel/component/xmlsecurity/api/XmlSignatureConstants.html#HEADER_XADES_QUALIFYING_PROPERTIES_ID) | The Id attribute of the XAdES QualifyingProperties element. Only used by the signer when the properties option is an XAdESSignatureProperties. If not set, the element has no Id attribute. |  | String |
 | **CamelXmlSignatureXAdESSignedDataObjectPropertiesId** (producer) Constant: [`HEADER_XADES_SIGNED_DATA_OBJECT_PROPERTIES_ID`](https://javadoc.io/doc/org.apache.camel/camel-xmlsecurity/latest/org/apache/camel/component/xmlsecurity/api/XmlSignatureConstants.html#HEADER_XADES_SIGNED_DATA_OBJECT_PROPERTIES_ID) | The Id attribute of the XAdES SignedDataObjectProperties element. Only used by the signer when the properties option is an XAdESSignatureProperties. If not set, the element has no Id attribute. |  | String |
@@ -211,7 +211,7 @@ In the **enveloped XML signature** case, the supported generated XML signature h
        <SignedInfo>
              <Reference URI="">
                    <Transform Algorithm="http://www.w3.org/2000/09/xmldsig#enveloped-signature"/>
-                   (<Transform>)* <!-- By default "http://www.w3.org/2006/12/xml-c14n11" is added to the transforms -->
+                   (<Transform>)* <!-- By default "http://www.w3.org/TR/2001/REC-xml-c14n-20010315" is added to the transforms -->
                    <DigestMethod>
                    <DigestValue>
              </Reference>
@@ -235,7 +235,7 @@ In the **enveloping XML signature** case, the supported generated XML signature 
 <Signature Id="generated_unique_signature_id">
   <SignedInfo>
          <Reference URI="#generated_unique_object_id" type="[optional_type_value]">
-               (<Transform>)* <!-- By default "http://www.w3.org/2006/12/xml-c14n11" is added to the transforms -->
+               (<Transform>)* <!-- By default "http://www.w3.org/TR/2001/REC-xml-c14n-20010315" is added to the transforms -->
                <DigestMethod>
                <DigestValue>
          </Reference>
@@ -270,7 +270,7 @@ In the **enveloping XML signature** case, the supported generated XML signature 
       <SignatureMethod>
       <Reference URI="#[id_value]" type="[optional_type_value]">
       <!-- reference URI contains the ID attribute value of the signed element -->
-            (<Transform>)* <!-- By default "http://www.w3.org/2006/12/xml-c14n11" is added to the transforms -->
+            (<Transform>)* <!-- By default "http://www.w3.org/TR/2001/REC-xml-c14n-20010315" is added to the transforms -->
             <DigestMethod>
             <DigestValue>
       </Reference>
@@ -345,7 +345,7 @@ The key accessor bean must implement the [`KeyAccessor`](https://github.com/apac
 
 The key selector bean must implement the [`javax.xml.crypto.KeySelector`](http://docs.oracle.com/javase/6/docs/api/javax/xml/crypto/KeySelector.md) interface. The package `org.apache.camel.component.xmlsecurity.api` contains the default implementation class [`DefaultKeySelector`](https://github.com/apache/camel/blob/main/components/camel-xmlsecurity/src/main/java/org/apache/camel/component/xmlsecurity/api/DefaultKeySelector.java) which reads the public key from a keystore.
 
-In the example, the default signature algorithm `http://www.w3.org/2000/09/xmldsig#rsa-sha1` is used. You can set the signature algorithm of your choice by the option `signatureAlgorithm` (see below). The signer endpoint creates an _enveloping_ XML signature. If you want to create an _enveloped_ XML signature then you must specify the parent element of the Signature element; see option `parentLocalName` for more details.
+In the example, the default signature algorithm `http://www.w3.org/2001/04/xmldsig-more#rsa-sha256` is used. You can set the signature algorithm of your choice by the option `signatureAlgorithm` (see below). The signer endpoint creates an _enveloping_ XML signature. If you want to create an _enveloped_ XML signature then you must specify the parent element of the Signature element; see option `parentLocalName` for more details.
 
 For creating _detached_ XML signatures, see sub-chapter "Detached XML Signatures as Siblings of the Signed Elements".
 

@@ -137,6 +137,11 @@ Then you can enable the notifier:
 context.getManagementStrategy().addEventNotifier(new MyCollector());
 ```
 
+With Camel Main or Spring Boot, you do not need to call `addEventNotifier`: an `EventNotifier` bean in the registry (such as a Spring `@Bean`) is added automatically. `addEventNotifier` is for a plain `CamelContext`.
+
+> **Tip**
+> For metrics and dashboards, use [Micrometer](../components/4.22.x/micrometer-component.md) instead of a custom event notifier.
+
 ## Collect Specific Events
 
 By default, you get notified by all events. It’s however possible to exclude certain groups of events to get only the group of event you are interested in.
@@ -149,19 +154,17 @@ public class StepCollector extends EventNotifierSupport {
 
     @Override
     public void notify(CamelEvent event) throws Exception {
+        // only handle the StepEvents
+        if (event instanceof CamelEvent.StepEvent stepEvent) {
+            // Get detailed information from the StepEvent
+            String eventType = stepEvent.getType().name();
+            String stepId = stepEvent.getStepId();
+            String body = stepEvent.getExchange().getMessage().getBody(String.class);
 
-        // Cast CamelEvent to StepEvent
-        CamelEvent.StepEvent stepEvent = (CamelEvent.StepEvent) event;
-
-        // Get detailed information from the StepEvent
-        String eventType = stepEvent.getType().name();
-        String stepId = stepEvent.getStepId();
-        String body = stepEvent.getExchange().getMessage().getBody(String.class);
-
-        log.info("Event Type:\t\t" + eventType);
-        log.info("Step ID:\t\t\t" + stepId);
-        log.info("Message Body:\t\t " + body);
-
+            log.info("Event Type:\t\t" + eventType);
+            log.info("Step ID:\t\t\t" + stepId);
+            log.info("Message Body:\t\t " + body);
+        }
     }
 
 }
@@ -181,6 +184,51 @@ stepCollector.setIgnoreStepEvents(false);
 
 //Add the Event Notifier to the Camel Context
 context.getManagementStrategy().addEventNotifier(stepCollector);
+```
+
+The `setIgnore*` flags exclude whole groups of events. To pick single event types, override `isEnabled`. Camel calls `notify` only for the events that `isEnabled` accepts. Then `notify` can safely cast to those types:
+
+```java
+public class ExchangeDoneCollector extends EventNotifierSupport {
+
+    @Override
+    public boolean isEnabled(CamelEvent event) {
+        return event instanceof CamelEvent.ExchangeCompletedEvent
+                || event instanceof CamelEvent.ExchangeFailedEvent;
+    }
+
+    @Override
+    public void notify(CamelEvent event) throws Exception {
+        CamelEvent.ExchangeEvent exchangeEvent = (CamelEvent.ExchangeEvent) event;
+        // ...
+    }
+}
+```
+
+## Timing Exchanges
+
+An event notifier can measure how long an exchange takes:
+
+-   For an `ExchangeCompletedEvent` or `ExchangeFailedEvent`, `getExchange().getClock().elapsed()` is the time in milliseconds since the exchange was created.
+    
+-   An `ExchangeSentEvent` is sent after each call to an endpoint. Its `getTimeTaken()` is the time of that one call, in milliseconds.
+    
+
+```java
+public class TimingCollector extends EventNotifierSupport {
+
+    protected Logger log = LoggerFactory.getLogger(getClass());
+
+    @Override
+    public void notify(CamelEvent event) throws Exception {
+        if (event instanceof CamelEvent.ExchangeCompletedEvent completed) {
+            log.info("Exchange {} took {} ms", completed.getExchange().getExchangeId(),
+                    completed.getExchange().getClock().elapsed());
+        } else if (event instanceof CamelEvent.ExchangeSentEvent sent) {
+            log.info("Sending to {} took {} ms", sent.getEndpoint().getEndpointUri(), sent.getTimeTaken());
+        }
+    }
+}
 ```
 
 ## Event Timestamps

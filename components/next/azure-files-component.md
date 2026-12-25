@@ -42,7 +42,7 @@ To use this component, you have multiple options to provide the required Azure a
     
 -   Via shared storage account key, when specifying `credentialType=SHARED_ACCOUNT_KEY` and providing `sharedKey` for your Azure account, this is the simplest way to get started. The sharedKey can be generated through your Azure portal.
     
--   Via Azure SAS, when specifying `credentialType=AZURE_SAS` and providing a SAS Token parameter through the `token` parameter.
+-   Via Azure SAS, when specifying `credentialType=AZURE_SAS` and providing the parts of the SAS token as the options `sv`, `ss`, `srt`, `sp`, `se`, `st`, `spr`, `sig`, `si`, `sr`, `sdd` and `sip`. A SAS token copied from the Azure portal can be appended to the endpoint URI as it is, after `credentialType=AZURE_SAS`.
     
 
 ## Configuring Options
@@ -127,13 +127,11 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **credentialType** (common) | 
-How the component authenticates: SHARED\_ACCOUNT\_KEY with the sharedKey option, AZURE\_SAS with the SAS token options (sv, sig, se and the others), or AZURE\_IDENTITY with the DefaultAzureCredential of the Azure Identity library and the backup intent, which needs the Storage File Data Privileged Reader or Contributor role. SHARED\_KEY\_CREDENTIAL is not supported: with it, or with SHARED\_ACCOUNT\_KEY and no sharedKey, the requests carry no credentials.
+How the component authenticates: SHARED\_ACCOUNT\_KEY with the sharedKey option, AZURE\_SAS with the SAS token options (sv, sig, se and the others), or AZURE\_IDENTITY with the DefaultAzureCredential of the Azure Identity library and the backup intent, which needs the Storage File Data Privileged Reader or Contributor role. The connection fails when sharedKey, or sv and sig, are not set for the chosen type.
 
 Enum values:
 
 -   SHARED\_ACCOUNT\_KEY
-    
--   SHARED\_KEY\_CREDENTIAL
     
 -   AZURE\_IDENTITY
     
@@ -149,7 +147,7 @@ Enum values:
 | **doneFileName** (common) | The name of the done file, an empty file that marks a file as complete. Producer: after the file is written, the done file is written in the same directory. Consumer: a file is only consumed when its done file exists in the same directory, and the done file is deleted once the file is consumed (unless noop=true). The name is either a fixed name, or uses the placeholders $\\{file:name} and $\\{file:name.noext}, which are the only ones supported; the consumer supports the fixed part of the name either as a prefix or as a suffix, not both. |  | String |
 | **fileName** (common) | The file name, as an expression such as the File Language. Consumer: only the file with exactly this name is consumed, as the name is not a pattern (use antInclude or include to consume the files that match a pattern); for example consume the file of today with mydata-$\\{date:now:yyyyMMdd}.txt. Producer: the name of the file to write; when set, it is used instead of the CamelFileName header, unless that header holds an org.apache.camel.Expression (a String header is used as it is, not evaluated). A String value of this option is evaluated with the File Language, and an Expression object as it is. The producer also supports the CamelOverruleFileName header, which takes precedence over the CamelFileName header and is used only once, so CamelFileName does not have to be stored and restored around the producer. |  | String |
 | **jailStartingDirectory** (common) | Used for jailing (restricting) writing files to the starting directory (and sub) only. This is enabled by default to not allow Camel to write files to outside directories (to be more secured out of the box). You can turn this off to allow writing files to directories outside the starting directory, such as parent or root folders. For consumers that use a localWorkDirectory, this also restricts the downloaded files to stay within the configured localWorkDirectory. | true | boolean |
-| **sharedKey** (common) | The access key of the storage account, for credentialType=SHARED\_ACCOUNT\_KEY. The component signs the requests with this key and the account option as the account name, so the endpoint URI must give the account name, not the host name. A + in the key can stay unencoded in the endpoint URI. |  | String |
+| **sharedKey** (common) | The access key of the storage account, for credentialType=SHARED\_ACCOUNT\_KEY. The component signs the requests with this key and the name of the account, which is the account option, or the part of the host name before the first dot. A + in the key can stay unencoded in the endpoint URI. |  | String |
 | **delete** (consumer) | If true, the file is deleted after it is processed successfully. Cannot be combined with move. | false | boolean |
 | **moveFailed** (consumer) | Sets the move failure expression based on Simple language. For example, to move files into a .error subdirectory use: .error. Note: When moving the files to the fail location Camel will handle the error and will not pick up the file again. |  | String |
 | **noop** (consumer) | If true, the consumer leaves the file in place: it does not move or delete the file after it is processed (preMove and moveFailed still apply, and delete=true takes precedence over noop). Good for read-only data or ETL. noop=true also turns on idempotent (unless idempotent is set), so the same files are not consumed over and over again. | false | boolean |
@@ -494,7 +492,7 @@ The bodies are the ones with the default options. A side that is not listed is n
 
 ### Endpoint URI Examples
 
-azure-files://camelazurefiles.file.core.windows.net/samples?sv=2022-11-02&ss=f&srt=sco&sp=rwdlc&se=2023-06-18T22:29:13Z&st=2023-06-05T14:29:13Z&spr=https&sig=MPsMh8zci0v3To7IT9SKdaFGZV8ezno63m9C8s9bdVQ%3D
+azure-files://camelazurefiles.file.core.windows.net/samples?credentialType=AZURE\_SAS&sv=2022-11-02&ss=f&srt=sco&sp=rwdlc&se=2023-06-18T22:29:13Z&st=2023-06-05T14:29:13Z&spr=https&sig=MPsMh8zci0v3To7IT9SKdaFGZV8ezno63m9C8s9bdVQ%3D
 
 azure-files://camelazurefiles/samples/inbox/spam?sharedKey=FAKE502UyuBD...3Z%2BASt9dCmJg%3D%3D&delete=true
 

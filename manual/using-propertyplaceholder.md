@@ -150,6 +150,64 @@ from("jms:....").autoStartup("{{!integration.ftpEnabled}}")
 
 In the example above then the FTP route or the JMS route should only be started. So if the FTP is enabled then JMS should be disabled, and vice versa. We can do this be negating the `autoStartup` in the JMS route, by using `!integration.ftpEnabled` as the key.
 
+### When a placeholder is resolved
+
+A `{{key}}` placeholder is resolved once, when Camel creates the route, bean or component that uses it. The value comes from the configured property sources, such as `application.properties`.
+
+A placeholder is not an exchange property, a header or the message body. So `exchange.getProperty("key")` does not return its value.
+
+To look up a property for each message, use `${properties:key}` in the [Simple](../components/4.22.x/languages/simple-language.md) language. The key can be computed from the message, such as `${properties:greet.${header.lang}}`. This also works in the URI of [toD](../components/4.22.x/eips/toD-eip.md):
+
+```properties
+greet.en = Hello
+greet.da = Hej
+topic.eu = orders-eu
+```
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+from("direct:greet")
+    .setBody(simple("${properties:greet.${header.lang}}"))
+    .toD("kafka:${properties:topic.${header.region}}");
+```
+
+```xml
+<route>
+    <from uri="direct:greet"/>
+    <setBody>
+        <simple>${properties:greet.${header.lang}}</simple>
+    </setBody>
+    <toD uri="kafka:${properties:topic.${header.region}}"/>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: direct:greet
+      steps:
+        - setBody:
+            expression:
+              simple:
+                expression: "${properties:greet.${header.lang}}"
+        - toD:
+            uri: "kafka:${properties:topic.${header.region}}"
+```
+
+`PropertiesComponent.addOverrideProperty` changes the value that later `${properties:key}` lookups return. A `{{key}}` placeholder that a route already resolved keeps its old value. The route must be created again to use the new value, for example by a [context reload](context-reload.md).
+
+To list the properties and their values, call `loadProperties()` on the `PropertiesComponent`:
+
+```java
+Properties props = camelContext.getPropertiesComponent().loadProperties();
+```
+
 ## Using property placeholders
 
 When using property placeholders in the endpoint [URIs](uris.md) you should use this with the syntax `{{key}}` as shown in this example:
@@ -371,6 +429,8 @@ myQuery = {"query":{"match":{"body":"Hello \\{{name\\}}"}}}
 
 If for some reason, the backslash character before the double curly brackets must not be interpreted as an escape character, it is possible to add another backslash in front of it to escape it, it will then be seen as a backslash.
 
+Placeholders are resolved in all the text of a route: the endpoint URIs, the options of the EIPs, and the text of the expressions, also of `constant(…​)` and `simple(…​)`. So a text that comes from outside the application, such as a value read from a database or a file, must not become part of the route text, where a `{{` in it is taken as a placeholder. Pass it in the message body or a header instead, for example with a processor or `setHeader("query", () → sql)`, and refer to it with `${body}` or `${header.query}`. Simple uses the value of the header as it is.
+
 ### Using property placeholders multiple times
 
 You can of course also use placeholders several times:
@@ -561,6 +621,8 @@ Spring XML
 ```
 
 Notice how the hello bean is using pure Spring property placeholders using the `${}` notation. And in the Camel routes we use the Camel placeholder notation with `{{key}}`.
+
+Spring resolves `${key}` placeholders only in the Spring beans. Camel reads the routes of `<camelContext>`, so a `${key}` in a route, such as in the `uri` of `<from>`, is not resolved: it stays as it is, and the endpoint gets the text `${key}`. Use `{{key}}` in the routes. With the bridge bean, Camel resolves it from the Spring properties.
 
 ## Property Placeholder Functions
 

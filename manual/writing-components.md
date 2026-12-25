@@ -25,6 +25,227 @@ When implementing an [Endpoint](endpoint.md) you typically may implement one or 
 
 Typically, you just derive from `DefaultEndpoint`
 
+### Writing a consumer
+
+A consumer is the start of a route. It creates an exchange for each message it receives and hands it to the route. The route is the `Processor` that Camel passes to `createConsumer`:
+
+```java
+@Override
+public Consumer createConsumer(Processor processor) throws Exception {
+    MyConsumer consumer = new MyConsumer(this, processor);
+    configureConsumer(consumer);
+    return consumer;
+}
+```
+
+Create consumers from routes only. The route gives each exchange a unit of work, and the work that a consumer does when an exchange is done runs as an on completion of that unit of work. A consumer that application code creates with `endpoint.createConsumer(processor)` and starts is not part of a route, so its exchanges have no unit of work, and this work does not run: the File consumer does not move or delete the file (`move`, `delete`), and the AWS SQS consumer does not delete the message. To run a processor for each message, add a route, also at runtime:
+
+```java
+context.addRoutes(new RouteBuilder() {
+    @Override
+    public void configure() {
+        from(uri).process(processor);
+    }
+});
+```
+
+An event-driven consumer extends `DefaultConsumer`. It registers a listener in `doStart` and removes it in `doStop`. For each event, it creates an exchange, calls the route, and releases the exchange:
+
+```java
+public class MyConsumer extends DefaultConsumer {
+
+    public MyConsumer(MyEndpoint endpoint, Processor processor) {
+        super(endpoint, processor);
+    }
+
+    // called by the client library of the external system
+    void onEvent(Object event) {
+        Exchange exchange = createExchange(false);
+        exchange.getIn().setBody(event);
+        try {
+            // run the route
+            getProcessor().process(exchange);
+        } catch (Exception e) {
+            exchange.setException(e);
+        } finally {
+            if (exchange.getException() != null) {
+                getExceptionHandler().handleException("Error processing exchange", exchange, exchange.getException());
+            }
+            releaseExchange(exchange, false);
+        }
+    }
+}
+```
+
+The route runs on the thread that calls `getProcessor().process(exchange)`. To not block that thread while the route waits on an asynchronous step, call the asynchronous processor with the default callback instead. The callback handles the exception, and with `createExchange(true)` the exchange is released when the route is done:
+
+```java
+Exchange exchange = createExchange(true);
+exchange.getIn().setBody(event);
+getAsyncProcessor().process(exchange, defaultConsumerCallback(exchange, true));
+```
+
+`doStart` must return once the consumer is set up: the route, and the CamelContext, only finish starting when it returns. A consumer that reads in a loop, such as from a stream or a socket, runs the loop on a thread of its own. It creates the thread in `doStart`, ends the loop when `isRunAllowed()` is false, and shuts the thread down in `doStop`, as the Stream component does:
+
+```java
+public class MyReadingConsumer extends DefaultConsumer implements Runnable {
+
+    private ExecutorService executor;
+
+    public MyReadingConsumer(MyEndpoint endpoint, Processor processor) {
+        super(endpoint, processor);
+    }
+
+    @Override
+    protected void doStart() throws Exception {
+        super.doStart();
+        executor = getEndpoint().getCamelContext().getExecutorServiceManager()
+                .newSingleThreadExecutor(this, "MyReadingConsumer");
+        executor.execute(this);
+    }
+
+    @Override
+    protected void doStop() throws Exception {
+        if (executor != null) {
+            getEndpoint().getCamelContext().getExecutorServiceManager().shutdownNow(executor);
+            executor = null;
+        }
+        super.doStop();
+    }
+
+    @Override
+    public void run() {
+        while (isRunAllowed()) {
+            Object item = readNext(); // waits for the next item of the external system
+            // create an exchange and call the route, as in onEvent above
+        }
+    }
+}
+```
+
+A consumer that polls the external system extends `ScheduledPollConsumer` and implements `poll()`. Camel calls `poll()` on a schedule, and the method returns the number of messages it sent to the route. Let the endpoint extend `ScheduledPollEndpoint` so that users can configure the schedule with options such as `delay` and `initialDelay`:
+
+```java
+public class MyPollingConsumer extends ScheduledPollConsumer {
+
+    public MyPollingConsumer(MyEndpoint endpoint, Processor processor) {
+        super(endpoint, processor);
+    }
+
+    @Override
+    protected int poll() throws Exception {
+        List<Object> items = fetchNewItems(); // read from the external system
+        for (Object item : items) {
+            Exchange exchange = createExchange(false);
+            exchange.getIn().setBody(item);
+            try {
+                getProcessor().process(exchange);
+            } finally {
+                if (exchange.getException() != null) {
+                    getExceptionHandler().handleException("Error processing exchange", exchange, exchange.getException());
+                }
+                releaseExchange(exchange, false);
+            }
+        }
+        return items.size();
+    }
+}
+```
+
+### Writing a producer
+
+A producer extends `DefaultProducer` and implements `process(Exchange)`. It reads the message, calls the external system, and sets the reply on the message:
+
+```java
+public class MyProducer extends DefaultProducer {
+
+    public MyProducer(MyEndpoint endpoint) {
+        super(endpoint);
+    }
+
+    @Override
+    public void process(Exchange exchange) throws Exception {
+        String request = exchange.getIn().getBody(String.class);
+        String reply = callExternalSystem(request);
+        exchange.getMessage().setBody(reply);
+    }
+}
+```
+
+To send to another endpoint from a producer, create one [ProducerTemplate](producertemplate.md) when the producer starts, and stop it when the producer stops. Do not create a template for each exchange:
+
+```java
+private ProducerTemplate template;
+
+@Override
+protected void doStart() throws Exception {
+    super.doStart();
+    template = getEndpoint().getCamelContext().createProducerTemplate();
+}
+
+@Override
+protected void doStop() throws Exception {
+    if (template != null) {
+        template.stop();
+    }
+    super.doStop();
+}
+
+@Override
+public void process(Exchange exchange) throws Exception {
+    template.send("direct:audit", exchange.copy());
+}
+```
+
+The [Endpoint DSL](Endpoint-dsl.md) has builders only for the components that come with Camel. Your own component has no builder there, so use its URI as a string, also in an `EndpointRouteBuilder`.
+
+### Giving the producer beans of the application
+
+A producer often needs a client or another bean of the application. The endpoint creates the producer with `new` in `createProducer`, and the component creates the endpoint the same way. No framework injects anything into them, so `@Autowired` or `@Inject` on a field of a producer or an endpoint does nothing, and the field stays `null`.
+
+Give the bean to the component instead, and pass it through the endpoint to the producer:
+
+```java
+public class MyComponent extends DefaultComponent {
+
+    @Metadata(autowired = true)
+    private MyClient client;
+
+    // getter and setter of client
+
+    @Override
+    protected Endpoint createEndpoint(String uri, String remaining, Map<String, Object> parameters) throws Exception {
+        MyEndpoint answer = new MyEndpoint(uri, this);
+        answer.setClient(client);
+        setProperties(answer, parameters);
+        return answer;
+    }
+}
+
+public class MyEndpoint extends DefaultEndpoint {
+
+    private MyClient client;
+
+    // getter and setter of client
+
+    @Override
+    public Producer createProducer() throws Exception {
+        return new MyProducer(this, client);
+    }
+}
+```
+
+The component gets the bean in one of these ways:
+
+-   `@Metadata(autowired = true)` on the option: when the option is not set, Camel sets it to the bean of that type, if the registry has exactly one. This needs the configurer that the [Camel Component Maven Plugin](camel-component-maven-plugin.md) generates.
+    
+-   Register the component as a bean named after its scheme, for example with a Spring `@Bean("my")` method that sets the client. Camel looks up the scheme in the registry before it creates the component from its `META-INF/services` file.
+    
+-   A `ComponentCustomizer` bean, see [Customizing a component](component.html#_customizing_a_component).
+    
+-   With Spring and Spring Boot, Camel creates the component from its `META-INF/services` file through the Spring bean factory. So `@Autowired` works on a field of the component, but still not on the endpoint or the producer.
+    
+
 ## Annotating your Endpoint
 
 If you want to benefit from the automatic generation of metadata documentation for all the parameters on your endpoint as part of you need to [annotate your Endpoint’s parameters](endpoint-annotations.md). This metadata allows tooling such as IDE plugins, JBang and others to better understand your custom component and provide code assistance.
@@ -42,23 +263,24 @@ If you however want to take the matter in your own hands, then you must remove t
 The parameters are provided by Camel in the `createEndpoint` method from `DefaultComponent` class:
 
 ```java
-protected abstract Endpoint<E> createEndpoint(String uri, String remaining, Map parameters)
+protected abstract Endpoint createEndpoint(String uri, String remaining, Map<String, Object> parameters)
+        throws Exception;
 ```
 
-The code is an example from the [SEDA](../components/4.22.x/seda-component.md) component that removes the size parameter:
+The following example removes a `size` parameter, as the [SEDA](../components/4.22.x/seda-component.md) component does. `getAndRemoveParameter` also converts the value to the given type:
 
 ```java
-    public BlockingQueue<Exchange> createQueue(String uri, Map parameters) {
-        int size = 1000;
-        Object value = parameters.remove("size");
-        if (value != null) {
-            Integer i = convertTo(Integer.class, value);
-            if (i != null) {
-                size = i;
-            }
-        }
-        return new LinkedBlockingQueue<Exchange>(size);
+@Override
+protected Endpoint createEndpoint(String uri, String remaining, Map<String, Object> parameters) throws Exception {
+    MyEndpoint answer = new MyEndpoint(uri, this);
+    Integer size = getAndRemoveParameter(parameters, "size", Integer.class);
+    if (size != null) {
+        answer.setSize(size);
     }
+    // the remaining parameters are set as endpoint options
+    setProperties(answer, parameters);
+    return answer;
+}
 ```
 
 > **Tip**

@@ -109,7 +109,7 @@ Enum values:
 | **credentials** (common) | **Autowired** To use a com.azure.storage.common.StorageSharedKeyCredential, which holds the account name and an account key of the storage account, when credentialType is SHARED\_KEY\_CREDENTIAL or SHARED\_ACCOUNT\_KEY. When it is set, its account name gives the address of the service, and the accountName and accessKey options are not used to authenticate. Not used when serviceClient is set. |  | StorageSharedKeyCredential |
 | **credentialType** (common) | 
 
-How the client authenticates when serviceClient is not set. SHARED\_ACCOUNT\_KEY uses accountName and accessKey, or the credentials option if it is set. SHARED\_KEY\_CREDENTIAL uses the credentials option. AZURE\_SAS uses sasToken. AZURE\_IDENTITY uses azureClientId, azureClientSecret and azureTenantId when all three are set, and otherwise the DefaultAzureCredential of azure-identity, which takes the identity from environment variables, a managed identity or a developer tool login. If not set, SHARED\_KEY\_CREDENTIAL is used when credentials is set, and otherwise AZURE\_IDENTITY.
+How the client authenticates when serviceClient is not set. SHARED\_ACCOUNT\_KEY uses accountName and accessKey, or the credentials option if it is set. SHARED\_KEY\_CREDENTIAL uses the credentials option. AZURE\_SAS uses sasToken. AZURE\_IDENTITY uses azureClientId, azureClientSecret and azureTenantId when all three are set, and otherwise the DefaultAzureCredential of azure-identity, which takes the identity from environment variables, a managed identity or a developer tool login. If not set, SHARED\_KEY\_CREDENTIAL is used when credentials is set, and otherwise AZURE\_IDENTITY. The endpoint fails to start with any other value.
 
 Enum values:
 
@@ -308,7 +308,7 @@ Enum values:
 | **credentials** (common) | **Autowired** To use a com.azure.storage.common.StorageSharedKeyCredential, which holds the account name and an account key of the storage account, when credentialType is SHARED\_KEY\_CREDENTIAL or SHARED\_ACCOUNT\_KEY. When it is set, its account name gives the address of the service, and the accountName and accessKey options are not used to authenticate. Not used when serviceClient is set. |  | StorageSharedKeyCredential |
 | **credentialType** (common) | 
 
-How the client authenticates when serviceClient is not set. SHARED\_ACCOUNT\_KEY uses accountName and accessKey, or the credentials option if it is set. SHARED\_KEY\_CREDENTIAL uses the credentials option. AZURE\_SAS uses sasToken. AZURE\_IDENTITY uses azureClientId, azureClientSecret and azureTenantId when all three are set, and otherwise the DefaultAzureCredential of azure-identity, which takes the identity from environment variables, a managed identity or a developer tool login. If not set, SHARED\_KEY\_CREDENTIAL is used when credentials is set, and otherwise AZURE\_IDENTITY.
+How the client authenticates when serviceClient is not set. SHARED\_ACCOUNT\_KEY uses accountName and accessKey, or the credentials option if it is set. SHARED\_KEY\_CREDENTIAL uses the credentials option. AZURE\_SAS uses sasToken. AZURE\_IDENTITY uses azureClientId, azureClientSecret and azureTenantId when all three are set, and otherwise the DefaultAzureCredential of azure-identity, which takes the identity from environment variables, a managed identity or a developer tool login. If not set, SHARED\_KEY\_CREDENTIAL is used when credentials is set, and otherwise AZURE\_IDENTITY. The endpoint fails to start with any other value.
 
 Enum values:
 

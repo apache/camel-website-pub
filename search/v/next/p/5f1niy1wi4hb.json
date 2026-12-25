@@ -1,0 +1,1 @@
+{"u":"/camel-spring-boot/next/starters/servlet.html","t":"Servlet","d":"Receive HTTP requests through a CamelHttpTransportServlet that runs in a Jakarta Servlet container, and reply to them.","c":"Camel Spring Boot · Next (Pre-release)","h":[["Usage","_usage"],["Changing the mapping","_changing_the_mapping"],["Mapping to the root","_mapping_to_the_root"]]}

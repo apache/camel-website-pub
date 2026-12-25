@@ -17,6 +17,35 @@ The default strategy (`DefaultShutdownStrategy`) will gracefully shut down route
 
 The settings are configurable, so you can change the timeout, and whether in case of timeout to force a _hard_ shutdown or ignore.
 
+The timeout is in seconds. To set it to 30 seconds:
+
+-   Java
+    
+-   Application Properties
+    
+-   Spring XML
+    
+
+```java
+context.getShutdownStrategy().setTimeout(30);
+```
+
+With Camel Main and Spring Boot, in `application.properties`:
+
+```properties
+camel.main.shutdownTimeout = 30
+```
+
+A `ShutdownStrategy` bean is used by the `<camelContext>`:
+
+```xml
+<bean id="shutdownStrategy" class="org.apache.camel.impl.engine.DefaultShutdownStrategy">
+  <property name="timeout" value="30"/>
+</bean>
+```
+
+The other `camel.main.shutdown*` options, such as `camel.main.shutdownNowOnTimeout`, configure the rest of the strategy.
+
 When shutting down the strategy will output to log the progress:
 
 ```log
@@ -37,6 +66,8 @@ Notice how the strategy waits while there are inflight exchanges still being pro
 ### Suppressing logging due to timeout not allowing all inflight messages to complete
 
 If a graceful shutdown could not shutdown cleanly within the given timeout period, then Camel performs a more aggressive shutdown (hard) by forcing routes and thread pools etc to shut down, and the routing engine will reject continue processing [Exchange](exchange.md)(s). If this happens you may see WARN logs about [Exchange](exchange.md)(s) being rejected and other failures due the forced shutdown.
+
+The forced shutdown stops the consumers, but it does not stop a step that is running, such as a processor, a bean, or a call that blocks or sleeps. Whether the thread of the step is interrupted depends on the consumer: a polling consumer, such as [File](../components/4.22.x/file-component.md), cancels its scheduled task, which interrupts its thread. A step that does not react to an interrupt runs until it returns, also when you stop a single route with a timeout. When the `CamelContext` stops, Camel also shuts down its thread pools, and interrupts their threads that are still busy after the `shutdownAwaitTermination` of the `ExecutorServiceManager`. Java cannot stop a running thread, so a call that does not react to the interrupt keeps running, and the exchange is then rejected at its next step, with a `RouteStoppingException`. A route called with [Direct](../components/4.22.x/direct-component.md) runs on the thread of the caller, so stopping that route does not stop or free the thread of the calling route. A step that can block for a long time must bound the wait itself, for example with the connect and response timeouts of the client it calls, and a limit on the retries of that client, so that a call, such as an HTTP request that the client retries, returns soon after the shutdown.
 
 If you do not want to see these logs, you can suppress this by setting the option `suppressLoggingOnTimeout` to true.
 
@@ -103,6 +134,10 @@ Set the timeouts of the client that the component uses (such as its connection, 
 
 That bound is per consumer: with several routes that consume from a broker that does not answer, the graceful shutdown waits for them one after the other until its own timeout elapses. Then the shutdown interrupts the suspend in progress, and the consumers that it suspends after that wait for their listener container at most 100 milliseconds.
 
+### Graceful shutdown on Spring Boot
+
+On Spring Boot, the embedded web server shuts down before Camel. With the graceful shutdown of the web server (`server.shutdown=graceful`, the default), the web server stops taking new requests and waits for its active requests to complete (at most `spring.lifecycle.timeout-per-shutdown-phase`, 30 seconds by default). Then Camel shuts down its routes, with its own timeout (`camel.main.shutdown-timeout`, 45 seconds by default).
+
 ### JMX managed
 
 The `ShutdownStrategy` is JMX aware, so you can manage it from a JMX console. This allows to adjust the strategy at runtime.
@@ -151,6 +186,8 @@ camelContext.getRouteController().stopRoute(routeId);
 
 > **Tip**
 > Routes can also be stopped via JMX or external tools such as [Hawtio](https://hawt.io/).
+
+To stop the application when its work is done, such as after a number of messages or when it is idle, see "Running until the work is done" in [Camel Main](../components/4.22.x/others/main.md).
 
 ### Stopping and marking routes as failed due to an exception
 

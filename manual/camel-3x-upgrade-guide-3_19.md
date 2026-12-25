@@ -98,6 +98,6 @@ Added `followRedirects` option with default value `false` on component and endpo
 
 The following components that had been marked as deprecated, were removed in this release:
 
--   camel-ahc
+-   camel-ahc: use [HTTP](../components/4.22.x/http-component.md) or [Vert.x HTTP](../components/4.22.x/vertx-http-component.md)
     
--   camel-ahc-ws
+-   camel-ahc-ws: use [Vert.x WebSocket](../components/4.22.x/vertx-websocket-component.md). A consumer that connects to a remote WebSocket server as a client needs `consumeAsClient=true` (since Camel 3.21).

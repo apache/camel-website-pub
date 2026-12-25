@@ -185,6 +185,8 @@ The bodies are the ones with the default options. A side that is not listed is n
 
 Camel Metrics component uses by default a `MetricRegistry` instance with a `Slf4jReporter` that has a 60-second reporting interval. This default registry can be replaced with a custom one by providing a `MetricRegistry` bean. If multiple `MetricRegistry` beans exist in the application, the one with name `metricRegistry` is used.
 
+The `metrics:` endpoints and the route policies (`MetricsRoutePolicy` and `MetricsRoutePolicyFactory`) use the same registry only when a `MetricRegistry` bean named `metricRegistry` is bound. The route policies look up the bean by that name only. Without it, the component and the route policies each create their own registry, and then the metrics of the `metrics:` endpoints are not in the JMX reporter of a route policy with `useJmx=true`.
+
 ## Usage
 
 Each metric has type and name. Supported types are [counter](#MetricsComponent-counter), [histogram](#MetricsComponent-histogram), [meter](#MetricsComponent-meter), [timer](#MetricsComponent-timer) and [gauge](#MetricsComponent-gauge). Metric name is simple string. If a metric type is not provided, then type meter is used by default.
@@ -946,7 +948,7 @@ The `MetricsRoutePolicyFactory` and `MetricsRoutePolicy` supports the following 
 Notice that if JMX is enabled on CamelContext then a `MetricsRegistryService` mbean is enlisted under the services type in the JMX tree. That mbean has a single operation to output the statistics using json. Setting `useJmx` to true is only needed if you want fine-grained mbeans per statistics type. |
 | jmxDomain | org.apache.camel.metrics | The JMX domain name |
 | prettyPrint | false | Whether to use pretty print when outputting statistics in json format |
-| metricsRegistry |  | Allow using a shared `com.codahale.metrics.MetricRegistry`. If none is provided, then Camel will create a shared instance used by the CamelContext. |
+| metricsRegistry |  | Allow using a shared `com.codahale.metrics.MetricRegistry`. If none is provided, then the `metricRegistry` bean is used, or else a new registry that the route policies share (not the registry of the `metrics:` endpoints). |
 | rateUnit | TimeUnit.SECONDS | The unit to use for rate in the metrics reporter or when dumping the statistics as json. |
 | durationUnit | TimeUnit.MILLISECONDS | The unit to use for duration in the metrics reporter or when dumping the statistics as json. |
 | namePattern | `name.routeId.type` | **Camel 2.17:** The name pattern to use. Use dot as separators, but you can change that. The values `name`, `routeId`, and `type` will be replaced with actual value. Where `name` is the name of the CamelContext. `routeId` is the name of the route. And `type` is the value of responses. |
@@ -991,7 +993,7 @@ The following options are supported on the factory:
 Notice that if JMX is enabled on CamelContext then a `MetricsRegistryService` mbean is enlisted under the services type in the JMX tree. That mbean has a single operation to output the statistics using json. Setting `useJmx` to true is only needed if you want fine-grained mbeans per statistics type. |
 | jmxDomain | org.apache.camel.metrics | The JMX domain name |
 | prettyPrint | false | Whether to use pretty print when outputting statistics in json format |
-| metricsRegistry |  | Allow using a shared `com.codahale.metrics.MetricRegistry`. If none is provided, then Camel will create a shared instance used by the CamelContext. |
+| metricsRegistry |  | Allow using a shared `com.codahale.metrics.MetricRegistry`. If none is provided, then the `metricRegistry` bean is used, or else a new registry for the message history (not the registry of the `metrics:` endpoints or of the route policies). |
 | rateUnit | TimeUnit.SECONDS | The unit to use for rate in the metrics reporter or when dumping the statistics as json. |
 | durationUnit | TimeUnit.MILLISECONDS | The unit to use for duration in the metrics reporter or when dumping the statistics as json. |
 | namePattern | `name.routeId.id.type` | The name pattern to use. Use dot as separators, but you can change that. The values `name`, `routeId`, `type`, and `id` will be replaced with actual value. Where `name` is the name of the CamelContext. `routeId` is the name of the route. The `id` pattern represents the node id. And `type` is the value of history. |

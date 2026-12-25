@@ -140,7 +140,7 @@ Enum values:
  |  | ExchangePattern |
 | **pollStrategy** (consumer (advanced)) | A pluggable org.apache.camel.spi.PollingConsumerPollStrategy allowing you to provide your custom implementation to control error handling usually occurred during the poll operation before an Exchange have been created and being routed in Camel. In other words the error occurred while the polling was gathering information, for instance access to a file network failed so Camel cannot access it to scan for files. The default implementation will log the caused exception at WARN level and ignore it. |  | PollingConsumerPollStrategy |
 | **allowEmpty** (producer) | Whether commit and commitAll create a commit when there is nothing to commit. If false, they fail with the EmptyCommitException of JGit instead, as git commit does without --allow-empty. The CamelGitAllowEmpty header replaces this option. | true | boolean |
-| **depth** (producer) | The depth of a shallow clone in the clone operation, as the number of commits of history to fetch. For example, 1 fetches only the latest commit. The default 0 makes a full clone, and a negative value fails the clone. |  | int |
+| **depth** (producer) | The depth of a shallow clone in the clone operation, as the number of commits of history to fetch. For example, 1 fetches only the latest commit. The default 0 makes a full clone, and a negative value fails the clone. | 0 | int |
 | **operation** (producer) | 
 
 The operation that the producer performs. If not set, the producer takes it from the CamelGitOperation header.
@@ -204,7 +204,7 @@ Enum values:
 | **remoteName** (producer) | The name of the remote, such as origin, that pull, push and pushTag use and that remoteAdd adds. Required by these operations. |  | String |
 | **remotePath** (producer) | The URL of the remote repository, such as [https://github.com/apache/camel.git](https://github.com/apache/camel.git). The clone operation clones it, and remoteAdd adds it as the remote named remoteName. |  | String |
 | **tagName** (producer) | The name of the tag for createTag, which creates an annotated tag of HEAD, and for deleteTag and pushTag. For checkout, the tag that the new branchName branch starts from. |  | String |
-| **targetBranchName** (producer) | The branch that the merge operation checks out and merges branchName into. If not set, merge uses init.defaultBranch of the user git config, or master when that is not set either. | master | String |
+| **targetBranchName** (producer) | The branch that the merge operation checks out and merges branchName into. If not set, merge uses init.defaultBranch of the user git config, or master when that is not set either. |  | String |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **gitConfigFile** (advanced) | The git config file to read in place of the user git config (~/.gitconfig), as a URI with the classpath:, file:, http: or https: scheme. When it is set, the system git config is not read. |  | String |
 | **backoffErrorThreshold** (scheduler) | The number of subsequent error polls (failed due some error) that should happen before the backoffMultipler should kick-in. |  | int |
@@ -381,6 +381,8 @@ from("direct:start")
     .to("git:///tmp/testRepo?operation=createTag&tagName=myTag")
     .to("git:///tmp/testRepo?operation=pushTag&tagName=myTag&remoteName=origin");
 ```
+
+The `add` operation stages a file that is already in the working tree of the repository: the `CamelGitFilename` header is its path, relative to the root of the working tree. The operation does not write the message body. Write the file first, for example with `.setHeader("CamelFileName", constant("test.java")).to("file:/tmp/testRepo")`, and then `add` and `commit` it. As `allowEmpty` is `true` by default, a `commit` with nothing staged still creates an empty commit: set `allowEmpty=false` to have the commit fail instead.
 
 ### Consumer Example
 

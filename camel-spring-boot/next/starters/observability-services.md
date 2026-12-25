@@ -65,9 +65,9 @@ The `live` and `ready` groups keep `always`. The kubelet reaches them unauthenti
 
 ### Camel health exposure level
 
-`camel.health.exposure-level` is left at its Camel default of `default`, which filters health check metadata — endpoint URIs, route and consumer identifiers — out of the health response while keeping the check names, error messages and stack traces that tell you what failed.
+`camel.health.exposure-level` is left at its Camel default of `default`, which filters health check metadata — the invocation, success and failure counters and times — out of the health response while keeping the check names, error messages and details, such as endpoint URIs and route ids, that tell you what failed. It shows only the checks that are DOWN (if none, those that are not UP; if all are UP, a single check). The stack trace of an error is only added at `full`.
 
-If you want the metadata as well, opt in:
+If you want all the checks, with the metadata and the stack traces, opt in:
 
 ```properties
 camel.health.exposure-level = full

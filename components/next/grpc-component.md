@@ -99,7 +99,6 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **flowControlWindow** (common) | The HTTP/2 flow control window size in bytes of the producer. The consumer uses initialFlowControlWindow instead. | 1048576 | int |
 | **forwardOnCompleted** (common) | Whether to route an exchange without a body, with the CamelGrpcEventType header set to onCompleted, when a stream completes. The consumer does it for client and bidirectional streaming calls with the PROPAGATION or DELEGATION strategy, and the producer to the streamRepliesTo endpoint. | false | boolean |
 | **forwardOnError** (common) | Whether to route an exchange with the Throwable as body, and the CamelGrpcEventType header set to onError, when a stream fails. The consumer does it for client and bidirectional streaming calls with the PROPAGATION or DELEGATION strategy, and the producer to the streamRepliesTo endpoint. | false | boolean |
 | **maxMessageSize** (common) | The maximum size in bytes of a message that the consumer or the producer receives. A larger message fails the call with the RESOURCE\_EXHAUSTED status. | 4194304 | int |
@@ -154,6 +153,7 @@ Enum values:
 
  |  | ExchangePattern |
 | **autoDiscoverClientInterceptors** (producer) | Whether the producer intercepts the outgoing calls with all the io.grpc.ClientInterceptor beans of the registry. | true | boolean |
+| **flowControlWindow** (producer) | The HTTP/2 flow control window size in bytes of the producer. The consumer uses initialFlowControlWindow instead. | 1048576 | int |
 | **inheritExchangePropertiesForReplies** (producer) | Whether the exchanges that the producer sends to the streamRepliesTo endpoint get a copy of the exchange properties of the exchange that made the call. For example, the replies then keep the grpcResponseObserver property for toRouteControlledStreamObserver. | false | boolean |
 | **method** (producer) | The name of the method that the producer calls, as in the .proto file or as the Java method name. The producer converts it to the lowerCamelCase name of the stub method, so SendPing and send\_ping both call sendPing. |  | String |
 | **producerStrategy** (producer) | 
@@ -250,7 +250,7 @@ The gRPC component supports the following message header(s), which is/are listed
 | **CamelGrpcMethodName** (consumer) Constant: [`GRPC_METHOD_NAME_HEADER`](https://javadoc.io/doc/org.apache.camel/camel-grpc/latest/org/apache/camel/component/grpc/GrpcConstants.html#GRPC_METHOD_NAME_HEADER) | The name of the method that the client called, as the Java method name in lowerCamelCase, for example sendPing. The consumer sets it. |  | String |
 | **CamelGrpcUserAgent** (consumer) Constant: [`GRPC_USER_AGENT_HEADER`](https://javadoc.io/doc/org.apache.camel/camel-grpc/latest/org/apache/camel/component/grpc/GrpcConstants.html#GRPC_USER_AGENT_HEADER) | The user agent of the client that made the call, from the user-agent header of the request. The consumer sets it. |  | String |
 | **Content-Type** (consumer) Constant: [`CONTENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-grpc/latest/org/apache/camel/component/grpc/GrpcConstants.html#CONTENT_TYPE) | The content type of the call, from the content-type header of the request, such as application/grpc. The consumer sets it. |  | String |
-| **CamelGrpcEventType** (consumer) Constant: [`GRPC_EVENT_TYPE_HEADER`](https://javadoc.io/doc/org.apache.camel/camel-grpc/latest/org/apache/camel/component/grpc/GrpcConstants.html#GRPC_EVENT_TYPE_HEADER) | The event of the stream: onNext for a message, onCompleted when the stream completes, or onError when it fails. The consumer sets it for client and bidirectional streaming calls, and the producer on the exchanges that it sends to streamRepliesTo. The STREAMING producer and a producer with toRouteControlledStreamObserver read it to select the event to send. |  | String |
+| **CamelGrpcEventType** (common) Constant: [`GRPC_EVENT_TYPE_HEADER`](https://javadoc.io/doc/org.apache.camel/camel-grpc/latest/org/apache/camel/component/grpc/GrpcConstants.html#GRPC_EVENT_TYPE_HEADER) | The event of the stream: onNext for a message, onCompleted when the stream completes, or onError when it fails. The consumer sets it for client and bidirectional streaming calls, and the producer on the exchanges that it sends to streamRepliesTo. The STREAMING producer and a producer with toRouteControlledStreamObserver read it to select the event to send. |  | String |
 
 ## Message Body
 
@@ -308,7 +308,7 @@ The following [authentication](https://grpc.io/docs/guides/auth.md) mechanisms a
 -   **Token-based authentication with Google:** gRPC provides a generic mechanism to attach metadata-based credentials to requests and responses. Additional support for acquiring access tokens while accessing Google APIs through gRPC is provided. In general, this mechanism must be used as well as SSL/TLS on the channel. This mechanism is supported only on the producer: a consumer with `authenticationType=GOOGLE` fails to start, as the consumer has no check of these tokens. To authenticate the clients of a consumer, use JWT or mutual TLS.
     
 
-To enable these features, the following component properties combinations must be configured:
+To enable these features, set the following endpoint options:
 
     
 | Num. | Option | Parameter | Value | Required/Optional |
@@ -329,6 +329,8 @@ To enable these features, the following component properties combinations must b
 |  |  | jwtSubject |  | Optional |
 |  |  | jwtTokenLifetime | 1 hour (default) | Optional. On a producer: how long a token is valid (the exp claim). 0 sends a token without expiry |
 |  |  | jwtMaxTokenAge |  | Optional. On a consumer: the maximum age of a token by its iat claim. Not checked by default |
+
+These are options of the endpoint only. The component has no TLS options, so there are no `camel.component.grpc.*` properties for them, also not with Spring Boot. Set them in the endpoint URI, with property placeholders for the values, such as `grpc://0.0.0.0:{{grpc.port}}/com.acme.MyService?negotiationType=TLS&keyCertChainResource={{grpc.cert}}&keyResource={{grpc.key}}&trustCertCollectionResource={{grpc.ca}}`. See the TLS examples in [Examples](#_examples).
 
 #### JSON Web Token expiry
 

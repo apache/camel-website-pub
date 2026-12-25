@@ -582,6 +582,79 @@ OAuth validation can perform blocking calls to identity-provider infrastructure 
 > **Note**
 > Automatic `OPTIONS` handling runs before OAuth validation. `OPTIONS` requests, including browser CORS preflight requests, are answered with an `Allow` header without authentication and without invoking the route, unless the endpoint is restricted to the `OPTIONS` method with `httpMethodRestrict`. All other HTTP methods are authenticated when `oauthProfile` is set.
 
+### Using HTTPS
+
+An `https` URL turns on TLS: `netty-http:https://foo.com/bar` is the same as setting `ssl=true`. The default port is then 443.
+
+A producer without `sslContextParameters`, `keyStoreResource` or `trustStoreResource` uses the default `SSLContext` of the JVM, and so the default trust store of the JVM. To call a server with a certificate of a private CA, or a self-signed one, set `sslContextParameters` with trust managers (see [the JSSE Configuration Utility](../../manual/camel-configuration-utilities.md)):
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+from("direct:start")
+    .to("netty-http:https://foo.com/bar?sslContextParameters=#mySsl&hostnameVerification=true");
+```
+
+```xml
+<route>
+  <from uri="direct:start"/>
+  <to uri="netty-http:https://foo.com/bar?sslContextParameters=#mySsl&amp;hostnameVerification=true"/>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - to:
+            uri: netty-http:https://foo.com/bar
+            parameters:
+              sslContextParameters: "#mySsl"
+              hostnameVerification: true
+```
+
+The `trustStoreResource` option is an alternative to `sslContextParameters`, but it is used only together with a `keyStoreResource`, and with one `passphrase` for both. For a trust store alone, use `sslContextParameters`.
+
+Instead of an endpoint option, you can use the global SSL configuration of Camel with `useGlobalSslContextParameters` on the component:
+
+```properties
+camel.ssl.enabled = true
+camel.ssl.trustStore = file:/etc/certs/truststore.p12
+camel.ssl.trustStorePassword = changeit
+camel.component.netty-http.use-global-ssl-context-parameters = true
+```
+
+Set `hostnameVerification=true` on a producer as well, so that it checks that the certificate matches the host (see [Verifying the host name of the server](#_verifying_the_host_name_of_the_server)).
+
+With the [Rest DSL](../../manual/rest-dsl.md), set the scheme to `https`. The consumers then need a key store with the certificate of the server: set `sslContextParameters` with key managers on the `netty-http` component, or use the global SSL configuration with `useGlobalSslContextParameters`:
+
+_Java-only: Rest DSL over HTTPS_
+
+```java
+restConfiguration()
+    .component("netty-http")
+    .scheme("https")
+    .port(8443);
+```
+
+Or in `application.properties`:
+
+```properties
+camel.rest.component = netty-http
+camel.rest.scheme = https
+camel.rest.port = 8443
+camel.ssl.enabled = true
+camel.ssl.keyStore = file:/etc/certs/server.p12
+camel.ssl.keystorePassword = changeit
+camel.component.netty-http.use-global-ssl-context-parameters = true
+```
+
 ### Verifying the host name of the server
 
 Set `hostnameVerification=true` on a producer that calls an `https` URL to check that the certificate of the server matches the host it connects to, with the same rules as an HTTPS client: a connection to an IP address needs a certificate that lists that address as a subject alternative name of its own. A certificate that does not match makes the call fail with an `SSLHandshakeException`.
@@ -679,6 +752,12 @@ The constraint above is defined so that
 
 The roles of an inclusion are a comma-separated list of role names. A user is in role when one of the user roles is equal to one of the listed names. The comparison is case-sensitive, whitespace around each name and blank entries are ignored, and a value of `*` accepts any role.
 
+The patterns match the path of the request relative to the path of the endpoint. For the endpoint `/foo` below, `/admin/` **restricts `/foo/admin/x`, and a request to `/foo` itself has the empty path, which `/`** matches. When there are inclusions and none of them matches the path, the path is not restricted.
+
+An inclusion matches the path with or without one trailing slash, and the empty path the same as `/`: `/admin` restricts both `/foo/admin` and `/foo/admin/`, and so does `/admin/`. This also applies to an inclusion that is a regular expression, such as `/(admin|reports)`. An exclusion matches the path only as it is: `/public` does not exclude `/public/`. When both `/admin` and `/admin/` are inclusions, with different roles, the longer one (`/admin/`) decides the roles for both paths, as the longest matching inclusion is used.
+
+The roles of a user are the names of the JAAS principals of the login whose class name contains `role` (ignoring case). To use other principal classes, set the `roleClassNames` property (a comma-separated list of class names) of the `SecurityAuthenticator`.
+
 To use this constraint, we just need to refer to the bean id as shown below:
 
 -   Java
@@ -712,6 +791,43 @@ from("netty-http:http://0.0.0.0:{{port}}/foo?matchOnUriPrefix=true&securityConfi
         - to:
             uri: direct:secured
 ```
+
+#### Using HTTP Basic Authentication with the Rest DSL
+
+Each operation of the Rest DSL is a consumer of its own, at the full path of the operation. So a security constraint sees the empty path for every request: path patterns such as `/admin/` **or `/public/`** do not match it, and an inclusion of `/*` applies its roles to all the operations.
+
+To require a login for all the REST operations, set the realm as an endpoint property of the REST configuration:
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+restConfiguration()
+    .component("netty-http")
+    .port(8080)
+    .endpointProperty("securityConfiguration.realm", "someRealm");
+```
+
+```xml
+<restConfiguration component="netty-http" port="8080">
+  <endpointProperty key="securityConfiguration.realm" value="someRealm"/>
+</restConfiguration>
+```
+
+```yaml
+- restConfiguration:
+    component: netty-http
+    port: "8080"
+    endpointProperty:
+      - key: securityConfiguration.realm
+        value: someRealm
+```
+
+For OAuth bearer tokens instead of HTTP Basic, see [OAuth Bearer token validation](#_oauth_bearer_token_validation).
 
 ## Examples
 
@@ -1058,4 +1174,62 @@ void processResponse(final Exchange exchange) {
     buf.resetWriterIndex();
     ByteBufUtil.writeUtf8(buf, string.toUpperCase(Locale.US));
 }
+```
+
+### Calling an HTTP service from an HTTP route
+
+A route that starts from a `netty-http` consumer has the `CamelHttp*` headers of the incoming request. When the route calls another HTTP service with `netty-http`, the producer uses them:
+
+-   The consumer sets `CamelHttpPath` to the path below its own path, and the producer appends it to the path of its endpoint. A request to `/api/orders/1` on `netty-http:http://0.0.0.0:8080/api?matchOnUriPrefix=true` then calls `/backend/orders/1` on `netty-http:http://backend:9090/backend`.
+    
+-   The producer takes the query string from `CamelHttpRawQuery` or `CamelHttpQuery` instead of the query of its endpoint.
+    
+-   The producer uses the HTTP method of the incoming request, from `CamelHttpMethod`.
+    
+-   The consumer maps the query parameters to message headers, and the producer sends these as HTTP headers as well.
+    
+
+The reverse proxy above works because of this. To call the service on the path of the endpoint only, remove the headers first:
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+from("netty-http:http://0.0.0.0:8080/api?matchOnUriPrefix=true")
+    .removeHeaders("CamelHttp*")
+    .to("netty-http:http://backend:9090/backend");
+```
+
+```xml
+<route>
+    <from uri="netty-http:http://0.0.0.0:8080/api?matchOnUriPrefix=true"/>
+    <removeHeaders pattern="CamelHttp*"/>
+    <to uri="netty-http:http://backend:9090/backend"/>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: netty-http:http://0.0.0.0:8080/api
+      parameters:
+        matchOnUriPrefix: true
+      steps:
+        - removeHeaders:
+            pattern: CamelHttp*
+        - to:
+            uri: netty-http:http://backend:9090/backend
+```
+
+To pass the request on as it is, keep the headers and set `bridgeEndpoint=true` on the producer. It then does not send the headers that repeat the query parameters, so the service gets each of them once.
+
+By default, the producer throws a `NettyHttpOperationFailedException` when the service answers with a status code outside `okStatusCodeRange`. The route then fails, and the caller does not get the body of that response. Set `throwExceptionOnFailure=false` to send the response of the service back to the caller, with its status code and body:
+
+```java
+from("netty-http:http://0.0.0.0:8080/api?matchOnUriPrefix=true")
+    .to("netty-http:http://backend:9090/backend?bridgeEndpoint=true&throwExceptionOnFailure=false");
 ```

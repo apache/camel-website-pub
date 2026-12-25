@@ -192,6 +192,19 @@ from("direct:start")
             uri: language:xpath:/order/@uri
 ```
 
+As `language:` at the start of a `toD` names the language of the uri, a `toD` that calls the [Language](../../4.22.x/language-component.md) component must name the language of the uri first, such as `toD("language:simple:language:groovy:resource:classpath:scripts/${header.type}.groovy")`.
+
+### Values with special characters
+
+The uri of `toD` is computed first, and then read like any endpoint uri: its option values are URL-decoded, so a `+` in a value becomes a space, and a `&` ends the value. Wrap a value computed from the message in `RAW(…​)`, so it is used as it is (or in `RAW{…​}` when the value can contain `)`). See [raw values](../../../manual/endpoint.html#_configuring_parameter_values_using_raw_values_such_as_passwords).
+
+_Java-only: a computed query value in RAW_
+
+```java
+from("direct:search")
+  .toD("http://myserver/search?q=RAW(${header.query})");
+```
+
 ### Avoid creating endless dynamic endpoints that take up resources
 
 When using dynamic computed endpoints with `toD` then you may compute a lot of dynamic endpoints, which results in an overhead of resources in use, by each dynamic endpoint uri, and its associated producer.
@@ -424,6 +437,10 @@ Where _expression_ will be evaluated dynamically. Notice how the uri in `toD` is
 
 > **Note**
 > When the optimized component is in use, then you cannot use the headers `Exchange.HTTP_PATH` and `Exchange.HTTP_QUERY` to provide dynamic values to override the uri in `toD`. If you want to use these headers, then use the plain `to` DSL instead. In other words these headers are used internally by `toD` to carry the dynamic details of the endpoint.
+
+As the optimized endpoint is shared, the `CamelToEndpoint` exchange property has only its static uri (the host and port, `myloginserver:8080` in the example above), without the path and query of the call. `toD` removes the `CamelHttpPath` and `CamelHttpQuery` headers after the call. To log the whole URL that is called, use `logHttpActivity=true` of the [HTTP](../../4.22.x/http-component.md) component.
+
+Other optimized components, such as `kafka` and `jms`, keep one endpoint whose uri is the `toD` uri as written, such as `kafka:${header.topic}`, and give the computed topic or queue name in a header (`CamelKafkaOverrideTopic`, `CamelJmsDestinationName`). Tests see that endpoint: `mockEndpoints`, `mockEndpointsAndSkip` or `interceptSendToEndpoint` with the computed uri, such as `kafka:orders`, match nothing. Match a pattern such as `kafka:*` and check the header, or turn the optimization off for that `toD` with `allowOptimisedComponents(false)`, so each computed uri is an endpoint of its own.
 
 In case of problems then you can turn on `DEBUG` logging level on `org.apache.camel.processor.SendDynamicProcessor` which will log during startup if `toD` was optimized, or if there was a failure loading the optimized component, with a stacktrace logged.
 

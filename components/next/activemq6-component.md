@@ -422,8 +422,8 @@ Enum values:
  | WARN | LoggingLevel |
 | **errorHandlerLogStackTrace** (logging) | Whether the default errorHandler (used when no errorHandler is set) logs the stack trace of the uncaught exceptions thrown while processing a message. | true | boolean |
 | **deserializationFilter** (security) | Sets an ObjectInputFilter pattern (jdk.serialFilter syntax) applied as a defense-in-depth check on the class of the body returned by jakarta.jms.ObjectMessage.getObject(). The pattern is evaluated after the JMS provider has deserialized the payload, so this option alone does not prevent gadget-chain execution that happens inside the provider’s ObjectInputStream; to block such attacks, also configure the JMS provider’s own deserialization filter and/or the JVM-wide -Djdk.serialFilter. When this option is not set and no JVM-wide filter is configured, a conservative default filter denying java.net. **and otherwise allowing java.**, javax. **and org.apache.camel.** is applied. |  | String |
-| **password** (security) | Password to use with the ConnectionFactory. You can also configure username/password directly on the ConnectionFactory. |  | String |
-| **username** (security) | Username to use with the ConnectionFactory. You can also configure username/password directly on the ConnectionFactory. |  | String |
+| **password** (security) | Password to use with the ConnectionFactory. You can also configure username/password directly on the ConnectionFactory. See username for the connection factories that do not support it. |  | String |
+| **username** (security) | Username to use with the ConnectionFactory. You can also configure username/password directly on the ConnectionFactory. Cannot be used when the connectionFactory that you set, or that is autowired, is a Spring SingleConnectionFactory or CachingConnectionFactory: set the credentials on its target connection factory instead. |  | String |
 | **transacted** (transaction) | Whether to use transacted JMS sessions: the consumer receives and processes each message in a transaction, which is rolled back when the processing fails, so that the JMS broker redelivers the message (see also transactionManager and lazyCreateTransactionManager), and the producer sends in a transacted session. The consumer then processes the messages synchronously. Not used by the producer of request/reply over JMS (see transactedInOut). | false | boolean |
 | **transactedInOut** (transaction) | Whether the producer sends the requests of request/reply over JMS (InOut) in a transacted session (the sessionTransacted of Spring’s JmsTemplate): outside a transaction a short local JMS transaction, and within a Spring managed transaction (other than XA) a local JMS transaction that commits right after it. The reply consumer is never transacted. | false | boolean |
 | **lazyCreateTransactionManager** (transaction (advanced)) | Whether Camel creates a JmsTransactionManager for the consumer when transacted is enabled and no transactionManager is set. When disabled, the consumer uses locally transacted JMS sessions without a transaction manager. | true | boolean |
@@ -813,8 +813,8 @@ Enum values:
  | WARN | LoggingLevel |
 | **errorHandlerLogStackTrace** (logging) | Whether the default errorHandler (used when no errorHandler is set) logs the stack trace of the uncaught exceptions thrown while processing a message. | true | boolean |
 | **deserializationFilter** (security) | Sets an ObjectInputFilter pattern (jdk.serialFilter syntax) applied as a defense-in-depth check on the class of the body returned by jakarta.jms.ObjectMessage.getObject(). The pattern is evaluated after the JMS provider has deserialized the payload, so this option alone does not prevent gadget-chain execution that happens inside the provider’s ObjectInputStream; to block such attacks, also configure the JMS provider’s own deserialization filter and/or the JVM-wide -Djdk.serialFilter. When this option is not set and no JVM-wide filter is configured, a conservative default filter denying java.net. **and otherwise allowing java.**, javax. **and org.apache.camel.** is applied. |  | String |
-| **password** (security) | Password to use with the ConnectionFactory. You can also configure username/password directly on the ConnectionFactory. |  | String |
-| **username** (security) | Username to use with the ConnectionFactory. You can also configure username/password directly on the ConnectionFactory. |  | String |
+| **password** (security) | Password to use with the ConnectionFactory. You can also configure username/password directly on the ConnectionFactory. See username for the connection factories that do not support it. |  | String |
+| **username** (security) | Username to use with the ConnectionFactory. You can also configure username/password directly on the ConnectionFactory. Cannot be used when the connectionFactory that you set, or that is autowired, is a Spring SingleConnectionFactory or CachingConnectionFactory: set the credentials on its target connection factory instead. |  | String |
 | **transacted** (transaction) | Whether to use transacted JMS sessions: the consumer receives and processes each message in a transaction, which is rolled back when the processing fails, so that the JMS broker redelivers the message (see also transactionManager and lazyCreateTransactionManager), and the producer sends in a transacted session. The consumer then processes the messages synchronously. Not used by the producer of request/reply over JMS (see transactedInOut). | false | boolean |
 | **transactedInOut** (transaction) | Whether the producer sends the requests of request/reply over JMS (InOut) in a transacted session (the sessionTransacted of Spring’s JmsTemplate): outside a transaction a short local JMS transaction, and within a Spring managed transaction (other than XA) a local JMS transaction that commits right after it. The reply consumer is never transacted. | false | boolean |
 | **lazyCreateTransactionManager** (transaction (advanced)) | Whether Camel creates a JmsTransactionManager for the consumer when transacted is enabled and no transactionManager is set. When disabled, the consumer uses locally transacted JMS sessions without a transaction manager. | true | boolean |
@@ -1007,3 +1007,17 @@ camel.component.activemq6.connection-factory = #bean:pooledCF
 ```
 
 When the endpoints share one pool, they get the same connection, whose client id cannot be changed: give an endpoint with its own `clientId` (for example for a durable subscription) a `connectionFactory` of its own, otherwise its consumer cannot connect and keeps retrying. `useSingleConnection=true` cannot be combined with a `clientId`: the shared connection of the Spring `SingleConnectionFactory` refuses to set a client id.
+
+## Spring Boot
+
+With Spring Boot, use the `camel-activemq6-starter`. When the application also uses `spring-boot-starter-activemq`, Spring Boot creates one `ConnectionFactory` bean from the `spring.activemq.*` properties. The component then uses that bean: when no `connectionFactory` is set, it takes the single `ConnectionFactory` of the registry (`allowAutoWiredConnectionFactory`, enabled by default).
+
+```properties
+spring.activemq.broker-url = tcp://localhost:61616
+spring.activemq.user = admin
+spring.activemq.password = secret
+```
+
+Set the credentials there, and not with the `username` and `password` options of the component: by default that bean is a Spring `CachingConnectionFactory`, which does not support them, and creating the endpoint fails.
+
+The component does not autowire a connection factory when a `transactionManager` is set, or when the registry has more than one `ConnectionFactory`. Then set it with `camel.component.activemq6.connection-factory = #bean:myConnectionFactory`. Without `spring-boot-starter-activemq`, the component creates its own connection factory from `camel.component.activemq6.broker-url`.

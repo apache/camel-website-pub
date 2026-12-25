@@ -91,6 +91,10 @@ When no connection factory is set, the endpoints fail with `connectionFactory mu
 
 Other brokers work the same way, with the `ConnectionFactory` of their client library, for example `com.ibm.mq.jakarta.jms.MQConnectionFactory` for IBM MQ (with `hostName`, `port`, `channel`, `queueManager`, and `transportType` set to `1` for a client connection). For ActiveMQ Classic, the [ActiveMQ](activemq-component.md) component sets up the connection factory from a `brokerURL`.
 
+### Connecting with TLS
+
+The JMS component has no TLS options of its own: TLS is set on the `ConnectionFactory` of the client library. For example, for ActiveMQ Artemis add `sslEnabled=true` and the trust store to the broker URL, such as `tcp://broker:61617?sslEnabled=true&trustStorePath=/etc/truststore.p12&trustStorePassword=secret`. For IBM MQ, set the cipher suite with `setSSLCipherSuite(…​)` on the `MQConnectionFactory`, and a trust store of your own with `setSSLSocketFactory(…​)`.
+
 ### Rotated credentials
 
 When a vault detects that a secret changed and Camel reloads the context, the JMS component uses the new value of the `username` and `password` options:
@@ -102,14 +106,16 @@ When a vault detects that a secret changed and Camel reloads the context, the JM
 
 With a new password the component wraps its connection factory in a new `UserCredentialsConnectionFactoryAdapter`, so the new connections authenticate with it. A pool that keys its connections by username and password, such as pooled-jms, then opens new connections for the new password, and no longer hands out the ones opened with the old one.
 
+The ActiveMQ components create the connection factory themselves when none is set or autowired. They then create it with the credentials, and do not wrap it.
+
 The connection factory bean is not reloaded, and the component does not create it, so it cannot authenticate it again:
 
 -   A connection factory of the broker client keeps the `user` and `password` it was created with, also when they are set with a placeholder such as `camel.beans.artemisCF.password = {{aws:jms/password}}`: a reload does not change a bean that exists already.
     
--   A pool, or a Spring `CachingConnectionFactory`, keeps the connections it has open, authenticated with the credentials of the connection factory it wraps. A `CachingConnectionFactory` cannot take `username` and `password` from the component, as it does not support credentials per connection.
+-   A pool, or a Spring `CachingConnectionFactory`, keeps the connections it has open, authenticated with the credentials of the connection factory it wraps. A `CachingConnectionFactory` or `SingleConnectionFactory` cannot take `username` and `password` from the component, as it does not support credentials per connection: creating the endpoint fails. Set the credentials on its target connection factory, or make its target a `UserCredentialsConnectionFactoryAdapter`.
     
 
-So when the credentials rotate, set them on the component or the endpoints, not on the connection factory. Otherwise the connection factory must be created again by the application, or the application restarted.
+So when the credentials rotate, set them on the component or the endpoints, not on the connection factory, and use a connection factory that supports credentials per connection, such as pooled-jms. With a `CachingConnectionFactory` or `SingleConnectionFactory`, or with the credentials on the connection factory, the connection factory must be created again by the application, or the application restarted.
 
 ## URI format
 
@@ -134,14 +140,9 @@ You append query options to the URI by using the following format, `?option=valu
 
 ### Using ActiveMQ
 
-The JMS component reuses Spring’s `JmsTemplate` for sending messages. This is not ideal for use in a non-J2EE container and typically requires some caching in the JMS provider to avoid [poor performance](http://activemq.apache.org/jmstemplate-gotchas.md).
+The JMS component reuses Spring’s `JmsTemplate` for sending messages. Without a connection pool, `JmsTemplate` opens and closes a connection, a session and a producer for every message, which leads to [poor performance](https://activemq.apache.org/components/classic/documentation/jmstemplate-gotchas). Put a pool around the connection factory, as shown in _Connecting to a broker_ above.
 
-If you intend to use [Apache ActiveMQ](http://activemq.apache.org/) as your message broker, the recommendation is that you do one of the following:
-
--   Use the ActiveMQ component, which is already optimized to use ActiveMQ efficiently
-    
--   Use the `PoolingConnectionFactory` in ActiveMQ.
-    
+For ActiveMQ Classic, the [ActiveMQ](activemq-component.md) component creates the connection factory, and pools it with pooled-jms by default (its `usePooledConnection` option).
 
 ### Transactions and Cache Levels
 
@@ -162,6 +163,8 @@ So you can say the default setting is conservative. Consider using `cacheLevelNa
 
 ### Durable Subscriptions
 
+The broker identifies a durable subscription by its name (and the client id). When a consumer subscribes with the same name but another `selector`, or none, the JMS provider deletes the subscription, with its pending messages, and creates a new one, as the JMS API defines. So keep the same `selector` on the endpoint, or use another `durableSubscriptionName` for a consumer that needs another selector.
+
 #### Durable Subscriptions with JMS 2.0
 
 If you wish to use durable topic subscriptions, you need to specify the `durableSubscriptionName`.
@@ -176,6 +179,81 @@ If you wish to use durable topic subscriptions, you need to specify both `client
 > You can consult the specific documentation for [Artemis](https://activemq.apache.org/components/artemis/migration-documentation/VirtualTopics.md) or for [ActiveMQ Classic](https://activemq.apache.org/virtual-destinations.md) for details about how to leverage this feature.
 >
 > You can find more details about durable messaging for ActiveMQ Classic [here](http://activemq.apache.org/how-do-durable-queues-and-topics-work.md).
+
+#### One client id for several durable subscriptions
+
+A client id belongs to one JMS connection. The broker refuses a second connection with a client id that is in use (`InvalidClientIDException`). The listener container of each consumer endpoint creates its own connection from the connection factory. So set `clientId` on the endpoint that needs it. If you set it on the component, or on a connection factory that several routes use, each route opens a connection with the same client id, and only the first one connects.
+
+To keep several durable subscriptions under one client id, let those routes share one connection: a Spring `SingleConnectionFactory` with the client id set on it. Do not set `clientId` on these endpoints: Spring refuses to set another client id on the shared connection.
+
+-   Application properties
+    
+-   Spring XML
+    
+
+```properties
+camel.beans.durableCF = #class:org.springframework.jms.connection.SingleConnectionFactory
+camel.beans.durableCF.targetConnectionFactory = #bean:myConnectionFactory
+camel.beans.durableCF.clientId = orders-app
+```
+
+```xml
+<bean id="durableCF" class="org.springframework.jms.connection.SingleConnectionFactory">
+  <property name="targetConnectionFactory" ref="myConnectionFactory"/>
+  <property name="clientId" value="orders-app"/>
+</bean>
+```
+
+Each route then refers to that connection factory, with its own subscription name:
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+from("jms:topic:orders?connectionFactory=#durableCF&durableSubscriptionName=orders")
+    .to("direct:orders");
+
+from("jms:topic:invoices?connectionFactory=#durableCF&durableSubscriptionName=invoices")
+    .to("direct:invoices");
+```
+
+```xml
+<route>
+  <from uri="jms:topic:orders?connectionFactory=#durableCF&amp;durableSubscriptionName=orders"/>
+  <to uri="direct:orders"/>
+</route>
+<route>
+  <from uri="jms:topic:invoices?connectionFactory=#durableCF&amp;durableSubscriptionName=invoices"/>
+  <to uri="direct:invoices"/>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: jms:topic:orders
+      parameters:
+        connectionFactory: "#durableCF"
+        durableSubscriptionName: orders
+      steps:
+        - to:
+            uri: direct:orders
+- route:
+    from:
+      uri: jms:topic:invoices
+      parameters:
+        connectionFactory: "#durableCF"
+        durableSubscriptionName: invoices
+      steps:
+        - to:
+            uri: direct:invoices
+```
+
+The `useSingleConnection` option of the [ActiveMQ](activemq-component.md) component does not do this: it shares one connection per endpoint, a client id cannot be set on that connection, and it is not used when `connectionFactory` is set.
 
 ### Message Header Mapping
 
@@ -597,8 +675,8 @@ Enum values:
  | WARN | LoggingLevel |
 | **errorHandlerLogStackTrace** (logging) | Whether the default errorHandler (used when no errorHandler is set) logs the stack trace of the uncaught exceptions thrown while processing a message. | true | boolean |
 | **deserializationFilter** (security) | Sets an ObjectInputFilter pattern (jdk.serialFilter syntax) applied as a defense-in-depth check on the class of the body returned by jakarta.jms.ObjectMessage.getObject(). The pattern is evaluated after the JMS provider has deserialized the payload, so this option alone does not prevent gadget-chain execution that happens inside the provider’s ObjectInputStream; to block such attacks, also configure the JMS provider’s own deserialization filter and/or the JVM-wide -Djdk.serialFilter. When this option is not set and no JVM-wide filter is configured, a conservative default filter denying java.net. **and otherwise allowing java.**, javax. **and org.apache.camel.** is applied. |  | String |
-| **password** (security) | Password to use with the ConnectionFactory. You can also configure username/password directly on the ConnectionFactory. |  | String |
-| **username** (security) | Username to use with the ConnectionFactory. You can also configure username/password directly on the ConnectionFactory. |  | String |
+| **password** (security) | Password to use with the ConnectionFactory. You can also configure username/password directly on the ConnectionFactory. See username for the connection factories that do not support it. |  | String |
+| **username** (security) | Username to use with the ConnectionFactory. You can also configure username/password directly on the ConnectionFactory. Cannot be used when the connectionFactory that you set, or that is autowired, is a Spring SingleConnectionFactory or CachingConnectionFactory: set the credentials on its target connection factory instead. |  | String |
 | **transacted** (transaction) | Whether to use transacted JMS sessions: the consumer receives and processes each message in a transaction, which is rolled back when the processing fails, so that the JMS broker redelivers the message (see also transactionManager and lazyCreateTransactionManager), and the producer sends in a transacted session. The consumer then processes the messages synchronously. Not used by the producer of request/reply over JMS (see transactedInOut). | false | boolean |
 | **transactedInOut** (transaction) | Whether the producer sends the requests of request/reply over JMS (InOut) in a transacted session (the sessionTransacted of Spring’s JmsTemplate): outside a transaction a short local JMS transaction, and within a Spring managed transaction (other than XA) a local JMS transaction that commits right after it. The reply consumer is never transacted. | false | boolean |
 | **lazyCreateTransactionManager** (transaction (advanced)) | Whether Camel creates a JmsTransactionManager for the consumer when transacted is enabled and no transactionManager is set. When disabled, the consumer uses locally transacted JMS sessions without a transaction manager. | true | boolean |
@@ -987,8 +1065,8 @@ Enum values:
  | WARN | LoggingLevel |
 | **errorHandlerLogStackTrace** (logging) | Whether the default errorHandler (used when no errorHandler is set) logs the stack trace of the uncaught exceptions thrown while processing a message. | true | boolean |
 | **deserializationFilter** (security) | Sets an ObjectInputFilter pattern (jdk.serialFilter syntax) applied as a defense-in-depth check on the class of the body returned by jakarta.jms.ObjectMessage.getObject(). The pattern is evaluated after the JMS provider has deserialized the payload, so this option alone does not prevent gadget-chain execution that happens inside the provider’s ObjectInputStream; to block such attacks, also configure the JMS provider’s own deserialization filter and/or the JVM-wide -Djdk.serialFilter. When this option is not set and no JVM-wide filter is configured, a conservative default filter denying java.net. **and otherwise allowing java.**, javax. **and org.apache.camel.** is applied. |  | String |
-| **password** (security) | Password to use with the ConnectionFactory. You can also configure username/password directly on the ConnectionFactory. |  | String |
-| **username** (security) | Username to use with the ConnectionFactory. You can also configure username/password directly on the ConnectionFactory. |  | String |
+| **password** (security) | Password to use with the ConnectionFactory. You can also configure username/password directly on the ConnectionFactory. See username for the connection factories that do not support it. |  | String |
+| **username** (security) | Username to use with the ConnectionFactory. You can also configure username/password directly on the ConnectionFactory. Cannot be used when the connectionFactory that you set, or that is autowired, is a Spring SingleConnectionFactory or CachingConnectionFactory: set the credentials on its target connection factory instead. |  | String |
 | **transacted** (transaction) | Whether to use transacted JMS sessions: the consumer receives and processes each message in a transaction, which is rolled back when the processing fails, so that the JMS broker redelivers the message (see also transactionManager and lazyCreateTransactionManager), and the producer sends in a transacted session. The consumer then processes the messages synchronously. Not used by the producer of request/reply over JMS (see transactedInOut). | false | boolean |
 | **transactedInOut** (transaction) | Whether the producer sends the requests of request/reply over JMS (InOut) in a transacted session (the sessionTransacted of Spring’s JmsTemplate): outside a transaction a short local JMS transaction, and within a Spring managed transaction (other than XA) a local JMS transaction that commits right after it. The reply consumer is never transacted. | false | boolean |
 | **lazyCreateTransactionManager** (transaction (advanced)) | Whether Camel creates a JmsTransactionManager for the consumer when transacted is enabled and no transactionManager is set. When disabled, the consumer uses locally transacted JMS sessions without a transaction manager. | true | boolean |
@@ -1402,6 +1480,42 @@ When receiving a JMS message, Camel converts the JMS message to the following bo
 
 You can use the `mapJmsMessage` option to disable the auto-mapping above. If disabled, Camel will not try to map the received JMS message, but instead uses it directly as the payload. This allows you to avoid the overhead of mapping and let Camel just pass through the JMS message. For instance, it even allows you to route `jakarta.jms.ObjectMessage` JMS messages with classes you do **not** have on the classpath.
 
+To forward a message from one queue to another as it was received, set `mapJmsMessage=false` on the consumer and `forceSendOriginalMessage=true` on the producer:
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+from("jms:queue:in?mapJmsMessage=false")
+    .to("jms:queue:out?forceSendOriginalMessage=true");
+```
+
+```xml
+<route>
+  <from uri="jms:queue:in?mapJmsMessage=false"/>
+  <to uri="jms:queue:out?forceSendOriginalMessage=true"/>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: jms:queue:in
+      parameters:
+        mapJmsMessage: false
+      steps:
+        - to:
+            uri: jms:queue:out
+            parameters:
+              forceSendOriginalMessage: true
+```
+
+The forwarded message keeps the body and the properties of the received message. It is still a new message for the JMS provider: the provider sets a new `JMSMessageID` and `JMSTimestamp` when it sends the message, as well as the other header fields that the send method sets, such as `JMSDestination` and `JMSExpiration`. With `includeSentJMSMessageID=true` on the producer, the `JMSMessageID` header of the exchange is the ID of the message that was sent (only for `InOnly` messages).
+
 ### Using a custom MessageConverter
 
 You can use the `messageConverter` option to do the mapping yourself in a Spring `org.springframework.jms.support.converter.MessageConverter` class.
@@ -1486,7 +1600,7 @@ The possible values are defined in the `enum` class, `org.apache.camel.jms.JmsMe
 
 ### Message format when sending
 
-The exchange sent over the JMS wire must conform to the [JMS Message spec](http://java.sun.com/j2ee/1.4/docs/api/javax/jms/Message.md).
+The exchange sent over the JMS wire must conform to the [JMS Message spec](https://jakarta.ee/specifications/messaging/3.1/apidocs/jakarta.messaging/jakarta/jms/Message.md).
 
 For the `exchange.in.header` the following rules apply for the header **keys**:
 
@@ -1523,14 +1637,61 @@ Since Camel 4.22, when the JMS provider refuses a vendor-specific property, for 
 
 A JMS property holds only primitives and strings, so Camel drops a header whose value is a `byte[]`, such as the IBM MQ message descriptor field `JMS_IBM_MQMD_MsgId`, unless the `allowAdditionalHeaders` option names it, for example `allowAdditionalHeaders=JMS_IBM_MQMD_*`. IBM MQ also writes the `JMS_IBM_MQMD_*` fields only to a destination with its `WMQ_MQMD_WRITE_ENABLED` property set to `true`, see [Setting JMS provider options on the destination](#_setting_jms_provider_options_on_the_destination).
 
+### Quality of service
+
+By default, the JMS provider sets the priority, the delivery mode and the expiration of the messages that the producer sends, with its own defaults. The `JMSPriority`, `JMSDeliveryMode` and `JMSExpiration` headers of the Camel message are not used. Two options change that:
+
+-   `preserveMessageQos=true`: the producer sends each message with the values of these headers. You can set all of them or only some. `JMSPriority` is 0 (lowest) to 9 (highest), `JMSDeliveryMode` is `1` or `NON_PERSISTENT`, or `2` or `PERSISTENT`, and `JMSExpiration` is the time in milliseconds since the epoch at which the message expires (not a time to live). Without a `JMSExpiration` header, the `timeToLive` of the endpoint is used.
+    
+-   `explicitQosEnabled=true`: the producer sends the messages with the `priority`, `deliveryMode` (or `deliveryPersistent`) and `timeToLive` options of the endpoint. Setting one of these options turns it on, unless `explicitQosEnabled` is set as well.
+    
+
+For example, to send one message with the highest priority:
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+from("direct:urgent")
+    .setHeader("JMSPriority", constant(9))
+    .to("jms:queue:orders?preserveMessageQos=true");
+```
+
+```xml
+<route>
+    <from uri="direct:urgent"/>
+    <setHeader name="JMSPriority">
+        <constant>9</constant>
+    </setHeader>
+    <to uri="jms:queue:orders?preserveMessageQos=true"/>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: direct:urgent
+      steps:
+        - setHeader:
+            name: JMSPriority
+            expression:
+              constant:
+                expression: "9"
+        - to:
+            uri: jms:queue:orders
+            parameters:
+              preserveMessageQos: true
+```
+
+To send all the messages of an endpoint with the same values, set the options of the endpoint instead, such as `jms:queue:orders?priority=9&timeToLive=60000`.
+
+With `preserveMessageQos=true`, a message without a `JMSDeliveryMode` or `JMSPriority` header is sent with the values of the JMS message (`PERSISTENT` and the default priority of the JMS provider), not with the `deliveryMode`, `deliveryPersistent` or `priority` options of the endpoint, and the `deliveryDelay` option is not applied. This is tracked in [CAMEL-27885](https://issues.apache.org/jira/browse/CAMEL-27885).
+
 ### Message format when receiving
-
-Camel adds the following properties to the `Exchange` when it receives a message:
-
-  
-| Property | Type | Description |
-| --- | --- | --- |
-| `org.apache.camel.jms.replyDestination` | `jakarta.jms.Destination` | The reply destination. |
 
 Camel adds the following JMS properties to the In message headers when it receives a JMS message:
 
@@ -1549,7 +1710,9 @@ Camel adds the following JMS properties to the In message headers when it receiv
 | `JMSType` | `String` | The JMS type. |
 | `JMSXGroupID` | `String` | The JMS group ID. |
 
-As all the above information is standard JMS, you can check the [JMS documentation](http://java.sun.com/javaee/5/docs/api/javax/jms/Message.md) for further details.
+As all the above information is standard JMS, you can check the [JMS documentation](https://jakarta.ee/specifications/messaging/3.1/apidocs/jakarta.messaging/jakarta/jms/Message.md) for further details.
+
+Each JMS property of the message is also a header, among them the `JMSX` properties that the JMS client sets. `JMSXDeliveryCount` is how many times the broker has delivered the message: `1` the first time, and `2` at the first redelivery (JMS 2.0 requires the clients to set it). Use it to stop retrying a message, for example with a Choice on `${header.JMSXDeliveryCount} > 3`. The broker only delivers a failed message again with `transacted=true` or `CLIENT_ACKNOWLEDGE`, see [Acknowledgement modes](#_acknowledgement_modes).
 
 When `pollEnrich` or a `ConsumerTemplate` receives a message from a JMS endpoint, Camel reads the body and the headers of the message before it closes the JMS consumer and session, as a JMS client may not read the message after that (the ActiveMQ Artemis client streams the body of a large message through the consumer). The whole body is read at once (with `artemisStreamingEnabled`, into a stream cache). If the body cannot be read, the receive fails, and the message is rolled back with `transacted=true`, or recovered with `CLIENT_ACKNOWLEDGE`, so that it is delivered again. The body is not read at receive time with `mapJmsMessage=false` (the body is the `jakarta.jms.Message` itself), for a `StreamMessage` (the body is an `InputStream` that reads the message when it is used), and with a custom `jmsOperations` that is not a `CamelJmsTemplate` (the message is read after the session is closed, as before).
 
@@ -1696,6 +1859,23 @@ Then Camel will read this header and use it as the destination instead of the on
 
 If both the `CamelJmsDestination` and the `CamelJmsDestinationName` headers are set, `CamelJmsDestination` takes priority. Keep in mind that the JMS producer removes both `CamelJmsDestination` and `CamelJmsDestinationName` headers from the exchange and do not propagate them to the created JMS message to avoid the accidental loops in the routes (in scenarios when the message will be forwarded to another JMS endpoint).
 
+### Browsing a queue
+
+A `jms` endpoint of a queue is a browsable endpoint: it reads the messages of the queue with a JMS `QueueBrowser`, which does not consume them. A topic cannot be browsed. The `browseLimit` option (100 by default, `0` for no limit) is the maximum number of messages that browsing reads into memory and returns. When the endpoint has a `selector`, only the matching messages are browsed.
+
+_Java-only: browsing the messages of a queue_
+
+```java
+BrowsableEndpoint endpoint = context.getEndpoint("jms:queue:orders?browseLimit=10", BrowsableEndpoint.class);
+for (Exchange exchange : endpoint.getExchanges()) {
+    log.info("Pending order: {}", exchange.getMessage().getBody(String.class));
+}
+```
+
+The Camel CLI browses the queues of the `jms` endpoints of a running integration with `camel cmd browse`, for example `camel cmd browse --endpoint=jms:queue:orders`.
+
+The [Browse](browse-component.md) component is not for JMS queues: it keeps the exchanges that were sent to a `browse:` endpoint in memory.
+
 ### Configuring different JMS providers
 
 You can configure as many JMS component instances as you wish, each with its own connection factory, and give each a unique name. For example, a component named `artemis`, with the `pooledCF` connection factory from _Connecting to a broker_ above:
@@ -1732,6 +1912,29 @@ If you are using a J2EE container, you might need to look up JNDI to find the JM
 
 See [The jee schema](http://static.springsource.org/spring/docs/3.0.x/spring-framework-reference/html/xsd-config.html#xsd-config-body-schemas-jee) in the Spring reference documentation for more details about JNDI lookup.
 
+### Acknowledgement modes
+
+The `acknowledgementModeName` option sets the JMS acknowledgement mode of the sessions of the consumer. With the default `consumerType=Default`, Spring’s `DefaultMessageListenerContainer` receives the messages and acknowledges them:
+
+ 
+| Mode | What happens |
+| --- | --- |
+| `AUTO_ACKNOWLEDGE` (default) | The message is acknowledged when it is received, before the route processes it. When the route fails, the message is not delivered again. |
+| `CLIENT_ACKNOWLEDGE` | The message is acknowledged after the route has processed it. When the route fails, the session is recovered, and the broker delivers the message again. |
+| `DUPS_OK_ACKNOWLEDGE` | The JMS client acknowledges the messages lazily. When the route fails, the message is not delivered again, but a message can be delivered twice when the client fails. |
+| `transacted=true` | The session is transacted, and `acknowledgementModeName` is not used. The message is committed after the route has processed it, and rolled back when the route fails, so that the broker delivers it again. See _Enabling Transacted Consumption_ below. |
+
+The route fails when its exchange ends with an exception. When the error handler handles the exception, for example a dead letter channel, the route does not fail, and the message is acknowledged.
+
+The acknowledgement does not wait for the route in these cases:
+
+-   With `asyncConsumer=true`, the consumer can return before the route has completed, and the message is then acknowledged. Use `transacted=true` or keep `asyncConsumer` off when a failed message must be delivered again.
+    
+-   With `consumerType=Simple`, the route runs in a thread pool by default, and the message is acknowledged before the route processes it ([CAMEL-27885](https://issues.apache.org/jira/browse/CAMEL-27885)).
+    
+
+For a vendor-specific acknowledgement mode, set its integer value in Java with `setAcknowledgementMode` of the `JmsComponent`.
+
 ### Connection errors of the consumer
 
 A consumer that cannot connect to the broker, or loses its connection, does not stop its route: it tries again every `recoveryInterval` (5 seconds by default), and logs each failure. With `testConnectionOnStartup=true`, the route fails to start when the consumer cannot connect.
@@ -1744,6 +1947,16 @@ To act on these errors, set an option on the consumer:
     
 
 The `bridgeErrorHandler` option is not supported: a message that fails already goes to the error handler of the route.
+
+With the default `consumerType`, the `exceptionListener` is set on Spring’s listener container, not on the JMS connection. A JMS client that reports a lost connection only to the exception listener of the connection finds none there. With a Spring `CachingConnectionFactory` or `SingleConnectionFactory`, set its `reconnectOnException` option to `true`: the factory then registers itself as the exception listener of the connection, and drops the connection after an error, so that the next use opens a new one.
+
+### Sending while the broker cannot be reached
+
+When the producer cannot reach the broker, the send fails with the exception of the JMS client, and the error handler of the route handles it. Camel does not keep the message to send it later.
+
+To try again, set redelivery on the error handler, such as `maximumRedeliveries(-1)` with a `redeliveryDelay`. The redelivery waits in the thread of the route (unless `asyncDelayedRedelivery` is enabled), so with one consumer thread the following messages wait too and stay in order. Or let the JMS client wait for the connection, such as the `failover:` transport of ActiveMQ Classic, which blocks a send until it is connected again.
+
+A message that must not be lost when the application stops should come from a transacted or acknowledged source, so that it is not taken from there before it is sent.
 
 ### Suspending or stopping a consumer when the broker does not answer
 
@@ -1869,6 +2082,23 @@ from("jms:SomeQueue?concurrentConsumers=20&asyncConsumer=true")
             uri: bean:MyClass
 ```
 
+#### Message order with concurrent consumers
+
+With the default `concurrentConsumers=1` (and without `asyncConsumer=true`), a route processes the messages of a queue one at a time, in the order the broker delivers them. With more consumers (`concurrentConsumers` or `maxConcurrentConsumers` above 1, or several routes or applications on the same queue), the messages are processed in parallel and can complete in another order. To keep related messages in order, set the `JMSXGroupID` header when sending: ActiveMQ Classic and ActiveMQ Artemis deliver all the messages of a group to the same consumer.
+
+### Prefetch and concurrent consumers
+
+Most JMS clients send messages to a consumer before it asks for them, and buffer them in the client (prefetch). A prefetched message waits for the consumer that holds it, also when other consumers of the queue are idle. With `concurrentConsumers` (or `maxConcurrentConsumers`) and a large prefetch, one consumer can hold many messages while the other consumers get none, and a slow message delays the messages buffered behind it.
+
+When the messages take long to process, lower the prefetch of the client, in the connection factory:
+
+-   ActiveMQ Artemis: `consumerWindowSize`, the size in bytes of the buffer of each consumer (1 MiB by default). With `0`, a consumer has no buffer and receives one message at a time, for example `tcp://localhost:61616?consumerWindowSize=0`, or the `consumerWindowSize` property of the `ActiveMQConnectionFactory`.
+    
+-   ActiveMQ Classic: the prefetch policy, 1000 messages per consumer of a queue by default, for example `tcp://localhost:61616?jms.prefetchPolicy.queuePrefetch=1`.
+    
+
+Other brokers have similar settings in their client library.
+
 ### Request-reply over JMS
 
 Camel supports Request Reply over JMS. In essence the MEP of the Exchange should be `InOut` when you send a message to a JMS queue. The example in [Sending a request and waiting for the reply](#_sending_a_request_and_waiting_for_the_reply) shows the caller and the service. Camel sets the `JMSReplyTo` header and waits for the reply. You do not need to set `replyTo` or a `JMSReplyTo` header: Camel uses a temporary reply queue by default. Set `replyTo` for a fixed (shared or exclusive) reply queue, see below.
@@ -1881,25 +2111,29 @@ Camel offers a number of options to configure request/reply over JMS that influe
 | `Temporary` | Fast | Yes | A temporary queue is used as reply queue, and automatic created by Camel. To use this, do **not** specify a `replyTo` queue name. And you can optionally configure `replyToType=Temporary` to make it stand out that temporary queues are in use. |
 | `Shared` | Slow | Yes | A shared persistent queue is used as reply queue. The queue must be created beforehand, although some brokers can create them on the fly, such as Apache ActiveMQ. To use this, you must specify the replyTo queue name. And you can optionally configure `replyToType=Shared` to make it stand out that shared queues are in use. A shared queue can be used in a clustered environment with multiple nodes running this Camel application at the same time. All of them using the same shared reply queue. This is possible because JMS Message selectors are used to correlate expected reply messages; this impacts performance though. JMS Message selectors are slower, and therefore not as fast as `Temporary` or `Exclusive` queues. See further below how to tweak this for better performance. |
 | `Exclusive` | Fast | No (\*Yes) | An exclusive persistent queue is used as reply queue. The queue must be created beforehand, although some brokers can create them on the fly, such as Apache ActiveMQ. To use this, you must specify the replyTo queue name. And you **must** configure `replyToType=Exclusive` to instruct Camel to use exclusive queues, as `Shared` is used by default, if a `replyTo` queue name was configured. When using exclusive reply queues, then JMS Message selectors are **not** in use, and therefore other applications must not use this queue as well. An exclusive queue **cannot** be used in a clustered environment with multiple nodes running this Camel application at the same time; as we do not have control if the reply queue comes back to the same node that sent the request message; that is why shared queues use JMS Message selectors to make sure of this. **Though** if you configure each Exclusive reply queue with a unique name per node, then you can run this in a clustered environment. As then the reply message will be sent back to that queue for the given node that awaits the reply message. |
-| `concurrentConsumers` | Fast | Yes | Allows processing reply messages concurrently using concurrent message listeners in use. You can specify a range using the `concurrentConsumers` and `maxConcurrentConsumers` options. **Notice:** That using `Shared` reply queues may not work as well with concurrent listeners, so use this option with care. |
-| `maxConcurrentConsumers` | Fast | Yes | Allows processing reply messages concurrently using concurrent message listeners in use. You can specify a range using the `concurrentConsumers` and `maxConcurrentConsumers` options. **Notice:** That using `Shared` reply queues may not work as well with concurrent listeners, so use this option with care. |
+| `replyToConcurrentConsumers` | Fast | Yes | Allows processing reply messages concurrently using concurrent message listeners in use. You can specify a range using the `replyToConcurrentConsumers` and `replyToMaxConcurrentConsumers` options. **Notice:** That using `Shared` reply queues may not work as well with concurrent listeners, so use this option with care. |
+| `replyToMaxConcurrentConsumers` | Fast | Yes | Allows processing reply messages concurrently using concurrent message listeners in use. You can specify a range using the `replyToConcurrentConsumers` and `replyToMaxConcurrentConsumers` options. **Notice:** That using `Shared` reply queues may not work as well with concurrent listeners, so use this option with care. |
 
 The `JmsProducer` detects the `InOut` and provides a `JMSReplyTo` header with the reply destination to be used. By default, Camel uses a temporary queue, but you can use the `replyTo` option on the endpoint to specify a fixed reply queue (see more below about fixed reply queue).
 
 Camel will automatically set up a consumer that listens to on the reply queue, so you should **not** do anything.  
 This consumer is a Spring `DefaultMessageListenerContainer` which listen for replies. However, it’s fixed to one concurrent consumer.  
-That means replies will be processed in sequence as there is only one thread to process the replies. You can configure the listener to use concurrent threads using the `concurrentConsumers` and `maxConcurrentConsumers` options. This allows you to easier configure this in Camel as shown below:
+That means replies will be processed in sequence as there is only one thread to process the replies. You can configure the listener to use concurrent threads using the `replyToConcurrentConsumers` and `replyToMaxConcurrentConsumers` options (the `concurrentConsumers` and `maxConcurrentConsumers` options are for the consumers of a JMS consumer route, not for the reply listener). This allows you to easier configure this in Camel as shown below:
 
 _Java-only: uses `to(ExchangePattern.InOut, …​)` for the request-reply pattern_
 
 ```java
 from(xxx)
-.to(ExchangePattern.InOut, "activemq:queue:foo?concurrentConsumers=5")
+.to(ExchangePattern.InOut, "activemq:queue:foo?replyToConcurrentConsumers=5")
 .to(yyy)
 .to(zzz);
 ```
 
 In this route, we instruct Camel to route replies asynchronously using a thread pool with five threads.
+
+Camel matches a reply to its request by the `JMSCorrelationID`. It sends the request with the `JMSCorrelationID` header of the message, or with a generated one, and the service must send the reply with the same `JMSCorrelationID` (a Camel JMS consumer does this). Some services, such as many IBM MQ applications, copy the `JMSMessageID` of the request into the `JMSCorrelationID` of the reply instead: set `useMessageIDAsCorrelationID=true` for them. A reply whose correlation id matches no waiting request is not used: it is logged at WARN and ignored (or, on a shared fixed reply queue, not selected at all), and the request fails with an `ExchangeTimedOutException` after the `requestTimeout`.
+
+Do not add a route that consumes from the reply queue (`replyTo`): it competes with the reply consumer of Camel and takes the replies away from it, so the requests time out.
 
 #### Request-reply over JMS and using a shared fixed reply queue
 
@@ -1925,6 +2159,8 @@ from(xxx)
 
 Notice this will cause the Camel to send pull requests to the message broker more frequently, and thus require more network traffic.  
 It is generally recommended to use temporary queues if possible.
+
+While no request waits for a reply, the reply consumer keeps polling the queue with the selector `JMSCorrelationID='CamelDummyJmsMessageSelector'`, which matches no message. This is normal: the broker shows an open, idle consumer on the reply queue, and TRACE logging shows a receive every `receiveTimeout`. To avoid selectors, use a temporary reply queue or `replyToType=Exclusive`.
 
 #### Request-reply over JMS and using an exclusive fixed reply queue
 
@@ -1966,7 +2202,7 @@ When doing messaging between systems, it is desirable that the systems have sync
 
 Read first above about synchronized clocks.
 
-When you do request/reply (InOut) over [JMS](#) with Camel, then Camel uses a timeout on the sender side, which is default 20 seconds from the `requestTimeout` option. You can control this by setting a higher/lower value. However, the time to live value is still set on the [JMS](#) message being sent. So that requires the clocks to be synchronized between the systems. If they are not, then you may want to disable the time to live value being set. This is now possible using the `disableTimeToLive` option from **Camel 2.8** onwards. So if you set this option to `disableTimeToLive=true`, then Camel does **not** set any time to live value when sending [JMS](#) messages. **But** the request timeout is still active. So for example, if you do request/reply over [JMS](#) and have disabled time to live, then Camel will still use a timeout by 20 seconds (the `requestTimeout` option). That option can also be configured. So the two options `requestTimeout` and `disableTimeToLive` gives you Fine-grained control when doing request/reply.
+When you do request/reply (InOut) over [JMS](#) with Camel, then Camel uses a timeout on the sender side, which is default 20 seconds from the `requestTimeout` option. You can control this by setting a higher/lower value. However, the time to live value is still set on the [JMS](#) message being sent. So that requires the clocks to be synchronized between the systems. If they are not, then you may want to disable the time to live value being set, with the `disableTimeToLive` option. So if you set this option to `disableTimeToLive=true`, then Camel does **not** set any time to live value when sending [JMS](#) messages. **But** the request timeout is still active. So for example, if you do request/reply over [JMS](#) and have disabled time to live, then Camel will still use a timeout by 20 seconds (the `requestTimeout` option). That option can also be configured. So the two options `requestTimeout` and `disableTimeToLive` gives you Fine-grained control when doing request/reply.
 
 You can provide a header in the message to override and use as the request timeout value instead of the endpoint configured value. For example:
 
@@ -2058,7 +2294,7 @@ from("direct:someWhere")
             uri: bean:processReply
 ```
 
-When you do fire and forget (InOut) over [JMS](#) with Camel, then Camel by default does **not** set any time to live value on the message. You can configure a value by using the `timeToLive` option. For example, to indicate a 5 sec., you set `timeToLive=5000`. The option `disableTimeToLive` can be used to force disabling the time to live, also for InOnly messaging. The `requestTimeout` option is not being used for InOnly messaging.
+When you do fire and forget (InOnly) over [JMS](#) with Camel, then Camel by default does **not** set any time to live value on the message. You can configure a value by using the `timeToLive` option. For example, to indicate a 5 sec., you set `timeToLive=5000`. The option `disableTimeToLive` can be used to force disabling the time to live, also for InOnly messaging. The `requestTimeout` option is not being used for InOnly messaging.
 
 ### Enabling Transacted Consumption
 
@@ -2066,14 +2302,14 @@ A common requirement is to consume from a queue in a transaction and then proces
 
 -   `transacted` = true
     
--   `transactionManager` = a _Transsaction Manager_ - typically the `JmsTransactionManager`
+-   `transactionManager` = a _Transaction Manager_ - typically the `JmsTransactionManager`
     
 
 See the Transactional Client EIP pattern for further details.
 
 A message that the route sends with the JMS component is part of the transaction of the consumer when the producer endpoint uses the same connection factory as the consumer endpoint. This is the case for the connection factory of the component, also when `username` and `password` are set on the component, or set to the same values on both endpoints. A producer endpoint with its own `connectionFactory`, or with other credentials, sends outside the transaction of the consumer.
 
-Transactions and \[Request Reply\] over JMS
+#### Transactions and Request Reply over JMS
 
 When using Request Reply over JMS, you cannot use a single transaction; JMS will not send any messages until a commit is performed, so the server side won’t receive anything at all until the transaction commits. Therefore, to use [Request Reply](eips/requestReply-eip.md), you must commit a transaction after sending the request and then use a separate transaction for receiving the response.
 
@@ -2081,18 +2317,18 @@ To address this issue, the JMS component uses different properties to specify tr
 
 The `transacted` property applies **only** to the InOnly message Exchange Pattern (MEP).
 
-You can leverage the [DMLC transacted session API](http://static.springsource.org/spring/docs/3.0.x/javadoc-api/org/springframework/jms/listener/AbstractPollingMessageListenerContainer.html#setSessionTransacted\(boolean\)) using the following properties on component/endpoint:
+You can leverage the [DMLC transacted session API](https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/jms/listener/AbstractPollingMessageListenerContainer.html#setSessionTransacted\(boolean\)) using the following properties on component/endpoint:
 
 -   `transacted` = true
     
 -   `lazyCreateTransactionManager` = false
     
 
-The benefit of doing so is that the cacheLevel setting will be honored when using local transactions without a configured TransactionManager. When a TransactionManager is configured, no caching happens at DMLC level, and it is necessary to rely on a pooled connection factory. For more details about this kind of setup, see [here](http://tmielke.blogspot.com/2012/03/camel-jms-with-transactions-lessons.md) and [here](http://forum.springsource.org/showthread.php?123631-JMS-DMLC-not-caching%20connection-when-using-TX-despite-cacheLevel-CACHE_CONSUMER&p=403530&posted=1#post403530).
+The benefit of doing so is that the cacheLevel setting will be honored when using local transactions without a configured TransactionManager. When a TransactionManager is configured, no caching happens at DMLC level, and it is necessary to rely on a pooled connection factory. For more details about this kind of setup, see [this blog post](http://tmielke.blogspot.com/2012/03/camel-jms-with-transactions-lessons.md).
 
 ### Using JMSReplyTo for late replies
 
-When using Camel as a JMS listener, it sets an Exchange property with the value of the ReplyTo `jakarta.jms.Destination` object, having the key `ReplyTo`. You can obtain this `Destination` as follows:
+When Camel consumes a JMS message, it puts the reply destination of the message, a `jakarta.jms.Destination`, in the `JMSReplyTo` header. You can obtain this `Destination` as follows:
 
 _Java-only: uses JMS `Destination` object and Camel Java API_
 
@@ -2100,18 +2336,7 @@ _Java-only: uses JMS `Destination` object and Camel Java API_
 Destination replyDestination = exchange.getIn().getHeader("JMSReplyTo", Destination.class);
 ```
 
-And then later use it to send a reply using regular JMS or Camel.
-
-_Java-only: uses `JmsEndpoint` and `ProducerTemplate` Java API_
-
-```java
-// we need to pass in the JMS component, and in this sample we use ActiveMQ
-JmsEndpoint endpoint = JmsEndpoint.newInstance(replyDestination, activeMQComponent);
-// now we have the endpoint we can use regular Camel API to send a message to it
-template.sendBody(endpoint, "Here is the late reply.");
-```
-
-A different solution to sending a reply is to provide the `replyDestination` object in the same Exchange property when sending. Camel will then pick up this property and use it for the real destination. The endpoint URI must include a dummy destination, however. For example:
+And then later use it to send a reply using regular JMS or Camel. To send the reply with Camel, set the `replyDestination` object in the `CamelJmsDestination` header. Camel then sends the message to this destination, instead of the destination of the endpoint URI, which can be a dummy destination. For example:
 
 _Java-only: uses `ProducerTemplate` and `Processor` to set the JMS destination object programmatically_
 
@@ -2223,7 +2448,8 @@ _Java-only: programmatic JMS component configuration with custom \`DestinationRe
 JmsComponent wmq = new JmsComponent(connectionFactory);
 
 wmq.setDestinationResolver((session, destinationName, pubSubDomain) -> {
-    MQQueueSession wmqSession = (MQQueueSession) session;
-    return wmqSession.createQueue("queue:///" + destinationName + "?targetClient=1");
+    return session.createQueue("queue:///" + destinationName + "?targetClient=1");
 });
 ```
+
+Do not cast the session to an IBM MQ class such as `MQQueueSession`. A pooled connection factory (`JmsPoolConnectionFactory`) or Spring’s `CachingConnectionFactory` hands out a wrapper or a proxy of the session, so the cast fails with a `ClassCastException`. The wrapper passes `createQueue` on to the IBM MQ session, which parses the `queue:///` name itself.

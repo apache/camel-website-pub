@@ -76,6 +76,48 @@ You can also use the null safe operator (`?.`) to avoid `NullPointerException` i
 simple("${body?.address?.street}")
 ```
 
+### Calling a method for its side effect
+
+You can call a method that changes the body, such as a setter: `${body.setStatus('done')}`. A `void` method returns nothing, so the expression evaluates to `null`.
+
+Do not use such an expression with [Set Body](../eips/setBody-eip.md) or [Transform](../eips/transform-eip.md). They use the result of the expression as the new body, so the body becomes `null`. Use the [Script](../eips/script-eip.md) EIP instead. It evaluates the expression and keeps the body:
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+from("direct:start")
+    .script().simple("${body.setStatus('done')}")
+    .to("direct:next");
+```
+
+```xml
+<route>
+    <from uri="direct:start"/>
+    <script>
+        <simple>${body.setStatus('done')}</simple>
+    </script>
+    <to uri="direct:next"/>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - script:
+            expression:
+              simple:
+                expression: "${body.setStatus('done')}"
+        - to:
+            uri: direct:next
+```
+
 ### Advanced OGNL examples
 
 It is also possible to index in `Map` or `List` types, so you can do:
@@ -90,6 +132,13 @@ If the key has space, then you **must** enclose the key with quotes, for example
 
 ```java
 simple("${body['foo bar'].name}")
+```
+
+The key or index can be a nested function, which is evaluated first, such as the index from the [Loop](../eips/loop-eip.md) EIP:
+
+```java
+simple("${header.items[${exchangeProperty.CamelLoopIndex}]}")
+simple("${body[${header.index}].name}")
 ```
 
 You can access the `Map` or `List` objects directly using their key name (with or without dots) :

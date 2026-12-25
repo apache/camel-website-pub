@@ -13,6 +13,8 @@ This page focuses on thread pools. Camel leverages thread pools in several place
 -   Several components use thread pools out of the box, such as [JMS](../components/4.22.x/jms-component.md), [Kafka](../components/4.22.x/kafka-component.md), [Netty](../components/4.22.x/netty-component.md) or [Jetty](../components/4.22.x/jetty-component.md)
     
 
+A route runs in the thread of its consumer, such as the JMS listener thread or the thread of the HTTP server. A route that starts with [Direct](../components/4.22.x/direct-component.md) runs in the thread of the caller. [SEDA](../components/4.22.x/seda-component.md), the [Threads](../components/4.22.x/eips/threads-eip.md) EIP and EIPs with `parallelProcessing` hand the message to other threads. A caller that waits for the message to complete, such as a Split without `parallelProcessing`, still waits when the route hands off the message: see the Threads EIP for details.
+
 ## Thread pool profiles
 
 By default, when a thread pool is to be created by Camel, then the pool configuration is based upon a profile, the _default thread pool profile_

@@ -52,18 +52,55 @@
         - marshal:
             tarFile: {}
         - to:
-            uri: file:output/directory</code></pre> </div> </div> </div> </div> </div> <div class="paragraph"> <p>This route would result in a Tar File named "report.txt.tar" in the output directory, containing a single Tar entry named "report.txt".</p> </div> </div> </div> <div class="sect1"> <h2 id="_unmarshal"><a class="anchor" href="#_unmarshal" aria-hidden="true" tabindex="-1"></a>Unmarshal</h2> <div class="sectionbody"> <div class="paragraph"> <p>In this example we unmarshal a Tar File payload from an ActiveMQ queue called MY_QUEUE to its original format, and forward it for processing to the <code>UnTarpedMessageProcessor</code>.</p> </div> <div class="listingblock"> <div class="title"><em>Java-only: inline Processor class</em></div> <div class="content"> <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">from("activemq:queue:MY_QUEUE").unmarshal().tarFile().process(new UnTarpedMessageProcessor());</code></pre> </div> </div> <div class="paragraph"> <p>If the Tar File has more than one entry, the usingIterator option of TarFileDataFormat to be true, and you can use splitter to do the further work.</p> </div> <div class="listingblock"> <div class="title"><em>Java-only: Java programmatic data format configuration</em></div> <div class="content"> <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">  TarFileDataFormat tarFile = new TarFileDataFormat();
-  tarFile.setUsingIterator(true);
-  from("file:src/test/resources/org/apache/camel/dataformat/tarfile/?delay=1000&amp;noop=true")
+            uri: file:output/directory</code></pre> </div> </div> </div> </div> </div> <div class="paragraph"> <p>This route would result in a Tar File named "report.txt.tar" in the output directory, containing a single Tar entry named "report.txt".</p> </div> </div> </div> <div class="sect1"> <h2 id="_unmarshal"><a class="anchor" href="#_unmarshal" aria-hidden="true" tabindex="-1"></a>Unmarshal</h2> <div class="sectionbody"> <div class="paragraph"> <p>In this example we unmarshal a Tar File payload from an ActiveMQ queue called MY_QUEUE to its original format, and write it to the <code>outbox</code> directory. The outgoing <code>CamelFileName</code> message header is set to the name of the Tar entry, without its path.</p> </div> <div id="_tabs_4" class="openblock tabs is-sync is-loading"> <div class="content"> <div class="ulist tablist"> <ul> <li id="_tabs_4_java" class="tab"> <p>Java</p> </li> <li id="_tabs_4_xml" class="tab"> <p>XML</p> </li> <li id="_tabs_4_yaml" class="tab"> <p>YAML</p> </li> </ul> </div> <div id="_tabs_4_java--panel" class="tabpanel" aria-labelledby="_tabs_4_java"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">from("activemq:queue:MY_QUEUE")
+    .unmarshal().tarFile()
+    .to("file:outbox");</code></pre> </div> </div> </div> <div id="_tabs_4_xml--panel" class="tabpanel" aria-labelledby="_tabs_4_xml"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;route&gt;
+    &lt;from uri="activemq:queue:MY_QUEUE"/&gt;
+    &lt;unmarshal&gt;
+        &lt;tarFile/&gt;
+    &lt;/unmarshal&gt;
+    &lt;to uri="file:outbox"/&gt;
+&lt;/route&gt;</code></pre> </div> </div> </div> <div id="_tabs_4_yaml--panel" class="tabpanel" aria-labelledby="_tabs_4_yaml"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">- route:
+    from:
+      uri: activemq:queue:MY_QUEUE
+      steps:
+        - unmarshal:
+            tarFile: {}
+        - to:
+            uri: file:outbox</code></pre> </div> </div> </div> </div> </div> <div class="paragraph"> <p>This works for a Tar File with one file entry only: a Tar File with more file entries fails with an <code>IllegalStateException</code>. To read a Tar File with several entries, set the <code>usingIterator</code> option to <code>true</code>, and split the result with the Split EIP in streaming mode. Each entry then becomes a message of its own:</p> </div> <div id="_tabs_5" class="openblock tabs is-sync is-loading"> <div class="content"> <div class="ulist tablist"> <ul> <li id="_tabs_5_java" class="tab"> <p>Java</p> </li> <li id="_tabs_5_xml" class="tab"> <p>XML</p> </li> <li id="_tabs_5_yaml" class="tab"> <p>YAML</p> </li> </ul> </div> <div id="_tabs_5_java--panel" class="tabpanel" aria-labelledby="_tabs_5_java"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">TarFileDataFormat tarFile = new TarFileDataFormat();
+tarFile.setUsingIterator(true);
+
+from("file:inbox")
     .unmarshal(tarFile)
-    .split(bodyAs(Iterator.class))
-        .streaming()
-          .process(new UnTarpedMessageProcessor())
-    .end();</code></pre> </div> </div> <div class="paragraph"> <p>Or you can use the TarSplitter as an expression for splitter directly like this</p> </div> <div class="listingblock"> <div class="title"><em>Java-only: Java TarSplitter class</em></div> <div class="content"> <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">   from("file:src/test/resources/org/apache/camel/dataformat/tarfile?delay=1000&amp;noop=true")
-     .split(new TarSplitter())
-        .streaming()
-        .process(new UnTarpedMessageProcessor())
-     .end();</code></pre> </div> </div> <div class="admonitionblock important"> <div class="table-wrapper"><table> <tr> <td class="icon"> <i class="fa icon-important" title="Important"></i> </td> <td class="content"> You cannot use TarSplitter in <em>parallel</em> mode with the splitter. </td> </tr> </table></div> </div> </div> </div> <div class="sect1"> <h2 id="_aggregate"><a class="anchor" href="#_aggregate" aria-hidden="true" tabindex="-1"></a>Aggregate</h2> <div class="sectionbody"> <div class="admonitionblock note"> <div class="table-wrapper"><table> <tr> <td class="icon"> <i class="fa icon-note" title="Note"></i> </td> <td class="content"> <div class="paragraph"> <p>Please note that this aggregation strategy requires eager completion check to work properly.</p> </div> </td> </tr> </table></div> </div> <div class="paragraph"> <p>In this example, we aggregate all text files found in the input directory into a single Tar File that is stored in the output directory.</p> </div> <div class="listingblock"> <div class="title"><em>Java-only: Java TarAggregationStrategy class</em></div> <div class="content"> <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">   from("file:input/directory?antInclude=*/.txt")
+    .split(bodyAs(Iterator.class)).streaming()
+        .to("file:outbox")
+    .end();</code></pre> </div> </div> </div> <div id="_tabs_5_xml--panel" class="tabpanel" aria-labelledby="_tabs_5_xml"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;route&gt;
+    &lt;from uri="file:inbox"/&gt;
+    &lt;unmarshal&gt;
+        &lt;tarFile usingIterator="true"/&gt;
+    &lt;/unmarshal&gt;
+    &lt;split streaming="true"&gt;
+        &lt;simple&gt;${body}&lt;/simple&gt;
+        &lt;to uri="file:outbox"/&gt;
+    &lt;/split&gt;
+&lt;/route&gt;</code></pre> </div> </div> </div> <div id="_tabs_5_yaml--panel" class="tabpanel" aria-labelledby="_tabs_5_yaml"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">- route:
+    from:
+      uri: file:inbox
+      steps:
+        - unmarshal:
+            tarFile:
+              usingIterator: true
+        - split:
+            expression:
+              simple:
+                expression: "${body}"
+            streaming: true
+            steps:
+              - to:
+                  uri: file:outbox</code></pre> </div> </div> </div> </div> </div> <div class="paragraph"> <p>Each split message has:</p> </div> <div class="ulist"> <ul> <li> <p>the content of the entry as its body, an <code>InputStream</code>. The entry is binary data, so convert it to a <code>String</code> only when you know it is text.</p> </li> <li> <p>the name of the entry, without its path, in the <code>CamelFileName</code> header. The <code>file:outbox</code> endpoint above writes all the entries into <code>outbox</code>, without their folders.</p> </li> <li> <p>the full name of the entry, with its path, in the <code>CamelTarFileEntryName</code> header.</p> </li> <li> <p>the size of the entry in the <code>CamelFileLength</code> header.</p> </li> </ul> </div> <div class="paragraph"> <p>The folder entries of the Tar File are skipped, unless you set <code>allowEmptyDirectory</code> to <code>true</code>: then a folder entry is a message with an empty body.</p> </div> <div class="paragraph"> <p>Or you can use the <code>TarSplitter</code> as an expression for the splitter directly, which gives the same messages:</p> </div> <div class="listingblock"> <div class="title"><em>Java-only: Java TarSplitter class</em></div> <div class="content"> <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">from("file:inbox")
+    .split(new TarSplitter()).streaming()
+        .to("file:outbox")
+    .end();</code></pre> </div> </div> <div class="admonitionblock important"> <div class="table-wrapper"><table> <tr> <td class="icon"> <i class="fa icon-important" title="Important"></i> </td> <td class="content"> You cannot use TarSplitter in <em>parallel</em> mode with the splitter. </td> </tr> </table></div> </div> </div> </div> <div class="sect1"> <h2 id="_aggregate"><a class="anchor" href="#_aggregate" aria-hidden="true" tabindex="-1"></a>Aggregate</h2> <div class="sectionbody"> <div class="admonitionblock note"> <div class="table-wrapper"><table> <tr> <td class="icon"> <i class="fa icon-note" title="Note"></i> </td> <td class="content"> <div class="paragraph"> <p>Please note that this aggregation strategy requires eager completion check to work properly.</p> </div> </td> </tr> </table></div> </div> <div class="paragraph"> <p>In this example, we aggregate all text files found in the input directory into a single Tar File that is stored in the output directory.</p> </div> <div class="listingblock"> <div class="title"><em>Java-only: Java TarAggregationStrategy class</em></div> <div class="content"> <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">   from("file:input/directory?antInclude=*/.txt")
      .aggregate(new TarAggregationStrategy())
        .constant(true)
        .completionFromBatchConsumer()

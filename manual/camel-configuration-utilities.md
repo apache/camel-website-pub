@@ -222,7 +222,7 @@ KeyStoreParameters contain the following elements:
     
     resource
     
-    Optional property to load the key store resource from a uri. By default the class path is used, otherwise the uri needs to be specified. For example to use file path as a resource, the prefix file is needed (file:/path/to/keystore). In some cases, the resource is omitted as the key store is provided by other means. A resource beginning with `base64:` is decoded and loaded directly from memory. This is useful when a binary JKS or PKCS12 keystore/truststore is stored in an external secret provider and exposed through a Camel property placeholder. The placeholder must resolve to the Base64-encoded bytes of the keystore. For example:
+    Optional property to load the key store resource from a uri. A resource without a prefix is loaded from the class path, and from the file system when it is not found on the class path. Use a prefix to choose the location: `file:/path/to/keystore`, `classpath:keystore.p12`, `http:` or `https:` for a URL, or `ref:myKeyStore` to use a `KeyStore` bean from the registry. In some cases, the resource is omitted as the key store is provided by other means. A resource beginning with `base64:` is decoded and loaded directly from memory. This is useful when a binary JKS or PKCS12 keystore/truststore is stored in an external secret provider and exposed through a Camel property placeholder. The placeholder must resolve to the Base64-encoded bytes of the keystore. For example:
     
 
 ```java
@@ -448,6 +448,8 @@ camel.ssl.trust-managers.key-store.password=changeit
 camel.ssl.trust-managers.key-store.resource=truststore.p12
 ```
 
+On Spring Boot, the `camel.ssl.` **options create an `SSLContextParameters` bean named `sslContextParameters`. Components and endpoints do not pick it up on their own, so refer to it, such as `[https://host/path?sslContextParameters=#sslContextParameters](https://host/path?sslContextParameters=#sslContextParameters)` or `camel.component.https.ssl-context-parameters=#sslContextParameters`. The global SSL configuration, which a component uses when its `useGlobalSslContextParameters` option is enabled, is set with the `camel.ssl.config.`** options instead, such as `camel.ssl.config.trust-managers.key-store.resource`.
+
 ## Post-Quantum Cryptography (PQC) TLS Configuration
 
 Starting with Camel 4.19, Apache Camel supports Post-Quantum Cryptography (PQC) at the TLS transport layer. This protects connections against _harvest-now-decrypt-later_ attacks, where an adversary captures encrypted traffic today with the intent to decrypt it once a cryptographically relevant quantum computer becomes available.
@@ -610,6 +612,83 @@ For users currently running classical TLS, migration to PQC TLS is straightforwa
 
 The hybrid nature of `X25519MLKEM768` ensures that even if the remote peer does not support PQC, the handshake gracefully falls back to classical key exchange using the next available group.
 
+## Common setups
+
+### Client that trusts a private certificate authority
+
+A client checks the certificate of the server against its trust managers. Without trust managers, it uses the trust store of the JVM, which only has the public certificate authorities. A server certificate signed by a private certificate authority then fails the handshake with `PKIX path building failed`. Key managers do not help here: they hold the certificate of the client, not the certificates it trusts.
+
+Put the certificate of the private certificate authority in a trust store, and configure it as trust managers:
+
+```java
+KeyStoreParameters truststore = new KeyStoreParameters();
+truststore.setResource("file:/etc/myapp/truststore.p12");
+truststore.setPassword("changeit");
+
+TrustManagersParameters tmp = new TrustManagersParameters();
+tmp.setKeyStore(truststore);
+
+SSLContextParameters scp = new SSLContextParameters();
+scp.setTrustManagers(tmp);
+```
+
+### Mutual TLS
+
+With mutual TLS, the server also checks a certificate of the client. Each side needs:
+
+-   key managers with its own private key and certificate
+    
+-   trust managers with the certificate authority that signed the certificate of the other side
+    
+
+The server also sets `clientAuthentication` to `REQUIRE`, so that it rejects a client without a valid certificate:
+
+```java
+KeyStoreParameters keystore = new KeyStoreParameters();
+keystore.setResource("file:/etc/myapp/server.p12");
+keystore.setPassword("changeit");
+KeyManagersParameters kmp = new KeyManagersParameters();
+kmp.setKeyStore(keystore);
+kmp.setKeyPassword("changeit");
+
+KeyStoreParameters truststore = new KeyStoreParameters();
+truststore.setResource("file:/etc/myapp/client-ca.p12");
+truststore.setPassword("changeit");
+TrustManagersParameters tmp = new TrustManagersParameters();
+tmp.setKeyStore(truststore);
+
+SSLContextServerParameters scsp = new SSLContextServerParameters();
+scsp.setClientAuthentication(ClientAuthentication.REQUIRE.name());
+
+SSLContextParameters scp = new SSLContextParameters();
+scp.setKeyManagers(kmp);
+scp.setTrustManagers(tmp);
+scp.setServerParameters(scsp);
+```
+
+The client is configured the same way, with its own key store and a trust store with the certificate authority of the server, and without the server parameters.
+
+### Global SSL configuration with Camel Main
+
+With Camel Main, the `camel.ssl` options create one SSL configuration for the CamelContext. Components use it when their `useGlobalSslContextParameters` option is enabled:
+
+```properties
+camel.ssl.enabled = true
+camel.ssl.keyStore = file:/etc/myapp/server.p12
+camel.ssl.keystorePassword = changeit
+camel.ssl.trustStore = file:/etc/myapp/client-ca.p12
+camel.ssl.trustStorePassword = changeit
+# a server that uses it requires a client certificate (mutual TLS)
+camel.ssl.clientAuthentication = REQUIRE
+
+# let the HTTPS component use it
+camel.component.https.useGlobalSslContextParameters = true
+```
+
+For a client that only needs to trust a private certificate authority, set `camel.ssl.trustStore` without a key store. All the options are listed in [Camel Main](../components/4.22.x/others/main.md).
+
+For development only, `camel.ssl.selfSigned = true` generates a self-signed certificate when no key store is set, and `camel.ssl.trustAllCertificates = true` turns off the check of the server certificate. Do not use them in production.
+
 ## Examples
 
 ### Setting Client Authentication on the Server Side
@@ -626,7 +705,7 @@ kmp.setKeyStore(ksp);
 kmp.setKeyPassword("keyPassword");
 
 SSLContextServerParameters scsp = new SSLContextServerParameters();
-scsp.setClientAuthentication(ClientAuthentication.REQUIRE);
+scsp.setClientAuthentication(ClientAuthentication.REQUIRE.name());
 SSLContextParameters scp = new SSLContextParameters();
 scp.setServerParameters(scsp);
 scp.setKeyManagers(kmp);

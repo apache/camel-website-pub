@@ -75,7 +75,7 @@ The AWS Bedrock Agent component supports the following options which are listed 
 | **ingestionJobId** (common) | The ID of the ingestion job that the consumer polls and that getIngestionJob gets. The CamelAwsBedrockAgentIngestionJobId header replaces it for getIngestionJob. startIngestionJob and listIngestionJobs do not use it. |  | String |
 | **knowledgeBaseId** (common) | The ID of the knowledge base of the ingestion jobs. The consumer and all the operations need it; the CamelAwsBedrockAgentKnowledgeBaseId header replaces it for the producer. Not used with pojoRequest. |  | String |
 | **operation** (common) | 
-**Required** The operation that the producer performs. The CamelAwsBedrockAgentOperation header replaces this option. The consumer does not use it: it gets the ingestion job of the ingestionJobId option in each poll.
+The operation that the producer performs. The CamelAwsBedrockAgentOperation header replaces this option, and the producer fails when neither is set. The consumer does not use it: it gets the ingestion job of the ingestionJobId option in each poll.
 
 Enum values:
 
@@ -93,7 +93,7 @@ Enum values:
  |  | BedrockAgentOperations |
 | **overrideEndpoint** (common) | Whether to send the requests to the URI of the uriEndpointOverride option instead of the endpoint of the region. It has no effect when uriEndpointOverride is not set. | false | boolean |
 | **pojoRequest** (common) | Whether the body is the request object of the AWS SDK for the operation, a StartIngestionJobRequest, ListIngestionJobsRequest or GetIngestionJobRequest, which the producer sends as it is. The ID options and headers are then not used, and a body of another type fails the exchange. The consumer does not use it. | false | boolean |
-| **profileCredentialsName** (common) | The name of the profile in the AWS shared credentials and config files, used when useProfileCredentialsProvider is true. If not set, the AWS SDK uses its default profile, which the AWS\_PROFILE environment variable can change. | false | String |
+| **profileCredentialsName** (common) | The name of the profile in the AWS shared credentials and config files, used when useProfileCredentialsProvider is true. If not set, the AWS SDK uses its default profile, which the AWS\_PROFILE environment variable can change. |  | String |
 | **region** (common) | 
 
 The AWS region of Amazon Bedrock, as a region ID such as us-east-1, which is the value of Region.US\_EAST\_1.id(). If not set, the AWS SDK takes the region from its default region provider chain, for example the AWS\_REGION environment variable.
@@ -195,7 +195,7 @@ With the following _path_ and _query_ parameters:
 | **ingestionJobId** (common) | The ID of the ingestion job that the consumer polls and that getIngestionJob gets. The CamelAwsBedrockAgentIngestionJobId header replaces it for getIngestionJob. startIngestionJob and listIngestionJobs do not use it. |  | String |
 | **knowledgeBaseId** (common) | The ID of the knowledge base of the ingestion jobs. The consumer and all the operations need it; the CamelAwsBedrockAgentKnowledgeBaseId header replaces it for the producer. Not used with pojoRequest. |  | String |
 | **operation** (common) | 
-**Required** The operation that the producer performs. The CamelAwsBedrockAgentOperation header replaces this option. The consumer does not use it: it gets the ingestion job of the ingestionJobId option in each poll.
+The operation that the producer performs. The CamelAwsBedrockAgentOperation header replaces this option, and the producer fails when neither is set. The consumer does not use it: it gets the ingestion job of the ingestionJobId option in each poll.
 
 Enum values:
 
@@ -213,7 +213,7 @@ Enum values:
  |  | BedrockAgentOperations |
 | **overrideEndpoint** (common) | Whether to send the requests to the URI of the uriEndpointOverride option instead of the endpoint of the region. It has no effect when uriEndpointOverride is not set. | false | boolean |
 | **pojoRequest** (common) | Whether the body is the request object of the AWS SDK for the operation, a StartIngestionJobRequest, ListIngestionJobsRequest or GetIngestionJobRequest, which the producer sends as it is. The ID options and headers are then not used, and a body of another type fails the exchange. The consumer does not use it. | false | boolean |
-| **profileCredentialsName** (common) | The name of the profile in the AWS shared credentials and config files, used when useProfileCredentialsProvider is true. If not set, the AWS SDK uses its default profile, which the AWS\_PROFILE environment variable can change. | false | String |
+| **profileCredentialsName** (common) | The name of the profile in the AWS shared credentials and config files, used when useProfileCredentialsProvider is true. If not set, the AWS SDK uses its default profile, which the AWS\_PROFILE environment variable can change. |  | String |
 | **region** (common) | 
 
 The AWS region of Amazon Bedrock, as a region ID such as us-east-1, which is the value of Region.US\_EAST\_1.id(). If not set, the AWS SDK takes the region from its default region provider chain, for example the AWS\_REGION environment variable.
@@ -407,6 +407,8 @@ Enum values:
 
  |  | IngestionJobStatus |
 | **CamelAwsBedrockAgentIngestionJobFailureReasons** (common) Constant: [`INGESTION_JOB_FAILURE_REASONS`](https://javadoc.io/doc/org.apache.camel/camel-aws-bedrock/latest/org/apache/camel/component/aws2/bedrock/agent/BedrockAgentConstants.html#INGESTION_JOB_FAILURE_REASONS) | The failure reasons of the ingestion job, set by the consumer and by the getIngestionJob operation when the job has failure reasons. |  | List |
+| **CamelAwsBedrockAgentMaxResults** (producer) Constant: [`MAX_RESULTS`](https://javadoc.io/doc/org.apache.camel/camel-aws-bedrock/latest/org/apache/camel/component/aws2/bedrock/agent/BedrockAgentConstants.html#MAX_RESULTS) | The maximum number of ingestion jobs that listIngestionJobs returns in one page. If not set, Amazon Bedrock uses its default. |  | Integer |
+| **CamelAwsBedrockAgentNextToken** (producer) Constant: [`NEXT_TOKEN`](https://javadoc.io/doc/org.apache.camel/camel-aws-bedrock/latest/org/apache/camel/component/aws2/bedrock/agent/BedrockAgentConstants.html#NEXT_TOKEN) | The token of the next page of the ingestion jobs of listIngestionJobs. Set it to get that page; listIngestionJobs sets it when there are more ingestion jobs, and removes it when there are none. |  | String |
 
 ## Message Body
 
@@ -481,7 +483,7 @@ The producer supports the following operations, set with the `operation` option 
 
 -   startIngestionJob: starts an ingestion job of the data source `dataSourceId` into the knowledge base `knowledgeBaseId`. The body is set to the id of the new ingestion job.
     
--   listIngestionJobs: lists the ingestion jobs of the data source `dataSourceId` of the knowledge base `knowledgeBaseId`. The body is set to the list of `IngestionJobSummary` of the AWS SDK.
+-   listIngestionJobs: lists the ingestion jobs of the data source `dataSourceId` of the knowledge base `knowledgeBaseId`. The body is set to the list of `IngestionJobSummary` of the AWS SDK. The list is one page: the `CamelAwsBedrockAgentMaxResults` header sets its size, and when there are more ingestion jobs, the `CamelAwsBedrockAgentNextToken` header is set to the token of the next page. Send it back in the same header to get that page; the header is removed on the last page.
     
 -   getIngestionJob: gets the ingestion job `ingestionJobId` of the data source `dataSourceId` of the knowledge base `knowledgeBaseId`. The body is set to the `IngestionJob` of the AWS SDK, the `CamelAwsBedrockAgentIngestionJobStatus` header to its status, and the `CamelAwsBedrockAgentIngestionJobFailureReasons` header to its failure reasons, if it has any.
     

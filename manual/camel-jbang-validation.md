@@ -112,6 +112,8 @@ camel validate normalize orders.yaml --output=orders-canonical.yaml
 
 Without `--output` the result is printed. The routes are loaded (not run) to write them, so property placeholders are kept as they are. Use `camel validate yaml --canonical` to report the shorthands instead of rewriting them.
 
+A top-level `semantic` block (the declarations of [Semantic language](../components/next/languages/semantic-language.md)) is not part of the routes, so it is not rewritten: it is copied as it is, with the comment lines just above it, to the top of the output.
+
 ### Normalizing several files
 
 When `--output` is a directory (an existing one, or a name ending with `/`), each input file is normalized into a file of its own in that directory, with the name of the input file:

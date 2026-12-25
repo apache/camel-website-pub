@@ -4,7 +4,7 @@
 
 **Only producer is supported**
 
-The Spring Batch component and support classes provide integration bridge between Camel and [Spring Batch](http://www.springsource.org/spring-batch) infrastructure.
+The Spring Batch component and support classes provide integration bridge between Camel and [Spring Batch](https://spring.io/projects/spring-batch) infrastructure.
 
 Maven users will need to add the following dependency to their `pom.xml` for this component:
 
@@ -21,7 +21,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 spring-batch:jobName\[?options\]
 
-Where **jobName** represents the name of the Spring Batch job located in the Camel registry. Alternatively, if a JobRegistry is provided, it will be used to locate the job instead.
+Where **jobName** represents the name of the Spring Batch job. When a `jobRegistry` is set (on the endpoint or the component), the job is looked up in that `JobRegistry` first; a job that is not in it, or every job when no `JobRegistry` is set, is looked up in the Camel registry as a `Job` bean.
+
+The **jobName** path is part of the URI syntax and must be given, but its value is not used when the endpoint has `jobFromHeader=true`: the job is then taken from the `CamelSpringBatchJobName` header of each message.
 
 > **Warning**
 > This component can only be used to define producer endpoints, which means that you cannot use the Spring Batch component in a `from()` statement.
@@ -146,20 +148,22 @@ The bodies are the ones with the default options. A side that is not listed is n
 
 ## Usage
 
-When the Spring Batch component receives the message, it triggers the job execution. The job will be executed using the `org.springframework.batch.core.launch.JobLaucher` instance resolved according to the following algorithm:
+When the Spring Batch component receives the message, it triggers the job execution. The job runs with the first `org.springframework.batch.core.launch.JobLauncher` of:
 
--   if `JobLauncher` is manually set on the component, then use it.
+-   the `jobLauncher` option of the endpoint, such as `jobLauncher=#myJobLauncher`.
     
--   if `jobLauncherRef` option is set on the component, then search Camel Registry for the `JobLauncher` with the given name. **Deprecated and will be removed in Camel 3.0!**
+-   the `jobLauncher` option of the component, or else the bean named `jobLauncher` in the registry.
     
--   if there is `JobLauncher` registered in the Camel Registry under **jobLauncher** name, then use it.
-    
--   if none of the steps above allow resolving the `JobLauncher` and there is exactly one `JobLauncher` instance in the Camel Registry, then use it.
+-   the single `JobLauncher` bean of the registry.
     
 
-All headers found in the message are passed to the `JobLauncher` as job parameters. `String`, `Long`, `Double` and `java.util.Date` values are copied to the `org.springframework.batch.core.JobParametersBuilder` - other data types are converted to Strings. Headers with a `null` value are skipped, as Spring Batch does not accept a job parameter without a value.
+When none of these gives a `JobLauncher` (also when the registry has more than one, and none of them is named `jobLauncher`), the endpoint fails to start.
 
-By default, the job to launch is the one named in the endpoint URI. To pick the job per message, set `jobFromHeader=true` on the endpoint and put the job name in the `CamelSpringBatchJobName` header. Without `jobFromHeader=true` that header is ignored when choosing the job.
+The registry is the one of the `CamelContext`. The beans of a Spring application context, such as the `jobOperator` (a `JobLauncher`) that `@EnableBatchProcessing` registers, are only in it when Camel runs in that Spring application context (Camel Spring Boot or camel-spring).
+
+All headers found in the message are passed to the `JobLauncher` as job parameters. `Long`, `Double` and `java.util.Date` values are added as such to the `org.springframework.batch.core.job.parameters.JobParametersBuilder`, other data types are converted to Strings. Headers with a `null` value are skipped, as Spring Batch does not accept a job parameter without a value.
+
+By default, the job to launch is the one named in the endpoint URI. To pick the job per message, set `jobFromHeader=true` on the endpoint and put the job name in the `CamelSpringBatchJobName` header. The exchange then fails when that header is missing. Without `jobFromHeader=true` that header is ignored when choosing the job.
 
 ## Examples
 
@@ -225,7 +229,7 @@ from("direct:startBatch")
               jobLauncher: "#myJobLauncher"
 ```
 
-A `JobExecution` instance returned by the `JobLauncher` is forwarded by the `SpringBatchProducer` as the output message. You can use the `JobExecution` instance to perform some operations using the Spring Batch API directly.
+The `JobExecution` instance returned by the `JobLauncher` becomes the body of the message; the headers stay as they were. You can use the `JobExecution` instance to perform some operations using the Spring Batch API directly.
 
 _Java-only: accessing JobExecution from MockEndpoint_
 
@@ -289,9 +293,9 @@ _XML-only: Spring Batch job with CamelItemWriter bean_
 
 #### CamelItemProcessor
 
-`CamelItemProcessor` is the implementation of Spring Batch `org.springframework.batch.item.ItemProcessor` interface. The latter implementation relays on the [Request Reply pattern](http://camel.apache.org/request-reply.md) to delegate the processing of the batch item to the Camel infrastructure. The item to process is sent to the Camel endpoint as the body of the message.
+`CamelItemProcessor` is the implementation of Spring Batch `org.springframework.batch.item.ItemProcessor` interface. The latter implementation relays on the [Request Reply pattern](eips/requestReply-eip.md) to delegate the processing of the batch item to the Camel infrastructure. The item to process is sent to the Camel endpoint as the body of the message.
 
-For example, the snippet below performs simple processing of the batch item using the [Direct endpoint](http://camel.apache.org/direct.md) and the [Simple expression language](http://camel.apache.org/simple.md).
+For example, the snippet below performs simple processing of the batch item using the [Direct endpoint](direct-component.md) and the [Simple expression language](languages/simple-language.md).
 
 _XML-only: Spring Batch job with CamelItemProcessor and Camel route_
 
@@ -322,9 +326,9 @@ _XML-only: Spring Batch job with CamelItemProcessor and Camel route_
 
 #### CamelJobExecutionListener
 
-`CamelJobExecutionListener` is the implementation of the `org.springframework.batch.core.JobExecutionListener` interface sending job execution events to the Camel endpoint.
+`CamelJobExecutionListener` is the implementation of the `org.springframework.batch.core.listener.JobExecutionListener` interface sending job execution events to the Camel endpoint.
 
-The `org.springframework.batch.core.JobExecution` instance produced by the Spring Batch is sent as a body of the message. To distinguish between before- and after-callbacks `SPRING_BATCH_JOB_EVENT_TYPE` header is set to the `BEFORE` or `AFTER` value.
+The `org.springframework.batch.core.job.JobExecution` instance produced by the Spring Batch is sent as a body of the message. To distinguish between before- and after-callbacks `SPRING_BATCH_JOB_EVENT_TYPE` header is set to the `BEFORE` or `AFTER` value.
 
 The example snippet below sends Spring Batch job execution events to the JMS queue.
 

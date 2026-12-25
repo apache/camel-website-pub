@@ -6,7 +6,7 @@
 
 The Shell component provides an interactive terminal prompt using [JLine](https://github.com/jline/jline3). It allows Camel routes to read user input line-by-line (consumer) and write output back to the terminal.
 
-Each line typed by the user becomes the body of a Camel `Exchange` that is routed normally. The response (exchange body after routing) is printed back to the terminal. Typing `exit` or sending EOF (Ctrl+D) shuts down the Camel context.
+Each line typed by the user becomes the body of a Camel `Exchange` that is routed normally. The response (exchange body after routing) is printed back to the terminal. Typing `exit`, sending EOF (Ctrl+D) or pressing Ctrl+C shuts down the Camel context.
 
 ## Dependencies
 

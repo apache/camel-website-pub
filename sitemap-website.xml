@@ -2,8 +2,20 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
   xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
+    <loc>https://camel.apache.org/categories/AI/</loc>
+    <lastmod>2026-12-25T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://camel.apache.org/blog/</loc>
+    <lastmod>2026-12-25T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://camel.apache.org/categories/Community/</loc>
+    <lastmod>2026-12-25T00:00:00+00:00</lastmod>
+  </url><url>
     <loc>https://camel.apache.org/</loc>
-    <lastmod>2026-12-18T00:00:00+00:00</lastmod>
+    <lastmod>2026-12-25T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://camel.apache.org/blog/2026/12/stackoverflow-review/</loc>
+    <lastmod>2026-12-25T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://camel.apache.org/releases/</loc>
     <lastmod>2026-12-18T00:00:00+00:00</lastmod>
@@ -18,12 +30,6 @@
     <lastmod>2026-12-17T11:00:00+01:00</lastmod>
   </url><url>
     <loc>https://camel.apache.org/blog/2026/12/website-search/</loc>
-    <lastmod>2026-12-15T00:00:00+00:00</lastmod>
-  </url><url>
-    <loc>https://camel.apache.org/blog/</loc>
-    <lastmod>2026-12-15T00:00:00+00:00</lastmod>
-  </url><url>
-    <loc>https://camel.apache.org/categories/Community/</loc>
     <lastmod>2026-12-15T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://camel.apache.org/blog/2026/12/camel-k-2-12/</loc>
@@ -46,9 +52,6 @@
   </url><url>
     <loc>https://camel.apache.org/blog/2026/12/kamelets-424/</loc>
     <lastmod>2026-12-10T00:00:00+00:00</lastmod>
-  </url><url>
-    <loc>https://camel.apache.org/categories/AI/</loc>
-    <lastmod>2026-12-09T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://camel.apache.org/blog/2026/12/camel-quarkus-release-4.0.0/</loc>
     <lastmod>2026-12-09T00:00:00+00:00</lastmod>

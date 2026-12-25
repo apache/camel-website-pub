@@ -88,6 +88,61 @@ from("direct:a")
                   uri: direct:b
 ```
 
+## Large bodies
+
+When the body is a stream or a file, the tokenizer reads it as a stream, with a literal token and with `regex=true`. It holds the text up to the next token in memory, so the [Split](../eips/split-eip.md) EIP with `streaming` can split a large file. A token that never matches, such as a regular expression that does not match the end of the records, makes the whole body one piece, which is then read into memory.
+
+## Charset of a stream or file body
+
+When the body is a stream or a file, the tokenizer reads it as text in the charset of the `CamelCharsetName` exchange property, or in the default charset of the JVM when the property is not set. Bytes that are not valid in that charset fail the split with a `MalformedInputException`. The `charset` option of the file, ftp and sftp consumers sets this property. Otherwise, set the property before the split:
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+from("direct:a")
+    .setProperty(Exchange.CHARSET_NAME, constant("ISO-8859-1"))
+    .split(body().tokenize("\n")).streaming()
+        .to("direct:b");
+```
+
+```xml
+<route>
+  <from uri="direct:a"/>
+  <setProperty name="CamelCharsetName">
+    <constant>ISO-8859-1</constant>
+  </setProperty>
+  <split streaming="true">
+    <tokenize token="\n"/>
+    <to uri="direct:b"/>
+  </split>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: direct:a
+      steps:
+        - setProperty:
+            name: CamelCharsetName
+            expression:
+              constant:
+                expression: ISO-8859-1
+        - split:
+            streaming: true
+            expression:
+              tokenize:
+                token: "\n"
+            steps:
+              - to:
+                  uri: direct:b
+```
+
 ## See Also
 
 For more examples see [Split](../eips/split-eip.md) EIP.

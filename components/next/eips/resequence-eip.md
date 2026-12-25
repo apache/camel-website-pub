@@ -187,6 +187,8 @@ from("direct:start")
 
 This reorders messages using a custom sequence number with the header name mySeqNo.
 
+In batch mode, the expression should give a whole number or a `String`. The default result type of an XPath expression is `NodeList`. The batch Resequencer compares two values that both convert to a `Long` by these `Long` values. Otherwise, it compares two `NodeList` values as text, when both convert to a `String`. For an element, that text has its tags too. The conversion to a `Long` ignores the tags, so `<id>9</id>` gives 9. To compare the value alone, select an attribute or `text()`, or set the [result type](../../4.22.x/languages/xpath-language.html#_setting_a_result_type) to `String`. In the Java DSL, `xpath("/order/@id", String.class)` sets the result type to `String`. With a `NodeList` or a `String` result, two messages in which the expression selects nothing can be duplicates.
+
 ### Allow Duplicates
 
 When allowing duplicates, then the resequencer retains the duplicate message instead of keeping only the first message.
@@ -483,6 +485,10 @@ For example, a message with the sequence number 3 has a predecessor message with
 If the maximum time difference between messages (with successor/predecessor relationship with respect to the sequence number) in a message stream is known, then the Resequencer timeout parameter should be set to this value.
 
 In this case, it is guaranteed that all messages of a stream are delivered in correct order to the next processor. The lower the timeout value is compared to the out-of-sequence time difference, the higher is the probability for out-of-sequence messages delivered by this Resequencer. Large timeout values should be supported by sufficiently high capacity values. The capacity parameter is used to prevent the Resequencer from running out of memory.
+
+The resequencer does not know the first sequence number of the stream. So the first message after the resequencer is created waits for the full `timeout` before it is delivered, and the messages that follow it in the sequence wait with it. After that, a message that follows the last delivered message in the sequence is delivered at once.
+
+The last delivered sequence number is kept in memory only. Stopping and starting the route keeps it, so this first wait does not happen again after a route restart. After the application is restarted, or the route is removed and created again, the first message waits for the full timeout again.
 
 ### Using custom streaming mode sequence expression
 

@@ -889,6 +889,8 @@ In this section, we will use the Infinispan based idempotent repository.
     
 -   XML
     
+-   YAML
+    
 
 ```java
 InfinispanRemoteConfiguration conf = new InfinispanRemoteConfiguration(); (1)
@@ -942,6 +944,50 @@ context.addRoutes(new RouteBuilder() {
 3.  Set the repository to the route
     
 
+```yaml
+- beans:
+    - name: infinispanRepo
+      type: org.apache.camel.component.infinispan.remote.InfinispanRemoteIdempotentRepository
+      constructors:
+        0: idempotent (1)
+      properties:
+        configuration.hosts: localhost:11222 (2)
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - idempotentConsumer:
+            expression:
+              header:
+                expression: MessageID
+            idempotentRepository: infinispanRepo (3)
+            steps:
+              - to:
+                  uri: mock:result
+```
+
+<table><tbody><tr><td><i class="conum" data-value="1"></i><b>1</b></td><td>Set the name of the cache that will be used by the repository, as a constructor argument</td></tr><tr><td><i class="conum" data-value="2"></i><b>2</b></td><td>Configure the connection to the Infinispan server</td></tr><tr><td><i class="conum" data-value="3"></i><b>3</b></td><td>Set the repository to the route</td></tr></tbody></table>
+
+The repository takes the connection options of the component, such as `hosts`, `secure`, `username` and `password`, as `configuration.` properties. The default configuration of the Infinispan Server requires authentication:
+
+```yaml
+- beans:
+    - name: infinispanRepo
+      type: org.apache.camel.component.infinispan.remote.InfinispanRemoteIdempotentRepository
+      constructors:
+        0: idempotent
+      properties:
+        configuration.hosts: "{{infinispan.hosts}}"
+        configuration.secure: true
+        configuration.username: "{{infinispan.username}}"
+        configuration.password: "{{infinispan.password}}"
+        configuration.configurationProperties.client_intelligence: BASIC (1)
+```
+
+<table><tbody><tr><td><i class="conum" data-value="1"></i><b>1</b></td><td>A Hot Rod client property, without its <code>infinispan.client.hotrod.</code> prefix. With <code>BASIC</code>, the client only uses the servers listed in <code>hosts</code>. Set it when the client cannot reach the addresses that the servers announce, such as a server in a container or in Kubernetes that the client reaches through a mapped port or a service.</td></tr></tbody></table>
+
+The cache must exist on the server: when it does not, the route starts, but every message fails. Create the cache on the server, or let the client create it when it first uses it, with the Hot Rod client property `cache.<name>.configuration`. A property name that contains dots goes in brackets, so that Camel does not read it as nested properties: `"configuration.configurationProperties[cache.idempotent.configuration]": "<distributed-cache/>"`.
+
 ### Using the Infinispan based aggregation repository
 
 In this section, we will use the Infinispan based aggregation repository.
@@ -949,6 +995,8 @@ In this section, we will use the Infinispan based aggregation repository.
 -   Java
     
 -   XML
+    
+-   YAML
     
 
 ```java
@@ -1010,6 +1058,32 @@ context.addRoutes(new RouteBuilder() {
     
 3.  Set the repository to the route
     
+
+```yaml
+- beans:
+    - name: infinispanRepo
+      type: org.apache.camel.component.infinispan.remote.InfinispanRemoteAggregationRepository
+      constructors:
+        0: aggregation (1)
+      properties:
+        configuration.hosts: localhost:11222 (2)
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - aggregate:
+            correlationExpression:
+              header:
+                expression: MessageID
+            aggregationRepository: infinispanRepo (3)
+            aggregationStrategy: myStrategy
+            completionSize: 3
+            steps:
+              - to:
+                  uri: mock:result
+```
+
+<table><tbody><tr><td><i class="conum" data-value="1"></i><b>1</b></td><td>Set the name of the cache that will be used by the repository</td></tr><tr><td><i class="conum" data-value="2"></i><b>2</b></td><td>Configure the connection to the Infinispan server</td></tr><tr><td><i class="conum" data-value="3"></i><b>3</b></td><td>Set the repository to the route</td></tr></tbody></table>
 
 ### Embedding store support with camel-langchain4j-embeddings
 

@@ -92,7 +92,7 @@ With the following _path_ and _query_ parameters:
 | --- | --- | --- | --- |
 | **host** (common) | **Required** The host name or IP address of the Kudu master. The endpoint creates its Kudu client for this host and port, unless the kuduClient component option is set. |  | String |
 | **port** (common) | **Required** The RPC port of the Kudu master, which is 7051 in a default Kudu installation. |  | String |
-| **tableName** (common) | The name of the Kudu table that the operation reads, writes or creates. |  | String |
+| **tableName** (common) | **Required** The name of the Kudu table that the operation reads, writes or creates. |  | String |
 
 ### Query Parameters
 
@@ -100,7 +100,7 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **operation** (producer) | 
-The operation that the producer performs on the table. INSERT, UPDATE, UPSERT and DELETE write the one row in the Map of the message body, CREATE\_TABLE creates the table from the CamelKuduSchema and CamelKuduTableOptions headers, and SCAN puts the rows of the table in the message body. There is no default, and an exchange fails when the option is not set.
+**Required** The operation that the producer performs on the table. INSERT, UPDATE, UPSERT and DELETE write the one row in the Map of the message body, CREATE\_TABLE creates the table from the CamelKuduSchema and CamelKuduTableOptions headers, and SCAN puts the rows of the table in the message body. There is no default: the endpoint fails to start when the option is not set.
 
 Enum values:
 
@@ -135,7 +135,7 @@ The Kudu component supports the following message header(s), which is/are listed
 | **CamelKuduTableOptions** (producer) Constant: [`CAMEL_KUDU_TABLE_OPTIONS`](https://javadoc.io/doc/org.apache.camel/camel-kudu/latest/org/apache/camel/component/kudu/KuduConstants.html#CAMEL_KUDU_TABLE_OPTIONS) | The options of the table that the CREATE\_TABLE operation creates, such as its partitioning and its number of replicas. Required for CREATE\_TABLE, and the options must set range or hash partitioning. |  | CreateTableOptions |
 | **CamelKuduScanColumnNames** (producer) Constant: [`CAMEL_KUDU_SCAN_COLUMN_NAMES`](https://javadoc.io/doc/org.apache.camel/camel-kudu/latest/org/apache/camel/component/kudu/KuduConstants.html#CAMEL_KUDU_SCAN_COLUMN_NAMES) | The names of the columns that the SCAN operation returns for each row. If not set, the scan returns all the columns of the table. |  | List |
 | **CamelKuduScanPredicate** (producer) Constant: [`CAMEL_KUDU_SCAN_PREDICATE`](https://javadoc.io/doc/org.apache.camel/camel-kudu/latest/org/apache/camel/component/kudu/KuduConstants.html#CAMEL_KUDU_SCAN_PREDICATE) | The predicate on a column that the rows of the SCAN operation must match. If not set, the scan returns all the rows of the table. |  | KuduPredicate |
-| **CamelKuduScanLimit** (producer) Constant: [`CAMEL_KUDU_SCAN_LIMIT`](https://javadoc.io/doc/org.apache.camel/camel-kudu/latest/org/apache/camel/component/kudu/KuduConstants.html#CAMEL_KUDU_SCAN_LIMIT) | The maximum number of rows that the SCAN operation returns. The value must be a java.lang.Long, as an Integer or a String fails the exchange. If not set, the number of rows is not limited. |  | long |
+| **CamelKuduScanLimit** (producer) Constant: [`CAMEL_KUDU_SCAN_LIMIT`](https://javadoc.io/doc/org.apache.camel/camel-kudu/latest/org/apache/camel/component/kudu/KuduConstants.html#CAMEL_KUDU_SCAN_LIMIT) | The maximum number of rows that the SCAN operation returns. The value is converted to a long, so an Integer or a String such as 10 works too. If not set, the number of rows is not limited. |  | long |
 
 ## Message Body
 

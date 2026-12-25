@@ -102,6 +102,8 @@ Toggle sections of the detail view:
 -   **n** — toggle description/processor labels
     
 
+Press **t** on a step to try its message in the [Transform](#_transform) tab: the body at that step is the sample there, with its headers and variables, so a mapping is worked out on the message the route really has.
+
 ### Waterfall View
 
 Press **g** to switch to the waterfall view — a horizontal bar chart showing how long each processor took. This makes it easy to spot bottlenecks: long bars stand out immediately. The selected step is highlighted with `>>` and processing times are color-coded from green (fast) to red (slow).
@@ -167,6 +169,8 @@ For deeper troubleshooting, press **d** on an error to see its Diagram view: the
     
 
 With chaos on in the integration (`camel run --chaos`), press **!** on a real error to make a chaos rule of it: the Chaos screen opens with a rule that makes the same error again ten times, at the same step with the same exception and message, or at the same endpoint with the same HTTP status, such as `step=callStock error exception=java.net.ConnectException message="Connection refused" until=10`. Change it if needed, and Enter adds it after you confirm. Fix the bug, then prove the fix against the same failure without waiting for it to happen again.
+
+Press **t** on an error to try its message in the [Transform](#_transform) tab: the body that failed is the sample there, with its headers and variables, to work out the mapping that fits it.
 
 This combination of error details + visual diagram replay gives you a complete picture of what went wrong and why — without leaving the terminal.
 
@@ -416,6 +420,31 @@ When your integration includes a DataSource, two SQL tabs appear under More > Da
     
 
 ![A query in the SQL Query tab against the DataSource of the integration](_images/jbang/camel-tui-observe-sql-query.png)
+
+### Transform
+
+The Transform tab (under More > Data) works out a data mapping by trying it. It has three panes, as other mapping tools have them: the input of a step (**Before**), its **Script**, and what the script makes of it (**After**).
+
+-   Type or paste the sample, or press **Ctrl+F** to load it from a file: the sample need not come from Camel.
+    
+-   Or press **t** on a step in History or on an error in Errors: the message there is the sample, and its headers and variables go with it, so `${header.CamelFileName}` reads them as in the route.
+    
+-   Write the script: it runs as you type, and **F5** runs it at once, as in SQL Query.
+    
+-   **After** shows the output, its Java class and the shape of a `Map` or `List`, or the error. **F7** shows there what the step changed instead: the diff of its input and its output (JSON pretty printed, with its keys sorted on both sides and without the comma at the end of a line), so a mapping that changes a few fields of a large body shows just those. **F7** again shows the output.
+    
+-   **Tab** moves between the panes, and the pane with the focus gets the most room. In a small terminal the script is a strip on top, with Before and After below it.
+    
+
+A mapping is mostly more than one step, as in a route: unmarshal the sample, transform it with a script, and marshal the result. **Ctrl+N** adds a step and **Ctrl+D** removes one. **Ctrl+Up/Down** changes what the step is: an expression in simple, jsonpath, jq, xpath or groovy, or a data format to unmarshal or marshal with. The script of a data format is its name and options, as in a route: `csv useMaps=true`. The steps run one after the other: the first gets the sample, and each next step the output of the one before, a `Map` or `List` as JSON. The line above the panes shows the steps with a ✓ or ✗ each, and **Ctrl+Left/Right** selects the step the panes show: its Before is the output of the step before.
+
+![A message of History tried in three steps: unmarshal json](_images/jbang/camel-tui-observe-transform.png)
+
+**Shift+F8** asks the AI to fix the script of the selected step, as in the Source editor: the AI panel opens with a question that holds the input of the step, its script, and the error or what it gives now, for you to add what you want and send. The AI tries a fix with `camel_eval_expression` or `camel_eval_dataformat`, then hands the script back with `tui_transform_script`, which follows the `/write` mode of the AI panel: in `confirm` a diff of the script waits for **Enter**, in `auto` it is applied, and in `live` it is typed into the script pane. The steps run with it, and the AI is told what the step gives then.
+
+Once the steps work on a message of the integration (**t** in History or Errors), **Ctrl+S** writes them into the route: they become route steps (`unmarshal`, `setBody` with the script, `marshal`) in the DSL of the route file (YAML, XML or Java), placed before the step the message was at, with its indentation. A diff shows the change to the file first: **Enter** writes it and **Esc** cancels. In dev mode (`camel run --dev`) the integration reloads it. Camel’s own model writers write the steps, so they read as the rest of the route, and a data format option that does not exist is refused rather than written.
+
+The steps run in the selected integration when one is running, so they see the integration’s beans and Camel version. Otherwise they run in a local scratch context, and a language or data format such as jq, groovy or csv is downloaded the first time. It is the same evaluation as the AI tools `camel_eval_expression` and `camel_eval_dataformat`, so you and the AI see the same answer, with the same notes: a JSON path that finds nothing says what the body has, and a JSON body is also tried as the data `unmarshal: json` gives a route. From the command line, [camel eval expression](camel-jbang-transforming.html#_evaluating_expressions) and [camel transform message](camel-jbang-transforming.html#_using_data_formats) do the same.
 
 ### Memory Leak Detection
 

@@ -182,7 +182,7 @@ Enum values:
 
 
  |  | ODataOperation |
-| **CamelODataKey** (producer) Constant: [`KEY`](https://javadoc.io/doc/org.apache.camel/camel-odata/latest/org/apache/camel/component/odata/ODataConstants.html#KEY) | The key of the entity for READ\_ENTRY, UPDATE and DELETE, appended to the endpoint URI in parentheses, such as 101 or 'ABC-123'. The value is used as it is, so a string key needs its quotes. |  | String |
+| **CamelODataKey** (producer) Constant: [`KEY`](https://javadoc.io/doc/org.apache.camel/camel-odata/latest/org/apache/camel/component/odata/ODataConstants.html#KEY) | The key of the entity for READ\_ENTRY, UPDATE and DELETE, appended to the endpoint URI in parentheses, such as 101 or 'ABC-123'. The value is used as it is, so a string key needs its quotes; only a ? or # in it is percent-encoded. |  | String |
 | **CamelODataETag** (producer) Constant: [`ETAG`](https://javadoc.io/doc/org.apache.camel/camel-odata/latest/org/apache/camel/component/odata/ODataConstants.html#ETAG) | The ETag of the entity. When set, it is sent in the If-Match request header, so that the service applies the request only if the entity still has this ETag. After the call, the ETag of the response, from its ETag header or its odata.etag control information. |  | String |
 | **CamelODataNextLink** (producer) Constant: [`NEXT_LINK`](https://javadoc.io/doc/org.apache.camel/camel-odata/latest/org/apache/camel/component/odata/ODataConstants.html#NEXT_LINK) | The URL of the next page of results, from the odata.nextLink control information of the response. |  | String |
 | **CamelODataIncludeCount** (producer) Constant: [`INCLUDE_COUNT`](https://javadoc.io/doc/org.apache.camel/camel-odata/latest/org/apache/camel/component/odata/ODataConstants.html#INCLUDE_COUNT) | Whether to send the $count query option, overriding the count option. |  | Boolean |
@@ -256,7 +256,9 @@ results in:
 http://localhost:8080/odata/Products(101)
 ```
 
-The key is treated as an OData key expression. The component does not automatically add quotes or otherwise change the supplied key value.
+The key is treated as an OData key expression. The component does not automatically add quotes or otherwise change the supplied key value, except that it percent-encodes a `?` or `#` in it, so these characters stay in the key instead of starting the query or the fragment of the URI.
+
+The key cannot carry query options. Set the OData options with their headers (`CamelODataFilter`, `CamelODataSelect`, `CamelODataExpand` and so on) or endpoint options, and any other query option, such as `sap-client=100`, as a parameter of the `odata` endpoint URI (with `toD` when it changes per message).
 
 For example, a string key can be supplied as `'ABC-123'`, while a composite key can be supplied as `ProductID=101,CategoryID=5`.
 

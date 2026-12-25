@@ -9,7 +9,7 @@ The Milo Client component provides access to OPC UA servers using the [Eclipse M
 **Java 11+**: This component requires Java 11+ at runtime.
 
 > **Note**
-> This component uses Eclipse Milo 1.0.5. When migrating from earlier versions, be aware that the Milo API has undergone significant changes in the 1.0.x series.
+> This component uses Eclipse Milo 1.x. When migrating from earlier versions, be aware that the Milo API has undergone significant changes in the 1.0.x series.
 
 Maven users will need to add the following dependency to their `pom.xml` for this component:
 
@@ -112,7 +112,7 @@ The OPC UA Client component supports the following options which are listed belo
 | **keyAlias** (client) | The alias of the private key and its certificate in the key store. It can be omitted when the key store holds a single entry. |  | String |
 | **keyPassword** (client) | The password of the private key of keyAlias in the key store. |  | String |
 | **keyStorePassword** (client) | The password of the key store of keyStoreUrl. |  | String |
-| **keyStoreType** (client) | The type of the key store of keyStoreUrl, as a java.security.KeyStore type. The default is PKCS12. |  | String |
+| **keyStoreType** (client) | The type of the key store of keyStoreUrl, as a java.security.KeyStore type. | PKCS12 | String |
 | **keyStoreUrl** (client) | The URL of the key store with the certificate and the private key of the client, for example file:/etc/opcua/client.p12. A security policy other than None needs it. |  | String |
 | **maxPendingPublishRequests** (client) | The maximum number of publish requests that the client keeps pending at the server for its subscription. If not set, the default of Eclipse Milo is used. |  | Long |
 | **maxResponseMessageSize** (client) | The maximum size in bytes of a response message that the client accepts from the server. If not set, the default of Eclipse Milo is used. |  | Long |
@@ -152,9 +152,12 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **clientId** (common) | An ID that is part of the key of the shared connections: endpoints with the same endpoint URI, requestedPublishingInterval and clientId use the same connection to the server. Set a different value to give an endpoint a connection of its own. |  | String |
-| **dataChangeFilterDeadbandType** (common) | The deadband type of the DataChangeFilter: 0 for none, 1 for an absolute deadband, 2 for a percentage of the EU range of the node. Only used when monitorFilterType is dataChangeFilter. | 0 | Integer |
-| **dataChangeFilterDeadbandValue** (common) | The deadband of the DataChangeFilter: a change of the value that is not larger than the deadband is not reported. Its unit depends on dataChangeFilterDeadbandType. Only used when monitorFilterType is dataChangeFilter. | 0.0 | Double |
-| **dataChangeFilterTrigger** (common) | 
+| **discoveryEndpointSuffix** (common) | A suffix that the client appends to the endpoint URI to get the URI of the discovery endpoint, for example /discovery. Not used when discoveryEndpointUri is set. |  | String |
+| **discoveryEndpointUri** (common) | The URI of the discovery endpoint that the client gets the endpoint descriptions of the server from, instead of the endpoint URI. It takes precedence over discoveryEndpointSuffix. |  | String |
+| **node** (common) | The node ID of the node that the consumer monitors and that the producer writes the body to, for example ns=2;s=item or nsu=urn:org:apache:camel;s=item. With the method option, the node ID of the object that the method is called on. |  | String |
+| **dataChangeFilterDeadbandType** (consumer) | The deadband type of the DataChangeFilter: 0 for none, 1 for an absolute deadband, 2 for a percentage of the EU range of the node. Only used when monitorFilterType is dataChangeFilter. | 0 | Integer |
+| **dataChangeFilterDeadbandValue** (consumer) | The deadband of the DataChangeFilter: a change of the value that is not larger than the deadband is not reported. Its unit depends on dataChangeFilterDeadbandType. Only used when monitorFilterType is dataChangeFilter. | 0.0 | Double |
+| **dataChangeFilterTrigger** (consumer) | 
 The changes that the DataChangeFilter reports: Status for a change of the status, StatusValue also for a change of the value, and StatusValueTimestamp also for a change of the source timestamp. Only used when monitorFilterType is dataChangeFilter.
 
 Enum values:
@@ -171,11 +174,7 @@ Enum values:
 
 
  | StatusValueTimestamp | DataChangeTrigger |
-| **defaultAwaitWrites** (common) | Whether the producer waits for the outcome of a write or method call and sets it as the body: the StatusCode of a write, or the CallMethodResult of a method call. If false, the route goes on at once and a failed request is not reported. The CamelMiloAwait header replaces this option. Reads (with the CamelMiloNodeIds header) always wait and set the List of DataValue of the nodes read. | false | boolean |
-| **discoveryEndpointSuffix** (common) | A suffix that the client appends to the endpoint URI to get the URI of the discovery endpoint, for example /discovery. Not used when discoveryEndpointUri is set. |  | String |
-| **discoveryEndpointUri** (common) | The URI of the discovery endpoint that the client gets the endpoint descriptions of the server from, instead of the endpoint URI. It takes precedence over discoveryEndpointSuffix. |  | String |
-| **method** (common) | The node ID of a method. When set, the producer calls this method on the object of the node option, with the input arguments from the body, instead of writing the body to the node. |  | String |
-| **monitorFilterType** (common) | 
+| **monitorFilterType** (consumer) | 
 
 The filter of the monitored items of the consumer. The value dataChangeFilter sets a DataChangeFilter built from the dataChangeFilterTrigger, dataChangeFilterDeadbandType and dataChangeFilterDeadbandValue options. If not set, the monitored items have no filter.
 
@@ -189,11 +188,10 @@ Enum values:
 
 
  |  | MonitorFilterType |
-| **node** (common) | The node ID of the node that the consumer monitors and that the producer writes the body to, for example ns=2;s=item or nsu=urn:org:apache:camel;s=item. With the method option, the node ID of the object that the method is called on. |  | String |
-| **omitNullValues** (common) | Omit a data change whose value is null and whose status is Good. A data change with a Bad or Uncertain status is always delivered. | true | boolean |
-| **queueSize** (common) | The queue size used for OPC UA subscriptions. If not set, a queue size of 1 is requested. |  | Integer |
-| **samplingInterval** (common) | The sampling interval in milliseconds that the consumer requests for its monitored items: how often the server checks the node for a change. | 1000.0 | Double |
 | **nodes** (consumer) | A comma-separated list of the node IDs that the consumer monitors, instead of the node option, which must then not be set. The CamelMiloNodeId header of each exchange tells which node the value is of. |  | String |
+| **omitNullValues** (consumer) | Omit a data change whose value is null and whose status is Good. A data change with a Bad or Uncertain status is always delivered. | true | boolean |
+| **queueSize** (consumer) | The queue size used for OPC UA subscriptions. If not set, a queue size of 1 is requested. |  | Integer |
+| **samplingInterval** (consumer) | The sampling interval in milliseconds that the consumer requests for its monitored items: how often the server checks the node for a change. | 1000.0 | Double |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
 | **exchangePattern** (consumer (advanced)) | 
@@ -212,6 +210,8 @@ Enum values:
 
 
  |  | ExchangePattern |
+| **defaultAwaitWrites** (producer) | Whether the producer waits for the outcome of a write or method call and sets it as the body: the StatusCode of a write, or the CallMethodResult of a method call. If false, the route goes on at once and a failed request is only logged at WARN level. The CamelMiloAwait header replaces this option. Reads (with the CamelMiloNodeIds header) always wait and set the List of DataValue of the nodes read. | false | boolean |
+| **method** (producer) | The node ID of a method. When set, the producer calls this method on the object of the node option, with the input arguments from the body, instead of writing the body to the node. |  | String |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **allowedSecurityPolicies** (client) | A comma-separated list of the security policies that the client may use, as URIs or as names of org.eclipse.milo.opcua.stack.core.security.SecurityPolicy, for example Basic256Sha256. Of the endpoints of the server with an allowed policy, the client uses the one with the highest security level. If not set, every policy is allowed, None included. |  | String |
 | **applicationName** (client) | The application name of the client, which it sends to the server in its application description. | Apache Camel adapter for Eclipse Milo | String |
@@ -220,7 +220,7 @@ Enum values:
 | **keyAlias** (client) | The alias of the private key and its certificate in the key store. It can be omitted when the key store holds a single entry. |  | String |
 | **keyPassword** (client) | The password of the private key of keyAlias in the key store. |  | String |
 | **keyStorePassword** (client) | The password of the key store of keyStoreUrl. |  | String |
-| **keyStoreType** (client) | The type of the key store of keyStoreUrl, as a java.security.KeyStore type. The default is PKCS12. |  | String |
+| **keyStoreType** (client) | The type of the key store of keyStoreUrl, as a java.security.KeyStore type. | PKCS12 | String |
 | **keyStoreUrl** (client) | The URL of the key store with the certificate and the private key of the client, for example file:/etc/opcua/client.p12. A security policy other than None needs it. |  | String |
 | **maxPendingPublishRequests** (client) | The maximum number of publish requests that the client keeps pending at the server for its subscription. If not set, the default of Eclipse Milo is used. |  | Long |
 | **maxResponseMessageSize** (client) | The maximum size in bytes of a response message that the client accepts from the server. If not set, the default of Eclipse Milo is used. |  | Long |
@@ -515,6 +515,8 @@ The same validator checks the server certificate that the user name and password
 A secured policy also requires a client certificate and key, configured with `keyStoreUrl` and the related options. For example:
 
 milo-client:opc.tcp://localhost:4840?node=RAW(ns=2;s=Temperature)&allowedSecurityPolicies=Basic256Sha256&keyStoreUrl=file:/etc/opcua/client.p12&keyStorePassword=RAW(changeit)&keyAlias=client&keyPassword=RAW(changeit)&trustListDirectory=/etc/opcua/pki
+
+Without a client key, the connection to an endpoint with a security policy other than `None` fails with `no KeyPair configured`. When `allowedSecurityPolicies` is not set, the client uses the most secure endpoint that the server offers, so this also happens with the default configuration. Configure `keyStoreUrl` and the related options, or set `allowedSecurityPolicies=None` for a server that you connect to without security.
 
 #### Milo 1.0.5 Migration Notes
 

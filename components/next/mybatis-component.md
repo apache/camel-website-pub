@@ -151,7 +151,7 @@ Enum values:
 
 
 
- | SIMPLE | ExecutorType |
+ |  | ExecutorType |
 | **inputHeader** (producer) | The name of the header that holds the parameter of the statement, read instead of the message body. If not set, the producer reads the message body. |  | String |
 | **statementType** (producer) | 
 

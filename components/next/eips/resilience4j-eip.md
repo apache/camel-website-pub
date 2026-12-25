@@ -73,6 +73,17 @@ In case the calling the downstream HTTP service is failing, and an exception is 
 
 If there is no fallback and the protected processor fails, the circuit breaker will throw an exception. However, when the circuit breaker is open and rejects a call, the message continues routing unchanged (no exception is thrown) unless `throwExceptionWhenHalfOpenOrOpenState` is enabled.
 
+### Ignored and not recorded exceptions
+
+The `ignoreExceptions` and `recordExceptions` options also decide whether the exchange fails:
+
+-   An exception that matches `ignoreExceptions` is removed from the exchange. The fallback is not called, and routing continues with the current message. The exchange property `CamelCircuitBreakerResponseIgnored` is `true`.
+    
+-   When `recordExceptions` is set, an exception that does not match it is a successful call. It is removed from the exchange too, the fallback is not called, and `CamelCircuitBreakerSuccessfulExecution` is `true`.
+    
+
+In both cases the exception itself is gone: the Camel error handler, `onException` and `doCatch` do not see it. Resilience4j only stops counting such exceptions; Camel also removes them from the exchange. If the route must fail on an exception, do not list it in `ignoreExceptions`, and when `recordExceptions` is set, include it there.
+
 > **Tip**
 > For more information about fallback, see [onFallback](onFallback-eip.md).
 
@@ -275,6 +286,10 @@ This example is from a test, where you can see the Circuit Breaker EIP block has
 That means the `mock:a` endpoint will receive the message again, and a total of `1 + 3 = 4` message (first time + 3 redeliveries).
 
 If we turn off the `inheritErrorHandler` option (default) then the Circuit Breaker EIP will only be executed once because it handled the error itself.
+
+### Metrics
+
+To publish the metrics of the circuit breakers (and of the time limiters and bulkheads) to Micrometer, add `camel-resilience4j-micrometer` (`camel-resilience4j-micrometer-starter` on Spring Boot). With it on the classpath, the metrics are published by default, see [Resilience4j Micrometer](../others/resilience4j-micrometer.md).
 
 ## Dependencies
 

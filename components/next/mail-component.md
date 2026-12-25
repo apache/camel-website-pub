@@ -23,9 +23,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 > POP3 has some limitations and end users are encouraged to use IMAP if possible.
 
 > **Note**
-> **Using mock-mail for testing**
+> **Testing without a mail server**
 >
-> You can use a mock framework for unit testing, which allows you to test without the need for a real mail server. However, you should remember to not include the mock-mail when you go into production or other environments where you need to send mail to a real mail server. Just the presence of the mock-javamail.jar on the classpath means that it will kick in and avoid sending the mails.
+> Use an embedded mail server such as GreenMail (`com.icegreen:greenmail`, or `com.icegreen:greenmail-junit5`), which serves SMTP, POP3 and IMAP. GreenMail 2.x uses Jakarta Mail, as Camel does. Start it on a free port and point the endpoints at it, for example `smtp://localhost:<port>` and `imap://localhost:<port>?username=…​&password=…​`. The tests of camel-mail itself do this.
 
 ## URI format
 
@@ -445,6 +445,76 @@ Spring DSL based configuration of endpoint
 
 Camel uses Jakarta JavaMail, which only trusts certificates issued by well-known Certificate Authorities (the default JVM trust configuration). If you issue your own certificates, you have to import the CA certificates into the JVM’s Java trust/key store files, override the default JVM trust/key store files (see `SSLNOTES.txt` in JavaMail for details).
 
+### Connecting to common mail servers
+
+Most mail providers accept mails to send on one of two ports:
+
+-   Port 587 starts in plain text and switches to TLS with STARTTLS. Use `smtp` with port 587, and set `mail.smtp.starttls.enable=true`. With `mail.smtp.starttls.required=true` as well, the connection fails when the server does not offer STARTTLS, so the password is never sent in plain text.
+    
+-   Port 465 uses TLS from the start. Use `smtps`, whose default port is 465.
+    
+
+Set the `from` option to the address of the account. Its default is `camel@localhost`, and many servers only accept the address of the account you log in with.
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+from("direct:mail")
+    .to("smtp://smtp.example.com:587?username=me@example.com&password=RAW({{mail.password}})"
+        + "&from=me@example.com&to=you@example.com"
+        + "&mail.smtp.starttls.enable=true&mail.smtp.starttls.required=true");
+```
+
+```xml
+<route>
+  <from uri="direct:mail"/>
+  <to uri="smtp://smtp.example.com:587?username=me@example.com&amp;password=RAW({{mail.password}})&amp;from=me@example.com&amp;to=you@example.com&amp;mail.smtp.starttls.enable=true&amp;mail.smtp.starttls.required=true"/>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: direct:mail
+      steps:
+        - to:
+            uri: smtp://smtp.example.com:587
+            parameters:
+              username: me@example.com
+              password: "{{mail.password}}"
+              from: me@example.com
+              to: you@example.com
+              mail.smtp.starttls.enable: true
+              mail.smtp.starttls.required: true
+```
+
+Each endpoint option whose name starts with `mail.` is a Jakarta Mail property. A few that help with mail servers:
+
+-   To choose the TLS versions, set them in `sslContextParameters`, or set the Jakarta Mail property `mail.<protocol>.ssl.protocols`, such as `mail.smtps.ssl.protocols=TLSv1.3`.
+    
+-   When the server offers an authentication mechanism that fails, turn it off with `mail.<protocol>.auth.<mechanism>.disable=true`, such as `mail.imaps.auth.plain.disable=true`.
+    
+-   For OAuth2 (`XOAUTH2`), set `mail.<protocol>.auth.mechanisms=XOAUTH2`, and set the `authenticator` option to a `MailAuthenticator` that returns the user name and the access token as password. Camel calls it each time it connects, so it can return a new token when the old one expired. For Microsoft Exchange Online, [Mail Microsoft OAuth](others/mail-microsoft-oauth.md) provides one.
+    
+
+_Java-only: a MailAuthenticator for XOAUTH2_
+
+```java
+public class MyTokenAuthenticator extends MailAuthenticator {
+
+    @Override
+    public PasswordAuthentication getPasswordAuthentication() {
+        // fetchAccessToken is your own code that gets a valid OAuth2 access token
+        return new PasswordAuthentication("me@example.com", fetchAccessToken());
+    }
+}
+```
+
 ### Mail Message Content
 
 Camel uses the message exchange’s IN body as the [MimeMessage](http://java.sun.com/javaee/5/docs/api/javax/mail/internet/MimeMessage.md) text content. The body is converted to `String.class`: bytes, a stream or a file are read as text, so send binary content as an attachment, and a Map or a POJO is sent as its `toString()`. A body that is a `jakarta.mail.internet.MimeMessage` is sent as it is, with its own recipients and subject.
@@ -615,20 +685,30 @@ map.put("Bcc", "An Other <another@example.com>");
 map.put("Reply-To", "An Other <another@example.com>");
 ```
 
-### JavaMail API (ex SUN JavaMail)
+### Jakarta Mail
 
-[JavaMail API](https://java.net/projects/javamail/pages/Home) is used under the hood for consuming and producing mails. We encourage end-users to consult these references when using either POP3 or IMAP protocol. Note particularly that POP3 has a much more limited set of features than IMAP.
+Camel uses [Jakarta Mail](https://jakarta.ee/specifications/mail/), with its implementation [Angus Mail](https://eclipse-ee4j.github.io/angus-mail/), for consuming and producing mails. We encourage end-users to consult these references when using either POP3 or IMAP protocol. Note particularly that POP3 has a much more limited set of features than IMAP.
 
--   [JavaMail POP3 API](https://javamail.java.net/nonav/docs/api/com/sun/mail/pop3/package-summary.md)
+-   [Angus Mail POP3 provider](https://eclipse-ee4j.github.io/angus-mail/docs/api/org.eclipse.angus.mail/org/eclipse/angus/mail/pop3/package-summary.md)
     
--   [JavaMail IMAP API](https://javamail.java.net/nonav/docs/api/com/sun/mail/imap/package-summary.md)
+-   [Angus Mail IMAP provider](https://eclipse-ee4j.github.io/angus-mail/docs/api/org.eclipse.angus.mail/org/eclipse/angus/mail/imap/package-summary.md)
     
--   And generally about the [MAIL Flags](https://javamail.java.net/nonav/docs/api/javax/mail/Flags.md)
+-   And generally about the [mail Flags](https://jakarta.ee/specifications/mail/2.1/apidocs/jakarta.mail/jakarta/mail/Flags.md)
     
+
+The options of the endpoint whose name starts with `mail.` are properties of the mail session, such as `mail.smtp.starttls.enable=true` (see the `additionalJavaMailProperties` option).
+
+The `mail.mime.*` properties, such as `mail.mime.ignoreunknownencoding`, `mail.mime.charset` and `mail.mime.decodetext.strict`, are not read from the mail session: Jakarta Mail reads them once from the JVM system properties (see the [jakarta.mail.internet](https://jakarta.ee/specifications/mail/2.1/apidocs/jakarta.mail/jakarta/mail/internet/package-summary.md) package). Set them with `-D` on the JVM, such as `-Dmail.mime.ignoreunknownencoding=true` to read a mail with an unknown `Content-Transfer-Encoding` as it is. A mail that the consumer cannot retrieve or map to an exchange fails the whole poll, unless `skipFailedMessage` or `handleFailedMessage` is set.
 
 ### Polling Optimization
 
 The parameter maxMessagePerPoll and fetchSize allow you to restrict the number of messages that should be processed for each poll. These parameters should help to prevent bad performance when working with folders that contain a lot of messages. In previous versions, these parameters have been evaluated too late, so that big mailboxes could still cause performance problems. With Camel 3.1, these parameters are evaluated earlier during the poll to avoid these problems.
+
+### When a mail is marked as SEEN or deleted
+
+The consumer marks a mail when the exchange of that mail completes, not when it polls the mail. When the exchange succeeds, the mail is copied to `copyTo`, then deleted with `delete=true` or else marked as SEEN, and moved to `moveTo` (`copyTo` and `moveTo` are for IMAP only). The `CamelMailCopyTo`, `CamelMailMoveTo` and `CamelMailDelete` headers override these options for one mail. When the exchange fails, the mail is not marked, so with the default `peek=true` (IMAP) it stays unseen and a later poll consumes it again.
+
+The exchange completes at the end of the route that consumes the mail. When that route hands the mail over to another route through a queue, such as `seda` or a one-way JMS message, the exchange completes once the message is queued: the mail is marked or deleted before the other route has processed it. To mark or delete a mail only when all its work is done, do that work in the same exchange, such as in routes that are called with `direct`.
 
 ### Consuming one mailbox with several consumers
 
@@ -732,6 +812,25 @@ producer.start();
 producer.process(exchange);
 ```
 
+In a route, add the attachment in a processor just before the mail endpoint. The route below mails each PDF file that is dropped in the `reports` directory, as an attachment:
+
+_Java-only: a route that mails a file as attachment_
+
+```java
+from("file:reports?include=.*\\.pdf")
+    .process(exchange -> {
+        AttachmentMessage message = exchange.getMessage(AttachmentMessage.class);
+        String name = message.getHeader(Exchange.FILE_NAME_ONLY, String.class);
+        byte[] data = message.getBody(byte[].class);
+        message.addAttachment(name, new DataHandler(new ByteArrayDataSource(data, "application/pdf")));
+        message.setBody("The report is attached.");
+    })
+    .to("smtp://mymailserver.com?username=james&password=secret&from=james@mymailserver.com"
+        + "&to=claus@example.com&subject=Report");
+```
+
+`ByteArrayDataSource` is `jakarta.mail.util.ByteArrayDataSource` and `DataHandler` is `jakarta.activation.DataHandler`.
+
 ### SSL example
 
 In this sample, we want to poll our Google Mail inbox for mails. To download mail onto a local mail client, Google Mail requires you to enable and configure SSL. This is done by logging into your Google Mail account and changing your settings to allow IMAP access. Google has extensive documentation on how to do this.
@@ -820,7 +919,10 @@ public void process(Exchange exchange) throws Exception {
 }
 ```
 
-As you can see the API to handle attachments is a bit clunky, but it’s there, so you can get the `javax.activation.DataHandler` so you can handle the attachments using standard API.
+As you can see the API to handle attachments is a bit clunky, but it’s there, so you can get the `jakarta.activation.DataHandler` so you can handle the attachments using standard API.
+
+> **Note**
+> The consumer does not read the content of an IMAP attachment when it receives the mail. It is read from the server when the route reads the attachment, which needs the folder to be open. By default the consumer closes the folder after each poll (`closeFolder=true`). So read the attachments before the exchange goes to another thread, such as with `seda`, `threads` or the Aggregate EIP, or when the route polls the mails with `pollEnrich`. Otherwise set `closeFolder=false` and keep `disconnect=false` (the default), so the folder stays open between polls.
 
 ### How to split a mail message with attachments
 
@@ -1004,16 +1106,18 @@ In Java there is a builder class to build compound `SearchTerms` using the `org.
 _Java-only: programmatic `SearchTermBuilder` for complex mail filters_
 
 ```java
-// we just want the unseen mails that are not spam
+// the mails sent from either foo or bar
 SearchTermBuilder builder = new SearchTermBuilder();
 
-builder.unseen().body(Op.not, "Spam").subject(Op.not, "Spam")
-  // which was sent from either foo or bar
-  .from("foo@somewhere.com").from(Op.or, "bar@somewhere.com");
+builder.from("foo@somewhere.com").from(Op.or, "bar@somewhere.com")
+  // that are unseen and not spam
+  .unseen().body(Op.not, "Spam").subject(Op.not, "Spam");
   // ... and we could continue building the terms
 
 SearchTerm term = builder.build();
 ```
+
+Each term is combined with all the terms before it, from left to right, without grouping. So put the terms that are combined with `Op.or` first: `unseen().from("foo").from(Op.or, "bar")` would be `(unseen and from foo) or from bar`. Bind the result of `build()` as a bean, and use it with `searchTerm=#mySearchTerm`, as shown above.
 
 ### Using headers with additional Java Mail Sender properties
 

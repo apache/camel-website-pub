@@ -96,7 +96,7 @@ The AWS Timestream component supports the following options which are listed bel
 | **configuration** (producer) | The configuration that the endpoints of the component start from. Each endpoint uses a copy of it, in which its own URI options replace the values. |  | Timestream2Configuration |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **operation** (producer) | 
-**Required** The operation that the producer performs, which must be one of the clientType of the endpoint: the query and scheduled query operations for query, the others for write, and describeEndpoints for both. The CamelAwsTimestreamOperation header replaces this option.
+The operation that the producer performs, which must be one of the clientType of the endpoint: the query and scheduled query operations for query, the others for write, and describeEndpoints for both. The CamelAwsTimestreamOperation header replaces this option.
 
 Enum values:
 
@@ -316,7 +316,7 @@ Enum values:
 
 
  |  | Timestream2ClientType |
-| **label** (producer) | **Required** A logical name of the endpoint, which you choose freely. The producer does not use it: the database, table or query to act on is given in headers. |  | String |
+| **label** (producer) | A logical name of the endpoint, which you choose freely. The producer does not use it: the database, table or query to act on is given in headers. |  | String |
 
 ### Query Parameters
 
@@ -324,7 +324,7 @@ Enum values:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **operation** (producer) | 
-**Required** The operation that the producer performs, which must be one of the clientType of the endpoint: the query and scheduled query operations for query, the others for write, and describeEndpoints for both. The CamelAwsTimestreamOperation header replaces this option.
+The operation that the producer performs, which must be one of the clientType of the endpoint: the query and scheduled query operations for query, the others for write, and describeEndpoints for both. The CamelAwsTimestreamOperation header replaces this option.
 
 Enum values:
 
@@ -551,7 +551,8 @@ The AWS Timestream component supports the following message header(s), which is/
 | **CamelAwsTimestreamQueryValidateOnly** (producer) Constant: [`QUERY_VALIDATE_ONLY`](https://javadoc.io/doc/org.apache.camel/camel-aws2-timestream/latest/org/apache/camel/component/aws2/timestream/Timestream2Constants.html#QUERY_VALIDATE_ONLY) | Whether prepareQuery only validates the query string, without storing the prepared query for later use. |  | Boolean |
 | **CamelAwsTimestreamQueryMaxRows** (producer) Constant: [`QUERY_MAX_ROWS`](https://javadoc.io/doc/org.apache.camel/camel-aws2-timestream/latest/org/apache/camel/component/aws2/timestream/Timestream2Constants.html#QUERY_MAX_ROWS) | The maximum number of rows in one page of the result of query. If not set, Timestream returns as many rows as fit in a page of 1 MB. |  | Integer |
 | **CamelAwsTimestreamQueryNextToken** (producer) Constant: [`QUERY_NEXT_TOKEN`](https://javadoc.io/doc/org.apache.camel/camel-aws2-timestream/latest/org/apache/camel/component/aws2/timestream/Timestream2Constants.html#QUERY_NEXT_TOKEN) | The token of a page of a query result. As input, the query operation reads the page of this token; as output, it is the token of the next page, and it is removed after the last page. Set the same query string to read the next page. |  | String |
-| **CamelAwsTimestreamMaxResults** (producer) Constant: [`MAX_RESULTS`](https://javadoc.io/doc/org.apache.camel/camel-aws2-timestream/latest/org/apache/camel/component/aws2/timestream/Timestream2Constants.html#MAX_RESULTS) | The maximum number of items that listBatchLoadTasks, listDatabases, listTables and listScheduledQueries return. The response holds one page only, with a nextToken when there are more. |  | Integer |
+| **CamelAwsTimestreamMaxResults** (producer) Constant: [`MAX_RESULTS`](https://javadoc.io/doc/org.apache.camel/camel-aws2-timestream/latest/org/apache/camel/component/aws2/timestream/Timestream2Constants.html#MAX_RESULTS) | The maximum number of items that listBatchLoadTasks, listDatabases, listTables and listScheduledQueries return. The response holds one page only, and the CamelAwsTimestreamNextToken header gives the token of the next page when there are more. |  | Integer |
+| **CamelAwsTimestreamNextToken** (producer) Constant: [`NEXT_TOKEN`](https://javadoc.io/doc/org.apache.camel/camel-aws2-timestream/latest/org/apache/camel/component/aws2/timestream/Timestream2Constants.html#NEXT_TOKEN) | The token of a page of the result of listBatchLoadTasks, listDatabases, listTables and listScheduledQueries. As input, the operation reads the page of this token; as output, it is the token of the next page, and it is removed after the last page. Set the same other headers to read the next page. |  | String |
 | **CamelAwsTimestreamScheduleExpression** (producer) Constant: [`SCHEDULE_EXPRESSION`](https://javadoc.io/doc/org.apache.camel/camel-aws2-timestream/latest/org/apache/camel/component/aws2/timestream/Timestream2Constants.html#SCHEDULE_EXPRESSION) | The schedule of the scheduled query that createScheduledQuery creates, as a cron or rate expression, for example rate(1 hour). |  | String |
 | **CamelAwsTimestreamNotificationTopicArn** (producer) Constant: [`NOTIFICATION_TOPIC_ARN`](https://javadoc.io/doc/org.apache.camel/camel-aws2-timestream/latest/org/apache/camel/component/aws2/timestream/Timestream2Constants.html#NOTIFICATION_TOPIC_ARN) | The Amazon Resource Name (ARN) of the Amazon SNS topic that receives the notifications of the scheduled query that createScheduledQuery creates. |  | String |
 | **CamelAwsTimestreamErrorReportS3BucketName** (producer) Constant: [`ERROR_REPORT_S3_BUCKET_NAME`](https://javadoc.io/doc/org.apache.camel/camel-aws2-timestream/latest/org/apache/camel/component/aws2/timestream/Timestream2Constants.html#ERROR_REPORT_S3_BUCKET_NAME) | The name of the S3 bucket that the scheduled query of createScheduledQuery writes its error reports to. The other CamelAwsTimestreamErrorReportS3 headers are used only when it is set. |  | String |
@@ -796,6 +797,10 @@ from("direct:query")
     .to("aws2-timestream://query:test?operation=query&queryAllPages=true")
     .log("${body.rows.size} rows");
 ```
+
+### Paging the list operations
+
+The operations `listBatchLoadTasks`, `listDatabases`, `listTables` and `listScheduledQueries` also return one page. The `CamelAwsTimestreamMaxResults` header sets the maximum number of items of a page, and when more pages follow, the `CamelAwsTimestreamNextToken` header holds the token of the next page. Send the same operation again with this header to read the next page; after the last page, the header is removed.
 
 ### Using a POJO as body
 

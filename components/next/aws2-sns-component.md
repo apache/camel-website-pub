@@ -14,7 +14,7 @@ You must have a valid Amazon Web Services developer account, and be signed up to
 
 aws2-sns://topicNameOrArn\[?options\]
 
-The topic will be created if they don’t already exist.
+The topic is created when it does not exist only if the option `autoCreateTopic` is `true`, see [Topic Auto-creation](#_topic_auto_creation).
 
 You can append query options to the URI in the following format:
 
@@ -74,7 +74,7 @@ The AWS Simple Notification System (SNS) component supports the following option
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **autoCreateTopic** (producer) | Whether the endpoint creates the topic when it starts, if no topic with this name exists in the region. A name that ends with .fifo creates a FIFO topic. If false and the topic does not exist, the publish fails. | false | boolean |
+| **autoCreateTopic** (producer) | Whether the endpoint creates the topic when it starts, if no topic with this name exists in the region. A name that ends with .fifo creates a FIFO topic. If false and the topic does not exist, the endpoint fails to start. | false | boolean |
 | **batchEnabled** (producer) | Whether the producer publishes a batch of messages instead of one. The body must then be a List of the PublishBatchRequestEntry of the AWS SDK, at most 10, and the producer replaces it with the PublishBatchResponse. The subject, messageStructure and message group and deduplication options and the headers are not used for a batch. | false | boolean |
 | **configuration** (producer) | The configuration that the endpoints of this component start from. Each endpoint gets a copy of it, and the options of the endpoint replace its values. |  | Sns2Configuration |
 | **kmsMasterKeyId** (producer) | The ID, alias or ARN of the AWS KMS key that encrypts the topic, for example alias/aws/sns for the AWS managed key of Amazon SNS. It is used only when the endpoint creates the topic and serverSideEncryptionEnabled is true, and it is required then. |  | String |
@@ -96,7 +96,7 @@ Enum values:
  | useExchangeId | String |
 | **messageGroupIdStrategy** (producer) | 
 
-How the producer sets the message group ID for a FIFO topic: useConstant puts all messages in one group, useExchangeId uses the ID of the exchange, and usePropertyValue the exchange property CamelAwsSnsMessageGroupId. Amazon SNS requires a message group ID for a FIFO topic, so set this option for one. It is not used for a standard topic.
+How the producer sets the message group ID for a FIFO topic: useConstant puts all messages in one group, useExchangeId uses the ID of the exchange, and usePropertyValue the exchange property CamelAwsSnsMessageGroupId. Amazon SNS requires a message group ID for a FIFO topic, so the producer of a FIFO topic fails to start without this option, unless batchEnabled is true. It is not used for a standard topic.
 
 Enum values:
 
@@ -267,7 +267,7 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **autoCreateTopic** (producer) | Whether the endpoint creates the topic when it starts, if no topic with this name exists in the region. A name that ends with .fifo creates a FIFO topic. If false and the topic does not exist, the publish fails. | false | boolean |
+| **autoCreateTopic** (producer) | Whether the endpoint creates the topic when it starts, if no topic with this name exists in the region. A name that ends with .fifo creates a FIFO topic. If false and the topic does not exist, the endpoint fails to start. | false | boolean |
 | **batchEnabled** (producer) | Whether the producer publishes a batch of messages instead of one. The body must then be a List of the PublishBatchRequestEntry of the AWS SDK, at most 10, and the producer replaces it with the PublishBatchResponse. The subject, messageStructure and message group and deduplication options and the headers are not used for a batch. | false | boolean |
 | **headerFilterStrategy** (producer) | To use a custom HeaderFilterStrategy to choose which headers the producer sends as message attributes. The default skips the headers that start with Camel or camel, and breadcrumbId. A header is sent only if its value is a String, Number, Date, byte\[\], ByteBuffer or List. |  | HeaderFilterStrategy |
 | **kmsMasterKeyId** (producer) | The ID, alias or ARN of the AWS KMS key that encrypts the topic, for example alias/aws/sns for the AWS managed key of Amazon SNS. It is used only when the endpoint creates the topic and serverSideEncryptionEnabled is true, and it is required then. |  | String |
@@ -288,7 +288,7 @@ Enum values:
  | useExchangeId | String |
 | **messageGroupIdStrategy** (producer) | 
 
-How the producer sets the message group ID for a FIFO topic: useConstant puts all messages in one group, useExchangeId uses the ID of the exchange, and usePropertyValue the exchange property CamelAwsSnsMessageGroupId. Amazon SNS requires a message group ID for a FIFO topic, so set this option for one. It is not used for a standard topic.
+How the producer sets the message group ID for a FIFO topic: useConstant puts all messages in one group, useExchangeId uses the ID of the exchange, and usePropertyValue the exchange property CamelAwsSnsMessageGroupId. Amazon SNS requires a message group ID for a FIFO topic, so the producer of a FIFO topic fails to start without this option, unless batchEnabled is true. It is not used for a standard topic.
 
 Enum values:
 
@@ -625,7 +625,7 @@ from("aws2-sqs://test-camel?amazonSQSClient=#amazonSQSClient&delay=50&maxMessage
 
 ### Topic Auto-creation
 
-With the option `autoCreateTopic` users are able to avoid the auto-creation of an SNS Topic in case it doesn’t exist. The default for this option is `false`. If set to false, any operation on a non-existent topic in AWS won’t be successful and an error will be returned.
+With the option `autoCreateTopic` users are able to avoid the auto-creation of an SNS Topic in case it doesn’t exist. The default for this option is `false`. If set to false, and the topic is given by name and does not exist, the endpoint fails to start with an error that names the topic.
 
 ### SNS FIFO
 
@@ -672,7 +672,7 @@ This is a critical step to make the subscription work correctly.
 
 ### SNS Fifo Topic Message group ID Strategy and message Deduplication ID Strategy
 
-When sending something to the FIFO topic, you’ll need to always set up a message group ID strategy.
+When sending something to the FIFO topic, you’ll need to always set up a message group ID strategy. Without the option `messageGroupIdStrategy`, the producer of a FIFO topic fails to start (unless `batchEnabled` is `true`, as each entry of a batch carries its own message group ID).
 
 If the content-based message deduplication has been enabled on the SNS Fifo topic, where won’t be the need of setting a message deduplication id strategy, otherwise you’ll have to set it.
 

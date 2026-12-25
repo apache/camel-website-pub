@@ -162,6 +162,25 @@ The message body at each side of the File Watch component: _Consumer_ is the bod
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
 
+## Usage
+
+### Local directories
+
+The consumer gets the change events from the operating system (the Java `WatchService` of the file system of `path`, or the native API on macOS), so it watches a directory of the local file system. It cannot watch a remote location, such as an FTP or SFTP server: use the [FTP](ftp-component.md) or [SFTP](sftp-component.md) consumer, which polls the server. On a network share (NFS, SMB), the operating system may not report the changes made by other machines: use the polling [File](file-component.md) consumer there.
+
+### Large directory trees
+
+When the consumer starts, it walks the directory tree below `path` (all of it with the default `recursive=true`), and hashes every file, so it can drop duplicate events later. The default `#murmur3FFileHasher` reads each file in full. The consumer, and so the route, only starts once this is done, which can take long on a large tree.
+
+To start faster:
+
+-   `fileHasher=#lastModifiedTimeFileHasher` uses the last modified time of a file instead of its content.
+    
+-   `useFileHashing=false` hashes no file, but the route can then receive the same event more than once.
+    
+-   `recursive=false` hashes only the files directly in the directory, if the events of the subdirectories are not needed.
+    
+
 ## Examples
 
 ### Recursive watch all events (file creation, file deletion, file modification):

@@ -12,6 +12,9 @@ ref:someName\[?options\]
 
 Where **someName** is the name of an endpoint in the Registry (usually, but not always, the Spring registry). If you are using the Spring registry, `someName` would be the bean ID of an endpoint in the Spring registry.
 
+> **Note**
+> The producer and the consumer are created by the endpoint in the registry. The consumer options of a `ref` endpoint (`bridgeErrorHandler`, `exceptionHandler` and `exchangePattern`) have no effect: set them on the endpoint in the registry instead.
+
 ## Configuring Options
 
 Camel components are configured on two separate levels:

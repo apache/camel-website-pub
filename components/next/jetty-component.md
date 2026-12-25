@@ -6,6 +6,9 @@
 
 The Jetty component provides HTTP-based endpoints for consuming and producing HTTP requests. That is, the Jetty component behaves as a simple Web server.
 
+> **Note**
+> The Jetty consumer starts its own Jetty server, on the host and port of its URI. In Spring Boot or Quarkus, this is a second HTTP server next to the one of the runtime, and the two cannot use the same port. To serve HTTP from the server of the runtime, use [Platform HTTP](platform-http-component.md) (`camel-platform-http-starter` on Spring Boot).
+
 **Stream**
 
 Jetty is stream-based, which means the input it receives is submitted to Camel as a stream. By default the consumer copies the request body into a stream cache, which can be read more than once. With `disableStreamCache=true` the body is the raw request stream, and you will only be able to read the content of the stream **once**. If you find a situation where the message body appears to be empty, or you need to access the body multiple times (e.g.: doing multicasting, or redelivery error handling), you should use Stream caching or convert the message body to a `String` which is safe to be re-read multiple times.
@@ -113,7 +116,7 @@ The Jetty component supports the following options which are listed below.
 | **sslContextParameters** (security) | The SSL/TLS configuration (SSLContextParameters) for the endpoints that do not set sslContextParameters. When set, the keystore, sslPassword and sslKeyPassword options are not used. |  | SSLContextParameters |
 | **sslKeyPassword** (security) | The password of the private key entry in the keystore (the -keypass of keytool), set as the key manager password of the Jetty SslContextFactory. When not set, Jetty uses the keystore password (sslPassword). Only used for https endpoints without SSLContextParameters; the JVM system property org.eclipse.jetty.ssl.keypassword takes precedence. |  | String |
 | **sslPassword** (security) | The password of the keystore file (the -storepass of keytool), set as the keystore password of the Jetty SslContextFactory. Only used for https endpoints without SSLContextParameters; the JVM system property org.eclipse.jetty.ssl.password takes precedence. |  | String |
-| **sslSocketConnectorProperties** (security) | Properties to set on the Jetty SslContextFactory.Server of the https connectors that the component creates, for example needClientAuth or excludeProtocols. A property that does not exist fails the creation of the connector. |  | Map |
+| **sslSocketConnectorProperties** (security) | Properties to set on the Jetty SslContextFactory.Server of the TLS connectors that the component creates (for https endpoints, and for http endpoints with sslContextParameters), for example needClientAuth or excludeProtocols. A property that does not exist fails the creation of the connector. |  | Map |
 | **sslSocketConnectors** (security) | A map of port number to a Jetty ServerConnector, used for the https endpoints on that port instead of a connector that the component creates. The other connector options (TLS, header and buffer sizes, sendServerVersion and so on) are not applied to such a connector. |  | Map |
 | **useGlobalSslContextParameters** (security) | Whether to use the global SSLContextParameters of the CamelContext, when neither the endpoint nor the component sets sslContextParameters. | false | boolean |
 
@@ -140,7 +143,7 @@ With the following _path_ and _query_ parameters:
 | **headerFilterStrategy** (common (advanced)) | To use a custom HeaderFilterStrategy to filter the headers that are mapped between the Camel message and the HTTP request and response. |  | HeaderFilterStrategy |
 | **httpBinding** (common (advanced)) | To use a custom HttpBinding that reads the HTTP servlet request into the Camel message and writes the Camel message to the HTTP servlet response. The options muteException, logException, transferException, eagerCheckContentAvailable and mapHttpMessage\* of the endpoint only configure the binding that Camel creates, not a custom one. |  | HttpBinding |
 | **chunked** (consumer) | If false, the consumer writes the response with a Content-Length header, which buffers the whole body first, instead of streaming it with chunked transfer encoding. The CamelHttpChunked message header overrides this option. | true | boolean |
-| **disableStreamCache** (common) | Whether to turn off the caching of the raw HTTP stream. By default the consumer (camel-servlet, camel-jetty) copies the request body into a stream cache, so it can be read more than once, and the producer (camel-http) does the same with the response body. When true, the message body is the raw input stream, which can only be read once: use it to stream a large payload directly to a file or another store, or in a proxy route that does not read the body. The producer then closes the response stream when the exchange completes. | false | boolean |
+| **disableStreamCache** (common) | Whether to turn off the caching of the raw HTTP stream. By default the consumer (camel-servlet, camel-jetty) copies the request body into a stream cache, so it can be read more than once, and the producer (camel-http) does the same with the response body. When true, the message body is the raw input stream, which can only be read once: use it to stream a large payload directly to a file or another store, or in a proxy route that does not read the body. The stream caching of the route (enabled by default) still copies the raw stream into a stream cache at the next step, unless the route has streamCache=false. The producer then closes the response stream when the exchange completes. | false | boolean |
 | **transferException** (common) | If enabled and an exchange fails on the consumer, the consumer sends the exception back in the response as a Java serialized object, with Content-Type application/x-java-serialized-object, instead of its stack trace as text. It has no effect while muteException is enabled (the default). The exception must be serializable. It also makes the consumer deserialize a request body of that content type. This is turned off by default: if you enable it, be aware that Java deserializes the data that the client sends, which can be a security risk. | false | boolean |
 | **async** (consumer) | Whether the consumer uses the Servlet asynchronous support: the request is put in asynchronous mode (AsyncContext), the route runs on another thread of the container, and the response is written when the exchange completes. Only camel-jetty uses this option; camel-servlet takes it from the async init parameter of the CamelHttpTransportServlet. | false | boolean |
 | **continuationTimeout** (consumer) | The timeout in milliseconds of the asynchronous processing of a request (Servlet AsyncContext timeout). When it expires, the client gets a 504 Gateway Timeout response (with the default errorHandler of the component) and the result of the route is discarded. 0 or a negative value means no timeout. When not set, the continuationTimeout of the component is used. Only used when useContinuation is enabled. | 30000 | Long |
@@ -177,7 +180,7 @@ Enum values:
 | **fileSizeThreshold** (consumer (advanced)) | The size in bytes above which a part of a multipart/form-data request is written to a file in filesLocation instead of kept in memory. When not set, the fileSizeThreshold of the component is used (0: every part is written to a file). Only the endpoint that creates the server of a port decides it. |  | Integer |
 | **filesLocation** (consumer (advanced)) | The directory where the parts of multipart/form-data requests are written to. When not set, the filesLocation of the component is used, by default the temporary directory of the JVM. Only the endpoint that creates the server of a port decides it. |  | String |
 | **filterInitParameters** (consumer (advanced)) | The init parameters of the filters of the endpoint (filters, and the CrossOriginFilter of enableCORS), given to each filter when it is added. This is a multi-value option with prefix: filter. |  | Map |
-| **filters** (consumer (advanced)) | Servlet Filter beans from the registry, comma-separated, to add in front of the endpoint path (and the paths below it with matchOnUriPrefix). Each filter gets the filter init parameters. |  | List |
+| **filters** (consumer (advanced)) | Servlet Filter beans from the registry, comma-separated, that run once for each request this endpoint serves (also when the request matches a Rest DSL path template, or the paths below it with matchOnUriPrefix). Each filter gets the filter init parameters. A filter bean that several endpoints on the same port use is initialized once, with the filter init parameters of the endpoint that starts first. |  | List |
 | **handlers** (consumer (advanced)) | Jetty Handler beans from the registry, comma-separated, to add to the Jetty server of the port (for example a SecurityHandler): a Handler.Wrapper wraps the existing handlers, another handler is added next to them. The handlers belong to the port, so all the jetty endpoints on that port share them; use another port for other handlers. |  | List |
 | **idleTimeout** (consumer (advanced)) | The idle timeout in milliseconds of an HTTP request for I/O operations (the idleTimeout of the Jetty HttpConfiguration). 0 means no timeout; -1 keeps the idle timeout of the connector (30 seconds by default). It is set on the connector of the port, so the endpoint that creates the connector decides it for all the endpoints on that port. | \-1 | long |
 | **mapHttpMessageBody** (consumer (advanced)) | If this option is true then the HTTP request body is mapped to the IN message body. If this option is false then the request body is not read and the message body is null, and no attachments, Java serialized objects or form fields are mapped. | true | boolean |
@@ -189,7 +192,7 @@ Enum values:
 | **optionsEnabled** (consumer (advanced)) | Whether the consumer routes HTTP OPTIONS requests. When false, the consumer answers an OPTIONS request itself, with status 200 and an Allow header that lists the HTTP methods it accepts. | false | boolean |
 | **traceEnabled** (consumer (advanced)) | Whether the consumer accepts HTTP TRACE requests and routes them. When false, a TRACE request gets the 405 Method Not Allowed response. | false | boolean |
 | **oauthProfile** (security) | OAuth profile name for validating incoming Authorization: Bearer tokens. When set, the request is authenticated before the route is processed. This requires an OAuthTokenValidationFactory; camel-oauth provides the default implementation. This is Camel endpoint-level validation and does not replace Jetty handlers or container security. |  | String |
-| **sslContextParameters** (security) | The SSL/TLS configuration (SSLContextParameters) of the connector that this endpoint creates for its port. When not set, the sslContextParameters of the component is used, or the global ones with useGlobalSslContextParameters. |  | SSLContextParameters |
+| **sslContextParameters** (security) | The SSL/TLS configuration (SSLContextParameters) of the connector that this endpoint creates for its port. When not set, the sslContextParameters of the component is used, or the global ones with useGlobalSslContextParameters. All consumers on the same host and port share one connector, so they must use the same SSLContextParameters instance, or none. |  | SSLContextParameters |
 
 ## Message Headers
 
@@ -272,6 +275,8 @@ You can get the `request.parameter` from the message header not only from Get Me
 ## Usage
 
 The Jetty component supports consumer endpoints.
+
+The connectors that the component creates serve HTTP/1.1 (and HTTPS). The component has no option for HTTP/2. For HTTP/2, use the [Undertow](undertow-component.md) component with the `http2Enabled` host option (see [Host Options](undertow-component.html#_host_options)).
 
 ### Consumer
 
@@ -524,13 +529,52 @@ Jetty also needs to know where to load your keystore from and what passwords to 
 -   `org.eclipse.jetty.ssl.keypassword` the key password, which is used to access the certificate’s key entry in the keystore (this is the same password that is supplied to the `keystore` command’s `-keypass` option).
     
 
-For details of how to configure SSL on a Jetty endpoint, read the following documentation at the Jetty Site: [http://docs.codehaus.org/display/JETTY/How+to+configure+SSL](http://docs.codehaus.org/display/JETTY/How+to+configure+SSL)
+Instead of the system properties, you can set the component options `keystore`, `sslPassword` and `sslKeyPassword`. The system properties take precedence. Both are only used by https endpoints without `sslContextParameters`.
 
-Camel doesn’t expose some SSL properties directly, such as needClientAuth for mutual authentication requiring a client certificate or wantClientAuth for mutual authentication where a client doesn’t need a certificate but can have one.
+#### Requiring a client certificate
+
+To require a client certificate (mutual TLS), set `clientAuthentication` to `REQUIRE` in the server parameters of the `sslContextParameters`, and add a trust store that holds the certificates of the clients, or of the authority that signed them. With `WANT` the server asks for a certificate but also accepts a client without one. See [Setting Client Authentication on the Server Side](../../manual/camel-configuration-utilities.html#_setting_client_authentication_on_the_server_side).
+
+_Java-only: an https endpoint that requires a client certificate_
+
+```java
+KeyStoreParameters keyStore = new KeyStoreParameters();
+keyStore.setResource("server.p12");
+keyStore.setPassword("changeit");
+KeyManagersParameters keyManagers = new KeyManagersParameters();
+keyManagers.setKeyStore(keyStore);
+keyManagers.setKeyPassword("changeit");
+
+KeyStoreParameters trustStore = new KeyStoreParameters();
+trustStore.setResource("clients-truststore.p12");
+trustStore.setPassword("changeit");
+TrustManagersParameters trustManagers = new TrustManagersParameters();
+trustManagers.setKeyStore(trustStore);
+
+SSLContextServerParameters serverParameters = new SSLContextServerParameters();
+serverParameters.setClientAuthentication("REQUIRE");
+
+SSLContextParameters scp = new SSLContextParameters();
+scp.setKeyManagers(keyManagers);
+scp.setTrustManagers(trustManagers);
+scp.setServerParameters(serverParameters);
+context.getRegistry().bind("serverSsl", scp);
+
+from("jetty:https://0.0.0.0:8443/myservice?sslContextParameters=#serverSsl")
+    .to("direct:process");
+```
+
+Without `sslContextParameters`, set `needClientAuth` (or `wantClientAuth`) in the `sslSocketConnectorProperties` of the component, as shown in the next section.
+
+#### Several consumers on the same host and port
+
+All consumers on the same host and port share one Jetty connector, which is created from the SSL configuration of the consumer that starts first. They must therefore use the same `SSLContextParameters` instance (for example the same bean reference, the `sslContextParameters` of the component, or the global SSL context parameters), or none. A consumer whose `sslContextParameters` differ from those of the connector fails to start with an `IllegalArgumentException` naming the host and port. Use another port for consumers that need another SSL configuration, such as a client certificate.
+
+An `http` endpoint that has `sslContextParameters` (also from the component or the global SSL context parameters) gets a TLS connector, and Camel logs a WARN, as the URI does not say so. Use `https` in the URI when TLS is intended.
 
 #### Configuring general SSL properties
 
-With the `sslSocketConnectorProperties` option you can set properties of the Jetty `SslContextFactory.Server` of all the https connectors that the component creates. The keys are the names of the properties of `SslContextFactory.Server`, and a property that does not exist fails the creation of the connector.
+With the `sslSocketConnectorProperties` option you can set properties of the Jetty `SslContextFactory.Server` of all the TLS connectors that the component creates (for `https` endpoints, and for `http` endpoints with `sslContextParameters`). The keys are the names of the properties of `SslContextFactory.Server`, and a property that does not exist fails the creation of the connector.
 
 _XML-only: Spring bean configuration for general Jetty SSL properties_
 
@@ -631,60 +675,44 @@ from("jetty:http://0.0.0.0:8080/myapp/myservice?httpBinding=#mybinding")
 
 ### Jetty handlers and security configuration
 
-You can configure a list of Jetty handlers on the endpoint, which can be useful for enabling advanced Jetty security features. These handlers are configured in Spring XML as follows:
+You can configure a list of Jetty handlers on the endpoint, which can be useful for enabling advanced Jetty security features. Jetty 12 builds a `Constraint` with `Constraint.Builder`, so create the security handler in Java and bind it in the registry. This example requires HTTP Basic authentication with users of the `user` role:
 
-_XML-only: Spring bean definitions for Jetty JAAS security handler_
+_Java-only: a Jetty 12 security handler with HTTP Basic authentication_
 
-```xml
-<bean id="userRealm" class="org.mortbay.jetty.plus.jaas.JAASUserRealm">
-    <property name="name" value="tracker-users"/>
-    <property name="loginModuleName" value="ldaploginmodule"/>
-</bean>
+```java
+import java.io.File;
+import java.util.List;
 
-<bean id="constraint" class="org.mortbay.jetty.security.Constraint">
-    <property name="name" value="BASIC"/>
-    <property name="roles" value="tracker-users"/>
-    <property name="authenticate" value="true"/>
-</bean>
+import org.eclipse.jetty.ee10.servlet.security.ConstraintMapping;
+import org.eclipse.jetty.ee10.servlet.security.ConstraintSecurityHandler;
+import org.eclipse.jetty.security.Constraint;
+import org.eclipse.jetty.security.HashLoginService;
+import org.eclipse.jetty.security.authentication.BasicAuthenticator;
+import org.eclipse.jetty.util.resource.URLResourceFactory;
 
-<bean id="constraintMapping" class="org.mortbay.jetty.security.ConstraintMapping">
-    <property name="constraint" ref="constraint"/>
-    <property name="pathSpec" value="/*"/>
-</bean>
+Constraint constraint = new Constraint.Builder()
+        .name("BASIC")
+        .roles("user")
+        .authorization(Constraint.Authorization.SPECIFIC_ROLE)
+        .build();
 
-<bean id="securityHandler" class="org.mortbay.jetty.security.SecurityHandler">
-    <property name="userRealm" ref="userRealm"/>
-    <property name="constraintMappings" ref="constraintMapping"/>
-</bean>
+ConstraintMapping mapping = new ConstraintMapping();
+mapping.setPathSpec("/*");
+mapping.setConstraint(constraint);
+
+// users, passwords and roles, one per line, for example: donald: duck, user
+HashLoginService loginService = new HashLoginService("MyRealm",
+        new URLResourceFactory().newResource(new File("realm.properties").toURI()));
+
+ConstraintSecurityHandler securityHandler = new ConstraintSecurityHandler();
+securityHandler.setAuthenticator(new BasicAuthenticator());
+securityHandler.setConstraintMappings(List.of(mapping));
+securityHandler.setLoginService(loginService);
+
+context.getRegistry().bind("securityHandler", securityHandler);
 ```
 
-You can configure a list of Jetty handlers as follows:
-
-_XML-only: Spring bean definitions for Jetty constraint-based security handler_
-
-```xml
-<bean id="constraint" class="org.eclipse.jetty.http.security.Constraint">
-    <property name="name" value="BASIC"/>
-    <property name="roles" value="tracker-users"/>
-    <property name="authenticate" value="true"/>
-</bean>
-
-<bean id="constraintMapping" class="org.eclipse.jetty.security.ConstraintMapping">
-    <property name="constraint" ref="constraint"/>
-    <property name="pathSpec" value="/*"/>
-</bean>
-
-<bean id="securityHandler" class="org.eclipse.jetty.security.ConstraintSecurityHandler">
-    <property name="authenticator">
-        <bean class="org.eclipse.jetty.security.authentication.BasicAuthenticator"/>
-    </property>
-    <property name="constraintMappings">
-        <list>
-            <ref bean="constraintMapping"/>
-        </list>
-    </property>
-</bean>
-```
+To authenticate against JAAS, use the Jetty `org.eclipse.jetty.security.jaas.JAASLoginService` instead of the `HashLoginService`.
 
 You can then define the endpoint as:
 
@@ -718,6 +746,26 @@ from("jetty:http://0.0.0.0:9080/myservice?handlers=securityHandler");
 ```
 
 If you need more handlers, set the `handlers` option equal to a comma-separated list of bean IDs.
+
+### Logging the requests (access log)
+
+Set the `requestLog` option of the component to a Jetty `RequestLog` to log each request that the Jetty servers of the component receive. This example writes the log with SLF4J, to the `accesslog` logger:
+
+_Java-only: a Jetty request log that writes to SLF4J_
+
+```java
+import org.eclipse.jetty.server.CustomRequestLog;
+import org.eclipse.jetty.server.Slf4jRequestLogWriter;
+
+Slf4jRequestLogWriter writer = new Slf4jRequestLogWriter();
+writer.setLoggerName("accesslog");
+CustomRequestLog requestLog = new CustomRequestLog(writer, CustomRequestLog.EXTENDED_NCSA_FORMAT);
+
+JettyHttpComponent12 jetty = context.getComponent("jetty", JettyHttpComponent12.class);
+jetty.setRequestLog(requestLog);
+```
+
+With Camel Main or Spring Boot, bind the `CustomRequestLog` as a bean, for example `myRequestLog`, and refer to it with `camel.component.jetty.request-log=#myRequestLog`.
 
 ### How to return a custom HTTP 500 reply message
 

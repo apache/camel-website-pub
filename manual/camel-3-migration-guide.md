@@ -167,6 +167,8 @@ All deprecated APIs and components from Camel 2.x have been removed in Camel 3.
 
 The Camel `Main` class has been moved out of `camel-core` into `camel-main` so you should add that as dependency if you use Main.
 
+The `Main` class for Spring XML files is `org.apache.camel.spring.Main`. It is in `camel-spring-main` since Camel 3.2, and was in `camel-spring` before.
+
 ### Properties component
 
 The `properties` component has configuring custom prefix and suffix tokens removed as if in use, they had potential issues with clashing with simple languages and elsewhere. The default tokens are now hardcoded and always in use.
@@ -180,6 +182,14 @@ The `properties` component no longer support using endpoints, such as `propertie
 ### Removed components
 
 We have removed all deprecated components from Camel 2.x, including the old `camel-http`, `camel-hdfs`, `camel-mina`, `camel-mongodb`, `camel-netty`, `camel-netty-http`, `camel-quartz`, `camel-restlet` and `camel-rx` components.
+
+There is no replacement for `camel-restlet`. For a REST service, use the [Rest DSL](rest-dsl.md) with [Platform HTTP](../components/4.22.x/platform-http-component.md) or [Servlet](../components/4.22.x/servlet-component.md). A `restlet:` producer endpoint becomes an [HTTP](../components/4.22.x/http-component.md) endpoint, with the `httpMethod` option to set the HTTP method.
+
+The `camel-cache` component (Ehcache 2) is removed. Use the [Ehcache](../components/4.22.x/ehcache-component.md) component (`camel-ehcache`, Ehcache 3) instead.
+
+The `camel-guice` component is removed, and there is no replacement. Create a `DefaultCamelContext` and add the `RouteBuilder` instances from the Guice injector with `context.addRoutes(…​)`, or use Camel Spring Boot or Camel Quarkus.
+
+The `cxfbean` component of `camel-cxf` is removed. To call a JAX-RS resource class from a route, use a [CXF-RS](../components/4.22.x/cxfrs-component.md) consumer with the resource class and `performInvocation=true`: CXF calls the resource method first, and the route continues with its response. Or use the [Rest DSL](rest-dsl.md) with a bean.
 
 We removed `camel-jibx` component which wasn’t working on JDK 8.
 
@@ -352,7 +362,9 @@ am.addAttachment("myAtt", new DataHandler(...));
 
 ### Fault API on Message
 
-The fault API has been removed from `org.apache.camel.Message` as it was only used for SOAP-WS fault message. The `camel-cxf` and `camel-spring-ws` components for SOAP-WS has been modified to support fault messages from their components. The option `handleFault` has also been removed and you now need to turn this on as endpoint or component option on `camel-cxf` or `camel-spring-ws`.
+The fault API has been removed from `org.apache.camel.Message` as it was only used for SOAP-WS fault message. The `camel-cxf` and `camel-spring-ws` components for SOAP-WS has been modified to support fault messages from their components. The option `handleFault` has also been removed, and there is no option to turn on in its place.
+
+Code that called `setFault(true)` in a route of a `camel-cxf` consumer now sets a `SoapFault` as the message body, see [How to throw a SOAP Fault from Camel](../components/4.22.x/cxf-component.html#_how_to_throw_a_soap_fault_from_camel). Code that called `isFault()` after a `camel-cxf` or `camel-spring-ws` producer handles an exception instead: the producer fails the exchange when the service answers with a SOAP fault, so use `doTry` / `doCatch` or `onException`. See [SOAP faults returned to the producer](../components/next/cxf-component.html#_soap_faults_returned_to_the_producer) and [Handling SOAP faults](../components/next/spring-ws-component.html#_handling_soap_faults).
 
 ### getOut on Exchange
 
@@ -586,11 +598,17 @@ The class `org.apache.camel.management.JmxSystemPropertyKeys` has been moved to 
 
 The class `org.apache.camel.builder.xml.XPathBuilder` has been moved to `org.apache.camel.language.xpath.XPathBuilder` and in the `camel-xpath` JAR.
 
+The class `org.apache.camel.builder.xml.Namespaces` has been moved to `org.apache.camel.support.builder.Namespaces` and in the `camel-support` JAR.
+
 The annotation `org.apache.camel.language.XPath` has been moved to `org.apache.camel.language.xpath.XPath` and in the `camel-xpath` JAR.
 
 The exception `org.apache.camel.builder.xml.InvalidXPathExpression` has been renamed to `org.apache.camel.language.xpath.InvalidXPathException` and in the `camel-xpath` JAR.
 
 The annotation `org.apache.camel.language.Bean` has been moved to `org.apache.camel.language.bean.Bean` and in the `camel-bean` JAR.
+
+The class `org.apache.camel.component.bean.BeanInvocation` has been removed. To call a method with arguments chosen at runtime, name them in the method option, such as `.bean(ExampleBean.class, "methodName(${header.a}, ${header.b})")` (see [Bean Binding](bean-binding.md)), or set the method name in the `CamelBeanMethodName` header.
+
+The interface `org.apache.camel.EndpointConfiguration` and the method `Endpoint.getEndpointConfiguration()` have been removed. Use the getters of the endpoint class, or the `endpointProperties(uri)` method of the `RuntimeCamelCatalog` to read the options of an endpoint URI.
 
 The annotation `org.apache.camel.language.Simple` has been moved to `org.apache.camel.language.simple.Simple`.
 
@@ -732,6 +750,21 @@ The class `org.apache.camel.impl.ThrottlingInflightRoutePolicy` has been moved t
 The class `XsltAggregationStrategy` has been moved from `org.apache.camel.util.toolbox.XsltAggregationStrategy` in the camel-core JAR to `org.apache.camel.component.xslt.XsltAggregationStrategy` and moved to the `camel-xslt` JAR.
 
 When using the option `groupedExchange` on the aggregator EIP then the output of the aggregation is now longer also stored in the exchange property `Exchange.GROUPED_EXCHANGE`. This behaviour was already deprecated from Camel 2.13 onwards.
+
+The interface `AggregationStrategy` has been moved from `org.apache.camel.processor.aggregate.AggregationStrategy` to `org.apache.camel.AggregationStrategy` in the `camel-api` JAR.
+
+The interfaces `CompletionAwareAggregationStrategy`, `TimeoutAwareAggregationStrategy`, `PreCompletionAwareAggregationStrategy` and `OptimisticLockingAwareAggregationStrategy` have been removed. Their methods are now default methods of `AggregationStrategy`, which you override instead:
+
+-   `onCompletion` instead of `CompletionAwareAggregationStrategy`
+    
+-   `timeout` instead of `TimeoutAwareAggregationStrategy`
+    
+-   `preComplete`, together with `canPreComplete` returning `true`, instead of `PreCompletionAwareAggregationStrategy`
+    
+-   `onOptimisticLockFailure` instead of `OptimisticLockingAwareAggregationStrategy`
+    
+
+The built-in strategies, such as `UseLatestAggregationStrategy` and `GroupedBodyAggregationStrategy`, stay in the `org.apache.camel.processor.aggregate` package, now in the `camel-base` JAR.
 
 ### Fallback type converters
 

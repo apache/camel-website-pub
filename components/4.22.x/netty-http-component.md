@@ -633,6 +633,8 @@ The constraint above is defined so that
 
 The roles of an inclusion are a comma-separated list of role names. A user is in role when one of the user roles is equal to one of the listed names. The comparison is case-sensitive, whitespace around each name and blank entries are ignored, and a value of `*` accepts any role.
 
+An inclusion matches the path with or without one trailing slash, and the empty path the same as `/`: `/admin` restricts both `/foo/admin` and `/foo/admin/`, and so does `/admin/`. This also applies to an inclusion that is a regular expression, such as `/(admin|reports)`. An exclusion matches the path only as it is: `/public` does not exclude `/public/`. When both `/admin` and `/admin/` are inclusions, with different roles, the longer one (`/admin/`) decides the roles for both paths, as the longest matching inclusion is used.
+
 To use this constraint, we just need to refer to the bean id as shown below:
 
 -   Java

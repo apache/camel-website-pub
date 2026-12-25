@@ -73,7 +73,7 @@ The `camel-launcher` binary no longer include the `edit` plugin commands.
 
 ### camel-milo
 
-The camel-milo component has been upgraded to use Eclipse Milo 1.0.5, which includes several breaking API changes:
+The camel-milo component is available again in this release (it was removed in Camel 4.0). It now uses Eclipse Milo 1.0, which has several breaking API changes compared to Eclipse Milo 0.6 that camel-milo used in Camel 3.x:
 
 #### Certificate Validation API Changes
 
@@ -116,6 +116,9 @@ item.setDataValueListener(dataValue -> processValue(dataValue));
 // New API (Milo 1.0.5)
 item.setDataValueListener((monitoredItem, dataValue) -> processValue(dataValue));
 ```
+
+> **Note**
+> Most users will not be affected by these changes as they primarily affect advanced use cases where you directly interact with the Milo API. Standard camel-milo endpoint configurations remain unchanged.
 
 ### camel-flink
 
@@ -229,6 +232,3 @@ public DataStreamCallback dataStreamCallback() {
     };
 }
 ```
-
-> **Note**
-> Most users will not be affected by these changes as they primarily affect advanced use cases where you directly interact with the Milo API. Standard camel-milo endpoint configurations remain unchanged.

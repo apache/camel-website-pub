@@ -124,7 +124,7 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **binary** (common) | Whether to transfer files in binary mode (true) or in ASCII mode (false). Only ftp and ftps use it: sftp and mina-sftp transfer the bytes of the file as they are. | false | boolean |
-| **charset** (common) | The charset (encoding) of the file content, such as UTF-8. The consumer uses it when the file content is read as text, and the producer writes text with this charset. When writing, Camel may have to read the whole message into memory to convert it to the charset, so do not use it with big messages. |  | String |
+| **charset** (common) | The charset (encoding) of the file content, such as UTF-8. The consumer uses it when the file content is read as text, and the producer writes text with this charset. When writing, Camel may have to read the whole message into memory to convert it to the charset, so do not use it with big messages. Use it only for text files: the producer reads the body as text and encodes it with the charset, which corrupts a binary file such as an image, a zip or a PDF file. |  | String |
 | **disconnect** (common) | Whether to disconnect from the remote server right after use: the consumer disconnects after each poll, and the producer after each message it writes. This only closes the current connection: to stop a consumer, stop the consumer or the route instead. | false | boolean |
 | **doneFileName** (common) | The name of the done file, an empty file that marks a file as complete. Producer: after the file is written, the done file is written in the same directory. Consumer: a file is only consumed when its done file exists in the same directory, and the done file is deleted once the file is consumed (unless noop=true). The name is either a fixed name, or uses the placeholders $\\{file:name} and $\\{file:name.noext}, which are the only ones supported; the consumer supports the fixed part of the name either as a prefix or as a suffix, not both. |  | String |
 | **fileName** (common) | The file name, as an expression such as the File Language. Consumer: only the file with exactly this name is consumed, as the name is not a pattern (use antInclude or include to consume the files that match a pattern); for example consume the file of today with mydata-$\\{date:now:yyyyMMdd}.txt. Producer: the name of the file to write; when set, it is used instead of the CamelFileName header, unless that header holds an org.apache.camel.Expression (a String header is used as it is, not evaluated). A String value of this option is evaluated with the File Language, and an Expression object as it is. The producer also supports the CamelOverruleFileName header, which takes precedence over the CamelFileName header and is used only once, so CamelFileName does not have to be stored and restored around the producer. |  | String |
@@ -670,6 +670,57 @@ The FTP producer does **not** have this issue, it supports concurrency.
 
 When the route hands the file over to another thread, for example with `to("seda:…​")`, the file is deleted or moved (`delete`, `move`, `moveFailed`) on that thread, when it is done with the file, on the connection of the consumer. The ftp and ftps consumers run one operation at a time on their connection, so such a delete or move waits until the consumer is done with its current operation (such as the download of the next file), and the other way around.
 
+### Consuming one remote directory from several nodes
+
+When consumers on several nodes poll the same remote directory, two nodes can pick up the same file. The idempotent read locks of the [File](file-component.md) component do not work here: ftp, ftps and sftp support only the read locks `none`, `rename` and `changed` (see "limitations" below). Use one of these ways instead.
+
+The first is `idempotent=true` with an `idempotentRepository` that all the nodes share, such as the JDBC, JPA, Hazelcast, Infinispan or Redis ones. `MemoryIdempotentRepository` (the default) and `FileIdempotentRepository` only work within one JVM. See the [Idempotent Consumer](eips/idempotentConsumer-eip.md) EIP for the repositories.
+
+-   With `idempotentEager=true` (the default), a node adds the file to the repository when it lists the directory, before it downloads the file. A node that cannot add it skips the file.
+    
+-   By default, the key is the path of the file. Set `idempotentKey` to use another key, for example `${file:name}-${file:modified}`.
+    
+-   When the route fails to process the file, the key is removed, so the file can be picked up again.
+    
+-   `idempotentRepository` and `idempotentKey` have no effect without `idempotent=true`: the consumer logs a WARN then.
+    
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+from("sftp://scott@sftp.example.com/inbox?password=RAW(tiger)&idempotent=true&idempotentRepository=#myRepo")
+    .to("bean:processInbox");
+```
+
+```xml
+<route>
+  <from uri="sftp://scott@sftp.example.com/inbox?password=RAW(tiger)&amp;idempotent=true&amp;idempotentRepository=#myRepo"/>
+  <to uri="bean:processInbox"/>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: sftp://scott@sftp.example.com/inbox
+      parameters:
+        password: "RAW(tiger)"
+        idempotent: true
+        idempotentRepository: "#myRepo"
+      steps:
+        - to:
+            uri: bean:processInbox
+```
+
+The second way is to run the consumer on one node at a time. The [Master](master-component.md) component, or a clustered route policy, starts the consumer on the leader node only, and another node takes over when the leader stops. See [Clustering](../../manual/clustering.md).
+
+An Idempotent Consumer EIP in the route, after `from`, runs only after the consumer has downloaded the file. It stops the file from being processed twice, but each node still downloads it.
+
 ### A server that stops answering
 
 When the FTP/FTPS server stops answering on an open connection (it hangs, or a firewall drops the connection without closing it), the client notices it only when `soTimeout` expires (or `timeout` during a transfer). Camel then does not wait on that connection again:
@@ -685,6 +736,21 @@ When the FTP/FTPS server stops answering on an open connection (it hangs, or a f
 
 The FTP control connection sends one command per line, so a remote file or directory name with a carriage return or a line feed cannot be sent as the argument of one command. The `ftp` and `ftps` components refuse such a name with a `GenericFileOperationFailedException` before they send any command for it, for example when the producer writes a file whose `CamelFileName` header has a line break. Remove or replace these characters in the name before the producer.
 
+### File names with non-ASCII characters
+
+The `ftp` and `ftps` components send file and directory names, and read directory listings, in the control encoding of the FTP client. Apache Commons Net uses ISO-8859-1 by default. When the server uses UTF-8 for names, a name with other characters is garbled, and the consumer or the producer does not find the file. Set the control encoding with the `ftpClient.` parameters:
+
+-   `ftpClient.controlEncoding=UTF-8` always uses UTF-8.
+    
+-   `ftpClient.autodetectUTF8=true` sends the `FEAT` command when the client connects, and uses UTF-8 when the server lists `UTF8` in its reply. The client does not send `OPTS UTF8 ON`.
+    
+
+```text
+ftp://admin@myserver/inbox?password=secret&ftpClient.controlEncoding=UTF-8
+```
+
+The `charset` option is the encoding of the file content, not of the file names. For `sftp`, set the encoding of the file names with the `filenameEncoding` option, which is UTF-8 by default.
+
 ### Default when consuming files
 
 The FTP consumer will by default leave the consumed files untouched on the remote FTP server. You have to configure it explicitly if you want it to delete the files or move them to another location. For example, you can use `delete=true` to delete the files, or use `move=.done` to move the files into a hidden done subdirectory.
@@ -697,7 +763,24 @@ The option `readLock` can be used to force Camel **not** to consume files that a
 
 The ftp, ftps and sftp consumers support the read locks `none`, `rename` and `changed`. `readLock=false` and `readLock=off` mean `none`. Any other `readLock` value, such as the `markerFile`, `fileLock`, `idempotent`, `idempotent-changed` and `idempotent-rename` read locks of the [File](file-component.md) component, fails when the consumer is created, also with `poll` and `pollEnrich`, with `IllegalArgumentException: ReadLock invalid`. The `readLock` option is not checked when a custom `exclusiveReadLockStrategy` or `processStrategy` is set, as it does not apply then.
 
+`readLock=changed` works on remote files as on local files (see the [File](file-component.md) component), with these differences:
+
+-   With ftp and ftps, each check lists the directory of the file on the server, to read the length and the modification time of the file. This is slow when the directory holds many files. Set `fastExistsCheck=true` to list only the file, if the server supports it. With sftp, each check reads the attributes of the file in one request.
+    
+-   The defaults are higher: `readLockCheckInterval` is 5000 millis and `readLockTimeout` is 20000 millis. So the read lock takes at least 5 seconds for each file.
+    
+-   `readLockMinLength` is 1 by default, so an empty file is never consumed. Set `readLockMinLength=0` to consume empty files.
+    
+-   It only reads the file information, so it does not need write access on the server.
+    
+
+As with the File component, the consumer acquires the read locks one file after the other. A `threads()` step after `from` does not speed this up: the polling thread acquires the read lock of each file before it routes the file, so only the routing runs in parallel.
+
 When moving files using `move` or `preMove` option the files are restricted to the FTP\_ROOT folder. That prevents you from moving files outside the FTP area. If you want to move files to another area, you can use soft links and move files into a soft linked folder.
+
+### Listing the remote files without downloading them
+
+To get the names of the remote files without downloading them, set `download=false`. The body is then null, and the headers, such as `CamelFileName` and `CamelFileLength`, describe the file. As the consumer leaves the files on the server by default, each poll gives all the files again. With `noop=true` the consumer remembers the files it has consumed (`idempotent` is then `true` by default), so set `idempotent=false` too to list them all on each poll. To get the files of one poll in one message, aggregate them with `completionFromBatchConsumer` (see the [Aggregate](eips/aggregate-eip.md) EIP).
 
 ### Exchange Properties
 
@@ -731,6 +814,87 @@ ftp://scott@ftp.example.com/inbox?password=RAW(tiger)&connectTimeout=5000&soTime
 
 By default, a consumer that cannot connect or log in logs a WARN once and skips the poll, which counts as a successful poll: its [health check](../../manual/health-check.md) stays UP for the whole outage. With `throwExceptionOnConnectFailed=true` the failed connection fails the poll, so the health check reports the consumer DOWN and the `pollStrategy` gets the error. This applies to FTP, FTPS and SFTP.
 
+#### When the server cannot be reached or the login fails
+
+By default, a consumer that cannot connect or log in skips the poll, and the skipped poll counts as a poll that found no files:
+
+-   With `sendEmptyMessageWhenIdle=true`, the consumer routes an empty message.
+    
+-   A `pollEnrich` gets no file, as from an empty directory.
+    
+-   With `backoffIdleThreshold` and `backoffMultiplier`, it counts as an idle poll.
+    
+
+Each poll tries to connect again. A poll makes up to `maximumReconnectAttempts` more attempts (3 by default), `reconnectDelay` apart, when the connection fails. A login that the server rejects is not retried in the same poll, but the next poll tries again, by default 500 millis later (`delay`). A server that locks an account after a number of failed logins, as many SFTP servers do, can then lock the account. Set a longer `delay`, use the backoff options, or stop the consumer.
+
+With `throwExceptionOnConnectFailed=true`, the failure fails the poll, with a `GenericFileOperationFailedException`:
+
+-   The `rollback` method of the `pollStrategy` gets the exception. A custom `pollStrategy` can stop the consumer there.
+    
+-   With `backoffErrorThreshold` and `backoffMultiplier`, it counts as a failed poll.
+    
+-   With `bridgeErrorHandler=true`, the error handler of the route gets the exception, so an `onException` can handle it.
+    
+
+In this example, after three failed polls in a row the consumer skips the next 20 polls, and `onException` logs each failure:
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+onException(GenericFileOperationFailedException.class)
+    .handled(true)
+    .log(LoggingLevel.WARN, "Cannot reach the server: ${exception.message}");
+
+from("sftp://scott@sftp.example.com/inbox?password=RAW(tiger)&throwExceptionOnConnectFailed=true"
+        + "&bridgeErrorHandler=true&backoffErrorThreshold=3&backoffMultiplier=20")
+    .to("bean:processInbox");
+```
+
+```xml
+<onException>
+  <exception>org.apache.camel.component.file.GenericFileOperationFailedException</exception>
+  <handled>
+    <constant>true</constant>
+  </handled>
+  <log loggingLevel="WARN" message="Cannot reach the server: ${exception.message}"/>
+</onException>
+
+<route>
+  <from uri="sftp://scott@sftp.example.com/inbox?password=RAW(tiger)&amp;throwExceptionOnConnectFailed=true&amp;bridgeErrorHandler=true&amp;backoffErrorThreshold=3&amp;backoffMultiplier=20"/>
+  <to uri="bean:processInbox"/>
+</route>
+```
+
+```yaml
+- onException:
+    exception:
+      - org.apache.camel.component.file.GenericFileOperationFailedException
+    handled:
+      constant:
+        expression: "true"
+    steps:
+      - log:
+          loggingLevel: WARN
+          message: "Cannot reach the server: ${exception.message}"
+- route:
+    from:
+      uri: sftp://scott@sftp.example.com/inbox
+      parameters:
+        password: "RAW(tiger)"
+        throwExceptionOnConnectFailed: true
+        bridgeErrorHandler: true
+        backoffErrorThreshold: 3
+        backoffMultiplier: 20
+      steps:
+        - to:
+            uri: bean:processInbox
+```
+
 #### Uploads interrupted by a broken connection
 
 When the connection breaks during an upload, the server usually keeps the part it received under the name of the file, and the producer does not remove it: a consumer on the other side can pick up a truncated file. Upload under a temporary name with `tempPrefix` or `tempFileName`. The producer renames the file to its final name only once the upload is complete, and a redelivery replaces the temporary file left by the failed attempt.
@@ -738,6 +902,8 @@ When the connection breaks during an upload, the server usually keeps the part i
 #### Transfer mode
 
 FTP and FTPS transfer files in ASCII mode by default (`binary=false`), which converts line endings and so corrupts any file that is not text. Set `binary=true` for such files.
+
+Do not set the `charset` option for such files either. With `charset` set, the producer reads the message body as text and encodes it with the charset, which corrupts a binary file, such as an image, a zip or a PDF file. This applies to FTP, FTPS and SFTP.
 
 ### Using Local Work Directory
 

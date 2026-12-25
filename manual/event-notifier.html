@@ -7,24 +7,22 @@
         log.info("Event: " + event.getType().name());
     }
 
-}</code></pre> </div> </div> <div class="paragraph"> <p>Then you can enable the notifier:</p> </div> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">context.getManagementStrategy().addEventNotifier(new MyCollector());</code></pre> </div> </div> </div> </div> <div class="sect1"> <h2 id="_collect_specific_events"><a class="anchor" href="#_collect_specific_events" aria-hidden="true" tabindex="-1"></a>Collect Specific Events</h2> <div class="sectionbody"> <div class="paragraph"> <p>By default, you get notified by all events. It&#8217;s however possible to exclude certain groups of events to get only the group of event you are interested in.</p> </div> <div class="paragraph"> <p>In the following example we collect only StepEvents:</p> </div> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public class StepCollector extends EventNotifierSupport {
+}</code></pre> </div> </div> <div class="paragraph"> <p>Then you can enable the notifier:</p> </div> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">context.getManagementStrategy().addEventNotifier(new MyCollector());</code></pre> </div> </div> <div class="paragraph"> <p>With Camel Main or Spring Boot, you do not need to call <code>addEventNotifier</code>: an <code>EventNotifier</code> bean in the registry (such as a Spring <code>@Bean</code>) is added automatically. <code>addEventNotifier</code> is for a plain <code>CamelContext</code>.</p> </div> <div class="admonitionblock tip"> <div class="table-wrapper"><table> <tr> <td class="icon"> <i class="fa icon-tip" title="Tip"></i> </td> <td class="content"> For metrics and dashboards, use <a href="../components/4.22.x/micrometer-component.html" class="xref page">Micrometer</a> instead of a custom event notifier. </td> </tr> </table></div> </div> </div> </div> <div class="sect1"> <h2 id="_collect_specific_events"><a class="anchor" href="#_collect_specific_events" aria-hidden="true" tabindex="-1"></a>Collect Specific Events</h2> <div class="sectionbody"> <div class="paragraph"> <p>By default, you get notified by all events. It&#8217;s however possible to exclude certain groups of events to get only the group of event you are interested in.</p> </div> <div class="paragraph"> <p>In the following example we collect only StepEvents:</p> </div> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public class StepCollector extends EventNotifierSupport {
     protected Logger log = LoggerFactory.getLogger(getClass());
 
     @Override
     public void notify(CamelEvent event) throws Exception {
+        // only handle the StepEvents
+        if (event instanceof CamelEvent.StepEvent stepEvent) {
+            // Get detailed information from the StepEvent
+            String eventType = stepEvent.getType().name();
+            String stepId = stepEvent.getStepId();
+            String body = stepEvent.getExchange().getMessage().getBody(String.class);
 
-        // Cast CamelEvent to StepEvent
-        CamelEvent.StepEvent stepEvent = (CamelEvent.StepEvent) event;
-
-        // Get detailed information from the StepEvent
-        String eventType = stepEvent.getType().name();
-        String stepId = stepEvent.getStepId();
-        String body = stepEvent.getExchange().getMessage().getBody(String.class);
-
-        log.info("Event Type:\t\t" + eventType);
-        log.info("Step ID:\t\t\t" + stepId);
-        log.info("Message Body:\t\t " + body);
-
+            log.info("Event Type:\t\t" + eventType);
+            log.info("Step ID:\t\t\t" + stepId);
+            log.info("Message Body:\t\t " + body);
+        }
     }
 
 }</code></pre> </div> </div> <div class="paragraph"> <p>Then you can enable the notifier for steps by excluding other groups:</p> </div> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">//Create eventNotifier that only collects stepEvents
@@ -37,7 +35,33 @@ stepCollector.setIgnoreServiceEvents(true);
 stepCollector.setIgnoreStepEvents(false);
 
 //Add the Event Notifier to the Camel Context
-context.getManagementStrategy().addEventNotifier(stepCollector);</code></pre> </div> </div> </div> </div> <div class="sect1"> <h2 id="_event_timestamps"><a class="anchor" href="#_event_timestamps" aria-hidden="true" tabindex="-1"></a>Event Timestamps</h2> <div class="sectionbody"> <div class="paragraph"> <p>By default, event timestamps are not included and the getTimestamp() method returns 0.</p> </div> <div class="paragraph"> <p>Timestamps can be enabled from the CamelContext as follows:</p> </div> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">context.getManagementStrategy().getEventFactory().setTimestampEnabled(true);</code></pre> </div> </div> </div> </div> <div class="sect1"> <h2 id="_event_json_serialization"><a class="anchor" href="#_event_json_serialization" aria-hidden="true" tabindex="-1"></a>Event JSON serialization</h2> <div class="sectionbody"> <div class="paragraph"> <p>Since Camel 4.23, every <code>CamelEvent</code> can be serialized to structured JSON using <code>asJSon()</code> and <code>toJSon(int indent)</code>. This provides the same kind of structured metadata access as <a href="backlog-tracer.html" class="xref page">Backlog Tracer</a> and the Error Registry backlog messages, but for live EventNotifier events.</p> </div> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public void notify(CamelEvent event) throws Exception {
+context.getManagementStrategy().addEventNotifier(stepCollector);</code></pre> </div> </div> <div class="paragraph"> <p>The <code>setIgnore*</code> flags exclude whole groups of events. To pick single event types, override <code>isEnabled</code>. Camel calls <code>notify</code> only for the events that <code>isEnabled</code> accepts. Then <code>notify</code> can safely cast to those types:</p> </div> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public class ExchangeDoneCollector extends EventNotifierSupport {
+
+    @Override
+    public boolean isEnabled(CamelEvent event) {
+        return event instanceof CamelEvent.ExchangeCompletedEvent
+                || event instanceof CamelEvent.ExchangeFailedEvent;
+    }
+
+    @Override
+    public void notify(CamelEvent event) throws Exception {
+        CamelEvent.ExchangeEvent exchangeEvent = (CamelEvent.ExchangeEvent) event;
+        // ...
+    }
+}</code></pre> </div> </div> </div> </div> <div class="sect1"> <h2 id="_timing_exchanges"><a class="anchor" href="#_timing_exchanges" aria-hidden="true" tabindex="-1"></a>Timing Exchanges</h2> <div class="sectionbody"> <div class="paragraph"> <p>An event notifier can measure how long an exchange takes:</p> </div> <div class="ulist"> <ul> <li> <p>For an <code>ExchangeCompletedEvent</code> or <code>ExchangeFailedEvent</code>, <code>getExchange().getClock().elapsed()</code> is the time in milliseconds since the exchange was created.</p> </li> <li> <p>An <code>ExchangeSentEvent</code> is sent after each call to an endpoint. Its <code>getTimeTaken()</code> is the time of that one call, in milliseconds.</p> </li> </ul> </div> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public class TimingCollector extends EventNotifierSupport {
+
+    protected Logger log = LoggerFactory.getLogger(getClass());
+
+    @Override
+    public void notify(CamelEvent event) throws Exception {
+        if (event instanceof CamelEvent.ExchangeCompletedEvent completed) {
+            log.info("Exchange {} took {} ms", completed.getExchange().getExchangeId(),
+                    completed.getExchange().getClock().elapsed());
+        } else if (event instanceof CamelEvent.ExchangeSentEvent sent) {
+            log.info("Sending to {} took {} ms", sent.getEndpoint().getEndpointUri(), sent.getTimeTaken());
+        }
+    }
+}</code></pre> </div> </div> </div> </div> <div class="sect1"> <h2 id="_event_timestamps"><a class="anchor" href="#_event_timestamps" aria-hidden="true" tabindex="-1"></a>Event Timestamps</h2> <div class="sectionbody"> <div class="paragraph"> <p>By default, event timestamps are not included and the getTimestamp() method returns 0.</p> </div> <div class="paragraph"> <p>Timestamps can be enabled from the CamelContext as follows:</p> </div> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">context.getManagementStrategy().getEventFactory().setTimestampEnabled(true);</code></pre> </div> </div> </div> </div> <div class="sect1"> <h2 id="_event_json_serialization"><a class="anchor" href="#_event_json_serialization" aria-hidden="true" tabindex="-1"></a>Event JSON serialization</h2> <div class="sectionbody"> <div class="paragraph"> <p>Since Camel 4.23, every <code>CamelEvent</code> can be serialized to structured JSON using <code>asJSon()</code> and <code>toJSon(int indent)</code>. This provides the same kind of structured metadata access as <a href="backlog-tracer.html" class="xref page">Backlog Tracer</a> and the Error Registry backlog messages, but for live EventNotifier events.</p> </div> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public void notify(CamelEvent event) throws Exception {
     Map&lt;String, Object&gt; json = event.asJSon();
     String pretty = event.toJSon(2);
     log.info("Event JSON: {}", pretty);

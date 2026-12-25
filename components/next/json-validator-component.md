@@ -75,7 +75,7 @@ The JSON Schema Validator component supports the following options which are lis
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **contentCache** (producer) | The contentCache value that the component sets on each endpoint that it creates. The endpoint loads the schema on the first message and keeps it, whatever this value is. The JMX operation clearContentCache makes the endpoint load the schema again on the next message. | true | boolean |
+| **contentCache** (producer) | The contentCache value that the component sets on each endpoint that it creates. If true, the endpoint loads the schema on the first message and keeps it; the JMX operation clearContentCache makes the endpoint load the schema again on the next message. If false, the endpoint loads the schema for each message, so a changed schema is used. | true | boolean |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **useDefaultObjectMapper** (producer) | Whether the endpoints use the Jackson 3 (tools.jackson) ObjectMapper of the registry to parse the JSON to validate, when the registry holds exactly one. The objectMapper option takes precedence. If no mapper is found, the endpoint creates one with the Jackson 2 defaults. | true | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
@@ -101,7 +101,6 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **allowContextMapAll** (producer) | Sets whether the context map should allow access to all details. By default only the message body and headers can be accessed. This option can be enabled for full access to the current Exchange and CamelContext. Doing so imposes a potential security risk as this opens access to the full power of CamelContext API. | false | boolean |
 | **contentCache** (producer) | Sets whether to use resource content cache or not. | true | boolean |
 | **failOnNullBody** (producer) | Whether to fail with a NoJsonBodyValidationException when the message has no body. If false, a message without a body is not validated and continues unchanged. Not used with headerName, where failOnNullHeader applies instead. | true | boolean |
 | **failOnNullHeader** (producer) | Whether to fail with a NoJsonHeaderValidationException when the header of the headerName option is missing or null. If false, the message is then not validated and continues unchanged. Only used with headerName. | true | boolean |
@@ -211,3 +210,92 @@ from("direct:start")
 If you use the default schema loader, it will try to determine the schema version from the $schema property and instruct the [validator](https://github.com/networknt) appropriately. If it can’t find (or doesn’t recognize) the $schema property, it will assume your schema is version [2019-09](https://json-schema.org/specification-links.html#draft-2019-09-formerly-known-as-draft-8).
 
 If your schema is local to your application (e.g. a classpath location as opposed to URL), your schema can also contain `$ref` links to a relative subschema in the classpath. Per the JSON schema spec, your schema must not have an $id identifier property for this to work properly. See the [unit test](https://github.com/apache/camel/blob/main/components/camel-json-validator/src/test/java/org/apache/camel/component/jsonvalidator/LocalRefSchemaTest.java) and [schema](https://github.com/apache/camel/blob/main/components/camel-json-validator/src/test/resources/org/apache/camel/component/jsonvalidator/Order.json) for an example.
+
+### Custom schema loader
+
+The `uriSchemaLoader` option takes a custom `JsonUriSchemaLoader`, which creates the schema from the endpoint path. Use one to configure the `SchemaRegistry` of the JSON Schema Validator (version 3) yourself.
+
+For example, schemas with an `$id` resolve each `$ref` against that `$id`, so `"$ref": "customer.json"` in a schema with the `$id` `[https://example.com/schemas/order.json](https://example.com/schemas/order.json)` points to `[https://example.com/schemas/customer.json](https://example.com/schemas/customer.json)`. The loader below maps that prefix to the `schemas` folder on the classpath, so the schemas are not downloaded:
+
+```java
+import com.networknt.schema.Schema;
+import com.networknt.schema.SchemaLocation;
+import com.networknt.schema.SchemaRegistry;
+import com.networknt.schema.SpecificationVersion;
+import org.apache.camel.CamelContext;
+import org.apache.camel.component.jsonvalidator.JsonUriSchemaLoader;
+
+public class ClasspathSchemaLoader implements JsonUriSchemaLoader {
+
+    @Override
+    public Schema createSchema(CamelContext camelContext, String schemaUri) throws Exception {
+        SchemaRegistry registry = SchemaRegistry.withDefaultDialect(SpecificationVersion.DRAFT_2020_12,
+                builder -> builder.schemaIdResolvers(resolvers -> resolvers
+                        .mapPrefix("https://example.com/schemas/", "classpath:schemas/")));
+        return registry.getSchema(SchemaLocation.of(schemaUri));
+    }
+}
+```
+
+Bind the loader as a bean named `classpathSchemaLoader`, and use the `$id` of the root schema as the endpoint path:
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+from("direct:start")
+    .to("json-validator:https://example.com/schemas/order.json?uriSchemaLoader=#classpathSchemaLoader")
+    .to("mock:end");
+```
+
+```xml
+<route>
+  <from uri="direct:start"/>
+  <to uri="json-validator:https://example.com/schemas/order.json?uriSchemaLoader=#classpathSchemaLoader"/>
+  <to uri="mock:end"/>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - to:
+            uri: json-validator:https://example.com/schemas/order.json
+            parameters:
+              uriSchemaLoader: "#classpathSchemaLoader"
+        - to:
+            uri: mock:end
+```
+
+### Reading the validation errors
+
+When the JSON is not valid, the endpoint throws a `JsonValidationException`. Its message lists all the errors, and `getErrors()` returns them as `com.networknt.schema.Error` objects. Each error has the location in the JSON (`getInstanceLocation()`) and a message (`getMessage()`).
+
+The route below sends the errors to the `mock:invalid` endpoint in the `validationErrors` header:
+
+```java
+onException(JsonValidationException.class)
+    .handled(true)
+    .process(exchange -> {
+        JsonValidationException cause
+                = exchange.getProperty(Exchange.EXCEPTION_CAUGHT, JsonValidationException.class);
+        List<String> messages = new ArrayList<>();
+        for (Error error : cause.getErrors()) {
+            messages.add(error.getInstanceLocation() + ": " + error.getMessage());
+        }
+        exchange.getMessage().setHeader("validationErrors", messages);
+    })
+    .to("mock:invalid");
+
+from("direct:start")
+    .to("json-validator:myschema.json")
+    .to("mock:valid");
+```
+
+An entry of the header reads like `/customer: required property 'name' not found`.

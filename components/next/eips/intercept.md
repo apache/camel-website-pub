@@ -15,11 +15,61 @@ Camel supports three kinds of interceptors:
 
 The `interceptSendToEndpoint` is dynamic hence it will also trigger if a dynamic URI is constructed that Camel was not aware of at startup time.
 
-The `interceptFrom` is not dynamic, and will only intercept all the known routes when Camel is starting. So if you construct a `Consumer` using the Camel Java API and consumes messages from this endpoint, then the `interceptFrom` is not triggered.
+The `interceptFrom` is not dynamic, and will only intercept all the known routes when Camel is starting. So if you construct a `Consumer` using the Camel Java API and consumes messages from this endpoint, then the `interceptFrom` is not triggered. The same applies to a `@Consume` method, which is not a route (see [POJO Consuming](../../../manual/pojo-consuming.md)).
 
 ### Interceptor scopes
 
 All the interceptors can be configured on global, or with [Route Configuration](../../../manual/route-configuration.md).
+
+A global interceptor is not global to the `CamelContext`. It applies to:
+
+-   in Java, the routes of the same `RouteBuilder`
+    
+-   in YAML, the routes of the same file
+    
+-   in classic Spring XML, the routes inside the same `<camelContext>`
+    
+
+The routes of other `RouteBuilder` classes or other files are not intercepted. The XML DSL (`<routes>` or `<camel>` files) has no global interceptors: use a route configuration instead.
+
+To intercept every route, use a route configuration without an id. It applies to all routes that do not select a route configuration of their own (see [Default route configurations](../../../manual/route-configuration.html#_default_route_configurations)):
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+public class MyInterceptors extends RouteConfigurationBuilder {
+
+    @Override
+    public void configuration() throws Exception {
+        routeConfiguration()
+            .interceptFrom("rest*")
+            .to("log:incoming");
+    }
+}
+```
+
+```xml
+<routeConfiguration>
+    <interceptFrom uri="rest*">
+        <to uri="log:incoming"/>
+    </interceptFrom>
+</routeConfiguration>
+```
+
+```yaml
+- routeConfiguration:
+    interceptFrom:
+      - interceptFrom:
+          uri: "rest*"
+          steps:
+            - to:
+                uri: log:incoming
+```
 
 ### Common features of the interceptors
 
@@ -31,7 +81,7 @@ All these interceptors support the following features:
     
 -   `skip` when used with `interceptSendToEndpoint` will **skip** sending the message to the original intended endpoint.
     
--   `afterUri` when used with `interceptSendToEndpoint` allows to send the message to an [endpoint](message-endpoint.md) afterward.
+-   `afterUri` when used with `interceptSendToEndpoint` allows to send the message to an [endpoint](message-endpoint.md) afterward. When `onWhen` is used, the `afterUri` only runs if the predicate matched.
     
 -   `interceptFrom` and `interceptSendToEndpoint` support endpoint URI pattern matching by exact uri, wildcard and regular expression. See further below for more details.
     
@@ -42,12 +92,14 @@ All these interceptors support the following features:
 
 When using Apache Camel interceptors, the framework automatically populates exchange properties with contextual information about where the interception occurred:
 
--   `Exchange.INTERCEPTED_ROUTE_ENDPOINT`: The route’s endpoint URI that was intercepted.
+-   `Exchange.INTERCEPTED_ROUTE_ENDPOINT_URI` (`CamelInterceptedParentEndpointUri`): The route’s endpoint URI that was intercepted.
     
--   `Exchange.INTERCEPTED_ROUTE_ID`: The intercepted route’s ID.
+-   `Exchange.INTERCEPTED_ROUTE_ID` (`CamelInterceptedRouteId`): The intercepted route’s ID.
     
--   `Exchange.INTERCEPTED_NODE_ID`: The intercepted route’s node ID.
+-   `Exchange.INTERCEPTED_NODE_ID` (`CamelInterceptedNodeId`): The intercepted route’s node ID (not set by `interceptFrom`).
     
+
+These are exchange properties, not headers: read them with `exchangeProperty(…​)` in Java, and with `${exchangeProperty.CamelInterceptedRouteId}` in [Simple](../languages/simple-language.md).
 
 ## Using `intercept`
 
@@ -200,7 +252,7 @@ from("jms:queue:order")
 
 ```java
 intercept().choice()
-    .when(header(Exchange.INTERCEPTED_ROUTE_ID).isEqualTo("criticalRoute"))
+    .when(exchangeProperty(Exchange.INTERCEPTED_ROUTE_ID).isEqualTo("criticalRoute"))
         .to("direct:specialHandling")
     .otherwise()
         .to("direct:standardHandling");
@@ -210,7 +262,7 @@ intercept().choice()
 <intercept>
     <choice>
       <when>
-        <simple>${header.CamelInterceptedRouteId} == 'criticalRoute'</simple>
+        <simple>${exchangeProperty.CamelInterceptedRouteId} == 'criticalRoute'</simple>
         <to uri="direct:specialHandling"/>
       </when>
       <otherwise>
@@ -227,7 +279,7 @@ intercept().choice()
           when:
             - expression:
                 simple:
-                  expression: "${header.CamelInterceptedRouteId} == 'criticalRoute'"
+                  expression: "${exchangeProperty.CamelInterceptedRouteId} == 'criticalRoute'"
               steps:
                 - to:
                     uri: direct:specialHandling
@@ -235,6 +287,40 @@ intercept().choice()
             steps:
               - to:
                   uri: direct:standardHandling
+```
+
+To intercept only some steps, use `onWhen` with the node id. A step has the id you give it with `id`, or else an id that Camel generates from the name of the EIP, such as `bean1` for a `bean` step (a `to("bean:…​")` is a `to` step). The following only intercepts before the `bean` steps:
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+intercept().onWhen(exchangeProperty(Exchange.INTERCEPTED_NODE_ID).startsWith("bean"))
+    .to("log:beforeBean");
+```
+
+```xml
+<intercept>
+  <onWhen>
+    <simple>${exchangeProperty.CamelInterceptedNodeId} startsWith 'bean'</simple>
+  </onWhen>
+  <to uri="log:beforeBean"/>
+</intercept>
+```
+
+```yaml
+- intercept:
+    onWhen:
+      expression:
+        simple:
+          expression: "${exchangeProperty.CamelInterceptedNodeId} startsWith 'bean'"
+    steps:
+      - to:
+          uri: log:beforeBean
 ```
 
 ### Stop routing after being intercepted
@@ -408,6 +494,8 @@ In this example then only messages from the JMS route are intercepted, because w
 
 The pattern syntax is documented in more details later.
 
+In a transacted route, `interceptFrom` runs before the transaction starts, so outside of it. See [Transaction boundaries](transactional-client.html#_transaction_boundaries).
+
 ## Using `interceptSendToEndpoint`
 
 You can also intercept when Apache Camel is sending a message to an [endpoint](message-endpoint.md).
@@ -418,7 +506,7 @@ The interceptor can also be configured to not send to the destination (`skip`) w
 
 A [Predicate](../../../manual/predicate.md) can also be used to control when to intercept, which has been previously covered.
 
-The `afterUri` option, is used when you need to process the response message from the intended destination. This functionality was added later to the interceptor, in a way of sending to yet another [endpoint](message-endpoint.md).
+The `afterUri` option, is used when you need to process the response message from the intended destination. This functionality was added later to the interceptor, in a way of sending to yet another [endpoint](message-endpoint.md). When the interceptor has an `onWhen` predicate that did not match, the message is sent to the intended destination, but not to the `afterUri`.
 
 Let’s start with a basic example, where we want to intercept when a message is being sent to [kafka](../kafka-component.md):
 

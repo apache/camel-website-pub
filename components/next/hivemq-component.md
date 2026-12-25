@@ -113,9 +113,10 @@ Enum values:
 
 
  | AT\_LEAST\_ONCE | MqttQos |
-| **retained** (common) | Whether the producer publishes messages with the retain flag, so that the broker keeps the last message of the topic and sends it to new subscribers. The CamelHiveMQRetained header replaces it. | false | boolean |
 | **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
+| **concurrentConsumers** (consumer) | The number of messages the consumer routes at the same time. With 1, the consumer routes the messages one at a time in the order they arrive, which keeps the order MQTT gives per topic. With a higher value, the consumer routes up to that many messages in parallel on a pool of that many threads, and the messages are no longer routed in the order they arrive. | 1 | int |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **retained** (producer) | Whether the producer publishes messages with the retain flag, so that the broker keeps the last message of the topic and sends it to new subscribers. The CamelHiveMQRetained header replaces it. | false | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
 | **password** (security) | The password for MQTT simple authentication with the broker. It is sent only when username is set. |  | String |
 | **ssl** (security) | Whether to connect to the broker with TLS. The client uses the default trust store of the JVM and no client certificate. The port option does not change: set it to the TLS port of the broker, usually 8883. | false | boolean |
@@ -178,7 +179,7 @@ Enum values:
 
 
  | AT\_LEAST\_ONCE | MqttQos |
-| **retained** (common) | Whether the producer publishes messages with the retain flag, so that the broker keeps the last message of the topic and sends it to new subscribers. The CamelHiveMQRetained header replaces it. | false | boolean |
+| **concurrentConsumers** (consumer) | The number of messages the consumer routes at the same time. With 1, the consumer routes the messages one at a time in the order they arrive, which keeps the order MQTT gives per topic. With a higher value, the consumer routes up to that many messages in parallel on a pool of that many threads, and the messages are no longer routed in the order they arrive. | 1 | int |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
 | **exchangePattern** (consumer (advanced)) | 
@@ -197,6 +198,7 @@ Enum values:
 
 
  |  | ExchangePattern |
+| **retained** (producer) | Whether the producer publishes messages with the retain flag, so that the broker keeps the last message of the topic and sends it to new subscribers. The CamelHiveMQRetained header replaces it. | false | boolean |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **password** (security) | The password for MQTT simple authentication with the broker. It is sent only when username is set. |  | String |
 | **ssl** (security) | Whether to connect to the broker with TLS. The client uses the default trust store of the JVM and no client certificate. The port option does not change: set it to the TLS port of the broker, usually 8883. | false | boolean |
@@ -209,7 +211,7 @@ The HiveMQ component supports the following message header(s), which is/are list
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelHiveMQTopic** (common) Constant: [`MQTT_TOPIC`](https://javadoc.io/doc/org.apache.camel/camel-hivemq/latest/org/apache/camel/component/hivemq/HiveMQConstants.html#MQTT_TOPIC) | The topic of the received message, set by the consumer. With a wildcard subscription it is the actual topic name. The producer does not read this header: use CamelHiveMQOverrideTopic to publish to another topic. |  | String |
+| **CamelHiveMQTopic** (consumer) Constant: [`MQTT_TOPIC`](https://javadoc.io/doc/org.apache.camel/camel-hivemq/latest/org/apache/camel/component/hivemq/HiveMQConstants.html#MQTT_TOPIC) | The topic of the received message, set by the consumer. With a wildcard subscription it is the actual topic name. The producer does not read this header: use CamelHiveMQOverrideTopic to publish to another topic. |  | String |
 | **CamelHiveMQQos** (common) Constant: [`MQTT_QOS`](https://javadoc.io/doc/org.apache.camel/camel-hivemq/latest/org/apache/camel/component/hivemq/HiveMQConstants.html#MQTT_QOS) | 
 The QoS level of the message. The consumer sets the QoS that the message was delivered with, and the producer publishes with this value instead of the qos option.
 
@@ -228,7 +230,7 @@ Enum values:
 
  |  | MqttQos |
 | **CamelHiveMQRetained** (common) Constant: [`MQTT_RETAINED`](https://javadoc.io/doc/org.apache.camel/camel-hivemq/latest/org/apache/camel/component/hivemq/HiveMQConstants.html#MQTT_RETAINED) | Whether the retain flag of the message is set. The consumer sets it, true for a retained message that the broker sends for a new subscription, and the producer publishes with this value instead of the retained option. |  | Boolean |
-| **CamelHiveMQOverrideTopic** (common) Constant: [`OVERRIDE_TOPIC`](https://javadoc.io/doc/org.apache.camel/camel-hivemq/latest/org/apache/camel/component/hivemq/HiveMQConstants.html#OVERRIDE_TOPIC) | The topic that the producer publishes to instead of the topic of the endpoint. toD sets it to the topic of its URI and removes it after the send, but keeps a header that is already set, which then replaces the topic of the toD URI. |  | String |
+| **CamelHiveMQOverrideTopic** (producer) Constant: [`OVERRIDE_TOPIC`](https://javadoc.io/doc/org.apache.camel/camel-hivemq/latest/org/apache/camel/component/hivemq/HiveMQConstants.html#OVERRIDE_TOPIC) | The topic that the producer publishes to instead of the topic of the endpoint. toD sets it to the topic of its URI and removes it after the send, but keeps a header that is already set, which then replaces the topic of the toD URI. |  | String |
 
 ## Message Body
 
@@ -426,11 +428,15 @@ from("hivemq:some/topic"
     .to("mock:test");
 ```
 
-Each producer and each consumer opens its own MQTT connection. If `clientId` is omitted, the HiveMQ client library generates a unique identifier per connection. If you set `clientId`, it **must be unique** for every concurrent connection. Using the same `clientId` on a producer and a consumer (including the same endpoint URI used as both `from` and `to`) typically causes the broker to disconnect one of the clients.
+Each producer and each consumer opens its own MQTT connection. If `clientId` is omitted, the client connects with an empty client identifier and the broker assigns a unique identifier to the connection. With MQTT 3.1.1 the broker rejects such a connection when `cleanStart` is `false`, so set `clientId` when you use a persistent session. If you set `clientId`, it **must be unique** for every concurrent connection. Using the same `clientId` on a producer and a consumer (including the same endpoint URI used as both `from` and `to`) typically causes the broker to disconnect one of the clients.
 
 ### Acknowledgement
 
 Incoming MQTT messages are acknowledged automatically by the HiveMQ client when they are received. Acknowledgement is **not** tied to Camel route success or failure. Manual acknowledgement is not supported.
+
+### Message order
+
+The consumer routes the messages one at a time, in the order they arrive. Set `concurrentConsumers` to a value above 1 to route up to that many messages in parallel, which gives up that order.
 
 ### Current limitations
 

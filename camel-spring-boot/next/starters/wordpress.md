@@ -4,7 +4,7 @@ Read, create, update and delete the posts and users of a WordPress site with the
 
 ## What’s inside
 
--   [WordPress component](../../../components/next/wordpress-component.md), URI syntax: `wordpress:operation`
+-   [WordPress component](../../../components/next/wordpress-component.md), URI syntax: `wordpress:operation:operationDetail`
     
 
 Please refer to the above links for usage and configuration details.

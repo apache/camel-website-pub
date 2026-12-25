@@ -78,6 +78,8 @@ The **`ThrottlingExceptionRoutePolicy`** works like a circuit breaker on the rou
 
 The circuit closes by itself, so you do not need to resume the route.
 
+An exchange counts as failed when it is done with an exception. An exception that the error handler handles, such as with the [Dead Letter Channel](../components/4.22.x/eips/dead-letter-channel.md) or `onException(…​).handled(true)`, is removed from the exchange, so it does not count and the circuit stays closed. To count it and still send the message to an error queue, use `onException(…​).handled(false).to("seda:errorQueue")`.
+
 A route can have both a `ThrottlingInflightRoutePolicy` and a `ThrottlingExceptionRoutePolicy`. Then each of them resumes the consumer only when the other one no longer keeps it suspended: the inflight policy does not resume the consumer while the circuit is open, and when the circuit is half open, a consumer that the inflight policy has suspended stays suspended until the inflight policy resumes it. The exception policy keeps suspended only the consumer of the route it opened the circuit for: when it is shared by several routes, the inflight policy of another route resumes its consumer as before, and so it does for a consumer that is started again (such as when the CamelContext is restarted) while the circuit is still open.
 
 The throttling exception route policy has the following options:
@@ -234,6 +236,24 @@ If you want to use a route policy for every route, you can use a `org.apache.cam
 
 With the factory, you only need to configure this once, and every route created will have the policy assigned.
 
+Camel calls `createRoutePolicy` of the factory once for each route, with the id and the definition of the route. Return the policy for that route, or `null` to give the route no policy. For example, a factory that only adds a policy to the routes of the group `audit`, such as `from("jms:queue:orders").group("audit")…​`:
+
+```java
+public class MyRoutePolicyFactory implements RoutePolicyFactory {
+
+    @Override
+    public RoutePolicy createRoutePolicy(CamelContext camelContext, String routeId, NamedNode route) {
+        RouteDefinition definition = (RouteDefinition) route;
+        if (!"audit".equals(definition.getGroup())) {
+            return null; // no policy for this route
+        }
+        return new MyAuditPolicy(routeId);
+    }
+}
+```
+
+The route definition also has the properties of the route (`getRouteProperties()`), which a factory can use to configure the policy of each route.
+
 There is API on `CamelContext` to add a factory, as shown below
 
 -   Java
@@ -258,17 +278,17 @@ You can also mark your class with Spring Boot `@Component` for automatic depende
 
 ```java
 @Component
-public class MyRoutePolicyFactory() {
-
+public class MyRoutePolicyFactory implements RoutePolicyFactory {
+    ...
 }
 ```
 
-You can also mark your class with Quarkus `@.ApplicationScoped` for automatic dependency injection
+You can also mark your class with Quarkus `@ApplicationScoped` for automatic dependency injection
 
 ```java
 @ApplicationScoped
-public class MyRoutePolicyFactory() {
-
+public class MyRoutePolicyFactory implements RoutePolicyFactory {
+    ...
 }
 ```
 

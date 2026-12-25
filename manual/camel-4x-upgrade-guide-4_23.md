@@ -91,6 +91,8 @@ Add the `camel-ai-tool` dependency to your project:
 
 `camel-leveldb` was deprecated in 4.18. `leveldb` library is no more maintained and it exists several alternatives for file-based database nowadays.
 
+There is no drop-in replacement for the `LevelDBAggregationRepository`. Use another persistent aggregation repository, such as the `JdbcAggregationRepository` of camel-sql, see [Using the JDBC based aggregation repository](../components/4.22.x/sql-component.html#_using_the_jdbc_based_aggregation_repository) and [Aggregate with persistent repository](../components/4.22.x/eips/aggregate-eip.html#_aggregate_with_persistent_repository). The groups stored in a LevelDB file are not migrated: let the aggregator complete them before you upgrade.
+
 #### camel-reactive-executor-tomcat
 
 The `camel-reactive-executor-tomcat` component has been deprecated in 4.22. It is now removed.
@@ -1648,6 +1650,10 @@ Credentials are no longer sent to an authority the endpoint was not configured w
 Routes that relied on credentials following a redirect to a different authority must set `authHost` explicitly, which continues to take precedence and preserves the previous any-port behaviour.
 
 `HttpComponent.createHttpClientConfigurer(Map, boolean)` remains the protected customization point and is still invoked when an endpoint is created, so existing subclasses continue to behave as before.
+
+#### The proxy connection uses HTTP by default, also for https targets
+
+The default of `proxyAuthScheme` is now `http` for every target. Before, an endpoint with an `https` target connected to the proxy with TLS, which fails with a proxy that listens with plain HTTP. The TLS connection to the target runs through the tunnel of the proxy, as before. If your proxy itself listens with TLS, set `proxyAuthScheme=https`.
 
 ### camel-huaweicloud-obs, camel-alibaba-oss and camel-aws2-s3-vectors - objects whose exchange is in flight
 

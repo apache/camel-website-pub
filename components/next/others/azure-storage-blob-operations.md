@@ -44,6 +44,8 @@ from("direct:start")
 
 You can override the container name or blob name at runtime using the `CamelAzureStorageBlobBlobContainerName` and `CamelAzureStorageBlobBlobName` headers respectively. The consumer sets `CamelAzureStorageBlobBlobName` to the name of the blob it consumed, so a producer later in the same route uses that name instead of its own `blobName`. Remove the header before the producer to use its `blobName`.
 
+A container has no directories: a `/` in the blob name makes a virtual folder, such as `blobName=folder1/file1.txt`, or the `CamelAzureStorageBlobBlobName` header set to `folder1/file1.txt`. The `fileDir` option is the local directory that the consumer and `downloadBlobToFile` download into: the upload operations do not use it.
+
 When `operation` is not set, the producer runs `listBlobContainers`: set `operation=uploadBlockBlob`, for example, to upload the message body.
 
 ## Operations Reference

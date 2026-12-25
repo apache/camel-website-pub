@@ -4,6 +4,8 @@ The Bean EIP is used for invoking a method on a bean, and the returned value is 
 
 The Bean EIP is similar to the [Bean](../bean-component.md) component which also is used for invoking beans, but in the form as a Camel component.
 
+To choose between a bean and a processor, see [Processor or bean?](../../../manual/processor.html#_processor_or_bean).
+
 ## URI Format
 
 bean:beanID\[?options\]
@@ -61,6 +63,8 @@ The Bean eip has no exchange properties.
 When using `singleton` scope (default) the bean is created or looked up only once and reused for the lifetime of the endpoint. The bean should be thread-safe in case concurrent threads are calling the bean at the same time.
 
 When using `request` scope the bean is created or looked up once per request (exchange). This can be used if you want to store state on a bean while processing a request, and you want to call the same bean instance multiple times while processing the request. The bean does not have to be thread-safe as the instance is only called from the same request.
+
+Request scope keeps the bean that it gets for an exchange, but it does not always get a new one. With `ref`, it looks up the bean in the registry once per exchange, and a singleton bean of the registry (such as a Spring `@Bean`, or a bean bound in Camel Main) is the same object every time. With `beanType`, it uses the single bean of that type in the registry, if there is one. Camel creates a new instance per exchange only with `beanType`, when the registry has no bean of that type and the class has a public no-argument constructor. Otherwise, use a bean that the registry creates at each lookup (a prototype bean).
 
 When using `prototype` scope, then the bean will be looked up or created per call. However, in case of lookup then this is delegated to the bean registry such as Spring or CDI (if in use), which depends on their configuration can act as either singleton or prototype scope. However, when using `prototype` then behaviour is dependent on the delegated registry (such as Spring, Quarkus or CDI).
 
@@ -139,7 +143,8 @@ from("direct:foo").bean(new ExampleBean());
 // Explicit selection of bean method to be invoked.
 from("direct:bar").bean(new ExampleBean(), "myMethod");
 
-// Camel will create a singleton instance of the bean, and reuse the instance for the following calls (see scope)
+// Uses the bean of this type from the registry if there is exactly one, otherwise Camel creates an instance
+// and reuses it for the following calls (see scope)
 from("direct:cheese").bean(ExampleBean.class);
 ```
 
@@ -181,6 +186,66 @@ from("direct:cheese").bean(ExampleBean.class);
         - bean:
             beanType: com.foo.ExampleBean
 ```
+
+## Keeping the message body
+
+The Bean EIP sets the value that the method returns as the new message body. A method that returns `void` leaves the message body as it is.
+
+To keep the message body and store the result elsewhere, call the bean with the [Bean](../languages/bean-language.md) language in a header or a variable:
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+from("direct:start")
+    .setHeader("count").method("myBean", "count")
+    .setVariable("total").method("myBean", "total")
+    .to("direct:next");
+```
+
+```xml
+<route>
+    <from uri="direct:start"/>
+    <setHeader name="count">
+        <method ref="myBean" method="count"/>
+    </setHeader>
+    <setVariable name="total">
+        <method ref="myBean" method="total"/>
+    </setVariable>
+    <to uri="direct:next"/>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - setHeader:
+            name: count
+            expression:
+              method:
+                ref: myBean
+                method: count
+        - setVariable:
+            name: total
+            expression:
+              method:
+                ref: myBean
+                method: total
+        - to:
+            uri: direct:next
+```
+
+## Bean EIP or bean endpoint
+
+The Bean EIP (`bean`) is a processor in the route, not an endpoint. Features that work on endpoints do not see it, such as mocking endpoints in tests (`mockEndpoints`), [interceptSendToEndpoint](intercept.md) and `weaveByToUri` of [Advice With](../../../manual/advice-with.md).
+
+When you need an endpoint, call the bean with the [Bean](../bean-component.md) component instead, for example `to("bean:myBean?method=myMethod")`.
 
 ## Bean binding
 

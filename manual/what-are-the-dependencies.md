@@ -29,6 +29,23 @@ camel version list --lts --patch=false --fresh
 Last updated: 2026-02-25 (use --fresh to update list from internet)
 ```
 
+## Spring Boot support
+
+Each Camel release is built with one Spring Boot version. Use the Spring Boot line of your Camel release:
+
+ 
+| Camel | Spring Boot |
+| --- | --- |
+| 3.x | 2.x |
+| 4.0 to 4.18 | 3.x |
+| 4.19 and newer | 4.x |
+
+The Camel CLI lists the Spring Boot version of each Camel release:
+
+```bash
+camel version list --runtime=spring-boot
+```
+
 ## Camel JAR Dependencies
 
 Camel core itself is lightweight, and only requires the `slf4j-api` logging API jar.

@@ -394,6 +394,19 @@ from("ssh://scott@localhost:8101?certResource=classpath:test_rsa&useFixedDelay=t
             message: "${body}"
 ```
 
+To log in with keys that the application loads itself, bind a `KeyPairProvider` of Apache MINA SSHD in the registry, and refer to it with `keyPairProvider=#bean:myKeyPairProvider` (see [Property binding](../../manual/property-binding.md)). For example, `FileKeyPairProvider` reads private key files in the OpenSSH or PEM format:
+
+_Java-only: a KeyPairProvider bean for public key authentication_
+
+```java
+context.getRegistry().bind("myKeyPairProvider",
+        new FileKeyPairProvider(Paths.get("/etc/camel/id_ed25519")));
+
+from("direct:status")
+    .to("ssh://scott@db.example.com?keyPairProvider=#bean:myKeyPairProvider"
+        + "&knownHostsResource=file:/etc/camel/known_hosts&failOnUnknownHost=true");
+```
+
 An example of using Public Key authentication is provided in `examples/camel-example-ssh-security`.
 
 #### User name and password from headers
@@ -459,7 +472,7 @@ Enable `allowUsernameAndPasswordFromHeaders` only when the route sets these head
 
 ### Server host key verification
 
-The SSH Component verifies the host key of the SSH server only when the `knownHostsResource` option is set. It refers to a file in the OpenSSH `known_hosts` format, such as the output of `ssh-keyscan`. Set `failOnUnknownHost` to `true` as well, so that a server without any entry in that file is rejected. When it is `false` (the default), such a server is accepted and a warning is logged.
+The SSH Component verifies the host key of the SSH server only when the `knownHostsResource` option is set. It refers to a file in the OpenSSH `known_hosts` format, such as the output of `ssh-keyscan`. Without it, the client accepts the host key of any server, unless a `clientBuilder` sets a `ServerKeyVerifier`. Set `failOnUnknownHost` to `true` as well, so that a server without any entry in that file is rejected. When it is `false` (the default), such a server is accepted and a warning is logged.
 
 The entries are matched as OpenSSH matches them:
 
@@ -524,24 +537,4 @@ The equivalent option on the `sftp` component is `keyExchangeProtocols`.
 
 ### Certificate Dependencies
 
-You will need to add some additional runtime dependencies if you use certificate-based authentication. You may need to use later versions depending on what version of Camel you are using.
-
-The component uses `sshd-core` library which is based on either `bouncycastle` or `eddsa` security providers. `camel-ssh` is picking explicitly `bouncycastle` as security provider.
-
-```xml
-<dependency>
-  <groupId>org.apache.sshd</groupId>
-  <artifactId>sshd-core</artifactId>
-  <version>2.8.0</version>
-</dependency>
-<dependency>
-  <groupId>org.bouncycastle</groupId>
-  <artifactId>bcpg-jdk18on</artifactId>
-  <version>1.71</version>
-</dependency>
-<dependency>
-  <groupId>org.bouncycastle</groupId>
-  <artifactId>bcpkix-jdk18on</artifactId>
-  <version>1.71</version>
-</dependency>
-```
+`camel-ssh` brings `sshd-core` and Bouncy Castle (`bcpg-jdk18on` and `bcpkix-jdk18on`), which it uses to read the keys, so certificate-based authentication needs no other dependency.

@@ -28,7 +28,18 @@ xj:templateName?transformDirection=XML2JSON|JSON2XML\[&options\]
 
 The **transformDirection** option is mandatory and must be either XML2JSON or JSON2XML.
 
-The **templateName** parameter allows using _identify transforma_ by specifying the name `identity`.
+The **templateName** (the `resourceUri` option) can be `identity` to use the built-in _identity transform_ stylesheet instead of your own.
+
+Some options inherited from the XSLT component work differently in XJ:
+
+-   `allowStAX` is not an option of XJ, which always uses StAX: a URI that sets it still works, but it has no effect.
+    
+-   `useJsonBody` has no effect with `transformDirection=JSON2XML`, as XJ reads the JSON body itself. With `transformDirection=XML2JSON` it converts a JSON body to the XML representation of the XPath function `json-to-xml()` before the transformation.
+    
+-   `output=DOM` is not supported with `transformDirection=XML2JSON`: the endpoint fails to start.
+    
+-   `resultHandlerFactory` is used instead of the `output` option, in both directions. With `transformDirection=XML2JSON` the custom result handler gets the XML that the stylesheet writes, not JSON.
+    
 
 ## Configuring Options
 
@@ -116,7 +127,6 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **allowStAX** (producer) | Whether the transformer may read the input as a javax.xml.transform.stax.StAXSource. The endpoint converts the message body to a StAXSource when it can; when false, such a StAXSource is turned into a javax.xml.transform.sax.SAXSource before the transformation, for a TransformerFactory that does not support StAXSource. | true | boolean |
 | **allowTemplateFromHeader** (producer) | Whether a message can replace the stylesheet of the endpoint with the CamelXsltResourceUri header (the URI of another stylesheet) or the CamelXsltStylesheet header (the stylesheet itself, compiled for each message). Enable it only when these headers are set by the route, not taken from incoming messages. | false | boolean |
 | **contentCache** (producer) | Whether to load and compile the stylesheet once, at startup, and reuse it for every message. When false, the stylesheet is loaded and compiled again for each message, which picks up changes during development. A cached stylesheet can be reloaded at runtime with the JMX operation clearCachedStylesheet. | true | boolean |
 | **deleteOutputFile** (producer) | Whether to delete the file named in the CamelXsltFileName header when the exchange is done, whether it completed or failed. Use it with output=file when the result file is only needed during routing. | false | boolean |
@@ -379,6 +389,71 @@ And get the following output:
     <ranking>3.1415926</ranking>
     <x>null</x>
     <needsWater>true</needsWater>
+</person>
+```
+
+This stylesheet keeps only the values that have a name, and flattens the nested objects and arrays: `x` and `needsWater` become direct children of `<person>`, the `roles` and `state` levels are lost, and the array item `a`, which has no name, is dropped.
+
+To keep the structure, use a stylesheet that also turns the objects and arrays into elements, and gives each array item, which has no name, an `<item>` element:
+
+```xml
+<?xml version="1.0" encoding="UTF-8" ?>
+<xsl:stylesheet version="1.0"
+                xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
+                xmlns:xj="http://camel.apache.org/component/xj"
+                exclude-result-prefixes="xj">
+
+    <xsl:output omit-xml-declaration="no" encoding="UTF-8" method="xml" indent="yes"/>
+
+    <xsl:template match="/object">
+        <person>
+            <xsl:apply-templates select="object"/>
+        </person>
+    </xsl:template>
+
+    <!-- a value with a name becomes an element of that name, an array item without a name an <item> element -->
+    <xsl:template match="object">
+        <xsl:variable name="name">
+            <xsl:choose>
+                <xsl:when test="string-length(@xj:name) > 0">
+                    <xsl:value-of select="@xj:name"/>
+                </xsl:when>
+                <xsl:otherwise>item</xsl:otherwise>
+            </xsl:choose>
+        </xsl:variable>
+        <xsl:element name="{$name}">
+            <xsl:choose>
+                <xsl:when test="@xj:type = 'object' or @xj:type = 'array'">
+                    <xsl:apply-templates select="object"/>
+                </xsl:when>
+                <xsl:otherwise>
+                    <xsl:value-of select="text()"/>
+                </xsl:otherwise>
+            </xsl:choose>
+        </xsl:element>
+    </xsl:template>
+</xsl:stylesheet>
+```
+
+With the same input, this gives:
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<person>
+    <firstname>camel</firstname>
+    <lastname>apache</lastname>
+    <personalnumber>42</personalnumber>
+    <active>true</active>
+    <ranking>3.1415926</ranking>
+    <roles>
+        <item>a</item>
+        <item>
+            <x>null</x>
+        </item>
+    </roles>
+    <state>
+        <needsWater>true</needsWater>
+    </state>
 </person>
 ```
 

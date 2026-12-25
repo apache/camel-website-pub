@@ -212,6 +212,10 @@ This is different from `onException` (which selects the closest matching excepti
 
 The `Exchange.EXCEPTION_CAUGHT` exchange property contains the thrown exception (and not the cause that matched).
 
+### The message in doCatch and doFinally
+
+The `doCatch` and `doFinally` blocks continue with the same exchange, and the message is as the steps of the `doTry` left it when the exception was thrown. For example, when a step after an `unmarshal` fails, the body is the unmarshalled object, not the original data. To use the original data in the `doCatch`, keep it in a variable before, such as with `setVariable("original", body())`, and set it back with `setBody(variable("original"))`. With a file consumer, you can also leave the exception unhandled (not caught by a `doCatch`), and let the `moveFailed` option of the consumer move the original file.
+
 ### Exceptions that are not caught
 
 An exception that is not caught by any `doCatch` (or an exception that is thrown in a `doCatch` or `doFinally` block) is not handled by the route error handler: `onException`, redelivery and the dead letter channel are not in use for the steps of a `doTry …​ doCatch …​ doFinally` block. The exception is thrown from the `doTry`, and the exchange fails. When the route was called from another route, such as with `direct`, the error handler of the calling route deals with the exception, as if it failed in the calling route; see [Error handling across routes](../../../manual/error-handler.html#_error_handling_across_routes).

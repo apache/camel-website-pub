@@ -4,7 +4,7 @@ While stream types (like `StreamSource`, `InputStream` and `Reader`) are commonl
 
 Stream caching is enabled by default. You can turn it off on the `CamelContext` or on a single route.
 
-Streams are cached in memory. However, for large stream messages, you can set `spoolEnabled=true` and then large message (over 128 KB) will be cached in a temporary file instead. Camel itself will handle deleting the temporary file once the cached stream is no longer necessary.
+Streams are cached in memory. However, for large stream messages, you can set `spoolEnabled=true` and then large message (over 128 KB) will be cached in a temporary file instead. Camel itself will handle deleting the temporary file once the cached stream is no longer necessary. The file is deleted when the exchange completes, so to use the body after that, convert it to an in-memory type, such as `String` or `byte[]`, before the exchange completes (with `convertBodyTo`, or `requestBody` with a result type), or raise `spoolThreshold` to keep it in memory. Converting to `InputStream` or `Reader` is not enough, as these still read from the file.
 
 > **Tip**
 > For routes that move large payloads, such as big files, see [Large payloads](large-payloads.md).

@@ -97,6 +97,19 @@ Notice how in Spring XML we have enabled the error handler on the `<camelContext
 > **Note**
 > The DSLs is planned to be improved in the near future to have a unified way of configuring error handling across all DSLs with [Route Configuration](../../../manual/route-configuration.md). When fully implemented, then configuring error handler in Java and Spring XML DSL would be much more similar than currently.
 
+### Choosing the dead letter queue per message
+
+The dead letter endpoint is created once, when the route starts. Property placeholders (`{{…​}}`) in its uri are resolved, but a [Simple](../languages/simple-language.md) expression such as `${header.source}` is not evaluated for each message. To choose the dead letter queue per message, use a `direct` endpoint as the dead letter queue, and send the message on with [ToD](toD-eip.md):
+
+_Java-only: choosing the dead letter queue from a header_
+
+```java
+errorHandler(deadLetterChannel("direct:dlq"));
+
+from("direct:dlq")
+    .toD("jms:queue:${header.source}.DLQ");
+```
+
 ### Redelivery
 
 It is common for a temporary outage or database deadlock to cause a message to fail to process; but the chances are if it is tried a few more times with some time delay then it will complete fine. So we typically wish to use some kind of redelivery policy to decide how many times to try to redeliver a message and how long to wait before redelivery attempts.
@@ -199,6 +212,10 @@ errorHandler(deadLetterChannel("jms:queue:dead")
 
 The Dead Letter error handler will clear the caused exception (`setException(null)`), by moving the caused exception to a property on the [Exchange](../../../manual/exchange.md), with the key `Exchange.EXCEPTION_CAUGHT`. Then the [Exchange](../../../manual/exchange.md) is moved to the `jms:queue:dead` destination, and the client will not notice the failure.
 
+### Using onException with the Dead Letter Channel
+
+A matching [onException](../../../manual/exception-clause.md) with steps runs instead of the dead letter endpoint. The message is then not sent to the dead letter endpoint, and the dead letter channel does not handle the exception. Use `handled(true)` on the `onException`, otherwise the exchange fails after its steps. An `onException` without steps, for example one that only sets redelivery options, still sends the message to the dead letter endpoint.
+
 ### Moving the original message to the dead letter queue
 
 The option `useOriginalMessage` is used for routing the original input message instead of the current message that potentially is modified during routing.
@@ -287,6 +304,9 @@ Then the messages routed to the `jms:queue:dead` is the original input. If we wa
 #### Boundary of the original message
 
 The original input means the input message is bounded by the current unit of work. A unit of work typically spans one route, or multiple routes if they are connected using internal endpoints such as direct or seda. When messages are passed via external endpoints such as JMS or HTT, then the consumer will create a new unit of work, with the message it received as input as the original input. Also, some EIP patterns such as splitter, multicast, will create a new unit of work boundary for the messages in their sub-route (i.e., the _split_ message); however, these EIPs have an option named `shareUnitOfWork` which allows combining with the parent unit of work and ends up using the parent original message.
+
+> **Note**
+> The original message is a copy of the message, but its body is the same object. When the route changes the body object in place, for example by calling a setter on a POJO or adding to a `List`, then the original body has the change too. Set a new body instead of changing it in place, or keep a copy of it in an exchange property.
 
 ### Calling a processor before redelivery using OnRedelivery
 

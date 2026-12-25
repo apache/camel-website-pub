@@ -24,6 +24,8 @@ _Java-only: URI format syntax_
 amqp:[queue:|topic:]destinationName[?options]
 ```
 
+The destination name is the AMQP 1.0 address of a queue or a topic. The component has no exchange or routing key: those are AMQP 0-9-1 concepts of RabbitMQ. To send to a RabbitMQ exchange with a routing key, use the [Spring RabbitMQ](spring-rabbitmq-component.md) component, such as `spring-rabbitmq:orders?routingKey=eu`.
+
 ## Configuring Options
 
 Camel components are configured on two separate levels:
@@ -82,8 +84,7 @@ The AMQP component supports the following options which are listed below.
 | **connectionFactory** (common) | The jakarta.jms.ConnectionFactory that the consumers and producers create their JMS connections with. When none is configured, the component uses the single ConnectionFactory found in the registry (see allowAutoWiredConnectionFactory). |  | ConnectionFactory |
 | **disableReplyTo** (common) | Whether to disable request/reply. A consumer then ignores the JMSReplyTo of the received messages and sends no reply, for example when another part of the application sends the reply, or when Camel routes the messages from one message broker to another. A producer sends the messages as InOnly and without JMSReplyTo, also when the exchange is InOut. | false | boolean |
 | **durableSubscriptionName** (common) | The name of a durable topic subscription. Setting it makes the subscription durable, as subscriptionDurable together with subscriptionName does (subscriptionName takes precedence for the name). A durable subscription that is not shared also requires the clientId option. |  | String |
-| **host** (common) | The host name or IP address of the AMQP broker, default localhost. The component connects to amqp://host:port (amqps:// with useSsl) when neither brokerUrl nor connectionFactory is set. |  | String |
-| **includeAmqpAnnotations** (common) | Whether the message annotations of a received AMQP message become message headers, named JMS\_AMQP\_MA\_ followed by the annotation name. The delivery annotations are not mapped, as the Qpid JMS client gives no access to them. | false | boolean |
+| **host** (common) | The host name or IP address of the AMQP broker, default localhost. The component connects to amqp://host:port (amqps:// with useSsl) when neither brokerUrl nor connectionFactory is set. | localhost | String |
 | **jmsMessageType** (common) | 
 The JMS message type (Bytes, Map, Object, Stream or Text) of the messages that the producer sends (also the requests of request/reply) and of the replies that the consumer sends, instead of the type that Camel chooses from the message body. The CamelJmsMessageType header overrides it. Not used when receiving, as a received message keeps the type that its sender chose. Object requires objectMessageEnabled.
 
@@ -105,15 +106,10 @@ Enum values:
 
 
  |  | JmsMessageType |
-| **keyStoreLocation** (common) | The path of the keystore file with the client certificate and key that the client presents to the broker over TLS (the transport.keyStoreLocation option of Qpid JMS). Used only with useSsl. When not set, Qpid JMS uses the javax.net.ssl.keyStore system property. |  | String |
-| **keyStoreType** (common) | The type of the keystore file, such as JKS or PKCS12. Used only with useSsl and keyStoreLocation. | JKS | String |
-| **port** (common) | The port of the AMQP broker, default 5672, also with useSsl. It is used with host when neither brokerUrl nor connectionFactory is set. |  | Integer |
+| **port** (common) | The port of the AMQP broker, default 5672, also with useSsl. It is used with host when neither brokerUrl nor connectionFactory is set. | 5672 | Integer |
 | **replyTo** (common) | The reply destination. A producer doing request/reply over JMS sets it as JMSReplyTo of the request and receives the replies from it (see replyToType); without it, a temporary queue is used. A consumer sends its replies to it, instead of to the JMSReplyTo of the received message. |  | String |
 | **testConnectionOnStartup** (common) | Whether the consumers and producers create (and close) a JMS connection when they start, so that Camel fails to start, with an exception, when the JMS broker cannot be reached, instead of starting with failed connections. | false | boolean |
-| **trustStoreLocation** (common) | The path of the truststore file with the certificates that the client trusts to verify the broker over TLS (the transport.trustStoreLocation option of Qpid JMS). Used only with useSsl. When not set, Qpid JMS uses the javax.net.ssl.trustStore system property. |  | String |
-| **trustStoreType** (common) | The type of the truststore file, such as JKS or PKCS12. Used only with useSsl and trustStoreLocation. | JKS | String |
-| **useSsl** (common) | Whether the component connects to the broker over TLS, with an amqps:// connection URI built from host and port. Only then are the keystore and truststore options used. Not used when brokerUrl or connectionFactory is set. |  | Boolean |
-| **useTopicPrefix** (common) | Whether the connection factory that the component creates, from brokerUrl or from host and port, adds the topic:// prefix to the address of each topic (the topicPrefix option of Qpid JMS). The prefix is added unless this is false. A connectionFactory that you set yourself is not changed. |  | Boolean |
+| **useTopicPrefix** (common) | Whether the connection factory that the component creates, from brokerUrl or from host and port, adds the topic:// prefix to the address of each topic (the topicPrefix option of Qpid JMS). The prefix is added unless this is false. A connectionFactory that you set yourself is not changed. | true | Boolean |
 | **acknowledgementModeName** (consumer) | 
 
 The JMS acknowledgement mode of the sessions of the consumer: AUTO\_ACKNOWLEDGE, CLIENT\_ACKNOWLEDGE, DUPS\_OK\_ACKNOWLEDGE or SESSION\_TRANSACTED. Not used when transacted is enabled, as the sessions are then transacted. With the DefaultMessageListenerContainer, AUTO\_ACKNOWLEDGE acknowledges a message when it is received, before the route processes it, so a failed message is not redelivered. CLIENT\_ACKNOWLEDGE acknowledges it after it has been processed successfully, and transacted also redelivers it when the processing fails.
@@ -206,6 +202,7 @@ Enum values:
 | **eagerLoadingOfProperties** (consumer (advanced)) | Whether the consumer reads the body and the properties of a JMS message as soon as it receives it, instead of when the route uses them. This is generally less efficient, but catches problems of the JMS provider with the message early. See also eagerPoisonBody. | false | boolean |
 | **eagerPoisonBody** (consumer (advanced)) | The text that replaces the message body when eagerLoadingOfProperties is enabled and the body or the properties of the JMS message cannot be read (a poison message), so the message can be processed; the cause is stored as the exception of the exchange, which is not redelivered. It can be a simple language expression. Set it to false to turn this off. | Poison JMS message payload: ${exception.message} | String |
 | **exposeListenerSession** (consumer (advanced)) | Whether the listener container exposes the JMS session of the consumer to the Spring JmsTemplate calls on the same thread, so a producer in the route that uses the same connection factory reuses that session (and its local transaction). Disable it to use a new session of the same connection instead, which some JMS providers need. A session of a transaction manager is always exposed. | true | boolean |
+| **includeAmqpAnnotations** (consumer (advanced)) | Whether the message annotations of a received AMQP message become message headers, named JMS\_AMQP\_MA\_ followed by the annotation name. The delivery annotations are not mapped, as the Qpid JMS client gives no access to them. | false | boolean |
 | **replyToConsumerType** (consumer (advanced)) | 
 
 The consumer type of the reply consumer (when doing request/reply), which can be one of: Simple, Default, or Custom. The consumer type determines which Spring JMS listener to use. Default will use org.springframework.jms.listener.DefaultMessageListenerContainer. Simple will use org.springframework.jms.listener.SimpleMessageListenerContainer. When Custom is specified, the MessageListenerContainerFactory defined by the messageListenerContainerFactory option will determine what org.springframework.jms.listener.AbstractMessageListenerContainer to use.
@@ -419,10 +416,15 @@ Enum values:
  | WARN | LoggingLevel |
 | **errorHandlerLogStackTrace** (logging) | Whether the default errorHandler (used when no errorHandler is set) logs the stack trace of the uncaught exceptions thrown while processing a message. | true | boolean |
 | **deserializationFilter** (security) | Sets an ObjectInputFilter pattern (jdk.serialFilter syntax) applied as a defense-in-depth check on the class of the body returned by jakarta.jms.ObjectMessage.getObject(). The pattern is evaluated after the JMS provider has deserialized the payload, so this option alone does not prevent gadget-chain execution that happens inside the provider’s ObjectInputStream; to block such attacks, also configure the JMS provider’s own deserialization filter and/or the JVM-wide -Djdk.serialFilter. When this option is not set and no JVM-wide filter is configured, a conservative default filter denying java.net. **and otherwise allowing java.**, javax. **and org.apache.camel.** is applied. |  | String |
+| **keyStoreLocation** (security) | The path of the keystore file with the client certificate and key that the client presents to the broker over TLS (the transport.keyStoreLocation option of Qpid JMS). Used only with useSsl. When not set, Qpid JMS uses the javax.net.ssl.keyStore system property. |  | String |
 | **keyStorePassword** (security) | The password of the keystore file. Used only with useSsl and keyStoreLocation. |  | String |
-| **password** (security) | Password to use with the ConnectionFactory. You can also configure username/password directly on the ConnectionFactory. |  | String |
+| **keyStoreType** (security) | The type of the keystore file, such as JKS or PKCS12. Used only with useSsl and keyStoreLocation. | JKS | String |
+| **password** (security) | Password to use with the ConnectionFactory. You can also configure username/password directly on the ConnectionFactory. See username for the connection factories that do not support it. |  | String |
+| **trustStoreLocation** (security) | The path of the truststore file with the certificates that the client trusts to verify the broker over TLS (the transport.trustStoreLocation option of Qpid JMS). Used only with useSsl. When not set, Qpid JMS uses the javax.net.ssl.trustStore system property. |  | String |
 | **trustStorePassword** (security) | The password of the truststore file. Used only with useSsl and trustStoreLocation. |  | String |
-| **username** (security) | Username to use with the ConnectionFactory. You can also configure username/password directly on the ConnectionFactory. |  | String |
+| **trustStoreType** (security) | The type of the truststore file, such as JKS or PKCS12. Used only with useSsl and trustStoreLocation. | JKS | String |
+| **username** (security) | Username to use with the ConnectionFactory. You can also configure username/password directly on the ConnectionFactory. Cannot be used when the connectionFactory that you set, or that is autowired, is a Spring SingleConnectionFactory or CachingConnectionFactory: set the credentials on its target connection factory instead. |  | String |
+| **useSsl** (security) | Whether the component connects to the broker over TLS, with an amqps:// connection URI built from host and port. Only then are the keystore and truststore options used. Not used when brokerUrl or connectionFactory is set. |  | Boolean |
 | **transacted** (transaction) | Whether to use transacted JMS sessions: the consumer receives and processes each message in a transaction, which is rolled back when the processing fails, so that the JMS broker redelivers the message (see also transactionManager and lazyCreateTransactionManager), and the producer sends in a transacted session. The consumer then processes the messages synchronously. Not used by the producer of request/reply over JMS (see transactedInOut). | false | boolean |
 | **transactedInOut** (transaction) | Whether the producer sends the requests of request/reply over JMS (InOut) in a transacted session (the sessionTransacted of Spring’s JmsTemplate): outside a transaction a short local JMS transaction, and within a Spring managed transaction (other than XA) a local JMS transaction that commits right after it. The reply consumer is never transacted. | false | boolean |
 | **lazyCreateTransactionManager** (transaction (advanced)) | Whether Camel creates a JmsTransactionManager for the consumer when transacted is enabled and no transactionManager is set. When disabled, the consumer uses locally transacted JMS sessions without a transaction manager. | true | boolean |
@@ -811,8 +813,8 @@ Enum values:
  | WARN | LoggingLevel |
 | **errorHandlerLogStackTrace** (logging) | Whether the default errorHandler (used when no errorHandler is set) logs the stack trace of the uncaught exceptions thrown while processing a message. | true | boolean |
 | **deserializationFilter** (security) | Sets an ObjectInputFilter pattern (jdk.serialFilter syntax) applied as a defense-in-depth check on the class of the body returned by jakarta.jms.ObjectMessage.getObject(). The pattern is evaluated after the JMS provider has deserialized the payload, so this option alone does not prevent gadget-chain execution that happens inside the provider’s ObjectInputStream; to block such attacks, also configure the JMS provider’s own deserialization filter and/or the JVM-wide -Djdk.serialFilter. When this option is not set and no JVM-wide filter is configured, a conservative default filter denying java.net. **and otherwise allowing java.**, javax. **and org.apache.camel.** is applied. |  | String |
-| **password** (security) | Password to use with the ConnectionFactory. You can also configure username/password directly on the ConnectionFactory. |  | String |
-| **username** (security) | Username to use with the ConnectionFactory. You can also configure username/password directly on the ConnectionFactory. |  | String |
+| **password** (security) | Password to use with the ConnectionFactory. You can also configure username/password directly on the ConnectionFactory. See username for the connection factories that do not support it. |  | String |
+| **username** (security) | Username to use with the ConnectionFactory. You can also configure username/password directly on the ConnectionFactory. Cannot be used when the connectionFactory that you set, or that is autowired, is a Spring SingleConnectionFactory or CachingConnectionFactory: set the credentials on its target connection factory instead. |  | String |
 | **transacted** (transaction) | Whether to use transacted JMS sessions: the consumer receives and processes each message in a transaction, which is rolled back when the processing fails, so that the JMS broker redelivers the message (see also transactionManager and lazyCreateTransactionManager), and the producer sends in a transacted session. The consumer then processes the messages synchronously. Not used by the producer of request/reply over JMS (see transactedInOut). | false | boolean |
 | **transactedInOut** (transaction) | Whether the producer sends the requests of request/reply over JMS (InOut) in a transacted session (the sessionTransacted of Spring’s JmsTemplate): outside a transaction a short local JMS transaction, and within a Spring managed transaction (other than XA) a local JMS transaction that commits right after it. The reply consumer is never transacted. | false | boolean |
 | **lazyCreateTransactionManager** (transaction (advanced)) | Whether Camel creates a JmsTransactionManager for the consumer when transacted is enabled and no transactionManager is set. When disabled, the consumer uses locally transacted JMS sessions without a transaction manager. | true | boolean |
@@ -921,7 +923,7 @@ The bodies are the ones with the default options. A side that is not listed is n
 
 ## Usage
 
-As AMQP component is inherited from JMS component, the usage of the former is almost identical to the latter:
+As AMQP component is inherited from JMS component, the usage of the former is almost identical to the latter. See the [JMS](jms-component.md) component for request/reply, durable and shared subscriptions, transactions and connection pooling.
 
 **Using AMQP component**
 
@@ -1054,19 +1056,69 @@ camel.component.amqp.broker-url = amqp://localhost:5672?amqp.traceFrames=true
 
 For reference, take a look at the [QPID JMS client configuration](https://qpid.apache.org/releases/qpid-jms-2.11.0/docs/index.md)
 
-## Using topics
+### Connecting to several brokers (failover)
 
-To have using topics working with `camel-amqp` you need to configure the component to use `topic://` as topic prefix, as shown below:
+To connect to one of several brokers, and to reconnect to another one when the connection breaks, use a `failover:` URI of Qpid JMS as the `brokerUrl`:
 
-```xml
- <bean id="amqp" class="org.apache.camel.component.amqp.AmqpComponent">
-   <property name="connectionFactory">
-     <bean class="org.apache.qpid.jms.JmsConnectionFactory" factory-method="createFromURL">
-       <property name="remoteURI" value="amqp://localhost:5672" />
-       <property name="topicPrefix" value="topic://" />  <!-- only necessary when connecting to ActiveMQ over AMQP 1.0 -->
-     </bean>
-   </property>
- </bean>
+```properties
+camel.component.amqp.broker-url = failover:(amqp://host1:5672,amqp://host2:5672)?failover.maxReconnectAttempts=20
 ```
 
-Keep in mind that the factory methods `AMQPComponent#amqpComponent(String)` and `AMQPComponent#amqpComponent(String, String, String)` configure the Topic prefix as `topic://` by default, so you don’t have to configure it explicitly.
+The options in the query of a failover URI have two prefixes:
+
+-   `failover.` options configure the failover itself, such as `failover.maxReconnectAttempts` or `failover.reconnectDelay`.
+    
+-   `failover.nested.` options are added to each broker URI in the list, such as the TLS options of the transport.
+    
+
+The `useSsl`, keystore and truststore options of the component build a single `amqps://host:port` URI, and are not used together with `brokerUrl`. For TLS with failover, use `amqps` broker URIs and put the TLS options into the URI:
+
+```properties
+camel.component.amqp.broker-url = failover:(amqps://host1:5671,amqps://host2:5671)?failover.nested.transport.trustStoreLocation=/etc/certs/truststore.p12&failover.nested.transport.trustStorePassword=changeit
+```
+
+By default, Qpid JMS tries to connect forever, also for the first connection, so a broker that cannot be reached gives no error. Set `failover.maxReconnectAttempts` to give up after that many attempts, and `failover.startupMaxReconnectAttempts` for a different limit before the first connection succeeds. Qpid JMS logs a WARN every `failover.warnAfterReconnectAttempts` attempts (10 by default), without the reason. It logs the error of each attempt at TRACE level only, on the `org.apache.qpid.jms.provider.failover` logger. To see why the connection fails, enable that logger, or try a URI of a single broker without `failover:`.
+
+A broker can send a list of failover servers when the client connects, such as Apache ActiveMQ Artemis in a high availability setup. By default, Qpid JMS replaces its own list with it. Set `failover.amqpOpenServerListAction` to `ADD` to add those servers to the list of the URI, or to `IGNORE` to keep only the list of the URI.
+
+A failover URI connects to one broker at a time. To use several active brokers at the same time, create one AMQP component for each broker, and spread the messages over them with the [Load Balancer](eips/loadBalance-eip.md) EIP.
+
+## Exchanging messages with AMQP 1.0 clients that are not JMS
+
+The AMQP component sends and receives JMS messages with the Qpid JMS client, which maps each JMS message type to an AMQP body section. A client that is not JMS, such as an AMQP 1.0 library of another language, sees these sections:
+
+  
+| Body of the Camel message | JMS message | AMQP body section |
+| --- | --- | --- |
+| `String` | `TextMessage` | `amqp-value` with a string |
+| `byte[]`, `InputStream` or a file | `BytesMessage` | `data` |
+| `Map` | `MapMessage` | `amqp-value` with a map |
+
+A client that reads only `data` sections gets no body from a text message. To send the body as a `data` section, set `jmsMessageType=Bytes`, or convert the body to `byte[]` before the `amqp` endpoint.
+
+A received message with a `data` section becomes a `BytesMessage`, and the body is a `byte[]`. When the content type of the message is text, such as `text/plain` or `application/json`, it becomes a `TextMessage` with a `String` body instead. An `amqp-value` with a string becomes a `TextMessage` as well.
+
+The message headers become JMS properties, which Qpid JMS sends as AMQP application properties. The default `jmsKeyFormatStrategy` writes `.` and `-` in a header name as `_DOT_` and `_HYPHEN_`, so a client that is not JMS sees those names.
+
+## Using topics
+
+To use topics with `camel-amqp`, the connection factory must add the `topic://` prefix to the address of each topic. The connection factory that the component creates does it by default, from `brokerUrl` or from `host` and `port`:
+
+```properties
+camel.component.amqp.broker-url = amqp://localhost:5672
+```
+
+Set `useTopicPrefix=false` on the component when the broker does not want the prefix. The factory methods `AMQPComponent#amqpComponent(String)` and `AMQPComponent#amqpComponent(String, String, String)` add the prefix too.
+
+A `connectionFactory` that you set yourself is not changed by `useTopicPrefix`: set the prefix on it, as shown below:
+
+```xml
+<bean id="amqp" class="org.apache.camel.component.amqp.AMQPComponent">
+  <property name="connectionFactory">
+    <bean class="org.apache.qpid.jms.JmsConnectionFactory">
+      <property name="remoteURI" value="amqp://localhost:5672"/>
+      <property name="topicPrefix" value="topic://"/>
+    </bean>
+  </property>
+</bean>
+```

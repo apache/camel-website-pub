@@ -76,7 +76,7 @@ The Stitch component supports the following options which are listed below.
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **configuration** (producer) | The shared configuration of the endpoints. Each endpoint gets a copy, and the options and the table name of the endpoint URI override its values. |  | StitchConfiguration |
-| **keyNames** (producer) | The Primary Key fields of the source table, as a comma separated list without spaces. Stitch uses them to de-duplicate the records when it loads them, and loads the table append-only when there are none. The CamelStitchKeyNames header overrides it, and the names are added to the key\_names of a StitchRequestBody or Map body. |  | String |
+| **keyNames** (producer) | The Primary Key fields of the source table, as a comma separated list; spaces around the names are removed and empty names are dropped. Stitch uses them to de-duplicate the records when it loads them, and loads the table append-only when there are none. The CamelStitchKeyNames header overrides it, and the names are added to the key\_names of a StitchRequestBody or Map body. |  | String |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **region** (producer) | 
 The region of the Stitch account, which selects the host of the Import API: EUROPE (api.eu-central-1.stitchdata.com) or NORTH\_AMERICA (api.stitchdata.com). Not used when stitchClient is set.
@@ -98,7 +98,7 @@ Enum values:
 | **httpClient** (producer (advanced)) | **Autowired** A custom Reactor Netty HttpClient that sends the requests. The endpoint still sets the host of the region and the Authorization and Content-Type headers on it, and does not use connectionProvider. Not used when stitchClient is set. |  | HttpClient |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
 | **stitchClient** (advanced) | **Autowired** A custom implementation of the org.apache.camel.component.stitch.client.StitchClient interface that sends the batches. When set, the region, httpClient and connectionProvider options are not used, and the endpoint does not close the client when it stops. |  | StitchClient |
-| **token** (security) | **Required** The access token of the Stitch Import API, sent as a Bearer token. It is required, also when stitchClient is set. |  | String |
+| **token** (security) | The access token of the Stitch Import API, sent as a Bearer token. It is required, unless stitchClient is set, which does not use it. |  | String |
 
 ## Endpoint Options
 
@@ -120,7 +120,7 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **keyNames** (producer) | The Primary Key fields of the source table, as a comma separated list without spaces. Stitch uses them to de-duplicate the records when it loads them, and loads the table append-only when there are none. The CamelStitchKeyNames header overrides it, and the names are added to the key\_names of a StitchRequestBody or Map body. |  | String |
+| **keyNames** (producer) | The Primary Key fields of the source table, as a comma separated list; spaces around the names are removed and empty names are dropped. Stitch uses them to de-duplicate the records when it loads them, and loads the table append-only when there are none. The CamelStitchKeyNames header overrides it, and the names are added to the key\_names of a StitchRequestBody or Map body. |  | String |
 | **region** (producer) | 
 The region of the Stitch account, which selects the host of the Import API: EUROPE (api.eu-central-1.stitchdata.com) or NORTH\_AMERICA (api.stitchdata.com). Not used when stitchClient is set.
 
@@ -141,7 +141,7 @@ Enum values:
 | **httpClient** (producer (advanced)) | **Autowired** A custom Reactor Netty HttpClient that sends the requests. The endpoint still sets the host of the region and the Authorization and Content-Type headers on it, and does not use connectionProvider. Not used when stitchClient is set. |  | HttpClient |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **stitchClient** (advanced) | **Autowired** A custom implementation of the org.apache.camel.component.stitch.client.StitchClient interface that sends the batches. When set, the region, httpClient and connectionProvider options are not used, and the endpoint does not close the client when it stops. |  | StitchClient |
-| **token** (security) | **Required** The access token of the Stitch Import API, sent as a Bearer token. It is required, also when stitchClient is set. |  | String |
+| **token** (security) | The access token of the Stitch Import API, sent as a Bearer token. It is required, unless stitchClient is set, which does not use it. |  | String |
 
 ## Message Headers
 
@@ -152,9 +152,9 @@ The Stitch component supports the following message header(s), which is/are list
 | --- | --- | --- | --- |
 | **CamelStitchTableName** (producer) Constant: [`TABLE_NAME`](https://javadoc.io/doc/org.apache.camel/camel-stitch/latest/org/apache/camel/component/stitch/StitchConstants.html#TABLE_NAME) | The name of the destination table that the records are loaded into. It overrides the table name of the endpoint URI. |  | String |
 | **CamelStitchSchema** (producer) Constant: [`SCHEMA`](https://javadoc.io/doc/org.apache.camel/camel-stitch/latest/org/apache/camel/component/stitch/StitchConstants.html#SCHEMA) | The JSON schema that describes the records, as a StitchSchema or as a Map of JSON schema keywords. It overrides the stitchSchema option; a value of another type is ignored. |  | StitchSchema or Map |
-| **CamelStitchKeyNames** (producer) Constant: [`KEY_NAMES`](https://javadoc.io/doc/org.apache.camel/camel-stitch/latest/org/apache/camel/component/stitch/StitchConstants.html#KEY_NAMES) | The Primary Key fields of the source table. It overrides the keyNames option. Accepted as a Collection of String or as a comma-separated String without spaces. |  | Collection |
+| **CamelStitchKeyNames** (producer) Constant: [`KEY_NAMES`](https://javadoc.io/doc/org.apache.camel/camel-stitch/latest/org/apache/camel/component/stitch/StitchConstants.html#KEY_NAMES) | The Primary Key fields of the source table. It overrides the keyNames option. Accepted as a Collection of String or as a comma-separated String; the names of a String are trimmed and empty names are dropped. |  | Collection |
 | **CamelStitchCode** (producer) Constant: [`CODE`](https://javadoc.io/doc/org.apache.camel/camel-stitch/latest/org/apache/camel/component/stitch/StitchConstants.html#CODE) | The HTTP status code of the response of the Stitch Import API. Set only when the request succeeds: a status code of 300 or more fails the exchange with a StitchException. |  | Integer |
-| **CamelStitchHeaders** (producer) Constant: [`HEADERS`](https://javadoc.io/doc/org.apache.camel/camel-stitch/latest/org/apache/camel/component/stitch/StitchConstants.html#HEADERS) | The HTTP headers of the response of the Stitch Import API, by header name. Set only when the request succeeds. |  | Map |
+| **CamelStitchHeaders** (producer) Constant: [`HEADERS`](https://javadoc.io/doc/org.apache.camel/camel-stitch/latest/org/apache/camel/component/stitch/StitchConstants.html#HEADERS) | The HTTP headers of the response of the Stitch Import API, by header name. A header that is repeated in the response, such as Set-Cookie, has its values as a List of String. Set only when the request succeeds. |  | Map |
 | **CamelStitchStatus** (producer) Constant: [`STATUS`](https://javadoc.io/doc/org.apache.camel/camel-stitch/latest/org/apache/camel/component/stitch/StitchConstants.html#STATUS) | The status field of the JSON response of the Stitch Import API, empty when the response has none. Set only when the request succeeds. |  | String |
 
 ## Message Body

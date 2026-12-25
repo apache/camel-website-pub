@@ -10,7 +10,7 @@ The Chunk component allows for processing a message using a [Chunk](https://gith
 
 chunk:templateName\[?options\]
 
-Where **templateName** is the classpath-local URI of the template to invoke.
+Where **templateName** is the name of the template to invoke. A name without a scheme, such as `mytemplate`, is a template file of the theme folder: Chunk loads the file `mytemplate.chtml` from the _themes_ folder of the working directory first, then from the _themes_ folder on the classpath. A name with a scheme, such as `classpath:`, `file:` or `http:`, is loaded as a resource.
 
 You can append query options to the URI in the following format: `?option=value&option=value&…​`
 
@@ -96,8 +96,8 @@ With the following _path_ and _query_ parameters:
 | **allowTemplateFromHeader** (producer) | Whether the producer uses the template of the CamelChunkResourceUri header or the template text of the CamelChunkTemplate header instead of the resourceUri. If false, the producer ignores both headers. Enable it only when the route sets these headers, not a message sender. | false | boolean |
 | **contentCache** (producer) | Sets whether to use resource content cache or not. | true | boolean |
 | **encoding** (producer) | The character encoding of the template files that Chunk loads from the theme folder, for example ISO-8859-1. If not set, Chunk uses UTF-8, or the value of the chunk.template.charset system property. It does not apply to a resourceUri with a scheme such as classpath: or file:. |  | String |
-| **extension** (producer) | Not used: Chunk loads the template files of the theme folder with the file extension chtml. |  | String |
-| **themeFolder** (producer) | The folder of the template files, as a path on the classpath that is a directory of the file system, for example mythemes. Chunk looks up a resourceUri without a scheme, and the templates that a template includes, in this folder. If not set, Chunk uses the themes folder. |  | String |
+| **extension** (producer) | The file extension, without the dot, of the template files that Chunk loads from the theme folder. For example, with html Chunk loads a resourceUri without a scheme, such as mytemplate, from the file mytemplate.html. | chtml | String |
+| **themeFolder** (producer) | The folder of the template files, as a path on the classpath, for example mythemes. The folder can be a directory of the file system or a folder inside a JAR. Chunk looks up a resourceUri without a scheme, and the templates that a template includes, in this folder. If not set, Chunk uses the themes folder of the working directory, then the themes folder on the classpath. |  | String |
 | **themeLayer** (producer) | The name of a subtemplate in the template file, for example example\_1 for the part that starts with the tag \\{#example\_1}. The producer then renders only this part. It applies only to a resourceUri without a scheme. |  | String |
 | **themeSubfolder** (producer) | The subfolder of themeFolder that holds the template files. Chunk reads it as a comma-separated list of theme layers, and a later layer takes precedence when several hold the same template. It needs the themeFolder option. |  | String |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
@@ -124,7 +124,7 @@ The message body at each side of the Chunk component: _Consumer_ is the body of 
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
 
-Chunk component will look for a specific template in the _themes_ folder with extensions _.chtml_ or \_.cxml. \_If you need to specify a different folder or extensions, you will need to use the specific options listed above.
+Chunk component will look for a specific template in the _themes_ folder with the extension _.chtml_. If you need to specify a different folder or extension, you will need to use the `themeFolder`, `themeSubfolder` and `extension` options listed above.
 
 ## Usage
 

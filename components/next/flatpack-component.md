@@ -384,6 +384,28 @@ from("seda:people").marshal(df).convertBodyTo(String.class).to("jms:queue:people
 
 In the code above we marshal the data from an Object representation as a `List` of rows as `Maps`. The rows as `Map` contains the column name as the key, and the corresponding value. This structure can be created in Java code from e.g., a processor. We marshal the data according to the Flatpack format and convert the result as a `String` object and store it on a JMS queue.
 
+### JSON data type transformer
+
+The `flatpack:application-json` data type transformer converts Flatpack `DataSet` payloads to JSON strings using Camel’s built-in JSON serializer.
+
+With `splitRows=true` (the default), each message carries a single-row `DataSet` (`DataSetRow`) that the transformer converts to a JSON object. With `splitRows=false`, the whole `DataSet` (or `DataSetList`) is converted to a JSON array of objects. A `List` of maps or a `Map` that was already converted by a type converter is also serialized. A `String` or `byte[]` body passes through unchanged.
+
+When the transformer converts a body, it sets the `Content-Type` header to `application/json`.
+
+-   YAML
+    
+
+```yaml
+- route:
+    from:
+      uri: flatpack:delim:INVENTORY-Delimited.pzmap.xml?splitRows=false
+      steps:
+        - transformDataType:
+            toType: flatpack:application-json
+        - log:
+            message: "JSON result: ${body}"
+```
+
 ### Dependencies
 
 To use Flatpack in your camel routes, you need to add a dependency on **camel-flatpack** which implements this data format.

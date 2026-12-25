@@ -122,7 +122,7 @@ Enum values:
 | **pattern** (advanced) | The java.text.SimpleDateFormat pattern to parse the time option with, instead of the default patterns. |  | String |
 | **synchronous** (advanced) | Whether the consumer processes each exchange synchronously, so the firing thread waits until the route has completed it. If false, the next fire can start while an asynchronous step of the route still processes the previous exchange. | false | boolean |
 | **time** (advanced) | The date and time of the first fire, which replaces the delay option. In a URI the value is parsed in the default time zone of the JVM with the pattern yyyy-MM-dd’T’HH:mm:ss, or yyyy-MM-dd HH:mm:ss if it has no T, unless the pattern option is set. |  | Date |
-| **timer** (advanced) | A custom java.util.Timer to schedule the fires on, instead of the timer that the component shares between the consumers of the same timer name. The daemon option is not used, and Camel does not cancel this timer. |  | Timer |
+| **timer** (advanced) | A custom java.util.Timer to schedule the fires on, instead of the timer that the component shares between the consumers of the same timer name. The daemon option is not used, and Camel does not cancel this timer. The period, delay, fixedRate and time options still set the schedule of the fires. |  | Timer |
 | **runLoggingLevel** (scheduler) | 
 
 The logging level of the log lines that the consumer writes when the timer task of a fire starts and completes. Not used when the delay is negative.
@@ -173,7 +173,7 @@ The bodies are the ones with the default options. A side that is not listed is n
 
 ### Exchange Properties
 
-When the timer is fired, it adds the following information as properties to the `Exchange`:
+With `includeMetadata=true`, when the timer fires, the consumer adds the following information as properties to the `Exchange`:
 
   
 | Name | Type | Description |
@@ -183,6 +183,22 @@ When the timer is fired, it adds the following information as properties to the 
 | `Exchange.TIMER_PERIOD` | `long` | The value of the `period` option. |
 | `Exchange.TIMER_FIRED_TIME` | `Date` | The time when the consumer fired. |
 | `Exchange.TIMER_COUNTER` | `Long` | The current fire counter. Starts from 1. |
+
+`Exchange.TIMER_TIME` is only set when the `time` option is set. The consumer also sets the headers `CamelTimerFiredTime` (a `Date`) and `CamelMessageTimestamp` (the same time, in milliseconds since the epoch).
+
+With the default `includeMetadata=false` (since Camel 4.1), the consumer sets none of these properties, nor the headers.
+
+### Long-running routes and overlapping fires
+
+Each timer name has one `java.util.Timer` with one thread, and the route runs on that thread. A fire does not start while the route still processes the previous one on that thread. So when the route takes longer than `period`, the next fire starts as soon as the route completes. With the default fixed delay, each fire is planned one `period` after the previous fire started. With `fixedRate=true`, the fires that are late come in quick succession to catch up.
+
+The routes that use the same timer name also share its thread: a slow route delays the fires of the other routes. Give a route that must not wait for the others a timer name of its own.
+
+When a step of the route continues asynchronously on another thread, the timer thread is free again, and the next fire can start while the previous exchange is still routed. Set `synchronous=true` to let the timer thread wait until the route has completed the exchange.
+
+### Firing on one node of a cluster
+
+Each instance of the application runs its own timer. To fire on one node of a cluster only, use the [Master](master-component.md) component with a cluster service (see [Clustering](../../manual/clustering.md)), for example `from("master:myLock:timer:job?period=600000")`.
 
 ## Example
 

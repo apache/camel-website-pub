@@ -36,7 +36,7 @@ var response = template.requestBody("openai:decisions", request, Decision.class)
 double probability = response.answers().get(0).asPredicate().probability();
 ```
 
-Use a model and API endpoint that implement Decisions. Inputs are text or native ordered text/image messages; images use inline PNG, JPEG, GIF or WebP base64 data URLs. Other input modalities and hosted image URLs are rejected by this integration. Requests contain 1–200 questions and at most 128 images. Responses are validated against the complete request before returning any result. OpenAI predicate probabilities have no built-in Boolean threshold.
+Use a model and API endpoint that implement Decisions. Inputs are text or native ordered user messages with text and images; images use inline PNG, JPEG, GIF or WebP base64 data URLs. The instructions of a question are text. Other input items and modalities, and hosted image URLs, are rejected by this integration. The prompt cache settings of the request are sent as they are. Requests contain 1–200 questions and at most 128 images. Responses are validated against the complete request before returning any result. OpenAI predicate probabilities have no built-in Boolean threshold.
 
 Refusal raises `OpenAIDecisionRefusalException`, invalid provider output raises `OpenAIDecisionResponseException`, and transport/API/client-start failures raise `OpenAIDecisionServiceException`. No failure is converted into a decision value.
 
@@ -90,7 +90,7 @@ See [Batch API operations](others/openai-batch.md) for usage (building the input
     
 -   `moderation` - Check text or an image against the OpenAI usage policies before it reaches a model
     
--   `image-generation` - Generate images from a text prompt (e.g., gpt-image-1, gpt-image-1-mini)
+-   `image-generation` - Generate images from a text prompt (e.g., gpt-image-2.6-flare, gpt-image-2.6-sunburst)
     
 -   `image-edit` - Edit an existing image, optionally through a mask, from a text prompt
     
@@ -247,7 +247,7 @@ Enum values:
 | **audioInclude** (common) | Comma-separated additional information that audio-transcription asks for: logprobs, the log probabilities of the tokens, which are only in the full response (storeFullResponse). logprobs only works with the json format on gpt-4o-transcribe, gpt-4o-mini-transcribe and gpt-4o-mini-transcribe-2025-12-15. |  | String |
 | **audioKeywords** (common) | Comma-separated words or phrases that guide the transcription, such as names and terms. Supported by gpt-transcribe. |  | String |
 | **audioKnownSpeakerNames** (common) | Comma-separated names of up to 4 known speakers (such as customer,agent) for diarized transcription, in the order of the samples of audioKnownSpeakerReferences. |  | String |
-| **audioKnownSpeakerReferences** (common) | Comma-separated audio samples of the known speakers for diarized transcription, 2 to 10 seconds each, in the order of audioKnownSpeakerNames. The API takes each sample as a data URL, whose own comma this option also splits on. |  | String |
+| **audioKnownSpeakerReferences** (common) | Comma-separated audio samples of the known speakers for diarized transcription, 2 to 10 seconds each, in the order of audioKnownSpeakerNames. Each sample is a data URL (such as data:audio/wav;base64,…​), so the list is split only at a comma followed by data:. |  | String |
 | **audioLanguage** (common) | The language of the input audio in ISO-639-1 format (e.g. en), which improves accuracy and latency (audio-transcription only). |  | String |
 | **audioLanguages** (common) | Comma-separated possible languages of the input audio, in ISO-639-1 format. Supported by gpt-transcribe. |  | String |
 | **audioModel** (common) | The model of the audio-transcription and audio-translation operations, such as gpt-4o-transcribe or whisper-1 (OpenAI only offers whisper-1 for translation). Required by these operations. |  | String |

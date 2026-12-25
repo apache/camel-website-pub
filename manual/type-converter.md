@@ -24,6 +24,39 @@ Document document = message.getBody(Document.class);
 
 Notice that the code only tells Camel what you **want** as the result type (`Document`) and not what the input type is, or how Camel should do this.
 
+## Converting the message body
+
+There are two ways to get the body as a type in Java, and they differ when the conversion is not possible:
+
+```java
+Order order = message.getBody(Order.class);          // null when it cannot convert
+Order other = message.getMandatoryBody(Order.class); // throws, and says why
+```
+
+-   `getBody(Class)` returns `null` when the body is `null` or when no type converter can convert the body to the type.
+    
+-   `getMandatoryBody(Class)` throws an `InvalidPayloadException` instead. Its cause says which conversion is missing, such as `No type converter available to convert from type: java.lang.String to the required type: com.acme.Order`.
+    
+-   The [Convert Body To](../components/4.22.x/eips/convertBodyTo-eip.md) EIP is mandatory by default, so it fails in the same way.
+    
+
+When `getBody(Class)` gives `null` and you do not know why, use `getMandatoryBody(Class)` to see the reason.
+
+### JSON is not converted to your classes
+
+The type converters do not parse JSON into your own classes. Use a JSON data format to unmarshal the body instead, such as [Jackson 3](../components/4.22.x/dataformats/jackson3-dataformat.md).
+
+You can also turn on the type converter of `camel-jackson` or `camel-jackson3`, which can convert JSON to your classes, with two global options:
+
+```properties
+camel.main.globalOptions[CamelJacksonEnableTypeConverter] = true
+camel.main.globalOptions[CamelJacksonTypeConverterToPojo] = true
+```
+
+### Lists of one type to lists of another type
+
+A type converter is chosen by the class of the value and the class of the result. The element type of a `List` is not known at runtime (Java erases generics), so a converter from `List<A>` to `List<B>` cannot be registered. `getBody(List.class)` returns the list as it is, with the old elements. Convert the elements in a [Processor](processor.md) or a [bean](bean-integration.md) instead.
+
 ## How Type Conversion works
 
 The type conversion strategy is defined by the [TypeConverter](https://www.javadoc.io/doc/org.apache.camel/camel-api/current/org/apache/camel/TypeConverter.md) interface. The interface has several methods, however the most important and common API is:
@@ -203,19 +236,19 @@ public static InputStream toInputStream(File file) throws IOException {
 
 ## Fallback Type Converters
 
-The [AnnotationTypeConverterLoader](https://www.javadoc.io/doc/org.apache.camel/camel-base/current/org/apache/camel/impl/converter/AnnotationTypeConverterLoader.md) has been enhanced to also look for methods defined with a `@FallbackConverter` annotation, and register it as a fallback type converter.
+A method annotated with `@Converter(fallback = true)` is registered as a fallback type converter.
 
 Fallback type converters are used as a last resort for converting a given value to another type. It is used when the regular type converters give up. The fallback converters are also meant for a broader scope, so its method signature is a bit different:
 
 ```java
-@FallbackConverter
+@Converter(fallback = true)
 public static <T> T convertTo(Class<T> type, Exchange exchange, Object value, TypeConverterRegistry registry)
 ```
 
 Or you can use the non-generic signature.
 
 ```java
-@FallbackConverter
+@Converter(fallback = true)
 public static Object convertTo(Class type, Exchange exchange, Object value, TypeConverterRegistry registry)
 ```
 
@@ -227,7 +260,7 @@ The purpose with this broad scope method signature is allowing you to control if
 For instance in the method below we will handle all type conversions that are based on the wrapper class `GenericFile` and we let Camel do the type conversions on its body instead.
 
 ```java
-@FallbackConverter
+@Converter(fallback = true)
 public static <T> T convertTo(Class<T> type, Exchange exchange, Object value, TypeConverterRegistry registry) {
     // use a fallback type converter so we can convert the embedded body
     // if the value is GenericFile
@@ -252,6 +285,27 @@ You are welcome to write your own converters. Remember to use the `@Converter` a
     
 -   converter methods should be thread safe and reentrant
     
+
+### Registering your own converters
+
+Camel must also find your converter class. How depends on the runtime:
+
+-   Any runtime: annotate the class with `@Converter(generateLoader = true)` and add the [Camel Component Maven Plugin](camel-component-maven-plugin.md) to the build. The plugin generates a loader class and lists it in `META-INF/services/org/apache/camel/TypeConverterLoader`, and Camel loads it on startup.
+    
+-   Camel Main and Spring Boot: let the class implement the `org.apache.camel.TypeConverters` interface and bind an instance as a bean (for example with `@BindToRegistry` or a Spring `@Bean`). Camel adds the `@Converter` methods of every `TypeConverters` bean on startup.
+    
+-   Any runtime, in Java: add the converters yourself, with an instance or a class:
+    
+    ```java
+    context.getTypeConverterRegistry().addTypeConverters(new MyConverters());
+    ```
+    
+-   Camel Quarkus finds the `@Converter` classes of your application when it builds it.
+    
+-   The [Camel CLI](camel-jbang.md) (`camel run`) adds the `@Converter` classes of the Java source files it runs.
+    
+
+The `META-INF/services/org/apache/camel/TypeConverter` file is the old way, and it is read only when `loadTypeConverters` is turned on (see [Discovering Type Converters by scanning the classpath](#_discovering_type_converters_by_scanning_the_classpath)).
 
 ### Exchange parameter
 

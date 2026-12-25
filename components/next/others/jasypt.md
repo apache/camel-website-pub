@@ -121,6 +121,8 @@ On the Spring Boot and Quarkus runtimes, Camel Jasypt can be configured via conf
 Else, in Java DSL you need to configure Jasypt as a `JasyptPropertiesParser` instance and set it on the [Properties](../properties-component.md) component as shown below:
 
 ```java
+import org.apache.camel.component.properties.PropertiesComponent;
+
 // create the jasypt properties parser
 JasyptPropertiesParser jasypt = new JasyptPropertiesParser();
 // set the master password (see above for how to do this in a secure way)
@@ -137,6 +139,8 @@ pc.setNestedPlaceholder(true);
 // add properties component to camel context
 context.setPropertiesComponent(pc);
 ```
+
+The example uses the class `org.apache.camel.component.properties.PropertiesComponent`. The interface `org.apache.camel.spi.PropertiesComponent`, which `context.getPropertiesComponent()` returns, has no `setPropertiesParser` method: to set the parser on the existing properties component, cast it to the class.
 
 It is possible to configure custom algorithms on the JasyptPropertiesParser like this.
 

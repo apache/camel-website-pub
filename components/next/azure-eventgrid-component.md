@@ -88,7 +88,7 @@ The Azure Event Grid component supports the following options which are listed b
 | **accessKey** (security) | The access key of the Event Grid topic, for credentialType ACCESS\_KEY. The azureKeyCredential option replaces it, and it is not used when the tokenCredential option is set. |  | String |
 | **azureKeyCredential** (security) | **Autowired** The access key of the Event Grid topic as a com.azure.core.credential.AzureKeyCredential, for credentialType ACCESS\_KEY. It replaces the accessKey option, and it is not used when the tokenCredential option is set. |  | AzureKeyCredential |
 | **credentialType** (security) | 
-How the producer authenticates: ACCESS\_KEY with the azureKeyCredential or accessKey option, TOKEN\_CREDENTIAL with the tokenCredential option, or AZURE\_IDENTITY with a DefaultAzureCredential of the Azure Identity library (the tokenCredential option when it is set, otherwise a new one). With tokenCredential set and this option left at ACCESS\_KEY, Camel uses AZURE\_IDENTITY for a DefaultAzureCredential and TOKEN\_CREDENTIAL for any other credential. With only accessKey or azureKeyCredential set, Camel uses ACCESS\_KEY.
+How the producer authenticates: ACCESS\_KEY with the azureKeyCredential or accessKey option, TOKEN\_CREDENTIAL with the tokenCredential option, or AZURE\_IDENTITY with a DefaultAzureCredential of the Azure Identity library (the tokenCredential option when it is set, otherwise a new one). With tokenCredential set and this option left at ACCESS\_KEY, Camel uses AZURE\_IDENTITY for a DefaultAzureCredential and TOKEN\_CREDENTIAL for any other credential. With only accessKey or azureKeyCredential set, Camel uses ACCESS\_KEY, unless this option is set to AZURE\_IDENTITY or TOKEN\_CREDENTIAL: then the access key is not used.
 
 Enum values:
 
@@ -131,7 +131,7 @@ With the following _path_ and _query_ parameters:
 | **accessKey** (security) | The access key of the Event Grid topic, for credentialType ACCESS\_KEY. The azureKeyCredential option replaces it, and it is not used when the tokenCredential option is set. |  | String |
 | **azureKeyCredential** (security) | **Autowired** The access key of the Event Grid topic as a com.azure.core.credential.AzureKeyCredential, for credentialType ACCESS\_KEY. It replaces the accessKey option, and it is not used when the tokenCredential option is set. |  | AzureKeyCredential |
 | **credentialType** (security) | 
-How the producer authenticates: ACCESS\_KEY with the azureKeyCredential or accessKey option, TOKEN\_CREDENTIAL with the tokenCredential option, or AZURE\_IDENTITY with a DefaultAzureCredential of the Azure Identity library (the tokenCredential option when it is set, otherwise a new one). With tokenCredential set and this option left at ACCESS\_KEY, Camel uses AZURE\_IDENTITY for a DefaultAzureCredential and TOKEN\_CREDENTIAL for any other credential. With only accessKey or azureKeyCredential set, Camel uses ACCESS\_KEY.
+How the producer authenticates: ACCESS\_KEY with the azureKeyCredential or accessKey option, TOKEN\_CREDENTIAL with the tokenCredential option, or AZURE\_IDENTITY with a DefaultAzureCredential of the Azure Identity library (the tokenCredential option when it is set, otherwise a new one). With tokenCredential set and this option left at ACCESS\_KEY, Camel uses AZURE\_IDENTITY for a DefaultAzureCredential and TOKEN\_CREDENTIAL for any other credential. With only accessKey or azureKeyCredential set, Camel uses ACCESS\_KEY, unless this option is set to AZURE\_IDENTITY or TOKEN\_CREDENTIAL: then the access key is not used.
 
 Enum values:
 
@@ -159,7 +159,7 @@ The Azure Event Grid component supports the following message header(s), which i
 | **CamelAzureEventGridEventType** (producer) Constant: [`EVENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-azure-eventgrid/latest/org/apache/camel/component/azure/eventgrid/EventGridConstants.html#EVENT_TYPE) | The type of the event, the type attribute of the CloudEvent. If not set, the producer uses Camel.Event. |  | String |
 | **CamelAzureEventGridSubject** (producer) Constant: [`SUBJECT`](https://javadoc.io/doc/org.apache.camel/camel-azure-eventgrid/latest/org/apache/camel/component/azure/eventgrid/EventGridConstants.html#SUBJECT) | The subject of the event, the subject attribute of the CloudEvent. If not set, the producer uses /camel/event. |  | String |
 | **CamelAzureEventGridEventTime** (producer) Constant: [`EVENT_TIME`](https://javadoc.io/doc/org.apache.camel/camel-azure-eventgrid/latest/org/apache/camel/component/azure/eventgrid/EventGridConstants.html#EVENT_TIME) | The time when the event happened, the time attribute of the CloudEvent. If not set, the producer uses the current time. |  | OffsetDateTime |
-| **CamelAzureEventGridId** (producer) Constant: [`ID`](https://javadoc.io/doc/org.apache.camel/camel-azure-eventgrid/latest/org/apache/camel/component/azure/eventgrid/EventGridConstants.html#ID) | The ID of the event, the id attribute of the CloudEvent. If not set, the producer uses a random UUID for each event. For a List body, every event gets this ID. |  | String |
+| **CamelAzureEventGridId** (producer) Constant: [`ID`](https://javadoc.io/doc/org.apache.camel/camel-azure-eventgrid/latest/org/apache/camel/component/azure/eventgrid/EventGridConstants.html#ID) | The ID of the event, the id attribute of the CloudEvent, for a body that is a single event. If not set, the producer uses a random UUID. It is not used for a List body: each event of the List gets its own random UUID, as the id of a CloudEvent must be unique for its source. |  | String |
 
 ## Message Body
 
@@ -188,6 +188,8 @@ Uses a `TokenCredential` implementation (e.g., Azure Identity `DefaultAzureCrede
 AZURE\_IDENTITY
 
 Uses Azure Identity default credential chain automatically.
+
+An explicit `credentialType` of `AZURE_IDENTITY` or `TOKEN_CREDENTIAL` is kept when the `accessKey` or `azureKeyCredential` option is also set: the access key is then not used.
 
 ## Usage
 
@@ -238,4 +240,4 @@ The message body is the data of the CloudEvent:
 -   A `List` is sent as one event per element.
     
 
-A message without a body fails. The source of the events is `/camel`. The `CamelAzureEventGridEventType`, `CamelAzureEventGridSubject`, `CamelAzureEventGridId` and `CamelAzureEventGridEventTime` headers set the type, the subject, the id and the time of the events; without them the type is `Camel.Event`, the subject `/camel/event`, the id a random UUID and the time the current time.
+A message without a body fails. The source of the events is `/camel`. The `CamelAzureEventGridEventType`, `CamelAzureEventGridSubject`, `CamelAzureEventGridId` and `CamelAzureEventGridEventTime` headers set the type, the subject, the id and the time of the events; without them the type is `Camel.Event`, the subject `/camel/event`, the id a random UUID and the time the current time. The `CamelAzureEventGridId` header is only used for a single event: each event of a `List` gets its own random UUID, as the id of a CloudEvent must be unique for its source.

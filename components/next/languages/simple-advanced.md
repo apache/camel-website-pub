@@ -568,6 +568,17 @@ The trim attribute of the expression can be used to control whether the leading 
 </setBody>
 ```
 
+The Java DSL trims as well. A line break at the end of the text, such as `"${body}\n"` in Java code, is removed. To keep it, write the escape `\\n` in the Java string. Simple turns it into a line break after the text is trimmed. Or turn trimming off with `trim(false)`:
+
+```java
+// the line break is trimmed away
+.setBody(simple("${body}\n"))
+
+// the line break is kept
+.setBody(simple("${body}\\n"))
+.setBody(expression().simple().expression("${body}\n").trim(false).end())
+```
+
 ## Loading script from external resource
 
 You can externalize the script and have Camel load it from a resource such as `"classpath:"`, `"file:"`, or `"http:"`. This is done using the following syntax: `"resource:scheme:location"`, e.g., to refer to a file on the classpath you can do:

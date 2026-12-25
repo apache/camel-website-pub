@@ -367,7 +367,7 @@ Enum values:
 | **backoffErrorThreshold** (scheduler) | The number of subsequent error polls (failed due some error) that should happen before the backoffMultipler should kick-in. |  | int |
 | **backoffIdleThreshold** (scheduler) | The number of subsequent idle polls that should happen before the backoffMultipler should kick-in. |  | int |
 | **backoffMultiplier** (scheduler) | To let the scheduled polling consumer backoff if there has been a number of subsequent idles/errors in a row. The multiplier is then the number of polls that will be skipped before the next actual attempt is happening again. When this option is in use then backoffIdleThreshold and/or backoffErrorThreshold must also be configured. |  | int |
-| **delay** (scheduler) | Milliseconds before the next poll. | 500 | long |
+| **delay** (scheduler) | Milliseconds before the next poll. | 5000 | long |
 | **greedy** (scheduler) | If greedy is enabled, then the ScheduledPollConsumer will run immediately again, if the previous run polled 1 or more messages. | false | boolean |
 | **healthCheckMaxPollDuration** (scheduler) | How long a poll may run before the health check of the consumer reports DOWN. The health check is otherwise based on the polls that are done, so it stays UP while a poll hangs, for example on a read without timeout from a connection that went silent. A poll includes routing the messages it polled, so set this above the longest poll you expect. The poll is not interrupted. The value is in millis (not affected by timeUnit). The default 0 turns this off. | 0 | long |
 | **initialDelay** (scheduler) | Milliseconds before the first poll starts. | 1000 | long |
@@ -490,7 +490,7 @@ For more information about this you can look at [AWS credentials documentation](
 
 The CloudTrail consumer will use an API method called LookupEvents.
 
-This method will only take into account management events like create/update/delete of resources and CloudTrail insight events where enabled.
+This method will only take into account management events like create/update/delete of resources. The consumer does not set the event category of the lookup, so `LookupEvents` returns no CloudTrail Insights events, even when Insights is enabled.
 
 This means you won’t consume the events registered in the CloudTrail logs stored on S3, in case of creation of a new Trail.
 
@@ -498,7 +498,7 @@ This is important to notice, and it must be taken into account when using this c
 
 CloudTrail can make an event visible to `LookupEvents` some minutes after its event time, so a newer event can be returned first. Each poll looks up the events from the newest event time already seen, so it does not return such a late event. Every `lookBackInterval` (1 minute by default) the consumer therefore also looks up the events from `lookBackWindow` (10 minutes by default) before now up to the newest event time seen, and routes those it has not routed yet (by event id). Events with an event time before the start of the consumer are not routed, and an event that becomes visible more than `lookBackWindow` after its event time is still missed.
 
-The normal polls send the same `LookupEvents` requests regardless of these options. The late-event lookup adds `ceil(N / maxResults)` requests per `lookBackInterval`, at most one per poll, where N is the number of events (of the `eventSource`, if set) in its range, and none when the newest event time seen is older than `lookBackWindow`. With the defaults this is one request per minute while at most 50 events fall in 10 minutes, and 20 requests per minute with 1000 events in 10 minutes. AWS allows two `LookupEvents` requests per second per account and Region; the polls themselves send at least one request every `delay` (500 ms by default, so up to about two per second), and one more per further page of new events. Set `lookBackWindow=0` to disable the late-event lookup. A negative `lookBackWindow`, or a `lookBackInterval` of 0 or less while the late-event lookup is enabled, fails the start of the consumer.
+The normal polls send the same `LookupEvents` requests regardless of these options. The late-event lookup adds `ceil(N / maxResults)` requests per `lookBackInterval`, at most one per poll, where N is the number of events (of the `eventSource`, if set) in its range, and none when the newest event time seen is older than `lookBackWindow`. With the defaults this is one request per minute while at most 50 events fall in 10 minutes, and 20 requests per minute with 1000 events in 10 minutes. AWS allows two `LookupEvents` requests per second per account and Region; the polls themselves send at least one request every `delay` (5 seconds by default), and one more per further page of new events. Set `lookBackWindow=0` to disable the late-event lookup. A negative `lookBackWindow`, or a `lookBackInterval` of 0 or less while the late-event lookup is enabled, fails the start of the consumer.
 
 ### Example
 

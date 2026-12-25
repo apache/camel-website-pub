@@ -2,7 +2,8 @@
 
 Blog posts about Apache Camel and related topics.
 
-posts[281]{title,link,pubDate,description}:
+posts[282]{title,link,pubDate,description}:
+  What 4,300 Stack Overflow questions taught us about Camel|https://camel.apache.org/blog/2026/12/stackoverflow-review/index.md|Fri, 25 Dec 2026 00:00:00 +0000|<p>Stack Overflow has more than 11,000 questions about Apache Camel, and each one is a place where a user got stuck. In November we checked 4,300 of them against the current Camel code, and used what 
   A new search on the Camel website|https://camel.apache.org/blog/2026/12/website-search/index.md|Tue, 15 Dec 2026 00:00:00 +0000|<p>The search box on camel.apache.org has a new engine. Until a few days ago every query went to Algolia DocSearch, which crawled the site on its own schedule. Now the site builds its own search index
   Camel K 2.12.0|https://camel.apache.org/blog/2026/12/camel-k-2-12/index.md|Fri, 11 Dec 2026 00:00:00 +0000|<p>*© Museo Nacional del Romanticismo, Madrid</p> <p>We&rsquo;re happy to announce the availability of Apache Camel K version 2.12.0. This last release of the year has many new features that <strong>e
   Kamelets 4.24: documented, tested, and with data types that fit together|https://camel.apache.org/blog/2026/12/kamelets-424/index.md|Thu, 10 Dec 2026 00:00:00 +0000|<p>The Kamelet catalog in Camel 4.24 has its biggest overhaul since Kamelets were introduced. Here is a short tour, followed by an example of the new data type handling.</p> <h2 id="every-kamelet-is-d

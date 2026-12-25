@@ -118,7 +118,6 @@ The Jira component supports the following options which are listed below.
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **delay** (common) | The time between two polls of the consumer, in milliseconds unless the timeUnit option sets another unit. The producer does not use it. | 6000 | Integer |
 | **jiraUrl** (common) | **Required** The URL of the Jira server, for example [https://jira.example.com](https://jira.example.com), to which the component sends its REST API requests. |  | String |
 | **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
@@ -126,6 +125,7 @@ The Jira component supports the following options which are listed below.
 | **configuration** (advanced) | The shared configuration of the endpoints, as an org.apache.camel.component.jira.JiraConfiguration. Each endpoint starts from a copy of it, and the options of the endpoint override the copy. |  | JiraConfiguration |
 | **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
 | **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
+| **delay** (scheduler) | The time between two polls of the consumer, in milliseconds unless the timeUnit option sets another unit. The producer does not use it. | 6000 | Integer |
 | **accessToken** (security) | The access token. If none of the consumerKey, privateKey and verificationCode options is set, the component sends it as a personal access token in a Bearer Authorization header. Otherwise it is the OAuth 1.0a access token. Not used when the username option is set. |  | String |
 | **consumerKey** (security) | The consumer key of the OAuth 1.0a application link in Jira, for OAuth authentication with the privateKey, verificationCode and accessToken options. Not used when the username option is set. |  | String |
 | **password** (security) | The password for basic authentication, or an API token on Jira Cloud. Only used when the username option is set. |  | String |
@@ -191,13 +191,12 @@ Enum values:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **delay** (common) | The time between two polls of the consumer, in milliseconds unless the timeUnit option sets another unit. The producer does not use it. | 6000 | Integer |
 | **jiraUrl** (common) | **Required** The URL of the Jira server, for example [https://jira.example.com](https://jira.example.com), to which the component sends its REST API requests. |  | String |
-| **jql** (consumer) | The JQL query that selects the issues that the consumer reads, for example project=CAMEL AND status=Open. The newIssues consumer adds a condition on the creation date and ORDER BY created DESC to it, so the query must not have an ORDER BY clause. Wrap the query in RAW() so that Camel does not decode it, for example RAW(project in (MYP, COM) AND resolution = Unresolved). |  | String |
+| **jql** (consumer) | The JQL query that selects the issues that the consumer reads, for example project=CAMEL AND status=Open. The newIssues consumer adds a condition on the creation date and ORDER BY created DESC to it, so the query must not have an ORDER BY clause. Wrap the query in RAW() so that Camel does not decode it, for example RAW(project in (MYP, COM) AND resolution = Unresolved). The consumers require it. |  | String |
 | **maxResults** (consumer) | The maximum number of issues that the consumer reads from the JQL search in one poll, or no limit if 0 or less: newComments reads the comments of these issues, and watchUpdates watches them. The newIssues consumer reads every issue created since its previous poll and uses this value as the page size of the search, at most 50. | 50 | Integer |
 | **sendEmptyMessageWhenIdle** (consumer) | If the polling consumer did not poll any files, you can enable this option to send an empty message (no body) instead. | false | boolean |
 | **sendOnlyUpdatedField** (consumer) | Whether the watchUpdates consumer sends only the new value of the changed field as the body, for example a Status, or null when the field was cleared. If false, the body is the whole updated Issue. Either way, the consumer sends one message per watched field that changed. | true | boolean |
-| **watchedFields** (consumer) | The comma-separated list of the issue fields that the watchUpdates consumer watches for changes, without spaces. Each name is the name of a getter of com.atlassian.jira.rest.client.api.domain.Issue without the get prefix, case-sensitive, for example Status, Priority, Summary or Assignee. | Status,Priority | String |
+| **watchedFields** (consumer) | The comma-separated list of the issue fields that the watchUpdates consumer watches for changes. Each name is the name of a getter of com.atlassian.jira.rest.client.api.domain.Issue without the get prefix, case-sensitive, for example Status, Priority, Summary or Assignee. The consumer fails to start if a name is not such a getter. | Status,Priority | String |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
 | **exchangePattern** (consumer (advanced)) | 
@@ -220,6 +219,7 @@ Enum values:
 | **backoffErrorThreshold** (scheduler) | The number of subsequent error polls (failed due some error) that should happen before the backoffMultipler should kick-in. |  | int |
 | **backoffIdleThreshold** (scheduler) | The number of subsequent idle polls that should happen before the backoffMultipler should kick-in. |  | int |
 | **backoffMultiplier** (scheduler) | To let the scheduled polling consumer backoff if there has been a number of subsequent idles/errors in a row. The multiplier is then the number of polls that will be skipped before the next actual attempt is happening again. When this option is in use then backoffIdleThreshold and/or backoffErrorThreshold must also be configured. |  | int |
+| **delay** (scheduler) | The time between two polls of the consumer, in milliseconds unless the timeUnit option sets another unit. The producer does not use it. | 6000 | Integer |
 | **greedy** (scheduler) | If greedy is enabled, then the ScheduledPollConsumer will run immediately again, if the previous run polled 1 or more messages. | false | boolean |
 | **healthCheckMaxPollDuration** (scheduler) | How long a poll may run before the health check of the consumer reports DOWN. The health check is otherwise based on the polls that are done, so it stays UP while a poll hangs, for example on a read without timeout from a connection that went silent. A poll includes routing the messages it polled, so set this above the longest poll you expect. The poll is not interrupted. The value is in millis (not affected by timeUnit). The default 0 turns this off. | 0 | long |
 | **initialDelay** (scheduler) | Milliseconds before the first poll starts. | 1000 | long |
@@ -611,3 +611,44 @@ All messages also contain the following headers that add additional info about t
 -   `changed`: name of the updated field (i.e., Status)
     
 -   `watchedIssues`: list of all issue keys that are watched in the time of update
+    
+
+### JSON data type transformer
+
+The `jira:application-json` data type transformer converts Jira payloads to JSON strings. It accepts:
+
+-   An `Issue` body: serializes it as a JSON object with the key, summary, description, status, priority, issue type, assignee, reporter, creation and update dates (ISO-8601), labels and components.
+    
+-   A `Comment` body: serializes it as a JSON object with the id, body, author display name, creation and update dates (ISO-8601).
+    
+-   A `List` or `Iterable` of `Issue` or of `Comment` (such as the comments of `fetchComments`): serializes each element and wraps them in a JSON array. An empty `List` or `Iterable` gives `[]`, including an empty collection of another type (such as the components of an issue when `watchUpdates` reports that they were cleared).
+    
+-   A `null`, `String` or `byte[]` body, a list with mixed elements, or any other body (such as the `Status`, `BasicPriority` or `User` that `watchUpdates` sends when `sendOnlyUpdatedField=true`): passes through unchanged, and the transformer does not set a `Content-Type` header.
+    
+
+The transformer sets the `Content-Type` header to `application/json` when it converts a body.
+
+The `assignee` and `reporter` fields are JSON objects with the `displayName` and `emailAddress` of the user, or `null` when the issue is unassigned or has no reporter. `emailAddress` can be `null` on Jira Cloud, where the email address of a user is private by default. The `author` of a comment is the display name of the author, or `null` when the comment has no author. `labels` and `components` are JSON arrays, empty when the issue has none. The order of `labels` is the iteration order of the `Set` that the Jira client returns, so it is not guaranteed. All fields are always present; a field without a value is `null`.
+
+```yaml
+- route:
+    from:
+      uri: jira://newIssues?jiraUrl=...
+      steps:
+        - transformDataType:
+            toType: jira:application-json
+        - log:
+            message: "JSON issue: ${body}"
+```
+
+For example, an issue produces:
+
+```json
+{"key":"CAMEL-1","summary":"Add JSON transformer","description":"Transform Jira payloads to JSON","status":"Open","priority":"Major","issuetype":"New Feature","assignee":{"displayName":"Jane Doe","emailAddress":"jane@example.com"},"reporter":{"displayName":"Alice Smith","emailAddress":"alice@example.com"},"created":"2026-01-15T10:30:00.000Z","updated":"2026-02-20T14:45:30.123Z","labels":["json"],"components":["camel-jira"]}
+```
+
+and a comment produces:
+
+```json
+{"id":10001,"body":"Looks good to me","author":"Jane Doe","created":"2026-01-15T10:30:00.000Z","updated":"2026-02-20T14:45:30.123Z"}
+```

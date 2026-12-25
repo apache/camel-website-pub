@@ -1,8 +1,14 @@
 # Twitter Timeline
 
+> **Warning**
+> **Deprecated:** This twitter-timeline is deprecated and may be removed in a future release.
+
 **Since Camel 2.10**
 
 **Both producer and consumer are supported**
+
+> **Note**
+> This component is deprecated, and will be removed in a future release. It uses the twitter4j library, which has had no release since October 2022 and supports only version 1.1 of the X API. X lists v1.1 as legacy and recommends [version 2](https://docs.x.com/x-api/fundamentals/versioning). Since August 2023 many v1.1 endpoints are retired, so the search, timeline and direct message endpoints are not expected to work for most users. To use the X API, call version 2 with the [HTTP](http-component.md) component and an OAuth 2.0 token.
 
 The Twitter Timeline component consumes twitter timeline or updates the status of specific user.
 

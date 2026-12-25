@@ -68,10 +68,12 @@ When binding is enabled, Camel will bind the incoming and outgoing messages auto
 
 ## The POJO type of a REST verb
 
-When using binding, you must also configure what POJO type to map to. This is mandatory for incoming messages, and optional for outgoing.
+When using binding, you configure the POJO type to map to with `type` for the request, and optionally with `outType` for the response.
+
+The JSON binding also works without a `type`. A JSON object then becomes a `java.util.Map` (a `LinkedHashMap`), and a JSON array becomes a `java.util.List`. The XML binding with JAXB needs the `type`, as JAXB only reads XML into classes it knows.
 
 > **Note**
-> When using binding mode `json`, `xml` or `json_xml` then Camel will automatically set `consumers` and `produces` on the rest endpoint (according to the mode), if not already explicit configured. For example, with binding mode `json` and setting the outType as `UserPojo` then Camel will define this rest endpoint as producing `application/json`.
+> When using binding mode `json`, `xml` or `json_xml` then Camel will automatically set `consumes` and `produces` on the rest endpoint (according to the mode), if not already explicit configured. For example, with binding mode `json` and setting the outType as `UserPojo` then Camel will define this rest endpoint as producing `application/json`.
 
 For example, to map from xml/json to a pojo class `UserPojo` you do this as shown below:
 
@@ -206,6 +208,8 @@ rest("/users/")
         outType: "com.foo.CountryPojo[]"
 ```
 
+With the JSON binding, the body is then a `java.util.List` of that class (an `ArrayList`), not a Java array. In the route, read it as a `List<UserPojo>`.
+
 The `UserPojo` is just a plain pojo with getter/setter as shown:
 
 ```java
@@ -263,9 +267,86 @@ public record UserPojo(int id, String name) {
 }
 ```
 
+## Reading the request body without binding
+
+To read the request body as the client sent it, turn binding off for that verb with `bindingMode` set to `off`. The other verbs keep the binding mode of the rest configuration. The route can then read the text, or unmarshal it with a data format of its own:
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+restConfiguration().component("netty-http").host("localhost").port(portNum).bindingMode(RestBindingMode.json);
+
+rest("/users/")
+    .post("/raw").bindingMode(RestBindingMode.off)
+        .to("direct:rawUser");
+
+from("direct:rawUser")
+    .log("Received ${body}")
+    .unmarshal().json(UserPojo.class)
+    .to("bean:userService");
+```
+
+```xml
+<restConfiguration component="netty-http" host="localhost" port="{{portNum}}" bindingMode="json"/>
+
+<rest path="/users">
+  <post path="/raw" bindingMode="off">
+    <to uri="direct:rawUser"/>
+  </post>
+</rest>
+
+<route>
+  <from uri="direct:rawUser"/>
+  <log message="Received ${body}"/>
+  <unmarshal>
+    <json unmarshalType="com.foo.UserPojo"/>
+  </unmarshal>
+  <to uri="bean:userService"/>
+</route>
+```
+
+```yaml
+- restConfiguration:
+    component: "netty-http"
+    host: "localhost"
+    port: "{{portNum}}"
+    bindingMode: "json"
+- rest:
+    path: "/users"
+    post:
+      - path: "/raw"
+        bindingMode: "off"
+        to:
+          uri: "direct:rawUser"
+- route:
+    from:
+      uri: "direct:rawUser"
+      steps:
+        - log:
+            message: "Received ${body}"
+        - unmarshal:
+            json:
+              unmarshalType: "com.foo.UserPojo"
+        - to:
+            uri: "bean:userService"
+```
+
+A file upload (`multipart/form-data`) is neither JSON nor XML. When the content type of the request is neither, the binding mode decides, so with binding `json` the binding still reads the body of the upload as JSON, and an upload that is not JSON fails with status 400. Turn binding off for the upload verb, as shown above. [Platform HTTP](../components/4.22.x/platform-http-component.html#_file_attachments_handling) then puts the uploaded file in the message body. With [Servlet](../components/4.22.x/servlet-component.md), set `attachmentMultipartBinding=true` to get the parts as attachments.
+
 ## The content type of a bound message
 
 The binding from POJO to JSon/JAXB will only happen if the `content-type` header includes the word `json` or `xml` representatively. This allows you to specify a custom content-type if the message body should not attempt to be marshalled using the binding. For example, if the message body is a custom binary payload, etc.
+
+The JSON binding writes a response body that already is JSON text as it is: a `String` that holds a JSON object or array, a `byte[]` or a stream. Any other `String`, such as `hello`, is written as the JSON string `"hello"`. See [A body that is already JSON](../components/next/dataformats/jackson3-dataformat.html#_a_body_that_is_already_json).
+
+The `Content-Type` of the request describes the body of the request, not the answer. When the route answers with an object, such as a `Map`, a `List` or a POJO, and sets no `Content-Type` of its own, the binding marshals the answer (as JSON with binding mode `json`) also when the request had a `Content-Type` that the binding does not write, such as a `GET` sent with `Content-Type: text/plain`. A `Content-Type` that the route sets on the answer is kept, and so is the `Content-Type` of an answer that is already text, bytes or a stream. Before Camel 4.24, such a request failed with status 500.
+
+With binding mode `auto` or `json_xml`, the `Accept` header of the request selects JSON or XML. When the selected format cannot be used, the binding answers an object in the other one: when `produces` of the operation names only the other format, or, with `auto`, when there is no data format for the selected one and the client also accepts `**/**` or `application/` **(`json_xml` needs both data formats to start). So with `auto` a browser, which accepts XML and** `/*`, gets JSON from a service that has only `camel-jackson3` on the classpath. The `q` values of the `Accept` header are not used.
 
 When automatic binding from POJO to JSON/JAXB takes place the existing `content-type` header will by default be replaced with either `application/json` or `application/xml`. To disable the default behavior and be able to produce JSON/JAXB responses with custom `content-type` headers (e.g. `application/user.v2+json`) you configure this as shown below:
 

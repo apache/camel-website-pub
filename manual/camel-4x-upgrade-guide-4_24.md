@@ -268,6 +268,10 @@ A `RAW(…​)` option value of an endpoint whose uri is computed from the curre
 
 A Rest DSL service with `bindingMode` `json` or `json_xml` whose JSON data format (`jackson` unless `jsonDataFormat` names another) is not on the classpath now fails when Camel creates the route, with `JSON DataFormat jackson not found (the jackson data format is in camel-jackson3; add camel-jackson3 to the classpath).` Before, the route started and every request failed with `Cannot bind to json as message body is not json compatible`. This is what `xml` binding already did without its XML data format. Add the JSON data format, such as `camel-jackson3` (or `camel-jackson` for Jackson 2), or set `bindingMode` to `off`. With `bindingMode` `auto`, a route that finds neither a JSON nor an XML data format still starts, and logs a WARN as it binds nothing.
 
+### camel-core - Rest DSL binding writes an object answer whatever the Content-Type of the request
+
+With `bindingMode` `json`, an answer that is an object (such as a `Map`, a `List` or a POJO) is now written as JSON also when the request had a `Content-Type` that the binding does not write, such as a `GET` sent with `Content-Type: text/plain`. Before, the `Content-Type` of the request stayed on the answer, and the request failed with status 500, as the object could not be written as `text/plain`. A `Content-Type` that the route sets on the answer is kept, and so is the `Content-Type` of an answer that is already text, bytes or a stream.
+
 ### camel-core - Dynamic Router and Routing Slip go on the same way after every step
 
 The steps of a Dynamic Router or Routing Slip are wrapped in the error handler of the route, so from the second step on the EIP goes on through the code for a step that completed asynchronously. That code now does what the code for a synchronous step did:

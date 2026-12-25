@@ -105,6 +105,12 @@ from("direct:a")
 
 By default, Multicast EIP runs in single threaded mode, which means that the next multicasted message is processed only when the previous is finished. This means that `direct:b` must be done before Camel will call `direct:c` and so on.
 
+### Each step in the block is one output
+
+Every step inside the Multicast block is one output, and each output gets its own copy of the message. This is also true for steps that are not a `to`, such as `setHeader`, `setBody` or `process`. So the steps in the block do not see each other’s changes: a header set by a `setHeader` in the block is not seen by the `to` that follows it.
+
+To run several steps in sequence for one output, group them in a [Pipeline](pipeline-eip.md), or move them to a route of their own and send to it with `direct`. See [When using a pipeline is necessary](pipeline-eip.html#_when_using_a_pipeline_is_necessary) for an example.
+
 ### Multicasting with parallel processing
 
 You can enable parallel processing with Multicast EIP so each multicasted message is processed by its own thread in parallel.
@@ -211,6 +217,8 @@ Note that you need to use `end()` to mark where multicast ends, and where other 
             uri: mock:result
 ```
 
+Without an `aggregationStrategy`, the message after the Multicast is the reply of the last output in the block (with `streaming=true`, the reply that completed last). The headers and the body that the other outputs set are lost. When a later step needs them, set the shared headers before the Multicast, merge the replies with an `AggregationStrategy` (see below), or call the endpoints one after the other with `to` instead of a Multicast.
+
 ### Aggregating
 
 The `AggregationStrategy` is used for aggregating all the multicasted exchanges together as a single response exchange, that becomes the outgoing exchange after the Multicast EIP block.
@@ -271,6 +279,36 @@ We can refer to the FQN class name with `#class:` syntax as shown below:
 
 > **Note**
 > The Multicast, Recipient List, and Splitter EIPs have special support for using `AggregationStrategy` with access to the original input exchange. You may want to use this when you aggregate messages and there has been a failure in one of the messages, which you then want to enrich on the original input message and return as response; it’s the aggregate method with three exchange parameters.
+
+To continue after the Multicast with the message as it was before the Multicast, and drop the replies, use `AggregationStrategies.useOriginal()` in Java, or set `aggregationStrategy` to `#class:org.apache.camel.processor.aggregate.UseOriginalAggregationStrategy` in XML and YAML. An exception of an output still fails the message, unless you use `useOriginal(false)`. To combine the replies with that message, implement the method `aggregate(Exchange oldExchange, Exchange newExchange, Exchange inputExchange)` of `AggregationStrategy`, where `inputExchange` is the exchange that entered the Multicast.
+
+In the `AggregationStrategy`, `newExchange.getException()` is the exception of an output that failed. Its exchange properties `CamelFailureRouteId` (`Exchange.FAILURE_ROUTE_ID`) and `CamelFailureEndpoint` (`Exchange.FAILURE_ENDPOINT`) tell in which route it failed, and the last endpoint it was sent to. The exchange property `CamelMulticastIndex` tells which output it was.
+
+### Using the first reply
+
+The Multicast continues when every output has replied, or when the `timeout` is reached (with parallel processing). It has no mode that continues with the first reply. To use the fastest of several services, call them with `parallelProcessing()`, `streaming()` and a `timeout`, and use an `AggregationStrategy` that keeps the first successful reply and ignores the others. Outputs that are still running when the Multicast continues are not stopped, and may continue to run.
+
+_Java-only: an `AggregationStrategy` that keeps the first successful reply_
+
+```java
+public class FirstReplyAggregationStrategy implements AggregationStrategy {
+
+    @Override
+    public Exchange aggregate(Exchange oldExchange, Exchange newExchange) {
+        if (oldExchange == null) {
+            return newExchange;
+        }
+        if (oldExchange.getException() != null && newExchange.getException() == null) {
+            // the first reply failed, so use this one
+            return newExchange;
+        }
+        // keep the first good reply
+        return oldExchange;
+    }
+}
+```
+
+With `streaming()`, the replies are aggregated in the order they complete, so the first good reply is the fastest one. Without it, they are aggregated in the order of the outputs. If all the outputs fail, the Multicast ends with the exception of the first reply that was aggregated.
 
 ### Stop processing in case of exception
 
@@ -376,6 +414,8 @@ In the example above, then `MyProcessor` is causing a failure and throws an exce
 The multicast EIP will copy the source exchange and multicast each copy. However, the copy is a shallow copy, so in case you have mutable message bodies, then any changes will be visible by the other copied messages. If you want to use a deep clone copy, then you need to use a custom `onPrepare` which allows you to create a deep copy of the message body in the `Processor`.
 
 Notice the `onPrepare` can be used for any kind of custom logic that you would like to execute before the [Exchange](../../../manual/exchange.md) is being multicasted.
+
+The `onPrepare` processor is called once for each output, with the copy for that output. The copy does not tell which output it is for: the `CamelMulticastIndex` and `CamelToEndpoint` exchange properties are not set when `onPrepare` is called. If each output needs its own preparation, make it the first step of a [Pipeline](pipeline-eip.md) for that output. The [Recipient List](recipientList-eip.md) EIP sets the `CamelToEndpoint` exchange property before it calls `onPrepare`, so there `onPrepare` can tell the recipients apart.
 
 ## See Also
 

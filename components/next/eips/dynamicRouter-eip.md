@@ -161,6 +161,14 @@ public String slip(String body, @ExchangeProperties Map<String, Object> properti
 
 You could also store state as message headers, but they are not guaranteed to be preserved during routing, whereas properties on the Exchange are.
 
+### When a step fails
+
+When a step fails with an exception, the Dynamic Router stops. The expression is not called again for the next step, and the exception is handled by the error handler of the route, as with any other EIP.
+
+Each step is sent within the error handler of the route that has the `dynamicRouter`. So redelivery configured on that route (with `errorHandler` or `onException` and `maximumRedeliveries`) retries only the failing step, not the whole Dynamic Router from the first step. When a redelivery succeeds, the Dynamic Router continues, and calls the expression for the next step. Inside a [doTry](doTry-eip.md) block, the steps are not wrapped in the error handler, so a failing step is not redelivered and the exception goes to the `doCatch`.
+
+A step that is a route of its own, such as `direct:foo`, can also have its own error handling.
+
 ## @DynamicRouter annotation
 
 You can also use [Bean Integration](../../../manual/bean-integration.md) with the `@DynamicRouter` annotation, on a Java bean method.

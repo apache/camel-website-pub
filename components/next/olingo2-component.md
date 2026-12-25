@@ -508,6 +508,20 @@ The result of **read** endpoint and data type of **data** option depends on the 
 | Zero or many association links | <entity-set>(<key-predicate>/$link/<one-to-many-entity-set-property> | `java.util.List<String>` for response `java.util.List<java.util.Map<String, Object>>` containing a list of key property names and values for request |
 | Count | <resource-uri>/$count | java.lang.Long |
 
+### Reading data that does not match its metadata
+
+When reading, Olingo checks each value against the facets of its property in the metadata of the service, such as `Nullable` and `MaxLength`. A service that returns data that breaks its own metadata fails the read. To turn this check off, set the `entityProviderReadProperties` option to an `EntityProviderReadProperties` built with `isValidatingFacets(false)`:
+
+_Java-only: binds an Olingo `EntityProviderReadProperties` bean_
+
+```java
+context.getRegistry().bind("readProperties",
+        EntityProviderReadProperties.init().isValidatingFacets(false).build());
+
+from("direct:start")
+    .to("olingo2://read/Manufacturers?entityProviderReadProperties=#readProperties");
+```
+
 ## Examples
 
 The following route reads top 5 entries from the Manufacturer feed ordered by ascending Name property.

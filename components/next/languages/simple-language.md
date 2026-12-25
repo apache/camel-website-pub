@@ -82,6 +82,17 @@ from("direct:a")
                   uri: direct:d
 ```
 
+## Using Simple from Java code
+
+You can also evaluate Simple in Java code, such as a processor or a test. Get the language from the `CamelContext`, then create an expression or a predicate and evaluate it on an exchange:
+
+```java
+Language simple = context.resolveLanguage("simple");
+
+String greeting = simple.createExpression("Hello ${body}").evaluate(exchange, String.class);
+boolean isBar = simple.createPredicate("${header.foo} == 'bar'").matches(exchange);
+```
+
 ## Simple Language options
 
 The Simple language supports the following options which are listed below.

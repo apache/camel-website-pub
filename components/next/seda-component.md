@@ -201,6 +201,8 @@ _XML-only: Spring bean definition for custom BlockingQueue_
 <from uri="seda:array?queue=#arrayQueue"/>
 ```
 
+The queue holds the `Exchange` objects that the SEDA producer puts in it. Do not add your own objects to the queue: send them to the endpoint, for example with `producerTemplate.sendBody("seda:array", body)`. The consumer fails on an object that is not an `Exchange` with a `ClassCastException`, which is logged, and the object is lost.
+
 You can also reference a `BlockingQueueFactory` implementation. Three implementations are provided:
 
 -   `LinkedBlockingQueueFactory`
@@ -274,6 +276,10 @@ from("seda:input").to("bean:processInput").to("bean:createResponse");
 
 In the route above, we have a TCP listener on port 9876 that accepts incoming requests. The request is routed to the `seda:input` queue. As it is a Request Reply message, we wait for the response. When the consumer on the `seda:input` queue is complete, it copies the response to the original message response.
 
+The producer waits when the exchange expects a reply (exchange pattern `InOut`), as `waitForTaskToComplete` is `IfReplyExpected` by default. Many callers create `InOut` exchanges: HTTP consumers (also with the REST DSL), CXF web services, MINA with `sync=true`, and `ProducerTemplate.requestBody()` in Java code. The producer waits up to `timeout` (30 seconds by default). After that, the exchange fails with an `ExchangeTimedOutException`.
+
+To hand off a message without waiting, send it as `InOnly`, for example `to(ExchangePattern.InOnly, "seda:input")`, or set `waitForTaskToComplete=Never` on the endpoint. The example below shows the first one.
+
 ### Concurrent consumers
 
 By default, the SEDA endpoint uses a single consumer thread, but you can configure it to use concurrent consumer threads. So instead of thread pools, you can use:
@@ -302,6 +308,74 @@ from:
 
 As for the difference between the two, note a _thread pool_ can increase/shrink dynamically at runtime depending on load, whereas the number of concurrent consumers is always fixed.
 
+The consumer threads poll the queue while the route runs. Stopping or removing the route ends them.
+
+`concurrentConsumers` limits the threads that poll the queue, not the exchanges in flight. A consumer thread routes the exchange until the route continues asynchronously, for example at an asynchronous producer or at a `delay` (which is asynchronous by default, `asyncDelayed`). Then the thread polls the queue again before that exchange completes, so more exchanges than `concurrentConsumers` can be in flight. To cap them, add a throttle in concurrent requests mode at the start of the route, or keep the steps synchronous (such as `delay(…​).syncDelayed()`):
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+from("seda:stageName?concurrentConsumers=5")
+    .throttle(5).concurrentRequestsMode()
+    .delay(1000)
+    .to("log:out");
+```
+
+```xml
+<route>
+  <from uri="seda:stageName?concurrentConsumers=5"/>
+  <throttle mode="ConcurrentRequests">
+    <constant>5</constant>
+  </throttle>
+  <delay>
+    <constant>1000</constant>
+  </delay>
+  <to uri="log:out"/>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: seda:stageName
+      parameters:
+        concurrentConsumers: 5
+      steps:
+        - throttle:
+            mode: ConcurrentRequests
+            expression:
+              constant:
+                expression: "5"
+        - delay:
+            expression:
+              constant:
+                expression: "1000"
+        - to:
+            uri: log:out
+```
+
+The throttle waits on the consumer thread for a permit, and releases it when the exchange completes.
+
+### When the caller’s message is committed
+
+When the producer does not wait (an `InOnly` exchange), it puts a copy of the exchange in the queue, and hands over the on completions of the exchange to the copy. These are the tasks that run when the exchange is done, such as a file consumer moving or deleting the file, or a message consumer acknowledging or rolling back the message. So they run when the SEDA route has completed the copy, with its outcome: when the SEDA route fails, the file or message of the caller is rolled back, although the caller route has completed.
+
+-   While the copy waits in the queue, the on completions wait too, also when the queue has no consumer.
+    
+-   With `failIfNoConsumers=true` and no consumer, the caller’s exchange fails, and the on completions stay with it.
+    
+-   With `discardIfNoConsumers=true` and no consumer, nothing is queued, and the on completions stay with the caller.
+    
+-   When the copy cannot be added to the queue (for example, the queue is full), the on completions go back to the caller.
+    
+-   With `waitForTaskToComplete=Always` (or an `InOut` exchange), the producer waits for the copy, and the on completions stay with the caller.
+    
+
 ### Thread pools
 
 Be aware that adding a thread pool to a SEDA endpoint by doing something like:
@@ -326,7 +400,7 @@ You can also directly configure number of threads that process messages on a SED
 
 In the route below, we use the SEDA queue to send the request to this async queue. As such, it is able to send a _fire-and-forget_ message for further processing in another thread, and return a constant reply in this thread to the original caller.
 
-We send a _Hello World_ message and expect the reply to be _OK_.
+We send a _Hello World_ message and expect the reply to be _OK_. The message is sent to the SEDA queue as `InOnly`: when the caller expects a reply (for example with `ProducerTemplate.requestBody()`), a plain `to("seda:next")` waits for the `seda:next` route to complete.
 
 -   Java
     
@@ -337,7 +411,7 @@ We send a _Hello World_ message and expect the reply to be _OK_.
 
 ```java
 from("direct:start")
-    .to("seda:next")
+    .to(ExchangePattern.InOnly, "seda:next")
     .transform(constant("OK"));
 
 from("seda:next").to("mock:result");
@@ -346,7 +420,7 @@ from("seda:next").to("mock:result");
 ```xml
 <route>
   <from uri="direct:start"/>
-  <to uri="seda:next"/>
+  <to uri="seda:next" pattern="InOnly"/>
   <transform>
     <constant>OK</constant>
   </transform>
@@ -364,8 +438,11 @@ from("seda:next").to("mock:result");
       steps:
         - to:
             uri: seda:next
+            pattern: InOnly
         - transform:
-            constant: "OK"
+            expression:
+              constant:
+                expression: "OK"
 - route:
     from:
       uri: seda:next
@@ -428,13 +505,28 @@ Since we have specified `multipleConsumers=true` on the seda `foo` endpoint we c
 
 The consumers share the queue by its name, so they can use different consumer options, such as `seda:foo?multipleConsumers=true&concurrentConsumers=5`, and still each receive their own copy of the message. The `multipleConsumers=true` option must be specified on every consumer.
 
-### Extracting queue information.
+### Queue size
 
-If needed, information such as queue size, etc. can be obtained without using JMX in this fashion:
+`getEndpoint(String)` returns an `Endpoint`. Ask for the `SedaEndpoint` type to read the number of messages in the queue:
 
 _Java-only: programmatic access to `SedaEndpoint` internals_
 
 ```java
-SedaEndpoint seda = context.getEndpoint("seda:xxxx");
-int size = seda.getExchanges().size();
+SedaEndpoint seda = context.getEndpoint("seda:xxxx", SedaEndpoint.class);
+int size = seda.getCurrentQueueSize();
 ```
+
+The endpoints share the queue by its name, so any `seda:xxxx` endpoint gives the same size, whatever its options. `getExchanges()` returns a copy of the queue: use it to browse the messages, not to count them.
+
+For example, a timer route that logs the size of the `orders` queue every 10 seconds:
+
+```java
+from("timer:queueSize?period=10000")
+    .process(e -> {
+        SedaEndpoint seda = e.getContext().getEndpoint("seda:orders", SedaEndpoint.class);
+        e.getMessage().setBody(seda.getCurrentQueueSize());
+    })
+    .log("seda:orders holds ${body} messages");
+```
+
+With JMX enabled, the same value is the `CurrentQueueSize` attribute of the endpoint MBean.

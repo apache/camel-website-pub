@@ -9,7 +9,7 @@ The Milo Server component provides an OPC UA server using the [Eclipse Milo™](
 **Java 11+**: This component requires Java 11+ at runtime.
 
 > **Note**
-> This component uses Eclipse Milo 1.0.5. When migrating from earlier versions, be aware that the Milo API has undergone significant changes in the 1.0.x series.
+> This component uses Eclipse Milo 1.x. When migrating from earlier versions, be aware that the Milo API has undergone significant changes in the 1.0.x series.
 
 Maven users will need to add the following dependency to their `pom.xml` for this component:
 
@@ -80,14 +80,14 @@ The OPC UA Server component supports the following options which are listed belo
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **applicationName** (common) | The application name of the server. If not set, Apache Camel Milo Server is used. |  | String |
-| **applicationUri** (common) | The application URI of the server. If not set, urn:org:apache:camel:milo:server is used. |  | String |
-| **bindAddresses** (common) | A comma-separated list of the local addresses that the server binds to. If not set, it binds to localhost. For each address, the server has endpoints for the host name of the machine and for the host names of that address. |  | String |
+| **applicationName** (common) | The application name of the server. | Apache Camel Milo Server | String |
+| **applicationUri** (common) | The application URI of the server. | urn:org:apache:camel:milo:server | String |
+| **bindAddresses** (common) | A comma-separated list of the local addresses that the server binds to. If not set, it binds to localhost. For each address, the server has endpoints for the host name of the machine and for the host names of that address. | localhost | String |
 | **buildInfo** (common) | The build information of the server, as an org.eclipse.milo.opcua.stack.core.types.structured.BuildInfo, which clients can read from the Server object. |  | BuildInfo |
 | **namespaceUri** (common) | The URI of the namespace that holds the items of the milo-server endpoints. A client addresses an item with this URI and the item ID, for example nsu=urn:org:apache:camel;s=myItem. | urn:org:apache:camel | String |
 | **path** (common) | The path of the endpoint URLs of the server, after the host and the port. It does not need to start with a slash. The discovery endpoint always has the path /discovery. |  | String |
 | **port** (common) | The TCP port that the server listens on. |  | int |
-| **productUri** (common) | The product URI of the server. If not set, urn:org:apache:camel:milo is used. |  | String |
+| **productUri** (common) | The product URI of the server. | urn:org:apache:camel:milo | String |
 | **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
@@ -96,8 +96,8 @@ The OPC UA Server component supports the following options which are listed belo
 | **certificateValidator** (security) | To use a custom org.eclipse.milo.opcua.stack.core.security.CertificateValidator that validates the certificates of the OPC UA clients, instead of the validators of the certificate groups of certificateManager. Requires certificateManager, which holds the certificate of the server. Cannot be used together with defaultCertificateValidator. |  | CertificateValidator |
 | **defaultCertificateValidator** (security) | The directory of a file based trust list for the certificates of the OPC UA clients, in the layout used by Eclipse Milo: trusted certificates in trusted/certs, their CRLs in trusted/crl, certificates of issuing CAs in issuer/certs and their CRLs in issuer/crl. Rejected certificates are put in rejected/certs. The directories are created if they do not exist. |  | String |
 | **enableAnonymousAuthentication** (security) | Whether the endpoints of the server offer the Anonymous user token policy, for clients that connect without a user name. | false | boolean |
-| **securityPolicies** (security) | The security policies of the endpoints of the server, as a Set of org.eclipse.milo.opcua.stack.core.security.SecurityPolicy. Only None and Basic256Sha256 create endpoints, Basic256Sha256 with the security mode SignAndEncrypt. If neither this option nor securityPoliciesById is set, the endpoints use None. |  | Set |
-| **securityPoliciesById** (security) | A comma-separated list of the security policies of the endpoints of the server, as URIs or as names of org.eclipse.milo.opcua.stack.core.security.SecurityPolicy. They are added to the securityPolicies option. Only None and Basic256Sha256 create endpoints. |  | String |
+| **securityPolicies** (security) | The security policies of the endpoints of the server, as a Set of org.eclipse.milo.opcua.stack.core.security.SecurityPolicy. Each policy other than None gets a TCP endpoint with the security mode SignAndEncrypt and an HTTPS endpoint with the security mode Sign. If neither this option nor securityPoliciesById is set, the endpoints use None. |  | Set |
+| **securityPoliciesById** (security) | A comma-separated list of the security policies of the endpoints of the server, as URIs or as names of org.eclipse.milo.opcua.stack.core.security.SecurityPolicy. They are added to the securityPolicies option. |  | String |
 | **userAuthenticationCredentials** (security) | The users that the server accepts, as comma-separated user:password pairs, for example user1:pwd1,user2:pwd2. The user names and passwords are URL decoded: URL encode a comma, a percent sign or a plus sign in them, and a colon in a user name. |  | String |
 | **usernameSecurityPolicyUri** (security) | 
 The security policy of the UserName user token policy, which the client uses to encrypt the password, as a name of org.eclipse.milo.opcua.stack.core.security.SecurityPolicy. If not set, Basic256Sha256 is used. Only used when userAuthenticationCredentials is set.
@@ -121,7 +121,7 @@ Enum values:
 
 
 
- |  | SecurityPolicy |
+ | Basic256Sha256 | SecurityPolicy |
 
 ## Endpoint Options
 

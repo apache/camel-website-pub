@@ -114,6 +114,14 @@ The Routing Slip uses an [Expression](../../../manual/expression.md) to compute 
 
 If the value is a `String` then the `uriDelimiter` is used to split the string into multiple uris. The default delimiter is comma, but can be re-configured.
 
+### When a step fails
+
+When a step fails with an exception, the Routing Slip stops. The remaining endpoints of the slip are not called, and the exception is handled by the error handler of the route, as with any other EIP.
+
+Each step is sent within the error handler of the route that has the `routingSlip`. So redelivery configured on that route (with `errorHandler` or `onException` and `maximumRedeliveries`) retries only the failing step, not the whole slip from the first endpoint. When a redelivery succeeds, the Routing Slip continues with the next endpoint of the slip. Inside a [doTry](doTry-eip.md) block, the steps are not wrapped in the error handler, so a failing step is not redelivered and the exception goes to the `doCatch`.
+
+A step that is a route of its own, such as `direct:foo`, can also have its own error handling.
+
 ### Ignore Invalid Endpoints
 
 The Routing Slip supports `ignoreInvalidEndpoints` (like [Recipient List](recipientList-eip.md) EIP). You can use it to skip endpoints which are invalid.

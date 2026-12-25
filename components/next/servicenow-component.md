@@ -74,6 +74,7 @@ The ServiceNow component supports the following options which are listed below.
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
+| **apiUrl** (producer) | The base URL of the ServiceNow REST API. If not set, [https://{instanceName}.service-now.com/api](https://{instanceName}.service-now.com/api) is used. |  | String |
 | **configuration** (producer) | The shared configuration of the endpoints. Each endpoint starts from a copy of it. |  | ServiceNowConfiguration |
 | **display** (producer) | 
 Which scorecards a scorecards request returns by the Display field of their indicator: true for only those with Display selected, all for any (sysparm\_display). The CamelServiceNowDisplay header replaces this option.
@@ -222,7 +223,6 @@ Enum values:
 | **timeFormat** (advanced) | The java.time.format.DateTimeFormatter pattern of the LocalTime fields of the models in the JSON. It is not used when the mapper option is set. | HH:mm:ss | String |
 | **proxyHost** (proxy) | The host name of the HTTP proxy. The proxy is used only when proxyPort is also set and httpClientPolicy is not set. |  | String |
 | **proxyPort** (proxy) | The port of the HTTP proxy, used with proxyHost. |  | Integer |
-| **apiUrl** (security) | The base URL of the ServiceNow REST API. If not set, [https://{instanceName}.service-now.com/api](https://{instanceName}.service-now.com/api) is used. |  | String |
 | **oauthClientId** (security) | The client ID of the OAuth application in ServiceNow. When it and oauthClientSecret are set, the producer gets an access token from oauthTokenUrl with the password grant of userName and password, and sends the token instead of basic authentication. |  | String |
 | **oauthClientSecret** (security) | The client secret of the OAuth application in ServiceNow, used with oauthClientId. |  | String |
 | **oauthTokenUrl** (security) | The URL of the OAuth token endpoint of ServiceNow. If not set, [https://{instanceName}.service-now.com/oauth\_token.do](https://{instanceName}.service-now.com/oauth_token.do) is used. |  | String |
@@ -253,6 +253,7 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
+| **apiUrl** (producer) | The base URL of the ServiceNow REST API. If not set, [https://{instanceName}.service-now.com/api](https://{instanceName}.service-now.com/api) is used. |  | String |
 | **display** (producer) | 
 Which scorecards a scorecards request returns by the Display field of their indicator: true for only those with Display selected, all for any (sysparm\_display). The CamelServiceNowDisplay header replaces this option.
 
@@ -398,7 +399,6 @@ Enum values:
 | **timeFormat** (advanced) | The java.time.format.DateTimeFormatter pattern of the LocalTime fields of the models in the JSON. It is not used when the mapper option is set. | HH:mm:ss | String |
 | **proxyHost** (proxy) | The host name of the HTTP proxy. The proxy is used only when proxyPort is also set and httpClientPolicy is not set. |  | String |
 | **proxyPort** (proxy) | The port of the HTTP proxy, used with proxyHost. |  | Integer |
-| **apiUrl** (security) | The base URL of the ServiceNow REST API. If not set, [https://{instanceName}.service-now.com/api](https://{instanceName}.service-now.com/api) is used. |  | String |
 | **oauthClientId** (security) | The client ID of the OAuth application in ServiceNow. When it and oauthClientSecret are set, the producer gets an access token from oauthTokenUrl with the password grant of userName and password, and sends the token instead of basic authentication. |  | String |
 | **oauthClientSecret** (security) | The client secret of the OAuth application in ServiceNow, used with oauthClientId. |  | String |
 | **oauthTokenUrl** (security) | The URL of the OAuth token endpoint of ServiceNow. If not set, [https://{instanceName}.service-now.com/oauth\_token.do](https://{instanceName}.service-now.com/oauth_token.do) is used. |  | String |

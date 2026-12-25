@@ -841,6 +841,8 @@ from("aws2-kinesis://mykinesisstream?asyncClient=true&useDefaultCredentialsProvi
 
 This feature will make possible to automatically checkpointing the Shard Iterations by combining the usage of KCL, DynamoDB Table and CloudWatch alarms.
 
+The polling consumer keeps no state outside the application: every instance of the application reads all the shards of the stream (or the one `shardId`), and a new consumer starts from `iteratorType` again, unless a resume strategy is configured (see [Custom Resume Action](#_custom_resume_action)). To share the shards of a stream between several instances, and to go on after the last checkpointed record after a restart, use the KCL consumer. The instances with the same `applicationName` (the stream name by default) share the leases of the shards in the DynamoDB table of that name, and the consumer checkpoints the records of each batch after it has routed them.
+
 Everything will work out of the box, by simply using your AWS Credentials.
 
 > **Note**

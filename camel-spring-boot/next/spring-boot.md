@@ -52,7 +52,9 @@ You can customize the Camel application in the `application.properties` or `appl
 
 ## Spring Boot Auto-Configuration
 
-The Spring Boot auto-configuration options are documented in the [Core starter](starters/core.md) page.
+The `camel.main.*` options have the same names as the options of Camel Main. They are listed in [Camel Main configuration options](../../components/4.22.x/others/main.html#_configuration_options), together with the other groups such as `camel.routecontroller.*` and `camel.health.*`. That page marks the groups that are only for Camel Main standalone. Some `camel.main.*` options are not used on Spring Boot either, see [Removed configuration prefixes](#_removed_configuration_prefixes).
+
+The options of the components, data formats and languages, such as `camel.component.file.*`, are listed on the page of their starter. See the [List of starters](list.md).
 
 ## Auto-configured Camel context
 
@@ -110,6 +112,17 @@ public class MyRouterConfiguration {
 }
 ```
 
+The routes are the `RouteBuilder` beans of the Spring context, so a `RouteBuilder` is only found when Spring creates it as a bean. Spring Boot scans for `@Component` classes only in the package of the `@SpringBootApplication` class and below. For a `RouteBuilder` in another package, or in a library JAR, do one of the following:
+
+-   add its package with `@SpringBootApplication(scanBasePackages = …​)` or `@ComponentScan`
+    
+-   import the class with `@Import(MyRouter.class)`
+    
+-   declare it as a `@Bean`, as above
+    
+-   in a library, register it from an auto-configuration that the library lists in `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports`
+    
+
 ## Camel properties
 
 Spring Boot auto-configuration automatically connects to [Spring Boot external configuration](http://docs.spring.io/spring-boot/docs/current/reference/html/boot-features-external-config.html#boot-features-external-config) (like properties placeholders, OS environment variables or system properties) with the Camel properties support. It basically means that any property defined in `application.properties` file:
@@ -137,6 +150,14 @@ public class MyRouter extends RouteBuilder {
 
 }
 ```
+
+Camel looks up these placeholders in the Spring environment, and Spring resolves `${…​}` in the value it returns. A value with a Simple expression such as `Hello ${header.name}` then fails with `Could not resolve placeholder 'header.name'`. Use the `$simple{…​}` syntax of the Simple language in such a value, as Spring leaves it alone:
+
+```properties
+greeting = Hello $simple{header.name}
+```
+
+Then `simple("{{greeting}}")` in a route gives `Hello` followed by the `name` header.
 
 ### Removed configuration prefixes
 
@@ -202,8 +223,13 @@ public class MyAppConfig {
   CamelContextConfiguration contextConfiguration() {
     return new CamelContextConfiguration() {
       @Override
-      void beforeApplicationStart(CamelContext context) {
+      public void beforeApplicationStart(CamelContext context) {
         // your custom configuration goes here
+      }
+
+      @Override
+      public void afterApplicationStart(CamelContext context) {
+        // called once the CamelContext and its routes have started
       }
     };
   }
@@ -211,7 +237,52 @@ public class MyAppConfig {
 }
 ```
 
-Method `beforeApplicationStart` will be called just before the Spring context is started, so the `CamelContext` instance passed to this callback is fully auto-configured. You can add many instances of `CamelContextConfiguration` into your Spring context - all of them will be executed.
+Method `beforeApplicationStart` is called once the Spring application context is refreshed and the routes are added, just before the `CamelContext` is started. The `CamelContext` instance passed to this callback is fully auto-configured. Method `afterApplicationStart` is called once the `CamelContext` has started, so the routes may already process messages (not with the supervising route controller, see [Running code once Camel has started](#_running_code_once_camel_has_started)). You can add many instances of `CamelContextConfiguration` into your Spring context - all of them will be executed.
+
+## Running code once Camel has started
+
+The routes start when the Spring application context has been refreshed. A `@PostConstruct` method of a bean and the `configure()` method of a `RouteBuilder` run before that, so the routes are not started yet. To run code once Camel and its routes have started, use one of the following.
+
+> **Note**
+> With the supervising route controller (`camel.routecontroller.enabled=true`), the routes start after `afterApplicationStart` and the `CamelContextStartedEvent`, and the supervised routes only after `camel.routecontroller.initial-delay` when it is set. So the routes may still be stopped when this code runs.
+
+The `afterApplicationStart` method of a `CamelContextConfiguration` bean, as shown above.
+
+An `EventNotifier` bean that listens for the `CamelContextStartedEvent`. Camel adds `EventNotifier` beans of the Spring context to the `CamelContext`:
+
+```java
+@Component
+public class MyStartedNotifier extends EventNotifierSupport {
+
+  @Override
+  public boolean isEnabled(CamelEvent event) {
+    return event instanceof CamelEvent.CamelContextStartedEvent;
+  }
+
+  @Override
+  public void notify(CamelEvent event) throws Exception {
+    // called once the CamelContext and its routes have started
+  }
+
+}
+```
+
+A route with a timer that fires only once:
+
+```java
+@Component
+public class MyStartupRoute extends RouteBuilder {
+
+  @Override
+  public void configure() throws Exception {
+    from("timer:startup?repeatCount=1")
+      .to("bean:myService?method=init");
+  }
+
+}
+```
+
+The timer does not keep the JVM running. In an application without a web server, also set `camel.main.run-controller=true`, or the application exits before the timer fires (see [Keeping the application alive](#_keeping_the_application_alive)).
 
 ## Auto-configured consumer and producer templates
 
@@ -275,13 +346,25 @@ public class InvoiceProcessor {
 
   public UUID parseInvoiceId(Invoice invoice) {
     // Using Spring's StringToUUIDConverter
-    UUID id = invoice.typeConverter.convertTo(UUID.class, invoice.getId());
+    return typeConverter.convertTo(UUID.class, invoice.getId());
   }
 
 }
 ```
 
 Under the hood Camel Spring Boot delegates conversion to the Spring’s `ConversionService` instances available in the application context. If no `ConversionService` instance is available, Camel Spring Boot auto-configuration will create one for you.
+
+The bridge is a fallback converter. Camel tries its regular type converters first. When none of them matches, the bridge comes first among the fallback converters, before Camel’s own fallback converters such as the `toString()` fallback. A conversion can therefore give another result than in plain Camel, for example in a `CamelTestSupport` test:
+
+  
+| Conversion | Camel Spring Boot | Plain Camel |
+| --- | --- | --- |
+| `List.of("a", "b")` to `String` | `a,b` | `[a, b]` |
+| `"a,b"` to `List` | a list with the elements `a` and `b` | no conversion (`null`) |
+
+A test of such a route with `@CamelSpringBootTest` (see [Testing the JUnit 6 way](#_testing_the_junit_6_way)) runs with the bridge, like the application. To get the same result in both, convert explicitly, such as with `String.join(",", list)` in a processor.
+
+To turn the bridge off, set `camel.main.type-conversion=false` (the default is `true`). Then Camel Spring Boot registers neither the bridge nor the `typeConverter` bean, and only Camel’s own type converters are used.
 
 ## Keeping the application alive
 
@@ -293,9 +376,44 @@ The controller thread can be activated using the `camel.main.run-controller` to 
 camel.main.run-controller = true
 ```
 
+The thread ends once a stop of the CamelContext has ended, for example with `camel stop` of the Camel CLI, from JMX or from Java code, and the JVM then exits if no other non-daemon thread keeps it running. This includes a restart of the CamelContext from JMX, as the thread is not started again, and a stop of the Spring application context that stops the CamelContext, such as `ConfigurableApplicationContext.stop()` or a CRaC checkpoint.
+
+The CamelContext cannot be started again once the Spring application context is closing, with or without the run controller: Spring Boot would not stop it, and its in-flight exchanges would be killed when the JVM exits.
+
 Applications using web modules (e.g. importing the `org.springframework.boot:spring-boot-web-starter` module), usually don’t need to use this feature because the application is kept alive by the presence of other non-daemon threads.
 
+## Stopping when the work is done
+
+A batch application can stop by itself when its work is done, with the duration options of [Camel Main](../../components/4.22.x/others/main.md):
+
+ 
+| Option | Description |
+| --- | --- |
+| `camel.main.duration-max-seconds` | Stop after this many seconds. |
+| `camel.main.duration-max-idle-seconds` | Stop when Camel has been idle for this many seconds: no new message, and no message inflight. |
+| `camel.main.duration-max-messages` | Stop after this many messages are done (completed or failed). |
+| `camel.main.duration-max-action` | `shutdown` (the default) stops the application. `stop` only stops the routes, and the application keeps running. It applies to the idle and messages limits, not to `duration-max-seconds`. |
+
+Without the run controller, Camel closes the Spring application context when a limit is hit. An application without a web server needs the run controller to keep running until then (see [Keeping the application alive](#_keeping_the_application_alive)). With the run controller, Camel stops the CamelContext, and the JVM exits once no other non-daemon thread keeps it running.
+
+For example, to import the files of a directory and stop when no new file came for 10 seconds:
+
+```properties
+camel.main.run-controller = true
+camel.main.duration-max-idle-seconds = 10
+```
+
 ## Adding XML routes
+
+XML routes need the `camel-xml-io-dsl-starter`, which `camel-spring-boot-starter` does not include. Without it, Camel fails at startup with `Cannot find RoutesBuilderLoader in classpath supporting file extension: xml`. For YAML routes, add the `camel-yaml-dsl-starter`.
+
+```xml
+<dependency>
+    <groupId>org.apache.camel.springboot</groupId>
+    <artifactId>camel-xml-io-dsl-starter</artifactId>
+    <version>${camel.version}</version> <!-- use the same version as your Camel core version -->
+</dependency>
+```
 
 By default, you can put Camel XML routes in the classpath under the directory camel, which camel-spring-boot will auto-detect and include. You can configure the directory name or turn this off using the configuration option
 
@@ -319,6 +437,8 @@ The XML files should be Camel XML routes (**not** `<CamelContext>`) such as
     </route>
 </routes>
 ```
+
+Spring Boot does not load Spring XML files with a `<camelContext>`, such as the `META-INF/spring/*.xml` files of an application that ran with the Spring `Main` of Camel. To use such a file, see [Spring Boot XML](spring-boot-xml.md).
 
 ## Testing the JUnit 6 way
 
@@ -369,11 +489,27 @@ public class MyApplicationTest {
 
 ## Camel Spring Boot Native
 
-One of the most interesting features added to Spring Boot 3 is the support of GraalVM Native Image which allows you to reduce significantly the memory footprint and the startup time of your application. Those improvements are only possible thanks to the Ahead-Of-Time (AOT) compilation that relies on a closed-world assumption which means that everything needs to be known at build type, all dynamic aspects included such as reflection, JNI, Proxy, and resources loading from a ClassLoader.
+Camel Spring Boot does not support GraalVM native images. Since Camel 4.19, Camel Spring Boot ships no GraalVM native-image hints, as the experimental Ahead-Of-Time (AOT) support was removed.
 
-For now, only Camel routes written using the Java, XML, and/or YAML DSL with basic components that don’t rely on dynamic aspects to work are covered out of the box. For other components, you will need to provide GraalVM some hints to let it know all the dynamic aspects needed by your application either by implementing your custom [`RuntimeHintsRegistrar`](https://docs.spring.io/spring-boot/docs/current/reference/html/native-image.html#native-image.advanced.custom-hints) or by providing GraalVM JSON hint files that can be generated by the [Tracing Agent](https://docs.spring.io/spring-boot/docs/current/reference/html/native-image.html#native-image.advanced.using-the-tracing-agent).
+To build a native executable of a Camel application, use Camel Quarkus, which supports native mode.
 
-For more details about `GraalVM Native Image Support` in Spring Boot please refer to [https://docs.spring.io/spring-boot/docs/current/reference/html/native-image.html](https://docs.spring.io/spring-boot/docs/current/reference/html/native-image.md)
+## Camel Health Check Details
+
+The `health` endpoint of Spring Boot shows only the overall status, unless `management.endpoint.health.show-details` is `always`, or `when-authorized` for an authenticated caller. Then `camel.health.exposure-level` decides which Camel health checks are shown, and how much of each:
+
+-   `default`: the checks that are DOWN (if none, those that are not UP; if all are UP, a single check), with their details, such as the endpoint URI, and the message of an error, but without the metadata of the check (its invocation and failure counters and times) and without the stack trace of the error.
+    
+-   `full`: all the checks, with all the details, including the metadata and the stack trace.
+    
+-   `oneline`: a single check, chosen the same way as for `default`, with only its state.
+    
+
+```properties
+management.endpoint.health.show-details=always
+camel.health.exposure-level=full
+```
+
+The Camel Observability Services starter sets `show-details` to `when-authorized`, see [Health detail exposure](starters/observability-services.html#_health_detail_exposure).
 
 ## Camel Asynchronous Health Checks
 
@@ -393,7 +529,7 @@ camel.health.healthCheckThreadNamePrefix=CamelHealthTaskScheduler
 
 ## Camel Readiness and Liveness State Indicators
 
-Camel specific Readiness and Liveness checks can be added to a Spring Boot 3 application including respectively in the readiness and livenss groups camelLivenessStateHealthIndicator and camelReadinessStateHealthIndicator. In particular:
+Camel specific Readiness and Liveness checks can be added to a Spring Boot application including respectively in the readiness and livenss groups camelLivenessStateHealthIndicator and camelReadinessStateHealthIndicator. In particular:
 
 ```properties
 management.endpoint.health.group.liveness.include=livenessState,camelLivenessState
@@ -407,6 +543,32 @@ management.endpoint.health.probes.enabled=true
 ```
 
 Finally, [http://localhost:8080/actuator/health/liveness](http://localhost:8080/actuator/health/liveness) will show the updated probe.
+
+## Actuator endpoints
+
+With `spring-boot-starter-actuator` on the classpath, Camel adds the following actuator endpoints:
+
+ 
+| Endpoint id | Description |
+| --- | --- |
+| `camelroutes` | The routes with their status and uptime. `/actuator/camelroutes/{routeId}/info` shows one route, and `/actuator/camelroutes/{routeId}/detail` adds its statistics when JMX is enabled. A `POST` to `/actuator/camelroutes/{routeId}/{action}` runs the action `start`, `stop`, `suspend`, `resume` or `reset` on the route. |
+| `camelroutecontroller` | The ids of the routes that the supervising route controller manages (`camel.routecontroller.enabled=true`). The list is empty with the default route controller. |
+| `camel` | The developer consoles. `/actuator/camel/{id}` calls the consoles with the given ids, and `all` calls every console. It needs the `camel-console-starter` and `camel.main.dev-console-enabled=true`. |
+
+Spring Boot exposes only the `health` endpoint over HTTP by default. Add the Camel endpoints with `management.endpoints.web.exposure.include`:
+
+```properties
+management.endpoints.web.exposure.include=health,camelroutes,camelroutecontroller
+```
+
+The `camelroutes` endpoint is read-only by default and refuses the actions. To allow them, turn off the read-only mode:
+
+```properties
+management.endpoint.camelroutes.read-only=false
+```
+
+> **Warning**
+> Be careful with exposing the `camel` endpoint. A `GET` of `/actuator/camel/all` also calls the consoles that change state, even when the access to the endpoints is limited to read-only. For example, the `heap-dump` console writes a heap dump file to the working directory on every call. Call the consoles you need by their id instead of `all`.
 
 ## Management Access Log Control
 
@@ -475,6 +637,10 @@ camel.security.insecure-serialization-policy=warn
 camel.security.insecure-dev-policy=allow
 camel.security.secret-policy=fail
 ```
+
+With these settings, Camel logs warnings for insecure SSL and serialization options. It reports all plain-text secret violations together in one startup exception. The messages identify the property keys and omit their values.
+
+After startup, you can inject the `SecurityPolicyResult` bean to inspect warnings. It is the same result that Camel registers on the `CamelContext`. Allowed and exempt properties do not appear in the result.
 
 To exclude specific properties from all checks, use `allowed-properties`:
 

@@ -2,9 +2,9 @@
 
 ## Overview
 
+-   [Blog](../blog/)
 -   [Releases archive](../releases/)
 -   [Security](../security/index.md)
--   [Blog](../blog/)
 -   [All Camel Projects](../projects/)
 -   [Apache Camel Core](../camel-core/index.md)
 -   [Camel DNA](../camel-dna/index.md)

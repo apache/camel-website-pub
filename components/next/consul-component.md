@@ -76,7 +76,7 @@ The Consul component supports the following options which are listed below.
 | **key** (common) | The key (kv) or event name (event) that the consumer watches or that the producer acts on; the other APIs do not use it. In a producer, a CamelConsulKey header overrides it, unless the header still holds the key that a consul consumer received (the CamelConsulReceivedKey exchange property). |  | String |
 | **pingInstance** (common) | Whether the Consul client pings the agent when it is created, so that creating it fails when the agent cannot be reached. The client is created when the consumer starts or when the producer handles its first message. | true | boolean |
 | **readTimeout** (common) | The read timeout of the HTTP client. When not set, the default of the OkHttp client applies; the Consul client extends it for the blocking queries of the consumers. |  | Duration |
-| **tags** (common) | Comma separated tags. The consul endpoints do not use this option, so setting it has no effect. |  | String |
+| **tags** (common) | **Deprecated** Comma separated tags. The consul endpoints do not use this option, so setting it has no effect. Deprecation note: Not used: the consul endpoints do not read this option, so setting it has no effect. |  | String |
 | **url** (common) | The URL of the Consul agent that the client connects to, such as [http://localhost:8500](http://localhost:8500) (the default of the Consul client when not set). Use an https URL to connect with sslContextParameters. |  | String |
 | **valueAsString** (common) | Whether the values of the kv API are decoded to text: the kv consumer then sets the decoded value as the body instead of the base64 encoded value, and the GET\_VALUE and GET\_VALUES actions return a String (a List of them) instead of Value objects. In a producer, the CamelConsulValueAsString header overrides it. | false | boolean |
 | **writeTimeout** (common) | The write timeout of the HTTP client. When not set, the default of the OkHttp client applies. |  | Duration |
@@ -209,7 +209,35 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **apiEndpoint** (common) | **Required** The Consul API to use: kv, event, agent, catalog, health, session, preparedQuery, coordinates or status. Only kv and event have a consumer, the others only a producer; any other value is used as kv. |  | String |
+| **apiEndpoint** (common) | 
+**Required** The Consul API to use: kv, event, agent, catalog, health, session, preparedQuery, coordinates or status. Only kv and event have a consumer, the others only a producer.
+
+Enum values:
+
+-   kv
+    
+-   event
+    
+-   agent
+    
+-   catalog
+    
+-   health
+    
+-   session
+    
+-   preparedQuery
+    
+-   coordinates
+    
+-   status
+    
+
+
+
+
+
+ |  | String |
 
 ### Query Parameters
 
@@ -220,7 +248,7 @@ With the following _path_ and _query_ parameters:
 | **key** (common) | The key (kv) or event name (event) that the consumer watches or that the producer acts on; the other APIs do not use it. In a producer, a CamelConsulKey header overrides it, unless the header still holds the key that a consul consumer received (the CamelConsulReceivedKey exchange property). |  | String |
 | **pingInstance** (common) | Whether the Consul client pings the agent when it is created, so that creating it fails when the agent cannot be reached. The client is created when the consumer starts or when the producer handles its first message. | true | boolean |
 | **readTimeout** (common) | The read timeout of the HTTP client. When not set, the default of the OkHttp client applies; the Consul client extends it for the blocking queries of the consumers. |  | Duration |
-| **tags** (common) | Comma separated tags. The consul endpoints do not use this option, so setting it has no effect. |  | String |
+| **tags** (common) | **Deprecated** Comma separated tags. The consul endpoints do not use this option, so setting it has no effect. Deprecation note: Not used: the consul endpoints do not read this option, so setting it has no effect. |  | String |
 | **url** (common) | The URL of the Consul agent that the client connects to, such as [http://localhost:8500](http://localhost:8500) (the default of the Consul client when not set). Use an https URL to connect with sslContextParameters. |  | String |
 | **valueAsString** (common) | Whether the values of the kv API are decoded to text: the kv consumer then sets the decoded value as the body instead of the base64 encoded value, and the GET\_VALUE and GET\_VALUES actions return a String (a List of them) instead of Value objects. In a producer, the CamelConsulValueAsString header overrides it. | false | boolean |
 | **writeTimeout** (common) | The write timeout of the HTTP client. When not set, the default of the OkHttp client applies. |  | Duration |
@@ -376,7 +404,7 @@ The Consul component supports the following message header(s), which is/are list
 | **CamelConsulCreateIndex** (consumer) Constant: [`CONSUL_CREATE_INDEX`](https://javadoc.io/doc/org.apache.camel/camel-consul/latest/org/apache/camel/component/consul/ConsulConstants.html#CONSUL_CREATE_INDEX) | The index at which the key was created. |  | Long |
 | **CamelConsulLockIndex** (consumer) Constant: [`CONSUL_LOCK_INDEX`](https://javadoc.io/doc/org.apache.camel/camel-consul/latest/org/apache/camel/component/consul/ConsulConstants.html#CONSUL_LOCK_INDEX) | The number of times that a lock on the key was acquired. |  | Long |
 | **CamelConsulModifyIndex** (consumer) Constant: [`CONSUL_MODIFY_INDEX`](https://javadoc.io/doc/org.apache.camel/camel-consul/latest/org/apache/camel/component/consul/ConsulConstants.html#CONSUL_MODIFY_INDEX) | The index at which the key was last modified. |  | Long |
-| **CamelConsulOptions** (common) Constant: [`CONSUL_OPTIONS`](https://javadoc.io/doc/org.apache.camel/camel-consul/latest/org/apache/camel/component/consul/ConsulConstants.html#CONSUL_OPTIONS) | The options of the request, as an object of org.kiwiproject.consul.option: PutOptions for PUT, QueryOptions for GET\_VALUE, GET\_VALUES and the event LIST, and EventOptions for FIRE. |  |  |
+| **CamelConsulOptions** (producer) Constant: [`CONSUL_OPTIONS`](https://javadoc.io/doc/org.apache.camel/camel-consul/latest/org/apache/camel/component/consul/ConsulConstants.html#CONSUL_OPTIONS) | The options of the request, as an object of org.kiwiproject.consul.option: PutOptions for PUT, QueryOptions for GET\_VALUE, GET\_VALUES and the event LIST, and EventOptions for FIRE. |  | Object |
 | **CamelConsulResult** (common) Constant: [`CONSUL_RESULT`](https://javadoc.io/doc/org.apache.camel/camel-consul/latest/org/apache/camel/component/consul/ConsulConstants.html#CONSUL_RESULT) | Whether the action had a result: false when nothing was found, else the outcome of PUT, LOCK and UNLOCK, and true for the other actions. The consumers set it to true. |  | Boolean |
 | **CamelConsulSession** (common) Constant: [`CONSUL_SESSION`](https://javadoc.io/doc/org.apache.camel/camel-consul/latest/org/apache/camel/component/consul/ConsulConstants.html#CONSUL_SESSION) | The id of the session. The kv consumer sets the session that holds the lock on the key. LOCK and UNLOCK use it, and DESTROY, INFO and RENEW of session read it before the body. |  | String |
 | **CamelConsulValueAsString** (producer) Constant: [`CONSUL_VALUE_AS_STRING`](https://javadoc.io/doc/org.apache.camel/camel-consul/latest/org/apache/camel/component/consul/ConsulConstants.html#CONSUL_VALUE_AS_STRING) | Whether GET\_VALUE and GET\_VALUES return the values decoded to text, overriding the valueAsString option. |  | Boolean |

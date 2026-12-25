@@ -1154,6 +1154,8 @@ With the option `autoCreateBucket` users are able to avoid the auto-creation of 
 
 Some users like to consume stuff from a bucket and move the content in a different one without using the copyObject feature of this component. The producer does not read the `CamelAwsS3BucketName` header that the consumer sets: it writes to the bucket of its own endpoint (or to the bucket of the `CamelAwsS3OverrideBucketName` header). It takes the key from the `CamelAwsS3Key` header, so the object keeps its key in the other bucket.
 
+To move objects without such a route, use the `moveAfterRead` and `destinationBucket` options of the consumer (see [Consumer Examples](others/aws2-s3-consumer-examples.md)), or the `copyObject` operation of the producer (see [Producer Operations](others/aws2-s3-producer-operations.html#copyObject)).
+
 ### Using the customer key as encryption
 
 We introduced also the customer key support (an alternative of using KMS). The following code shows an example.

@@ -130,7 +130,7 @@ Enum values:
 
 
  |  | WatsonxDataOperations |
-| **schemaName** (producer) | The name of the schema for deleteSchema and the table operations, except registerTable; getAllColumns returns only the columns of this schema. The CamelIBMWatsonxDataSchemaName header overrides it. createSchema ignores this option and takes the name of the new schema from the header only. |  | String |
+| **schemaName** (producer) | The name of the schema for createSchema, deleteSchema and the table operations, except registerTable; getAllColumns returns only the columns of this schema. The CamelIBMWatsonxDataSchemaName header overrides it. |  | String |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
 | **apiKey** (security) | The IBM Cloud API key, exchanged at IBM Cloud IAM for an access token that is sent to watsonx.data. Required unless oauthProfile is set; when both are set, oauthProfile is used. |  | String |
 | **oauthProfile** (security) | OAuth profile name for obtaining an access token via the OAuth 2.0 Client Credentials grant. When set, the token of the configured identity provider is sent to watsonx.data as a Bearer token instead of an IBM Cloud API key, and obtained again when it expires. Requires camel-oauth on the classpath. |  | String |
@@ -206,7 +206,7 @@ Enum values:
 
 
  |  | WatsonxDataOperations |
-| **schemaName** (producer) | The name of the schema for deleteSchema and the table operations, except registerTable; getAllColumns returns only the columns of this schema. The CamelIBMWatsonxDataSchemaName header overrides it. createSchema ignores this option and takes the name of the new schema from the header only. |  | String |
+| **schemaName** (producer) | The name of the schema for createSchema, deleteSchema and the table operations, except registerTable; getAllColumns returns only the columns of this schema. The CamelIBMWatsonxDataSchemaName header overrides it. |  | String |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **apiKey** (security) | The IBM Cloud API key, exchanged at IBM Cloud IAM for an access token that is sent to watsonx.data. Required unless oauthProfile is set; when both are set, oauthProfile is used. |  | String |
 | **oauthProfile** (security) | OAuth profile name for obtaining an access token via the OAuth 2.0 Client Credentials grant. When set, the token of the configured identity provider is sent to watsonx.data as a Bearer token instead of an IBM Cloud API key, and obtained again when it expires. Requires camel-oauth on the classpath. |  | String |
@@ -266,7 +266,7 @@ Enum values:
 
  |  | WatsonxDataOperations |
 | **CamelIBMWatsonxDataCatalogName** (producer) Constant: [`CATALOG_NAME`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watsonx-data/latest/org/apache/camel/component/ibm/watsonx/data/WatsonxDataConstants.html#CATALOG_NAME) | The name of the catalog. Overrides the catalogName option. |  | String |
-| **CamelIBMWatsonxDataSchemaName** (producer) Constant: [`SCHEMA_NAME`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watsonx-data/latest/org/apache/camel/component/ibm/watsonx/data/WatsonxDataConstants.html#SCHEMA_NAME) | The name of the schema. Overrides the schemaName option. createSchema takes the name of the new schema from this header only. |  | String |
+| **CamelIBMWatsonxDataSchemaName** (producer) Constant: [`SCHEMA_NAME`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watsonx-data/latest/org/apache/camel/component/ibm/watsonx/data/WatsonxDataConstants.html#SCHEMA_NAME) | The name of the schema. Overrides the schemaName option. |  | String |
 | **CamelIBMWatsonxDataCustomPath** (producer) Constant: [`CUSTOM_PATH`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watsonx-data/latest/org/apache/camel/component/ibm/watsonx/data/WatsonxDataConstants.html#CUSTOM_PATH) | The path within the storage bucket where createSchema creates the schema. Required for createSchema. |  | String |
 | **CamelIBMWatsonxDataTableName** (producer) Constant: [`TABLE_NAME`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watsonx-data/latest/org/apache/camel/component/ibm/watsonx/data/WatsonxDataConstants.html#TABLE_NAME) | The name of the table. Required for getTable, deleteTable, updateTable and registerTable; getAllColumns returns only the columns of this table. There is no option for it. |  | String |
 | **CamelIBMWatsonxDataMetadataLocation** (producer) Constant: [`METADATA_LOCATION`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watsonx-data/latest/org/apache/camel/component/ibm/watsonx/data/WatsonxDataConstants.html#METADATA_LOCATION) | The location of the metadata file of the table that registerTable registers, for example the S3 path of an Iceberg metadata file. Required for registerTable. |  | String |
@@ -329,13 +329,13 @@ The component supports authentication via IBM Cloud API Key:
 
 ```java
 from("direct:start")
-    .to("ibm-watsonx-data:myLakehouse?apiKey=YOUR_API_KEY&serviceUrl=https://us-south.lakehouse.cloud.ibm.com/lakehouse/api/v2&operation=listCatalogs");
+    .to("ibm-watsonx-data:myLakehouse?apiKey=YOUR_API_KEY&serviceUrl=https://us-south.lakehouse.cloud.ibm.com/lakehouse/api/v3&operation=listCatalogs");
 ```
 
 ```xml
 <route>
   <from uri="direct:start"/>
-  <to uri="ibm-watsonx-data:myLakehouse?apiKey=YOUR_API_KEY&amp;serviceUrl=https://us-south.lakehouse.cloud.ibm.com/lakehouse/api/v2&amp;operation=listCatalogs"/>
+  <to uri="ibm-watsonx-data:myLakehouse?apiKey=YOUR_API_KEY&amp;serviceUrl=https://us-south.lakehouse.cloud.ibm.com/lakehouse/api/v3&amp;operation=listCatalogs"/>
 </route>
 ```
 
@@ -348,7 +348,7 @@ from("direct:start")
             uri: ibm-watsonx-data:myLakehouse
             parameters:
               apiKey: YOUR_API_KEY
-              serviceUrl: "https://us-south.lakehouse.cloud.ibm.com/lakehouse/api/v2"
+              serviceUrl: "https://us-south.lakehouse.cloud.ibm.com/lakehouse/api/v3"
               operation: listCatalogs
 ```
 
@@ -405,7 +405,7 @@ The component supports the following operations:
 | Operation | Description |
 | --- | --- |
 | `listSchemas` | List schemas in a catalog. Requires `catalogName` and `engineId`. |
-| `createSchema` | Create a new schema. Requires `catalogName`, `engineId`, `CamelIBMWatsonxDataSchemaName` header, and `CamelIBMWatsonxDataCustomPath` header. |
+| `createSchema` | Create a new schema. Requires `catalogName`, `engineId`, `schemaName` (or the `CamelIBMWatsonxDataSchemaName` header), and `CamelIBMWatsonxDataCustomPath` header. |
 | `deleteSchema` | Delete a schema. Requires `catalogName`, `engineId`, and `schemaName`. |
 
 ### Table Operations

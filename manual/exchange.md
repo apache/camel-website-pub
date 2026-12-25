@@ -7,6 +7,18 @@ A request message and its corresponding reply or exception message is represente
 -   [Request and Reply](../components/4.22.x/eips/requestReply-eip.md): messages that have an inbound and an outbound message.
     
 
+## Tracking a message across routes (breadcrumb)
+
+A breadcrumb is an id that stays the same for a message and for the messages created from it. Use it to find all the log lines and traces of one message across routes.
+
+Breadcrumbs are disabled by default. Enable them with `camel.main.useBreadcrumb=true`, or with `camelContext.setUseBreadcrumb(true)` in Java.
+
+When an exchange starts, Camel uses the `breadcrumbId` header of the message as the breadcrumb. When the message has no such header, Camel uses the exchange id and sets it as the `breadcrumbId` header. Camel also keeps the breadcrumb on the exchange as the `CamelBreadcrumbId` exchange property. The breadcrumb is therefore not lost when the route removes the headers or replaces the message.
+
+The exchanges that Camel creates from an exchange, such as the parts of a [Split](../components/4.22.x/eips/split-eip.md), a [Wire Tap](../components/4.22.x/eips/wireTap-eip.md) or a message sent to a [SEDA](../components/4.22.x/seda-component.md) endpoint, get the same breadcrumb as their `breadcrumbId` header. Components that send the message headers to another system, such as JMS and Kafka, also send the `breadcrumbId` header. A Camel application that receives the message, and has breadcrumbs enabled, continues with that breadcrumb.
+
+With [MDC logging](mdc.md), the breadcrumb is in the MDC as `camel.breadcrumbId`.
+
 ## Learn More About Exchanges
 
 -   [Exchange Pooling](exchange-pooling.md)

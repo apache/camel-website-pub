@@ -31,7 +31,9 @@ In the case of consumer, `accountName` and `queueName` are required.
 
 In the case of producer, it depends on the operation that being requested, for example, if operation is on a service level, e.b: `listQueues`, only `accountName` is required, but in the case of operation being requested on the queue level, e.g.: ``createQueue, `sendMessage``, etc., both `accountName` and `queueName` are required.
 
-The queue will be created if it does not already exist. You can append query options to the URI in the following format: `?options=value&option2=value&…​`
+The queue is not created by the consumer or by most producer operations: they need an existing queue. Only `sendMessage` with `createQueue=true` (or the `CamelAzureStorageQueueCreateQueue` header) creates the queue if it does not exist, and the `createQueue` operation creates it on request. When the queue of a consumer does not exist, the consumer logs a WARN once and receives no messages until the queue is created.
+
+You can append query options to the URI in the following format: `?options=value&option2=value&…​`
 
 ## Configuring Options
 
@@ -87,7 +89,7 @@ The Azure Storage Queue Service component supports the following options which a
 | --- | --- | --- | --- |
 | **configuration** (common) | The configuration that each endpoint of the component starts from, as a copy. The options of the endpoint replace its values. |  | QueueConfiguration |
 | **credentialType** (common) | 
-How the client authenticates when serviceClient is not set. SHARED\_ACCOUNT\_KEY and SHARED\_KEY\_CREDENTIAL both use the credentials option if it is set, and otherwise accountName and accessKey. AZURE\_IDENTITY uses the DefaultAzureCredential of azure-identity, which takes the identity from environment variables, a managed identity or a developer tool login. If not set, SHARED\_KEY\_CREDENTIAL is used when credentials is set, and otherwise SHARED\_ACCOUNT\_KEY.
+How the client authenticates when serviceClient is not set. SHARED\_ACCOUNT\_KEY and SHARED\_KEY\_CREDENTIAL both use the credentials option if it is set, and otherwise accountName and accessKey. AZURE\_IDENTITY uses the DefaultAzureCredential of azure-identity, which takes the identity from environment variables, a managed identity or a developer tool login. If not set, SHARED\_KEY\_CREDENTIAL is used when credentials is set, and otherwise SHARED\_ACCOUNT\_KEY. The endpoint fails to start with any other value.
 
 Enum values:
 
@@ -136,7 +138,7 @@ Enum values:
 
 
 
- |  | QueueOperationDefinition |
+ | sendMessage | QueueOperationDefinition |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
 | **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
 | **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
@@ -162,7 +164,7 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **accountName** (common) | The name of the Azure Storage account, which gives the address [https://accountName.queue.core.windows.net](https://accountName.queue.core.windows.net) of its queue service. If the credentials option is set, the account name of those credentials gives the address instead. Not used when serviceClient is set. |  | String |
+| **accountName** (common) | **Required** The name of the Azure Storage account, which gives the address [https://accountName.queue.core.windows.net](https://accountName.queue.core.windows.net) of its queue service. If the credentials option is set, the account name of those credentials gives the address instead. Not used when serviceClient is set. |  | String |
 | **queueName** (common) | The name of the queue. Required for the consumer and for each producer operation except listQueues. The CamelAzureStorageQueueName header replaces this option for the producer. |  | String |
 
 ### Query Parameters
@@ -171,7 +173,7 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **credentialType** (common) | 
-How the client authenticates when serviceClient is not set. SHARED\_ACCOUNT\_KEY and SHARED\_KEY\_CREDENTIAL both use the credentials option if it is set, and otherwise accountName and accessKey. AZURE\_IDENTITY uses the DefaultAzureCredential of azure-identity, which takes the identity from environment variables, a managed identity or a developer tool login. If not set, SHARED\_KEY\_CREDENTIAL is used when credentials is set, and otherwise SHARED\_ACCOUNT\_KEY.
+How the client authenticates when serviceClient is not set. SHARED\_ACCOUNT\_KEY and SHARED\_KEY\_CREDENTIAL both use the credentials option if it is set, and otherwise accountName and accessKey. AZURE\_IDENTITY uses the DefaultAzureCredential of azure-identity, which takes the identity from environment variables, a managed identity or a developer tool login. If not set, SHARED\_KEY\_CREDENTIAL is used when credentials is set, and otherwise SHARED\_ACCOUNT\_KEY. The endpoint fails to start with any other value.
 
 Enum values:
 
@@ -238,7 +240,7 @@ Enum values:
 
 
 
- |  | QueueOperationDefinition |
+ | sendMessage | QueueOperationDefinition |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **maxMessages** (queue) | The maximum number of messages to receive, from 1 to 32: in each poll of the consumer, and for receiveMessages and peekMessages. The CamelAzureStorageQueueMaxMessages header replaces this option for the producer. | 1 | Integer |
 | **messageId** (queue) | The ID of the message that deleteMessage or updateMessage changes. The CamelAzureStorageQueueMessageId header, which the consumer and sendMessage set, replaces this option. |  | String |
@@ -325,7 +327,7 @@ The Azure Storage Queue Service component supports the following message header(
 | **CamelAzureStorageQueueInsertionTime** (common) Constant: [`INSERTION_TIME`](https://javadoc.io/doc/org.apache.camel/camel-azure-storage-queue/latest/org/apache/camel/component/azure/storage/queue/QueueConstants.html#INSERTION_TIME) | The time the message was added to the queue. The consumer and sendMessage set it. |  | OffsetDateTime |
 | **CamelMessageTimestamp** (common) Constant: [`MESSAGE_TIMESTAMP`](https://javadoc.io/doc/org.apache.camel/camel-azure-storage-queue/latest/org/apache/camel/component/azure/storage/queue/QueueConstants.html#MESSAGE_TIMESTAMP) | The time the message was added to the queue, in milliseconds since the epoch, with second precision (the last three digits are always 0). The consumer and sendMessage set it together with CamelAzureStorageQueueInsertionTime. |  | long |
 | **CamelAzureStorageQueueExpirationTime** (common) Constant: [`EXPIRATION_TIME`](https://javadoc.io/doc/org.apache.camel/camel-azure-storage-queue/latest/org/apache/camel/component/azure/storage/queue/QueueConstants.html#EXPIRATION_TIME) | The time the message expires and the queue service deletes it. The consumer and sendMessage set it. |  | OffsetDateTime |
-| **CamelAzureStorageQueuePopReceipt** (producer) Constant: [`POP_RECEIPT`](https://javadoc.io/doc/org.apache.camel/camel-azure-storage-queue/latest/org/apache/camel/component/azure/storage/queue/QueueConstants.html#POP_RECEIPT) | The pop receipt of the message, which deleteMessage and updateMessage need, and which is no longer valid once the message is received again or updated. The consumer, sendMessage and updateMessage set it to the pop receipt they get. It replaces the popReceipt option for deleteMessage and updateMessage. |  | String |
+| **CamelAzureStorageQueuePopReceipt** (common) Constant: [`POP_RECEIPT`](https://javadoc.io/doc/org.apache.camel/camel-azure-storage-queue/latest/org/apache/camel/component/azure/storage/queue/QueueConstants.html#POP_RECEIPT) | The pop receipt of the message, which deleteMessage and updateMessage need, and which is no longer valid once the message is received again or updated. The consumer, sendMessage and updateMessage set it to the pop receipt they get. It replaces the popReceipt option for deleteMessage and updateMessage. |  | String |
 | **CamelAzureStorageQueueTimeNextVisible** (common) Constant: [`TIME_NEXT_VISIBLE`](https://javadoc.io/doc/org.apache.camel/camel-azure-storage-queue/latest/org/apache/camel/component/azure/storage/queue/QueueConstants.html#TIME_NEXT_VISIBLE) | The time the message becomes visible in the queue again. The consumer, sendMessage and updateMessage set it. |  | OffsetDateTime |
 | **CamelAzureStorageQueueDequeueCount** (common) Constant: [`DEQUEUE_COUNT`](https://javadoc.io/doc/org.apache.camel/camel-azure-storage-queue/latest/org/apache/camel/component/azure/storage/queue/QueueConstants.html#DEQUEUE_COUNT) | The number of times the message has been received from the queue, this time included. The consumer sets it. |  | long |
 | **CamelAzureStorageQueueConsumedQueueName** (consumer) Constant: [`CONSUMED_QUEUE_NAME`](https://javadoc.io/doc/org.apache.camel/camel-azure-storage-queue/latest/org/apache/camel/component/azure/storage/queue/QueueConstants.html#CONSUMED_QUEUE_NAME) | The name of the queue the message was received from. It is not the CamelAzureStorageQueueName header, which overrides the queue of a producer. |  | String |
@@ -417,8 +419,6 @@ true after sendMessage, the default, and the operations that create, clear, upda
  |
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
-
-**Required information options:**
 
 **Required information options:**
 
@@ -554,6 +554,69 @@ For these operations, `accountName` and `queueName` are **required**.
 | `updateMessage` | Updates the specific message in the queue with a new message and resets the visibility timeout. The message text is evaluated from the exchange message body. |
 
 Refer to the example section in this page to learn how to use these operations into your camel application.
+
+### Consumer: deleting messages and failures
+
+The consumer hides each message it receives for the `visibilityTimeout` (30 seconds if not set), and deletes the message from the queue when its exchange completes. When the exchange fails, the message is not deleted: it stays in the queue and is received again once its `visibilityTimeout` has passed. An exception that the error handler handles, such as with a [Dead Letter Channel](eips/dead-letter-channel.md), completes the exchange, so the message is deleted.
+
+The `CamelAzureStorageQueueDequeueCount` header tells how many times the message has been received, this time included. A route can use it to move a message that keeps failing to another queue (a poison queue), so that it is deleted from this queue:
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+from("azure-storage-queue://cameldev/orders?serviceClient=#client&visibilityTimeout=60s")
+    .choice()
+        .when(simple("${header.CamelAzureStorageQueueDequeueCount} > 5"))
+            .to("azure-storage-queue://cameldev/orders-poison?serviceClient=#client")
+        .otherwise()
+            .to("bean:orderService");
+```
+
+```xml
+<route>
+    <from uri="azure-storage-queue://cameldev/orders?serviceClient=#client&amp;visibilityTimeout=60s"/>
+    <choice>
+        <when>
+            <simple>${header.CamelAzureStorageQueueDequeueCount} &gt; 5</simple>
+            <to uri="azure-storage-queue://cameldev/orders-poison?serviceClient=#client"/>
+        </when>
+        <otherwise>
+            <to uri="bean:orderService"/>
+        </otherwise>
+    </choice>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: azure-storage-queue://cameldev/orders
+      parameters:
+        serviceClient: "#client"
+        visibilityTimeout: 60s
+      steps:
+        - choice:
+            when:
+              - expression:
+                  simple:
+                    expression: "${header.CamelAzureStorageQueueDequeueCount} > 5"
+                steps:
+                  - to:
+                      uri: azure-storage-queue://cameldev/orders-poison
+                      parameters:
+                        serviceClient: "#client"
+            otherwise:
+              steps:
+                - to:
+                    uri: bean:orderService
+```
+
+The redeliveries of the Camel error handler happen in memory, and are lost when the application stops. For a long delay between attempts, let the exchange fail and use the `visibilityTimeout` of the queue instead.
 
 ## Examples
 

@@ -128,12 +128,12 @@ The framework underneath the runtimes above, and the projects built around it.
 ## Latest from Camel
 
 
+- 25 December 2026: [What 4,300 Stack Overflow questions taught us about Camel](https://camel.apache.org/blog/2026/12/stackoverflow-review/index.md)
 - 15 December 2026: [A new search on the Camel website](https://camel.apache.org/blog/2026/12/website-search/index.md)
 - 11 December 2026: [Camel K 2.12.0](https://camel.apache.org/blog/2026/12/camel-k-2-12/index.md)
 - 10 December 2026: [Kamelets 4.24: documented, tested, and with data types that fit together](https://camel.apache.org/blog/2026/12/kamelets-424/index.md)
 - 9 December 2026: [Round 5: a new local model, and one week from 74 to 93 percent](https://camel.apache.org/blog/2026/12/camel-local-model-benchmark-round-5/index.md)
 - 9 December 2026: [CVE audit in Camel 4.24: which version fixes it, and do my routes even use it?](https://camel.apache.org/blog/2026/12/camel-cve-audit/index.md)
-- 8 December 2026: [Chaos in Camel 4.24, part 2: let there be chaos, an AI that breaks your routes on purpose](https://camel.apache.org/blog/2026/12/let-there-be-chaos/index.md)
 
 [Read the blog](https://camel.apache.org/blog/)
 

@@ -459,3 +459,34 @@ And of course the `||` is also supported. The sample would be:
 ```java
 simple("${header.title} contains 'Camel' || ${header.type} == 'gold'")
 ```
+
+### Writing operators in XML
+
+In XML, `<` and `&` are special characters, so a Simple predicate in an XML route must escape them. Write `<` as `&lt;`, `⇐` as `&lt;=` and `&&` as `&amp;&amp;`:
+
+```xml
+<filter>
+  <simple>${header.amount} &lt; 100 &amp;&amp; ${header.country} == 'DK'</simple>
+  <to uri="direct:small"/>
+</filter>
+```
+
+Or wrap the whole predicate in a CDATA section, which keeps it as you would write it in Java:
+
+```xml
+<filter>
+  <simple><![CDATA[${header.amount} < 100 && ${header.country} == 'DK']]></simple>
+  <to uri="direct:small"/>
+</filter>
+```
+
+The `and` and `or` words avoid `&amp;&amp;`, but `<` and `⇐` still need `&lt;` or CDATA:
+
+```xml
+<filter>
+  <simple>${header.amount} &lt; 100 and ${header.country} == 'DK'</simple>
+  <to uri="direct:small"/>
+</filter>
+```
+
+`>`, `>=` and `||` need no escaping.

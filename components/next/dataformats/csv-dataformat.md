@@ -4,6 +4,8 @@
 
 The CSV Data Format uses [Apache Commons CSV](http://commons.apache.org/proper/commons-csv/) to handle CSV payloads (Comma Separated Values) such as those exported/imported by Excel.
 
+It reads and writes CSV text only. It does not read or write Excel workbooks (`.xls` or `.xlsx` files): the `EXCEL` value of the `format` option is the CSV dialect that Excel uses when it saves a sheet as CSV.
+
 ## Options
 
 The CSV dataformat supports the following options which are listed below.
@@ -319,6 +321,40 @@ id,name
 
 The keys of the first Map are the columns of all the rows, as if they were given with `header`: a row without one of these keys gets an empty field, and a key that only later rows have is not written. A body whose first row is not a Map (such as a List of Lists) gets no header line, and `skipHeaderRecord` leaves the header line out.
 
+#### Writing a header line with `header`, and appending to a file
+
+When `header` is set, marshal writes its names as the first line, and then the rows. This is the same for Map rows and List rows, and Map values are written in the order of `header`. Set `skipHeaderRecord` to keep the columns of `header` without writing that line.
+
+The header line is written on every marshal. So when each exchange is appended to one file with `fileExist=Append`, every exchange adds its own header line. To write the header line only once, marshal with `skipHeaderRecord` when the file already exists:
+
+_Java-only: Java predicate_
+
+```java
+CsvDataFormat withHeader = new CsvDataFormat();
+withHeader.setHeader(new String[] {"id", "name"});
+
+CsvDataFormat withoutHeader = new CsvDataFormat();
+withoutHeader.setHeader(new String[] {"id", "name"});
+withoutHeader.setSkipHeaderRecord(true);
+
+from("direct:orders")
+    .choice()
+        .when(exchange -> Files.exists(Path.of("out/orders.csv")))
+            .marshal(withoutHeader)
+        .otherwise()
+            .marshal(withHeader)
+    .end()
+    .to("file:out?fileName=orders.csv&fileExist=Append");
+```
+
+Two exchanges, with the rows `{id=1, name=Alice}` and `{id=2, name=Bob}`, then give:
+
+id,name
+1,Alice
+2,Bob
+
+The check and the write are two steps, so use this when one exchange at a time writes to the file.
+
 ### File Poller of CSV, then unmarshaling
 
 Given a bean which can handle the incoming data…​
@@ -399,8 +435,8 @@ And this Java route definition:
 
 ```java
 from("direct:start")
-    .marshal(new CsvDataFormat().setDelimiter(&#39;|&#39;))
-    .to("mock:result")
+    .marshal(new CsvDataFormat().setDelimiter('|'))
+    .to("mock:result");
 ```
 
 ```xml
@@ -499,20 +535,7 @@ from("direct:start")
 
 ```java
 CsvDataFormat csv = new CsvDataFormat();
-CSVStrategy strategy = CSVStrategy.DEFAULT_STRATEGY;
-strategy.setDelimiter('|');
-csv.setStrategy(strategy);
-
-from("direct:start")
-  .unmarshal(csv)
-  .to("bean:myCsvHandler?method=doHandleCsv");
-```
-
-Or, possibly:
-
-```java
-CsvDataFormat csv = new CsvDataFormat();
-csv.setDelimiter("|");
+csv.setDelimiter('|');
 
 from("direct:start")
   .unmarshal(csv)
@@ -543,18 +566,160 @@ from("direct:start")
               method: doHandleCsv
 ```
 
-**Issue in CSVConfig**
+### Unmarshalling rows into Maps
 
-It looks like that
+Set `useMaps` to get each row as a `Map` of the column names to the values, instead of a `List`. Set `useOrderedMaps` instead to keep the columns in the order of the file. The column names come from the `header` option. Without `header`, they come from the first line of the CSV, which is then not returned as a row.
 
-_Java-only: Java programmatic configuration_
+Considering the following CSV:
 
-```java
-CSVConfig csvConfig = new CSVConfig();
-csvConfig.setDelimiter(';');
+```text
+id,item,qty
+1,apple,3
+2,pear,5
 ```
 
-This doesn’t work. You have to set the delimiter as a String!
+and this route definition:
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+CsvDataFormat csv = new CsvDataFormat();
+csv.setUseOrderedMaps(true);
+
+from("file:inbox")
+    .unmarshal(csv)
+    .split(body())
+        .log("${body[item]}: ${body[qty]}")
+    .end();
+```
+
+```xml
+<route>
+  <from uri="file:inbox"/>
+  <unmarshal>
+    <csv useOrderedMaps="true"/>
+  </unmarshal>
+  <split>
+    <simple>${body}</simple>
+    <log message="${body[item]}: ${body[qty]}"/>
+  </split>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: file:inbox
+      steps:
+        - unmarshal:
+            csv:
+              useOrderedMaps: true
+        - split:
+            expression:
+              simple:
+                expression: "${body}"
+            steps:
+              - log:
+                  message: "${body[item]}: ${body[qty]}"
+```
+
+The body after unmarshal is a `List<Map<String, String>>` with the rows `{id=1, item=apple, qty=3}` and `{id=2, item=pear, qty=5}`.
+
+### Changing rows and writing them back
+
+To change the rows of a CSV file, unmarshal it into Maps, change the Maps, and marshal the `List` again. Set `headerFromMapKeys` on the data format that marshals, so the output starts with a header line made from the keys of the first Map:
+
+_Java-only: Java Processor_
+
+```java
+CsvDataFormat read = new CsvDataFormat();
+read.setUseOrderedMaps(true);
+
+CsvDataFormat write = new CsvDataFormat();
+write.setHeaderFromMapKeys(true);
+
+from("file:inbox")
+    .unmarshal(read)
+    .process(exchange -> {
+        List<Map<String, String>> rows = exchange.getMessage().getBody(List.class);
+        for (Map<String, String> row : rows) {
+            int qty = Integer.parseInt(row.get("qty"));
+            row.put("qty", String.valueOf(qty * 2));
+        }
+    })
+    .marshal(write)
+    .to("file:outbox");
+```
+
+With the CSV of the previous example, the file written to `outbox` is:
+
+id,item,qty
+1,apple,6
+2,pear,10
+
+### Reading large files
+
+By default, unmarshal reads all the rows into one `List`, so the whole file is in memory. Set `lazyLoad` to get an `Iterator` instead, which reads the next row from the file only when it is asked for it. Split the `Iterator` with `streaming`, otherwise the Split EIP reads all the rows before it sends the first one. The data format closes the file when the exchange is complete.
+
+`lazyLoad` works together with `useMaps` and `useOrderedMaps`:
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+CsvDataFormat csv = new CsvDataFormat();
+csv.setLazyLoad(true);
+csv.setUseMaps(true);
+
+from("file:inbox")
+    .unmarshal(csv)
+    .split(body()).streaming()
+        .to("direct:row")
+    .end();
+```
+
+```xml
+<route>
+  <from uri="file:inbox"/>
+  <unmarshal>
+    <csv lazyLoad="true" useMaps="true"/>
+  </unmarshal>
+  <split streaming="true">
+    <simple>${body}</simple>
+    <to uri="direct:row"/>
+  </split>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: file:inbox
+      steps:
+        - unmarshal:
+            csv:
+              lazyLoad: true
+              useMaps: true
+        - split:
+            expression:
+              simple:
+                expression: "${body}"
+            streaming: true
+            steps:
+              - to:
+                  uri: direct:row
+```
+
+Each split message has one row as its body: a `Map` here, or a `List` of the values without `useMaps`.
 
 ## Dependencies
 

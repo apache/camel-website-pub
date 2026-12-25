@@ -189,6 +189,8 @@ from("direct:hello")
 
 What happens is that when the exchange is routed to the MyBean, then Camel will use the Bean Binding to invoke the bean, in this case the _saySomething_ method, by converting the `Exchange` in body to the `String` type and storing the output of the method back to the Exchange again.
 
+When no bean has that name in the registry, Camel creates an instance of the class with the injector of the `CamelContext`, which needs a public no-argument constructor (with Spring, the constructor can be autowired). For a class that needs constructor arguments, declare it as a bean with its arguments (such as the `constructors` of a bean in the YAML DSL, or a Spring `<bean>` with `<constructor-arg>`), and call it by its id, such as `bean:myBean?method=doSomething`.
+
 > **Tip**
 > The bean component can also call a bean by _bean id_ by looking up the bean in the [Registry](../../manual/registry.md) instead of using the class name.
 

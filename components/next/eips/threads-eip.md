@@ -191,6 +191,24 @@ from("seda:a")
             uri: mock:result
 ```
 
+### Which thread runs a route
+
+The consumer at the start of the route decides which thread routes a message:
+
+-   Most consumers route the message in their own thread, such as the JMS listener thread, the thread of the HTTP server, or the timer thread.
+    
+-   [Direct](../direct-component.md) has no thread of its own: the route runs in the thread of the caller that sends to the `direct` endpoint.
+    
+-   [SEDA](../seda-component.md) hands the message to the consumer threads of the SEDA endpoint.
+    
+-   The Threads EIP, and EIPs with `parallelProcessing` (such as [Split](split-eip.md) and [Multicast](multicast-eip.md)), hand the message to a thread pool.
+    
+
+In a transacted route, the Threads EIP does not hand off the message: the remaining steps run in the same thread, as the transaction is bound to that thread.
+
+> **Note**
+> The Threads EIP hands off the remaining steps to another thread, but a caller that waits for the message to complete still waits until these steps are done. For example, a Split or Multicast without `parallelProcessing` routes its parts one at a time: it starts the next part when the previous part is done, also when the part uses `threads`. A JMS consumer without `asyncConsumer=true` waits for the message to complete before it takes the next message, and an HTTP consumer waits for the reply to send it back to the client. To process messages at the same time, use `parallelProcessing` on the EIP, the concurrency options of the consumer (such as `concurrentConsumers` of [JMS](../jms-component.md) and SEDA), or `asyncConsumer=true` on JMS.
+
 ### About rejected tasks
 
 The Threads EIP uses a thread pool which has a worker queue for tasks. When the worker queue is full, the pool starts more threads, up to `maxPoolSize`. When the queue is full and the pool has `maxPoolSize` threads, the task is rejected.

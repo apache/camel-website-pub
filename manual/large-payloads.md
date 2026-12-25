@@ -45,8 +45,18 @@ Even when the components stream, the following steps load the whole body into me
     
 -   the [Split](../components/4.22.x/eips/split-eip.md) EIP without `streaming()`
     
+-   the binding of the [Rest DSL](rest-dsl.md) when `bindingMode` is not `off`: it reads the whole request body as a `String` before the route runs, also when the verb has no `type`. Keep `bindingMode` at `off` (the default) for a service that receives large bodies
+    
 
 To process a large file record by record, split it in streaming mode, for example `split(body().tokenize("\n")).streaming()`.
+
+## Data formats
+
+When a route marshals with any data format, Camel writes the result into a stream cache. The same happens when a route unmarshals with the [GZip Deflater](../components/4.22.x/dataformats/gzipDeflater-dataformat.md), [Zip Deflater](../components/4.22.x/dataformats/zipDeflater-dataformat.md), [Zip File](../components/4.22.x/dataformats/zipFile-dataformat.md), [Tar File](../components/4.22.x/dataformats/tarFile-dataformat.md), [Crypto](../components/4.22.x/dataformats/crypto-dataformat.md) or [PGP](../components/4.22.x/dataformats/pgp-dataformat.md) data formats. With spooling enabled, a large result is written to a temporary file. Without spooling the whole result is kept in memory, and a result larger than about 2 GB fails, as that is the maximum size of a Java byte array. With stream caching disabled, the result is always a byte array.
+
+The GZip Deflater, Zip Deflater, Zip File and Tar File data formats stop unmarshalling with an `IOException` when the decompressed data is larger than `maxDecompressedSize`. The default is 1073741824 bytes (1 GB). Raise it for larger content, or set it to `-1` for no limit.
+
+A zip or tar file with many entries can be split into one message per entry, with `usingIterator=true` and the Split EIP in streaming mode. Each entry is copied into a stream cache of its own, and `maxDecompressedSize` applies to each entry.
 
 ## Components
 
@@ -64,6 +74,8 @@ The following table describes how the most common components handle large payloa
 | [MinIO](../components/4.22.x/minio-component.md), [IBM Cloud Object Storage](../components/4.22.x/ibm-cos-component.md) | MinIO loads the whole object into memory when the body is included. | Same as AWS S3. |
 | [HTTP](../components/4.22.x/http-component.md) | The response is copied into a stream cache (a temporary file when spooling is enabled). With `disableStreamCache=true` the producer returns the raw response stream, which the route’s stream caching then handles; disable stream caching on the route to pass it on without any copy. | A `File` or `InputStream` body is streamed. A `Content-Encoding: gzip` request header compresses the whole body in memory. |
 | [Platform HTTP](../components/4.22.x/platform-http-component.md) | By default the whole request body is loaded into memory. Multipart file uploads are written to temporary files, and a single uploaded file becomes the body. With `useStreaming=true` the request body is written into a stream cache as it arrives (a temporary file when spooling is enabled), and the route starts once the whole request is received. | A `File` or `InputStream` response body is streamed to the client. |
+| [Servlet](../components/4.22.x/servlet-component.md), [Jetty](../components/4.22.x/jetty-component.md) | The request body is copied into a stream cache (a temporary file when spooling is enabled) before the route starts. With `disableStreamCache=true` the body is the raw request stream, which the route’s stream caching then handles; disable stream caching on the route to pass it on without any copy. Jetty writes the parts of a multipart request to files in `filesLocation`, above `fileSizeThreshold` (0 by default, so every part), and limits them with `maxFileSize` and `maxRequestSize`. | A stream response body is streamed to the client with chunked transfer encoding. With `chunked=false` the whole body is copied first, to set the `Content-Length` header. |
+| [Undertow](../components/4.22.x/undertow-component.md) | By default the whole request body is loaded into memory. With `useStreaming=true` the body is the request stream, which the route’s stream caching then handles. | By default the whole request body and the whole response are loaded into memory. With `useStreaming=true` an `InputStream` body is sent with chunked transfer encoding, and the response body is a stream, which must be read or closed to release the connection. |
 | [Vert.x HTTP](../components/4.22.x/vertx-http-component.md) | The whole response is loaded into memory. | The whole request body is loaded into memory, unless it is a Vert.x `ReadStream`. |
 
 ### Platform HTTP request size limits
@@ -78,6 +90,65 @@ The size of an uploaded request is limited by the runtime:
     
 
 On Camel Main, the Camel CLI and Quarkus, `useStreaming=true` does not accept multipart requests; use a separate endpoint for multipart uploads.
+
+### Rest DSL
+
+The [Rest DSL](rest-dsl.md) creates a route for each operation, from the HTTP consumer to the endpoint in `to`, usually a `direct` route. Both routes use stream caching, unless it is turned off. To stream a large request through an operation:
+
+-   set `streamCache` to `false` on the operation, and on the route that it calls;
+    
+-   set the streaming option of the HTTP consumer with `endpointProperty` of the rest configuration, such as `disableStreamCache=true` for Servlet and Jetty, or `useStreaming=true` for Platform HTTP;
+    
+-   keep the binding mode of the operation `off` (the default). The `json`, `xml` and `auto` binding modes read the whole request body as a `String`.
+    
+
+-   XML
+    
+-   YAML
+    
+
+```xml
+<restConfiguration component="servlet">
+  <endpointProperty key="disableStreamCache" value="true"/>
+</restConfiguration>
+
+<rest path="/files">
+  <put path="/{name}" streamCache="false">
+    <to uri="direct:upload"/>
+  </put>
+</rest>
+
+<route streamCache="false">
+  <from uri="direct:upload"/>
+  <to uri="file:/data/uploads?fileName=${header.name}"/>
+</route>
+```
+
+```yaml
+- restConfiguration:
+    component: servlet
+    endpointProperty:
+      - key: disableStreamCache
+        value: "true"
+- rest:
+    path: /files
+    put:
+      - path: "/{name}"
+        streamCache: false
+        to:
+          uri: direct:upload
+- route:
+    streamCache: false
+    from:
+      uri: direct:upload
+      steps:
+        - to:
+            uri: file:/data/uploads
+            parameters:
+              fileName: "${header.name}"
+```
+
+The Java DSL of the Rest DSL has no method for the `streamCache` option of an operation. In Java, turn stream caching off for the whole CamelContext (`camel.main.streamCachingEnabled = false`), and turn it on with `streamCache("true")` for the routes that need it.
 
 ## Examples
 

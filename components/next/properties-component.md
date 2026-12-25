@@ -9,6 +9,8 @@ The Properties component is used for property placeholders in your Camel applica
 
 The Properties component requires to load the properties (key=value pairs) from an external source such as `.properties` files. The component is pluggable, and you can configure to use other sources or write a custom implementation (for example to load from a database).
 
+Camel Main loads `application.properties` from the classpath by default. See [Where properties are loaded from](others/main.html#_where_properties_are_loaded_from) for the default locations and how to change them.
+
 ## Defining location of properties files
 
 The properties component needs to know the location(s) where to resolve the properties. You can define one-to-many locations. You can separate multiple locations by comma, such as:

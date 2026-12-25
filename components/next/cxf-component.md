@@ -36,6 +36,8 @@ A producer can leave out the address when it has a `wsdlURL`: it then sends the 
 
 cxf://?wsdlURL=classpath:wsdl/orders.wsdl&serviceName={http://example.com/orders}OrderService&portName={http://example.com/orders}OrderPort&dataFormat=PAYLOAD
 
+The producer reads the WSDL of `wsdlURL` when the route starts, as it creates the CXF client then. So a remote WSDL that cannot be read stops the route, and the CamelContext, from starting. Keep a copy of the WSDL on the classpath (`wsdlURL=classpath:…​`), or set `lazyStartProducer=true` to create the client, and read the WSDL, with the first message. That message then fails when the WSDL cannot be read, and the next message tries again.
+
 For either style above, you can append options to the URI as follows:
 
 cxf:bean:cxfEndpoint?wsdlURL=wsdl/hello\_world.wsdl&dataFormat=PAYLOAD
@@ -374,11 +376,75 @@ The address of the consumer is then a path, served under `/services` (the `camel
 
 The service is at `http://localhost:8080/services/orders`. An address with a scheme and a host, such as `http://0.0.0.0:9000/orders`, fails when the route starts. The cxf producer still takes a full URL.
 
+### Configuring the HTTP client of the producer
+
+The `cxf` producer sends its requests with the HTTP conduit of CXF. By default, the conduit waits 30 seconds to connect and 60 seconds for the reply. These are the `ConnectionTimeout` and `ReceiveTimeout` of the CXF `HTTPClientPolicy`. When a timeout expires, the exchange fails with a `java.net.http.HttpTimeoutException`, or with a CXF `Fault` caused by one.
+
+To change them, write a `CxfConfigurer` and set it with the `cxfConfigurer` option. Its `configureClient` method receives the CXF `Client` when the producer starts:
+
+_Java-only: setting the timeouts of the producer in a \`CxfConfigurer\`_
+
+```java
+public class TimeoutConfigurer implements CxfConfigurer {
+
+    @Override
+    public void configure(AbstractWSDLBasedEndpointFactory factoryBean) {
+    }
+
+    @Override
+    public void configureClient(Client client) {
+        HTTPConduit conduit = (HTTPConduit) client.getConduit();
+        HTTPClientPolicy policy = new HTTPClientPolicy();
+        policy.setConnectionTimeout(5000);
+        policy.setReceiveTimeout(120000);
+        conduit.setClient(policy);
+    }
+
+    @Override
+    public void configureServer(Server server) {
+    }
+}
+```
+
+Bind it in the registry, for example as `timeoutConfigurer`, and refer to it from the endpoint: `cxf:bean:orderEndpoint?cxfConfigurer=#timeoutConfigurer`.
+
+In Spring XML, an `http-conf:conduit` element does the same for the conduits that match its name. A `cxfConfigurer` overrides it:
+
+```xml
+<http-conf:conduit xmlns:http-conf="http://cxf.apache.org/transports/http/configuration" name="*.http-conduit">
+    <http-conf:client ConnectionTimeout="5000" ReceiveTimeout="120000"/>
+</http-conf:conduit>
+```
+
+To change the receive timeout of one request, put an `HTTPClientPolicy` in the request context. The request context is a `Map` in the `RequestContext` header (the constant `Client.REQUEST_CONTEXT`) or exchange property:
+
+_Java-only: setting the receive timeout of one request_
+
+```java
+from("direct:order")
+    .process(exchange -> {
+        HTTPClientPolicy policy = new HTTPClientPolicy();
+        policy.setReceiveTimeout(5000);
+        Map<String, Object> requestContext = new HashMap<>();
+        requestContext.put(HTTPClientPolicy.class.getName(), policy);
+        exchange.getIn().setHeader(Client.REQUEST_CONTEXT, requestContext);
+    })
+    .to("cxf:bean:orderEndpoint");
+```
+
+The `HTTPClientPolicy` also controls chunking. By default, the conduit sends a request body larger than 4096 bytes with chunked transfer encoding. For a server that does not accept chunked requests, call `setAllowChunking(false)`, or raise the threshold with `setChunkingThreshold`.
+
+The `continuationTimeout` option is not a timeout of the producer. It limits how long a `cxf` consumer waits for its route to complete.
+
+For HTTPS, set the `sslContextParameters` and `hostnameVerifier` options of the endpoint, or configure the conduit as in the HTTPS example at the end of this page.
+
 ## WS-Security UsernameToken
 
 The `wsSecurity` options set up a WS-Security UsernameToken without Java code. The producer sends a UsernameToken in the SOAP header of its requests, and the consumer rejects a request without a valid UsernameToken with a SOAP fault. With SOAP 1.1, the code of that fault is `SecurityError`, whatever the reason: no token, an unknown user, a wrong password, or another password type than `wsSecurityPasswordType`. The fault does not tell the client which check failed.
 
 The options need the `org.apache.cxf:cxf-rt-ws-security` dependency of the CXF version that Camel uses, which `camel-cxf-soap` does not bring by itself. The Camel CLI adds it: `camel run` downloads it when a cxf endpoint sets `wsSecurityUsername`, `wsSecurityPassword`, `wsSecurityCallbackHandler` or `wsSecurityCredentials`, and `camel export` adds it to the project (on Quarkus as `io.quarkiverse.cxf:quarkus-cxf-rt-ws-security`).
+
+A WSDL with a WS-SecurityPolicy (a `wsp:Policy` with `sp:` assertions) also needs `cxf-rt-ws-security`, even when no `wsSecurity` option is set: this dependency is what handles the `sp:` assertions. Without it, CXF logs `No assertion builder for type …​ registered`, and the call fails with `None of the policy alternatives can be satisfied`. A policy with a `TransportBinding` and an `HttpsToken` also needs an `https` address: over `http` the policy fails with `Not an HTTPs connection`.
 
 > **Note**
 > The `username` and `password` options are for HTTP Basic authentication, not for WS-Security.
@@ -508,17 +574,20 @@ It is noted that the default CXF dispatch client does not send a specific `SOAPA
 
 #### How to enable CXF’s LoggingOutInterceptor in RAW mode
 
-CXF’s `LoggingOutInterceptor` outputs outbound message that goes on the wire to logging system (Java Util Logging). Since the `LoggingOutInterceptor` is in `PRE_STREAM` phase (but `PRE_STREAM` phase is removed in `RAW` mode), you have to configure `LoggingOutInterceptor` to be run during the `WRITE` phase. The following is an example.
+CXF’s `org.apache.cxf.ext.logging.LoggingOutInterceptor` (from `cxf-rt-features-logging`) writes the outbound message that goes on the wire to the log. It logs through SLF4J at `INFO` level, to a logger named `org.apache.cxf.services.<port type>.<event type>`, for example `org.apache.cxf.services.HelloService.RESP_OUT`.
 
-_Java-only: configuring `LoggingOutInterceptor` in the WRITE phase for RAW mode_
+In `RAW` mode, Camel removes the interceptors of most phases, including `PRE_STREAM` where this interceptor runs. Camel keeps `org.apache.cxf.ext.logging.LoggingOutInterceptor` though, so add it to the out interceptors of the endpoint as it is. Its constructor takes no phase.
+
+The class `org.apache.cxf.interceptor.LoggingOutInterceptor` of older examples is no longer in CXF 4.
+
+_Java-only: configuring `LoggingOutInterceptor` for RAW mode_
 
 ```java
 import java.util.List;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.cxf.common.DataFormat;
 import org.apache.camel.component.cxf.jaxws.CxfEndpoint;
-import org.apache.cxf.interceptor.LoggingOutInterceptor;
-import org.apache.cxf.phase.Phase;
+import org.apache.cxf.ext.logging.LoggingOutInterceptor;
 import jakarta.enterprise.context.SessionScoped;
 import jakarta.enterprise.inject.Produces;
 import jakarta.inject.Named;
@@ -532,7 +601,7 @@ CxfEndpoint soapMtomEnabledServerPayloadModeEndpoint() {
     final CxfEndpoint result = new CxfEndpoint();
     result.setServiceClass(HelloService.class);
     result.setDataFormat(DataFormat.RAW);
-    result.setOutFaultInterceptors(List.of(new LoggingOutInterceptor(Phase.WRITE)));;
+    result.setOutInterceptors(List.of(new LoggingOutInterceptor()));
     result.setAddress("/helloworld");
     return result;
 }
@@ -541,10 +610,7 @@ CxfEndpoint soapMtomEnabledServerPayloadModeEndpoint() {
 The same configuration in Spring XML:
 
 ```xml
-<bean id="loggingOutInterceptor" class="org.apache.cxf.interceptor.LoggingOutInterceptor">
-    <!--  it really should have been user-prestream, but CXF does have such a phase! -->
-    <constructor-arg value="write"/>
-</bean>
+<bean id="loggingOutInterceptor" class="org.apache.cxf.ext.logging.LoggingOutInterceptor"/>
 
 <cxf:cxfEndpoint id="serviceEndpoint" address="http://localhost:${LoggingInterceptorInMessageModeTest.port2}/LoggingInterceptorInMessageModeTest/helloworld"
     serviceClass="org.apache.camel.component.cxf.HelloService">
@@ -604,6 +670,38 @@ from("cxf:bean:serviceEndpoint")
 ```
 
 To return one of the common request headers anyway, set it under another name, or set the `cxfBinding` option to a subclass of `DefaultCxfBinding` that overrides `isHttpRequestHeader`. The `cxf` producer sends the headers of the message to the service, the common request headers such as `Authorization` included.
+
+### HTTP headers of the request
+
+The `cxf` producer sends the headers of the message as HTTP request headers, except the ones the `headerFilterStrategy` filters. The default `CxfHeaderFilterStrategy` filters these headers, compared without regard to case:
+
+-   headers whose name starts with `Camel` or `camel`
+    
+-   `Content-Type` and `Content-Length`
+    
+-   `Cache-Control`, `Connection`, `Date`, `Pragma`, `Trailer`, `Transfer-Encoding`, `Upgrade`, `Via` and `Warning`
+    
+-   `RequestContext`, `ResponseContext` and `org.apache.cxf.message.Message.PROTOCOL_HEADERS`
+    
+
+All other headers with a value are sent. These include the headers that came with the message from the consumer, such as the headers of a JMS message, or of an incoming HTTP request.
+
+To filter more headers, set your own `CxfHeaderFilterStrategy` with the `headerFilterStrategy` option. The `outFilterPattern` is a regular expression that must match the whole header name. It applies in addition to the default filters:
+
+_Java-only: a CxfHeaderFilterStrategy that also filters the JMS and X-Internal headers_
+
+```java
+import org.apache.camel.component.cxf.transport.header.CxfHeaderFilterStrategy;
+
+CxfHeaderFilterStrategy filter = new CxfHeaderFilterStrategy();
+filter.setOutFilterPattern("(?i)(JMS|X-Internal-).*");
+getContext().getRegistry().bind("myCxfHeaderFilter", filter);
+
+from("jms:queue:orders")
+    .to("cxf:bean:orderService?headerFilterStrategy=#myCxfHeaderFilter");
+```
+
+To filter exact header names, add them with `filter.getOutFilter().add("Authorization")`. Setting `outFilter` replaces the default names, and setting `outFilterStartsWith` replaces the default `Camel` and `camel` prefixes.
 
 ### Description of CxfHeaderFilterStrategy options
 
@@ -681,7 +779,7 @@ Here is an example of configuring user defined Message Header Filters:
     <property name="messageHeaderFilters">
         <list>
             <!--  SoapMessageHeaderFilter is the built-in filter.  It can be removed by omitting it. -->
-            <bean class="org.apache.camel.component.cxf.common.header.SoapMessageHeaderFilter"/>
+            <bean class="org.apache.camel.component.cxf.transport.header.SoapMessageHeaderFilter"/>
 
             <!--  Add custom filter here -->
             <bean class="org.apache.camel.component.cxf.soap.headers.CustomHeaderFilter"/>
@@ -700,9 +798,20 @@ Here is an example of configuring user defined Message Header Filters:
 | `relayAllMessageHeaders` | No | All message headers will be propagated (without processing by Message Header Filters) _Type_: `boolean` _Default_: `false` |
 | `allowFilterNamespaceClash` | No | If two filters overlap in activation namespace, the property controls how it should be handled. If the value is `true`, last one wins. If the value is `false`, it will throw an exception _Type_: `boolean` _Default_: `false` |
 
-### How to make the Camel CXF component use log4j instead of java.util.logging
+### How CXF chooses its logging framework
 
-CXF’s default logger is `java.util.logging`. If you want to change it to log4j, proceed as follows. Create a file, in the classpath, named `META-INF/cxf/org.apache.cxf.logger`. This file should contain the fully qualified name of the class, `org.apache.cxf.common.logging.Log4jLogger`, with no comments, on a single line.
+CXF picks its logger when it starts, in this order:
+
+1.  the class named by the system property `org.apache.cxf.Logger`;
+    
+2.  the class named in a classpath file `META-INF/cxf/org.apache.cxf.Logger` (one line, the fully qualified class name);
+    
+3.  `org.apache.cxf.common.logging.Slf4jLogger`, when SLF4J is on the classpath with a binding (not the NOP or JDK14 binding);
+    
+4.  otherwise `java.util.logging`.
+    
+
+So when the application has an SLF4J binding, such as Logback or `log4j-slf4j2-impl` for Log4j 2, CXF logs through SLF4J without any configuration. CXF 4 has no `Log4jLogger` class any more.
 
 ### How to let Camel CXF response start with xml processing instruction
 
@@ -741,6 +850,8 @@ _Java-only: forcing XML declaration via response context header_
 
 ### Configure the CXF endpoints with Spring
 
+The `cxf:cxfEndpoint` element of the `[http://camel.apache.org/schema/cxf/jaxws](http://camel.apache.org/schema/cxf/jaxws)` namespace is in the `camel-cxf-spring-soap` JAR. Add that dependency to use the Spring XML below. The `rsServer` and `rsClient` elements of the CXF REST component are in `camel-cxf-spring-rest`.
+
 You can configure the CXF endpoint with the Spring configuration file shown below, and you can also embed the endpoint into the `camelContext` tags. When you are invoking the service endpoint, you can set the `CamelCxfOperationName` and `CamelCxfOperationNamespace` headers to explicitly state which operation you are calling.
 
 _XML-only: Spring XML configuration with CXF endpoint beans and Camel route_
@@ -748,10 +859,10 @@ _XML-only: Spring XML configuration with CXF endpoint beans and Camel route_
 ```xml
 <beans xmlns="http://www.springframework.org/schema/beans"
         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-        xmlns:cxf="http://camel.apache.org/schema/cxf"
+        xmlns:cxf="http://camel.apache.org/schema/cxf/jaxws"
         xsi:schemaLocation="
         http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
-        http://camel.apache.org/schema/cxf http://camel.apache.org/schema/cxf/camel-cxf.xsd
+        http://camel.apache.org/schema/cxf/jaxws http://camel.apache.org/schema/cxf/jaxws/camel-cxf.xsd
         http://camel.apache.org/schema/spring http://camel.apache.org/schema/spring/camel-spring.xsd">
      <cxf:cxfEndpoint id="routerEndpoint" address="http://localhost:9003/CamelContext/RouterPort"
             serviceClass="org.apache.hello_world_soap_http.GreeterImpl"/>
@@ -801,6 +912,19 @@ It also supports many child elements:
 | `cxf:features` | The features that hold the interceptors for this endpoint. A list of beans or refs |
 | `cxf:schemaLocations` | The schema locations for endpoint to use. A list of schemaLocations |
 | `cxf:serviceFactory` | The service factory for this endpoint to use. This can be supplied using the Spring `<bean class="MyServiceFactory"/>` syntax |
+
+For example, to turn on WS-Addressing for an endpoint, add the feature to its `cxf:features`. The feature comes from the `org.apache.cxf:cxf-rt-ws-addr` JAR, which you add to the dependencies.
+
+```xml
+<cxf:cxfEndpoint id="routerEndpoint" address="http://localhost:9000/SoapContext/SoapPort"
+    serviceClass="org.apache.hello_world_soap_http.Greeter">
+    <cxf:features>
+        <wsa:addressing xmlns:wsa="http://cxf.apache.org/ws/addressing"/>
+    </cxf:features>
+</cxf:cxfEndpoint>
+```
+
+A feature applies to the endpoint that declares it: put it on the endpoint of the `from` for the service side, and on the endpoint of the `to` for the client side.
 
 You can find more advanced examples that show how to provide interceptors, properties and handlers on the CXF [JAX-WS Configuration page](http://cxf.apache.org/docs/jax-ws-configuration.md).
 
@@ -862,6 +986,8 @@ from("cxf:textServiceResponseFromRoute?serviceClass=org.apache.camel.component.c
         exchange.getIn().setBody(result);
     });
 ```
+
+Converting the `MessageContentsList` body to a type, such as with `convertBodyTo` or as the parameter of a bean method, converts one of its elements: the first non-null element that is of that type, or that a type converter can convert to it. With several parameters, this can be another parameter than the one you want. Take the parameter from the list by its index instead, such as `${body[1]}` in Simple, or `list.get(1)` in Java.
 
 ### How to prepare the message for the Camel CXF endpoint in POJO data format
 
@@ -1008,6 +1134,23 @@ public static class InsertResponseOutHeaderProcessor implements Processor {
 }
 ```
 
+A message that did not come from a `cxf` consumer has no SOAP header list, for example a request built in a route that starts from `direct` or a timer. Create the list and set it as the `Header.HEADER_LIST` header before the `cxf` producer. The producer sends each `SoapHeader` in the list as a SOAP header of the request, unless the `headerFilterStrategy` drops it (see `relayHeaders` in the CxfHeaderFilterStrategy options):
+
+_Java-only: adding a SOAP header to a new request in POJO mode_
+
+```java
+from("direct:start")
+    .process(exchange -> {
+        String xml = "<AuthHeader xmlns=\"http://example.com/auth\"><user>camel</user></AuthHeader>";
+        SoapHeader authHeader = new SoapHeader(new QName("http://example.com/auth", "AuthHeader"),
+                DOMUtils.readXml(new StringReader(xml)).getDocumentElement());
+        List<SoapHeader> soapHeaders = new ArrayList<>();
+        soapHeaders.add(authHeader);
+        exchange.getIn().setHeader(Header.HEADER_LIST, soapHeaders);
+    })
+    .to("cxf:bean:serviceEndpoint");
+```
+
 ### How to get and set SOAP headers in PAYLOAD mode
 
 We’ve already shown how to access the SOAP message as `CxfPayload` object in PAYLOAD mode in the section [How to consume a message from a Camel CXF endpoint in PAYLOAD data format](#_how_to_consume_a_message_from_a_camel_cxf_endpoint_in_payload_data_format).
@@ -1103,6 +1246,84 @@ from(routerEndpointURI)
 ```
 
 Same for using POJO data format. You can set the SOAPFault on the _OUT_ body.
+
+When the route fails, the consumer also replies with a SOAP fault, built from the exception. With `muteException=true` (the default), the fault string is `Exchange processing failed`, unless the exception is a CXF `Fault` or has the `@WebFault` annotation of the service. To send a normal reply instead, handle the exception, with `onException(…​).handled(true)` or `doTry` and `doCatch`, and set the reply as the body: the response object in `POJO` mode, the payload in `PAYLOAD` mode, or the SOAP envelope in `RAW` mode.
+
+### SOAP faults returned to the producer
+
+When the service replies with a SOAP fault, the `cxf` producer fails the exchange with the fault as its exception. The route does not continue after the producer, and the error handler of the route handles the exception, as any other exception.
+
+The type of the exception depends on the fault:
+
+-   A fault that the `serviceClass` declares, as a `wsdl:fault` of the operation with a generated exception class, arrives as that exception class. Its `getFaultInfo()` method gives the detail of the fault as an object.
+    
+-   Otherwise, for example for a fault that the service class does not declare, the exception is a `org.apache.cxf.binding.soap.SoapFault`. Its `getFaultCode()` gives the fault code as a `QName`, `getMessage()` the fault string, and `getDetail()` the `detail` element as a DOM `Element`.
+    
+
+Catch the fault with `doTry` and `doCatch`, or with `onException`:
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+from("direct:order")
+    .doTry()
+        .to("cxf:bean:orderEndpoint")
+    .doCatch(SoapFault.class)
+        .log("SOAP fault ${exception.faultCode}: ${exception.message}")
+        .setBody(simple("${exception.message}"))
+    .end();
+```
+
+```xml
+<route>
+    <from uri="direct:order"/>
+    <doTry>
+        <to uri="cxf:bean:orderEndpoint"/>
+        <doCatch>
+            <exception>org.apache.cxf.binding.soap.SoapFault</exception>
+            <log message="SOAP fault ${exception.faultCode}: ${exception.message}"/>
+            <setBody>
+                <simple>${exception.message}</simple>
+            </setBody>
+        </doCatch>
+    </doTry>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: direct:order
+      steps:
+        - doTry:
+            steps:
+              - to:
+                  uri: cxf:bean:orderEndpoint
+              - doCatch:
+                  exception:
+                    - org.apache.cxf.binding.soap.SoapFault
+                  steps:
+                    - log:
+                        message: "SOAP fault ${exception.faultCode}: ${exception.message}"
+                    - setBody:
+                        expression:
+                          simple:
+                            expression: "${exception.message}"
+```
+
+In Java code, the caught fault is in the `CamelExceptionCaught` exchange property:
+
+_Java-only: reading the detail of a caught SOAP fault_
+
+```java
+SoapFault fault = exchange.getProperty(ExchangePropertyKey.EXCEPTION_CAUGHT, SoapFault.class);
+Element detail = fault.getDetail();
+```
 
 ### How to propagate a Camel CXF endpoint’s request and response context
 
@@ -1269,11 +1490,11 @@ ServletRequest request = (ServletRequest) cxfMessage.get("HTTP.REQUEST");
 String remoteAddress = request.getRemoteAddr();
 ```
 
-## How to switch the CXF consumer between HTTP and HTTPS without touching the Spring configuration?
+## How to switch the CXF producer between HTTP and HTTPS without touching the Spring configuration?
 
-You can find general information how to secure your Camel CXF Consumer with HTTPS in the [Apache CXF Client HTTP transport documentation](http://cxf.apache.org/docs/client-http-transport-including-ssl-support.md).
+You can find general information on how to secure the HTTP client of CXF with HTTPS in the [Apache CXF Client HTTP transport documentation](http://cxf.apache.org/docs/client-http-transport-including-ssl-support.md).
 
-A simple Camel CXF Consumer configuration which use the `\http:conduit` configuration to enable SSL and an external properties file for all environment specific configurations could look like in Spring XML:
+The `http:conduit` configures the HTTP client that a Camel CXF producer uses to call the web service. Here a conduit sets up TLS, and an external properties file holds the environment-specific settings, in Spring XML:
 
 Spring XML
 
@@ -1282,21 +1503,19 @@ Spring XML
   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
   xmlns:ctx="http://www.springframework.org/schema/context"
   xmlns:camel="http://camel.apache.org/schema/spring"
-  xmlns:camel-cxf="http://camel.apache.org/schema/cxf"
+  xmlns:camel-cxf="http://camel.apache.org/schema/cxf/jaxws"
   xmlns:http="http://cxf.apache.org/transports/http/configuration"
   xmlns:sec="http://cxf.apache.org/configuration/security"
   xsi:schemaLocation="
     http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
     http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context.xsd
     http://camel.apache.org/schema/spring http://camel.apache.org/schema/spring/camel-spring.xsd
-    http://camel.apache.org/schema/cxf http://camel.apache.org/schema/cxf/camel-cxf.xsd
+    http://camel.apache.org/schema/cxf/jaxws http://camel.apache.org/schema/cxf/jaxws/camel-cxf.xsd
     http://cxf.apache.org/transports/http/configuration http://cxf.apache.org/schemas/configuration/http-conf.xsd
     http://cxf.apache.org/configuration/security http://cxf.apache.org/schemas/configuration/security.xsd
     ">
 
   <import resource="classpath:META-INF/cxf/cxf.xml" />
-  <import resource="classpath:META-INF/cxf/cxf-extension-soap.xml" />
-  <import resource="classpath:META-INF/cxf/cxf-extension-http-jetty.xml" />
 
   <ctx:property-placeholder location="classpath:orderEntry.cfg" />
 
@@ -1309,17 +1528,10 @@ Spring XML
     xmlns:ssp="http://www.company.com/product/orderEntry/service/1" />
 
   <http:conduit name="{http://www.company.com/product/orderEntry/service/1}OrderEntry.http-conduit">
-    <http:tlsClientParameters disableCNCheck="true">
+    <http:tlsClientParameters>
       <sec:trustManagers>
         <sec:keyStore type="JKS" password="${trustStore.password}" file="${trustStore.file}"/>
       </sec:trustManagers>
-      <sec:cipherSuitesFilter>
-        <sec:include>.*_EXPORT_.*</sec:include>
-        <sec:include>.*_EXPORT1024_.*</sec:include>
-        <sec:include>.*_WITH_DES_.*</sec:include>
-        <sec:include>.*_WITH_NULL_.*</sec:include>
-        <sec:exclude>.*_DH_anon_.*</sec:exclude>
-      </sec:cipherSuitesFilter>
     </http:tlsClientParameters>
   </http:conduit>
 
@@ -1341,8 +1553,10 @@ trustStore.password=password
 trustStore.file=etc/myApp.ts
 ```
 
-With this configuration, you Camel CXF consumer connects with HTTPS to the web service provider.
+With this configuration, your Camel CXF producer connects with HTTPS to the web service provider.
 
-If you need to change the protocol to HTTP, maybe for tracing/debugging reasons, change the `endpointUri` property in your properties file to e.g. `http://localhost:8080/OrderEntry`.
+The conduit has no `cipherSuitesFilter`, so the client uses the cipher suites that the JVM enables by default. Do not set `disableCNCheck="true"` outside of tests: it turns off the check that the host name matches the certificate of the server.
 
-Apache CXF detects that you _only_ use HTTP and instantiates a `HttpURLConnectionFactoryImpl` instead of a `HttpsURLConnectionFactory`.
+If you need to change the protocol to HTTP, maybe for tracing/debugging reasons, change the `endpointUri` property in your properties file to e.g. `http://localhost:8080/OrderEntry`. CXF then sends the requests over plain HTTP.
+
+Without Spring XML, the `sslContextParameters` and `hostnameVerifier` options of the endpoint configure TLS for the producer.

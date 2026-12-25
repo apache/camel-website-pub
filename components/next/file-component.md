@@ -14,9 +14,11 @@ Where `directoryName` represents the underlying file directory.
 
 **Only directories**
 
-Camel supports only endpoints configured with a starting directory. So the `directoryName` **must be** a directory. If you want to consume a single file only, you can use the `fileName` option, e.g., by setting `fileName=thefilename`. Also, the starting directory must not contain dynamic expressions with `${ }` placeholders. Again use the `fileName` option to specify the dynamic part of the filename. The directory is fixed when the endpoint is created: to write to a dynamic directory use `toD`, and to read from one use `pollEnrich` with a simple expression (`pollEnrich().simple("…​")` in Java), as `pollEnrich("…​")` uses the uri as is.
+Camel supports only endpoints configured with a starting directory. So the `directoryName` **must be** a directory. If you want to consume a single file only, you can use the `fileName` option, e.g., by setting `fileName=thefilename`. Also, the starting directory must not contain dynamic expressions with `${ }` placeholders. Again use the `fileName` option to specify the dynamic part of the filename. The directory is fixed when the endpoint is created: to write to a dynamic directory use `toD`, and to read from one use `pollEnrich` with a simple expression (`pollEnrich().simple("…​")` in Java), as `pollEnrich("…​")` uses the uri as is. See [Reading a file in the middle of a route](#_reading_a_file_in_the_middle_of_a_route).
 
 Camel still creates an endpoint without a directory, such as `file://?autoCreate=false`. Its producer writes a relative file name in the working directory of the JVM. With `jailStartingDirectory` enabled (the default), it refuses an absolute file name, such as `/data/out/report.txt`, as it refuses a name that goes above the working directory. To write files in an absolute directory, put the directory in the endpoint uri, such as `file:/data/out`, or set `jailStartingDirectory=false`.
+
+A relative directory, such as `file:files/input`, is relative to the working directory of the JVM (`user.dir`), not to the project folder. When the application starts from another directory, for example from an IDE, a build tool or a container, the consumer polls another directory: with `autoCreate=true` (the default) it creates that directory empty, and the route reads nothing without an error. Use an absolute directory, or a property placeholder such as `file:{{app.input.dir}}`, when the working directory can change.
 
 The `fileName` option of a consumer is a file name, not a pattern: `fileName=*.csv` only consumes a file named `*.csv`. To consume the files that match a pattern use `antInclude` (wildcards such as `*.csv`), `include` (a regular expression such as `.*\.csv`) or `includeExt` (file extensions such as `csv`). The consumer logs a WARN when a fixed `fileName` has the wildcards `*` or `?`.
 
@@ -105,7 +107,7 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **charset** (common) | The charset (encoding) of the file content, such as UTF-8. The consumer uses it when the file content is read as text, and the producer writes text with this charset. When writing, Camel may have to read the whole message into memory to convert it to the charset, so do not use it with big messages. |  | String |
+| **charset** (common) | The charset (encoding) of the file content, such as UTF-8. The consumer uses it when the file content is read as text, and the producer writes text with this charset. When writing, Camel may have to read the whole message into memory to convert it to the charset, so do not use it with big messages. Use it only for text files: the producer reads the body as text and encodes it with the charset, which corrupts a binary file such as an image, a zip or a PDF file. |  | String |
 | **doneFileName** (common) | The name of the done file, an empty file that marks a file as complete. Producer: after the file is written, the done file is written in the same directory. Consumer: a file is only consumed when its done file exists in the same directory, and the done file is deleted once the file is consumed (unless noop=true). The name is either a fixed name, or uses the placeholders $\\{file:name} and $\\{file:name.noext}, which are the only ones supported; the consumer supports the fixed part of the name either as a prefix or as a suffix, not both. |  | String |
 | **fileName** (common) | The file name, as an expression such as the File Language. Consumer: only the file with exactly this name is consumed, as the name is not a pattern (use antInclude or include to consume the files that match a pattern); for example consume the file of today with mydata-$\\{date:now:yyyyMMdd}.txt. Producer: the name of the file to write; when set, it is used instead of the CamelFileName header, unless that header holds an org.apache.camel.Expression (a String header is used as it is, not evaluated). A String value of this option is evaluated with the File Language, and an Expression object as it is. The producer also supports the CamelOverruleFileName header, which takes precedence over the CamelFileName header and is used only once, so CamelFileName does not have to be stored and restored around the producer. |  | String |
 | **jailStartingDirectory** (common) | Used for jailing (restricting) writing files to the starting directory (and sub) only. This is enabled by default to not allow Camel to write files to outside directories (to be more secured out of the box). You can turn this off to allow writing files to directories outside the starting directory, such as parent or root folders. For consumers that use a localWorkDirectory, this also restricts the downloaded files to stay within the configured localWorkDirectory. | true | boolean |
@@ -170,7 +172,7 @@ Enum values:
 | **pollStrategy** (consumer (advanced)) | A pluggable org.apache.camel.spi.PollingConsumerPollStrategy allowing you to provide your custom implementation to control error handling usually occurred during the poll operation before an Exchange have been created and being routed in Camel. In other words the error occurred while the polling was gathering information, for instance access to a file network failed so Camel cannot access it to scan for files. The default implementation will log the caused exception at WARN level and ignore it. |  | PollingConsumerPollStrategy |
 | **probeContentType** (consumer (advanced)) | Whether the consumer sets the CamelFileContentType header to the content type of the file, as java.nio.file.Files.probeContentType detects it. The result depends on the platform and is usually based on the file name extension; it is null when the type cannot be determined. | false | boolean |
 | **processStrategy** (consumer (advanced)) | A pluggable org.apache.camel.component.file.GenericFileProcessStrategy allowing you to implement your own readLock option or similar. Can also be used when special conditions must be met before a file can be consumed, such as a special ready file exists. If this option is set then the readLock option does not apply. |  | GenericFileProcessStrategy |
-| **startingDirectoryMustExist** (consumer (advanced)) | Whether the consumer fails to start when the starting directory does not exist. The autoCreate option, which is enabled by default, creates the missing directory, so this only has an effect when autoCreate is false. | false | boolean |
+| **startingDirectoryMustExist** (consumer (advanced)) | Whether the consumer fails to start when the starting directory does not exist. The autoCreate option, which is enabled by default, creates the missing directory, so this only has an effect when autoCreate is false. The route then fails to start, so bridgeErrorHandler and onException cannot handle the missing directory: use directoryMustExist for that. | false | boolean |
 | **startingDirectoryMustHaveAccess** (consumer (advanced)) | Whether the consumer fails to start when the JVM cannot read and write the starting directory. It requires startingDirectoryMustExist to be true: the consumer fails to start when only this option is set. | false | boolean |
 | **appendChars** (producer) | Characters (text) to write after the content of each message, such as a new line or another separator between the messages. Only used with fileExist=Append. For a new line, carriage return or tab, use \\n, \\r or \\t (a backslash and the letter). |  | String |
 | **checksumFileAlgorithm** (producer) | 
@@ -560,6 +562,8 @@ from("file://inbox?move=.done").to("bean:handleOrder");
 
 When a file is dropped in the `inbox` folder, the file consumer notices this and creates a new `FileExchange` that is routed to the `handleOrder` bean. The bean then processes the `File` object. At this point in time the file is still located in the `inbox` folder. After the bean completes, and thus the route is completed, the file consumer will perform the move operation and move the file to the `.done` sub-folder.
 
+With `delete=true`, if the delete fails, such as on Windows when the route left a stream on the file open, the consumer tries 3 times, one second apart. Then the `onCompletionExceptionHandler` gets the error (by default it logs a WARN `Error during commit` with `Cannot delete file`). The file stays in the directory, and the next poll consumes it again. So close the streams that the route opens on the file.
+
 The `move` and the `preMove` options are considered as a directory name. Though, if you use an expression such as [File Language](languages/file-language.md), or [Simple](languages/simple-language.md), then the result of the expression evaluation is the file name to be used. E.g., if you set:
 
 move=../backup/copy-of-${file:name}
@@ -633,6 +637,8 @@ from("file://inbox?preMove=inprogress&move=.done").to("bean:handleOrder");
 
 So in this situation, the file is in the `inprogress` folder when being processed, and after it’s processed, it’s moved to the `.done` folder.
 
+When the exchange fails, the file stays where `preMove` put it (the `inprogress` folder), unless `moveFailed` is set. The consumer does not scan subfolders by default (`recursive=false`), so it does not pick that file up again. To have the next poll consume it again, move it back to the starting directory with `moveFailed=${file:onlyname}` (a name with `${ }` that is relative is resolved against the starting directory). The file is then tried again on every poll for as long as it fails, so use the [redelivery of the error handler](../../manual/error-handler.md) for retries in the route.
+
 #### Fine-grained control over Move and PreMove option
 
 The `move` and `preMove` options are Expression-based, so we have the full power of the [File Language](languages/file-language.md) to do advanced configuration of the directory and name pattern. Camel will, in fact, internally convert the directory name you enter into a [File Language](languages/file-language.md) expression. So, when we use `move=.done` Camel will convert this into: `${file:parent}/.done/${file:onlyname}`.
@@ -646,6 +652,70 @@ move=backup/${date:now:yyyyMMdd}/${file:name}
 #### About moveFailed
 
 The `moveFailed` option allows you to move files that **could not** be processed successfully to another location such as an error folder of your choice. For example, to move the files in an error folder with a timestamp you can use ```moveFailed=/error/${`file:name.noext`}-${date:now:yyyyMMddHHmmssSSS}.${``file:ext```}.
+
+Without `moveFailed`, a file whose exchange fails is not moved or deleted, also with `move` or `delete=true`. It stays in the starting directory (or in the `preMove` folder, see above), and the next poll consumes it again, for as long as it fails. To wait between the tries, use the redelivery of the error handler with both `maximumRedeliveries` and `redeliveryDelay`: a `redeliveryDelay` alone on an `onException` keeps the `maximumRedeliveries` of the error handler, which is 0 by default (see [Exception Clause redelivery](../../manual/exception-redelivery.md)). Use `moveFailed` to take the file out of the way.
+
+A file goes to `moveFailed` only when the exchange has failed at the end of the route. An exception that is handled does not fail the exchange, so the file is committed as a success: it is moved with the `move` option (by default into `.camel`), or deleted with `delete=true`. The exception is handled when:
+
+-   an `onException` has `handled(true)` or `continued(true)`
+    
+-   a `doTry` …​ `doCatch` catches it
+    
+-   the [Dead Letter Channel](eips/dead-letter-channel.md) error handler moves the message to its dead letter endpoint, which handles the exception by default
+    
+
+To move the file to `moveFailed`, leave the exception not handled, such as with `handled(false)`, or throw it again from the `doCatch` block. The `onException` below logs the error, and the file still goes to the `.error` folder:
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+onException(ValidationException.class)
+    .handled(false)
+    .log("Invalid file ${file:name}: ${exception.message}");
+
+from("file:inbox?moveFailed=.error")
+    .to("direct:validate");
+```
+
+```xml
+<onException>
+    <exception>org.apache.camel.ValidationException</exception>
+    <handled>
+        <constant>false</constant>
+    </handled>
+    <log message="Invalid file ${file:name}: ${exception.message}"/>
+</onException>
+
+<route>
+    <from uri="file:inbox?moveFailed=.error"/>
+    <to uri="direct:validate"/>
+</route>
+```
+
+```yaml
+- onException:
+    exception:
+      - org.apache.camel.ValidationException
+    handled:
+      constant:
+        expression: "false"
+    steps:
+      - log:
+          message: "Invalid file ${file:name}: ${exception.message}"
+- route:
+    from:
+      uri: file:inbox
+      parameters:
+        moveFailed: .error
+      steps:
+        - to:
+            uri: direct:validate
+```
 
 > **Tip**
 > See more examples at [File Language](languages/file-language.md)
@@ -664,6 +734,9 @@ As the file consumer implements the `BatchConsumer` it supports batching the fil
 This allows you, for instance, to know how many files exist in this batch and for instance, let the Aggregator2 aggregate this number of files.
 
 ### Using charset
+
+> **Warning**
+> Use the `charset` option only for text files. With `charset` set, the producer reads the message body as text and encodes it with the charset. This corrupts a binary file, such as an image, a zip or a PDF file, or makes the write fail. Leave `charset` unset for binary files.
 
 The `charset` option allows configuring the encoding of the files on both the consumer and producer endpoints. For example, if you read utf-8 files and want to convert the files to iso-8859-1, you can do:
 
@@ -1039,6 +1112,74 @@ from("direct:report").to("file:target/reports/?fileName=report.txt");
               fileName: report.txt
 ```
 
+### Reading a file in the middle of a route
+
+A `to("file:…​")` only writes files: the file producer never reads one. Reading is done by a file consumer, which polls the directory. A consumer in `from` polls on its own schedule, and a missing file is not an error: a later poll may find it.
+
+To read a given file while a message is routed, use the [Poll Enrich](eips/pollEnrich-eip.md) EIP. It polls the directory once, and the content of the file becomes the message body. Set a timeout: without one, `pollEnrich` waits until the file is there. When no file is found within the timeout, the body is `null`, so check for it:
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+from("direct:start")
+    .pollEnrich().simple("file:inbox?fileName=${header.name}&delete=true").timeout(5000)
+    .choice()
+        .when(simple("${body} == null"))
+            .log("File ${header.name} not found")
+        .otherwise()
+            .to("direct:process")
+    .end();
+```
+
+```xml
+<route>
+    <from uri="direct:start"/>
+    <pollEnrich timeout="5000">
+        <simple>file:inbox?fileName=${header.name}&amp;delete=true</simple>
+    </pollEnrich>
+    <choice>
+        <when>
+            <simple>${body} == null</simple>
+            <log message="File ${header.name} not found"/>
+        </when>
+        <otherwise>
+            <to uri="direct:process"/>
+        </otherwise>
+    </choice>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - pollEnrich:
+            expression:
+              simple:
+                expression: "file:inbox?fileName=${header.name}&delete=true"
+            timeout: "5000"
+        - choice:
+            when:
+              - expression:
+                  simple:
+                    expression: "${body} == null"
+                steps:
+                  - log:
+                      message: "File ${header.name} not found"
+            otherwise:
+              steps:
+                - to:
+                    uri: direct:process
+```
+
+`delete=true` deletes the file once the message is done. Without it, the file is moved into the `.camel` folder. To leave the file where it is, use `noop=true&idempotent=false`, as explained in [Poll Enrich with Dynamic Endpoints](eips/pollEnrich-eip.html#_poll_enrich_with_dynamic_endpoints).
+
 ### Filename Expression
 
 The filename can be set with the `fileName` option, as a [File Language](languages/file-language.md) expression, or with the `CamelFileName` header. A `String` in the header is used as is, not evaluated as an expression; to compute the name in the header, set an `Expression` object, or set the header with an expression in the route (such as `setHeader` with `simple`). See the [File Language](languages/file-language.md) for syntax and samples.
@@ -1046,6 +1187,72 @@ The filename can be set with the `fileName` option, as a [File Language](languag
 ### Consuming files from folders where others drop files directly
 
 Beware if you consume files from a folder where other applications write files too. Take a look at the different `readLock` options to see what suits your use cases. The best approach is, however, to write to another folder and, after writing, move the file in the drop folder. However, if you write files directly to the drop folder, then the option `changed` could better detect whether a file is currently being written/copied as it uses a file changed algorithm to see whether the file size / modification changes over a period of time. The other `readLock` options rely on Java File API that, sadly, is not always very good at detecting this. You may also want to look at the `doneFileName` option, which uses a marker file (_done file_) to signal when a file is done and ready to be consumed.
+
+### Read locks
+
+A read lock keeps the consumer from picking up a file that another process is still writing. The consumer acquires the read lock before it processes the file. The `readLock` option selects the read lock, and the default is `none`:
+
+ 
+| readLock | How it works |
+| --- | --- |
+| `none` | No read lock is used. |
+| `markerFile` | Camel creates a marker file (the file name with the `.camelLock` extension), and does not pick up a file that already has one. |
+| `changed` | Checks the length and the modification time of the file, until they stay the same between two checks. |
+| `fileLock` | Uses `java.nio.channels.FileLock`. Not supported on Windows. |
+| `rename` | Tries to rename the file, to test whether another process still holds it. |
+| `idempotent` | Adds the file to the `idempotentRepository`, and skips the file when it is there already. See "Consuming from several nodes" below. |
+| `idempotent-changed` | `idempotent` and `changed` together. |
+| `idempotent-rename` | `idempotent` and `rename` together. |
+
+The read locks `changed`, `fileLock`, `rename`, `idempotent-changed` and `idempotent-rename` check again every `readLockCheckInterval` (default 1000 millis). When the lock is not granted within `readLockTimeout` (default 10000 millis), the consumer skips the file, and tries it again on the next poll. `readLockTimeout` must be higher than `readLockCheckInterval`, or the route fails to start. The consumer acquires the read locks one file after the other, so a file that waits for its lock delays the files after it. A `threads()` step after `from` does not speed this up: the polling thread acquires the read lock of each file before it routes the file, so only the routing runs in parallel.
+
+#### The changed read lock
+
+Use `readLock=changed` when other applications write files directly into the directory. It has a few gotchas:
+
+-   It takes at least `readLockCheckInterval` for each file. The first check only records the length and the modification time, and the next check compares them.
+    
+-   `readLockMinLength` is 1 by default, so an empty file is never consumed. The read lock waits until `readLockTimeout`, skips the file, and does the same again on every poll. Set `readLockMinLength=0` to consume empty files.
+    
+-   With `readLockMinAge`, the read lock takes a file as soon as its modification time is older than this age. It does not compare the length and the modification time then. A newer file waits until it is old enough.
+    
+-   A file that keeps changing for longer than `readLockTimeout` is skipped. For slow writers, raise `readLockCheckInterval` and `readLockTimeout` together, with the timeout at least 2 or 3 times the interval.
+    
+
+For example, to also consume empty files, and to wait up to 30 seconds for a file to stop changing:
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+from("file:inbox?readLock=changed&readLockCheckInterval=2000&readLockTimeout=30000&readLockMinLength=0")
+    .to("bean:processInbox");
+```
+
+```xml
+<route>
+  <from uri="file:inbox?readLock=changed&amp;readLockCheckInterval=2000&amp;readLockTimeout=30000&amp;readLockMinLength=0"/>
+  <to uri="bean:processInbox"/>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: file:inbox
+      parameters:
+        readLock: changed
+        readLockCheckInterval: 2000
+        readLockTimeout: 30000
+        readLockMinLength: 0
+      steps:
+        - to:
+            uri: bean:processInbox
+```
 
 ### Symbolic links and the starting directory
 
@@ -1228,6 +1435,8 @@ outputdir/bar.txt
 
 Camel is also able to write files, i.e., produce files. In the sample below, we receive some reports on the SEDA queue that we process before they are being written to a directory.
 
+The exchanges that one `to` step writes to the same file name are written one at a time. With `fileExist=Append` and parallel processing, such as a [Split](eips/split-eip.md) with `parallelProcessing`, the content of two exchanges is not mixed, but the order in which they are appended is not defined. To write the records in order, or a CSV file with one header line, collect them first (with the `AggregationStrategy` of the Split, or the [Aggregate](eips/aggregate-eip.md) EIP) and write one message.
+
 #### Write to subdirectory using `Exchange.FILE_NAME`
 
 Using a single route, it is possible to write a file to any number of subdirectories. If you have a route setup as such:
@@ -1402,12 +1611,49 @@ from("file://inbox?idempotent=true&idempotentRepository=#myStore")
           uri: bean:processInbox
 ```
 
+The 1000 entries matter when the files stay in the directory, as they do with `noop=true`. When the directory holds more than 1000 files, the least recently used keys are dropped from the cache. The consumer then reads those files again on a later poll. Use a repository that stores the keys, such as the file-based one in [Idempotent Repository](#_idempotent_repository). Or bind a memory repository with a larger cache, such as `MemoryIdempotentRepository.memoryIdempotentRepository(10000)`, and refer to it with the `idempotentRepository` option.
+
 > **Note**
 > The `idempotentKey` and `idempotentRepository` options are used only with `idempotent=true` (`noop=true` turns it on), or by the idempotent read locks (`readLock=idempotent`, `idempotent-changed` and `idempotent-rename`). Set without them, they do not skip any file, and the consumer logs a WARN when it is created.
 
 Camel will log at `DEBUG` level if it skips a file because it has been consumed before:
 
 DEBUG FileConsumer is idempotent and the file has been consumed before. Will skip this file: target\\idempotent\\report.txt
+
+### Consuming a changed file again
+
+With `noop=true`, the file stays in the directory, and the consumer turns on `idempotent` to not read it again on the next poll. The idempotent key is the absolute file name. So when the file is changed, or written again with the same name, the consumer skips it. To consume the file again after a change, add the modification time to the key:
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+from("file:inbox?noop=true&idempotentKey=${file:name}-${file:modified}")
+    .to("bean:processInbox");
+```
+
+```xml
+<route>
+  <from uri="file:inbox?noop=true&amp;idempotentKey=${file:name}-${file:modified}"/>
+  <to uri="bean:processInbox"/>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: file:inbox
+      parameters:
+        noop: true
+        idempotentKey: "${file:name}-${file:modified}"
+      steps:
+        - to:
+            uri: bean:processInbox
+```
 
 ### Idempotent Repository
 
@@ -1521,11 +1767,56 @@ from("file://inbox?idempotent=true&idempotentRepository=#jpaStore")
             uri: bean:processInbox
 ```
 
+### Consuming from several nodes
+
+When consumers on several nodes read the same shared directory, two nodes can pick up the same file. The `markerFile` read lock is not guaranteed to prevent this across nodes, and `fileLock` only works when the shared file system supports distributed file locks. There are two better ways.
+
+The first is an idempotent read lock (`readLock=idempotent`, `idempotent-changed` or `idempotent-rename`) with an idempotent repository that all the nodes share. A node adds the file to the repository before it processes the file, and a node that cannot add it skips the file. The idempotent read locks need the `idempotentRepository` option, or the route fails to start. Use a repository that keeps its keys outside the JVM, such as the JDBC, JPA, Hazelcast, Infinispan or Redis ones. `MemoryIdempotentRepository` and `FileIdempotentRepository` only work within one JVM. See the [Idempotent Consumer](eips/idempotentConsumer-eip.md) EIP for the repositories.
+
+By default, the key stays in the repository after the file was processed (`readLockRemoveOnCommit=false`), so another node does not pick up the file in a race. When processing fails, the key is removed (`readLockRemoveOnRollback=true`), so the file can be picked up again.
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+from("file:/shared/inbox?readLock=idempotent&idempotentRepository=#myRepo")
+    .to("bean:processInbox");
+```
+
+```xml
+<route>
+  <from uri="file:/shared/inbox?readLock=idempotent&amp;idempotentRepository=#myRepo"/>
+  <to uri="bean:processInbox"/>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: file:/shared/inbox
+      parameters:
+        readLock: idempotent
+        idempotentRepository: "#myRepo"
+      steps:
+        - to:
+            uri: bean:processInbox
+```
+
+The second way is to run the consumer on one node at a time. The [Master](master-component.md) component, or a clustered route policy, starts the consumer on the leader node only, and another node takes over when the leader stops. See [Clustering](../../manual/clustering.md).
+
 ### Filtering Strategies
 
 Camel supports pluggable filtering strategies. They are described below.
 
 The `include` and `exclude` options are regular expressions matched against the file name (case-insensitive), such as `include=.*\.xml`. A wildcard such as `*.xml` is not a valid regular expression, and the endpoint fails with a message that says so. Use `antInclude` and `antExclude` for wildcards, or `includeExt` and `excludeExt` for file extensions.
+
+The filtering options combine: `filter`, `antInclude` and `antExclude`, `include` and `exclude`, `includeExt` and `excludeExt`, `fileName`, `filterDirectory` and `filterFile`. A file is consumed only when each of them accepts it. The custom `filter` runs first, so it also sees the files that the other options skip, and with `recursive=true` the directories too. In the filter, check the name before doing costly work, such as a database lookup, or do that work in the route.
+
+`filterFile` is a [File Language](languages/file-language.md) predicate. For example, `filterFile=${file:modified} > ${date:now-24h}` consumes only the files modified in the last 24 hours: `${file:modified}` is the time in milliseconds, and the date is compared as milliseconds. The FTP and SFTP consumers take the time from the listing of the server.
 
 #### Filter using the `GenericFilter`
 
@@ -1627,6 +1918,9 @@ from("file://inbox?antInclude=**/*.txt").to("...");
 ### Sorting Strategies
 
 Camel supports pluggable sorting strategies. They are described below.
+
+> **Note**
+> The `sorter` and `sortBy` options only set the order in which the consumer hands the files of a poll to the route. When the route continues on another thread, such as after a `threads()` step or in an EIP with `parallelProcessing`, the consumer goes on with the next file, and a later file can be done before an earlier one. With `threads()`, the polling thread also routes a file itself when the queue of the thread pool is full. A `seda` endpoint with several concurrent consumers changes the order in the same way. When the order matters, set `synchronous=true`, so the poll waits until the route has finished with each file, and do not hand the files to several concurrent consumers.
 
 #### Sorting using Comparator
 
@@ -1772,12 +2066,12 @@ By default, Camel will move any processed file into a `.camel` subdirectory in t
     
 
 ```java
-from("file://inputdir/?recursive=true&delete=true").to("file://outputdir");
+from("file://inputdir/?recursive=true").to("file://outputdir");
 ```
 
 ```xml
 <route>
-  <from uri="file://inputdir/?recursive=true&amp;delete=true"/>
+  <from uri="file://inputdir/?recursive=true"/>
   <to uri="file://outputdir"/>
 </route>
 ```
@@ -1788,7 +2082,6 @@ from("file://inputdir/?recursive=true&delete=true").to("file://outputdir");
       uri: file://inputdir/
       parameters:
         recursive: true
-        delete: true
       steps:
         - to:
             uri: file://outputdir
@@ -1806,6 +2099,8 @@ inputdir/.camel/foo.txt
 inputdir/sub/.camel/bar.txt
 outputdir/foo.txt
 outputdir/sub/bar.txt
+
+With `recursive=true`, the consumer skips the directories whose name starts with a dot, such as `.camel`, and reads all the others. So a `move` into a directory inside the starting directory whose name has no dot, such as `move=done`, makes the next poll consume the moved files again. Use a name that starts with a dot (`move=.done`), or a directory outside the starting directory.
 
 ### Read from a directory and write to another directory
 
@@ -1927,6 +2222,8 @@ from("file://inputdir/").process(exchange -> {
 ```
 
 The body will be a `File` object that points to the file that was just dropped into the `inputdir` directory.
+
+The consumer does not read the content of the file. Converting the body to an `InputStream` (`convertBodyTo(InputStream.class)`) opens a stream on the file, while a `String` or a `byte[]` reads the whole file into memory. The file producer copies a `File` body to the target file, and the ftp and sftp producers upload it from a stream, so a route such as `from("file:in").to("sftp:…​")` does not load the file into memory.
 
 ### Using expression for filenames
 

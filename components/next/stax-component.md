@@ -30,6 +30,8 @@ You can look up a `org.xml.sax.ContentHandler` bean from the Registry using the 
 
 stax:#myHandler
 
+The bean is looked up in the Registry for each message, and is set as the message body after the parse. A singleton bean is the same `ContentHandler` for all messages: when messages are parsed at the same time (such as with `threads`, a parallel `split` or concurrent consumers), the parse events of these messages go into the same handler, and these messages get the same handler as their body. Register the bean with the prototype scope to get a new `ContentHandler` per message, or use the class name of the handler instead of the `#` syntax.
+
 ## Configuring Options
 
 Camel components are configured on two separate levels:
@@ -98,7 +100,7 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **contentHandlerClass** (producer) | **Required** The fully qualified class name of the org.xml.sax.ContentHandler that receives the parse events. The producer creates a new instance per message with the no-argument constructor and sets it as the message body after the parse. Use the #beanName syntax to use one ContentHandler bean from the registry for all messages instead. |  | String |
+| **contentHandlerClass** (producer) | **Required** The fully qualified class name of the org.xml.sax.ContentHandler that receives the parse events. The producer creates a new instance per message with the no-argument constructor and sets it as the message body after the parse. Use the #beanName syntax to use a ContentHandler bean from the registry instead: the bean is looked up per message, so a prototype-scoped bean gives a new ContentHandler per message, while a singleton bean is shared by all messages, also by messages that are parsed at the same time. |  | String |
 
 ### Query Parameters
 
@@ -115,7 +117,7 @@ The message body at each side of the StAX component: _Consumer_ is the body of t
 | Side | Body | Description |
 | --- | --- | --- |
 | **Producer input** | `text`, `bytes`, `stream`, `file` or `pojo`, as xml | The XML to parse: text, bytes, a stream, a file or path, a javax.xml.transform.Source or a DOM Document. A Map or no body fail. |
-| **Producer output** | `pojo` | The ContentHandler after the parse: a new instance of contentHandlerClass per message, or the one bean of a #bean reference.
+| **Producer output** | `pojo` | The ContentHandler after the parse: a new instance of contentHandlerClass per message, or the bean of a #bean reference (looked up per message).
 Not known when `contentHandlerClass` is set.
 
  |

@@ -41,7 +41,31 @@
             otherwise:
               steps:
                 - to:
-                    uri: direct:d</code></pre> </div> </div> </div> </div> </div> <div class="sect2"> <h3 id="_why_can_i_not_use_otherwise_in_java_dsl"><a class="anchor" href="#_why_can_i_not_use_otherwise_in_java_dsl" aria-hidden="true" tabindex="-1"></a>Why can I not use otherwise in Java DSL?</h3> <div class="paragraph"> <p>When using the Choice EIP in the Java DSL you may have a situation where the compiler will not accept <code>when()</code> or <code>otherwise()</code> statements.</p> </div> <div class="paragraph"> <p>For example, as shown in the route below where we use the <a href="loadBalance-eip.html" class="xref page">Load Balancer</a> EIP inside the Choice EIP in the first when:</p> </div> <div class="paragraph"> <p><strong>Code will not compile</strong></p> </div> <div class="listingblock"> <div class="title"><em>Java-only: incorrect use of loadBalance inside choice</em></div> <div class="content"> <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">from("direct:start")
+                    uri: direct:d</code></pre> </div> </div> </div> </div> </div> <div class="sect2"> <h3 id="_closing_a_choice_in_the_java_dsl"><a class="anchor" href="#_closing_a_choice_in_the_java_dsl" aria-hidden="true" tabindex="-1"></a>Closing a Choice in the Java DSL</h3> <div class="paragraph"> <p>In XML and YAML, the structure shows where a Choice ends. In the Java DSL, you end it with <code>.end()</code>.</p> </div> <div class="paragraph"> <p><code>.end()</code> closes the whole Choice, not only the current <code>when</code> or <code>otherwise</code>. The steps after <code>.end()</code> run for every message, whichever branch it took, and also when no branch matched:</p> </div> <div class="listingblock"> <div class="title"><em>Java-only: the steps after end() run for every message</em></div> <div class="content"> <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">from("direct:start")
+    .choice()
+        .when(header("type").isEqualTo("gold"))
+            .to("direct:gold")
+        .otherwise()
+            .to("direct:other")
+    .end()
+    .to("direct:audit"); // every message comes here</code></pre> </div> </div> <div class="paragraph"> <p>Without the <code>.end()</code>, <code>.to("direct:audit")</code> is the last step of the <code>otherwise</code> branch.</p> </div> <div class="paragraph"> <p>A Choice inside a <code>when</code> (a nested Choice) ends with <code>.end()</code>, which brings you back to the outer Choice. To continue with a <code>when</code> or <code>otherwise</code> of the outer Choice, add <code>.endChoice()</code> after it:</p> </div> <div class="listingblock"> <div class="title"><em>Java-only: a nested Choice ends with end().endChoice()</em></div> <div class="content"> <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">from("direct:start")
+    .choice()
+        .when(header("amount").isGreaterThan(100))
+            .choice()
+                .when(header("vip").isEqualTo(true))
+                    .to("direct:vip")
+                .otherwise()
+                    .to("direct:big")
+            .end().endChoice()
+        .otherwise()
+            .to("direct:small")
+    .end()
+    .to("direct:audit");</code></pre> </div> </div> <div class="admonitionblock note"> <div class="table-wrapper"><table> <tr> <td class="icon"> <i class="fa icon-note" title="Note"></i> </td> <td class="content"> Since Camel 4.10.4 and 4.12, <code>.endChoice()</code> alone does not end a nested Choice: use <code>.end().endChoice()</code>. See the <a href="../../../manual/camel-4x-upgrade-guide-4_12.html" class="xref page">upgrade guide</a>. </td> </tr> </table></div> </div> <div class="paragraph"> <p>Some EIPs have their own <code>.end()</code>: <a href="wireTap-eip.html" class="xref page">Wire Tap</a>, <a href="recipientList-eip.html" class="xref page">Recipient List</a>, <a href="routingSlip-eip.html" class="xref page">Routing Slip</a> and <a href="dynamicRouter-eip.html" class="xref page">Dynamic Router</a>. Inside a <code>when</code>, their <code>.end()</code> ends only that EIP, and you are back in the open Choice: the next steps are still in the same <code>when</code>. To close the Choice, add another <code>.end()</code>:</p> </div> <div class="listingblock"> <div class="title"><em>Java-only: end() after a Wire Tap ends only the Wire Tap</em></div> <div class="content"> <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">from("direct:start")
+    .choice()
+        .when(header("type").isEqualTo("gold"))
+            .wireTap("direct:tap").end() // ends the wire tap
+    .end()                               // ends the choice
+    .to("direct:audit");</code></pre> </div> </div> <div class="paragraph"> <p>With only one <code>.end()</code>, <code>.to("direct:audit")</code> is part of the <code>when</code>, and only the gold messages reach it.</p> </div> <div class="paragraph"> <p>When the compiler does not accept <code>.when()</code> or <code>.otherwise()</code> after a step, see the next section.</p> </div> </div> <div class="sect2"> <h3 id="_why_can_i_not_use_otherwise_in_java_dsl"><a class="anchor" href="#_why_can_i_not_use_otherwise_in_java_dsl" aria-hidden="true" tabindex="-1"></a>Why can I not use otherwise in Java DSL?</h3> <div class="paragraph"> <p>When using the Choice EIP in the Java DSL you may have a situation where the compiler will not accept <code>when()</code> or <code>otherwise()</code> statements.</p> </div> <div class="paragraph"> <p>For example, as shown in the route below where we use the <a href="loadBalance-eip.html" class="xref page">Load Balancer</a> EIP inside the Choice EIP in the first when:</p> </div> <div class="paragraph"> <p><strong>Code will not compile</strong></p> </div> <div class="listingblock"> <div class="title"><em>Java-only: incorrect use of loadBalance inside choice</em></div> <div class="content"> <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">from("direct:start")
     .choice()
         .when(body().contains("Camel"))
             .loadBalance().roundRobin().to("mock:foo").to("mock:bar")

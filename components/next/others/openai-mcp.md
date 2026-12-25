@@ -708,6 +708,8 @@ Notes:
     
 -   `returnDirect` flags set programmatically with `addReturnDirectTool` / `removeReturnDirectTool` survive a refresh and a reconnect.
     
+-   With `mcpToolRefresh=false`, a reconnect after a transport error also keeps the tools listed at startup: their descriptions, input schemas and `returnDirect` flags stay as they were, a tool the server removed stays advertised, and a tool the server added is not published. When the tools listed after the reconnect differ, a WARN is logged. A server that was unreachable at startup publishes the tools of its first listing.
+    
 
 ### MCP Connection Recovery
 
@@ -717,7 +719,7 @@ When `mcpReconnect=true` (the default), the component automatically recovers fro
     
 2.  Creates a new transport and client using the original server configuration
     
-3.  Re-initializes and re-lists available tools
+3.  Re-initializes and re-lists available tools, and publishes them when `mcpToolRefresh=true` (the default)
     
 4.  Retries the tool call once on the new connection
     

@@ -262,9 +262,11 @@ Also notice that you can mix and match, having routes inside `CamelContext` and 
 
 You can have as many `<routeContextRef/>` as you like.
 
-**Reusable routes**
+**One CamelContext, routes in several files**
 
-The routes defined in `<routeContext/>` can be reused by multiple `<camelContext/>`. However, it is only the definition that is reused. At runtime, each CamelContext will create its own instance of the route based on the definition.
+With `<routeContext/>` you can split the routes of one `<camelContext/>` over several XML files. Add a `<routeContextRef/>` for each of them. Route configurations work the same way with `<routeConfigurationContext/>` and `<routeConfigurationContextRef/>`, see [Route Configuration](../../manual/route-configuration.md).
+
+Use one `<camelContext/>` per application. Each `<camelContext/>` element creates a separate CamelContext with its own routes, and Camel does not merge them. [Spring Main](../4.22.x/others/spring-main.md) refuses to start with more than one CamelContext, unless `allowMultipleCamelContexts` is enabled.
 
 ### Test time exclusion.
 

@@ -129,7 +129,7 @@ Enum values:
 | **groupId** (consumer) | **Required** The name of the share group. All the consumers that use the same share group name share the records of the topics: each record is delivered to one of them. |  | String |
 | **headerDeserializer** (consumer) | To use a custom KafkaHeaderDeserializer to deserialize kafka headers values. |  | KafkaHeaderDeserializer |
 | **keyDeserializer** (consumer) | Deserializer class for the key that implements the Deserializer interface. | org.apache.kafka.common.serialization.StringDeserializer | String |
-| **maxPartitionFetchBytes** (consumer) | The maximum amount of data per partition that the broker returns (max.partition.fetch.bytes). The share consumer of the Kafka client in use (4.4) reads this setting but does not send it in its fetch requests, so a fetch is limited by fetchMaxBytes and maxPollRecords only. | 1048576 | Integer |
+| **maxPartitionFetchBytes** (consumer) | **Deprecated** Deprecated: this option has no effect on the share consumer. The maximum amount of data per partition that the broker returns (max.partition.fetch.bytes). The share consumer of the Kafka client in use (4.4) reads this setting but does not send it in its fetch requests, so a fetch is limited by fetchMaxBytes and maxPollRecords only. Deprecation note: The share consumer of the Kafka client does not use max.partition.fetch.bytes: it is not sent in the fetch requests. Use fetchMaxBytes and maxPollRecords instead. | 1048576 | Integer |
 | **maxPollRecords** (consumer) | The maximum number of records returned in a single call to poll(). With the batch\_optimized acquire mode, a poll can return more records, to align with the batches of the topic. | 500 | Integer |
 | **onFailure** (consumer) | 
 
@@ -276,7 +276,7 @@ Enum values:
 
 
  |  | KafkaAuthType |
-| **saslJaasConfig** (security) | Expose the kafka sasl.jaas.config parameter Example: org.apache.kafka.common.security.plain.PlainLoginModule required username=USERNAME password=PASSWORD;. |  | String |
+| **saslJaasConfig** (security) | Expose the kafka sasl.jaas.config parameter Example: org.apache.kafka.common.security.plain.PlainLoginModule required username="USERNAME" password="PASSWORD";. |  | String |
 | **saslKerberosServiceName** (security) | The Kerberos principal name that Kafka runs as. This can be defined either in Kafka’s JAAS config or in Kafka’s config. |  | String |
 | **saslMechanism** (security) | The Simple Authentication and Security Layer (SASL) Mechanism used. For the valid values see [http://www.iana.org/assignments/sasl-mechanisms/sasl-mechanisms.xhtml](http://www.iana.org/assignments/sasl-mechanisms/sasl-mechanisms.xhtml). | GSSAPI | String |
 | **saslPassword** (security) | Password for SASL authentication. Used when saslAuthType is set to PLAIN, SCRAM\_SHA\_256, or SCRAM\_SHA\_512. |  | String |
@@ -366,7 +366,7 @@ Enum values:
 | **groupId** (consumer) | **Required** The name of the share group. All the consumers that use the same share group name share the records of the topics: each record is delivered to one of them. |  | String |
 | **headerDeserializer** (consumer) | To use a custom KafkaHeaderDeserializer to deserialize kafka headers values. |  | KafkaHeaderDeserializer |
 | **keyDeserializer** (consumer) | Deserializer class for the key that implements the Deserializer interface. | org.apache.kafka.common.serialization.StringDeserializer | String |
-| **maxPartitionFetchBytes** (consumer) | The maximum amount of data per partition that the broker returns (max.partition.fetch.bytes). The share consumer of the Kafka client in use (4.4) reads this setting but does not send it in its fetch requests, so a fetch is limited by fetchMaxBytes and maxPollRecords only. | 1048576 | Integer |
+| **maxPartitionFetchBytes** (consumer) | **Deprecated** Deprecated: this option has no effect on the share consumer. The maximum amount of data per partition that the broker returns (max.partition.fetch.bytes). The share consumer of the Kafka client in use (4.4) reads this setting but does not send it in its fetch requests, so a fetch is limited by fetchMaxBytes and maxPollRecords only. Deprecation note: The share consumer of the Kafka client does not use max.partition.fetch.bytes: it is not sent in the fetch requests. Use fetchMaxBytes and maxPollRecords instead. | 1048576 | Integer |
 | **maxPollRecords** (consumer) | The maximum number of records returned in a single call to poll(). With the batch\_optimized acquire mode, a poll can return more records, to align with the batches of the topic. | 500 | Integer |
 | **onFailure** (consumer) | 
 
@@ -525,7 +525,7 @@ Enum values:
 
 
  |  | KafkaAuthType |
-| **saslJaasConfig** (security) | Expose the kafka sasl.jaas.config parameter Example: org.apache.kafka.common.security.plain.PlainLoginModule required username=USERNAME password=PASSWORD;. |  | String |
+| **saslJaasConfig** (security) | Expose the kafka sasl.jaas.config parameter Example: org.apache.kafka.common.security.plain.PlainLoginModule required username="USERNAME" password="PASSWORD";. |  | String |
 | **saslKerberosServiceName** (security) | The Kerberos principal name that Kafka runs as. This can be defined either in Kafka’s JAAS config or in Kafka’s config. |  | String |
 | **saslMechanism** (security) | The Simple Authentication and Security Layer (SASL) Mechanism used. For the valid values see [http://www.iana.org/assignments/sasl-mechanisms/sasl-mechanisms.xhtml](http://www.iana.org/assignments/sasl-mechanisms/sasl-mechanisms.xhtml). | GSSAPI | String |
 | **saslPassword** (security) | Password for SASL authentication. Used when saslAuthType is set to PLAIN, SCRAM\_SHA\_256, or SCRAM\_SHA\_512. |  | String |

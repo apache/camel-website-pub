@@ -129,6 +129,41 @@ Make sure to check out the [Camel CLI](camel-jbang.md) documentation, for more d
 
 You can add Camel to any Java project, such as adding the necessary Camel dependencies to the project build files (Maven or Gradle).
 
+All the `org.apache.camel` artifacts of a project must have the same Camel version. With Maven, import the `camel-bom` and declare the Camel dependencies without a `<version>`:
+
+```xml
+<dependencyManagement>
+    <dependencies>
+        <dependency>
+            <groupId>org.apache.camel</groupId>
+            <artifactId>camel-bom</artifactId>
+            <version>${camel.version}</version>
+            <type>pom</type>
+            <scope>import</scope>
+        </dependency>
+    </dependencies>
+</dependencyManagement>
+
+<dependencies>
+    <dependency>
+        <groupId>org.apache.camel</groupId>
+        <artifactId>camel-main</artifactId>
+    </dependency>
+    <dependency>
+        <groupId>org.apache.camel</groupId>
+        <artifactId>camel-kafka</artifactId>
+    </dependency>
+</dependencies>
+```
+
+The BOM also sets the version of the Camel JARs that other dependencies bring in. It manages only Camel artifacts, not third-party libraries.
+
+Add the artifact of each feature you use. For example, the `org.apache.camel.main.Main` class is in `camel-main`, and the [Component DSL](component-dsl.md) is in `camel-componentdsl`.
+
+Camel JARs of different versions on the classpath fail at runtime, with errors such as `NoSuchMethodError`, `AbstractMethodError` or `NoClassDefFoundError` between Camel classes. The `camel dependency outdated` command reports such a JAR with the status `mixed` (see [Checking for outdated dependencies](camel-jbang-projects.html#_checking_for_outdated_dependencies)).
+
+With Spring Boot, import `org.apache.camel.springboot:camel-spring-boot-bom` instead, and use the Camel starters without a `<version>`. The [camel export](camel-jbang-projects.md) command and the [Camel Maven Archetypes](camel-maven-archetypes.md) create projects that already import the BOM.
+
 ### Using IDE tooling wizards
 
 Some IDEs have wizards for creating new projects, of which, some have support for Apache Camel via Spring Boot Initializer or Code with Quarkus.

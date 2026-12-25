@@ -103,6 +103,8 @@ from("jms:queue:orders")
 > **Important**
 > Notice how the route to be scheduled **MUST** be configured to not [auto-startup](configuring-route-startup-ordering-and-autostartup.md), to let the route scheduler take control of starting and stopping the route accordingly.
 
+The policy acts only when one of its cron expressions fires: it does not look at the current time when Camel starts. A route with a `routeStartTime` of 8:00 that is deployed at 10:00 stays stopped until 8:00 the next day. A stop time that fires while the route is stopped logs a WARN and does nothing.
+
 > **Note**
 > A route policy only starts, stops, suspends or resumes the route. It never creates or sends a message: while the route is started, its consumer (such as JMS or file) takes the messages. To run a task at a given time, use the [Quartz](../components/4.22.x/quartz-component.md), [Timer](../components/4.22.x/timer-component.md) or [Scheduler](../components/4.22.x/scheduler-component.md) component instead.
 

@@ -237,7 +237,7 @@ The default SEDA consumer model uses a **fixed pool of long-running consumer thr
     
 2.  Each thread runs in an infinite loop, polling the queue with a configurable timeout
     
-3.  When a message arrives, the thread processes it and then polls again
+3.  When a message arrives, the thread processes it and then polls again. When the route continues asynchronously (an asynchronous producer, or a `delay`, which is asynchronous by default), the thread polls again before the exchange completes. So `concurrentConsumers` limits the polling threads, not the exchanges in flight (see [Concurrent consumers](../components/4.22.x/seda-component.html#_concurrent_consumers))
     
 4.  Threads are reused across many messages
     

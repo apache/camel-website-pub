@@ -92,7 +92,7 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **host** (consumer) | **Required** The host name or IP address of the network interface to listen on for the connections of the Lumberjack clients, such as 0.0.0.0 to listen on all the interfaces. An IPv6 address literal is not supported, as the first colon ends the host. |  | String |
+| **host** (consumer) | **Required** The host name or IP address of the network interface to listen on for the connections of the Lumberjack clients, such as 0.0.0.0 to listen on all the interfaces. Enclose an IPv6 address literal in brackets, such as \[::1\] or \[::\]. |  | String |
 | **port** (consumer) | The TCP port to listen on for the connections of the Lumberjack clients. 0 lets the operating system pick a free port. | 5044 | int |
 
 ### Query Parameters
@@ -101,6 +101,7 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **sslContextParameters** (consumer) | The SSL configuration to accept the connections of the Lumberjack clients over TLS: the key store with the server certificate and, to require client certificates, the trust store and the clientAuthentication of the server parameters. When not set, the global SSL configuration (if useGlobalSslContextParameters is enabled on the component) or the sslContextParameters of the component is used; when none is set, the connections are plain TCP without TLS. |  | SSLContextParameters |
+| **backlog** (consumer (advanced)) | The maximum number of incoming connections that wait to be accepted by the TCP server (SO\_BACKLOG). The operating system may limit it. Must be at least 1. | 100 | int |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
 | **exchangePattern** (consumer (advanced)) | 
@@ -118,6 +119,10 @@ Enum values:
 
 
  |  | ExchangePattern |
+| **maximumPoolSize** (consumer (advanced)) | The number of threads of the EventExecutorGroup that the consumer uses to route the messages, which keeps the messages of a connection in order and keeps the Netty event loop free when the route blocks. Must be at least 1. | 16 | int |
+| **workerCount** (consumer (advanced)) | The number of threads of the worker EventLoopGroup, which does the I/O of the connections and decodes their frames. Must be at least 1. | 16 | int |
+| **maxDecompressedSize** (advanced) | The maximum size in bytes of the inflated payload of a compressed frame. If decompressing a frame would produce more than this many bytes, the frame is rejected and its connection is closed. This bounds how much memory a single compressed frame can expand into. Use 0 or a negative value for no limit. | 134217728 | long |
+| **maxFrameSize** (advanced) | The maximum value of a length or a count that a Lumberjack client may declare in a frame: the size in bytes of a string or of a compressed payload, the number of entries of a data frame, or the number of messages of a window. The server checks the value before it buffers that many bytes. A frame that declares a negative value, or a value above this limit, is rejected and its connection is closed. This does not limit the total size of a window, which holds all its messages until it is complete. Use 0 or a negative value for no limit. | 67108864 | int |
 
 ## Message Body
 
@@ -133,6 +138,15 @@ The bodies are the ones with the default options. A side that is not listed is n
 ## Usage
 
 The result body is a `Map<String, Object>` object.
+
+### Threads and connections
+
+The consumer runs a Netty TCP server. The `workerCount` option (16 by default) sets the number of Netty I/O threads, which read and decode the frames of the connections. The `maximumPoolSize` option (16 by default) sets the number of threads that route the messages, so the I/O threads do not block while a message is routed; the messages of a connection stay in order. The `backlog` option (100 by default) sets the maximum number of incoming connections that wait to be accepted (`SO_BACKLOG`). All three must be at least 1, otherwise the route fails to start.
+
+```java
+from("lumberjack:0.0.0.0?workerCount=8&maximumPoolSize=32&backlog=500")
+    .to("log:beats");
+```
 
 ## Examples
 

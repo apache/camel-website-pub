@@ -92,15 +92,16 @@ Enum values:
 
  |  | QdrantAction |
 | **configuration** (producer) | The configuration that the endpoints of this component start from: each endpoint gets a copy of it, and its own options override the copy. |  | QdrantConfiguration |
-| **host** (producer) | The host name or IP address of the Qdrant server. Not used when a QdrantClient is set with QdrantConfiguration.setClient(). | localhost | String |
+| **host** (producer) | The host name or IP address of the Qdrant server. Not used when the client option is set. | localhost | String |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **maxResults** (producer) | The maximum number of points that SIMILARITY\_SEARCH returns (the limit of the query). The CamelQdrantMaxResults header, when set, wins over this option. | 3 | int |
-| **port** (producer) | The gRPC port of the Qdrant server (the REST port 6333 does not work). Not used when a QdrantClient is set with QdrantConfiguration.setClient(). | 6334 | int |
-| **timeout** (producer) | The deadline of each gRPC request, such as 5s or PT5S (a plain number is milliseconds). A request that takes longer fails with DEADLINE\_EXCEEDED. If not set, the requests have no deadline. When a QdrantClient is set with QdrantConfiguration.setClient(), it applies only to SIMILARITY\_SEARCH. |  | Duration |
+| **port** (producer) | The gRPC port of the Qdrant server (the REST port 6333 does not work). Not used when the client option is set. | 6334 | int |
+| **timeout** (producer) | The deadline of each gRPC request, such as 5s or PT5S (a plain number is milliseconds). A request that takes longer fails with DEADLINE\_EXCEEDED. If not set, the requests have no deadline. When the client option is set, it applies only to SIMILARITY\_SEARCH. |  | Duration |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **client** (advanced) | **Autowired** The Qdrant client to use, for example a QdrantClient that the application creates and configures. When set, the connection options (host, port, tls and apiKey) are not used, the timeout option applies only to SIMILARITY\_SEARCH, and Camel does not close the client when the endpoint stops. |  | QdrantClient |
 | **filter** (advanced) | **Autowired** The Filter that the points must match in SIMILARITY\_SEARCH, such as conditions on payload fields. The other actions do not use it. If the registry has a single Filter bean, it is used automatically (autowired). |  | Filter |
-| **apiKey** (security) | The API key that the client sends in the api-key metadata of each gRPC request to authenticate with Qdrant. If not set, the client sends no credentials. Not used when a QdrantClient is set with QdrantConfiguration.setClient(). |  | String |
-| **tls** (security) | Whether to connect to the Qdrant server with TLS. The client trusts the certificate authorities of the JVM. If false, the connection is plaintext, and the API key is sent in clear text. Not used when a QdrantClient is set with QdrantConfiguration.setClient(). | false | boolean |
+| **apiKey** (security) | The API key that the client sends in the api-key metadata of each gRPC request to authenticate with Qdrant. If not set, the client sends no credentials. Not used when the client option is set. |  | String |
+| **tls** (security) | Whether to connect to the Qdrant server with TLS. The client trusts the certificate authorities of the JVM. If false, the connection is plaintext, and the API key is sent in clear text. Not used when the client option is set. | false | boolean |
 
 ## Endpoint Options
 
@@ -147,14 +148,15 @@ Enum values:
 
 
  |  | QdrantAction |
-| **host** (producer) | The host name or IP address of the Qdrant server. Not used when a QdrantClient is set with QdrantConfiguration.setClient(). | localhost | String |
+| **host** (producer) | The host name or IP address of the Qdrant server. Not used when the client option is set. | localhost | String |
 | **maxResults** (producer) | The maximum number of points that SIMILARITY\_SEARCH returns (the limit of the query). The CamelQdrantMaxResults header, when set, wins over this option. | 3 | int |
-| **port** (producer) | The gRPC port of the Qdrant server (the REST port 6333 does not work). Not used when a QdrantClient is set with QdrantConfiguration.setClient(). | 6334 | int |
-| **timeout** (producer) | The deadline of each gRPC request, such as 5s or PT5S (a plain number is milliseconds). A request that takes longer fails with DEADLINE\_EXCEEDED. If not set, the requests have no deadline. When a QdrantClient is set with QdrantConfiguration.setClient(), it applies only to SIMILARITY\_SEARCH. |  | Duration |
+| **port** (producer) | The gRPC port of the Qdrant server (the REST port 6333 does not work). Not used when the client option is set. | 6334 | int |
+| **timeout** (producer) | The deadline of each gRPC request, such as 5s or PT5S (a plain number is milliseconds). A request that takes longer fails with DEADLINE\_EXCEEDED. If not set, the requests have no deadline. When the client option is set, it applies only to SIMILARITY\_SEARCH. |  | Duration |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **client** (advanced) | **Autowired** The Qdrant client to use, for example a QdrantClient that the application creates and configures. When set, the connection options (host, port, tls and apiKey) are not used, the timeout option applies only to SIMILARITY\_SEARCH, and Camel does not close the client when the endpoint stops. |  | QdrantClient |
 | **filter** (advanced) | **Autowired** The Filter that the points must match in SIMILARITY\_SEARCH, such as conditions on payload fields. The other actions do not use it. If the registry has a single Filter bean, it is used automatically (autowired). |  | Filter |
-| **apiKey** (security) | The API key that the client sends in the api-key metadata of each gRPC request to authenticate with Qdrant. If not set, the client sends no credentials. Not used when a QdrantClient is set with QdrantConfiguration.setClient(). |  | String |
-| **tls** (security) | Whether to connect to the Qdrant server with TLS. The client trusts the certificate authorities of the JVM. If false, the connection is plaintext, and the API key is sent in clear text. Not used when a QdrantClient is set with QdrantConfiguration.setClient(). | false | boolean |
+| **apiKey** (security) | The API key that the client sends in the api-key metadata of each gRPC request to authenticate with Qdrant. If not set, the client sends no credentials. Not used when the client option is set. |  | String |
+| **tls** (security) | Whether to connect to the Qdrant server with TLS. The client trusts the certificate authorities of the JVM. If false, the connection is plaintext, and the API key is sent in clear text. Not used when the client option is set. | false | boolean |
 
 ## Message Headers
 

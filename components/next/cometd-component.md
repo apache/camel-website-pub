@@ -106,7 +106,7 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **host** (common) | **Required** The host name or IP address that the embedded Jetty server listens on. Use 0.0.0.0 to listen on all network interfaces; localhost accepts only local connections. |  | String |
-| **port** (common) | **Required** The TCP port that the embedded Jetty server listens on. The producers and consumers with the same scheme, host and port share one server. |  | int |
+| **port** (common) | The TCP port that the embedded Jetty server listens on. Without a port, cometd uses 80 and cometds uses 443. The producers and consumers with the same scheme, host and port share one server. |  | int |
 | **channelName** (common) | **Required** The name of the Bayeux channel, which is the path of the URI, such as /channel/orders. The consumer receives the messages that clients publish to this channel, and the producer publishes to the clients that subscribe to it. |  | String |
 
 ### Query Parameters
@@ -117,12 +117,12 @@ With the following _path_ and _query_ parameters:
 | **allowedOrigins** (common) | The comma-separated list of origins that the cross-origin filter allows, such as [https://app.example.com](https://app.example.com). A \* in an origin matches any characters, \* alone allows every origin, and the filter allows credentials only when every origin is named without a \*. Used only when crossOriginFilterOn is true. | \* | String |
 | **allowedTransports** (common) | A comma-separated list of transport names allowed by the CometD server (e.g. websocket, long-polling, callback-polling). callback-polling is the JSONP transport mechanism. This option applies to the shared CometD server on the host and port; the first endpoint to configure the server sets this value. | websocket,long-polling | String |
 | **baseResource** (common) | The directory of static web resources that the server serves from the root path, with the prefix file: for the file system or classpath: for the classpath, such as classpath:webapp. Without a value the server serves no static resources. The first endpoint that starts the server of the host and port sets it. |  | String |
-| **crossOriginFilterOn** (common) | Whether the server adds the Jetty CrossOriginFilter, which answers the CORS requests of the origins in allowedOrigins. The filter is mapped to filterPath, so set that option too. The first endpoint that starts the server of the host and port sets it. | false | boolean |
-| **filterPath** (common) | The servlet path pattern that the cross-origin filter is mapped to, such as /cometd/\*. Used only when crossOriginFilterOn is true; without a value the filter applies to no request. |  | String |
+| **crossOriginFilterOn** (common) | Whether the server adds the Jetty CrossOriginFilter, which answers the CORS requests of the origins in allowedOrigins. The filter is mapped to filterPath. The first endpoint that starts the server of the host and port sets it. | false | boolean |
+| **filterPath** (common) | The servlet path pattern that the cross-origin filter is mapped to. The default is the path of the CometD servlet. Used only when crossOriginFilterOn is true. | /cometd/\* | String |
 | **interval** (common) | The time in milliseconds that the server tells the clients to wait after a /meta/connect reply before they send the next /meta/connect request; 0 means at once. The first endpoint that starts the server of the host and port sets it. |  | int |
-| **jsonCommented** (common) | Passed to the CometD servlet as the JSONCommented parameter, which CometD 9 does not read, so it has no effect. | true | boolean |
+| **jsonCommented** (common) | **Deprecated** Passed to the CometD servlet as the JSONCommented parameter, which CometD 9 does not read, so it has no effect. Deprecation note: CometD 9 does not read the JSONCommented parameter of the servlet, so this option has no effect. Remove it from the endpoint. | true | boolean |
 | **logLevel** (common) | 
-Passed to the CometD servlet as the logLevel parameter, which CometD 9 does not read, so it has no effect. Set the level of the org.cometd loggers in the logging configuration instead.
+**Deprecated** Passed to the CometD servlet as the logLevel parameter, which CometD 9 does not read, so it has no effect. Set the level of the org.cometd loggers in the logging configuration instead. Deprecation note: CometD 9 does not read the logLevel parameter of the servlet, so this option has no effect. Set the level of the org.cometd loggers in the logging configuration instead.
 
 Enum values:
 
@@ -139,7 +139,7 @@ Enum values:
 
  | 1 | int |
 | **maxInterval** (common) | The time in milliseconds that the server waits for the next /meta/connect request of a client before it removes the session of that client. The first endpoint that starts the server of the host and port sets it. | 30000 | int |
-| **multiFrameInterval** (common) | Passed to the CometD servlet as the multiFrameInterval parameter, which CometD 9 does not read, so it has no effect. | 1500 | int |
+| **multiFrameInterval** (common) | **Deprecated** Passed to the CometD servlet as the multiFrameInterval parameter, which CometD 9 does not read, so it has no effect. Deprecation note: CometD 9 does not read the multiFrameInterval parameter of the servlet, so this option has no effect. Remove it from the endpoint. | 1500 | int |
 | **timeout** (common) | The time in milliseconds that the server holds a /meta/connect request (the long poll of a client) while it has no message to deliver, before it replies. The first endpoint that starts the server of the host and port sets it. | 240000 | int |
 | **sessionHeadersEnabled** (consumer) | Whether the consumer adds the attributes of the CometD session of the publishing client as headers, one header per attribute name. Only String, Integer, Long, Double and Boolean values are added; the other attributes are skipped. | false | boolean |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |

@@ -311,6 +311,48 @@ restConfiguration().component("jetty").host("localhost")
     clientRequestValidation: true
 ```
 
+The client request validation does not reject a request without a `Content-Type` header with 415: only a `Content-Type` that does not match `consumes` is rejected. In the same way, a request without an `Accept` header is not rejected with 406. The HTTP server of [Platform HTTP](../components/4.22.x/platform-http-component.md) checks `consumes` and `produces` itself before the route is called (the `serverRequestValidation` option, which is on by default), and it does reject a request without a `Content-Type` header with 415.
+
+To require a message body, add a parameter of type `body` with `required` set to `true`. A request without a body, or with an empty body, then gets HTTP status 400 with the text `The request body is missing.`:
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+rest("/users/")
+    .post("{id}/update").consumes("application/json").produces("application/json")
+        .param().name("body").type(RestParamType.body).required(true).endParam()
+        .to("direct:update");
+```
+
+```xml
+<rest path="/users/">
+    <post path="{id}/update" consumes="application/json" produces="application/json">
+        <param name="body" type="body" required="true"/>
+        <to uri="direct:update"/>
+    </post>
+</rest>
+```
+
+```yaml
+- rest:
+    path: "/users/"
+    post:
+      - path: "{id}/update"
+        consumes: "application/json"
+        produces: "application/json"
+        param:
+          - name: "body"
+            type: "body"
+            required: true
+        to:
+          uri: "direct:update"
+```
+
 The validator is pluggable and Camel provides a default implementation out of the box.
 
 However, the `camel-openapi-validator` uses the third party [Atlassian Swagger Request Validator](https://bitbucket.org/atlassian/swagger-request-validator/src/master/) library instead for client request validator. This library is a more extensive validator than the default validator from `camel-core`, such as being able to validate the payload is structured according to the OpenAPI specification.

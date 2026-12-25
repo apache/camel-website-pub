@@ -53,6 +53,8 @@ export GOOGLE\_APPLICATION\_CREDENTIALS="/home/user/Downloads/my-key.json"
 
 google-bigquery://project-id:datasetId\[:tableId\]?\[options\]
 
+The `projectId` and `datasetId` options of the component are the defaults of the endpoints that leave them empty in the URI: with both set on the component, `google-bigquery:::mytable` inserts into `mytable` of that project and dataset, and `google-bigquery::mydataset:mytable` uses only the project of the component.
+
 ## Configuring Options
 
 Camel components are configured on two separate levels:
@@ -106,9 +108,9 @@ The Google BigQuery component supports the following options which are listed be
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **connectionFactory** (producer) | **Autowired** The org.apache.camel.component.google.bigquery.GoogleBigQueryConnectionFactory that provides the BigQuery client for the endpoints that do not set their own connectionFactory. |  | GoogleBigQueryConnectionFactory |
-| **datasetId** (producer) | The ID of a BigQuery dataset. Not used: an endpoint takes the dataset ID from its URI. |  | String |
+| **datasetId** (producer) | The ID of the BigQuery dataset for the endpoints that leave the datasetId of their URI empty, such as google-bigquery:myproject::mytable. |  | String |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **projectId** (producer) | The ID of a Google Cloud project. Not used: an endpoint takes the project ID from its URI. |  | String |
+| **projectId** (producer) | The ID of the Google Cloud project for the endpoints that leave the projectId of their URI empty, such as google-bigquery::mydataset:mytable. |  | String |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
 
 ## Endpoint Options
@@ -124,8 +126,8 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **projectId** (common) | **Required** The ID of the Google Cloud project of the dataset. The endpoint sets it as the project of the BigQuery client that it creates. |  | String |
-| **datasetId** (common) | **Required** The ID of the BigQuery dataset that holds the table. |  | String |
+| **projectId** (common) | **Required** The ID of the Google Cloud project of the dataset. The endpoint sets it as the project of the BigQuery client that it creates, and the rows go to the dataset in this project also with a client from a connectionFactory. If empty, such as google-bigquery::mydataset:mytable, the projectId of the component is used. |  | String |
+| **datasetId** (common) | **Required** The ID of the BigQuery dataset that holds the table. If empty, such as google-bigquery:myproject::mytable, the datasetId of the component is used. |  | String |
 | **tableId** (common) | The ID of the table to insert the rows into. The CamelGoogleBigQueryTableId header replaces it. If neither is set, the exchange fails. |  | String |
 
 ### Query Parameters
@@ -133,7 +135,7 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **connectionFactory** (producer) | **Autowired** The org.apache.camel.component.google.bigquery.GoogleBigQueryConnectionFactory that provides the BigQuery client. If not set, the connectionFactory of the component is used, and if that is not set either, the endpoint creates one from the serviceAccountKey and projectId options. With a factory that is set, the rows go to the dataset in the default project of its client. |  | GoogleBigQueryConnectionFactory |
+| **connectionFactory** (producer) | **Autowired** The org.apache.camel.component.google.bigquery.GoogleBigQueryConnectionFactory that provides the BigQuery client. If not set, the connectionFactory of the component is used, and if that is not set either, the endpoint creates one from the serviceAccountKey and projectId options. The rows go to the dataset in the projectId of the endpoint, whatever the default project of the client. |  | GoogleBigQueryConnectionFactory |
 | **useAsInsertId** (producer) | The name of the field of each row whose value is the insert ID of the row, which BigQuery uses to drop duplicate rows on a best-effort basis. It applies to a Map body and to each Map of a List body. When set, the CamelGoogleBigQueryInsertId header is not used. |  | String |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **serviceAccountKey** (security) | The location of the JSON key file of the service account to authenticate with Google Cloud, such as a classpath:, file: or https: resource, or base64: followed by the Base64 encoded content of the file. If not set, Application Default Credentials are used. It is not used when a connectionFactory is set. |  | String |
@@ -146,7 +148,7 @@ The Google BigQuery component supports the following message header(s), which is
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **CamelGoogleBigQueryTableSuffix** (producer) Constant: [`TABLE_SUFFIX`](https://javadoc.io/doc/org.apache.camel/camel-google-bigquery/latest/org/apache/camel/component/google/bigquery/GoogleBigQueryConstants.html#TABLE_SUFFIX) | The suffix of a template table: BigQuery inserts the rows into the table whose ID is the table ID followed by this suffix, and creates it with the schema of the table ID table if it does not exist. |  | String |
-| **CamelGoogleBigQueryTableId** (producer) Constant: [`TABLE_ID`](https://javadoc.io/doc/org.apache.camel/camel-google-bigquery/latest/org/apache/camel/component/google/bigquery/GoogleBigQueryConstants.html#TABLE_ID) | The ID of the table to insert the rows into. It replaces the tableId of the endpoint. In a grouped exchange, an exchange without this header goes to the table of the exchange before it. |  | String |
+| **CamelGoogleBigQueryTableId** (producer) Constant: [`TABLE_ID`](https://javadoc.io/doc/org.apache.camel/camel-google-bigquery/latest/org/apache/camel/component/google/bigquery/GoogleBigQueryConstants.html#TABLE_ID) | The ID of the table to insert the rows into. It replaces the tableId of the endpoint. In a grouped exchange, it applies to the exchange that has it; an exchange without this header goes to the tableId of the endpoint. |  | String |
 | **CamelGoogleBigQueryInsertId** (producer) Constant: [`INSERT_ID`](https://javadoc.io/doc/org.apache.camel/camel-google-bigquery/latest/org/apache/camel/component/google/bigquery/GoogleBigQueryConstants.html#INSERT_ID) | The insert ID of the row of a Map body, which BigQuery uses to drop duplicate rows on a best-effort basis. It is not used for a List body, nor when the useAsInsertId option is set. |  | String |
 | **CamelGoogleBigQueryPartitionDecorator** (producer) Constant: [`PARTITION_DECORATOR`](https://javadoc.io/doc/org.apache.camel/camel-google-bigquery/latest/org/apache/camel/component/google/bigquery/GoogleBigQueryConstants.html#PARTITION_DECORATOR) | The partition of a partitioned table to insert the rows into, such as 20260131 for a day. The producer appends it to the table ID as table$partition. |  | String |
 
@@ -169,7 +171,7 @@ The bodies are the ones with the default options. A side that is not listed is n
 
 Producer endpoints can accept and deliver to BigQuery individual and grouped exchanges alike. Grouped exchanges have `Exchange.GROUPED_EXCHANGE` property set.
 
-Google BigQuery producer will send a grouped exchange in a single api call unless different table suffix or partition decorators are specified. In that case, it will break it down to ensure data is written with the correct suffix or partition decorator.
+Google BigQuery producer will send a grouped exchange in a single api call unless different table ids, table suffix or partition decorators are specified. In that case, it will break it down to ensure data is written to the correct table, suffix or partition decorator. Each of the `CamelGoogleBigQueryTableId`, `CamelGoogleBigQueryTableSuffix` and `CamelGoogleBigQueryPartitionDecorator` headers applies only to the exchange that has it: an exchange of the group without the table id header goes to the `tableId` of the endpoint.
 
 Google BigQuery endpoint expects the payload to be either a map or list of maps. A payload containing a map will insert a single row, and a payload containing a list of maps will insert a row for each entry in the list.
 

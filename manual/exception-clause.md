@@ -80,6 +80,8 @@ Here if the processing of **`seda:inputA`** or **`seda:inputB`** cause a **`Vali
 
 The `handled` option marks the exception as handled: the exchange ends after the steps of the **`onException`**, without an error. Without `handled` (or `continued`), the steps of the **`onException`** run, and then the exchange still fails with the exception: the caller gets the exception, and a consumer such as the [File](../components/4.22.x/file-component.md) component rolls back. With `continued`, the route goes on after the step that failed. See [Handling Patterns](exception-handling-patterns.md) for `handled` and `continued`.
 
+This also applies when the error handler is the [Dead Letter Channel](../components/4.22.x/eips/dead-letter-channel.md). A matching **`onException`** with steps runs instead of the dead letter endpoint, so the message is not sent to the dead letter endpoint. The dead letter channel no longer handles the exception: without `handled` (or `continued`), the exchange fails after the steps of the **`onException`**. An **`onException`** without steps, for example one that only sets redelivery options, still sends the message to the dead letter endpoint, which handles the exception.
+
 You can define multiple **`onException`** clauses for different behavior:
 
 -   Java
@@ -160,7 +162,20 @@ Exception clauses is scoped as either:
 
 Where the **global** are the simplest and most easy to understand. In the advanced section we dig into the route specific and even combining them. However
 
-Global scope for Java DSL is per **`RouteBuilder`** instance, so if you want to share among multiple **`RouteBuilder`** classes, then create a base abstract **`RouteBuilder`** class and put the error handling logic in its **`configure`** method. And then extend this class, and make sure to class **`super.configure()`**. We are just using the Java inheritance technique.
+Global scope is not global to the `CamelContext`. A global `onException` applies to:
+
+-   in Java, the routes of the same **`RouteBuilder`** instance
+    
+-   in YAML, the routes of the same file
+    
+-   in classic Spring XML, the routes inside the same `<camelContext>`
+    
+
+The XML DSL (`<routes>` or `<camel>` files) has no global `onException`: use a route configuration instead.
+
+To share exception clauses among all routes, use a [route configuration](route-configuration.md) without an id. It applies to all routes that do not select a route configuration of their own (see [Default route configurations](route-configuration.html#_default_route_configurations)).
+
+Another way in Java is a base abstract **`RouteBuilder`** class with the error handling logic in its **`configure`** method. Then extend this class, and make sure to call **`super.configure()`**. We are just using the Java inheritance technique.
 
 When a route calls another route, such as with `direct`, a failure in the called route is dealt with by the error handler of the called route, also when it is the default error handler, and the exception clauses of the calling route do not run for it. An exception that escapes a `doTry` block of the called route is different: the error handler of the called route does not deal with it, and the exception clauses of the calling route run for it. See [Error handling across routes](error-handler.html#_error_handling_across_routes) for what the calling route sees, and how to deal with the failure there instead.
 

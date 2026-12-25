@@ -41,6 +41,8 @@ public class MyRoutes extends EndpointRouteBuilder {
 }
 ```
 
+The builder methods take the value as it is, so you do not need `RAW(…​)` in an option value. For example a password with a `` ` or a `%` is written as is: `.password("sec+ret%42")`. From Camel 4.18.4 and 4.22.0, the builder wraps a value that has a ` `` or a `%` in `RAW()` for you. On older versions, wrap such a value yourself: `.password("RAW(sec+ret%42)")`.
+
 ### Type Safety
 
 Similar to the [Component DSL](component-dsl.md), uses the meta-model, which is extracted from the source and written in various JSON files, to generate a fluent DSL for each component. This fluent DSL provides type safety for parameters.

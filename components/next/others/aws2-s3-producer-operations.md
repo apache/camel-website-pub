@@ -50,6 +50,95 @@ Bucket-level operations (`listBuckets`, `deleteBucket`, `listObjects`, `createBu
 
 The operations take the bucket from the endpoint URI, unless the `CamelAwsS3OverrideBucketName` header is set, and the key from the `keyName` option, unless the `CamelAwsS3Key` header is set.
 
+### Getting an object whose key is known at runtime
+
+The consumer gets the objects that it lists in the bucket, or the one object of its `fileName` option, whose key is fixed. To get an object whose key comes from the message, set the `CamelAwsS3Key` header and call the `getObject` operation:
+
+-   Java
+    
+-   YAML
+    
+
+```java
+from("direct:getInvoice")
+    .setHeader("CamelAwsS3Key", simple("invoices/${header.invoiceId}.pdf"))
+    .to("aws2-s3://mycamelbucket?amazonS3Client=#amazonS3Client&operation=getObject")
+    .to("mock:result");
+```
+
+```yaml
+- route:
+    from:
+      uri: direct:getInvoice
+      steps:
+        - setHeader:
+            name: CamelAwsS3Key
+            expression:
+              simple:
+                expression: "invoices/${header.invoiceId}.pdf"
+        - to:
+            uri: aws2-s3://mycamelbucket
+            parameters:
+              amazonS3Client: "#amazonS3Client"
+              operation: getObject
+        - to:
+            uri: mock:result
+```
+
+When no object has the key, `getObject` and `headObject` fail with the AWS SDK `NoSuchKeyException` (S3 answers 403 instead when the credentials may not list the bucket). Use `headObject` to check that an object exists, and catch the exception with `doTry`/`doCatch` or `onException`. `headBucket` does not fail when the bucket does not exist: it sets the `CamelAwsS3BucketExists` header to `false`.
+
+To get several objects, list them with `listObjects`, split the list, and get each object. The body of `listObjects` is a list of `S3Object`, one page of up to 1,000 objects (see [Paging listObjects and listBuckets](#listPaging)):
+
+-   Java
+    
+-   YAML
+    
+
+```java
+from("direct:getInvoices")
+    .setHeader("CamelAwsS3Prefix", constant("invoices/"))
+    .to("aws2-s3://mycamelbucket?amazonS3Client=#amazonS3Client&operation=listObjects")
+    .split(body())
+        .setHeader("CamelAwsS3Key", simple("${body.key()}"))
+        .to("aws2-s3://mycamelbucket?amazonS3Client=#amazonS3Client&operation=getObject")
+        .to("mock:result")
+    .end();
+```
+
+```yaml
+- route:
+    from:
+      uri: direct:getInvoices
+      steps:
+        - setHeader:
+            name: CamelAwsS3Prefix
+            expression:
+              constant:
+                expression: "invoices/"
+        - to:
+            uri: aws2-s3://mycamelbucket
+            parameters:
+              amazonS3Client: "#amazonS3Client"
+              operation: listObjects
+        - split:
+            expression:
+              simple:
+                expression: "${body}"
+            steps:
+              - setHeader:
+                  name: CamelAwsS3Key
+                  expression:
+                    simple:
+                      expression: "${body.key()}"
+              - to:
+                  uri: aws2-s3://mycamelbucket
+                  parameters:
+                    amazonS3Client: "#amazonS3Client"
+                    operation: getObject
+              - to:
+                  uri: mock:result
+```
+
 ## Operations Reference
 
   
@@ -75,7 +164,7 @@ The operations take the bucket from the endpoint URI, unless the `CamelAwsS3Over
 | `putObjectTagging` | Set tags on an object. | Requires `Map<String, String>` via `CamelAwsS3ObjectTags` header |
 | `deleteObjectTagging` | Delete all tags from an object. |  |
 | `getObjectAcl` | Get the ACL of an object. |  |
-| `putObjectAcl` | Set the ACL on an object. | Use `CamelAwsS3CannedAcl` header (e.g., `PublicRead`) |
+| `putObjectAcl` | Set the ACL on an object. | Use `CamelAwsS3CannedAcl` header with the name of an `ObjectCannedACL` constant (e.g., `PUBLIC_READ`) |
 | `getBucketTagging` | Get the tags of a bucket. |  |
 | `putBucketTagging` | Set tags on a bucket. | Requires `Map<String, String>` via `CamelAwsS3BucketTags` header |
 | `deleteBucketTagging` | Delete all tags from a bucket. |  |
@@ -152,6 +241,16 @@ from("direct:start")
               amazonS3Client: "#amazonS3Client"
         - to:
             uri: mock:result
+```
+
+The upload sets no tags on the object. To tag it, call the `putObjectTagging` operation after the upload. It uses the same `CamelAwsS3Key` header, with the tags as a `Map<String, String>` in the `CamelAwsS3ObjectTags` header. It replaces all the tags of the object.
+
+```java
+from("direct:start")
+    .setHeader("CamelAwsS3Key", constant("camel.txt"))
+    .to("aws2-s3://mycamelbucket?amazonS3Client=#amazonS3Client")
+    .setHeader("CamelAwsS3ObjectTags", constant(Map.of("project", "camel", "owner", "team-a")))
+    .to("aws2-s3://mycamelbucket?amazonS3Client=#amazonS3Client&operation=putObjectTagging");
 ```
 
 ### Multipart Upload

@@ -95,23 +95,23 @@ With the following _path_ and _query_ parameters:
 | --- | --- | --- | --- |
 | **host** (common) | **Required** The host name or IP address of the XMPP server. It is also the XMPP domain when the serviceName option is not set. Not used when the connectionConfig option is set. |  | String |
 | **port** (common) | The TCP port of the XMPP server for client connections. Not used when the connectionConfig option is set. | 5222 | int |
-| **participant** (common) | The JID (Jabber ID) of the person to chat with: the producer sends the chat messages to it, and the consumer routes only the chat messages from it (or of every sender, without a participant). The consumer adds the XMPP domain of the server to a name without a domain, while the producer needs the full JID. The room option takes precedence over this option. |  | String |
+| **participant** (common) | The JID (Jabber ID) of the person to chat with: the producer sends the chat messages to it, and the consumer routes only the chat messages from it (or of every sender, without a participant). The XMPP domain of the server is added to a name without a domain. The room option takes precedence over this option. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
+| **doc** (common) | Whether the consumer puts the received Smack Message (org.jivesoftware.smack.packet.Message) in the body and in the CamelXmppDoc header, instead of the text of the message. The producer, without a room or pubsub, sends the body as it is: a Smack Stanza or an array of them. | false | boolean |
 | **login** (common) | Whether to log in as the user after connecting. Used only when the user option is set; without a user, the connection always logs in anonymously. If false, the connection is not logged in, so it can neither send nor receive messages. | true | boolean |
-| **nickname** (common) | The nickname to enter the room with. Used only with the room option. If not set, the user option is used. |  | String |
+| **nickname** (common) | The nickname to enter the room with. Used only with the room option. If not set, the user option is used, so it is required with a room when the user option is not set. |  | String |
 | **pubsub** (common) | Whether to work with XEP-0060 Publish-Subscribe. The consumer also routes the messages of type headline and normal, such as pubsub event notifications, and the producer, without a room, sends the body as a Smack PubSub packet. Setting it to true also sets the doc option to true. | false | boolean |
 | **room** (common) | The XEP-0045 Multi-User Chat room to enter, as a room JID with the domain of the chat service, for example conference.jabber.org. A name without a domain is completed with the first Multi-User Chat service that the server announces. The producer sends the messages to the room, and the consumer routes the messages of the room and the chat messages of every sender. |  | String |
 | **serviceName** (common) | The XMPP domain of the server (its service name), for example example.org when the host is xmpp.example.org. If not set, the host option is used. Not used when the connectionConfig option is set. |  | String |
-| **testConnectionOnStartup** (common) | Whether the consumer and the chat and room producers connect to the XMPP server when they start, so that a server that cannot be reached fails the start. If false, such a producer connects at the first message, and the consumer tries again every connectionPollDelay seconds until it is started. The doc and pubsub producers always connect at the first message. | true | boolean |
-| **createAccount** (common (advanced)) | Whether to register the user as a new account on the server (XEP-0077 In-Band Registration), with the user and password options, before logging in. The registration is done for each new connection, and the connection fails when the server refuses it, for example because the account exists already. | false | boolean |
+| **testConnectionOnStartup** (common) | Whether the consumer and the chat and room producers connect to the XMPP server when they start, so that a server that cannot be reached, a failed login or a refused room entry fails the start. If false, such a producer connects (and enters its room) at the first message, and the consumer tries again every connectionPollDelay seconds until it is started. The doc and pubsub producers always connect at the first message. | true | boolean |
+| **createAccount** (common (advanced)) | Whether to register the user as a new account on the server (XEP-0077 In-Band Registration), with the user and password options, before logging in. The registration is done for each new connection: when the account exists already, the connection logs in to it, and when the server refuses the registration for another reason, the connection fails. The account is only created over a secure (TLS) connection. | false | boolean |
 | **resource** (common (advanced)) | The resource part of the full JID (the part after the slash) that the connection logs in with. Used only when the user option is set. | Camel | String |
 | **connectionPollDelay** (consumer) | The delay in seconds between the checks of the consumer’s connection, which connect and log in again a lost connection and enter the room again. It is also the delay between the attempts of a consumer that could not connect at startup (testConnectionOnStartup=false). | 10 | int |
-| **doc** (consumer) | Whether the consumer puts the received Smack Message (org.jivesoftware.smack.packet.Message) in the body and in the CamelXmppDoc header, instead of the text of the message. The producer, without a room or pubsub, sends the body as it is: a Smack Stanza or an array of them. | false | boolean |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
 | **exchangePattern** (consumer (advanced)) | 
@@ -134,7 +134,7 @@ Enum values:
 | **headerFilterStrategy** (filter) | To use a custom HeaderFilterStrategy to filter the headers. The producer adds the headers that pass as Jive properties to the XMPP message (the subject and language headers set the subject and language of the message), and the consumer turns the Jive properties of a received message into headers. |  | HeaderFilterStrategy |
 | **password** (security) | The password of the user. It can also be set in the user info of the URI, as user:password. With createAccount, it is also the password of the new account. |  | String |
 | **roomPassword** (security) | The password to enter a password-protected room. |  | String |
-| **user** (security) | The user name to log in with: the localpart of the JID, without the domain. It can also be set in the user info of the URI. If not set, the connection logs in anonymously (SASL ANONYMOUS), which needs a connectionConfig that enables it with performSaslAnonymousAuthentication(). |  | String |
+| **user** (security) | The user name to log in with: the localpart of the JID, without the domain. It can also be set in the user info of the URI. If not set, the connection logs in anonymously (SASL ANONYMOUS); a connectionConfig must then enable it with performSaslAnonymousAuthentication(). |  | String |
 
 ## Message Headers
 
@@ -172,7 +172,7 @@ Enum values:
 | **CamelXmppTo** (consumer) Constant: [`TO`](https://javadoc.io/doc/org.apache.camel/camel-xmpp/latest/org/apache/camel/component/xmpp/XmppConstants.html#TO) | The JID of the recipient of the received XMPP message. |  | Jid |
 | **subject** (producer) Constant: [`MESSAGE_SUBJECT`](https://javadoc.io/doc/org.apache.camel/camel-xmpp/latest/org/apache/camel/component/xmpp/XmppConstants.html#MESSAGE_SUBJECT) | The subject of the XMPP message that the private chat and group chat producers send. The header name is matched case-insensitively. It is an XMPP message field, so it is not added as a message property like the other headers. |  | String |
 | **language** (producer) Constant: [`MESSAGE_LANGUAGE`](https://javadoc.io/doc/org.apache.camel/camel-xmpp/latest/org/apache/camel/component/xmpp/XmppConstants.html#MESSAGE_LANGUAGE) | The language of the XMPP message that the private chat and group chat producers send, such as en (the xml:lang attribute). The header name is matched case-insensitively. It is not added as a message property like the other headers. |  | String |
-| **CamelXmppDoc** (consumer) Constant: [`DOC_HEADER`](https://javadoc.io/doc/org.apache.camel/camel-xmpp/latest/org/apache/camel/component/xmpp/XmppConstants.html#DOC_HEADER) | The received Smack message, set by the consumer when the doc option is true. The pubsub producer sets it to the PubSub packet that it sends. |  | Message |
+| **CamelXmppDoc** (common) Constant: [`DOC_HEADER`](https://javadoc.io/doc/org.apache.camel/camel-xmpp/latest/org/apache/camel/component/xmpp/XmppConstants.html#DOC_HEADER) | The received Smack message, set by the consumer when the doc option is true. The pubsub producer sets it to the PubSub packet that it sends. |  | Stanza |
 
 ## Message Body
 
@@ -217,6 +217,34 @@ The bodies are the ones with the default options. A side that is not listed is n
 ### Connections
 
 The consumers and producers of one account (the same host, port, service name, user, password, resource and login settings) share one XMPP connection, also across endpoints with different participants or rooms. With the `connectionConfig` option, endpoints share a connection only when they refer to the same `ConnectionConfiguration` instance, for example the same bean in the registry, because that class has no `equals()`.
+
+### TLS
+
+The connection uses STARTTLS and requires it, which is the default security mode of Smack. The certificate of the server is checked with the truststore of the JVM. For a server with a self-signed certificate, or a certificate of a private certificate authority, add the certificate to the truststore of the JVM, or set the `connectionConfig` option to an `XMPPTCPConnectionConfiguration` built with `setCustomSSLContext(sslContext)` (or `setCustomX509TrustManager`). With `connectionConfig`, the `host`, `port` and `serviceName` options are not used to connect, but the user and password of the endpoint are still used to log in.
+
+With `createAccount=true`, the account is only created over a secure (TLS) connection.
+
+_Java-only: trusting a private certificate authority with a custom connection configuration_
+
+```java
+KeyStoreParameters truststore = new KeyStoreParameters();
+truststore.setResource("file:/etc/myapp/xmpp-ca.p12");
+truststore.setPassword("changeit");
+TrustManagersParameters trustManagers = new TrustManagersParameters();
+trustManagers.setKeyStore(truststore);
+SSLContextParameters sslContextParameters = new SSLContextParameters();
+sslContextParameters.setTrustManagers(trustManagers);
+
+XMPPTCPConnectionConfiguration config = XMPPTCPConnectionConfiguration.builder()
+        .setHost("xmpp.example.org")
+        .setXmppDomain("example.org")
+        .setCustomSSLContext(sslContextParameters.createSSLContext(context))
+        .build();
+context.getRegistry().bind("xmppConfig", config);
+
+from("direct:start")
+    .to("xmpp://camel@xmpp.example.org/joker@example.org?connectionConfig=#xmppConfig&password=secret");
+```
 
 ### Receiving chat messages
 

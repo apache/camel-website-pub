@@ -73,6 +73,12 @@ public interface MyListener {
 }
 ```
 
+To create such a proxy without the annotation, for example in a Spring `@Bean` method, use `ProxyBuilder`:
+
+```java
+MyListener listener = new ProxyBuilder(camelContext).endpoint("activemq:foo").build(MyListener.class);
+```
+
 ## See Also
 
 -   [POJO Consuming](pojo-consuming.md)

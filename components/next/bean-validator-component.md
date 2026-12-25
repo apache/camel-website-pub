@@ -208,7 +208,7 @@ from("direct:start")
             uri: mock:end
 ```
 
-If you want to check the constraints from the group `OptionalChecks`, you have to define the route like this
+If you want to check the constraints from the group `OptionalChecks`, you have to define the route like this. The `group` option is the fully qualified class name of the group (here the interfaces are in the package `com.example`):
 
 -   Java
     
@@ -219,14 +219,14 @@ If you want to check the constraints from the group `OptionalChecks`, you have t
 
 ```java
 from("direct:start")
-    .to("bean-validator://x?group=OptionalChecks")
+    .to("bean-validator://x?group=com.example.OptionalChecks")
     .to("mock:end");
 ```
 
 ```xml
 <route>
   <from uri="direct:start"/>
-  <to uri="bean-validator://x?group=OptionalChecks"/>
+  <to uri="bean-validator://x?group=com.example.OptionalChecks"/>
   <to uri="mock:end"/>
 </route>
 ```
@@ -239,7 +239,7 @@ from("direct:start")
         - to:
             uri: bean-validator://x
             parameters:
-              group: OptionalChecks
+              group: com.example.OptionalChecks
         - to:
             uri: mock:end
 ```
@@ -267,14 +267,14 @@ And then your route definition should look like this:
 
 ```java
 from("direct:start")
-    .to("bean-validator://x?group=AllChecks")
+    .to("bean-validator://x?group=com.example.AllChecks")
     .to("mock:end");
 ```
 
 ```xml
 <route>
   <from uri="direct:start"/>
-  <to uri="bean-validator://x?group=AllChecks"/>
+  <to uri="bean-validator://x?group=com.example.AllChecks"/>
   <to uri="mock:end"/>
 </route>
 ```
@@ -287,7 +287,7 @@ from("direct:start")
         - to:
             uri: bean-validator://x
             parameters:
-              group: AllChecks
+              group: com.example.AllChecks
         - to:
             uri: mock:end
 ```
@@ -301,7 +301,7 @@ And if you have to provide your own message interpolator, traversable resolver a
 
 ```java
 from("direct:start")
-    .to("bean-validator://x?group=AllChecks&messageInterpolator=#myMessageInterpolator"
+    .to("bean-validator://x?group=com.example.AllChecks&messageInterpolator=#myMessageInterpolator"
         + "&traversableResolver=#myTraversableResolver&constraintValidatorFactory=#myConstraintValidatorFactory")
     .to("mock:end");
 ```

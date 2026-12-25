@@ -16,13 +16,15 @@ This is our first release that supports Spring Boot v4.
 
 This also means Spring Framework v6 is also no longer supported. The Camel Spring component relies on Spring Framework v7 and what else Spring Boot v4 came with.
 
+The experimental GraalVM native image support of Camel Spring Boot (the Spring AOT runtime hints in `camel-spring-boot` and the starters) has been removed (CAMEL-23109).
+
 ### camel-bom
 
 The `camel-test` module has been removed from `camel-bom`. This module was included by mistake, as since Camel 4, this is not a JAR but a pom.xml file. Camel end users should use the `camel-test-junit5` / `camel-test-junit6` JARs and the others directly.
 
 ### camel-cloud (Removal)
 
-The `camel-cloud` module and the `serviceCall` EIP have been removed. These were deprecated in Camel 3.19 and 4.7. The `camel-service` component has also been removed.
+The `camel-cloud` module and the `serviceCall` EIP have been removed. These were deprecated in Camel 3.19 and 4.7. The `camel-service` component has also been removed. There is no replacement: call the service by a name that the platform resolves (such as a Kubernetes Service or a load balancer), or list the endpoints in a [Load Balancer](../components/4.22.x/eips/loadBalance-eip.md) EIP, such as a failover or round robin load balancer.
 
 The cloud integration from the following components has been removed: `camel-consul`, `camel-dns`, `camel-http`, `camel-jetty`, `camel-kubernetes`, `camel-netty-http`, and `camel-zookeeper`.
 

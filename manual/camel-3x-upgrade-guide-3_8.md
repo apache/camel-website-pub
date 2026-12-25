@@ -71,7 +71,7 @@ The JMS and ActiveMQ components now support the optimized toD EIP pattern by usi
 
 These two components have been overhauled and re-written with the goal of being more feature complete with the Spring JMS component. They no longer uses their own connection pooling, but let you use the existing 3rd party pooling for `ConnectionFactory` which is common practice. The components are now reactive and non-blocking, and support the optimized toD EIP pattern by using a single endpoint/producer for dynamic destination names.
 
-Many of the previous features and configuration options have been removed/renamed. The sjms-batch sub component has been removed and is scheduled to be reimplemented in the future. To migrate you need to read their documentation and see what options they now offer.
+Many of the previous features and configuration options have been removed/renamed. The sjms-batch sub component has been removed and is scheduled to be reimplemented in the future. Since Camel 4.24, the `sjms` and `sjms2` consumers consume in batches again with `batching=true`, see [Batch consuming](../components/next/sjms-component.html#_batch_consuming). To migrate you need to read their documentation and see what options they now offer.
 
 ### camel-aws2-sns
 

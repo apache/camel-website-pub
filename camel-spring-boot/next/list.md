@@ -1016,7 +1016,7 @@ Number of Camel components: 0 in 0 JAR artifacts (0 deprecated)
 | [File](../../components/next/file-component.md) | camel-file-starter | Stable | 1.0 | Read and write files in a directory of the file system. |
 | [File Watch](../../components/next/file-watch-component.md) | camel-file-watch-starter | Stable | 3.0 | Receive an event when a file or directory is created, modified or deleted in a directory of the file system. |
 | [Flatpack](../../components/next/flatpack-component.md) | camel-flatpack-starter | Stable | 1.4 | Parse fixed-length and delimited files with the FlatPack library, and send the rows to the consumers of the same endpoint. |
-| [Flink](../../components/next/flink-component.md) | camel-flink-starter | Stable | 2.18 | Run Apache Flink DataStream and DataSet jobs, passing the message body to a callback that builds the job. |
+| [Flink](../../components/next/flink-component.md) | camel-flink-starter | Stable | 2.18 | Run Apache Flink DataStream jobs, passing the message body to a callback that builds the job. |
 | [Flowable](../../components/next/flowable-component.md) | camel-flowable-starter | Stable | 4.9 | Send events to and receive events from Flowable BPMN processes and CMMN cases through the channels of the Flowable Event Registry. |
 | [FOP](../../components/next/fop-component.md) | camel-fop-starter | Stable | 2.10 | Render XSL-FO documents into PDF, PostScript, PNG and other output formats with Apache FOP. |
 | [Freemarker](../../components/next/freemarker-component.md) | camel-freemarker-starter | Stable | 2.10 | Render a FreeMarker template with the data of the message and use the text it writes as the new message body. |
@@ -1267,9 +1267,9 @@ Number of Camel components: 0 in 0 JAR artifacts (0 deprecated)
 | [Tika](../../components/next/tika-component.md) | camel-tika-starter | Stable | 2.19 | Detect the media type of documents, or parse them to extract their content and metadata, using Apache Tika. |
 | [Timer](../../components/next/timer-component.md) | camel-timer-starter | Stable | 1.0 | Generate messages in specified intervals using java.util.Timer. |
 | [Twilio](../../components/next/twilio-component.md) | camel-twilio-starter | Stable | 2.20 | Send SMS and MMS messages, make phone calls and manage the resources of a Twilio account, such as phone numbers, recordings and SIP domains, with the Twilio REST API. |
-| [Twitter Direct Message](../../components/next/twitter-directmessage-component.md) | camel-twitter-starter | Stable | 2.10 | Send and receive Twitter direct messages. |
-| [Twitter Search](../../components/next/twitter-search-component.md) | camel-twitter-starter | Stable | 2.10 | Search for tweets with the Twitter search API. |
-| [Twitter Timeline](../../components/next/twitter-timeline-component.md) | camel-twitter-starter | Stable | 2.10 | Post tweets and receive the tweets of a home, mentions, user or list timeline. |
+| [Twitter Direct Message](../../components/next/twitter-directmessage-component.md) | camel-twitter-starter | Stable-deprecated | 2.10 | Send and receive Twitter direct messages. |
+| [Twitter Search](../../components/next/twitter-search-component.md) | camel-twitter-starter | Stable-deprecated | 2.10 | Search for tweets with the Twitter search API. |
+| [Twitter Timeline](../../components/next/twitter-timeline-component.md) | camel-twitter-starter | Stable-deprecated | 2.10 | Post tweets and receive the tweets of a home, mentions, user or list timeline. |
 | [TypeSafe AI](../../components/next/typesafe-ai-component.md) | camel-typesafe-ai-starter | Preview | 4.23 | Ask the TypeSafe AI decision API yes/no, choice and score questions about text or JSON data. |
 | [Undertow](../../components/next/undertow-component.md) | camel-undertow-starter | Stable | 2.16 | Expose HTTP and WebSocket endpoints, and send requests to HTTP servers or messages to the connected WebSocket peers. |
 | [Validator](../../components/next/validator-component.md) | camel-validator-starter | Stable | 1.1 | Validate the XML message body, or a header, against an XML schema with the JAXP Validation API. |

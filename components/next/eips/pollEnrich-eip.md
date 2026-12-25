@@ -37,7 +37,7 @@ The Poll Enrich eip supports the following options which are listed below.
 | **disabled** | Whether to disable this EIP from the route during build time. Once an EIP has been disabled then it cannot be enabled later at runtime. | false | Boolean |
 | **expression** | **Required** The expression to compute the endpoint URI to poll-enrich from. |  | ExpressionDefinition |
 | **variableReceive** | To use a variable to store the received message body (only body, not headers). This makes it handy to use variables for user data and to easily control what data to use for sending and receiving. The received body is stored only in this variable, and not on the current message. |  | String |
-| **aggregationStrategy** | Sets the AggregationStrategy to be used to merge the reply from the external service, into a single outgoing message. By default Camel will use the reply from the external service as outgoing message. |  | AggregationStrategy |
+| **aggregationStrategy** | Sets the AggregationStrategy to be used to merge the reply from the external service, into a single outgoing message. By default Camel will use the reply from the external service as outgoing message, but keeps the headers of the incoming message that the reply does not have. |  | AggregationStrategy |
 | **aggregationStrategyMethodName** | This option can be used to explicitly declare the method name to use, when using POJOs as the AggregationStrategy. |  | String |
 | **aggregationStrategyMethodAllowNull** | If this option is false then the aggregate method is not used if there was no data to enrich. If this option is true then null values is used as the oldExchange (when no data to enrich), when using POJOs as the AggregationStrategy. |  | String |
 | **aggregateOnException** | If this option is false then the aggregate method is not used if there was an exception thrown while trying to retrieve the data to enrich from the resource. Setting this option to true allows end users to control what to do if there was an exception in the aggregate method. | false | Boolean |
@@ -106,7 +106,7 @@ You can pass in a timeout value that determines which method to use:
 
 The timeout values are in milliseconds.
 
-For example, to read the file `data.txt` from the inbox directory, waiting up to 10 seconds for it. Without an `AggregationStrategy`, the polled message is the result, so the content of the file becomes the message body:
+For example, to read the file `data.txt` from the inbox directory, waiting up to 10 seconds for it. Without an `AggregationStrategy`, the body of the polled message becomes the message body, so here the content of the file. The message keeps its own headers and gets the headers of the polled message (such as `CamelFileName`), which win when both have the same header:
 
 -   Java
     
@@ -364,9 +364,13 @@ Notice that the enriched endpoint is a constant, however, Camel also supports dy
 
 ### Using Poll Enrich with file based components
 
-When using `poll` or `pollEnrich` with the file based components, then the `eagerLimitMaxMessagesPerPoll` option has changed default from `false` to `true` from **Camel 4.13** onwards. Only use-cases where you need to sort the files first, requires to explicit set the option `eagerLimitMaxMessagesPerPoll=false` to make Camel scan for all files first before sorting, and then `poll` or `pollEnrich` will then pick the top file after the sorting.
+When using `poll` or `pollEnrich` with the file based components, then the `eagerMaxMessagesPerPoll` option has changed default from `false` to `true` from **Camel 4.13** onwards. Only use-cases where you need to sort the files first, requires to explicit set the option `eagerMaxMessagesPerPoll=false` to make Camel scan for all files first before sorting, and then `poll` or `pollEnrich` will then pick the top file after the sorting.
 
 This improves performance for use-cases without need for sorting first.
+
+#### When the polled file is moved or deleted
+
+`pollEnrich` hands the completion of the polled file over to the exchange that called it. The file is moved (by default to the `.camel` folder), deleted, or left in place with `noop=true`, only when that exchange completes. A read lock, when one is configured, is held until then too. Until that exchange completes, the consumer keeps the file in progress, so no other `pollEnrich` gets it again, from the same exchange or from another exchange that polls the same endpoint at the same time. With a timeout of `0`, that other exchange gets no file (a `null` body).
 
 #### The file name of a dynamic uri
 
@@ -383,6 +387,185 @@ The example of the customer file in [Poll Enrich with Dynamic Endpoints](#_poll_
 > Before Camel 4.24, `${body}` in the `fileName` was the file found, not the message being enriched, and only the headers, variables and exchange properties of the message could be used. With an older version, put the value in a header or a variable first.
 
 To evaluate the whole uri on the message instead, with an endpoint for each file name, set `allowOptimisedComponents` to `false`.
+
+#### Reading all the files of a directory
+
+Each call of `pollEnrich` returns one message: one file, one mail of `imap`, or one JMS message. It does not read all the files of the directory. To read them all on demand, call it in a loop, as shown below, which works the same way for mails and JMS messages.
+
+To read every file on a schedule, make the file consumer the input of the route, and set how often it polls with the `delay` option. To get all the files of a poll in one message, use the [Aggregate](aggregate-eip.md) EIP with `completionFromBatchConsumer`.
+
+To read all the files on demand, call `pollEnrich` with a timeout in a [Loop](loop-eip.md) that runs while the body is not `null`. When no file is left, `pollEnrich` sets the body to `null` after the timeout, and the loop ends. The loop checks the body before the first call too, so the message must have a body when the loop starts:
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+from("timer:files?repeatCount=1")
+    .setBody(constant("start"))
+    .loopDoWhile(body().isNotNull())
+        .pollEnrich("file:inbox", 1000)
+        .filter(body().isNotNull())
+            .to("direct:processFile")
+        .end()
+    .end()
+    .log("All files are processed");
+```
+
+```xml
+<route>
+    <from uri="timer:files?repeatCount=1"/>
+    <setBody>
+        <constant>start</constant>
+    </setBody>
+    <loop doWhile="true">
+        <simple>${body} != null</simple>
+        <pollEnrich timeout="1000">
+            <constant>file:inbox</constant>
+        </pollEnrich>
+        <filter>
+            <simple>${body} != null</simple>
+            <to uri="direct:processFile"/>
+        </filter>
+    </loop>
+    <log message="All files are processed"/>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: timer:files
+      parameters:
+        repeatCount: 1
+      steps:
+        - setBody:
+            expression:
+              constant:
+                expression: start
+        - loop:
+            doWhile: true
+            expression:
+              simple:
+                expression: "${body} != null"
+            steps:
+              - pollEnrich:
+                  expression:
+                    constant:
+                      expression: file:inbox
+                  timeout: "1000"
+              - filter:
+                  expression:
+                    simple:
+                      expression: "${body} != null"
+                  steps:
+                    - to:
+                        uri: direct:processFile
+        - log:
+            message: All files are processed
+```
+
+> **Note**
+> In this loop, the files are not moved one by one. Every file that the loop polls stays in `inbox` until the timer exchange completes, after the loop, and keeps its read lock, if one is configured. For many or large files, make the file consumer the input of the route instead.
+
+To move each file when it is read, poll in a route that `enrich` calls. `enrich` sends a copy of the exchange to that route, and the copy completes at the end of that route, so the file is moved there. Read the file in that route, as with `convertBodyTo`: once the file is moved, the body can no longer be read from `inbox`. This loads the file into memory, and the file is already moved when `direct:processFile` runs, so a failure there does not roll it back:
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+from("timer:files?repeatCount=1")
+    .setBody(constant("start"))
+    .loopDoWhile(body().isNotNull())
+        .enrich("direct:pollOne")
+        .filter(body().isNotNull())
+            .to("direct:processFile")
+        .end()
+    .end()
+    .log("All files are processed");
+
+from("direct:pollOne")
+    .pollEnrich("file:inbox", 1000)
+    .convertBodyTo(String.class);
+```
+
+```xml
+<route>
+    <from uri="timer:files?repeatCount=1"/>
+    <setBody>
+        <constant>start</constant>
+    </setBody>
+    <loop doWhile="true">
+        <simple>${body} != null</simple>
+        <enrich>
+            <constant>direct:pollOne</constant>
+        </enrich>
+        <filter>
+            <simple>${body} != null</simple>
+            <to uri="direct:processFile"/>
+        </filter>
+    </loop>
+    <log message="All files are processed"/>
+</route>
+
+<route>
+    <from uri="direct:pollOne"/>
+    <pollEnrich timeout="1000">
+        <constant>file:inbox</constant>
+    </pollEnrich>
+    <convertBodyTo type="java.lang.String"/>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: timer:files
+      parameters:
+        repeatCount: 1
+      steps:
+        - setBody:
+            expression:
+              constant:
+                expression: start
+        - loop:
+            doWhile: true
+            expression:
+              simple:
+                expression: "${body} != null"
+            steps:
+              - enrich:
+                  expression:
+                    constant:
+                      expression: direct:pollOne
+              - filter:
+                  expression:
+                    simple:
+                      expression: "${body} != null"
+                  steps:
+                    - to:
+                        uri: direct:processFile
+        - log:
+            message: All files are processed
+- route:
+    from:
+      uri: direct:pollOne
+      steps:
+        - pollEnrich:
+            expression:
+              constant:
+                expression: file:inbox
+            timeout: "1000"
+        - convertBodyTo:
+            type: java.lang.String
+```
 
 ## See More
 

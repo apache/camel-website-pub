@@ -99,7 +99,7 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **binary** (common) | Whether to transfer files in binary mode (true) or in ASCII mode (false). Only ftp and ftps use it: sftp and mina-sftp transfer the bytes of the file as they are. | false | boolean |
-| **charset** (common) | The charset (encoding) of the file content, such as UTF-8. The consumer uses it when the file content is read as text, and the producer writes text with this charset. When writing, Camel may have to read the whole message into memory to convert it to the charset, so do not use it with big messages. |  | String |
+| **charset** (common) | The charset (encoding) of the file content, such as UTF-8. The consumer uses it when the file content is read as text, and the producer writes text with this charset. When writing, Camel may have to read the whole message into memory to convert it to the charset, so do not use it with big messages. Use it only for text files: the producer reads the body as text and encodes it with the charset, which corrupts a binary file such as an image, a zip or a PDF file. |  | String |
 | **disconnect** (common) | Whether to disconnect from the remote server right after use: the consumer disconnects after each poll, and the producer after each message it writes. This only closes the current connection: to stop a consumer, stop the consumer or the route instead. | false | boolean |
 | **doneFileName** (common) | The name of the done file, an empty file that marks a file as complete. Producer: after the file is written, the done file is written in the same directory. Consumer: a file is only consumed when its done file exists in the same directory, and the done file is deleted once the file is consumed (unless noop=true). The name is either a fixed name, or uses the placeholders $\\{file:name} and $\\{file:name.noext}, which are the only ones supported; the consumer supports the fixed part of the name either as a prefix or as a suffix, not both. |  | String |
 | **fileName** (common) | The file name, as an expression such as the File Language. Consumer: only the file with exactly this name is consumed, as the name is not a pattern (use antInclude or include to consume the files that match a pattern); for example consume the file of today with mydata-$\\{date:now:yyyyMMdd}.txt. Producer: the name of the file to write; when set, it is used instead of the CamelFileName header, unless that header holds an org.apache.camel.Expression (a String header is used as it is, not evaluated). A String value of this option is evaluated with the File Language, and an Expression object as it is. The producer also supports the CamelOverruleFileName header, which takes precedence over the CamelFileName header and is used only once, so CamelFileName does not have to be stored and restored around the producer. |  | String |
@@ -511,6 +511,8 @@ The bodies are the ones with the default options. A side that is not listed is n
 
 The FTPS component works as the [FTP](ftp-component.md) component, over TLS. It has the options of the FTP component, and security options for TLS, such as `securityProtocol` (TLSv1.3 by default), `implicit` and `sslContextParameters`.
 
+The `ftpClient.keyStore.file` and `ftpClient.trustStore.file` options are paths in the file system. A store inside the application, such as in the JAR or the WAR, is not found there (`FileNotFoundException`). For such a store, set `sslContextParameters` with a `KeyStoreParameters` whose `resource` is `classpath:…​`.
+
 The following route downloads the files of a directory on an FTPS server to a local folder. The consumer leaves the files on the server by default, so `move` moves each file to the `done` directory when it has been processed:
 
 ```yaml
@@ -547,6 +549,24 @@ And this route uploads the files of a local folder:
 ### Read locks
 
 The ftps consumer supports the read locks `none`, `rename` and `changed`. `readLock=false` and `readLock=off` mean `none`. Any other `readLock` value, such as the `markerFile`, `fileLock`, `idempotent`, `idempotent-changed` and `idempotent-rename` read locks of the [File](file-component.md) component, fails when the consumer is created, also with `poll` and `pollEnrich`, with `IllegalArgumentException: ReadLock invalid`. The `readLock` option is not checked when a custom `exclusiveReadLockStrategy` or `processStrategy` is set, as it does not apply then.
+
+### TLS session reuse on the data connection
+
+Some FTPS servers, such as vsftpd with `require_ssl_reuse=YES`, require that the data connection reuses the TLS session of the control connection. The client that Camel uses, the `FTPSClient` of Apache Commons Net, does not resume the TLS session of the control connection on a data connection, so such a server refuses the transfers and listings (vsftpd with a `522` reply), while the login and other commands work.
+
+You can solve this in one of two ways:
+
+-   Turn off the requirement on the server, when you manage the server.
+    
+-   Set a custom client with the `ftpClient` option, an `FTPSClient` subclass that overrides the `_prepareDataSocket_(Socket)` method, which Commons Net calls before it starts TLS on a data connection, to reuse the session of the control connection. Camel does not provide such a subclass.
+    
+
+```java
+from("ftps://myserver:21/orders?username=foo&password=secret&ftpClient=#mySessionReuseClient")
+    .to("file:target/orders");
+```
+
+A custom client is used as it is: Camel does not apply the `sslContextParameters`, `securityProtocol`, `implicit`, `hostnameVerification` and `ftpClient.keyStore.` **/ `ftpClient.trustStore.`** options to it, so configure TLS on the client itself. All the consumers and producers of the endpoint use this same client.
 
 ## More Information
 

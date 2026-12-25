@@ -10,9 +10,16 @@
 		
 		
 		
-			<lastBuildDate>Tue, 15 Dec 2026 00:00:00 +0000</lastBuildDate>
+			<lastBuildDate>Fri, 25 Dec 2026 00:00:00 +0000</lastBuildDate>
 		
 			<atom:link href="https://camel.apache.org/categories/Community/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>What 4,300 Stack Overflow questions taught us about Camel</title>
+				<link>https://camel.apache.org/blog/2026/12/stackoverflow-review/</link>
+				<pubDate>Fri, 25 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/12/stackoverflow-review/</guid>
+				<description>&lt;p&gt;Stack Overflow has more than 11,000 questions about Apache Camel, and each one is a place where a user got stuck. In&#xA;November we checked 4,300 of them against the current Camel code, and used what we found to improve Camel.&lt;/p&gt;&#xA;&lt;h2 id=&#34;how-it-started&#34;&gt;How it started&lt;/h2&gt;&#xA;&lt;p&gt;On 10 November I asked an AI agent how many Camel questions on Stack Overflow have no answer. About 1,900. I&#xA;picked a recent one: one route called another, the called route failed, and the error handler (&lt;code&gt;onException&lt;/code&gt;) of the&#xA;first route did not run. Camel worked as designed, but our docs did not explain it, so the question became a&#xA;&lt;a href=&#34;https://github.com/apache/camel/pull/29562&#34; rel=&#34;noopener nofollow noreferrer&#34;&gt;docs fix&lt;/a&gt; the same day.&lt;/p&gt;</description>
+			</item>
 			<item>
 				<title>A new search on the Camel website</title>
 				<link>https://camel.apache.org/blog/2026/12/website-search/</link>

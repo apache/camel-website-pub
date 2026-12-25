@@ -453,7 +453,7 @@ And here we override the default topic and set to a dynamic topic
 
 ```java
 from("direct:test")
-    .setHeader("CamelPahoOverrideTopic", simple("${header.customerId}"))
+    .setHeader("CamelPahoMqtt5OverrideTopic", simple("${header.customerId}"))
     .to("paho-mqtt5:some/target/queue");
 ```
 
@@ -478,3 +478,5 @@ from("direct:test")
         - to:
             uri: paho-mqtt5:some/target/queue
 ```
+
+Each endpoint has its own producer, which connects its own MQTT client, with a generated client id when `clientId` is not set. To publish to many topics, use one endpoint and the `CamelPahoMqtt5OverrideTopic` header, or [toD](eips/toD-eip.md), which sends to one endpoint and gives the topic in this header. Do not send to an endpoint URI per topic, for example with a `ProducerTemplate`: each URI keeps a connected client until its producer is stopped.

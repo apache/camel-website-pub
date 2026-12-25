@@ -74,7 +74,6 @@ The AWS Identity and Access Management (IAM) component supports the following op
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **configuration** (producer) | The configuration that the endpoints of the component start from. Each endpoint uses a copy of it, in which its own URI options replace the values. |  | IAM2Configuration |
-| **iamClient** (producer) | **Autowired** To use a custom software.amazon.awssdk.services.iam.IamClient. When this option is set or autowired, the credentials, region, proxy, endpoint override and trustAllCertificates options are not used to build a client. The Camel endpoint does not close a client that is set or autowired. |  | IamClient |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **operation** (producer) | 
 The operation that the producer performs. The CamelAwsIAMOperation header replaces this option. If neither is set, the exchange fails.
@@ -249,6 +248,7 @@ Enum values:
  | aws-global | String |
 | **uriEndpointOverride** (producer) | The URI of the endpoint to use instead of the endpoint of the region, for example [http://localhost:4566](http://localhost:4566) for a local emulator. It is used only when overrideEndpoint is true. |  | String |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **iamClient** (advanced) | **Autowired** To use a custom software.amazon.awssdk.services.iam.IamClient. When this option is set or autowired, the credentials, region, proxy, endpoint override and trustAllCertificates options are not used to build a client. The Camel endpoint does not close a client that is set or autowired. |  | IamClient |
 | **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
 | **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
 | **proxyHost** (proxy) | The host name of the proxy that the HTTP client of IAM connects through. The proxy is used only when the proxyPort option is set too. |  | String |
@@ -298,7 +298,6 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **iamClient** (producer) | **Autowired** To use a custom software.amazon.awssdk.services.iam.IamClient. When this option is set or autowired, the credentials, region, proxy, endpoint override and trustAllCertificates options are not used to build a client. The Camel endpoint does not close a client that is set or autowired. |  | IamClient |
 | **operation** (producer) | 
 The operation that the producer performs. The CamelAwsIAMOperation header replaces this option. If neither is set, the exchange fails.
 
@@ -472,6 +471,7 @@ Enum values:
  | aws-global | String |
 | **uriEndpointOverride** (producer) | The URI of the endpoint to use instead of the endpoint of the region, for example [http://localhost:4566](http://localhost:4566) for a local emulator. It is used only when overrideEndpoint is true. |  | String |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **iamClient** (advanced) | **Autowired** To use a custom software.amazon.awssdk.services.iam.IamClient. When this option is set or autowired, the credentials, region, proxy, endpoint override and trustAllCertificates options are not used to build a client. The Camel endpoint does not close a client that is set or autowired. |  | IamClient |
 | **proxyHost** (proxy) | The host name of the proxy that the HTTP client of IAM connects through. The proxy is used only when the proxyPort option is set too. |  | String |
 | **proxyPort** (proxy) | The port of the proxy that the HTTP client of IAM connects through. The proxy is used only when the proxyHost option is set too. |  | Integer |
 | **proxyProtocol** (proxy) | 

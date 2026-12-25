@@ -107,12 +107,36 @@ from("direct:start").marshal().zipDeflater().to("activemq:queue:MY_QUEUE");
 
 ## Unmarshal
 
-In this example, we unmarshal a zipped payload from an ActiveMQ queue called MY\_QUEUE to its original format, and forward it for processing to the UnZippedMessageProcessor. Unmarshal reads the data of any compression level, so the level of the marshal does not need to be set.
+In this example, we unmarshal a zipped payload from an ActiveMQ queue called MY\_QUEUE to its original format, and write it to the `outbox` directory. Unmarshal reads the data of any compression level, so the level of the marshal does not need to be set.
 
-_Java-only: inline Processor instance_
+-   Java
+    
+-   XML
+    
+-   YAML
+    
 
 ```java
-from("activemq:queue:MY_QUEUE").unmarshal().zipDeflater().process(new UnZippedMessageProcessor());
+from("activemq:queue:MY_QUEUE").unmarshal().zipDeflater().to("file:outbox");
+```
+
+```xml
+<route>
+  <from uri="activemq:queue:MY_QUEUE"/>
+  <unmarshal><zipDeflater/></unmarshal>
+  <to uri="file:outbox"/>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: activemq:queue:MY_QUEUE
+      steps:
+        - unmarshal:
+            zipDeflater: {}
+        - to:
+            uri: file:outbox
 ```
 
 ## Dependencies

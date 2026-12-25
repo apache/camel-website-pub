@@ -30,14 +30,13 @@ For example, when using [JMS](../jms-component.md) with `InOut` the component wi
 
 ## Using endpoint URI
 
-If you are using a component which defaults to `InOnly` you can override the [Exchange Pattern](../../../manual/exchange-pattern.md) for a **consumer** endpoint using the pattern property.
+If you are using a component which defaults to `InOnly` you can override the [Exchange Pattern](../../../manual/exchange-pattern.md) for an endpoint using the `exchangePattern` option.
 
 ```text
 foo:bar?exchangePattern=InOut
 ```
 
-> **Important**
-> This is only possible on endpoints used by consumers (i.e., in `<from>`).
+On a consumer endpoint (in `from`), the option sets the pattern of the exchanges that the consumer creates. On a producer endpoint (in `to`, `toD` or `recipientList`), it sets the pattern for that send only: after the send, the exchange has its previous pattern again.
 
 In the example below the message will be forced as a request reply message as the consumer is in `InOut` mode.
 

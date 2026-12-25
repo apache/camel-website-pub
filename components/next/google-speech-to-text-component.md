@@ -26,12 +26,14 @@ When you have the **service account key**, you can provide authentication creden
 _Java-only: constructing the endpoint URI programmatically_
 
 ```java
-String endpoint = "google-speech-to-text://recognize?serviceAccountKey=/home/user/Downloads/my-key.json";
+String endpoint = "google-speech-to-text://recognize?serviceAccountKey=file:/home/user/Downloads/my-key.json";
 ```
 
 Or by setting the environment variable `GOOGLE_APPLICATION_CREDENTIALS` :
 
 export GOOGLE\_APPLICATION\_CREDENTIALS="/home/user/Downloads/my-key.json"
+
+The `serviceAccountKey` option is loaded as a resource: use the `file:` prefix for a file on the file system, as a value without a prefix is read from the classpath. The option (like the other options) can also be set once on the component, for example with `camel.component.google-speech-to-text.serviceAccountKey=file:/home/user/Downloads/my-key.json`.
 
 ## URI Format
 
@@ -50,13 +52,13 @@ For example, in order to perform speech recognition on audio data, use the follo
 
 ```java
 from("direct:start")
-    .to("google-speech-to-text://recognize?serviceAccountKey=/home/user/Downloads/my-key.json");
+    .to("google-speech-to-text://recognize?serviceAccountKey=file:/home/user/Downloads/my-key.json");
 ```
 
 ```xml
 <route>
   <from uri="direct:start"/>
-  <to uri="google-speech-to-text://recognize?serviceAccountKey=/home/user/Downloads/my-key.json"/>
+  <to uri="google-speech-to-text://recognize?serviceAccountKey=file:/home/user/Downloads/my-key.json"/>
 </route>
 ```
 
@@ -68,7 +70,7 @@ from("direct:start")
         - to:
             uri: google-speech-to-text://recognize
             parameters:
-              serviceAccountKey: /home/user/Downloads/my-key.json
+              serviceAccountKey: file:/home/user/Downloads/my-key.json
 ```
 
 ## Configuring Options
@@ -123,8 +125,45 @@ The Google Cloud Speech To Text component supports the following options which a
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
+| **configuration** (producer) | The component configuration. |  | GoogleCloudSpeechToTextConfiguration |
+| **serviceAccountKey** (common) | The service account key file (JSON) used to create the SpeechClient. It is loaded as a resource with the classpath:, file:, http: or https: prefix, and a value without a prefix is read from the classpath. When not set, the Application Default Credentials are used, for example from the GOOGLE\_APPLICATION\_CREDENTIALS environment variable. Not used when the client option is set. |  | String |
+| **encoding** (producer) | 
+The encoding of the audio in the message body, as a name of the RecognitionConfig.AudioEncoding enum: ENCODING\_UNSPECIFIED, LINEAR16, FLAC, MULAW, AMR, AMR\_WB, OGG\_OPUS, SPEEX\_WITH\_HEADER\_BYTE, MP3 or WEBM\_OPUS. Use ENCODING\_UNSPECIFIED to let the service read the encoding from the header of a FLAC or WAV file. Google documents MP3 as available only in the v1p1beta1 API, while this component calls the v1 API.
+
+Enum values:
+
+-   ENCODING\_UNSPECIFIED
+    
+-   LINEAR16
+    
+-   FLAC
+    
+-   MULAW
+    
+-   AMR
+    
+-   AMR\_WB
+    
+-   OGG\_OPUS
+    
+-   SPEEX\_WITH\_HEADER\_BYTE
+    
+-   MP3
+    
+-   WEBM\_OPUS
+    
+
+
+
+
+
+ | LINEAR16 | String |
+| **languageCode** (producer) | The language of the speech in the audio, as a BCP-47 language tag such as en-US or fr-FR. | en-US | String |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **pojoRequest** (producer) | Whether the message body is a RecognizeRequest of the Google Cloud SDK, which is sent as it is. The request then carries the audio and its RecognitionConfig, so the operation, encoding, sampleRateHertz and languageCode options and the operation header are not used. | false | boolean |
+| **sampleRateHertz** (producer) | The sample rate in Hertz of the audio in the message body, from 8000 to 48000. When not set, no rate is sent, which works for FLAC and WAV files that carry it in their header. The service requires it for the other encodings. |  | Integer |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **client** (advanced) | **Autowired** The SpeechClient to use for the calls. When not set, a single SpeechClient in the registry is used, otherwise the endpoint creates one with the serviceAccountKey or the Application Default Credentials and closes it when it stops. A client that is set or autowired is not closed by the endpoint. |  | SpeechClient |
 
 ## Endpoint Options
 
@@ -139,7 +178,19 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **operation** (common) | **Required** The operation to perform. The only operation is recognize, which sends the audio in one synchronous call, so it suits short audio (the service accepts up to one minute). The CamelGoogleCloudSpeechToTextOperation header overrides it, and with pojoRequest=true it is ignored. |  | String |
+| **operation** (common) | 
+**Required** The operation to perform. The only operation is recognize, which sends the audio in one synchronous call, so it suits short audio (the service accepts up to one minute). The CamelGoogleCloudSpeechToTextOperation header overrides it, and with pojoRequest=true it is ignored.
+
+Enum values:
+
+-   recognize
+    
+
+
+
+
+
+ |  | String |
 
 ### Query Parameters
 
@@ -147,7 +198,37 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **serviceAccountKey** (common) | The service account key file (JSON) used to create the SpeechClient. It is loaded as a resource with the classpath:, file:, http: or https: prefix, and a value without a prefix is read from the classpath. When not set, the Application Default Credentials are used, for example from the GOOGLE\_APPLICATION\_CREDENTIALS environment variable. Not used when the client option is set. |  | String |
-| **encoding** (producer) | The encoding of the audio in the message body, as a name of the RecognitionConfig.AudioEncoding enum: ENCODING\_UNSPECIFIED, LINEAR16, FLAC, MULAW, AMR, AMR\_WB, OGG\_OPUS, SPEEX\_WITH\_HEADER\_BYTE, MP3 or WEBM\_OPUS. Use ENCODING\_UNSPECIFIED to let the service read the encoding from the header of a FLAC or WAV file. Google documents MP3 as available only in the v1p1beta1 API, while this component calls the v1 API. | LINEAR16 | String |
+| **encoding** (producer) | 
+The encoding of the audio in the message body, as a name of the RecognitionConfig.AudioEncoding enum: ENCODING\_UNSPECIFIED, LINEAR16, FLAC, MULAW, AMR, AMR\_WB, OGG\_OPUS, SPEEX\_WITH\_HEADER\_BYTE, MP3 or WEBM\_OPUS. Use ENCODING\_UNSPECIFIED to let the service read the encoding from the header of a FLAC or WAV file. Google documents MP3 as available only in the v1p1beta1 API, while this component calls the v1 API.
+
+Enum values:
+
+-   ENCODING\_UNSPECIFIED
+    
+-   LINEAR16
+    
+-   FLAC
+    
+-   MULAW
+    
+-   AMR
+    
+-   AMR\_WB
+    
+-   OGG\_OPUS
+    
+-   SPEEX\_WITH\_HEADER\_BYTE
+    
+-   MP3
+    
+-   WEBM\_OPUS
+    
+
+
+
+
+
+ | LINEAR16 | String |
 | **languageCode** (producer) | The language of the speech in the audio, as a BCP-47 language tag such as en-US or fr-FR. | en-US | String |
 | **pojoRequest** (producer) | Whether the message body is a RecognizeRequest of the Google Cloud SDK, which is sent as it is. The request then carries the audio and its RecognitionConfig, so the operation, encoding, sampleRateHertz and languageCode options and the operation header are not used. | false | boolean |
 | **sampleRateHertz** (producer) | The sample rate in Hertz of the audio in the message body, from 8000 to 48000. When not set, no rate is sent, which works for FLAC and WAV files that carry it in their header. The service requires it for the other encodings. |  | Integer |
@@ -263,7 +344,7 @@ from("direct:start")
 
 ```java
 from("direct:start")
-    .to("google-speech-to-text://recognize?serviceAccountKey=/home/user/Downloads/my-key.json&encoding=LINEAR16&sampleRateHertz=16000&languageCode=en-US")
+    .to("google-speech-to-text://recognize?serviceAccountKey=file:/home/user/Downloads/my-key.json&encoding=LINEAR16&sampleRateHertz=16000&languageCode=en-US")
     .log("body:${body}")
     .to("mock:result");
 ```
@@ -271,7 +352,7 @@ from("direct:start")
 ```xml
 <route>
   <from uri="direct:start"/>
-  <to uri="google-speech-to-text://recognize?serviceAccountKey=/home/user/Downloads/my-key.json&amp;encoding=LINEAR16&amp;sampleRateHertz=16000&amp;languageCode=en-US"/>
+  <to uri="google-speech-to-text://recognize?serviceAccountKey=file:/home/user/Downloads/my-key.json&amp;encoding=LINEAR16&amp;sampleRateHertz=16000&amp;languageCode=en-US"/>
   <log message="body:${body}"/>
   <to uri="mock:result"/>
 </route>
@@ -285,7 +366,7 @@ from("direct:start")
         - to:
             uri: google-speech-to-text://recognize
             parameters:
-              serviceAccountKey: /home/user/Downloads/my-key.json
+              serviceAccountKey: file:/home/user/Downloads/my-key.json
               encoding: LINEAR16
               sampleRateHertz: 16000
               languageCode: en-US
@@ -309,7 +390,7 @@ This operation will return the transcribed text as a `String`. The full `Recogni
 
 ```java
 from("direct:start")
-    .to("google-speech-to-text://recognize?serviceAccountKey=/home/user/Downloads/my-key.json&encoding=FLAC&languageCode=fr-FR")
+    .to("google-speech-to-text://recognize?serviceAccountKey=file:/home/user/Downloads/my-key.json&encoding=FLAC&languageCode=fr-FR")
     .log("body:${body}")
     .to("mock:result");
 ```
@@ -317,7 +398,7 @@ from("direct:start")
 ```xml
 <route>
   <from uri="direct:start"/>
-  <to uri="google-speech-to-text://recognize?serviceAccountKey=/home/user/Downloads/my-key.json&amp;encoding=FLAC&amp;languageCode=fr-FR"/>
+  <to uri="google-speech-to-text://recognize?serviceAccountKey=file:/home/user/Downloads/my-key.json&amp;encoding=FLAC&amp;languageCode=fr-FR"/>
   <log message="body:${body}"/>
   <to uri="mock:result"/>
 </route>
@@ -331,7 +412,7 @@ from("direct:start")
         - to:
             uri: google-speech-to-text://recognize
             parameters:
-              serviceAccountKey: /home/user/Downloads/my-key.json
+              serviceAccountKey: file:/home/user/Downloads/my-key.json
               encoding: FLAC
               languageCode: fr-FR
         - log:
@@ -362,7 +443,7 @@ from("direct:start")
             .build();
         exchange.getIn().setBody(request);
     })
-    .to("google-speech-to-text://recognize?serviceAccountKey=/home/user/Downloads/my-key.json&pojoRequest=true")
+    .to("google-speech-to-text://recognize?serviceAccountKey=file:/home/user/Downloads/my-key.json&pojoRequest=true")
     .log("body:${body}")
     .to("mock:result");
 ```
@@ -382,7 +463,7 @@ When using `pojoRequest=true`, the body should be a `RecognizeRequest` and the t
 ```java
 from("direct:start")
     .setHeader("CamelGoogleCloudSpeechToTextOperation", constant("recognize"))
-    .to("google-speech-to-text://recognize?serviceAccountKey=/home/user/Downloads/my-key.json")
+    .to("google-speech-to-text://recognize?serviceAccountKey=file:/home/user/Downloads/my-key.json")
     .log("body:${body}")
     .to("mock:result");
 ```
@@ -393,7 +474,7 @@ from("direct:start")
   <setHeader name="CamelGoogleCloudSpeechToTextOperation">
     <constant>recognize</constant>
   </setHeader>
-  <to uri="google-speech-to-text://recognize?serviceAccountKey=/home/user/Downloads/my-key.json"/>
+  <to uri="google-speech-to-text://recognize?serviceAccountKey=file:/home/user/Downloads/my-key.json"/>
   <log message="body:${body}"/>
   <to uri="mock:result"/>
 </route>
@@ -410,7 +491,7 @@ from("direct:start")
         - to:
             uri: google-speech-to-text://recognize
             parameters:
-              serviceAccountKey: /home/user/Downloads/my-key.json
+              serviceAccountKey: file:/home/user/Downloads/my-key.json
         - log:
             message: "body:${body}"
         - to:

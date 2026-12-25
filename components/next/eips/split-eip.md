@@ -121,7 +121,7 @@ The Split EIP will by default split the message body based on the value type:
 
 -   `java.util.Collection`: splits by each element from the collection/list/set.
     
--   `java.util.Map`: splits by each `Map.Entry` from the map.
+-   `java.util.Map`: splits by each `Map.Entry` from the map. A JSON object unmarshalled into a `Map` is therefore split into its fields.
     
 -   `Object[]`: splits the array by each element
     
@@ -135,6 +135,8 @@ The Split EIP will by default split the message body based on the value type:
     
 
 For any other type, the message body is not split, and instead used _as-is_, meaning that the Split EIP will be split into a single message (the same).
+
+To not split the value, whatever its type, set `delimiter` to `single`: the whole value, such as a `Map` or a `List`, is then the body of one split message.
 
 To use this with the splitter, you should _just_ use body as the expression:
 
@@ -319,6 +321,8 @@ from("direct:a")
 > **Important**
 > When parallel processing is enabled, then the Camel routing engin will continue processing using last used thread from the parallel thread pool. However, if you want to use the original thread that called the splitter, then make sure to enable the synchronous option as well.
 
+With `parallelProcessing`, the split messages are processed in parallel, but the `AggregationStrategy` aggregates them one at a time. So do the slow work in the steps of the Split, and not in the `AggregationStrategy`.
+
 ### Ending a Split block
 
 You may want to continue routing the exchange after the Split EIP. In Java DSL you need to use `end()` to mark where split ends, and where other EIPs can be added to continue the route.
@@ -384,6 +388,9 @@ The Splitter will by default return the original input message.
 
 You can control this by using a custom `AggregationStrategy`.
 
+> **Note**
+> An [Aggregate](aggregate-eip.md) EIP inside the split block does not change what the Split EIP returns. The aggregator works on copies of the split messages, and sends the combined message to its own outputs. That message never becomes the result of the Split EIP. To combine the split messages into the result, use the `AggregationStrategy` of the Split EIP, as shown in [Aggregating](#_aggregating).
+
 ### Doing something after the last split message
 
 The split messages are copies of the input message, and the Splitter returns the original input message when it is complete. So a header, property or variable that you set while processing a split message is gone after the split.
@@ -441,6 +448,76 @@ from("file:inbox")
                   steps:
                     - log:
                         message: "File ${file:name} done: ${exchangeProperty.CamelSplitSize} lines"
+```
+
+### What the split messages share
+
+Each split message is a new `Exchange`, which is a copy of the input exchange with the split part as its message body. The copy is shallow: the headers, attachments, exchange properties and variables are copied into new maps, but their values are not copied.
+
+-   Setting or removing a header, property or variable in a split message does not affect the other split messages, or the input message.
+    
+-   A mutable value is the same object in all the split messages and in the input message. For example, when an exchange property holds an `AtomicInteger` or a `List` before the split, all the split messages update the same instance. The change is also visible after the split. With parallel processing, such an object must be thread-safe.
+    
+-   The split parts are not copied either. When the body is a `List` of objects, each split message gets the object of the list as its body. A change to that object is also visible in the input message that the Split EIP returns.
+    
+
+To give each split message its own copy, use `onPrepare` with a `Processor` that makes a deep copy. The processor is called for each split message, before it is routed:
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+from("direct:start")
+    .split(body()).onPrepare(new DeepCopyOrder())
+        .to("direct:order")
+    .end();
+```
+
+```xml
+<route>
+    <from uri="direct:start"/>
+    <split onPrepare="deepCopyOrder">
+        <simple>${body}</simple>
+        <to uri="direct:order"/>
+    </split>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - split:
+            expression:
+              simple:
+                expression: "${body}"
+            onPrepare: deepCopyOrder
+            steps:
+              - to:
+                  uri: direct:order
+- beans:
+    - name: deepCopyOrder
+      type: com.example.DeepCopyOrder
+```
+
+In XML and YAML, `onPrepare` refers to the `Processor` bean by its name in the registry. A processor that copies the body could look like this:
+
+_Java-only: a Processor is Java code_
+
+```java
+public class DeepCopyOrder implements Processor {
+
+    @Override
+    public void process(Exchange exchange) {
+        Order order = exchange.getMessage().getBody(Order.class);
+        exchange.getMessage().setBody(new Order(order));
+    }
+}
 ```
 
 ### Aggregating
@@ -616,6 +693,26 @@ The bean should just return something that the splitter can work with when split
 
 > **Tip**
 > The bean method `splitMe` uses `Exchange` as parameter, however, Camel supports [Bean Parameter Binding](../../../manual/bean-binding.md), which allows using other parameters types instead.
+
+The bean can also return a `List` of `Message` objects, to give each split message headers of its own. A returned `Message` replaces the whole message of the split exchange, headers and attachments included. So the split message has only the headers set on the returned `Message`, and not the headers of the input message. Copy the headers you still need, such as `CamelFileName`:
+
+```java
+public class MyCustomSplitter {
+
+    public List<Message> splitMe(Exchange exchange) {
+        String fileName = exchange.getMessage().getHeader(Exchange.FILE_NAME, String.class);
+        List<Message> answer = new ArrayList<>();
+        for (String line : exchange.getMessage().getBody(String.class).split("\n")) {
+            Message message = new DefaultMessage(exchange.getContext());
+            message.setHeader(Exchange.FILE_NAME, fileName);
+            message.setHeader("lineLength", line.length());
+            message.setBody(line);
+            answer.add(message);
+        }
+        return answer;
+    }
+}
+```
 
 #### Reading one element at a time
 
@@ -1425,6 +1522,32 @@ from("direct:start")
 ```
 
 In the example above, then `MyProcessor` is causing a failure and throws an exception. This means the Split EIP will stop after this, and not split anymore.
+
+### Stopping a split early
+
+By default, the Splitter goes through all the parts. The [Stop](stop-eip.md) EIP inside the split block ends only the current split message, and the Splitter goes on with the next part. With `stopOnException`, the Stop EIP ends the whole split instead: the Splitter routes no more parts, and the steps after the split are not run either, as the exchange is stopped.
+
+The `CamelSplitComplete` property is set by the Splitter on each part. Setting it in the route does not end the split.
+
+To read only the first lines of a large file and go on with the route, do not split it. Read the lines in a processor or bean from the body as a stream, and close the stream:
+
+```java
+from("file:inbox")
+    .process(exchange -> {
+        List<String> lines = new ArrayList<>();
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(
+                exchange.getMessage().getBody(InputStream.class), StandardCharsets.UTF_8))) {
+            String line;
+            while (lines.size() < 10 && (line = reader.readLine()) != null) {
+                lines.add(line);
+            }
+        }
+        exchange.setVariable("firstLines", lines);
+    })
+    .to("direct:next");
+```
+
+The body of the File consumer is the file, and each `getBody(InputStream.class)` opens the file again, so the body is still the whole file for the rest of the route.
 
 ### Sharing unit of work
 

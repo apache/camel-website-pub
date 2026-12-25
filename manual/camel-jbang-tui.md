@@ -72,7 +72,7 @@ The **More** menu (key **0**) opens a popup with tabs organized into groups:
     
 -   **AI** — Semantic (definitions, expert contracts, relationships, sample evaluation, Audit and Monitoring), Ollama (listed when an Ollama server is detected)
     
--   **Data** — JDBC DataSource, Kafka, Secrets, SQL Query, SQL Trace
+-   **Data** — JDBC DataSource, Kafka, Secrets, SQL Query, SQL Trace, Transform (try a mapping on a sample message)
     
 -   **JVM** — Classpath, Heap Memory Histogram, Memory Usage, Memory Leak, Process, Startup, Threads
     

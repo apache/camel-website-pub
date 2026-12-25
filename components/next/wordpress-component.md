@@ -79,7 +79,7 @@ The WordPress component supports the following options which are listed below.
 
 The WordPress endpoint is configured using URI syntax:
 
-wordpress:operation
+wordpress:operation:operationDetail
 
 With the following _path_ and _query_ parameters:
 

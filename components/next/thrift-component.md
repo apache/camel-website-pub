@@ -118,7 +118,7 @@ Enum values:
  | NONE | ThriftCompressionType |
 | **exchangeProtocol** (common) | 
 
-The Thrift protocol (TProtocol) that the producer serializes the calls with: BINARY (TBinaryProtocol), JSON (TJSONProtocol), SJSON (TSimpleJSONProtocol, which can only write, so a call fails when it reads the reply) or COMPACT (TCompactProtocol). With negotiationType SSL or compressionType ZLIB the producer always uses BINARY. The consumer always uses BINARY and ignores this option.
+The Thrift protocol (TProtocol) that the calls are serialized with: BINARY (TBinaryProtocol), JSON (TJSONProtocol), SJSON (TSimpleJSONProtocol) or COMPACT (TCompactProtocol). The producer and the consumer must use the same protocol. With negotiationType SSL or compressionType ZLIB the producer and the consumer always use BINARY. SJSON can only write, so use it only for oneway methods: a producer call of a method with a reply fails before it is sent, and the consumer cannot read calls with SJSON and uses BINARY then.
 
 Enum values:
 

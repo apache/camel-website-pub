@@ -12,6 +12,8 @@ milvus:collection\[?options\]
 
 Where **collection** represents a named set of points (vectors with a payload) defined in your database.
 
+The request in the message body names the collection that the action works on. Before `SEARCH`, `QUERY` and `DELETE`, the producer loads the collection of the request into memory, and fails when Milvus cannot load it.
+
 The `action` option of the endpoint, or the `CamelMilvusAction` header, selects the action, such as `milvus:myCollection?action=SEARCH`. The header, when set, wins over the option, so one endpoint can also run several actions. Without either, the producer fails.
 
 ## Configuring Options
@@ -92,18 +94,19 @@ Enum values:
 
  |  | MilvusAction |
 | **configuration** (producer) | The configuration that the endpoints start from. Each endpoint gets a copy, and its options replace the values of the copy. It also holds the MilvusClient that MilvusConfiguration.setClient() sets, which the endpoints share. |  | MilvusConfiguration |
-| **host** (producer) | The host name or IP address of the Milvus server. Not used when a MilvusClient is set with MilvusConfiguration.setClient(). | localhost | String |
+| **host** (producer) | The host name or IP address of the Milvus server. Not used when the client option is set. | localhost | String |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **port** (producer) | The gRPC port of the Milvus server. Not used when a MilvusClient is set with MilvusConfiguration.setClient(). | 19530 | int |
-| **timeout** (producer) | The timeout in milliseconds for connecting to the Milvus server, 10000 if not set. The value must be greater than 0. It is not a timeout of each request: the requests have no deadline. Not used when a MilvusClient is set with MilvusConfiguration.setClient(). |  | long |
+| **port** (producer) | The gRPC port of the Milvus server. Not used when the client option is set. | 19530 | int |
+| **timeout** (producer) | The timeout in milliseconds for connecting to the Milvus server. The value must be greater than 0. It is not a timeout of each request: the requests have no deadline. Not used when the client option is set. | 10000 | long |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **caPemPath** (security) | The path of a PEM file with the certificate authority that the client trusts for mutual TLS. Set it together with clientPemPath and clientKeyPath; for one-way TLS use serverPemPath instead. Not used when a MilvusClient is set with MilvusConfiguration.setClient(). |  | String |
-| **clientKeyPath** (security) | The path of a PEM file with the private key (PKCS#8) of the client for mutual TLS. Set it together with caPemPath and clientPemPath. Not used when a MilvusClient is set with MilvusConfiguration.setClient(). |  | String |
-| **clientPemPath** (security) | The path of a PEM file with the certificate of the client for mutual TLS. Set it together with caPemPath and clientKeyPath. Not used when a MilvusClient is set with MilvusConfiguration.setClient(). |  | String |
-| **secure** (security) | Whether to connect to the Milvus server with TLS. If not set, the connection is plaintext, and the token is sent in clear text, unless serverPemPath, or caPemPath with clientPemPath and clientKeyPath, is set. Without these options, the client trusts the certificate authorities of the JVM. Not used when a MilvusClient is set with MilvusConfiguration.setClient(). | false | boolean |
-| **serverName** (security) | The name that the client expects in the certificate of the Milvus server (the authority of the gRPC channel), when it differs from the host. Only used with serverPemPath, where the host is used if not set, or with mutual TLS. Not used when a MilvusClient is set with MilvusConfiguration.setClient(). |  | String |
-| **serverPemPath** (security) | The path of a PEM file with the certificate of the Milvus server, or of the certificate authority that signed it, that the client trusts for one-way TLS. Setting it connects with TLS. Not used when a MilvusClient is set with MilvusConfiguration.setClient(). |  | String |
-| **token** (security) | The token that the client sends to authenticate with Milvus: a user name and password joined by a colon, or an API key of Zilliz Cloud. If not set, the client sends no credentials. Not used when a MilvusClient is set with MilvusConfiguration.setClient(). |  | String |
+| **client** (advanced) | **Autowired** The Milvus client to use, for example a MilvusServiceClient that the application creates and configures. When set, the connection options (host, port, token, timeout and the TLS options) are not used, and Camel does not close the client when the endpoint stops. |  | MilvusClient |
+| **caPemPath** (security) | The path of a PEM file with the certificate authority that the client trusts for mutual TLS. Set it together with clientPemPath and clientKeyPath; for one-way TLS use serverPemPath instead. Not used when the client option is set. |  | String |
+| **clientKeyPath** (security) | The path of a PEM file with the private key (PKCS#8) of the client for mutual TLS. Set it together with caPemPath and clientPemPath. Not used when the client option is set. |  | String |
+| **clientPemPath** (security) | The path of a PEM file with the certificate of the client for mutual TLS. Set it together with caPemPath and clientKeyPath. Not used when the client option is set. |  | String |
+| **secure** (security) | Whether to connect to the Milvus server with TLS. If not set, the connection is plaintext, and the token is sent in clear text, unless serverPemPath, or caPemPath with clientPemPath and clientKeyPath, is set. Without these options, the client trusts the certificate authorities of the JVM. Not used when the client option is set. | false | boolean |
+| **serverName** (security) | The name that the client expects in the certificate of the Milvus server (the authority of the gRPC channel), when it differs from the host. Only used with serverPemPath, where the host is used if not set, or with mutual TLS. Not used when the client option is set. |  | String |
+| **serverPemPath** (security) | The path of a PEM file with the certificate of the Milvus server, or of the certificate authority that signed it, that the client trusts for one-way TLS. Setting it connects with TLS. Not used when the client option is set. |  | String |
+| **token** (security) | The token that the client sends to authenticate with Milvus: a user name and password joined by a colon, or an API key of Zilliz Cloud. If not set, the client sends no credentials. Not used when the client option is set. |  | String |
 
 ## Endpoint Options
 
@@ -118,7 +121,7 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **collection** (producer) | **Required** The name of the collection that the producer loads into memory before SEARCH, QUERY and DELETE. The request in the message body names the collection that the action works on, so it must name the same collection. |  | String |
+| **collection** (producer) | **Required** The name of the collection, which identifies the endpoint. The request in the message body names the collection that the action works on, and before SEARCH, QUERY and DELETE the producer loads that collection into memory. |  | String |
 
 ### Query Parameters
 
@@ -150,17 +153,18 @@ Enum values:
 
 
  |  | MilvusAction |
-| **host** (producer) | The host name or IP address of the Milvus server. Not used when a MilvusClient is set with MilvusConfiguration.setClient(). | localhost | String |
-| **port** (producer) | The gRPC port of the Milvus server. Not used when a MilvusClient is set with MilvusConfiguration.setClient(). | 19530 | int |
-| **timeout** (producer) | The timeout in milliseconds for connecting to the Milvus server, 10000 if not set. The value must be greater than 0. It is not a timeout of each request: the requests have no deadline. Not used when a MilvusClient is set with MilvusConfiguration.setClient(). |  | long |
+| **host** (producer) | The host name or IP address of the Milvus server. Not used when the client option is set. | localhost | String |
+| **port** (producer) | The gRPC port of the Milvus server. Not used when the client option is set. | 19530 | int |
+| **timeout** (producer) | The timeout in milliseconds for connecting to the Milvus server. The value must be greater than 0. It is not a timeout of each request: the requests have no deadline. Not used when the client option is set. | 10000 | long |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **caPemPath** (security) | The path of a PEM file with the certificate authority that the client trusts for mutual TLS. Set it together with clientPemPath and clientKeyPath; for one-way TLS use serverPemPath instead. Not used when a MilvusClient is set with MilvusConfiguration.setClient(). |  | String |
-| **clientKeyPath** (security) | The path of a PEM file with the private key (PKCS#8) of the client for mutual TLS. Set it together with caPemPath and clientPemPath. Not used when a MilvusClient is set with MilvusConfiguration.setClient(). |  | String |
-| **clientPemPath** (security) | The path of a PEM file with the certificate of the client for mutual TLS. Set it together with caPemPath and clientKeyPath. Not used when a MilvusClient is set with MilvusConfiguration.setClient(). |  | String |
-| **secure** (security) | Whether to connect to the Milvus server with TLS. If not set, the connection is plaintext, and the token is sent in clear text, unless serverPemPath, or caPemPath with clientPemPath and clientKeyPath, is set. Without these options, the client trusts the certificate authorities of the JVM. Not used when a MilvusClient is set with MilvusConfiguration.setClient(). | false | boolean |
-| **serverName** (security) | The name that the client expects in the certificate of the Milvus server (the authority of the gRPC channel), when it differs from the host. Only used with serverPemPath, where the host is used if not set, or with mutual TLS. Not used when a MilvusClient is set with MilvusConfiguration.setClient(). |  | String |
-| **serverPemPath** (security) | The path of a PEM file with the certificate of the Milvus server, or of the certificate authority that signed it, that the client trusts for one-way TLS. Setting it connects with TLS. Not used when a MilvusClient is set with MilvusConfiguration.setClient(). |  | String |
-| **token** (security) | The token that the client sends to authenticate with Milvus: a user name and password joined by a colon, or an API key of Zilliz Cloud. If not set, the client sends no credentials. Not used when a MilvusClient is set with MilvusConfiguration.setClient(). |  | String |
+| **client** (advanced) | **Autowired** The Milvus client to use, for example a MilvusServiceClient that the application creates and configures. When set, the connection options (host, port, token, timeout and the TLS options) are not used, and Camel does not close the client when the endpoint stops. |  | MilvusClient |
+| **caPemPath** (security) | The path of a PEM file with the certificate authority that the client trusts for mutual TLS. Set it together with clientPemPath and clientKeyPath; for one-way TLS use serverPemPath instead. Not used when the client option is set. |  | String |
+| **clientKeyPath** (security) | The path of a PEM file with the private key (PKCS#8) of the client for mutual TLS. Set it together with caPemPath and clientPemPath. Not used when the client option is set. |  | String |
+| **clientPemPath** (security) | The path of a PEM file with the certificate of the client for mutual TLS. Set it together with caPemPath and clientKeyPath. Not used when the client option is set. |  | String |
+| **secure** (security) | Whether to connect to the Milvus server with TLS. If not set, the connection is plaintext, and the token is sent in clear text, unless serverPemPath, or caPemPath with clientPemPath and clientKeyPath, is set. Without these options, the client trusts the certificate authorities of the JVM. Not used when the client option is set. | false | boolean |
+| **serverName** (security) | The name that the client expects in the certificate of the Milvus server (the authority of the gRPC channel), when it differs from the host. Only used with serverPemPath, where the host is used if not set, or with mutual TLS. Not used when the client option is set. |  | String |
+| **serverPemPath** (security) | The path of a PEM file with the certificate of the Milvus server, or of the certificate authority that signed it, that the client trusts for one-way TLS. Setting it connects with TLS. Not used when the client option is set. |  | String |
+| **token** (security) | The token that the client sends to authenticate with Milvus: a user name and password joined by a colon, or an API key of Zilliz Cloud. If not set, the client sends no credentials. Not used when the client option is set. |  | String |
 
 ## Message Headers
 
@@ -194,13 +198,13 @@ Enum values:
 
 
  |  | String |
-| **CamelMilvusOperationStatus** (producer) Constant: [`OPERATION_STATUS`](https://javadoc.io/doc/org.apache.camel/camel-milvus/latest/org/apache/camel/component/milvus/MilvusHeaders.html#OPERATION_STATUS) | The status code of the response of Milvus. The producer sets it only after an action that succeeded, so it is always 0. When Milvus returns another code, the producer fails the exchange. |  | String |
-| **CamelMilvusOperationStatusValue** (producer) Constant: [`OPERATION_STATUS_VALUE`](https://javadoc.io/doc/org.apache.camel/camel-milvus/latest/org/apache/camel/component/milvus/MilvusHeaders.html#OPERATION_STATUS_VALUE) | The status code of the response of Milvus as an int, the same value as the CamelMilvusOperationStatus header. |  | int |
+| **CamelMilvusOperationStatus** (producer) Constant: [`OPERATION_STATUS`](https://javadoc.io/doc/org.apache.camel/camel-milvus/latest/org/apache/camel/component/milvus/MilvusHeaders.html#OPERATION_STATUS) | The status code of the response of Milvus. The producer sets it only after an action that succeeded, so it is always 0. When Milvus returns another code, the producer fails the exchange. |  | Integer |
+| **CamelMilvusOperationStatusValue** (producer) Constant: [`OPERATION_STATUS_VALUE`](https://javadoc.io/doc/org.apache.camel/camel-milvus/latest/org/apache/camel/component/milvus/MilvusHeaders.html#OPERATION_STATUS_VALUE) | **Deprecated** The status code of the response of Milvus as an int, the same value as the CamelMilvusOperationStatus header. Deprecation note: A duplicate of the CamelMilvusOperationStatus header, which has the same value: use CamelMilvusOperationStatus instead. |  | int |
 | **CamelMilvusTextFieldName** (producer) Constant: [`TEXT_FIELD_NAME`](https://javadoc.io/doc/org.apache.camel/camel-milvus/latest/org/apache/camel/component/milvus/MilvusHeaders.html#TEXT_FIELD_NAME) | The name of the field for the text of the TextSegment, in the InsertParam or UpsertParam that the milvus:embeddings transformer builds. The default is text. |  | String |
 | **CamelMilvusVectorFieldName** (producer) Constant: [`VECTOR_FIELD_NAME`](https://javadoc.io/doc/org.apache.camel/camel-milvus/latest/org/apache/camel/component/milvus/MilvusHeaders.html#VECTOR_FIELD_NAME) | The name of the field for the embedding vector, in the InsertParam or UpsertParam that the milvus:embeddings transformer builds. The default is vector. |  | String |
 | **CamelMilvusCollectionName** (producer) Constant: [`COLLECTION_NAME`](https://javadoc.io/doc/org.apache.camel/camel-milvus/latest/org/apache/camel/component/milvus/MilvusHeaders.html#COLLECTION_NAME) | The name of the collection, in the InsertParam or UpsertParam that the milvus:embeddings transformer builds. The default is embeddings: the transformer does not use the collection of the endpoint. |  | String |
 | **CamelMilvusKeyName** (producer) Constant: [`KEY_NAME`](https://javadoc.io/doc/org.apache.camel/camel-milvus/latest/org/apache/camel/component/milvus/MilvusHeaders.html#KEY_NAME) | The name of the primary key field, in the InsertParam or UpsertParam that the milvus:embeddings transformer builds. The default is id. The transformer adds the key field only when the CamelMilvusKeyValue header is set. |  | String |
-| **CamelMilvusKeyValue** (producer) Constant: [`KEY_VALUE`](https://javadoc.io/doc/org.apache.camel/camel-milvus/latest/org/apache/camel/component/milvus/MilvusHeaders.html#KEY_VALUE) | The value of the primary key, in the InsertParam or UpsertParam that the milvus:embeddings transformer builds. If not set, the transformer adds no key field, as for a collection whose primary key has autoID enabled. |  | String |
+| **CamelMilvusKeyValue** (producer) Constant: [`KEY_VALUE`](https://javadoc.io/doc/org.apache.camel/camel-milvus/latest/org/apache/camel/component/milvus/MilvusHeaders.html#KEY_VALUE) | The value of the primary key, in the InsertParam or UpsertParam that the milvus:embeddings transformer builds. If not set, the transformer adds no key field, as for a collection whose primary key has autoID enabled. The value is passed to Milvus as is, so its type must match the type of the key field, for example a Long for an Int64 key or a String for a VarChar key. |  | Object |
 
 ## Message Body
 
@@ -278,7 +282,7 @@ from("direct:search")
         + "&serverPemPath=/etc/milvus/certs/server.pem&token=RAW({{milvus.token}})");
 ```
 
-The Milvus SDK reads the certificates and the key from files and builds its own SSL context, so the component does not support `sslContextParameters`. For other TLS settings, create a `MilvusServiceClient` with your own `ConnectParam` and set it with `MilvusConfiguration.setClient()`: the TLS options are then not used.
+The Milvus SDK reads the certificates and the key from files and builds its own SSL context, so the component does not support `sslContextParameters`. For other TLS settings, create a `MilvusServiceClient` with your own `ConnectParam` and set it with the `client` option (a single `MilvusClient` bean in the registry is used automatically): the connection and TLS options are then not used.
 
 ## Examples
 

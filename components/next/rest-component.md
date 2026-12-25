@@ -127,9 +127,9 @@ Enum values:
 | **inType** (common) | The class name of the request body, with \[\] appended for an array. The consumer stores it in the rest registry. With xml binding, the producer uses it as the JAXB context of the request body. |  | String |
 | **outType** (common) | The class name of the response body, with \[\] appended for an array. With a binding mode other than off, the producer reads a JSON or XML response into this class, and without it the producer does not read the response. The consumer stores it in the rest registry. |  | String |
 | **produces** (common) | The media types, separated by comma, that this endpoint sends, such as application/json. For the consumer, the media types of the response body that the REST service returns. The producer sets it as the Content-Type header of the request when the message has no Content-Type header. |  | String |
-| **routeId** (common) | The id of the route of this REST service, which the consumer stores in the rest registry to count the requests of the service. The Rest DSL sets it to the id of the route that it creates. This option does not set the id of the route. |  | String |
 | **consumerComponentName** (consumer) | The name of the Camel component that runs the REST service, such as platform-http, servlet or jetty. If not set, the component of the rest configuration is used. If that is not set either, the consumer takes the first component of the CamelContext that is a RestConsumerFactory, then platform-http, then a single RestConsumerFactory in the registry, then servlet, jetty, undertow, netty-http or coap, whichever is on the classpath. |  | String |
 | **description** (consumer) | A description of this REST service, which the consumer stores in the rest registry. The Rest DSL sets it from the description of the route, the verb or the rest. |  | String |
+| **routeId** (consumer) | The id of the route of this REST service, which the consumer stores in the rest registry to count the requests of the service. The Rest DSL sets it to the id of the route that it creates. This option does not set the id of the route. |  | String |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
 | **exchangePattern** (consumer (advanced)) | 
@@ -255,6 +255,25 @@ The following components support the REST producer:
     
 
 ## Usage
+
+### Rest component or Rest DSL
+
+The [Rest DSL](../../manual/rest-dsl.md) (`rest()`) creates a route that starts from a `rest:` endpoint. It also adds these features to that route:
+
+-   binding between JSON or XML and POJOs (`bindingMode`, `type` and `outType`)
+    
+-   client request and response validation (`clientRequestValidation` and `clientResponseValidation`)
+    
+-   CORS headers and the answer to `OPTIONS` requests (`enableCORS`)
+    
+-   default values of query parameters
+    
+-   the OpenAPI document of the service (with `camel-openapi-java`)
+    
+
+A route that starts with `from("rest:…​")` gets none of these features. It is a plain HTTP consumer on the REST transport (such as `platform-http`), and the route gets the request body as it is. Use the Rest DSL to build a REST service.
+
+`to("rest:…​")` is the REST client. It has a binding of its own, see [Rest producer binding](#_rest_producer_binding).
 
 ### Path and uriTemplate syntax
 
@@ -492,6 +511,45 @@ restConfiguration().host("myserver:8080/foo").producerComponent("http");
 from("direct:start")
   .to("rest:get:hello/{me}?page=2&authUsername=scott&authPassword=RAW(tiger)");
 ```
+
+A query parameter can take its value from the message. Write the value as `{name}`, and the producer takes the value from the header `name`, or from the variable `name` when there is no such header. Write `\{name?}` for an optional parameter: the producer leaves it out when there is no value. A required `{name}` without a value is not left out: the request still has it, with the placeholder text as its value.
+
+The endpoint URI stays the same for every message, so use `to`, not `toD`. In XML, write `&` as `&amp;`.
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+from("direct:orders")
+  .to("rest:get:orders?status={status}&page={page?}");
+```
+
+```xml
+<route>
+  <from uri="direct:orders"/>
+  <to uri="rest:get:orders?status={status}&amp;page={page?}"/>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: direct:orders
+      steps:
+        - to:
+            uri: rest:get:orders
+            parameters:
+              status: "{status}"
+              page: "{page?}"
+```
+
+With the header `status` set to `open` and no `page`, the request has the query `status=open`.
+
+The REST component removes a trailing `/` from the path and the uriTemplate, so `rest:get:orders/` calls `orders`. To call a URL that must end with `/`, use an HTTP component with the full URL instead, such as `to("http://myserver:8080/orders/")`.
 
 ### Rest producer binding
 

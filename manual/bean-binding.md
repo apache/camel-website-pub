@@ -7,20 +7,29 @@ Bean Binding in Camel defines both which methods are invoked and also how the [M
 
 ## Choosing the method to invoke
 
-The binding of a Camel [Message](../components/4.22.x/eips/message.md) to a bean method call can occur in different ways, in the following order of importance:
+Camel chooses the method to invoke in this order:
 
--   You can qualify parameter types to select exactly which method to use among overloads with the same name (see below for more details).
+1.  If a method name is given (in the [DSL](dsl.md), or when using [POJO Consuming](pojo-consuming.md) or [POJO Producing](pojo-producing.md)), only methods with that name are candidates. Among overloaded methods of that name, you can select one with type qualifiers, such as `doSomething(String, int)`, or with parameter values (see below for more details). Use `doSomething()` to select the method without parameters.
     
--   You can specify parameter values directly in the method option (see below for more details).
+2.  Without a method name, a method annotated with `@Handler` is selected. If two methods have `@Handler`, an `AmbiguousMethodCallException` is thrown.
     
--   you can explicitly specify the method name in the [DSL](dsl.md) or when using [POJO Consuming](pojo-consuming.md) or [POJO Producing](pojo-producing.md).
+3.  Without a method name and without `@Handler`, if the bean is a [Processor](processor.md), or can be converted to one with the [Type Converter](type-converter.md) mechanism, then this is used to process the message. The ActiveMQ component used this mechanism (in Camel 3) to allow any JMS MessageListener to be invoked directly by Camel without having to write any integration glue code. You can use the same mechanism to integrate Camel into any other messaging/remoting frameworks.
     
--   if the bean has a method annotated with the `@Handler` annotation, then that method is selected.
+4.  A bean with a single method uses that method.
     
--   if the bean can be converted to a [Processor](processor.md) using the [Type Converter](type-converter.md) mechanism, then this is used to process the message. The ActiveMQ component used this mechanism (in Camel 3) to allow any JMS MessageListener to be invoked directly by Camel without having to write any integration glue code. You can use the same mechanism to integrate Camel into any other messaging/remoting frameworks.
+5.  Without a method name, getters, setters and methods without parameters are not candidates.
     
--   the type of the body is used to find a matching method; an error is thrown if a single method cannot be chosen unambiguously.
+6.  A single method with Camel binding on its parameters is selected. That is a parameter with an annotation such as `@Body` or `@Header`, or of a type such as `Exchange` or `Message`.
     
+7.  A single method with parameters, and no method with Camel binding, is selected. The type of the body does not matter: Camel converts the body to the type of the parameter.
+    
+8.  Otherwise, Camel looks for a method whose parameter matches the type of the body. If no method matches, Camel tries the methods whose parameter type the body can be converted to.
+    
+9.  If Camel still cannot choose a single method, an `AmbiguousMethodCallException` is thrown.
+    
+
+More rules:
+
 -   you can also use `Exchange` as the parameter itself
     
 -   the return type cannot be `Exchange`. However, you can use `Exchange` as input parameter, and let the method be `void`, or return some other Object type (cannot be `Exchange`).
@@ -28,7 +37,8 @@ The binding of a Camel [Message](../components/4.22.x/eips/message.md) to a bean
 -   if the bean class is private (or package-private), interface methods will be preferred since Camel can’t invoke class methods on such beans
     
 
-In cases when Camel cannot choose a method to invoke, an `AmbiguousMethodCallException` is thrown.
+> **Tip**
+> When a route calls a bean without a method name, adding a public method to that bean can change which method Camel chooses, or make the call ambiguous. Give the method name in the route to avoid this.
 
 By default, the return value is set in the outbound message body.
 

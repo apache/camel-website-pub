@@ -4,7 +4,7 @@
 
 **Only producer is supported**
 
-This is an additional component for Camel to run DNS queries, using DNSJava. The component is a thin layer on top of [DNSJava](http://www.xbill.org/dnsjava/). The component offers the following operations:
+This is an additional component for Camel to run DNS queries, using DNSJava. The component is a thin layer on top of [DNSJava](https://github.com/dnsjava/dnsjava). The component offers the following operations:
 
 -   `ip`: to resolve a domain to its ip
     
@@ -14,11 +14,6 @@ This is an additional component for Camel to run DNS queries, using DNSJava. The
     
 -   `wikipedia` (deprecated): to query the Wikipedia over DNS service, which is no longer available
     
-
-> **Note**
-> **Requires SUN JVM**
->
-> The DNSJava library requires running on the SUN JVM.
 
 Maven users will need to add the following dependency to their `pom.xml` for this component:
 
@@ -144,7 +139,7 @@ The DNS component supports the following message header(s), which is/are listed 
 | **CamelDnsDomain** (ip) Constant: [`DNS_DOMAIN`](https://javadoc.io/doc/org.apache.camel/camel-dns/latest/org/apache/camel/component/dns/DnsConstants.html#DNS_DOMAIN) | **Required** The host name to resolve to an IP address, with the resolver of the JVM (InetAddress.getByName). An IP address literal is returned as is. |  | String |
 | **CamelDnsServer** (dig) Constant: [`DNS_SERVER`](https://javadoc.io/doc/org.apache.camel/camel-dns/latest/org/apache/camel/component/dns/DnsConstants.html#DNS_SERVER) | The host name or IP address of the DNS server to send the query to, on port 53. If not set, the first DNS server configured in the operating system is used. |  | String |
 | **CamelDnsType** (lookup dig) Constant: [`DNS_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-dns/latest/org/apache/camel/component/dns/DnsConstants.html#DNS_TYPE) | The record type to query, as a dnsjava Type mnemonic such as A (the default), AAAA, MX or TXT. The lookup operation fails on an unknown type, while dig uses A instead. |  | String |
-| **CamelDnsTerm** (wikipedia) Constant: [`TERM`](https://javadoc.io/doc/org.apache.camel/camel-dns/latest/org/apache/camel/component/dns/DnsConstants.html#TERM) | **Required** **Deprecated** The search term, sent as a TXT query for the term followed by .wp.dg.cx. Deprecation note: The Wikipedia over DNS service is no longer available. |  |  |
+| **CamelDnsTerm** (wikipedia) Constant: [`TERM`](https://javadoc.io/doc/org.apache.camel/camel-dns/latest/org/apache/camel/component/dns/DnsConstants.html#TERM) | **Required** **Deprecated** The search term, sent as a TXT query for the term followed by .wp.dg.cx. Deprecation note: The Wikipedia over DNS service is no longer available. |  | String |
 
 ## Message Body
 

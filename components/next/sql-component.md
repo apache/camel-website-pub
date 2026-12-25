@@ -142,7 +142,7 @@ The SQL component supports the following options which are listed below.
 | **batchAutoCommitDisabled** (producer) | Whether a batch (batch=true) turns off auto-commit on the connection, runs the batch and commits it at the end (or rolls it back when it fails), then turns auto-commit on again. This can improve the performance of a batch a lot. Not done when the exchange is transacted, as the transaction commits. | true | boolean |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **fetchSize** (advanced) | The number of rows that the JDBC driver fetches from the database at a time when more rows are needed (Statement.setFetchSize), for the endpoints that do not set their own. It is a hint that the driver may ignore: a higher value reads a large result faster at the cost of memory. 0 (the default) does not set it, so the driver default applies. |  | int |
+| **fetchSize** (advanced) | The number of rows that the JDBC driver fetches from the database at a time when more rows are needed (Statement.setFetchSize), for the endpoints that do not set their own. It is a hint that the driver may ignore: a higher value reads a large result faster at the cost of memory. 0 (the default) does not set it, so the driver default applies. A negative value is passed to the driver as well: the MySQL driver reads the rows one at a time with -2147483648 (Integer.MIN\_VALUE). Most drivers reject any other negative value. |  | int |
 | **rowMapperFactory** (advanced) | **Autowired** A custom RowMapperFactory that creates the Spring RowMapper of the rows, for the endpoints that do not set their own. By default, a ColumnMapRowMapper (a Map of the column names and their values), or a BeanPropertyRowMapper with outputClass. |  | RowMapperFactory |
 | **serviceLocationEnabled** (advanced) | Whether to detect the network address location of the database on startup. This information is gathered via reflection on the DataSource, and is vendor specific. This option can be used to turn this off. | true | boolean |
 | **usePlaceholder** (advanced) | Whether to replace the placeholder of the endpoints (the placeholder option, # by default) with ? in their queries: the query and the onConsume, onConsumeFailed and onConsumeBatchComplete queries. This is the default for all sql endpoints and can be overridden per endpoint. | true | boolean |
@@ -227,7 +227,7 @@ Enum values:
 | **noop** (producer) | Whether the producer leaves the message body unchanged instead of setting the result of the query in it. The headers, such as CamelSqlRowCount, are still set. Has no effect when outputHeader is set. | false | boolean |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **alwaysPopulateStatement** (advanced) | If enabled, then the populateStatement method from org.apache.camel.component.sql.SqlPrepareStatementStrategy is always invoked, also if there are no expected parameters to be prepared. When this is false, then the populateStatement is only invoked if there are one or more expected parameters to be set; for example, this avoids reading the message body/headers for SQL queries with no parameters. | false | boolean |
-| **fetchSize** (advanced) | The number of rows that the JDBC driver fetches from the database at a time when more rows are needed (Statement.setFetchSize). It is a hint that the driver may ignore: a higher value reads a large result faster at the cost of memory. 0 (the default) does not set it, so the driver default applies. |  | int |
+| **fetchSize** (advanced) | The number of rows that the JDBC driver fetches from the database at a time when more rows are needed (Statement.setFetchSize). It is a hint that the driver may ignore: a higher value reads a large result faster at the cost of memory. 0 (the default) does not set it, so the driver default applies. A negative value is passed to the driver as well: the MySQL driver reads the rows one at a time with -2147483648 (Integer.MIN\_VALUE). Most drivers reject any other negative value. |  | int |
 | **parametersCount** (advanced) | The number of parameters of the query, to use instead of asking the JDBC driver (ParameterMetaData.getParameterCount); set it when the driver does not return the right count. 0 (the default) asks the driver. Not used for the onConsume queries. |  | int |
 | **placeholder** (advanced) | The character that is replaced with ? in the SQL queries, as ? starts the options of the URI. It is a regular expression for String.replaceAll, and the SQL is not parsed, so it is also replaced inside quoted strings. | # | String |
 | **prepareStatementStrategy** (advanced) | A custom org.apache.camel.component.sql.SqlPrepareStatementStrategy that prepares the query (its named parameters) and sets the parameter values on the PreparedStatement. |  | SqlPrepareStatementStrategy |
@@ -365,11 +365,13 @@ For example, if the message body is an instance of `java.util.List`, the first i
 
 If `batch` is set to `true`, then the interpretation of the inbound message body changes slightly – instead of an iterator of parameters, the component expects an iterator that contains the parameter iterators; the size of the outer iterator determines the batch size. A single `Map` body (named parameters) is one batch item. The `CamelSqlUpdateCount` header holds the sum of the update counts of the batch items. A JDBC driver may not know the update count of an item and return `Statement.SUCCESS_NO_INFO` instead; such an item is not counted, so the header can be lower than the number of rows updated, or `0`.
 
-You can use the option `useMessageBodyForSql` that allows to use the message body as the SQL statement, and then the SQL parameters must be provided in a header with the key `CamelSqlParameters`. This allows the SQL component to work more dynamically as the SQL query is from the message body. Use templating (such as [Velocity](../4.22.x/velocity-component.md), [Freemarker](../4.22.x/freemarker-component.md)) for conditional processing, e.g., to include or exclude `where` clauses depending on the presence of query parameters.
+You can use the option `useMessageBodyForSql` that allows to use the message body as the SQL statement. This allows the SQL component to work more dynamically as the SQL query is from the message body. The placeholder `#` is not replaced in the SQL of the body: use `?` for a positional parameter and `:?name` for a named one. The values of the positional parameters come from the `CamelSqlParameters` header (a `List` or an array). A named parameter is taken from a `Map` in that header, or else from the message headers and variables. The expression parameters in the body (`:?${…​}`) are evaluated as [Simple](languages/simple-language.md) expressions, so use this option only with SQL that the route builds itself, never with SQL that a message sender controls. Use templating (such as [Velocity](../4.22.x/velocity-component.md), [Freemarker](../4.22.x/freemarker-component.md)) for conditional processing, e.g., to include or exclude `where` clauses depending on the presence of query parameters.
 
 ### Result of the query
 
 For `select` operations, the result is an instance of `List<Map<String, Object>>` type, as returned by the [JdbcTemplate.queryForList()](http://static.springframework.org/spring/docs/6.0.x/api/org/springframework/jdbc/core/JdbcTemplate.html#queryForList\(java.lang.String,%20java.lang.Object%91%93\)) method. For `update` operations, the message body is not changed, and the number of updated rows is in the `CamelSqlUpdateCount` header.
+
+When the query has several statements (where the JDBC driver allows it, such as MySQL with `allowMultiQueries=true`), only the result of the first statement is read: `CamelSqlUpdateCount` is the update count of the first statement, and the rows of a later `select` are not returned. Put the statement whose result you need first, or send the statements to separate endpoints.
 
 By default, the result is placed in the message body. If the outputHeader parameter is set, the result is placed in the header (for an `update` or a batch there is no result, so the header is not set). This is an alternative to using a full message enrichment pattern to add headers, it provides a concise syntax for querying a sequence or some other small value into a header. It is convenient to use outputHeader and outputType together:
 
@@ -407,6 +409,56 @@ from("jms:order.inbox")
         - to:
             uri: jms:order.booking
 ```
+
+### Consuming rows
+
+The SQL consumer runs the query on each poll, every `delay` milliseconds (500 by default). By default, it routes each row as its own exchange, with the row as the body: a `Map` of the column names and their values. With `useIterator=false`, it routes all the rows of a poll as one exchange with a `List` body. Set `routeEmptyResultSet=true` to route an empty `List` when a poll finds no rows.
+
+`maxMessagesPerPoll` limits the number of rows that a poll reads (it sets the JDBC `maxRows`). To run the query only once, set `repeatCount=1`. The `batch` option is for the producer only: the consumer does not use it.
+
+The consumer does not remember which rows it has read: each poll runs the same query again. Change or delete the rows that were consumed, so that the next poll does not read them again:
+
+-   `onConsume` runs after the exchange of a row was processed successfully. Its named parameters, such as `:#id`, take their values from the columns of the row.
+    
+-   `onConsumeFailed` runs after the exchange of a row failed.
+    
+-   `onConsumeBatchComplete` runs once after all the rows of a poll were processed. It cannot have parameters, and it does not run when the exchange of a row failed.
+    
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+from("sql:select * from orders where status = 'NEW'"
+        + "?onConsume=update orders set status = 'DONE' where id = :#id"
+        + "&onConsumeFailed=update orders set status = 'FAILED' where id = :#id")
+    .to("jms:queue:orders");
+```
+
+```xml
+<route>
+  <from uri="sql:select * from orders where status = 'NEW'?onConsume=update orders set status = 'DONE' where id = :#id&amp;onConsumeFailed=update orders set status = 'FAILED' where id = :#id"/>
+  <to uri="jms:queue:orders"/>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: "sql:select * from orders where status = 'NEW'"
+      parameters:
+        onConsume: "update orders set status = 'DONE' where id = :#id"
+        onConsumeFailed: "update orders set status = 'FAILED' where id = :#id"
+      steps:
+        - to:
+            uri: jms:queue:orders
+```
+
+`expectedUpdateCount` makes the `onConsume` or `onConsumeFailed` query fail when it updates another number of rows. When such a query fails, the exception handler of the consumer handles the failure, and the next row is processed. With `breakBatchOnConsumeFail=true`, the failure ends the poll instead, and the remaining rows are not routed.
 
 ### Using StreamList
 
@@ -469,6 +521,8 @@ Outside a transaction, the iterator keeps the connection and the result set open
 
 Whether the rows are loaded as needed depends on the JDBC driver. For example, the PostgreSQL driver only fetches `fetchSize` rows at a time when the connection has auto-commit off (as in a transacted route); otherwise it loads all the rows when the query is executed.
 
+The MySQL Connector/J driver loads all the rows by default. Set `fetchSize=-2147483648` (`Integer.MIN_VALUE`) to read the rows one at a time, or add `useCursorFetch=true` to the JDBC URL and set `fetchSize` above 0. When the rows are read one at a time, the connection runs no other query until all the rows are read or the result set is closed. The Oracle driver fetches 10 rows at a time by default: set a larger `fetchSize` for a large result.
+
 The consumer supports `outputType=StreamList` too, but its iterator can only be used while the poll runs: process it in the route of the consumer (for example with the Splitter EIP), and do not hand it over to another thread (such as a `seda` endpoint).
 
 ### Generated keys
@@ -486,6 +540,10 @@ You can set a reference to a `DataSource` in the URI directly:
 ```text
 sql:select * from table where id=# order by name?dataSource=#myDS
 ```
+
+`#myDS` is the name of a bean in the registry of the CamelContext, such as `camelContext.getRegistry().bind("myDS", dataSource)`, or a Spring or Quarkus bean. The `DataSource` must be in the registry: the component does not create one.
+
+Without the `dataSource` option, the endpoint uses the `dataSource` of the component. This option is autowired: when the registry has exactly one `DataSource`, the component uses it, so a single `DataSource` needs no option.
 
 #### Noticing a dead or silent database
 
@@ -663,6 +721,67 @@ from("direct:stock")
   <log message="Stock of ${body[sku]} updated"/>
 </route>
 ```
+
+### Inserting many rows in one batch
+
+With `batch=true`, one exchange is one JDBC batch. The body is a `List` with one item per row, and the component sends all the rows with one `executeBatch()`. With named parameters, each item is a `java.util.Map` with the values of one row. A parameter that the `Map` does not have is taken from the message headers. Unless the exchange is transacted, the batch is committed at the end, or rolled back when it fails (see `batchAutoCommitDisabled`). The header `CamelSqlUpdateCount` holds the sum of the update counts, as explained in [Treatment of the message body](#_treatment_of_the_message_body).
+
+When each row arrives as a message of its own, group the rows with the [Aggregate](eips/aggregate-eip.md) EIP first. In the route below, each body is a `Map` with the keys `sku` and `qty`. The aggregator collects the bodies in a `List`, of up to 100 rows, or the rows that arrived within one second. The SQL component then inserts each `List` in one batch.
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+from("direct:stock")
+    .aggregate(constant(true), new GroupedBodyAggregationStrategy())
+        .completionSize(100)
+        .completionTimeout(1000)
+        .to("sql:INSERT INTO stock (sku, qty) VALUES (:#sku, :#qty)?batch=true")
+        .log("Inserted ${header.CamelSqlUpdateCount} rows");
+```
+
+```xml
+<route>
+  <from uri="direct:stock"/>
+  <aggregate aggregationStrategy="groupedBodies" completionSize="100" completionTimeout="1000">
+    <correlationExpression>
+      <constant>true</constant>
+    </correlationExpression>
+    <to uri="sql:INSERT INTO stock (sku, qty) VALUES (:#sku, :#qty)?batch=true"/>
+    <log message="Inserted ${header.CamelSqlUpdateCount} rows"/>
+  </aggregate>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: direct:stock
+      steps:
+        - aggregate:
+            correlationExpression:
+              constant:
+                expression: "true"
+            aggregationStrategy: groupedBodies
+            completionSize: 100
+            completionTimeout: "1000"
+            steps:
+              - to:
+                  uri: "sql:INSERT INTO stock (sku, qty) VALUES (:#sku, :#qty)"
+                  parameters:
+                    batch: true
+              - log:
+                  message: "Inserted ${header.CamelSqlUpdateCount} rows"
+- beans:
+    - name: groupedBodies
+      type: org.apache.camel.processor.aggregate.GroupedBodyAggregationStrategy
+```
+
+In XML, bind a `GroupedBodyAggregationStrategy` bean with the name `groupedBodies`.
 
 ### Using expression parameters in producers
 
@@ -966,6 +1085,52 @@ When working with concurrent consumers, it is crucial to create a unique constra
 
 The SQL above includes the constraint by creating a primary key. If you prefer to use a different constraint, or your SQL server uses a different syntax for table creation, you can create the table yourself using the above schema as a starting point.
 
+#### Creating the JDBC idempotency repository
+
+The repository needs a `DataSource` and a `processorName`, which is stored with each message id, so that several repositories can share the table. Use a unique name for each repository.
+
+You can pass them to the constructor, or create the repository with the no-arg constructor and set the `dataSource` and `processorName` properties, for example as a bean in Spring XML, YAML or Camel Main. The repository creates its Spring `JdbcTemplate` and `TransactionTemplate` from the `dataSource` when it starts. To use a transaction manager of your own, set the `transactionTemplate` property (or pass it to the constructor) as well. When only the `jdbcTemplate` property is set, the repository creates the `TransactionTemplate` from the `DataSource` of the `jdbcTemplate`. The repository fails to start when `processorName` is not set, or when neither `dataSource` nor `jdbcTemplate` is set.
+
+The same applies to `JdbcCachedMessageIdRepository` and `JdbcOrphanLockAwareIdempotentRepository` (whose constructors also take the `CamelContext`).
+
+-   Java DSL
+    
+-   Spring XML
+    
+-   YAML DSL
+    
+
+```java
+import javax.sql.DataSource;
+
+import org.apache.camel.BindToRegistry;
+import org.apache.camel.processor.idempotent.jdbc.JdbcMessageIdRepository;
+import org.apache.camel.spi.IdempotentRepository;
+
+@BindToRegistry("messageIdRepository")
+public IdempotentRepository messageIdRepository(DataSource myDataSource) {
+    return new JdbcMessageIdRepository(myDataSource, "myProcessor");
+}
+```
+
+```xml
+<bean id="messageIdRepository" class="org.apache.camel.processor.idempotent.jdbc.JdbcMessageIdRepository">
+    <property name="dataSource" ref="myDataSource"/>
+    <property name="processorName" value="myProcessor"/>
+</bean>
+```
+
+```yaml
+- beans:
+    - name: messageIdRepository
+      type: org.apache.camel.processor.idempotent.jdbc.JdbcMessageIdRepository
+      properties:
+        dataSource: "#bean:myDataSource"
+        processorName: myProcessor
+```
+
+The repository is then used by its name, for example `idempotentConsumer(header("messageId")).idempotentRepository("messageIdRepository")` in the Idempotent Consumer EIP, or `idempotentRepository=#messageIdRepository` on a file consumer.
+
 #### Customize the JDBC idempotency repository
 
 You have a few options to tune the `org.apache.camel.processor.idempotent.jdbc.JdbcMessageIdRepository` for your needs:
@@ -982,7 +1147,7 @@ You have a few options to tune the `org.apache.camel.processor.idempotent.jdbc.J
 | `deleteString` | `DELETE FROM CAMEL_MESSAGEPROCESSED WHERE processorName = ? AND messageId = ?` | The statement which is used to delete the entry from the database. It takes two parameters. This first one is the processor name (`String`) and the second one is the message id (`String`). |
 | `clearString` | `DELETE FROM CAMEL_MESSAGEPROCESSED WHERE processorName = ?` | The statement which is used to delete all the entries of the processor name from the database. It takes one parameter, the processor name (`String`). |
 
-The option `tableName` can be used to use the default SQL queries but with a different table name. However, if you want to customize the SQL queries, then you can configure each of them individually.
+The option `tableName` can be used to use the default SQL queries but with a different table name. However, if you want to customize the SQL queries, then you can configure each of them individually. A statement that is set individually is kept as it is; `tableName` only changes the statements that are still the default.
 
 #### Orphan Lock aware Jdbc IdempotentRepository
 
@@ -1056,6 +1221,8 @@ CREATE TABLE aggregation_completed (
 );
 ```
 
+Each message that is added to a group reads the stored exchange, and then writes the whole aggregated exchange back into the `exchange` BLOB. The bytes written for a group therefore grow with the square of its size. Databases that keep the old versions of a LOB, such as Oracle (`PCTVERSION` or `RETENTION`), can need much more space than the aggregated messages. Keep the groups small (complete them by size or time), or aggregate in memory and store only the result.
+
 ### Storing body and headers as text
 
 You can configure the `JdbcAggregationRepository` to store message body and select(ed) headers as String in separate columns. For example, to store the body, and the following two headers `companyName` and `accountName` use the following SQL:
@@ -1102,6 +1269,8 @@ _XML-only: Spring bean declaration for `JdbcAggregationRepository` with text sto
 </bean>
 ```
 
+The text columns are for reading and querying the repository yourself: the repository reads the exchange back only from the `exchange` column.
+
 #### Codec (Serialization)
 
 Since they can contain any type of payload, Exchanges are not serializable by design. It is converted into a byte array to be stored in a database BLOB field. All those conversions are handled by the `JdbcCodec` class. One detail of the code requires your attention: the `ClassLoadingAwareObjectInputStream`.
@@ -1109,6 +1278,8 @@ Since they can contain any type of payload, Exchanges are not serializable by de
 The `ClassLoadingAwareObjectInputStream` has been reused from the [Apache ActiveMQ](http://activemq.apache.org/) project. It wraps an `ObjectInputStream` and use it with the `ContextClassLoader` rather than the `currentThread` one. The benefit is to be able to load classes exposed by other bundles. This allows the exchange body and headers to have custom types object references.
 
 While deserializing, it’s important to notice that the decode function and the unmarshallExchange method will allow only all java packages and subpackages and org.apache.camel packages and subpackages. The remaining classes will be blacklisted. So you’ll need to change the filter in case of a need. This could be accomplished by changing the deserializationFilter field in the repository.
+
+The body and headers are stored with Java serialization. A body that is not `Serializable` is left out, with a WARN log. A stored exchange can only be read back with a compatible class: keep a fixed `serialVersionUID` and make only compatible changes to the class, or keep the body as text (such as JSON) while aggregating, and unmarshal it after the completion.
 
 #### Transaction
 
@@ -1120,27 +1291,9 @@ The `start` method verify the connection of the database and the presence of the
 
 #### Aggregator configuration
 
-Depending on the targeted environment, the aggregator might need some configuration. As you already know, each aggregator should have its own repository (with the corresponding pair of tables created in the database) and a data source. If the default lobHandler is not adapted to your database system, it can be injected with the `lobHandler` property.
+Depending on the targeted environment, the aggregator might need some configuration. As you already know, each aggregator should have its own repository (with the corresponding pair of tables created in the database) and a data source.
 
-Here is the declaration for Oracle:
-
-_XML-only: Spring bean declarations for Oracle `LobHandler` and \`JdbcAggregationRepository\`_
-
-```xml
-<bean id="lobHandler" class="org.springframework.jdbc.support.lob.OracleLobHandler">
-  <property name="nativeJdbcExtractor" ref="nativeJdbcExtractor"/>
-</bean>
-<bean id="nativeJdbcExtractor"
-  class="org.springframework.jdbc.support.nativejdbc.CommonsDbcpNativeJdbcExtractor"/>
-<bean id="repo"
-  class="org.apache.camel.processor.aggregate.jdbc.JdbcAggregationRepository">
-  <property name="transactionManager" ref="transactionManager"/>
-  <property name="repositoryName" value="aggregation"/>
-  <property name="dataSource" ref="dataSource"/>
-  <!-- Only with Oracle, else use default -->
-  <property name="lobHandler" ref="lobHandler"/>
-</bean>
-```
+The `lobHandler` option is Spring’s `DefaultLobHandler` by default. It uses the standard JDBC BLOB methods and works with the current JDBC drivers, also the Oracle driver. Set your own `LobHandler` only for a driver that needs one.
 
 #### Optimistic locking
 

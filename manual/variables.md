@@ -231,6 +231,50 @@ from("direct:second").routeId("second")
                 expression: route:foo
 ```
 
+A route or global variable is kept after the exchange is done, so the next message of the route sees it. In Simple, read it with `${variable.route:name}` or `${variable.global:name}`. For example, to poll from where the last poll ended (the variable is empty on the first poll):
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+from("timer:poll?period=60000").routeId("poll")
+    .toD("https://example.com/items?since=${variable.route:lastId}")
+    .setVariable("route:lastId").jsonpath("$.lastId");
+```
+
+```xml
+<route id="poll">
+    <from uri="timer:poll?period=60000"/>
+    <toD uri="https://example.com/items?since=${variable.route:lastId}"/>
+    <setVariable name="route:lastId">
+        <jsonpath>$.lastId</jsonpath>
+    </setVariable>
+</route>
+```
+
+```yaml
+- route:
+    id: poll
+    from:
+      uri: timer:poll
+      parameters:
+        period: 60000
+      steps:
+        - toD:
+            uri: https://example.com/items
+            parameters:
+              since: "${variable.route:lastId}"
+        - setVariable:
+            name: route:lastId
+            expression:
+              jsonpath:
+                expression: $.lastId
+```
+
 ## Configuring initial variables on startup
 
 When Camel is starting then it’s possible to configure initial variables for `global`, `route`, and `group` repositories only.

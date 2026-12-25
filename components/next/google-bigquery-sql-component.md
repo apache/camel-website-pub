@@ -61,7 +61,9 @@ The query can contain two kinds of placeholder, `@name` and `${name}`. They are 
 
 You can externalize your SQL queries to files in the classpath or file system as shown:
 
-google-bigquery-sql://project-17248459::classpath:delete.sql
+google-bigquery-sql://project-17248459:classpath:delete.sql
+
+The `projectId` option of the component is the default of the endpoints that leave it empty in the URI: with it set on the component, `google-bigquery-sql::classpath:delete.sql` runs the query in that project.
 
 ## Configuring Options
 
@@ -117,7 +119,7 @@ The Google BigQuery Standard SQL component supports the following options which 
 | --- | --- | --- | --- |
 | **connectionFactory** (producer) | **Autowired** The org.apache.camel.component.google.bigquery.GoogleBigQueryConnectionFactory that provides the BigQuery client for the endpoints that do not set their own connectionFactory. |  | GoogleBigQueryConnectionFactory |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **projectId** (producer) | The ID of a Google Cloud project. Not used: an endpoint takes the project ID from its URI. |  | String |
+| **projectId** (producer) | The ID of the Google Cloud project for the endpoints that leave the projectId of their URI empty, such as google-bigquery-sql::classpath:query.sql. |  | String |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
 
 ## Endpoint Options
@@ -133,7 +135,7 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **projectId** (common) | **Required** The ID of the Google Cloud project that runs the query jobs. The endpoint also sets it as the project of the BigQuery client that it creates. |  | String |
+| **projectId** (common) | **Required** The ID of the Google Cloud project that runs the query jobs. The endpoint also sets it as the project of the BigQuery client that it creates. If empty, such as google-bigquery-sql::classpath:query.sql, the projectId of the component is used. |  | String |
 | **queryString** (common) | **Required** The GoogleSQL (standard SQL) query or statement to run, or a resource with the query, such as classpath:query.sql, loaded when the producer starts. A named query parameter takes its value from the entry of that name of a Map body, else from the header of that name, and a ${name} placeholder is replaced by the text of the header or exchange property of that name. |  | String |
 
 ### Query Parameters
@@ -293,7 +295,7 @@ Returns an `Iterator<Map<String, Object>>` for memory-efficient streaming of lar
     
 -   Does NOT set `CamelGoogleBigQueryNextPageToken` or `CamelGoogleBigQueryJobId` headers
     
--   Does NOT support manual `pageToken` control
+-   Starts at the page of the `pageToken` option or the `CamelGoogleBigQueryPageToken` header when set, otherwise at the first page
     
 -   Memory-efficient - only current page in memory
     

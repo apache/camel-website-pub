@@ -92,7 +92,7 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **protocol** (common) | **Required** The scheme of the endpoint address, such as http, which is needed to parse the address. The connection to the cluster does not use it: the SDK connects to the hostname and the additionalHosts with its default ports, unless connectionString is set. |  | String |
+| **protocol** (common) | **Required** The scheme of the endpoint address, needed to parse it. A secure scheme (couchbases or https) makes the SDK connect to the cluster with TLS; a plain scheme (couchbase or http) connects without TLS. The hostname and the additionalHosts are used with the SDK default ports; the port in the address is not used for the connection. Not used when connectionString is set. |  | String |
 | **hostname** (common) | **Required** The host name of a node of the Couchbase cluster, which the SDK bootstraps the connection from, together with the additionalHosts. Not used when connectionString is set. |  | String |
 | **port** (common) | The port in the endpoint address. The connection to the cluster does not use it: the SDK connects to the hostname with its default ports (11210 for key-value operations). Set connectionString to connect to other ports. | 8091 | int |
 
@@ -282,6 +282,20 @@ Not known when `operation` is set.
  |
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
+
+## Secure connection (TLS)
+
+When the `connectionString` option is not set, the scheme of the endpoint address selects the transport. A secure scheme connects to the cluster with TLS, a plain scheme without:
+
+ 
+| Scheme | Connection |
+| --- | --- |
+| `couchbase` or `http` | Plain, without TLS |
+| `couchbases` or `https` | TLS |
+
+For example, `couchbase:couchbases://localhost?bucket=myBucket&username=user&password=pass` connects with TLS, while `couchbase:couchbase://localhost?bucket=myBucket&username=user&password=pass` connects without.
+
+For full control of the connection, including a non-default port, set the `connectionString` option to a Couchbase SDK connection string (such as `couchbases://host1,host2`). It is then used instead of the scheme, `hostname`, `port` and `additionalHosts` options.
 
 ## Consuming documents
 

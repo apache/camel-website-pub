@@ -404,7 +404,7 @@ To connect to RabbitMQ, you need to set up a `ConnectionFactory` (same as with J
 </bean>
 ```
 
-The `ConnectionFactory` is auto-detected by default, so you can do:
+When the registry has a single `ConnectionFactory`, such as the one Spring Boot creates from the `spring.rabbitmq.*` properties, the component uses it, so you can do:
 
 -   Java
     
@@ -437,6 +437,33 @@ from("direct:cheese")
             parameters:
               routingKey: cheese
 ```
+
+To connect to several RabbitMQ brokers, define one `ConnectionFactory` bean per broker and set it on each endpoint, such as `spring-rabbitmq:orders?connectionFactory=#brokerA` and `spring-rabbitmq:audit?connectionFactory=#brokerB`. The connection factory of the endpoint wins over the one of the component. With more than one `ConnectionFactory` in the registry, the component does not pick one.
+
+### Using TLS
+
+The component has no TLS options: TLS is set on the `ConnectionFactory` it uses.
+
+On Spring Boot, set `spring.rabbitmq.ssl.enabled=true`, and the certificates with `spring.rabbitmq.ssl.bundle` (or `spring.rabbitmq.ssl.trust-store` and `spring.rabbitmq.ssl.key-store`). Spring Boot checks the server certificate and the host name by default.
+
+Without Spring Boot, create a `com.rabbitmq.client.ConnectionFactory`, call `useSslProtocol(sslContext)` with an `SSLContext` from your trust store and `enableHostnameVerification()`, and pass it to a `CachingConnectionFactory`:
+
+_Java-only: a TLS connection factory_
+
+```java
+SSLContext sslContext = sslContextParameters.createSSLContext(camelContext);
+
+com.rabbitmq.client.ConnectionFactory rabbit = new com.rabbitmq.client.ConnectionFactory();
+rabbit.setHost("rabbit.example.com");
+rabbit.setPort(5671);
+rabbit.useSslProtocol(sslContext);
+rabbit.enableHostnameVerification();
+
+CachingConnectionFactory connectionFactory = new CachingConnectionFactory(rabbit);
+```
+
+> **Warning**
+> An `amqps://` URI on its own, or `useSslProtocol()` without an `SSLContext`, makes the RabbitMQ client trust every server certificate. Use it only for tests.
 
 ### Noticing a dead or silent broker
 
@@ -516,6 +543,8 @@ When RabbitMQ is not available when the consumer starts, the consumer logs a war
 The elements can be configured using the multivalued `args` option.
 
 For example, to specify the queue as exclusive, you can configure the endpoint uri with `arg.queue.exclusive=true`.
+
+The arguments of the binding between the exchange and the queues use `arg.binding.`. For example, a consumer of a headers exchange that receives the messages with the header `type` set to `order` uses `exchangeType=headers&arg.binding.x-match=any&arg.binding.type=order`.
 
 **Exchanges**
 
@@ -631,6 +660,10 @@ A content type the route sets in the `CamelSpringRabbitmqContentType` header, ot
 
 When the route ends with a Spring AMQP `org.springframework.amqp.core.Message` as the body, that message is sent as the reply as it is. If it has no correlation id, the correlation id of the request is set on it, so the requester can match the reply.
 
+The producer does request/reply for every exchange that is InOut, not only with `to(ExchangePattern.InOut, …​)`. An exchange that comes from a REST or HTTP consumer, or from `requestBody` of a `ProducerTemplate`, is InOut too. The producer then waits for a reply, up to `replyTimeout` (30 seconds by default), and fails when none comes. To send such a message without waiting for a reply, use `to(ExchangePattern.InOnly, …​)` or set `disableReplyTo=true`.
+
+The producer sends the message to the exchange with the routing key, and RabbitMQ routes it to the queues by their bindings. RabbitMQ drops a message that no binding matches: the producer does not set the `mandatory` flag, so it is not told about it.
+
 ### Reuse endpoint and send to different destinations computed at runtime
 
 If you need to send messages to a lot of different RabbitMQ exchanges, it makes sense to reuse an endpoint and specify the real destination in a message header. This allows Camel to reuse the same endpoint, but send to different exchanges. This greatly reduces the number of endpoints created and economizes on memory and thread resources.
@@ -731,9 +764,73 @@ from("direct:order")
             uri: "spring-rabbitmq:order-${header.orderType}"
 ```
 
+### Acknowledgement, retries and dead lettering
+
+With the default `acknowledgeMode=AUTO`, the listener container acknowledges a message when the route has processed it. When the route fails, the container retries and then rejects the message:
+
+-   A failure that the Camel error handler handles, such as with a dead letter channel or `onException` with `handled(true)`, is a success for the listener container: it acknowledges the message.
+    
+-   When the exchange still fails, the listener container runs the route again, up to `maximumRetryAttempts` times (5 by default), `retryDelay` milliseconds apart (1000 by default). These retries run in the consumer: RabbitMQ does not deliver the message again.
+    
+-   After the last retry, with `rejectAndDontRequeue=true` (the default), the consumer rejects the message without requeue. RabbitMQ then dead-letters it when the queue has a dead letter exchange (see `deadLetterExchange`), and discards it otherwise.
+    
+-   With `rejectAndDontRequeue=false`, Spring AMQP logs the WARN `Message(s) dropped on recovery` and acknowledges the message. It is not requeued.
+    
+-   A custom `retry` interceptor replaces `maximumRetryAttempts`, `retryDelay` and `rejectAndDontRequeue`.
+    
+
+For example, to retry 3 times, 2 seconds apart, and then dead-letter the message to an auto-declared dead letter queue:
+
+-   Java
+    
+-   YAML
+    
+
+```java
+from("spring-rabbitmq:orders?queues=order-queue&maximumRetryAttempts=3&retryDelay=2000"
+     + "&deadLetterExchange=orders-dlx&deadLetterQueue=order-dlq&deadLetterRoutingKey=order")
+    .to("bean:orderService");
+```
+
+```yaml
+- route:
+    from:
+      uri: spring-rabbitmq:orders
+      parameters:
+        queues: order-queue
+        maximumRetryAttempts: 3
+        retryDelay: 2000
+        deadLetterExchange: orders-dlx
+        deadLetterQueue: order-dlq
+        deadLetterRoutingKey: order
+      steps:
+        - to:
+            uri: bean:orderService
+```
+
+The dead letter options are used by auto-declare only. For a queue that Camel does not declare, set its dead letter exchange yourself, such as with a policy in RabbitMQ.
+
+With `asyncConsumer=true`, the listener container may acknowledge a message before the route is done. A failure is then not retried or rejected, but handled by the exception handler of the consumer.
+
+With `acknowledgeMode=NONE`, RabbitMQ considers each message acknowledged when it delivers it. A message that the route fails to process is not delivered again.
+
+The `prefetchCount` option (250 by default) is how many unacknowledged messages RabbitMQ sends to each consumer at a time. Lower it when the route is slow, so that the messages are spread over the other consumers, and fewer messages are delivered again after a reconnect.
+
+### Polling consumer
+
+The polling consumer, used by `pollEnrich` or `ConsumerTemplate.receive`, receives one message per call, from the single queue of the `queues` option. It receives the message without a listener container: the message is acknowledged when it is received, and the `acknowledgeMode`, retry and dead letter options do not apply. So the message is not returned to the queue when the route fails later.
+
+_Java-only: receive one message with a timeout_
+
+```java
+from("timer:poll?period=5000")
+    .pollEnrich("spring-rabbitmq:orders?queues=order-queue", 1000)
+    .to("log:order");
+```
+
 ### Manual Acknowledgement
 
-If we need to manually acknowledge a message for some use case, we can do it by setting and acknowledgeMode to Manual and using the below snippet of code to get Channel and deliveryTag to manually acknowledge the message:
+If we need to manually acknowledge a message for some use case, we can do it by setting acknowledgeMode to MANUAL and using the below snippet of code to get Channel and deliveryTag to manually acknowledge the message:
 
 _Java-only: inline Processor with Spring RabbitMQ API_
 

@@ -97,13 +97,14 @@ Enum values:
 
 
  |  | WeaviateVectorDbAction |
-| **apiKey** (producer) | The API key to authenticate with Weaviate. The client sends it as a bearer token on the HTTP (REST) and gRPC connections. If not set, the client does not authenticate. |  | String |
+| **apiKey** (producer) | The API key to authenticate with Weaviate. The client sends it as a bearer token on the HTTP (REST) and gRPC connections. If not set, the client does not authenticate. Not used when the client option is set. |  | String |
 | **configuration** (producer) | The configuration that the endpoints start from. Each endpoint gets a copy, and its options override the values of the copy. |  | WeaviateVectorDbConfiguration |
-| **grpcHost** (producer) | The host name or IP address of the gRPC endpoint of Weaviate, without a port. If not set, the host of the host option is used. |  | String |
-| **grpcPort** (producer) | The port of the gRPC endpoint of Weaviate. | 50051 | Integer |
-| **host** (producer) | The host name or IP address of the Weaviate server, with an optional port for the HTTP (REST) connection, such as localhost:8080, without a scheme. The port is 8080 if not given. |  | String |
+| **grpcHost** (producer) | The host name or IP address of the gRPC endpoint of Weaviate, without a port. If not set, the host of the host option is used. Not used when the client option is set. |  | String |
+| **grpcPort** (producer) | The port of the gRPC endpoint of Weaviate. Not used when the client option is set. | 50051 | Integer |
+| **host** (producer) | The host name or IP address of the Weaviate server, with an optional port for the HTTP (REST) connection, such as localhost:8080, without a scheme. The port is 8080 if not given. Not used when the client option is set. |  | String |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **scheme** (producer) | The scheme of the connection to Weaviate: http, or https to use TLS for both the HTTP (REST) and the gRPC connection. With https, the ports stay 8080 and 50051 unless set in the host and grpcPort options. | http | String |
+| **scheme** (producer) | The scheme of the connection to Weaviate: http, or https to use TLS for both the HTTP (REST) and the gRPC connection. With https, the ports stay 8080 and 50051 unless set in the host and grpcPort options. Not used when the client option is set. | http | String |
+| **client** (producer (advanced)) | **Autowired** The Weaviate client to use, for example a WeaviateClient that the application creates and configures. When set, the connection options (scheme, host, grpcHost, grpcPort and apiKey) are not used, and Camel does not close the client when the endpoint stops. |  | WeaviateClient |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
 
 ## Endpoint Options
@@ -159,11 +160,12 @@ Enum values:
 
 
  |  | WeaviateVectorDbAction |
-| **apiKey** (producer) | The API key to authenticate with Weaviate. The client sends it as a bearer token on the HTTP (REST) and gRPC connections. If not set, the client does not authenticate. |  | String |
-| **grpcHost** (producer) | The host name or IP address of the gRPC endpoint of Weaviate, without a port. If not set, the host of the host option is used. |  | String |
-| **grpcPort** (producer) | The port of the gRPC endpoint of Weaviate. | 50051 | Integer |
-| **host** (producer) | The host name or IP address of the Weaviate server, with an optional port for the HTTP (REST) connection, such as localhost:8080, without a scheme. The port is 8080 if not given. |  | String |
-| **scheme** (producer) | The scheme of the connection to Weaviate: http, or https to use TLS for both the HTTP (REST) and the gRPC connection. With https, the ports stay 8080 and 50051 unless set in the host and grpcPort options. | http | String |
+| **apiKey** (producer) | The API key to authenticate with Weaviate. The client sends it as a bearer token on the HTTP (REST) and gRPC connections. If not set, the client does not authenticate. Not used when the client option is set. |  | String |
+| **grpcHost** (producer) | The host name or IP address of the gRPC endpoint of Weaviate, without a port. If not set, the host of the host option is used. Not used when the client option is set. |  | String |
+| **grpcPort** (producer) | The port of the gRPC endpoint of Weaviate. Not used when the client option is set. | 50051 | Integer |
+| **host** (producer) | The host name or IP address of the Weaviate server, with an optional port for the HTTP (REST) connection, such as localhost:8080, without a scheme. The port is 8080 if not given. Not used when the client option is set. |  | String |
+| **scheme** (producer) | The scheme of the connection to Weaviate: http, or https to use TLS for both the HTTP (REST) and the gRPC connection. With https, the ports stay 8080 and 50051 unless set in the host and grpcPort options. Not used when the client option is set. | http | String |
+| **client** (producer (advanced)) | **Autowired** The Weaviate client to use, for example a WeaviateClient that the application creates and configures. When set, the connection options (scheme, host, grpcHost, grpcPort and apiKey) are not used, and Camel does not close the client when the endpoint stops. |  | WeaviateClient |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 
 ## Message Headers

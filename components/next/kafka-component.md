@@ -352,7 +352,7 @@ Enum values:
 
 
  |  | KafkaAuthType |
-| **saslJaasConfig** (security) | Expose the kafka sasl.jaas.config parameter Example: org.apache.kafka.common.security.plain.PlainLoginModule required username=USERNAME password=PASSWORD;. |  | String |
+| **saslJaasConfig** (security) | Expose the kafka sasl.jaas.config parameter Example: org.apache.kafka.common.security.plain.PlainLoginModule required username="USERNAME" password="PASSWORD";. |  | String |
 | **saslKerberosServiceName** (security) | The Kerberos principal name that Kafka runs as. This can be defined either in Kafka’s JAAS config or in Kafka’s config. |  | String |
 | **saslMechanism** (security) | The Simple Authentication and Security Layer (SASL) Mechanism used. For the valid values see [http://www.iana.org/assignments/sasl-mechanisms/sasl-mechanisms.xhtml](http://www.iana.org/assignments/sasl-mechanisms/sasl-mechanisms.xhtml). | GSSAPI | String |
 | **saslPassword** (security) | Password for SASL authentication. Used when saslAuthType is set to PLAIN, SCRAM\_SHA\_256, or SCRAM\_SHA\_512. |  | String |
@@ -686,7 +686,7 @@ Enum values:
 
 
  |  | KafkaAuthType |
-| **saslJaasConfig** (security) | Expose the kafka sasl.jaas.config parameter Example: org.apache.kafka.common.security.plain.PlainLoginModule required username=USERNAME password=PASSWORD;. |  | String |
+| **saslJaasConfig** (security) | Expose the kafka sasl.jaas.config parameter Example: org.apache.kafka.common.security.plain.PlainLoginModule required username="USERNAME" password="PASSWORD";. |  | String |
 | **saslKerberosServiceName** (security) | The Kerberos principal name that Kafka runs as. This can be defined either in Kafka’s JAAS config or in Kafka’s config. |  | String |
 | **saslMechanism** (security) | The Simple Authentication and Security Layer (SASL) Mechanism used. For the valid values see [http://www.iana.org/assignments/sasl-mechanisms/sasl-mechanisms.xhtml](http://www.iana.org/assignments/sasl-mechanisms/sasl-mechanisms.xhtml). | GSSAPI | String |
 | **saslPassword** (security) | Password for SASL authentication. Used when saslAuthType is set to PLAIN, SCRAM\_SHA\_256, or SCRAM\_SHA\_512. |  | String |
@@ -889,6 +889,8 @@ The consumer may throw exception when invoking the Kafka `poll` API. For example
 
 The default is **ERROR\_HANDLER**, which will let Camel’s error handler (if any configured) process the caused exception. Afterwards continue to poll the next message. This behavior is similar to the _bridgeErrorHandler_ option that Camel components have.
 
+An authentication or authorization error, such as a `TopicAuthorizationException`, is an exception, too. With ERROR\_HANDLER, the error handler handles it, and then the consumer stops polling. With RECONNECT, an authentication error also stops the consumer, as it does not reconnect. The consumer thread then ends: restart the route once the cause is fixed. To keep polling until the broker accepts the consumer, use RETRY.
+
 The _pollOnError_ configuration applies to exceptions only. The Kafka client wraps only a `RuntimeException` of a deserializer in a `RecordDeserializationException`. A `java.lang.Error`, such as an `ExceptionInInitializerError` or `NoClassDefFoundError` of a deserializer whose classes cannot be loaded, fails every poll the same way. The consumer thread then logs the error, closes its Kafka consumer and terminates, and the consumer health check reports DOWN. Fix the cause (for example, a dependency version), and then restart the route or the application.
 
 For advanced control a custom implementation of `org.apache.camel.component.kafka.PollExceptionStrategy` can be configured on the component level, which allows controlling which of the strategies to use for each exception.
@@ -897,7 +899,9 @@ A single `PollExceptionStrategy` is shared by all consumer threads of an endpoin
 
 ### Consumer error handling (advanced)
 
-By default, Camel will poll using the **ERROR\_HANDLER** to process exceptions. How Camel handles a message that results in an exception can be altered using the `breakOnFirstError` attribute in the configuration. Instead of continuing to poll the next message, Camel will instead commit the offset so that the message that caused the exception will be retried. This is similar to the **RETRY** polling strategy above.
+By default, Camel will poll using the **ERROR\_HANDLER** to process exceptions. How Camel handles a message that results in an exception can be altered using the `breakOnFirstError` attribute in the configuration. By default, a record that fails is logged and skipped, and the consumer continues with the next record. With `breakOnFirstError=true`, the consumer stops routing the records of the poll at the failed record. It closes its Kafka consumer, creates a new one, and polls again from the last committed offset. So the record that failed is consumed again when its offset was not committed.
+
+What is committed at the break depends on the `CommitManager`. With a synchronous or asynchronous commit manager, Camel commits the offset of the records before the failed one. With the default `NoopCommitManager`, Camel commits nothing at the break: the new Kafka consumer starts from the offset that the route (with `KafkaManualCommit`) or the Kafka client (with `autoCommitEnable=true`) committed last. Records before the failed one can then be processed again.
 
 You can configure this on the component level, either programmatically in Java, or via configuration properties:
 
@@ -915,7 +919,44 @@ Or using configuration properties:
 camel.component.kafka.break-on-first-error=true
 ```
 
-It is recommended that you read the section below "Using manual commit with Kafka consumer" to understand how `breakOnFirstError` will work based on the `CommitManager` that is configured.
+It is recommended that you read the section below "Manual commits with the Kafka consumer" to understand how `breakOnFirstError` will work based on the `CommitManager` that is configured.
+
+#### Retrying a failed record
+
+A consumer thread routes the records of a poll one at a time, and waits for each exchange to complete. The redeliveries of the error handler (`maximumRedeliveries` and `redeliveryDelay`) run on that thread too, before the next record. Kafka expects the consumer to poll again within `maxPollIntervalMs` (5 minutes by default). Keep the time to route all the records of one poll below it, redeliveries included: a poll returns up to `maxPollRecords` (500 by default) records. Otherwise Kafka considers the consumer failed and rebalances the group, and the records whose offset was not committed are consumed again.
+
+With `breakOnFirstError=true`, the new Kafka consumer polls again at once, with no delay. A record that always fails (a poison record) is then consumed again and again, and the records after it in the partition are not processed. Use the error handler to retry with a delay, and a Dead Letter Channel to move such a record out of the way. After the last redelivery, the Dead Letter Channel sends the record to its dead letter endpoint, for example another Kafka topic. The exchange is then handled, and the consumer continues with the next record.
+
+-   Java
+    
+-   YAML
+    
+
+```java
+errorHandler(deadLetterChannel("kafka:orders-dlq")
+    .maximumRedeliveries(3)
+    .redeliveryDelay(2000));
+
+from("kafka:orders?groupId=orders")
+    .to("bean:orderService");
+```
+
+```yaml
+- errorHandler:
+    deadLetterChannel:
+      deadLetterUri: kafka:orders-dlq
+      redeliveryPolicy:
+        maximumRedeliveries: 3
+        redeliveryDelay: "2000"
+- route:
+    from:
+      uri: kafka:orders
+      parameters:
+        groupId: orders
+      steps:
+        - to:
+            uri: bean:orderService
+```
 
 ### The Kafka idempotent repository
 
@@ -934,6 +975,8 @@ A `KafkaIdempotentRepository` has the following properties:
 | `pollDurationMs` | `100` | The poll duration of the Kafka consumer. The local caches are updated immediately. This value will affect how far behind other peers that update their caches from the topic are relative to the idempotent consumer instance that sent the cache action message. The default value of this is 100 ms. If setting this value explicitly, be aware that there is a tradeoff between the remote cache liveness and the volume of network traffic between this repository’s consumer and the Kafka brokers. The cache warmup process also depends on there being one poll that fetches nothing - this indicates that the stream has been consumed up to the current point. If the poll duration is excessively long for the rate at which messages are sent on the topic, there exists a possibility that the cache cannot be warmed up and will operate in an inconsistent state relative to its peers until it catches up. |
 | `producerConfig` |  | Sets the properties that will be used by the Kafka producer that broadcasts changes. Overrides `bootstrapServers`, so must define the Kafka `bootstrap.servers` property itself |
 | `consumerConfig` |  | Sets the properties that will be used by the Kafka consumer that populates the cache from the topic. Overrides `bootstrapServers`, so must define the Kafka `bootstrap.servers` property itself |
+> **Note**
+> The Kafka idempotent repository is eventually consistent. Each instance checks its own local cache, and sees the adds of the other instances only after it has polled them from the topic. Two instances can both accept the same key within that lag. It is not a lock for competing consumers: use a repository that adds atomically in a shared store, such as JDBC, Hazelcast, Infinispan (remote) or Redis, when two instances must never process the same key.
 
 The repository can be instantiated by defining the `topic` and `bootstrapServers`, or the `producerConfig` and `consumerConfig` property sets can be explicitly defined to enable features such as SSL/SASL. To use, this repository must be placed in the Camel registry, either manually or by registration as a bean in Spring, as it is `CamelContext` aware.
 
@@ -1154,6 +1197,16 @@ Without either, the consumer uses a generated group id, a new one at each start,
 
 This only suits a consumer that must receive every record in each instance, from the time it starts. Set `groupId` on the other consumers.
 
+### Consumer threads, ordering and parallelism
+
+The consumer runs `consumersCount` threads (1 by default), and each thread has its own Kafka consumer in the group. A thread polls records and routes them one at a time, in the order of their partition. It waits for each exchange to complete before it routes the next record.
+
+Kafka assigns each partition to one consumer of the group. So the number of partitions limits the parallelism: with three partitions, at most three consumers get records, counting the consumers of all the application instances. To process more records in parallel, add partitions to the topic and raise `consumersCount` or the number of instances.
+
+The order of the records holds within a partition, not across partitions. A step that hands the exchange over to an asynchronous endpoint, such as `seda`, completes the exchange for the consumer once the message is queued. The consumer then routes the next record while the previous ones are still processed, so the records are no longer processed in order. Their offsets can also be committed while the messages wait in the in-memory queue, and they are lost if the application crashes. The `parallelProcessing` option of EIPs such as Split or Multicast processes the parts of one record in parallel; the consumer still waits for the EIP to complete before the next record.
+
+Suspending the route pauses the Kafka consumers after the records of the current poll are routed. The threads keep polling with the partitions paused, so the consumers stay in the group and the group does not rebalance. On resume, the consumers continue from the committed offsets.
+
 ### Where a new consumer group starts reading
 
 The `autoOffsetReset` option controls where a Kafka consumer group begins reading when it has **no previously committed offset** for the topic partition, or when the committed offset is no longer available on the broker (e.g. it has been deleted by retention).
@@ -1222,6 +1275,13 @@ from("kafka:topic?groupId=my-group")
 
 In this example, consuming messages can pause (by calling the Kafka’s Consumer pause method) if the result from `canContinue` is false.
 
+The check runs after every poll, before the records of the poll are processed. When it returns false, or when the processing of a record fails, the consumer pauses the partitions and seeks each partition back to its first record that was not processed: the records of that poll, or the failed record and the records after it. After the consumer resumes, it continues with that record. The `seekTo` option only applies when the consumer starts.
+
+This holds for the running consumer. With an `offsetRepository`, the offset of a failed record is saved as well (unless `breakOnFirstError=true`), so a consumer that starts, or gets the partition in a rebalance, before the failed record is processed again continues after it.
+
+> **Note**
+> Use the pausable EIP with `consumersCount=1` (the default). The consumer threads of an endpoint share one `KafkaConsumerListener`, which works with one Kafka consumer at a time.
+
 > **Important**
 > The pausable EIP is meant to be used as a support mechanism when **there is an exception** somewhere in the route that prevents the exchange from being processed. More specifically, the check called by the `pausable` EIP should be used to test for transient conditions preventing the exchange from being processed.
 
@@ -1235,7 +1295,24 @@ In this example, consuming messages can pause (by calling the Kafka’s Consumer
 
 When consuming messages from Kafka, headers will be propagated to camel exchange headers automatically. Producing flow backed by same behaviour - camel headers of particular exchange will be propagated to kafka message headers.
 
-Since kafka headers allow only `byte[]` values, in order camel exchange header to be propagated its value should be serialized to `bytes[]`, otherwise header will be skipped. The following header value types are supported: `String`, `Integer`, `Long`, `Double`, `Boolean`, `byte[]`. Note: all headers propagated **from** kafka **to** camel exchange will contain `byte[]` value by default. To override default functionality, these uri parameters can be set: `headerDeserializer` for `from` route and `headerSerializer` for `to` route. For example:
+Since kafka headers allow only `byte[]` values, in order camel exchange header to be propagated its value should be serialized to `bytes[]`, otherwise header will be skipped. The following header value types are supported: `String`, `Integer`, `Long`, `Double`, `Boolean`, `byte[]`. Note: all headers propagated **from** kafka **to** camel exchange will contain `byte[]` value by default.
+
+The default header serializer writes the values as follows:
+
+ 
+| Type | Bytes in the Kafka header |
+| --- | --- |
+| `String` | The text in the default charset of the JVM (UTF-8 by default) |
+| `Integer` | 4 bytes, binary big-endian |
+| `Long` | 8 bytes, binary big-endian |
+| `Double` | 8 bytes, binary big-endian (IEEE 754) |
+| `Boolean` | The text `true` or `false` |
+| `byte[]` | As is |
+| Other types | Converted to `byte[]` with the type converter; the header is skipped when that fails |
+
+On the consumer side, with the default header deserializer, a header value is the `byte[]` of the Kafka header. Read a text header with `getHeader("name", String.class)`. A number that a Camel producer wrote as an `Integer` or `Long` is binary, not text: read it with `KafkaSerdeHelper.numericHeader` or a custom `headerDeserializer`, as shown in [The Kafka idempotent repository](#_the_kafka_idempotent_repository).
+
+To override default functionality, these uri parameters can be set: `headerDeserializer` for `from` route and `headerSerializer` for `to` route. For example:
 
 -   Java
     
@@ -1304,6 +1381,30 @@ from("kafka:my_topic?headerFilterStrategy=#myStrategy")
 ```
 
 `myStrategy` object should be a subclass of `HeaderFilterStrategy` and must be placed in the Camel registry, either manually or by registration as a bean in Spring, as it is `CamelContext` aware.
+
+### Sending several records at once
+
+With `useIterator=true` (the default), the producer does not send a body that is an `Iterable` or an `Iterator` as one record. It sends one record per element, and the exchange continues once Kafka has acknowledged all of them. A Jackson JSON array node is also sent as one record per element. Set `useIterator=false` to send such a body as one record.
+
+An element can be an `Exchange` or a `Message`, for example the `List<Exchange>` that the Aggregate EIP builds with `AggregationStrategies.groupedExchange()`. For such an element, the producer reads these headers from the element:
+
+-   `CamelKafkaKey`: the key of the record. The `key` option is only used when the element has no such header.
+    
+-   `CamelKafkaOverrideTopic`: the topic of the record.
+    
+-   `CamelKafkaPartitionKey`: the partition, unless the `partitionKey` option is set.
+    
+-   `CamelKafkaOverrideTimestamp`: the timestamp of the record.
+    
+
+For any other element, such as a `String`, every record goes to the topic of the message that holds the body, with the key of the `key` option. The `CamelKafkaKey` header of that message is not used.
+
+By default, every record gets the Kafka headers made from the message that holds the body. Set `batchWithIndividualHeaders=true` to make the Kafka headers of each record from its own `Exchange` or `Message` element.
+
+With `recordMetadata=true`, the `CamelKafkaRecordMeta` header holds the `RecordMetadata` of every record, and each `Exchange` or `Message` element gets the metadata of its own record.
+
+> **Note**
+> The Kafka producer has no request-reply. With the `InOut` exchange pattern, the exchange continues once Kafka has acknowledged the record, and the body is unchanged.
 
 ### Kafka Transaction
 
@@ -1570,6 +1671,45 @@ camel.component.kafka.sasl-jaas-config=org.apache.kafka.common.security.plain.Pl
   password="my_password";
 ```
 
+Put each value of the JAAS configuration in double quotes. Kafka reads an unquoted value only when it is a plain word, so a value such as `my.user@example.com`, or one that starts with a digit, fails with `Value not specified for key …​ in JAAS config`. For PLAIN and SCRAM, the `saslAuthType`, `saslUsername` and `saslPassword` options build the JAAS configuration for you (see [Simplified Authentication Configuration](#_simplified_authentication_configuration)).
+
+To set `saslJaasConfig` in an endpoint URI, wrap the value in `RAW()`, so Camel keeps its spaces, quotes and characters such as `&` or `+` as they are. In YAML, the `parameters` of an endpoint need no `RAW()`: Camel wraps secret options such as `saslJaasConfig` in `RAW()` itself.
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+from("kafka:my-topic?brokers=localhost:9093&securityProtocol=SASL_SSL&saslMechanism=PLAIN"
+        + "&saslJaasConfig=RAW(org.apache.kafka.common.security.plain.PlainLoginModule required"
+        + " username=\"my_username\" password=\"my_password\";)")
+    .to("log:received");
+```
+
+```xml
+<route>
+  <from uri="kafka:my-topic?brokers=localhost:9093&amp;securityProtocol=SASL_SSL&amp;saslMechanism=PLAIN&amp;saslJaasConfig=RAW(org.apache.kafka.common.security.plain.PlainLoginModule required username=&quot;my_username&quot; password=&quot;my_password&quot;;)"/>
+  <to uri="log:received"/>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: kafka:my-topic
+      parameters:
+        brokers: "localhost:9093"
+        securityProtocol: SASL_SSL
+        saslMechanism: PLAIN
+        saslJaasConfig: 'org.apache.kafka.common.security.plain.PlainLoginModule required username="my_username" password="my_password";'
+      steps:
+        - to:
+            uri: log:received
+```
+
 There is the Strimzi OAuth Login Module that supports the more secure OAuth mechanisms, where you can set a refresh token, username/password and client secret. You must understand the Kafka Broker security settings to adequately configure the client security configuration.
 
 **OAuth Bearer Token with client secret**
@@ -1595,7 +1735,7 @@ camel.component.kafka.security-protocol = SASL_PLAINTEXT
 camel.component.kafka.sasl-mechanism = OAUTHBEARER
 camel.component.kafka.sasl-jaas-config = org.apache.kafka.common.security.oauthbearer.OAuthBearerLoginModule required \
   oauth.client.id="kafka-producer-client" \
-  oauth.refresh.token="my_refresh_token"
+  oauth.refresh.token="my_refresh_token" \
   oauth.username.claim="preferred_username" \
   oauth.ssl.truststore.location="docker/certificates/ca-truststore.p12" \
   oauth.ssl.truststore.type="pkcs12" \
@@ -2229,6 +2369,23 @@ _Java-only: registering the bean_
 ```java
 context.getRegistry().bind("subscribeAdapter", new CustomSubscribeAdapter());
 ```
+
+The adapter is looked up by the name `subscribeAdapter`, and every Kafka consumer of the CamelContext uses it.
+
+To consume chosen partitions instead of subscribing to the topics, call `assign` in the adapter:
+
+_Java-only: subscribe adapter that assigns partition 0 of each topic_
+
+```java
+public class AssignSubscribeAdapter implements SubscribeAdapter {
+    @Override
+    public void subscribe(Consumer<?, ?> consumer, ConsumerRebalanceListener reBalanceListener, TopicInfo topicInfo) {
+        consumer.assign(topicInfo.getTopics().stream().map(t -> new TopicPartition(t, 0)).toList());
+    }
+}
+```
+
+With `assign`, Kafka does not rebalance, and does not call the rebalance listener. The consumer starts from the committed offset of its `groupId`, or else from `autoOffsetReset`. The `seekTo` option and a resume strategy, which act when partitions are assigned by a rebalance, are not applied. With `consumersCount` greater than 1, each consumer assigns itself the same partitions, so they all read the same records.
 
 ### Interoperability
 

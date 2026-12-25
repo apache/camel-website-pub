@@ -66,12 +66,49 @@ from("direct:start").marshal().gzipDeflater().to("activemq:queue:MY_QUEUE");
 
 ## Unmarshal
 
-In this example we unmarshal a gzipped payload from an ActiveMQ queue called MY\_QUEUE to its original format, and forward it for processing to the `UnGZippedMessageProcessor`.
+In this example we unmarshal the `.gz` files of the `inbox` directory to their original format, and write them to the `outbox` directory. The data format does not change the `CamelFileName` header, so the route sets it to the name of the file without its last extension: `orders.csv.gz` is written as `orders.csv`.
 
-_Java-only: unmarshalling a gzipped payload and forwarding to a custom processor_
+-   Java
+    
+-   XML
+    
+-   YAML
+    
 
 ```java
-from("activemq:queue:MY_QUEUE").unmarshal().gzipDeflater().process(new UnGZippedMessageProcessor());
+from("file:inbox?antInclude=*.gz")
+    .unmarshal().gzipDeflater()
+    .setHeader(Exchange.FILE_NAME, simple("${file:onlyname.noext.single}"))
+    .to("file:outbox");
+```
+
+```xml
+<route>
+  <from uri="file:inbox?antInclude=*.gz"/>
+  <unmarshal><gzipDeflater/></unmarshal>
+  <setHeader name="CamelFileName">
+    <simple>${file:onlyname.noext.single}</simple>
+  </setHeader>
+  <to uri="file:outbox"/>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: file:inbox
+      parameters:
+        antInclude: "*.gz"
+      steps:
+        - unmarshal:
+            gzipDeflater: {}
+        - setHeader:
+            name: CamelFileName
+            expression:
+              simple:
+                expression: "${file:onlyname.noext.single}"
+        - to:
+            uri: file:outbox
 ```
 
 ## Dependencies

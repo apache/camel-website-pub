@@ -26,7 +26,7 @@ When you have the **service account key**, you can provide authentication creden
 _Java-only: constructing the endpoint URI programmatically_
 
 ```java
-String endpoint = "google-functions://myCamelFunction?serviceAccountKey=/home/user/Downloads/my-key.json";
+String endpoint = "google-functions://myCamelFunction?serviceAccountKey=file:/home/user/Downloads/my-key.json&project=myProject&location=us-central1";
 ```
 
 Or by setting the environment variable `GOOGLE_APPLICATION_CREDENTIALS` :
@@ -95,13 +95,13 @@ For example, to call the function `myCamelFunction` from the project `myProject`
 
 ```java
 from("direct:start")
-    .to("google-functions://myCamelFunction?project=myProject&location=us-central1&operation=callFunction&serviceAccountKey=/home/user/Downloads/my-key.json");
+    .to("google-functions://myCamelFunction?project=myProject&location=us-central1&operation=callFunction&serviceAccountKey=file:/home/user/Downloads/my-key.json");
 ```
 
 ```xml
 <route>
   <from uri="direct:start"/>
-  <to uri="google-functions://myCamelFunction?project=myProject&amp;location=us-central1&amp;operation=callFunction&amp;serviceAccountKey=/home/user/Downloads/my-key.json"/>
+  <to uri="google-functions://myCamelFunction?project=myProject&amp;location=us-central1&amp;operation=callFunction&amp;serviceAccountKey=file:/home/user/Downloads/my-key.json"/>
 </route>
 ```
 
@@ -116,7 +116,7 @@ from("direct:start")
               project: myProject
               location: us-central1
               operation: callFunction
-              serviceAccountKey: /home/user/Downloads/my-key.json
+              serviceAccountKey: file:/home/user/Downloads/my-key.json
 ```
 
 ## Configuring Options
@@ -171,31 +171,10 @@ The Google Cloud Functions component supports the following options which are li
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-
-## Endpoint Options
-
-The Google Cloud Functions endpoint is configured using URI syntax:
-
-google-functions:functionName
-
-With the following _path_ and _query_ parameters:
-
-### Path Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
-| **functionName** (common) | **Required** The name of the function, without the projects/{project}/locations/{location}/functions/ prefix. The producer builds the full name from it and the project and location options. Not used by listFunctions and generateUploadUrl, and not used when pojoRequest=true. |  | String |
-
-### Query Parameters
-
-   
-| Name | Description | Default | Type |
-| --- | --- | --- | --- |
+| **configuration** (producer) | The component configuration. |  | GoogleCloudFunctionsConfiguration |
 | **serviceAccountKey** (common) | The service account key file (JSON) used to create the CloudFunctionsServiceClient. It is loaded as a resource with the classpath:, file:, http: or https: prefix, and a value without a prefix is read from the classpath. When not set, the Application Default Credentials are used, for example from the GOOGLE\_APPLICATION\_CREDENTIALS environment variable. Not used when the client option is set. |  | String |
-| **location** (producer) | The region of the functions, for example us-central1. Every operation needs it, unless pojoRequest=true, where the request object names the location. |  | String |
+| **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **location** (producer) | The region of the functions, for example us-central1. Every operation needs it, unless pojoRequest=true, where the request object names the location. Without it, the endpoint fails to start. |  | String |
 | **operation** (producer) | 
 The operation that the producer performs with the Cloud Functions v1 API. When not set, callFunction is used, which Google allows only for limited traffic, such as tests. The CamelGoogleCloudFunctionsOperation header overrides this option. updateFunction works only with pojoRequest=true.
 
@@ -222,9 +201,63 @@ Enum values:
 
 
 
- |  | GoogleCloudFunctionsOperations |
-| **pojoRequest** (producer) | Whether the message body is the request object of the Google Cloud SDK for the operation, which is sent as it is: a ListFunctionsRequest, a CloudFunctionName for getFunction, a CallFunctionRequest, a GenerateDownloadUrlRequest, a GenerateUploadUrlRequest, a CreateFunctionRequest, an UpdateFunctionRequest or a DeleteFunctionRequest. The project, location and functionName options and the createFunction headers are then not used. | false | boolean |
-| **project** (producer) | The ID of the Google Cloud project that holds the functions. Every operation needs it, unless pojoRequest=true, where the request object names the project. |  | String |
+ | callFunction | GoogleCloudFunctionsOperations |
+| **pojoRequest** (producer) | Whether the message body is the request object of the Google Cloud SDK for the operation, which is sent as it is: a ListFunctionsRequest, a GetFunctionRequest or a CloudFunctionName for getFunction, a CallFunctionRequest, a GenerateDownloadUrlRequest, a GenerateUploadUrlRequest, a CreateFunctionRequest, an UpdateFunctionRequest or a DeleteFunctionRequest. The project, location and functionName options and the createFunction headers are then not used. | false | boolean |
+| **project** (producer) | The ID of the Google Cloud project that holds the functions. Every operation needs it, unless pojoRequest=true, where the request object names the project. Without it, the endpoint fails to start. |  | String |
+| **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **client** (advanced) | **Autowired** The CloudFunctionsServiceClient to use for the calls. When not set, a single CloudFunctionsServiceClient in the registry is used, otherwise the endpoint creates one with the serviceAccountKey or the Application Default Credentials and closes it when it stops. A client that is set or autowired is not closed by the endpoint. |  | CloudFunctionsServiceClient |
+
+## Endpoint Options
+
+The Google Cloud Functions endpoint is configured using URI syntax:
+
+google-functions:functionName
+
+With the following _path_ and _query_ parameters:
+
+### Path Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **functionName** (common) | **Required** The name of the function, without the projects/{project}/locations/{location}/functions/ prefix. The producer builds the full name from it and the project and location options. Not used by listFunctions and generateUploadUrl, and not used when pojoRequest=true. |  | String |
+
+### Query Parameters
+
+   
+| Name | Description | Default | Type |
+| --- | --- | --- | --- |
+| **serviceAccountKey** (common) | The service account key file (JSON) used to create the CloudFunctionsServiceClient. It is loaded as a resource with the classpath:, file:, http: or https: prefix, and a value without a prefix is read from the classpath. When not set, the Application Default Credentials are used, for example from the GOOGLE\_APPLICATION\_CREDENTIALS environment variable. Not used when the client option is set. |  | String |
+| **location** (producer) | The region of the functions, for example us-central1. Every operation needs it, unless pojoRequest=true, where the request object names the location. Without it, the endpoint fails to start. |  | String |
+| **operation** (producer) | 
+The operation that the producer performs with the Cloud Functions v1 API. When not set, callFunction is used, which Google allows only for limited traffic, such as tests. The CamelGoogleCloudFunctionsOperation header overrides this option. updateFunction works only with pojoRequest=true.
+
+Enum values:
+
+-   listFunctions
+    
+-   getFunction
+    
+-   callFunction
+    
+-   generateDownloadUrl
+    
+-   generateUploadUrl
+    
+-   createFunction
+    
+-   updateFunction
+    
+-   deleteFunction
+    
+
+
+
+
+
+ | callFunction | GoogleCloudFunctionsOperations |
+| **pojoRequest** (producer) | Whether the message body is the request object of the Google Cloud SDK for the operation, which is sent as it is: a ListFunctionsRequest, a GetFunctionRequest or a CloudFunctionName for getFunction, a CallFunctionRequest, a GenerateDownloadUrlRequest, a GenerateUploadUrlRequest, a CreateFunctionRequest, an UpdateFunctionRequest or a DeleteFunctionRequest. The project, location and functionName options and the createFunction headers are then not used. | false | boolean |
+| **project** (producer) | The ID of the Google Cloud project that holds the functions. Every operation needs it, unless pojoRequest=true, where the request object names the project. Without it, the endpoint fails to start. |  | String |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **client** (advanced) | **Autowired** The CloudFunctionsServiceClient to use for the calls. When not set, a single CloudFunctionsServiceClient in the registry is used, otherwise the endpoint creates one with the serviceAccountKey or the Application Default Credentials and closes it when it stops. A client that is set or autowired is not closed by the endpoint. |  | CloudFunctionsServiceClient |
 
@@ -381,14 +414,14 @@ from("direct:start")
 
 ```java
 from("direct:start")
-    .to("google-functions://myCamelFunction?serviceAccountKey=/home/user/Downloads/my-key.json&project=myProject&location=us-central1&operation=listFunctions")
+    .to("google-functions://myCamelFunction?serviceAccountKey=file:/home/user/Downloads/my-key.json&project=myProject&location=us-central1&operation=listFunctions")
     .log("body:${body}");
 ```
 
 ```xml
 <route>
   <from uri="direct:start"/>
-  <to uri="google-functions://myCamelFunction?serviceAccountKey=/home/user/Downloads/my-key.json&amp;project=myProject&amp;location=us-central1&amp;operation=listFunctions"/>
+  <to uri="google-functions://myCamelFunction?serviceAccountKey=file:/home/user/Downloads/my-key.json&amp;project=myProject&amp;location=us-central1&amp;operation=listFunctions"/>
   <log message="body:${body}"/>
 </route>
 ```
@@ -401,7 +434,7 @@ from("direct:start")
         - to:
             uri: google-functions://myCamelFunction
             parameters:
-              serviceAccountKey: /home/user/Downloads/my-key.json
+              serviceAccountKey: file:/home/user/Downloads/my-key.json
               project: myProject
               location: us-central1
               operation: listFunctions
@@ -423,7 +456,7 @@ This operation will get the list of cloud functions for the project `myProject` 
 
 ```java
 from("direct:start")
-    .to("google-functions://myCamelFunction?serviceAccountKey=/home/user/Downloads/my-key.json&project=myProject&location=us-central1&operation=getFunction")
+    .to("google-functions://myCamelFunction?serviceAccountKey=file:/home/user/Downloads/my-key.json&project=myProject&location=us-central1&operation=getFunction")
     .log("body:${body}")
     .to("mock:result");
 ```
@@ -431,7 +464,7 @@ from("direct:start")
 ```xml
 <route>
   <from uri="direct:start"/>
-  <to uri="google-functions://myCamelFunction?serviceAccountKey=/home/user/Downloads/my-key.json&amp;project=myProject&amp;location=us-central1&amp;operation=getFunction"/>
+  <to uri="google-functions://myCamelFunction?serviceAccountKey=file:/home/user/Downloads/my-key.json&amp;project=myProject&amp;location=us-central1&amp;operation=getFunction"/>
   <log message="body:${body}"/>
   <to uri="mock:result"/>
 </route>
@@ -445,7 +478,7 @@ from("direct:start")
         - to:
             uri: google-functions://myCamelFunction
             parameters:
-              serviceAccountKey: /home/user/Downloads/my-key.json
+              serviceAccountKey: file:/home/user/Downloads/my-key.json
               project: myProject
               location: us-central1
               operation: getFunction
@@ -470,7 +503,7 @@ This operation will get the `CloudFunction` object for the project `myProject`, 
 ```java
 from("direct:start")
     .setBody(constant("just a message"))
-    .to("google-functions://myCamelFunction?serviceAccountKey=/home/user/Downloads/my-key.json&project=myProject&location=us-central1&operation=callFunction")
+    .to("google-functions://myCamelFunction?serviceAccountKey=file:/home/user/Downloads/my-key.json&project=myProject&location=us-central1&operation=callFunction")
     .log("body:${body}")
     .to("mock:result");
 ```
@@ -481,7 +514,7 @@ from("direct:start")
   <setBody>
     <constant>just a message</constant>
   </setBody>
-  <to uri="google-functions://myCamelFunction?serviceAccountKey=/home/user/Downloads/my-key.json&amp;project=myProject&amp;location=us-central1&amp;operation=callFunction"/>
+  <to uri="google-functions://myCamelFunction?serviceAccountKey=file:/home/user/Downloads/my-key.json&amp;project=myProject&amp;location=us-central1&amp;operation=callFunction"/>
   <log message="body:${body}"/>
   <to uri="mock:result"/>
 </route>
@@ -497,7 +530,7 @@ from("direct:start")
         - to:
             uri: google-functions://myCamelFunction
             parameters:
-              serviceAccountKey: /home/user/Downloads/my-key.json
+              serviceAccountKey: file:/home/user/Downloads/my-key.json
               project: myProject
               location: us-central1
               operation: callFunction
@@ -523,7 +556,7 @@ This operation will return the result of the function as a `String`, with the wh
 
 ```java
 from("direct:start")
-    .to("google-functions://myCamelFunction?serviceAccountKey=/home/user/Downloads/my-key.json&project=myProject&location=us-central1&operation=generateDownloadUrl")
+    .to("google-functions://myCamelFunction?serviceAccountKey=file:/home/user/Downloads/my-key.json&project=myProject&location=us-central1&operation=generateDownloadUrl")
     .log("body:${body}")
     .to("mock:result");
 ```
@@ -531,7 +564,7 @@ from("direct:start")
 ```xml
 <route>
   <from uri="direct:start"/>
-  <to uri="google-functions://myCamelFunction?serviceAccountKey=/home/user/Downloads/my-key.json&amp;project=myProject&amp;location=us-central1&amp;operation=generateDownloadUrl"/>
+  <to uri="google-functions://myCamelFunction?serviceAccountKey=file:/home/user/Downloads/my-key.json&amp;project=myProject&amp;location=us-central1&amp;operation=generateDownloadUrl"/>
   <log message="body:${body}"/>
   <to uri="mock:result"/>
 </route>
@@ -545,7 +578,7 @@ from("direct:start")
         - to:
             uri: google-functions://myCamelFunction
             parameters:
-              serviceAccountKey: /home/user/Downloads/my-key.json
+              serviceAccountKey: file:/home/user/Downloads/my-key.json
               project: myProject
               location: us-central1
               operation: generateDownloadUrl
@@ -567,7 +600,7 @@ from("direct:start")
 
 ```java
 from("direct:start")
-    .to("google-functions://myCamelFunction?serviceAccountKey=/home/user/Downloads/my-key.json&project=myProject&location=us-central1&operation=generateUploadUrl")
+    .to("google-functions://myCamelFunction?serviceAccountKey=file:/home/user/Downloads/my-key.json&project=myProject&location=us-central1&operation=generateUploadUrl")
     .log("body:${body}")
     .to("mock:result");
 ```
@@ -575,7 +608,7 @@ from("direct:start")
 ```xml
 <route>
   <from uri="direct:start"/>
-  <to uri="google-functions://myCamelFunction?serviceAccountKey=/home/user/Downloads/my-key.json&amp;project=myProject&amp;location=us-central1&amp;operation=generateUploadUrl"/>
+  <to uri="google-functions://myCamelFunction?serviceAccountKey=file:/home/user/Downloads/my-key.json&amp;project=myProject&amp;location=us-central1&amp;operation=generateUploadUrl"/>
   <log message="body:${body}"/>
   <to uri="mock:result"/>
 </route>
@@ -589,7 +622,7 @@ from("direct:start")
         - to:
             uri: google-functions://myCamelFunction
             parameters:
-              serviceAccountKey: /home/user/Downloads/my-key.json
+              serviceAccountKey: file:/home/user/Downloads/my-key.json
               project: myProject
               location: us-central1
               operation: generateUploadUrl
@@ -614,7 +647,7 @@ from("direct:start")
     .setHeader(GoogleCloudFunctionsConstants.ENTRY_POINT, constant("com.example.Example"))
     .setHeader(GoogleCloudFunctionsConstants.RUNTIME, constant("java11"))
     .setHeader(GoogleCloudFunctionsConstants.SOURCE_ARCHIVE_URL, constant("gs://myBucket/source.zip"))
-    .to("google-functions://myCamelFunction?serviceAccountKey=/home/user/Downloads/my-key.json&project=myProject&location=us-central1&operation=createFunction")
+    .to("google-functions://myCamelFunction?serviceAccountKey=file:/home/user/Downloads/my-key.json&project=myProject&location=us-central1&operation=createFunction")
     .log("body:${body}")
     .to("mock:result");
 ```
@@ -631,7 +664,7 @@ from("direct:start")
   <setHeader name="CamelGoogleCloudFunctionsSourceArchiveUrl">
     <constant>gs://myBucket/source.zip</constant>
   </setHeader>
-  <to uri="google-functions://myCamelFunction?serviceAccountKey=/home/user/Downloads/my-key.json&amp;project=myProject&amp;location=us-central1&amp;operation=createFunction"/>
+  <to uri="google-functions://myCamelFunction?serviceAccountKey=file:/home/user/Downloads/my-key.json&amp;project=myProject&amp;location=us-central1&amp;operation=createFunction"/>
   <log message="body:${body}"/>
   <to uri="mock:result"/>
 </route>
@@ -654,7 +687,7 @@ from("direct:start")
         - to:
             uri: google-functions://myCamelFunction
             parameters:
-              serviceAccountKey: /home/user/Downloads/my-key.json
+              serviceAccountKey: file:/home/user/Downloads/my-key.json
               project: myProject
               location: us-central1
               operation: createFunction
@@ -677,7 +710,7 @@ from("direct:start")
         .setUpdateMask(FieldMask.newBuilder().build()).build();
       exchange.getIn().setBody(request);
     })
-    .to("google-functions://myCamelFunction?serviceAccountKey=/home/user/Downloads/my-key.json&project=myProject&location=us-central1&operation=updateFunction&pojoRequest=true")
+    .to("google-functions://myCamelFunction?serviceAccountKey=file:/home/user/Downloads/my-key.json&project=myProject&location=us-central1&operation=updateFunction&pojoRequest=true")
     .log("body:${body}")
     .to("mock:result");
 ```
@@ -694,7 +727,7 @@ from("direct:start")
 
 ```java
 from("direct:start")
-    .to("google-functions://myCamelFunction?serviceAccountKey=/home/user/Downloads/my-key.json&project=myProject&location=us-central1&operation=deleteFunction")
+    .to("google-functions://myCamelFunction?serviceAccountKey=file:/home/user/Downloads/my-key.json&project=myProject&location=us-central1&operation=deleteFunction")
     .log("body:${body}")
     .to("mock:result");
 ```
@@ -702,7 +735,7 @@ from("direct:start")
 ```xml
 <route>
   <from uri="direct:start"/>
-  <to uri="google-functions://myCamelFunction?serviceAccountKey=/home/user/Downloads/my-key.json&amp;project=myProject&amp;location=us-central1&amp;operation=deleteFunction"/>
+  <to uri="google-functions://myCamelFunction?serviceAccountKey=file:/home/user/Downloads/my-key.json&amp;project=myProject&amp;location=us-central1&amp;operation=deleteFunction"/>
   <log message="body:${body}"/>
   <to uri="mock:result"/>
 </route>
@@ -716,7 +749,7 @@ from("direct:start")
         - to:
             uri: google-functions://myCamelFunction
             parameters:
-              serviceAccountKey: /home/user/Downloads/my-key.json
+              serviceAccountKey: file:/home/user/Downloads/my-key.json
               project: myProject
               location: us-central1
               operation: deleteFunction

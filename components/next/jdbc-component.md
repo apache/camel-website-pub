@@ -257,6 +257,8 @@ from("direct:projects")
 
 You can also store the header values in a `java.util.Map` and store the map on the headers with the key `CamelJdbcParameters`. When `CamelJdbcParameters` is not a `Map` (such as the `List` of an earlier query with plain `?` placeholders in the same route), the named parameters take their values from the message headers.
 
+Camel does not escape the values that a route writes into the SQL text, such as with `simple("insert into customer values('${body[NAME]}')")`. A value with a quote breaks the statement, or changes it. Bind the values as parameters instead.
+
 ### Using plain ? placeholders
 
 A query with plain `?` placeholders (and no named parameters) takes the values of the placeholders, in order, only from the `CamelJdbcParameters` header, as a `java.util.List` (a `java.util.Map` works too, with its values taken in the order of its entries, so use a `LinkedHashMap`). An object array works like a `List`, and any other value is the value of a query with one `?` placeholder: a `String` is not split by comma, and a `byte[]` is one value. The other message headers are not used. When the header is not set, or has more or fewer values than the query has `?` placeholders, the exchange fails. With `allowNamedParameters=false`, the text `:?name` (for example in a string literal) is not a named parameter, so a query that contains it also takes its values only from the `CamelJdbcParameters` header.
@@ -346,6 +348,8 @@ exchange.getMessage().setBody("select * from customer order by ID");
 Exchange out = template.send(endpoint, exchange);
 ```
 
+### Reading large results
+
 If you want to work on the rows one by one instead of the entire ResultSet at once, you need to use the Splitter EIP such as:
 
 -   Java
@@ -398,7 +402,14 @@ from("direct:hello")
 
 The result set and the connection stay open until the exchange is done. With `resetAutoCommit=true` (the default), the transaction of the statement ends then too: it is committed when the exchange completes, or rolled back when it fails. A commit that fails at that time is logged at WARN and does not fail the exchange, which is already complete. For a statement with side effects that returns rows (such as an `INSERT` or `DELETE` with `RETURNING`), the route then reports success (and a consumer such as JMS acknowledges its message) although the change is not committed: use another output type, such as `SelectList`, when a failed commit must fail the exchange.
 
-Whether the rows are loaded as needed depends on the JDBC driver. For example, the PostgreSQL driver fetches `statement.fetchSize` rows at a time only when auto-commit is off (as `resetAutoCommit=true` sets it); otherwise it loads all the rows when the statement is executed.
+Whether the rows are loaded as needed depends on the JDBC driver. The `statement.fetchSize` option tells the driver how many rows to fetch at a time, and `statement.maxRows` limits the number of rows that the database returns:
+
+-   The PostgreSQL driver fetches `statement.fetchSize` rows at a time only when auto-commit is off (as `resetAutoCommit=true` sets it); otherwise, or with the default fetch size of 0, it loads all the rows when the statement is executed.
+    
+-   The MySQL Connector/J driver loads all the rows by default. Set `statement.fetchSize=-2147483648` (`Integer.MIN_VALUE`) to read the rows one at a time, or add `useCursorFetch=true` to the JDBC URL and set `statement.fetchSize` above 0. When the rows are read one at a time, the connection runs no other query until all the rows are read or the result set is closed.
+    
+-   The Oracle driver fetches 10 rows at a time by default: set a larger `statement.fetchSize` for a large result.
+    
 
 ### Polling the database every minute
 
@@ -448,7 +459,14 @@ from("timer://foo?period=60000")
 
 A common use case is to query for data, process it and move it to another data source (ETL operations). In the following example, we retrieve new customer records from the source table every hour, filter/transform them and move them to a destination table:
 
-_Java-only: ETL route using inline Processor to filter and transform results_
+Each row is a `Map` with the column names as keys. The route sets the row as the `CamelJdbcParameters` header, so that the insert takes its values from the named parameters `:?ID` and `:?NAME`:
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
 
 ```java
 from("timer://MoveNewCustomersEveryHour?period=3600000")
@@ -456,8 +474,67 @@ from("timer://MoveNewCustomersEveryHour?period=3600000")
     .to("jdbc:testdb")
     .split(body())
         .process(new MyCustomerProcessor()) //filter/transform results as needed
-        .setBody(simple("insert into processed_customer values('${body[ID]}','${body[NAME]}')"))
-        .to("jdbc:testdb");
+        .setHeader(JdbcConstants.JDBC_PARAMETERS, body())
+        .setBody(constant("insert into processed_customer values(:?ID, :?NAME)"))
+        .to("jdbc:testdb?useHeadersAsParameters=true");
+```
+
+```xml
+<route>
+  <from uri="timer://MoveNewCustomersEveryHour?period=3600000"/>
+  <setBody>
+    <constant>select * from customer where create_time > (sysdate-1/24)</constant>
+  </setBody>
+  <to uri="jdbc:testdb"/>
+  <split>
+    <simple>${body}</simple>
+    <!-- filter/transform results as needed -->
+    <process ref="myCustomerProcessor"/>
+    <setHeader name="CamelJdbcParameters">
+      <simple>${body}</simple>
+    </setHeader>
+    <setBody>
+      <constant>insert into processed_customer values(:?ID, :?NAME)</constant>
+    </setBody>
+    <to uri="jdbc:testdb?useHeadersAsParameters=true"/>
+  </split>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: timer://MoveNewCustomersEveryHour
+      parameters:
+        period: 3600000
+      steps:
+        - setBody:
+            expression:
+              constant:
+                expression: "select * from customer where create_time > (sysdate-1/24)"
+        - to:
+            uri: jdbc:testdb
+        - split:
+            expression:
+              simple:
+                expression: "${body}"
+            steps:
+              # filter/transform results as needed
+              - process:
+                  ref: myCustomerProcessor
+              - setHeader:
+                  name: CamelJdbcParameters
+                  expression:
+                    simple:
+                      expression: "${body}"
+              - setBody:
+                  expression:
+                    constant:
+                      expression: "insert into processed_customer values(:?ID, :?NAME)"
+              - to:
+                  uri: jdbc:testdb
+                  parameters:
+                    useHeadersAsParameters: true
 ```
 
 ## Secret Rotation

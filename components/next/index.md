@@ -47,7 +47,7 @@ Number of Core Components: 29 in 26 JAR artifacts (0 deprecated)
 
 Below is the list of non-core components that are provided by Apache Camel.
 
-Number of Non-Core Components: 400 in 326 JAR artifacts (11 deprecated)
+Number of Non-Core Components: 400 in 326 JAR artifacts (14 deprecated)
 
     
 | Component | Artifact | Support Level | Since | Description |
@@ -179,7 +179,7 @@ Number of Non-Core Components: 400 in 326 JAR artifacts (11 deprecated)
 | [FHIR](fhir-component.md) | camel-fhir | Stable | 2.23 | Create, read, update, delete and search healthcare resources on a FHIR (Fast Healthcare Interoperability Resources) server with the HAPI FHIR client. |
 | [File Watch](file-watch-component.md) | camel-file-watch | Stable | 3.0 | Receive an event when a file or directory is created, modified or deleted in a directory of the file system. |
 | [Flatpack](flatpack-component.md) | camel-flatpack | Stable | 1.4 | Parse fixed-length and delimited files with the FlatPack library, and send the rows to the consumers of the same endpoint. |
-| [Flink](flink-component.md) | camel-flink | Stable | 2.18 | Run Apache Flink DataStream and DataSet jobs, passing the message body to a callback that builds the job. |
+| [Flink](flink-component.md) | camel-flink | Stable | 2.18 | Run Apache Flink DataStream jobs, passing the message body to a callback that builds the job. |
 | [Flowable](flowable-component.md) | camel-flowable | Stable | 4.9 | Send events to and receive events from Flowable BPMN processes and CMMN cases through the channels of the Flowable Event Registry. |
 | [FOP](fop-component.md) | camel-fop | Stable | 2.10 | Render XSL-FO documents into PDF, PostScript, PNG and other output formats with Apache FOP. |
 | [Freemarker](freemarker-component.md) | camel-freemarker | Stable | 2.10 | Render a FreeMarker template with the data of the message and use the text it writes as the new message body. |
@@ -426,9 +426,9 @@ Number of Non-Core Components: 400 in 326 JAR artifacts (11 deprecated)
 | [Thymeleaf](thymeleaf-component.md) | camel-thymeleaf | Stable | 4.1 | Transform messages using a Thymeleaf template. |
 | [Tika](tika-component.md) | camel-tika | Stable | 2.19 | Detect the media type of documents, or parse them to extract their content and metadata, using Apache Tika. |
 | [Twilio](twilio-component.md) | camel-twilio | Stable | 2.20 | Send SMS and MMS messages, make phone calls and manage the resources of a Twilio account, such as phone numbers, recordings and SIP domains, with the Twilio REST API. |
-| [Twitter Direct Message](twitter-directmessage-component.md) | camel-twitter | Stable | 2.10 | Send and receive Twitter direct messages. |
-| [Twitter Search](twitter-search-component.md) | camel-twitter | Stable | 2.10 | Search for tweets with the Twitter search API. |
-| [Twitter Timeline](twitter-timeline-component.md) | camel-twitter | Stable | 2.10 | Post tweets and receive the tweets of a home, mentions, user or list timeline. |
+| [Twitter Direct Message](twitter-directmessage-component.md) | camel-twitter | Stable-deprecated | 2.10 | Send and receive Twitter direct messages. |
+| [Twitter Search](twitter-search-component.md) | camel-twitter | Stable-deprecated | 2.10 | Search for tweets with the Twitter search API. |
+| [Twitter Timeline](twitter-timeline-component.md) | camel-twitter | Stable-deprecated | 2.10 | Post tweets and receive the tweets of a home, mentions, user or list timeline. |
 | [TypeSafe AI](typesafe-ai-component.md) | camel-typesafe-ai | Preview | 4.23 | Ask the TypeSafe AI decision API yes/no, choice and score questions about text or JSON data. |
 | [Undertow](undertow-component.md) | camel-undertow | Stable | 2.16 | Expose HTTP and WebSocket endpoints, and send requests to HTTP servers or messages to the connected WebSocket peers. |
 | [Velocity](velocity-component.md) | camel-velocity | Stable | 1.2 | Render a Velocity template with the data of the message and use the text it writes as the new message body. |

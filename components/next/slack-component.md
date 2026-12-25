@@ -100,16 +100,17 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **channel** (common) | **Required** For the producer, where the message goes: a channel name such as #general, a channel ID, or a user ID for a direct message, as chat.postMessage of Slack accepts. For the consumer, the name of the conversation without #, such as general, which it looks up among the conversations of conversationType. |  | String |
+| **channel** (common) | **Required** For the producer, where the message goes: a channel name such as #general, a channel ID, or a user ID for a direct message, as chat.postMessage of Slack accepts. For the consumer, the name of the conversation without #, such as general, which it looks up among the conversations of conversationType. A direct message (IM) has no name: give the user ID of the other member, or the ID of the conversation. |  | String |
 
 ### Query Parameters
 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
+| **serverUrl** (common) | The base URL of the Slack Web API. The consumer, and the producer with a token, call the API methods at this URL followed by /api/. Change it for a proxy or a test server only. | [https://slack.com](https://slack.com) | String |
 | **token** (common) | The OAuth token of a Slack app, a bot token (xoxb-) or a user token (xoxp-). The producer posts with chat.postMessage, which needs the chat:write scope, and uses the token instead of webhookUrl when both are set. The consumer requires it, with the history and read scopes of conversationType, such as channels:history and channels:read. |  | String |
 | **conversationType** (consumer) | 
-The type of the conversation that the consumer reads, which it looks up by its name with conversations.list of Slack: a public channel, a private channel, a group direct message (MPIM) or a direct message (IM). The token needs the scopes of that type, such as groups:history and groups:read for PRIVATE\_CHANNEL.
+The type of the conversation that the consumer reads, which it looks up by its name with conversations.list of Slack: a public channel, a private channel, a group direct message (MPIM) or a direct message (IM), which it looks up by the user ID of the other member or the conversation ID instead. The token needs the scopes of that type, such as groups:history and groups:read for PRIVATE\_CHANNEL.
 
 Enum values:
 
@@ -127,10 +128,9 @@ Enum values:
 
 
  | PUBLIC\_CHANNEL | ConversationType |
-| **maxResults** (consumer) | The maximum number of messages that the consumer requests from the conversation history at a time. When more new messages are available, the consumer reads the following pages in the same poll. | 10 | String |
+| **maxResults** (consumer) | The maximum number of messages that the consumer requests from the conversation history at a time. When more new messages are available, the consumer reads the following pages in the same poll. | 10 | int |
 | **naturalOrder** (consumer) | Whether the consumer routes the new messages of a poll from the oldest to the newest. By default the most recent message comes first. | false | boolean |
 | **sendEmptyMessageWhenIdle** (consumer) | If the polling consumer did not poll any files, you can enable this option to send an empty message (no body) instead. | false | boolean |
-| **serverUrl** (consumer) | The base URL of the Slack Web API. The consumer, and the producer with a token, call the API methods at this URL followed by /api/. Change it for a proxy or a test server only. | [https://slack.com](https://slack.com) | String |
 | **bridgeErrorHandler** (consumer (advanced)) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
 | **exchangePattern** (consumer (advanced)) | 
@@ -471,3 +471,5 @@ The `naturalOrder` option allows consuming messages from the oldest to the newes
 
 > **Important**
 > The channel / conversation doesn’t need to be public to read the history and messages. Use the `conversationType` option to specify the type of the conversation (`PUBLIC_CHANNEL`,`PRIVATE_CHANNEL`, `MPIM`, `IM`).
+
+The consumer looks up the conversation by its name, given as the channel without `#`. A direct message (`IM`) has no name: for `conversationType=IM`, give the user ID of the other member (such as `U0123ABCD`) or the ID of the conversation (such as `D0123ABCD`) as the channel.

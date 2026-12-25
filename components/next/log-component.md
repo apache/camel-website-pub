@@ -17,14 +17,14 @@ Camel uses [SLF4J](http://www.slf4j.org/), which allows you to configure logging
 
 ## URI format
 
-log:loggingCategory\[?options\]
+log:loggerName\[?options\]
 
-Where **loggingCategory** is the name of the logging category to use. You can append query options to the URI in the following format, `?option=value&option=value&…​`
+Where **loggerName** is the name of the logging category to use. You can append query options to the URI in the following format, `?option=value&option=value&…​`
 
 > **Note**
 > **Using Logger instance from the Registry**
 >
-> If there’s single instance of `org.slf4j.Logger` found in the Registry, the **loggingCategory** is no longer used to create logger instance. The registered instance is used instead. Also, it is possible to reference particular `Logger` instance using `?logger=#myLogger` URI parameter. Eventually, if there’s no registered and URI `logger` parameter, the logger instance is created using **loggingCategory**.
+> If there’s single instance of `org.slf4j.Logger` found in the Registry, the **loggerName** is no longer used to create logger instance. The registered instance is used instead. Also, it is possible to reference particular `Logger` instance using `?logger=#myLogger` URI parameter. Eventually, if there’s no registered and URI `logger` parameter, the logger instance is created using **loggerName**.
 
 For example, a log endpoint typically specifies the logging level using the `level` option, as follows:
 
@@ -113,7 +113,7 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **groupActiveOnly** (producer) | Whether the groupInterval throughput logging skips an interval in which no new exchanges arrived. If false, it logs the statistics every interval. | true | boolean |
-| **groupDelay** (producer) | The delay, in milliseconds, before the groupInterval throughput logging logs its first statistics. If not set, 1000 is used. |  | Long |
+| **groupDelay** (producer) | The delay, in milliseconds, before the groupInterval throughput logging logs its first statistics. | 1000 | Long |
 | **groupInterval** (producer) | Turns on throughput logging: instead of each exchange, the endpoint logs statistics (the number of new and total exchanges and the messages per second) every interval, in milliseconds, from a background thread. It is not used when groupSize is set. |  | Long |
 | **groupSize** (producer) | Turns on throughput logging: instead of each exchange, the endpoint logs statistics (the number of exchanges and the messages per second) after every groupSize exchanges. It takes precedence over groupInterval, and the formatting options are not used. |  | Integer |
 | **level** (producer) | 
@@ -155,7 +155,7 @@ Enum values:
 | **showCaughtException** (formatting) | Show the type and message of the exception of the exchange or, if it has none, of the caught exception (not the stack trace). Camel stores a caught exception in the CamelExceptionCaught exchange property, for example when doCatch catches it or onException handles it. | false | boolean |
 | **showException** (formatting) | If the exchange has an exception, show the type and message of the exception (not the stack trace). | false | boolean |
 | **showExchangeId** (formatting) | Show the unique exchange ID. | false | boolean |
-| **showExchangePattern** (formatting) | Show the exchange pattern (InOnly or InOut). When none of the formatting options is set, the endpoint uses the default output of the component, which shows the exchange pattern anyway. | false | boolean |
+| **showExchangePattern** (formatting) | Show the exchange pattern (InOnly or InOut). When none of the formatting options is set, the endpoint uses the default output of the component, which shows the exchange pattern. Set this option to false to hide it. | false | boolean |
 | **showFiles** (formatting) | Whether to log the content of a body that is a file, such as a java.io.File, a java.nio.file.Path or a file of the file or ftp components. If false, a placeholder with the file name is logged instead. | false | boolean |
 | **showFuture** (formatting) | Whether to wait for a java.util.concurrent.Future body to complete and log its result. If false, the toString() of the Future is logged. | false | boolean |
 | **showHeaders** (formatting) | Show the message headers. | false | boolean |

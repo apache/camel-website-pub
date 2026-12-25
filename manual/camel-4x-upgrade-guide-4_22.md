@@ -50,6 +50,23 @@ When the agent card of the remote agent requires a security scheme, the producer
 
 If a route relied on such a header on the message to authenticate to the remote agent, configure `bearerToken`, `apiKey` or `oauthProfile` on the endpoint instead. A custom `A2ASecuritySchemeHandler` now contributes only the credential header of its scheme (`Authorization`, `Cookie`, or the `apiKey` header); other headers that it sets are not added to the request.
 
+### camel-core - simple language: method calls on message values use the value unchanged
+
+A method call on a value of the message now runs on the value as it is. This applies to method calls on the body, a header, an exchange property or a variable, such as `${body.trim()}`, `${header.foo.toUpperCase()}`, `${exchangeProperty.foo.substring(1)}`, `${variable.foo.length()}` and `${bodyAs(String).trim()}`, to `${convertTo(String).trim()}`, and to `method(..)` of a value builder in the Java DSL, such as `header("foo").method("trim")`.
+
+Before, a String value was first read as an option of the bean language:
+
+-   property placeholders in the value were replaced, so `${body.length()}` counted the replaced text, and a placeholder for a property that does not exist failed the exchange,
+    
+-   a value that starts with `Exchange.`, such as `Exchange.FILE_NAME`, was replaced by the matching constant of `Exchange`, and failed the exchange when there is no such constant,
+    
+-   a value that starts with `#`, such as a Markdown heading or a hex colour, was looked up in the registry as a bean name, and failed the exchange with a `NoSuchBeanException` when there is no such bean.
+    
+
+Reading a value without a method call, such as `${body}` or `${header.foo}`, is not affected, and neither are values that are not a String. Property placeholders in the route itself, such as in the method name or the bean reference of a method call expression, are still resolved.
+
+The `csimple` language is not changed: it compiles a method call on a value of the message to Java code, which runs on the value as it is.
+
 ### camel-core - a dynamic uri keeps the uri text of the options that a component evaluates for each message
 
 Some components evaluate an endpoint option as an expression for each message, for example the meter name and the `tags.` options of `camel-micrometer` and `camel-opentelemetry-metrics`, the `keyName` of `camel-aws2-s3`, the `parameters.` of `camel-jpa`, or the `fileName`, `move` and `filterFile` options of the file components. With a dynamic uri (`toD`, `enrich` and `pollEnrich` with an expression, and `wireTap` with a dynamic uri), these options now keep the text that is written in the uri, and the component evaluates that text once for each message, as with a static `to`. Before, the text that the dynamic uri computed from the message became the option value, and the component then evaluated that text as an expression of its own. A header value with `${…​}` in it is now used as it is. Routes that put an expression into a header for such an option need to write the expression in the uri instead.
@@ -139,6 +156,10 @@ The producer now sends each value that it puts into the path of a request as exa
 
 The `Authorization` header (Basic or OAuth) is added only to requests for the scheme, host and port of the configured `apiUrl`; the client does not send a request for another address.
 
+### camel-servicenow - a model header that names a class is resolved against the configured models
+
+The `CamelServiceNowModel`, `CamelServiceNowRequestModel` and `CamelServiceNowResponseModel` headers select the class used for the request body and the class the response `result` is converted to. A header that holds a `Class`, set in route code, is used as before. A header that holds the **name** of a class is now matched, by fully qualified or simple name, against the classes declared in the `models`, `requestModels` and `responseModels` options; when it matches one of them, that class is used. A name that matches no declared model no longer loads a class by that name: the producer falls back to the model configured for the table, or to a `Map` when none is configured, exactly as when the header is absent. To use a specific class through the header by name, declare it for the table in the `models`, `requestModels` or `responseModels` option, or set the header to the `Class` itself in route code.
+
 ### camel-aws2-kinesis - each endpoint uses its own client
 
 Each `aws2-kinesis` endpoint now uses the Kinesis client of its own configuration (`region`, credentials, `uriEndpointOverride`, or `amazonKinesisClient` / `amazonKinesisAsyncClient`). Before, all endpoints of the component used the client of the endpoint that started first, and stopping one endpoint (for example by removing its route) closed that client for every other endpoint.
@@ -152,6 +173,32 @@ An endpoint with `sslContextParameters` applied its SSL settings (key and trust 
 ### camel-vertx-http - the component headerFilterStrategy is used
 
 The `headerFilterStrategy` option of the vertx-http component was ignored: the endpoints always used the default `VertxHttpHeaderFilterStrategy`. It is now used by the endpoints that do not set their own `headerFilterStrategy`. An endpoint `headerFilterStrategy` still takes precedence, and without any configuration the default strategy is used as before. The rest producer keeps its own default strategy unless a `headerFilterStrategy` parameter is given.
+
+### camel-http - authenticationPreemptive sends the credentials only to the host and port of the endpoint
+
+With `authenticationPreemptive=true`, the Basic credentials or the Bearer token of the endpoint were also sent with the first request to a host that the `CamelHttpUri` header names, as in `setHeader("CamelHttpUri", constant("http://newhost"))` before `to("http://oldhost?authUsername=…​&authPassword=…​&authenticationPreemptive=true")`. They now go only to the scheme, host and port of the endpoint URI, or to `authHost` (on any port) when it is set: the same scope as when the server asks for the credentials. A request that the `CamelHttpUri` or `CamelRestHttpUri` header sends to another scheme, host or port is sent without credentials, and a server that requires them answers `401 Unauthorized`. To call a host that is computed per message with the credentials, put the URL in the endpoint with `toD`, such as `toD("https://${header.host}/orders?authUsername={{user}}&authPassword=RAW({{password}})&authenticationPreemptive=true")`, or set `authHost` to the host that should receive them.
+
+### camel-netty-http - securityConstraint inclusions match the path with or without a trailing slash
+
+An inclusion of a `SecurityConstraintMapping` that does not end with a wildcard, either an exact path such as `/admin` or a regular expression such as `/(admin|reports)`, matched only the path as it was written. It now also matches the path with one trailing slash added or removed: `/admin` restricts both `/admin` and `/admin/`, the inclusion `/admin/` restricts both as well, and the inclusion `/` also restricts a request to the context path of the endpoint itself, whose relative path is empty. The requests that such an inclusion now restricts need valid credentials, and answer with status 401 without them. Exclusions still match the path only as it is written, and inclusions that end with a wildcard, such as `/admin/*`, match the same requests as before.
+
+### camel-jetty - the filters of an endpoint run for each request the endpoint serves
+
+The servlet filters of a `jetty` endpoint (the `filters` option, the `CrossOriginFilter` of `enableCORS`, and the multipart filter of `enableMultipartFilter` or `multipartFilter`) used to be mapped in Jetty to the literal path of the endpoint. A request that Camel routes to the endpoint under another path, such as a Rest DSL path template (`/orders/{id}`), the path in another letter case, the path with a trailing slash, or a path below it with `matchOnUriPrefix`, was served without the filters. Two endpoints on the same path with different `httpMethodRestrict` ran the filters twice, and the filters stayed in place after the route was stopped or removed.
+
+The filters now run once for each request the endpoint serves, with the same path matching that routes the request to the endpoint, and they do not run for requests of other endpoints on the same port. They are added when the route starts and removed when it stops, and a filter instance that several endpoints share is initialized once and destroyed when the last of them stops. Requests that no endpoint serves (404 or 405) no longer run any filters.
+
+### camel-vertx-http - basic and bearer credentials are only sent to the scheme, host and port of the endpoint
+
+The producer now adds the credentials of `basicAuthUsername` / `basicAuthPassword` and of `bearerToken` to a request only when the request goes to the scheme, host and port of the endpoint URI. Scheme and host are compared case-insensitively, and a URI without a port uses the default port of its scheme. Before, they were also added when the `CamelHttpUri` header named another target. A message whose `CamelHttpUri` header names another scheme, host or port is now sent without the credentials of the endpoint. A `CamelHttpUri` header with another path on the same scheme, host and port, and the URI that the Rest DSL producer builds, still get them.
+
+To call another host with a login, put its URL in the endpoint URI, for example with `toD`, and configure the credentials on that endpoint. Credentials set on the component apply to every vertx-http endpoint, including the endpoints that `toD` creates.
+
+### camel-jetty - consumers on the same host and port must use the same SSLContextParameters
+
+All `jetty` consumers on the same host and port are served by one Jetty connector, which is created from the `sslContextParameters` of the first consumer to start. A consumer started later with different `sslContextParameters` (including one with none while the connector uses some, or the other way round) used to start and be served with the first consumer’s settings. Such a consumer now fails to start with an `IllegalArgumentException` naming the host and port. Give every consumer on a host and port the same `SSLContextParameters` instance (for example the same bean reference, the `sslContextParameters` of the component, or the global SSL context parameters), or move consumers that need other settings to another port. Connectors configured with the `sslSocketConnectors` or `socketConnectors` options are not checked.
+
+The `sslSocketConnectorProperties` of the component now also apply to the TLS connector of an `http` endpoint that has `sslContextParameters`; before, they were applied only for `https` endpoints. Such an `http` endpoint also logs a WARN when its connector is created, as its URI does not say that it uses TLS.
 
 ### camel-cxfrs - response headers named after CXF request properties keep their names
 
@@ -194,6 +241,27 @@ With `oauthProfile`, the endpoint used to obtain an access token once at startup
 ### camel-azure-eventgrid, camel-azure-servicebus, camel-azure-eventhubs - a DefaultAzureCredential set as tokenCredential is used
 
 With `credentialType` `AZURE_IDENTITY`, which these components also choose when the `tokenCredential` option is a `DefaultAzureCredential`, the clients now authenticate with the configured `tokenCredential` instance. Before, they built a new `DefaultAzureCredential` with the default settings, so a credential built with `managedIdentityClientId(…​)`, `tenantId(…​)` or other settings was not used. Without `tokenCredential`, `AZURE_IDENTITY` still builds a new `DefaultAzureCredential`. In camel-azure-eventgrid, an explicit `credentialType` `TOKEN_CREDENTIAL` or `AZURE_IDENTITY` is no longer replaced when `tokenCredential` is set.
+
+### camel-pgvector, camel-pg-replication-slot, Camel CLI - the PostgreSQL driver rejects unknown ssl values
+
+Camel uses the PostgreSQL JDBC driver 42.7.15, which fixes CVE-2026-134845. When `sslmode` is not set, the `ssl` property of the JDBC URL or of the `DataSource` now accepts only `true`, `false` (in any case) or an empty value. Any other value, such as `ssl=1` or `ssl=require`, fails the connection with `Invalid ssl value`. Before, the driver used `sslmode=prefer` for these values, so the connection could be made without TLS. Use `sslmode`, for example `sslmode=require`, or `ssl=true`, which verifies the certificate and the host name of the server.
+
+A connection with a `requireAuth` value that excludes every authentication method now fails. Before, the driver ignored such a value. Use the list of the methods that the server uses, for example `requireAuth=scram-sha-256`.
+
+### camel-spring-redis - RENAME and RENAMENX keep the TTL of the key on a Redis Cluster
+
+Camel uses Spring Data Redis 4.1.4 (Spring Boot 4.1.4). On a Redis Cluster, when the old and the new key are in different hash slots, the `RENAME` and `RENAMENX` commands copy the value to the new key and delete the old key. The new key now keeps the TTL of the old key. Before, the new key never expired. To keep a renamed key without a TTL, send a `PERSIST` command for it after the rename. These renames now also call `PTTL`, so a Redis user restricted with ACL rules needs the permission for that command.
+
+### camel-spring-ws - an HTTP error response with a SOAP content type and no content fails the exchange
+
+Camel uses Spring WS 5.0.5 (Spring Boot 4.1.4). The `spring-ws` producer now fails the exchange with a `WebServiceTransportException` when the web service answers without content and with one of these:
+
+-   HTTP status 500 and the content type `text/xml` or `application/soap+xml`
+    
+-   HTTP status 400 and the content type `application/soap+xml`
+    
+
+`onException` and the error handler of the route then apply, including redelivery. Before, the exchange completed without an error and without a response. Error responses without content and with another content type already failed the exchange.
 
 ### Weighted Load Balancer EIP
 
@@ -248,6 +316,24 @@ With `secure=true`, creating the Docker client now fails with an `IllegalArgumen
 When global SSL is enabled (`camel.ssl.enabled=true`), the HTTP server and the HTTP management server use it automatically, unless `useGlobalSslContextParameters` is configured. An explicit `camel.server.useGlobalSslContextParameters=false` or `camel.management.useGlobalSslContextParameters=false` was ignored, so the server used HTTPS anyway. It is now honoured, and that server uses plain HTTP.
 
 If you set one of them to `false` and rely on that server serving HTTPS, remove the option or set it to `true`.
+
+### camel-spring-boot - with camel.main.run-controller=true, stopping the CamelContext ends the application
+
+With `camel.main.run-controller=true`, stopping the `CamelContext` now ends the application, as with Camel Main: for example with `camel stop` of the Camel CLI, from JMX, or with `CamelContext.stop()` from Java code. Before, the thread of the run controller kept the JVM running with Camel stopped, so `camel stop` did not end the application. `camel run` and `camel export` with `--runtime=spring-boot` set this option when the integration has no HTTP server.
+
+This includes a restart of the `CamelContext` from JMX: the application ends instead of running the restarted `CamelContext`. It also includes a stop of the Spring application context that stops the `CamelContext`, such as `ConfigurableApplicationContext.stop()` or a CRaC checkpoint. A Spring pause does not stop the `CamelContext`, so it is not affected. The application ends once the graceful shutdown of Camel has completed.
+
+Applications with an embedded web server, such as `spring-boot-starter-web`, are not affected: they keep running after the `CamelContext` is stopped, as before, because the web server keeps the JVM running. An application that has to keep running with Camel stopped or restarted needs something other than the run controller to keep the JVM running, such as that web server.
+
+With `camel.main.duration-max-idle-seconds`, the application still keeps running after a stop by other means, as in 4.22.3: the idle checker runs on a thread that keeps the JVM running until the idle limit itself stops Camel.
+
+### camel-spring-boot - the CamelContext cannot be started while the Spring application context is closing
+
+With or without `camel.main.run-controller`, starting the `CamelContext` once the Spring application context is closing, for example from JMX while the application is ending, now fails with `Cannot start CamelContext: the Spring application context is closing`. Before, the `CamelContext` started, but Spring Boot did not stop it, so its in-flight exchanges were killed when the JVM exited.
+
+### camel-http - authMethod=Bearer and authMethod=NTLM are applied
+
+The endpoint options `authMethod=Bearer` and `authBearerToken` now send the token when the server asks for it. Before, only a token set in the `httpConfiguration` of the component was sent. With `authenticationPreemptive=true`, the token is now sent with the first request; before, the request failed with `IllegalStateException: Bearer token is null`. `authMethod=NTLM`, on the endpoint or in the `httpConfiguration` of the component, now authenticates with NTLM also when `authDomain` is not set. Before, the endpoint answered only Basic and Digest challenges with these credentials, and the component did not use them. If the server asks for Basic credentials, remove `authMethod=NTLM`.
 
 ### camel-netty-http, camel-servlet, camel-jetty, camel-undertow, camel-atmosphere-websocket, camel-platform-http - httpMethodRestrict compares whole method names
 
@@ -312,6 +398,41 @@ With `enableSniffer=true`, the nodes that the sniffer finds now get the scheme o
 With `enableSniffer=true`, the `hostAddressesList` of `elasticsearch-rest-client` can no longer mix `http://` and `https://` hosts: the producer then fails to start with an `IllegalArgumentException`, as the sniffer gives the same scheme to every node.
 
 The `user` and `password` are now only offered to the nodes whose scheme is one of the schemes of the configured hosts.
+
+### camel-spring-ai - new default models of the Spring AI OpenAI provider
+
+Camel uses Spring AI 2.0.4, which changes the models that its OpenAI provider uses when the application does not set one:
+
+  
+| Spring AI model | Before | Now |
+| --- | --- | --- |
+| `OpenAiChatModel` | `gpt-5-mini` | `gpt-5.4-mini` |
+| `OpenAiImageModel` | `gpt-image-1-mini` | `gpt-image-2.6-flare` |
+
+OpenAI has shut down the previous models, so an application that relied on them already fails when it calls OpenAI. To use another model than the new default, set it in the options of the model, for example with `OpenAiChatOptions.builder().model(…​)`. This also applies to an OpenAI-compatible server that still serves the previous models.
+
+### camel-spring-ai-vector-store - no commas in the IN and NIN values of a filter for Azure AI Search
+
+With Spring AI 2.0.4, the vector store for Azure AI Search rejects a filter expression with a comma inside a value of `IN` or `NIN`, with an `IllegalArgumentException`. Before, Azure split such a value at the comma. Write each value as its own list element, for example `tenant IN ['a', 'b']` instead of `tenant IN ['a,b']`. To match a value that contains a comma, compare it with `==`.
+
+### camel-openai - changes of the OpenAI client
+
+Camel uses `openai-java` 4.101.0 (before 4.49.0), which changes the following:
+
+-   The client waits at most 8 seconds before a retry, also when the `Retry-After` header of the server asks for more. A route that relied on a longer wait can now fail with a `RateLimitException`. Increase `maxRetries`, or use the redelivery of the Camel error handler with a longer delay.
+    
+-   The `CamelOpenAIResponseModel` header of the `responses` operation has another text for the models that the client now knows. For example, it is `ResponsesModel{chat=gpt-5.5}` instead of `ResponsesModel{string=gpt-5.5}`. Check only for the name of the model, for example with the `contains` operator of the Simple language.
+    
+-   A `Proxy-Authorization` header set with `additionalHeader` is only sent to an HTTP proxy, for a request to an `http` URL. Before, it was also sent to the server itself.
+    
+-   The exception for a reply that the client cannot read, `OpenAIInvalidDataException`, can no longer be serialized when it has the headers of the reply. This affects routes that send the exception to another system as a Java object, for example with `transferException=true` of the JMS component.
+    
+-   With `streaming=true`, the `obfuscation` field of a chunk and the `audio` field of its delta are no longer in `_additionalProperties()`. Use the `obfuscation()` and `audio()` methods.
+    
+-   With an Azure OpenAI base URL that has a query after `/openai/v1`, the client no longer adds the deployment and the `api-version` to the URL. With the older Azure URLs, the `responses` operation now puts the plain name of the model in the URL. Check the mappings of a gateway in front of Azure OpenAI.
+    
+-   Java code that uses the classes of the client may have to change. For example, `callId()` of the function call outputs in the Responses API now returns an `Optional`.
+    
 
 ### camel-keycloak - JWKS public key resolution rate limiting
 
@@ -2122,6 +2243,8 @@ The `secureProcessing` option (default `true`) is now applied to the Saxon `Tran
 Additionally, the Saxon factory now sets `ACCESS_EXTERNAL_DTD` and `ACCESS_EXTERNAL_STYLESHEET` to empty strings (matching the behavior of the plain `xslt` component), restricting stylesheet-driven external fetches.
 
 Users of Saxon Professional or Enterprise editions who rely on Java extension functions called from XSLT stylesheets must now explicitly set `secureProcessing=false` on the endpoint.
+
+Saxon-HE is affected as well, as secure processing turns off the Saxon feature `allow-external-functions`. A stylesheet that uses `xsl:result-document` fails to compile (`XTSE0010`), and `system-property()` of a Java system property and `environment-variable()` return an empty string. To allow them, set `secureProcessing=false`, or set `[http://saxon.sf.net/feature/allow-external-functions](http://saxon.sf.net/feature/allow-external-functions)` to `true` in `saxonConfigurationProperties`.
 
 ### camel-core - InMemorySagaCoordinator now propagates finalization outcome
 

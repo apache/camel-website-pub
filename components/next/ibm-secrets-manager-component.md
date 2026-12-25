@@ -154,10 +154,12 @@ Enum values:
 
  |  | IBMSecretsManagerOperation |
 | **CamelIbmSecretsManagerSecretName** (producer) Constant: [`SECRET_NAME`](https://javadoc.io/doc/org.apache.camel/camel-ibm-secrets-manager/latest/org/apache/camel/component/ibm/secrets/manager/IBMSecretsManagerConstants.html#SECRET_NAME) | The name of the secret to create, required by createArbitrarySecret and createKVSecret. The secret is created in the default secret group. |  | String |
-| **CamelIbmSecretsManagerSecretVersion** (producer) Constant: [`SECRET_VERSION`](https://javadoc.io/doc/org.apache.camel/camel-ibm-secrets-manager/latest/org/apache/camel/component/ibm/secrets/manager/IBMSecretsManagerConstants.html#SECRET_VERSION) | Not used by any operation: getSecret always returns the current version of the secret. |  | String |
+| **CamelIbmSecretsManagerSecretVersion** (producer) Constant: [`SECRET_VERSION`](https://javadoc.io/doc/org.apache.camel/camel-ibm-secrets-manager/latest/org/apache/camel/component/ibm/secrets/manager/IBMSecretsManagerConstants.html#SECRET_VERSION) | The ID of the version of the secret for getSecret, or the alias current or previous. When it is not set, getSecret returns the current version of the secret. |  | String |
 | **CamelIbmSecretsManagerSecretId** (producer) Constant: [`SECRET_ID`](https://javadoc.io/doc/org.apache.camel/camel-ibm-secrets-manager/latest/org/apache/camel/component/ibm/secrets/manager/IBMSecretsManagerConstants.html#SECRET_ID) | The ID of the secret, required by getSecret, updateSecret, deleteSecret and listSecretVersions. |  | String |
 | **CamelIbmSecretsManagerSecretPayload** (producer) Constant: [`SECRET_PAYLOAD`](https://javadoc.io/doc/org.apache.camel/camel-ibm-secrets-manager/latest/org/apache/camel/component/ibm/secrets/manager/IBMSecretsManagerConstants.html#SECRET_PAYLOAD) | The new payload of an arbitrary secret for updateSecret. When it is not set, the message body is the payload. |  | String |
 | **CamelIbmSecretsManagerSecretData** (producer) Constant: [`SECRET_DATA`](https://javadoc.io/doc/org.apache.camel/camel-ibm-secrets-manager/latest/org/apache/camel/component/ibm/secrets/manager/IBMSecretsManagerConstants.html#SECRET_DATA) | The new keys and values of a kv secret for updateSecret, as a Map. When it is not set, the keys and values are taken from the message body. |  | Map |
+| **CamelIbmSecretsManagerOffset** (producer) Constant: [`OFFSET`](https://javadoc.io/doc/org.apache.camel/camel-ibm-secrets-manager/latest/org/apache/camel/component/ibm/secrets/manager/IBMSecretsManagerConstants.html#OFFSET) | The number of secrets to skip for listSecrets, to read a page after the first. To read the next page, add the limit to the offset; the total\_count of the response (getTotalCount() of the SecretMetadataPaginatedCollection) tells when there are no more secrets. |  | Long |
+| **CamelIbmSecretsManagerLimit** (producer) Constant: [`LIMIT`](https://javadoc.io/doc/org.apache.camel/camel-ibm-secrets-manager/latest/org/apache/camel/component/ibm/secrets/manager/IBMSecretsManagerConstants.html#LIMIT) | The number of secrets in the page listSecrets returns. When it is not set, the IBM Cloud Secrets Manager API returns 200 secrets. Use it with the offset header to read the next pages. |  | Long |
 
 ## Message Body
 
@@ -222,7 +224,7 @@ The component supports operations at the producer level. Specifically, it provid
     
 -   `deleteSecret` - Deletes a secret by its ID
     
--   `listSecrets` - Lists the secrets in the secrets manager instance: only the first page, which the IBM Cloud Secrets Manager API limits to 200 secrets by default
+-   `listSecrets` - Lists the secrets in the secrets manager instance: one page, of 200 secrets by default. The `CamelIbmSecretsManagerOffset` and `CamelIbmSecretsManagerLimit` headers select the page: add the limit to the offset for the next page, until the offset reaches the `getTotalCount()` of the response
     
 -   `updateSecret` - Updates an existing secret (creates a new version)
     
@@ -233,7 +235,7 @@ The payload of an arbitrary secret is the message body as text: bytes, a stream,
 
 The data of a key-value secret is a `Map` of the keys and values (or a body that converts to a `Map`), or a JSON object, which can be text, bytes, a stream or a file.
 
-`getSecret` gives the payload text of an arbitrary secret and the `Map` of a key-value secret. For the other secret types, such as `service_credentials`, `username_password`, `iam_credentials`, `imported_cert`, `public_cert` or `private_cert`, it gives the `Secret` of the IBM SDK, whose getters return the fields of the secret type, for example `getUsername()` and `getPassword()`.
+`getSecret` gives the payload text of an arbitrary secret and the `Map` of a key-value secret. For the other secret types, such as `service_credentials`, `username_password`, `iam_credentials`, `imported_cert`, `public_cert` or `private_cert`, it gives the `Secret` of the IBM SDK, whose getters return the fields of the secret type, for example `getUsername()` and `getPassword()`. With the `CamelIbmSecretsManagerSecretVersion` header, `getSecret` gives that version of the secret (a version ID, or the alias `current` or `previous`) in the same way, with the `SecretVersion` of the IBM SDK for the other secret types.
 
 `updateSecret` supports arbitrary and key-value secrets: it creates a new version with the payload of the `CamelIbmSecretsManagerSecretPayload` header or the message body for an arbitrary secret, and with the data of the `CamelIbmSecretsManagerSecretData` header or the message body for a key-value secret. It fails for the other secret types.
 

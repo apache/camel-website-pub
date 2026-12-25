@@ -104,6 +104,8 @@ In XML and YAML DSL the `type` option in `<xquery>` has been renamed to `resultT
 
 In XML and YAML DSL The `headerName` on `<xpath>`, `<xquery>` has been renamed to `source` and you should prefix the value with `header:name` to declare it is a header, because other kind of sources can be specified also. The same change has applied to `@XPath` and `@XQuery` language annotations.
 
+The same applies to `<tokenize>`, `<xtokenize>`, `<jsonpath>`, `<jq>` and `<hl7terser>`. Their `headerName` and `propertyName` options are removed: use `source="header:name"` or `source="property:name"` instead. A value without a prefix is the name of a variable.
+
 #### WireTap EIP
 
 The copied exchange is no longer having exchange property CORRELATION\_ID set that links to the original exchange. The reason is that this link should only be for EIPs with sub exchanges such as Splitter and Multicast.

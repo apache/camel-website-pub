@@ -26,7 +26,7 @@ Added `CamelContext` as first parameter to the `run` method(s) in `org.apache.ca
 
 ### camel-file / camel-ftp / camel-smb / camel-azure-files
 
-When using `poll` or `pollEnrich` with the file based components, then the `eagerLimitMaxMessagesPerPoll` option has changed default from `false` to `true`. Only use-cases where you need to sort the files first, requires to explicit set the option `eagerMaxMessagesPerPoll=false` to make Camel scan for all files first before sorting, and then `poll` or `pollEnrich` will then pick the top file after the sorting.
+When using `poll` or `pollEnrich` with the file based components, then the `eagerMaxMessagesPerPoll` option has changed default from `false` to `true`. Only use-cases where you need to sort the files first, requires to explicit set the option `eagerMaxMessagesPerPoll=false` to make Camel scan for all files first before sorting, and then `poll` or `pollEnrich` will then pick the top file after the sorting.
 
 This improves performance for use-cases without need for sorting first.
 

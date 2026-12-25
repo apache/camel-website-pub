@@ -247,6 +247,8 @@ Some components (in particular AWS) provides also health checks for producers. T
 camel.health.producersEnabled=true
 ```
 
+A producer health check is added when its producer starts: for a `to` in a route, when the route starts, and for a `ProducerTemplate`, a `toD` or an endpoint with `lazyStartProducer=true`, when it first sends to the endpoint. Until then the check is not in the health report.
+
 ### Turning off health checks from components
 
 Some Camel components comes with health checks.

@@ -13,6 +13,9 @@ Furthermore, the MIME headers of the multipart are written as part of the messag
 
 The unmarshal option of the mimeMultipart data format will convert a MIME-Multipart message into a camel message with attachments and leave other messages alone. MIME-Headers of the MIME-Multipart message have to be set as Camel headers. The unmarshalling will only take place if the "Content-Type" header is set to a "multipart" type. If the option "headersInline" is set to true, the body is always parsed as a MIME message. As a consequence, if the message body is a stream and stream caching is not enabled, a message body that is actually not a MIME message with MIME headers in the message body will be replaced by an empty message.
 
+> **Note**
+> To read an HTML form upload (`multipart/form-data`) that a servlet consumer receives, use the `attachmentMultipartBinding` option of the [Servlet](../servlet-component.md) component instead. This data format makes the first part the message body, whatever form field it is. It keys the other parts by file name or Content-ID, not by form field name. Since Camel 4.10, the [Platform HTTP](../platform-http-component.html#_file_attachments_handling) component also reads file uploads without this data format.
+
 ## Options
 
 The MIME Multipart dataformat supports the following options which are listed below.
@@ -155,6 +158,46 @@ Content-Disposition: attachment; filename="Attachment File Name"
 
 \[binary content\]
 ------=\_Part\_0\_1134128170.1447659361365
+
+### Unmarshalling
+
+The message to unmarshal must have the `Content-Type` header set to a `multipart/*` type, as marshal sets it. Without it, unmarshal leaves the message alone. With `headersInline` set to true, the MIME headers are read from the body instead.
+
+Unmarshal turns the parts into a message with attachments:
+
+-   The first part becomes the message body, as an `InputStream`. Its content type is set in the `Content-Type` header, unless it is `application/octet-stream`.
+    
+-   The other parts become attachments. The key of an attachment is the file name of its part, without any path. A part without a file name is keyed by its `Content-ID`, without the `<>`. A part with neither gets a generated key, such as `5d0b6e42-0c1c-4f2a-9b55-6f2a0c1e7d10@camel.apache.org`.
+    
+
+The [attachment functions](../languages/simple-functions.html#_attachment_functions) of the Simple language read the attachments, for example `${attachmentsKeys}` for the keys and `${attachmentContentAsText(report.txt)}` for the text of one attachment:
+
+-   Java
+    
+-   YAML
+    
+
+```java
+from("direct:start")
+    .unmarshal().mimeMultipart()
+    .log("Attachments: ${attachmentsKeys}")
+    .log("Report: ${attachmentContentAsText(report.txt)}");
+```
+
+```yaml
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - unmarshal:
+            mimeMultipart: {}
+        - log:
+            message: "Attachments: ${attachmentsKeys}"
+        - log:
+            message: "Report: ${attachmentContentAsText(report.txt)}"
+```
+
+To process each attachment as a message of its own, split the message with `SplitAttachmentsExpression`, as shown in [How to split a mail message with attachments](../mail-component.html#_how_to_split_a_mail_message_with_attachments).
 
 ## Dependencies
 

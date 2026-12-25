@@ -24,15 +24,32 @@
                  that can be in multiple
                  lines and have a lot of code
         - to:
-            uri: bean:myServiceBean.processLine</code></pre> </div> </div> </div> </div> </div> <div class="sect2"> <h3 id="_scripting_context"><a class="anchor" href="#_scripting_context" aria-hidden="true" tabindex="-1"></a>Scripting Context</h3> <div class="paragraph"> <p>The scripting context has access to the current <code>Exchange</code> and can essentially change the message or headers directly.</p> </div> </div> <div class="sect2"> <h3 id="_using_external_script_files"><a class="anchor" href="#_using_external_script_files" aria-hidden="true" tabindex="-1"></a>Using external script files</h3> <div class="paragraph"> <p>You can refer to external script files instead of inlining the script. For example, to load a groovy script from the classpath, you need to prefix the value with <code>resource:</code> as shown:</p> </div> <div id="_tabs_2" class="openblock tabs is-sync is-loading"> <div class="content"> <div class="ulist tablist"> <ul> <li id="_tabs_2_java" class="tab"> <p>Java</p> </li> <li id="_tabs_2_xml" class="tab"> <p>XML</p> </li> <li id="_tabs_2_yaml" class="tab"> <p>YAML</p> </li> </ul> </div> <div id="_tabs_2_java--panel" class="tabpanel" aria-labelledby="_tabs_2_java"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">from("file:inbox")
+            uri: bean:myServiceBean.processLine</code></pre> </div> </div> </div> </div> </div> <div class="sect2"> <h3 id="_scripting_context"><a class="anchor" href="#_scripting_context" aria-hidden="true" tabindex="-1"></a>Scripting Context</h3> <div class="paragraph"> <p>The scripting context has access to the current <code>Exchange</code> and can essentially change the message or headers directly.</p> </div> </div> <div class="sect2"> <h3 id="_using_simple"><a class="anchor" href="#_using_simple" aria-hidden="true" tabindex="-1"></a>Using Simple</h3> <div class="paragraph"> <p>The script can also be a <a href="../languages/simple-language.html" class="xref page">Simple</a> expression, for example to call a setter on the message body. A <code>void</code> method returns <code>null</code>, so <a href="setBody-eip.html" class="xref page">Set Body</a> would replace the body with <code>null</code>. The Script EIP discards the result and keeps the body:</p> </div> <div id="_tabs_2" class="openblock tabs is-sync is-loading"> <div class="content"> <div class="ulist tablist"> <ul> <li id="_tabs_2_java" class="tab"> <p>Java</p> </li> <li id="_tabs_2_xml" class="tab"> <p>XML</p> </li> <li id="_tabs_2_yaml" class="tab"> <p>YAML</p> </li> </ul> </div> <div id="_tabs_2_java--panel" class="tabpanel" aria-labelledby="_tabs_2_java"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">from("direct:start")
+  .script().simple("${body.setStatus('done')}")
+  .to("direct:next");</code></pre> </div> </div> </div> <div id="_tabs_2_xml--panel" class="tabpanel" aria-labelledby="_tabs_2_xml"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;route&gt;
+  &lt;from uri="direct:start"/&gt;
+  &lt;script&gt;
+    &lt;simple&gt;${body.setStatus('done')}&lt;/simple&gt;
+  &lt;/script&gt;
+  &lt;to uri="direct:next"/&gt;
+&lt;/route&gt;</code></pre> </div> </div> </div> <div id="_tabs_2_yaml--panel" class="tabpanel" aria-labelledby="_tabs_2_yaml"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">- route:
+    from:
+      uri: direct:start
+      steps:
+        - script:
+            expression:
+              simple:
+                expression: "${body.setStatus('done')}"
+        - to:
+            uri: direct:next</code></pre> </div> </div> </div> </div> </div> </div> <div class="sect2"> <h3 id="_using_external_script_files"><a class="anchor" href="#_using_external_script_files" aria-hidden="true" tabindex="-1"></a>Using external script files</h3> <div class="paragraph"> <p>You can refer to external script files instead of inlining the script. For example, to load a groovy script from the classpath, you need to prefix the value with <code>resource:</code> as shown:</p> </div> <div id="_tabs_3" class="openblock tabs is-sync is-loading"> <div class="content"> <div class="ulist tablist"> <ul> <li id="_tabs_3_java" class="tab"> <p>Java</p> </li> <li id="_tabs_3_xml" class="tab"> <p>XML</p> </li> <li id="_tabs_3_yaml" class="tab"> <p>YAML</p> </li> </ul> </div> <div id="_tabs_3_java--panel" class="tabpanel" aria-labelledby="_tabs_3_java"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">from("file:inbox")
   .script().groovy("resource:classpath:com/foo/myscript.groovy")
-  .to("bean:myServiceBean.processLine");</code></pre> </div> </div> </div> <div id="_tabs_2_xml--panel" class="tabpanel" aria-labelledby="_tabs_2_xml"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;route&gt;
+  .to("bean:myServiceBean.processLine");</code></pre> </div> </div> </div> <div id="_tabs_3_xml--panel" class="tabpanel" aria-labelledby="_tabs_3_xml"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;route&gt;
   &lt;from uri="file:inbox"/&gt;
   &lt;script&gt;
     &lt;groovy&gt;resource:classpath:com/foo/myscript.groovy&lt;/groovy&gt;
   &lt;/script&gt;
   &lt;to uri="bean:myServiceBean.processLine"/&gt;
-&lt;/route&gt;</code></pre> </div> </div> </div> <div id="_tabs_2_yaml--panel" class="tabpanel" aria-labelledby="_tabs_2_yaml"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">- route:
+&lt;/route&gt;</code></pre> </div> </div> </div> <div id="_tabs_3_yaml--panel" class="tabpanel" aria-labelledby="_tabs_3_yaml"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">- route:
     from:
       uri: file:inbox
       steps:

@@ -12,7 +12,7 @@ This goal will generate the following metadata files and Java files:
 
 -   Jandex index: it will generate a Jandex index for used Java annotations within the project which allows to more efficiency to search and load the annotations to generate other metadata as mentioned below.
     
--   Type Converter Loader: it will generate a loader for [type converter](type-converter.md) annotated with `@Converter(loader = true)` to allow faster way for Camel to load these converters.
+-   Type Converter Loader: it will generate a loader for [type converter](type-converter.md) annotated with `@Converter(generateLoader = true)` to allow faster way for Camel to load these converters.
     
 -   SPIs: it will generate all Service Provider Interfaces (SPI) for the component. This allows Camel to auto-discover your component without adding it manually to the Camel context.
     

@@ -181,6 +181,23 @@ _XML-only: Spring XML context file with Camel route definition_
 
 This approach supports both Camel and Spring annotations, such as `@Autowired`, `@DirtiesContext`, and `@ContextConfiguration`. However, it does NOT have feature parity with `org.apache.camel.test.junit6.CamelTestSupport`.
 
+### Reusing the Spring context between tests
+
+Spring caches the application context of a test, and reuses it in the other test classes with the same configuration, so Spring, and Camel with it, starts only once. `@DirtiesContext` turns this off: Spring closes the context and starts a new one. With `classMode = AFTER_EACH_TEST_METHOD`, as in the example above, it does so after every test method, which makes a large test suite slow, more so with Spring Boot.
+
+Use `@DirtiesContext` only when a test changes the context in a way that the next test must not see, such as routes changed with [Advice With](../../../manual/advice-with.md). Put the tests that need the same changes in one test class, and use the default class mode `AFTER_CLASS`.
+
+When tests share a context, the mock endpoints keep the messages and expectations of the previous test. Reset them before each test:
+
+_Java-only: resets the mock endpoints before each test method._
+
+```java
+@BeforeEach
+void resetMocks() {
+    MockEndpoint.resetMocks(camelContext);
+}
+```
+
 ## Camel test annotations
 
 The following annotations can be used with `camel-spring-junit6` unit testing.
@@ -200,11 +217,11 @@ The following annotations can be used with `camel-spring-junit6` unit testing.
 | `` `@ProvidesBreakpoint` `` | Indicates that the annotated method returns a `Breakpoint` for use in the test. Useful for intercepting traffic to all endpoints or simply for setting a break point in an IDE for debugging. The method must be `public static`, take no arguments, and return `Breakpoint`. |
 | `` `@ShutdownTimeout` `` | Timeout to use for [shutdown](../../../manual/graceful-shutdown.md). The default is 10 seconds. |
 | `` `@UseAdviceWith` `` | To enable testing with [Advice With](../../../manual/advice-with.md). |
-| `` `@UseOverridePropertiesWithPropertiesComponent` `` | To use custom `Properties` with the [Properties](../properties-component.md) component. The annotated method must be `public` and return `Properties`. |
+| `` `@UseOverridePropertiesWithPropertiesComponent` `` | To use custom `Properties` with the [Properties](../properties-component.md) component. The annotated method must be `public static` and return `Properties`. These properties are for Camel property placeholders (`{{key}}`) only: Spring resolves `${key}` and `@Value` itself, from the property sources of the Spring context, such as `@PropertySource`, `<context:property-placeholder>` or `@SpringBootTest(properties = …​)`. |
 | `` `@StubEndpoints` `` | To auto-stub of endpoints whose URIs match the provided filter. |
 | `` `@AutoStartupExclude` `` | To exclude a specific set of routes to auto-start when Camel starts. |
 
-## Migrating Camel Spring Tests from JUnit 4 to JUnit 5
+## Migrating Camel Spring Tests from JUnit 4 to JUnit 6
 
 Find below some hints to help in migrating Camel Spring tests from JUnit 4 to JUnit 6.
 
@@ -219,11 +236,11 @@ Projects using `camel-test-spring` would need to use `camel-test-spring-junit6`.
 ```
 
 > **Tip**
-> It’s possible to run JUnit 5 & JUnit 6 based Camel Spring tests side by side including the following dependencies `camel-test-spring-junit5`, `camel-test-spring-junit6` and `junit-vintage-engine`. This configuration allows migrating Camel tests one by one.
+> You can migrate the Camel Spring tests one by one: `camel-test-spring-junit5` and `camel-test-spring-junit6` use different packages, so a project can have both. Both kinds of tests run on the JUnit Jupiter engine, so `junit-vintage-engine` is not needed (it runs JUnit 4 tests). Import the JUnit 6 BOM (`org.junit:junit-bom`) in `dependencyManagement`, so that all JUnit artifacts have the same version: mixed JUnit 5 and JUnit 6 jars fail the test discovery with a `NoSuchMethodError`.
 
 ### Migration steps
 
--   Migration steps from camel-test-junit6 should have been applied first
+-   Migration steps from [camel-test-junit6](../../4.22.x/others/test-junit6.md) should have been applied first
     
 -   Imports of `org.apache.camel.test.spring.*` should be replaced with `org.apache.camel.test.spring.junit6.*`
     

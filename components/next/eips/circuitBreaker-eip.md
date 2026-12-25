@@ -50,13 +50,13 @@ The exchange properties are set on the `Exchange` by the EIP, unless otherwise s
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelResponseSuccessfulExecution** | Whether the exchange was processed successfully by the circuit breaker. |  | boolean |
-| **CamelResponseFromFallback** | Whether the exchange was processed by the onFallback by the circuit breaker. |  | boolean |
-| **CamelResponseShortCircuited** | Whether the call did not complete normally and the circuit breaker short circuited the exchange, to the onFallback if there is one. This is true for a failed call, a timeout and a rejected call alike; use CamelCircuitBreakerResponseRejected to know whether the call was attempted. |  | boolean |
-| **CamelResponseTimedOut** | Whether the exchange timed out during processing by the circuit breaker. |  | boolean |
-| **CamelResponseRejected** | Whether the circuit breaker rejected the call without attempting it, because the breaker is open or the bulkhead is full. Also set inside the onFallback, where it tells a dead service apart from a single failed call. |  | boolean |
-| **CamelResponseIgnored** | Whether the circuit breaker ignored an exception during processing. |  | boolean |
-| **CamelResponseState** | The state of the circuit breaker. |  | String |
+| **CamelCircuitBreakerSuccessfulExecution** | Whether the exchange was processed successfully by the circuit breaker. |  | boolean |
+| **CamelCircuitBreakerResponseFromFallback** | Whether the exchange was processed by the onFallback by the circuit breaker. |  | boolean |
+| **CamelCircuitBreakerResponseShortCircuited** | Whether the call did not complete normally and the circuit breaker short circuited the exchange, to the onFallback if there is one. This is true for a failed call, a timeout and a rejected call alike; use CamelCircuitBreakerResponseRejected to know whether the call was attempted. |  | boolean |
+| **CamelCircuitBreakerResponseTimedOut** | Whether the exchange timed out during processing by the circuit breaker. |  | boolean |
+| **CamelCircuitBreakerResponseRejected** | Whether the circuit breaker rejected the call without attempting it, because the breaker is open or the bulkhead is full. Also set inside the onFallback, where it tells a dead service apart from a single failed call. |  | boolean |
+| **CamelCircuitBreakerResponseIgnored** | Whether the circuit breaker ignored an exception during processing. |  | boolean |
+| **CamelCircuitBreakerState** | The state of the circuit breaker. |  | String |
 
 Inside the `onFallback` these properties tell why the fallback runs. `CamelCircuitBreakerResponseFromFallback` and `CamelCircuitBreakerResponseShortCircuited` are `true` whenever the fallback runs, whatever the cause. To know what happened to the call itself:
 
@@ -203,6 +203,105 @@ from("timer:stock?period=1000")
                               constant:
                                 expression: "stock check failed, will try again"
 ```
+
+## Circuit breaker per endpoint in a failover load balancer
+
+To call one of several services, and skip a service while its breaker is open, put one circuit breaker in front of each service, and let a [Failover Load Balancer](failoverLoadBalancer-eip.md) choose among them. Each circuit breaker EIP has its own breaker, so one service that is down does not open the breaker of the others.
+
+The failover load balancer moves on to the next service only when the exchange fails. By default, an open breaker does not fail the exchange: the message continues unchanged, and the load balancer sees a success. With Resilience4j, set `throwExceptionWhenHalfOpenOrOpenState` to `true`, so a rejected call fails with an exception. Do not use `onFallback` in these circuit breakers, as a fallback also hides the failure from the load balancer.
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+from("direct:start")
+    .loadBalance().failover()
+        .to("direct:service-a")
+        .to("direct:service-b")
+    .end();
+
+from("direct:service-a")
+    .circuitBreaker()
+        .resilience4jConfiguration().throwExceptionWhenHalfOpenOrOpenState(true).end()
+        .to("http://service-a/api")
+    .end();
+
+from("direct:service-b")
+    .circuitBreaker()
+        .resilience4jConfiguration().throwExceptionWhenHalfOpenOrOpenState(true).end()
+        .to("http://service-b/api")
+    .end();
+```
+
+```xml
+<route>
+  <from uri="direct:start"/>
+  <loadBalance>
+    <failoverLoadBalancer/>
+    <to uri="direct:service-a"/>
+    <to uri="direct:service-b"/>
+  </loadBalance>
+</route>
+
+<route>
+  <from uri="direct:service-a"/>
+  <circuitBreaker>
+    <resilience4jConfiguration throwExceptionWhenHalfOpenOrOpenState="true"/>
+    <to uri="http://service-a/api"/>
+  </circuitBreaker>
+</route>
+
+<route>
+  <from uri="direct:service-b"/>
+  <circuitBreaker>
+    <resilience4jConfiguration throwExceptionWhenHalfOpenOrOpenState="true"/>
+    <to uri="http://service-b/api"/>
+  </circuitBreaker>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - loadBalance:
+            failoverLoadBalancer: {}
+            steps:
+              - to:
+                  uri: direct:service-a
+              - to:
+                  uri: direct:service-b
+- route:
+    from:
+      uri: direct:service-a
+      steps:
+        - circuitBreaker:
+            resilience4jConfiguration:
+              throwExceptionWhenHalfOpenOrOpenState: true
+            steps:
+              - to:
+                  uri: http://service-a/api
+- route:
+    from:
+      uri: direct:service-b
+      steps:
+        - circuitBreaker:
+            resilience4jConfiguration:
+              throwExceptionWhenHalfOpenOrOpenState: true
+            steps:
+              - to:
+                  uri: http://service-b/api
+```
+
+The [Fault Tolerance](fault-tolerance-eip.md) implementation has no such option: an open breaker always lets the message continue unchanged. Use Resilience4j for this pattern.
+
+> **Tip**
+> To stop consuming messages while a downstream service is down, instead of skipping the calls, see the `ThrottlingExceptionRoutePolicy` in [Route Policy](../../../manual/route-policy.md).
 
 ## Route lifecycle and breaker state
 

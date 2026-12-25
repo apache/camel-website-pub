@@ -157,6 +157,31 @@ You can also configure the hazelcast instance on the component which will then b
 </bean>
 ```
 
+### Connecting to an existing cluster as a client
+
+When an endpoint sets none of `hazelcastInstance`, `hazelcastInstanceName`, `hazelcastConfig` and `hazelcastConfigUri`, and the component has no `hazelcastInstance`, Camel starts a Hazelcast member in the JVM for that endpoint. A `HazelcastInstance` bean in the registry is not used by itself: refer to it with an option.
+
+To connect to an existing cluster as a client, do one of the following:
+
+-   Create a Hazelcast client, and give it with `hazelcastInstance=#myClient` on the endpoint, or as the `hazelcastInstance` option of the component. Camel does not shut down an instance that you give.
+    
+-   Set the component option `hazelcastMode` to `client`, and give a `ClientConfig` with `hazelcastConfig=#myClientConfig`, or a client XML file with `hazelcastConfigUri`. Without them, Camel creates the client from the `hazelcast-client.xml` that Hazelcast finds itself, or else with the Hazelcast defaults.
+    
+
+_Java-only: a Hazelcast client as the instance of an endpoint_
+
+```java
+ClientConfig clientConfig = new ClientConfig();
+clientConfig.setClusterName("dev");
+clientConfig.getNetworkConfig().addAddress("10.0.0.1:5701");
+HazelcastInstance client = HazelcastClient.newHazelcastClient(clientConfig);
+context.getRegistry().bind("myClient", client);
+
+from("direct:put")
+    .setHeader(HazelcastConstants.OPERATION, constant(HazelcastOperation.PUT))
+    .to("hazelcast-map:orders?hazelcastInstance=#myClient");
+```
+
 ## Java serialization filter
 
 Hazelcast stores objects that implement `Serializable` or `Externalizable` using Java serialization, and deserializes them when Camel reads them back from a map, queue, topic or any other data structure. A Hazelcast `JavaSerializationFilterConfig` limits which classes Hazelcast deserializes.
@@ -202,6 +227,18 @@ config.getSerializationConfig().setJavaSerializationFilterConfig(filter);
 Alternatively, set a JVM-wide filter with the `jdk.serialFilter` system property, for example `-Djdk.serialFilter='!java.net.**;java.**;javax.**;org.apache.camel.**;com.example.model.**;!*'`. It applies to all Java deserialization in the JVM, not only to Hazelcast.
 
 When Camel starts a Hazelcast member or client from a `Config` or `ClientConfig` you supplied that declares no filter, and no JVM-wide filter is set, it logs a WARN.
+
+## Idempotent repository
+
+`HazelcastIdempotentRepository` keeps the keys of the [Idempotent Consumer](eips/idempotentConsumer-eip.md) in a Hazelcast `IMap`, whose name is the `repositoryName` (`HazelcastIdempotentRepository` by default). The keys are kept until they are removed. To expire them, configure that map in the Hazelcast configuration, with `time-to-live-seconds` or `max-idle-seconds`. When the repository starts its own Hazelcast member, it reads the `hazelcast.xml` that Hazelcast finds itself:
+
+```xml
+<hazelcast xmlns="http://www.hazelcast.com/schema/config">
+    <map name="HazelcastIdempotentRepository">
+        <time-to-live-seconds>86400</time-to-live-seconds>
+    </map>
+</hazelcast>
+```
 
 ## Aggregation repositories
 

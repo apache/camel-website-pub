@@ -2,6 +2,9 @@
 
 The Delay EIP is used for delaying messages during routing.
 
+> **Note**
+> The `delayer` option of a route or the `CamelContext` is not the Delay EIP. It is a debugging aid that sleeps before each step of the route. See [Delayer](../../../manual/delay-interceptor.md).
+
 ## Options
 
 The Delay eip supports the following options which are listed below.
@@ -187,9 +190,11 @@ public class SomeBean {
 
 ## Asynchronous delaying
 
-You can let the Delayer use non-blocking asynchronous delaying, which means Camel will use scheduled thread pool (`ScheduledExecutorService`) to schedule a task to be executed in the future. This allows the caller thread to not block and be able to service other messages.
+The Delayer uses non-blocking asynchronous delaying by default (`asyncDelayed=true`). Camel schedules the rest of the routing on a scheduled thread pool (`ScheduledExecutorService`), and the Delayer does not block a thread while the message waits.
 
-You use the `asyncDelayed()` to enable the async behavior.
+The consumer thread is only free for other messages when the consumer of the route processes messages asynchronously. A consumer that waits for each message to complete still waits for the delayed message. For example, the JMS consumer does so unless `asyncConsumer=true` is set. A transacted exchange is always delayed synchronously.
+
+You use `syncDelayed()` (`asyncDelayed=false`) to block the thread while delaying instead:
 
 -   Java
     
@@ -200,14 +205,14 @@ You use the `asyncDelayed()` to enable the async behavior.
 
 ```java
 from("activemq:queue:foo")
-  .delay(1000).asyncDelayed()
+  .delay(1000).syncDelayed()
   .to("activemq:aDelayedQueue");
 ```
 
 ```xml
 <route>
    <from uri="activemq:queue:foo"/>
-   <delay asyncDelayed="true">
+   <delay asyncDelayed="false">
        <constant>1000</constant>
    </delay>
    <to uri="activemq:aDelayedQueue"/>
@@ -221,8 +226,9 @@ from("activemq:queue:foo")
       steps:
         - delay:
             expression:
-              constant: "1000"
-            asyncDelayed: true
+              constant:
+                expression: "1000"
+            asyncDelayed: false
         - to:
             uri: activemq:aDelayedQueue
 ```

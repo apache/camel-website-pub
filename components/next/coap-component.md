@@ -142,24 +142,7 @@ Enum values:
 | **headerFilterStrategy** (advanced) | To use a custom HeaderFilterStrategy that decides which URI query parameters of an incoming request the consumer maps to message headers. The default filters out the Camel headers (Camel\*, in any case). |  | HeaderFilterStrategy |
 | **advancedCertificateVerifier** (security) | The Scandium certificate verifier (NewAdvancedCertificateVerifier) that decides whether the raw public key or the certificate chain of the peer is trusted, for coaps (DTLS), such as a StaticNewAdvancedCertificateVerifier with the trusted raw public keys. It replaces the verifier built from the trust store of sslContextParameters. A producer needs this, sslContextParameters or advancedPskStore. Not used with coaps+tcp. |  | NewAdvancedCertificateVerifier |
 | **advancedPskStore** (security) | The Scandium pre-shared key store (AdvancedPskStore) with the PSK identities and secrets for coaps (DTLS), such as an AdvancedSinglePskStore for a producer or an AdvancedMultiPskStore for a consumer. It enables the PSK cipher suites. Not used with coaps+tcp. |  | AdvancedPskStore |
-| **alias** (security) | 
-
-The alias of the key entry in the key store of sslContextParameters that holds the private key and certificate chain for coaps (DTLS): the identity of a consumer, or of a producer for client authentication. When not set, the first key entry of the key store is used. Not used with coaps+tcp, raw public keys or pre-shared keys.
-
-Enum values:
-
--   NONE
-    
--   WANT
-    
--   REQUIRE
-    
-
-
-
-
-
- |  | String |
+| **alias** (security) | The alias of the key entry in the key store of sslContextParameters that holds the private key and certificate chain for coaps (DTLS): the identity of a consumer, or of a producer for client authentication. When not set, the first key entry of the key store is used. Not used with coaps+tcp, raw public keys or pre-shared keys. |  | String |
 | **cipherSuites** (security) | Comma-separated list, without spaces, of the DTLS cipher suites for coaps, by their Scandium CipherSuite names, such as TLS\_ECDHE\_ECDSA\_WITH\_AES\_128\_CCM\_8; an unknown name fails with an IllegalArgumentException. When not set, the cipher suites of sslContextParameters are used, and else Scandium selects them from the configured keys and PSK store. Not used with coaps+tcp, where the cipher suites come from sslContextParameters. |  | String |
 | **clientAuthentication** (security) | 
 

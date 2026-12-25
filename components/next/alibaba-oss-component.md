@@ -264,12 +264,12 @@ Enum values:
 | **CamelAlibabaOssContinuationToken** (producer) Constant: [`CONTINUATION_TOKEN`](https://javadoc.io/doc/org.apache.camel/camel-alibaba-oss/latest/org/apache/camel/component/alibaba/oss/constants/OSSHeaders.html#CONTINUATION_TOKEN) | The continuation token from which listObjects starts. The CamelAlibabaOssNextContinuationToken header of an earlier listObjects holds it. If this header is not set, the producer uses an exchange property of the same name. |  | String |
 | **CamelAlibabaOssNextContinuationToken** (producer) Constant: [`NEXT_CONTINUATION_TOKEN`](https://javadoc.io/doc/org.apache.camel/camel-alibaba-oss/latest/org/apache/camel/component/alibaba/oss/constants/OSSHeaders.html#NEXT_CONTINUATION_TOKEN) | The continuation token for the next objects, to set as the CamelAlibabaOssContinuationToken header of the next listObjects. The producer sets it for listObjects when more objects match, and removes it otherwise. |  | String |
 | **CamelAlibabaOssObjectBucket** (common) Constant: [`OBJECT_BUCKET`](https://javadoc.io/doc/org.apache.camel/camel-alibaba-oss/latest/org/apache/camel/component/alibaba/oss/constants/OSSHeaders.html#OBJECT_BUCKET) | The name of the bucket of the object. The consumer sets it for a consumed object, and the producer for getObject. The producer does not read it. |  | String |
-| **CamelAlibabaOssObjectKey** (common) Constant: [`OBJECT_KEY`](https://javadoc.io/doc/org.apache.camel/camel-alibaba-oss/latest/org/apache/camel/component/alibaba/oss/constants/OSSHeaders.html#OBJECT_KEY) | The key that the object is stored under. |  | String |
-| **CamelAlibabaOssLastModified** (common) Constant: [`LAST_MODIFIED`](https://javadoc.io/doc/org.apache.camel/camel-alibaba-oss/latest/org/apache/camel/component/alibaba/oss/constants/OSSHeaders.html#LAST_MODIFIED) | The date and time that the object was last modified. |  | String |
-| **CamelAlibabaOssETag** (common) Constant: [`ETAG`](https://javadoc.io/doc/org.apache.camel/camel-alibaba-oss/latest/org/apache/camel/component/alibaba/oss/constants/OSSHeaders.html#ETAG) | The entity tag (ETag) of the object, which identifies its content. It is the MD5 hash of the content only for an object created by PutObject. |  | String |
-| **CamelAlibabaOssContentMD5** (common) Constant: [`CONTENT_MD5`](https://javadoc.io/doc/org.apache.camel/camel-alibaba-oss/latest/org/apache/camel/component/alibaba/oss/constants/OSSHeaders.html#CONTENT_MD5) | The 128-bit Base64-encoded digest of the object. |  | String |
-| **CamelAlibabaOssObjectType** (common) Constant: [`OBJECT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-alibaba-oss/latest/org/apache/camel/component/alibaba/oss/constants/OSSHeaders.html#OBJECT_TYPE) | Shows whether the object is a file or a folder. |  | String |
-| **CamelAlibabaOssContentLength** (common) Constant: [`CONTENT_LENGTH`](https://javadoc.io/doc/org.apache.camel/camel-alibaba-oss/latest/org/apache/camel/component/alibaba/oss/constants/OSSHeaders.html#CONTENT_LENGTH) | The size of the object body in bytes. |  | Long |
+| **CamelAlibabaOssObjectKey** (common) Constant: [`OBJECT_KEY`](https://javadoc.io/doc/org.apache.camel/camel-alibaba-oss/latest/org/apache/camel/component/alibaba/oss/constants/OSSHeaders.html#OBJECT_KEY) | The key that the object is stored under. The consumer sets it for a consumed object, and the producer for getObject. The producer does not read it. |  | String |
+| **CamelAlibabaOssLastModified** (common) Constant: [`LAST_MODIFIED`](https://javadoc.io/doc/org.apache.camel/camel-alibaba-oss/latest/org/apache/camel/component/alibaba/oss/constants/OSSHeaders.html#LAST_MODIFIED) | The date and time that the object was last modified. The consumer sets it for a consumed object, and the producer for getObject. The consumer and getObject set it to null when they get no time that they can read. |  | Date |
+| **CamelAlibabaOssETag** (common) Constant: [`ETAG`](https://javadoc.io/doc/org.apache.camel/camel-alibaba-oss/latest/org/apache/camel/component/alibaba/oss/constants/OSSHeaders.html#ETAG) | The entity tag (ETag) of the object, which identifies its content. It is the MD5 hash of the content only for an object created by PutObject. The consumer sets it for a consumed object, and the producer for getObject. |  | String |
+| **CamelAlibabaOssContentMD5** (common) Constant: [`CONTENT_MD5`](https://javadoc.io/doc/org.apache.camel/camel-alibaba-oss/latest/org/apache/camel/component/alibaba/oss/constants/OSSHeaders.html#CONTENT_MD5) | The 128-bit Base64-encoded digest of the object. The consumer sets it for a consumed object, and the producer for getObject. |  | String |
+| **CamelAlibabaOssObjectType** (common) Constant: [`OBJECT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-alibaba-oss/latest/org/apache/camel/component/alibaba/oss/constants/OSSHeaders.html#OBJECT_TYPE) | The value is folder for an object whose key ends with a slash, and file for each other object. The consumer sets it for a consumed object, and the producer for getObject. |  | String |
+| **CamelAlibabaOssContentLength** (common) Constant: [`CONTENT_LENGTH`](https://javadoc.io/doc/org.apache.camel/camel-alibaba-oss/latest/org/apache/camel/component/alibaba/oss/constants/OSSHeaders.html#CONTENT_LENGTH) | The content length of the object in bytes, as the service reports it. The consumer sets it for a consumed object, and the producer for getObject. The consumer and getObject set it to null when the service reports no content length. |  | Long |
 | **CamelAlibabaOssContentType** (common) Constant: [`CONTENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-alibaba-oss/latest/org/apache/camel/component/alibaba/oss/constants/OSSHeaders.html#CONTENT_TYPE) | The content type of the object. The consumer sets it for a consumed object, and the producer for getObject. putObject stores it as the content type of the object. When it is not set, the SDK client derives the content type from the extension of the object name by default. |  | String |
 | **CamelAlibabaOssContentEncoding** (common) Constant: [`CONTENT_ENCODING`](https://javadoc.io/doc/org.apache.camel/camel-alibaba-oss/latest/org/apache/camel/component/alibaba/oss/constants/OSSHeaders.html#CONTENT_ENCODING) | The content encoding of the object, for example gzip. The consumer sets it for a consumed object, and the producer for getObject. putObject stores it with the object. |  | String |
 | **CamelAlibabaOssContentDisposition** (common) Constant: [`CONTENT_DISPOSITION`](https://javadoc.io/doc/org.apache.camel/camel-alibaba-oss/latest/org/apache/camel/component/alibaba/oss/constants/OSSHeaders.html#CONTENT_DISPOSITION) | The content disposition of the object, for example attachment. The consumer sets it for a consumed object, and the producer for getObject. putObject stores it with the object. |  | String |
@@ -345,6 +345,8 @@ The bodies are the ones with the default options. A side that is not listed is n
 -   headObject - `bucketName` and `objectName` parameters are **required**
     
 
+The producer has no default operation. It takes the operation from the `CamelAlibabaOssOperation` header, else from the exchange property of the same name, else from the `operation` option. When none of them has a value, the producer fails with the message `Operation name not found`.
+
 ### A file without an object name
 
 Without an object name, `putObject` stores a `java.io.File` under its file name. It does the same for a file of the `file` component. For such a file, the `CamelFileName` header can add its folders in front of that name. For that, the header must be a relative path whose last part is the name of the file. A header with an empty part, or with a part `.` or `..`, does not count. So a route from `file:inbox?recursive=true` stores the file `one/report.csv` of that folder under `one/report.csv`. To store such a file under its name only, set the `CamelAlibabaOssObjectName` header to the value of the `CamelFileNameOnly` header. With the `preMove` option of the `file` component, the body is the moved `java.io.File`. So `putObject` stores it under the name of the moved file, without its folders. Each other body needs an object name.
@@ -366,13 +368,33 @@ Five headers describe an object and its content:
 
 The consumer and `getObject` set them from the object. For a value that the object does not have, the header is an empty text, and the `Map` is empty. `putObject` stores each of the five values whose header is not empty or blank. For the content type, the SDK client otherwise derives it from the extension of the object name by default. So a route from the consumer or `getObject` to `putObject` keeps these values. Before `putObject`, a route that changed the content of an object sets or removes each header that no longer fits. For example, a route that decompresses an object removes the `CamelAlibabaOssContentEncoding` header. A route that stores an object under a name with another extension sets or removes the `CamelAlibabaOssContentType` header. The same holds for a route that stores other content after it read an object. A `CamelAlibabaOssMetadata` header that is not empty or blank must be a `Map`. Each of its entries needs a name and a value. If not, the put fails, and it sends no request. The `Map` of `headObject` has the same five values, under the keys `contentType`, `contentEncoding`, `contentDisposition`, `cacheControl` and `metadata`.
 
+### The time of the last change of an object
+
+The consumer and `getObject` set the `CamelAlibabaOssLastModified` header from the object. It is a `java.util.Date`, or null when the component gets no time that it can read. When it is null, the default merge of `pollEnrich` can bring back the value of an object that the route read before. The `Map` of `headObject` and of `copyObject`, and the `Map` of each object of `listObjects`, have this time under the key `lastModified`, also as a `java.util.Date` or null. A route can format the value with the `date` function of the Simple language, as in `${date:header.CamelAlibabaOssLastModified:yyyy-MM-dd}`. It can also compare the value with another date, as in `${header.CamelAlibabaOssLastModified} > ${date:now-24h}`. A comparison of the value with a text can give a wrong answer without an error.
+
 ### Listing buckets and objects
 
 `listBuckets` returns every bucket, and `listObjects` returns every matching object, or at most `maxKeys` of them. When more objects match, `listObjects` sets the `CamelAlibabaOssNextContinuationToken` header. Set its value as the `CamelAlibabaOssContinuationToken` header of the next `listObjects` to list the next objects.
 
+### The result of each operation
+
+`getObject` gives the content of the object as the body, and sets the headers of the object. Each other operation replaces the body with its result:
+
+ 
+| Operation | Body |
+| --- | --- |
+| `putObject` | A `Map` with the keys `bucketName`, `objectKey`, `eTag`, `contentMd5`, `versionId` and `statusCode` |
+| `copyObject` | A `Map` with the keys `eTag`, `lastModified`, `statusCode` and `requestId` |
+| `headObject` | A `Map` with the keys `eTag`, `contentLength`, `contentType`, `contentEncoding`, `contentDisposition`, `cacheControl`, `contentMd5`, `lastModified`, `storageClass`, `metadata`, `statusCode` and `requestId` |
+| `deleteObject` | A `Map` with the keys `statusCode`, `requestId`, `deleteMarker` and `versionId` |
+| `listObjects` | A `List` with one `Map` for each object, with the keys `bucketName`, `objectKey`, `size`, `eTag` and `lastModified` |
+| `listBuckets` | A `List` with one `Map` for each bucket, with the keys `name`, `region` and `storageClass` |
+
+A `Map` has each of its keys, also when the value is null. A route that still needs its body after such an operation can store it first, for example in a variable.
+
 ### Consumer
 
-The consumer polls objects from a bucket using `listObjectsV2`, gets each object, and optionally deletes objects after they have been processed when `deleteAfterRead` is enabled. The consumer deletes the object it consumed, whatever the route does with the headers of the message. A failed delete goes to the exception handler of the consumer. The consumer sets the bucket of the object in the `CamelAlibabaOssObjectBucket` header, and its key in the `CamelAlibabaOssObjectKey` header. A producer after the consumer uses the bucket of its own endpoint. To write to another bucket, a route can also set the `CamelAlibabaOssBucketName` header.
+The consumer polls objects from a bucket using `listObjectsV2`, gets each object, and optionally deletes objects after they have been processed when `deleteAfterRead` is enabled. The consumer deletes the object it consumed, whatever the route does with the headers of the message. A failed delete goes to the exception handler of the consumer. Without `deleteAfterRead`, the consumer deletes nothing, so a later poll can consume an object again. The consumer sets the bucket of the object in the `CamelAlibabaOssObjectBucket` header, and its key in the `CamelAlibabaOssObjectKey` header. A producer after the consumer uses the bucket of its own endpoint. To write to another bucket, a route can also set the `CamelAlibabaOssBucketName` header. To store a consumed object under its own name, a route can set the `CamelAlibabaOssObjectName` header to the value of the `CamelAlibabaOssObjectKey` header.
 
 The consumer gets each listed object right before it routes the exchange of the object. A consumer that stops during a poll gets no further object of that poll, unless `shutdownRunningTask` is `CompleteAllTasks`.
 
@@ -382,7 +404,7 @@ The body of the exchange of an object is a `byte[]`, or with `includeBody=false`
 
 ### The content of an object as a stream
 
-By default (`includeBody=true`), the consumer and `getObject` read the content of an object into a `byte[]`, which is the body. So an object needs at least as much memory as its size. An object of 2 GiB or more does not fit into a `byte[]`, so its read fails: get such an object with `includeBody=false`.
+By default (`includeBody=true`), the consumer and `getObject` read the content of an object into a `byte[]`, which is the body. So an object needs at least as much memory as its size. The component does not read an object whose `Content-Length` header gives more than 2147483639 bytes, which is just under 2 GiB, into a `byte[]`: get such an object with `includeBody=false`. Without that header, there is no such check, and the read of a large object can fail with an `OutOfMemoryError`.
 
 With `includeBody=false`, the body is the `InputStream` of the content of the object instead. The component closes the stream when the exchange is done. Stream caching, which is enabled by default, would still read the stream into memory: to keep large objects out of memory, disable stream caching for the route, as in the examples below, or enable the spooling of stream caching to disk. Without stream caching, a route can read the stream only once.
 
@@ -427,7 +449,7 @@ In YAML, the object name is the `objectName` option, which the producer uses whe
               secretKey: "{{alibaba.secret-key}}"
 ```
 
-The `getObject` operation returns the content of the object as a `byte[]` in the message body, or as a stream with `includeBody=false`, with its metadata in headers. `listObjects` and `listBuckets` return a `List<Map>`, and the other operations return the response metadata as a `Map`.
+`putObject` replaces the body with the `Map` of its result, [see above](#_the_result_of_each_operation).
 
 ### Consume objects from a bucket
 

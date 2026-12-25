@@ -9,7 +9,7 @@ The Milo Client component provides access to OPC UA servers using the [Eclipse M
 **Java 11+**: This component requires Java 11+ at runtime.
 
 > **Note**
-> This component uses Eclipse Milo 1.0.5. When migrating from earlier versions, be aware that the Milo API has undergone significant changes in the 1.0.x series.
+> This component uses Eclipse Milo 1.x. When migrating from earlier versions, be aware that the Milo API has undergone significant changes in the 1.0.x series.
 
 Maven users will need to add the following dependency to their `pom.xml` for this component:
 
@@ -95,7 +95,7 @@ The OPC UA Browser component supports the following options which are listed bel
 | **keyAlias** (client) | The alias of the private key and its certificate in the key store. It can be omitted when the key store holds a single entry. |  | String |
 | **keyPassword** (client) | The password of the private key of keyAlias in the key store. |  | String |
 | **keyStorePassword** (client) | The password of the key store of keyStoreUrl. |  | String |
-| **keyStoreType** (client) | The type of the key store of keyStoreUrl, as a java.security.KeyStore type. The default is PKCS12. |  | String |
+| **keyStoreType** (client) | The type of the key store of keyStoreUrl, as a java.security.KeyStore type. | PKCS12 | String |
 | **keyStoreUrl** (client) | The URL of the key store with the certificate and the private key of the client, for example file:/etc/opcua/client.p12. A security policy other than None needs it. |  | String |
 | **maxPendingPublishRequests** (client) | The maximum number of publish requests that the client keeps pending at the server for its subscription. If not set, the default of Eclipse Milo is used. |  | Long |
 | **maxResponseMessageSize** (client) | The maximum size in bytes of a response message that the client accepts from the server. If not set, the default of Eclipse Milo is used. |  | Long |
@@ -155,10 +155,10 @@ Enum values:
  | Forward | BrowseDirection |
 | **discoveryEndpointSuffix** (producer) | A suffix that the client appends to the endpoint URI to get the URI of the discovery endpoint, for example /discovery. Not used when discoveryEndpointUri is set. |  | String |
 | **discoveryEndpointUri** (producer) | The URI of the discovery endpoint that the client gets the endpoint descriptions of the server from, instead of the endpoint URI. It takes precedence over discoveryEndpointSuffix. |  | String |
-| **filter** (producer) | A regular expression that the node ID of a found node, in its parseable form such as ns=2;s=item, must match to be in the result and to be browsed further. If not set, all nodes are kept. Default value notice: Regular filter expression matching node ids. | None | String |
+| **filter** (producer) | A regular expression that the node ID of a found node, in its parseable form such as ns=2;s=item, must match to be in the result and to be browsed further. If not set, all nodes are kept. |  | String |
 | **includeSubTypes** (producer) | Whether to follow the references of all subtypes of the References reference type. If false, only references of the abstract References type itself are returned, which are usually none. A recursive browse always includes the subtypes. | true | boolean |
 | **maxNodeIdsPerRequest** (producer) | The maximum number of nodes that one Browse request asks for, when a recursive browse goes down to the next level. Default value notice: Maximum number of node ids requested per browse call (applies to browsing sub-types only; only if recursive = true). | 10 | int |
-| **node** (producer) | The node ID of the node to browse from, for example ns=2;s=folder. The CamelMiloNodeIds header replaces this option. The default is the Root folder, i=84. Default value notice: Root folder as per OPC-UA spec. | ns=0;id=84 | String |
+| **node** (producer) | The node ID of the node to browse from, for example ns=2;s=folder. The CamelMiloNodeIds header replaces this option. The default is the Root folder, i=84. Default value notice: Root folder as per OPC-UA spec. | i=84 | String |
 | **nodeClasses** (producer) | A comma-separated list of the node classes of the nodes to return, as names of org.eclipse.milo.opcua.stack.core.types.enumerated.NodeClass: Object, Variable, Method, ObjectType, VariableType, ReferenceType, DataType and View. Default value notice: Comma-separated node class list; see org.eclipse.milo.opcua.stack.core.types.enumerated.NodeClass. | Variable,Object,DataType | String |
 | **recursive** (producer) | Whether to browse the nodes that are found again, down to the level of the depth option. A recursive browse always includes the subtypes of the reference type, whatever includeSubTypes says. Default value notice: Whether to recursively browse sub-types: true|false. | false | boolean |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
@@ -169,7 +169,7 @@ Enum values:
 | **keyAlias** (client) | The alias of the private key and its certificate in the key store. It can be omitted when the key store holds a single entry. |  | String |
 | **keyPassword** (client) | The password of the private key of keyAlias in the key store. |  | String |
 | **keyStorePassword** (client) | The password of the key store of keyStoreUrl. |  | String |
-| **keyStoreType** (client) | The type of the key store of keyStoreUrl, as a java.security.KeyStore type. The default is PKCS12. |  | String |
+| **keyStoreType** (client) | The type of the key store of keyStoreUrl, as a java.security.KeyStore type. | PKCS12 | String |
 | **keyStoreUrl** (client) | The URL of the key store with the certificate and the private key of the client, for example file:/etc/opcua/client.p12. A security policy other than None needs it. |  | String |
 | **maxPendingPublishRequests** (client) | The maximum number of publish requests that the client keeps pending at the server for its subscription. If not set, the default of Eclipse Milo is used. |  | Long |
 | **maxResponseMessageSize** (client) | The maximum size in bytes of a response message that the client accepts from the server. If not set, the default of Eclipse Milo is used. |  | Long |

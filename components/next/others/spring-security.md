@@ -35,7 +35,7 @@ _XML-only: Spring Security authentication and authorization manager configuratio
    xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
     http://www.springframework.org/schema/security http://www.springframework.org/schema/security/spring-security.xsd">
 
-    <bean id="authorizationManager" class=" org.springframework.security.authorization.AuthorityAuthorizationManager">
+    <bean id="authorizationManager" class="org.springframework.security.authorization.AuthorityAuthorizationManager">
         <constructor-arg name="authorities" value="ROLE_ADMIN"/>
     </bean>
 
@@ -70,7 +70,7 @@ _XML-only: Spring XML authorization policy with Camel route_
     <authorizationPolicy id="admin"
       authorizationManager="authorizationManager"
       authenticationManager="authenticationManager"
-      xmlns="http://camel.apache.org/schema/spring-security "/>
+      xmlns="http://camel.apache.org/schema/spring-security"/>
 
     <camelContext id="myCamelContext" xmlns="http://camel.apache.org/schema/spring">
       <route>
@@ -86,6 +86,71 @@ _XML-only: Spring XML authorization policy with Camel route_
 ```
 
 In this example, the endpoint `mock:end` will not be executed unless a Spring Security `Authentication` object that has been or can be authenticated and contains the `ROLE_ADMIN` authority can be located by the _admin_ `SpringSecurityAuthorizationPolicy`.
+
+### Configuring the policy in Java
+
+With Spring Boot, or another Java configuration, create the `SpringSecurityAuthorizationPolicy` as a bean. The bean name is the name to refer to in the route, and the id of the policy is the `policyId` of a `CamelAuthorizationException` (see [Handling authentication and authorization errors](#SpringSecurity-Handlingauthenticationandauthorizationerrors)). The `AuthenticationManager` is the one of your application.
+
+_Java-only: Spring configuration of an authorization policy_
+
+```java
+import org.apache.camel.Exchange;
+import org.apache.camel.component.spring.security.SpringSecurityAuthorizationPolicy;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authorization.AuthorityAuthorizationManager;
+
+@Configuration
+public class CamelSecurityConfig {
+
+    @Bean
+    public SpringSecurityAuthorizationPolicy admin(AuthenticationManager authenticationManager) {
+        SpringSecurityAuthorizationPolicy policy = new SpringSecurityAuthorizationPolicy();
+        policy.setId("admin");
+        policy.setAuthenticationManager(authenticationManager);
+        policy.setAuthorizationManager(AuthorityAuthorizationManager.<Exchange> hasRole("ADMIN"));
+        return policy;
+    }
+}
+```
+
+The route refers to the policy by its bean name:
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+from("direct:start")
+    .policy("admin")
+        .to("mock:end")
+    .end();
+```
+
+```xml
+<route>
+  <from uri="direct:start"/>
+  <policy ref="admin">
+    <to uri="mock:end"/>
+  </policy>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - policy:
+            ref: admin
+            steps:
+              - to:
+                  uri: mock:end
+```
 
 ## Authentication
 
@@ -141,6 +206,8 @@ If authentication or authorization fails in the `SpringSecurityAuthorizationPoli
     
 
 ```java
+import org.springframework.security.access.AccessDeniedException;
+
 onException(AccessDeniedException.class)
     .choice()
         .when(simple("${exception.policyId} == 'user'"))
@@ -151,7 +218,7 @@ onException(AccessDeniedException.class)
 
 ```xml
 <onException>
-  <exception>org.springframework.security.authentication.AccessDeniedException</exception>
+  <exception>org.springframework.security.access.AccessDeniedException</exception>
   <choice>
     <when>
       <simple>${exception.policyId} == 'user'</simple>
@@ -172,16 +239,24 @@ onException(AccessDeniedException.class)
 ```yaml
 - onException:
     exception:
-      - org.springframework.security.authentication.AccessDeniedException
+      - org.springframework.security.access.AccessDeniedException
     steps:
       - choice:
           when:
-            - simple: "${exception.policyId} == 'user'"
+            - expression:
+                simple:
+                  expression: "${exception.policyId} == 'user'"
               steps:
                 - transform:
-                    constant: "You do not have ROLE_USER access!"
-            - simple: "${exception.policyId} == 'admin'"
+                    expression:
+                      constant:
+                        expression: "You do not have ROLE_USER access!"
+            - expression:
+                simple:
+                  expression: "${exception.policyId} == 'admin'"
               steps:
                 - transform:
-                    constant: "You do not have ROLE_ADMIN access!"
+                    expression:
+                      constant:
+                        expression: "You do not have ROLE_ADMIN access!"
 ```

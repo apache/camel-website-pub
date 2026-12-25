@@ -569,6 +569,9 @@ Then the messages routed to the **`jms:queue:order:failed`** is the original inp
 
 The original input means the input message that are bounded by the current unit of work. An unit of work typically spans one route, or multiple routes if they are connected using internal endpoints such as direct or seda. When messages are passed via external endpoints such as JMS or HTTP then the consumer will create a new unit of work, with the message it received as input as the original input. Also, some EIP patterns such as splitter, multicast, will create a new unit of work boundary for the messages in their sub-route (i.e. the split message); however these EIPs have an option named shareUnitOfWork which allows combining with the parent unit of work in regard to error handling and therefore use the parent original message.
 
+> **Note**
+> The original message is a copy of the message, but its body is the same object. When the route changes the body object in place, for example by calling a setter on a POJO or adding to a `List`, then the original body has the change too. Set a new body instead of changing it in place, or keep a copy of it in an exchange property.
+
 ### Using the original body with onException
 
 The `useOriginalBody` is similar to `useOriginalMessage` as documented above. You may want to use `useOriginalBody` when you want to be able to enrich the message with custom headers and preserve the original message body before sending to an error handler or dead letter channel.

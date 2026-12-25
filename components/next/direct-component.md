@@ -140,9 +140,11 @@ The route that consumes from a direct endpoint runs in the thread of the produce
 String reply = template.requestBody("direct:processOrder", order, String.class);
 ```
 
+Sending to the input endpoint of a route, such as a file or JMS endpoint, does not call that route. See [Calling a route from Java code](../../manual/producertemplate.html#_calling_a_route_from_java_code).
+
 ### One route per endpoint
 
-Only one route can consume from a direct endpoint. A second route that consumes from the same endpoint fails to start with `Multiple consumers for the same endpoint is not allowed: direct://processOrder`. To send a message to several routes, use the [Multicast](eips/multicast-eip.md) or [Recipient List](eips/recipientList-eip.md) EIP, or the [SEDA](seda-component.md) component with `multipleConsumers=true`.
+Only one route can consume from a direct endpoint. A second route that consumes from the same endpoint fails to start, for example with `Multiple consumers for the same endpoint is not allowed: direct://processOrder, already consumed by route: route1`. Here `route1` is the id of the route that already consumes from the endpoint. When Camel knows the source location of a route, this error names it after the id of that route. An example is `Failed to start route: route2 (source: OrderRoutes:25) because: Multiple consumers for the same endpoint is not allowed: direct://processOrder, already consumed by route: route1 (source: OrderRoutes:20)`. To send a message to several routes, use the [Multicast](eips/multicast-eip.md) or [Recipient List](eips/recipientList-eip.md) EIP, or the [SEDA](seda-component.md) component with `multipleConsumers=true`.
 
 ### When no route consumes from the endpoint
 

@@ -95,6 +95,46 @@ Mind that you can use _CDATA_ if the script uses `< >` etc:
 
 The scripting context has access to the current `Exchange` and can essentially change the message or headers directly.
 
+### Using Simple
+
+The script can also be a [Simple](../languages/simple-language.md) expression, for example to call a setter on the message body. A `void` method returns `null`, so [Set Body](setBody-eip.md) would replace the body with `null`. The Script EIP discards the result and keeps the body:
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+from("direct:start")
+  .script().simple("${body.setStatus('done')}")
+  .to("direct:next");
+```
+
+```xml
+<route>
+  <from uri="direct:start"/>
+  <script>
+    <simple>${body.setStatus('done')}</simple>
+  </script>
+  <to uri="direct:next"/>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - script:
+            expression:
+              simple:
+                expression: "${body.setStatus('done')}"
+        - to:
+            uri: direct:next
+```
+
 ### Using external script files
 
 You can refer to external script files instead of inlining the script. For example, to load a groovy script from the classpath, you need to prefix the value with `resource:` as shown:

@@ -88,7 +88,7 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **connectionBean** (common) | **Required** The name of the com.mongodb.client.MongoClient bean in the registry that connects to MongoDB. The endpoint closes this client when it shuts down. |  | String |
+| **connectionBean** (common) | **Required** The name of the com.mongodb.client.MongoClient bean in the registry that connects to MongoDB. The application owns this client: the endpoint does not close it. |  | String |
 
 ### Query Parameters
 
@@ -169,7 +169,28 @@ Enum values:
 
 
  |  | ExchangePattern |
-| **operation** (producer) | The operation that the producer performs: create (the default), remove, findOne, listAll or count. If this option is not set, the CamelGridFsOperation header chooses the operation; the header does not replace this option. |  | String |
+| **operation** (producer) | 
+
+The operation that the producer performs: create (the default), remove, findOne, listAll or count. If this option is not set, the CamelGridFsOperation header chooses the operation; the header does not replace this option.
+
+Enum values:
+
+-   create
+    
+-   remove
+    
+-   findOne
+    
+-   listAll
+    
+-   count
+    
+
+
+
+
+
+ |  | String |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 
 ## Message Headers

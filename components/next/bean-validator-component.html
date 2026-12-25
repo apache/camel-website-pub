@@ -28,11 +28,11 @@
         - to:
             uri: bean-validator://x
         - to:
-            uri: mock:end</code></pre> </div> </div> </div> </div> </div> <div class="paragraph"> <p>If you want to check the constraints from the group <code>OptionalChecks</code>, you have to define the route like this</p> </div> <div id="_tabs_3" class="openblock tabs is-sync is-loading"> <div class="content"> <div class="ulist tablist"> <ul> <li id="_tabs_3_java" class="tab"> <p>Java</p> </li> <li id="_tabs_3_xml" class="tab"> <p>XML</p> </li> <li id="_tabs_3_yaml" class="tab"> <p>YAML</p> </li> </ul> </div> <div id="_tabs_3_java--panel" class="tabpanel" aria-labelledby="_tabs_3_java"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">from("direct:start")
-    .to("bean-validator://x?group=OptionalChecks")
+            uri: mock:end</code></pre> </div> </div> </div> </div> </div> <div class="paragraph"> <p>If you want to check the constraints from the group <code>OptionalChecks</code>, you have to define the route like this. The <code>group</code> option is the fully qualified class name of the group (here the interfaces are in the package <code>com.example</code>):</p> </div> <div id="_tabs_3" class="openblock tabs is-sync is-loading"> <div class="content"> <div class="ulist tablist"> <ul> <li id="_tabs_3_java" class="tab"> <p>Java</p> </li> <li id="_tabs_3_xml" class="tab"> <p>XML</p> </li> <li id="_tabs_3_yaml" class="tab"> <p>YAML</p> </li> </ul> </div> <div id="_tabs_3_java--panel" class="tabpanel" aria-labelledby="_tabs_3_java"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">from("direct:start")
+    .to("bean-validator://x?group=com.example.OptionalChecks")
     .to("mock:end");</code></pre> </div> </div> </div> <div id="_tabs_3_xml--panel" class="tabpanel" aria-labelledby="_tabs_3_xml"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;route&gt;
   &lt;from uri="direct:start"/&gt;
-  &lt;to uri="bean-validator://x?group=OptionalChecks"/&gt;
+  &lt;to uri="bean-validator://x?group=com.example.OptionalChecks"/&gt;
   &lt;to uri="mock:end"/&gt;
 &lt;/route&gt;</code></pre> </div> </div> </div> <div id="_tabs_3_yaml--panel" class="tabpanel" aria-labelledby="_tabs_3_yaml"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">- route:
     from:
@@ -41,15 +41,15 @@
         - to:
             uri: bean-validator://x
             parameters:
-              group: OptionalChecks
+              group: com.example.OptionalChecks
         - to:
             uri: mock:end</code></pre> </div> </div> </div> </div> </div> <div class="paragraph"> <p>If you want to check the constraints from both groups, you have to define a new interface first:</p> </div> <div class="paragraph"> <p><strong>AllChecks.java</strong></p> </div> <div class="listingblock"> <div class="title"><em>Java-only: combined validation group interface using @GroupSequence</em></div> <div class="content"> <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@GroupSequence({Default.class, OptionalChecks.class})
 public interface AllChecks {
 }</code></pre> </div> </div> <div class="paragraph"> <p>And then your route definition should look like this:</p> </div> <div id="_tabs_4" class="openblock tabs is-sync is-loading"> <div class="content"> <div class="ulist tablist"> <ul> <li id="_tabs_4_java" class="tab"> <p>Java</p> </li> <li id="_tabs_4_xml" class="tab"> <p>XML</p> </li> <li id="_tabs_4_yaml" class="tab"> <p>YAML</p> </li> </ul> </div> <div id="_tabs_4_java--panel" class="tabpanel" aria-labelledby="_tabs_4_java"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">from("direct:start")
-    .to("bean-validator://x?group=AllChecks")
+    .to("bean-validator://x?group=com.example.AllChecks")
     .to("mock:end");</code></pre> </div> </div> </div> <div id="_tabs_4_xml--panel" class="tabpanel" aria-labelledby="_tabs_4_xml"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;route&gt;
   &lt;from uri="direct:start"/&gt;
-  &lt;to uri="bean-validator://x?group=AllChecks"/&gt;
+  &lt;to uri="bean-validator://x?group=com.example.AllChecks"/&gt;
   &lt;to uri="mock:end"/&gt;
 &lt;/route&gt;</code></pre> </div> </div> </div> <div id="_tabs_4_yaml--panel" class="tabpanel" aria-labelledby="_tabs_4_yaml"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">- route:
     from:
@@ -58,10 +58,10 @@ public interface AllChecks {
         - to:
             uri: bean-validator://x
             parameters:
-              group: AllChecks
+              group: com.example.AllChecks
         - to:
             uri: mock:end</code></pre> </div> </div> </div> </div> </div> <div class="paragraph"> <p>And if you have to provide your own message interpolator, traversable resolver and constraint validator factory, you have to write a route like this:</p> </div> <div id="_tabs_5" class="openblock tabs is-sync is-loading"> <div class="content"> <div class="ulist tablist"> <ul> <li id="_tabs_5_java" class="tab"> <p>Java</p> </li> <li id="_tabs_5_xml" class="tab"> <p>XML</p> </li> </ul> </div> <div id="_tabs_5_java--panel" class="tabpanel" aria-labelledby="_tabs_5_java"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">from("direct:start")
-    .to("bean-validator://x?group=AllChecks&amp;messageInterpolator=#myMessageInterpolator"
+    .to("bean-validator://x?group=com.example.AllChecks&amp;messageInterpolator=#myMessageInterpolator"
         + "&amp;traversableResolver=#myTraversableResolver&amp;constraintValidatorFactory=#myConstraintValidatorFactory")
     .to("mock:end");</code></pre> </div> </div> </div> <div id="_tabs_5_xml--panel" class="tabpanel" aria-labelledby="_tabs_5_xml"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;bean id="myMessageInterpolator" class="my.MessageInterpolator" /&gt;
 &lt;bean id="myTraversableResolver" class="my.TraversableResolver" /&gt;

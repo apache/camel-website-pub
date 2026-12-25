@@ -160,7 +160,11 @@ You can identify if the Exchange is an OnCompletion Exchange as Camel will add t
 
 ### onCompletion with global level
 
-This works just like the route level except from the fact that they are defined globally. An example below:
+This works just like the route level except from the fact that they are defined globally.
+
+A global `onCompletion` is not global to the `CamelContext`. It applies to the routes of the same `RouteBuilder` (Java), the routes of the same file (YAML), or the routes inside the same `<camelContext>` (classic Spring XML). The XML DSL (`<routes>` or `<camel>` files) has no global `onCompletion`: use a route configuration instead. For an `onCompletion` on every route, use a [route configuration](route-configuration.md) without an id. It applies to all routes that do not select a route configuration of their own (see [Default route configurations](route-configuration.html#_default_route_configurations)).
+
+An example below:
 
 -   Java
     
@@ -356,6 +360,8 @@ OnCompletion supports two modes that affect the route consumer:
     
 
 The AfterConsumer mode is the default mode which is the same behavior as in older Camel releases.
+
+In `AfterConsumer` mode, the `onCompletion` runs after the work that the consumer does when the exchange is done, such as the file consumer moving or deleting the file. So the file is already moved when the `onCompletion` runs. A failure of that work, such as a file that cannot be moved, is handled by the consumer (the file consumer logs it) and does not fail the exchange, so an `onCompleteOnly` onCompletion still runs.
 
 The new BeforeConsumer mode is used to run `onCompletion` before the consumer writes its response back to the callee (if in InOut mode). This allows the `onCompletion` to modify the Exchange, such as adding special headers, or to log the Exchange as a response logger etc.
 

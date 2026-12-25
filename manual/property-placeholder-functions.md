@@ -19,6 +19,8 @@ The [Properties](../components/4.22.x/properties-component.md) component include
 -   `service.port` - A function to lookup the property from OS environment variables using the service naming idiom returning the port part only
     
 
+Other components add functions of their own, such as `base64` from camel-base64, which decodes a Base64 value: `{{base64:my.key}}` decodes the value of the property `my.key`, see [Base64](../components/4.22.x/dataformats/base64-dataformat.md).
+
 These functions are intended to make it easy to lookup values from the environment, as shown in the example below:
 
 -   Java
@@ -659,4 +661,4 @@ You also need to have `camel-component-maven-plugin` Maven plugin as part of bui
 > If the custom properties function need logic to startup and shutdown, then the function can extend `ServiceSupport` and have this logic in `doStart` and `doStop` methods.
 
 > **Tip**
-> For an example see the `camel-base64` component.
+> For an example see the `base64` function of the [Base64](../components/4.22.x/dataformats/base64-dataformat.md) data format.

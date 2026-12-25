@@ -19,7 +19,6 @@ The following list all requires at most one bean defined. If there is more than 
 | `BacklogTracer` | 0..1 | To use a third-party [BacklogTracer](backlog-tracer.md). |
 | `ClassResolver` | 0..1 | To use a third-party class resolver. More details at [Pluggable Class Resolvers](pluggable-class-resolvers.md). |
 | `Debugger` | 0..1 | To use a [Debugger](debugger.md) usually for tooling. |
-| `Delayer` | 0..1 | To use a third-party [Delayer](../components/4.22.x/eips/delay-eip.md). |
 | `EventFactory` | 0..1 | To use a third-party event factory. |
 | `ExecutorServiceManager` | 0..1 | To use a third-party executor service manager. More details at [Threading Model](threading-model.md). |
 | `FactoryFinderResolver` | 0..1 | To use a third-party factory finder. |

@@ -19,9 +19,9 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 
 ## URI format
 
-jolt:specName\[?options\]
+jolt:resourceUri\[?options\]
 
-Where `specName` is the classpath-local URI of the specification to invoke; or the complete URL of the remote specification (e.g.: `file://folder/myfile.vm`).
+Where `resourceUri` is the classpath-local URI of the specification to invoke; or the complete URL of the remote specification (e.g.: `file://folder/myspec.json`).
 
 ## Configuring Options
 
@@ -76,10 +76,10 @@ The JOLT component supports the following options which are listed below.
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **allowTemplateFromHeader** (producer) | Whether the endpoints read the CamelJoltResourceUri and CamelJoltContext headers. It is the default of the allowTemplateFromHeader option of each endpoint. Enable it only when the headers come from a trusted source. | false | boolean |
-| **contentCache** (producer) | Whether the endpoints keep the content of their spec resource in memory after the first read. It is the default of the contentCache option of each endpoint. Each endpoint builds its JOLT transform from the spec once, at the first exchange, and keeps it, so false does not make it read a changed spec again. | true | boolean |
+| **contentCache** (producer) | Whether the endpoints keep the content of their spec resource, and the JOLT transform that they build from it, in memory after the first read. It is the default of the contentCache option of each endpoint. With false, an endpoint reads its spec and builds the transform again for each exchange, so a changed spec is used. | true | boolean |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
-| **transform** (advanced) | A JOLT Transform that all endpoints of the component use in place of the transform that they build from their spec. When set, the endpoints do not read their spec resource, and transformDsl and the CamelJoltResourceUri header have no effect. To use the CamelJoltContext header, it must also be a ContextualTransform, such as a Chainr. |  | Transform |
+| **transform** (advanced) | A JOLT Transform that all endpoints of the component use in place of the transform that they build from their spec. When set, the endpoints do not read their spec resource, and transformDsl and the CamelJoltResourceUri header have no effect. To use the CamelJoltContext header, it must also be a ContextualTransform, such as a Chainr; otherwise the header is ignored. |  | Transform |
 
 ## Endpoint Options
 
@@ -166,7 +166,7 @@ The JOLT component supports the following message header(s), which is/are listed
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **CamelJoltResourceUri** (producer) Constant: [`JOLT_RESOURCE_URI`](https://javadoc.io/doc/org.apache.camel/camel-jolt/latest/org/apache/camel/component/jolt/JoltConstants.html#JOLT_RESOURCE_URI) | The URI of the spec resource to use instead of the resourceUri of the endpoint, in the same form, such as classpath:, file: or http:. The producer reads it only when allowTemplateFromHeader is true, and removes it from the message. It then uses the endpoint with the same options for that URI. |  | String |
-| **CamelJoltContext** (producer) Constant: [`JOLT_CONTEXT`](https://javadoc.io/doc/org.apache.camel/camel-jolt/latest/org/apache/camel/component/jolt/JoltConstants.html#JOLT_CONTEXT) | A Map of values that the modify-overwrite-beta, modify-default-beta and modify-define-beta operations of the spec can refer to with a caret followed by the key. The producer reads it only when allowTemplateFromHeader is true. The transform must take a context: of the transformDsl types only Chainr does, and the others fail the exchange. |  | Map |
+| **CamelJoltContext** (producer) Constant: [`JOLT_CONTEXT`](https://javadoc.io/doc/org.apache.camel/camel-jolt/latest/org/apache/camel/component/jolt/JoltConstants.html#JOLT_CONTEXT) | A Map of values that the modify-overwrite-beta, modify-default-beta and modify-define-beta operations of the spec can refer to with a caret followed by the key. The producer reads it only when allowTemplateFromHeader is true. The transform must take a context: of the transformDsl types only Chainr does, and the others ignore the header. |  | Map |
 
 ## Message Body
 

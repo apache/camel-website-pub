@@ -86,7 +86,7 @@ JpaKeyValueRepository repo = new JpaKeyValueRepository();
 repo.setEntityManagerFactory(myEmf);
 ```
 
-Uses a `KeyValueEntry` entity mapped to a `CAMEL_KEYVALUE` table, with the same columns as the JDBC backend (`ITEM_KEY`, `ITEM_VALUE`, `VALUE_TYPE` and `EXPIRES_AT`). Add the entity to your `persistence.xml` persistence unit.
+Uses a `KeyValueEntry` entity mapped to a `CAMEL_KEYVALUE` table, with the same columns as the JDBC backend (`ITEM_KEY`, `ITEM_VALUE`, `VALUE_TYPE` and `EXPIRES_AT`). Add the entity to your `persistence.xml` persistence unit. With Spring Boot, add its package, `org.apache.camel.processor.keyvalue.jpa`, to `@EntityScan` (with the package of your own entities, as `@EntityScan` replaces the default package).
 
 ### Cassandra
 

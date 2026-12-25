@@ -120,6 +120,8 @@ from("direct:pgp-encrypt")
 -   The keyring password
     
 
+The data format encrypts with public keys only. When decrypting, it accepts only messages encrypted for a public key. A message encrypted with a passphrase only (`gpg --symmetric`) fails with an `IllegalArgumentException` that says the message body has an invalid format.
+
 ### Managing your keyring
 
 To manage the keyring, I use the command line tools, I find this to be the simplest approach to managing the keys. There are also Java libraries available from [http://www.bouncycastle.org/java.html](http://www.bouncycastle.org/java.md) if you would prefer to do it that way.
@@ -265,7 +267,7 @@ To use the PGP dataformat in your camel routes you need to add the following dep
 ```xml
 <dependency>
   <groupId>org.apache.camel</groupId>
-  <artifactId>camel-crypto</artifactId>
+  <artifactId>camel-crypto-pgp</artifactId>
   <version>x.x.x</version>
   <!-- use the same version as your Camel core version -->
 </dependency>

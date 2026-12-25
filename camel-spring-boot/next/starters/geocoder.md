@@ -4,7 +4,7 @@ Look up the latitude and longitude of an address, or the address of a latitude a
 
 ## What’s inside
 
--   [Geocoder component](../../../components/next/geocoder-component.md), URI syntax: `geocoder:address:latlng`
+-   [Geocoder component](../../../components/next/geocoder-component.md), URI syntax: `geocoder:operation:value`
     
 
 Please refer to the above links for usage and configuration details.

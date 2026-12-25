@@ -761,10 +761,12 @@ In this section, we will use the Infinispan based idempotent repository.
     
 -   XML
     
+-   YAML
+    
 
 ```java
 InfinispanEmbeddedConfiguration conf = new InfinispanEmbeddedConfiguration(); (1)
-conf.setConfigurationUri("classpath:infinispan.xml")
+conf.setConfigurationUri("classpath:infinispan.xml");
 
 InfinispanEmbeddedIdempotentRepository repo = new InfinispanEmbeddedIdempotentRepository("idempotent");  (2)
 repo.setConfiguration(conf);
@@ -814,6 +816,30 @@ context.addRoutes(new RouteBuilder() {
 3.  Set the repository to the route
     
 
+```yaml
+- beans:
+    - name: infinispanRepo
+      type: org.apache.camel.component.infinispan.embedded.InfinispanEmbeddedIdempotentRepository
+      constructors:
+        0: idempotent (1)
+      properties:
+        configuration.configurationUri: classpath:infinispan.xml (2)
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - idempotentConsumer:
+            expression:
+              header:
+                expression: MessageID
+            idempotentRepository: infinispanRepo (3)
+            steps:
+              - to:
+                  uri: mock:result
+```
+
+<table><tbody><tr><td><i class="conum" data-value="1"></i><b>1</b></td><td>Set the name of the cache that will be used by the repository</td></tr><tr><td><i class="conum" data-value="2"></i><b>2</b></td><td>Configure the cache manager of the repository</td></tr><tr><td><i class="conum" data-value="3"></i><b>3</b></td><td>Set the repository to the route</td></tr></tbody></table>
+
 ### Using the Infinispan based aggregation repository
 
 In this section, we will use the Infinispan based aggregation repository.
@@ -821,6 +847,8 @@ In this section, we will use the Infinispan based aggregation repository.
 -   Java
     
 -   XML
+    
+-   YAML
     
 
 ```java
@@ -881,6 +909,32 @@ context.addRoutes(new RouteBuilder() {
     
 3.  Set the repository to the route
     
+
+```yaml
+- beans:
+    - name: infinispanRepo
+      type: org.apache.camel.component.infinispan.embedded.InfinispanEmbeddedAggregationRepository
+      constructors:
+        0: aggregation (1)
+      properties:
+        configuration.configurationUri: classpath:infinispan.xml (2)
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - aggregate:
+            correlationExpression:
+              header:
+                expression: MessageID
+            aggregationRepository: infinispanRepo (3)
+            aggregationStrategy: myStrategy
+            completionSize: 3
+            steps:
+              - to:
+                  uri: mock:result
+```
+
+<table><tbody><tr><td><i class="conum" data-value="1"></i><b>1</b></td><td>Set the name of the cache that will be used by the repository</td></tr><tr><td><i class="conum" data-value="2"></i><b>2</b></td><td>Configure the cache manager of the repository</td></tr><tr><td><i class="conum" data-value="3"></i><b>3</b></td><td>Set the repository to the route</td></tr></tbody></table>
 
 > **Note**
 > With the release of Infinispan 11, it is required to set the encoding configuration on any cache created. This is critical for consuming events too. For more information, have a look at [Data Encoding and MediaTypes](https://infinispan.org/docs/stable/titles/developing/developing.html#data_encoding) in the official Infinispan documentation.

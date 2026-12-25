@@ -113,7 +113,7 @@ An Exchange holds:
 
 -   **In Message** — the current message being processed. Most processors read and modify the In message directly.
     
--   **Exchange Properties** — a `Map<String, Object>` of metadata scoped to the exchange. Properties are _not_ propagated to external systems — they are only visible within the route. Use properties to pass state between processors in the same route.
+-   **Exchange Properties** — a `Map<String, Object>` of metadata that belongs to the exchange. Properties follow the exchange into routes called with [Direct](../components/4.22.x/direct-component.md) (same exchange) and are copied to routes called with [SEDA](../components/4.22.x/seda-component.md). Producers never send them to external systems.
     
 -   **Exception** — set when processing fails. Used by [error handlers](error-handler.md) and [exception clauses](exception-clause.md) to determine how to handle the failure.
     
@@ -153,7 +153,9 @@ A [Message](exchange.md) has three parts:
     
 
 > **Note**
-> Headers and exchange properties are different. Headers travel with the message and can be sent to external systems. Exchange properties are route-scoped and never leave the exchange.
+> Headers and exchange properties are different. Headers travel with the message and can be sent to external systems. Exchange properties belong to the exchange and are never sent to external systems.
+
+A producer may replace the message and its headers, for example with the reply of a request/reply call. Store a value that you need later in an exchange property or a [variable](variables.md), not in a header.
 
 ### Component
 

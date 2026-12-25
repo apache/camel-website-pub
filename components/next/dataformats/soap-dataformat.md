@@ -35,7 +35,7 @@ Enum values:
  |
 | **namespacePrefix** (advanced) |  | `Object` | When marshalling using JAXB or SOAP then the JAXB implementation will automatic assign namespace prefixes. To control this mapping, Camel allows you to refer to a map which contains the desired mapping. |
 | **schema** (common) |  | `String` | To validate against an existing schema. You can use the prefix classpath:, file: or http: to specify how the resource should be resolved. You can separate multiple schema files by using the ',' character. |
-| **ignoreUnmarshalledHeaders** (advanced) | `false` | `Boolean` | Whether to ignore headers that were not unmarshalled. If false, such headers are stored in the header org.apache.camel.dataformat.soap.UNMARSHALLED\_HEADER\_LIST. |
+| **ignoreUnmarshalledHeaders** (advanced) | `false` | `Boolean` | Whether to ignore the SOAP headers. If true, unmarshal does not store the SOAP header elements in the header org.apache.camel.dataformat.soap.UNMARSHALLED\_HEADER\_LIST, and marshal does not write the content of that header into the SOAP header. |
 
 ## Message Body
 
@@ -154,6 +154,27 @@ from("direct:start")
         - to:
             uri: jms:myQueue
 ```
+
+## SOAP headers
+
+When unmarshalling, the data format stores the elements of the SOAP header as a `List` in the `org.apache.camel.dataformat.soap.UNMARSHALLED_HEADER_LIST` message header (the `SoapDataFormat.SOAP_UNMARSHALLED_HEADER_LIST` constant). An element of a class in the JAXB context becomes a JAXB object, and any other element a DOM `Element`.
+
+When marshalling, the data format writes the content of this `List` into the SOAP header. So a route that unmarshals a SOAP request and marshals the reply sends the SOAP headers of the request back. A route can also set the `List` itself to send SOAP headers. Its entries must be JAXB objects with `@XmlRootElement`, `JAXBElement` objects, or DOM `Element` objects.
+
+_Java-only: setting the SOAP headers in a processor_
+
+```java
+from("direct:start")
+    .process(exchange -> {
+        Comment comment = new Comment(); // a JAXB class with @XmlRootElement
+        comment.setValue("Hello");
+        exchange.getMessage().setHeader(SoapDataFormat.SOAP_UNMARSHALLED_HEADER_LIST, List.of(comment));
+    })
+    .marshal(soap)
+    .to("jms:myQueue");
+```
+
+Set `ignoreUnmarshalledHeaders` to `true` to turn this off in both directions: unmarshal does not store the SOAP headers, and marshal does not write them. A SOAP fault, which is marshalled from an exception, is written without SOAP headers.
 
 ## Multi-part Messages
 

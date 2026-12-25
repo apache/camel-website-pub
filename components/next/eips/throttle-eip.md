@@ -315,6 +315,61 @@ from("seda:a")
 
 In the example above, messages are throttled by the header with name region. So suppose there are regions for US, EMEA, and ASIA. Then we have three different groups that each are throttled by 100 messages per second.
 
+The groups are only independent when the route has threads to spare. Without `asyncDelayed`, which is off by default, the throttler delays a message by blocking the thread that routes it (see [Asynchronous delaying](#_asynchronous_delaying)). A consumer that waits until each message is done before it takes the next, such as a JMS consumer with one listener and without `asyncConsumer=true`, then holds the messages of every group behind the delayed one. Use `asyncDelayed` together with a consumer that does not wait (for JMS, `asyncConsumer=true`, which has no effect on a transacted route), or more concurrent consumers.
+
+### One message at a time per key
+
+To process at most one message at a time for each key, such as for each customer, use the [concurrent requests mode](#_throttling_modes) with a maximum of 1 and a correlation expression. In the following example, the `seda` consumer routes the orders with 10 threads:
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+from("seda:orders?concurrentConsumers=10")
+  .throttle(1).concurrentRequestsMode().correlationExpression(header("customerId"))
+  .to("bean:orderService");
+```
+
+```xml
+<route>
+  <from uri="seda:orders?concurrentConsumers=10"/>
+  <throttle mode="ConcurrentRequests">
+    <constant>1</constant>
+    <correlationExpression>
+      <header>customerId</header>
+    </correlationExpression>
+  </throttle>
+  <to uri="bean:orderService"/>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: seda:orders
+      parameters:
+        concurrentConsumers: 10
+      steps:
+        - throttle:
+            mode: ConcurrentRequests
+            expression:
+              constant:
+                expression: "1"
+            correlationExpression:
+              header:
+                expression: customerId
+        - to:
+            uri: bean:orderService
+```
+
+The orders of different customers are processed in parallel. The orders of one customer are never processed at the same time: a second order waits until the first one is done. To reject the message instead of waiting, see [Rejecting processing if rate limit hit](#_rejecting_processing_if_rate_limit_hit).
+
+The throttler holds the permit until the exchange completes, also when it fails. Work that the route hands off to a copy of the exchange, such as with a [Wire Tap](wireTap-eip.md), is not covered: it can still run after the permit is released.
+
 ## Throttling Modes
 
 Apache Camel comes with two distinct throttling modes to control and manage the flow of requests in their applications.

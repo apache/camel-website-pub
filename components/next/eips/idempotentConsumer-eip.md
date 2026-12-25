@@ -78,11 +78,39 @@ Camel provides the following Idempotent Consumer implementations:
     
 -   [MongoDbIdempotentRepository](../mongodb-component.md)
     
--   [RedisIdempotentRepository](../spring-redis-component.md) [RedisStringIdempotentRepository](../spring-redis-component.md)
+-   [SpringRedisIdempotentRepository](../spring-redis-component.md) [SpringRedisStringIdempotentRepository](../spring-redis-component.md)
     
 -   [SpringCacheIdempotentRepository](../../../manual/spring.md)
     
 -   [JdbcMessageIdRepository](../sql-component.md) [JdbcOrphanLockAwareIdempotentRepository](../sql-component.md)
+    
+
+### Several consumers and clusters
+
+The idempotent consumer calls `add` on the repository, and only the caller that added the key processes the message. Whether this holds across JVMs depends on the repository:
+
+-   `MemoryIdempotentRepository`, `FileIdempotentRepository` and `CaffeineIdempotentRepository` add atomically only within one JVM. Several applications do not share them.
+    
+-   `JdbcMessageIdRepository` adds the key in a transaction, and the primary key of the table rejects a second insert of the same key. Keep the primary key on `processorName` and `messageId` when you create the table yourself.
+    
+-   `HazelcastIdempotentRepository`, `InfinispanRemoteIdempotentRepository`, `SpringRedisIdempotentRepository` and `SpringRedisStringIdempotentRepository` add the key atomically in the shared store.
+    
+-   `KafkaIdempotentRepository` is eventually consistent. Two applications can both accept the same key before they see each other’s add, see [Kafka](../kafka-component.md).
+    
+
+### Managing the repository
+
+The `IdempotentRepository` API has `remove(key)` to forget one key, so a message with that key is processed again. `clear()` forgets all the keys.
+
+To reject a message only while another message with the same key is in progress, remove the key as the last step inside the idempotent consumer, for example `.bean(repo, "remove(${header.itemId})")`. A failed exchange already removes its key (`removeOnFailure=true`). This works with the default `eager=true` and a repository whose `confirm` does nothing, such as `MemoryIdempotentRepository` and `JdbcMessageIdRepository`.
+
+With [JMX](../../../manual/jmx.md) enabled, each idempotent consumer is a managed processor with:
+
+-   the `DuplicateMessageCount` attribute: the number of duplicate messages it has detected
+    
+-   the `resetDuplicateMessageCount` operation, which sets this count back to 0
+    
+-   the `clear` operation, which clears the repository
     
 
 ## Example
