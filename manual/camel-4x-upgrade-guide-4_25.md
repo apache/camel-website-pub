@@ -2153,6 +2153,10 @@ With the default `jailStartingDirectory=true`, a `file` producer whose endpoint 
 
 When the endpoint has a directory, an absolute name is relative to it, as before. To write files at absolute paths, put the directory in the endpoint uri and use a relative file name, or set `jailStartingDirectory=false` on the endpoint. The `smb` producer is not affected: without a path, it writes in the root directory of the share.
 
+### camel-file - a resume offset past the end of the file no longer fails a conversion that does not use the offset
+
+A type conversion that reads the `File` itself, such as to `ByteBuffer` or `SAXSource`, does not use the resume offset. With the `charset` option, it could fail with an `EOFException` for an offset past the end of the file. It no longer fails for that offset, as without the `charset` option. A conversion that uses the resume offset, such as to `String` or `InputStream`, treats such an offset as before.
+
 ### camel-ssh, camel-mina-sftp - the ML-KEM key exchange is proposed before sntrup761
 
 When the `kex` option of `ssh` or the `keyExchangeProtocols` option of `mina-sftp` is not set, the client now proposes `mlkem768x25519-sha256` ahead of `sntrup761x25519-sha512` and its `sntrup761x25519-sha512@openssh.com` alias, and keeps the rest of the order of Apache MINA SSHD, which proposes `sntrup761x25519-sha512` first. This matches the OpenSSH 10 client. The pure-Java `sntrup761x25519-sha512` costs tens of milliseconds of CPU per key exchange, and the `ssh` endpoint opens a new session, with its own key exchange, for every Camel message exchange. On `ssh` this also applies to a client built from a `clientBuilder` when `kex` is not set, unless the builder sets its own `keyExchangeFactories`, which keep their order.
@@ -2169,6 +2173,8 @@ The type converters from a `File` to `XMLStreamReader` and to `XMLEventReader` o
 
 For a `File`, the converter to `XMLStreamReader` now returns a `StreamReaderDelegate`, and the converter to `XMLEventReader` returns an `EventReaderDelegate`. Code that casts such a reader to a type of the StAX implementation, such as `XMLStreamReader2`, now fails. An `instanceof` check for such a type is now false. When the reader is one of these delegates, call its `getParent()` to get the reader of the implementation. Still close the reader itself, as closing its parent does not close the file.
 
+The file could also stay open for a file endpoint with the `charset` option. To convert its body to `XMLStreamReader` or `XMLEventReader`, the type converter of camel-file can open a `Reader` of the file. Closing the reader could leave this `Reader` open. The type converter now returns such a delegate in this case too, and closing it closes the file.
+
 ### camel-jaxb - unmarshal closes what it gets from the type converter
 
 To unmarshal, the JAXB data format asks the type converter for an `XMLStreamReader`, a `Reader` or an `InputStream`. It did not close any of them. For a `File` body, the file could stay open, at least until a garbage collection.
@@ -2176,6 +2182,14 @@ To unmarshal, the JAXB data format asks the type converter for an `XMLStreamRead
 A body that is an `InputStream`, a `Reader`, an `XMLStreamReader` or a `Source` belongs to the caller. Nothing changes for such a body. For every other body, the data format now closes what the type converter gives it, also after a failed unmarshal. The JAXB fallback type converter closes the `XMLStreamReader` that it gets by conversion, by the same rule.
 
 Some other bodies can hold the reader or the stream that the type converter returns. The data format now closes it, so a later read of such a body can fail. Before, such a read could return only what the unmarshal had not read.
+
+### camel-soap - unmarshal no longer converts the body to an InputStream for the adapter
+
+After a successful JAXB unmarshal, the SOAP data format asked the type converter for an `InputStream` of the body. It asked for this stream only to pass it to `SoapDataFormatAdapter.doUnmarshal`, and did not close it. For a `File` body, the file could stay open, at least until a garbage collection.
+
+`Soap11DataFormatAdapter` and `Soap12DataFormatAdapter` do not read this stream. So the data format no longer asks for it, and calls `SoapDataFormatAdapter.doUnmarshal` with `null` as the stream. It can now unmarshal a body that the type converter converts to an `XMLStreamReader` and not to an `InputStream`.
+
+The conversion to an `InputStream` could also close a `Reader` body, and the `Reader` of a `StreamSource` body. Such a `Reader` can now stay open after the unmarshal, as with the JAXB data format. This can matter when stream caching is off, or when your code calls the data format directly. Then close the `Reader` in your own code.
 
 ### camel-xml-jaxp-util - XmlStringHelper moved to the org.apache.camel.util.xml.helper package
 
@@ -3041,6 +3055,10 @@ The keys of `PUT_ALL`, `GET_ALL` and `INVALIDATE_ALL` are now converted to a `St
 ### camel-google-sheets - the service URL of google-sheets-stream has no application name
 
 The service URL of a `google-sheets-stream` endpoint, as shown for example by the endpoint service registry, is now `sheets-stream:<spreadsheetId>`. Before, it was `sheets-stream:<applicationName>:<spreadsheetId>`, with the text `null` when the optional `applicationName` was not set.
+
+### camel-google-mail - the service URL of google-mail-stream has no application name
+
+The service URL of a `google-mail-stream` endpoint, as shown for example by the endpoint service registry, is now `mail-stream:<index>`. Before, it was `mail-stream:<applicationName>:<index>`, with the text `null` when the optional `applicationName` was not set.
 
 ### camel-openfeature - different provider options for one domain fail, a provider bean is not shut down
 

@@ -270,19 +270,19 @@ route1
 └──────────────────────┘
 ```
 
-## Zoom Levels of a Text Diagram
+## Zoom Levels
 
-A large route makes a long text diagram. The `ascii` and `unicode` diagrams of a route can be drawn at the zoom levels of the diagram of `camel tui`, so a large route fits a terminal, or the answer of an AI agent:
+A large route makes a long diagram. A route diagram, as text or as an image, can be drawn at the zoom levels of the diagram of `camel tui`, so a large route fits a terminal, a page, or the answer of an AI agent:
 
--   `detailed` (the default): a box per step, with up to three lines of text
+-   `detailed` (the default): a box per step with up to three lines of text, or a card with the detail below its title
     
--   `compact`: a box per step with one line of text, the steps closer together
+-   `compact`: a box or a card per step with one line of text, the steps closer together
     
 -   `bare`: no boxes, each step a mark and its text on one row (`▶` the from, `◆` a step with steps in it, `◇` a branch, `●` a step; in `ascii` `>`, `#`, `?` and `*`), the branches side by side
     
 -   `overview`: each step a cell, to see the shape of a large route
     
--   `fit`: for each route the most detailed level in which it fits a number of rows
+-   `fit`: the most detailed level in which each route of a text diagram fits a number of rows, or the image is not taller than a height
     
 
 ```bash
@@ -312,7 +312,48 @@ camel cmd route-diagram orders.camel.yaml --theme=unicode --zoom=bare
 
 The same route takes 57 rows detailed, 37 compact, 21 bare and 16 at the overview. With `--zoom=fit` each route is drawn at the most detailed level in which it fits the rows of `--rows`: by default the height of the terminal, or 40 rows when the diagram is written to a file. The error handling of a route (`--errors`) zooms with it.
 
-The `camel_render_route_diagram` MCP tool takes the same `zoom` and `rows`, and the developer console takes `?format=unicode&zoom=bare` (or `zoom=fit&rows=30`). An image is drawn detailed.
+An image has the same levels, the marks in the color of the kind of step:
+
+```bash
+camel cmd route-diagram orders.camel.yaml --output=orders.png --zoom=bare
+```
+
+![The orders route at bare: a green triangle for the from](../_images/route-diagram-bare.png)
+
+At `compact` the body types (`--body-types`) are still labels on the arrows, and the problems (`--problems`) callouts beside the route. At `bare` and `overview` a step reached with bodies of more than one kind has a warning mark, and the problems are a numbered list below the route. With `--zoom=fit` the whole image is drawn at the most detailed level in which it is not taller than `--height` (in logical pixels): by default the largest image that can be drawn, so a route too large for a detailed image is drawn smaller instead of failing.
+
+The `camel_render_route_diagram` MCP tool takes the same `zoom`, `rows` and `height`, and the developer console takes `?format=unicode&zoom=bare` (or `zoom=fit&rows=30`), and for an image `zoom=compact` (or `zoom=fit&height=2000`).
+
+### Zoom Levels of the Topology
+
+A topology with many routes, such as with `--external`, Kamelets or utility routes, has the same zoom levels as text (`ascii` or `unicode`), as the topology of `camel tui`. A route is a name there, so a topology goes no further than `bare`:
+
+-   `detailed` (the default): a box per route, its id and its endpoint
+    
+-   `compact`: a box per route with one line of text, the count of its messages (with `--metric`) in its border, the routes closer together
+    
+-   `bare`: no boxes, a route is a mark and its name (`●`, an external system `◌`; in `ascii` `*` and `o`); `overview` is drawn as `bare`
+    
+-   `fit`: the most detailed level in which the topology fits the rows of `--rows`: by default the height of the terminal, or 40 rows when the topology is written to a file
+    
+
+```bash
+camel cmd route-topology orders.camel.yaml --theme=unicode --zoom=bare
+```
+
+```text
+               ● generator
+               │
+               │
+               ▼
+               ● orders
+               │
+     ┬─────────┴─────────┬
+     ▼                   ▼
+     ● billing           ● shipping
+```
+
+The error handling (`--errors`) zooms with the topology. The developer console takes the same in topology mode (`?mode=topology&format=unicode&zoom=bare`, or `zoom=fit&rows=30`), and the `camel_render_route_topology` MCP tool draws the topology of source files with the same `zoom` and `rows`. A topology image is always drawn detailed.
 
 ## Error Handling in the Topology
 

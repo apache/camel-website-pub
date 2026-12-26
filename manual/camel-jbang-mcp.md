@@ -418,12 +418,13 @@ The advisory data ships with the Camel catalog bundled in the MCP server, where 
 | `camel_transform_route` | Converts routes between the YAML, XML and Java DSLs, as `camel transform route` does, without running them: routes, rests, route templates, route configurations and beans. The result is read back and compared with the source, and what differs or is not carried over is returned in `notes`. A route that cannot be converted without running it (such as a processor lambda) is refused with the reason. |
 | `camel_properties_translate` | Translate Camel configuration properties between runtimes (`main`, `spring-boot`, `quarkus`). Handles runtime-specific keys like HTTP server and management endpoint configuration (`camel.server.*` and `camel.management.*` on Camel Main). Legacy `camel.springboot.*` keys become `camel.main.*`, except the Spring Boot only options, which keep their Spring Boot key (`camel.springboot.lenient-configuration-binding`) and have no equivalent on the other runtimes. |
 
-### Route Diagram
+### Route Diagram and Topology
 
  
 | Tool | Description |
 | --- | --- |
-| `camel_render_route_diagram` | Generate a diagram of Camel routes from a source file (YAML, XML, Java). Supports image themes (dark, light, transparent) written as PNG, and text themes (ascii, unicode) returned directly. A text diagram takes a `zoom` level (`compact`, `bare`, `overview`, or `fit` with `rows`) to draw a large route smaller, so it fits in an answer. Useful for visualizing route structure for review, documentation, or troubleshooting. |
+| `camel_render_route_diagram` | Generate a diagram of Camel routes from a source file (YAML, XML, Java). Supports image themes (dark, light, transparent) written as PNG, and text themes (ascii, unicode) returned directly. A diagram takes a `zoom` level (`compact`, `bare`, `overview`, or `fit` with `rows` for text and `height` for an image) to draw a large route smaller, so it fits in an answer. Useful for visualizing route structure for review, documentation, or troubleshooting. |
+| `camel_render_route_topology` | Draw the topology of the routes of source files (one or more, or a folder), without running them: which routes call which, and the external systems they consume from and produce to. Returns the nodes and edges as JSON by default, the most reliable form for an agent, a text topology with the `ascii` and `unicode` themes (at a `zoom` level, such as `fit` with `rows`), or writes a PNG with an image theme. `errors` adds the routes reached only on error. For a running integration use `camel_runtime_route_topology`. |
 
 ### OpenAPI Contract-First
 

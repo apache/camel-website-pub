@@ -32,13 +32,14 @@ And you can include multiple files:
 camel cmd route-diagram MyRoute.java foo.yaml
 ```
 
-A large route makes a long text diagram: draw it smaller with `--zoom` (`compact`, `bare`, `overview`, or `fit` for the most detailed level that fits the terminal), as in the diagram of `camel tui`:
+A large route makes a long diagram: draw it smaller with `--zoom` (`compact`, `bare`, `overview`, or `fit` for the most detailed level that fits the terminal, or for an image the most detailed level that is not taller than `--height`), as in the diagram of `camel tui`:
 
 ```bash
 camel cmd route-diagram foo.yaml --theme=unicode --zoom=fit
+camel cmd route-diagram foo.yaml --output=foo.png --zoom=compact
 ```
 
-See [Zoom Levels of a Text Diagram](../components/next/others/diagram.html#_zoom_levels_of_a_text_diagram).
+See [Zoom Levels](../components/next/others/diagram.html#_zoom_levels).
 
 > **Tip**
 > See more options with `camel cmd route-diagram --help`.
@@ -62,6 +63,8 @@ The topology view supports the following query parameters:
 -   `external=true|false` — include/exclude external systems such as Kafka, HTTP, etc. (default: `true`)
     
 -   `metric=true|false` — show live exchange counters (default: `true`)
+    
+-   `zoom=detailed|compact|bare|fit` — with `format=text` or `format=unicode`, how much room a route takes (`rows` for `fit`, default 40)
     
 
 ## Generating Route Diagrams with Camel Main
@@ -156,6 +159,14 @@ camel cmd route-topology
 ```
 
 Add `--theme=unicode --errors` to draw the error handling as well: the routes reached only while a failure is handled, in a frame of their own below the routes (see [Diagram](../components/4.22.x/others/diagram.md)).
+
+A topology with many routes is drawn smaller with `--zoom` (`compact`, `bare`, or `fit` for the most detailed level in which it fits the terminal), for the `ascii` and `unicode` themes:
+
+```bash
+camel cmd route-topology --theme=unicode --zoom=fit
+```
+
+See [Zoom Levels of the Topology](../components/next/others/diagram.html#_zoom_levels_of_the_topology).
 
 See [camel cmd route-topology](jbang-commands/camel-jbang-cmd-route-topology.md) for more details.
 

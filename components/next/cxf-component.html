@@ -9,7 +9,38 @@
       parameters:
         wsdlURL: classpath:orders.wsdl
       steps:
-        - to: direct:order</code></pre> </div> </div> <div class="paragraph"> <p>The service is at <code>http://localhost:8080/services/orders</code>. An address with a scheme and a host, such as <code>http://0.0.0.0:9000/orders</code>, fails when the route starts. The cxf producer still takes a full URL.</p> </div> </div> <div class="sect2"> <h3 id="_configuring_the_http_client_of_the_producer"><a class="anchor" href="#_configuring_the_http_client_of_the_producer" aria-hidden="true" tabindex="-1"></a>Configuring the HTTP client of the producer</h3> <div class="paragraph"> <p>The <code>cxf</code> producer sends its requests with the HTTP conduit of CXF. By default, the conduit waits 30 seconds to connect and 60 seconds for the reply. These are the <code>ConnectionTimeout</code> and <code>ReceiveTimeout</code> of the CXF <code>HTTPClientPolicy</code>. When a timeout expires, the exchange fails with a <code>java.net.http.HttpTimeoutException</code>, or with a CXF <code>Fault</code> caused by one.</p> </div> <div class="paragraph"> <p>To change them, write a <code>CxfConfigurer</code> and set it with the <code>cxfConfigurer</code> option. Its <code>configureClient</code> method receives the CXF <code>Client</code> when the producer starts:</p> </div> <div class="listingblock"> <div class="title"><em>Java-only: setting the timeouts of the producer in a `CxfConfigurer`</em></div> <div class="content"> <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public class TimeoutConfigurer implements CxfConfigurer {
+        - to: direct:order</code></pre> </div> </div> <div class="paragraph"> <p>The service is at <code>http://localhost:8080/services/orders</code>. An address with a scheme and a host, such as <code>http://0.0.0.0:9000/orders</code>, fails when the route starts. The cxf producer still takes a full URL.</p> </div> </div> <div class="sect2"> <h3 id="_configuring_https_for_the_consumer"><a class="anchor" href="#_configuring_https_for_the_consumer" aria-hidden="true" tabindex="-1"></a>Configuring HTTPS for the consumer</h3> <div class="paragraph"> <p>The <code>sslContextParameters</code> and <code>hostnameVerifier</code> options, and the <code>useGlobalSslContextParameters</code> option of the component, are for the producer only. The consumer does not use them, and logs a warning when <code>sslContextParameters</code> or <code>hostnameVerifier</code> is set on its endpoint. The TLS of the consumer is the TLS of the HTTP server that serves it:</p> </div> <div class="ulist"> <ul> <li> <p>On Spring Boot and Quarkus, the embedded HTTP server. Configure it there, for example with <code>server.ssl.*</code> on Spring Boot.</p> </li> <li> <p>On the platform-http server of Camel JBang and Camel Main, the global SSL configuration: set <code>camel.ssl.enabled=true</code>, and the key store with <code>camel.ssl.keyStore</code> and <code>camel.ssl.keystorePassword</code>. The server uses it, unless <code>camel.server.useGlobalSslContextParameters=false</code> is set.</p> </li> <li> <p>In a servlet container, the connector of the container.</p> </li> <li> <p>In a standalone application, where the address is a full URL, the CXF HTTP engine (Undertow or Jetty) of the port.</p> </li> </ul> </div> <div class="paragraph"> <p>For the CXF HTTP engine, set the <code>tlsServerParameters</code> of the port that the consumer uses. With <code>cxf-rt-transports-http-undertow</code>, in Spring XML (the <code>cxf:cxfEndpoint</code> element needs <code>camel-cxf-spring-soap</code>):</p> </div> <div class="listingblock"> <div class="title">Spring XML</div> <div class="content"> <pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;beans xmlns="http://www.springframework.org/schema/beans"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:ctx="http://www.springframework.org/schema/context"
+  xmlns:cxf="http://camel.apache.org/schema/cxf/jaxws"
+  xmlns:httpu="http://cxf.apache.org/transports/http-undertow/configuration"
+  xmlns:sec="http://cxf.apache.org/configuration/security"
+  xsi:schemaLocation="
+    http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
+    http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context.xsd
+    http://camel.apache.org/schema/cxf/jaxws http://camel.apache.org/schema/cxf/jaxws/camel-cxf.xsd
+    http://cxf.apache.org/transports/http-undertow/configuration http://cxf.apache.org/schemas/configuration/http-undertow.xsd
+    http://cxf.apache.org/configuration/security http://cxf.apache.org/schemas/configuration/security.xsd
+    "&gt;
+
+  &lt;import resource="classpath:META-INF/cxf/cxf.xml" /&gt;
+
+  &lt;ctx:property-placeholder location="classpath:tls.properties" /&gt;
+
+  &lt;httpu:engine-factory bus="cxf"&gt;
+    &lt;httpu:engine port="8443"&gt;
+      &lt;httpu:tlsServerParameters&gt;
+        &lt;sec:keyManagers keyPassword="${key.password}"&gt;
+          &lt;sec:keyStore type="PKCS12" password="${keyStore.password}" file="${keyStore.file}"/&gt;
+        &lt;/sec:keyManagers&gt;
+      &lt;/httpu:tlsServerParameters&gt;
+    &lt;/httpu:engine&gt;
+  &lt;/httpu:engine-factory&gt;
+
+  &lt;cxf:cxfEndpoint id="orderService"
+    address="https://0.0.0.0:8443/orders"
+    serviceClass="com.company.OrderService" /&gt;
+&lt;/beans&gt;</code></pre> </div> </div> <div class="paragraph"> <p>The <code>tls.properties</code> file sets <code>keyStore.file</code> (a file path), <code>keyStore.password</code> and <code>key.password</code>. CXF parses the values as XML, so write an <code>&amp;</code> in a password as <code>&amp;amp;</code>.</p> </div> <div class="paragraph"> <p>The route then consumes from <code>cxf:bean:orderService</code>. When the address starts with <code>https</code> and there is no TLS configuration for the port, the route fails to start. When no engine is configured for the port, the error of Undertow is <code>Protocol mismatch for port 8443: engine&#8217;s protocol is http, the url protocol is https</code>.</p> </div> </div> <div class="sect2"> <h3 id="_configuring_the_http_client_of_the_producer"><a class="anchor" href="#_configuring_the_http_client_of_the_producer" aria-hidden="true" tabindex="-1"></a>Configuring the HTTP client of the producer</h3> <div class="paragraph"> <p>The <code>cxf</code> producer sends its requests with the HTTP conduit of CXF. By default, the conduit waits 30 seconds to connect and 60 seconds for the reply. These are the <code>ConnectionTimeout</code> and <code>ReceiveTimeout</code> of the CXF <code>HTTPClientPolicy</code>. When a timeout expires, the exchange fails with a <code>java.net.http.HttpTimeoutException</code>, or with a CXF <code>Fault</code> caused by one.</p> </div> <div class="paragraph"> <p>To change them, write a <code>CxfConfigurer</code> and set it with the <code>cxfConfigurer</code> option. Its <code>configureClient</code> method receives the CXF <code>Client</code> when the producer starts:</p> </div> <div class="listingblock"> <div class="title"><em>Java-only: setting the timeouts of the producer in a `CxfConfigurer`</em></div> <div class="content"> <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">public class TimeoutConfigurer implements CxfConfigurer {
 
     @Override
     public void configure(AbstractWSDLBasedEndpointFactory factoryBean) {
@@ -52,7 +83,7 @@
         wsSecurityCredentials: "#bean:users"
         wsSecurityPasswordType: Digest
       steps:
-        - log: "Order request from ${header.CamelAuthentication}"</code></pre> </div> </div> <div class="paragraph"> <p>A producer that calls this service:</p> </div> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">- route:
+        - log: "Order request from ${header.CamelAuthentication}"</code></pre> </div> </div> <div class="paragraph"> <p>The endpoint has no option for the certificate of this <code>https</code> address. In a standalone application, the TLS of port 8443 comes from the CXF HTTP engine, and the route does not start without it. In Camel JBang, on Spring Boot and on Quarkus, use a path as the address instead, such as <code>cxf:/orders</code>: the TLS is then that of the embedded HTTP server. See <a href="#_configuring_https_for_the_consumer">Configuring HTTPS for the consumer</a>.</p> </div> <div class="paragraph"> <p>A producer that calls this service:</p> </div> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">- route:
     from:
       uri: direct:getOrder
       steps:

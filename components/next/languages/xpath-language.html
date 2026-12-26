@@ -212,15 +212,66 @@ from("direct:start")
             otherwise:
               steps:
                 - to:
-                    uri: queue:others</code></pre> </div> </div> </div> </div> </div> </div> </div> <div class="sect1"> <h2 id="_setting_a_result_type"><a class="anchor" href="#_setting_a_result_type" aria-hidden="true" tabindex="-1"></a>Setting a result type</h2> <div class="sectionbody"> <div class="paragraph"> <p>The XPath expression will return a result type using native XML objects such as <code>org.w3c.dom.NodeList</code>. However, many times you want a result type to be a <code>String</code>. To do this, you have to instruct the XPath which result type to use.</p> </div> <div class="paragraph"> <p>In Java DSL:</p> </div> <div class="listingblock"> <div class="title"><em>Java-only: XPath expression builder API</em></div> <div class="content"> <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">xpath("/foo:person/@id", String.class)</code></pre> </div> </div> <div class="paragraph"> <p>In XML DSL you use the <strong>resultType</strong> attribute to provide the fully qualified classname.</p> </div> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;xpath resultType="java.lang.String"&gt;/foo:person/@id&lt;/xpath&gt;</code></pre> </div> </div> <div class="admonitionblock tip"> <div class="table-wrapper"><table> <tr> <td class="icon"> <i class="fa icon-tip" title="Tip"></i> </td> <td class="content"> Classes from <code>java.lang</code> can omit the FQN name, so you can use <code>resultType="String"</code> </td> </tr> </table></div> </div> <div class="paragraph"> <p>Using <code>@XPath</code> annotation:</p> </div> <div class="listingblock"> <div class="title"><em>Java-only: Java bean integration annotation</em></div> <div class="content"> <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@XPath(value = "concat('foo-',//order/name/)", resultType = String.class) String name)</code></pre> </div> </div> <div class="paragraph"> <p>Where we use the xpath function concat to prefix the order name with <code>foo-</code>. In this case we have to specify that we want a <code>String</code> as result type, so the concat function works.</p> </div> <div class="paragraph"> <p>A <code>String</code> result type evaluates the expression as <code>XPathConstants.STRING</code>. When the expression selects several nodes, the result is the string value of the first node only. For example, <code>/order/item</code> with <code>String</code> as result type gives only the first <code>item</code>. To get all the matches:</p> </div> <div class="ulist"> <ul> <li> <p>Use <code>NodeList</code> (the default) as result type, and convert or iterate the nodes.</p> </li> <li> <p>Use the <a href="../eips/split-eip.html" class="xref page">Split</a> EIP with the expression, to process one node at a time.</p> </li> <li> <p>With <code>saxon=true</code>, join the values in the expression: <code>string-join(/order/item, ',')</code>.</p> </li> </ul> </div> </div> </div> <div class="sect1"> <h2 id="_using_xpath_on_headers"><a class="anchor" href="#_using_xpath_on_headers" aria-hidden="true" tabindex="-1"></a>Using XPath on Headers</h2> <div class="sectionbody"> <div class="paragraph"> <p>Some users may have XML stored in a header. To apply an XPath to a header&#8217;s value, you can do this by defining the <code>source</code> attribute with the <code>header:</code> prefix (<code>variable:</code> and <code>property:</code> work the same way for an exchange variable or property).</p> </div> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;xpath source="header:invoiceDetails"&gt;/invoice/@orderType = 'premium'&lt;/xpath&gt;</code></pre> </div> </div> <div class="paragraph"> <p>And in Java DSL you specify the source with the fluent expression builder as shown:</p> </div> <div class="listingblock"> <div class="title"><em>Java-only: XPath expression builder API</em></div> <div class="content"> <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">expression().xpath("/invoice/@orderType = 'premium'").source("header:invoiceDetails").end()</code></pre> </div> </div> </div> </div> <div class="sect1"> <h2 id="_example"><a class="anchor" href="#_example" aria-hidden="true" tabindex="-1"></a>Example</h2> <div class="sectionbody"> <div class="paragraph"> <p>Here is a simple example using an XPath expression as a predicate in a <a href="../eips/filter-eip.html" class="xref page">Message Filter</a>:</p> </div> <div id="_tabs_7" class="openblock tabs is-sync is-loading"> <div class="content"> <div class="ulist tablist"> <ul> <li id="_tabs_7_java" class="tab"> <p>Java</p> </li> <li id="_tabs_7_xml" class="tab"> <p>XML</p> </li> <li id="_tabs_7_yaml" class="tab"> <p>YAML</p> </li> </ul> </div> <div id="_tabs_7_java--panel" class="tabpanel" aria-labelledby="_tabs_7_java"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">from("direct:start")
+                    uri: queue:others</code></pre> </div> </div> </div> </div> </div> </div> </div> <div class="sect1"> <h2 id="_setting_a_result_type"><a class="anchor" href="#_setting_a_result_type" aria-hidden="true" tabindex="-1"></a>Setting a result type</h2> <div class="sectionbody"> <div class="paragraph"> <p>The XPath expression will return a result type using native XML objects such as <code>org.w3c.dom.NodeList</code>. However, many times you want a result type to be a <code>String</code>. To do this, you have to instruct the XPath which result type to use.</p> </div> <div class="paragraph"> <p>In Java DSL:</p> </div> <div class="listingblock"> <div class="title"><em>Java-only: XPath expression builder API</em></div> <div class="content"> <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">xpath("/foo:person/@id", String.class)</code></pre> </div> </div> <div class="paragraph"> <p>In XML DSL you use the <strong>resultType</strong> attribute to provide the fully qualified classname.</p> </div> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;xpath resultType="java.lang.String"&gt;/foo:person/@id&lt;/xpath&gt;</code></pre> </div> </div> <div class="admonitionblock tip"> <div class="table-wrapper"><table> <tr> <td class="icon"> <i class="fa icon-tip" title="Tip"></i> </td> <td class="content"> Classes from <code>java.lang</code> can omit the FQN name, so you can use <code>resultType="String"</code> </td> </tr> </table></div> </div> <div class="paragraph"> <p>Using <code>@XPath</code> annotation:</p> </div> <div class="listingblock"> <div class="title"><em>Java-only: Java bean integration annotation</em></div> <div class="content"> <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">@XPath(value = "concat('foo-',//order/name/)", resultType = String.class) String name)</code></pre> </div> </div> <div class="paragraph"> <p>Where we use the xpath function concat to prefix the order name with <code>foo-</code>. In this case we have to specify that we want a <code>String</code> as result type, so the concat function works.</p> </div> <div class="paragraph"> <p>A <code>String</code> result type evaluates the expression as <code>XPathConstants.STRING</code>. When the expression selects several nodes, the result is the string value of the first node only. For example, <code>/order/item</code> with <code>String</code> as result type gives only the first <code>item</code>. To get all the matches:</p> </div> <div class="ulist"> <ul> <li> <p>Use <code>NodeList</code> (the default) as result type, and convert or iterate the nodes.</p> </li> <li> <p>Use the <a href="../eips/split-eip.html" class="xref page">Split</a> EIP with the expression, to process one node at a time.</p> </li> <li> <p>With <code>saxon=true</code>, join the values in the expression: <code>string-join(/order/item, ',')</code>.</p> </li> </ul> </div> </div> </div> <div class="sect1"> <h2 id="_xpath_inside_a_split"><a class="anchor" href="#_xpath_inside_a_split" aria-hidden="true" tabindex="-1"></a>XPath inside a Split</h2> <div class="sectionbody"> <div class="paragraph"> <p>When the <a href="../eips/split-eip.html" class="xref page">Split</a> EIP splits with XPath, each part is evaluated as its own document, with the node as its root element. An XPath inside the split then works on that document, not on the original message.</p> </div> <div class="paragraph"> <p>A relative path, which does not start with <code>/</code>, starts at the document, above the root element. So it finds nothing, and there is no error: <code>@sku</code> gives empty text, and <code>concat('Stock ', @sku, ': ', s:available)</code> gives <code>Stock : `. Start the path at the root element instead: `/*/@sku</code>, or <code>/s:item/s:available</code> with the namespace of the element.</p> </div> <div class="paragraph"> <p>For example, to read the <code>sku</code> attribute and the <code>available</code> element of each <code>item</code> of:</p> </div> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;stock xmlns="urn:acme:stock"&gt;
+  &lt;item sku="CAMEL-MUG"&gt;&lt;available&gt;42&lt;/available&gt;&lt;/item&gt;
+  &lt;item sku="CAMEL-CAP"&gt;&lt;available&gt;7&lt;/available&gt;&lt;/item&gt;
+&lt;/stock&gt;</code></pre> </div> </div> <div id="_tabs_7" class="openblock tabs is-sync is-loading"> <div class="content"> <div class="ulist tablist"> <ul> <li id="_tabs_7_java" class="tab"> <p>Java</p> </li> <li id="_tabs_7_xml" class="tab"> <p>XML</p> </li> <li id="_tabs_7_yaml" class="tab"> <p>YAML</p> </li> </ul> </div> <div id="_tabs_7_java--panel" class="tabpanel" aria-labelledby="_tabs_7_java"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">Namespaces ns = new Namespaces("s", "urn:acme:stock");
+
+from("direct:stock")
+    .split(xpath("//s:item", ns))
+        .setVariable("sku", xpath("/*/@sku", String.class, ns))
+        .setVariable("available", xpath("/s:item/s:available", String.class, ns))
+        .to("mock:item");</code></pre> </div> </div> </div> <div id="_tabs_7_xml--panel" class="tabpanel" aria-labelledby="_tabs_7_xml"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;routes xmlns="http://camel.apache.org/schema/xml-io" xmlns:s="urn:acme:stock"&gt;
+  &lt;route&gt;
+    &lt;from uri="direct:stock"/&gt;
+    &lt;split&gt;
+      &lt;xpath&gt;//s:item&lt;/xpath&gt;
+      &lt;setVariable name="sku"&gt;
+        &lt;xpath resultType="String"&gt;/*/@sku&lt;/xpath&gt;
+      &lt;/setVariable&gt;
+      &lt;setVariable name="available"&gt;
+        &lt;xpath resultType="String"&gt;/s:item/s:available&lt;/xpath&gt;
+      &lt;/setVariable&gt;
+      &lt;to uri="mock:item"/&gt;
+    &lt;/split&gt;
+  &lt;/route&gt;
+&lt;/routes&gt;</code></pre> </div> </div> </div> <div id="_tabs_7_yaml--panel" class="tabpanel" aria-labelledby="_tabs_7_yaml"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">- route:
+    from:
+      uri: direct:stock
+      steps:
+        - split:
+            expression:
+              xpath:
+                expression: //s:item
+                namespace:
+                  - key: s
+                    value: urn:acme:stock
+            steps:
+              - setVariable:
+                  name: sku
+                  expression:
+                    xpath:
+                      expression: /*/@sku
+                      resultType: String
+              - setVariable:
+                  name: available
+                  expression:
+                    xpath:
+                      expression: /s:item/s:available
+                      resultType: String
+                      namespace:
+                        - key: s
+                          value: urn:acme:stock
+              - to:
+                  uri: mock:item</code></pre> </div> </div> </div> </div> </div> <div class="paragraph"> <p>The first part gives the variables <code>sku=CAMEL-MUG</code> and <code>available=42</code>.</p> </div> </div> </div> <div class="sect1"> <h2 id="_using_xpath_on_headers"><a class="anchor" href="#_using_xpath_on_headers" aria-hidden="true" tabindex="-1"></a>Using XPath on Headers</h2> <div class="sectionbody"> <div class="paragraph"> <p>Some users may have XML stored in a header. To apply an XPath to a header&#8217;s value, you can do this by defining the <code>source</code> attribute with the <code>header:</code> prefix (<code>variable:</code> and <code>property:</code> work the same way for an exchange variable or property).</p> </div> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;xpath source="header:invoiceDetails"&gt;/invoice/@orderType = 'premium'&lt;/xpath&gt;</code></pre> </div> </div> <div class="paragraph"> <p>And in Java DSL you specify the source with the fluent expression builder as shown:</p> </div> <div class="listingblock"> <div class="title"><em>Java-only: XPath expression builder API</em></div> <div class="content"> <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">expression().xpath("/invoice/@orderType = 'premium'").source("header:invoiceDetails").end()</code></pre> </div> </div> </div> </div> <div class="sect1"> <h2 id="_example"><a class="anchor" href="#_example" aria-hidden="true" tabindex="-1"></a>Example</h2> <div class="sectionbody"> <div class="paragraph"> <p>Here is a simple example using an XPath expression as a predicate in a <a href="../eips/filter-eip.html" class="xref page">Message Filter</a>:</p> </div> <div id="_tabs_8" class="openblock tabs is-sync is-loading"> <div class="content"> <div class="ulist tablist"> <ul> <li id="_tabs_8_java" class="tab"> <p>Java</p> </li> <li id="_tabs_8_xml" class="tab"> <p>XML</p> </li> <li id="_tabs_8_yaml" class="tab"> <p>YAML</p> </li> </ul> </div> <div id="_tabs_8_java--panel" class="tabpanel" aria-labelledby="_tabs_8_java"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">from("direct:start")
     .filter().xpath("/person[@name='James']")
-        .to("mock:result");</code></pre> </div> </div> </div> <div id="_tabs_7_xml--panel" class="tabpanel" aria-labelledby="_tabs_7_xml"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;route&gt;
+        .to("mock:result");</code></pre> </div> </div> </div> <div id="_tabs_8_xml--panel" class="tabpanel" aria-labelledby="_tabs_8_xml"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;route&gt;
   &lt;from uri="direct:start"/&gt;
   &lt;filter&gt;
     &lt;xpath&gt;/person[@name='James']&lt;/xpath&gt;
     &lt;to uri="mock:result"/&gt;
   &lt;/filter&gt;
-&lt;/route&gt;</code></pre> </div> </div> </div> <div id="_tabs_7_yaml--panel" class="tabpanel" aria-labelledby="_tabs_7_yaml"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">- route:
+&lt;/route&gt;</code></pre> </div> </div> </div> <div id="_tabs_8_yaml--panel" class="tabpanel" aria-labelledby="_tabs_8_yaml"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">- route:
     from:
       uri: direct:start
       steps:
@@ -230,11 +281,11 @@ from("direct:start")
                 expression: "/person[@name='James']"
             steps:
               - to:
-                  uri: mock:result</code></pre> </div> </div> </div> </div> </div> </div> </div> <div class="sect1"> <h2 id="_using_namespaces"><a class="anchor" href="#_using_namespaces" aria-hidden="true" tabindex="-1"></a>Using namespaces</h2> <div class="sectionbody"> <div class="paragraph"> <p>An XPath expression that uses a namespace prefix needs the namespace declared. In Java DSL use <code>org.apache.camel.support.builder.Namespaces</code>, which is passed to <code>xpath</code> as the second parameter. In XML DSL declare the prefix on a root element (<code>routes</code> or <code>route</code>), and in YAML DSL list the namespaces on the expression:</p> </div> <div id="_tabs_8" class="openblock tabs is-sync is-loading"> <div class="content"> <div class="ulist tablist"> <ul> <li id="_tabs_8_java" class="tab"> <p>Java</p> </li> <li id="_tabs_8_xml" class="tab"> <p>XML</p> </li> <li id="_tabs_8_yaml" class="tab"> <p>YAML</p> </li> </ul> </div> <div id="_tabs_8_java--panel" class="tabpanel" aria-labelledby="_tabs_8_java"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">Namespaces ns = new Namespaces("c", "http://acme.com/cheese");
+                  uri: mock:result</code></pre> </div> </div> </div> </div> </div> </div> </div> <div class="sect1"> <h2 id="_using_namespaces"><a class="anchor" href="#_using_namespaces" aria-hidden="true" tabindex="-1"></a>Using namespaces</h2> <div class="sectionbody"> <div class="paragraph"> <p>An XPath expression that uses a namespace prefix needs the namespace declared. In Java DSL use <code>org.apache.camel.support.builder.Namespaces</code>, which is passed to <code>xpath</code> as the second parameter. In XML DSL declare the prefix on a root element (<code>routes</code> or <code>route</code>), and in YAML DSL list the namespaces on the expression:</p> </div> <div id="_tabs_9" class="openblock tabs is-sync is-loading"> <div class="content"> <div class="ulist tablist"> <ul> <li id="_tabs_9_java" class="tab"> <p>Java</p> </li> <li id="_tabs_9_xml" class="tab"> <p>XML</p> </li> <li id="_tabs_9_yaml" class="tab"> <p>YAML</p> </li> </ul> </div> <div id="_tabs_9_java--panel" class="tabpanel" aria-labelledby="_tabs_9_java"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">Namespaces ns = new Namespaces("c", "http://acme.com/cheese");
 
 from("direct:start")
     .filter(xpath("/c:person[@name='James']", ns))
-        .to("mock:result");</code></pre> </div> </div> </div> <div id="_tabs_8_xml--panel" class="tabpanel" aria-labelledby="_tabs_8_xml"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;routes xmlns="http://camel.apache.org/schema/xml-io" xmlns:c="http://acme.com/cheese"&gt;
+        .to("mock:result");</code></pre> </div> </div> </div> <div id="_tabs_9_xml--panel" class="tabpanel" aria-labelledby="_tabs_9_xml"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;routes xmlns="http://camel.apache.org/schema/xml-io" xmlns:c="http://acme.com/cheese"&gt;
   &lt;route&gt;
     &lt;from uri="direct:start"/&gt;
     &lt;filter&gt;
@@ -242,7 +293,7 @@ from("direct:start")
       &lt;to uri="mock:result"/&gt;
     &lt;/filter&gt;
   &lt;/route&gt;
-&lt;/routes&gt;</code></pre> </div> </div> </div> <div id="_tabs_8_yaml--panel" class="tabpanel" aria-labelledby="_tabs_8_yaml"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">- route:
+&lt;/routes&gt;</code></pre> </div> </div> </div> <div id="_tabs_9_yaml--panel" class="tabpanel" aria-labelledby="_tabs_9_yaml"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">- route:
     from:
       uri: direct:start
       steps:
@@ -277,11 +328,11 @@ from("direct:start")
 
 &lt;/beans&gt;</code></pre> </div> </div> <div class="paragraph"> <p>This namespace uses <code>foo</code> as prefix, so the <code>&lt;xpath&gt;</code> expression uses <code>foo:</code> to use this namespace.</p> </div> <div class="sect2"> <h3 id="_default_namespaces"><a class="anchor" href="#_default_namespaces" aria-hidden="true" tabindex="-1"></a>Default namespaces</h3> <div class="paragraph"> <p>A default namespace is declared without a prefix, as in <code>&lt;order xmlns="http://acme.com/order"&gt;</code>. In XPath 1.0, a name without a prefix only matches elements in no namespace. So <code>/order/item</code> matches nothing in this message:</p> </div> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;order xmlns="http://acme.com/order"&gt;
   &lt;item&gt;Camel&lt;/item&gt;
-&lt;/order&gt;</code></pre> </div> </div> <div class="paragraph"> <p>Bind a prefix of your choice to the URI of the default namespace, and use that prefix in the expression:</p> </div> <div id="_tabs_9" class="openblock tabs is-sync is-loading"> <div class="content"> <div class="ulist tablist"> <ul> <li id="_tabs_9_java" class="tab"> <p>Java</p> </li> <li id="_tabs_9_xml" class="tab"> <p>XML</p> </li> <li id="_tabs_9_yaml" class="tab"> <p>YAML</p> </li> </ul> </div> <div id="_tabs_9_java--panel" class="tabpanel" aria-labelledby="_tabs_9_java"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">Namespaces ns = new Namespaces("o", "http://acme.com/order");
+&lt;/order&gt;</code></pre> </div> </div> <div class="paragraph"> <p>Bind a prefix of your choice to the URI of the default namespace, and use that prefix in the expression:</p> </div> <div id="_tabs_10" class="openblock tabs is-sync is-loading"> <div class="content"> <div class="ulist tablist"> <ul> <li id="_tabs_10_java" class="tab"> <p>Java</p> </li> <li id="_tabs_10_xml" class="tab"> <p>XML</p> </li> <li id="_tabs_10_yaml" class="tab"> <p>YAML</p> </li> </ul> </div> <div id="_tabs_10_java--panel" class="tabpanel" aria-labelledby="_tabs_10_java"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">Namespaces ns = new Namespaces("o", "http://acme.com/order");
 
 from("direct:start")
     .filter(xpath("/o:order/o:item", ns))
-        .to("mock:result");</code></pre> </div> </div> </div> <div id="_tabs_9_xml--panel" class="tabpanel" aria-labelledby="_tabs_9_xml"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;routes xmlns="http://camel.apache.org/schema/xml-io" xmlns:o="http://acme.com/order"&gt;
+        .to("mock:result");</code></pre> </div> </div> </div> <div id="_tabs_10_xml--panel" class="tabpanel" aria-labelledby="_tabs_10_xml"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;routes xmlns="http://camel.apache.org/schema/xml-io" xmlns:o="http://acme.com/order"&gt;
   &lt;route&gt;
     &lt;from uri="direct:start"/&gt;
     &lt;filter&gt;
@@ -289,7 +340,7 @@ from("direct:start")
       &lt;to uri="mock:result"/&gt;
     &lt;/filter&gt;
   &lt;/route&gt;
-&lt;/routes&gt;</code></pre> </div> </div> </div> <div id="_tabs_9_yaml--panel" class="tabpanel" aria-labelledby="_tabs_9_yaml"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">- route:
+&lt;/routes&gt;</code></pre> </div> </div> </div> <div id="_tabs_10_yaml--panel" class="tabpanel" aria-labelledby="_tabs_10_yaml"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">- route:
     from:
       uri: direct:start
       steps:
@@ -317,15 +368,15 @@ public void handle(CamelContext context, String xml) {
     Document doc = context.getTypeConverter().convertTo(Document.class, xml);
     String customer = customerXPath.evaluate(context, doc, String.class);
     Double total = totalXPath.evaluate(context, doc, Double.class);
-}</code></pre> </div> </div> </div> </div> <div class="sect1"> <h2 id="_using_saxon"><a class="anchor" href="#_using_saxon" aria-hidden="true" tabindex="-1"></a>Using Saxon</h2> <div class="sectionbody"> <div class="paragraph"> <p>To use <a href="https://www.saxonica.com/">Saxon</a> as the XPath engine, for example for XPath 2.0 and later functions such as <code>tokenize</code> or <code>string-join</code>, add the <code>camel-saxon</code> dependency and set the <code>saxon</code> option to <code>true</code>.</p> </div> <div class="paragraph"> <p>On one expression:</p> </div> <div id="_tabs_10" class="openblock tabs is-sync is-loading"> <div class="content"> <div class="ulist tablist"> <ul> <li id="_tabs_10_java" class="tab"> <p>Java</p> </li> <li id="_tabs_10_xml" class="tab"> <p>XML</p> </li> <li id="_tabs_10_yaml" class="tab"> <p>YAML</p> </li> </ul> </div> <div id="_tabs_10_java--panel" class="tabpanel" aria-labelledby="_tabs_10_java"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">from("direct:start")
+}</code></pre> </div> </div> </div> </div> <div class="sect1"> <h2 id="_using_saxon"><a class="anchor" href="#_using_saxon" aria-hidden="true" tabindex="-1"></a>Using Saxon</h2> <div class="sectionbody"> <div class="paragraph"> <p>To use <a href="https://www.saxonica.com/">Saxon</a> as the XPath engine, for example for XPath 2.0 and later functions such as <code>tokenize</code> or <code>string-join</code>, add the <code>camel-saxon</code> dependency and set the <code>saxon</code> option to <code>true</code>.</p> </div> <div class="paragraph"> <p>On one expression:</p> </div> <div id="_tabs_11" class="openblock tabs is-sync is-loading"> <div class="content"> <div class="ulist tablist"> <ul> <li id="_tabs_11_java" class="tab"> <p>Java</p> </li> <li id="_tabs_11_xml" class="tab"> <p>XML</p> </li> <li id="_tabs_11_yaml" class="tab"> <p>YAML</p> </li> </ul> </div> <div id="_tabs_11_java--panel" class="tabpanel" aria-labelledby="_tabs_11_java"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">from("direct:start")
     .setBody(XPathBuilder.xpath("tokenize(/order/items, ',')[2]", String.class).saxon())
-    .to("mock:result");</code></pre> </div> </div> </div> <div id="_tabs_10_xml--panel" class="tabpanel" aria-labelledby="_tabs_10_xml"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;route&gt;
+    .to("mock:result");</code></pre> </div> </div> </div> <div id="_tabs_11_xml--panel" class="tabpanel" aria-labelledby="_tabs_11_xml"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;route&gt;
   &lt;from uri="direct:start"/&gt;
   &lt;setBody&gt;
     &lt;xpath saxon="true" resultType="java.lang.String"&gt;tokenize(/order/items, ',')[2]&lt;/xpath&gt;
   &lt;/setBody&gt;
   &lt;to uri="mock:result"/&gt;
-&lt;/route&gt;</code></pre> </div> </div> </div> <div id="_tabs_10_yaml--panel" class="tabpanel" aria-labelledby="_tabs_10_yaml"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">- route:
+&lt;/route&gt;</code></pre> </div> </div> </div> <div id="_tabs_11_yaml--panel" class="tabpanel" aria-labelledby="_tabs_11_yaml"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">- route:
     from:
       uri: direct:start
       steps:
@@ -350,14 +401,14 @@ xmlns:b=[http://apache.org/camelA, http://apache.org/camelB]}</pre> </div> </div
   &lt;rool&gt;123&lt;/rool&gt;
   &lt;country&gt;sweden&lt;/country&gt;
   &lt;fullname&gt;scott&lt;/fullname&gt;
-&lt;/user&gt;</code></pre> </div> </div> <div class="paragraph"> <p>Then you can use simple as template and XPath to grab the content from the message payload, as shown in the route snippet below:</p> </div> <div id="_tabs_11" class="openblock tabs is-sync is-loading"> <div class="content"> <div class="ulist tablist"> <ul> <li id="_tabs_11_java" class="tab"> <p>Java</p> </li> <li id="_tabs_11_xml" class="tab"> <p>XML</p> </li> <li id="_tabs_11_yaml" class="tab"> <p>YAML</p> </li> </ul> </div> <div id="_tabs_11_java--panel" class="tabpanel" aria-labelledby="_tabs_11_java"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">from("direct:start")
+&lt;/user&gt;</code></pre> </div> </div> <div class="paragraph"> <p>Then you can use simple as template and XPath to grab the content from the message payload, as shown in the route snippet below:</p> </div> <div id="_tabs_12" class="openblock tabs is-sync is-loading"> <div class="content"> <div class="ulist tablist"> <ul> <li id="_tabs_12_java" class="tab"> <p>Java</p> </li> <li id="_tabs_12_xml" class="tab"> <p>XML</p> </li> <li id="_tabs_12_yaml" class="tab"> <p>YAML</p> </li> </ul> </div> <div id="_tabs_12_java--panel" class="tabpanel" aria-labelledby="_tabs_12_java"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">from("direct:start")
         .transform().simple("""
                 &lt;user&gt;
                   &lt;rool&gt;${xpath(/order/@id)}&lt;/rool&gt;
                   &lt;country&gt;${xpath(/order/address/co/text())}&lt;/country&gt;
                   &lt;fullname&gt;${xpath(/order/first/text())}&lt;/fullname&gt;
                 &lt;/user&gt;""")
-        .to("mock:result");</code></pre> </div> </div> </div> <div id="_tabs_11_xml--panel" class="tabpanel" aria-labelledby="_tabs_11_xml"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;route&gt;
+        .to("mock:result");</code></pre> </div> </div> </div> <div id="_tabs_12_xml--panel" class="tabpanel" aria-labelledby="_tabs_12_xml"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;route&gt;
   &lt;from uri="direct:start"/&gt;
   &lt;transform&gt;
     &lt;simple&gt;&lt;![CDATA[&lt;user&gt;
@@ -367,7 +418,7 @@ xmlns:b=[http://apache.org/camelA, http://apache.org/camelB]}</pre> </div> </div
 &lt;/user&gt;]]&gt;&lt;/simple&gt;
   &lt;/transform&gt;
   &lt;to uri="mock:result"/&gt;
-&lt;/route&gt;</code></pre> </div> </div> </div> <div id="_tabs_11_yaml--panel" class="tabpanel" aria-labelledby="_tabs_11_yaml"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">- route:
+&lt;/route&gt;</code></pre> </div> </div> </div> <div id="_tabs_12_yaml--panel" class="tabpanel" aria-labelledby="_tabs_12_yaml"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">- route:
     from:
       uri: direct:start
       steps:
@@ -379,15 +430,15 @@ xmlns:b=[http://apache.org/camelA, http://apache.org/camelB]}</pre> </div> </div
                 &lt;fullname&gt;${xpath(/order/first/text())}&lt;/fullname&gt;
               &lt;/user&gt;
         - to:
-            uri: mock:result</code></pre> </div> </div> </div> </div> </div> <div class="paragraph"> <p>Notice how we use <code>${xpath(exp}</code> syntax in the simple template to use xpath that will be evaluated on the message body, to extract the content to be used in the output (see previous for output).</p> </div> <div class="paragraph"> <p>Since the simple language can output anything, you can also use this to output in plain text or JSON, etc.</p> </div> <div id="_tabs_12" class="openblock tabs is-sync is-loading"> <div class="content"> <div class="ulist tablist"> <ul> <li id="_tabs_12_java" class="tab"> <p>Java</p> </li> <li id="_tabs_12_xml" class="tab"> <p>XML</p> </li> <li id="_tabs_12_yaml" class="tab"> <p>YAML</p> </li> </ul> </div> <div id="_tabs_12_java--panel" class="tabpanel" aria-labelledby="_tabs_12_java"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">from("direct:start")
+            uri: mock:result</code></pre> </div> </div> </div> </div> </div> <div class="paragraph"> <p>Notice how we use <code>${xpath(exp}</code> syntax in the simple template to use xpath that will be evaluated on the message body, to extract the content to be used in the output (see previous for output).</p> </div> <div class="paragraph"> <p>Since the simple language can output anything, you can also use this to output in plain text or JSON, etc.</p> </div> <div id="_tabs_13" class="openblock tabs is-sync is-loading"> <div class="content"> <div class="ulist tablist"> <ul> <li id="_tabs_13_java" class="tab"> <p>Java</p> </li> <li id="_tabs_13_xml" class="tab"> <p>XML</p> </li> <li id="_tabs_13_yaml" class="tab"> <p>YAML</p> </li> </ul> </div> <div id="_tabs_13_java--panel" class="tabpanel" aria-labelledby="_tabs_13_java"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-java hljs" data-lang="java">from("direct:start")
         .transform().simple("The order ${xpath(/order/@id)} is being shipped to ${xpath(/order/address/co/text())}")
-        .to("mock:result");</code></pre> </div> </div> </div> <div id="_tabs_12_xml--panel" class="tabpanel" aria-labelledby="_tabs_12_xml"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;route&gt;
+        .to("mock:result");</code></pre> </div> </div> </div> <div id="_tabs_13_xml--panel" class="tabpanel" aria-labelledby="_tabs_13_xml"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;route&gt;
   &lt;from uri="direct:start"/&gt;
   &lt;transform&gt;
     &lt;simple&gt;The order ${xpath(/order/@id)} is being shipped to ${xpath(/order/address/co/text())}&lt;/simple&gt;
   &lt;/transform&gt;
   &lt;to uri="mock:result"/&gt;
-&lt;/route&gt;</code></pre> </div> </div> </div> <div id="_tabs_12_yaml--panel" class="tabpanel" aria-labelledby="_tabs_12_yaml"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">- route:
+&lt;/route&gt;</code></pre> </div> </div> </div> <div id="_tabs_13_yaml--panel" class="tabpanel" aria-labelledby="_tabs_13_yaml"> <div class="listingblock"> <div class="content"> <pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml">- route:
     from:
       uri: direct:start
       steps:

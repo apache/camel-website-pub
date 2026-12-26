@@ -733,4 +733,6 @@ The `cxfrs` consumer needs an HTTP server, and its address depends on where it r
 -   In a standalone application, such as Camel Main, the address is a full URL, such as `cxfrs://http://0.0.0.0:9000/api`. Add a CXF HTTP transport to the classpath, `cxf-rt-transports-http-jetty` or `cxf-rt-transports-http-undertow`, as `camel-cxf-rest` does not include one.
     
 
+For HTTPS, configure TLS on that server: on the embedded server on Spring Boot (`server.ssl.*`), or in a standalone application with the `tlsServerParameters` of the port on the CXF HTTP engine, as in the [CXF component](cxf-component.md) page. The `sslContextParameters` and `hostnameVerifier` options are for the producer only. The consumer does not use them, and logs a warning when they are set on its endpoint.
+
 The [CXF Platform HTTP](others/cxf-platform-http.md) module serves only `cxf` (SOAP) consumers, not `cxfrs`.

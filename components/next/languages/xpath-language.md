@@ -596,6 +596,90 @@ A `String` result type evaluates the expression as `XPathConstants.STRING`. When
 -   With `saxon=true`, join the values in the expression: `string-join(/order/item, ',')`.
     
 
+## XPath inside a Split
+
+When the [Split](../eips/split-eip.md) EIP splits with XPath, each part is evaluated as its own document, with the node as its root element. An XPath inside the split then works on that document, not on the original message.
+
+A relative path, which does not start with `/`, starts at the document, above the root element. So it finds nothing, and there is no error: `@sku` gives empty text, and `concat('Stock ', @sku, ': ', s:available)` gives ``Stock : `. Start the path at the root element instead: `/*/@sku``, or `/s:item/s:available` with the namespace of the element.
+
+For example, to read the `sku` attribute and the `available` element of each `item` of:
+
+```xml
+<stock xmlns="urn:acme:stock">
+  <item sku="CAMEL-MUG"><available>42</available></item>
+  <item sku="CAMEL-CAP"><available>7</available></item>
+</stock>
+```
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+Namespaces ns = new Namespaces("s", "urn:acme:stock");
+
+from("direct:stock")
+    .split(xpath("//s:item", ns))
+        .setVariable("sku", xpath("/*/@sku", String.class, ns))
+        .setVariable("available", xpath("/s:item/s:available", String.class, ns))
+        .to("mock:item");
+```
+
+```xml
+<routes xmlns="http://camel.apache.org/schema/xml-io" xmlns:s="urn:acme:stock">
+  <route>
+    <from uri="direct:stock"/>
+    <split>
+      <xpath>//s:item</xpath>
+      <setVariable name="sku">
+        <xpath resultType="String">/*/@sku</xpath>
+      </setVariable>
+      <setVariable name="available">
+        <xpath resultType="String">/s:item/s:available</xpath>
+      </setVariable>
+      <to uri="mock:item"/>
+    </split>
+  </route>
+</routes>
+```
+
+```yaml
+- route:
+    from:
+      uri: direct:stock
+      steps:
+        - split:
+            expression:
+              xpath:
+                expression: //s:item
+                namespace:
+                  - key: s
+                    value: urn:acme:stock
+            steps:
+              - setVariable:
+                  name: sku
+                  expression:
+                    xpath:
+                      expression: /*/@sku
+                      resultType: String
+              - setVariable:
+                  name: available
+                  expression:
+                    xpath:
+                      expression: /s:item/s:available
+                      resultType: String
+                      namespace:
+                        - key: s
+                          value: urn:acme:stock
+              - to:
+                  uri: mock:item
+```
+
+The first part gives the variables `sku=CAMEL-MUG` and `available=42`.
+
 ## Using XPath on Headers
 
 Some users may have XML stored in a header. To apply an XPath to a header’s value, you can do this by defining the `source` attribute with the `header:` prefix (`variable:` and `property:` work the same way for an exchange variable or property).
