@@ -133,7 +133,7 @@ Enum values:
 
  | HTML | String |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **encoding** (advanced) | The character encoding, such as UTF-8, that the template resolver reads the template resource with. When not set, the JVM default charset is used. Used by the CLASS\_LOADER, FILE, URL and WEB\_APP resolvers; a template that Camel loads itself (resource URI with a scheme) is always read with the JVM default charset. |  | String |
+| **encoding** (advanced) | The character encoding, such as UTF-8, that is used to read the template resource. When not set, the JVM default charset is used. Used by the CLASS\_LOADER, FILE, URL and WEB\_APP resolvers, and when Camel loads a template itself (resource URI with a scheme). |  | String |
 | **order** (advanced) | The order of the template resolver in the resolver chain of the template engine. The endpoint configures only one template resolver, so the order has no effect. |  | Integer |
 | **prefix** (advanced) | The prefix that the template resolver adds to the template name to build the resource name, such as templates/. Used by the CLASS\_LOADER, FILE, URL and WEB\_APP resolvers. |  | String |
 | **resolver** (advanced) | 

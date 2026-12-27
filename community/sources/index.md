@@ -8,7 +8,7 @@ The Apache Camel source code is on GitHub. Clone it with:
 git clone https://github.com/apache/camel.git
 ```
 
-To contribute, fork the repository on GitHub and open a pull request. The [contributing guide](../../camel-core/contributing/index.md) explains how to build Camel and what a pull request needs.
+To contribute, fork the repository on GitHub and open a pull request. The [contributing guide](https://github.com/apache/camel/blob/main/CONTRIBUTING.md) explains how to build Camel and what a pull request needs.
 
 Each Camel project has its own repository under the [Apache organization on GitHub](https://github.com/apache?q=camel), for example [camel-quarkus](https://github.com/apache/camel-quarkus), [camel-spring-boot](https://github.com/apache/camel-spring-boot), [camel-k](https://github.com/apache/camel-k) and [camel-kamelets](https://github.com/apache/camel-kamelets).
 

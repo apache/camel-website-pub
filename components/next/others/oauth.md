@@ -59,7 +59,7 @@ For details see the [OAuth 2.0](https://datatracker.ietf.org/doc/html/rfc6749#se
 
 ## OAuth SPI for Component Integration
 
-The camel-oauth module provides an SPI (`OAuthClientAuthenticationFactory`) that allows other Camel components to use OAuth Client Credentials authentication without a compile-time dependency on camel-oauth. Components discover the factory at runtime via Camel’s FactoryFinder mechanism. If camel-oauth is not on the classpath, a clear error message instructs the user to add it.
+The camel-oauth module provides an SPI (`OAuthClientAuthenticationFactory`) that allows other Camel components to use OAuth Client Credentials or Refresh Token authentication without a compile-time dependency on camel-oauth. Components discover the factory at runtime via Camel’s FactoryFinder mechanism. If camel-oauth is not on the classpath, a clear error message instructs the user to add it.
 
 Components that support this integration include: camel-openai, camel-huggingface, camel-docling and camel-ibm-watsonx-ai. Each of these components exposes an `oauthProfile` parameter.
 
@@ -81,7 +81,7 @@ Properties are resolved from `camel.oauth.<profileName>.*`:
 | `camel.oauth.<profile>.cache-tokens` | No | Whether to cache tokens. Default: `true`. |
 | `camel.oauth.<profile>.cached-tokens-default-expiry-seconds` | No | Default token expiry if `expires_in` is not in the response. Default: `3600`. |
 | `camel.oauth.<profile>.cached-tokens-expiration-margin-seconds` | No | Safety margin subtracted from token expiry to refresh early. Default: `5`. |
-| `camel.oauth.<profile>.grant-type` | No | `client-credentials` (default) or `token-exchange`, which acts on behalf of the caller of the exchange; see [Token Exchange on Behalf of the Caller](#_token_exchange_on_behalf_of_the_caller). The RFC names `client_credentials` and `urn:ietf:params:oauth:grant-type:token-exchange` are accepted too. Any other value, an empty one included, is refused. |
+| `camel.oauth.<profile>.grant-type` | No | `client-credentials` (default), `refresh-token`, see [Refresh Token Grant](#_refresh_token_grant), or `token-exchange`, which acts on behalf of the caller of the exchange; see [Token Exchange on Behalf of the Caller](#_token_exchange_on_behalf_of_the_caller). The RFC names `client_credentials`, `refresh_token` and `urn:ietf:params:oauth:grant-type:token-exchange` are accepted too. Any other value, an empty one included, is refused. |
 
 A property whose placeholder cannot be resolved, such as `scope={{my.scope}}` without `my.scope`, fails when the token is resolved; it is not read as if it was not set. Use an optional placeholder (`{{?my.scope}}`) for a value that may be missing.
 
@@ -115,6 +115,30 @@ Components reference a profile by name via the `oauthProfile` parameter:
               model: "gpt-4"
               oauthProfile: "azure"
 ```
+
+### Refresh Token Grant
+
+Some APIs issue a long-lived refresh token to an integration client, and expect the client to use it to get short-lived access tokens, for example the Workday _API client for integrations_. A named client profile with `grant-type=refresh-token` does this:
+
+```properties
+camel.oauth.workday.grant-type=refresh-token
+camel.oauth.workday.client-id=my-client
+camel.oauth.workday.client-secret=my-secret
+camel.oauth.workday.refresh-token=my-refresh-token
+camel.oauth.workday.token-endpoint=https://workday.example.com/oauth2/token
+```
+
+Besides the properties of [Named Profiles (Multiple Identity Providers)](#_named_profiles_multiple_identity_providers), the profile has these:
+
+  
+| Name | Required | Description |
+| --- | --- | --- |
+| `camel.oauth.<profile>.refresh-token` | Yes | The refresh token issued to the client. |
+| `camel.oauth.<profile>.allow-insecure-http` | No | Set to `true` to allow a plain HTTP token endpoint for local development. Default: `false`. |
+
+The access token is cached until it expires, less the margin, and is then requested again. When the response has no `expires_in`, the expiry is `cached-tokens-default-expiry-seconds`. Profiles with different refresh tokens never share an access token.
+
+When the response has a new refresh token (rotation), Camel uses it for the next request instead of the configured one. The new refresh token is kept in memory only: after a restart, Camel starts again with the configured one, and other instances of the application do not get the new one. If the identity provider accepts each refresh token only once, turn that off for this client, or configure a valid refresh token before each start and use one instance.
 
 ### Incoming Bearer Token Validation
 

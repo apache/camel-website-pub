@@ -14,7 +14,7 @@ camel explain [options]
 | Option | Description | Default | Type |
 | --- | --- | --- | --- |
 | `--api-key` | API key for authentication. Also reads ANTHROPIC\_API\_KEY, OPENAI\_API\_KEY, WATSONX\_APIKEY, or LLM\_API\_KEY env vars |  | String |
-| `--api-type` | API type: 'ollama', 'openai' (OpenAI-compatible), 'anthropic' (Anthropic/Vertex AI), or 'watsonx' (IBM watsonx.ai) |  | ApiType |
+| `--api-type` | API type: 'ollama', 'openai' (OpenAI-compatible), 'anthropic' (Anthropic/Vertex AI), 'gemini' (Google Gemini), or 'watsonx' (IBM watsonx.ai) |  | ApiType |
 | `--catalog-context` | Include Camel Catalog descriptions in the prompt |  | boolean |
 | `--format` | Output format (text, markdown) | text | String |
 | `--model` | Model to use. Default: the provider’s default; with Ollama the installed model best at tool calling, such as qwen3.6 |  | String |

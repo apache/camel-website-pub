@@ -115,7 +115,7 @@ Run it with `camel run kafka-to-db.xml`.
 
 The framework underneath the runtimes above, and the projects built around it.
 
-- [Camel Core](https://camel.apache.org/camel-core/index.md): The integration framework itself: routing engine, EIPs, and the component model.
+- [Camel Core](https://camel.apache.org/manual/index.md): The integration framework itself: routing engine, EIPs, and the component model.
 - [Camel Kamelets](https://camel.apache.org/camel-kamelets/latest/): Reusable, high-level connectors that snap together to build routes with minimal configuration.
 - [Camel K](https://camel.apache.org/camel-k/latest/): A lightweight integration framework that runs natively on Kubernetes, built for serverless workloads.
 - [Camel Karavan](https://github.com/apache/camel-karavan): A low-code, visual data-integration platform for designing and managing Camel routes.

@@ -398,7 +398,7 @@ Test the component with routes, as users run it. The archetype creates a test th
 
 ## Adding a component to Camel
 
-A component that you contribute to the Camel repository needs more than its classes. Read the [contributing guide](../camel-core/contributing/index.md) first, and open a JIRA ticket for the new component.
+A component that you contribute to the Camel repository needs more than its classes. Read the [contributing guide](contributing.md) first, and open a JIRA ticket for the new component.
 
   
 | What | Where | Who |

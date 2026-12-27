@@ -1,1 +1,1 @@
-{"u":"/manual/architecture.html","t":"Architecture","d":"The following diagram shows a high-level view of the main concepts that make up Camel’s architecture.","c":"User manual","h":[["Routes 101","_routes_101"]]}
+{"u":"/manual/architecture.html","t":"Core Concepts and Architecture","d":"The main concepts of Apache Camel and how they fit together: the CamelContext, routes, components, endpoints, exchanges and processors.","c":"User manual","h":[["Routes 101","_routes_101"],["Where to go next","_where_to_go_next"]]}

@@ -6,7 +6,6 @@
 -   [Releases archive](../releases/)
 -   [Security](../security/index.md)
 -   [All Camel Projects](../projects/)
--   [Apache Camel Core](../camel-core/index.md)
 -   [Camel DNA](../camel-dna/index.md)
 -   [Community](../community/)
 -   [Documentation](../docs/)

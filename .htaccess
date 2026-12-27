@@ -906,6 +906,11 @@ Redirect 301 /producertemplate.html /manual/producertemplate.html
 # Anchored: a plain Redirect is a prefix match, so /projects/camel-k would also catch
 # /projects/camel-kafka-connector and append the remainder to the target.
 RedirectMatch 301 ^/projects/camel-(k|quarkus|kafka-connector)/?$ /projects/
+# The Camel Core landing page is replaced by the user manual
+RedirectMatch 301 ^/camel-core(/|/index\.html)?$ /manual/
+# The Camel Core pages are moving into the user manual (CAMEL-28889). Antora redirects their old
+# index.html, but not the directory: send the directory there, before and after the move
+RedirectMatch 302 ^/camel-core/(getting-started|working-with-camel-core|advanced-camel-core-guides|reference|contributing)/?$ /camel-core/$1/index.html
 Redirect 301 /properties /components/next/properties-component.html
 # csimple was deprecated and removed in Camel 4.23, so the "next" page is gone
 Redirect 301 /components/next/languages/csimple-language.html /components/4.22.x/languages/csimple-language.html
@@ -1138,6 +1143,14 @@ Redirect 301 /blog/release-3-6-0.html /releases/release-3.6.0/
 # there the same paths are the real Jolokia and cluster service pages, with no starters/ copy
 RedirectMatch 301 ^/camel-spring-boot/(next|4\.22\.x)/((consul|file|infinispan|jgroups-raft|kubernetes|zookeeper)-cluster-service|jolokia)\.html$ /camel-spring-boot/$1/starters/$2.html
 
+Redirect 301 /camel-core/advanced-camel-core-guides/index.html /manual/index.html
+Redirect 301 /camel-core/contributing/building.html /manual/building.html
+Redirect 301 /camel-core/contributing/expectations.html /manual/contributing-expectations.html
+Redirect 301 /camel-core/contributing/index.html /manual/contributing.html
+Redirect 301 /camel-core/contributing/testing-camel.html /manual/testing-camel.html
+Redirect 301 /camel-core/getting-started/index.html /manual/first-maven-project.html
+Redirect 301 /camel-core/reference/index.html /manual/reference.html
+Redirect 301 /camel-core/working-with-camel-core/index.html /manual/architecture.html
 Redirect 302 /camel-core/latest /camel-core
 Redirect 301 /camel-k/next/camel.html /camel-k/next/apis/camel-k.html
 Redirect 302 /camel-k/latest /camel-k/2.12.x
@@ -1627,8 +1640,7 @@ RedirectMatch 302 "^/components(/?)$" "/components/4.22.x/"
 RedirectMatch 301 "^/components/next$" "/components/next/"
 RedirectMatch 302 "^/components/(?![0-9].*|next/)(.+)$" "/components/4.22.x/$1"
 RedirectMatch 301 "^/components/(?!(?:4\.18\.x|4\.22\.x)(?:/|$))\d+\.\d+\.x(?:/(.*))?$" "/components/latest/$1"
-Redirect 301 /manual/book-getting-started.html /camel-core/getting-started/index.html
-Redirect 301 /manual/building.html /camel-core/contributing/building.html
+Redirect 301 /manual/book-getting-started.html /manual/first-maven-project.html
 Redirect 301 /manual/json.html /manual/data-format.html
 Redirect 301 /manual/scheduledroutepolicy.html /manual/route-policy.html
 Redirect 302 /manual/latest /manual

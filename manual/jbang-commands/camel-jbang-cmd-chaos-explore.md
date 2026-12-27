@@ -14,7 +14,7 @@ camel cmd chaos-explore [options]
 | Option | Description | Default | Type |
 | --- | --- | --- | --- |
 | `--api-key` | API key. Also reads ANTHROPIC\_API\_KEY, OPENAI\_API\_KEY, WATSONX\_APIKEY, or LLM\_API\_KEY env vars |  | String |
-| `--api-type` | API type: 'ollama', 'openai', 'anthropic', or 'watsonx' |  | ApiType |
+| `--api-type` | API type: 'ollama', 'openai' (OpenAI-compatible), 'anthropic' (Anthropic/Vertex AI), 'gemini' (Google Gemini), or 'watsonx' (IBM watsonx.ai) |  | ApiType |
 | `--budget` | How long the AI explores, between 10s and 2h | 10m | String |
 | `--focus` | What to explore, such as a route id (default: all routes) |  | String |
 | `--max-iterations` | Maximum number of tool-calling rounds | 100 | int |

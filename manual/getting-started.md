@@ -180,7 +180,7 @@ Both Camel Karavan and Kaoto can be installed as extensions in Visual Studio Cod
 
 ### Using Maven Archetypes
 
-Apache Camel comes with a set of [Camel Maven Archetypes](camel-maven-archetypes.md), you can use to create a new Camel project.
+Apache Camel comes with a set of [Camel Maven Archetypes](camel-maven-archetypes.md), you can use to create a new Camel project. [Your First Maven Project](first-maven-project.md) is a guide that creates one, runs it, and explains its code.
 
 ### Cloning an existing example to modify
 
@@ -188,4 +188,6 @@ There are tons of Camel examples hosted on GitHub that you can clone and modify,
 
 ## See Also
 
-To get familiar and learn the basic concepts of Apache Camel, then its recommend to check out [Architecture](architecture.md) and follow the links from that page.
+-   [Your First Maven Project](first-maven-project.md): a longer guide, which explains the concepts from the code.
+    
+-   [Core Concepts](architecture.md): the main concepts of Camel, and how they fit together.

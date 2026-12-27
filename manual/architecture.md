@@ -1,4 +1,4 @@
-# Architecture
+# Core Concepts and Architecture
 
 The following diagram shows a high-level view of the main concepts that make up Camel’s architecture.
 
@@ -48,3 +48,25 @@ public class MyRoute extends RouteBuilder {
         - to:
             uri: activemq:queue:cheese
 ```
+
+## The concepts
+
+ 
+| Concept | What it is |
+| --- | --- |
+| [CamelContext](camelcontext.md) | The Camel runtime. It holds the routes, components and everything else, and starts and stops them. |
+| [Component](component.md) | Connects Camel to one kind of system, such as Kafka or a file system, and creates the endpoints for it. |
+| [Endpoint](endpoint.md) | One place to read messages from or send them to, such as a topic or a directory. A [URI](uris.md) describes it. |
+| [Exchange](exchange.md) | The message that travels through a route, with its body, headers, properties and variables, and the exception when a step fails. The [exchange pattern](exchange-pattern.md) says whether the sender waits for a reply. |
+| [Processor](processor.md) | A step of a route. The EIPs are processors, and you can write your own in Java. |
+| [Registry](registry.md) | Where Camel looks up beans, such as a `DataSource`. On Spring Boot and Quarkus, it finds the beans of the application. |
+
+## Where to go next
+
+-   [Routes and DSLs](dsl.md): write routes.
+    
+-   [Messages and Data Transformation](message-transformation.md): change what is in a message.
+    
+-   [Error Handling](error-handler.md): what happens when a step fails.
+    
+-   [Runtimes and Deployment](runtimes-and-deployment.md): where Camel runs.

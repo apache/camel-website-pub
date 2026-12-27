@@ -1,5 +1,4 @@
-sitemaps[11]{loc}:
-  https://camel.apache.org/sitemap-camel-core.md
+sitemaps[10]{loc}:
   https://camel.apache.org/sitemap-camel-k.md
   https://camel.apache.org/sitemap-camel-kafka-connector.md
   https://camel.apache.org/sitemap-camel-kamelets.md

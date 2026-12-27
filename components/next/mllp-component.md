@@ -82,39 +82,22 @@ The MLLP component supports the following options which are listed below.
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **autoAck** (common) | Whether the consumer generates the HL7 acknowledgement it sends back: AA when the exchange completes, AE when it fails, or the type set in the CamelMllpAcknowledgementType exchange property. An acknowledgement that the route sets in the CamelMllpAcknowledgement or CamelMllpAcknowledgementString exchange property is sent instead. The CamelMllpAutoAcknowledge exchange property overrides this option for one exchange. | true | boolean |
 | **charsetName** (common) | The charset of an HL7 message that has no MSH-18. The consumer decodes, and the producer encodes, a message in the charset named in MSH-18 of the message, and in this charset when the message has no MSH-18, or MSH-18 names a charset that is not supported. The CamelCharsetName header and exchange property are not used. The default is the defaultCharset of the component (ISO-8859-1). |  | String |
 | **configuration** (common) | Sets the default configuration to use when creating MLLP endpoints. |  | MllpConfiguration |
-| **hl7Headers** (common) | Whether the consumer sets the CamelMllp headers from the fields of the MSH segment of the received message, such as CamelMllpMessageType from MSH-9. | true | boolean |
 | **requireEndOfData** (common) | Whether an MLLP frame must end with END\_OF\_BLOCK (0x1c) followed by END\_OF\_DATA (a carriage return, 0x0d), as the MLLP standard specifies. Some systems do not send the final END\_OF\_DATA byte: disable this option to accept a frame that ends with END\_OF\_BLOCK. Applies to the messages the consumer receives and the acknowledgements the producer receives. | true | boolean |
-| **stringPayload** (common) | Whether the consumer sets the body to a String, decoded in the charset named in MSH-18 of the message, or in charsetName when the message has no MSH-18 or MSH-18 names a charset that is not supported. When disabled, the body is the byte array as received, and the CamelCharsetName exchange property holds that charset. | true | boolean |
 | **validatePayload** (common) | Whether to validate the HL7 payloads received (an MSH segment first, a segment delimiter at the end, no MLLP framing bytes inside). The consumer fails the exchange of an invalid message with an MllpInvalidMessageException. The producer fails the exchange with an MllpInvalidAcknowledgementException when the acknowledgement is invalid or has no MSA segment. | false | boolean |
 | **acceptTimeout** (consumer) | The SO\_TIMEOUT, in milliseconds, of the server socket of the consumer: how long one accept() call waits for a new connection before the consumer checks that it is still running and waits again. It is also how long an idle thread of the consumer is kept. | 60000 | int |
+| **autoAck** (consumer) | Whether the consumer generates the HL7 acknowledgement it sends back: AA when the exchange completes, AE when it fails, or the type set in the CamelMllpAcknowledgementType exchange property. An acknowledgement that the route sets in the CamelMllpAcknowledgement or CamelMllpAcknowledgementString exchange property is sent instead. The CamelMllpAutoAcknowledge exchange property overrides this option for one exchange. | true | boolean |
 | **backlog** (consumer) | The backlog of the server socket of the consumer: the maximum length of the queue of incoming connections that are not accepted yet. A connection that arrives when the queue is full is refused. A value of 0 or less uses the default of the JVM (50). | 5 | Integer |
 | **bindRetryInterval** (consumer) | The time, in milliseconds, the consumer waits between two attempts to bind its server socket to the port (see bindTimeout). | 5000 | int |
 | **bindTimeout** (consumer) | How long, in milliseconds, the consumer keeps trying to bind its server socket to the port when it starts. Without lenientBind, the consumer fails to start when the port is not bound within this time. | 30000 | int |
 | **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions occurred while the consumer is trying to receive incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. If disabled, the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions by logging them at WARN or ERROR level and ignoring them. | true | boolean |
+| **hl7Headers** (consumer) | Whether the consumer sets the CamelMllp headers from the fields of the MSH segment of the received message, such as CamelMllpMessageType from MSH-9. | true | boolean |
 | **lenientBind** (consumer) | Whether the consumer starts without waiting for its server socket to be bound. When enabled, the consumer binds the port in a background thread, retrying until bindTimeout, and the route starts even when the port is not available yet. When disabled, the consumer fails to start when it cannot bind the port within bindTimeout. | false | boolean |
 | **maxConcurrentConsumers** (consumer) | The maximum number of client connections the consumer serves at the same time, each in its own thread. A new connection that arrives when this number of connections is active is reset. | 5 | int |
-| **reuseAddress** (consumer) | Whether to enable the SO\_REUSEADDR socket option, on the server socket of the consumer and on the socket of the producer. | false | Boolean |
-| **exchangePattern** (consumer (advanced)) | 
-The exchange pattern of the endpoint. The consumer always creates InOut exchanges: with autoAck disabled, InOnly sends no acknowledgement when the route sets none, while InOut reports a missing acknowledgement as an error. With InOnly, the producer sends the message without waiting for an acknowledgement.
-
-Enum values:
-
--   InOnly
-    
--   InOut
-    
-
-
-
-
-
- | InOut | ExchangePattern |
+| **stringPayload** (consumer) | Whether the consumer sets the body to a String, decoded in the charset named in MSH-18 of the message, or in charsetName when the message has no MSH-18 or MSH-18 names a charset that is not supported. When disabled, the body is the byte array as received, and the CamelCharsetName exchange property holds that charset. | true | boolean |
 | **connectTimeout** (producer) | The timeout, in milliseconds, for the producer to establish the TCP connection. 0 means no timeout. | 30000 | int |
 | **idleTimeoutStrategy** (producer) | 
-
 What the producer does with a connection that has been idle for idleTimeout: RESET sets SO\_LINGER to 0 and closes the socket, which resets the connection; CLOSE closes the socket gracefully. The consumer always resets an idle connection.
 
 Enum values:
@@ -129,11 +112,26 @@ Enum values:
 
 
  | RESET | MllpIdleTimeoutStrategy |
-| **keepAlive** (producer) | Whether to enable the SO\_KEEPALIVE socket option on the TCP connections of the producer and of the consumer. | true | Boolean |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **tcpNoDelay** (producer) | Whether to enable the TCP\_NODELAY socket option (which disables Nagle’s algorithm) on the TCP connections of the producer and of the consumer. | true | Boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
 | **defaultCharset** (advanced) | The default of the charsetName option of the endpoints: the charset of an HL7 message that has no MSH-18, or whose MSH-18 names a charset that is not supported. | ISO-8859-1 | String |
+| **exchangePattern** (advanced) | 
+
+The exchange pattern of the endpoint. The consumer always creates InOut exchanges: with autoAck disabled, InOnly sends no acknowledgement when the route sets none, while InOut reports a missing acknowledgement as an error. With InOnly, the producer sends the message without waiting for an acknowledgement.
+
+Enum values:
+
+-   InOnly
+    
+-   InOut
+    
+
+
+
+
+
+ | InOut | ExchangePattern |
+| **keepAlive** (advanced) | Whether to enable the SO\_KEEPALIVE socket option on the TCP connections of the producer and of the consumer. | true | Boolean |
 | **logPhi** (advanced) | Whether to log PHI (protected health information): the content of the HL7 messages and acknowledgements in log entries and exception messages. | false | Boolean |
 | **logPhiMaxBytes** (advanced) | The maximum number of bytes of PHI that is logged in a log entry, when logPhi is enabled. | 5120 | Integer |
 | **maxBufferSize** (advanced) | Maximum size, in bytes, of the buffer used when receiving or sending data over the wire. | 1073741824 | int |
@@ -141,7 +139,9 @@ Enum values:
 | **readTimeout** (advanced) | The SO\_TIMEOUT, in milliseconds, used once the start of an MLLP frame has been received: how long each further read waits for the rest of the frame. When it expires, the producer fails the exchange with an MllpAcknowledgementTimeoutException, and the consumer resets the connection. | 5000 | int |
 | **receiveBufferSize** (advanced) | The SO\_RCVBUF socket option, in bytes: the size of the receive buffer of the operating system for the sockets of the producer and of the consumer. The operating system takes it as a hint. A value of 0 or less keeps the default of the operating system. | 8192 | Integer |
 | **receiveTimeout** (advanced) | The SO\_TIMEOUT, in milliseconds, of the first read of a message: how long the producer waits for the acknowledgement to start arriving, and how long the consumer waits for data on a connection before it checks the idleTimeout and waits again. | 15000 | int |
+| **reuseAddress** (advanced) | Whether to enable the SO\_REUSEADDR socket option, on the server socket of the consumer and on the socket of the producer. | false | Boolean |
 | **sendBufferSize** (advanced) | The SO\_SNDBUF socket option, in bytes: the size of the send buffer of the operating system for the TCP connections of the producer and of the consumer. The operating system takes it as a hint. A value of 0 or less keeps the default of the operating system. | 8192 | Integer |
+| **tcpNoDelay** (advanced) | Whether to enable the TCP\_NODELAY socket option (which disables Nagle’s algorithm) on the TCP connections of the producer and of the consumer. | true | Boolean |
 | **hostnameVerification** (security) | Whether the producer checks that the certificate of the server matches the host it connects to, when SSL/TLS is used. When disabled, any certificate accepted by the trust store is accepted, whatever host it was issued for. | true | boolean |
 | **sslContextParameters** (security) | Sets the SSLContextParameters for securing TCP connections. If set, the MLLP component will use SSL/TLS for securing both producer and consumer TCP connections. This allows the configuration of trust stores, key stores, protocols, and other SSL/TLS settings. If not set, the MLLP component will use plain TCP communication. |  | SSLContextParameters |
 | **useGlobalSslContextParameters** (security) | Whether to use the global SSLContextParameters of the CamelContext for the endpoints that have no sslContextParameters. | false | boolean |
@@ -168,39 +168,22 @@ With the following _path_ and _query_ parameters:
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **autoAck** (common) | Whether the consumer generates the HL7 acknowledgement it sends back: AA when the exchange completes, AE when it fails, or the type set in the CamelMllpAcknowledgementType exchange property. An acknowledgement that the route sets in the CamelMllpAcknowledgement or CamelMllpAcknowledgementString exchange property is sent instead. The CamelMllpAutoAcknowledge exchange property overrides this option for one exchange. | true | boolean |
 | **charsetName** (common) | The charset of an HL7 message that has no MSH-18. The consumer decodes, and the producer encodes, a message in the charset named in MSH-18 of the message, and in this charset when the message has no MSH-18, or MSH-18 names a charset that is not supported. The CamelCharsetName header and exchange property are not used. The default is the defaultCharset of the component (ISO-8859-1). |  | String |
-| **hl7Headers** (common) | Whether the consumer sets the CamelMllp headers from the fields of the MSH segment of the received message, such as CamelMllpMessageType from MSH-9. | true | boolean |
 | **requireEndOfData** (common) | Whether an MLLP frame must end with END\_OF\_BLOCK (0x1c) followed by END\_OF\_DATA (a carriage return, 0x0d), as the MLLP standard specifies. Some systems do not send the final END\_OF\_DATA byte: disable this option to accept a frame that ends with END\_OF\_BLOCK. Applies to the messages the consumer receives and the acknowledgements the producer receives. | true | boolean |
-| **stringPayload** (common) | Whether the consumer sets the body to a String, decoded in the charset named in MSH-18 of the message, or in charsetName when the message has no MSH-18 or MSH-18 names a charset that is not supported. When disabled, the body is the byte array as received, and the CamelCharsetName exchange property holds that charset. | true | boolean |
 | **validatePayload** (common) | Whether to validate the HL7 payloads received (an MSH segment first, a segment delimiter at the end, no MLLP framing bytes inside). The consumer fails the exchange of an invalid message with an MllpInvalidMessageException. The producer fails the exchange with an MllpInvalidAcknowledgementException when the acknowledgement is invalid or has no MSA segment. | false | boolean |
 | **acceptTimeout** (consumer) | The SO\_TIMEOUT, in milliseconds, of the server socket of the consumer: how long one accept() call waits for a new connection before the consumer checks that it is still running and waits again. It is also how long an idle thread of the consumer is kept. | 60000 | int |
+| **autoAck** (consumer) | Whether the consumer generates the HL7 acknowledgement it sends back: AA when the exchange completes, AE when it fails, or the type set in the CamelMllpAcknowledgementType exchange property. An acknowledgement that the route sets in the CamelMllpAcknowledgement or CamelMllpAcknowledgementString exchange property is sent instead. The CamelMllpAutoAcknowledge exchange property overrides this option for one exchange. | true | boolean |
 | **backlog** (consumer) | The backlog of the server socket of the consumer: the maximum length of the queue of incoming connections that are not accepted yet. A connection that arrives when the queue is full is refused. A value of 0 or less uses the default of the JVM (50). | 5 | Integer |
 | **bindRetryInterval** (consumer) | The time, in milliseconds, the consumer waits between two attempts to bind its server socket to the port (see bindTimeout). | 5000 | int |
 | **bindTimeout** (consumer) | How long, in milliseconds, the consumer keeps trying to bind its server socket to the port when it starts. Without lenientBind, the consumer fails to start when the port is not bound within this time. | 30000 | int |
 | **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions occurred while the consumer is trying to receive incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. If disabled, the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions by logging them at WARN or ERROR level and ignoring them. | true | boolean |
+| **hl7Headers** (consumer) | Whether the consumer sets the CamelMllp headers from the fields of the MSH segment of the received message, such as CamelMllpMessageType from MSH-9. | true | boolean |
 | **lenientBind** (consumer) | Whether the consumer starts without waiting for its server socket to be bound. When enabled, the consumer binds the port in a background thread, retrying until bindTimeout, and the route starts even when the port is not available yet. When disabled, the consumer fails to start when it cannot bind the port within bindTimeout. | false | boolean |
 | **maxConcurrentConsumers** (consumer) | The maximum number of client connections the consumer serves at the same time, each in its own thread. A new connection that arrives when this number of connections is active is reset. | 5 | int |
-| **reuseAddress** (consumer) | Whether to enable the SO\_REUSEADDR socket option, on the server socket of the consumer and on the socket of the producer. | false | Boolean |
+| **stringPayload** (consumer) | Whether the consumer sets the body to a String, decoded in the charset named in MSH-18 of the message, or in charsetName when the message has no MSH-18 or MSH-18 names a charset that is not supported. When disabled, the body is the byte array as received, and the CamelCharsetName exchange property holds that charset. | true | boolean |
 | **exceptionHandler** (consumer (advanced)) | To let the consumer use a custom ExceptionHandler. Notice if the option bridgeErrorHandler is enabled then this option is not in use. By default the consumer will deal with exceptions, that will be logged at WARN or ERROR level and ignored. |  | ExceptionHandler |
-| **exchangePattern** (consumer (advanced)) | 
-The exchange pattern of the endpoint. The consumer always creates InOut exchanges: with autoAck disabled, InOnly sends no acknowledgement when the route sets none, while InOut reports a missing acknowledgement as an error. With InOnly, the producer sends the message without waiting for an acknowledgement.
-
-Enum values:
-
--   InOnly
-    
--   InOut
-    
-
-
-
-
-
- | InOut | ExchangePattern |
 | **connectTimeout** (producer) | The timeout, in milliseconds, for the producer to establish the TCP connection. 0 means no timeout. | 30000 | int |
 | **idleTimeoutStrategy** (producer) | 
-
 What the producer does with a connection that has been idle for idleTimeout: RESET sets SO\_LINGER to 0 and closes the socket, which resets the connection; CLOSE closes the socket gracefully. The consumer always resets an idle connection.
 
 Enum values:
@@ -215,15 +198,32 @@ Enum values:
 
 
  | RESET | MllpIdleTimeoutStrategy |
-| **keepAlive** (producer) | Whether to enable the SO\_KEEPALIVE socket option on the TCP connections of the producer and of the consumer. | true | Boolean |
-| **tcpNoDelay** (producer) | Whether to enable the TCP\_NODELAY socket option (which disables Nagle’s algorithm) on the TCP connections of the producer and of the consumer. | true | Boolean |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **exchangePattern** (advanced) | 
+
+The exchange pattern of the endpoint. The consumer always creates InOut exchanges: with autoAck disabled, InOnly sends no acknowledgement when the route sets none, while InOut reports a missing acknowledgement as an error. With InOnly, the producer sends the message without waiting for an acknowledgement.
+
+Enum values:
+
+-   InOnly
+    
+-   InOut
+    
+
+
+
+
+
+ | InOut | ExchangePattern |
+| **keepAlive** (advanced) | Whether to enable the SO\_KEEPALIVE socket option on the TCP connections of the producer and of the consumer. | true | Boolean |
 | **maxBufferSize** (advanced) | Maximum size, in bytes, of the buffer used when receiving or sending data over the wire. | 1073741824 | int |
 | **minBufferSize** (advanced) | Minimum size, in bytes, of the buffer used when receiving or sending data over the wire. | 2048 | int |
 | **readTimeout** (advanced) | The SO\_TIMEOUT, in milliseconds, used once the start of an MLLP frame has been received: how long each further read waits for the rest of the frame. When it expires, the producer fails the exchange with an MllpAcknowledgementTimeoutException, and the consumer resets the connection. | 5000 | int |
 | **receiveBufferSize** (advanced) | The SO\_RCVBUF socket option, in bytes: the size of the receive buffer of the operating system for the sockets of the producer and of the consumer. The operating system takes it as a hint. A value of 0 or less keeps the default of the operating system. | 8192 | Integer |
 | **receiveTimeout** (advanced) | The SO\_TIMEOUT, in milliseconds, of the first read of a message: how long the producer waits for the acknowledgement to start arriving, and how long the consumer waits for data on a connection before it checks the idleTimeout and waits again. | 15000 | int |
+| **reuseAddress** (advanced) | Whether to enable the SO\_REUSEADDR socket option, on the server socket of the consumer and on the socket of the producer. | false | Boolean |
 | **sendBufferSize** (advanced) | The SO\_SNDBUF socket option, in bytes: the size of the send buffer of the operating system for the TCP connections of the producer and of the consumer. The operating system takes it as a hint. A value of 0 or less keeps the default of the operating system. | 8192 | Integer |
+| **tcpNoDelay** (advanced) | Whether to enable the TCP\_NODELAY socket option (which disables Nagle’s algorithm) on the TCP connections of the producer and of the consumer. | true | Boolean |
 | **hostnameVerification** (security) | Whether the producer checks that the certificate of the server matches the host it connects to, when SSL/TLS is used. When disabled, any certificate accepted by the trust store is accepted, whatever host it was issued for. | true | boolean |
 | **sslContextParameters** (security) | Sets the SSLContextParameters for securing TCP connections. If set, the MLLP component will use SSL/TLS for securing both producer and consumer TCP connections. This allows the configuration of trust stores, key stores, protocols, and other SSL/TLS settings. If not set, the MLLP component will use plain TCP communication. |  | SSLContextParameters |
 | **idleTimeout** (tcp) | The time, in milliseconds, after which a connection with no activity is ended. The producer closes or resets its connection, as set by idleTimeoutStrategy, and opens a new one for the next message. The consumer resets a client connection that has received no message for this time, checked each time the receiveTimeout expires. Not set, or 0 or less, disables the idle timeout. |  | Integer |

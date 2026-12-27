@@ -763,7 +763,7 @@ The server has an optional security layer, off by default, for a server that is 
 | Property | Default | Description |
 | --- | --- | --- |
 | `camel.mcp.security.enabled` | `false` | Turns the security layer on. The other properties apply only when it is on. |
-| `camel.mcp.security.access-level` | `admin` | Which tools the server offers: `read-only` (the read-only tools), `read-write` (all but the destructive tools) or `admin` (all tools). A tool that the level does not allow is left out of `tools/list`. `read-write` changes existing files with `camel_edit_file`, but cannot create one: that takes `camel_write_file`, which only `admin` offers. |
+| `camel.mcp.security.access-level` | `admin` | Which tools the server offers: `read-only` (the read-only tools), `read-write` (all but the destructive tools) or `admin` (all tools). A tool that the level does not allow is left out of `tools/list`. `read-write` changes existing files with `camel_edit_file`, but cannot create one: that takes `camel_write_file`, which only `admin` offers. A tool without MCP annotations has the defaults of the MCP specification (not read-only, destructive), so only `admin` offers it. |
 | `camel.mcp.security.audit.enabled` | `false` | Logs every tool call and its result, and the tools hidden by the access level. |
 | `camel.mcp.security.audit.include-arguments` | `true` | Includes a summary of the arguments in the audit log. |
 | `camel.mcp.security.redaction.enabled` | `false` | Masks secrets in tool results: the values of keys that Camel knows as sensitive, such as passwords and tokens. |

@@ -7,6 +7,9 @@
 <loc>https://camel.apache.org/manual/advice-with.html</loc>
 </url>
 <url>
+<loc>https://camel.apache.org/manual/ai.html</loc>
+</url>
+<url>
 <loc>https://camel.apache.org/manual/architecture.html</loc>
 </url>
 <url>
@@ -35,6 +38,9 @@
 </url>
 <url>
 <loc>https://camel.apache.org/manual/browsable-endpoint.html</loc>
+</url>
+<url>
+<loc>https://camel.apache.org/manual/building.html</loc>
 </url>
 <url>
 <loc>https://camel.apache.org/manual/camel-3-migration-guide.html</loc>
@@ -352,6 +358,9 @@
 <loc>https://camel.apache.org/manual/component.html</loc>
 </url>
 <url>
+<loc>https://camel.apache.org/manual/configuration.html</loc>
+</url>
+<url>
 <loc>https://camel.apache.org/manual/configuring-route-startup-ordering-and-autostartup.html</loc>
 </url>
 <url>
@@ -359,6 +368,12 @@
 </url>
 <url>
 <loc>https://camel.apache.org/manual/context-reload.html</loc>
+</url>
+<url>
+<loc>https://camel.apache.org/manual/contributing-expectations.html</loc>
+</url>
+<url>
+<loc>https://camel.apache.org/manual/contributing.html</loc>
 </url>
 <url>
 <loc>https://camel.apache.org/manual/cronscheduledroutepolicy.html</loc>
@@ -452,6 +467,9 @@
 </url>
 <url>
 <loc>https://camel.apache.org/manual/faq/why-the-name-camel.html</loc>
+</url>
+<url>
+<loc>https://camel.apache.org/manual/first-maven-project.html</loc>
 </url>
 <url>
 <loc>https://camel.apache.org/manual/getting-started.html</loc>
@@ -1102,6 +1120,9 @@
 <loc>https://camel.apache.org/manual/message-size.html</loc>
 </url>
 <url>
+<loc>https://camel.apache.org/manual/message-transformation.html</loc>
+</url>
+<url>
 <loc>https://camel.apache.org/manual/migration-and-upgrade.html</loc>
 </url>
 <url>
@@ -1115,6 +1136,9 @@
 </url>
 <url>
 <loc>https://camel.apache.org/manual/parameter-binding-annotations.html</loc>
+</url>
+<url>
+<loc>https://camel.apache.org/manual/performance-and-clustering.html</loc>
 </url>
 <url>
 <loc>https://camel.apache.org/manual/pluggable-class-resolvers.html</loc>
@@ -1142,6 +1166,9 @@
 </url>
 <url>
 <loc>https://camel.apache.org/manual/property-placeholder-functions.html</loc>
+</url>
+<url>
+<loc>https://camel.apache.org/manual/reference.html</loc>
 </url>
 <url>
 <loc>https://camel.apache.org/manual/registry.html</loc>
@@ -1198,6 +1225,9 @@
 <loc>https://camel.apache.org/manual/routes.html</loc>
 </url>
 <url>
+<loc>https://camel.apache.org/manual/runtimes-and-deployment.html</loc>
+</url>
+<url>
 <loc>https://camel.apache.org/manual/sbom.html</loc>
 </url>
 <url>
@@ -1232,6 +1262,9 @@
 </url>
 <url>
 <loc>https://camel.apache.org/manual/test-infra.html</loc>
+</url>
+<url>
+<loc>https://camel.apache.org/manual/testing-camel.html</loc>
 </url>
 <url>
 <loc>https://camel.apache.org/manual/testing.html</loc>

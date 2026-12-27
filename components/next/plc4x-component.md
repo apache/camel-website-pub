@@ -211,7 +211,7 @@ The following route reads a register of a Modbus TCP device each time coil 1 goe
 
 ### Polling Consumer
 
-The polling consumer supports consecutive reading. The input and output are the same as for the regular consumer. A read that fails, for example because the PLC does not have one of the tags, fails the exchange that it returns. Without `autoReconnect=true`, a connection that cannot be set up when the polling consumer starts fails its start.
+The polling consumer supports consecutive reading. The input and output are the same as for the regular consumer. A read that fails, for example because the PLC does not have one of the tags, fails the exchange that it returns. Without a timeout, for example in a Poll Enrich EIP that sets none, a read that the PLC does not answer within five seconds also fails the exchange. With a timeout, nothing is received when the PLC does not answer in time. Without `autoReconnect=true`, a connection that cannot be set up when the polling consumer starts fails its start.
 
 ### Producer
 

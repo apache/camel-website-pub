@@ -1925,11 +1925,11 @@ The `cookieStore` option of the http component was ignored: each endpoint always
 
 Behavior change
 
-A `toD` that camel-http, camel-netty-http or camel-vertx-http optimizes no longer decodes the path of its uri. For example, it keeps `/a%2Fb`, which could be sent as `/a/b` before. An optimized `enrich` and an optimized `wireTap` can change in the same way. The optimization is enabled by default: see the section "Using optimized components with toD" of the [toD EIP](../components/4.22.x/eips/toD-eip.md).
+A `toD` that camel-http, camel-netty-http or camel-vertx-http optimizes no longer decodes the path of its uri for the `CamelHttpPath` header. So it can send `/a%2Fb` as it is, which could be sent as `/a/b` before. An optimized `enrich` and an optimized `wireTap` can change in the same way. The optimization is enabled by default: see the section "Using optimized components with toD" of the [toD EIP](../components/4.22.x/eips/toD-eip.md).
 
-Before, such a `toD` decoded `%252F` in the path to `%2F`. If its uri has a value encoded twice so that the server gets `%2F`, encode it once now. Such a `toD` no longer decodes the path of its uri for the `CamelHttpPath` header. So a space of that path is `%20` in the header. With camel-netty-http, the path in the `CamelHttpUrl` header can change in the same way. With camel-vertx-http, the HTTP method can change too, for example from GET to POST for `%3F` in the path.
+Before, such a `toD` could decode `%252F` in the path to `%2F`. If its uri has a value encoded twice so that the server gets `%2F`, the server can now get `%252F`. In that case, encode the value once. When such a `toD` sets the `CamelHttpPath` header from its uri, it now keeps the percent-encoded characters of the path. So a space of that path is `%20` in the header. With camel-netty-http, the path in the `CamelHttpUrl` header can change in the same way. With camel-vertx-http, the HTTP method can change too, for example from GET to POST for `%3F` in the path.
 
-A plain `to`, and a `toD` without the optimization, do not change. Camel can still decode the path when it normalizes the uri of their endpoint. A `toD` that camel-undertow optimizes does not change either. A class of your own that extends `HttpSendDynamicAware` of camel-http-base can get the raw path too. It can override `parsePath` to keep the decoded path.
+A plain `to`, and a `toD` without the optimization, can still send `/a%2Fb` as `/a/b`. Camel can still decode the path when it normalizes the uri of an endpoint. A `toD` that camel-undertow optimizes still decodes the path that it takes from its uri. A class of your own that extends `HttpSendDynamicAware` of camel-http-base can get the raw path too. It can override `parsePath` to keep the decoded path.
 
 ### camel-huaweicloud-functiongraph - log lines about the region and the XCffLogType property
 
@@ -2767,7 +2767,7 @@ The consumer re-harvests from the configured `from` date on each scheduled poll.
 
 Breaking
 
-A client profile (`camel.oauth.<profile>.*`) now reads `grant-type`, which was ignored before. The values are `client-credentials` (the default) and `token-exchange`; the RFC names `client_credentials` and `urn:ietf:params:oauth:grant-type:token-exchange` are accepted too. Any other value, an empty one included, fails when the token is resolved: remove the property or use one of these values.
+A client profile (`camel.oauth.<profile>.*`) now reads `grant-type`, which was ignored before. The values are `client-credentials` (the default), `refresh-token` and `token-exchange`; the RFC names `client_credentials`, `refresh_token` and `urn:ietf:params:oauth:grant-type:token-exchange` are accepted too. Any other value, an empty one included, fails when the token is resolved: remove the property or use one of these values.
 
 A property of a client profile whose placeholder cannot be resolved, such as `scope={{my.scope}}` without `my.scope`, now fails when the token is resolved. Before, it was read as if the property was not set, so the token was requested without it. Set the missing property, or mark the placeholder as optional (`{{?my.scope}}`).
 
@@ -3017,6 +3017,12 @@ Unchanged: a consumer whose `consumes` is not set (and not derived from the bind
 Behavior change
 
 With the default `autoReconnect=false`, a connection to the PLC that cannot be opened now fails the start of the consumer without a `trigger`, of the producer and of the polling consumer, as it already did for the consumer with a `trigger`. Before, the route started, and the consumer never read the tags and every write failed. Set `autoReconnect=true` to start anyway and connect when reading or writing.
+
+### camel-plc4x - the polling consumer no longer waits forever for the PLC
+
+Behavior change
+
+A `pollEnrich` without a timeout, or `receive()` of the polling consumer, waited forever when the PLC did not answer the read. It now waits for five seconds, as the other consumers and the producer do, and the exchange then fails with a `TimeoutException`. Set a timeout on `pollEnrich` to wait longer; when that timeout expires, nothing is received, as before.
 
 ### camel-pqc - default-material accessors and provider resolution
 
@@ -3638,6 +3644,12 @@ Breaking
 
 A `thrift` consumer now reads the calls and writes the replies with the protocol of the `exchangeProtocol` option, as the producer does. Before, the consumer ignored the option and always used `BINARY`. A consumer with `exchangeProtocol=JSON` or `exchangeProtocol=COMPACT` now needs clients that use the same protocol; set `exchangeProtocol=BINARY` (the default) to keep serving binary clients. With `negotiationType=SSL`, `compressionType=ZLIB` or `exchangeProtocol=SJSON` the consumer still uses `BINARY`.
 
+### camel-thymeleaf - the encoding option is used for templates that Camel loads
+
+Behavior change
+
+When the resource URI has a scheme (such as `classpath:` or `file:`) and the resolver is not `URL`, Camel now decodes the loaded template using the `encoding` option (falling back to the JVM default charset when unset). Before, `encoding` was ignored for these templates and the JVM default charset was always used. An application that sets `encoding` to a charset that does not match the template file will now decode it differently.
+
 ### camel-tika - Apache Tika 4.3.0 detects and parses JSON
 
 Behavior change
@@ -3893,6 +3905,12 @@ Behavior change
 
 An option given to `camel export` (and to `camel dependency list` and `camel sbom`) on the command line now wins over the same setting in `application.properties` and the profile file, as for `camel run` since 4.24. Before, the file won: with `camel.jbang.camel-version=4.10.0` in the file, `camel export --camel-version=4.18.0` exported a project with Camel 4.10.0. This applies to `--runtime`, `--gav`, `--parent-pom`, `--java-version`, `--camel-version`, `--kamelets-version`, `--local-kamelet-dir`, `--spring-boot-version`, `--camel-spring-boot-version`, `--maven-wrapper`, `--camel-wrapper`, `--dir`, `--open-api`, `--exclude` and the Maven settings options. An option that is not given still takes its value from the file. A value of the user configuration (`camel config set`) is not given on the command line: the file wins over it, with `camel export` and also with `camel run`, where in 4.24 the user configuration won over the file.
 
+### Camel CLI - camel kubernetes no longer reads the --property application properties as traits
+
+Behavior change
+
+`camel kubernetes run` and `camel kubernetes export` no longer read the application properties of `--property` as traits. Before, a property whose name starts with a trait name changed the manifests: `--property container.name=foo` renamed the container, for example. Such properties are now only application properties. Set a trait with `--trait`, a `trait.camel.apache.org/` annotation, or a `camel.jbang.trait.` property in `application.properties`.
+
 ### Camel CLI - camel kubernetes removes --connect, the trait options it never applied, and s2i
 
 Breaking
@@ -3928,6 +3946,12 @@ The MCP server of `camel run --mcp` no longer offers ten tools that the shared `
     
 -   `catalog_component_doc`, `catalog_eip_doc`, `catalog_dataformat_doc` and `catalog_language_doc`: call `camel_catalog_doc` with the name as `name` (before `component`, `eip`, `dataformat` or `language`). Add `kind=eip`, `kind=dataformat` or `kind=language` when the name is also a component’s, such as `log` or `bean`: without `kind`, the component is answered. The options leave out the advanced ones by default; `includeOptions=all` lists them.
     
+
+### Camel CLI - camel run --observe adds camel-ai-observability for the GenAI components that a route uses
+
+Good to know
+
+`camel run --observe` (or `camel.aiObservability.enabled=true`) added `camel-ai-observability` only when a GenAI component, such as `camel-openai` or `camel-langchain4j-chat`, was declared as a dependency (`--dep` or `camel.jbang.dependencies`). It is now also added when such a component is downloaded because a route uses it, so the model calls of these routes have spans and metrics, and `camel get genai` shows them. `camel.aiObservability.enabled=false` still turns GenAI observability off. `camel export` is unchanged.
 
 ### Camel CLI - camel run --profile=prod of an existing Maven project runs with the prod profile
 

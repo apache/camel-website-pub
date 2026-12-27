@@ -273,7 +273,7 @@ Add `camel-ai-observability` next to `camel-opentelemetry2` or `camel-micrometer
 
 The LLM spans sit inside the route’s own trace, so one trace shows the request, the agent, each tool call and each model call, in the observability stack you already run.
 
-With the Camel CLI, any `camel.aiObservability.*` option, such as `camel.aiObservability.level = detailed`, makes `camel run` add `camel-ai-observability`. `camel run --observe` adds it only when a GenAI component is declared as a dependency (`--dep` or `camel.jbang.dependencies`). `camel get genai` then lists the model calls, agent runs and tool calls of the running integration.
+With the Camel CLI, any `camel.aiObservability.*` option, such as `camel.aiObservability.level = detailed`, makes `camel run` add `camel-ai-observability`. `camel run --observe` adds it when the integration uses a GenAI component: one declared as a dependency (`--dep` or `camel.jbang.dependencies`), or one that is downloaded when a route uses it. `camel get genai` then lists the model calls, agent runs and tool calls of the running integration.
 
 ## In the route, or at the perimeter
 

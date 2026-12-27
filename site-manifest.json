@@ -1,76 +1,8 @@
 {
   "version": "3-dj.1",
-  "generated": 1798400451897,
+  "generated": 1798409433672,
   "url": "https://camel.apache.org",
   "components": [
-    {
-      "name": "camel-core",
-      "title": "Camel Core",
-      "latest": "",
-      "versions": [
-        {
-          "version": "",
-          "displayVersion": "default",
-          "url": "/camel-core/index.html",
-          "pages": [
-            {
-              "module": "advanced-camel-core-guides",
-              "path": "index.adoc",
-              "url": "/camel-core/advanced-camel-core-guides/index.html",
-              "title": "Advanced Camel Core Guides"
-            },
-            {
-              "module": "contributing",
-              "path": "building.adoc",
-              "url": "/camel-core/contributing/building.html",
-              "title": "Building Camel from Source",
-              "attributes": {
-                "page-aliases": "manual::building.adoc"
-              }
-            },
-            {
-              "module": "contributing",
-              "path": "expectations.adoc",
-              "url": "/camel-core/contributing/expectations.html",
-              "title": "Contributing expectations"
-            },
-            {
-              "module": "contributing",
-              "path": "index.adoc",
-              "url": "/camel-core/contributing/index.html",
-              "title": "Contributing"
-            },
-            {
-              "module": "contributing",
-              "path": "testing-camel.adoc",
-              "url": "/camel-core/contributing/testing-camel.html",
-              "title": "Testing Camel"
-            },
-            {
-              "module": "getting-started",
-              "path": "index.adoc",
-              "url": "/camel-core/getting-started/index.html",
-              "title": "Getting Started",
-              "attributes": {
-                "page-aliases": "manual::book-getting-started.adoc"
-              }
-            },
-            {
-              "module": "reference",
-              "path": "index.adoc",
-              "url": "/camel-core/reference/index.html",
-              "title": "Reference Documentation"
-            },
-            {
-              "module": "working-with-camel-core",
-              "path": "index.adoc",
-              "url": "/camel-core/working-with-camel-core/index.html",
-              "title": "Working with Camel Core"
-            }
-          ]
-        }
-      ]
-    },
     {
       "name": "camel-k",
       "title": "Camel K",
@@ -35227,9 +35159,18 @@
             },
             {
               "module": "ROOT",
+              "path": "ai.adoc",
+              "url": "/manual/ai.html",
+              "title": "AI"
+            },
+            {
+              "module": "ROOT",
               "path": "architecture.adoc",
               "url": "/manual/architecture.html",
-              "title": "Architecture"
+              "title": "Core Concepts and Architecture",
+              "attributes": {
+                "page-aliases": "camel-core:working-with-camel-core:index.adoc"
+              }
             },
             {
               "module": "ROOT",
@@ -35284,6 +35225,15 @@
               "path": "browsable-endpoint.adoc",
               "url": "/manual/browsable-endpoint.html",
               "title": "BrowsableEndpoint"
+            },
+            {
+              "module": "ROOT",
+              "path": "building.adoc",
+              "url": "/manual/building.html",
+              "title": "Building Camel from Source",
+              "attributes": {
+                "page-aliases": "camel-core:contributing:building.adoc"
+              }
             },
             {
               "module": "ROOT",
@@ -35917,6 +35867,12 @@
             },
             {
               "module": "ROOT",
+              "path": "configuration.adoc",
+              "url": "/manual/configuration.html",
+              "title": "Configuration"
+            },
+            {
+              "module": "ROOT",
               "path": "configuring-route-startup-ordering-and-autostartup.adoc",
               "url": "/manual/configuring-route-startup-ordering-and-autostartup.html",
               "title": "Configuring Routes Startup Ordering and Auto-startup"
@@ -35932,6 +35888,24 @@
               "path": "context-reload.adoc",
               "url": "/manual/context-reload.html",
               "title": "Context Reload"
+            },
+            {
+              "module": "ROOT",
+              "path": "contributing-expectations.adoc",
+              "url": "/manual/contributing-expectations.html",
+              "title": "Contributing expectations",
+              "attributes": {
+                "page-aliases": "camel-core:contributing:expectations.adoc"
+              }
+            },
+            {
+              "module": "ROOT",
+              "path": "contributing.adoc",
+              "url": "/manual/contributing.html",
+              "title": "Contributing",
+              "attributes": {
+                "page-aliases": "camel-core:contributing:index.adoc"
+              }
             },
             {
               "module": "ROOT",
@@ -36082,6 +36056,15 @@
             },
             {
               "module": "ROOT",
+              "path": "first-maven-project.adoc",
+              "url": "/manual/first-maven-project.html",
+              "title": "Your First Maven Project",
+              "attributes": {
+                "page-aliases": "camel-core:getting-started:index.adoc, book-getting-started.adoc"
+              }
+            },
+            {
+              "module": "ROOT",
               "path": "getting-started.adoc",
               "url": "/manual/getting-started.html",
               "title": "Getting Started"
@@ -36120,7 +36103,10 @@
               "module": "ROOT",
               "path": "index.adoc",
               "url": "/manual/index.html",
-              "title": "Apache Camel user manual"
+              "title": "Apache Camel user manual",
+              "attributes": {
+                "page-aliases": "camel-core:advanced-camel-core-guides:index.adoc"
+              }
             },
             {
               "module": "ROOT",
@@ -37378,6 +37364,12 @@
             },
             {
               "module": "ROOT",
+              "path": "message-transformation.adoc",
+              "url": "/manual/message-transformation.html",
+              "title": "Messages and Data Transformation"
+            },
+            {
+              "module": "ROOT",
               "path": "migration-and-upgrade.adoc",
               "url": "/manual/migration-and-upgrade.html",
               "title": "Apache Camel Migration and Upgrade Guides"
@@ -37405,6 +37397,12 @@
               "path": "parameter-binding-annotations.adoc",
               "url": "/manual/parameter-binding-annotations.html",
               "title": "Parameter Binding Annotations"
+            },
+            {
+              "module": "ROOT",
+              "path": "performance-and-clustering.adoc",
+              "url": "/manual/performance-and-clustering.html",
+              "title": "Performance and Clustering"
             },
             {
               "module": "ROOT",
@@ -37459,6 +37457,15 @@
               "path": "property-placeholder-functions.adoc",
               "url": "/manual/property-placeholder-functions.html",
               "title": "Property Placeholder Functions"
+            },
+            {
+              "module": "ROOT",
+              "path": "reference.adoc",
+              "url": "/manual/reference.html",
+              "title": "Reference",
+              "attributes": {
+                "page-aliases": "camel-core:reference:index.adoc"
+              }
             },
             {
               "module": "ROOT",
@@ -37573,6 +37580,12 @@
             },
             {
               "module": "ROOT",
+              "path": "runtimes-and-deployment.adoc",
+              "url": "/manual/runtimes-and-deployment.html",
+              "title": "Runtimes and Deployment"
+            },
+            {
+              "module": "ROOT",
               "path": "sbom.adoc",
               "url": "/manual/sbom.html",
               "title": "Generating SBOMs"
@@ -37642,6 +37655,15 @@
               "path": "test-infra.adoc",
               "url": "/manual/test-infra.html",
               "title": "Test Infrastructure"
+            },
+            {
+              "module": "ROOT",
+              "path": "testing-camel.adoc",
+              "url": "/manual/testing-camel.html",
+              "title": "Testing Camel",
+              "attributes": {
+                "page-aliases": "camel-core:contributing:testing-camel.adoc"
+              }
             },
             {
               "module": "ROOT",

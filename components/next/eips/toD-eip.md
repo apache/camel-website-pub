@@ -205,6 +205,8 @@ from("direct:search")
   .toD("http://myserver/search?q=RAW(${header.query})");
 ```
 
+For a percent-encoded character in the path of an HTTP uri, such as `%2F`, see [Using optimized components with toD](#_using_optimized_components_with_tod).
+
 ### Avoid creating endless dynamic endpoints that take up resources
 
 When using dynamic computed endpoints with `toD` then you may compute a lot of dynamic endpoints, which results in an overhead of resources in use, by each dynamic endpoint uri, and its associated producer.
@@ -439,6 +441,8 @@ Where _expression_ will be evaluated dynamically. Notice how the uri in `toD` is
 > When the optimized component is in use, then you cannot use the headers `Exchange.HTTP_PATH` and `Exchange.HTTP_QUERY` to provide dynamic values to override the uri in `toD`. If you want to use these headers, then use the plain `to` DSL instead. In other words these headers are used internally by `toD` to carry the dynamic details of the endpoint.
 
 As the optimized endpoint is shared, the `CamelToEndpoint` exchange property has only its static uri (the host and port, `myloginserver:8080` in the example above), without the path and query of the call. `toD` removes the `CamelHttpPath` and `CamelHttpQuery` headers after the call. To log the whole URL that is called, use `logHttpActivity=true` of the [HTTP](../../4.22.x/http-component.md) component.
+
+A `toD` that camel-http, camel-netty-http or camel-vertx-http optimizes does not decode the path of its uri for the `CamelHttpPath` header. So it can send a percent-encoded character of the path, such as `%2F`, as it is. A plain `to`, and a `toD` without the optimization, can send `/a%2Fb` as `/a/b`. Camel can decode the path when it normalizes the uri of an endpoint. A `toD` that camel-undertow optimizes decodes the path that it takes from its uri for the `CamelHttpPath` header. So it can send `/a/b` too.
 
 Other optimized components, such as `kafka` and `jms`, keep one endpoint whose uri is the `toD` uri as written, such as `kafka:${header.topic}`, and give the computed topic or queue name in a header (`CamelKafkaOverrideTopic`, `CamelJmsDestinationName`). Tests see that endpoint: `mockEndpoints`, `mockEndpointsAndSkip` or `interceptSendToEndpoint` with the computed uri, such as `kafka:orders`, match nothing. Match a pattern such as `kafka:*` and check the header, or turn the optimization off for that `toD` with `allowOptimisedComponents(false)`, so each computed uri is an endpoint of its own.
 

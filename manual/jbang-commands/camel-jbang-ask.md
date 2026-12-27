@@ -14,7 +14,7 @@ camel ask [options]
 | Option | Description | Default | Type |
 | --- | --- | --- | --- |
 | `--api-key` | API key. Also reads ANTHROPIC\_API\_KEY, OPENAI\_API\_KEY, WATSONX\_APIKEY, or LLM\_API\_KEY env vars |  | String |
-| `--api-type` | API type: 'ollama', 'openai', 'anthropic', or 'watsonx' |  | ApiType |
+| `--api-type` | API type: 'ollama', 'openai' (OpenAI-compatible), 'anthropic' (Anthropic/Vertex AI), 'gemini' (Google Gemini), or 'watsonx' (IBM watsonx.ai) |  | ApiType |
 | `--max-iterations` | Maximum number of tool-calling rounds | 25 | int |
 | `--model` | Model to use. Default: the provider’s default; with Ollama the installed model best at tool calling, such as qwen3.6 |  | String |
 | `--name` | Name or PID of the Camel process. Auto-detected when exactly one process is running |  | String |
