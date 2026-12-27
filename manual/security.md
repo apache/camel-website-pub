@@ -1,43 +1,125 @@
 # Security
 
-Camel offers several forms and levels of security capabilities that can be used on Camel routes. These various forms of security may be used in conjunction with each other or separately.
+Camel offers security at several levels: on the route, on the payload, on the endpoints and on the configuration. You can use each of them alone or combine them.
 
 > **Note**
-> This page describes the security **features** Camel offers to route authors and operators. For the project’s **security model** - who is trusted, where the trust boundaries sit, what counts as a framework vulnerability, and what is operator responsibility - see [Security Model](security-model.md).
+> This page describes the security **features** that Camel offers to route authors and operators.
 >
-> Camel also includes a [Security Policy Enforcement](security-policy.md) mechanism that detects insecure configuration (plain-text secrets, disabled SSL verification, unsafe deserialization, dev features in production) at startup time.
+> -   For the project’s **security model** (who is trusted, where the trust boundaries are, what counts as a framework vulnerability and what is operator responsibility), see [Security Model](security-model.md).
+>     
+> -   Camel also checks the configuration at startup for insecure settings, such as plain-text secrets, disabled certificate validation, unsafe deserialization and development features in production. See [Security Policy Enforcement](security-policy.md).
 
-The broad categories offered are:
+![The four layers of Camel security around a route: route security with a policy around a segment of the route, payload security with a data format that decrypts and verifies the body, endpoint security with TLS on the consumer and the producer, and configuration security with a secret that a placeholder reads from a vault at startup](_images/security-layers.svg)
 
--   _Route Security_ - Authentication and Authorization services to proceed on a route or route segment
-    
--   _Payload Security_ - Data Formats that offer encryption/decryption services at the payload level
-    
--   _Endpoint Security_ - Security offered by components that can be utilized by endpointUri associated with the component
-    
--   _Configuration Security_ - Security offered by encrypting sensitive information from configuration files or external Secured Vault systems.
-    
-
-Camel offers the [JSSE Utility](camel-configuration-utilities.md) for configuring SSL/TLS related aspects of a number of Camel components.
+  
+| Category | What it protects | Where to start |
+| --- | --- | --- |
+| [Route Security](#_route_security) | Who may run a route, or a segment of a route: authentication and authorization. | `AuthorizationPolicy` implementations, such as OPA, Keycloak or Shiro |
+| [Payload Security](#_payload_security) | The message itself: encryption and signatures at the payload level. | Data formats such as Crypto, PGP, PQC and XML Security |
+| [Endpoint Security](#_endpoint_security) | The connection: TLS for consumers and producers, and the security features of each component. | The [JSSE Utility](camel-configuration-utilities.md) (`SSLContextParameters`) |
+| [Configuration Security](#_configuration_security) | Secrets in the configuration: passwords, tokens and keys. | Vaults, Jasypt and masking of sensitive values |
 
 ## Route Security
 
-Authentication and Authorization Services
+Camel secures routes with [policies](route-policy.md). A policy wraps a route, or a segment of it, and runs before the processors inside it. This is how cross-cutting concerns, such as security and transactions, are applied to a route.
 
-Camel offers [Route Policy](route-policy.md) driven security capabilities that may be wired into routes or route segments. A route policy in Camel utilizes a strategy pattern for applying interceptors on Camel Processors. It’s offering the ability to apply cross-cutting concerns (for example. security, transactions etc.) of a Camel route.
+The components below offer an `org.apache.camel.spi.AuthorizationPolicy` that you use with the `policy` EIP. Bind the policy as a bean and refer to it by its name:
 
-The components offering authentication and authorization services utilizing [Route Policy](route-policy.md) based on `org.apache.camel.spi.AuthorizationPolicy` are:
-
--   [Shiro Security](../components/4.22.x/others/shiro.md)
+-   Java
     
--   [Spring Security](../components/4.22.x/others/spring-security.md)
+-   XML
+    
+-   YAML
+    
+
+```java
+from("platform-http:/orders")
+    .policy("opaPolicy")
+        .to("direct:handleOrder")
+    .end();
+```
+
+```xml
+<route>
+    <from uri="platform-http:/orders"/>
+    <policy ref="opaPolicy">
+        <to uri="direct:handleOrder"/>
+    </policy>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: platform-http:/orders
+      steps:
+        - policy:
+            ref: opaPolicy
+            steps:
+              - to:
+                  uri: direct:handleOrder
+```
+
+When a policy denies the exchange, it fails with a `CamelAuthorizationException`, so the processors inside the policy do not run. Handle the exception with `onException` like any other error.
+
+  
+| Policy | Component | What it checks |
+| --- | --- | --- |
+| `ShiroSecurityPolicy` | [Shiro](../components/4.22.x/others/shiro.md) | Authenticates the subject with Apache Shiro, and checks its roles and permissions. |
+| `SpringSecurityAuthorizationPolicy` | [Spring Security](../components/4.22.x/others/spring-security.md) | Checks the Spring Security `Authentication` of the exchange with an `AuthorizationManager`. |
+| `KeycloakSecurityPolicy` | [Keycloak](../components/4.22.x/others/keycloak-security.md) | Validates the caller’s Keycloak access token, and checks its roles and permissions. |
+| `OpaSecurityPolicy` | [OPA](../components/next/opa-component.md) | Asks Open Policy Agent (a server or an embedded WebAssembly policy) whether the exchange may proceed. |
+| `OpenFgaSecurityPolicy` | [OpenFGA](../components/next/openfga-component.md) | Asks OpenFGA whether a subject has a relation to an object (relationship-based access control). |
+| `CedarSecurityPolicy` | [Cedar](../components/next/cedar-component.md) | Evaluates embedded Cedar policies for the principal, action and resource of the exchange. An evaluation error also denies. |
+| `SpiffeSecurityPolicy` | [SPIFFE](../components/next/spiffe-component.md) | Authorizes the peer SPIFFE ID, taken from the client certificate verified by mutual TLS. |
+| `SpiffeJwtSecurityPolicy` | [SPIFFE](../components/next/spiffe-component.md) | Validates an incoming JWT-SVID for the configured audiences, and authorizes its SPIFFE identity. |
+> **Tip**
+> The policies compose. For example, `SpiffeSecurityPolicy` answers "is the peer who they claim to be", and an OPA or OpenFGA policy inside it answers "may they do this". OPA, OpenFGA and SPIFFE also report each decision as an event, see [Authorization observations](authorization-observability.md).
+
+### Restricting dynamic endpoints
+
+`toD` computes its endpoint URI at runtime. A route that puts message content in that URI, such as `toD("${header.target}")`, can end up calling any component on the classpath. The `allowedSchemes` option takes a comma-separated allow-list of component schemes, and rejects any other:
+
+```java
+from("direct:start")
+    .toD().allowedSchemes("http,https").uri("${header.target}");
+```
+
+The other EIPs with a dynamic endpoint (`enrich`, `pollEnrich`, `wireTap`, `recipientList`, `routingSlip` and `dynamicRouter`) have the same option. See [Restricting the allowed component schemes](../components/4.22.x/eips/toD-eip.html#_restricting_the_allowed_component_schemes).
+
+> **Warning**
+> Do not build an endpoint URI from untrusted message content without such an allow-list. Also remove the `Camel*` headers of messages from untrusted senders with `removeHeaders("Camel*")`, see [Deployment hardening](security-model.html#_deployment_hardening).
+
+### Verified TLS client certificates
+
+With mutual TLS, an HTTP consumer can tell a route which client certificate the TLS handshake verified. The consumers of `netty-http`, `jetty`, `servlet`, `undertow` and `platform-http` (with the Vert.x engine) put an `org.apache.camel.spi.TlsPeerCertificateProvider` in the `CamelTlsPeerCertificates` exchange property (`TlsPeerCertificateProvider.EXCHANGE_PROPERTY`):
+
+```java
+TlsPeerCertificateProvider peer = exchange.getProperty(
+        TlsPeerCertificateProvider.EXCHANGE_PROPERTY, TlsPeerCertificateProvider.class);
+if (peer != null) {
+    // the chain verified by the TLS handshake, leaf first
+    X509Certificate client = peer.getPeerCertificates()[0];
+}
+```
+
+The property is set only on an exchange that arrived over TLS. `getPeerCertificates()` throws an `SSLPeerUnverifiedException` when the client presented no certificate. On a plain connection the property is absent.
+
+> **Note**
+> The chain always comes from the TLS session of the server, never from a request header. Behind a reverse proxy that terminates TLS there is no verified client certificate: the connection then comes from the proxy, not from the client. A custom consumer that publishes this property must follow the same rule. The [SPIFFE](../components/next/spiffe-component.md) security policy uses this property to authorize the peer.
+
+### OAuth bearer tokens
+
+The [OAuth](../components/4.22.x/others/oauth.md) component configures identity providers as named profiles, with the `camel.oauth.<profile>.*` properties. Components refer to a profile with their `oauthProfile` option:
+
+-   On an HTTP consumer, such as `platform-http`, `netty-http`, `servlet`, `jetty` or `undertow`, the profile validates the `Authorization: Bearer` token of each request before the route runs. A request without a valid token gets an HTTP 401 response. See [Incoming Bearer Token Validation](../components/4.22.x/others/oauth.html#_incoming_bearer_token_validation).
+    
+-   On a producer, such as `http`, `openai` or `docling`, the profile obtains a token from the identity provider and sends it with the request. See [Named Profiles](../components/4.22.x/others/oauth.html#_named_profiles_multiple_identity_providers).
     
 
 ## Payload Security
 
-Camel offers encryption/decryption services to secure payloads or selectively apply encryption/decryption capabilities on portions/sections of a payload.
-
-The data-formats offering encryption/decryption of payloads utilizing [Marshal](../components/4.22.x/eips/marshal-eip.md) are:
+Camel can encrypt, decrypt and sign a whole payload, or only parts of it. The following data formats do so with [marshal](../components/4.22.x/eips/marshal-eip.md) and [unmarshal](../components/4.22.x/eips/unmarshal-eip.md):
 
 -   [Crypto](../components/4.22.x/dataformats/crypto-dataformat.md)
     
@@ -50,63 +132,63 @@ The data-formats offering encryption/decryption of payloads utilizing [Marshal](
 
 ## Endpoint Security
 
-Some components in Camel offer an ability to secure their endpoints (using interceptors etc.) and therefore ensure that they offer the ability to secure payloads as well as provide authentication/authorization capabilities at endpoints created using the components.
+Many components secure their endpoints themselves: with TLS on the connection, and with the authentication and authorization features of the protocol. The [JSSE Utility](camel-configuration-utilities.md) configures TLS for most of them in the same way, with `SSLContextParameters`. With Camel Main, the `camel.ssl.*` options configure one global `SSLContextParameters`, which a component uses when its `useGlobalSslContextParameters` option is enabled.
 
 ### Post-Quantum Cryptography
 
-Camel provides Post-Quantum Cryptography (PQC) protection at two complementary layers:
+Camel provides Post-Quantum Cryptography (PQC) protection at two layers that complement each other:
 
--   **Transport layer (TLS).** On a JDK that offers a hybrid post-quantum key exchange group such as `X25519MLKEM768`, the `SSLContext` that Camel creates from `SSLContextParameters` prefers it, to protect connections against harvest-now-decrypt-later attacks. This applies to the components that use that `SSLContext`; a few components hand the key and trust material to a TLS stack of their own, which applies only part of the settings. See [PQC TLS Configuration](camel-configuration-utilities.html#_post_quantum_cryptography_pqc_tls_configuration) for the full configuration guide and [Components with their own TLS stack](camel-configuration-utilities.html#_components_with_their_own_tls_stack) for what each of those components honours.
+-   **Transport layer (TLS).** On a JDK that offers a hybrid post-quantum key exchange group such as `X25519MLKEM768`, the `SSLContext` that Camel creates from `SSLContextParameters` prefers it. This protects connections against harvest-now-decrypt-later attacks. It applies to the components that use that `SSLContext`; a few components hand the key and trust material to a TLS stack of their own, which applies only part of the settings. See [PQC TLS Configuration](camel-configuration-utilities.html#_post_quantum_cryptography_pqc_tls_configuration) for the full configuration guide, and [Components with their own TLS stack](camel-configuration-utilities.html#_components_with_their_own_tls_stack) for what each of those components honors.
     
--   **Message layer.** The [PQC component](../components/4.22.x/pqc-component.md) and [PQC data format](../components/4.22.x/dataformats/pqc-dataformat.md) encrypt and sign message payloads using post-quantum algorithms (ML-KEM, ML-DSA, SLH-DSA, and more), protecting data independently of the transport.
+-   **Message layer.** The [PQC component](../components/4.22.x/pqc-component.md) and the [PQC data format](../components/4.22.x/dataformats/pqc-dataformat.md) encrypt and sign message payloads with post-quantum algorithms (ML-KEM, ML-DSA, SLH-DSA, and more). This protects the data independently of the transport.
     
 
 ## Configuration Security
 
-Camel offers the [Properties](../components/4.22.x/properties-component.md) component to externalize configuration values to properties files. Those values could contain sensitive information such as usernames and passwords.
+The [Properties](../components/4.22.x/properties-component.md) component externalizes configuration values to property files. Those values often contain sensitive information, such as user names and passwords. Camel offers three ways to keep them safe:
 
-Those values can be encrypted and automatically decrypted by Camel using:
-
--   [Jasypt](../components/4.22.x/others/jasypt.md)
+-   Encrypt the values in the property files with [Jasypt](../components/next/others/jasypt.md). Camel decrypts each `ENC(…​)` value when it reads it. With Camel Main and the Camel CLI, configure it with the `camel.security.jasypt.*` options.
+    
+-   Keep the secrets out of the files, and read them from a vault. See [Configuration Security using Vaults](#_configuration_security_using_vaults).
+    
+-   Read them from environment variables, with the `{{env:NAME}}` placeholder.
     
 
-Camel also supports accessing the secured configuration from an external vault systems.
+### Masking sensitive values
+
+Camel masks the values of sensitive options, such as `password`, `secretKey` or `accessToken`, in logs, in the startup summary of the configuration and in the developer consoles. It recognizes them by a built-in list of keywords. When your configuration has other sensitive names, add them with `camel.main.additionalSensitiveKeywords`, separated by comma:
+
+```properties
+camel.main.additionalSensitiveKeywords = pin,licenseCode
+```
+
+> **Tip**
+> The security policy uses the same keywords to find plain-text secrets, so an additional keyword is also checked by the `secret` category of [Security Policy Enforcement](security-policy.md).
 
 ### Configuration Security using Vaults
 
-The following _Vaults_ are supported by Camel:
+A vault keeps the secrets outside the application. Camel reads a secret when a property placeholder refers to it, so the secret never needs to appear in a property file.
 
--   [AWS Secrets Manager](../components/4.22.x/aws-secrets-manager-component.md)
-    
--   [Azure Key Vault](../components/4.22.x/azure-key-vault-component.md)
-    
--   [CyberArk Conjur Vault](../components/4.22.x/cyberark-vault-component.md)
-    
--   [Google Secret Manager](../components/4.22.x/google-secret-manager-component.md)
-    
--   [Hashicorp Vault](../components/4.22.x/hashicorp-vault-component.md)
-    
--   [IBM Secrets Manager](../components/4.22.x/ibm-secrets-manager-component.md)
-    
--   [SQL database](../components/4.22.x/sql-component.md) (a table of key/value secrets)
-    
+   
+| Vault | Placeholder prefix | Reload on refresh | Component |
+| --- | --- | --- | --- |
+| AWS Secrets Manager | `aws:` | Yes | [camel-aws-secrets-manager](../components/4.22.x/aws-secrets-manager-component.md) |
+| AWS Systems Manager Parameter Store | `aws-parameterstore:` | No | [camel-aws-parameter-store](../components/4.22.x/aws-parameter-store-component.md) |
+| Azure Key Vault | `azure:` | Yes | [camel-azure-key-vault](../components/4.22.x/azure-key-vault-component.md) |
+| CyberArk Conjur | `cyberark:` | Yes | [camel-cyberark-vault](../components/4.22.x/cyberark-vault-component.md) |
+| Google Secret Manager | `gcp:` | Yes | [camel-google-secret-manager](../components/4.22.x/google-secret-manager-component.md) |
+| Hashicorp Vault | `hashicorp:` | Yes | [camel-hashicorp-vault](../components/4.22.x/hashicorp-vault-component.md) |
+| IBM Secrets Manager | `ibm:` | Yes | [camel-ibm-secrets-manager](../components/4.22.x/ibm-secrets-manager-component.md) |
+| Kubernetes Secrets | `secret:`, `secret-binary:` | Yes | [camel-kubernetes](../components/4.22.x/kubernetes-secrets-component.md) |
+| Kubernetes ConfigMaps | `configmap:`, `configmap-binary:` | Yes | [camel-kubernetes](../components/4.22.x/kubernetes-config-maps-component.md) |
+| Spring Cloud Config | `spring-config:` | Yes | [camel-spring-cloud-config](../components/4.22.x/others/spring-cloud-config.md) |
+| SQL database (a table of key/value secrets) | `sql:` | No | [camel-sql](../components/4.22.x/sql-component.md) |
+
+Add the JAR of the component to your application, and configure the access to the vault with its `camel.vault.*` options, as described below.
 
 #### Vault Usage Syntax
 
-All vault providers use the same property placeholder syntax, except the SQL database, which supports only the first two forms below (see [Using a SQL database as Vault](#_using_a_sql_database_as_vault)). The prefix identifies which vault to use:
-
-  
-| Provider | Prefix | Required JAR |
-| --- | --- | --- |
-| AWS Secrets Manager | `aws:` | `camel-aws-secrets-manager` |
-| Google Secret Manager | `gcp:` | `camel-google-secret-manager` |
-| Azure Key Vault | `azure:` | `camel-azure-key-vault` |
-| Hashicorp Vault | `hashicorp:` | `camel-hashicorp-vault` |
-| IBM Secrets Manager | `ibm:` | `camel-ibm-secrets-manager` |
-| CyberArk Conjur | `cyberark:` | `camel-cyberark-vault` |
-| SQL database | `sql:` | `camel-sql` |
-
-The following syntax forms are supported (replace `<prefix>` with the provider prefix from the table above):
+The AWS Secrets Manager, Azure Key Vault, CyberArk Conjur, Google Secret Manager, Hashicorp Vault and IBM Secrets Manager vaults share the same placeholder syntax. The prefix chooses the vault. Replace `<prefix>` with the prefix from the table above:
 
 ```text
 {{<prefix>:secretName}}                        (1)
@@ -115,9 +197,11 @@ The following syntax forms are supported (replace `<prefix>` with the provider p
 {{<prefix>:secretName#fieldName:defaultValue}} (4)
 ```
 
-<table><tbody><tr><td><i class="conum" data-value="1"></i><b>1</b></td><td>Lookup the secret value. Fails if the secret does not exist.</td></tr><tr><td><i class="conum" data-value="2"></i><b>2</b></td><td>Lookup the secret value, falling back to <code>defaultValue</code> if the secret does not exist.</td></tr><tr><td><i class="conum" data-value="3"></i><b>3</b></td><td>Lookup a specific field from a JSON-structured secret.</td></tr><tr><td><i class="conum" data-value="4"></i><b>4</b></td><td>Lookup a specific field, with a fallback default value.</td></tr></tbody></table>
+<table><tbody><tr><td><i class="conum" data-value="1"></i><b>1</b></td><td>Look up the secret value. Fails if the secret does not exist.</td></tr><tr><td><i class="conum" data-value="2"></i><b>2</b></td><td>Look up the secret value, and fall back to <code>defaultValue</code> if the secret does not exist.</td></tr><tr><td><i class="conum" data-value="3"></i><b>3</b></td><td>Look up one field of a JSON secret.</td></tr><tr><td><i class="conum" data-value="4"></i><b>4</b></td><td>Look up one field, with a default value.</td></tr></tbody></table>
 
-For example, if you have a JSON secret named `database`:
+The other vaults have a syntax of their own: see [Using AWS Systems Manager Parameter Store](#_using_aws_systems_manager_parameter_store), [Using Kubernetes Secrets and ConfigMaps](#_using_kubernetes_secrets_and_configmaps), [Using Spring Cloud Config](#_using_spring_cloud_config) and [Using a SQL database as Vault](#_using_a_sql_database_as_vault).
+
+For example, take a JSON secret named `database`:
 
 ```json
 {
@@ -130,7 +214,7 @@ For example, if you have a JSON secret named `database`:
 }
 ```
 
-You can access individual fields using the `#` syntax:
+You can access its fields with the `#` syntax:
 
 -   Java
     
@@ -164,11 +248,14 @@ from("direct:start")
             message: "Password is {{aws:database#password:secret}}"
 ```
 
-The examples above use the `aws:` prefix but the same syntax works with any provider prefix (`gcp:`, `azure:`, `hashicorp:`, `ibm:`, `cyberark:`), except `sql:`.
+The examples use the `aws:` prefix, but the same syntax works with `azure:`, `cyberark:`, `gcp:`, `hashicorp:` and `ibm:`.
+
+> **Warning**
+> The examples log a secret to show the syntax. Do not log secrets in a real application.
 
 ##### Version Syntax
 
-Hashicorp Vault, IBM Secrets Manager, and CyberArk Conjur support retrieving a specific version of a secret using the `@` suffix:
+Hashicorp Vault, IBM Secrets Manager and CyberArk Conjur can return a specific version of a secret, with the `@` suffix:
 
 ```text
 {{hashicorp:secret:route@2}}                              (1)
@@ -178,11 +265,11 @@ Hashicorp Vault, IBM Secrets Manager, and CyberArk Conjur support retrieving a s
 {{cyberark:route@2}}                                      (5)
 ```
 
-<table><tbody><tr><td><i class="conum" data-value="1"></i><b>1</b></td><td>Hashicorp: get secret <code>route</code> at version 2 from the <code>secret</code> engine.</td></tr><tr><td><i class="conum" data-value="2"></i><b>2</b></td><td>Hashicorp: get secret <code>route</code> at version 2, with default fallback.</td></tr><tr><td><i class="conum" data-value="3"></i><b>3</b></td><td>Hashicorp: get field <code>username</code> from secret <code>database</code> at version 2.</td></tr><tr><td><i class="conum" data-value="4"></i><b>4</b></td><td>IBM: get secret <code>route</code> at version 2 from the <code>default</code> secret group.</td></tr><tr><td><i class="conum" data-value="5"></i><b>5</b></td><td>CyberArk: get secret <code>route</code> at version 2.</td></tr></tbody></table>
+<table><tbody><tr><td><i class="conum" data-value="1"></i><b>1</b></td><td>Hashicorp: secret <code>route</code> at version 2, from the <code>secret</code> engine.</td></tr><tr><td><i class="conum" data-value="2"></i><b>2</b></td><td>Hashicorp: secret <code>route</code> at version 2, with a default value.</td></tr><tr><td><i class="conum" data-value="3"></i><b>3</b></td><td>Hashicorp: field <code>username</code> of secret <code>database</code> at version 2.</td></tr><tr><td><i class="conum" data-value="4"></i><b>4</b></td><td>IBM: secret <code>route</code> at version 2, from the <code>default</code> secret group.</td></tr><tr><td><i class="conum" data-value="5"></i><b>5</b></td><td>CyberArk: secret <code>route</code> at version 2.</td></tr></tbody></table>
 
 #### Using AWS Vault
 
-To use AWS Secrets Manager, you need to provide _accessKey_, _secretKey_ and the _region_. This can be done using environmental variables before starting the application:
+To use AWS Secrets Manager, provide the _accessKey_, the _secretKey_ and the _region_. You can set them as environment variables before you start the application:
 
 ```bash
 export CAMEL_VAULT_AWS_ACCESS_KEY=accessKey
@@ -190,7 +277,7 @@ export CAMEL_VAULT_AWS_SECRET_KEY=secretKey
 export CAMEL_VAULT_AWS_REGION=region
 ```
 
-You can also configure the credentials in the `application.properties` file such as:
+Or in the `application.properties` file:
 
 ```properties
 camel.vault.aws.accessKey = accessKey
@@ -198,21 +285,21 @@ camel.vault.aws.secretKey = secretKey
 camel.vault.aws.region = region
 ```
 
-If you want instead to use the [AWS default credentials provider](https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.md), you’ll need to provide the following env variables:
+To use the [AWS default credentials provider](https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.md) instead, set:
 
 ```bash
 export CAMEL_VAULT_AWS_USE_DEFAULT_CREDENTIALS_PROVIDER=true
 export CAMEL_VAULT_AWS_REGION=region
 ```
 
-You can also configure the credentials in the `application.properties` file such as:
+Or in the `application.properties` file:
 
 ```properties
 camel.vault.aws.defaultCredentialsProvider = true
 camel.vault.aws.region = region
 ```
 
-It is also possible to specify a particular profile name for accessing AWS Secrets Manager:
+You can also use the credentials of an AWS profile:
 
 ```bash
 export CAMEL_VAULT_AWS_USE_PROFILE_CREDENTIALS_PROVIDER=true
@@ -220,7 +307,7 @@ export CAMEL_VAULT_AWS_PROFILE_NAME=test-account
 export CAMEL_VAULT_AWS_REGION=region
 ```
 
-You can also configure the credentials in the `application.properties` file such as:
+Or in the `application.properties` file:
 
 ```properties
 camel.vault.aws.profileCredentialsProvider = true
@@ -228,47 +315,65 @@ camel.vault.aws.profileName = test-account
 camel.vault.aws.region = region
 ```
 
-At this point you’ll be able to reference a property by using `aws:` as prefix in the `{{ }}` syntax. See [Vault Usage Syntax](#_vault_usage_syntax) for the full syntax reference.
+You can then refer to a secret with the `aws:` prefix in the `{{ }}` syntax. See [Vault Usage Syntax](#_vault_usage_syntax) for the full syntax.
 
-The only requirement is adding `camel-aws-secrets-manager` JAR to your Camel application.
+Add the `camel-aws-secrets-manager` JAR to your Camel application.
+
+#### Using AWS Systems Manager Parameter Store
+
+AWS Systems Manager Parameter Store uses the same `camel.vault.aws.*` credentials as AWS Secrets Manager (see [Using AWS Vault](#_using_aws_vault)). Refer to a parameter by its name with the `aws-parameterstore:` prefix. A `SecureString` parameter is decrypted:
+
+```text
+{{aws-parameterstore:/myapp/database/password}}
+{{aws-parameterstore:/myapp/config/endpoint:http://localhost:8080}}
+```
+
+The second form returns the default value when the parameter does not exist.
+
+Add the `camel-aws-parameter-store` JAR to your Camel application. See the [AWS Parameter Store component](../components/4.22.x/aws-parameter-store-component.md) for more details.
 
 #### Using GCP Vault
 
-To use GCP Secret Manager, you need to provide _serviceAccountKey_ file and GCP _projectId_. This can be done using environmental variables before starting the application:
+To use Google Secret Manager, provide a _serviceAccountKey_ file and the GCP _projectId_. You can set them as environment variables before you start the application:
 
 ```bash
 export CAMEL_VAULT_GCP_SERVICE_ACCOUNT_KEY=file:////path/to/service.accountkey
 export CAMEL_VAULT_GCP_PROJECT_ID=projectId
 ```
 
-You can also configure the credentials in the `application.properties` file such as:
+Or in the `application.properties` file:
 
 ```properties
-camel.vault.gcp.serviceAccountKey = accessKey
-camel.vault.gcp.projectId = secretKey
+camel.vault.gcp.serviceAccountKey = file:////path/to/service.accountkey
+camel.vault.gcp.projectId = projectId
 ```
 
-If you want instead to use the [GCP default client instance](https://cloud.google.com/docs/authentication/production), you’ll need to provide the following env variables:
+To use the [GCP default client instance](https://cloud.google.com/docs/authentication/production) instead, set:
 
 ```bash
 export CAMEL_VAULT_GCP_USE_DEFAULT_INSTANCE=true
 export CAMEL_VAULT_GCP_PROJECT_ID=projectId
 ```
 
-You can also configure the credentials in the `application.properties` file such as:
+Or in the `application.properties` file:
 
 ```properties
 camel.vault.gcp.useDefaultInstance = true
 camel.vault.gcp.projectId = projectId
 ```
 
-At this point you’ll be able to reference a property by using `gcp:` as prefix in the `{{ }}` syntax. See [Vault Usage Syntax](#_vault_usage_syntax) for the full syntax reference.
+You can then refer to a secret with the `gcp:` prefix in the `{{ }}` syntax. See [Vault Usage Syntax](#_vault_usage_syntax) for the full syntax.
 
-There are only two requirements: - Adding `camel-google-secret-manager` JAR to your Camel application. - Give the service account used permissions to do operation at secret management level (for example accessing the secret payload, or being admin of secret manager service)
+There are two requirements:
+
+-   Add the `camel-google-secret-manager` JAR to your Camel application.
+    
+-   Give the service account permissions on the secrets, for example to access the secret payload, or to administer Secret Manager.
+    
 
 #### Using Azure Key Vault
 
-To use this function, you’ll need to provide credentials to Azure Key Vault Service as environment variables:
+To use Azure Key Vault, provide the credentials as environment variables:
 
 ```bash
 export CAMEL_VAULT_AZURE_TENANT_ID=tenantId
@@ -277,36 +382,36 @@ export CAMEL_VAULT_AZURE_CLIENT_SECRET=clientSecret
 export CAMEL_VAULT_AZURE_VAULT_NAME=vaultName
 ```
 
-You can also configure the credentials in the `application.properties` file such as:
+Or in the `application.properties` file:
 
 ```properties
-camel.vault.azure.tenantId = accessKey
+camel.vault.azure.tenantId = tenantId
 camel.vault.azure.clientId = clientId
 camel.vault.azure.clientSecret = clientSecret
 camel.vault.azure.vaultName = vaultName
 ```
 
-Or you can enable the usage of Azure Identity in the following way:
+Or use Azure Identity:
 
 ```bash
 export CAMEL_VAULT_AZURE_IDENTITY_ENABLED=true
 export CAMEL_VAULT_AZURE_VAULT_NAME=vaultName
 ```
 
-You can also enable the usage of Azure Identity in the `application.properties` file such as:
+Or in the `application.properties` file:
 
 ```properties
 camel.vault.azure.azureIdentityEnabled = true
 camel.vault.azure.vaultName = vaultName
 ```
 
-At this point you’ll be able to reference a property by using `azure:` as prefix in the `{{ }}` syntax. See [Vault Usage Syntax](#_vault_usage_syntax) for the full syntax reference.
+You can then refer to a secret with the `azure:` prefix in the `{{ }}` syntax. See [Vault Usage Syntax](#_vault_usage_syntax) for the full syntax.
 
-The only requirement is adding the `camel-azure-key-vault` JAR to your Camel application.
+Add the `camel-azure-key-vault` JAR to your Camel application.
 
 #### Using Hashicorp Vault
 
-To use this function, you’ll need to provide credentials for Hashicorp vault as environment variables:
+To use Hashicorp Vault, provide the credentials as environment variables:
 
 ```bash
 export CAMEL_VAULT_HASHICORP_TOKEN=token
@@ -315,7 +420,7 @@ export CAMEL_VAULT_HASHICORP_PORT=port
 export CAMEL_VAULT_HASHICORP_SCHEME=http/https
 ```
 
-You can also configure the credentials in the `application.properties` file such as:
+Or in the `application.properties` file:
 
 ```properties
 camel.vault.hashicorp.token = token
@@ -324,21 +429,21 @@ camel.vault.hashicorp.port = port
 camel.vault.hashicorp.scheme = scheme
 ```
 
-If the running Hashicorp Vault instance is on Hashicorp Cloud, two additional parameters are required:
+If the Hashicorp Vault instance runs on Hashicorp Cloud, two more options are required:
 
 ```bash
-export CAMEL_HASHICORP_VAULT_CLOUD=true
-export CAMEL_HASHICORP_VAULT_NAMESPACE=namespace
+export CAMEL_VAULT_HASHICORP_CLOUD=true
+export CAMEL_VAULT_HASHICORP_NAMESPACE=namespace
 ```
 
-Or in `application.properties`:
+Or in the `application.properties` file:
 
 ```properties
 camel.vault.hashicorp.cloud = true
 camel.vault.hashicorp.namespace = namespace
 ```
 
-Instead of a token, Camel can log in with an AppRole, with the service account of a Kubernetes pod, with a JWT, such as a workload identity token, with a TLS client certificate, or with the identity of the application on AWS, Azure or Google Compute Engine, which `camel.vault.hashicorp.authentication` chooses. For a Vault whose certificate is signed by a private CA, `camel.vault.hashicorp.trustStore` sets the certificates to trust. For example:
+Instead of a token, Camel can log in with an AppRole, with the service account of a Kubernetes pod, with a JWT (such as a workload identity token), with a TLS client certificate, or with the identity of the application on AWS, Azure or Google Compute Engine. `camel.vault.hashicorp.authentication` chooses the login. For a Vault whose certificate is signed by a private CA, `camel.vault.hashicorp.trustStore` sets the certificates to trust. For example:
 
 ```properties
 camel.vault.hashicorp.host = host
@@ -351,20 +456,20 @@ camel.vault.hashicorp.secretId = {{env:VAULT_SECRET_ID}}
 
 Camel renews the token before it expires, and logs in again when the token can no longer be renewed. The [HashiCorp Vault component](../components/4.22.x/hashicorp-vault-component.md) describes each login and its options.
 
-At this point you’ll be able to reference a property by using `hashicorp:` as prefix in the `{{ }}` syntax. Hashicorp Vault also supports [version-specific lookups](#_version_syntax) using the `@` suffix. See [Vault Usage Syntax](#_vault_usage_syntax) for the full syntax reference.
+You can then refer to a secret with the `hashicorp:` prefix in the `{{ }}` syntax. Hashicorp Vault also supports [version-specific lookups](#_version_syntax) with the `@` suffix. See [Vault Usage Syntax](#_vault_usage_syntax) for the full syntax.
 
-The only requirement is adding the `camel-hashicorp-vault` JAR to your Camel application.
+Add the `camel-hashicorp-vault` JAR to your Camel application.
 
 #### Using IBM Secrets Manager Vault
 
-To use this function, you’ll need to provide credentials for IBM Secrets Manager vault as environment variables:
+To use IBM Secrets Manager, provide the credentials as environment variables:
 
 ```bash
 export CAMEL_VAULT_IBM_TOKEN=token
 export CAMEL_VAULT_IBM_SERVICE_URL=serviceUrl
 ```
 
-You can also configure the credentials in the `application.properties` file such as:
+Or in the `application.properties` file:
 
 ```properties
 camel.vault.ibm.token = token
@@ -372,18 +477,15 @@ camel.vault.ibm.serviceUrl = serviceUrl
 ```
 
 > **Note**
-> If you’re running the application on a Kubernetes based cloud platform, you can initialize the environment variables from a Secret or Configmap to enhance security. You can also enhance security by [setting a Secret property placeholder](using-propertyplaceholder.html#_resolving_property_placeholders_on_cloud) which will be initialized at application runtime only.
+> The `camel.vault.ibm` options apply only to the IBM Secrets Manager property placeholders. When you use the `operation` option of the component to create, get or list secrets, set its `token` and `serviceUrl` options.
 
-> **Note**
-> `camel.vault.ibm` configuration only applies to the IBM Secrets Manager Vault properties function (E.g when resolving properties). When using the `operation` option to create, get, list secrets etc., you should provide the `token` and `serviceUrl` options.
+IBM Secrets Manager organizes secrets in _secret groups_. The syntax includes the group name (such as `default`): `{{ibm:default:secretName}}`, `{{ibm:default:secretName:fallback}}`, `{{ibm:default:secretName#field}}` and `{{ibm:default:secretName#field:fallback}}`. IBM also supports [version-specific lookups](#_version_syntax) with the `@` suffix. See [Vault Usage Syntax](#_vault_usage_syntax) for the full syntax.
 
-IBM Secrets Manager organizes secrets into _secret groups_. The syntax includes the group name (e.g. `default`): `{{ibm:default:secretName}}`, `{{ibm:default:secretName:fallback}}`, `{{ibm:default:secretName#field}}`, `{{ibm:default:secretName#field:fallback}}`. IBM also supports [version-specific lookups](#_version_syntax) using the `@` suffix. See [Vault Usage Syntax](#_vault_usage_syntax) for the full syntax reference.
-
-The only requirement is adding the `camel-ibm-secrets-manager` JAR to your Camel application.
+Add the `camel-ibm-secrets-manager` JAR to your Camel application.
 
 #### Using CyberArk Conjur Vault
 
-To use this function, you’ll need to provide credentials for CyberArk Conjur as environment variables:
+To use CyberArk Conjur, provide the credentials as environment variables:
 
 ```bash
 export CAMEL_VAULT_CYBERARK_URL=https://conjur.example.com
@@ -392,7 +494,7 @@ export CAMEL_VAULT_CYBERARK_USERNAME=admin
 export CAMEL_VAULT_CYBERARK_API_KEY=3ahx8dy3...
 ```
 
-You can also configure the credentials in the `application.properties` file such as:
+Or in the `application.properties` file:
 
 ```properties
 camel.vault.cyberark.url = https://conjur.example.com
@@ -401,7 +503,7 @@ camel.vault.cyberark.username = admin
 camel.vault.cyberark.apiKey = 3ahx8dy3...
 ```
 
-Alternatively, you can use username and password authentication:
+Or log in with a user name and a password:
 
 ```bash
 export CAMEL_VAULT_CYBERARK_URL=https://conjur.example.com
@@ -410,7 +512,7 @@ export CAMEL_VAULT_CYBERARK_USERNAME=admin
 export CAMEL_VAULT_CYBERARK_PASSWORD=secretpassword
 ```
 
-Or in `application.properties`:
+Or in the `application.properties` file:
 
 ```properties
 camel.vault.cyberark.url = https://conjur.example.com
@@ -420,57 +522,60 @@ camel.vault.cyberark.password = secretpassword
 ```
 
 > **Note**
-> If you’re running the application on a Kubernetes based cloud platform, you can initialize the environment variables from a Secret or ConfigMap to enhance security.
+> CyberArk Conjur requires the secrets (variables) to be defined in a policy file before they can be set.
 
-> **Note**
-> CyberArk Conjur requires secrets (variables) to be defined in a policy file before they can be set.
+You can then refer to a secret with the `cyberark:` prefix in the `{{ }}` syntax. CyberArk also supports [version-specific lookups](#_version_syntax) with the `@` suffix. See [Vault Usage Syntax](#_vault_usage_syntax) for the full syntax.
 
-At this point you’ll be able to reference a property by using `cyberark:` as prefix in the `{{ }}` syntax. CyberArk also supports [version-specific lookups](#_version_syntax) using the `@` suffix. See [Vault Usage Syntax](#_vault_usage_syntax) for the full syntax reference.
+Add the `camel-cyberark-vault` JAR to your Camel application.
 
-The only requirement is adding the `camel-cyberark-vault` JAR to your Camel application.
+> **Tip**
+> On Kubernetes, fill the environment variables with the credentials of a vault from a Secret, so they do not appear in the image or in the deployment descriptor. You can also [set a Secret property placeholder](using-propertyplaceholder.html#_resolving_property_placeholders_on_cloud) that is resolved only at runtime.
 
-#### Automatic Camel context reloading on Secret Refresh while using CyberArk Conjur
+#### Using Kubernetes Secrets and ConfigMaps
 
-CyberArk Conjur does not provide a secret-update notification feed. When refresh is enabled, Camel periodically polls the latest (unversioned) values of secrets that have already been resolved through `cyberark:` placeholders. The task compares SHA-256 fingerprints and retains fingerprints rather than secret values. A changed fingerprint triggers a `CamelContext` reload.
+The `camel-kubernetes` component reads Kubernetes Secrets and ConfigMaps. Refer to a key of a Secret with the `secret:` prefix, and to a key of a ConfigMap with the `configmap:` prefix, in the form `name/key`:
 
-```properties
-camel.vault.cyberark.refreshEnabled=true
-camel.vault.cyberark.refreshPeriod=60000
-camel.vault.cyberark.secrets=database-password,client-keystore
-camel.main.context-reload-enabled=true
+```text
+{{secret:mydb/mypass}}               (1)
+{{configmap:myconfig/drink}}         (2)
+{{configmap:myconfig/drink:Beer}}    (3)
 ```
 
-`refreshPeriod` is in milliseconds and must be greater than zero. `secrets` is an optional comma-separated filter of secret names; it limits which previously resolved names can trigger a reload. Only the latest, unversioned values resolved through `cyberark:` placeholders are polled. Version-pinned placeholders (using `@version`) are not polled. Each polling cycle reads the current value of each tracked secret to calculate its fingerprint; secret values are not stored by the refresh task. This is polling, not push notification or durable exactly-once delivery.
+<table><tbody><tr><td><i class="conum" data-value="1"></i><b>1</b></td><td>The key <code>mypass</code> of the Secret <code>mydb</code>.</td></tr><tr><td><i class="conum" data-value="2"></i><b>2</b></td><td>The key <code>drink</code> of the ConfigMap <code>myconfig</code>.</td></tr><tr><td><i class="conum" data-value="3"></i><b>3</b></td><td>The same, with a default value.</td></tr></tbody></table>
 
-#### Secret refresh delivery and bounded retry semantics
+`secret-binary:` and `configmap-binary:` read binary values. Camel reads the values from a mount path when one is configured, and else from the Kubernetes API server. When RBAC is enabled on the cluster, the service account of the application needs the permission to read them.
 
-Automatic secret refresh uses a bounded budget of consecutive failed full `CamelContext` reload attempts. The default is 10. Configure a different positive value on the provider that performs the refresh, using its Camel Main option:
+Camel can reload the `CamelContext` when a Secret or ConfigMap changes, with the `camel.vault.kubernetes.` **options for Secrets and the `camel.vault.kubernetescm.`** options for ConfigMaps:
 
 ```properties
-camel.vault.aws.refreshMaxReloadAttempts=20
-camel.vault.azure.refreshMaxReloadAttempts=20
-camel.vault.gcp.refreshMaxReloadAttempts=20
-camel.vault.hashicorp.refreshMaxReloadAttempts=20
-camel.vault.ibm.refreshMaxReloadAttempts=20
-camel.vault.cyberark.refreshMaxReloadAttempts=20
+camel.vault.kubernetes.refreshEnabled = true
+camel.vault.kubernetes.secrets = mydb
+camel.vault.kubernetescm.refreshEnabled = true
+camel.vault.kubernetescm.configmaps = myconfig
+camel.main.context-reload-enabled = true
 ```
 
-The corresponding environment variables use the provider prefix, for example `CAMEL_VAULT_GCP_REFRESH_MAX_RELOAD_ATTEMPTS`. The option is validated during configuration, before refresh tasks start. A successful reload resets the consecutive-failure count. When the limit is reached, the current update is logged and handled as a terminal failure according to the provider acknowledgement model. The retry budget is then reset, so later secret rotations continue to be processed. A terminal failure does not mean the failed secret value was applied; correct the cause and rotate the secret again, or reconcile the application as appropriate.
+See the [Kubernetes Secrets](../components/4.22.x/kubernetes-secrets-component.md) and [Kubernetes ConfigMap](../components/4.22.x/kubernetes-config-maps-component.md) components for the details.
 
--   AWS Secrets Manager: the current CloudTrail event is marked as seen or its SQS notification is deleted at exhaustion. Polling retries occur on the provider’s configured `camel.vault.aws.refreshPeriod` cycle.
-    
--   Azure Key Vault: pending Event Hubs notification IDs are terminalized and affected partitions can checkpoint. Timer-driven retries are paced by `camel.vault.azure.refreshPeriod`; a later Event Hubs delivery is a fresh opportunity.
-    
--   Google Secret Manager: a failed Pub/Sub notification is NACKed immediately; redelivery timing is controlled by the Pub/Sub subscription retry policy, not `camel.vault.gcp.refreshPeriod`. Configure the subscription with an exponential-backoff retry policy to avoid rapid repeated full-context reloads. Without that policy, Pub/Sub may redeliver immediately and consume the retry budget within a short period. At exhaustion the current notification is acknowledged and later rotations receive a fresh retry budget.
-    
--   HashiCorp Vault: the observed version is advanced for the terminal update; later versions start a fresh retry budget. Polling retries occur on the provider’s configured `camel.vault.hashicorp.refreshPeriod` cycle.
-    
--   IBM Secrets Manager: failed records remain uncommitted between retries and are retried no sooner than `camel.vault.ibm.refreshPeriod`; the record is committed at exhaustion.
-    
--   CyberArk Conjur: the changed fingerprint is recorded at exhaustion; later fingerprint changes start a new retry budget. Polling retries occur on the provider’s configured `camel.vault.cyberark.refreshPeriod` cycle.
-    
+#### Using Spring Cloud Config
 
-These mechanisms preserve each provider’s notification or checkpoint behavior; they do not provide a cross-provider exactly-once guarantee. Kubernetes Secrets, Kubernetes ConfigMaps, and Spring Cloud Config retain their existing refresh behaviour and are not covered by this bounded retry policy. A component that caches its own client or TLS resources must implement and test its own `SecretRotationAware` callback if it needs those resources recreated by refresh.
+The `camel-spring-cloud-config` component reads properties from a Spring Cloud Config server, with the `spring-config:` prefix:
+
+```text
+{{spring-config:my.property.name}}
+```
+
+Configure the server with the `camel.vault.springConfig.*` options:
+
+```properties
+camel.vault.springConfig.uris = http://config-server:8888
+camel.vault.springConfig.username = configUser
+camel.vault.springConfig.password = configPass
+camel.vault.springConfig.label = latest
+camel.vault.springConfig.refreshEnabled = true
+```
+
+With `refreshEnabled`, Camel checks the server every `refreshPeriod` (30 seconds by default), and reloads the `CamelContext` when a property that it read has changed. See the [Spring Cloud Config component](../components/4.22.x/others/spring-cloud-config.md) for the details.
 
 #### Using a SQL database as Vault
 
@@ -480,7 +585,7 @@ Secrets can also be kept in a table of a SQL database, one row per secret, such 
 CREATE TABLE SECRETS (SECRET_KEY VARCHAR(255) PRIMARY KEY, SECRET_VALUE VARCHAR(255));
 ```
 
-Configure the table and its columns, and how to connect to the database, in the `application.properties` file. Either name a `DataSource` bean of the registry (as a plain bean name, without `#bean:`):
+Configure the table, its columns and the connection to the database in the `application.properties` file. Either name a `DataSource` bean of the registry (as a plain bean name, without `#bean:`):
 
 ```properties
 camel.vault.sql.dataSource = myDataSource
@@ -489,7 +594,7 @@ camel.vault.sql.keyColumn = SECRET_KEY
 camel.vault.sql.valueColumn = SECRET_VALUE
 ```
 
-or give the JDBC url and the credentials, which are then used to open a connection for each lookup. Put the credentials in `username` and `password`, not in the url: the url is not masked in logs and consoles.
+or give the JDBC URL and the credentials, which are then used to open a connection for each lookup. Put the credentials in `username` and `password`, not in the URL: the URL is not masked in logs and consoles.
 
 ```properties
 camel.vault.sql.url = jdbc:postgresql://localhost:5432/vault
@@ -500,11 +605,11 @@ camel.vault.sql.keyColumn = SECRET_KEY
 camel.vault.sql.valueColumn = SECRET_VALUE
 ```
 
-The options can also be set with environment variables: `CAMEL_VAULT_SQL_DATA_SOURCE`, `CAMEL_VAULT_SQL_URL`, `CAMEL_VAULT_SQL_USERNAME`, `CAMEL_VAULT_SQL_PASSWORD`, `CAMEL_VAULT_SQL_DRIVER_CLASS_NAME`, `CAMEL_VAULT_SQL_TABLE`, `CAMEL_VAULT_SQL_KEY_COLUMN` and `CAMEL_VAULT_SQL_VALUE_COLUMN`. When `CAMEL_VAULT_SQL_DATA_SOURCE` or `CAMEL_VAULT_SQL_URL` is set, all the connection options (data source, url, username, password and driver class name) are read from the environment variables and the `camel.vault.sql.*` connection properties are not used, so the two never point to different databases. The table and the columns are read from their environment variables when set, or else from their properties, so the database can come from the environment and the table from `application.properties`. When a data source is set, the url options are not used.
+The options can also be set with environment variables: `CAMEL_VAULT_SQL_DATA_SOURCE`, `CAMEL_VAULT_SQL_URL`, `CAMEL_VAULT_SQL_USERNAME`, `CAMEL_VAULT_SQL_PASSWORD`, `CAMEL_VAULT_SQL_DRIVER_CLASS_NAME`, `CAMEL_VAULT_SQL_TABLE`, `CAMEL_VAULT_SQL_KEY_COLUMN` and `CAMEL_VAULT_SQL_VALUE_COLUMN`. When `CAMEL_VAULT_SQL_DATA_SOURCE` or `CAMEL_VAULT_SQL_URL` is set, all the connection options (data source, URL, username, password and driver class name) are read from the environment variables and the `camel.vault.sql.*` connection properties are not used, so the two never point to different databases. The table and the columns are read from their environment variables when set, or else from their properties, so the database can come from the environment and the table from `application.properties`. When a data source is set, the URL options are not used.
 
-The `DataSource` bean is looked up when the first `{{sql:…​}}` placeholder is resolved, so it must be in the registry by then. Placeholders in routes and in `camel.component.` **options are fine, but Camel Main resolves the `camel.main.`** options before it binds the `camel.beans.*` beans: for `{{sql:…​}}` placeholders in those options, use the url options.
+The `DataSource` bean is looked up when the first `{{sql:…​}}` placeholder is resolved, so it must be in the registry by then. Placeholders in routes and in `camel.component.` **options are fine, but Camel Main resolves the `camel.main.`** options before it binds the `camel.beans.*` beans: for `{{sql:…​}}` placeholders in those options, use the URL options.
 
-At this point you’ll be able to reference a property by using `sql:` as prefix in the `{{ }}` syntax:
+You can then refer to a secret with the `sql:` prefix in the `{{ }}` syntax:
 
 ```text
 {{sql:dbPassword}}        (1)
@@ -515,31 +620,34 @@ At this point you’ll be able to reference a property by using `sql:` as prefix
 
 The SQL vault does not interpret the field (`#`) and version (`@`) forms of the other vaults: they are part of the key, so `{{sql:db#user}}` looks for the key `db#user`. A key cannot contain `:`, which starts the default value. The SQL vault has no secret refresh. A key that is stored in more than one row is an error, also with a default value. The table and column names must be plain SQL names (the table may have a schema, as `schema.table`), as they are written into the query; the key is always a parameter of the query. The names are not quoted, so a reserved word of the database (such as `KEY` or `VALUE` in H2 and MySQL) fails as a column name: prefer names such as `SECRET_KEY`.
 
-The secrets are plain values in an ordinary table, not in a hardened vault: give the database user of Camel only the `SELECT` privilege on that table, and restrict who else can read it.
+> **Warning**
+> The secrets are plain values in an ordinary table, not in a hardened vault. Give the database user of Camel only the `SELECT` privilege on that table, and restrict who else can read it.
 
-The only requirement is adding the `camel-sql` JAR to your Camel application.
+Add the `camel-sql` JAR to your Camel application.
+
+### Reloading the CamelContext on secret refresh
+
+When a secret changes in the vault, Camel can reload the `CamelContext`, so that the routes use the new value. Turn it on with `camel.main.context-reload-enabled = true` and the `refreshEnabled` option of the vault. Each vault finds out about changes in its own way, as described below.
 
 #### Automatic Camel context reloading on Secret Refresh while using AWS Secrets Manager
 
-Being able to reload Camel context on a Secret Refresh, could be done by specifying the usual credentials (the same used for AWS Secret Manager Property Function).
-
-With Environment variables:
+Use the usual credentials of the AWS Secrets Manager vault (see [Using AWS Vault](#_using_aws_vault)), for example with environment variables:
 
 ```bash
 export CAMEL_VAULT_AWS_USE_DEFAULT_CREDENTIALS_PROVIDER=true
 export CAMEL_VAULT_AWS_REGION=region
 ```
 
-or as plain Camel main properties:
+or as Camel Main properties:
 
 ```properties
 camel.vault.aws.defaultCredentialsProvider = true
 camel.vault.aws.region = region
 ```
 
-Or by specifying accessKey/SecretKey and region, instead of using the default credentials provider chain.
+You can also use the _accessKey_, _secretKey_ and _region_ instead of the default credentials provider chain.
 
-To enable the automatic refresh, you’ll need additional properties to set:
+To turn on the automatic refresh, add:
 
 ```properties
 camel.vault.aws.refreshEnabled=true
@@ -548,23 +656,23 @@ camel.vault.aws.secrets=Secret
 camel.main.context-reload-enabled = true
 ```
 
-where `camel.vault.aws.refreshEnabled` will enable the automatic context reload, `camel.vault.aws.refreshPeriod` is the interval of time between two different checks for update events and `camel.vault.aws.secrets` is a regex representing the secrets we want to track for updates.
+`camel.vault.aws.refreshEnabled` turns on the automatic context reload, `camel.vault.aws.refreshPeriod` is the interval between two checks for update events, and `camel.vault.aws.secrets` is a regular expression of the secrets to track.
 
-Note that `camel.vault.aws.secrets` is not mandatory: if not specified the task responsible for checking updates events will take into accounts or the properties with an `aws:` prefix.
+`camel.vault.aws.secrets` is optional: when it is not set, Camel tracks all the secrets that `aws:` placeholders looked up.
 
-The only requirement is adding the `camel-aws-secrets-manager` JAR to your Camel application.
+Add the `camel-aws-secrets-manager` JAR to your Camel application.
 
 #### Automatic Camel context reloading on Secret Refresh while using AWS Secrets Manager with EventBridge and AWS SQS Services
 
-Another option is to use AWS EventBridge in conjunction with the AWS SQS service.
+Instead of polling, you can have AWS EventBridge send the changes to an AWS SQS queue.
 
-On the AWS side, the following resources need to be created:
+On the AWS side, create the following resources:
 
 -   an AWS CloudTrail trail
     
--   an AWS SQS Queue
+-   an AWS SQS queue
     
--   an EventBridge rule of the following kind
+-   an EventBridge rule such as the following, which selects the events of AWS Secrets Manager:
     
 
 ```json
@@ -577,12 +685,7 @@ On the AWS side, the following resources need to be created:
 }
 ```
 
-This rule will make the event related to AWS Secrets Manager filtered
-
--   You need to set the Rule target to the AWS SQS Queue for EventBridge rule
-    
--   You need to give permission to the EventBrige rule, to write on the above SQS Queue. For doing this you’ll need to define a json file like this:
-    
+Set the SQS queue as the target of the EventBridge rule, and allow the rule to write to the queue. For that, define a JSON file such as:
 
 ```json
 {
@@ -590,15 +693,15 @@ This rule will make the event related to AWS Secrets Manager filtered
 }
 ```
 
-Change the values for queue\_arn and eventbridge\_rule\_arn, save the file with policy.json name and run the following command with AWS CLI
+Replace `queue_arn` and `eventbridge_rule_arn`, save the file as `policy.json`, and run the following command with the AWS CLI:
 
 ```bash
 aws sqs set-queue-attributes --queue-url <queue_url> --attributes file://policy.json
 ```
 
-where queue\_url is the AWS SQS Queue URL of the just created Queue.
+where `queue_url` is the URL of the SQS queue you created.
 
-Now you should be able to set up the configuration on the Camel side. To enable the SQS notification, add the following properties:
+On the Camel side, turn on the SQS notification with the following properties:
 
 ```properties
 camel.vault.aws.refreshEnabled=true
@@ -609,31 +712,27 @@ camel.vault.aws.useSqsNotification=true
 camel.vault.aws.sqsQueueUrl=<queue_url>
 ```
 
-where queue\_url is the AWS SQS Queue URL of the just created Queue.
-
-Whenever an event of PutSecretValue for the Secret named 'Secret' will happen, a message will be enqueued in the AWS SQS Queue and consumed on the Camel side and a context reload will be triggered.
+Whenever a `PutSecretValue` event happens for the secret named `Secret`, a message is put on the SQS queue. Camel consumes it and reloads the context.
 
 #### Automatic Camel context reloading on Secret Refresh while using Google Secret Manager
 
-Being able to reload Camel context on a Secret Refresh, could be done by specifying the usual credentials (the same used for Google Secret Manager Property Function).
-
-With Environment variables:
+Use the usual credentials of the Google Secret Manager vault (see [Using GCP Vault](#_using_gcp_vault)), for example with environment variables:
 
 ```bash
 export CAMEL_VAULT_GCP_USE_DEFAULT_INSTANCE=true
 export CAMEL_VAULT_GCP_PROJECT_ID=projectId
 ```
 
-or as plain Camel main properties:
+or as Camel Main properties:
 
 ```properties
 camel.vault.gcp.useDefaultInstance = true
 camel.vault.gcp.projectId = projectId
 ```
 
-Or by specifying a path to a service account key file, instead of using the default instance.
+You can also give the path to a service account key file instead of using the default instance.
 
-To enable the automatic refresh you’ll need additional properties to set:
+To turn on the automatic refresh, add:
 
 ```properties
 camel.vault.gcp.projectId= projectId
@@ -644,21 +743,24 @@ camel.vault.gcp.subscriptionName=subscriptionName
 camel.main.context-reload-enabled = true
 ```
 
-where `camel.vault.gcp.refreshEnabled` will enable the automatic context reload, `camel.vault.gcp.refreshPeriod` is the interval of time between two different checks for update events and `camel.vault.gcp.secrets` is a regex representing the secrets we want to track for updates.
+`camel.vault.gcp.refreshEnabled` turns on the automatic context reload, `camel.vault.gcp.refreshPeriod` is the interval between two checks for update events, and `camel.vault.gcp.secrets` is a regular expression of the secrets to track.
 
-Note that `camel.vault.gcp.secrets` is not mandatory: if not specified the task responsible for checking updates events will take into accounts or the properties with an `gcp:` prefix.
+`camel.vault.gcp.secrets` is optional: when it is not set, Camel tracks all the secrets that `gcp:` placeholders looked up.
 
-The `camel.vault.gcp.subscriptionName` is the subscription name created in relation to the Google PubSub topic associated with the tracked secrets.
+`camel.vault.gcp.subscriptionName` is the name of the subscription to the Google Pub/Sub topic of the tracked secrets.
 
-This mechanism makes use of the notification system related to Google Secret Manager: through this feature, every secret could be associated with one up to ten Google Pubsub Topics. These topics will receive events related to the life cycle of the secret.
+This uses the notifications of Google Secret Manager: each secret can have up to ten Google Pub/Sub topics, which receive the events of the life cycle of the secret.
 
-There are only two requirements: - Adding `camel-google-secret-manager` JAR to your Camel application. - Give the service account used permissions to do operation at secret management level (for example, accessing the secret payload, or being admin of secret manager service and also have permission over the Pubsub service)
+There are two requirements:
+
+-   Add the `camel-google-secret-manager` JAR to your Camel application.
+    
+-   Give the service account permissions on the secrets (for example to access the secret payload, or to administer Secret Manager) and on Pub/Sub.
+    
 
 #### Automatic Camel context reloading on Secret Refresh while using Azure Key Vault
 
-Being able to reload Camel context on a Secret Refresh, could be done by specifying the usual credentials (the same used for Azure Key Vault Property Function).
-
-With Environment variables:
+Use the usual credentials of the Azure Key Vault vault (see [Using Azure Key Vault](#_using_azure_key_vault)), for example with environment variables:
 
 ```bash
 export CAMEL_VAULT_AZURE_TENANT_ID=tenantId
@@ -667,30 +769,30 @@ export CAMEL_VAULT_AZURE_CLIENT_SECRET=clientSecret
 export CAMEL_VAULT_AZURE_VAULT_NAME=vaultName
 ```
 
-or as plain Camel main properties:
+or as Camel Main properties:
 
 ```properties
-camel.vault.azure.tenantId = accessKey
+camel.vault.azure.tenantId = tenantId
 camel.vault.azure.clientId = clientId
 camel.vault.azure.clientSecret = clientSecret
 camel.vault.azure.vaultName = vaultName
 ```
 
-If you want to use Azure Identity with environment variables, you can do in the following way:
+Or with Azure Identity, as environment variables:
 
 ```bash
 export CAMEL_VAULT_AZURE_IDENTITY_ENABLED=true
 export CAMEL_VAULT_AZURE_VAULT_NAME=vaultName
 ```
 
-You can also enable the usage of Azure Identity in the `application.properties` file such as:
+or in the `application.properties` file:
 
 ```properties
 camel.vault.azure.azureIdentityEnabled = true
 camel.vault.azure.vaultName = vaultName
 ```
 
-To enable the automatic refresh, you’ll need additional properties to set:
+To turn on the automatic refresh, add:
 
 ```properties
 camel.vault.azure.refreshEnabled=true
@@ -703,19 +805,17 @@ camel.vault.azure.blobAccessKey=blob_access_key
 camel.main.context-reload-enabled = true
 ```
 
-where `camel.vault.azure.refreshEnabled` will enable the automatic context reload, `camel.vault.azure.refreshPeriod` is the interval of time between two different checks for update events and `camel.vault.azure.secrets` is a regex representing the secrets we want to track for updates.
+`camel.vault.azure.refreshEnabled` turns on the automatic context reload, `camel.vault.azure.refreshPeriod` is the interval between two checks for update events, and `camel.vault.azure.secrets` is a regular expression of the secrets to track.
 
-where `camel.vault.azure.eventhubConnectionString` is the eventhub connection string to get notification from, `camel.vault.azure.blobAccountName`, `camel.vault.azure.blobContainerName` and `camel.vault.azure.blobAccessKey` are the Azure Storage Blob parameters for the checkpoint store needed by Azure Eventhub.
+`camel.vault.azure.eventhubConnectionString` is the connection string of the Event Hub that sends the notifications. `camel.vault.azure.blobAccountName`, `camel.vault.azure.blobContainerName` and `camel.vault.azure.blobAccessKey` configure the Azure Storage Blob checkpoint store that Azure Event Hubs needs.
 
-Note that `camel.vault.azure.secrets` is not mandatory: if not specified the task responsible for checking updates events will take into accounts or the properties with an `azure:` prefix.
+`camel.vault.azure.secrets` is optional: when it is not set, Camel tracks all the secrets that `azure:` placeholders looked up.
 
-The only requirement is adding the `camel-azure-key-vault` JAR to your Camel application.
+Add the `camel-azure-key-vault` JAR to your Camel application.
 
 #### Automatic Camel context reloading on Secret Refresh while using IBM Secrets Manager
 
-Being able to reload Camel context on a Secret Refresh could be done by specifying the IBM Event Streams credentials combined with the IBM Secrets Manager one (the same used for IBM Secrets Manager Property Function).
-
-With Environment variables:
+Use the IBM Event Streams credentials together with the usual credentials of the IBM Secrets Manager vault (see [Using IBM Secrets Manager Vault](#_using_ibm_secrets_manager_vault)), for example with environment variables:
 
 ```bash
 export CAMEL_VAULT_IBM_TOKEN=token
@@ -728,7 +828,7 @@ export CAMEL_VAULT_IBM_EVENTSTREAM_CONSUMER_GROUP_ID=groupId
 export CAMEL_VAULT_IBM_EVENTSTREAM_CONSUMER_POLL_TIMEOUT=3000
 ```
 
-or as plain Camel main properties:
+or as Camel Main properties:
 
 ```properties
 camel.vault.ibm.token = token
@@ -741,7 +841,7 @@ camel.vault.ibm.eventStreamGroupId = groupId
 camel.vault.ibm.eventStreamConsumerPollTimeout=3000
 ```
 
-To enable the automatic refresh, you’ll need additional properties to set:
+To turn on the automatic refresh, add:
 
 ```properties
 camel.vault.ibm.refreshEnabled=true
@@ -749,19 +849,17 @@ camel.vault.ibm.secrets=Secret
 camel.main.context-reload-enabled = true
 ```
 
-where `camel.vault.ibm.refreshEnabled` will enable the automatic context reload and `camel.vault.ibm.secrets` is a regex representing the secrets we want to track for updates.
+`camel.vault.ibm.refreshEnabled` turns on the automatic context reload, and `camel.vault.ibm.secrets` is a regular expression of the secrets to track.
 
-where `camel.vault.ibm.eventStreamBootstrapServers` is the comma-separated list of Bootstrap Servers for IBM Event Stream, `camel.vault.ibm.eventStreamTopic`, `camel.vault.ibm.eventStreamUsername`, `camel.vault.ibm.eventStreamPassword`, `camel.vault.ibm.eventStreamGroupId` and `camel.vault.ibm.eventStreamConsumerPollTimeout` are the IBM Event Stream parameters for connecting and consuming events related to Secrets.
+`camel.vault.ibm.eventStreamBootstrapServers` is the comma-separated list of bootstrap servers of IBM Event Streams. `camel.vault.ibm.eventStreamTopic`, `camel.vault.ibm.eventStreamUsername`, `camel.vault.ibm.eventStreamPassword`, `camel.vault.ibm.eventStreamGroupId` and `camel.vault.ibm.eventStreamConsumerPollTimeout` configure how Camel connects to IBM Event Streams and consumes the events of the secrets.
 
-Note that `camel.vault.ibm.secrets` is not mandatory: if not specified the task responsible for checking updates events will take into accounts or the properties with an `ibm:` prefix.
+`camel.vault.ibm.secrets` is optional: when it is not set, Camel tracks all the secrets that `ibm:` placeholders looked up.
 
-The only requirement is adding the `camel-ibm-secrets-manager` JAR to your Camel application.
+Add the `camel-ibm-secrets-manager` JAR to your Camel application.
 
 #### Automatic Camel context reloading on Secret Refresh while using Hashicorp Vault
 
-Being able to reload Camel context on a Secret Refresh could be done by specifying the usual credentials (the same used for Hashicorp Vault Property Function).
-
-With Environment variables:
+Use the usual credentials of the Hashicorp Vault vault (see [Using Hashicorp Vault](#_using_hashicorp_vault)), for example with environment variables:
 
 ```bash
 export CAMEL_VAULT_HASHICORP_TOKEN=token
@@ -770,7 +868,7 @@ export CAMEL_VAULT_HASHICORP_PORT=port
 export CAMEL_VAULT_HASHICORP_SCHEME=http/https
 ```
 
-or as plain Camel main properties:
+or as Camel Main properties:
 
 ```properties
 camel.vault.hashicorp.token = token
@@ -779,7 +877,7 @@ camel.vault.hashicorp.port = port
 camel.vault.hashicorp.scheme = scheme
 ```
 
-To enable the automatic refresh, you’ll need additional properties to set:
+To turn on the automatic refresh, add:
 
 ```properties
 camel.vault.hashicorp.refreshEnabled=true
@@ -788,47 +886,93 @@ camel.vault.hashicorp.secrets=database,api-keys
 camel.main.context-reload-enabled = true
 ```
 
-where `camel.vault.hashicorp.refreshEnabled` will enable the automatic context reload, `camel.vault.hashicorp.refreshPeriod` is the interval of time between two different checks for update events (default 60000ms), and `camel.vault.hashicorp.secrets` is a comma-separated list of secret names (or patterns) to check for updates.
+`camel.vault.hashicorp.refreshEnabled` turns on the automatic context reload, `camel.vault.hashicorp.refreshPeriod` is the interval between two checks (60000 ms by default), and `camel.vault.hashicorp.secrets` is a comma-separated list of the secret names (or patterns) to check.
 
-The secret names should use the following format:
+Write the secret names as follows:
 
--   `mysecret` or `path/to/secret` - tracks a secret in the default `secret` engine
+-   `mysecret` or `path/to/secret` tracks a secret in the default `secret` engine.
     
--   `myengine:mysecret` or `myengine:path/to/secret` - tracks a secret in the `myengine` engine (use `:` to separate engine from path)
+-   `myengine:mysecret` or `myengine:path/to/secret` tracks a secret in the `myengine` engine (`:` separates the engine from the path).
     
--   You can use patterns like `database*` to match multiple secrets
+-   A pattern such as `database*` matches several secrets.
     
 
-For example, to track secrets `omsecret/test` in the default `secret` engine and `myapp/credentials` in a custom `kv` engine:
+For example, to track the secret `omsecret/test` in the default `secret` engine and `myapp/credentials` in a custom `kv` engine:
 
 ```properties
 camel.vault.hashicorp.secrets=omsecret/test,kv:myapp/credentials
 ```
 
-Note that `camel.vault.hashicorp.secrets` is not mandatory: if not specified the task responsible for checking updates events will take into account all the properties with a `hashicorp:` prefix.
+`camel.vault.hashicorp.secrets` is optional: when it is not set, Camel tracks all the secrets that `hashicorp:` placeholders looked up.
 
-The only requirement is adding the `camel-hashicorp-vault` JAR to your Camel application.
+Add the `camel-hashicorp-vault` JAR to your Camel application.
 
 ##### How the Refresh Mechanism Works
 
-Unlike cloud-based secret managers (AWS, GCP, Azure) that provide event-driven notifications, Hashicorp Vault does not have a native event notification system for secret changes. Therefore, this implementation uses a **polling-based approach**:
+Unlike the cloud secret managers (AWS, GCP, Azure), which send event notifications, Hashicorp Vault has no native notification of secret changes. Camel therefore **polls**:
 
-1.  **Metadata Polling**: The refresh task periodically queries the Hashicorp Vault metadata endpoint (`/v1/<engine>/metadata/<secret>`) for each tracked secret.
+1.  **Metadata polling**: the refresh task periodically queries the metadata endpoint of Hashicorp Vault (`/v1/<engine>/metadata/<secret>`) for each tracked secret.
     
-2.  **Version Tracking**: It compares the `current_version` field to detect changes.
+2.  **Version tracking**: it compares the `current_version` field to detect changes.
     
-3.  **Change Detection**: When a version change is detected, it triggers a Camel context reload.
+3.  **Change detection**: when the version changes, it reloads the Camel context.
     
-4.  **Efficiency**: Only metadata is queried (not the full secret content), making this approach lightweight.
-    
-
-For example, if a secret named `database` is updated in Vault:
-
--   The metadata endpoint returns `"current_version": 5`
-    
--   On the next check, if `current_version` changes to `6`, a reload is triggered
-    
--   The refresh period (default 60 seconds) determines how quickly changes are detected
+4.  **Efficiency**: it queries only the metadata, not the secret content, so the polling is lightweight.
     
 
-This polling approach works with all Hashicorp Vault deployments (on-premise, cloud, enterprise, and open-source) without requiring additional infrastructure.
+For example, when a secret named `database` is updated in Vault:
+
+-   The metadata endpoint returns `"current_version": 5`.
+    
+-   When `current_version` is `6` at the next check, Camel reloads the context.
+    
+-   The refresh period (60 seconds by default) decides how quickly Camel sees the change.
+    
+
+This works with all Hashicorp Vault deployments (on-premise, cloud, enterprise and open source), without extra infrastructure.
+
+#### Automatic Camel context reloading on Secret Refresh while using CyberArk Conjur
+
+CyberArk Conjur has no feed of secret updates. When refresh is enabled, Camel periodically polls the latest (unversioned) values of the secrets that `cyberark:` placeholders have already resolved. The task compares SHA-256 fingerprints, and keeps the fingerprints rather than the secret values. A changed fingerprint reloads the `CamelContext`.
+
+```properties
+camel.vault.cyberark.refreshEnabled=true
+camel.vault.cyberark.refreshPeriod=60000
+camel.vault.cyberark.secrets=database-password,client-keystore
+camel.main.context-reload-enabled=true
+```
+
+`refreshPeriod` is in milliseconds and must be greater than zero. `secrets` is an optional comma-separated filter of secret names, which limits the resolved names that can trigger a reload. Only the latest, unversioned values resolved through `cyberark:` placeholders are polled: version-pinned placeholders (with `@version`) are not. Each polling cycle reads the current value of each tracked secret to compute its fingerprint; the refresh task does not store the values. This is polling, not push notification or durable exactly-once delivery.
+
+#### Secret refresh delivery and bounded retry semantics
+
+Automatic secret refresh gives up after a number of consecutive failed reloads of the full `CamelContext`. The default is 10. Set another positive value on the vault that performs the refresh:
+
+```properties
+camel.vault.aws.refreshMaxReloadAttempts=20
+camel.vault.azure.refreshMaxReloadAttempts=20
+camel.vault.gcp.refreshMaxReloadAttempts=20
+camel.vault.hashicorp.refreshMaxReloadAttempts=20
+camel.vault.ibm.refreshMaxReloadAttempts=20
+camel.vault.cyberark.refreshMaxReloadAttempts=20
+```
+
+The environment variables use the prefix of the vault, for example `CAMEL_VAULT_GCP_REFRESH_MAX_RELOAD_ATTEMPTS`. Camel validates the option while it reads the configuration, before the refresh tasks start. A successful reload resets the count of consecutive failures. When the limit is reached, Camel logs the current update and handles it as a terminal failure, according to how the vault acknowledges notifications. The retry budget is then reset, so later secret rotations are still processed.
+
+> **Important**
+> A terminal failure does not mean that the new secret value was applied. Fix the cause and rotate the secret again, or reconcile the application as needed.
+
+-   AWS Secrets Manager: the current CloudTrail event is marked as seen, or its SQS notification is deleted, when the budget runs out. Polling retries follow the `camel.vault.aws.refreshPeriod` cycle.
+    
+-   Azure Key Vault: the pending Event Hubs notification IDs are terminated, and the affected partitions can checkpoint. Timer-driven retries are paced by `camel.vault.azure.refreshPeriod`; a later Event Hubs delivery is a fresh opportunity.
+    
+-   Google Secret Manager: a failed Pub/Sub notification is NACKed immediately. The redelivery timing comes from the retry policy of the Pub/Sub subscription, not from `camel.vault.gcp.refreshPeriod`. Configure the subscription with an exponential-backoff retry policy to avoid rapid repeated reloads of the full context: without it, Pub/Sub may redeliver immediately and use up the retry budget within a short time. When the budget runs out, the current notification is acknowledged, and later rotations get a fresh retry budget.
+    
+-   HashiCorp Vault: the observed version is advanced for the terminal update; later versions start a fresh retry budget. Polling retries follow the `camel.vault.hashicorp.refreshPeriod` cycle.
+    
+-   IBM Secrets Manager: failed records stay uncommitted between retries, and are retried no sooner than `camel.vault.ibm.refreshPeriod`. The record is committed when the budget runs out.
+    
+-   CyberArk Conjur: the changed fingerprint is recorded when the budget runs out; later fingerprint changes start a new retry budget. Polling retries follow the `camel.vault.cyberark.refreshPeriod` cycle.
+    
+
+These mechanisms keep the notification or checkpoint behavior of each vault; they do not give an exactly-once guarantee across vaults. Kubernetes Secrets, Kubernetes ConfigMaps and Spring Cloud Config keep their own refresh behavior, and this bounded retry policy does not apply to them. A component that caches its own client or TLS resources must implement and test its own `SecretRotationAware` callback if it needs the refresh to recreate them.

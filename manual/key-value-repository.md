@@ -155,8 +155,11 @@ TTL is managed by storing the expiry time with each value, with lazy eviction on
 Works with any JCache provider (Hazelcast, Ehcache, etc.).
 
 ```java
+JCacheConfiguration cfg = new JCacheConfiguration();
+cfg.setCachingProvider("com.hazelcast.cache.HazelcastCachingProvider");
+
 JCacheKeyValueRepository repo = new JCacheKeyValueRepository();
-repo.setCachingProvider(myProvider);
+repo.setConfiguration(cfg);
 repo.setCacheName("camel-kvr");
 ```
 
@@ -188,8 +191,11 @@ Each write to an entry is a Lua script run by Redis, so `putIfAbsent`, `replace`
 Backed by Infinispan HotRod `RemoteCacheManager`.
 
 ```java
+InfinispanRemoteConfiguration cfg = new InfinispanRemoteConfiguration();
+cfg.setHosts("localhost:11222");
+
 InfinispanRemoteKeyValueRepository repo = new InfinispanRemoteKeyValueRepository();
-repo.setHost("localhost:11222");
+repo.setConfiguration(cfg);
 repo.setCacheName("camel-kvr");  // optional
 ```
 

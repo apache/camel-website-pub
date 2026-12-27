@@ -1,6 +1,6 @@
 # BacklogTracer
 
-Camel supports a backlog tracer interceptor that is used for capturing a trace message of each message as they are routed in Camel. The trace message is stored in a backlog queue, which contains the last N messages for each node in the routes (by default 10).
+Camel supports a backlog tracer interceptor that is used for capturing a trace message of each message as they are routed in Camel. The trace messages are stored in a backlog queue that keeps the last N traced messages (by default 100).
 
 ## What is the difference between BacklogTracer and Tracer
 
@@ -10,7 +10,7 @@ The [Tracer](tracer.md) is event based and logs the messages as they happen (or 
 
 Use the [Tracer](tracer.md) when all you need is to log the traced messages as they happen.
 
-The backlog tracer allows you to pull the messages from the backlog queues on demand. The backlog tracer works better with JMX capable tooling as it is simpler, allowing to bulk dump all its traced messages in either a POJO or XML format.
+The backlog tracer allows you to pull the messages from the backlog queues on demand. The backlog tracer works better with JMX capable tooling as it is simpler, allowing to bulk dump all its traced messages in POJO, XML or JSON format.
 
 ## Options
 
@@ -25,7 +25,7 @@ The backlog tracer allows you to pull the messages from the backlog queues on de
 | traceRests | `true` | Whether tracing should trace inner details from Rest DSL. Turning this on increases the verbosity of tracing by including events from internal routes by Rest DSL. |
 | traceTemplates | `false` | Whether tracing should trace inner details from route templates (or kamelets). Turning this on increases the verbosity of tracing by including events from internal routes in the templates or kamelets. |
 | removeOnDump | `true` | Whether to remove the traced messages that was returned when invoking the dump methods. |
-| bodyMaxChars | `32kb` | To limit the message body to a maximum size in the traced message. Use 0 or negative value to use unlimited size. |
+| bodyMaxChars | `32kb` | To limit the message body to a maximum size in the traced message. Use 0 for unlimited size, and a negative value to leave the body out. |
 | bodyIncludeStreams | `false` | Whether to include the message body of stream based messages. If enabled then beware the stream may not be re-readable later. See more about [Stream Caching](stream-caching.md). |
 | bodyIncludeFiles | `true` | Whether to include the message body of file based messages. The overhead is that the file content has to be read from the file. |
 | includeExchangeProperties | `true` | Trace messages to include exchange properties. |
@@ -56,25 +56,14 @@ You can turn on backlog tracing on `CamelContext`
 camelContext.setBacklogTracing(true);
 ```
 
-And in Spring XML
-
-```xml
-<camelContext backlogTrace="true">
-  ...
-</camelContext>
-```
-
-And in Camel Main you can enable this in the `application.properties` file:
+And in Camel Main or Spring Boot you can enable this in the `application.properties` file:
 
 ```properties
 camel.trace.enabled = true
 ```
 
-And in Spring Boot you can enable this in the `application.properties` file:
-
-```properties
-camel.trace.enabled = true
-```
+> **Note**
+> `camel.trace.` **configures the Backlog Tracer, while `camel.main.tracing`** configures the logging [Tracer](tracer.md).
 
 ### Tracing payloads of InputStream types
 

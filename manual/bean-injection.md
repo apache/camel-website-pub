@@ -13,13 +13,7 @@ We support the injection of various resources using `@EndpointInject` or `@BeanI
 
 You can inject beans (obtained from the [Registry](registry.md)) into your beans such as `RouteBuilder` classes.
 
-For example to inject a bean named foo, you can enlist the bean in the [Registry](registry.md) such as in a Spring XML file:
-
-```xml
-<bean id="foo" class="com.foo.MyFooBean"/>
-```
-
-Or in YAML DSL:
+For example to inject a bean named foo, you can enlist the bean in the [Registry](registry.md) such as in YAML DSL:
 
 ```yaml
 - beans:
@@ -50,7 +44,7 @@ If you omit the name, then Camel does a lookup by type, and injects the bean if 
 
 ## Bean Injection with Quarkus
 
-When using Camel with Spring Boot, or Quarkus, then the `@Inject`, or `@Named` annotations can be used to inject Camel resources as well.
+When using Camel with Quarkus, the CDI annotations `@Inject` and `@Named` can be used to inject Camel resources as well.
 
 ## Bean Injection with Spring Boot
 

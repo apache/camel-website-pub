@@ -14,12 +14,14 @@ The [Properties](../components/4.22.x/properties-component.md) component include
     
 -   `service` - A function to lookup the property from OS environment variables using the service naming idiom
     
--   `service.name` - A function to lookup the property from OS environment variables using the service naming idiom returning the hostname part only
+-   `service.host` - A function to lookup the property from OS environment variables using the service naming idiom returning the hostname part only
     
 -   `service.port` - A function to lookup the property from OS environment variables using the service naming idiom returning the port part only
     
 
 Other components add functions of their own, such as `base64` from camel-base64, which decodes a Base64 value: `{{base64:my.key}}` decodes the value of the property `my.key`, see [Base64](../components/4.22.x/dataformats/base64-dataformat.md).
+
+The vault components add functions to look up secrets: `aws:`, `aws-parameterstore:`, `azure:`, `cyberark:`, `gcp:`, `hashicorp:`, `ibm:` and `sql:`, see [Configuration Security using Vaults](security.html#_configuration_security_using_vaults).
 
 These functions are intended to make it easy to lookup values from the environment, as shown in the example below:
 
@@ -445,7 +447,7 @@ from("direct:start")
 
 ### Using secrets with Kubernetes
 
-Camel reads ConfigMaps from the Kubernetes API Server. And when RBAC is enabled on the cluster, the ServiceAccount that is used to run the application needs to have the proper permissions for such access.
+Camel reads Secrets from the Kubernetes API Server. And when RBAC is enabled on the cluster, the ServiceAccount that is used to run the application needs to have the proper permissions for such access.
 
 A secret named `mydb` could contain username and passwords to connect to a database such as:
 
@@ -468,7 +470,7 @@ This can be used in Camel with for example the Postgres Sink Kamelet:
 ```java
 String sink =
 """
- kamelet:postgresql-sink?serverName={{secret:mydb/myhost}}?
+ kamelet:postgresql-sink?serverName={{secret:mydb/myhost}}
  &serverPort={{secret:mydb/myport}}
  &username={{secret:mydb/myuser}}
  &password={{secret:mydb/mypass}}
@@ -522,7 +524,7 @@ from("direct:rome")
 The postgres-sink Kamelet can also be configured in `application.properties` which reduces the configuration in the route above:
 
 ```properties
-camel.kamelet.postgresql-sink.databaseName={{secret:mydb/myhost}}
+camel.kamelet.postgresql-sink.serverName={{secret:mydb/myhost}}
 camel.kamelet.postgresql-sink.serverPort={{secret:mydb/myport}}
 camel.kamelet.postgresql-sink.username={{secret:mydb/myuser}}
 camel.kamelet.postgresql-sink.password={{secret:mydb/mypass}}
@@ -578,7 +580,7 @@ During development, you may want to run in _local mode_ where you do not need ac
 For example the example above with the Postgres kamelet, that was configured using a secret:
 
 ```properties
-camel.kamelet.postgresql-sink.databaseName={{secret:mydb/myhost}}
+camel.kamelet.postgresql-sink.serverName={{secret:mydb/myhost}}
 camel.kamelet.postgresql-sink.serverPort={{secret:mydb/myport}}
 camel.kamelet.postgresql-sink.username={{secret:mydb/myuser}}
 camel.kamelet.postgresql-sink.password={{secret:mydb/mypass}}

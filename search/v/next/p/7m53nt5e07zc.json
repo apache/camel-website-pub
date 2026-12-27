@@ -1,0 +1,1 @@
+{"u":"/components/next/others/kafka-schema-registry.html","t":"Kafka - Schema Registry","d":"A schema registry stores the schemas (Avro, JSON Schema or Protobuf) of the records in a topic, and the serializer and deserializer of the registry vendor…","c":"Camel Components · Next (Pre-release)"}

@@ -30,7 +30,7 @@ The `PropertyBindingSupport` class supports binding String valued properties to 
     
 -   _valueAs(type):value_ - To declare that the value should be converted to the given type, such as `#valueAs(int):123` which indicates that the value 123 should be converted to an integer.
     
--   _ignore case_ - Whether to ignore case for property keys (will ignore by default)
+-   _ignore case_ - Whether to ignore case for property keys (off by default; Camel turns it on when it configures components and endpoints)
     
 
 ## Property binding basics
@@ -148,8 +148,8 @@ Which is more common to do as follows:
 Foo foo = new Foo();
 
 PropertyBindingSupport.build().withCamelContext(context).withTarget(foo)
-    .withProperty("name", "James");
-    .withProperty("bar.age", "33");
+    .withProperty("name", "James")
+    .withProperty("bar.age", "33")
     .withProperty("bar.rider", "true")
     .bind();
 ```
@@ -170,9 +170,9 @@ For example suppose Bar has a constructor parameter that accepts a boolean, we c
 
 ```java
 PropertyBindingSupport.build().withCamelContext(context).withTarget(foo)
-    .withProperty("name", "James");
+    .withProperty("name", "James")
     .withProperty("bar", "#class:com.mycompany.Bar(true)")
-    .withProperty("bar.age", "33");
+    .withProperty("bar.age", "33")
     .withProperty("bar.rider", "true")
     .bind();
 ```

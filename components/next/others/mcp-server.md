@@ -308,6 +308,8 @@ Origin, `Host` and OAuth checks apply to every request whatever its protocol ver
 
 The stdio engine uses the MCP Java SDK `StdioServerTransportProvider`. MCP JSON-RPC is read from stdin and written to stdout. Logging and startup banners must not appear on stdout — Camel Main/JBang configure Log4j2 to write logs to stderr in stdio mode. While the engine runs, `System.out` points at stderr, and the transport writes to the original stdout. When stdin reaches its end (the client went away), the engine stops the CamelContext. No HTTP port is opened and no session management headers apply.
 
+The engine reads stdin, and so answers `initialize`, only once the routes are warmed up and the tools, resources and prompts of the `ai-tool`, `ai-resource` and `ai-prompt` routes are registered. A client that writes its requests right after it launches the process gets the full lists. With the supervising route controller, this is after that controller has started its routes.
+
 ## Security
 
 External MCP clients are **untrusted senders** under the [Camel security model](../../../manual/security-model.md). The module applies the following rules:

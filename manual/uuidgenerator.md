@@ -12,7 +12,7 @@ You only have to implement `org.apache.camel.spi.UuidGenerator` and tell Camel, 
 
 Camel comes with the following implementations out of the box:
 
--   `org.apache.camel.support.ClassicUuidGenerator`: this is the classic Camel 2.x generator
+-   `org.apache.camel.support.ClassicUuidGenerator`: the classic generator (32 characters or longer)
     
 -   `org.apache.camel.support.DefaultUuidGenerator`: default generator (32 chars) optimized for Camel usage
     
@@ -22,8 +22,10 @@ Camel comes with the following implementations out of the box:
     
 -   `org.apache.camel.support.RandomUuidGenerator`: type 4 (pseudo randomly generated) UUID. The UUID is generated using a cryptographically strong pseudo random number generator.
     
+-   `org.apache.camel.support.OffUuidGenerator`: turns off UUID generation (for development only).
+    
 
-You can configure which standard generator to use in `application.properties`:
+You can configure which standard generator to use in `application.properties`, with the values `default`, `short`, `classic`, `simple` or `off` (the `RandomUuidGenerator` must be set up as a custom generator):
 
 ```properties
 camel.main.uuidGenerator = simple
@@ -33,22 +35,6 @@ camel.main.uuidGenerator = simple
 
 You can implement a custom `UuidGenerator` which you can set up in Camel to use:
 
--   Java
-    
--   Spring XML
-    
-
 ```java
 camelContext.setUuidGenerator(new MyCustomUuidGenerator());
-```
-
-```xml
-<bean id="simpleUuid" class="org.apache.camel.support.SimpleUuidGenerator" />
-
-<camelContext id="camel" xmlns="http://camel.apache.org/schema/spring">
-  <route>
-    <from uri="direct:start" />
-    <to uri="mock:result" />
-  </route>
-</camelContext>
 ```

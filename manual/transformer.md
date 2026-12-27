@@ -98,9 +98,7 @@ Here is an example to specify [Bindy](../components/4.22.x/dataformats/bindy-dat
     
 
 ```java
-BindyDataFormat bindy = new BindyDataFormat();
-bindy.setType(BindyType.Csv);
-bindy.setClassType(com.example.Order.class);
+BindyDataFormat bindy = new BindyDataFormat().type(BindyType.Csv).classType(com.example.Order.class);
 
 transformer()
     .fromType(com.example.Order.class)
@@ -211,8 +209,8 @@ Users are able to preload known default transformers. Also users may load transf
  
 | Name | Description |
 | --- | --- |
-| defaults | Loads known default transformer implementations (e.g. plain-text, application-octet-stream) |
-| location | Classpath location to scan for transformer implementations. Transformer implementations must use the `org.apache.camel.spi.DataTypeTransformer` annotation to get recognized by the scanner. |
+| defaults | Loads the default transformer implementations (`text-plain`, `application-octet-stream`, `application-x-unchanged`) |
+| packageScan | Classpath location to scan for transformer implementations (`.scan(…​)` in Java). Transformer implementations must use the `org.apache.camel.spi.DataTypeTransformer` annotation to get recognized by the scanner. |
 
 Here is an example to load default `Transformer` classes:
 
@@ -251,19 +249,19 @@ Here is an example to load Transformer classes via classpath scan:
 
 ```java
 transformer()
-    .scan("org.apache.camel.transformer.standard");
+    .scan("com.example.transformers");
 ```
 
 ```xml
 <transformers>
-    <loadTransformer packageScan="org.apache.camel.transformer.standard"/>
+    <loadTransformer packageScan="com.example.transformers"/>
 </transformers>
 ```
 
 ```yaml
 - transformers:
     loadTransformer:
-      packageScan: "org.apache.camel.transformer.standard"
+      packageScan: "com.example.transformers"
 ```
 
 The classpath scan looks for classes that use the `org.apache.camel.spi.DataTypeTransformer` annotation. The annotation defines the transformer name and/or the supported from/to data types.

@@ -15,14 +15,14 @@ Below is a list of some of the template engines that are provided by Camel:
 | [String Template](../components/4.22.x/string-template-component.md) | camel-stringtemplate | Transform messages using StringTemplate engine. |
 | [Thymeleaf](../components/4.22.x/thymeleaf-component.md) | camel-thymeleaf | Transform messages using a Thymeleaf template. |
 | [Velocity](../components/4.22.x/velocity-component.md) | camel-velocity | Transform messages using a Velocity template. |
-| [XSLT](../components/4.22.x/xslt-component.md) | camel-xslt | Transforms XML payload using an XSLT template. |
+| [XSLT](../components/4.22.x/xslt-component.md) | camel-xslt | Transform XML payloads using an XSLT template. |
 | [XSLT Saxon](../components/4.22.x/xslt-saxon-component.md) | camel-xslt-saxon | Transform XML payloads using an XSLT template using Saxon. |
 > **Tip**
 > To see a wider list try Camel CLI to execute: `camel catalog component --filter=transform` from the CLI.
 
 ## Which template engine to choose
 
-Velocity is a mature template engine with long-term support from Camel. It can be used for text generation, such as emails. Mustache can be used for similar purposes and is cross-platform.
+Velocity is a mature template engine. It can be used for text generation, such as emails. Mustache can be used for similar purposes and is cross-platform.
 
 For templates that require more conditional logic and XML or HTML output, Freemarker, MVEL, and Thymeleaf are good choices. JTE is known to be fast due to its compile-time template processing.
 

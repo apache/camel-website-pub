@@ -106,7 +106,7 @@ To indicate that a template parameter is optional, and can have a `null` value, 
 {{?myProperty}}
 ```
 
-For example in the following route the `replyTo` queue for the JMS endpoint is optional. So if the value is `null` then Camel will not assign `null` as `replyTo` in the JMS endpoint, and instead leave it as if was never configured; for example this allows the option to use its default setting.
+For example in the following route the `replyTo` queue for the JMS endpoint is optional. So if the value is `null` then Camel will not assign `null` as `replyTo` in the JMS endpoint, and instead leave it as if it was never configured; for example this allows the option to use its default setting.
 
 -   Java
     
@@ -215,7 +215,7 @@ A property can also have a logical negation using the exclamation mark (`!`):
 {{!myProperty}}
 ```
 
-In the following example we have the parameter named `disableTest` which we then need to negate when configuring this on the JMS endpoint for its `testConnectionOnStartup` option. This means that `disableTest=true` resolves as `testConnectionOnStartup=false`, and visa-versa. To support this then we must use the negation using the `!` mark:
+In the following example we have the parameter named `disableTest` which we then need to negate when configuring this on the JMS endpoint for its `testConnectionOnStartup` option. This means that `disableTest=true` resolves as `testConnectionOnStartup=false`, and vice versa. To support this then we must use the negation using the `!` mark:
 
 -   Java
     
@@ -262,7 +262,7 @@ from("timer:{{name}}?period={{myPeriod}}")
 
 ## Creating a route from a route template
 
-To create routes from route templates, then this is possible from standard Java code, and all the Camel DSLs.
+You can create routes from route templates from standard Java code, and from all the Camel DSLs.
 
 In the following code snippet, we create 2 routes from the same template, but with different parameters.
 
@@ -412,7 +412,7 @@ public class MyRouteTemplates extends RouteBuilder {
                     .when(simple("{{color}}").isEqualTo("red")) (1)
                         .to("direct:red")
                     .otherwise()
-                        .to("color:other")
+                        .to("direct:other")
                 .end();
     }
 }
@@ -448,7 +448,7 @@ public class MyRouteTemplates extends RouteBuilder {
                     .when(simple("'{{color}}' == 'red'")) (1)
                         .to("direct:red")
                     .otherwise()
-                        .to("color:other")
+                        .to("direct:other")
                 .end();
     }
 }
@@ -458,7 +458,7 @@ public class MyRouteTemplates extends RouteBuilder {
 
 ### Using hardcoded node IDs in route templates
 
-If route templates contain hardcoded node IDs, then routes created from templates will use the same IDs. Camel gives every route created from a template its own prefix for the node IDs, so two or more routes created from the same template do not have duplicate IDs. However, if you create two routes with the same prefix, then you will have _duplicate id detected_ error.
+Route templates can contain hardcoded node IDs. Camel gives every route created from a template its own prefix for the node IDs, so two or more routes created from the same template do not have duplicate IDs. However, if you create two routes with the same prefix, then you will have _duplicate id detected_ error.
 
 Given the route template below, then it has hardcoded ID (`_new-order_`) in node calling the http services.
 
@@ -494,7 +494,7 @@ routeTemplate("orderTemplate")
 
 ```yaml
 - routeTemplate:
-    id: "myTemplate"
+    id: "orderTemplate"
     parameters:
       - name: "queue"
     from:
@@ -509,9 +509,9 @@ routeTemplate("orderTemplate")
 
 <table><tbody><tr><td><i class="conum" data-value="1"></i><b>1</b></td><td>Hardcoded ID on the To EIP</td></tr></tbody></table>
 
-When creating routes from templates, you can then provide a _prefix_ which is used for all node IDs. This allows to create 2 or more routes without _duplicate id_ errors.
+When creating routes from templates, you can provide a `prefixId` which is used for all node IDs, instead of the generated prefix. This gives the nodes IDs that tell which route they belong to.
 
-For example in the following, we create a new route `_myCoolRoute_` from the `_myTemplate_` template, and use a prefix of `_web_`.
+For example in the following, we create a new route `webOrder` from the `orderTemplate` template, and use a prefix of `web`.
 
 -   Java
     
@@ -527,7 +527,7 @@ templatedRoute("orderTemplate")
         .parameter("queue", "order.web");
 ```
 
-Then we can create a 2nd route with a different \_prefixId\`:
+Then we can create a 2nd route with a different `prefixId`:
 
 ```java
 templatedRoute("orderTemplate")
@@ -538,11 +538,11 @@ templatedRoute("orderTemplate")
 
 ```xml
   <templatedRoute routeTemplateRef="orderTemplate" routeId="webOrder" prefixId="web">
-    <parameter name="queue" value="web"/>
+    <parameter name="queue" value="order.web"/>
   </templatedRoute>
 ```
 
-Then we can create a 2nd route with a different \_prefixId\`:
+Then we can create a 2nd route with a different `prefixId`:
 
 ```xml
   <templatedRoute routeTemplateRef="orderTemplate" routeId="ftpOrder" prefixId="ftp">
@@ -557,10 +557,10 @@ Then we can create a 2nd route with a different \_prefixId\`:
     prefixId: "web"
     parameters:
       - name: "queue"
-        value: "web"
+        value: "order.web"
 ```
 
-Then we can create a 2nd route with a different \_prefixId\`:
+Then we can create a 2nd route with a different `prefixId`:
 
 ```yaml
 - templatedRoute:
@@ -587,16 +587,16 @@ There may be some special situations where you want to be able to do some custom
 > **Note**
 > This is only available in Java DSL
 
-To support this you can use the `configure` in the route template DSL where you can specify the code to execute as show:
+To support this you can use the `configure` in the route template DSL where you can specify the code to execute as shown:
 
 _Java-only: custom configuration callback when creating route from template_
 
 ```java
 routeTemplate("myTemplate")
     .templateParameter("myTopic")
-    .configure((RouteTemplateContext rtc) ->
+    .configure((RouteTemplateContext rtc) -> {
         // do some custom code here
-    )
+    })
     .from("direct:to-topic")
     .to("kafka:{{myTopic}}");
 ```
@@ -650,16 +650,16 @@ routeTemplate("mytemplate")
             uri: "mock:{{result}}"
 ```
 
-Then we can create two routes from this template by configuring the values in the `application.properties` file:
+Then we can create two routes from this template by configuring the values in the `application.properties` file. The key in the brackets is the route id of the new route:
 
 ```properties
-camel.route-template[0].template-id=mytemplate
-camel.route-template[0].input=foo
-camel.route-template[0].result=cheese
+camel.route-template[fooRoute].template-id=mytemplate
+camel.route-template[fooRoute].input=foo
+camel.route-template[fooRoute].result=cheese
 
-camel.route-template[1].template-id=mytemplate
-camel.route-template[1].input=bar
-camel.route-template[1].result=cheese
+camel.route-template[barRoute].template-id=mytemplate
+camel.route-template[barRoute].input=bar
+camel.route-template[barRoute].result=cheese
 ```
 
 ## Creating routes from custom sources of template parameters

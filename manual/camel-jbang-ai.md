@@ -203,6 +203,49 @@ camel harden my-routes.yaml --catalog-context
 > **Note**
 > `camel harden` currently supports Ollama and OpenAI-compatible APIs only (no Anthropic).
 
+## Options of the AI commands
+
+The commands share the provider options `--url`, `--api-type`, `--api-key` and `--model` (see [Choosing an LLM provider](#_choosing_an_llm_provider)). The other options:
+
+     
+| Option | `ask` | `explain` | `harden` | `overview --ai` | Description |
+| --- | --- | --- | --- | --- | --- |
+| `--timeout` | 120 | 120 | 120 | 300 | Seconds to wait for the answer of the LLM. |
+| `--temperature` |  | 0.7 | 0.7 | 0.3 | Temperature of the answer (0.0-2.0), for a model on this machine; a hosted model uses its own default. |
+| `--system-prompt` |  | yes | yes |  | A system prompt of your own instead of the built-in one. |
+| `--show-prompt` |  | yes | yes | yes | Prints the prompt sent to the LLM. |
+| `--stream` |  | on | on |  | Prints the answer as it is generated. |
+| `--catalog-context` |  | yes | yes |  | Adds the catalog descriptions of the components and EIPs of the routes to the prompt. |
+| `--format` |  | `text` | `text` | `markdown` | `text` or `markdown` (`markdown` or `json` for `overview`). |
+| `--verbose` | yes | yes | yes |  | More detail: for `ask` the HTTP requests and responses, for `explain` and `harden` a more detailed answer. |
+| `--max-iterations` | 25 |  |  |  | The most tool-calling rounds for one question. |
+| `--tools` | `auto` |  |  |  | The tool set: `core`, `full` or `auto`. |
+| `--show-tools` | yes |  |  |  | Prints the tool calls and their results. |
+| `--show-stats` | yes |  |  |  | Prints the token usage and the time after the answer. |
+| `--yes` | yes |  |  |  | Runs the calls that ask first without asking. |
+
+All options are listed in the command reference: [camel ask](jbang-commands/camel-jbang-ask.md), [camel explain](jbang-commands/camel-jbang-explain.md), [camel harden](jbang-commands/camel-jbang-harden.md) and [camel overview](jbang-commands/camel-jbang-overview.md).
+
+## GenAI calls of a running integration
+
+The commands above use an LLM themselves. An integration that calls an LLM, with components such as `openai` or `langchain4j-agent`, is watched with `camel get genai`: the model calls per model with their tokens, and the newest agent runs with their model calls and tool calls.
+
+```bash
+camel get genai
+camel get genai --content
+camel get genai --id 7
+```
+
+It reads the `genai` dev console of [AI Observability](../components/next/others/ai-observability.md). Set a `camel.aiObservability.*` option, such as `camel.aiObservability.level`, and `camel run` adds `camel-ai-observability` to the integration. At the default level `basic` only the model calls are recorded: `detailed` records the agent runs and their tool calls, and `full` also the messages, which `--content` and `--id` show. Without the console, `camel get genai` says what to set. See [camel get genai](jbang-commands/camel-jbang-get-genai.md) for the options.
+
 ## Choosing an LLM provider
 
-The commands detect the provider from the environment (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, a local Ollama, and others), or take it from `--api-type`, `--model` and `--api-key`. See [AI Providers and Local Models](camel-jbang-ai-providers.md) for the detection order and for running a model on your own machine with Ollama or an OpenAI-compatible server.
+The commands detect the provider from the environment (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, a local Ollama, and others), or take it from `--url`, `--api-type` (`ollama`, `openai`, `anthropic`, `gemini` or `watsonx`), `--model` and `--api-key`. See [AI Providers and Local Models](camel-jbang-ai-providers.md) for the detection order and for running a model on your own machine with Ollama or an OpenAI-compatible server.
+
+## See also
+
+-   [Camel CLI MCP Server](camel-jbang-mcp.md) — the Camel tools for your own AI coding assistant
+    
+-   [Camel TUI Ways to Use AI](camel-jbang-tui-ai-ways.md) — the AI panel of the TUI, coding agents and MCP
+    
+-   [Exposing Routes to AI Agents](exposing-routes-to-ai-agents.md) — routes of your integration as tools for AI agents

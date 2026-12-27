@@ -1,27 +1,41 @@
 # Camel CLI - Dev Services
 
-The Camel CLI can start and manage local infrastructure services (databases, message brokers, etc.) for development and testing — similar to Spring Boot Dev Services and Quarkus Dev Services. Services are powered by Apache Camel test-infra and run in containers (Docker or Podman).
+The Camel CLI starts and manages local infrastructure services (databases, message brokers, AI model servers, and more) for development and testing, similar to Spring Boot Dev Services and Quarkus Dev Services. The services come from Apache Camel test-infra, and most run in containers (Docker or Podman); a few, such as `ftp`, run embedded in the process.
 
 > **Note**
-> The CLI commands use `camel infra` (short for infrastructure). In the documentation we call this feature _Dev Services_ to align with Spring Boot and Quarkus terminology — they mean the same thing.
+> The CLI commands use `camel infra` (short for infrastructure). In the documentation we call this feature _Dev Services_ to align with Spring Boot and Quarkus terminology: they mean the same thing.
+
+ 
+| Command | What it does |
+| --- | --- |
+| `camel infra list` | Lists the services you can start. |
+| `camel infra run kafka` | Starts a service, and prints its connection details. |
+| `camel infra run kafka --background` | Starts a service in the background, and returns once it runs. |
+| `camel infra ps` | Lists the running services. |
+| `camel infra get kafka` | Prints the connection details of a running service. |
+| `camel infra log kafka` | Shows the log of a running service. |
+| `camel infra restart kafka` | Stops a service and starts it again. |
+| `camel infra stop kafka` | Stops a service. |
 
 ## Listing available services
 
-```bash
-camel infra list
-```
-
-```none
-ALIAS                   IMPLEMENTATION
- ignite
- azure                   storage-queue
- openldap
- event-bridge
- xmpp
- kinesis
- redis
+```text
+$ camel infra list
+ ALIAS              IMPLEMENTATION                       UI  DESCRIPTION           SERVICE_DATA
+ apicurio-registry                                           Apicurio Registry i…
+ arangodb                                                x   ArangoDB is a multi…
+ artemis            amqp                                 x   Apache Artemis is a…
+ aws                cloud-watch, config, dynamo-db, dy…      Local AWS Services …
+ ...
+ kafka              confluent, redpanda, strimzi         x   Apache Kafka, Distr…
+ ...
+ ollama                                                      Ollama is a tool fo…
+ ...
+ postgres                                                x   PostgreSQL is an op…
  ...
 ```
+
+A service with an `IMPLEMENTATION` has more than one flavor, such as Redpanda for Kafka. A service marked in the `UI` column comes with a web UI (see [Web UIs](#_web_uis)).
 
 ## Running a service
 
@@ -29,7 +43,7 @@ ALIAS                   IMPLEMENTATION
 camel infra run $SERVICE
 ```
 
-Some services offer multiple implementations — pass the implementation name as a second argument:
+Some services offer multiple implementations: pass the implementation name as a second argument:
 
 ```bash
 camel infra run kafka redpanda
@@ -37,30 +51,41 @@ camel infra run kafka redpanda
 
 Once running, the service prints its connection details as JSON. They are named as the options of the Camel component, such as `brokers` of `camel-kafka` or `host`, `port`, `username` and `password` of `camel-ftp`, so they can be set on an endpoint as they are (as `camel cmd send --infra` does):
 
-```bash
+```text
 $ camel infra run ftp
-
-Starting service ftp
+Starting service ftp (PID: 92417)
 {
+  "connectionBase" : "ftp:localhost:2121",
+  "description" : "Embedded FTP Server",
   "directoryName" : "myTestDirectory",
-  "endpointUri" : "ftp:localhost:52472/myTestDirectory?username=admin&password=RAW(admin)",
-  "ftpRootDir" : "file://path/to/current/directory/target/ftp/...",
+  "endpointUri" : "ftp:localhost:2121/myTestDirectory?username=admin&password=RAW(admin)",
+  "ftpRootDir" : "file:///path/to/current/directory/target/ftp/...",
   "host" : "localhost",
   "password" : "admin",
-  "port" : 52472,
+  "port" : 2121,
+  "serviceVersion" : "1.2.1",
   "username" : "admin"
 }
+Press ENTER to stop the execution
 ```
+
+A service started with `camel infra run` uses the usual port of the service on the host, such as 9092 for Kafka, so your routes and tools can find it without configuration. Use `--port` for another port, for example when the usual one is taken:
 
 ```bash
-$ camel infra run kafka redpanda
-
-Starting service kafka with implementation redpanda
-{
-  "bootstrapServers" : "localhost:32771",
-  "brokers" : "localhost:32771"
-}
+camel infra run kafka --port=19092
 ```
+
+The other options of `camel infra run`:
+
+ 
+| Option | What it does |
+| --- | --- |
+| `--background`, `--background-wait` | Runs the service in the background (see [Running in the background](#_running_in_the_background)). |
+| `--port` | The port of the service on the host. |
+| `--property=key=value` | Sets a setting of the service, repeatable (see [Configuring a service](#_configuring_a_service)). |
+| `--no-ui` | Does not start the web UI of the service (see [Web UIs](#_web_uis)). |
+| `--log` | Prints the output of the container on the console too. |
+| `--json` | Prints only the connection details, as JSON. |
 
 ### Running in the background
 
@@ -71,9 +96,10 @@ $ camel infra run kafka --background
 Running kafka in background with PID: 80093 (waiting for it to start)
 {
   "bootstrapServers" : "localhost:9092",
-  "brokers" : "localhost:9092"
+  "brokers" : "localhost:9092",
+  ...
 }
-Log: /Users/me/.camel/80093-run.log
+Log: /home/me/.camel/80093-run.log
 ```
 
 A service that cannot start, such as with Docker down, prints why and exits with its exit code. A service that is still starting after the wait, such as when it pulls its container image the first time, is left running and the command exits with `124`. Set how long with `--background-wait`, such as `--background-wait=5m`, or do not wait with `--background-wait=false`. The output of the service is in `~/.camel/<pid>-run.log` until `camel infra stop` stops it.
@@ -83,9 +109,7 @@ A service that cannot start, such as with Docker down, prints why and exits with
 A service reads its own settings from system properties, so `--property` passes them through. The option is repeatable and takes `key=value`:
 
 ```bash
-$ camel infra run ollama --property ollama.model=qwen2.5:0.5b
-
-Starting service ollama
+camel infra run ollama --property ollama.model=qwen2.5:0.5b
 ```
 
 Ollama pulls `granite4:3b` by default, 2.1 GB; `qwen2.5:0.5b` is around 400 MB, which is enough for most development and a lot faster to start. The same option sets the embedding model (`ollama.embedding.model`), GPU support (`ollama.container.enable.gpu`, `enabled` or `disabled`), the container image, and the settings of every other service. The property names are the ones in the `container.properties` of the service, in `camel-test-infra-<service>`.
@@ -106,11 +130,25 @@ Starting service artemis (PID: 45390)
 ERROR: Cannot start artemis: port 1883 is in use by mosquitto (PID 45211), stop it first with: camel infra stop mosquitto
 ```
 
+### Web UIs
+
+Some services come with a web UI, marked in the `UI` column of `camel infra list`: a management console of their own, such as the one of RabbitMQ, or a companion container that `camel infra run` starts next to the service, such as a Kafka UI next to Kafka, or a UI for PostgreSQL and OpenSearch. The address of the UI is in the connection details, as `uiUrl`.
+
+A companion UI is one more container to pull and run. Leave it out with `--no-ui`:
+
+```bash
+camel infra run kafka --no-ui
+```
+
 ## Stopping a service
+
+Stop a service by its name, or by its PID when more than one instance of it runs:
 
 ```bash
 camel infra stop arangodb
 ```
+
+`--kill` kills the process (`SIGKILL`) instead of stopping it gracefully.
 
 ## Restarting a service
 
@@ -156,17 +194,15 @@ Services whose process is no longer running are not listed, and their leftover f
 
 ## Getting service details
 
-Retrieve connection details for a running service:
+`camel infra get` prints the connection details of a running service, or of all of them without a name:
 
-```bash
-$ camel infra get openldap
-{
-  "host" : "localhost",
-  "port" : 32774,
-  "sslPort" : 32775,
-  ...
-}
+```text
+$ camel infra get ftp
+Service ftp (PID: 92417)
+{"connectionBase":"ftp:localhost:2121","description":"Embedded FTP Server","directoryName":"myTestDirectory",...}
 ```
+
+Add `--json` for one JSON document with the `pid`, the `alias` and the `serviceData` of each service.
 
 ## Viewing service logs
 
@@ -184,6 +220,10 @@ camel infra log openldap
 
 Every running instance of the service is tailed. When more than one instance is running, the log lines are prefixed with `<alias>-<pid>` instead of `<alias>` so they can be told apart.
 
+`--lines` sets how many lines of the end of the log to start with (50 by default). In a terminal the command follows the log until you press Enter; in a script, use `--duration=30s` to follow it for a while (see [Without a terminal](camel-jbang-exit-codes.html#_without_a_terminal)).
+
 ## See Also
 
-The [Sending messages to infrastructure services](camel-jbang-devtools.html#_sending_to_infrastructure_services) feature in the Development Tools page can send messages directly to services started with `camel infra run`.
+-   [Sending messages to infrastructure services](camel-jbang-devtools.html#_sending_to_infrastructure_services): `camel cmd send --infra` sends messages directly to a service started with `camel infra run`.
+    
+-   [OpenTelemetry Java agent](camel-jbang-running.html#_opentelemetry_java_agent): `camel infra run jaeger` and `camel infra run observability` receive the traces of an integration.

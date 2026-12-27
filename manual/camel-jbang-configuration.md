@@ -1,6 +1,13 @@
 # Camel CLI - Configuration
 
-This page covers configuring the Camel CLI — available options, configuration commands, and how to set up your environment.
+The Camel CLI is configured in three places:
+
+  
+| Where | What it holds | Section |
+| --- | --- | --- |
+| `application.properties` of your integration | The `camel.jbang.*` settings of the integration, such as its dependencies and repositories. `camel run` and `camel export` read them. | [Camel CLI configurations](#_camel_cli_configurations) |
+| `~/.camel-cli.properties` and `./camel-cli.properties` | Your own defaults for the command options, set with `camel config`. | [Configuration commands](#_configuration_commands) |
+| The command line | The options of each command. They win over both files. | [Command Reference](jbang-commands/camel-jbang-commands.md) |
 
 ## Camel CLI configurations
 
@@ -66,11 +73,12 @@ The camel.jbang supports 54 options, which are listed below.
 
 ## Configuration Commands
 
-Store frequently used CLI options so you don’t have to specify them each time:
+`camel config` stores the options you use often, so you do not have to give them each time:
 
 ```bash
-camel config set camel-version=4.18.0
-camel run *
+camel config set runtime=spring-boot
+camel run *       # runs with --runtime=spring-boot
+camel export *    # exports a Spring Boot project
 ```
 
 ### Configuration locations
@@ -92,7 +100,7 @@ Commands target global by default. Use `--global=false` for local configuration.
 > These files were previously named `.camel-jbang-user.properties` (global) and `camel-jbang-user.properties` (local). On first run the CLI automatically renames a pre-existing global `~/.camel-jbang-user.properties` to `~/.camel-cli.properties` and a pre-existing local `./camel-jbang-user.properties` to `./camel-cli.properties`. An existing new file is never overwritten.
 
 > **Important**
-> A set version via `camel config set` cannot be combined with `--camel-version` on the command line.
+> A version set with `camel config set camel-version=…​` cannot be combined with `--camel-version` on the command line.
 
 ### Set, unset, list, and get
 
@@ -115,8 +123,8 @@ camel config set camel.run.dev=true
 Configuration values can be referenced as placeholders with `#optionName`:
 
 ```bash
-camel config set repos=https://maven.repository.my.repo.com/ga
-camel run 'Test.java' --repos=#repos,https://packages.atlassian.com/maven-external
+camel config set camel.run.repo=https://maven.repository.my.repo.com/ga
+camel run Test.java --repo=#repo,https://packages.atlassian.com/maven-external
 ```
 
 > **Note**
@@ -124,7 +132,7 @@ camel run 'Test.java' --repos=#repos,https://packages.atlassian.com/maven-extern
 
 ## Troubleshooting
 
-The Camel CLI downloads dependencies to the Maven repository in `~/.m2`, and keeps the state of running integrations in `~/.camel`. When installed with JBang, JBang also keeps its state and the CLI JARs in `~/.jbang`. If you encounter issues with outdated JARs, try deleting the relevant entries in these directories.
+The Camel CLI downloads dependencies to the Maven repository in `~/.m2`, and keeps the state of running integrations in `~/.camel`. `camel doctor` checks the environment: Java, the Maven repositories, Docker and ports (see [Check your environment](camel-jbang-getting-started.html#_check_your_environment)). When installed with JBang, JBang also keeps its state and the CLI JARs in `~/.jbang`. If you encounter issues with outdated JARs, try deleting the relevant entries in these directories.
 
 An integration that did not terminate gracefully (killed, or the machine crashed) can leave files behind in `~/.camel`. List them, and remove the ones no longer in use:
 

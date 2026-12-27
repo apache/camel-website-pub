@@ -1,11 +1,11 @@
 # Predicates
 
-Expressions and [Predicates](#) can then be used to create the various [Enterprise Integration Patterns](../components/4.22.x/eips/enterprise-integration-patterns.md) in the [DSL](dsl.md) like with the [Content Based Router](../components/4.22.x/eips/choice-eip.md) EIP, or [Recipient List](../components/4.22.x/eips/recipientList-eip.md) EIP.
+[Expressions](expression.md) and Predicates are used to create the various [Enterprise Integration Patterns](../components/4.22.x/eips/enterprise-integration-patterns.md) in the [DSL](dsl.md) like with the [Content Based Router](../components/4.22.x/eips/choice-eip.md) EIP, or [Recipient List](../components/4.22.x/eips/recipientList-eip.md) EIP.
 
 To support dynamic rules Camel supports pluggable [Predicate](https://www.javadoc.io/doc/org.apache.camel/camel-api/current/org/apache/camel/Predicate.md) strategies using a variety of different [Languages](../components/4.22.x/languages/index.md).
 
 > **Note**
-> The [Simple](../components/4.22.x/languages/simple-language.md) is often used as predicates and expressions with the Camel EIPs.
+> The [Simple](../components/4.22.x/languages/simple-language.md) language is often used as predicates and expressions with the Camel EIPs.
 
 ## Predicate API
 
@@ -73,11 +73,15 @@ from("jms:queue:order")
       steps:
         - choice:
             when:
-              - simple: "${header.type} == 'widget'"
+              - expression:
+                  simple:
+                    expression: "${header.type} == 'widget'"
                 steps:
                   - to:
                       uri: bean:widgetOrder
-              - simple: "${header.type} == 'wombat'"
+              - expression:
+                  simple:
+                    expression: "${header.type} == 'wombat'"
                 steps:
                   - to:
                       uri: bean:wombatOrder
@@ -93,6 +97,7 @@ Sometimes the fluent builders can get long, and a bit complex to read, then you 
 
 ```java
 Predicate isWidget = header("type").isEqualTo("widget");
+Predicate isWombat = header("type").isEqualTo("wombat");
 ```
 
 And then you can refer to it in the route as:
@@ -178,7 +183,7 @@ from("direct:start")
     <from uri="direct:start"/>
     <choice>
         <when>
-            <simple>${header.username} not regex 'goofy|pluto'</simple>
+            <simple>${header.username} !regex 'goofy|pluto'</simple>
             <to uri="mock:people"/>
         </when>
         <otherwise>
@@ -195,7 +200,9 @@ from("direct:start")
       steps:
         - choice:
             when:
-              - simple: "${header.username} not regex 'goofy|pluto'"
+              - expression:
+                  simple:
+                    expression: "${header.username} !regex 'goofy|pluto'"
                 steps:
                   - to:
                       uri: mock:people
@@ -264,7 +271,7 @@ Using the [`PredicateBuilder`](https://www.javadoc.io/doc/org.apache.camel/camel
 Additionally, with `PredicateBuilder` you can create regular expressions and use them as predicates, applying them to the result of an expression, e.g.
 
 ```java
-PredicateBuilder.regex(header("foo"), "\d\{4}");
+PredicateBuilder.regex(header("foo"), "\\d{4}");
 ```
 
 applies the regular expression to the foo header.
@@ -272,7 +279,7 @@ applies the regular expression to the foo header.
 Combining different Expression Languages is also possible, e.g.:
 
 ```java
-PredicateBuilder.and(XPathBuilder.xpath("/bookings/flights"), simple("${exchangeProperty.country = 'Spain'}"))
+PredicateBuilder.and(XPathBuilder.xpath("/bookings/flights"), simple("${exchangeProperty.country} == 'Spain'"))
 ```
 
 The sample below demonstrates further use cases:

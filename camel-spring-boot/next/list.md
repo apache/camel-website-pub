@@ -1447,6 +1447,11 @@ Number of miscellaneous extensions: 0 in 0 JAR artifacts (0 deprecated)
 | [CLI Connector](../../components/next/others/cli-connector.md) | camel-cli-connector-starter | Stable | 3.19 | Let the Camel CLI see and manage the running application (status, start and stop routes, send messages, trace, debug) through files in ~/.camel or a WebSocket |
 | [CLI Debug](../../components/next/others/cli-debug.md) | camel-cli-debug-starter | Stable | 4.17 | Turn on the Camel debugger at startup and wait for the Camel CLI to attach with camel debug --remote-attach, for development only |
 | [Cloudevents](../../components/next/others/cloudevents.md) | camel-cloudevents-starter | Stable | 3.15 | Data type transformers that turn the CloudEvent headers of a Camel message into CloudEvents HTTP binding headers or a CloudEvents JSON event (specification 1.0) |
+| [CXF - Attachments](../../components/next/others/cxf-attachments.md) | undefined-starter |  |  |  |
+| [CXF - HTTP Transport](../../components/next/others/cxf-http.md) | undefined-starter |  |  |  |
+| [CXF - SOAP Headers and Faults](../../components/next/others/cxf-soap-headers-faults.md) | undefined-starter |  |  |  |
+| [CXF - Spring Configuration](../../components/next/others/cxf-spring.md) | undefined-starter |  |  |  |
+| [CXF - WS-Security](../../components/next/others/cxf-ws-security.md) | undefined-starter |  |  |  |
 | [CXF Platform HTTP](../../components/next/others/cxf-platform-http.md) | camel-cxf-platform-http-starter | Preview | 4.24 | Serve the SOAP services of cxf consumers on the platform-http server (Vert.x) in Camel Main and Camel JBang |
 | [CXF Transport](../../components/next/others/cxf-transport.md) | camel-cxf-transport-starter | Stable | 2.8 | Camel Transport for Apache CXF |
 | [Debug](../../components/next/others/debug.md) | camel-debug-starter | Stable | 3.15 | Turn on the Camel debugger at startup and expose it over JMX, so IDEs such as IntelliJ IDEA, Eclipse and VS Code can debug routes, for development only |
@@ -1462,8 +1467,15 @@ Number of miscellaneous extensions: 0 in 0 JAR artifacts (0 deprecated)
 | [Java DSL (runtime compiled)](../../components/next/others/java-joor-dsl.md) | camel-java-joor-dsl-starter | Stable | 3.9 | Compile Java DSL route files (.java) at runtime with jOOR and load their routes |
 | [Jaxb XML Dsl](../../components/next/others/java-xml-jaxb-dsl.md) | camel-xml-jaxb-dsl-starter | Stable | 3.9 | Load routes, route templates and REST DSL from XML files (.xml, .camel.xml) with JAXB, slower than the parser of camel-xml-io-dsl |
 | [JFR](../../components/next/others/jfr.md) | camel-jfr-starter | Stable | 3.8 | Diagnose Camel applications with Java Flight Recorder |
+| [JMS - Consumers and Transactions](../../components/next/others/jms-consumer.md) | undefined-starter |  |  |  |
+| [JMS - Message Mapping](../../components/next/others/jms-message-mapping.md) | undefined-starter |  |  |  |
+| [JMS - Request-Reply](../../components/next/others/jms-request-reply.md) | undefined-starter |  |  |  |
 | [Jsoup](../../components/next/others/jsoup.md) | camel-jsoup-starter | Stable | 4.21 | Functions of the simple language to clean, parse and decode HTML with jsoup (htmlClean, htmlParse, htmlDecode) |
 | [JTA](../../components/next/others/jta.md) | camel-jta-starter | Stable | 3.4 | Base JtaTransactionPolicy and JTA transaction error handler for transacted routes that use a JTA TransactionManager |
+| [Kafka - Commits and Idempotency](../../components/next/others/kafka-commits.md) | undefined-starter |  |  |  |
+| [Kafka - Schema Registry](../../components/next/others/kafka-schema-registry.md) | undefined-starter |  |  |  |
+| [Kafka - Security](../../components/next/others/kafka-security.md) | undefined-starter |  |  |  |
+| [Kafka - Transactions](../../components/next/others/kafka-transactions.md) | undefined-starter |  |  |  |
 | [Kamelet - Writing a custom Kamelet](../../components/next/others/kamelet-custom.md) | undefined-starter |  |  |  |
 | [Kamelet Main](../../components/next/others/kamelet-main.md) | camel-kamelet-main-starter | Preview | 3.11 | Main class that the Camel CLI uses to run routes and Kamelets from source files, downloading the dependencies they need at startup |
 | [Kamelet Main Support](../../components/next/others/kamelet-main-support.md) | camel-kamelet-main-support-starter | Preview | 4.19 | Stub beans, data formats, languages, transformers and EIPs that Kamelet Main uses when the Camel CLI runs or transforms routes without their real dependencies |

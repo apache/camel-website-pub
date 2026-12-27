@@ -7,7 +7,29 @@ This document is for helping you upgrade your Apache Camel application from Came
 
 ## Upgrading Camel 4.11 to 4.12
 
+### Known regressions
+
+Breaking
+
+On Windows, Camel Jbang export is no more working out of the box. A workaround consists in providing `--maven-wrapper=false`.
+
+On Windows, when using an URL starting with `classpath:` with Camel JBang, most of the actions are not working.
+
+Both are fixed in Camel 4.13.
+
+### Component Verifier Extensions and Metadata Extension
+
+Breaking
+
+All the component verifier extensions and metadata extensions have been removed from components.
+
+There is one single exception for ServiceNow Metadata Extension since it is used in a MOJO.
+
+More details could be found in CAMEL-22013.
+
 ### camel-core
+
+Breaking
 
 The package scan classes has moved from `camel-base-engine` to `camel-support` JAR and moved to a new package:
 
@@ -50,7 +72,15 @@ Using type converters that has been marked to allow null via (`@Converter(allow-
 
 This behavior was present in Camel v2 and some internal optimization in Camel v3 had changed this to not be the case. Using type converters that can return `null` is a rare use-case, and it’s not a good practice.
 
+### camel-main
+
+Behavior change
+
+We have introduced the possibility to use a management server where to expose management endpoints (such as health, metrics, etcetera). The new server will be available by default on port `9876`. This and other several configuration can be changed using `camel.management` application properties group. In order to avoid breaking compatibility, the previous services running on business port (default `8080`) will be still running on the old port AND on the new port for a few future releases. However, you’re invited to move your configuration and adopt the new `camel.management` embedded server for management services as soon as possible.
+
 ### Java DSL
+
+Breaking
 
 When using Choice EIP then in some situations you may need to use `.endChoice()` to be able to either continue added more nodes to the current Choice EIP, or that you are working with nested Choice EIPs (choice inside choice), then you may also need to use `endChoice` to go back to the parent choice to continue from there.
 
@@ -145,33 +175,48 @@ It is also recommended to migrate your XML-IO XML files to use the new namespace
 
 ### camel-as2
 
+Good to know
+
 Add options allowing the addition of an `Authorization` header for Basic or Bearer authentication to client and asynchronous MDN requests.
 
 ### camel-dsl-modeline
 
+Breaking
+
 Removed deprecated `camel-k:` specific modelines.
+
+### camel-http
+
+Deprecation
+
+Deprecate NTLM as an authentication method, you can use the Basic/Bearer authentication with TLS.
 
 ### camel-jackson / camel-jacksonxml
 
+Behavior change
+
 The default unmarshalType has been changed from `HashMap` to `LinkedHashMap` that keeps ordering of the elements so they have similar order as the input document.
 
-### camel-jbang
+### camel-langchain4j-tokenizer
 
-The `camel cmd send` command now sends the message without the need for any existing running Camel integration. To use any existing integration then specify the integration name or PID.
+Breaking
+
+The code was upgraded to LangChain4j version 1.0.0, which brings a few breaking changes:
+
+-   By default, tokenization now uses segment sizes
+    
+-   To tokenize by tokens, the model used in the system must be provided
+    
 
 ### camel-micrometer
 
+Breaking
+
 The `tags` parameter has been _fixed_ to be multivalued and tooling friendly. So instead of configuring `tags=a=1&b=2` then this should be configured as `tags.a=1&tags.b=2` and so forth.
 
-### camel-main
-
-We have introduced the possibility to use a management server where to expose management endpoints (such as health, metrics, etcetera). The new server will be available by default on port `9876`. This and other several configuration can be changed using `camel.management` application properties group. In order to avoid breaking compatibility, the previous services running on business port (default `8080`) will be still running on the old port AND on the new port for a few future releases. However, you’re invited to move your configuration and adopt the new `camel.management` embedded server for management services as soon as possible.
-
-### camel-observability-services
-
-As seen in `camel-main` change, the component is now adopting the new management port to expose its services. However, it will be still possible to use also the old port to avoid introducing any breaking compatibility. Mind that this possibility will be removed in future versions.
-
 ### camel-microprofile-fault-tolerance
+
+Breaking
 
 Some options on the `faultToleranceConfiguration` DSL have been removed:
 
@@ -186,7 +231,15 @@ Similarly, there is now only a single `camel-main` configuration option for the 
 
 `faultToleranceConfiguration` option `circuitBreaker` is replaced by `typedGuard` and it’s `camel-main` configuration option is `camel.main.faulttolerance.typedGuard`.
 
+### camel-observability-services
+
+Behavior change
+
+As seen in `camel-main` change, the component is now adopting the new management port to expose its services. However, it will be still possible to use also the old port to avoid introducing any breaking compatibility. Mind that this possibility will be removed in future versions.
+
 ### camel-smb
+
+Good to know
 
 The `path` option is now configured in the context-path instead of query parameter. This makes the endpoint more similar to other file based components.
 
@@ -205,15 +258,9 @@ smb://mysmbserver/myshare/mypath
 > **Tip**
 > The `path` can still be specified in the URI as backwards compatible.
 
-### Component Verifier Extensions and Metadata Extension
-
-All the component verifier extensions and metadata extensions have been removed from components.
-
-There is one single exception for ServiceNow Metadata Extension since it is used in a MOJO.
-
-More details could be found in CAMEL-22013.
-
 ### camel-spring-boot
+
+Deprecation
 
 Upgraded to Spring Boot 3.5.0.
 
@@ -223,23 +270,8 @@ The `camel-jetty-starter` has been deprecated in favor of `camel-platform-http-s
 
 The `camel-undertow-starter` has been deprecated in favor of `camel-platform-http-starter` to use the HTTP server from Spring Boot.
 
-### camel-langchain4j-tokenizer
+### camel-jbang
 
-The code was upgraded to LangChain4j version 1.0.0, which brings a few breaking changes:
+Breaking
 
--   By default, tokenization now uses segment sizes
-    
--   To tokenize by tokens, the model used in the system must be provided
-    
-
-### camel-http
-
-Deprecate NTLM as an authentication method, you can use the Basic/Bearer authentication with TLS.
-
-### Known regressions
-
-On Windows, Camel Jbang export is no more working out of the box. A workaround consists in providing `--maven-wrapper=false`.
-
-On Windows, when using an URL starting with `classpath:` with Camel JBang, most of the actions are not working.
-
-Both are fixed in Camel 4.13.
+The `camel cmd send` command now sends the message without the need for any existing running Camel integration. To use any existing integration then specify the integration name or PID.

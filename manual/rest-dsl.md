@@ -5,19 +5,27 @@ Apache Camel offers a REST styled DSL.
 The intention is to allow end users to define REST services (hosted by Camel) using a REST style with verbs such as get, post, delete, etc.
 
 > **Note**
-> From **Camel 4.6** onwards, the Rest DSL has been improved with a _contract-first_ approach using vanilla OpenAPI specification files. This is documented in the [Rest DSL with OpenAPI contract first](rest-dsl-openapi.md) page. This current page documents the _code-first_ Rest DSL that Camel provides for a long time.
+> This page documents the _code-first_ Rest DSL. For the _contract-first_ approach, which starts from an OpenAPI specification file, see [Rest DSL with OpenAPI contract first](rest-dsl-openapi.md).
 
 ## How it works
 
-The Rest DSL is a facade that builds [Rest](../components/4.22.x/rest-component.md) endpoints as consumers for Camel routes. The actual REST transport is leveraged by using Camel REST components such as [Netty HTTP](../components/4.22.x/netty-http-component.md), [Servlet](../components/4.22.x/servlet-component.md), and others that have native REST integration.
+The Rest DSL is a facade that builds [Rest](../components/4.22.x/rest-component.md) endpoints as consumers for Camel routes. The actual REST transport is leveraged by using Camel REST components such as [Platform HTTP](../components/4.22.x/platform-http-component.md), [Servlet](../components/4.22.x/servlet-component.md), and others that have native REST integration.
 
 The binding, client request and response validation, CORS, default values and the OpenAPI document are features of the Rest DSL. A route that starts with `from("rest:…​")` gets none of them, and `to("rest:…​")` is the REST client. See the section "Rest component or Rest DSL" in the [Rest](../components/4.22.x/rest-component.md) component.
+
+A request to a service of the Rest DSL goes through the HTTP server component and the Rest binding to your route, and the answer of the route goes back the same way:
+
+![A request goes from the HTTP server to the Rest binding (default query values, validation, JSON or XML to a Java type) and then to the route; the answer goes back through the Rest binding (CORS headers, Java object to JSON or XML, validation) and the HTTP server writes the response](_images/rest-dsl-request-flow.svg)
+
+The binding is off by default (`bindingMode=off`, see [Rest DSL binding](rest-dsl-binding.md)), and the client request and response validation are off unless you turn them on (see [Rest DSL validation](rest-dsl-validation.md)).
 
 ## Components supporting Rest DSL
 
 The following Camel components support the Rest DSL:
 
 -   [camel-rest](../components/4.22.x/rest-component.md) **required** contains the base rest component needed by Rest DSL
+    
+-   [camel-coap](../components/4.22.x/coap-component.md)
     
 -   [camel-netty-http](../components/4.22.x/netty-http-component.md)
     
@@ -32,7 +40,7 @@ The following Camel components support the Rest DSL:
 
 ## Rest DSL
 
-Lets defines a REST service with the following url mappings:
+Let’s define a REST service with the following url mappings:
 
    
 | Base Path | Uri template | Verb | Consumes |
@@ -114,7 +122,7 @@ A simple REST service can be defined as follows, where we use `- rest:` to defin
     post:
       - path: "/bye"
         to:
-          uri: "direct:update"
+          uri: "mock:update"
 - route:
     from:
       uri: direct:hello
@@ -309,7 +317,7 @@ rest("/customers/")
     get:
       - path: "/{id}"
         to:
-          uri: "direct:customerDetails"
+          uri: "direct:customerDetail"
       - path: "/{id}/orders"
         to:
           uri: "direct:customerOrders"
@@ -357,7 +365,7 @@ rest()
     get:
       - path: "/customers/{id}"
         to:
-          uri: "direct:customerDetails"
+          uri: "direct:customerDetail"
       - path: "/customers/{id}/orders"
         to:
           uri: "direct:customerOrders"
@@ -420,21 +428,18 @@ There is also a Rest Registry JMX MBean that contains a registry of all REST ser
 
 ## Inline Rest DSL as a single route
 
-> **Important**
-> Camel 4.4 or older has inline-routes disabled by default. Camel 4.5 or newer has inline-routes enabled by default.
+Each of the rest services becomes a Camel route. When a rest service calls another route through `direct`, which is common, each rest service becomes two routes. This can become harder to manage if you have many rest services.
 
-Each of the rest services becomes a Camel route, and this means, that if the rest service is calling another Camel route via `direct`, which is a widespread practice. This means that each rest service then becomes two routes. This can become harder to manage if you have many rest services.
-
-When you use `direct` endpoints then you can enable Rest DSL to automatically _inline_ the direct route in the rest route, meaning that there is only one route per rest service.
+When you use `direct` endpoints, the Rest DSL _inlines_ the direct route in the rest route, so that there is only one route per rest service.
 
 > **Warning**
-> When using inline-routes, then each REST endpoint should link 1:1 to a unique `direct` endpoint. The linked _direct_ routes are inlined and therefore does not **exists** as independent routes, and they cannot be called from other regular Camel routes. In other words the inlined routes are essentially moved inside the rest-dsl and does not exist as a route. See more detils further below. A `direct` route that is linked from more than one REST endpoint is not inlined, but stays a route of its own that the REST endpoints call.
+> When using inline-routes, then each REST endpoint should link 1:1 to a unique `direct` endpoint. The linked _direct_ routes are inlined and therefore do not **exist** as independent routes, and they cannot be called from other regular Camel routes. In other words the inlined routes are essentially moved inside the rest-dsl and do not exist as a route. See more details further below. A `direct` route that is linked from more than one REST endpoint is not inlined, but stays a route of its own that the REST endpoints call.
 
 The rest route gets the route ID of the inlined `direct` route, when that route has one, such as `from("direct:x").routeId("x")`. Otherwise it uses the `routeId` set on the REST verb, such as `get("/{id}").routeId("getUser").to("direct:x")`. This is the ID that `exchange.getFromRouteId()`, JMX and the route commands show.
 
-To do this you **MUST** use `direct` endpoints, and each endpoint must be unique name per service. And the option `inlineRoutes` must be enabled.
+To do this you **MUST** use `direct` endpoints, and each endpoint must be unique name per service. The option `inlineRoutes` is enabled by default; the examples below set it only to make it visible.
 
-For example, in the Java DSL below we have enabled inline routes and each rest service uses `direct` endpoints with unique names.
+For example, in the Java DSL below each rest service uses `direct` endpoints with unique names.
 
 -   Java
     
@@ -475,7 +480,7 @@ rest("/customers/")
     get:
       - path: "/customers/{id}"
         to:
-          uri: "direct:customerDetails"
+          uri: "direct:customerDetail"
       - path: "/customers/{id}/orders"
         to:
           uri: "direct:customerOrders"
@@ -565,20 +570,18 @@ from("kafka:new-order")
     </post>
 </rest>
 
-<routes>
-    <route>
-        <from uri="direct:customerNewOrder"/>
-        <to uri="direct:commonCustomerNewOrder"/>
-    </route>
-    <route>
-        <from uri="direct:commonCustomerNewOrder"/>
-        <log message="Created new order"/>
-    </route>
-    <route>
-        <from uri="kafka:new-order"/>
-        <to uri="direct:commonCustomerNewOrder"/>
-    </route>
-</routes>
+<route>
+    <from uri="direct:customerNewOrder"/>
+    <to uri="direct:commonCustomerNewOrder"/>
+</route>
+<route>
+    <from uri="direct:commonCustomerNewOrder"/>
+    <log message="Created new order"/>
+</route>
+<route>
+    <from uri="kafka:new-order"/>
+    <to uri="direct:commonCustomerNewOrder"/>
+</route>
 ```
 
 ```yaml
@@ -589,7 +592,7 @@ from("kafka:new-order")
     get:
       - path: "/{id}"
         to:
-          uri: "direct:customerDetails"
+          uri: "direct:customerDetail"
       - path: "/{id}/orders"
         to:
           uri: "direct:customerOrders"
@@ -666,7 +669,7 @@ public class NewOrderTest extends CamelTestSupport {
 
 ## Disabling REST services
 
-While developing REST services using Rest DSL, you may want to temporary disabled some REST endpoints, which you can do using `disabled` as shown in the following.
+While developing REST services using Rest DSL, you may want to temporarily disable some REST endpoints, which you can do using `disabled` as shown in the following.
 
 -   Java
     
@@ -678,7 +681,7 @@ While developing REST services using Rest DSL, you may want to temporary disable
 ```java
 rest("/customers/")
     .get("/{id}").to("direct:customerDetail")
-    .get("/{id}/orders").to("direct:customerOrders").disabled("{{ordersEnabled}}")
+    .get("/{id}/orders").to("direct:customerOrders").disabled("{{ordersDisabled}}")
     .post("/neworder").to("direct:customerNewOrder").disabled();
 ```
 
@@ -687,7 +690,7 @@ rest("/customers/")
   <get path="/customers/{id}">
     <to uri="direct:customerDetail"/>
   </get>
-  <get path="/customers/{id}/orders" disabled="{{ordersEnabled}}">
+  <get path="/customers/{id}/orders" disabled="{{ordersDisabled}}">
     <to uri="direct:customerOrders"/>
   </get>
   <post path="/customers/neworder" disabled="true">
@@ -701,11 +704,11 @@ rest("/customers/")
     get:
       - path: "/customers/{id}"
         to:
-          uri: "direct:customerDetails"
+          uri: "direct:customerDetail"
       - path: "/customers/{id}/orders"
         to:
           uri: "direct:customerOrders"
-        disabled: "{{ordersEnabled}}"
+        disabled: "{{ordersDisabled}}"
     post:
       - path: "/customers/neworder"
         to:

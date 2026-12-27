@@ -4,7 +4,7 @@ Index of other Camel components.
 
 # Miscellaneous Components
 
-Number of Miscellaneous Components: 113 in 77 JAR artifacts (7 deprecated)
+Number of Miscellaneous Components: 125 in 77 JAR artifacts (7 deprecated)
 
     
 | Component | Artifact | Support Level | Since | Description |
@@ -26,6 +26,11 @@ Number of Miscellaneous Components: 113 in 77 JAR artifacts (7 deprecated)
 | [CLI Connector](cli-connector.md) | camel-cli-connector | Stable | 3.19 | Let the Camel CLI see and manage the running application (status, start and stop routes, send messages, trace, debug) through files in ~/.camel or a WebSocket |
 | [CLI Debug](cli-debug.md) | camel-cli-debug | Stable | 4.17 | Turn on the Camel debugger at startup and wait for the Camel CLI to attach with camel debug --remote-attach, for development only |
 | [Cloudevents](cloudevents.md) | camel-cloudevents | Stable | 3.15 | Data type transformers that turn the CloudEvent headers of a Camel message into CloudEvents HTTP binding headers or a CloudEvents JSON event (specification 1.0) |
+| [CXF - Attachments](cxf-attachments.md) |  |  |  |  |
+| [CXF - HTTP Transport](cxf-http.md) |  |  |  |  |
+| [CXF - SOAP Headers and Faults](cxf-soap-headers-faults.md) |  |  |  |  |
+| [CXF - Spring Configuration](cxf-spring.md) |  |  |  |  |
+| [CXF - WS-Security](cxf-ws-security.md) |  |  |  |  |
 | [CXF Platform HTTP](cxf-platform-http.md) | camel-cxf-platform-http | Preview | 4.24 | Serve the SOAP services of cxf consumers on the platform-http server (Vert.x) in Camel Main and Camel JBang |
 | [CXF Transport](cxf-transport.md) | camel-cxf-transport | Stable | 2.8 | Camel Transport for Apache CXF |
 | [Debug](debug.md) | camel-debug | Stable | 3.15 | Turn on the Camel debugger at startup and expose it over JMX, so IDEs such as IntelliJ IDEA, Eclipse and VS Code can debug routes, for development only |
@@ -41,8 +46,15 @@ Number of Miscellaneous Components: 113 in 77 JAR artifacts (7 deprecated)
 | [Java DSL (runtime compiled)](java-joor-dsl.md) | camel-java-joor-dsl | Stable | 3.9 | Compile Java DSL route files (.java) at runtime with jOOR and load their routes |
 | [Jaxb XML Dsl](java-xml-jaxb-dsl.md) | camel-xml-jaxb-dsl | Stable | 3.9 | Load routes, route templates and REST DSL from XML files (.xml, .camel.xml) with JAXB, slower than the parser of camel-xml-io-dsl |
 | [JFR](jfr.md) | camel-jfr | Stable | 3.8 | Diagnose Camel applications with Java Flight Recorder |
+| [JMS - Consumers and Transactions](jms-consumer.md) |  |  |  |  |
+| [JMS - Message Mapping](jms-message-mapping.md) |  |  |  |  |
+| [JMS - Request-Reply](jms-request-reply.md) |  |  |  |  |
 | [Jsoup](jsoup.md) | camel-jsoup | Stable | 4.21 | Functions of the simple language to clean, parse and decode HTML with jsoup (htmlClean, htmlParse, htmlDecode) |
 | [JTA](jta.md) | camel-jta | Stable | 3.4 | Base JtaTransactionPolicy and JTA transaction error handler for transacted routes that use a JTA TransactionManager |
+| [Kafka - Commits and Idempotency](kafka-commits.md) |  |  |  |  |
+| [Kafka - Schema Registry](kafka-schema-registry.md) |  |  |  |  |
+| [Kafka - Security](kafka-security.md) |  |  |  |  |
+| [Kafka - Transactions](kafka-transactions.md) |  |  |  |  |
 | [Kamelet - Writing a custom Kamelet](kamelet-custom.md) |  |  |  |  |
 | [Kamelet Main](kamelet-main.md) | camel-kamelet-main | Preview | 3.11 | Main class that the Camel CLI uses to run routes and Kamelets from source files, downloading the dependencies they need at startup |
 | [Kamelet Main Support](kamelet-main-support.md) | camel-kamelet-main-support | Preview | 4.19 | Stub beans, data formats, languages, transformers and EIPs that Kamelet Main uses when the Camel CLI runs or transforms routes without their real dependencies |

@@ -6,7 +6,7 @@ Endpoints are created by a [Component](component.md) and these endpoints are ref
 
 ## Example
 
-The following example route demonstrates the use of a [File](../components/4.22.x/file-component.md) consumer endpoint and a \* [JMS](../components/4.22.x/jms-component.md) producer endpoint, by their [URIs](uris.md):
+The following example route demonstrates the use of a [File](../components/4.22.x/file-component.md) consumer endpoint and a [JMS](../components/4.22.x/jms-component.md) producer endpoint, by their [URIs](uris.md):
 
 -   Java
     
@@ -41,7 +41,7 @@ from("file:messages/foo")
 When configuring endpoints using the URI syntax you can refer to beans in the [Registry](registry.md) using the `#bean:id` notation.
 
 > **Note**
-> The older syntax with just `#id` has been deprecated due to ambiguity as Camel supports a number of additional functions that start with the # notation.
+> The short form `id` also works, but `#bean:id` is preferred, as Camel has other functions that start with .
 
 If the URI parameter value starts with `#bean:` then Camel will lookup in the [Registry](registry.md) for a bean of the given type by id. For instance:
 
@@ -92,14 +92,14 @@ file://inbox?sorter=#class:com.foo.MySpecialSorter(10, 'Hello world', true)
 
 #### Referring beans by type
 
-When configuring endpoints using URI syntax you can now refer to bean by its type which are used to lookup the bean by the given type from the [Registry](registry.md).
+When configuring endpoints using URI syntax you can refer to a bean by its type, which are used to lookup the bean by the given type from the [Registry](registry.md).
 
 If there is one bean found in the registry of the given type, then that bean instance will be used; otherwise an exception is thrown.
 
 For example below we expect there is a single bean of the `org.apache.camel.spi.IdempotentRepository` type in the [Registry](registry.md) that the file endpoint should use.
 
 ```text
-file://inbox?idempontentRepository=#type:org.apache.camel.spi.IdempotentRepository
+file://inbox?idempotentRepository=#type:org.apache.camel.spi.IdempotentRepository
 ```
 
 ### Configuring endpoint URIs in XML escaping & sign
@@ -218,7 +218,7 @@ In the above example, we have declared the password value as raw, and the actual
 
 #### Using ENV variables with raw values
 
-If you need to use environment variables, for example as username or passwords then this is now possible by inlining the [Simple](../components/4.22.x/languages/simple-language.md) language using `$simple{xxx}` syntax in `RAW(…​)` as shown below:
+If you need to use environment variables, for example as username or passwords, then you can inline the [Simple](../components/4.22.x/languages/simple-language.md) language using `$simple{xxx}` syntax in `RAW(…​)` as shown below:
 
 -   Java
     
@@ -344,9 +344,11 @@ In Camel you can configure this in a more readable syntax as explained:
  
 | Syntax | Unit |
 | --- | --- |
+| d | day (Camel 4.24 or newer) |
 | h | hour |
 | m | minute |
 | s | second |
+| ms | millisecond (Camel 4.24 or newer) |
 
 So for example the [Timer](../components/4.22.x/timer-component.md) endpoint can be configured as follows:
 
@@ -435,9 +437,11 @@ However, you can also use long syntax:
  
 | Syntax | Unit |
 | --- | --- |
+| day _or_ days | day (Camel 4.24 or newer) |
 | hour _or_ hours | hour |
-| minute _or_ minutes | minute |
-| second _or_ seconds | second |
+| min, mins, minute _or_ minutes | minute (min and mins: Camel 4.24 or newer) |
+| sec, secs, second _or_ seconds | second (sec and secs: Camel 4.24 or newer) |
+| milli _or_ millis | millisecond (Camel 4.24 or newer) |
 
 -   Java
     

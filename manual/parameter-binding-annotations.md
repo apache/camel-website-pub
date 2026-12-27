@@ -146,7 +146,7 @@ You can also use any of the [Languages](languages.md) supported in Camel to bind
 
 The table above only list some of the commonly used languages. You can find a list of all supported [Languages](../components/4.22.x/languages/index.md) which each have their own annotation that can be used.
 
-It is required to include the JAR of the language, for example `camel-groovy`, or `camel-jsonpath` to use the `@JSonPath` annotation.
+It is required to include the JAR of the language, for example `camel-groovy`, or `camel-jsonpath` to use the `@JsonPath` annotation.
 
 Here is an example how to use `@XPath`:
 
@@ -182,9 +182,9 @@ public class MyIdGenerator {
 
     private UserManager userManager;
 
-    public String generate(@Header(name = "user") String user, @Body String payload) throws Exception {
-       User user = userManager.lookupUser(user);
-       String userId = user.getPrimaryId();
+    public String generate(@Header("user") String user, @Body String payload) throws Exception {
+       User u = userManager.lookupUser(user);
+       String userId = u.getPrimaryId();
        return userId + generateHashCodeForPayload(payload);
    }
 }
@@ -206,10 +206,12 @@ public class MySimpleIdGenerator {
 
 And finally we just need to remember to have our bean registered in the [Registry](registry.md):
 
-For example in Spring XML:
+For example in YAML DSL:
 
-```xml
-<bean id="myCorrelationIdGenerator" class="com.mycompany.MySimpleIdGenerator"/>
+```yaml
+- beans:
+    - name: myCorrelationIdGenerator
+      type: com.mycompany.MySimpleIdGenerator
 ```
 
 #### Example using Groovy

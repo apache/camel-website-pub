@@ -1,6 +1,11 @@
 # Commercial Camel Offerings
 
-Apache Camel is a widely used project. As such, several companies have built products and services around Camel. This page is dedicated to providing descriptions of those offerings and links to more information. Companies are definitely encouraged to update this page directly or [send a mail](/community/mailing-list/) to the Camel PMC with a description of your offerings and we can update the page. The products and services listed on this page are provided for information use only to our users. The Camel PMC does not endorse or recommend any of the products or services on this page. See below for information about what is appropriate to add to the page.
+Several companies offer products and services around Apache Camel, such as support, consulting, training and integration platforms. This page lists them, in alphabetical order, with a short description and links to more information.
+
+> **Note**
+> The products and services on this page are listed for information only. The Camel PMC does not endorse or recommend any of them.
+
+To add or update your company, edit this page directly, or [send a mail](/community/mailing-list/) to the Camel PMC with a description of your offerings. See [Policy for additions to this page](#_policy_for_additions_to_this_page) for what is appropriate to add.
 
 ## [Camel Experts](https://camelexperts.com)
 
@@ -8,7 +13,7 @@ Apache Camel is a widely used project. As such, several companies have built pro
 
 ## [Cyberlogic Consulting](http://www.cyberlogic.ch)
 
-[Cyberlogic Consulting](http://www.cyberlogic.ch) is a Swiss based consultancy. We pride ourselves in providing Swiss quality services including enterprise consulting, coding, systems integration, training and support for Apache Camel and the related Apache Open Source Software. We specialize in helping our clients to realize new projects and support the delivery of the project from end to end.
+[Cyberlogic Consulting](http://www.cyberlogic.ch) is a consultancy based in Switzerland. It provides enterprise consulting, coding, systems integration, training and support for Apache Camel and related Apache open source software, and helps its clients to realize new projects and deliver them from end to end.
 
 ## [devtech.pro](https://devtech.pro/services/integration-migration-ai/)
 
@@ -20,11 +25,11 @@ Apache Camel is a widely used project. As such, several companies have built pro
 
 ## [EADX](https://www.eadx.com/apachecamel)
 
-[EADX](https://www.eadx.com/apachecamel) offers worldwide services for Apache Camel through service centers in Europe and Asia, with consulting available in English and German. Services focus on enterprise integration development with Apache Camel, managed service offerings, and commercial maintenance support for Apache Camel.
+[EADX](https://www.eadx.com/apachecamel) offers services for Apache Camel worldwide, through service centers in Europe and Asia, with consulting in English and German. The services cover enterprise integration development with Apache Camel, managed services, and commercial maintenance support for Apache Camel.
 
 ## [Fluxygen](https://fluxygen.com)
 
-[Fluxygen](https://fluxygen.com) is a company based in the Netherlands. It offers a low-code integration platform based on Apache Camel, Apache ActiveMQ and [Assimbly](https://assimbly.org). The aim is to make integration as easy as possible, and enable businesses to automate processes. We also provide cloud services, support and training.
+[Fluxygen](https://fluxygen.com) is a company based in the Netherlands. It offers a low-code integration platform based on Apache Camel, Apache ActiveMQ and [Assimbly](https://assimbly.org), which aims to make integration easy and to let businesses automate processes. It also provides cloud services, support and training.
 
 ## [IBM](https://www.ibm.com)
 
@@ -32,15 +37,15 @@ Apache Camel is a widely used project. As such, several companies have built pro
 
 ## [Linux Polska](https://linuxpolska.com/)
 
-[Linux Polska](https://linuxpolska.com/) provides consulting, implementation and maintenance services in the areas of middleware, especially for Apache Camel and related projects based on Apache. The company also designs and creates its own open source solutions.
-
-## [OpenLogic](http://www.openlogic.com/)
-
-[OpenLogic](http://www.openlogic.com/) by Perforce has a team of Camel experts ready to help you. We provide 24/7 support for troubleshooting issues and outages, consulting on architecture and design, and instructor-led, hands-on training. [Learn more about OpenLogic’s Camel support](https://www.openlogic.com/solutions/support-activemq-apache-camel-kafka#apache-camel).
+[Linux Polska](https://linuxpolska.com/) provides consulting, implementation and maintenance services for middleware, especially for Apache Camel and related Apache projects. The company also designs and creates its own open source solutions.
 
 ## [meshIQ](https://www.meshiq.com)
 
-meshIQ provides expert support for Apache Camel, ensuring optimal performance and reliability of your routes and Camel runtimes. Their services include monitoring, troubleshooting, and management of Camel routes. meshIQ provides visibility and tracking on the exchanges processed by your Camel routes, integrating with other systems like Apache ActiveMQ or Apache Kafka.
+[meshIQ](https://www.meshiq.com) provides support for Apache Camel routes and Camel runtimes, including monitoring, troubleshooting and management of Camel routes. It gives visibility into, and tracking of, the exchanges that your Camel routes process, together with other systems such as Apache ActiveMQ or Apache Kafka.
+
+## [OpenLogic](http://www.openlogic.com/)
+
+[OpenLogic](http://www.openlogic.com/) by Perforce provides 24/7 support for troubleshooting issues and outages, consulting on architecture and design, and instructor-led, hands-on training for Apache Camel. [Learn more about OpenLogic’s Camel support](https://www.openlogic.com/solutions/support-activemq-apache-camel-kafka#apache-camel).
 
 ## [Red Hat](https://www.redhat.com)
 
@@ -48,7 +53,7 @@ meshIQ provides expert support for Apache Camel, ensuring optimal performance an
 
 ## [RiverLog](https://riverlog.com/systemintegration/esb-model-and-camel-based-systems-integration)
 
-[RiverLog Software](https://www.riverlog.com) engages with systems integrators and implementers to deploy Camel based, ESB model integration within enterprises. RiverLog’s custom scripts and generic modules help in reducing Apache Camel integration efforts across the enterprise.
+[RiverLog Software](https://www.riverlog.com) works with systems integrators and implementers to deploy Camel-based, ESB model integration within enterprises. Its custom scripts and generic modules aim to reduce the effort of Apache Camel integration across the enterprise.
 
 ## [Savoir Technologies, Inc](http://www.savoirtech.com)
 
@@ -56,7 +61,7 @@ meshIQ provides expert support for Apache Camel, ensuring optimal performance an
 
 ## [SK Integration Solutions Private Limited](https://skintegrationsolutions.com)
 
-[SK Integration Solutions Private Limited](https://skintegrationsolutions.com) is a company based in India that offers the best practices for using Apache Camel in all phases of the SDLC.
+[SK Integration Solutions Private Limited](https://skintegrationsolutions.com) is a company based in India that offers guidance on using Apache Camel in all phases of the software development life cycle (SDLC).
 
 ## [Talend, Inc](http://www.talend.com)
 
@@ -72,10 +77,15 @@ The [Talisman Platform](https://talismancloud.io) is an enterprise integration l
 
 ## [Yupiik](https://www.yupiik.com)
 
-[Yupiik](https://www.yupiik.com) contributes and commits to the Apache Camel project. Provides consulting, training and support for Apache Camel and related projects like Apache Karaf, Apache ActiveMQ, Apache Kafka, Apache Unomi.
+[Yupiik](https://www.yupiik.com) contributes and commits to the Apache Camel project. It provides consulting, training and support for Apache Camel and related projects such as Apache Karaf, Apache ActiveMQ, Apache Kafka and Apache Unomi.
 
 ## Policy for additions to this page
 
-Companies are free to add information about their products and services to this page (please keep entries in alphabetical order). The information must be factual and informational in nature and not be a marketing statement. Statements that promote your products and services over other offerings on the page will not be tolerated and will be removed. Such marketing statements can be added to your own pages on your own site, but not here.
+Companies are free to add information about their products and services to this page:
 
-When in doubt, email the Camel dev list (see [Mailing Lists](/community/mailing-list/)) and ask. We’d be happy to help.
+-   Keep the entries in alphabetical order.
+    
+-   Keep the information factual and informational: no marketing statements. Statements that promote your products and services over the other offerings on this page are removed. Put such statements on your own site instead.
+    
+
+When in doubt, ask on the Camel dev list (see [Mailing Lists](/community/mailing-list/)). We are happy to help.

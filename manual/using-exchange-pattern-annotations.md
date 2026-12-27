@@ -1,6 +1,6 @@
 # Using Exchange Pattern Annotations
 
-Invoking InOut methods for [request/reply](../components/4.22.x/eips/requestReply-eip.md) when working with [POJO Producing](pojo-producing.md) is typically synchronous. As such, the caller will block until the server returns a result.
+When you send messages through an interface with [POJO Producing](pojo-producing.md), each method of the interface uses an exchange pattern. The default is InOut, for [request/reply](../components/4.22.x/eips/requestReply-eip.md), which is synchronous: the caller blocks until the server returns a result. Annotations change the pattern.
 
 InOut means that there is an In message for the input and an Out for the output/result.
 
@@ -11,7 +11,7 @@ You can also implement support for [Event Messages](../components/4.22.x/eips/ev
 
 ## Specifying InOnly and InOut methods
 
-Typically, the InOut pattern is what most users want, but you can customize to use InOnly using an annotation. For instance:
+InOut is the default, also for a `void` method. Use the `@InOnly` annotation to make a method one-way. For instance:
 
 ```java
 public interface Foo {
@@ -43,7 +43,7 @@ public interface Foo {
 }
 ```
 
-Apache Camel will detect annotations on base classes or interfaces. For instance, suppose you created a client side proxy for the following code:
+Camel detects the annotations on base classes and interfaces. For instance, suppose you have the following class:
 
 ```java
 public class MyFoo implements Foo {
@@ -53,9 +53,9 @@ public class MyFoo implements Foo {
 
 In this case, the methods inherited from Foo would all be `@InOnly`.
 
-### Overloading a class level annotation
+### Overriding a class level annotation
 
-You can overload a class level annotation on specific methods. Suppose you have a class or interface with many `@InOnly` methods, but you want to annotate just one or two methods as `@InOut`. You can do it like this:
+You can override a class level annotation on specific methods. Suppose you have a class or interface with many `@InOnly` methods, but you want to annotate just one or two methods as `@InOut`. You can do it like this:
 
 ```java
 @InOnly
@@ -76,7 +76,7 @@ You might want to create your own annotations to represent a group of different 
 
 In this case you can annotate your annotation with the `@Pattern` annotation to the default exchange pattern you wish to use.
 
-For example, lets say we want to create our own annotation called `@MyAsyncService`:
+For example, let’s say we want to create our own annotation called `@MyAsyncService`:
 
 ```java
 @Retention(RetentionPolicy.RUNTIME)
@@ -87,14 +87,13 @@ public @interface MyAsyncService {
 }
 ```
 
-Now we can use this annotation, and Camel will figure out the correct exchange pattern.
+Now we can use this annotation, and Camel will figure out the correct exchange pattern. In the following interface, `someAsyncMethod` is InOnly:
 
 ```java
 public interface Foo {
-  void someInOnlyMethod(Document input);
-  void anotherInOnlyMethod(String input);
+  String someInOutMethod(String input);
 
   @MyAsyncService
-  String someInOutMethod(String input);
+  void someAsyncMethod(String input);
 }
 ```

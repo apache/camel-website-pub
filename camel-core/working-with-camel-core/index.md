@@ -152,7 +152,7 @@ Learn about additional ways to customize your integrations. Explore alternatives
         
     -   [Examples](../../manual/examples.md)
         
-    -   [JSON Data Format](../../manual/json.md)
+    -   [JSON Data Format](../../manual/data-format.html#_json)
         
     -   [Languages](../../manual/languages.md)
         

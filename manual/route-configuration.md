@@ -1,10 +1,10 @@
 # Route Configuration
 
-Camel 3.12 introduces route configuration which is used for separating configurations from the routes. This can be used in situations such as configuring different error handling across a set of routes. In previous versions of Camel, this was more cumbersome to do, as you would either have to copy the same configuration to a set of routes or rely on global error handling configuration.
+Route configuration separates configurations from the routes. This can be used in situations such as configuring different error handling across a set of routes, instead of copying the same configuration to each route or relying on global error handling configuration.
 
 Now you can configure a number of route configurations, and then specify on each route which configuration to use (you can use match by ids, wildcards, and regular expression).
 
-The route configuration is supported by all DSLs, so usable by: Java, XML, Groovy and so forth.
+The route configuration is supported by all DSLs: Java, XML and YAML.
 
 In the route configuration, you can set up common strategies for:
 
@@ -306,7 +306,8 @@ When using YAML DSL, then you can code your route configurations in YAML files a
     onException:
     - onException:
         handled:
-          constant: "true"
+          constant:
+            expression: "true"
         exception:
           - "java.lang.Exception"
         steps:
@@ -348,38 +349,7 @@ Routes and route configuration are not required to use the same language. For ex
 
 ## Route Configuration in classic Spring XML
 
-When using XML DSL with `camel-spring-xml` then you can code your route configurations in `<routeConfigurationContext>` snippets in separate XML files as shown below:
-
-```xml
-<routeConfigurationContext id="myConf" xmlns="http://camel.apache.org/schema/spring">
-    <routeConfiguration id="xmlError">
-        <onException>
-            <exception>java.lang.Exception</exception>
-            <handled><constant>true</constant></handled>
-            <log message="XML WARN: ${exception.message}"/>
-        </onException>
-    </routeConfiguration>
-</routeConfigurationContext>
-```
-
-Then from `<camelContext>` you can refer to these XML snippets by their ids:
-
-```xml
-<camelContext id="myCamel" xmlns="http://camel.apache.org/schema/spring">
-
-    <!-- refer to the ID on the context that has the route configurations (see above) -->
-    <routeConfigurationContextRef ref="myConf"/>
-
-    <!-- routes can then assign which configuration to use -->
-    <route routeConfigurationId="xmlError">
-        <from uri="timer:xml?period=5s"/>
-        <log message="I am XML"/>
-        <throwException exceptionType="java.lang.Exception" message="Some kind of XML error"/>
-    </route>
-</camelContext>
-```
-
-In this example, the route is assigned the `_xmlError_` route configuration by the exact ID.
+With `camel-spring-xml`, route configurations can be in `<routeConfigurationContext>` snippets in separate XML files, see [Spring XML](spring-xml-extensions.html#_route_configurations).
 
 ## Packaging route configurations in reusable JARs
 
@@ -448,7 +418,8 @@ routeConfiguration().precondition("{{activate}}")
         exception:
           - "java.lang.IllegalArgumentException"
         handled:
-          constant: "true"
+          constant:
+            expression: "true"
         steps:
           - log:
               message: "YAML WARN ${exception.message}"

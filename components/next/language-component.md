@@ -111,8 +111,6 @@ Enum values:
     
 -   java
     
--   joor
-    
 -   jq
     
 -   js

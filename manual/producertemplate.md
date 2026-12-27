@@ -12,7 +12,8 @@ The `sendBody()` method allows you to send any object to an endpoint easily as s
 _Java-only: sending messages using ProducerTemplate_
 
 ```java
-ProducerTemplate template = exchange.getContext().createProducerTemplate();
+// create the template once, such as on startup
+ProducerTemplate template = context.createProducerTemplate();
 
 // send to default endpoint
 template.sendBody("<hello>world!</hello>");
@@ -50,7 +51,7 @@ Object response = template.requestBody("<hello/>");
 String ret = template.requestBody("<hello/>", String.class);
 
 // or specify the endpoint uri in the method
-String ret = template.requestBody("cxf:bean:HelloWorldService", "<hello/>", String.class);
+String reply = template.requestBody("cxf:bean:HelloWorldService", "<hello/>", String.class);
 ```
 
 ## Calling a route from Java code
@@ -178,8 +179,8 @@ public void testFailure() {
     exchange.getIn().setBody("Hello Paris");
 
     Exchange out = template.send("direct:input", exchange);
-    assertTrue("Should be failed", out.isFailed());
-    assertTrue("Should be IllegalArgumentException", out.getException() instanceof IllegalArgumentException);
+    assertTrue(out.isFailed(), "Should be failed");
+    assertInstanceOf(IllegalArgumentException.class, out.getException());
     assertEquals("Forced exception", out.getException().getMessage());
 }
 

@@ -11,8 +11,6 @@ The logging tracing is easily enabled by setting a single flag.
 
 -   Java
     
--   Spring XML
-    
 -   Application Properties
     
 
@@ -20,12 +18,6 @@ You enable tracing on the `CamelContext`:
 
 ```java
 context.setTracing(true);
-```
-
-```xml
-<camelContext trace="true" xmlns="http://camel.apache.org/schema/spring">
-...
-</camelContext>
 ```
 
 For example when using Spring Boot or Quarkus
@@ -39,25 +31,17 @@ camel.main.tracing = true
 By default, Camel optimizes and opt-out tracing. Therefore, you would either have to enable tracing from the startup, or turn on standby mode, to allow tracing to be enabled later during runtime.
 
 > **Note**
-> When using Camel Main or Camel CLI with the `dev` profile (the default), tracing standby is automatically enabled. This means you can toggle tracing on and off at runtime without needing to restart.
+> When the `dev` profile is active (the default with the Camel CLI, or `camel.main.profile=dev` with Camel Main), tracing standby is automatically enabled. This means you can toggle tracing on and off at runtime without needing to restart.
 
 To set tracing in standby mode you can do:
 
 -   Java
-    
--   Spring XML
     
 -   Application Properties
     
 
 ```java
 context.setTracingStandby(true);
-```
-
-```xml
-<camelContext trace="standby" xmlns="http://camel.apache.org/schema/spring">
-...
-</camelContext>
 ```
 
 For example when using Spring Boot or Quarkus
@@ -100,19 +84,11 @@ The default format can be customized using, for example to use wider columns:
 
 -   Java
     
--   Spring XML
-    
 -   Application Properties
     
 
 ```java
 context.setTracingLoggingFormat("%-4.4s [%-30.30s] [%-50.50s]");
-```
-
-```xml
-<camelContext trace="true" traceLoggingFormat="%-4.4s [%-30.30s] [%-50.50s]">
-...
-</camelContext>
 ```
 
 ```properties
@@ -123,12 +99,12 @@ camel.main.tracing-logging-format = %-4.4s [%-30.30s] [%-50.50s]
 
 When you run Camel with logging, it will log the messages and its content from time to time.
 
-As some messages can contain very big payloads Camel will by default clip the log message and only show the first 1000 chars.
+As some messages can contain very big payloads the tracer will by default clip the message body after 10000 chars.
 
 You will see this in the log as:
 
-```log
-DEBUG ProducerCache                  - >>>> Endpoint[direct:start] Exchange[Message: 01234567890123456789... [Body clipped after 20 chars, total length is 1000]]
+```text
+01234567890123456789... [Body clipped after 20 chars, total length is 1000]
 ```
 
 -   Java

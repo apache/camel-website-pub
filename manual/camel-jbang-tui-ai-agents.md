@@ -96,18 +96,20 @@ If the agent asks for authentication and can sign you in itself, the TUI trigger
 
 ## Connecting an AI Agent
 
-To connect Claude Code to the TUI, add the MCP server to your project configuration (`.mcp.json` in your project root):
+To connect Claude Code to the TUI, add the MCP server with `claude mcp add --transport http camel-tui [http://localhost:8123/mcp](http://localhost:8123/mcp)`, or add it to your project configuration (`.mcp.json` in your project root):
 
 ```json
 {
   "mcpServers": {
     "camel-tui": {
-      "type": "url",
+      "type": "http",
       "url": "http://localhost:8123/mcp"
     }
   }
 }
 ```
+
+While `camel tui --mcp` runs, the TUI writes this `.mcp.json` in the folder it was started in, unless the folder has one already, and removes it when it exits. An agent started in the same folder finds the server without any setup.
 
 ## What AI Agents Can Do
 
@@ -136,7 +138,7 @@ Every write is confirmed in the TUI first: a dialog names the file, the director
 
 Before writing, an agent can check its content with `camel_validate_source`, which runs the same checks as the Source tab’s save: YAML routes against the Camel YAML DSL schema (a misspelled option such as `logLevel` instead of `loggingLevel` is reported) plus endpoint URIs and simple expressions, Java and XML routes read into the Camel model with the same endpoint and simple checks, and `.properties` files against the catalog of `camel.*` and Spring Boot options. `camel_write_file` runs that validation itself and refuses to write an invalid file, returning the errors instead, so a model fixes them rather than the user finding them in the log after the reload. Both tools are part of the core tool set, so local models (Ollama) get them as well.
 
-Simple expressions get two more helpers, because they are what a small model gets wrong most often (functions belong inside the `${…​}` placeholder, operators between placeholders with a space on both sides: `${header.user} ?: 'Guest'`, not `${header.user ?:'Guest'}`, which reads a header named `user ?:'Guest'`). `camel_catalog_doc` for the `simple` language returns those syntax rules together with the catalog’s functions and operators (their count and names by group, or with `optionsFilter` the matching ones with parameters and examples), and `docPage` serves the operators, functions, OGNL and advanced documentation pages. `camel_eval_expression` evaluates an expression inside the running integration, like `camel cmd eval`, or locally when no integration is selected, and returns the value with its Java class (and the shape of a Map or List, which is shown as JSON) or the parser error, so the agent can try an expression before it answers or writes it; it takes the headers, variables, `resultType`, predicate mode and language `options` (such as the `namespace` of an xpath) the expression has in the route. A path that finds nothing in a JSON body (`jsonpath`, `jq`, or a simple or Groovy path of the body), and an `xpath` that finds nothing in an XML body, is answered with what the body has there: the fields at that level, where else a field of that name is, and for XML elements in a namespace, the XPath and the `namespace` option that read them. `camel_eval_dataformat` does the same for a data format: it marshals or unmarshals a sample body with the options of the route, and returns the output with its Java class and the shape of a Map or List, so a mapping that unmarshals to a List where the next step expects a Map is seen before it is written. Component lookups get the same treatment for endpoint URIs: every endpoint option says whether it is part of the URI path or a query parameter, and the result spells out the URI rules for that component (its path options, the `?option=value&option=value` form, the YAML `uri` plus `parameters` form, placeholders, `RAW()`, and that component options belong in `application.properties`). With `endpoint` the same tool checks a URI against the catalog, the way the YAML validator does on a write: unknown options with the closest real names, values that are not among the allowed ones, missing path parts, consumer options on a producer endpoint and the like, plus the options the URI uses with their documentation, so the agent can check an endpoint before it answers or writes it.
+Simple expressions get two more helpers, because they are what a small model gets wrong most often (functions belong inside the `${…​}` placeholder, operators between placeholders with a space on both sides: `${header.user} ?: 'Guest'`, not `${header.user ?:'Guest'}`, which reads a header named `user ?:'Guest'`). `camel_catalog_doc` for the `simple` language returns those syntax rules together with the catalog’s functions and operators (their count and names by group, or with `optionsFilter` the matching ones with parameters and examples), and `docPage` serves the operators, functions, OGNL and advanced documentation pages. `camel_eval_expression` evaluates an expression inside the running integration, like `camel eval expression`, or locally when no integration is selected, and returns the value with its Java class (and the shape of a Map or List, which is shown as JSON) or the parser error, so the agent can try an expression before it answers or writes it; it takes the headers, variables, `resultType`, predicate mode and language `options` (such as the `namespace` of an xpath) the expression has in the route. A path that finds nothing in a JSON body (`jsonpath`, `jq`, or a simple or Groovy path of the body), and an `xpath` that finds nothing in an XML body, is answered with what the body has there: the fields at that level, where else a field of that name is, and for XML elements in a namespace, the XPath and the `namespace` option that read them. `camel_eval_dataformat` does the same for a data format: it marshals or unmarshals a sample body with the options of the route, and returns the output with its Java class and the shape of a Map or List, so a mapping that unmarshals to a List where the next step expects a Map is seen before it is written. Component lookups get the same treatment for endpoint URIs: every endpoint option says whether it is part of the URI path or a query parameter, and the result spells out the URI rules for that component (its path options, the `?option=value&option=value` form, the YAML `uri` plus `parameters` form, placeholders, `RAW()`, and that component options belong in `application.properties`). With `endpoint` the same tool checks a URI against the catalog, the way the YAML validator does on a write: unknown options with the closest real names, values that are not among the allowed ones, missing path parts, consumer options on a producer endpoint and the like, plus the options the URI uses with their documentation, so the agent can check an endpoint before it answers or writes it.
 
 ### Watching the AI edit (live mode)
 
@@ -155,4 +157,4 @@ While the replay pauses you can also ask the agent about the change it just made
 -   _"Highlight the bottleneck routes"_ — The agent reads the route statistics, locates the slowest routes on the diagram, draws red boxes around them, and adds labels with the processing times.
     
 
-See [Camel CLI MCP Server](camel-jbang-mcp.md) for more about MCP and AI integration with Camel.
+See [Camel CLI MCP Server](camel-jbang-mcp.md) for the MCP server of the Camel CLI, and [Exposing Routes to AI Agents](exposing-routes-to-ai-agents.md) for serving the routes of an integration to AI agents.

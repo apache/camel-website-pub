@@ -81,7 +81,7 @@ _Java-only: using text blocks for long endpoint URIs_
 
 ### Routes using Java lambda style
 
-Camel now supports to define Camel routes in Java DSL using Lambda style. This can be beneficial for microservices or serverless where you may want to quickly define a few routes.
+Camel supports defining routes in Java DSL using Lambda style. This can be beneficial for microservices or serverless where you may want to quickly define a few routes.
 
 For example, using lambda style you can define a Camel route that takes messages from Kafka and send to JMS in a single line of code:
 
@@ -95,9 +95,7 @@ There is a bit more to this as the lambda route must be coded in a Java method t
 
 ### The Java DSL under the hood
 
-As mentioned in the Getting Started guide, you can use Camel’s Java DSL in a way that almost looks like a DSL. For instance:
-
-**Note**: comments afterward explain some of the constructs used in the example.
+You can use Camel’s Java DSL in a way that almost looks like a DSL. For instance:
 
 _Java-only: example of Camel’s Java DSL_
 
@@ -121,9 +119,9 @@ myCamelContext.addRoutes(builder);
 
 The first line in the above example creates an object which is an instance of an anonymous subclass of `RouteBuilder` with the specified `configure()` method.
 
-The `CamelContext.addRoutes(RouterBuilder builder)` method invokes `builder.setContext(this)` – so the `RouteBuilder` object knows which `CamelContext` object it is associated with – and then invokes `builder.configure()`. The body of `configure()` invokes methods such as `from()`, `filter()`, `choice()`, `when()`, `isEqualTo()`, `otherwise()` and `to()`.
+The `CamelContext.addRoutes(RoutesBuilder builder)` method calls `builder.addRoutesToCamelContext(this)`, so the `RouteBuilder` knows which `CamelContext` it is associated with, and then invokes `configure()`. The body of `configure()` invokes methods such as `from()`, `filter()`, `choice()`, `when()`, `isEqualTo()`, `otherwise()` and `to()`.
 
-The `RouteBuilder.from(String uri)` method invokes `getEndpoint(uri)` on the `CamelContext` associated with the `RouteBuilder` object to get the specified `Endpoint` and then puts a `FromBuilder` _wrapper_ around this `Endpoint`. The `FromBuilder.filter(Predicate predicate)` method creates a `FilterProcessor` object for the `Predicate` (that is, condition) object built from the `header("foo").isEqualTo("bar")` expression. In this way, these operations incrementally build up a `Route` object (with a `RouteBuilder` wrapper around it) and add it to the `CamelContext` instance associated with the `RouteBuilder`.
+These methods do not create the endpoints and processors. They build the route _model_: `from(String uri)` returns a `RouteDefinition`, and `filter(Predicate predicate)` adds a `FilterDefinition` with the predicate built from the `header("foo").isEqualTo("bar")` expression. When Camel starts the routes, it creates the endpoints and the processors, such as a `FilterProcessor`, from this model.
 
 ### When values in configure() are computed
 

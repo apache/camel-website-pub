@@ -1,11 +1,11 @@
 # Expressions
 
-Expressions and [Predicates](predicate.md) can then be used to create the various [Enterprise Integration Patterns](../components/4.22.x/eips/enterprise-integration-patterns.md) in the [DSL](dsl.md) like with the [Content Based Router](../components/4.22.x/eips/choice-eip.md) EIP, or [Recipient List](../components/4.22.x/eips/recipientList-eip.md) EIP.
+Expressions and [Predicates](predicate.md) are used to create the various [Enterprise Integration Patterns](../components/4.22.x/eips/enterprise-integration-patterns.md) in the [DSL](dsl.md) like with the [Content Based Router](../components/4.22.x/eips/choice-eip.md) EIP, or [Recipient List](../components/4.22.x/eips/recipientList-eip.md) EIP.
 
 To support dynamic rules Camel supports pluggable [Expression](https://www.javadoc.io/doc/org.apache.camel/camel-api/current/org/apache/camel/Expression.md) strategies using a variety of different [Languages](../components/4.22.x/languages/index.md).
 
 > **Note**
-> The [Simple](../components/4.22.x/languages/simple-language.md) is often used as predicates and expressions with the Camel EIPs.
+> The [Simple](../components/4.22.x/languages/simple-language.md) language is often used as predicates and expressions with the Camel EIPs.
 
 If you are outside the DSL and want to create your own expressions you can either implement the [Expression interface](https://www.javadoc.io/doc/org.apache.camel/camel-api/current/org/apache/camel/Expression.md), reuse one of the other builders or try the [ExpressionBuilder class](https://www.javadoc.io/doc/org.apache.camel/camel-support/current/org/apache/camel/support/builder/ExpressionBuilder.md).
 
@@ -27,7 +27,7 @@ public interface Expression {
 }
 ```
 
-A `Expression` is being evaluated to an Object value. This makes expressions so powerful as this can be used for functions, data mapping, templating, and for low-code users.
+An `Expression` is evaluated to an Object value, so the same API is used for functions, data mapping and templating.
 
 ## Java functions as expressions
 
@@ -49,3 +49,77 @@ from("direct:start")
 There are shortcuts as well: `setBody(exchange → …​)` takes a function of the exchange, and `setHeader(name, () → …​)` a supplier of the value.
 
 These are Java only. In XML and YAML, call a method of a bean instead, and bind its parameters with the method option (see [Parameter binding using method option](bean-binding.html#_parameter_binding_using_method_option)).
+
+## Loading the expression from a resource
+
+An expression can be kept in a file instead of in the route. Prefix the expression text with `resource:` and a scheme, such as `classpath:` or `file:`, and Camel loads the text of the expression from that resource when the route is created (Simple loads it each time the expression is evaluated).
+
+```java
+from("direct:start")
+    .setHeader("discount").groovy("resource:classpath:discount.groovy");
+```
+
+The languages that support this mention it on their page, see for example [Groovy](../components/4.22.x/languages/groovy-language.md).
+
+## Loading a resource from the result
+
+The `resolveResource` option (default `false`) works the other way around: the expression decides at runtime which resource to use. When the expression returns a `String` that starts with `resource:`, Camel loads that resource and its content becomes the result of the expression. The loaded content is used as it is; it is not evaluated again.
+
+Use it to pick a template or a fixed payload per message, for example a JSON file to send, in any language. The option is available on every expression, in Java, XML and YAML.
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+from("direct:order")
+    .setBody(expression().groovy()
+            .expression("headers.priority == 'high' ? 'resource:templates/urgent.json' : 'resource:templates/normal.json'")
+            .resolveResource(true)
+            .end())
+    .to("direct:send");
+```
+
+```xml
+<route>
+  <from uri="direct:order"/>
+  <setBody>
+    <groovy resolveResource="true">headers.priority == 'high' ? 'resource:templates/urgent.json' : 'resource:templates/normal.json'</groovy>
+  </setBody>
+  <to uri="direct:send"/>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: direct:order
+      steps:
+        - setBody:
+            expression:
+              groovy:
+                expression: "headers.priority == 'high' ? 'resource:templates/urgent.json' : 'resource:templates/normal.json'"
+                resolveResource: true
+        - to:
+            uri: direct:send
+```
+
+The rules for the returned name:
+
+-   The name has no scheme, and it is loaded from the classpath. `camel run` puts the files given on the command line on the classpath, and `camel export` puts them in `src/main/resources`, so the same name works in both.
+    
+-   A name with a scheme (`resource:file:…​`, `resource:classpath:…​`, `resource:http:…​`, `resource:ref:…​`) or with `..` fails with an `IllegalArgumentException`.
+    
+-   A result that is not a `String` starting with `resource:` is returned unchanged.
+    
+-   The option applies when the expression is used as a value, not as a predicate.
+    
+
+> **Warning**
+> Let the route choose the name, such as a fixed folder with a name picked by the route, and do not take the name straight from the message.
+
+> **Tip**
+> For Simple, `resolveResource` is rarely needed: the `resource:` prefix on the expression text can already hold Simple functions, such as `resource:classpath:templates/${header.region}.json`. Simple resolves that name for each message, and evaluates the loaded text as a Simple template.

@@ -4,7 +4,7 @@ Components are a fundamental building block of Apache Camel and are used to conn
 
 ## Components: the basics
 
-A Component is essentially a factory of Endpoint instances. Typically, applications shouldn’t need to interact directly with a component. However, there are some circumstances where manipulating the component may be beneficial for the performance, operation, or scalability of the application. In such cases, these applications may use the context to get access to an instance of the endpoint they need to manipulate. The applications can do so by using the method `CamelContext.getEndpoint()`. This method returns an implementation of the `Component` interface that is appropriate for the component requested. For instance, consider the following code:
+A Component is essentially a factory of Endpoint instances. Typically, applications shouldn’t need to interact directly with a component. However, there are some circumstances where manipulating the component may be beneficial for the performance, operation, or scalability of the application. In such cases, these applications may use `CamelContext.getComponent(name)` to get the component, or `CamelContext.getEndpoint(uri)` to get an endpoint. For instance, consider the following code:
 
 ```java
 myCamelContext.getEndpoint("pop3://john.smith@mailserv.example.com?password=myPassword");
@@ -18,10 +18,13 @@ The parameter to `getEndpoint()` is a URI. The URI _scheme_ (that is, the part b
 
 Camel components are configured on two separate levels:
 
--   component level
-    
--   endpoint level
-    
+   
+| Level | Applies to | Where you configure it | Example |
+| --- | --- | --- | --- |
+| Component | All the endpoints of the component | [Component DSL](component-dsl.md), `application.properties` or Java code | `camel.component.kafka.brokers=localhost:9092` |
+| Endpoint | One endpoint | The endpoint URI, or the [Endpoint DSL](Endpoint-dsl.md) | `kafka:orders?brokers=localhost:9092` |
+
+An option set on the endpoint overrides the same option on the component.
 
 The component level is the highest level which holds general and common configurations that are inherited by the endpoints. For example, a component may have security settings, credentials for authentication, urls for network connection and so forth.
 
@@ -46,7 +49,7 @@ A good practice when configuring options is to use [Property Placeholders](using
 
 ### How Camel maps names to components
 
-In the getting started guide, we explained that Camel maintains a map of names to components. This raises the question of how Camel populates this map with named `Component` objects.
+Camel maintains a map of names to components. This section explains how Camel populates this map with named `Component` objects.
 
 > **Note**
 > Normally, application developers don’t need to worry about this. However, this information is fundamental if you are writing a custom component.
@@ -104,41 +107,18 @@ META-INF/services/org/apache/camel/component/foo
 class=com.example.myproject.FooComponent
 ```
 
-If you want Camel to also recognize the class by the name `bar` then you write another properties file in the same directory called `bar` that has the same contents. Once you have written the properties file(s), you create a JAR file that contains the `com.example.myproject.FooComponent` class and the properties file(s), and you add this jar file to your CLASSPATH. Then, when application-level code invokes `createEndpoint("foo:…​")` on a `CamelContext` object, Camel will find the "foo"" properties file on the CLASSPATH, get the value of the `class` property from that properties file, and use reflection APIs to create an instance of the specified class.
+If you want Camel to also recognize the class by the name `bar` then you write another properties file in the same directory called `bar` that has the same contents. Once you have written the properties file(s), you create a JAR file that contains the `com.example.myproject.FooComponent` class and the properties file(s), and you add this jar file to your CLASSPATH. Then, when application-level code invokes `getEndpoint("foo:…​")` on a `CamelContext` object, Camel will find the "foo" properties file on the CLASSPATH, get the value of the `class` property from that properties file, and use reflection APIs to create an instance of the specified class.
 
 Camel provides out-of-the-box support for various communication technologies. This support consists of classes that implement the `Component` interface plus properties files that enable a `CamelContext` object to populate its map of named `Component` objects.
 
-Earlier in this guide, we provided the following example of calling `CamelContext.getEndpoint()`:
-
-```java
-myCamelContext.getEndpoint("pop3://john.smith@mailserv.example.com?password=myPassword");
-```
-
-We originally referred to the parameter as a URI because the online Camel documentation and the Camel source code both claim the parameter is a URI. In reality, the parameter is restricted to being a URL. This is because when Camel extracts the component name from the parameter, it looks for the first ":", which is a simplistic algorithm.
-
-> **Note**
-> Remember that in the [Getting Started With Camel](../camel-core/getting-started/index.md) we explained that a URI could be a URL or a URN.
-
-Now consider the following calls to `getEndpoint`:
-
-```java
-myCamelContext.getEndpoint("pop3:...");
-myCamelContext.getEndpoint("jms:...");
-myCamelContext.getEndpoint("urn:foo:...");
-myCamelContext.getEndpoint("urn:bar:...");
-```
-
-Camel identifies the components in the above example as `pop3`, `jms`, `urn`, and `urn`. It would be more useful if the latter components were identified as `urn:foo` and `urn:bar` or as `foo` and `bar` (that is, by skipping over the `urn:` prefix). So, in practice, you must identify an endpoint with a URL (a string of the form `<scheme>:…​`) rather than with a URN (a string of the form `urn:<scheme>:…​`). This lack of proper support for URNs means that you should consider the parameter to the method `getEndpoint()` as being a URL rather than (as claimed) a URI.
+The component name is the text before the first `:` of the endpoint URI, for example `pop3` in `pop3://john.smith@mailserv.example.com?password=myPassword`.
 
 > **Note**
 > Make sure to read [Endpoint](endpoint.md) to learn more about configuring endpoints. For example, how to refer to beans in the [Registry](registry.md) or how to use raw values for password options, and using [property placeholders](using-propertyplaceholder.md) etc.
 
 ## Component DSL
 
-Component-DSL is a builder API that allows using type-safe construction of Camel Components and injecting them directly to the [Camel Context](camelcontext.md) instead of initializing through a constructor.
-
--   [Component DSL](component-dsl.md)
-    
+Component-DSL is a builder API that allows using type-safe construction of Camel Components and injecting them directly to the [Camel Context](camelcontext.md) instead of initializing through a constructor. See [Component DSL](component-dsl.md).
 
 ## Writing Components
 

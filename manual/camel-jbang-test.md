@@ -8,8 +8,18 @@ The `camel test` commands are provided by the `test` plugin. The Camel CLI insta
 camel plugin add test
 ```
 
+ 
+| Command | What it does |
+| --- | --- |
+| `camel test init` | Create a test, empty or from an example ([Initialize tests](#_initialize_tests)) |
+| `camel test validate` | Check YAML tests against the test schema and catalog of Citrus ([Check tests and look up the test DSL](#_check_tests_and_look_up_the_test_dsl)) |
+| `camel test doc` | Show the Citrus YAML test DSL: actions, endpoints, functions, matchers, examples |
+| `camel test inspect` | Show the Citrus modules and actions a test uses ([Inspect a test](#_inspect_a_test)) |
+| `camel test run` | Run tests ([Run tests](#_run_tests)) |
+| `camel test ps` | List the tests that are running |
+| `camel test agent` | Run tests on a Citrus agent server ([Run tests on a Citrus agent](#_run_tests_on_a_citrus_agent)) |
 > **Tip**
-> Run `camel test --help` to see all available subcommands.
+> Run `camel test --help` to see all available subcommands, and see the [camel test](jbang-commands/camel-jbang-test.md) command reference.
 
 ## Initialize tests
 
@@ -22,6 +32,76 @@ camel test init orders.citrus.it.yaml
 The test is created as `test/orders.citrus.it.yaml`: tests go in a `test` folder, apart from the routes.
 
 The end of the file name says that the file is a test, and in which language: `orders.citrus.it.yaml` (YAML), `orders.citrus.it.xml` (XML), `OrdersIT.java` (Java) or `orders.feature` (Cucumber). `camel test run` only runs a file whose name ends like that.
+
+### Start from an example
+
+`--example` writes a Citrus test that works, with the route it tests, instead of an empty test:
+
+```bash
+camel test init orders.citrus.it.yaml --example=kafka
+```
+
+ 
+| Example | What the test does |
+| --- | --- |
+| `http-server` | Starts a route that serves HTTP on a port of its own, sends a request, and checks the response. |
+| `log` | Starts a route that logs, and waits for a line of its log. |
+| `kafka` | Starts Kafka with `camel: infra: run:` on its default port, where `application.properties` points the integration, sends to the topic, and waits for the log of the route. |
+| `sql` | Starts PostgreSQL with `camel: infra: run:` on its default port, where `application.properties` points the integration, and waits for the log of the order that the route reads. |
+
+The route and its `application.properties` go in the project folder, and the test goes in `test`. Files that exist are kept unless `--force` is given. The `kafka` and `sql` examples need Docker. Each example is checked by the build and was run with `camel test run`. Copy the start of the integration, the port and the address of a container from the example of the kind of your route: that is where a new test most often goes wrong.
+
+## Check tests and look up the test DSL
+
+Check a YAML test against the test schema and catalog of Citrus before it runs. Without a file, every test in the `test` folder is checked:
+
+```bash
+camel test validate test/orders.citrus.it.yaml
+```
+
+```text
+INVALID test/orders.citrus.it.yaml
+    Line 13: payload is not a key of http.sendRequest.POST, which takes accept, body, contentType, ...
+```
+
+The exit code is 1 when a test has a problem. With `--json` the answer is the one of the `camel_validate_source` tool of the [Camel MCP server](camel-jbang-mcp.md): `valid`, `file`, `errors`, `notes`, `fixes` and `message` of each test.
+
+`camel test doc` shows the Citrus YAML test DSL: its keys and actions, and with a page the keys of one action as a YAML skeleton with the type and description of each key:
+
+```bash
+camel test doc                    # the keys of a test and its actions
+camel test doc http:sendRequest   # the keys of an action (--all adds the advanced ones)
+camel test doc endpoints          # the endpoint types; endpoints:kafka gives the keys of one
+camel test doc configuration      # the beans of a test
+camel test doc functions          # the functions, such as citrus:changeDate(value, offset, dateFormat)
+camel test doc matchers           # the validation matchers, such as @greaterThan(value)@
+camel test doc changeDate         # one function or matcher, with its arguments in order
+camel test doc examples           # the tests that work, with the route they test
+camel test doc example:kafka      # the files of one example
+```
+
+When a test has problems, `camel test validate` also names the example of the kind of the route that the test starts (by the components of the route: Kafka, SQL, an HTTP server, or a route that logs).
+
+These are the pages of the `camel_catalog_doc` tool (`name=citrus-test`), so an AI agent that only has a shell checks and writes a test the same way an agent with the MCP server does.
+
+## Inspect a test
+
+`camel test inspect` tells which Citrus modules a test needs, and which test actions it uses:
+
+```text
+$ camel test inspect test/content-based-router.citrus.it.yaml
+{
+  "name": "content-based-router.citrus.it.yaml",
+  "modules": [
+    "citrus-camel",
+    "citrus-jbang-connector"
+  ],
+  "actions": [
+    "camel:cli:run",
+    "camel:cli:verify"
+  ]
+}
+```
 
 ## Run tests
 
@@ -101,9 +181,25 @@ The `status` is `passed`, `failed` (a test failed), or `error` when no test ran,
 
 An AI agent runs a test with the `camel_test_run` tool of the [Camel MCP server](camel-jbang-mcp.md), `camel ask` and the AI panel of the TUI. The tool answers with this JSON. It stops the app that the agent runs from the project directory for a test that starts the integration itself, and starts it again after the test.
 
+### Listing running tests
+
+`camel test ps` (or `camel test ls`) lists the tests that are running, with their pid, name, status and age. `--pid` lists only the pids, and `--sort` sorts by `pid`, `name` or `age`.
+
+### Run tests on a Citrus agent
+
+A Citrus agent is a server that runs the tests it is sent, in a JVM that is already started, and on the machine where it runs. `camel test agent start` starts the agent (an HTTP server on port `4567` by default), `camel test agent run` sends a test to it and prints the result, and `camel test agent stop` stops it:
+
+```bash
+camel test agent start --port=4567
+camel test agent run test/orders.citrus.it.yaml
+camel test agent stop
+```
+
+`camel test agent run` connects to the agent with `--url` (or `--port` on this machine). With `--async` it polls the agent for the result, and with `--background` it returns without waiting for it. `--modules` and `--dep` load more Citrus modules and Maven dependencies with the agent, and `--engine` selects the test engine (`junit-jupiter` by default). Run `camel test agent start --help` for all options.
+
 ## Project export
 
-When you export a project, the test plugin automatically includes test resources as test-scoped Maven dependencies in `src/test/java` and `src/test/resources`:
+When you export a project, the test plugin adds the tests of the `test` folder to it, in `src/test/java` and `src/test/resources`, and the dependencies they need in test scope, so `./mvnw verify` runs them:
 
 ```bash
 camel export route.yaml --dir my-export --runtime quarkus
@@ -130,6 +226,13 @@ org.apache.camel:camel-endpointdsl:4.13.0,\
 org.apache.camel:camel-aws2-s3:4.13.0
 
 run.D=citrus.camel.jbang.dump.integration.output=true
+```
+
+`camel test run` does not read `jbang.properties`. A library that the test itself needs (not the integration, whose dependencies `camel run` resolves) goes in a `# deps:` line of the YAML test, which the run and the export both read, or in the `--dep` option of `camel test run`:
+
+```yaml
+# deps: org.postgresql:postgresql:42.7.15
+name: orders-test
 ```
 
 > **Tip**

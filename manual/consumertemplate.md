@@ -7,7 +7,7 @@ It can be configured with a default endpoint if you just want to receive lots of
 The `receiveBody()` method allows you to receive any object to an endpoint easily as shown:
 
 ```java
-ConsumerTemplate template = exchange.getContext().createConsumerTemplate();
+ConsumerTemplate template = context.createConsumerTemplate();
 
 // receive from default endpoint
 Object body = template.receiveBody();
@@ -32,8 +32,6 @@ In the previous examples then it was the first mode we used (`receiveBody`). For
 Often you dont want to wait _forever_ so its often a good idea to use a timeout value, such as 5 seconds:
 
 ```java
-ConsumerTemplate template = exchange.getContext().createConsumerTemplate();
-
 // receive from a specific queue
 body = template.receiveBody("activemq:MyQueue", 5000);
 ```

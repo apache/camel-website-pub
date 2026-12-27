@@ -391,7 +391,9 @@ from("direct:start")
       uri: direct:start
       steps:
         - setBody:
-            constant: "{{myQuery?nested=false}}"
+            expression:
+              constant:
+                expression: "{{myQuery?nested=false}}"
         - to:
             uri: elasticsearch:foo
             parameters:
@@ -467,7 +469,7 @@ from("{{cool.start}}")
 ```yaml
 - route:
     from:
-      uri: direct:start
+      uri: "{{cool.start}}"
       steps:
         - to:
             uri: "log:{{cool.start}}"
@@ -553,11 +555,9 @@ At runtime, you will be able to read the configuration transparently as `` `{{ m
 > **Note**
 > the same configuration works with Configmap.
 
-## Special features for legacy Spring XML files
+## Using property placeholders in XML
 
-Apache Camel started decade(s) ago when Spring Framework was heavily used with Spring XML files. This means Camel has special features that apply only to Spring XML.
-
-### Using property placeholders for any kind of attribute in Spring XML files
+### Using property placeholders for any kind of attribute
 
 Every attribute of the XML DSL is a string, so you can use a `{{key}}` placeholder in any attribute, also for an option that is a boolean or a number.
 
@@ -576,53 +576,11 @@ stop = true
 ```
 
 > **Note**
-> The `prop:` placeholder namespace (`http://camel.apache.org/schema/placeholder`) was removed in Camel 3.1 (see [Property Placeholders](camel-3x-upgrade-guide-3_1.html#_property_placeholders)). An attribute such as `prop:stopOnException="stop"` fails the XML schema validation. Use `stopOnException="{{stop}}"` instead.
+> The `prop:` placeholder namespace (`http://camel.apache.org/schema/placeholder`) is not supported. An attribute such as `prop:stopOnException="stop"` fails the XML schema validation. Use `stopOnException="{{stop}}"` instead.
 
 ### Bridging Camel property placeholders with Spring XML files
 
-> **Note**
-> If you are using Spring Boot then this does not apply. This is only for legacy Camel and Spring applications which are using Spring XML files.
-
-The Spring Framework does not allow third-party frameworks such as Apache Camel to seamless hook into the Spring property placeholder mechanism. However, you can bridge Spring and Camel by declaring a Spring bean with the type `org.apache.camel.spring.spi.BridgePropertyPlaceholderConfigurer`, which is a Spring `org.springframework.beans.factory.config.PropertyPlaceholderConfigurer` type.
-
-To bridge Spring and Camel you must define a single bean as shown below:
-
-Spring XML
-
-```xml
-<!-- bridge spring property placeholder with Camel -->
-<!-- you must NOT use the <context:property-placeholder at the same time, only this bridge bean -->
-<bean id="bridgePropertyPlaceholder" class="org.apache.camel.spring.spi.BridgePropertyPlaceholderConfigurer">
-  <property name="location" value="classpath:org/apache/camel/component/properties/cheese.properties"/>
-</bean>
-```
-
-You **must not** use the spring `<context:property-placeholder>` namespace at the same time; this is not possible.
-
-After declaring this bean, you can define property placeholders using both the Spring style, and the Camel style within the `<camelContext>` tag as shown below:
-
-Spring XML
-
-```xml
-<!-- a bean that uses Spring property placeholder -->
-<!-- the ${hi} is a spring property placeholder -->
-<bean id="hello" class="org.apache.camel.component.properties.HelloBean">
-  <property name="greeting" value="${hi}"/>
-</bean>
-
-<camelContext xmlns="http://camel.apache.org/schema/spring">
-  <!-- in this route we use Camels property placeholder {{ }} style -->
-  <route>
-    <from uri="direct:{{cool.bar}}"/>
-    <bean ref="hello"/>
-    <to uri="{{cool.end}}"/>
-  </route>
-</camelContext>
-```
-
-Notice how the hello bean is using pure Spring property placeholders using the `${}` notation. And in the Camel routes we use the Camel placeholder notation with `{{key}}`.
-
-Spring resolves `${key}` placeholders only in the Spring beans. Camel reads the routes of `<camelContext>`, so a `${key}` in a route, such as in the `uri` of `<from>`, is not resolved: it stays as it is, and the endpoint gets the text `${key}`. Use `{{key}}` in the routes. With the bridge bean, Camel resolves it from the Spring properties.
+See [Spring XML](spring-xml-extensions.html#_bridging_spring_and_camel_property_placeholders).
 
 ## Property Placeholder Functions
 
@@ -632,13 +590,13 @@ See [Property Placeholder Functions](property-placeholder-functions.md) for deta
 
 ## Using third party property sources
 
-The properties component allows to plugin 3rd party sources to load and lookup properties via the `PropertySource` API from camel-api.
+The properties component allows to plugin 3rd party sources to load and lookup properties via the `PropertiesSource` API from camel-api.
 
-The regular `PropertySource` will lookup the property on-demand, for example to lookup values from a backend source such as a database or HashiCorp Vault etc.
+The regular `PropertiesSource` will lookup the property on-demand, for example to lookup values from a backend source such as a database or HashiCorp Vault etc.
 
-A `PropertySource` can define that it supports loading all its properties (by implementing `LoadablePropertiesSource`) from the source at once, for example from file system. This allows Camel properties component to load these properties at once during startup.
+A `PropertiesSource` can define that it supports loading all its properties (by implementing `LoadablePropertiesSource`) from the source at once, for example from file system. This allows Camel properties component to load these properties at once during startup.
 
-For example the `camel-microprofile-config` component is implemented using this. The 3rd-party `PropertySource` can automatically be discovered from classpath when Camel is starting up. This is done by including the file `META-INF/services/org/apache/camel/property-source-factory` which refers to the fully qualified class name of the `PropertySource` implementation.
+For example the `camel-microprofile-config` component is implemented using this. The 3rd-party `PropertiesSource` can automatically be discovered from classpath when Camel is starting up. This is done by including the file `META-INF/services/org/apache/camel/properties-source-factory` with `class=<fully qualified class name of the PropertiesSource implementation>`. A `PropertiesSource` bean in the [Registry](registry.md) is also used.
 
 See [MicroProfile Config](../components/4.22.x/others/microprofile-config.md) component as an example.
 

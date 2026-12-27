@@ -66,6 +66,7 @@ A typical conversion reads XML, parses it with `ModelParser`, then writes each d
 _Java-only: converting an XML route file to Java DSL_
 
 ```java
+import org.apache.camel.model.RouteDefinition;
 import org.apache.camel.model.RoutesDefinition;
 import org.apache.camel.xml.in.ModelParser;
 import org.apache.camel.java.out.JavaDslModelWriter;
@@ -162,9 +163,9 @@ validator()
 
 The writer is split into two classes:
 
--   `JavaDslModelWriterSupport` — hand-written base class with top-level entry methods (`writeRouteDefinition`, `writeRest`, `writeRouteTemplate`, etc.) and rendering helpers for expressions, data formats, error handlers, and special constructs.
+-   `JavaDslModelWriterSupport` — hand-written base class with top-level entry methods (`writeRest`, `writeRouteTemplate`, `writeRouteConfiguration`, etc.) and rendering helpers for expressions, data formats, error handlers, and special constructs.
     
--   `JavaDslModelWriter` — generated subclass (via `camel-package-maven-plugin`) that provides `doWrite*` methods for every model definition, writing attributes and child elements using the support class helpers.
+-   `JavaDslModelWriter` — generated subclass (via `camel-package-maven-plugin`) that provides `writeRouteDefinition` and the `doWrite*` methods for every model definition, writing attributes and child elements using the support class helpers.
     
 
 This split allows the generated code to handle the bulk of attribute/child rendering while the support class controls the overall structure and handles constructs that need custom DSL mapping (template parameters, error handler chaining, transformer/validator builders, etc.).

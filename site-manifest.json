@@ -1,6 +1,6 @@
 {
   "version": "3-dj.1",
-  "generated": 1798281931172,
+  "generated": 1798371437139,
   "url": "https://camel.apache.org",
   "components": [
     {
@@ -23655,15 +23655,45 @@
             },
             {
               "module": "others",
+              "path": "cxf-attachments.adoc",
+              "url": "/components/next/others/cxf-attachments.html",
+              "title": "CXF - Attachments"
+            },
+            {
+              "module": "others",
+              "path": "cxf-http.adoc",
+              "url": "/components/next/others/cxf-http.html",
+              "title": "CXF - HTTP Transport"
+            },
+            {
+              "module": "others",
               "path": "cxf-platform-http.adoc",
               "url": "/components/next/others/cxf-platform-http.html",
               "title": "CXF Platform HTTP"
             },
             {
               "module": "others",
+              "path": "cxf-soap-headers-faults.adoc",
+              "url": "/components/next/others/cxf-soap-headers-faults.html",
+              "title": "CXF - SOAP Headers and Faults"
+            },
+            {
+              "module": "others",
+              "path": "cxf-spring.adoc",
+              "url": "/components/next/others/cxf-spring.html",
+              "title": "CXF - Spring Configuration"
+            },
+            {
+              "module": "others",
               "path": "cxf-transport.adoc",
               "url": "/components/next/others/cxf-transport.html",
               "title": "CXF Transport"
+            },
+            {
+              "module": "others",
+              "path": "cxf-ws-security.adoc",
+              "url": "/components/next/others/cxf-ws-security.html",
+              "title": "CXF - WS-Security"
             },
             {
               "module": "others",
@@ -23757,6 +23787,24 @@
             },
             {
               "module": "others",
+              "path": "jms-consumer.adoc",
+              "url": "/components/next/others/jms-consumer.html",
+              "title": "JMS - Consumers and Transactions"
+            },
+            {
+              "module": "others",
+              "path": "jms-message-mapping.adoc",
+              "url": "/components/next/others/jms-message-mapping.html",
+              "title": "JMS - Message Mapping"
+            },
+            {
+              "module": "others",
+              "path": "jms-request-reply.adoc",
+              "url": "/components/next/others/jms-request-reply.html",
+              "title": "JMS - Request-Reply"
+            },
+            {
+              "module": "others",
               "path": "jsoup.adoc",
               "url": "/components/next/others/jsoup.html",
               "title": "Jsoup"
@@ -23766,6 +23814,30 @@
               "path": "jta.adoc",
               "url": "/components/next/others/jta.html",
               "title": "JTA"
+            },
+            {
+              "module": "others",
+              "path": "kafka-commits.adoc",
+              "url": "/components/next/others/kafka-commits.html",
+              "title": "Kafka - Commits and Idempotency"
+            },
+            {
+              "module": "others",
+              "path": "kafka-schema-registry.adoc",
+              "url": "/components/next/others/kafka-schema-registry.html",
+              "title": "Kafka - Schema Registry"
+            },
+            {
+              "module": "others",
+              "path": "kafka-security.adoc",
+              "url": "/components/next/others/kafka-security.html",
+              "title": "Kafka - Security"
+            },
+            {
+              "module": "others",
+              "path": "kafka-transactions.adoc",
+              "url": "/components/next/others/kafka-transactions.html",
+              "title": "Kafka - Transactions"
             },
             {
               "module": "others",
@@ -35541,7 +35613,7 @@
               "module": "ROOT",
               "path": "camel-console.adoc",
               "url": "/manual/camel-console.html",
-              "title": "Camel Console"
+              "title": "Camel Developer Console"
             },
             {
               "module": "ROOT",
@@ -35793,7 +35865,7 @@
               "module": "ROOT",
               "path": "camel-upgrade-recipes-tool.adoc",
               "url": "/manual/camel-upgrade-recipes-tool.html",
-              "title": "Apache Camel Upgrade Recipes Project"
+              "title": "Apache Camel Upgrade Recipes"
             },
             {
               "module": "ROOT",
@@ -35812,6 +35884,12 @@
               "path": "camelcontext.adoc",
               "url": "/manual/camelcontext.html",
               "title": "CamelContext"
+            },
+            {
+              "module": "ROOT",
+              "path": "chaos-testing.adoc",
+              "url": "/manual/chaos-testing.html",
+              "title": "Resilience and Chaos Testing"
             },
             {
               "module": "ROOT",
@@ -35865,7 +35943,10 @@
               "module": "ROOT",
               "path": "data-format.adoc",
               "url": "/manual/data-format.html",
-              "title": "Data Format"
+              "title": "Data Format",
+              "attributes": {
+                "page-aliases": "json.adoc"
+              }
             },
             {
               "module": "ROOT",
@@ -35983,9 +36064,21 @@
             },
             {
               "module": "ROOT",
+              "path": "exposing-routes-to-ai-agents.adoc",
+              "url": "/manual/exposing-routes-to-ai-agents.html",
+              "title": "Exposing Routes to AI Agents"
+            },
+            {
+              "module": "ROOT",
               "path": "expression.adoc",
               "url": "/manual/expression.html",
               "title": "Expressions"
+            },
+            {
+              "module": "ROOT",
+              "path": "extending-camel.adoc",
+              "url": "/manual/extending-camel.html",
+              "title": "Extending Camel"
             },
             {
               "module": "ROOT",
@@ -36028,6 +36121,12 @@
               "path": "index.adoc",
               "url": "/manual/index.html",
               "title": "Apache Camel user manual"
+            },
+            {
+              "module": "ROOT",
+              "path": "inflight-exchanges.adoc",
+              "url": "/manual/inflight-exchanges.html",
+              "title": "Inflight Exchanges"
             },
             {
               "module": "ROOT",
@@ -37009,6 +37108,12 @@
             },
             {
               "module": "ROOT",
+              "path": "jbang-commands/camel-jbang-test-doc.adoc",
+              "url": "/manual/jbang-commands/camel-jbang-test-doc.html",
+              "title": "camel test doc"
+            },
+            {
+              "module": "ROOT",
               "path": "jbang-commands/camel-jbang-test-init.adoc",
               "url": "/manual/jbang-commands/camel-jbang-test-init.html",
               "title": "camel test init"
@@ -37030,6 +37135,12 @@
               "path": "jbang-commands/camel-jbang-test-run.adoc",
               "url": "/manual/jbang-commands/camel-jbang-test-run.html",
               "title": "camel test run"
+            },
+            {
+              "module": "ROOT",
+              "path": "jbang-commands/camel-jbang-test-validate.adoc",
+              "url": "/manual/jbang-commands/camel-jbang-test-validate.html",
+              "title": "camel test validate"
             },
             {
               "module": "ROOT",
@@ -37207,12 +37318,6 @@
             },
             {
               "module": "ROOT",
-              "path": "json.adoc",
-              "url": "/manual/json.html",
-              "title": "JSON"
-            },
-            {
-              "module": "ROOT",
               "path": "key-value-repository.adoc",
               "url": "/manual/key-value-repository.html",
               "title": "KeyValueRepository"
@@ -37255,6 +37360,12 @@
             },
             {
               "module": "ROOT",
+              "path": "management-http-server.adoc",
+              "url": "/manual/management-http-server.html",
+              "title": "HTTP Management Server"
+            },
+            {
+              "module": "ROOT",
               "path": "mdc.adoc",
               "url": "/manual/mdc.html",
               "title": "Mapped Diagnostic Context (MDC)"
@@ -37276,6 +37387,12 @@
               "path": "notify-builder.adoc",
               "url": "/manual/notify-builder.html",
               "title": "Notify Builder"
+            },
+            {
+              "module": "ROOT",
+              "path": "observability.adoc",
+              "url": "/manual/observability.html",
+              "title": "Observability and Management"
             },
             {
               "module": "ROOT",
@@ -37324,6 +37441,12 @@
               "path": "producertemplate.adoc",
               "url": "/manual/producertemplate.html",
               "title": "ProducerTemplate"
+            },
+            {
+              "module": "ROOT",
+              "path": "profiles.adoc",
+              "url": "/manual/profiles.html",
+              "title": "Profiles"
             },
             {
               "module": "ROOT",
@@ -37419,7 +37542,10 @@
               "module": "ROOT",
               "path": "route-policy.adoc",
               "url": "/manual/route-policy.html",
-              "title": "RoutePolicy"
+              "title": "RoutePolicy",
+              "attributes": {
+                "page-aliases": "scheduledroutepolicy.adoc"
+              }
             },
             {
               "module": "ROOT",
@@ -37450,12 +37576,6 @@
               "path": "sbom.adoc",
               "url": "/manual/sbom.html",
               "title": "Generating SBOMs"
-            },
-            {
-              "module": "ROOT",
-              "path": "scheduledroutepolicy.adoc",
-              "url": "/manual/scheduledroutepolicy.html",
-              "title": "ScheduledRoutePolicy"
             },
             {
               "module": "ROOT",
@@ -37498,6 +37618,12 @@
               "path": "startup-condition.adoc",
               "url": "/manual/startup-condition.html",
               "title": "Startup Condition"
+            },
+            {
+              "module": "ROOT",
+              "path": "startup-diagnostics.adoc",
+              "url": "/manual/startup-diagnostics.html",
+              "title": "Startup Diagnostics"
             },
             {
               "module": "ROOT",

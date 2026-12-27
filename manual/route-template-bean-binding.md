@@ -13,7 +13,7 @@ routeTemplate("s3template")
     .templateParameter("region")
     .templateParameter("bucket")
     .templateBean("myClient", S3Client.class, rtc ->
-            S3Client.builder().region(rtc.getProperty("region", Region.class)).build();
+            S3Client.builder().region(rtc.getProperty("region", Region.class)).build()
     )
     .from("direct:s3-store")
      // must refer to the bean with {{myClient}}
@@ -33,7 +33,7 @@ If multiple routes are created from this template, then each of the created rout
 
 ## Binding beans to route templates from template builder
 
-The `TemplatedRouteBuilder` also allows to bind local beans (which allows specifying those beans) when creating routes from existing templates.
+The `TemplatedRouteBuilder` also allows to bind local beans when creating routes from existing templates.
 
 Suppose the route template below is defined in XML:
 
@@ -50,9 +50,9 @@ _XML-only: route template without bean binding_
   </routeTemplate>
 ```
 
-The template has no bean bindings for `#{{myClient}}` which would be required for creating the template.
+The template has no bean bindings for `#{{myClient}}` which would be required for creating routes from the template.
 
-When creating routes form the template via `TemplatedRouteBuilder` then you can provide the bean binding if you desire the bean to be locally scoped (not shared with others):
+When creating routes from the template via `TemplatedRouteBuilder` then you can provide the bean binding if you desire the bean to be locally scoped (not shared with others):
 
 -   Java
     
@@ -68,14 +68,14 @@ TemplatedRouteBuilder.builder(context, "s3template")
     .parameter("region", "US-EAST-1")
     .parameter("bucket", "myBucket")
     .bean("myClient", S3Client.class,
-                S3Client.builder()
-                    .region(rtc.getProperty("region", Region.class))
+                () -> S3Client.builder()
+                    .region(Region.US_EAST_1)
                     .build())
     .routeId("mys3route")
     .add();
 ```
 
-As you can see the binding is similar to when using `templateBean` directly in the route template.
+The third parameter of the `bean` method is the bean, or a supplier that creates the bean. The supplier has no access to the template parameters.
 
 ```java
 templatedRoute("s3template")
@@ -97,6 +97,7 @@ templatedRoute("s3template")
     <bean name="myClient" type="software.amazon.awssdk.services.s3.S3Client"
           scriptLanguage="groovy"> (1)
         <script>
+            import software.amazon.awssdk.regions.Region
             import software.amazon.awssdk.services.s3.S3Client
             S3Client.builder()
                 .region(rtc.getProperty("region", Region.class))
@@ -122,6 +123,7 @@ templatedRoute("s3template")
         type: "software.amazon.awssdk.services.s3.S3Client"
         scriptLanguage: "groovy"
         script: | (1)
+            import software.amazon.awssdk.regions.Region
             import software.amazon.awssdk.services.s3.S3Client
             S3Client.builder()
                 .region(rtc.getProperty("region", Region.class))
@@ -163,12 +165,9 @@ templatedRoute("s3template")
 
 ## Binding beans to route templates using bean types
 
-You can create a local bean by referring to a fully qualified class name which Camel will use to create a new local bean instance. When using this, the created bean is created via default constructor of the class.
+You can create a local bean by referring to a fully qualified class name which Camel will use to create a new local bean instance. Camel creates the bean with the default constructor of the class, or with the constructor arguments that you set with `constructors`.
 
-The bean instance can be configured with properties via getter/setter style. The previous example with creating the AWS S3Client would not support this kind as this uses _fluent builder_ pattern (not getter/setter).
-
-> **Tip**
-> In **Camel 4.6** onwards, you can also use constructor arguments for beans
+The bean instance can be configured with properties via getter/setter style. A class that has no public no-arg constructor, but a public static `builder()` or `newBuilder()` method, such as the AWS SDK classes, is created with its builder: Camel sets the properties on the builder, and creates the bean with its build method.
 
 So suppose we have a class as follows:
 
@@ -227,10 +226,10 @@ routeTemplate("barTemplate")
 In XML, we specify the class FQN name using `#class:` syntax as shown:
 
 ```xml
-<routeTemplate id="myBar">
+<routeTemplate id="barTemplate">
     <templateParameter name="bar"/>
     <templateParameter name="street"/>
-    <templateBean name="myBean" type="#class:com.foo.MyBar">
+    <templateBean name="myBar" type="#class:com.foo.MyBar">
         <properties>
             <property key="name" value="{{bar}}"/>
             <property key="address" value="{{street}}"/>
@@ -247,12 +246,12 @@ In YAML, we specify the class FQN name using `#class:` syntax as shown:
 
 ```yaml
 - routeTemplate:
-    id: "myBar"
+    id: "barTemplate"
     parameters:
       - name: "bar"
       - name: "street"
     beans:
-      - name: "myBean"
+      - name: "myBar"
         type: "#class:com.foo.MyBar"
         properties:
           name: "{{bar}}"
@@ -282,9 +281,11 @@ routeTemplate("s3template")
     .templateParameter("region")
     .templateParameter("bucket")
     .templateBean("myClient", "groovy",
-            "software.amazon.awssdk.services.s3.S3Client.S3Client.builder()
-            .region(rtc.getProperty("region", Region.class))
-            .build()"
+            """
+            software.amazon.awssdk.services.s3.S3Client.builder()
+                .region(rtc.getProperty("region", software.amazon.awssdk.regions.Region.class))
+                .build()
+            """
     )
     .from("direct:s3-store")
      // must refer to the bean with {{myClient}}
@@ -299,6 +300,7 @@ Notice how the Groovy code can be inlined directly in the route template in XML 
     <templateParameter name="bucket"/>
     <templateBean name="myClient" scriptLanguage="groovy">
         <script>
+            import software.amazon.awssdk.regions.Region
             import software.amazon.awssdk.services.s3.S3Client
             S3Client.builder()
                 .region(rtc.getProperty("region", Region.class))
@@ -325,6 +327,7 @@ Notice how the Groovy code can be inlined directly in the route template in DSL 
         type: "software.amazon.awssdk.services.s3.S3Client"
         scriptLanguage: "groovy"
         script: |
+            import software.amazon.awssdk.regions.Region
             import software.amazon.awssdk.services.s3.S3Client
             S3Client.builder()
                 .region(rtc.getProperty("region", Region.class))
@@ -401,6 +404,7 @@ Then create the file `s3bean.groovy` in the classpath root:
 s3bean.groovy
 
 ```groovy
+import software.amazon.awssdk.regions.Region
 import software.amazon.awssdk.services.s3.S3Client
 
 S3Client.builder()
@@ -411,13 +415,14 @@ S3Client.builder()
 The languages supported you can specify as `scriptLanguage` are:
 
  
-| Type | Description |
+| Language | Description |
 | --- | --- |
 | **bean** | Calling a method on a Java class to create the bean. |
 | **groovy** | Using a groovy script to create the bean. |
+| **jactl** | Using a Jactl script to create the bean. |
 | **java** | Java code which is runtime compiled (using jOOR library) to create the bean. |
 | **mvel** | To use a MVEL template script to create the bean. |
-| **_name_** | To use a third-party language by the given `_name_` to create the bean. |
+| **_name_** | To use another scripting language by the given `_name_` to create the bean, such as `js` or `python`. |
 
 Camel will bind `RouteTemplateContext` as the root object with name `rtc` when evaluating the script. This means you can get access to all the information from `RouteTemplateContext` and `CamelContext` via `rtc`.
 
@@ -452,7 +457,7 @@ For example suppose there is a class named `com.foo.MyAwsHelper` that has a meth
 routeTemplate("s3template")
     .templateParameter("region")
     .templateParameter("bucket")
-    .templateBean("myClient", "beam", "com.foo.MyAwsHelper?method=createS3Client")
+    .templateBean("myClient", "bean", "com.foo.MyAwsHelper?method=createS3Client")
     .from("direct:s3-store")
      // must refer to the bean with {{myClient}}
     .to("aws2-s3:{{bucket}}?amazonS3Client=#{{myClient}}")
@@ -462,7 +467,7 @@ routeTemplate("s3template")
   <routeTemplate id="s3template">
     <templateParameter name="region"/>
     <templateParameter name="bucket"/>
-    <templateBean name="myClient" type="bean">
+    <templateBean name="myClient" scriptLanguage="bean">
         <script>com.foo.MyAwsHelper?method=createS3Client</script>
     </templateBean>
     <route>
@@ -492,7 +497,7 @@ routeTemplate("s3template")
               amazonS3Client: "#{{myClient}}"
 ```
 
-The method signature of `createS3Client` method **MUST** then have one parameter for the `RouteTemplateContext` as shown:
+The `createS3Client` method has one parameter for the `RouteTemplateContext`, as shown below, or no parameters:
 
 _Java-only: bean factory method signature_
 
@@ -508,7 +513,7 @@ If you are using pure Java code (both template and creating local bean), then yo
 
 ## Configuring the type of the created bean
 
-The `type` must be set to define what FQN class the created bean.
+The `type` is optional for a bean that a script or a builder creates. Set it to bind the bean by its type as well.
 
 In the following route template we want to tell Camel that the bean is a `software.amazon.awssdk.services.s3.S3Client` type.
 
@@ -519,7 +524,7 @@ In the following route template we want to tell Camel that the bean is a `softwa
 -   YAML
     
 
-In Java DSL you can refer to the type via its class (ie `S3Client.java` which is a type safe way:
+In Java DSL you can refer to the type via its class (ie `S3Client.class`), which is a type safe way:
 
 ```java
 routeTemplate("s3template")

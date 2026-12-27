@@ -145,8 +145,6 @@ Enum values:
     
 -   java
     
--   joor
-    
 -   jq
     
 -   jsonpath

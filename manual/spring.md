@@ -29,7 +29,7 @@ To run Spring XML files from a main class (without Spring Boot), see [Spring Mai
 
 ## Using Camel with plain Spring Java configuration
 
-The `camel-spring-javaconfig` module was removed in Camel 3.15. For Spring with Java configuration, use Camel on Spring Boot, which finds the `RouteBuilder` beans and starts Camel.
+There is no `camel-spring-javaconfig` module. For Spring with Java configuration, use Camel on Spring Boot, which finds the `RouteBuilder` beans and starts Camel.
 
 Without Spring Boot, add the `camel-spring` dependency and define a `SpringCamelContext` as a `@Bean`. It starts when Spring refreshes the application context (on the `ContextRefreshedEvent`). It does not pick up `RouteBuilder` beans, so add the routes yourself:
 
@@ -50,7 +50,7 @@ public class CamelConfig {
 
 Spring dependency injection is integrated first-class when using Camel and Spring together.
 
-For example when using Camel on Spring Boot, then you can use any kind of Spring dependency and be able to inject Camel resources such as 'CamelContext', [Endpoint](endpoint.md) and many more.
+For example when using Camel on Spring Boot, then you can use any kind of Spring dependency and be able to inject Camel resources such as `CamelContext`, [Endpoint](endpoint.md) and many more.
 
 ## Using Camel with Spring configuration and property placeholders
 

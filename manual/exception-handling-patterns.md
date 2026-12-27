@@ -13,11 +13,11 @@ _Java-only: using a processor as failure handler_
 // when this exception occurs we want it to be processed by our
 // processor
 onException(MyFunctionalException.class)
-  .process(new MyFunctionFailureHandler())
-  .stop();
+  .handled(true)
+  .process(new MyFunctionFailureHandler());
 ```
 
-So what happens is that whenever a **`MyFunctionalException`** is thrown it is being routed to our processor **`MyFunctionFailureHandler`**. So you can say that the exchange is diverted when a **`MyFunctionalException`** is thrown during processing. It’s important to distinct this as perfectly valid. The default redelivery policy from the [Dead Letter Channel](../components/4.22.x/eips/dead-letter-channel.md) will not kick in, so our processor receives the Exchange directly, without any redeliver attempted. In our processor we need to determine what to do. Camel regards the Exchange as **failure handled**. So our processor is the end of the route. So lets look the code for our processor.
+So what happens is that whenever a **`MyFunctionalException`** is thrown it is being routed to our processor **`MyFunctionFailureHandler`**. So you can say that the exchange is diverted when a **`MyFunctionalException`** is thrown during processing. It’s important to distinct this as perfectly valid. The default redelivery policy from the [Dead Letter Channel](../components/4.22.x/eips/dead-letter-channel.md) will not kick in, so our processor receives the Exchange directly, without any redeliver attempted. In our processor we need to determine what to do. With `handled(true)` Camel regards the Exchange as **failure handled**, and our processor is the end of the route. Without `handled(true)`, the processor runs and then the exception is sent back to the caller. So lets look the code for our processor.
 
 _Java-only: custom failure handler processor_
 
@@ -28,9 +28,8 @@ public static class MyFunctionFailureHandler implements Processor {
     public void process(Exchange exchange) throws Exception {
         // the caused by exception is stored in a property on the exchange
         Throwable caused = exchange.getProperty(Exchange.EXCEPTION_CAUGHT, Throwable.class);
-        assertNotNull(caused);
-        // here you can do what you want, but Camel regards this exception as
-        // handled, and this processor as a failure handler, so it won't do redeliveries.
+        // here you can do what you want; the onException has handled(true), so Camel regards this
+        // exception as handled, and this processor as a failure handler, so it won't do redeliveries.
         // So this is the end of this route.
     }
 }
@@ -48,12 +47,12 @@ Three things to keep in mind:
 
 -   **The original route stops** — the exchange does not continue from where it failed in the main route. Only the steps in the `onException` block execute.
     
--   **The response is whatever the `onException` block produces** — use `transform`, `bean`, or `to` to build the response you want the caller to receive. If you don’t set a response, the caller gets an empty body, not the exception.
+-   **The response is whatever the `onException` block produces** — use `transform`, `bean`, or `to` to build the response you want the caller to receive. If you don’t set a response, the caller gets the message as it was when the exception was thrown, not the exception.
     
 -   **`exchange.getException()` is null** inside the `onException` block — use `exchange.getProperty(Exchange.EXCEPTION_CAUGHT, Exception.class)` to access the original exception.
     
 
-This is different from `continued(true)`, which also suppresses the exception but then **resumes the original route** from the point of failure as if the exception never happened.
+This is different from `continued(true)`, which also suppresses the exception but then **resumes the original route** from the point of failure as if the exception never happened. See [What is the Difference Between Handled and Continued?](#_what_is_the_difference_between_handled_and_continued).
 
 Using **`onException`** to handle known exceptions is a very powerful feature in Camel. You can mark the exception as being handled with the **handle** DSL, so the caller will not receive the caused exception as a response. The handle is a [Predicate](predicate.md) that is overloaded to accept three types of parameters:
 
@@ -92,7 +91,8 @@ onException(ValidationException.class)
     exception:
       - org.apache.camel.ValidationException
     handled:
-      constant: "true"
+      constant:
+        expression: "true"
 ```
 
 ### Example Using Handled in Java DSL
@@ -185,53 +185,6 @@ If we sent an order that is being processed OK then the caller will receive an E
 
 If the order could **not** be processed and thus an **`OrderFailedException`** was thrown the caller will **not** receive this exception but our customized response that we have fabricated in the **`orderFailed`** method in our **`OrderService`**. So the caller receives an Exchange with the payload **`Order ERROR`** and a **`orderid=failed`** in a header.
 
-### Using Handled with Spring XML DSL
-
-The same route as above in Spring XML DSL:
-
-_XML-only: handling OrderFailedException with custom response_
-
-```xml
- <!-- setup our error handler as the deal letter channel -->
-<bean id="errorHandler" class="org.apache.camel.builder.DeadLetterChannelBuilder">
-    <property name="deadLetterUri" value="mock:error"/>
-</bean>
-
-<!-- this is our POJO bean with our business logic defined as a plain spring bean -->
-<bean id="orderService" class="org.apache.camel.spring.processor.onexception.OrderService" />
-
-<!-- this is the camel context where we define the routes -->
-<!-- define our error handler as a global error handler -->
-<camelContext errorHandlerRef="errorHandler" xmlns="http://camel.apache.org/schema/spring">
-
-  <onException>
-    <!-- the exception is full qualified names as plain strings -->
-    <!-- there can be more just add a 2nd, 3rd exception element (unbounded) -->
-    <exception>org.apache.camel.spring.processor.onexception.OrderFailedException</exception>
-    <!-- we can set the redelivery policy here as well -->
-    <redeliveryPolicy maximumRedeliveries="1" />
-    <!-- mark this as handled -->
-    <handled>
-      <constant>true</constant>
-    </handled>
-    <!-- let our order service handle this exception, call the orderFailed method -->
-    <bean ref="orderService" method="orderFailed" />
-    <!-- and since this is a unit test we use mock for assertions -->
-    <to uri="mock:error" />
-  </onException>
-
-  <route>
-    <!-- the route -->
-    <from uri="direct:start" />
-    <!-- in the normal route then route to our order service and call handleOrder method -->
-    <bean ref="orderService" method="handleOrder" />
-    <!-- and since this is a unit test we use mock for assertions -->
-    <to uri="mock:result" />
-  </route>
-
-</camelContext>
-```
-
 ### Using Handled with YAML DSL
 
 And the same example in YAML DSL
@@ -241,13 +194,13 @@ _YAML-only: handling OrderFailedException with custom response_
 ```yaml
 - beans:
   - name: "orderService"
-    type: "org.apache.camel.spring.processor.onexception.OrderService"
+    type: "com.foo.OrderService"
 - errorHandler:
     deadLetterChannel:
       deadLetterUri: mock:error
 - onException:
     exception:
-      - org.apache.camel.spring.processor.onexception.OrderFailedException
+      - com.foo.OrderFailedException
     handled:
       constant:
         expression: "true"
@@ -289,17 +242,7 @@ _Java-only: exception is null in onException processor_
 .end()
 ```
 
-Then beware the caused exception is no longer available from `exchange.getException()`, because the message is processed by the `onException` block.
-
-Instead, you can access the caused exception from exchange property on the exchange with the key `Exchange.EXCEPTION_CAUGHT`, as follows:
-
-_Java-only: accessing the caught exception from a property_
-
-```java
-Exception cause = exchange.getProperty(Exchange.EXCEPTION_CAUGHT, Exception.class);
-```
-
-The correct code to use in the example is there:
+Then beware the caused exception is no longer available from `exchange.getException()`, because the message is processed by the `onException` block. Get it from the exchange property `Exchange.EXCEPTION_CAUGHT` instead:
 
 _Java-only: correct way to get exception in onException_
 
@@ -393,7 +336,8 @@ onException(IDontCareException.class)
     exception:
       - com.foo.IDontCareException
     continued:
-      constant: "true"
+      constant:
+        expression: "true"
 ```
 
 You can maybe compare continued with a having a **`try …​ catch`** block around each step and then just ignore the exception. Using continued makes it easier in Camel as you otherwise had to use [Try Catch Finally](try-catch-finally.md) style for this kind of use case.

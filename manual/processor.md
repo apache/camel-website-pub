@@ -29,10 +29,10 @@ Then you can easily call this processor from Camel routes:
 -   YAML
     
 
-Notice that the processor is referred to by the class type `MyProcessor.class` in the route. Camel will during startup automatic create one new instance of the processor using [Injector](injector.md) to be used during routing messages.
+The route creates the processor with `new`. The XML and YAML routes refer to a bean named `myProcessor` in the [Registry](registry.md).
 
 ```java
-from("activemq:myQueue").process(MyProcessor.class);
+from("activemq:myQueue").process(new MyProcessor());
 ```
 
 ```xml
@@ -113,6 +113,14 @@ This is usable for quickly whirling up some code. If the code in the inner class
 ## Processor or bean?
 
 Both a processor and a [bean](../components/4.22.x/eips/bean-eip.md) run your own Java code in a route.
+
+  
+|  | Processor | Bean |
+| --- | --- | --- |
+| Your class | Implements the Camel `Processor` interface | A plain Java class that does not need to know Camel |
+| What your code gets | The whole `Exchange` | Method parameters that Camel binds from the message ([Bean Binding](bean-binding.md)) |
+| The result | Your code sets it on the exchange | The return value becomes the new message body; a `void` method leaves the body as it is |
+| Testing | Needs an `Exchange` | Plain Java code, without Camel |
 
 A processor implements the Camel `Processor` API. It gets the whole `Exchange`: the message body and headers, the exchange properties, the variables, and any exception. Use a processor when the code works with the exchange itself.
 

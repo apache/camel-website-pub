@@ -8,12 +8,7 @@ Camel supports advanced configuration of exception clauses.
 
 ### Using Global and Per Route Exception Clauses
 
-You can define exception clauses either as:
-
--   global
-    
--   or route specific
-    
+You can define exception clauses either as global or route specific (see [Scopes](exception-clause.html#_scopes) for which routes a global exception clause applies to).
 
 We start off with the sample that we change over time. First off we use only global exception clauses:
 
@@ -131,7 +126,7 @@ from("direct:start3")
 
 ### Global exception policies and nested error handlers
 
-The sample above with both nested error handlers and both global and per route exception clauses is a bit advanced. It’s important to get the fact straight that the **global** exception clauses is really global so they also applies for nested error handlers. So if a **`MyTechnicalException`** is thrown then it’s the global exception policy that is selected.
+The sample above with both nested error handlers and both global and per route exception clauses is a bit advanced. It’s important to get the fact straight that the **global** exception clauses (global to the `RouteBuilder`) also apply for nested error handlers. So if a **`MyTechnicalException`** is thrown then it’s the global exception policy that is selected.
 
 ### Using Fine Grained Selection Using `onWhen` Predicate
 
@@ -188,7 +183,9 @@ onException(MyUserException.class).maximumRedeliveries(2)
       maximumRedeliveries: 1
       redeliveryDelay: "0"
     onWhen:
-      simple: "${header.user} != null"
+      expression:
+        simple:
+          expression: "${header.user} != null"
     steps:
       - to:
           uri: mock:error
@@ -206,11 +203,11 @@ onException(MyUserException.class).maximumRedeliveries(2)
 In the sample above we have two **`onException`**'s defined. The first has an **`onWhen`** expression attached to only trigger if the message has a header with the key user that is not null. If so this clause is selected and is handling the thrown exception. The second clause is a for coarse gained selection to select the same exception being thrown but when the expression is evaluated to false.
 
 > **Note**
-> This is not required, if the second clause is omitted, then the default error handler will kick in.
+> This is not required, if the second clause is omitted, then the error handler (here the dead letter channel) handles it.
 
 ### Using onRedelivery Processor
 
-[Dead Letter Channel](../components/4.22.x/eips/dead-letter-channel.md) has support for **`onRedelivery`** to allow custom processing of a Message before its being redelivered. It can be used to add some customer header or whatnot. In Camel 2.0 we have added this feature to [Exception Clause](exception-clause.md) as well, so you can use per exception scoped on redelivery. Camel will fallback to use the one defined on [Dead Letter Channel](../components/4.22.x/eips/dead-letter-channel.md) if any, if none exists on the [Exception Clause](exception-clause.md). See [Dead Letter Channel](../components/4.22.x/eips/dead-letter-channel.md) for more details on **`onRedelivery`**.
+[Dead Letter Channel](../components/4.22.x/eips/dead-letter-channel.md) has support for **`onRedelivery`** to allow custom processing of a Message before its being redelivered. It can be used to add some customer header or whatnot. [Exception Clause](exception-clause.md) supports it as well, so you can use an `onRedelivery` scoped per exception. Camel will fallback to use the one defined on [Dead Letter Channel](../components/4.22.x/eips/dead-letter-channel.md) if any, if none exists on the [Exception Clause](exception-clause.md). See [Dead Letter Channel](../components/4.22.x/eips/dead-letter-channel.md) for more details on **`onRedelivery`**.
 
 In the code below we want to do some custom code before redelivering any **`IOException`**. So we configure an **`onException`** for the **`IOException`** and set the **`onRedelivery`** to use our custom processor:
 
@@ -260,7 +257,7 @@ _Java-only: custom redelivery processor_
 // This is our processor that is executed before every redelivery attempt
 // here we can do what we want in the java code, such as altering the
 // message
-public static class MyRedeliverProcessor implements Processor {
+public static class MyIORedeliverProcessor implements Processor {
 
     @Override
     public void process(Exchange exchange) throws Exception {
@@ -292,7 +289,7 @@ In the code below we want to do some custom logging when an exception happened. 
 -   YAML
     
 
-```none
+```java
 errorHandler(defaultErrorHandler()
     .maximumRedeliveries(3)
     .redeliveryDelay(5000)

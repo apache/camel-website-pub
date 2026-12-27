@@ -1,6 +1,6 @@
 # Endpoint DSL
 
-Endpoint-DSL is a builder API that allows using type-safe endpoint [URL](uris.md) configurations.
+Endpoint-DSL is a builder API that allows using type-safe endpoint [URI](uris.md) configurations.
 
 The Endpoint DSL is exclusively available as part of the Java DSL.
 
@@ -19,12 +19,12 @@ public class MyRoutes extends RouteBuilder {
         from("ftp://foo@myserver?password=secret&recursive=true&" +
                 "ftpClient.dataTimeout=30000&" +
                 "ftpClientConfig.serverLanguageCode=fr")
-                .to("bean:doSomething");
+                .to("bean:something");
     }
 }
 ```
 
-The same Java statement can be rewritten in the following more type-safe and readable way using the new `EndpointRouteBuilder` that allows using the Endpoint-DSL:
+The same Java statement can be rewritten in the following more type-safe and readable way using the `EndpointRouteBuilder` that allows using the Endpoint-DSL:
 
 _Java-only: same FTP route rewritten with type-safe Endpoint DSL_
 
@@ -32,10 +32,10 @@ _Java-only: same FTP route rewritten with type-safe Endpoint DSL_
 public class MyRoutes extends EndpointRouteBuilder {
     @Override
     public void configure() throws Exception {
-        from(ftp("myserver").account("foo").password("secret").recursive(true)
+        from(ftp("myserver").username("foo").password("secret").recursive(true)
             .advanced()
-                .ftpClientParameters(Collections.singletonMap("dataTimeout", 30000))
-                .ftpClientConfig(Collections.singletonMap("serverLanguageCode", "fr")))
+                .ftpClientParameters("dataTimeout", 30000)
+                .ftpClientConfigParameters("serverLanguageCode", "fr"))
             .to(bean("something"));
     }
 }
@@ -84,7 +84,7 @@ public class MyRoutes extends EndpointRouteBuilder {
 }
 ```
 
-The `headers()` method is also available as a static method, so you can use it with a static import from `EndpointHeaderBuilders`:
+Outside an `EndpointRouteBuilder`, the header name builders of the components are static methods of `EndpointHeaderBuilders`, so you can use them with a static import:
 
 ```java
 import static org.apache.camel.builder.endpoint.EndpointHeaderBuilders.*;
@@ -112,7 +112,7 @@ _Java-only: sending a message using FluentProducerTemplate with Endpoint DSL_
 import static org.apache.camel.builder.endpoint.StaticEndpointBuilders.kafka;
 
 context.createFluentProducerTemplate()
-    .to(kafka("start").clientId("myClient").brokers("{{myBrokers}}").partitionKey("myKey"))
+    .to(kafka("start").clientId("myClient").brokers("{{myBrokers}}").key("myKey"))
     .withBody("Hello World")
     .send();
 ```
@@ -138,7 +138,7 @@ _Java-only: injecting an Endpoint DSL builder into a POJO_
 
 ```java
 import org.apache.camel.BindToRegistry;
-import org.apache.camel.EndpointInject;
+import org.apache.camel.FluentProducerTemplate;
 import org.apache.camel.Produce;
 import org.apache.camel.builder.EndpointProducerBuilder;
 import static org.apache.camel.builder.endpoint.StaticEndpointBuilders.paho;
@@ -158,11 +158,11 @@ public class MyPojo {
 }
 ```
 
-The `MyPojo` is a class that with standalone Camel can be discovered and registered with the `@BindToRegistry` annotation. If you use Spring Boot, or Quarkus etc then you should use their kind of annotations for this.
+With standalone Camel, the `MyPojo` class is discovered and registered with the `@BindToRegistry` annotation. If you use Spring Boot, or Quarkus etc then you should use their kind of annotations for this.
 
-That’s not the point of this example, it is the Endpoint DSL to configure the MQTT endpoint (camel-paho). The endpoint is configured the same way as before by the type-safe endpoint-dsl by static importing the `paho`, and then use its fluent builder methods to configure. Notice how the returned type is `EndpointProducerBuilder`. That type is not an `Endpoint` instance as it’s not resolved (i.e. it’s only a builder for an endpoint). This means that the builder can be code and compiled before `CamelContext` is created and started.
+That’s not the point of this example, it is the Endpoint DSL to configure the MQTT endpoint (camel-paho). The endpoint is configured the same way as before by the type-safe endpoint-dsl by static importing the `paho`, and then use its fluent builder methods to configure. Notice how the returned type is `EndpointProducerBuilder`. That type is not an `Endpoint` instance as it’s not resolved (i.e. it’s only a builder for an endpoint). This means that the builder can be coded and compiled before `CamelContext` is created and started.
 
-At runtime, we want to use this endpoint to send messages to MQTT server; this is done in the `sendToSensor` method where we are using `FluentProducerTemplate` that is capable of using the `EndpointProducerBuilder` as the endpoint in shown with: `.to(mqtt)`.
+At runtime, we want to use this endpoint to send messages to MQTT server; this is done in the `sendToSensor` method where we are using `FluentProducerTemplate` that is capable of using the `EndpointProducerBuilder` as the endpoint as shown with: `.to(mqtt)`.
 
 ## Dependency
 

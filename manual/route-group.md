@@ -17,7 +17,7 @@ In the route below, we use the `group` option to give the 2 first routes the sam
 from("activemq:queue:order.in")
     .routeId("validate")
     .group("order")
-    .to("bean:orderServer?method=validate")
+    .to("bean:orderService?method=validate")
     .to("direct:processOrder");
 
 from("direct:processOrder")
@@ -27,7 +27,7 @@ from("direct:processOrder")
     .to("activemq:queue:order.out");
 
 from("timer:tick")
-    .to("bean:wakeup");
+    .to("bean:wakeUp");
 ```
 
 ```xml
@@ -57,7 +57,7 @@ from("timer:tick")
       uri: activemq:queue:order.in
       steps:
         - to:
-            uri: bean:orderServer
+            uri: bean:orderService
             parameters:
               method: validate
         - to:
@@ -86,7 +86,7 @@ from("timer:tick")
 
 When creating new routes from [Route Template](route-template.md) then you can also assign a group name to the created route.
 
-In the example below we are creating 2 new route from the template `myTemplate` with the given set of parameters, and assign `greetings` as the group name to the created routes.
+In the example below we are creating 2 new routes from the template `myTemplate` with the given set of parameters, and assign `greetings` as the group name to the created routes.
 
 -   Java
     
@@ -153,9 +153,11 @@ List<Route> routes = context.getRoutesByGroup("order");
 
 for (Route route : routes) {
     System.out.println("Suspending routeId=" + route.getId() + " for group=" + route.getGroup());
-    route.getRouteController().suspendRoute(route.getId());
+    context.getRouteController().suspendRoute(route.getId());
 }
 ```
+
+The `RouteController` can also start and stop all the routes of a group with `startRouteGroup("order")` and `stopRouteGroup("order")`.
 
 ## Monitoring Route Groups
 

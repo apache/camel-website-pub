@@ -1,18 +1,16 @@
 # Route Diagram
 
-**Available as of Camel 4.21**
-
 The `camel-diagram` component provides a _route render_ functionality that can output visual diagrams of your Camel routes.
 
 This feature can be used to automatically generate route diagrams as part of building and testing your projects.
 
-For example as shown below:
+For example, the diagram of a route with a [Choice](../components/4.22.x/eips/choice-eip.md), as `camel cmd route-diagram orders.camel.yaml --output=orders.png` draws it:
 
-![Foo Camel Route Diagram](_images/images/route-diagram-sample.png)
+![The diagram of the route orders: from timer, setBody, a choice with a when and an otherwise branch that each log, and a to log:audit](_images/route-diagram-sample.png)
 
 ## Generating Route Diagrams with Camel CLI
 
-You can generate route diagrams with JBang such:
+You can generate route diagrams with the Camel CLI:
 
 ```bash
 camel cmd route-diagram foo.yaml
@@ -46,11 +44,9 @@ See [Zoom Levels](../components/next/others/diagram.html#_zoom_levels).
 
 And if you run Camel CLI with `--console` then the developer console also comes with this functionality, by opening the link: [http://localhost:8080/q/dev/route-diagram](http://localhost:8080/q/dev/route-diagram)
 
-To see a topology diagram (how routes connect to each other) in the browser, use:
+To see a topology diagram (how routes connect to each other) in the browser, use `[http://localhost:8080/q/dev/route-diagram?mode=topology](http://localhost:8080/q/dev/route-diagram?mode=topology)`.
 
-http://localhost:8080/q/dev/route-diagram?mode=topology
-
-The topology view supports the following query parameters:
+The `route-diagram` developer console supports the following query parameters, among others:
 
 -   `mode=topology` — switch from route diagram (default) to topology diagram
     
@@ -64,7 +60,9 @@ The topology view supports the following query parameters:
     
 -   `metric=true|false` — show live exchange counters (default: `true`)
     
--   `zoom=detailed|compact|bare|fit` — with `format=text` or `format=unicode`, how much room a route takes (`rows` for `fit`, default 40)
+-   `errors=true|false` — show the error handling of the routes (default: `false`)
+    
+-   `zoom=detailed|compact|bare|overview|fit` — with `format=text` or `format=unicode`, how much room a route takes (`rows` for `fit`, default 40)
     
 
 ## Generating Route Diagrams with Camel Main

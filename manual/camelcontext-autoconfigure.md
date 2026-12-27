@@ -18,7 +18,7 @@ The autoconfiguration is executed in several steps:
 This is used for configuring the standard set of more than 100 options which are listed in the _Camel Main Options_ table at [Camel Main](../components/4.22.x/others/main.md).
 
 > **Note**
-> When using Camel on Spring Boot, then these options are prefixed with `camel.springboot`, and not `camel.main`.
+> The same `camel.main.` **options are used on Spring Boot; only a few Spring Boot specific options are named `camel.springboot.`**.
 
 ### Autoconfiguration of Optional Services
 
@@ -32,12 +32,17 @@ The following SPI services can only a single instance (singleton) be in the [Reg
 | SPI | Description |
 | --- | --- |
 | `AsyncProcessorAwaitManager` | To use a custom async processor await manager |
+| `BacklogDebugger` | To use a custom [backlog debugger](backlog-debugger.md) |
 | `BacklogTracer` | To use a custom backlog tracer |
+| `CliConnectorFactory` | To use a custom connector for the [Camel CLI](camel-jbang.md) |
 | `ClassResolver` | To use a custom class resolver. This is only necessary if you run Camel on a special application server to deal with classloading. |
 | `Debugger` | To use a custom [debugger](debugger.md) |
+| `DevConsoleRegistry` | To use a custom registry of [dev consoles](camel-console.md) |
+| `EndpointServiceRegistry` | To use a custom registry of the services (such as hosts and ports) that endpoints use |
 | `EventFactory` | To use a custom event notifier factory |
 | `ExchangeFactory` | To use a custom [exchange factory](exchange-pooling.md) |
 | `ExecutorServiceManager` | To use a custom [thread pool manager](threading-model.md) |
+| `GlobalSSLContextParametersSupplier` | To use a custom supplier for [JSSE (Java Security)](camel-configuration-utilities.md) |
 | `FactoryFinderResolver` | To use a custom factory finder resolver. This is only necessary if you run Camel on a special application server to deal with classloading. |
 | `HealthCheckRegistry` | To use a custom [health check registry](health-check.md) |
 | `InflightRepository` | To use a custom in flight repository |
@@ -56,6 +61,8 @@ The following SPI services can only a single instance (singleton) be in the [Reg
 | `ThreadPoolFactory` | To use a custom [thread pool factory](threading-model.md) |
 | `UnitOfWorkFactory` | To use a custom unit of work factory |
 | `UuidGenerator` | To use a custom [uuid generator](uuidgenerator.md) |
+| `VariableRepositoryFactory` | To use a custom factory of [variable](variables.md) repositories |
+| `AwsVaultConfiguration, AzureVaultConfiguration, CyberArkVaultConfiguration, GcpVaultConfiguration, HashicorpVaultConfiguration, KubernetesVaultConfiguration, SqlVaultConfiguration` | To configure the access to a [vault](security.html#_configuration_security_using_vaults) |
 
 For the following SPI services, there can be multiple (one or more) implementations in the [Registry](registry.md).
 
@@ -65,12 +72,13 @@ For the following SPI services, there can be multiple (one or more) implementati
 | `CamelClusterService` | Adds all the custom [camel-cluster services](clustering.md) |
 | `EndpointStrategy` | Adds all the custom [endpoint strategies](endpoint.md) |
 | `EventNotifier` | Adds all the custom event notifiers |
-| `GlobalSSLContextParametersSupplier` | To use a custom supplier for [JSSE (Java Security)](camel-configuration-utilities.md) |
+| `CamelContextCustomizer` | Adds all the customizers, which are called to customize the `CamelContext` |
+| `DevConsole` | Adds all the custom [dev consoles](camel-console.md) |
+| `HealthCheckRepository` | Adds all the custom [health check repositories](health-check.md) |
 | `InterceptStrategy` | Adds all the custom intercept strategies |
 | `LifecycleStrategy` | Adds all the custom lifecycle strategies |
 | `LogListener` | Adds all the log listeners |
 | `ModelLifecycleStrategy` | Adds all the custom model lifecycle strategies |
 | `RoutePolicyFactory` | Adds all the custom [route policy factories](route-policy.md) |
-| `ServiceRegistry` | Adds all the custom camel-cloud service registries |
 | `ThreadPoolProfile` | Adds all the [thread pool profiles](threading-model.md) |
 | `TypeConverters` | Adds all the custom [type converters](type-converter.md) |

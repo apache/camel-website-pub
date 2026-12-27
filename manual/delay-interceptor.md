@@ -13,21 +13,6 @@ The delayer can be configured on two levels:
 -   Route: _Individually per route_
     
 
-### Configuring using Spring XML
-
-Set the `delayer` attribute of the `<camelContext>` tag as shown below:
-
-Spring XML
-
-```xml
-<camelContext id="camel" delayer="500" xmlns="http://camel.apache.org/schema/spring">
-    <route>
-        <from uri="direct:start"/>
-        <to uri="mock:result"/>
-    </route>
-</camelContext>
-```
-
 ### Configuring using Java
 
 You can enable delaying messages by setting the delay value on the `CamelContext` as shown:

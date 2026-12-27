@@ -1,40 +1,27 @@
 # Camel Catalog
 
-Each release includes a catalog with all sorts of information about what’s included in the release.
+The Camel catalog describes everything in a Camel release: every component, data format, language, EIP, dev console and transformer, with all their options, as JSON, and their documentation. It ships as the standalone `camel-catalog` JAR, with a Java API. Use it when you write tooling for Camel, such as an editor, a validator, a code generator or an AI agent: it tells you what exists in a given Camel version without starting Camel.
 
-## About Camel Catalog
+## What is in the catalog
 
-The catalog is shipped in an independent standalone `camel-catalog` JAR containing the following information:
-
--   List of all components, data formats, languages, EIPs, and everything else in the release
+-   The components, data formats, languages, EIPs, transformers, dev consoles, beans and other artifacts of the release, each as a JSON file with all its options: type, default value, description, labels, enums, and whether it is required, deprecated or secret.
     
--   Curated lists for Camel Quarkus, Camel Spring Boot, and Camel Main runtimes
+-   The AsciiDoc documentation pages of all of them.
     
--   JSON schema with extensive details for every option
+-   The configuration options of Camel Main and of the Camel CLI.
     
--   Human-readable documentation for every option
+-   The XML schemas of the XML DSLs, and the model of the YAML DSL.
     
--   AsciiDoc documentation pages for components, EIPs, data formats, languages, and more
+-   The Camel and Camel Quarkus releases, and the Apache Camel security advisories.
     
--   Categorization of options (for example, find all database components)
-    
--   XML schema for the XML DSLs
+-   The OpenAPI specification of the dev console endpoints, the model of the camel-chaos rules, and pattern recipes for AI tools.
     
 
-There is also a Java API for tooling:
+The Java API also validates endpoint URIs, Simple expressions and configuration properties, and builds endpoint URIs from a map of options.
 
--   validating Camel endpoints and the Simple language
-    
--   creating Camel endpoint URLs
-    
+## Tooling that uses the catalog
 
-The catalog provides a wealth of information that tooling can tap into and use.
-
-### Tooling using Camel Catalog
-
-The following tools uses the catalog in their editor:
-
--   [Camel tooling for IDEA](https://plugins.jetbrains.com/plugin/9371-apache-camel-idea-plugin)
+-   [Camel tooling for IntelliJ IDEA](https://plugins.jetbrains.com/plugin/9371-apache-camel-idea-plugin)
     
 -   [Camel tooling for Eclipse](https://marketplace.eclipse.org/content/language-support-apache-camel)
     
@@ -46,53 +33,130 @@ The following tools uses the catalog in their editor:
     
 -   [Hawtio](https://hawt.io/)
     
+-   The `validate` goal of the [Camel Report Maven Plugin](camel-report-maven-plugin.md), which validates the endpoints it finds in the source code.
+    
+-   The [Camel CLI](camel-jbang.md), the Camel TUI and the [Camel CLI MCP server](camel-jbang-mcp.md). `camel catalog` lists the components, data formats, languages, dev consoles and more of a Camel version (see [camel catalog](jbang-commands/camel-jbang-catalog.md)), and `camel doc` shows their documentation (see [camel doc](jbang-commands/camel-jbang-doc.md)).
+    
 
-The [Camel Maven validation](camel-report-maven-plugin.md) plugin uses the catalog during validation of all the Camel endpoints found while scanning the source code.
+## Using the catalog from Java
 
-The [Camel CLI](camel-jbang.md) uses the catalog in some of the commands and actions.
+Add the dependency:
 
-### Layout of camel-catalog
+```xml
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-catalog</artifactId>
+    <version>${camel-version}</version>
+</dependency>
+```
 
-JAR includes the information using the following directory layout:
+and create a `DefaultCamelCatalog`. `new DefaultCamelCatalog(true)` caches the JSON it has loaded, which helps when you call it often:
+
+```java
+CamelCatalog catalog = new DefaultCamelCatalog(true);
+
+catalog.getCatalogVersion();                    // 4.25.0
+catalog.findComponentNames();                   // [activemq, activemq6, ...]
+catalog.componentJSonSchema("timer");           // the JSON of the timer component
+catalog.componentModel("timer");                // the same, as a ComponentModel
+
+EndpointValidationResult result = catalog.validateEndpointProperties("timer:foo?perid=5000");
+result.isSuccess();                             // false
+result.summaryErrorMessage(false);              // perid    Unknown option. Did you mean: [period]
+
+catalog.asEndpointUri("timer", Map.of("timerName", "foo", "period", "5000"), false);   // timer:foo?period=5000
+catalog.endpointProperties("kafka:orders?brokers=localhost:9092");   // {topic=orders, brokers=localhost:9092}
+```
+
+The main methods of `CamelCatalog`:
+
+ 
+| Methods | What they do |
+| --- | --- |
+| `findComponentNames`, `findDataFormatNames`, `findLanguageNames`, `findModelNames`, `findOtherNames`, `findTransformerNames`, `findDevConsoleNames`, `findBeansNames`, `findApiReferenceNames`, `findNames(Kind)` | List the names of each kind. The `find…​Names(filter)` variants filter by label, such as `database`. |
+| `suggestComponentNames`, `suggestDataFormatNames`, `suggestLanguageNames`, `suggestEipNames` | Find names by a protocol or product name (see [below](#_finding_components_by_protocol_or_product_name)). |
+| `componentJSonSchema`, `dataFormatJSonSchema`, `languageJSonSchema`, `modelJSonSchema`, `otherJSonSchema`, `transformerJSonSchema` | The JSON of one artifact. |
+| `componentModel`, `dataFormatModel`, `languageModel`, `eipModel`, `otherModel`, `transformerModel`, `devConsoleModel`, `pojoBeanModel`, `apiReferenceModel`, `mainModel`, `jbangModel`, `model(Kind, name)` | The same information as Java models (from `camel-tooling-model`). |
+| `listComponentsAsJson`, `listDataFormatsAsJson`, `listLanguagesAsJson`, `listModelsAsJson`, `listOthersAsJson`, `listTransformersAsJson`, `listDevConsolesAsJson`, `listBeansAsJson`, `summaryAsJson` | A summary of all artifacts of a kind, as JSON. |
+| `findComponentLabels`, `findDataFormatLabels`, `findLanguageLabels`, `findModelLabels`, `findOtherLabels` | The labels (categories) in use. |
+| `findDocNames`, `asciiDoc`, `componentAsciiDoc`, `dataFormatAsciiDoc`, `languageAsciiDoc`, `modelAsciiDoc`, `otherAsciiDoc` | The AsciiDoc documentation (see [below](#_documentation_in_the_catalog)). |
+| `validateEndpointProperties`, `validateLanguageExpression`, `validateLanguagePredicate`, `validateConfigurationProperty`, `validateTimePattern` | Validate an endpoint URI, an expression or predicate, a configuration property such as `camel.main.name = foo`, or a time pattern such as `5s`. The language checks need `camel-core` and the language on the classpath. |
+| `endpointProperties`, `endpointLenientProperties`, `endpointComponentName`, `asEndpointUri`, `asEndpointUriXml`, `matchEndpointIdentity` | Parse an endpoint URI into its options, and build one from options. |
+| `springSchemaAsXml`, `xmlIoSchemaAsXml`, `mainJsonSchema`, `jbangJsonSchema` | The XML schemas of the XML DSLs, and the options of Camel Main and the Camel CLI. |
+| `camelReleases`, `camelQuarkusReleases`, `camelSecurityAdvisories` | The releases of Camel and Camel Quarkus, and the Apache Camel security advisories. |
+| `devConsolesOpenApiSpec`, `chaosModelJSon`, `patternRecipesJSon` | The OpenAPI specification of the dev consoles, the model of the camel-chaos rules, and the pattern recipes. |
+| `loadVersion`, `getLoadedVersion`, `loadRuntimeProviderVersion`, `setRuntimeProvider`, `setVersionManager` | Switch to another Camel version or runtime (see below). |
+
+### Other Camel versions
+
+The `camel-catalog` JAR describes its own release. To read the catalog of another Camel version, add `camel-catalog-maven` and use its `MavenVersionManager`, which downloads the `camel-catalog` JAR of that version with Maven (from the local repository, Maven Central and the repositories of your `settings.xml`, plus those you add):
+
+```java
+CamelCatalog catalog = new DefaultCamelCatalog(true);
+catalog.setVersionManager(new MavenVersionManager());
+
+if (catalog.loadVersion("4.18.0")) {
+    catalog.componentModel("kafka");   // the kafka component of Camel 4.18.0
+}
+```
+
+`loadVersion` returns `false` when the version cannot be downloaded. `addMavenRepository(name, url)` adds a repository, such as the Apache snapshot repository for a SNAPSHOT version.
+
+### Camel Spring Boot and Camel Quarkus
+
+By default the catalog lists what exists for Camel Main. A runtime provider narrows it to what a runtime supports, with the artifacts of that runtime: `SpringBootRuntimeProvider` from `org.apache.camel.springboot:camel-catalog-provider-springboot`, and `QuarkusRuntimeProvider` from `org.apache.camel.quarkus:camel-quarkus-catalog`:
+
+```java
+catalog.setRuntimeProvider(new SpringBootRuntimeProvider());
+```
+
+With `MavenVersionManager`, `loadRuntimeProviderVersion(groupId, artifactId, version)` loads the provider of another version.
+
+## Layout of camel-catalog
+
+The JAR holds the information in this layout:
 
 ```text
 org
 └── apache
-  └── camel
-    └── catalog
-      ├── beans (JSON schema)
-      ├── chaos-model.json (the model of the chaos rules)
-      ├── components (JSON schema)
-      ├── dataformats (JSON schema)
-      ├── dev-consoles (JSON schema)
-      ├── dev-consoles-openapi.json (OpenAPI 3.0 specification)
-      ├── docs (AsciiDoc documentation)
-      ├── jbang (JSON schema)
-      ├── languages (JSON schema)
-      ├── main (JSON schema)
-      ├── models (JSON schema)
-      ├── models-app (JSON schema)
-      ├── others (JSON schema)
-      ├── patterns (JSON recipes)
-      ├── releases (JSON schema)
-      ├── schemas (XML and JSON schemas)
-      ├── test-infra (JSON schema)
-      └── transformers (JSON schema)
+    └── camel
+        └── catalog
+            ├── advisories (the Apache Camel security advisories)
+            ├── apis (JSON of the main Camel APIs, such as Exchange and Processor)
+            ├── beans (JSON schema)
+            ├── chaos-model.json (the model of the chaos rules)
+            ├── components (JSON schema)
+            ├── dataformats (JSON schema)
+            ├── dev-consoles (JSON schema)
+            ├── dev-consoles-openapi.json (OpenAPI 3.0 specification)
+            ├── docs (AsciiDoc documentation)
+            ├── jbang (JSON schema of the Camel CLI options)
+            ├── languages (JSON schema)
+            ├── main (JSON schema of the Camel Main options)
+            ├── models (JSON schema of the EIPs and other DSL models)
+            ├── models-app (JSON schema)
+            ├── others (JSON schema)
+            ├── patterns (JSON recipes)
+            ├── releases (JSON of the Camel and Camel Quarkus releases)
+            ├── schemas (XML and JSON schemas)
+            ├── simple (a Simple language validator for the browser)
+            ├── test-infra (JSON schema)
+            └── transformers (JSON schema)
 ```
 
-Each directory contains files with the information. Every Camel component is included as JSON schema files in the components directory. For example, the Timer component is included in the file timer.json.
+Each directory holds one file per artifact. For example, the Timer component is the file `components/timer.json`. Most directories have an index file beside them, such as `components.properties`, with all the names.
 
-The `dev-consoles` directory contains JSON schema files describing every [Dev Console](camel-console.md)'s query options and, since Camel 4.23, an authoritative response schema generated directly from the console’s typed Java `Response` record. The top-level `dev-consoles-openapi.json` file aggregates all of this into a single OpenAPI 3.0 specification covering every dev console endpoint, so the same contract used internally to serve the live `api` dev console is also available standalone for tooling. A `dev-consoles.properties` index file lists all available dev console names.
+The `dev-consoles` directory has a JSON file per [developer console](camel-console.md), with its query options and the schema of its JSON response, generated from the `Response` record of the console. The `dev-consoles-openapi.json` file puts them together into one OpenAPI 3.0 specification of all the dev console endpoints: the same document that the `api` console serves from a running application.
 
-The `chaos-model.json` file, since Camel 4.24, is the model of the rules of [camel-chaos](../components/next/others/chaos.md): the targets, the hooks of each target and the faults each one offers, the parameters of each fault, the options, the expectations, the limits, and recipes (known rules in plain words, as templates). It is for the tools that help to write rules, such as a form or an AI.
+The `chaos-model.json` file is the model of the rules of [camel-chaos](../components/next/others/chaos.md): the targets, the hooks of each target and the faults each one offers, the parameters of each fault, the options, the expectations, the limits, and recipes (known rules in plain words, as templates). It is for tools that help to write rules, such as a form or an AI.
 
-The `docs` directory contains the AsciiDoc documentation pages for all components, EIPs, data formats, languages, and other artifacts. A `docs.properties` index file lists all available documentation names.
+The `docs` directory has the AsciiDoc documentation pages of all components, EIPs, data formats, languages, and other artifacts.
 
-The `schemas` directory contains the XML schemas for the XML DSLs (`camel-spring.xsd`, `camel-xml-io.xsd`) and the YAML DSL model (`camelYamlDsl-model.json`). The YAML DSL model is a generated data structure describing every valid key at every nesting level in the YAML DSL, with types, descriptions, required flags, default values, and enum choices. It can be used by third-party tooling (editors, IDE plugins, visual designers) to provide context-aware code completion and validation for YAML DSL routes.
+The `schemas` directory has the XML schemas of the XML DSLs (`camel-spring.xsd`, `camel-xml-io.xsd`) and the YAML DSL model (`camelYamlDsl-model.json`). The YAML DSL model describes every valid key at every nesting level of the YAML DSL, with types, descriptions, required flags, default values, and enum choices. Editors, IDE plugins and visual designers can use it for code completion and validation of YAML routes.
 
-### Pattern recipes for AI-assisted development
+## Pattern recipes for AI-assisted development
 
-The catalog also ships a curated, machine-readable set of integration-pattern recipes at `org/apache/camel/catalog/patterns/recipes.json`. Tooling can load this resource from the same `camel-catalog` JAR as the component, EIP, and YAML DSL metadata.
+The catalog also ships a curated, machine-readable set of integration-pattern recipes at `org/apache/camel/catalog/patterns/recipes.json`. Tooling can load this resource from the same `camel-catalog` JAR as the component, EIP, and YAML DSL metadata. In the Camel CLI, [camel catalog recipe](jbang-commands/camel-jbang-catalog-recipe.md) searches and shows them.
 
 The resource has a dedicated, version-aware accessor on `CamelCatalog`, following the same pattern as other structured catalog resources:
 
@@ -126,9 +190,9 @@ The top-level JSON document contains `schemaVersion`, `description`, and a `reci
     
 -   `pitfalls`: limitations and operational considerations
     
--   `examples`: links to JBang examples, with repository, path, URL, coverage, and explanatory note
+-   `examples`: links to examples of the Camel CLI, with repository, path, URL, coverage, and explanatory note
     
--   `exampleAvailability`: an explanation used when no suitable JBang example is available
+-   `exampleAvailability`: an explanation used when no suitable example of the Camel CLI is available
     
 -   `referenceDocs` (optional): version-neutral component or EIP names that can be resolved with `camel_catalog_doc` against the selected catalog version
     
@@ -157,14 +221,14 @@ AI tooling should use the recipe as a starting point, not as proof that a comple
 
 The recipe snippets are concise examples for AI-assisted development. They are not a substitute for reviewing the version-matched component and EIP documentation, supplying application configuration, or validating the generated integration before deployment.
 
-### Finding components by protocol or product name
+## Finding components by protocol or product name
 
-People, and AI agents driving Camel through tooling, often refer to a component by the protocol or product it connects to rather than by its Camel scheme: _mqtt_ (the component is `paho-mqtt5`), _s3_ (`aws2-s3`), _rabbitmq_ (`spring-rabbitmq`), _pubsub_ (`google-pubsub`). The catalog can look components, data formats and languages up by such a term, ranking the best matches first: the exact scheme or name, then declared aliases, alternative schemes, words of the title, words of the scheme or name, and finally names containing the term. A component that shares one implementation under several schemes (such as `imap`, `pop3` and `smtp`) is returned once.
+People, and AI agents driving Camel through tooling, often refer to a component by the protocol or product it connects to rather than by its Camel scheme: _mqtt_ (the components are `paho-mqtt5` and `vertx-mqtt`), _s3_ (`aws2-s3`), _rabbitmq_ (`spring-rabbitmq`), _pubsub_ (`google-pubsub`). The catalog can look components, data formats and languages up by such a term, ranking the best matches first: the exact scheme or name, then declared aliases, alternative schemes, words of the title, words of the scheme or name, and finally names containing the term. A component that shares one implementation under several schemes (such as `imap`, `pop3` and `smtp`) is returned once.
 
 ```java
 CamelCatalog catalog = new DefaultCamelCatalog();
 
-catalog.suggestComponentNames("mqtt", 5);       // [paho-mqtt5]
+catalog.suggestComponentNames("mqtt", 5);       // [paho-mqtt5, vertx-mqtt]
 catalog.suggestComponentNames("s3", 5);         // [aws2-s3, aws2-s3-vectors]
 catalog.suggestComponentNames("amq", 5);        // [activemq, activemq6, amqp]
 catalog.suggestComponentNames("aws", 5);        // at most five of the many AWS components
@@ -182,7 +246,7 @@ public class MailEndpoint extends ScheduledPollEndpoint {
 
 Aliases are descriptive names for discovery only; they cannot be used as the scheme in an endpoint URI.
 
-### Body types in the Catalog
+## Body types in the Catalog
 
 The options of a component say how to configure it, but not what the message body is after a step. That is the question people, IDEs and AI agents ask most when they write the next step of a route: the file consumer gives the file it read, the `http` producer leaves the response as a byte array or a stream, and after `unmarshal: json` the body is a `Map` or a `List`.
 
@@ -208,7 +272,7 @@ out.getJavaType();     // java.lang.String
 
 See [Message Body Types](body-types.md) for what the body types are, the tools that use them, how components declare them, and the JSON of each side with the rule to read it for the options of a step.
 
-### Simulation test worlds in the Catalog
+## Simulation test worlds in the Catalog
 
 A component whose consumer has a fake world for the deterministic simulation tests of the `camel-test-dst` module has a `dstWorlds` section in the catalog, with an entry per world class: the fake of the external system, what the world covers, the faults it injects, the invariants it checks, its JIRA issues and the DST tests that run it. The worlds are test classes, so this is how tools (and AI agents asked to test a consumer) find out which components have a world, and which have none yet. The entries come from the `@DstWorld` annotation on each world class; `javaType` is a test class, which is in no JAR:
 
@@ -232,7 +296,7 @@ List<DstWorldModel> worlds = catalog.componentModel("aws2-sqs").getDstWorlds();
 worlds.get(0).getTests();     // [SqsRedeliveryDstTest, SqsVisibilityDstTest]
 ```
 
-### Documentation in the Catalog
+## Documentation in the Catalog
 
 The catalog includes the AsciiDoc documentation pages from all modules. This makes the full documentation available to tooling such as AI agents (via MCP tools), the Camel CLI/TUI, and IDE plugins — for every Camel version, including SNAPSHOT and non-LTS releases.
 
@@ -268,7 +332,7 @@ String modelDoc = catalog.modelAsciiDoc("split-eip");            // loads split-
 String otherDoc = catalog.otherAsciiDoc("yaml-dsl");             // loads yaml-dsl.adoc
 ```
 
-### Dev Console information in the Catalog
+## Dev Console information in the Catalog
 
 The catalog also includes the query options and response schema for every [Dev Console](camel-console.md), so tooling can discover what a console accepts and what it returns without having to start a running Camel application first.
 
@@ -283,7 +347,7 @@ List<String> consoleNames = catalog.findDevConsoleNames();
 // look up a single dev console's model, including its query options and response schema
 DevConsoleModel model = catalog.devConsoleModel("circuit-breaker");
 
-// summary of every dev console in JSon
+// summary of every dev console as JSON
 String summary = catalog.listDevConsolesAsJson();
 
 // the OpenAPI 3.0 specification aggregated across every dev console endpoint

@@ -45,7 +45,7 @@ The strategy has the following options:
 | --- | --- | --- |
 | `allowClasses` |  | To filter stream caching of a given set of allowed/denied classes. By default, all classes that are `java.io.InputStream` is allowed. Multiple class names can be separated by comma. |
 | `anySpoolRules` | false | Whether any or all `SpoolRule`s must return `true` to determine if the stream should be spooled or not. This can be used as applying AND/OR binary logic to all the rules. By default it’s AND based. |
-| `bufferSize` | 4096 | Sets the buffer size to use when allocating in-memory buffers used for in-memory stream caches. |
+| `bufferSize` | 16384 | Sets the buffer size to use when allocating in-memory buffers used for in-memory stream caches. |
 | `denyClasses` |  | To filter stream caching of a given set of allowed/denied classes. By default, all classes that are `java.io.InputStream` is allowed. Multiple class names can be separated by comma. |
 | `enabled` | true | Whether stream caching is enabled |
 | `removeSpoolDirectoryWhenStopping` | true | Whether to remove the spool directory when stopping [CamelContext](camelcontext.md). |
@@ -54,7 +54,7 @@ The strategy has the following options:
 | `spoolEnabled` | false | Whether spool to disk is enabled |
 | `spoolThreshold` | 128 KB | Size in bytes when the stream should be spooled to disk instead of keeping in memory. Use a value of 0 or negative to disable it all together so streams is always kept in memory regardless of their size. |
 | `spoolUsedHeapMemoryLimit` | Max | If `spoolUsedHeapMemoryThreshold` is in use, then whether the used heap memory upper limit is either Max or Committed. |
-| `spoolUsedHeapMemoryThreshold` | 0 | A percentage (1 to 99) of current used heap memory to use as threshold for spooling streams to disk. The upper bounds is based on heap committed (guaranteed memory the JVM can claim). This can be used to spool to disk when running low on memory. |
+| `spoolUsedHeapMemoryThreshold` | 0 | A percentage (1 to 99) of current used heap memory to use as threshold for spooling streams to disk. The upper bound is the maximum heap by default, or the committed heap with `spoolUsedHeapMemoryLimit=Committed`. This can be used to spool to disk when running low on memory. |
 | `statisticsEnabled` | false | Whether utilization statistics is enabled. By enabling this you can see these statistics for example with JMX. |
 
 ### SpoolDirectory naming pattern
@@ -69,11 +69,11 @@ The following patterns is supported:
     
 -   `#counter#` = an incrementing counter
     
--   `#bundleId#` = the OSGi bundle id (only for OSGi environments)
+-   `#bundleId#` = the OSGi bundle id (only with Camel Karaf)
     
--   `#symbolicName#` = the OSGi symbolic name (only for OSGi environments)
+-   `#symbolicName#` = the OSGi symbolic name (only with Camel Karaf)
     
--   `#version#` = the OSGi bundle version (only for OSGi environments)
+-   `#version#` = the OSGi bundle version (only with Camel Karaf)
     
 -   `${env:key}` = the environment variable with the key
     
@@ -88,7 +88,7 @@ To store in the java temp directory with a sub directory using the `CamelContext
 context.getStreamCachingStrategy().setSpoolDirectory("${java.io.tmpdir}/#name#/");
 ```
 
-To store in `KARAF_HOME/tmp/bundleId` directory:
+With Camel Karaf, to store in the `KARAF_HOME/tmp/bundleId` directory:
 
 ```java
 context.getStreamCachingStrategy().setSpoolDirectory("${env:KARAF_HOME}/tmp/bundle#bundleId#");
@@ -103,8 +103,8 @@ context.getStreamCachingStrategy().setSpoolEnabled(true);
 context.getStreamCachingStrategy().setSpoolDirectory("/tmp/cachedir");
 context.getStreamCachingStrategy().setSpoolThreshold(64 * 1024);
 context.getStreamCachingStrategy().setBufferSize(16 * 1024);
-// to enable encryption using RC4
-// context.getStreamCachingStrategy().setSpoolCipher("RC4");
+// to encrypt the spooled files
+// context.getStreamCachingStrategy().setSpoolCipher("AES/CTR/NoPadding");
 ```
 
 Stream caching is enabled by default. To turn it off on the `CamelContext`:
@@ -163,35 +163,13 @@ camel.main.streamCachingBufferSize = 16384
 
 ## Configuring StreamCachingStrategy in Spring XML
 
-In [Spring XML](spring-xml-extensions.md) you can enable stream caching on the `<camelContext>` and then do the configuration in the `streamCaching` element:
-
-```xml
-<camelContext streamCache="true">
-
-  <streamCaching id="myCacheConfig" bufferSize="16384" spoolEnabled="true" spoolDirectory="/tmp/cachedir" spoolThreshold="65536"/>
-
-  <route>
-    <from uri="direct:c"/>
-    <to uri="mock:c"/>
-  </route>
-
-</camelContext>
-```
+See [Spring XML](spring-xml-extensions.html#_stream_caching).
 
 ## Using spoolUsedHeapMemoryThreshold
 
 When `spoolEnabled` is `true`, stream caching spools only big payloads (128 KB or bigger) to disk. By default, `spoolEnabled` is `false` and nothing is spooled. You can also set the `spoolUsedHeapMemoryThreshold` option which is a percentage of used heap memory. This can be used to also spool to disk when running low on memory.
 
 For example with:
-
--   Spring XML
-    
--   Application Properties
-    
-
-```xml
-<streamCaching id="myCacheConfig" spoolEnabled="true" spoolDirectory="/tmp/cachedir" spoolUsedHeapMemoryThreshold="70"/>
-```
 
 ```properties
 camel.main.streamCachingSpoolEnabled = true
@@ -203,15 +181,6 @@ Then notice that as `spoolThreshold` is default enabled with 128 KB, then we hav
 
 If we want to spool to disk if either of the rules (e.g. OR), then we can do:
 
--   Spring XML
-    
--   Application Properties
-    
-
-```xml
-<streamCaching id="myCacheConfig" spoolEnabled="true" spoolDirectory="/tmp/cachedir" spoolUsedHeapMemoryThreshold="70" anySpoolRules="true"/>
-```
-
 ```properties
 camel.main.streamCachingSpoolEnabled = true
 camel.main.streamCachingSpoolDirectory = /tmp/cachedir
@@ -220,15 +189,6 @@ camel.main.streamCachingAnySpoolRules = true
 ```
 
 If we only want to spool to disk if we run low on memory then we can set:
-
--   Spring XML
-    
--   Application Properties
-    
-
-```xml
-<streamCaching id="myCacheConfig" spoolEnabled="true" spoolDirectory="/tmp/cachedir" spoolThreshold="-1" spoolUsedHeapMemoryThreshold="70"/>
-```
 
 ```properties
 camel.main.streamCachingSpoolEnabled = true
@@ -240,15 +200,6 @@ camel.main.streamCachingSpoolUsedHeapMemoryThreshold = 70
 then we do not use the `spoolThreshold` rule, and only the heap memory based is in use.
 
 By default, the upper limit of the used heap memory is based on the maximum heap size. Though you can also configure to use the committed heap size as the upper limit, this is done using the `spoolUsedHeapMemoryLimit` option as shown below:
-
--   Spring XML
-    
--   Application Properties
-    
-
-```xml
-<streamCaching id="myCacheConfig" spoolEnabled="true" spoolDirectory="/tmp/cachedir" spoolUsedHeapMemoryThreshold="70" spoolUsedHeapMemoryLimit="Committed"/>
-```
 
 ```properties
 camel.main.streamCachingSpoolEnabled = true
@@ -269,28 +220,12 @@ The `length` is the length of the stream. To use the rule then add it to the `St
 
 -   Java
     
--   Spring XML
-    
 -   Application Properties
     
 
 ```java
 SpoolRule mySpoolRule = ...
 context.getStreamCachingStrategy().addSpoolRule(mySpoolRule);
-```
-
-And from Spring XML you need to define a `<bean>` with your custom rule:
-
-```xml
-<bean id="mySpoolRule" class="com.foo.MySpoolRule"/>
-
-<streamCaching id="myCacheConfig" spoolEnabled="true" spoolDirectory="/tmp/cachedir" spoolRules="mySpoolRule"/>
-```
-
-Using the spoolRules attribute on `<streamCaching>`. if you have more rules, then separate them by comma.
-
-```xml
-<streamCaching id="myCacheConfig" spoolEnabled="true" spoolDirectory="/tmp/cachedir" spoolRules="mySpoolRule,myOtherSpoolRule"/>
 ```
 
 When using Spring Boot or Camel Standalone you can also configure in `application.properties`:
@@ -326,7 +261,7 @@ The resolved directory is created automatically if it does not exist.
 
 ## Using StreamCachingProcessor
 
-Since **Camel 4.11** this processor can be used to convert the current message body to a `StreamCache`. This allows the body to be re-read multiple times and can be placed at any point in a Camel route.
+This processor can be used to convert the current message body to a `StreamCache`. This allows the body to be re-read multiple times and can be placed at any point in a Camel route.
 
 ```java
 from("direct:start")
@@ -359,7 +294,7 @@ When you run Camel with `DEBUG` level as logging, it will log the messages and i
 
 These are typical instances which are not logged by default:
 
--   `java.xml.transform.StreamSource`
+-   `org.apache.camel.StreamCache`
     
 -   `java.io.InputStream`
     
@@ -369,14 +304,16 @@ These are typical instances which are not logged by default:
     
 -   `java.io.Writer`
     
+-   `javax.xml.transform.stax.StAXSource`
+    
 
-You will see this in the log as:
+Instead of the body, the log (such as the [Log](../components/4.22.x/log-component.md) component or the [Tracer](tracer.md)) shows the type of the body:
 
-```log
-DEBUG ProducerCache                  - >>>> Endpoint[direct:start] Exchange[Message: [Body is instance of java.xml.transform.StreamSource]]
+```text
+[Body is instance of java.io.InputStream]
 ```
 
-Here we have a message which is XML stream based. You can customize whether Camel should log the payload anyway.
+You can customize whether Camel should log the payload anyway.
 
 You can enable this as a global option on `CamelContext` from Java:
 
@@ -387,7 +324,7 @@ context.getGlobalOptions().put(Exchange.LOG_DEBUG_BODY_STREAMS, "true");
 In `application.properties` this can also be done as shown:
 
 ```properties
-camel.main.globalOptions[CamelLogDebugBodyStreams] = true
+camel.main.globalOptions[CamelLogDebugStreams] = true
 ```
 
 Notice default is `false`.

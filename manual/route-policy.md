@@ -27,18 +27,21 @@ There are these callbacks invoked:
 
 See the Javadoc of the `org.apache.camel.spi.RoutePolicy` for more details; and also the implementation of the `org.apache.camel.throttling.ThrottlingInflightRoutePolicy` for a concrete example.
 
-Camel provides the following policies out of the box:
+## Which route policy to choose
 
--   `org.apache.camel.throttling.ThrottlingInflightRoutePolicy` - a throttling based policy that automatically suspends/resumes route(s) based on metrics from the current in flight exchanges. You can use this to dynamically throttle, e.g. a [JMS](../components/4.22.x/jms-component.md) consumer, to avoid it consuming too fast.
-    
--   `org.apache.camel.throttling.ThrottlingExceptionRoutePolicy` - a throttling based policy modeled after the circuit breaker. This policy will stop consuming from an endpoint based on the type of exceptions that are thrown and the threshold setting. The exception an exchange fails with and its causes are matched against the exceptions to throttle on (the same as `onException` and `doCatch`). Suppressed exceptions, such as an exception thrown in a `doFinally` block, are not matched.
-    
--   `org.apache.camel.impl.cluster.ClusteredRoutePolicy` - is the foundation for `camel-cluster` which handles Camel routes to become active if a node becomes leader in a cluster.
-    
+Camel provides these policies out of the box:
 
-Camel also provides an ability to schedule routes to be activated, deactivated, suspended and/or resumed at certain times during the day using a [ScheduledRoutePolicy](scheduledroutepolicy.md) (offered via the [Quartz](../components/4.22.x/quartz-component.md) component).
+  
+| Route policy | What it does | Choose it when |
+| --- | --- | --- |
+| [ThrottlingInflightRoutePolicy](#_throttlinginflightroutepolicy) (`org.apache.camel.throttling`) | Suspends the consumer when more than `maxInflightExchanges` exchanges are inflight, and resumes it when they drop below `resumePercentOfMax`. | The consumer takes messages faster than the route can process them, and the messages can wait at the source, such as in a [JMS](../components/4.22.x/jms-component.md) queue. |
+| [ThrottlingExceptionRoutePolicy](#_throttlingexceptionroutepolicy) (`org.apache.camel.throttling`) | A circuit breaker on the consumer: suspends it when `failureThreshold` exchanges fail within `failureWindow`, and tries again after `halfOpenAfter`. | A system the route depends on is down, and the route should stop taking messages until it is back. |
+| [ScheduledRoutePolicy](#_scheduledroutepolicy) (`camel-quartz`) | Starts, stops, suspends or resumes the route at given times, with a simple trigger or a cron trigger. | The route should run only at certain times, such as in a batch window at night. |
+| `org.apache.camel.impl.engine.DurationRoutePolicy` | Performs an `action` (by default it stops the route) once the route has completed `maxMessages` exchanges, or `maxSeconds` after the route was initialized. | The route should run only for a number of messages or seconds. For the whole application, use the `camel.main.duration*` options of [Camel Main](../components/4.22.x/others/main.md) instead. |
+| `org.apache.camel.impl.cluster.ClusteredRoutePolicy` (`camel-cluster`) | Starts the route only on the node that has the leadership of the cluster view. | Only one node of a cluster should run the route. See [Clustering](clustering.md). |
+| A class that extends `org.apache.camel.support.RoutePolicySupport` | Your own logic in the callbacks above. | None of the policies above fits. |
 
-And route policy is also used as an implementation details for some of the Camel observability components.
+Route policies are also used as an implementation detail of some of the Camel observability components, such as the route metrics of `camel-micrometer`.
 
 ## SuspendableService
 
@@ -80,6 +83,8 @@ The circuit closes by itself, so you do not need to resume the route.
 
 An exchange counts as failed when it is done with an exception. An exception that the error handler handles, such as with the [Dead Letter Channel](../components/4.22.x/eips/dead-letter-channel.md) or `onException(…​).handled(true)`, is removed from the exchange, so it does not count and the circuit stays closed. To count it and still send the message to an error queue, use `onException(…​).handled(false).to("seda:errorQueue")`.
 
+The exception an exchange fails with and its causes are matched against the `exceptions` to throttle on (the same as `onException` and `doCatch`). Suppressed exceptions, such as an exception thrown in a `doFinally` block, are not matched.
+
 A route can have both a `ThrottlingInflightRoutePolicy` and a `ThrottlingExceptionRoutePolicy`. Then each of them resumes the consumer only when the other one no longer keeps it suspended: the inflight policy does not resume the consumer while the circuit is open, and when the circuit is half open, a consumer that the inflight policy has suspended stays suspended until the inflight policy resumes it. The exception policy keeps suspended only the consumer of the route it opened the circuit for: when it is shared by several routes, the inflight policy of another route resumes its consumer as before, and so it does for a consumer that is started again (such as when the CamelContext is restarted) while the circuit is still open.
 
 The throttling exception route policy has the following options:
@@ -117,11 +122,13 @@ from("jms:queue:orders")
 ```
 
 ```xml
-<bean id="ordersPolicy" class="org.apache.camel.throttling.ThrottlingExceptionRoutePolicy">
-    <property name="failureThreshold" value="5"/>
-    <property name="failureWindow" value="60000"/>
-    <property name="halfOpenAfter" value="10000"/>
-    <property name="exceptions" value="java.net.ConnectException"/>
+<bean name="ordersPolicy" type="org.apache.camel.throttling.ThrottlingExceptionRoutePolicy">
+    <properties>
+        <property key="failureThreshold" value="5"/>
+        <property key="failureWindow" value="60000"/>
+        <property key="halfOpenAfter" value="10000"/>
+        <property key="exceptions" value="java.net.ConnectException"/>
+    </properties>
 </bean>
 
 <route routePolicyRef="ordersPolicy">
@@ -150,7 +157,23 @@ from("jms:queue:orders")
 
 ## ScheduledRoutePolicy
 
-See [Scheduled Route Policy](scheduledroutepolicy.md) for scheduling based route policy.
+The `org.apache.camel.routepolicy.quartz.ScheduledRoutePolicy` of the [Quartz](../components/4.22.x/quartz-component.md) component is an abstract route policy that schedules routes at runtime:
+
+-   _Route activation_: starts a stopped route at a given time.
+    
+-   _Route deactivation_: stops a started route at a given time.
+    
+-   _Route suspension_: suspends the consumer of the route (the `from` endpoint), so it no longer takes new messages. The route is still started.
+    
+-   _Route resumption_: resumes the consumer of a suspended route, so it takes messages again.
+    
+
+Camel provides two such policies:
+
+-   [SimpleScheduledRoutePolicy](simplescheduledroutepolicy.md): schedules the routes with a Quartz simple trigger.
+    
+-   [CronScheduledRoutePolicy](cronscheduledroutepolicy.md): schedules the routes with a Quartz cron trigger.
+    
 
 ## Using RoutePolicy in Camel routes
 
@@ -176,7 +199,7 @@ from("seda:foo")
 In XML you configure using the `routePolicyRef` attribute on `<route>` as shown:
 
 ```xml
-<bean id="myPolicy" class="com.mycompany.MyRoutePolicy"/>
+<bean name="myPolicy" type="com.mycompany.MyRoutePolicy"/>
 
 <route routePolicyRef="myPolicy">
     <from uri="seda:foo"/>
@@ -212,7 +235,8 @@ from("seda:foo")
 ```
 
 ```xml
-<bean id="myPolicy" class="com.mycompany.MyRoutePolicy"/>
+<bean name="myPolicy" type="com.mycompany.MyRoutePolicy"/>
+<bean name="myOtherPolicy" type="com.mycompany.MyOtherRoutePolicy"/>
 
 <route routePolicyRef="myPolicy,myOtherPolicy">
     <from uri="seda:foo"/>
@@ -262,8 +286,6 @@ There is API on `CamelContext` to add a factory, as shown below
     
 -   Quarkus
     
--   Spring XML
-    
 -   XML
     
 -   YAML
@@ -290,12 +312,6 @@ You can also mark your class with Quarkus `@ApplicationScoped` for automatic dep
 public class MyRoutePolicyFactory implements RoutePolicyFactory {
     ...
 }
-```
-
-And from Spring XML DSL you just define a `<bean>` with the factory, and Camel will automatically detect this factory:
-
-```xml
-<bean id="myRoutePolicyFactory" class="com.foo.MyRoutePolicyFactory"/>
 ```
 
 ```xml

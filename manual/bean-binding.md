@@ -13,7 +13,7 @@ Camel chooses the method to invoke in this order:
     
 2.  Without a method name, a method annotated with `@Handler` is selected. If two methods have `@Handler`, an `AmbiguousMethodCallException` is thrown.
     
-3.  Without a method name and without `@Handler`, if the bean is a [Processor](processor.md), or can be converted to one with the [Type Converter](type-converter.md) mechanism, then this is used to process the message. The ActiveMQ component used this mechanism (in Camel 3) to allow any JMS MessageListener to be invoked directly by Camel without having to write any integration glue code. You can use the same mechanism to integrate Camel into any other messaging/remoting frameworks.
+3.  Without a method name and without `@Handler`, if the bean is a [Processor](processor.md), or can be converted to one with the [Type Converter](type-converter.md) mechanism, then this is used to process the message. You can use this mechanism to integrate Camel into other messaging or remoting frameworks without glue code: a type converter turns their listener into a `Processor`.
     
 4.  A bean with a single method uses that method.
     
@@ -324,9 +324,9 @@ _Java-only: bean binding using .to() with method parameter_
 
 ### Using type qualifiers to select among overloaded methods
 
-If you have a [Bean](../components/4.22.x/eips/bean-eip.md) with overloaded methods, you can now specify parameter types (must use `.class` style, e.g. `com.foo.MyClass.class`) in the method name so Camel can match the method you intend to use.
+If you have a [Bean](../components/4.22.x/eips/bean-eip.md) with overloaded methods, you can specify parameter types (must use `.class` style, e.g. `com.foo.MyClass.class`) in the method name so Camel can match the method you intend to use.
 
-Given the following bean:
+For example, if `MyBean` has overloaded `hello` methods, you select the method with one `String` parameter as follows:
 
 _Java-only: bean binding with type qualifier_
 
@@ -336,7 +336,7 @@ _Java-only: bean binding with type qualifier_
     .to("mock:result");
 ```
 
-Then the `MyBean` has 2 overloaded methods with the names `hello` and `times`. So if we want to use the method which has two parameters, we can do as follows in the Camel route:
+If we want to use the `hello` method which has two parameters, we can do as follows in the Camel route:
 
 _Java-only: bean binding with multiple type qualifiers_
 
@@ -366,15 +366,7 @@ _Java-only: bean binding with fully qualified type name_
 
 ### Declaring parameter type and value
 
-**Available as of Camel 4.0**
-
-Camel 3.x only supports either specifying parameter binding or type per parameter in the method name option. You **cannot** specify both at the same time, such as:
-
-```text
-doSomething(com.foo.MyOrder.class ${body}, boolean ${header.high}, int 123)
-```
-
-However, we have implemented support for this in Camel 4, where you can declare both using _name.class value_ syntax as shown:
+You can declare both the type and the value of a parameter in the method name option, with the _name.class value_ syntax:
 
 ```text
 doSomething(com.foo.MyOrder.class ${body}, boolean.class ${header.high}, int.class 123)

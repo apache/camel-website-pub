@@ -1,0 +1,1 @@
+{"u":"/components/next/others/cxf-spring.html","t":"CXF - Spring Configuration","d":"The cxf:cxfEndpoint element of the http://camel.apache.org/schema/cxf/jaxws namespace is in the camel-cxf-spring-soap JAR. Add that dependency to use the…","c":"Camel Components · Next (Pre-release)","h":[["Configure the CXF endpoints with Spring","_configure_the_cxf_endpoints_with_spring"]]}

@@ -1,39 +1,43 @@
 # Integration Test
 
-The integration test is a special form of testing where you usually start a complete Apache Camel application to verify its interaction with other components and services.
+An integration test usually starts a complete Camel application, and verifies how it works with the systems around it: data stores, message brokers and third-party services.
 
-A typical integration test scenario verifies the collaboration of services and their integration with each other. Usually this includes infrastructure in particular data persistence layers, message brokers or 3rd party services.
+Unit tests and integration tests complement each other. Unit tests check the logic of the routes quickly, in isolation; integration tests check that the application works with the real systems.
 
-> **Note**
-> Both unit testing and integration testing are essential in software development to ensure the functionality and the compatibility with integrated services. The combination of both results in a successful quality assurance of your Camel application.
+For the external systems, use the services of [Camel Test Infra](test-infra.md): they start brokers, databases and cloud services in containers, as JUnit extensions, and from the Camel CLI with `camel infra run`.
 
-## Citrus Test Framework
+> **Tip**
+> Name the classes of integration tests with the suffix `IT`, and the classes of unit tests with the suffix `Test`. Maven then runs them in the right phase: the `surefire` plugin runs the unit tests in the `test` phase, and the `failsafe` plugin runs the integration tests in the `integration-test` phase. A test class that matches neither pattern is not run at all.
 
-As an example of writing integration tests for Camel applications you can use the [Citrus](https://citrusframework.org) test framework.
+## Citrus test framework
 
-Citrus is an Open Source Java testing framework with focus on integration testing and messaging.
+[Citrus](https://citrusframework.org) is an open source Java test framework focused on integration testing and messaging, and it integrates well with Camel.
 
-The framework provides a very good integration with Apache Camel. Citrus helps you to write automated integration tests with a proper preparation of test infrastructure and connects with the exposed services to verify the Camel application with powerful message validation capabilities for different message data formats (e.g. XML, Json, YAML, plaintext).
+A Citrus test prepares the test infrastructure, connects to the services that the Camel application exposes, and verifies the messages it sends, with message validation for many data formats (XML, JSON, YAML, plain text).
 
-Please refer to the [Citrus documentation](https://citrusframework.org/citrus/reference/html/) to find out how to write automated tests for Apache Camel applications. The following sections might be interesting to explore for Camel developers and testers:
+See the [Citrus documentation](https://citrusframework.org/citrus/reference/html/) for how to write tests for Camel applications. These sections are a good start for Camel developers and testers:
 
  
 | Name | Description |
 | --- | --- |
-| [Citrus & Camel routes](https://citrusframework.org/citrus/reference/html/#apache-camel) | Start and stop Camel routes as part of the test. |
-| [Citrus & Camel test infra](https://citrusframework.org/citrus/reference/html/#camel-infra) | Start and stop Camel test infrastructure services as part of the Citrus test. |
+| [Citrus & Camel routes](https://citrusframework.org/citrus/reference/html/#camel-route-actions) | Start and stop Camel routes as part of the test. |
+| [Citrus & Camel test infra](https://citrusframework.org/citrus/reference/html/#camel-infra) | Start and stop Camel test infrastructure services as part of the test. |
 | [Citrus & Camel processors](https://citrusframework.org/citrus/reference/html/#camel-processor-support) | Use Camel processor, transformer and data format EIPs in Citrus tests. |
-| [Citrus & Camel CLI](https://citrusframework.org/citrus/reference/html/#apache-camel) | Run Camel integrations with JBang as part of a test. |
+| [Citrus & Camel CLI](https://citrusframework.org/citrus/reference/html/#camel-cli) | Run Camel integrations with the Camel CLI as part of a test. |
 > **Tip**
-> Citrus provides a good integration with [JBang](https://www.jbang.dev) and Camel CLI. This means you can use Citrus from the very beginning for writing automated tests also in the prototyping phase with Camel CLI. Read about it in the chapter [Camel CLI test plugin](camel-jbang-test.md).
+> Citrus integrates with the Camel CLI, so you can write automated tests from the prototyping phase on, without a project. See [Camel CLI testing plugin](camel-jbang-test.md).
 
-Citrus integrates with Quarkus and Spring Boot so you can write the tests on top of known concepts and libraries. You can choose from a set of supported test engines such as JUnit Jupiter to run the tests as part of the build lifecycle or from your favorite IDE.
+The other way around, the [Citrus component](../components/next/citrus-component.md) (`camel-test-citrus`) brings the message validation of Citrus into Camel route tests: a route sends to a `citrus:` endpoint, which validates the message, or replies with a simulated response.
 
-### Quarkus Test support
+Citrus integrates with Quarkus and Spring Boot, so you can write the tests on top of concepts and libraries you know. Run the tests with JUnit Jupiter, as part of the build or from your IDE.
 
-When writing applications with Quarkus you will most likely use the `@QuarkusTest` or `@QuarkusIntegrationTest` annotated JUnit Jupiter classes. You can continue to use this in combination with Citrus in order to write automated integration tests for your application.
+### Quarkus test support
+
+With Quarkus, you most likely use JUnit Jupiter test classes annotated with `@QuarkusTest` or `@QuarkusIntegrationTest`. You can combine them with Citrus to write automated integration tests for your application.
 
 The following example uses the Citrus Quarkus extension in a Quarkus test:
+
+_Java-only: a Citrus test of a Camel Quarkus application_
 
 ```java
 @QuarkusTest
@@ -79,21 +83,17 @@ public class CamelDemoApplicationIT implements TestActionSupport {
 }
 ```
 
-Citrus comes with a Quarkus extension that provides the `@CitrusSupport` annotation. Once added to your test class the test is able to use the Citrus endpoint components as well as the Java domain specific language for writing integration tests.
+The Citrus Quarkus extension provides the `@CitrusSupport` annotation. With it, the test can use the Citrus endpoint components and the Citrus Java DSL.
 
-The example above uses the normal `@QuarkusTest` annotation to start the Camel application. Then the test then uses Citrus endpoints to interact with the exposed Http service and invokes an endpoint `/bookings` with a given `booking.json` payload. The expected result is a 200 OK response as well as an event message on the Kafka topic `completed`. Both response and event content is verified with an expected message content (e.g. Http status 200 OK).
+The `@QuarkusTest` annotation starts the Camel application as usual. The test then uses Citrus endpoints to call the HTTP service of the application: it posts the `booking.json` payload to `/bookings`. It expects a `200 OK` response, and an event message on the Kafka topic `completed`, and verifies the content of both.
 
-> **Note**
-> The class names that represent integration tests use the suffix `*IT`. This is a common design principle in order to separate normal unit tests and integration tests. Unit tests usually use the `*Test` name suffix. The Maven build lifecycle is able to separate the test categories by their names so the Maven `surefire` plugin is able to run unit tests in the `test` lifecycle phase while the Maven `failsafe` plugin runs integration tests in the `integration-test` Maven lifecycle phase.
+### Spring Boot test support
 
-> **Tip**
-> Always make sure to use one of the naming patterns for unit or integration tests, so Maven is able to find and execute your tests in the respective build lifecycle phase.
+Citrus works in Spring Boot tests too, to interact with the Camel routes that the Spring Boot application starts.
 
-### Spring Boot support
+The following example uses the Citrus Spring support in a Spring Boot test:
 
-You can use Citrus in your Spring Boot tests very easily to interact with the Apache Camel routes started as part of the Spring Boot application.
-
-The following example uses the Citrus Quarkus extension in a Quarkus test:
+_Java-only: a Citrus test of a Camel Spring Boot application_
 
 ```java
 @SpringBootTest(classes = CamelDemoApplication.class, webEnvironment = SpringBootTest.WebEnvironment.DEFINED_PORT)
@@ -135,13 +135,13 @@ public class CamelDemoApplicationIT implements TestActionSupport {
 }
 ```
 
-Citrus comes with a Spring integration which means that you can declare Citrus endpoints as Spring beans. The Citrus Spring support is enabled on the test with the `@CitrusSpringSupport` JUnit annotation.
+With the Citrus Spring integration, you declare Citrus endpoints as Spring beans. The `@CitrusSpringSupport` annotation turns it on for the test, which can then use the Citrus endpoint components and the Citrus Java DSL.
 
-Once added to your test class the test is able to use the Citrus endpoint components as well as the Java domain specific language for writing integration tests.
+The `@SpringBootTest` annotation starts the Camel application as usual. The test then uses the autowired Citrus endpoints to post the `booking.json` payload to `/bookings`, and expects a `200 OK` response and an event message on the Kafka topic `completed`, as in the Quarkus example.
 
-The example above uses the normal `@SpringBootTest` annotation to start the Camel application. Then the test then uses autowired Citrus endpoints to interact with the exposed Http service and invokes an endpoint `/bookings` with a given `booking.json` payload. The expected result is a 200 OK response as well as an event message on the Kafka topic `completed`. Both response and event content is verified with an expected message content (e.g. Http status 200 OK).
+The Spring configuration class `CitrusEndpointConfig` defines the Citrus endpoint beans:
 
-The Citrus endpoint beans are defined in a Spring configuration class `CitrusEndpointConfig`.
+_Java-only: the Citrus endpoints as Spring beans_
 
 ```java
 @Configuration
@@ -163,9 +163,3 @@ public class CitrusEndpointConfig {
     }
 }
 ```
-
-> **Note**
-> The class names that represent integration tests use the suffix `*IT`. This is a common design principle in order to separate normal unit tests and integration tests. Unit tests usually use the `*Test` name suffix. The Maven build lifecycle is able to separate the test categories by their names so the Maven `surefire` plugin is able to run unit tests in the `test` lifecycle phase while the Maven `failsafe` plugin runs integration tests in the `integration-test` Maven lifecycle phase.
-
-> **Tip**
-> Always make sure to use one of the naming patterns for unit or integration tests, so Maven is able to find and execute your tests in the respective build lifecycle phase.

@@ -1,0 +1,1 @@
+{"u":"/components/next/others/cxf-ws-security.html","t":"CXF - WS-Security","d":"The wsSecurity options set up a WS-Security UsernameToken without Java code. The producer sends a UsernameToken in the SOAP header of its requests, and the…","c":"Camel Components · Next (Pre-release)","h":[["WS-Security UsernameToken","_ws_security_usernametoken"]]}

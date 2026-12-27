@@ -6,7 +6,7 @@ The Debugger allows tooling or the likes to attach breakpoints which are being i
 
 ## Java Debugging Camel routes in unit tests
 
-If you are developing unit tests using the `camel-test-junit5` component, then the Debugger is available if you turn it on via overriding the `isUseDebugger()` method and return `true`.
+If you are developing unit tests using `camel-test-junit6` (or `camel-test-junit5`), then you can set a `DebugBreakpoint` in `setupResources()`.
 
 In this unit test
 
@@ -36,34 +36,39 @@ protected RouteBuilder createRouteBuilder() throws Exception {
 }
 ```
 
-Which can easily done by overriding the `debugBefore` method as shown
+Which can easily done with a `DebugBreakpoint` as shown
 
-_Java-only: enabling the debugger and setting a breakpoint in debugBefore_
+_Java-only: setting a breakpoint with DebugBreakpoint_
 
 ```java
 @Override
-public boolean isUseDebugger() {
-    // must enable debugger
-    return true;
-}
+protected void setupResources() throws Exception {
+    camelContextConfiguration().withBreakpoint(new DebugBreakpoint() {
+        @Override
+        protected void debugBefore(Exchange exchange, Processor processor,
+                                   ProcessorDefinition<?> definition, String id, String label) {
+            // this method is invoked before we are about to enter the given processor
+            // from your Java editor you can just add a breakpoint in the code line below
+            log.info("Before " + definition + " with body " + exchange.getIn().getBody());
+        }
 
-@Override
-protected void debugBefore(Exchange exchange, Processor processor,
-                           ProcessorDefinition<?> definition, String id, String shortName) {
-    // this method is invoked before we are about to enter the given processor
-    // from your Java editor you can just add a breakpoint in the code line below
-    log.info("Before " + definition + " with body " + exchange.getIn().getBody());
+        @Override
+        protected void debugAfter(Exchange exchange, Processor processor,
+                                  ProcessorDefinition<?> definition, String id, String label, long timeTaken) {
+            // this method is invoked after the processor has been invoked
+        }
+    });
 }
 ```
 
-Then from your Java editor just add a breakpoint inside the `debugBefore` method. Then fire up the unit test and wait for the Java editor to hit the breakpoint. Then you can inspect the Exchange during debugging while it advances during routing. The `ProcessorDefinition` and the `id` and `shortName` parameters is all information which tells you where in the route the breakpoint was hit.
+Then from your Java editor just add a breakpoint inside the `debugBefore` method. Then fire up the unit test and wait for the Java editor to hit the breakpoint. Then you can inspect the Exchange during debugging while it advances during routing. The `ProcessorDefinition` and the `id` and `label` parameters is all information which tells you where in the route the breakpoint was hit.
 
 > **Tip**
-> There is also a `debugAfter` method which is invoked after the processor has been invoked. This allows you to _see_ what happens to the Exchange right after it has invoked a processor in the route.
+> The `debugAfter` method is invoked after the processor has been invoked. This allows you to _see_ what happens to the Exchange right after it has invoked a processor in the route.
 
-The screenshot below shows the Debugger in action. The IDE (IDEA) has hit the breakpoint, and we can inspect the parameters. Notice how we can see that the message is to be sent to the mock:a endpoint.
+For the route above, Camel calls the two methods around each of the three steps:
 
-![image](_images/images/debug.png)
+![Camel calls debugBefore before each step of the route and debugAfter after it; the from of the route has no call](_images/debugger-breakpoint-calls.svg)
 
 ### Java debugging of Camel routes written with Java DSL
 
@@ -99,15 +104,15 @@ The debugger API is defined in `org.apache.camel.spi.Debugger`. This API has met
 
 And to suspend/resume all breakpoints etc. You can also attach a condition to the breakpoint, so it only reacts if the condition matches.
 
-Camel provides a base implementation `org.apache.camel.impl.DefaultDebugger`, which can be used to extend for custom implementations.
+Camel provides a base implementation `org.apache.camel.impl.debugger.DefaultDebugger`, which can be used to extend for custom implementations.
 
 ### Camel Route debugger through JMX
 
-There is also a [Backlog Debugger](backlog-debugger.md) that allows debugging from JMX. It is automatically provided when `camel-debug` is on the classpath (since 3.16) or when using the `camel:debug` Maven goal (since 3.18).
+There is also a [Backlog Debugger](backlog-debugger.md) that allows debugging from JMX. It is automatically provided when `camel-debug` is on the classpath or when using the `camel:debug` Maven goal.
 
-To be able to have enough time to add your breakpoints, since 3.18, you could need to suspend the message processing of Camel to make sure that you won’t miss any messages. For this kind of need, you have to set either the environment variable `CAMEL_DEBUGGER_SUSPEND` or the system property `org.apache.camel.debugger.suspend` to `true` within the context of your application, then the `Backlog Debugger` suspends the message processing until the JMX operation `attach` is called. Calling the JMX operation `detach` suspends again the message processing.
+To be able to have enough time to add your breakpoints, you could need to suspend the message processing of Camel to make sure that you won’t miss any messages. For this kind of need, you have to set either the environment variable `CAMEL_DEBUGGER_SUSPEND` or the system property `org.apache.camel.debugger.suspend` to `true` within the context of your application, then the `Backlog Debugger` suspends the message processing until the JMX operation `attach` is called. Calling the JMX operation `detach` suspends again the message processing.
 
-In case the environment variable and the system property are both set, the value of the environment variable is used.
+In case the environment variable and the system property are both set, the value of the environment variable is used. With Camel Main, set `camel.debug.waitForAttach = true` instead.
 
 Several third-party tools are using it:
 
@@ -115,7 +120,7 @@ Several third-party tools are using it:
     
 -   [VS Code Debug Adapter for Camel](https://marketplace.visualstudio.com/items?itemName=redhat.vscode-debug-adapter-apache-camel)
     
--   [Eclipse Desktop Debug Adapter for Camel](http://marketplace.eclipse.org/content/textual-debugging-apache-camel)
+-   [Eclipse Desktop Debug Adapter for Camel](https://marketplace.eclipse.org/content/textual-debugging-apache-camel)
     
 -   [IntelliJ Camel plugin](https://plugins.jetbrains.com/plugin/9371-apache-camel)
     

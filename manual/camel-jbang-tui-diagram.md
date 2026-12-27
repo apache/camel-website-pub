@@ -1,6 +1,6 @@
 # Camel TUI Diagram
 
-The Diagram tab (**5**) draws your integration: the routes as boxes connected by the endpoints they share, with live message counts, from a business-level architecture view down to the processors of one route. It is the fastest way to understand an integration you did not write, and to see where the messages go and where they fail.
+The Diagram tab (**5**) draws your integration: the routes as boxes connected by the endpoints they share, with live message counts, from a business-level architecture view down to the processors of one route. Use it to understand an integration you did not write, and to see where the messages go and where they fail.
 
 See [Camel TUI](camel-jbang-tui.md) for getting started and the other pages.
 
@@ -27,7 +27,7 @@ See [Camel TUI](camel-jbang-tui.md) for getting started and the other pages.
 
 ## Route Topology Diagram
 
-The Diagram tab renders the route topology as interactive ASCII art. It shows how routes connect to each other through shared endpoints (direct, seda, kafka, etc.).
+The Diagram tab draws the route topology with box-drawing characters. It shows how routes connect to each other through shared endpoints (direct, seda, kafka, etc.).
 
 ![Diagram topology view](_images/jbang/camel-tui-diagram.png)
 
@@ -58,7 +58,7 @@ The route shows its own steps. Its onException clauses (a global one is copied i
 
 Press **t** to jump straight back to the topology from any depth.
 
-![The checkout route drilled into](_images/jbang/camel-tui-diagram-route.png)
+![The checkout route drilled into, with the level bar on top](_images/jbang/camel-tui-diagram-route.png)
 
 ### Zoom and Folding
 
@@ -73,12 +73,12 @@ A large route takes a lot of screen. Press **\-** to zoom out and **+** to zoom 
 -   **overview**: each step is a cell in the colour of its EIP (red when it has failed), the steps after each other in the rows below and the branches side by side, to see the shape of a large route; only the selected step has its text beside it, and the Info panel the rest
     
 
-![The order-flow route at the bare level: each step a mark and its text on one row](_images/jbang/camel-tui-diagram-route-bare.png)
+![The order-flow route at the bare level: each step a mark and its text on one row, the counts on the lines between them, and the three branches of the choice side by side](_images/jbang/camel-tui-diagram-route-bare.png)
 
 > **Note**
 > The bare level is the one for finding your way around a large route: a branch is a column of short lines, so the whole of a choice fits beside the steps before and after it. The text of a step is cut to the room up to the next branch; the Info panel on the left has all of the selected step, and **+** zooms back in on it where it is.
 
-Press **z** for fit: the most detailed level in which the whole route fits the screen. The level you choose is kept for the next start. The view bar shows the level and where it is among the three, counted up as **+** zooms in (`overview 1/4`, `bare 2/4`, `compact 3/4`, `detailed 4/4`, or `fit bare 2/4`). The title of the diagram says how many steps the route has, so you can tell a large route at a glance, and how many of them are folded (`· 38 steps · 12 folded`). Zooming keeps the selected step selected, on the same row of the screen, and the Info panel has the whole text of the selected step at every level.
+Press **z** for fit: the most detailed level in which the whole route fits the screen. The level you choose is kept for the next start. The view bar shows the level and where it is among the four, counted up as **+** zooms in (`overview 1/4`, `bare 2/4`, `compact 3/4`, `detailed 4/4`, or `fit bare 2/4`). The title of the diagram says how many steps the route has, so you can tell a large route at a glance, and how many of them are folded (`· 38 steps · 12 folded`). Zooming keeps the selected step selected, on the same row of the screen, and the Info panel has the whole text of the selected step at every level.
 
 The levels are not only for the terminal UI: `camel cmd route-diagram --theme=unicode --zoom=bare` (or `--zoom=fit`) prints a route at the same level, also as an image (`--output=orders.png --zoom=bare`), and the `camel_render_route_diagram` MCP tool and the `route-diagram` developer console take a `zoom` too, so an AI agent can show a large route in its answer. See [Zoom Levels](../components/next/others/diagram.html#_zoom_levels).
 
@@ -177,11 +177,11 @@ With the metrics on, a route diagram and the topology show where the messages go
 
 The rates come from the counts the diagram loads about once a second, so the flow costs the integration nothing more. The dots move in between, about 12 frames a second, and only while something moves: an idle integration draws no frames.
 
-![The orders route with the live flow: dots go along the arrows and split at the choice](_images/jbang/camel-tui-diagram-live-flow.gif)
+![The orders route with the live flow: dots go along the arrows and split at the choice, most of them to the warehouse branch; then the sync route, whose delay step is stuck with 219 exchanges and none done](_images/jbang/camel-tui-diagram-live-flow.gif)
 
-![The topology with the live flow: dots from orders to vip and ship](_images/jbang/camel-tui-diagram-topology-flow.gif)
+![The topology with the live flow: dots from orders to vip and ship, and on to audit; none from the manual route, which sends no messages](_images/jbang/camel-tui-diagram-topology-flow.gif)
 
-![The architecture with the live flow and its external systems: dots in from the file inbox through intake to fulfilment and on to reporting](_images/jbang/camel-tui-diagram-architecture-flow.gif)
+![The architecture with the live flow and its external systems: dots in from the file inbox through intake to fulfilment and on to reporting, out to the file archive, and red dots from fulfilment into the error handling](_images/jbang/camel-tui-diagram-architecture-flow.gif)
 
 ### Body Types
 
@@ -201,7 +201,7 @@ When the integration runs with the message history on, such as with `camel run -
 
 A step reached with more than one type is a part of the route that is dynamic. When the types are of more than one kind (`null`, `payload`, `data` or `collection`), the step needs attention, as its body depends on the path a message takes: its box has a ⚠ in its top border, whether the types are shown or not. Here some messages reach the file endpoint with parsed data that was never marshalled.
 
-![The orders route with its body types on the arrows: only one branch of the choice marshals](_images/jbang/camel-tui-diagram-body-types.png)
+![The orders route with its body types on the arrows: only one branch of the choice marshals, so the step after it is reached with a stream and a map, and its Info panel says the body there depends on the path a message takes](_images/jbang/camel-tui-diagram-body-types.png)
 
 The arrows of a branch are side by side, so the types beside them are cut to the room there is: the first ones and how many more (`ByteArrayInputStreamCache +2`). The Info panel of the selected step lists them all with their kind.
 
@@ -211,15 +211,15 @@ A step that calls a Kamelet (`to: kamelet:postgresql-sink`) also shows the data 
 
 In the topology, the Info panel of a route says how many of its steps were reached with more than one type (`⚠ 1 mixed · 2 varied`), and the Routes tab has the same in its BODY TYPES column, with the types of each step in the table of the processors of the selected route. The source view of the Source tab has them at the end of the line of each step (see [Body Types](camel-jbang-tui-source-editor.html#_body_types)).
 
-![The Routes tab: the orders route has four steps reached with bodies of more than one kind](_images/jbang/camel-tui-routes-body-types.png)
+![The Routes tab: the orders route has four steps reached with bodies of more than one kind, and its processors list the types of each step](_images/jbang/camel-tui-routes-body-types.png)
 
 ### Checksum and Revision
 
 The Info panel of a route in the topology has its checksum: a short hash of the route as written, the same in every run (see [Route Checksum and Revision](routes.html#_route_checksum_and_revision)). `camel cmd route-structure` gives the checksum of the routes of a source file without running them, so you can tell whether a file has the route that runs. A route added again changed in this run, such as by a reload of its file, has its revision under it (`Revision: 3 · 2 changes`), and the Routes tab has it after the id of the route, dimmed: `orders (rev 3)`.
 
-![The Info panel of the orders route in the topology: its checksum](_images/jbang/camel-tui-diagram-route-revision.png)
+![The Info panel of the orders route in the topology: its checksum, and revision 3 after two reloads changed it](_images/jbang/camel-tui-diagram-route-revision.png)
 
-![The Routes tab: the orders route is at revision 3](_images/jbang/camel-tui-routes-revision.png)
+![The Routes tab: the orders route is at revision 3, and the audit route from the same file did not change](_images/jbang/camel-tui-routes-revision.png)
 
 An integration of a Camel version before 4.24, or without camel-xml-io, has neither: `camel run` always has camel-xml-io, while a Spring Boot or Quarkus application may not.
 
@@ -230,10 +230,12 @@ An integration of a Camel version before 4.24, or without camel-xml-io, has neit
  
 | Key | Action |
 | --- | --- |
-| **Arrow keys** | Navigate between route boxes (topology) or EIP nodes (drill-down) |
-| **Enter** | Drill down into selected route / jump to linked route |
-| **Esc** | Go back (previous route or topology) |
+| **Arrow keys** | Navigate between groups (architecture), route boxes (topology) or EIP nodes (route) |
+| **Enter** | Go down a level: from a group to the topology, from a route box to its steps; on a step with `↵`, jump to the linked route |
+| **Esc** | Go up a level (previous route, topology, architecture); at the architecture, back to the Overview tab |
 | **t** | Jump to topology view |
+| **d** | In a route: show or hide the detail panel of the selected step (its options and documentation) |
+| **g** | In a route: go to a step by name (a filter popup) |
 | **m** | Toggle metrics overlay |
 | **w** | The live flow on or off: dots on the arrows the messages go along, in a route, the topology and the architecture, and the stuck steps of a route marked |
 | **y** | In a route: show the body types each step has been reached with, beside the arrows into the steps |
@@ -250,5 +252,22 @@ An integration of a Camel version before 4.24, or without camel-xml-io, has neit
 | **v** | Next level: Architecture, Topology, Route |
 | **u** | In the architecture and the topology: show or hide the utility routes |
 | **g** | In the topology: show each route’s group (route group, AI capability, shared services, utility) |
+| **!** | With chaos on in the integration: the known chaos rules for the selected step, its endpoint or its route (see [Chaos](camel-jbang-tui-observe.html#_chaos)) |
 | **x** | In the topology and a route: show or hide the error handling, in a frame of its own (needs Camel 4.23+ in the integration); in the architecture, the routes reached only on error in a box of their own |
 | **s** | Open the integration summary (`camel-summary.md`) in the document viewer, from any level |
+| **PgUp** / **PgDn**, **Home** / **End** | Scroll a page, or to the top or end |
+
+### Source View
+
+**c** opens the source of the selected route or step over the diagram:
+
+ 
+| Key | Action |
+| --- | --- |
+| **Up/Down** | Move the cursor between lines |
+| **Ctrl+Up/Down** | Scroll without moving the cursor |
+| **Left/Right** | Scroll sideways |
+| **PgUp/PgDn**, **Home/End** | Page, or go to the top or end |
+| **Space** | Show the route in YAML, Java or XML (see [YAML, Java and XML](camel-jbang-tui-source-editor.html#_yaml_java_and_xml)) |
+| **Enter** | Select the diagram step closest to the line of the cursor |
+| **Esc** / **c** | Close the source |

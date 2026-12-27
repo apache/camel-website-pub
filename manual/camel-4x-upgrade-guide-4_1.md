@@ -7,17 +7,11 @@ This document is for helping you upgrade your Apache Camel application from Came
 
 ## Upgrading Camel 4.0 to 4.1
 
-### camel-api
-
-Added method `newInstance(Class<T> type, Class<?> factoryClass, String factoryMethod)` to `org.apache.camel.spi.Injector`.
-
-Added `isIgnoreLoadingError` and `setIgnoreLoadingError` methods to `org.apache.camel.spi.RoutesLoader`, and `org.apache.camel.main.RoutesCollector`.
-
-Added `getDuration` method to `org.apache.camel.StartupStep`.
-
 ### XML and YAML DSL
 
 #### Creating beans from script
+
+Breaking
 
 In route templates (or kamelets), for advanced use cases, you are able to create beans from an inlined script.
 
@@ -72,25 +66,53 @@ After:
       # groovy script here
 ```
 
+### camel-api
+
+Breaking
+
+Added method `newInstance(Class<T> type, Class<?> factoryClass, String factoryMethod)` to `org.apache.camel.spi.Injector`.
+
+Added `isIgnoreLoadingError` and `setIgnoreLoadingError` methods to `org.apache.camel.spi.RoutesLoader`, and `org.apache.camel.main.RoutesCollector`.
+
+Added `getDuration` method to `org.apache.camel.StartupStep`.
+
+### camel-core, rest
+
+Good to know
+
+A new rest configuration option, `enableNoContentResponse`, allows HTTP 204 to be returned with an empty body if a Message contains an empty JSON object or empty XML root object when set to `true`.
+
 ### camel-management
+
+Behavior change
 
 Dumping routes to JMX no longer includes `customId="true"` in the XML nodes.
 
-### camel-scheduler
+### YAML DSL
 
-The `scheduler` no longer includes header with the timestamp of when the exchange was fired. This means the exchange by default has no headers, and `null` body.
+Breaking
 
-The option `includeMetadata` can be set to `true` on the endpoint or component level, to turn on these additional metadata headers again.
+The kebab-case style schema file, `camel-yaml-dsl.json` has been removed from the distribution in favor of the camelCase style schema file, `camelYamlDsl.json`. While the Camel runtime stays supporting kebab-case style also for the moment, it is recommended to migrate to camelCase style. Any tooling should encourage users to use camelCase style.
 
-### camel-timer
+### camel-aws2-sns
 
-The `timer` no longer includes header `firedTime` with the timestamp of when the exchange was fired. This means the exchange by default has no headers, and `null` body.
+Breaking
 
-The `firedTime` header has been renamed to `CamelTimerFiredTime`.
+The `queueUrl` parameter has been replaced by the `queueArn` parameter
 
-The option `includeMetadata` can be set to `true` on the endpoint or component level, to turn on these additional metadata headers again. The exchange properties of the timer (such as `CamelTimerName` and `CamelTimerCounter`) are also only set with `includeMetadata=true`.
+For Example before
+
+from("direct:start")
+  .to("aws2-sns://mytopic?subject=mySubject&autoCreateTopic=true&subscribeSNStoSQS=true&queueUrl=https://xxxx")
+
+Should be changed to
+
+from("direct:start")
+  .to("aws2-sns://mytopic?subject=mySubject&autoCreateTopic=true&subscribeSNStoSQS=true&queueArn=arn:aws:sqs:xxxxx")
 
 ### camel-aws2-step-functions
+
+Breaking
 
 The following Message Headers of `camel-aws2-step-functions` component have been renamed to follow standard camel naming convention.
 
@@ -125,33 +147,9 @@ from("direct:listActivities")
   .setHeader("CamelAwsStepFunctionsActivitiesMaxResults",5)
     .to("aws2-step-functions://test?awsSfnClient=#awsSfnClient&operation=listActivities")
 
-### camel-aws2-sns
-
-The `queueUrl` parameter has been replaced by the `queueArn` parameter
-
-For Example before
-
-from("direct:start")
-  .to("aws2-sns://mytopic?subject=mySubject&autoCreateTopic=true&subscribeSNStoSQS=true&queueUrl=https://xxxx")
-
-Should be changed to
-
-from("direct:start")
-  .to("aws2-sns://mytopic?subject=mySubject&autoCreateTopic=true&subscribeSNStoSQS=true&queueArn=arn:aws:sqs:xxxxx")
-
-### camel-pdf
-
-The Camel-PDF component has been updated to Apache PDFBox 3.0.0, and the font parameter is now defined through the following enum values: COURIER,COURIER\_BOLD,COURIER\_OBLIQUE,COURIER\_BOLD\_OBLIQUE, HELVETICA,HELVETICA\_BOLD,HELVETICA\_OBLIQUE,HELVETICA\_BOLD\_OBLIQUE,TIMES\_ROMAN,TIMES\_BOLD,TIMES\_ITALIC,TIMES\_BOLD\_ITALIC,SYMBOL and ZAPF\_DINGBATS
-
-### camel-jbang
-
-The `pipe` command has been renamed to `script`.
-
-The `--secrets-refresh` and `--secret-refresh-providers` have been removed, since they were logically incorrect in the export command context. More information at CAMEL-19927 issue.
-
-The generated XML route, created using the command `camel init`, now uses `<camel>` as the root tag instead of `<routes>`.
-
 ### camel-jetty / camel-servlet / camel-atmosphere-websocket / camel-http-common
+
+Behavior change
 
 By default, stack traces will not be included in HTTP responses, exceptions are muted. Stack traces can be included in HTTP responses by disabling `muteException`. For example:
 
@@ -161,11 +159,39 @@ When exceptions are muted stack traces may be logged by enabling `logException`.
 
 from("jetty:http://localhost:{{port}}/myapp/myservice?logException=true")
 
-### YAML DSL
+### camel-kafka
 
-The kebab-case style schema file, `camel-yaml-dsl.json` has been removed from the distribution in favor of the camelCase style schema file, `camelYamlDsl.json`. While the Camel runtime stays supporting kebab-case style also for the moment, it is recommended to migrate to camelCase style. Any tooling should encourage users to use camelCase style.
+Behavior change
+
+The default value for `sessionTimeoutMs` has been updated to `45000` ms, while the default value for `consumerRequestTimeoutMs` has been updated to `30000`. More information in CAMEL-19921 issue.
+
+### camel-pdf
+
+Breaking
+
+The Camel-PDF component has been updated to Apache PDFBox 3.0.0, and the font parameter is now defined through the following enum values: COURIER,COURIER\_BOLD,COURIER\_OBLIQUE,COURIER\_BOLD\_OBLIQUE, HELVETICA,HELVETICA\_BOLD,HELVETICA\_OBLIQUE,HELVETICA\_BOLD\_OBLIQUE,TIMES\_ROMAN,TIMES\_BOLD,TIMES\_ITALIC,TIMES\_BOLD\_ITALIC,SYMBOL and ZAPF\_DINGBATS
+
+### camel-scheduler
+
+Breaking
+
+The `scheduler` no longer includes header with the timestamp of when the exchange was fired. This means the exchange by default has no headers, and `null` body.
+
+The option `includeMetadata` can be set to `true` on the endpoint or component level, to turn on these additional metadata headers again.
+
+### camel-timer
+
+Breaking
+
+The `timer` no longer includes header `firedTime` with the timestamp of when the exchange was fired. This means the exchange by default has no headers, and `null` body.
+
+The `firedTime` header has been renamed to `CamelTimerFiredTime`.
+
+The option `includeMetadata` can be set to `true` on the endpoint or component level, to turn on these additional metadata headers again. The exchange properties of the timer (such as `CamelTimerName` and `CamelTimerCounter`) are also only set with `includeMetadata=true`.
 
 ### camel-tracing
+
+Deprecation
 
 The `Tag` Enum containing constants for tagging spans has been deprecated. Instead, use constants from the `TagConstants` Class that align to Open Telemetry v1.21.0 semantic conventions.
 
@@ -177,10 +203,12 @@ use
 
 span.setTag(TagConstants.URL\_SCHEME, scheme);
 
-### camel-kafka
+### camel-jbang
 
-The default value for `sessionTimeoutMs` has been updated to `45000` ms, while the default value for `consumerRequestTimeoutMs` has been updated to `30000`. More information in CAMEL-19921 issue.
+Breaking
 
-### camel-core, rest
+The `pipe` command has been renamed to `script`.
 
-A new rest configuration option, `enableNoContentResponse`, allows HTTP 204 to be returned with an empty body if a Message contains an empty JSON object or empty XML root object when set to `true`.
+The `--secrets-refresh` and `--secret-refresh-providers` have been removed, since they were logically incorrect in the export command context. More information at CAMEL-19927 issue.
+
+The generated XML route, created using the command `camel init`, now uses `<camel>` as the root tag instead of `<routes>`.

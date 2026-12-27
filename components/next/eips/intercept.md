@@ -504,6 +504,8 @@ This can be used to do some custom processing before the message is sent to the 
 
 The interceptor can also be configured to not send to the destination (`skip`) which means the message is detoured instead.
 
+Unlike `intercept`, the `interceptSendToEndpoint` also intercepts the sends from the steps of [onException](../../../manual/exception-clause.md), such as an `onException` that sends to a dead letter queue.
+
 A [Predicate](../../../manual/predicate.md) can also be used to control when to intercept, which has been previously covered.
 
 The `afterUri` option, is used when you need to process the response message from the intended destination. This functionality was added later to the interceptor, in a way of sending to yet another [endpoint](message-endpoint.md). When the interceptor has an `onWhen` predicate that did not match, the message is sent to the intended destination, but not to the `afterUri`.

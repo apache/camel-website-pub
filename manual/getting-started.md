@@ -2,9 +2,11 @@
 
 You can get started with Apache Camel in a variety of ways, such as:
 
--   Using online Project generators
-    
 -   Using the Camel CLI (command line)
+    
+-   Using an AI coding assistant
+    
+-   Using online Project generators
     
 
 And some more alternative methods:
@@ -20,70 +22,32 @@ And some more alternative methods:
 -   Cloning an existing example to modify
     
 
-## Using online Project generators
+## Getting Started from the command line (CLI)
 
-You can use [Spring Boot Initializer](https://start.spring.io/) which is the Spring Boot generator that also has Camel support. However, this generator does not allow users to have fine-grained control over which components, data formats, kamelets etc. they can use.
+The Camel CLI is the quickest way to try Camel: no project, no build file and no IDE are needed.
 
-And there is [Code with Quarkus](https://code.quarkus.io/), the Quarkus generator, which has great support with Camel.
+**Step 1**
 
-## Getting Started from command line (CLI)
-
-The Camel CLI can either be installed and used together with JBang (step 1a), or as a pure standalone Camel installation (step 1b).
-
-### Installing and using Camel CLI
-
-Camel uses [JBang](https://www.jbang.dev/) for the Camel CLI. You can easily get up and running in a few steps.
-
-**Step 1a**
-
-First install [JBang](https://www.jbang.dev/download/) according to your platform.
-
-Once JBang is installed, you should be able to make sure it works by calling the version command:
+Install the Camel CLI with the installer script, which needs only Java 21 or later:
 
 ```bash
-$ jbang version
-0.144.0
+$ curl -fsSL https://camel.apache.org/install.sh | sh
 ```
 
-After this then install Camel into JBang as follows:
+On Windows (PowerShell):
 
-```bash
-$ jbang app install camel@apache/camel
+```powershell
+PS> irm https://camel.apache.org/install.ps1 | iex
 ```
 
-Then you can check that Camel is installed and working by executing:
+Then check that Camel is installed and working:
 
 ```bash
 $ camel version
-JBang version: 0.144.0
-Camel CLI version: 4.18.0
-```
-
-### Installing and using Camel standalone CLI
-
-**Step 1b**
-
-Download the [Camel Launcher](camel-jbang-launcher.md) .zip distribution for a desired Camel release.
-
-For example to download Camel 4.18.2 from [Maven Central](https://repo1.maven.org/maven2/org/apache/camel/camel-launcher/4.18.2/), then click and download the _.bin.zip_ file, and then unzip the file to a work folder:
-
-```bash
-$ unzip camel-launcher-4.18.2-bin.zip
-$ cd camel-launcher-4.18.2
-```
-
-You can then execute the provided scripts from the bin folder:
-
-```bash
-$ bin/camel.sh version
-JBang version: 0.144.0
-Camel CLI version: 4.18.2
 ```
 
 > **Tip**
-> You can also unzip the camel-launcher to a shared folder, and add its bin to the `$PATH` environment so you can execute `camel` from anywhere in your terminal.
-
-### Using Camel CLI
+> To install an LTS release or an exact version, pin the version of a project with the Camel Wrapper, or use a container image, see [Installation Options](camel-jbang-installation.md).
 
 **Step 2**
 
@@ -94,7 +58,7 @@ $ camel init hello.yaml
 ```
 
 > **Tip**
-> You can also use Java or XML instead of YAML. For example `camel init hi.java`.
+> You can also use Java or XML instead of YAML. For example `camel init Hello.java`.
 
 **Step 3**
 
@@ -104,7 +68,7 @@ Run the Camel integration
 $ camel run hello.yaml
 ```
 
-Bang the Camel integration is now running. You can use `ctrl` + `c` to stop the integration.
+The Camel integration is now running, and logs `Hello Camel from route1` every second. You can use `ctrl` + `c` to stop the integration.
 
 **Step 4**
 
@@ -118,10 +82,43 @@ While in live coding mode, whenever you save changes to `hello.yaml`, Camel will
 
 **Step 5**
 
-Make sure to check out the [Camel CLI](camel-jbang.md) documentation, for more details on the powers of the Camel CLI. You will also find information how you can _export_ what you have built with the Camel CLI into a vanilla Camel Spring Boot or Camel Quarkus project.
+Try one of the built-in examples, or watch your integrations in the [Camel TUI](camel-jbang-tui.md):
 
-> **Tip**
-> See the `camel wrapper` command which can be used to install and pin Camel CLI to a given version which is local for a given project/directory (similar to how Maven Wrapper works).
+```bash
+$ camel run --example
+$ camel tui
+```
+
+**Step 6**
+
+Continue with [Camel CLI - Getting Started](camel-jbang-getting-started.md), and check out the [Camel CLI](camel-jbang.md) documentation for more details on the powers of the Camel CLI. You will also find information how you can _export_ what you have built with the Camel CLI into a vanilla Camel Spring Boot or Camel Quarkus project.
+
+## Getting Started with an AI coding assistant
+
+Any AI coding assistant can build Camel integrations with you, and a local model works too. Install the Camel CLI (see Step 1 above), so the assistant can check, run and test the routes it writes with the same `camel` commands you use. They answer in a second or so, with JSON output and exit codes, so the assistant finds and fixes its own mistakes.
+
+Point the assistant at `llms.txt` of the Camel website, which lists the Camel documentation written for AI. For example, give it this prompt:
+
+```text
+Read https://camel.apache.org/llms.txt. Then write a Camel route in YAML that picks up CSV files from an inbox folder,
+turns each row into JSON, and writes each JSON message to an outbox folder. Validate the route with the Camel CLI,
+then run it with camel run.
+```
+
+The assistant needs nothing else. More ways to work with AI:
+
+-   `camel doc <name> --json` gives the assistant the documentation of a component, EIP, data format or language.
+    
+-   The [Camel CLI MCP Server](camel-jbang-mcp.md) offers the catalog, validation and more as MCP tools, for an assistant that prefers them.
+    
+-   The [AI Tools](camel-jbang-ai.md) of the Camel CLI explain a route (`camel explain`) and answer questions about a running integration (`camel ask`), and so does the [AI panel](camel-jbang-tui-ai.md) of the Camel TUI.
+    
+
+## Using online Project generators
+
+You can use [Spring Initializr](https://start.spring.io/) which is the Spring Boot generator that also has Camel support. However, this generator does not allow users to have fine-grained control over which components, data formats, kamelets etc. they can use.
+
+And there is [Code with Quarkus](https://code.quarkus.io/), the Quarkus generator, which has great support with Camel.
 
 ## Alternative ways of getting started with Camel
 
@@ -166,7 +163,7 @@ With Spring Boot, import `org.apache.camel.springboot:camel-spring-boot-bom` ins
 
 ### Using IDE tooling wizards
 
-Some IDEs have wizards for creating new projects, of which, some have support for Apache Camel via Spring Boot Initializer or Code with Quarkus.
+Some IDEs have wizards for creating new projects, of which, some have support for Apache Camel via Spring Initializr or Code with Quarkus.
 
 ### Using UI tooling with visual designers
 
@@ -179,7 +176,7 @@ Among others the following are open source and provide support for official Apac
 -   [Kaoto](https://kaoto.io/) - Has also an [online UI designer](https://kaotoio.github.io/kaoto/) that runs in a web browser.
     
 
-Both Camel Karavan and Kaoto can be installed as Visual Studio plugins directly in this IDE.
+Both Camel Karavan and Kaoto can be installed as extensions in Visual Studio Code.
 
 ### Using Maven Archetypes
 

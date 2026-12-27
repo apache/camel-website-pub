@@ -1,6 +1,6 @@
 # CronScheduledRoutePolicy
 
-`CronScheduledRoutePolicy` is a [ScheduledRoutePolicy](scheduledroutepolicy.md) that facilitates route activation, deactivation, suspension and resumption of routes based on a [Quartz](../components/4.22.x/quartz-component.md) cron trigger.
+`CronScheduledRoutePolicy` is a [ScheduledRoutePolicy](route-policy.html#_scheduledroutepolicy) that facilitates route activation, deactivation, suspension and resumption of routes based on a [Quartz](../components/4.22.x/quartz-component.md) cron trigger.
 
 > **Tip**
 > Relationship to the Quartz component
@@ -41,7 +41,10 @@ To perform a route operation at a given time, the following information must be 
    
 | Parameter Name | Type | Default Value | Description |
 | --- | --- | --- | --- |
-| routeResumeTime | String |  | the initial scheduled date and time as a Cron Expression for route resumption |
+| routeResumeTime | String |  | the initial scheduled date and time as a Cron Expression for route resumption |   
+| Parameter Name | Type | Default Value | Description |
+| --- | --- | --- | --- |
+| timeZone | String |  | the time zone of the cron expressions, such as `Europe/Copenhagen` (the default time zone of the JVM when not set) |
 
 ### Cron expression format
 
@@ -53,7 +56,7 @@ Once the `org.apache.camel.routepolicy.quartz.CronScheduledRoutePolicy` is creat
 
 -   Java
     
--   Spring XML
+-   XML
     
 -   YAML
     
@@ -69,17 +72,17 @@ from("jms:queue:orders")
 ```
 
 ```xml
-<bean id="policy" class="org.apache.camel.routepolicy.quartz.CronScheduledRoutePolicy">
-    <property name="routeStartTime" value="0 0 8 * * ?"/>
-    <property name="routeStopTime" value="0 0 18 * * ?"/>
+<bean name="policy" type="org.apache.camel.routepolicy.quartz.CronScheduledRoutePolicy">
+    <properties>
+        <property key="routeStartTime" value="0 0 8 * * ?"/>
+        <property key="routeStopTime" value="0 0 18 * * ?"/>
+    </properties>
 </bean>
 
-<camelContext xmlns="http://camel.apache.org/schema/spring">
-    <route id="orders" routePolicyRef="policy" autoStartup="false">
-        <from uri="jms:queue:orders"/>
-        <to uri="log:orders"/>
-    </route>
-</camelContext>
+<route id="orders" routePolicyRef="policy" autoStartup="false">
+    <from uri="jms:queue:orders"/>
+    <to uri="log:orders"/>
+</route>
 ```
 
 ```yaml

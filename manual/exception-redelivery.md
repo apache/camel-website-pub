@@ -4,18 +4,18 @@
 
 ## Configuring RedeliveryPolicy (redeliver options)
 
-[RedeliveryPolicy](https://www.javadoc.io/doc/org.apache.camel/camel-base/current/org/apache/camel/processor/errorhandler/RedeliveryPolicy.md) requires to use the [Dead Letter Channel](../components/4.22.x/eips/dead-letter-channel.md) as the [Error Handler](error-handler.md). Dead Letter Channel supports attempting to redeliver the message exchange a number of times before sending it to a dead letter endpoint. See [Dead Letter Channel](../components/4.22.x/eips/dead-letter-channel.md) for further information about redeliver and which redeliver options exists.
+The [RedeliveryPolicy](https://www.javadoc.io/doc/org.apache.camel/camel-core-processor/current/org/apache/camel/processor/errorhandler/RedeliveryPolicy.md) is supported by the default error handler, the [Dead Letter Channel](../components/4.22.x/eips/dead-letter-channel.md) and the transaction error handler (see [Error Handler](error-handler.md)). See [Dead Letter Channel](../components/4.22.x/eips/dead-letter-channel.md) for further information about redeliver and which redeliver options exists.
 
 ### No redelivery is default for onException
 
-By default, any [Exception Clause](exception-clause.md) will **not** redeliver! (as it sets the `maximumRedeliveries` option to 0).
+An [Exception Clause](exception-clause.md) with steps does **not** redeliver by default (it sets the `maximumRedeliveries` option to 0), unless you configure redelivery on it. An `onException` without steps and without redelivery options uses the redelivery policy of the error handler.
 
 > **Note**
 > When any redelivery option is configured on the **`onException`** (such as `redeliveryDelay`, `logStackTrace` or `retryAttemptedLogLevel`), then its redelivery policy is based on the redelivery policy of the error handler, and the `maximumRedeliveries` of the error handler is used (unless `maximumRedeliveries` is also configured on the **`onException`**).
 
-Sometimes you want to configure the redelivery policy on a per exception type basis. By default in the top examples, if an **`org.apache.camel.ValidationException`** occurs then the message will not be redelivered; however if some other exception occurs, e.g., **`IOException`** or whatever, the route will be retried according to the settings from the [Dead Letter Channel](../components/4.22.x/eips/dead-letter-channel.md).
+Sometimes you want to configure the redelivery policy on a per exception type basis. For example, an `onException` for **`org.apache.camel.ValidationException`** with steps does not redeliver, while other exceptions, e.g., **`IOException`**, are retried according to the redelivery policy of the error handler.
 
-However if you want to customize any methods on the [RedeliveryPolicy](https://www.javadoc.io/doc/org.apache.camel/camel-base/current/org/apache/camel/processor/errorhandler/RedeliveryPolicy.md) object, you can do this via the fluent API. So lets retry in case of **`org.apache.camel.ValidationException`** up till two times.
+If you want to customize any methods on the [RedeliveryPolicy](https://www.javadoc.io/doc/org.apache.camel/camel-core-processor/current/org/apache/camel/processor/errorhandler/RedeliveryPolicy.md) object, you can do this via the fluent API. So lets retry in case of **`org.apache.camel.ValidationException`** up till two times.
 
 -   Java
     
@@ -31,7 +31,7 @@ onException(ValidationException.class)
 
 ```xml
 <onException>
-    <exception>com.mycompany.ValidationException</exception>
+    <exception>org.apache.camel.ValidationException</exception>
     <redeliveryPolicy maximumRedeliveries="2"/>
 </onException>
 ```
@@ -60,7 +60,7 @@ onException(ValidationException.class)
 
 ```xml
 <onException>
-    <exception>com.mycompany.ValidationException</exception>
+    <exception>org.apache.camel.ValidationException</exception>
     <redeliveryPolicy maximumRedeliveries="2" redeliveryDelay="5000"/>
 </onException>
 ```

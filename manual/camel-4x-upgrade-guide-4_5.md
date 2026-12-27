@@ -7,7 +7,35 @@ This document is for helping you upgrade your Apache Camel application from Came
 
 ## Upgrading Camel 4.4 to 4.5
 
+### Avro Data Format
+
+Behavior change
+
+The default library for the `avro` data format has changed from Apache Avro to Jackson Avro. We also use Jackson as default for the JSon dataformat.
+
+### camel-console
+
+Breaking
+
+The `@DevConsole` annotation has been enhanced to include more information.
+
+Migrate from
+
+```java
+@DevConsole("stub")
+```
+
+To
+
+```java
+@DevConsole(name = "stub", description = "Browse messages on stub endpoints")
+```
+
+We also renamed the `route-curcuit-breaker` console to `circuit-breaker`.
+
 ### camel-core
+
+Breaking
 
 Camel startup summary will now report total number of routes without (internal routes created by Kamelets or Rest DSL). This ensures the total number better reflect the total number of user created routes. The summary now includes a separate number of Kamelets and Rest DSL routes. See also the camel-kamelet section.
 
@@ -68,7 +96,35 @@ Users of this method should proceed as following:
 -   `getStartDate`: use `ContextHelper.getStartDate`.
     
 
+### camel-main
+
+Breaking
+
+The options `camel.main.backlogTracing`, `camel.main.backlogTracingStandby`, and `camel.main.backlogTracingTemplates` has been moved into a new group `camel.trace` with more options to configure the backlog tracer.
+
+To enable backlog tracing you should now set `camel.trace.enabled=true` instead of `camel.main.backlogTracing=true`.
+
+### Intercept EIP
+
+Breaking
+
+The `interceptFrom` and `interceptSentToEndpoint` EIPs is now storing the intercepted endpoint using key `Exchange.INTERCEPTED_ENDPOINT` as exchange property instead of a header.
+
+Before:
+
+```java
+String uri = exchange.getIn().getHeader(Exchange.INTERCEPTED_ENDPOINT, String.class);
+```
+
+After:
+
+```java
+String uri = exchange.getProperty(Exchange.INTERCEPTED_ENDPOINT, String.class);
+```
+
 ### Rest DSL
+
+Breaking
 
 Camel has changed the default value for `inlineRoutes=false` to `inlineRoutes=true` in `restConfiguration`. It is very typical to define Rest DSL and for each service api, then call a Camel route via `direct` endpoints. By inlining these two, then you only have 1 route in Camel instead of 2. This helps reduce the clutter of routes that otherwise is in use when using Rest DSL and many services. You can restore to old behaviour by setting the option back to `inlineRoutes=false`.
 
@@ -123,67 +179,21 @@ Started demo (rest://post:helloapp)
 
 The `restConfiguration` has changed default value in the `useXForwardHeaders` option from `true` to `false`. Using X-Forward headers is only used in special use-cases such as involving reverse proxies.
 
-### Avro Data Format
-
-The default library for the `avro` data format has changed from Apache Avro to Jackson Avro. We also use Jackson as default for the JSon dataformat.
-
-### Intercept EIP
-
-The `interceptFrom` and `interceptSentToEndpoint` EIPs is now storing the intercepted endpoint using key `Exchange.INTERCEPTED_ENDPOINT` as exchange property instead of a header.
-
-Before:
-
-```java
-String uri = exchange.getIn().getHeader(Exchange.INTERCEPTED_ENDPOINT, String.class);
-```
-
-After:
-
-```java
-String uri = exchange.getProperty(Exchange.INTERCEPTED_ENDPOINT, String.class);
-```
-
 ### camel-bom / camel-spring-boot-bom
+
+Good to know
 
 The Camel Maven BOMs (`camel-bom` and `camel-spring-boot-bom`) has been changed to use hardcoded Camel release versions to ensure the BOM is always correct.
 
-### camel-main
+### camel-elasticsearch / camel-opensearch
 
-The options `camel.main.backlogTracing`, `camel.main.backlogTracingStandby`, and `camel.main.backlogTracingTemplates` has been moved into a new group `camel.trace` with more options to configure the backlog tracer.
+Breaking
 
-To enable backlog tracing you should now set `camel.trace.enabled=true` instead of `camel.main.backlogTracing=true`.
-
-### camel-console
-
-The `@DevConsole` annotation has been enhanced to include more information.
-
-Migrate from
-
-```java
-@DevConsole("stub")
-```
-
-To
-
-```java
-@DevConsole(name = "stub", description = "Browse messages on stub endpoints")
-```
-
-We also renamed the `route-curcuit-breaker` console to `circuit-breaker`.
-
-### camel-jbang
-
-The `--profile` option on `export` command has been removed.
-
-The `--profile` option on `run` command is now used by `camel-main` to choose profile mode when running Camel with JBang, or standalone with Camel Main. The default mode is `dev` for development which comes with some additional features enabled in Camel to gather more information that are relevant for development and the Camel JBang CLI.
-
-You can run with `--profile=prod` to turn off all of this, which makes Camel run more similar to a production situation.
-
-The command `camel generate rest` have removed all the shorthand arguments ``such as `-i -o`` instead use the long names `--input --output`.
-
-The shorthand `-p` option from `run` and `script` command has been removed. Use `--prop` instead.
+The class `org.apache.camel.component.opensearch.aggregation.BulkRequestAggregationStrategy` has been renamed to `org.apache.camel.component.opensearch.aggregation.OpensearchBulkRequestAggregationStrategy` The class `org.apache.camel.component.es.aggregation.BulkRequestAggregationStrategy` has been renamed to `org.apache.camel.component.es.aggregation.ElastichsearchBulkRequestAggregationStrategy`
 
 ### camel-jsonpath
+
+Behavior change
 
 The `camel-jsonpath` will now work more similar as `camel-jq` when you specify a `resultType` and have a list of entities. Before `camel-jsonapath` would attempt to convert the `List` to the given `restultType` which often is not usable. What users want is to be able to convert each entry in the list to a given type such as a POJO.
 
@@ -199,11 +209,15 @@ _Java-only: Using jsonpath with resultType_
 
 ### camel-kamelet
 
+Behavior change
+
 Routes created by Kamelets are no longer registered as JMX MBeans to avoid cluttering up with unwanted MBeans, as a Kamelet is intended to act like a Camel component, despite its implementation is Camel routes. This means that the number of routes listed from JMX will no longer include Kamelet routes.
 
 The old behaviour can be enabled by setting `registerRoutesCreateByKamelet=true` on the `ManagementAgent` object. See more in the [JMX](jmx.md) documentation.
 
 ### camel-micrometer and camel-metrics
+
+Breaking
 
 The `camel-micrometer` have renamed tag `serviceName` to `kind` and use naming that indicate that its from Camel:
 
@@ -227,33 +241,55 @@ camel.metrics.routePolicyLevel=route
 
 ### camel-openapi-java and camel-rest-openapi
 
+Breaking
+
 Dropped support for the old Swagger 2.0 spec. Only OpenAPI v3 specs is supported now. Fixed maven dependencies to be JakartaEE compatible.
 
 When using Rest DSL and have `api-doc` enabled via `camel-rest` and `camel-openapi-java`, then the OpenAPI specification is now generated once during startup instead of on-demand when a client calls the `/api-doc` endpoint.
 
 ### camel-platform-http-vertx
 
+Good to know
+
 Added a Cookie Handler allowing the addition, retrieval and expiry of Cookies.
 
 ### camel-shiro
 
+Good to know
+
 Upgraded Apache Shiro from 1.13 to 2.0.
-
-### camel-twilio
-
-Upgraded to Twilio 10.1.0 which removed `call-feedback` and `call-feedback-summary` from the available APIs, to use from Camel.
-
-### camel-elasticsearch / camel-opensearch
-
-The class `org.apache.camel.component.opensearch.aggregation.BulkRequestAggregationStrategy` has been renamed to `org.apache.camel.component.opensearch.aggregation.OpensearchBulkRequestAggregationStrategy` The class `org.apache.camel.component.es.aggregation.BulkRequestAggregationStrategy` has been renamed to `org.apache.camel.component.es.aggregation.ElastichsearchBulkRequestAggregationStrategy`
-
-### camel-spring-redis
-
-The class `org.apache.camel.component.redis.processor.idempotent.RedisIdempotentRepository` has been renamed to `org.apache.camel.component.redis.processor.idempotent.SpringRedisIdempotentRepository` The class `org.apache.camel.component.redis.processor.idempotent.RedisStringIdempotentRepository` has been renamed to `org.apache.camel.component.redis.processor.idempotent.SpringRedisStringIdempotentRepository`
 
 ### camel-spring-rabbitmq
 
+Breaking
+
 The `autoDeclare` option of the component is now `true` by default, so a consumer declares its exchange, queues and binding on the broker when it starts. If the broker already has them with other settings, such as an exchange of another type, the consumer fails to start with `PRECONDITION_FAILED`. Set `autoDeclare=false` on the component to keep the previous behaviour.
+
+### camel-spring-redis
+
+Breaking
+
+The class `org.apache.camel.component.redis.processor.idempotent.RedisIdempotentRepository` has been renamed to `org.apache.camel.component.redis.processor.idempotent.SpringRedisIdempotentRepository` The class `org.apache.camel.component.redis.processor.idempotent.RedisStringIdempotentRepository` has been renamed to `org.apache.camel.component.redis.processor.idempotent.SpringRedisStringIdempotentRepository`
+
+### camel-twilio
+
+Breaking
+
+Upgraded to Twilio 10.1.0 which removed `call-feedback` and `call-feedback-summary` from the available APIs, to use from Camel.
+
+### camel-jbang
+
+Breaking
+
+The `--profile` option on `export` command has been removed.
+
+The `--profile` option on `run` command is now used by `camel-main` to choose profile mode when running Camel with JBang, or standalone with Camel Main. The default mode is `dev` for development which comes with some additional features enabled in Camel to gather more information that are relevant for development and the Camel JBang CLI.
+
+You can run with `--profile=prod` to turn off all of this, which makes Camel run more similar to a production situation.
+
+The command `camel generate rest` have removed all the shorthand arguments ``such as `-i -o`` instead use the long names `--input --output`.
+
+The shorthand `-p` option from `run` and `script` command has been removed. Use `--prop` instead.
 
 ## Camel Spring Boot
 

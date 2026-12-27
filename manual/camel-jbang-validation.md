@@ -21,7 +21,7 @@ $ camel validate yaml cheese.yaml bad.yaml
 Validation error detected (errors:1)
 
 	File: bad.yaml
-		/0/from: required property 'steps' not found
+		Line 3: /0/route/from: required property 'steps' not found (steps: is a property of from:, next to uri:; a steps: written at the route level must be indented under from:)
 ```
 
 When all files pass:
@@ -32,6 +32,9 @@ Validation success (files:1)
 ```
 
 After the YAML DSL schema, the endpoint URIs, Simple expressions and bean references are checked against the Camel catalog; use `--catalog=false` to check the schema only. `--canonical` validates against the canonical schema and reports the deprecated compact notation (see [Normalizing YAML routes](#_normalizing_yaml_routes)).
+
+> **Note**
+> `camel validate yaml`, `source` and `properties` exit with code `1` when a file has an error, so they can run in CI. With `--json` they print the result as JSON, with the errors and notes of each file.
 
 ## Validating any source file
 
@@ -147,7 +150,7 @@ WARN: the top-level onException of b.yaml applies to the routes of a.yaml too, a
 
 ## Validating against another Camel version or runtime
 
-Both commands validate against the CLI’s own Camel version. A project that runs another version, or Camel Spring Boot or Camel Quarkus, is validated against the catalog and the YAML DSL schema of that version with `--camel-version` and `--runtime`, the same options `camel catalog` and `camel doc` take:
+`camel validate yaml` and `camel validate source` validate against the CLI’s own Camel version. A project that runs another version, or Camel Spring Boot or Camel Quarkus, is validated against the catalog and the YAML DSL schema of that version with `--camel-version` and `--runtime`, the same options `camel catalog` and `camel doc` take:
 
 ```bash
 $ camel validate yaml --camel-version=4.18.0 orders.yaml

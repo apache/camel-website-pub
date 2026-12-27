@@ -68,6 +68,12 @@ The second route, however, is using Salesforce, which can fail to start up if th
 
 A supervising capable `RouteController` that delays the startup of the routes after the camel context startup and takes control of starting the routes in a safe manner. This controller is able to retry starting failing routes, and has various options to configure settings for backoff between restarting routes.
 
+The states of a supervised route, with the options of the controller that drive them:
+
+![A supervised route starts after CamelContext has started; when it fails to start, the controller restarts it with back-off until it starts or the back-off is exhausted, and then the route stays stopped](_images/route-controller-supervising-states.svg)
+
+The controller only deals with a route that fails to start. When a started route fails later, for example when its consumer loses its connection, the controller does not restart it.
+
 If we take the same example again:
 
 -   Java
@@ -125,7 +131,7 @@ Enabling and configuring supervising route controller from Java:
 
 ```java
 CamelContext camel = ...
-SupervisingRouteController src = camel.getRouteController().supervise();
+SupervisingRouteController src = camel.getRouteController().supervising();
 src.setBackOffDelay(5000);
 src.setBackOffMaxAttempts(3);
 src.setInitialDelay(1000);
@@ -142,26 +148,6 @@ camel.routecontroller.backoffDelay = 5000
 camel.routecontroller.backoffMaxAttempts = 3
 camel.routecontroller.initialDelay = 1000
 camel.routecontroller.threadPoolSize = 2
-```
-
-Spring XML
-
-And for users with Spring <beans> you can do as follows:
-
-```xml
-<camelContext>
-    <routeController id="myController"
-                     supervising="true" initialDelay="1000" threadPoolSize="2"
-                     backOffDelay="5000" backOffMaxAttempts="3"/>
-    <route>
-      <from uri="file:foo/cake"/>
-      <to uri="log:cake"/>
-    </route>
-    <route>
-      <from uri="salesforce:cheese"/>
-      <to uri="log:cheese"/>
-    </route>
-</camelContext>
 ```
 
 ### Supervising Route Controller Options
@@ -183,8 +169,6 @@ You can configure the `SupervisingRouteController` using the following options:
 | ThreadPoolSize | `1` | The number of threads used by the route controller scheduled thread pool that are used for restarting routes. The pool uses 1 thread by default, but you can increase this to allow the controller to concurrently attempt to restart multiple routes in case more than one route has problems starting. |
 | UnhealthyOnExhausted | `true` | Whether to mark the route as unhealthy (down) when all restarting attempts (backoff) have failed and the route is not successfully started and the route manager is giving up. If setting this to `false` will make health checks ignore this problem and allow to report the Camel application as UP. |
 | UnhealthyOnRestarting | `true` | Whether to mark the route as unhealthy (down) when the route failed to initially start, and is being controlled for restarting (backoff). If setting this to false will make health checks ignore this problem and allow reporting the Camel application as UP. |
-> **Important**
-> The `UnhealthyOnExhausted` and `UnhealthyOnRestarting` options are default `false` in Camel 4.6 or older.
 
 ### Filtering routes to fail fast
 
@@ -259,7 +243,7 @@ Then suppose we should fail fast if any AWS route fails to startup. This can be 
 
 ```java
 CamelContext camel = ...
-SupervisingRouteController src = camel.getRouteController().supervise();
+SupervisingRouteController src = camel.getRouteController().supervising();
 src.setBackOffDelay(5000);
 src.setExcludeRoutes("aws*");
 ```
@@ -280,3 +264,5 @@ The route controllers are manageable in JMX, where you can find their MBean unde
 ## More Information
 
 When Apache Camel is shutting down, then its [Graceful Shutdown](graceful-shutdown.md) that handles this to ensure all the routes are shutdown graceful and safely.
+
+See also [Configuring Route Startup Ordering and Autostartup](configuring-route-startup-ordering-and-autostartup.md) and [Startup Condition](startup-condition.md).

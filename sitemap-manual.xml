@@ -337,6 +337,9 @@
 <loc>https://camel.apache.org/manual/camelcontext.html</loc>
 </url>
 <url>
+<loc>https://camel.apache.org/manual/chaos-testing.html</loc>
+</url>
+<url>
 <loc>https://camel.apache.org/manual/clustering.html</loc>
 </url>
 <url>
@@ -421,7 +424,13 @@
 <loc>https://camel.apache.org/manual/exchange.html</loc>
 </url>
 <url>
+<loc>https://camel.apache.org/manual/exposing-routes-to-ai-agents.html</loc>
+</url>
+<url>
 <loc>https://camel.apache.org/manual/expression.html</loc>
+</url>
+<url>
+<loc>https://camel.apache.org/manual/extending-camel.html</loc>
 </url>
 <url>
 <loc>https://camel.apache.org/manual/faq/can-i-get-commercial-support.html</loc>
@@ -464,6 +473,9 @@
 </url>
 <url>
 <loc>https://camel.apache.org/manual/index.html</loc>
+</url>
+<url>
+<loc>https://camel.apache.org/manual/inflight-exchanges.html</loc>
 </url>
 <url>
 <loc>https://camel.apache.org/manual/injector.html</loc>
@@ -955,6 +967,9 @@
 <loc>https://camel.apache.org/manual/jbang-commands/camel-jbang-test-agent.html</loc>
 </url>
 <url>
+<loc>https://camel.apache.org/manual/jbang-commands/camel-jbang-test-doc.html</loc>
+</url>
+<url>
 <loc>https://camel.apache.org/manual/jbang-commands/camel-jbang-test-init.html</loc>
 </url>
 <url>
@@ -965,6 +980,9 @@
 </url>
 <url>
 <loc>https://camel.apache.org/manual/jbang-commands/camel-jbang-test-run.html</loc>
+</url>
+<url>
+<loc>https://camel.apache.org/manual/jbang-commands/camel-jbang-test-validate.html</loc>
 </url>
 <url>
 <loc>https://camel.apache.org/manual/jbang-commands/camel-jbang-test.html</loc>
@@ -1054,9 +1072,6 @@
 <loc>https://camel.apache.org/manual/jmx.html</loc>
 </url>
 <url>
-<loc>https://camel.apache.org/manual/json.html</loc>
-</url>
-<url>
 <loc>https://camel.apache.org/manual/key-value-repository.html</loc>
 </url>
 <url>
@@ -1078,6 +1093,9 @@
 <loc>https://camel.apache.org/manual/lifecycle.html</loc>
 </url>
 <url>
+<loc>https://camel.apache.org/manual/management-http-server.html</loc>
+</url>
+<url>
 <loc>https://camel.apache.org/manual/mdc.html</loc>
 </url>
 <url>
@@ -1088,6 +1106,9 @@
 </url>
 <url>
 <loc>https://camel.apache.org/manual/notify-builder.html</loc>
+</url>
+<url>
+<loc>https://camel.apache.org/manual/observability.html</loc>
 </url>
 <url>
 <loc>https://camel.apache.org/manual/oncompletion.html</loc>
@@ -1112,6 +1133,9 @@
 </url>
 <url>
 <loc>https://camel.apache.org/manual/producertemplate.html</loc>
+</url>
+<url>
+<loc>https://camel.apache.org/manual/profiles.html</loc>
 </url>
 <url>
 <loc>https://camel.apache.org/manual/property-binding.html</loc>
@@ -1177,9 +1201,6 @@
 <loc>https://camel.apache.org/manual/sbom.html</loc>
 </url>
 <url>
-<loc>https://camel.apache.org/manual/scheduledroutepolicy.html</loc>
-</url>
-<url>
 <loc>https://camel.apache.org/manual/security-model.html</loc>
 </url>
 <url>
@@ -1199,6 +1220,9 @@
 </url>
 <url>
 <loc>https://camel.apache.org/manual/startup-condition.html</loc>
+</url>
+<url>
+<loc>https://camel.apache.org/manual/startup-diagnostics.html</loc>
 </url>
 <url>
 <loc>https://camel.apache.org/manual/stream-caching.html</loc>

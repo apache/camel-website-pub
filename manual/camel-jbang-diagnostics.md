@@ -7,6 +7,20 @@ All commands take the name or PID of a running integration (see [Managing Integr
 > **Tip**
 > The [Camel TUI](camel-jbang-tui.md) shows the same data in tabs, see [Camel TUI Observing Integrations](camel-jbang-tui-observe.md).
 
+ 
+| Question | Command |
+| --- | --- |
+| Which messages failed, and why? | `camel get error` |
+| What did the routes do in the last minutes? | `camel get timeline` |
+| Which messages are stuck? | `camel get inflight, camel get blocked` |
+| What happened, in order? | `camel get event` |
+| Does memory keep growing? | `camel cmd memory-leak` |
+| Which classes use the heap? | `camel cmd heap-histogram` |
+| Which threads are blocked? | `camel cmd thread-dump` |
+| Why is startup slow? | `camel get startup-recorder` |
+| Why does a route not start? | `camel get route-controller` |
+| What does the database get? | `camel get sql-trace` |
+
 ## Errors and timeline
 
 ### Routing errors
@@ -76,6 +90,20 @@ camel get inflight --watch
 camel get blocked
 ```
 
+### Events
+
+`camel get event` lists the latest events of Camel: the CamelContext and routes starting and stopping, and the exchanges created, sent and completed. Use `--filter` with `context`, `route` or `exchange` for one kind:
+
+```bash
+camel get event md-shop --filter=route
+  PID   NAME     TYPE           AGE    MESSAGE
+ 92468  md-shop  RouteAdded     1m58s  Route added: tick
+ 92468  md-shop  RouteAdded     1m58s  Route added: orders
+ 92468  md-shop  RouteAdded     1m58s  Route added: parked
+ 92468  md-shop  RouteStarting  1m58s  Route starting: tick
+ 92468  md-shop  RouteStarted   1m58s  Route started: tick
+```
+
 ## JVM and memory
 
 ### Memory leaks
@@ -143,8 +171,16 @@ By default only Camel-related threads are shown. Use `--filter=all` for all JVM 
 camel cmd thread-dump myApp --filter=all --state=BLOCKED --trace --depth=10
 ```
 
-> **Tip**
-> To profile CPU and allocations with JFR, run with `camel run --jfr`. The TUI JFR tab shows the recording, see [JFR Runtime Profiling](camel-jbang-tui-observe.html#_jfr_runtime_profiling).
+### Java Flight Recorder
+
+To profile an integration with Java Flight Recorder (JFR), run it with `--jfr`. It records from the start, and saves the recording to `<name>.jfr` when the integration stops, for JDK Mission Control or the `jfr` tool of the JDK. It also turns on the JFR events of Camel: the startup steps, and the routes, steps and exchanges as they run:
+
+```bash
+camel run orders.yaml --jfr
+camel run orders.yaml --jfr-profile=profile
+```
+
+`--jfr-profile` picks the JFR settings of the JDK: `default` (low overhead) or `profile` (more detail), and implies `--jfr`. The same is set in `application.properties` with `camel.jbang.jfr=true` and `camel.jbang.jfr-profile`. The TUI JFR tab shows the recording while it runs, see [JFR Runtime Profiling](camel-jbang-tui-observe.html#_jfr_runtime_profiling).
 
 ## Startup and route structure
 
@@ -157,7 +193,38 @@ camel get startup-recorder myApp
 camel get startup-recorder myApp --sort=duration
 ```
 
-This needs a startup recorder that keeps the steps: run with `camel.main.startupRecorder=backlog`.
+This needs a startup recorder that keeps the steps. The `dev` profile, which `camel run` uses by default, has one (`camel.main.startupRecorder=backlog`); for another profile, or a Spring Boot or Quarkus application, set that property. With `--jfr` the steps go to the JFR recording instead, so `camel get startup-recorder` shows none.
+
+```text
+camel get startup-recorder md-shop
+ DURATION  TYPE              STEP (END)
+        3  Language          Resolve Language(simple)
+           CamelContext        Setup LRUCacheFactory
+        6  CamelContext        Setup Management
+        9  CamelContext        Setting up TypeConverter
+       17  CamelContext      Build CamelContext
+      127  RoutesConfigurer      Routes Configurer(resolveRoutesBuilderLoader:camel.yaml)
+       19  RoutesConfigurer      Routes Configurer(preParseRoute:file:shop.camel.yaml)
+      336  BaseMainSupport     Auto Configure(doConfigureCamelContextFromMainConfiguration)
+```
+
+The durations are in millis, and a step is indented under the step it is part of.
+
+### Route controller
+
+`camel get route-controller` shows the route controller and the state of each route. With the [supervising route controller](route-controller.md) (`camel.routecontroller.enabled=true`), which keeps trying to start the routes that failed to start, it also shows the attempts, the time since the last attempt and the error of each such route, with its stack trace (`--trace=false` leaves it out, `--depth` sets how many lines):
+
+```text
+camel get route-controller md-shop
+Default Route Controller
+	Routes Total: 4
+
+ ID      URI                       STATE
+ hello   rest://get:/api:/hello  Started
+ orders  seda://orders           Started
+ parked  seda://parked           Stopped
+ tick    timer://tick            Started
+```
 
 ### Route structure
 
@@ -262,6 +329,20 @@ camel get kafka --committed
 ```
 
 `--committed` also shows the committed offset, which asks the Kafka brokers and is therefore slower.
+
+## Internals
+
+### Internal tasks
+
+`camel get internal-task` lists the tasks Camel repeats in the background within a time or attempt budget, such as a consumer that reconnects to a broker, with their status, attempts, delay, the time of the last and next attempt and the last failure. A task that keeps failing tells why a consumer does not get messages.
+
+### Data type transformers
+
+`camel get transformer` lists the [data type transformers](transformer.md), with the data types each transforms from and to.
+
+### Groovy
+
+`camel get groovy` shows the compiler of the Groovy source files of the integration (`camel.main.groovyScriptPattern`): how many were compiled or pre-loaded, how long it took, and the compiled classes.
 
 ## Security
 

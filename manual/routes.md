@@ -38,7 +38,7 @@ from("ftp:myserver/folder")
 
 ## Naming routes
 
-You can assign names to your routes in Java DSL using `routeId`:
+You can assign names to your routes using the route id (`routeId` in Java DSL):
 
 -   Java
     
@@ -105,10 +105,10 @@ from("ftp:myserver/folder").routeDescription("Routes files from the FTP server t
       uri: ftp:myserver/folder
       steps:
         - to:
-            uri: activemq:cheese
+            uri: activemq:queue:cheese
 ```
 
-A note (requires **Camel 4.16** onwards) on the other hand is like a _code comments_ for developers or some other kind of information you want to keep. Both the notes and descriptions has no impact at runtime but are read-only information.
+A note on the other hand is like a _code comments_ for developers or some other kind of information you want to keep. Both the notes and descriptions has no impact at runtime but are read-only information.
 
 -   Java
     
@@ -139,7 +139,7 @@ from("ftp:myserver/folder").routeDescription("Routes files from the FTP server t
       uri: ftp:myserver/folder
       steps:
         - to:
-            uri: activemq:cheese
+            uri: activemq:queue:cheese
 ```
 
 > **Tip**
@@ -161,7 +161,7 @@ RouteBuilder builder = new RouteBuilder() {
 };
 ```
 
-The code above is an anonymous class, and its more common to create your own class when using Java DSL for example we can create a class called `MyRoute` which then implements the route as follows:
+The code above is an anonymous class, and it’s more common to create your own class when using Java DSL for example we can create a class called `MyRoute` which then implements the route as follows:
 
 _Java-only: named RouteBuilder class_
 
@@ -187,7 +187,7 @@ We refer to this way of writing route as using the [Java DSL](java-dsl.md).
 The routes can be included or not according to the result of a test. You can express the condition for the tests using the simple language. Camel evaluates this condition only once during the initialization phase.
 
 > **Note**
-> When a route is not included due to precondition, then the route is skipped by Camel, and its not possible to include the router later during runtime. If you want to include the route, but not start the route, then you can set `autoStartup=false` on the route. Which allows to start the route later during runtime.
+> When a route is not included due to precondition, then the route is skipped by Camel, and it’s not possible to include the route later during runtime. If you want to include the route, but not start the route, then you can set `autoStartup=false` on the route. Which allows to start the route later during runtime.
 
 Here’s an example that includes the route only if the parameter `format` has been set to `xml`:
 
@@ -248,6 +248,30 @@ The checksum needs `camel-xml-io` on the classpath, which comes with `camel-core
 
 > **Note**
 > The checksum covers the route, not the code it calls: changing a Java lambda in `.process(…​)`, or a bean the route calls, does not change it. Neither does a property value the route uses, which is configuration, not another route, nor an object given to an endpoint DSL option, such as a `DataSource`, which is a bean. A route without an id of its own gets an id such as `route3`, which can move to another route when routes are added to or removed from its file: match such routes by their checksum.
+
+## Loading and filtering routes
+
+[Camel Main](../components/4.22.x/others/main.md), which the Camel CLI uses as well, finds the routes to load in two places: route files (YAML, XML, Java source, …​) in the directories of `camel.main.routesIncludePattern`, and `RouteBuilder` classes in the registry or found by the classpath scanning of `camel.main.basePackageScan`. These options select which files, classes and routes Camel loads and starts:
+
+  
+| Options | What they select | Pattern |
+| --- | --- | --- |
+| `camel.main.routesIncludePattern`  
+`camel.main.routesExcludePattern` | The route files to load. The default include is `classpath:camel/*,classpath:camel-template/*,classpath:camel-rest/*`; use `file:` for files on the file system, such as `file:routes/*.camel.yaml`. | Ant-style path of the file |
+| `camel.main.javaRoutesIncludePattern`  
+`camel.main.javaRoutesExcludePattern` | The `RouteBuilder` classes to use, from the registry or from the classpath scanning, such as `com/mycompany/foo/*` for the classes of a package. | Ant-style path of the class name, with `/` instead of `.` |
+| `camel.main.routeFilterIncludePattern`  
+`camel.main.routeFilterExcludePattern` | The routes to add, once they are loaded: a route that is filtered out is not added at all. | Route id or endpoint URI of the route input |
+| `camel.main.autoStartupExcludePattern` | The routes that are added, but not started when Camel starts. You can start them later (see [Starting a route later](#_starting_a_route_later)). | Route id or endpoint URI of the route input |
+
+In each pair the exclude pattern takes precedence over the include pattern. Separate several patterns with a comma. A pattern on the route id or endpoint URI matches exactly, with a wildcard (`kafka*`) or as a regular expression.
+
+For example, to load only the YAML routes of a directory, and not start the routes that consume from Kafka:
+
+```properties
+camel.main.routesIncludePattern = file:routes/*.camel.yaml
+camel.main.autoStartupExcludePattern = kafka*
+```
 
 ## Managing routes at runtime
 

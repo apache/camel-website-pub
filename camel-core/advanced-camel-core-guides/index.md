@@ -24,7 +24,7 @@ On this page you can find guides and documents that can help you to discover how
     
 -   [Cron Scheduled Route Policy](../../manual/cronscheduledroutepolicy.md)
     
--   [Scheduled Route Policy](../../manual/scheduledroutepolicy.md)
+-   [Scheduled Route Policy](../../manual/route-policy.html#_scheduledroutepolicy)
     
 -   [Simple Scheduled Route Policy](../../manual/simplescheduledroutepolicy.md)
     

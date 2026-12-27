@@ -10,7 +10,7 @@ See [Camel TUI](camel-jbang-tui.md) for getting started and the other pages.
     
 -   [**Embedded shell**](#_embedded_shell_f6) — F6: run camel commands without leaving the TUI
     
--   [**Themes**](#_theme) — dark and light themes
+-   [**Themes**](#_theme) — 21 color themes, 15 dark and 6 light
     
 -   [**Settings**](#_settings) — start tab, rate units, validation, AI provider and more
     
@@ -21,55 +21,71 @@ See [Camel TUI](camel-jbang-tui.md) for getting started and the other pages.
 
 ## Actions Menu (F2)
 
-Press **F2** to open the actions menu with quick access to common operations:
+Press **F2** to open the actions menu with the operations that are not tied to one tab. Entries that need a selected integration (Send Message, Browse Files) are dimmed when none is selected.
 
  
 | Action | Description |
 | --- | --- |
 | Go to…​ (Shift+F2) | Jump to a tab by name. |
 | Switch Integration (F3) | Select another running integration. |
-| Send Message | Send a test message to any route with custom body, headers, and exchange pattern. |
-| Run an Example…​ | Browse and launch built-in Camel examples from the catalog. |
-| Open Project…​ | Open a project directory in the Source tab for browsing and editing. Run with F10. |
-| Run Dev/Infra Service…​ | Start infrastructure services (Kafka, databases, etc.) in Docker. |
-| Browse Files…​ | Browse the integration’s source files with syntax highlighting. |
-| Run Doctor | Check your environment: Java, JBang, Maven, Docker, Ollama, AI and MCP, port conflicts, disk space. |
-| Reset Stats | Reset all statistics and metrics for the selected integration. |
-| Stop All | Stop running integrations and/or infrastructure services. |
-| Screen…​ | Take a screenshot (SVG, text, or ANSI art), record the session as a `.tape` file, show keystrokes, or add a caption, for demos. |
+| Send Message | Send a test message to a route, with a body, headers and exchange pattern (see [Sending Test Messages](#_sending_test_messages)). |
+| Run an Example…​ | Browse and launch the built-in Camel examples (see [Built-in Examples](camel-jbang-tui-getting-started.html#_option_2_built_in_examples)). |
+| Browse Recipes…​ | Browse the integration-pattern recipes of the catalog (see [Pattern Recipe Browser](camel-jbang-tui.html#_pattern_recipe_browser)). |
+| Open Project…​ | Open a project directory in the Source tab for browsing and editing. Run it with F10. |
+| Run Dev/Infra Service…​ | Start an infrastructure service (Kafka, a database…​) in a container, as `camel infra run` does. |
+| Browse Files…​ | Browse the selected integration’s source files with syntax highlighting (also **Ctrl+F**). |
+| Run Doctor | Check your environment (see [Doctor](#_doctor)). |
+| Reset Stats | Reset all statistics and metrics of the selected integration. |
+| Screen…​ | Themes, screenshots, tape recording, captions and keystrokes for demos (see below). |
 | Settings…​ | Change the TUI preferences: theme, tabs, panels, editor, proxy and AI (see [Settings](#_settings)). |
-| AI & MCP…​ | AI Prompt, Setup AI and AI Log (see [AI](camel-jbang-tui-ai.md)), and MCP Info and MCP Log: the MCP server of the session and the calls agents made to it. Called AI…​ when the MCP server is off. |
+| AI & MCP…​ | AI Prompt (F8), Setup AI and AI Log (see [AI Panel](camel-jbang-tui-ai.md)), and with `--mcp` also MCP Info and MCP Log: the MCP server of the session and the calls agents made to it. Called **AI…​** when the MCP server is off. |
 | Shell (F6) | Open the embedded Camel CLI shell. |
 | Quit | Quit the TUI, with the same confirmation as pressing **q**. The last entry of the menu, so quitting is one menu away on tabs and in input fields where **q** is taken by something else. Integrations started from the TUI keep running after it quits (until the terminal closes); when some do, the confirmation says how many, and **s** stops them and quits. |
+
+The **Screen…​** entry opens a menu of its own (**..** goes back):
+
+ 
+| Action | Description |
+| --- | --- |
+| Themes…​ | Pick a theme from the list of dark and light themes; moving through the list previews each one, **Enter** keeps it and **Esc** goes back to the theme you had (see [Theme](#_theme)). |
+| Take Screenshot | Save the screen as SVG, text and ANSI art (see [Screenshots](camel-jbang-tui-recording.html#_screenshots)). |
+| Reset Screen | Clear the terminal and draw the screen again, for when another program left marks on it. |
+| Start Tape Recording / Stop Tape Recording | Record what you do as a `.tape` file (see [Live Recording](camel-jbang-tui-recording.html#_live_recording)). |
+| Tape Recording Guide | Show how to record a demo with a tape. |
+| Caption…​ | Show a message in the middle of the screen, for a demo. |
+| Show Keystrokes / Hide Keystrokes | Show each key you press at the bottom of the screen. |
+| Camel Animation | Play a short camel animation over the screen. |
+
+The run menu (**F10**: run, stop, restart, kill, stop all) is described on the [Camel TUI](camel-jbang-tui.html#_run_menu_f10) page.
 
 ![The F2 actions menu over the Overview](_images/jbang/camel-tui-actions-menu.png)
 
 ### Sending Test Messages
 
-Select **Send Message** from the F2 menu (or press **F2** then choose it):
+Select **Send Message** from the **F2** menu to send a message to a route of the selected integration:
 
 ![Send Message view with body editor and response area](_images/jbang/camel-tui-send.png)
 
--   **Choose the route** — use left/right arrows to pick the target route
+-   **Choose the route** — **Left**/**Right** on the route row picks the target route
     
--   **Enter the body** — type the message body, or use `file:path/to/file` to load from a file
+-   **Enter the body** — type the message body (**Enter** is a new line), or `file:path/to/file` to send a file; **Ctrl+F** picks the file
     
--   **Add headers** — press **+** to add headers as key=value pairs
+-   **Add headers** — **+** adds a header as a key and a value
     
--   **Set exchange pattern** — toggle between InOnly (fire-and-forget) and InOut (request/reply)
+-   **Set exchange pattern** — **Left**/**Right** on the pattern row toggles between InOnly (fire-and-forget) and InOut (request/reply)
     
--   Press **Enter** to send
+-   **Tab** (or **Up**/**Down**) moves between the fields, and **F5** sends
     
 
-For InOut exchanges, the response is displayed below with status, elapsed time, response headers, and body. Press **P** to toggle pretty-printing for JSON/XML responses.
+For InOut exchanges, the response is displayed below with status, elapsed time, response headers, and body. Outside the body and header fields, **p** toggles pretty-printing for JSON and XML responses, **b** and **h** show or hide the body and the headers of the response, **w** wraps it, and **PgUp**/**PgDn** scroll it. The messages you sent are listed under **History**, where **Enter** fills the form with one again.
 
 ### Doctor
 
 The Doctor checks your development environment and reports issues:
 
--   Java version (17+ required, 21+ recommended)
+-   Java version (17 or newer required, 21 or newer recommended)
     
--   Camel catalog availability
+-   Camel version of the catalog
     
 -   JBang installation
     
@@ -79,11 +95,11 @@ The Doctor checks your development environment and reports issues:
     
 -   Ollama: whether it runs, and the models it has (the AI panel needs one of 24B or more)
     
--   AI and MCP: the AI provider and model set up, and the MCP server of the session
-    
 -   Common port conflicts (8080, 8443, 9090)
     
--   Disk space in temp directory
+-   Disk space in the temp directory
+    
+-   AI and MCP: the AI provider and model set up, and the MCP server of the session
     
 
 ## Embedded Shell (F6)
@@ -94,14 +110,34 @@ The shell and the AI prompt panel (**F8**) share the same space: opening one clo
 
 ## Theme
 
-The TUI ships with 21 color themes defined as CSS stylesheets:
+The TUI ships with 21 color themes, defined as stylesheets. The name in the first column is the one to use with `--theme`, `--panel-theme`, `camel.tui.theme` and the `Theme` command of a tape:
 
--   **Dark themes** — Dark (default), Dracula, Nord, Solarized Dark, Gruvbox Dark, Catppuccin Mocha, Catppuccin Frappé, Tokyo Night, Rosé Pine, Rosé Pine Moon, Kanagawa, Everforest, Monochrome, CRT, Turbo Pascal
-    
--   **Light themes** — Light, Nord Light, Solarized Light, Gruvbox Light, Catppuccin Latte, Everforest Light
-    
+  
+| Name | Theme | Kind |
+| --- | --- | --- |
+| `dark` | Dark (the default) | dark |
+| `light` | Light | light |
+| `dracula` | Dracula | dark |
+| `nord` | Nord | dark |
+| `nord-light` | Nord Light | light |
+| `solarized-dark` | Solarized Dark | dark |
+| `solarized-light` | Solarized Light | light |
+| `gruvbox-dark` | Gruvbox Dark | dark |
+| `gruvbox-light` | Gruvbox Light | light |
+| `catppuccin-mocha` | Catppuccin Mocha | dark |
+| `catppuccin-frappe` | Catppuccin Frappé | dark |
+| `catppuccin-latte` | Catppuccin Latte | light |
+| `tokyo-night` | Tokyo Night | dark |
+| `rose-pine` | Rosé Pine | dark |
+| `rose-pine-moon` | Rosé Pine Moon | dark |
+| `kanagawa` | Kanagawa | dark |
+| `everforest` | Everforest | dark |
+| `everforest-light` | Everforest Light | light |
+| `monochrome` | Monochrome | dark |
+| `crt` | CRT | dark |
+| `turbo-pascal` | Turbo Pascal | dark |
 
-Open the **F2** actions menu and choose **Settings…​** to switch themes, or pass `--theme=<name>` on the command line (e.g., `--theme=tokyo-night`). The CLI value overrides the persisted preference from `.camel-cli.properties`; runtime toggles and the config file still apply on later launches when `--theme` is omitted.
+To switch themes, open the **F2** actions menu and choose **Screen…​** > **Themes…​**, which previews each theme as you move through the list, or **Settings…​** (the **Theme** row), or pass `--theme=<name>` on the command line (such as `--theme=tokyo-night`). The command line value is for that session only: it overrides the saved setting and does not change it.
 
 The brand orange accent is consistent across most themes; status colors (success, warning, error) and borders adapt for readability on each palette. A few themes trade the brand accent for their own identity: Monochrome, CRT and Turbo Pascal. The Turbo Pascal theme recreates Borland’s IDE (yellow text on the blue editor field, cyan window frames, grey menu bar) and also restyles source code the way that editor did: reserved words in white, code in yellow, comments in grey.
 
@@ -109,7 +145,7 @@ Source code in the **Source** tab and in code blocks of AI answers is colored to
 
 Monochrome and CRT have no colors to spare, so they tell code apart by brightness and weight. Monochrome shows keywords in bold white and comments in italic grey. CRT looks like a green phosphor terminal of the 1980s: keywords in bold high intensity, strings in the bright glow, comments in the darker half intensity green.
 
-Your choice is remembered: it is saved as `camel.tui.theme` in `.camel-cli.properties` and restored the next time you open the TUI.
+A theme you pick in the TUI is saved as `camel.tui.theme` in `.camel-cli.properties` and restored the next time you open the TUI.
 
 ### Panel theme
 
@@ -152,10 +188,10 @@ Each row is stored under a `camel.tui.*` key in the Camel CLI configuration file
 | Panel Position | `camel.tui.panelPosition` | Where the shell (**F6**) and AI (**F8**) panels open: `bottom` or `top`. | `bottom` |
 | Panel Space | `camel.tui.panelSpace` | Whether those panels push the tab content aside (`move`) or are drawn on top of it (`overlay`), so the tab keeps its full height underneath. | `move` |
 | Panel Theme | `camel.tui.panelTheme` | The theme those panels are drawn with, so they stand apart from the tabs: any of the 21 themes, or the main theme. See [Panel theme](#_panel_theme). | same as Theme |
-| Confirm Actions | `camel.tui.confirmActions` | Whether destructive actions (quit, stop, restart, stop/start routes) show a confirmation dialog first. Kill (**X**) always confirms regardless of this setting. | `true` |
+| Confirm Actions | `camel.tui.confirmActions` | Whether quitting, and stopping, restarting or killing an integration (also Stop All and changing chaos rules), show a confirmation dialog first. | `true` |
 | Validate on Save | `camel.tui.validateOnSave` | Whether the [source editor](camel-jbang-tui-source-editor.md) checks a file when it is saved (a YAML or XML route, or a properties file, with problems is not saved; Java problems are only reported). | `true` |
 | Route Tree | `camel.tui.routeTree` | Whether the source editor shows the route tree when it opens (**Ctrl+T** shows or hides it). | `false` |
-| Default Folder | `camel.tui.defaultFolder` | The folder pre-filled in **Run from Folder**. The most recently used folder still takes precedence; this default is used only when there is no remembered folder. |  |
+| Default Folder | `camel.tui.defaultFolder` | The folder pre-filled in **Open Project…​**. The most recently used folder still takes precedence; this default is used only when there is no remembered folder. |  |
 | Proxy Host | `camel.tui.proxyHost` | HTTP proxy for the TUI’s own lookups, such as the [CVE Audit](camel-jbang-tui-observe.html#_cve_audit) queries to OSV.dev. When empty, the active proxy of the Maven settings (`~/.m2/settings.xml`) is used, with its username and password, else the `HTTPS_PROXY` and `NO_PROXY` environment variables, else the JVM default proxy settings. A proxy that needs a login is set in the Maven settings or in `HTTPS_PROXY`, not here, so no password is kept in the TUI settings. |  |
 | Proxy Port | `camel.tui.proxyPort` | Port of the proxy host. | `8080` |
 | OSV Database | `camel.tui.osvDatabase` | Where the [CVE Audit](camel-jbang-tui-observe.html#_cve_audit) gets the vulnerabilities from. Empty for the OSV.dev API; `default` for the offline OSV database (the export of OSV.dev, downloaded once a day and matched locally, so no coordinates leave the machine); a URL to download that export from a mirror; or a ZIP file on disk. |  |
@@ -169,6 +205,8 @@ Each row is stored under a `camel.tui.*` key in the Camel CLI configuration file
 | ACP Command | `camel.tui.ai.acp.command` | The command line that starts the coding agent when the provider is `acp:custom`. |  |
 
 Each key is read from and written back to the file where it currently lives: a key present in the local `./camel-cli.properties` is treated as a project-level override and stays local, while every other key defaults to the global `~/.camel-cli.properties`. This means a project can deliberately pin a starting tab in its local config without redirecting your personal theme into the project file. See [Configuration](camel-jbang-configuration.md) for details on the global and local files.
+
+The TUI also keeps a few keys of its own in the same file, which are not in the dialog: the last folder opened (`camel.tui.lastFolder`), and the zoom, folds, mini panels and live flow of the diagram (`camel.tui.routeZoom`, `camel.tui.routeFolds`, `camel.tui.groupFolds`, `camel.tui.diagramPanels`, `camel.tui.diagramFlow`).
 
 ### Input history
 

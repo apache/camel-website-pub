@@ -8,15 +8,17 @@ So the decision about what an agent may do sits below the model, on the tool cal
 | Question | Building block |
 | --- | --- |
 | Who is calling? | [SPIFFE](../components/next/spiffe-component.md) workload identity and mutual TLS |
-| May they do this? | An `authorizationPolicy` on every [AI Tool](../components/4.22.x/ai-tool-component.md) call, with [Open Policy Agent](../components/next/opa-component.md) or [OpenFGA](../components/next/openfga-component.md) |
+| May they do this? | `allowedRoles` or an `authorizationPolicy` on every [AI Tool](../components/next/ai-tool-component.md) call, with [Open Policy Agent](../components/next/opa-component.md), [OpenFGA](../components/next/openfga-component.md) or [Cedar](../components/next/cedar-component.md) |
 | Does this action make sense? | A fast guard decision with the [Semantic](../components/next/languages/semantic-language.md) language and a System One model |
 | What happened? | [AI Observability](../components/next/others/ai-observability.md): OpenTelemetry spans and Micrometer metrics for every LLM call |
 
 All of it runs in-process, in the Camel application, with no extra gateway. The components are Preview, so details may still change.
 
+How the routes are offered to the agents in the first place, over MCP or A2A, is on [Exposing Routes to AI Agents](exposing-routes-to-ai-agents.md). This page is about the checks on each call.
+
 ## Tools are routes
 
-A tool is a Camel route that starts with `ai-tool:`. The same route works with the LangChain4j, Spring AI and OpenAI agents, and the built-in [MCP Server](../components/4.22.x/others/mcp-server.md) exposes it to any MCP client:
+A tool is a Camel route that starts with `ai-tool:`. The same route works with the LangChain4j, Spring AI and OpenAI agents, and the built-in [MCP Server](../components/next/others/mcp-server.md) exposes it to any MCP client:
 
 -   Java
     
@@ -162,6 +164,8 @@ The policy can be:
     
 -   [OpenFGA](../components/next/openfga-component.md): relationship-based authorization ("may this user refund this order?"). It fails closed.
     
+-   [Cedar](../components/next/cedar-component.md): embedded Cedar policies, evaluated in-process with no authorization server.
+    
 -   The policies Camel already has: SPIFFE, [Keycloak](../components/4.22.x/keycloak-component.md), [Shiro](../components/4.22.x/others/shiro.md) or [Spring Security](../components/4.22.x/others/spring-security.md).
     
 
@@ -172,7 +176,9 @@ Two rules make the decision trustworthy:
 2.  **The caller comes from an exchange property** set before the agent ran, for example by `camel-spiffe` or `camel-keycloak`. Never authorize on message headers: on a tool route they carry the arguments the model filled in.
     
 
-See [AI Tool](../components/4.22.x/ai-tool-component.md) for which agent runtimes carry the caller identity onto the tool call, including over MCP.
+When the rule is only which roles the caller needs, `allowedRoles` states it on the endpoint and no policy bean is needed: `allowedRoles=finance,controlling` lets a caller with one of the roles through (`allRolesRequired=true` asks for all of them). The roles are read from the exchange property `CamelAiToolSecurityPrincipalRoles`, which the MCP server sets from the token of an authenticated caller. `allowedRoles` and `authorizationPolicy` can be set on the same tool, and then both must pass.
+
+See [Authorizing tool calls](../components/next/ai-tool-component.html#_authorizing_tool_calls) for which agent runtimes carry the caller identity onto the tool call, including over MCP, and how the denials are logged and published. The decisions of OPA, OpenFGA and SPIFFE can also be observed as events, see [Authorization observations](authorization-observability.md).
 
 ## Does this action make sense: System One guard decisions
 
@@ -248,11 +254,26 @@ from("direct:tickets")
 
 The decision is a plain value, so what happens next is ordinary Camel: `filter`, `choice`, `switch`, `validate`, a dead letter channel or a human review queue. A guard decision is not authorization: it complements the policy above and never replaces it.
 
+Each evaluation names its expert, a bean that does the evaluating. Camel has these experts:
+
+ 
+| Expert | What it decides |
+| --- | --- |
+| [TypeSafe AI](../components/next/others/semantic-typesafe-ai.md) (`camel-semantic-typesafe-ai`) | Yes/no, choice and score questions with instructions, answered by Jev with probabilities. |
+| [Wolf Defender](../components/next/others/semantic-wolf-defender.md) (`camel-semantic-wolf-defender`) | Whether a text holds a prompt injection or a jailbreak attempt, on the local CPU with no remote service. |
+| [OpenAI decisions](../components/next/others/semantic-openai.md) (`camel-semantic-openai`) | An assessment from the OpenAI Decisions API, with the client of the `openai` component. |
+
+The decisions can be audited, which is off by default and turned on with `audit` in the `semantic` block. The Camel CLI reads them back: `camel semantic audit` lists the retained evaluations, `camel semantic monitoring` the current measurements, `camel semantic get` the declared evaluations and the contracts of the experts, and `camel semantic eval` tries an evaluation on a sample body. See [camel semantic](jbang-commands/camel-jbang-semantic.md), and [Semantic Micrometer](../components/next/others/semantic-micrometer.md) to export the measurements as metrics.
+
+To check the text that goes to a LangChain4j model, or its answer, with a route, use an [AI Guardrail](../components/next/ai-guardrail-component.md) route: it runs as a LangChain4j input or output guardrail.
+
 ## What happened: GenAI observability
 
 Add `camel-ai-observability` next to `camel-opentelemetry2` or `camel-micrometer`, and every LLM call from `langchain4j-chat`, `langchain4j-agent`, `langchain4j-embeddings`, `openai` and `spring-ai-chat` emits a child span and metrics, following the OpenTelemetry GenAI semantic conventions: operation, model, input and output tokens, duration.
 
 The LLM spans sit inside the route’s own trace, so one trace shows the request, the agent, each tool call and each model call, in the observability stack you already run.
+
+With the Camel CLI, any `camel.aiObservability.*` option, such as `camel.aiObservability.level = detailed`, makes `camel run` add `camel-ai-observability`. `camel run --observe` adds it only when a GenAI component is declared as a dependency (`--dep` or `camel.jbang.dependencies`). `camel get genai` then lists the model calls, agent runs and tool calls of the running integration.
 
 ## In the route, or at the perimeter
 
@@ -264,15 +285,7 @@ When many applications and teams expose tools to many agents, and you want one p
 
 -   [ai-tools-spiffe-opa example](https://github.com/apache/camel-examples/tree/main/ai-tools-spiffe-opa): a support assistant with three tools, two callers with SPIFFE identities and an OPA WebAssembly policy, all with Docker Compose.
     
--   [Authorizing what an AI agent may do in Apache Camel](/blog/2026/09/securing-ai-agent-tools/)
-    
--   [Workload identity in Apache Camel with SPIFFE and SPIRE](/blog/2026/09/camel-spiffe-workload-identity/)
-    
--   [TypeSafe Jev meets Apache Camel: semantic decisions in Camel routes](/blog/2026/09/semantic-evaluation-system-one/)
-    
--   [One request, several agents: semantic routing with Apache Camel and Jev](/blog/2026/10/semantic-agent-routing/)
-    
--   [Observe your Camel AI routes with GenAI OpenTelemetry](/blog/2026/09/camel-genai-observability-jbang/)
+-   [Exposing Routes to AI Agents](exposing-routes-to-ai-agents.md): serve the tool routes over MCP, with OAuth and `allowedRoles`.
     
 
 See also [Security Model](security-model.md) for where Camel draws its trust boundaries.

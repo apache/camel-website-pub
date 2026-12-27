@@ -1,6 +1,6 @@
 # Camel CLI - Debugging
 
-The Camel CLI provides built-in debugging capabilities — from Camel’s own route debugger to standard Java debugging. For the full overview, see [Camel CLI](camel-jbang.md).
+The Camel CLI debugs your routes in the terminal: `camel debug` runs an integration and stops at each step of a route, so you see the message as it goes, and can change it. For Java code, such as a processor or a bean, use a Java debugger as for any Java application (see [Java debugging](#_java_debugging)).
 
 > **Tip**
 > Just type `camel tui` — the plugin auto-installs on first use. The [Camel TUI](camel-jbang-tui.md) includes a Spans tab that shows OpenTelemetry traces as a waterfall view — useful for understanding message flow and spotting slow processors.
@@ -68,6 +68,24 @@ camel debug hello.yaml --breakpoint=18
 camel debug hello.yaml --breakpoint=18,34
 ```
 
+### Options of camel debug
+
+`camel debug` takes the options of `camel run` (to run the integration) and these of its own:
+
+  
+| Option | Default | What it does |
+| --- | --- | --- |
+| `--breakpoint` | the first route | Where to stop: node ids, EIP kinds or line numbers, separated by commas |
+| `--templates` | custom | Which Kamelets and route templates to step into (see [Debugging inside Kamelets and route templates](#_debugging_inside_kamelets_and_route_templates)) |
+| `--stop-on-exit` | true | Stop the integration when you quit the debugger (Ctrl+C). With `--stop-on-exit=false` the integration keeps running |
+| `--log-lines` | 10 | How many lines of the log of the integration to show above the breakpoint |
+| `--output` |  | A file to write the body of the message at each breakpoint to, to look at it in another tool |
+| `--source` |  | Show the source file and line of each step instead of its id |
+| `--background` |  | Start the integration with the debugger, without the terminal debugger (see [Running the debugger in background mode](#_running_the_debugger_in_background_mode)) |
+| `--remote-attach` |  | Attach to an integration that runs already (see [Running the debugger in background mode](#_running_the_debugger_in_background_mode)) |
+
+The options that choose what is shown of the message, such as `--show-headers`, are in [What is shown of a message](#_what_is_shown_of_a_message).
+
 ### Changing the message at a breakpoint
 
 When the debugger is suspended at a breakpoint, type `e` and press ENTER to change the headers, variables, exchange properties and body of the message, for example to try another value without sending a new message. The message opens in your editor (the `VISUAL` or `EDITOR` environment variable, or else `nano`, and `notepad` on Windows):
@@ -76,16 +94,17 @@ When the debugger is suspended at a breakpoint, type `e` and press ENTER to chan
 # Edit the message suspended at node setProperty-321c of route route-07a6, then save and close the editor.
 # ...
 --- headers ---
-CamelTimerCounter: 1
-CamelTimerName: yaml
+CamelMessageTimestamp: 1798305486865
 --- variables ---
 --- properties ---
+CamelTimerCounter: 1
+CamelTimerName: yaml
 CamelToEndpoint: log://foo
 --- body ---
 Hello World
 ```
 
-Each header, variable and exchange property is a line of its own, as `name: value`: change a value, add a line for a new one, or delete a line to remove it. The body is all the text after the `--- body ---` line. A changed value or body keeps its type, so `CamelTimerCounter: 5` is still a `java.lang.Long`. Save and close the editor: the debugger shows the changed message, still suspended at the same breakpoint, and you step on as before. The message is not changed when you save the file as it is.
+Each header, variable and exchange property is a line of its own, as `name: value`: change a value, add a line for a new one, or delete a line to remove it. The body is all the text after the `--- body ---` line. A changed value or body keeps its type, so the exchange property `CamelTimerCounter: 5` is still a `java.lang.Long`. Save and close the editor: the debugger shows the changed message, still suspended at the same breakpoint, and you step on as before. The message is not changed when you save the file as it is.
 
 Editing the message needs Camel 4.25 or newer in the integration, and a terminal of its own (not `camel shell`).
 
@@ -126,8 +145,6 @@ Once the integration is running in the background with the route debugger enable
 
 ### Spring Boot route debugging
 
-**Available since Camel 4.14**
-
 Debug an existing Spring Boot Maven project by pointing at its `pom.xml`:
 
 ```bash
@@ -135,6 +152,52 @@ camel debug pom.xml
 ```
 
 Camel CLI detects `camel-spring-boot-bom`, builds a fat JAR, and launches it in the background with debugging enabled — the same experience as debugging plain Camel files.
+
+## What is shown of a message
+
+`camel debug`, `camel trace`, `camel cmd send` and `camel cmd receive` show messages in the same way, and share the options that choose what is shown. A boolean option is turned off with `=false`, such as `--show-headers=false`:
+
+   
+| Option | Default | What it does | Commands |
+| --- | --- | --- | --- |
+| `--show-body` | true | Show the message body | all |
+| `--show-headers` | true | Show the message headers | all |
+| `--show-exchange-properties` | false | Show the exchange properties | all |
+| `--show-exchange-variables` | true (false for `send` and `receive`) | Show the variables of the exchange | all |
+| `--show-exception` | true | Show the exception and stack trace of a failed message | debug, trace, send |
+| `--show-attachments` | true | Show the name, content type and headers of the attachments | debug, trace |
+| `--only-body` | false | Show only the body, nothing else | receive |
+| `--pretty` | false | Pretty print a JSON or XML body | all |
+| `--mask` | false | Mask secrets, such as passwords and access keys, in endpoint URIs | debug, trace, receive |
+| `--compact` | true | Leave out the empty line between two messages | trace, receive |
+| `--timestamp` | true | Show the time of each message | debug, trace |
+| `--ago` | false | Show the time as "2s ago" rather than as a date and time | debug, trace |
+| `--prefix` | auto | Show the name of the integration in front of each line: `auto` when several integrations run, `true` or `false` | trace, receive |
+| `--logging-color` | true (auto-detected for `debug`) | Use colors | all |
+
+For example, to see the exchange properties but not the headers in a trace:
+
+```bash
+camel trace md-shop --action=dump --show-headers=false --show-exchange-variables=false --show-exchange-properties
+```
+
+```text
+2026-12-26 18:18:12.880  92468 --- [ thread #7 - timer://tick]                                tick/*<-- :   733 - Completed (success) (0ms)
+  Endpoint    timer://tick?includeMetadata=true&period=2000
+  Exchange    (DefaultExchange)       InOnly       8D297A82552E2CF-0000000000000092
+  Property    (Long)                      CamelMessageBodySize  0
+  Property    (Long)                   CamelMessageHeadersSize  81
+  Property    (Long)                         CamelTimerCounter  73
+  Property    (Date)                       CamelTimerFiredTime  Sat Dec 26 18:18:12 CET 2026
+  Property    (String)                          CamelTimerName  tick
+  Property    (Long)                          CamelTimerPeriod  2000
+  Property    (String)                         CamelToEndpoint  seda://parked
+  Message     (DefaultMessage)
+  Body        (String) (size: 8 bytes)
+  Order 73
+```
+
+`camel get history` and `camel cmd browse` take several of these options too. With `camel cmd send` the options apply to the reply (see [Waiting for a reply](camel-jbang-devtools.html#_waiting_for_a_reply)).
 
 ## IDE route debugging
 
@@ -154,15 +217,21 @@ camel run hello.yaml --jvm-debug
 Listening for transport dt_socket at address: 4004
 ```
 
-Attach from [IntelliJ](https://www.jetbrains.com/help/idea/attaching-to-local-process.html#create-rc), [VS Code](https://code.visualstudio.com/docs/java/java-debugging#_attach), or [Eclipse](https://www.vogella.com/tutorials/EclipseDebugging/article.html#remote-debugging). Port configuration is described in the [JBang Debugging](https://www.jbang.dev/documentation/jbang/latest/debugging.md) guide.
+Attach from [IntelliJ](https://www.jetbrains.com/help/idea/attaching-to-local-process.html#create-rc), [VS Code](https://code.visualstudio.com/docs/java/java-debugging#_attach), or [Eclipse](https://www.vogella.com/tutorials/EclipseDebugging/article.html#remote-debugging). Use another port with `--jvm-debug=5005`.
 
-The integration runs in a new JVM that waits until a debugger attaches, and `--jvm-args` gives that JVM more options. With the Camel launcher (the Camel CLI installed without JBang), it is a JVM of the launcher, listening on `localhost`. With JBang, `jbang --debug` starts it. `--open-telemetry-agent` needs the Camel CLI installed via JBang.
+The integration runs in a new JVM that waits until a debugger attaches, listening on `localhost`, and `--jvm-args` gives that JVM more options. With the Camel CLI installed with JBang, `jbang --debug` starts that JVM. `--open-telemetry-agent` needs the Camel CLI installed with JBang.
 
-### JBang-level debugging
+### Debugging the Camel CLI itself
 
-Use JBang’s `--debug` flag to debug any CLI command (not just `run`):
+To debug any CLI command (not just `run`), give the JVM of the Camel CLI a debug agent with `JAVA_OPTS`:
+
+```bash
+JAVA_OPTS="-agentlib:jdwp=transport=dt_socket,server=y,suspend=y,address=4004" camel run hello.yaml
+Listening for transport dt_socket at address: 4004
+```
+
+`JAVA_OPTS` replaces the default options of the Camel CLI (`-Xmx512m`), so add the heap size if you need it. With the Camel CLI installed with JBang, use JBang’s `--debug` flag instead:
 
 ```bash
 jbang --debug camel@apache/camel run hello.yaml
-Listening for transport dt_socket at address: 4004
 ```

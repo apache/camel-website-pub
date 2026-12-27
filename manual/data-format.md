@@ -2,20 +2,33 @@
 
 Camel supports a pluggable `DataFormat` to allow messages to be marshalled to and from binary or text formats to support a kind of [Message Translator](../components/4.22.x/eips/message-translator.md).
 
-![image](_images/images/MessageTranslator.gif)
-
-Camel has support for message transformation using several techniques. One such technique is data formats, where marshal and unmarshal comes from.
-
-So in other words, the [Marshal](../components/4.22.x/eips/marshal-eip.md) and [Unmarshal](../components/4.22.x/eips/unmarshal-eip.md) EIPs are used data formats.
+Camel has support for message transformation using several techniques. One such technique is data formats, which you use with the [Marshal](../components/4.22.x/eips/marshal-eip.md) and [Unmarshal](../components/4.22.x/eips/unmarshal-eip.md) EIPs:
 
 -   _Marshal_ - Transforms the message body (such as Java object) into a binary or textual format, ready to be wired over the network.
     
 -   _Unmarshal_ - Transforms data in some binary or textual format (such as received over the network) into a Java object; or some other representation according to the data format being used.
     
 
+![A data format converts the message body in both directions: marshal turns a Java object into bytes or text such as JSON, and unmarshal turns bytes or text back into a Java object.](_images/data-format-marshal-unmarshal.svg)
+
 ## Supported data formats
 
-There are more than 40 different data formats that support formats such as XML, CSV, JSON, YAML, Avro, Protobuf, and many more.
+There are more than 40 different data formats that support formats such as XML, CSV, JSON, YAML, Avro, Protobuf, and many more. See the list of [Data Formats](../components/4.22.x/dataformats/index.md).
+
+### JSON
+
+Camel can marshal Java objects to and from JSON with several JSON libraries, each a data format of its own:
+
+-   [JSON Jackson 3](../components/4.22.x/dataformats/jackson3-dataformat.md)
+    
+-   [JSON Jackson 2](../components/4.22.x/dataformats/jackson2-dataformat.md)
+    
+-   [JSON Gson](../components/4.22.x/dataformats/gson-dataformat.md)
+    
+-   [JSON JSON-B](../components/4.22.x/dataformats/jsonb-dataformat.md)
+    
+-   [JSON Fastjson](../components/4.22.x/dataformats/fastjson-dataformat.md)
+    
 
 ## Example
 

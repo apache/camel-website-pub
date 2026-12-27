@@ -1,7 +1,5 @@
 # Startup Condition
 
-**Available as of Camel 4.9**
-
 You can use `StartupCondition` to let Camel perform some checks on startup, before continuing. For example to check if a specific ENV exists, or wait for a specific file to be created etc.
 
 Camel provides a few out of the box
@@ -32,4 +30,13 @@ Or to use a custom condition by its class name:
 ```properties
 camel.startupcondition.enabled = true
 camel.startupcondition.customClassNames = com.foo.MyStartupCondition
+```
+
+Camel checks the conditions every `interval` millis (500 by default) for at most `timeout` millis (20000 by default). What happens when the conditions do not pass in time is set by `onTimeout`: `stop` (the default), `fail` or `ignore`. You can also wait for a file to exist:
+
+```properties
+camel.startupcondition.enabled = true
+camel.startupcondition.fileExists = /etc/myapp/ready
+camel.startupcondition.timeout = 60000
+camel.startupcondition.onTimeout = fail
 ```

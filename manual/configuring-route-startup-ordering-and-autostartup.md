@@ -18,31 +18,20 @@ The auto startup can be configured on two levels:
 -   Route: _Individually per route_
     
 
-For example, the [CamelContext](camelcontext.md) below we have configured `autoStartup=false` to prevent Camel starting all the routes on startup.
+For example, below we have configured `autoStartup=false` on the [CamelContext](camelcontext.md) to prevent Camel starting all the routes on startup.
 
-```xml
-<camelContext id="myCamel" xmlns="http://camel.apache.org/schema/spring"
-              autoStartup="false">
-    <route>
-        <from uri="direct:foo"/>
-        <to uri="mock:foo"/>
-    </route>
-    <route>
-        <from uri="direct:bar"/>
-        <to uri="mock:bar"/>
-    </route>
-</camelContext>
+```properties
+camel.main.autoStartup = false
 ```
+
+To start all the routes except some, set `camel.main.autoStartupExcludePattern` to the patterns of the route ids that should not start.
 
 So how do you start the routes?
 
-The `autoStartup` option on the `<camelContext>` is only used once, so you can manually start Camel later by invoking its `start` method in Java as shown below.
-
-For example, when using Spring, you can get hold of the `CamelContext` via the Spring `ApplicationContext`:
+With `autoStartup=false` Camel itself starts, but no route is started. Start the routes later with `camelContext.getRouteController().startAllRoutes()` or `startRoute(routeId)`, as shown below.
 
 ```java
-ApplicationContext ac = ...
-CamelContext camel = ac.getBean("myCamel", CamelContext.class);
+CamelContext camel = ...
 
 // now start all the routes
 camel.getRouteController().startAllRoutes();
@@ -55,7 +44,7 @@ camel.getRouteController().startAllRoutes();
 
 You can also use the `autoStartup` option to configure if a given route should be started when Camel starts. By default, a route is auto started.
 
-In XML DSL, you disable auto startup as follows:
+You disable auto startup on a route as follows:
 
 -   Java
     
@@ -149,7 +138,7 @@ from("activemq:queue:special").autoStartup("{{startupRouteProperty}}")
 
 ## Configuring starting order for routes
 
-You can also configure the order in which routes are started. Previously, Camel started the routes in a non-deterministic order. Now you have fine-grained control in which order the routes should be started. There is a new attribute `startupOrder` which is an `Integer` that states the order. Camel then sorts the routes before starting time. The routes with the lowest `startupOrder` are started first, and the ones with the highest are started last.
+You can also configure the order in which routes are started. The `startupOrder` option (an `Integer`) sets the order in which routes start. Camel then sorts the routes before starting time. The routes with the lowest `startupOrder` are started first, and the ones with the highest are started last.
 
 > **Important**
 > All `startupOrder` defined must be unique among all routes in your [CamelContext](camelcontext.md). Otherwise, if there are clashes in `startupOrder` numbers among routes, the routes will fail to start up throwing `org.apache.camel.FailedToStartRouteException`.

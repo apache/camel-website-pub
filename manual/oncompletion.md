@@ -10,7 +10,7 @@ You can get hold of the `org.apache.camel.spi.UnitOfWork` from `org.apache.camel
 
 The OnCompletion EIP supports the following features:
 
--   `scope`: context or route (takes precedence over global)
+-   scope: global or route (a route scoped onCompletion takes precedence over global ones)
     
 -   `trigger`: always or only either if success or failed
     
@@ -105,7 +105,7 @@ By default, the OnCompletion EIP will always be triggered when the Exchange is c
 
 ```java
 from("direct:start")
-    // here we qualify onCompletion to only invoke when the exchange failed (exception or FAULT body)
+    // here we qualify onCompletion to only invoke when the exchange failed with an exception
     .onCompletion().onFailureOnly()
         .to("log:sync")
         .to("mock:syncFail")
@@ -127,7 +127,11 @@ from("direct:start")
     <!-- this callback is only triggered when the exchange failed, as we have onFailureOnly=true -->
     <onCompletion onFailureOnly="true">
         <to uri="log:sync"/>
-        <to uri="mock:sync"/>
+        <to uri="mock:syncFail"/>
+    </onCompletion>
+    <onCompletion onCompleteOnly="true">
+        <to uri="log:sync"/>
+        <to uri="mock:syncOK"/>
     </onCompletion>
     <process ref="myProcessor"/>
     <to uri="mock:result"/>
@@ -144,7 +148,14 @@ from("direct:start")
             - to:
                 uri: log:sync
             - to:
-                uri: mock:sync
+                uri: mock:syncFail
+      - onCompletion:
+          onCompleteOnly: true
+          steps:
+            - to:
+                uri: log:sync
+            - to:
+                uri: mock:syncOK
 - route:
     routeConfigurationId: myConfig
     from:
@@ -263,7 +274,9 @@ from("direct:start")
     onCompletion:
       - onCompletion:
           onWhen:
-            simple: "${body} contains 'Hello'"
+            expression:
+              simple:
+                expression: "${body} contains 'Hello'"
           steps:
             - to:
                 uri: log:sync
@@ -359,11 +372,11 @@ OnCompletion supports two modes that affect the route consumer:
 -   `BeforeConsumer` - Runs before the consumer is done, and before the consumer writes back response to the callee
     
 
-The AfterConsumer mode is the default mode which is the same behavior as in older Camel releases.
+The AfterConsumer mode is the default mode.
 
 In `AfterConsumer` mode, the `onCompletion` runs after the work that the consumer does when the exchange is done, such as the file consumer moving or deleting the file. So the file is already moved when the `onCompletion` runs. A failure of that work, such as a file that cannot be moved, is handled by the consumer (the file consumer logs it) and does not fail the exchange, so an `onCompleteOnly` onCompletion still runs.
 
-The new BeforeConsumer mode is used to run `onCompletion` before the consumer writes its response back to the callee (if in InOut mode). This allows the `onCompletion` to modify the Exchange, such as adding special headers, or to log the Exchange as a response logger etc.
+The BeforeConsumer mode is used to run `onCompletion` before the consumer writes its response back to the callee (if in InOut mode). This allows the `onCompletion` to modify the Exchange, such as adding special headers, or to log the Exchange as a response logger etc.
 
 For example to always add a "created by" header you use `modeBeforeConsumer()` as shown below:
 

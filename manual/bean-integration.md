@@ -34,12 +34,12 @@ See more details at:
     
 -   [Bean Injection](bean-injection.md) to inject Camel related resources into your POJOs
     
--   [Using Exchange Pattern Annotations](using-exchange-pattern-annotations.md) describes how the pattern annotations can be used to change the behaviour of method invocations with Spring Remoting or POJO Producing
+-   [Using Exchange Pattern Annotations](using-exchange-pattern-annotations.md) describes how the pattern annotations can be used to change the behaviour of method invocations with POJO Producing
     
 
 **Example**
 
-See the [POJO Messaging Example](https://github.com/apache/camel-examples/tree/main/pojo-messaging) for how to use the annotations for routing and messaging.
+See the [POJO Routing Example](https://github.com/apache/camel-spring-boot-examples/tree/main/pojo) (Spring Boot) for how to use the `@Consume` and `@Produce` annotations for routing and messaging.
 
 ## Using @PropertyInject
 

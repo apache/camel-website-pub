@@ -7,9 +7,35 @@ This document is for helping you upgrade your Apache Camel application from Came
 
 ## Upgrading Camel 4.10 to 4.11
 
+### file based components
+
+Breaking
+
+The file based component such as `camel-file`, `camel-ftp`, `camel-smb`, and `camel-azure-files` has been improved to allow optimized dynamic poll when using dynamic `fileName` header.
+
+This change means that there is a new `DynamicPollingConsumer` API the consumer implements. And as such some APIs inside these components has been changed.
+
+This will only affect if you have built your own custom Camel component on top of `camel-file`. And if so, your custom code may need to be changed slightly as well.
+
+### camel-api
+
+Breaking
+
+Added `removeTraits` method to `org.apache.camel.Message`.
+
+Added `bind` method that accepts `Supplier` for the bean and also accepts init and destroy methods, to the `org.apache.camel.spi.Registry` interface.
+
+### camel-main
+
+Breaking
+
+Remove the deprecated `camel.main.lightweight` option that was not in use.
+
 ### EIPs
 
 #### Recipient List, Split and Multicast EIP
+
+Good to know
 
 In parallel processing mode, you can also enable `synchronous=true` to force these EIPs to process the sub-tasks using the upper bounds of the thread-pool. If using `synchronous=false` then Camel will allow its reactive routing engine to use as many threads as possible, which may be available due to sub-tasks using other thread-pools such as `CompletableFuture.runAsync` or others.
 
@@ -17,15 +43,23 @@ Setting `synchronous=true` is the same behaviour is in Camel 2 which did not hav
 
 #### WireTap and OnCompletion EIP
 
+Behavior change
+
 When MDC is enabled, then the WireTap and OnCompletion (in parallel mode) will now propagate MDC context when creating threads to process the exchanges. This makes these EIPs similar to how other EIPs such as Multicast EIP already does this.
 
-### camel-api
+### camel-as2
 
-Added `removeTraits` method to `org.apache.camel.Message`.
+Breaking
 
-Added `bind` method that accepts `Supplier` for the bean and also accepts init and destroy methods, to the `org.apache.camel.spi.Registry` interface.
+The `camel-as2` component has been made more tooling friendly to configure options.
+
+The option `signedReceiptMicAlgorithms` is changed from a `String[]` to a single `String` using comma to separate algorithm names.
+
+The option `ediMessageType` is changed from `ContentType` into two options as `String` fields. This allows to define the content-type and charset separately and more user-friendly.
 
 ### camel-attachments
+
+Breaking
 
 The attachments have been refactored to be stored internally as a _message trait_, and the `org.apache.camel.attachment.AttachmentMessage` is only a facade to provide end user access to the fine-grained Attachment APIs. The underlying message implementation such as `DefaultMessage` in the `Exchange` is un-affected when converting from `Message` to `AttachmentMessage` via:
 
@@ -38,65 +72,35 @@ The class `org.apache.camel.attachment.AttachmentMap` has been removed. Removed 
 
 ### camel-bean
 
+Breaking
+
 The header `Exchange.BEAN_METHOD_NAME` with constant value `CamelBeanMethodName` has been deprecated, and support for using this header has been removed. Instead, you can specify the `method` option directly as shown, or using any other header of your choosing as follows.
 
 ```java
     toD("bean:myBean?method=${header.myMethodName}");
 ```
 
-### camel-main
-
-Remove the deprecated `camel.main.lightweight` option that was not in use.
-
-### file based components
-
-The file based component such as `camel-file`, `camel-ftp`, `camel-smb`, and `camel-azure-files` has been improved to allow optimized dynamic poll when using dynamic `fileName` header.
-
-This change means that there is a new `DynamicPollingConsumer` API the consumer implements. And as such some APIs inside these components has been changed.
-
-This will only affect if you have built your own custom Camel component on top of `camel-file`. And if so, your custom code may need to be changed slightly as well.
-
-### camel-ftp
-
-The file name header `Exchange.FILE_NAME` now includes the relative path such as `subdir/hello.txt` when using `recursive=true`, to be similar to how `camel-file` component behaves.
-
-### camel-as2
-
-The `camel-as2` component has been made more tooling friendly to configure options.
-
-The option `signedReceiptMicAlgorithms` is changed from a `String[]` to a single `String` using comma to separate algorithm names.
-
-The option `ediMessageType` is changed from `ContentType` into two options as `String` fields. This allows to define the content-type and charset separately and more user-friendly.
-
-### camel-kafka
-
-The camel-kafka option `recordMetadata` has changed default from `true` to `false`.
-
-### camel-jbang
-
-The option `lazy-bean` has changed to be default `true` when exporting to make the export work in more situations out of the box.
-
-From this version onward the `export` command add the `camel-observability-services` dependency (which includes telemetry, metrics, health and JMX management services out of the box).
-
-The `--health` and `--metrics` flags of `run` command have been deprecated in favor of the newly `--observe` flag which add the `camel-observability-services` dependency (hence including telemetry, metrics, health and JMX management out of the box). For the run command, this has to be explicitly enabled (ie, `camel run …​ --observe`).
-
-### camel-sql
-
-When inserting or updating many rows in `batch=true` mode (producer) then this component has been optimized to execute the entire batch operation in a single transaction; by turning off auto-commit on the SQL Connection, and doing a manual `commit` or `rollback`. This can dramatically improve performance on some databases. The old behaviour can be restored by setting the `batchAutoCommitDisabled=false` on the component or endpoint.
-
 ### camel-etcd3
+
+Breaking
 
 This deprecated component was removed in this release.
 
-### camel-platform-http
+### camel-ftp
 
-The `org.apache.camel.component.platform.http.PlatformHttpHeaderFilterStrategy` class has been removed. Use the `org.apache.camel.http.base.HttpHeaderFilterStrategy`
+Behavior change
 
-### camel-undertow
+The file name header `Exchange.FILE_NAME` now includes the relative path such as `subdir/hello.txt` when using `recursive=true`, to be similar to how `camel-file` component behaves.
 
-The `org.apache.camel.component.undertow.UndertowHeaderFilterStrategy` class has been deprecated. The default header filter strategy is now the `org.apache.camel.http.base.HttpHeaderFilterStrategy`
+### camel-kafka
+
+Behavior change
+
+The camel-kafka option `recordMetadata` has changed default from `true` to `false`.
 
 ### camel-metrics
+
+Behavior change
 
 A new gauge metric, `app.info` is available by default. This is providing information related to the runtime provider such as:
 
@@ -110,4 +114,34 @@ This information is evaluated at runtime startup and available through the usual
 
 ### camel-observability-services
 
+Behavior change
+
 In this version we’re moving the telemetry component from `camel-opentelemetry` to `camel-opentelemetry2`.
+
+### camel-platform-http
+
+Breaking
+
+The `org.apache.camel.component.platform.http.PlatformHttpHeaderFilterStrategy` class has been removed. Use the `org.apache.camel.http.base.HttpHeaderFilterStrategy`
+
+### camel-sql
+
+Behavior change
+
+When inserting or updating many rows in `batch=true` mode (producer) then this component has been optimized to execute the entire batch operation in a single transaction; by turning off auto-commit on the SQL Connection, and doing a manual `commit` or `rollback`. This can dramatically improve performance on some databases. The old behaviour can be restored by setting the `batchAutoCommitDisabled=false` on the component or endpoint.
+
+### camel-undertow
+
+Behavior change
+
+The `org.apache.camel.component.undertow.UndertowHeaderFilterStrategy` class has been deprecated. The default header filter strategy is now the `org.apache.camel.http.base.HttpHeaderFilterStrategy`
+
+### camel-jbang
+
+Behavior change
+
+The option `lazy-bean` has changed to be default `true` when exporting to make the export work in more situations out of the box.
+
+From this version onward the `export` command add the `camel-observability-services` dependency (which includes telemetry, metrics, health and JMX management services out of the box).
+
+The `--health` and `--metrics` flags of `run` command have been deprecated in favor of the newly `--observe` flag which add the `camel-observability-services` dependency (hence including telemetry, metrics, health and JMX management out of the box). For the run command, this has to be explicitly enabled (ie, `camel run …​ --observe`).

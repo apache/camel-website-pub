@@ -15,7 +15,7 @@
 The module does not need `camel-jbang-core` or aesh, the command line parser of the Camel CLI.
 
 > **Note**
-> The API is a preview in Camel 4.24, and may still change in the next releases.
+> The API is a preview, and may still change in the next releases.
 
 ## The API at a glance
 
@@ -30,7 +30,7 @@ A run is an export with a run on top, and the classes of the run extend those of
 | `ProjectDependencies` |  | The Maven dependencies of an integration, as `camel dependency list` shows them. |
 |  | `RunningIntegration` | The handle of a running integration: its pid, wait for it to end, stop it. |
 
-The classes of the export are in the `org.apache.camel.dsl.jbang.run.export` package, and the classes of the run in `org.apache.camel.dsl.jbang.run`.
+The classes of the export are in the `org.apache.camel.dsl.jbang.run.export` package, and the classes of the run in `org.apache.camel.dsl.jbang.run`. The types they share, such as `RuntimeType`, `MavenResolver` and `Printer`, are in `org.apache.camel.dsl.jbang.run.common`.
 
 ## Exporting a project
 
@@ -73,7 +73,7 @@ request.files.add("hello.camel.yaml");
 request.runtime = RuntimeType.quarkus; // Camel Main when none is set
 
 ProjectDependencies.Result result = new ProjectDependencies(context).resolve(request);
-List<MavenGav> dependencies = result.getDependencies(); // when result.getExitCode() is 0
+List<MavenGav> dependencies = result.getDependencies(); // when result.getExitCode() is 0 (org.apache.camel.tooling.maven.MavenGav)
 ```
 
 The integration is exported to a temporary project in the work directory of the request (`request.workDir`), which is deleted once the dependencies are read from its `pom.xml`. As with `ProjectExporter`, `prepare` and `resolve(baseDir, request)` do this in two steps.

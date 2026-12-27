@@ -8,6 +8,8 @@ See [Camel TUI](camel-jbang-tui.md) for getting started and the other pages.
 
 -   [**About**](#_about) — what an integration does and what has happened, at a glance and without an AI
     
+-   [**Log**](#_log) — the log of the integration, compact or wide, with its log level changed at runtime
+    
 -   [**Timeline**](#_timeline) — per second what went wrong and what it did to each route, and the exchanges of a second
     
 -   [**Message insight**](#_message_insight) — step through the history of an exchange, as a list, a waterfall or on the diagram
@@ -16,16 +18,22 @@ See [Camel TUI](camel-jbang-tui.md) for getting started and the other pages.
     
 -   [**OpenTelemetry spans**](#_opentelemetry_spans) — the traces of the integration, without a tracing backend
     
+-   [**Routes and endpoints**](#_routes_and_endpoints) — the numbers of each route and step, and the endpoints with their documentation and WSDL
+    
 -   [**HTTP probe**](#_http_probe) — call the HTTP endpoints of the integration from the TUI
     
--   [**Deep dives**](#_highlighted_features) — CVE audit, Kafka, SQL, memory leaks, JFR profiling and the catalog
+-   [**Health**](#_health) — whether the integration is ready and live, and the checks that are not
+    
+-   [**Deep dives**](#_highlighted_features) — chaos, CVE audit, Kafka, SQL, memory leaks, JFR profiling and the catalog
+    
+-   [**More tabs**](#_more_tabs) — the other tabs under **More**, with their keys
     
 
 ## About
 
 The Overview tab (key **1**) has two views, switched with **v**: **About** an integration, shown when one runs, and **Integrations**, the table of all of them. About tells what an integration you have not seen before does, and what has happened to it, with no AI:
 
-![About the circuit breaker example: its purpose](_images/jbang/camel-tui-about.png)
+![About the circuit breaker example: its purpose, the timer it starts from, the supplier route it calls, the exchanges and errors of the last minutes, and a line per route of what happened, zoomed in on the outage of the supplier](_images/jbang/camel-tui-about.png)
 
 -   The header has the Camel version, runtime, files, routes and uptime, and the purpose: the comment at the top of a route file (a YAML `#` comment, a Javadoc or `//` comment in Java, an XML comment), else the first paragraph of the README, else the descriptions of the routes, else the overview an AI wrote in `camel-summary.md`. **r** opens the README, and **s** the summary of the project.
     
@@ -38,25 +46,46 @@ The Overview tab (key **1**) has two views, switched with **v**: **About** an in
 
 `camel get about` shows the same from the command line (see [Diagnostics](camel-jbang-diagnostics.html#_about)).
 
+The **Integrations** view lists every running integration with its PID, name, Camel version, status, age, throughput, totals and failures, with a sparkline of the messages (**a** cycles it between all integrations, the selected one and off). **t** switches to the top mode: the processing times of each integration. **Enter** opens the selected integration on the tab of the **Select Tab** setting (Log by default). The infrastructure services started with `camel infra run` (or **F2** > **Run Dev/Infra Service…​**) are in a panel of their own below: **Tab** moves between the two panels, and **d** shows the connection details of the selected service.
+
+## Log
+
+The Log tab (key **3**) shows the log of the selected integration, read from its log file. It follows the newest lines (`● live` in the title); **Space** pauses it (`‖ PAUSED`), and scrolling up pauses it too. **End** follows the newest lines again.
+
+The log is shown in one of three views, and **c** goes to the next one:
+
+-   **compact** (the default): the time, level, logger and message of each line, as the date, pid and thread take most of a row in a terminal. The same line logged again and again is one line with a count, such as `Hello World (x17)`.
+    
+-   **wide**: every line as it was logged, one by one, with the date, pid and thread.
+    
+-   **wide, collapsed**: the lines as they were logged, with the repeats as one line with a count.
+    
+
+The line at the top of the screen stays there when you change the view.
+
+**/** finds a text (**n** and **N** go to the next and previous match), and **h** highlights a word. **l** changes the log level of the running integration (its root logger) to ERROR, WARN, INFO, DEBUG or TRACE: the integration logs more or less, it is not a filter of the screen.
+
+**Ctrl+L**, on any tab, pins the log below the other tabs, so you see the log while you look at the diagram or the routes; press it again to change its height, until it is unpinned. The **Log Pin** setting pins it at startup.
+
 ## Timeline
 
 The Timeline tab (key **4**) shows the last minute of the selected integration on one time axis, one column per second: what went wrong on top, and what it did to the routes under it. Read from left to right, it tells the story of an outage: in the circuit breaker example the supplier refuses three calls, the circuit breaker of stock-check opens and answers from its fallback for ten seconds, and everything recovers by itself.
 
-![The Timeline tab in an outage of the supplier: the errors per second on top](_images/jbang/camel-tui-timeline.png)
+![The Timeline tab in an outage of the supplier: the errors per second on top, the routes under it, and the supplier route in detail](_images/jbang/camel-tui-timeline.png)
 
 -   **Errors/s** stacks the errors per second by the kind of exception, with the HTTP status when there is one. With camel-chaos, the faults of each chaos rule are a layer of their own, marked 🎲, so an injected fault and a real one stay apart. When no exchange failed, the WARN and ERROR lines of the log are the cause instead (`log ERROR`, `log WARN`), read from the log file of the integration: something that went wrong outside an exchange, such as a consumer that cannot connect. The WARN camel-chaos logs when it is switched on is not counted. When nothing went wrong the band is one line.
     
 -   **Routes** has a line per route (on a tall screen two rows high, with room around the panels and taller charts). The height is the exchanges done that second, and the colour the worst that happened to them: completed, recovered by redelivery, handled by the error handler (such as the dead letter channel), or failed. A second a chaos rule had the route down is shaded, and a mark says what happened to the route then: `▶` started, `■` stopped, `↻` reloaded, `✕` removed. A `▒` is a second a circuit breaker of the route was open (the Circuit Breaker EIP with camel-resilience4j or camel-microprofile-fault-tolerance, or the throttling exception route policy), and the route says `⚡ open 10s`: why it went quiet, or ran its fallback, without failing.
     
 
-![The Timeline of the circuit breaker example: the supplier fails three times](_images/jbang/camel-tui-timeline-circuit-breaker.png)
+![The Timeline of the circuit breaker example: the supplier fails three times, then the circuit breaker of stock-check is open for 10 seconds](_images/jbang/camel-tui-timeline-circuit-breaker.png)
 
 -   The selected route is shown in detail: its outcomes stacked per second, its mean processing time with the p95 and max of its slowest second, its exchanges in flight, its redelivery attempts and its slowest remote calls. The screen opens on the route that had the worst time.
     
 
 **w** switches the window between 1, 2 and 5 minutes, and **Space** pauses so a moment does not scroll away. Paused, **Left** and **Right** move a cursor over the seconds (**Shift** with them goes back and forth in the 5 minutes kept), and **Enter** lists the exchanges of the second at the cursor: the failed, handled and recovered ones and the 3 slowest, with their outcome, time and slowest call. **Enter** again shows the selected exchange with the remote calls it made and its exception, or for a recovered one the failure it was redelivered for.
 
-![The exchanges of a second of the error handling example: one order recovered by redelivery](_images/jbang/camel-tui-timeline-exchanges.png)
+![The exchanges of a second of the error handling example: one order recovered by redelivery, and one handled by the error handler and parked as a file](_images/jbang/camel-tui-timeline-exchanges.png)
 
 **Shift+F8** asks the AI to explain what happened, as a story of cause and effect.
 
@@ -64,13 +93,13 @@ The integration records the timeline itself, for the last 5 minutes, with the `t
 
 ## Message Insight
 
-The Inspect tab lets you step through an exchange processor by processor — like scrubbing through a video timeline of your message’s journey. This is the key to understanding what Camel does with your data at every step.
+The Inspect tab (key **8**) lets you step through an exchange processor by processor, like scrubbing through a video of the message’s journey, to see what Camel does with your data at every step.
 
 ![Inspect tab showing message history and exchange details](_images/jbang/camel-tui-inspect.png)
 
 ### History of Last Exchange
 
-When you open the Inspect tab, it shows the last completed message: the exchange that finished last, with the steps of the routes it reached downstream (over direct, seda, kafka, and so on). Only that one message is kept: the next one that completes replaces it. To see many recent exchanges, turn on tracing (see [Live Tracing](#_live_tracing)).
+When you open the Inspect tab, it shows the last completed message: the exchange that finished last, with the steps of the routes it reached downstream (over direct, seda, kafka, and so on). Only that one message is kept: the next one that completes replaces it. **f** keeps the message shown instead of following the last one, and **f** again follows again. To see many recent exchanges, turn on tracing (see [Live Tracing](#_live_tracing)).
 
 The top panel lists every processing step with:
 
@@ -106,13 +135,13 @@ Press **t** on a step to try its message in the [Transform](#_transform) tab: th
 
 ### Waterfall View
 
-Press **g** to switch to the waterfall view — a horizontal bar chart showing how long each processor took. This makes it easy to spot bottlenecks: long bars stand out immediately. The selected step is highlighted with `>>` and processing times are color-coded from green (fast) to red (slow).
+Press **g** to switch to the waterfall view — a horizontal bar chart showing how long each processor took, so the slow steps show as long bars. The selected step is highlighted with `>>` and processing times are color-coded from green (fast) to red (slow).
 
 ![The steps of an exchange as bars: the long ones show where the time went](_images/jbang/camel-tui-observe-waterfall.png)
 
 ### Replay on the Diagram
 
-Press **d** to overlay the message path on the route topology diagram. This is where the timeline replay comes alive:
+Press **d** to overlay the message path on the route topology diagram, and replay the message step by step:
 
 -   The diagram highlights which route and processor handled the message at each step
     
@@ -129,7 +158,7 @@ Press **d** to overlay the message path on the route topology diagram. This is w
 -   Press **i** to cycle the info panel size (narrow / wide / full)
     
 
-This is especially powerful for understanding complex multi-route flows where messages are routed through direct, seda, or kafka endpoints between routes.
+This helps to follow a flow over several routes, where messages are routed through direct, seda, or kafka endpoints between routes.
 
 ### Live Tracing
 
@@ -155,7 +184,7 @@ Use **s** to cycle sort order (time, route, elapsed, exchange) and **S** to reve
 
 ## Troubleshooting Errors
 
-The Errors tab collects failures with full stack traces and exchange context. When errors occur, a red badge appears on the tab with the number of errors that happened. The tab has a row per kind of error (the same route, step and exception), and its **COUNT** column says how many times that kind happened. Camel keeps the newest few exchanges of each kind: the detail shows the newest, and **\[** and **\]** step to the older ones, to compare their bodies and headers.
+The Errors tab (key **9**) collects failures with full stack traces and exchange context. When errors occur, a red badge appears on the tab with the number of errors that happened. The tab has a row per kind of error (the same route, step and exception), and its **COUNT** column says how many times that kind happened. Camel keeps the newest few exchanges of each kind: the detail shows the newest, and **\[** and **\]** step to the older ones, to compare their bodies and headers.
 
 For deeper troubleshooting, press **d** on an error to see its Diagram view: the path the failed exchange took through the routes, replayed from its message history (the same replay as in the Inspect tab):
 
@@ -171,8 +200,6 @@ For deeper troubleshooting, press **d** on an error to see its Diagram view: the
 With chaos on in the integration (`camel run --chaos`), press **!** on a real error to make a chaos rule of it: the Chaos screen opens with a rule that makes the same error again ten times, at the same step with the same exception and message, or at the same endpoint with the same HTTP status, such as `step=callStock error exception=java.net.ConnectException message="Connection refused" until=10`. Change it if needed, and Enter adds it after you confirm. Fix the bug, then prove the fix against the same failure without waiting for it to happen again.
 
 Press **t** on an error to try its message in the [Transform](#_transform) tab: the body that failed is the sample there, with its headers and variables, to work out the mapping that fits it.
-
-This combination of error details + visual diagram replay gives you a complete picture of what went wrong and why — without leaving the terminal.
 
 Press **Shift+F8** on an error to ask the AI to fix it: the AI panel opens with the source line of the processor the error happened at, and its exception, the same question as **Shift+F8** on a failing line in the [Source editor](camel-jbang-tui-source-editor.html#_fix_with_ai).
 
@@ -197,22 +224,35 @@ The Routes, SQL Trace, Health, Circuit Breaker, Kafka and CVE Audit tabs have th
 -   **CVE Audit**: **Shift+F8** asks the AI to explain the selected vulnerability, or all the vulnerabilities of the selected artifact when the tab is grouped by artifact: the severity, the artifacts with the version that fixes each and the dependency chain that brings each in, whether the routes use them, the Apache Camel advisory and the description, with the change that fixes each (the fixed version to declare with `camel.jbang.dependencies`, or the Camel release to upgrade to). The AI tells whether the integration uses the vulnerable part of the library, offers the change, and changes no file unless you agree.
     
 
-The Log tab shows the log in one of three views, and **c** goes to the next one:
+![A failed order: the path from checkout to payment-provider, and the onException handler that parked it](_images/jbang/camel-tui-observe-error-diagram.png)
 
--   **compact** (the default): the time, level, logger and message of each line, as the date, pid and thread take most of a row in a terminal. The same line logged again and again is one line with a count, such as `Hello World (x17)`.
+## Routes and Endpoints
+
+The Routes tab (key **6**) lists the routes of the integration: where each starts from, its state, its messages per second (or minute, see the **Rate per** setting), its totals and failures with how long ago the last one was, and its processing times (MIN/MEAN/MAX, or P50/P95/P99 with `camel.main.load-statistics-enabled=true`). Below the routes are the steps of the selected route with the same numbers, the source line of each step, and the redeliveries (REDEL) and handled failures (HAND) of the error handler.
+
+-   **p** stops or starts the selected route, and **P** suspends or resumes it.
     
--   **wide**: every line as it was logged, one by one, with the date, pid and thread.
+-   **Enter** opens the route on a diagram (the same as on the [Diagram](camel-jbang-tui-diagram.md) tab), and **c** its source.
     
--   **wide, collapsed**: the lines as they were logged, with the repeats as one line with a count.
+-   **t** switches to the top mode, with the processing times of each route, and **n** shows the descriptions of the routes instead of their ids.
+    
+-   **Shift+F8** asks the AI to fix a route whose exchanges fail, or to explain where the time of a route goes (see [Troubleshooting Errors](#_troubleshooting_errors)).
     
 
-The line at the top of the screen stays there when you change the view.
+The Endpoints tab (key **7**) lists every endpoint with its component, route, direction (`in`, `out`), hits, average body and header size, whether it is stubbed, and its scope: `remote` for an external system, `internal` for Camel plumbing such as `direct` and `seda`, and `local` for one that runs code or reads files on this host. **f** filters the rows to all, remote, or remote and stubbed endpoints. The panel at the top shows one of three views, picked with **d** and **w**:
 
-![A failed order: the path from checkout to payment-provider](_images/jbang/camel-tui-observe-error-diagram.png)
+-   **Chart** — the components the integration consumes from and sends to, and the messages in and out per second (**a** shows the chart for all endpoints, the selected one, or none).
+    
+-   **Detail** — the options of the selected endpoint, looked up in the Camel catalog of the integration’s Camel version: the value, description, type, default and allowed values of each.
+    
+-   **WSDL** — for a `cxf` endpoint (a SOAP service or client) with a `wsdlURL`, **w** shows the WSDL: the services and ports with the SOAP version and address of each port, and the operations with their request, response and fault elements. A `file:` or `classpath:` WSDL is looked up in the folder of the integration and its `src/main/resources`; an `http(s)` URL is read from its server with the rules of `camel generate wsdl` (imports only from its host). The panel ends with the `camel generate wsdl …​ --samples` command that writes sample messages for the operations. **w** again goes back.
+    
+
+**!** on an endpoint opens the known chaos rules for it, when chaos is on (see [Chaos](#_chaos)).
 
 ## OpenTelemetry Spans
 
-The Spans tab (under More, shortcut **o**) visualizes OpenTelemetry traces collected from your running integration. It shows every span with trace ID, span name, kind, status, duration, and Camel-specific context (route ID, processor ID).
+The OTel Spans tab (under More > Observability) shows the OpenTelemetry traces collected from your running integration. It shows every span with trace ID, span name, kind, status, duration, and Camel-specific context (route ID, processor ID).
 
 Run your integration with OpenTelemetry enabled:
 
@@ -226,9 +266,9 @@ Features:
     
 -   **Trace grouping** — spans grouped by trace ID so you can follow a complete request across multiple routes and components
     
--   **Camel-only filter** — toggle to show only Camel-originated spans, hiding framework and library spans
+-   **Camel-only filter** — **c** shows only the spans of Camel, hiding framework and library spans, and **p** shows or hides the spans of the processors
     
--   **Sort and search** — sort by trace ID, route, status, duration, or span count; filter with text search
+-   **Sort and search** — **s** sorts by trace ID, route, status, duration, or span count, **S** reverses; **/** filters with a text, and **F5** refreshes
     
 -   **Error highlighting** — failed spans (status ERROR) are highlighted in red
     
@@ -237,19 +277,19 @@ Features:
 -   **AI conversations** — on a GenAI span (a model call, an agent run or a tool call), press **t** to read its conversation: the system instructions, the user and assistant messages, and each tool call with its arguments and result. An agent run shows the input and output of its last model call, which hold the whole run. The messages are recorded at the GenAI observability level `full` (`camel.aiObservability.level=full`); at a lower level the detail panel says so
     
 
-This is especially useful for understanding latency in multi-route integrations and for correlating Camel processing with external service calls (HTTP, database, messaging).
+This helps to understand the latency of an integration with several routes, and to relate Camel processing to the calls to external services (HTTP, database, messaging).
 
-![An agent run in the waterfall: two model calls and a tool call](_images/jbang/camel-tui-spans-agent-run.png)
+![An agent run in the waterfall: two model calls and a tool call, with the steps, tokens and time of the run in the detail panel](_images/jbang/camel-tui-spans-agent-run.png)
 
-![The conversation of an agent run: the question](_images/jbang/camel-tui-spans-conversation.png)
+![The conversation of an agent run: the question, the call of a route tool with its result, and the answer](_images/jbang/camel-tui-spans-conversation.png)
 
 ## Process Information
 
-The Process tab (under More, shortcut **p**) shows JVM process details for the selected integration: Java version, PID, uptime, command-line arguments, and system properties.
+The Process tab (under More > JVM) shows the operating system process of the selected integration: its PID, the user that runs it, its name, the Camel version, the runtime and its version, the profile, the Java version and vendor, the working directory and the uptime. Below the fields is the full command line that started the process; **w** wraps it, or shows one argument per line. Use it to check which JVM, Camel version or profile an app really runs with, or to copy its command line.
 
 ## HTTP Probe
 
-The HTTP tab (under More > Routing > HTTP) lists all HTTP/REST endpoints in your integration. Press **Enter** on any endpoint to open the built-in HTTP probe — a lightweight Postman for testing your REST services directly from the terminal.
+The HTTP tab (under More > Routing > HTTP) lists all HTTP/REST endpoints in your integration. Press **Enter** on an endpoint to open the HTTP probe, which sends requests to your REST services from the terminal. In the list, **f** filters the endpoints (all, REST, HTTP), **m** shows or hides the management endpoints, and **c** shows the OpenAPI specification when the integration has one.
 
 ### Probe Layout
 
@@ -296,11 +336,22 @@ Press **F5** to send the request (same pattern as the SQL tab). The response app
 | + | Add query parameter or header |
 | Backspace | Remove empty query parameter or header |
 | p | Toggle pretty-print response |
+| PgUp / PgDn | Scroll the response |
 | Esc | Exit probe mode |
+
+## Health
+
+The Health tab (under More > Observability) opens on a page that says how the integration is at a glance. When every check is UP it shows `All good`, with `ready ✔` and `live ✔`, how many checks there are, since when they are up, how often they were checked and whether one ever failed. The checks Camel runs on its own (the context, the route controller, the routes, the consumers…​) are summed up in one line, and your own checks are named one by one.
+
+When a check is not UP, the title says what it means (`NOT READY`, `NOT LIVE`) and the page shows those checks first: since when, the message, how often it failed and when it was last UP, and what it means for the integration: not ready means taken out of service, not live means restarted. Under it, `ready` and `live` are drawn second by second over the last minutes, so a check that went DOWN and came back between two looks at the tab shows there, with how long it was down. While a check is DOWN, the More menu has a `DOWN` badge on Health.
+
+**t** switches to a table of the checks one by one, with their group, name, status, kind (`R` readiness, `L` liveness, `R/L` both) and message; **d** there shows only the checks that are DOWN. **Shift+F8** asks the AI to fix the checks that are not UP (see [Troubleshooting Errors](#_troubleshooting_errors)).
+
+`camel get health` shows the checks from the command line.
 
 ## Highlighted Features
 
-Beyond the core tabs described above, the TUI includes several specialized screens worth highlighting.
+Beyond the main tabs described above, these tabs under **More** go deeper into one subject.
 
 ### Chaos
 
@@ -315,11 +366,11 @@ With [camel-chaos](../components/next/others/chaos.md) (`camel run --chaos`, or 
 -   The counts of the report per route: completed, failed, kept by the consumer, handled, redeliveries.
     
 
-![The Chaos tab: a failed expectation](_images/jbang/camel-tui-chaos.png)
+![The Chaos tab: a failed expectation, four rules with their live state, and the recent faults of the selected rule](_images/jbang/camel-tui-chaos.png)
 
 While a rule injects faults, the title bar shows a badge on every screen (`🎲 chaos 3 rules · FAIL`), so a failure made on purpose is not debugged as a real one. The exchanges a rule faulted are marked with the rule (`🎲r1`) on the Errors tab and in the exchanges of a second on the Timeline tab, and their detail there and on the Inspect tab says "injected by chaos rule r1", with the rule: an error knows it from the `CamelChaosRule` exchange property, and for the others the TUI remembers the exchanges of the recent faults of the chaos report while it runs.
 
-![The Errors tab: the errors chaos rule r1 made are marked](_images/jbang/camel-tui-chaos-marks.png)
+![The Errors tab: the errors chaos rule r1 made are marked, and the detail says so](_images/jbang/camel-tui-chaos-marks.png)
 
 The rules are added, changed and removed on the tab, as with `camel cmd chaos-add`, `chaos-change`, `chaos-remove` and `chaos-clear` (see [Control while it runs](../components/next/others/chaos.html#_control_while_it_runs)):
 
@@ -333,9 +384,11 @@ The rules are added, changed and removed on the tab, as with `camel cmd chaos-ad
     
 -   **!** on the Endpoint tab, the Consumers tab or a node of the Diagram opens the known rules for what is selected, with it filled in: for a `to` or an endpoint the routes send to, the faults of that endpoint (an HTTP status only for an HTTP endpoint) and of the step; for the `from` of a route, a consumer or an endpoint a route consumes, the faults of the route, and of its polls when it polls. On the Errors tab, **!** makes a rule of the selected error instead, which fails the same way again (see [Troubleshooting Errors](#_troubleshooting_errors)).
     
-    ![! on the to callStock of the Diagram: the known rules for its HTTP endpoint and its step](_images/jbang/camel-tui-chaos-here.png)
+    ![! on the to callStock of the Diagram: the known rules for its HTTP endpoint and its step, with the endpoint filled in](_images/jbang/camel-tui-chaos-here.png)
     
 -   **x** removes the selected rule, **c** removes all rules (the report keeps what they did), and **R** starts a new experiment: no rules and a new report, with the same seed.
+    
+-   **Shift+F8** asks the AI to explain the selected rule and what it did: what the fault simulates, how the routes coped, and how they could cope better. The AI changes the routes only when you agree.
     
 -   **t** makes a test of the selected rule with AI, so the finding runs again with the same faults. The AI panel opens with the rule, the seed and what the rule did. For a Maven project the AI writes a JUnit test with chaos switched on and `ChaosAssertions` (see the camel-chaos documentation); for a folder that runs with `camel run`, a scenario with an expectation and the `camel run --chaos=<file> --max-seconds=<seconds>` command whose exit code is the verdict. It adds an expectation when the rule has none, and asks before it writes the file.
     
@@ -343,7 +396,7 @@ The rules are added, changed and removed on the tab, as with `camel cmd chaos-ad
     
 -   **d** describes the chaos with AI, when the AI panel is there: say the chaos you want in your own words, such as "the order route fails 5% of the time, or when the country is Spain". Enter sends it to the AI panel with the routes, the sends and the rules of the integration. The AI writes the rules, checks them with `tui_chaos_check` (each in plain words, and what it would hit), shows them, and adds them with `tui_chaos_add` (or changes a rule with `tui_chaos_change`, which keeps its id and gives it a new version), asking you to confirm each one. It does not change the routes. The AI panel has these tools only while chaos is on in the integration.
     
-    ![Describe with AI: the AI checked the two rules of "the order route should fail 5% of the time](_images/jbang/camel-tui-chaos-describe.png)
+    ![Describe with AI: the AI checked the two rules of "the order route should fail 5% of the time, or when the country is spain", and asks to add them](_images/jbang/camel-tui-chaos-describe.png)
     
 
 Each asks to confirm with **y**, with the rule shown. A rule that is not valid comes back with the reason, and a rule that matches nothing in the integration (often a typo) with a warning; press **e** there to change it.
@@ -354,11 +407,11 @@ Let there be chaos: an AI can try faults on the integration by itself, for a bud
 
 Press **L** to start an exploration by hand, on the integration you look at: pick the rules to try from what the integration suggests, the most worth trying first, each with what should hold despite its faults, and a budget of 2 to 30 minutes. Picked are a few faults not tried yet, each kind once before it is tried again in another route, and then two faults at once, such as an outage while the dead letter channel fails; only of the routes that get messages by themselves (a timer, or a route they are called from), or that take files and took some already: while the rule runs, the files the route moved to `.camel` are put back into its folder as it takes them, the same files each time (a route with `noop=true` never takes a file of the same name again, so it is not one of them). A route whose messages come from outside is marked, as its rule says nothing without messages. **Space** picks a rule, **Left** and **Right** change the budget, and **Enter** starts. The picked rules are tried one at a time, each for its share of the budget, and each ends with PASS, FAIL or INCONCLUSIVE, while the line above the experiments says which rule is tried. **x** stops it, which removes the rules at once. Every rule is removed when the budget ends, also when the TUI is closed. For a longer exploration, where an AI picks what to try next, use `camel cmd chaos-explore`.
 
-![Let there be chaos: the rules to pick](_images/jbang/camel-tui-chaos-let-there-be.png)
+![Let there be chaos: the rules to pick, among them an outage of the route a circuit breaker calls, the HTTP calls of a toD, and the routes that take the files a file route took again](_images/jbang/camel-tui-chaos-let-there-be.png)
 
-![A rule tried for two minutes: the same three files taken again and again](_images/jbang/camel-tui-chaos-let-there-be-done.png)
+![A rule tried for two minutes: the same three files taken again and again, and 39 orders lost at the seda hand-off between two routes, which failed in the second route after the first had completed](_images/jbang/camel-tui-chaos-let-there-be-done.png)
 
-![The exploration of the chaos example on the Chaos tab: six experiments in five minutes on a strip of time](_images/jbang/camel-tui-chaos-explore.png)
+![The exploration of the chaos example on the Chaos tab: six experiments in five minutes on a strip of time, and the failed one in detail: 2 orders lost at the dead letter channel](_images/jbang/camel-tui-chaos-explore.png)
 
 ### CVE Audit
 
@@ -366,7 +419,7 @@ The CVE Audit tab (under More > Project) scans all Maven dependencies on your in
 
 Each vulnerability shows the CVE ID, its CVSS score, the affected artifact, the version that fixes it (FIX column: the fix of the line the artifact’s version is in, or the Camel release to upgrade to for a Camel advisory), the dependency chain that brings it in (VIA column, such as `camel-kafka > kafka-clients`), whether the routes use it (USED column: `yes` when the routes have an endpoint of the Camel component that brings it in, `no` when they have none, empty when no component brings it in), and a summary. Select a CVE to see full details including CVSS vector, published date, the Camel advisory with its mitigation, and aliases.
 
-Press `g` to group the table by artifact: one row per vulnerable JAR with its number of CVEs and the version that fixes all of them, which is what to upgrade. Press `/` to filter the rows by CVE, artifact, summary or a dependency of the chain. Results are cached globally — switching integrations that share JARs is instant. When OSV.dev cannot be reached, the title says so and only the Camel advisories were checked; press `r` to scan again.
+Press `g` to group the table by artifact: one row per vulnerable JAR with its number of CVEs and the version that fixes all of them, which is what to upgrade. Press `/` to filter the rows by CVE, artifact, summary or a dependency of the chain. The results are cached, so another integration with the same JARs is not scanned again. When OSV.dev cannot be reached, the title says so and only the Camel advisories were checked; press `r` to scan again.
 
 By default the coordinates of the JARs are sent to the OSV.dev API. With **OSV Database** in the [Settings](camel-jbang-tui-settings.md) set to `default`, the tab uses the offline OSV database instead, as `camel dependency audit --osv-database` does: the export of all the Maven vulnerabilities of OSV.dev, downloaded once a day into `~/.camel/osv` and matched locally, so no coordinates leave the machine. The title then says `offline OSV database, updated <date>`. A URL downloads the export from a mirror, such as the repository manager of the company, and a path reads a ZIP file on disk.
 
@@ -383,7 +436,7 @@ Each dependency is checked against the Camel dependencies:
 
 Press `u` to look up the newer releases in the Maven repositories of your Maven settings: **NEWER** is the latest release of the same major.minor line, and **LATEST** the latest release, marked `(major)` when it is another major version. `u` also runs the CVE Audit, whose findings fill the **CVES** column; `v` opens the CVE Audit on the selected dependency. Nothing is looked up before you press `u`. `f` cycles the scope, and `outdated` keeps the dependencies worth a look. `Shift+F8` asks the AI which dependencies to upgrade, and whether that is safe with this Camel version.
 
-![The Maven Dependencies tab: camel-zipfile 4.18.0 among the Camel 4.24 JARs is mixed](_images/jbang/camel-tui-observe-maven-dependencies.png)
+![The Maven Dependencies tab: camel-zipfile 4.18.0 among the Camel 4.24 JARs is mixed, snakeyaml 1.33 is loaded next to Camel’s 2.7 and has a CVE, and commons-text 1.9 has a newer release and a CVE](_images/jbang/camel-tui-observe-maven-dependencies.png)
 
 The same check is a command, `camel dependency outdated` (see [Checking for outdated dependencies](camel-jbang-projects.html#_checking_for_outdated_dependencies)).
 
@@ -395,7 +448,7 @@ Below the table, the selected run starts with the steps of the test, the actions
 
 Under the steps are the error of the failed action and its cause, the end of the log of the integration the test started, and the end of the log of the test. The detail follows the end of the log while the test runs and when it passed, and starts at the error when it failed; scrolling up stops following it, and **End** follows it again.
 
-![The Tests tab of an opened project: the Citrus test of the REST API example failed](_images/jbang/camel-tui-tests.png)
+![The Tests tab of an opened project: the Citrus test of the REST API example failed, with its steps on top, a red arrow into the action that failed, and the text it expected against the text the API answered](_images/jbang/camel-tui-tests.png)
 
 A test runs with `camel test run <file> --json` in the folder of the project, the folder, or a folder of its own with the files of the example, and starts the integration itself: the integration shows up and is selected as usual, and the test stops it when it ends. The tests run one at a time, as two tests of a folder would start the same integration on the same port: a test asked for while another runs waits its turn (`queued`). To stop a test early, stop the integration it started.
 
@@ -408,18 +461,18 @@ A test runs with `camel test run <file> --json` in the folder of the project, th
 
 ### Kafka
 
-The Kafka tab (under More > Data) provides a dedicated view for Kafka consumers and their connectivity status. It shows consumer group details, topic assignments, partition offsets, and reconnection state. When a broker connection drops, the Recovery Tasks tab shows the reconnection task with its Waiting/Attempting status, retry count, and error details.
+The Kafka tab (under More > Data) shows the Kafka consumers of the integration and their connection state: the consumer group, the topics and partitions assigned, the offsets, and the reconnection state. **Shift+F8** asks the AI to fix the selected consumer when it has an error, does not run or is paused (see [Troubleshooting Errors](#_troubleshooting_errors)). When a broker connection drops, the Recovery Tasks tab shows the reconnection task with its Waiting/Attempting status, retry count, and error details.
 
 ### SQL Query and SQL Trace
 
 When your integration includes a DataSource, two SQL tabs appear under More > Data:
 
--   **SQL Query** — an interactive SQL console where you can write and execute queries against any DataSource in your integration. Results are displayed as a formatted table with column types.
+-   **SQL Query** — a SQL console to run queries against a DataSource of your integration. **F5** runs the query (**Enter** is a new line, and `file:query.sql` loads it from a file), **Ctrl+E** opens the history of the queries, and **Ctrl+Left/Right** switches between the DataSources. The results are a table with the types of the columns; **Tab** moves to it, and for a simple query of one table **F4** edits a row (the primary key columns, marked **, stay as they are) and \*F5** saves it with an UPDATE. The results are limited to 100 rows.
     
--   **SQL Trace** — captures and displays SQL statements executed by your routes in real-time, showing query text, execution time, and the route that triggered them.
+-   **SQL Trace** — the SQL statements your routes run, as they run: the query text, the execution time, and the route and source line that ran them. **F4** edits the selected statement in SQL Query, **w** wraps the text, and **Shift+F8** asks the AI about a statement that failed or is slow.
     
 
-![A query in the SQL Query tab against the DataSource of the integration](_images/jbang/camel-tui-observe-sql-query.png)
+![A query in the SQL Query tab against the DataSource of the integration, with the key column marked](_images/jbang/camel-tui-observe-sql-query.png)
 
 ### Transform
 
@@ -438,7 +491,7 @@ The Transform tab (under More > Data) works out a data mapping by trying it. It 
 
 A mapping is mostly more than one step, as in a route: unmarshal the sample, transform it with a script, and marshal the result. **Ctrl+N** adds a step and **Ctrl+D** removes one. **Ctrl+Up/Down** changes what the step is: an expression in simple, jsonpath, jq, xpath or groovy, or a data format to unmarshal or marshal with. The script of a data format is its name and options, as in a route: `csv useMaps=true`. The steps run one after the other: the first gets the sample, and each next step the output of the one before, a `Map` or `List` as JSON. The line above the panes shows the steps with a ✓ or ✗ each, and **Ctrl+Left/Right** selects the step the panes show: its Before is the output of the step before.
 
-![A message of History tried in three steps: unmarshal json](_images/jbang/camel-tui-observe-transform.png)
+![A message of History tried in three steps: unmarshal json, a groovy script that reads its header CamelFileName, and marshal jacksonXml, all run in the integration; the panes show step 3, with the output of step 2 as its Before and the XML as its After](_images/jbang/camel-tui-observe-transform.png)
 
 **Shift+F8** asks the AI to fix the script of the selected step, as in the Source editor: the AI panel opens with a question that holds the input of the step, its script, and the error or what it gives now, for you to add what you want and send. The AI tries a fix with `camel_eval_expression` or `camel_eval_dataformat`, then hands the script back with `tui_transform_script`, which follows the `/write` mode of the AI panel: in `confirm` a diff of the script waits for **Enter**, in `auto` it is applied, and in `live` it is typed into the script pane. The steps run with it, and the AI is told what the step gives then.
 
@@ -448,13 +501,15 @@ The steps run in the selected integration when one is running, so they see the i
 
 ### Memory Leak Detection
 
-The Memory Leak tab (under More > JVM) uses Java Flight Recorder (JFR) to diagnose memory leaks in your running integration. It runs two sequential recordings and compares object retention trends, classifying each class as growing, stable, shrinking, new, or gone. This is lightweight and safe for production use.
+The Memory Leak tab (under More > JVM) uses Java Flight Recorder (JFR) to diagnose memory leaks in your running integration. It runs two recordings one after the other and compares which objects stay alive, classifying each class as growing, stable, shrinking, new, or gone. JFR adds little overhead to the integration.
 
-![Two recordings compared: byte arrays grow 133% and are flagged as a leak](_images/jbang/camel-tui-observe-memory-leak.png)
+**R** starts (or restarts) the recording and **X** stops it early; **+** and **\-** change how long it records, and **d** switches between one and two recordings. **v** switches between the samples and the dominators, **m** cycles the minimum size of the objects shown, and **h** writes a heap dump of the integration to analyze with a tool such as Eclipse MAT.
+
+![Two recordings compared: byte arrays grow 133% and are flagged as a leak, with the line of code that allocates them](_images/jbang/camel-tui-observe-memory-leak.png)
 
 ### JFR Runtime Profiling
 
-The JFR tab (under More > Observability) gives you a lightweight profiling view of your running integration using Java Flight Recorder. JFR is built into the JVM with very low overhead, making it suitable for near-production use cases where you need timing data without impacting throughput.
+The JFR tab (under More > Observability) shows the timing data that Java Flight Recorder records about your running integration. JFR is built into the JVM and adds little overhead.
 
 Start your integration with JFR runtime instrumentation enabled:
 
@@ -462,44 +517,181 @@ Start your integration with JFR runtime instrumentation enabled:
 camel run my-route.yaml --jfr
 ```
 
-The JFR tab shows the recording status and event configuration. Press **F5** to take a snapshot of the active recording — the TUI aggregates all Camel events and presents them in five views:
+The JFR tab shows the recording status and event configuration. Press **F5** to take a snapshot of the active recording: the TUI adds up the Camel events and shows them in five views, which **Space** (or a click on the name of a view) cycles through:
 
--   **Routes** (key **1**) — per-route totals, failure counts, and min/mean/max duration
+-   **Routes** — per-route totals, failure counts, and min/mean/max duration, with the processors of the selected route in a panel below
     
--   **Processors** (key **2**) — per-processor statistics with type and owning route, sorted by slowest first
+-   **Processors** — per-processor statistics with type and owning route, sorted by slowest first
     
--   **Endpoints** (key **3**) — per-endpoint send statistics with duration
+-   **Endpoints** — per-endpoint send statistics with duration
     
--   **Failures** (key **4**) — recent exchange failures with exception type and message
+-   **Failures** — recent exchange failures with exception type and message
     
--   **Redeliveries** (key **5**) — recent redelivery attempts with attempt and max counts
+-   **Redeliveries** — recent redelivery attempts with attempt and max counts
     
 
-Press **Enter** on a route to drill down into its processors filtered by that route. Press **s** to cycle sort columns, and **Esc** to go back.
+Press **s** to cycle the sort columns, **S** to reverse, and **Esc** to go back. A recording must be active: start one with `--jfr`, `jcmd <pid> JFR.start` or JMX.
 
 Each snapshot is a point-in-time read — the recording keeps running, so you can press **F5** again at any time to see updated statistics as more messages flow through the system.
 
 ### Catalog
 
-The Catalog tab (under More > Project) lets you browse the full Camel component catalog from within the TUI. Search for components by name, view their documentation, options, and supported headers — useful when building routes and you need to check what options a component supports.
+The Catalog tab (under More > Project) lets you browse the Camel catalog from within the TUI: the components, data formats, languages and more. By default it lists what the integration uses; **a** switches to the full catalog. **/** filters by name, **d** opens the documentation of the selected entry and **o** its options.
 
 It lists Kamelets too: the project’s own Kamelet files first, marked `project`, and the Kamelets of the catalog that the routes use (all of them with the full catalog, **a**). **f** cycles the kind, `kamelet` included, and **d** shows the properties of a Kamelet: required, type, default and description.
 
+## More Tabs
+
+The tabs below are under **More** (key **0**) and have no section of their own above. Each is listed in the More menu only when the integration has what it shows (see [The More tabs](camel-jbang-tui.html#_the_more_tabs)). Press **F1** on a tab for its help, with the meaning of each column.
+
+Most of them are tables: **Up**/**Down** select a row, **PgUp**/**PgDn** and **Home**/**End** scroll, **s** cycles the sort column and **S** reverses it. The table below lists the keys a tab has on top of those.
+
+  
+| Tab | What it shows | Keys |
+| --- | --- | --- |
+| Browse Endpoints | The messages waiting in browsable endpoints, such as `seda` queues, without consuming them: the endpoints with their queue size, and the exchange ID, pattern, headers and body of each message. | **Enter** browse the endpoint or view a message, **p** pretty print, **r** refresh, **Tab** switch to the detail |
+| Consumers | The `from` endpoint of each route: its state (with a warning when its health check is DOWN), the number of polls of a polling consumer and its schedule, the messages received, and how long ago the last one completed or failed. | **!** chaos rules for the consumer |
+| Inflight | The exchanges being processed right now, with the route and step each is at and how long it has been there (green under 1 second, yellow up to 10, red after that). Needs `--inflight-browse=true` on the integration. |  |
+| Producers | The endpoints the routes send to: their state, whether they are remote, the messages sent and failed, and how long a send takes (P50/P95/P99, or MIN/MAX/MEAN). |  |
+| Route Controller | With the supervising route controller: each route with its state, its restart attempts, and when the last attempt was and the next one is. A route that failed to start shows its error. |  |
+| Circuit Breaker | The circuit breakers of the routes (camel-resilience4j, camel-microprofile-fault-tolerance): their state (CLOSED, OPEN, HALF\_OPEN), the calls that succeeded, failed, were rejected, timed out or went to the fallback, and the failure rate. | **Shift+F8** explain with AI |
+| Metrics | The Micrometer metrics of the integration (camel-micrometer): a dashboard with the exchanges, route timers, memory, CPU, threads and GC, a table of every meter, or the raw Prometheus output. | **d** dashboard or table, **f** the meter type in the table, **r** raw Prometheus output (needs the metrics endpoint, such as with `--observe`; **F5** reloads it) |
+| Network Services | The endpoints that talk to the network (HTTP listeners, Kafka, databases, brokers), with direction, protocol, hits and the service URL. The `direct`, `seda` and `log` plumbing of the Endpoints tab is left out. | **a** chart on or off |
+| Exchange Events | The latest events of the event notifier, in three categories: `general` (the context, services, components), `route` (added, started, stopped, reloaded) and `exchange` (created, completed, failed). | **f** one category or all |
+| Recovery Tasks | The background tasks a component runs to reconnect or retry, such as after a broker connection dropped: their status (waiting, attempting), attempts, delay, and last error. |  |
+| JDBC DataSource | The connection pools of the `DataSource` beans (HikariCP, Agroal): active, idle, total and maximum connections, and the threads waiting for one. ACTIVE is red when the pool is exhausted. |  |
+| Secrets | The secrets the integration reads from a vault (AWS Secrets Manager, Azure Key Vault, GCP Secret Manager, HashiCorp Vault, IBM Secrets Manager, Kubernetes Secrets and ConfigMaps), with their age and when they were updated and checked. | **f** reload the secrets from the vaults |
+| Classpath | The JARs on the classpath of the integration, as Maven coordinates and versions. | **f** scope (all, camel, other), **/** filter |
+| Heap Memory Histogram | The classes on the heap with their number of live instances and bytes, as `jcmd <pid> GC.class_histogram` shows them. | **f** all, non-JDK or Camel classes, **F5** refresh |
+| Memory Usage | The heap (used, committed, max), the old generation, non-heap and metaspace, the garbage collectors, and a chart of the heap over time. | **g** run a garbage collection, **h** write a heap dump |
+| Startup | How the integration started: a waterfall of the startup steps, each bar as long as the step took. Needs the startup recorder, which `camel run` turns on in the `dev` profile (else `camel.main.startup-recorder=true`). | **s** slowest first or in order, **F5** reload |
+| Threads | The JVM threads with their state, blocked and waited counts, and the stack trace of the selected thread. Shows the Camel threads (names with `camel`, `vertx` or `netty`) by default. | **f** Camel or all threads, **Tab** switch to the stack trace |
+| Beans | The beans of the Camel registry, with their name and type. | **f** all, your own, Camel’s, or Spring’s or Quarkus’s beans, **/** filter, **Tab** switch to the detail |
+| Configuration | The configuration properties of the integration with their value and source, and the documentation of the selected one. | **Enter** the detail of the property, **Tab** switch to the detail |
+| Type Converters | The type converters of the integration (from type, to type, kind). | **f** all, non-JDK, custom or core, **/** filter |
+| Transformers | The data type transformers of the integration, with their name and the types they convert from and to. |  |
+
+The tabs with their own sections are on this page: [Chaos](#_chaos), [Health](#_health), [HTTP](#_http_probe), [OTel Spans](#_opentelemetry_spans), [JFR](#_jfr_runtime_profiling), [Kafka](#_kafka), [SQL Query and SQL Trace](#_sql_query_and_sql_trace), [Transform](#_transform), [Memory Leak](#_memory_leak_detection), [Process](#_process_information), [Catalog](#_catalog), [CVE Audit](#_cve_audit), [Maven Dependencies](#_maven_dependencies), [Tests](#_tests) and [Semantic](#_semantic). The Ollama tab is on the [Local Models](camel-jbang-tui-local-models.html#_ollama_tab) page.
+
 ## Keyboard Shortcuts
+
+The keys of the Source and Diagram tabs are on the [Source Editor](camel-jbang-tui-source-editor.html#_keyboard_shortcuts) and [Diagram](camel-jbang-tui-diagram.html#_keyboard_shortcuts) pages, and the global keys on the [Camel TUI](camel-jbang-tui.html#_keyboard_shortcuts) page.
+
+### Overview Tab
+
+ 
+| Key | Action |
+| --- | --- |
+| **v** | About the selected integration, or the Integrations table |
+| **Up/Down** | Select a line (About) or a row (Integrations) |
+| **Enter** | About: open the selected route on the Diagram, or the endpoint on the Endpoints tab; Integrations: open the integration on the tab of the **Select Tab** setting |
+| **+** / **\-**, **Left/Right** | About: zoom the strips of What happened (5, 2 or 1 minutes) and move the zoomed window |
+| **4** | Open the Timeline |
+| **r** / **s** | About: open the README, or the summary of the project |
+| **f** | Browse the files of the selected integration |
+| **Tab** | Integrations: switch between the integrations and the infrastructure services |
+| **d** | Integrations: show the details of the selected infrastructure service |
+| **t** | Integrations: top mode, the processing times of each integration |
+| **a** | Integrations: the sparkline of all integrations, the selected one, or none |
+| **s** / **S** | Integrations: cycle the sort column / reverse it |
+
+### Log Tab
+
+ 
+| Key | Action |
+| --- | --- |
+| **Up/Down**, **PgUp/PgDn**, **Home/End** | Scroll the log (scrolling up pauses it) |
+| **Space** / **f** | Pause or resume following the newest lines (**End** resumes too) |
+| **c** | Next view: compact, wide, wide collapsed |
+| **w** | Toggle word wrap |
+| **/** | Find a text; **n** / **N** next and previous match |
+| **h** | Highlight a word |
+| **l** | Change the log level of the integration |
+| **Shift+F8** | Fix with AI the ERROR on the screen |
+| **Esc** | Clear the find, or back |
+
+### Timeline Tab
+
+ 
+| Key | Action |
+| --- | --- |
+| **Up/Down** | Select a route for the detail, or an exchange in the list |
+| **w** | The window: 1, 2 or 5 minutes |
+| **Space** | Pause or resume |
+| **Left/Right** | Paused: move the cursor a second |
+| **Shift+Left/Right** | Paused: go back and forth in the 5 minutes kept |
+| **Enter** | The exchanges of the second at the cursor, then the selected exchange in detail |
+| **Esc** | Close the exchange, then the list, then follow now again |
+| **Shift+F8** | Explain with AI what happened |
+
+### Routes Tab
+
+ 
+| Key | Action |
+| --- | --- |
+| **Up/Down** | Select a route |
+| **Enter** | Open the route diagram (the keys of the [Diagram](camel-jbang-tui-diagram.html#_keyboard_shortcuts) tab apply there) |
+| **p** / **P** | Stop or start the route / suspend or resume it |
+| **c** | Show the source of the route |
+| **n** | Descriptions or ids of the routes |
+| **t** | Top mode |
+| **s** / **S** | Cycle the sort column / reverse it |
+| **Shift+F8** | Fix with AI a route whose exchanges fail, or explain where its time goes |
+
+### Endpoints Tab
+
+ 
+| Key | Action |
+| --- | --- |
+| **Up/Down** | Select an endpoint |
+| **f** | Filter: all, remote, remote and stubbed |
+| **d** | The chart, or the documentation of the endpoint’s options |
+| **w** | The WSDL of a `cxf` endpoint, and back |
+| **a** | The chart of all endpoints, the selected one, or none |
+| **Tab**, **PgUp/PgDn** | Move to the documentation or WSDL, and scroll it |
+| **!** | Chaos rules for the endpoint, when chaos is on |
+| **s** / **S** | Cycle the sort column / reverse it |
 
 ### Inspect Tab
 
  
 | Key | Action |
 | --- | --- |
-| **Up/Down** | Navigate between steps |
+| **Up/Down** | Select an exchange, or a step (also in the diagram replay) |
+| **Enter** | View the exchange in detail |
+| **Tab** | Switch focus between the table and the detail panel |
 | **b** / **h** / **p** / **v** | Toggle body / headers / properties / variables |
 | **w** | Toggle word wrap |
 | **g** | Toggle waterfall view |
 | **d** | Toggle diagram replay mode |
 | **+** / **\-**, **z** | Zoom the replay diagram in or out, or fit it to the screen (the zoom of the Diagram tab, see [Zoom and Folding](camel-jbang-tui-diagram.html#_zoom_and_folding)) |
+| **i** | Diagram replay: the size of the info panel (narrow, wide, full) |
 | **n** | Toggle description labels |
+| **t** | Try the message of the step in the [Transform](#_transform) tab |
+| **f** | Follow the last completed message, or keep the one shown |
+| **s** / **S** | Live tracing: cycle the sort column / reverse it |
+| **Left/Right**, **PgUp/PgDn** | Scroll sideways, or a page |
+| **Esc** | Back to the list, or back one route in the diagram |
 | **F5** | Refresh / clear traces |
+
+### Errors Tab
+
+ 
+| Key | Action |
+| --- | --- |
+| **Up/Down** | Select an error, or a step in the diagram |
+| **Enter** | View the error in detail |
+| **\[** / **\]** | The older or newer kept exchange of the selected kind of error |
+| **d** | Toggle the diagram of the failed exchange |
+| **i** | Diagram: the size of the info panel (narrow, wide, full) |
+| **b** / **h** / **p** / **v** | Toggle body / headers / properties / variables |
+| **w** | Toggle word wrap |
+| **t** | Try the failed message in the [Transform](#_transform) tab |
+| **!** | A chaos rule that makes the same error again, when chaos is on |
+| **Shift+F8** | Fix with AI (explain, for an error a chaos rule made) |
+| **s** / **S** | Cycle the sort column / reverse it |
+| **PgUp/PgDn**, **Home/End** | Scroll the detail panel |
+| **Esc** | Back to the list, or back one route in the diagram |
 
 ## Semantic
 

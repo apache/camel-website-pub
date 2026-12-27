@@ -19,7 +19,7 @@ See [Camel TUI](camel-jbang-tui.md) for getting started and the other pages.
 
 ## Screenshots
 
-Press **Shift+F5**, or open the **F2** actions menu and choose **Take Screenshot**. The screen is saved in the current directory in three formats, named `camel-tui-screenshot-<timestamp>`:
+Open the **F2** actions menu and choose **Screen…​** > **Take Screenshot**. The screen is saved in the current directory in three formats, named `camel-tui-screenshot-<timestamp>`:
 
  
 | File | Use it for |
@@ -32,20 +32,20 @@ A message at the bottom of the screen names the saved file. A tape takes a scree
 
 ## Presenting
 
-The **F2** actions menu has what helps when you show the TUI to others, in a meeting or a screen share:
+The **Screen…​** menu of the **F2** actions menu has what helps when you show the TUI to others, in a meeting or a screen share:
 
 -   **Caption…​** — shows a message in the middle of the screen with a typewriter animation, to say what comes next
     
 -   **Show Keystrokes** — shows each key you press at the bottom of the screen, so viewers can follow along
     
--   **Settings…​** — switches the theme, such as a light theme for a projector
+-   **Themes…​** — switches the theme, such as a light theme for a projector
     
 
 An AI agent connected over MCP can present too: it shows captions (`tui_show_caption`), highlights what it talks about (`tui_locate` and `tui_draw_shape`), and switches tabs (`tui_navigate`). See [Camel TUI and AI Agents](camel-jbang-tui-ai-agents.md).
 
 ## Live Recording
 
-Use the **F2** actions menu and select **Start Tape Recording** to start recording your session as a `.tape` file. Select **Stop Tape Recording** to stop. The tape captures your keystrokes with timing, producing a script that can be played back with `--record` (see below), edited, or converted to an animated GIF.
+Open the **F2** actions menu and choose **Screen…​** > **Start Tape Recording** to start recording your session as a `.tape` file, and **Stop Tape Recording** to stop. The tape is saved in the current directory as `camel-tui-tape-<timestamp>.tape`. It captures your keystrokes with their timing: a script that can be played back with `--record` (see below), edited, and turned into an animated GIF. **Tape Recording Guide** in the same menu sums up how.
 
 The mouse is recorded too, as the [mouse commands](#_mouse_commands): a click is a `Click` (or `RightClick`, `MiddleClick`), a press that moves before its release is a `Drag`, such as dragging the border of a panel, and the wheel is a `ScrollUp` or `ScrollDown` with a count. Moving the mouse without a button held only hovers, and is not recorded. A click on a key hint in the footer, such as **F2**, is recorded as the key, which plays the same at any screen size. The positions of the other clicks are cells of the screen, so a comment at the top of the tape says the size of the terminal they were recorded in: play the tape with that `--record-size`.
 
@@ -143,7 +143,7 @@ Sleep 1s
 
 Recorded with `camel tui orders --record=demo.tape --record-size=120x32` and converted with `agg`, it plays as:
 
-![The example tape played: captions](_images/jbang/camel-tui-tape-player.gif)
+![The example tape played: captions, a highlight on the Diagram tab, and a question typed in the AI panel](_images/jbang/camel-tui-tape-player.gif)
 
 A few tips for a tape that reads well:
 

@@ -1,6 +1,8 @@
 # Validator
 
-Validator performs declarative validation of the message according to the declared _Input Type_ and/or _Output Type_ on a route definition which declares the expected message type.
+A validator checks the message against the data type that a route declares as its _Input Type_ or _Output Type_. The validation is declarative: you declare validators for data types, and a route that declares its input or output type with validation turned on is checked automatically.
+
+When the message is not valid, the validator throws an `org.apache.camel.ValidationException`, which the route handles like any other exception, for example with [onException](exception-clause.md). When no validator is declared for the data type, a `ValidationException` is thrown as well.
 
 ## Data type format
 
@@ -15,13 +17,13 @@ where **scheme** is the type of data model like `java`, `xml` or `json`, and **n
  
 | Validator | Description |
 | --- | --- |
-| Predicate Validator | Validate with using Expression or Predicate |
-| Endpoint Validator | Validate by forwarding to the Endpoint to be used with validation component such as Validation Component or Bean Validation Component. |
-| Custom Validator | Validate with using custom validator class. Validator must be a subclass of `org.apache.camel.spi.Validator` |
+| Predicate Validator | Validate with an Expression or Predicate |
+| Endpoint Validator | Validate by forwarding to an Endpoint of a validation component, such as the Validator or Bean Validator component. |
+| Custom Validator | Validate with a custom validator class, which must be a subclass of `org.apache.camel.spi.Validator`. |
 
 ## Common Options
 
-All validators have following common options to specify which data type is supported by the validator. `type` must be specified.
+All validators have the following common option to specify which data type is supported by the validator. `type` must be specified. In Java, `type(MyOrder.class)` declares the data type `java:` with the class name.
 
  
 | Name | Description |
@@ -103,7 +105,7 @@ validator()
       uri: validator:xsd/schema.xsd
 ```
 
-Note that the Endpoint Validator just forwards the message to the specified endpoint. In above example, camel forwards the message to the `validator:` endpoint, which actually is a [Validation Component](../components/4.22.x/validator-component.md). You can also use any other validation component like Bean Validation Component.
+Note that the Endpoint Validator just forwards the message to the specified endpoint. In above example, Camel forwards the message to the `validator:` endpoint, which actually is a [Validator component](../components/4.22.x/validator-component.md). You can also use any other validation component, such as the [Bean Validator component](../components/4.22.x/bean-validator-component.md).
 
 ## Custom Validator Options
 
@@ -115,7 +117,7 @@ The validator must be an implementation of `org.apache.camel.spi.Validator`
 | ref | Reference to the custom Validator bean ID |
 | className | Fully qualified class name of the custom Validator class |
 
-Here is an example to specify custom Validator class:
+Here is an example to specify custom Validator class (use `withBean("myValidator")` in Java to refer to a bean instead):
 
 -   Java
     

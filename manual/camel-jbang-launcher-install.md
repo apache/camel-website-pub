@@ -1,8 +1,22 @@
 # Installing the Camel CLI Launcher
 
-**Available as of Camel 4.22**
+The installer scripts install the [Camel CLI Launcher](camel-jbang-launcher.md), the recommended way to get the Camel CLI. They need only Java, and no package manager or JBang. Once installed, `camel self-update` keeps the CLI up to date. This page covers how to install, pin and upgrade the CLI, nightly builds, where the files go, and how to uninstall.
 
-Two canonical installer scripts install the [Camel CLI Launcher](camel-jbang-launcher.md) without a package manager:
+> **Note**
+> The installer scripts and `camel self-update` are available from Camel CLI 4.22.
+
+ 
+| Task | Command |
+| --- | --- |
+| Install the latest release | `curl -fsSL https://camel.apache.org/install.sh | sh` |
+| Install the newest LTS release, and stay on LTS releases | `curl -fsSL https://camel.apache.org/install.sh | sh -s -- --version LTS` |
+| Upgrade | `camel self-update` |
+| Check for a newer version only | `camel self-update --check` |
+| Switch to another version | `camel self-update --version 4.23.0` |
+| Try the nightly build of main | `camel self-update --version SNAPSHOT` |
+| Find conflicting installations | `camel doctor` |
+
+Both installer scripts, for Linux and macOS, and for Windows:
 
 ```bash
 curl -fsSL https://camel.apache.org/install.sh | sh
@@ -167,7 +181,7 @@ camel self-update --check         # report only, install nothing
 camel self-update --skip-plugins  # install the latest release, and leave the plugins as they are
 ```
 
-`camel self-update` checks whether an update is actually needed first (no network cost for the archive itself if you’re already current), then re-runs the same, published `install.sh`/ `install.ps1` installer described above, pinned to the exact version it just resolved, rather than re-implementing the download/verify/extract/activate steps a second time. The installer script itself is downloaded fresh and verified against a SHA-256 published alongside it (`install.sha256`) before it’s run.
+`camel self-update` first checks whether an update is needed, so it downloads no archive when you are already on the newest version. Then it runs the published `install.sh` or `install.ps1` installer described above, with the exact version it resolved, so the download, verification and activation are the same as for a fresh install. The installer script is downloaded fresh, and verified against the SHA-256 published next to it (`install.sha256`) before it runs. When the installer does not finish within 5 minutes, `camel self-update` exits with code `124`.
 
 Once the new version is installed, `camel self-update` runs `camel plugin update` with it: a community plugin whose release `camel plugin add` selected moves to the release built for the new version, when the plugin has one (see [Updating plugins](camel-jbang-projects.html#_updating_plugins)). The new CLI selects the releases, as it is the one that knows the Camel version it is built for. When the plugins cannot be updated (for example, a release cannot be downloaded), `camel self-update` prints a hint to run `camel plugin update` later: the new CLI stays installed, and `camel self-update` does not fail. `--skip-plugins` leaves the plugins as they are. When `camel self-update --check` finds a newer version, it also reports what `camel plugin update` would change with it, without downloading the plugins or changing anything.
 
@@ -181,13 +195,13 @@ Every `camel` invocation (except `camel self-update` itself) checks, at most onc
 camel: a new version is available (4.22.0 -> 4.23.0). Run 'camel self-update' to install it.
 ```
 
-The check runs on a background thread and never blocks or fails the command actually being run. Set `CAMEL_SELF_UPDATE_CHECK=false` to disable it entirely.
+The notice is printed on the error output, so it does not mix with the output of the command. The check runs on a background thread and never fails the command; once a day, the CLI waits at most 2 seconds after the command for it to finish. Set `CAMEL_SELF_UPDATE_CHECK=false` to disable it entirely.
 
 ## Installed CLI version and the Camel version used to run
 
 The version you install is the version of the Camel CLI itself, as shown by `camel version`. The launcher installed by these scripts runs integrations with that same Camel version: it does not support `camel run --camel-version`, so to run with another Camel version, install another CLI version (for example `--version LTS`).
 
-A Camel CLI installed with JBang can run integrations with a different Camel version than the installed CLI, with `camel run --camel-version=X.Y.Z` or a persistent `camel version set X.Y.Z` (see [Camel CLI - Projects](camel-jbang-projects.md)). This does not change the installed CLI version, and `camel self-update` and the installers described here do not affect it.
+A Camel CLI installed with JBang can run integrations with a different Camel version than the installed CLI, with `camel run --camel-version=X.Y.Z` or a persistent `camel version set X.Y.Z` (see [Version management](camel-jbang-projects.html#_version_management)). This does not change the installed CLI version, and `camel self-update` and the installers described here do not affect it.
 
 > **Important**
 > Use the same Camel version as the Camel CLI. An older Camel version with `--camel-version` is supported on a best-effort basis only: not everything works with it, and such problems are not always fixed. For an older Camel version, install the Camel CLI of that version.
@@ -230,6 +244,6 @@ Remove-Item -Recurse -Force "$env:LOCALAPPDATA\Apache Camel"
 
 -   [Camel CLI Launcher](camel-jbang-launcher.md) — the distribution the installers install.
     
--   [Camel CLI - Installation Options](camel-jbang-installation.md) — installing via JBang, version pinning, the Camel Wrapper, and the container image.
+-   [Camel CLI - Installation Options](camel-jbang-installation.md) — version pinning, the Camel Wrapper, the container image, and installing with JBang.
     
--   [Getting Started](camel-jbang-getting-started.md) — the standard JBang-based install.
+-   [Getting Started](camel-jbang-getting-started.md) — installing the Camel CLI and running a first route.

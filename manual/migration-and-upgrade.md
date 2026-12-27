@@ -1,13 +1,25 @@
 # Apache Camel Migration and Upgrade Guides
 
-We do frequent releases, a release almost every month, and even though we strive to maintain backward compatibility, we may on occasion introduce a breaking change in the interest of the long-term evolution of the project.
+Camel has a new minor release every one to two months. The project keeps backward compatibility where it can, but a release can still bring a change that you must act on when you upgrade, such as a removed option or a new default. The guides on this page list these changes, release by release.
 
-Listed here are the notes on how to migrate between major versions, and what to watch out when upgrading from minor versions.
+## Which guide to read
 
--   [Camel 2.x to 3.0 migration guide](camel-3-migration-guide.md)
+ 
+| You upgrade | Read |
+| --- | --- |
+| Within Camel 4.x, such as from 4.18 to 4.22 | [Camel 4.x Upgrade Guide](camel-4x-upgrade-guide.md): the guide of every release after yours, up to and including the release you upgrade to. |
+| From Camel 3.x to 4.x | [Camel 3.x to 4.0 Migration Guide](camel-4-migration-guide.md) (from Camel 3.20 or newer), then the [Camel 4.x Upgrade Guide](camel-4x-upgrade-guide.md). |
+| Within Camel 3.x | [Camel 3.x Upgrade Guide](camel-3x-upgrade-guide.md). |
+| From Camel 2.x to 3.x | [Camel 2.x to 3.0 Migration Guide](camel-3-migration-guide.md). |
+
+## How to upgrade
+
+1.  Read every guide between the release you use and the release you upgrade to. Some releases are LTS releases (such as 4.18.x and 4.22.x) with patch releases of their own; the [Camel 4.x Upgrade Guide](camel-4x-upgrade-guide.html#_upgrading_across_several_releases) shows how to upgrade from one LTS line to the next.
     
--   [Upgrade guide for 3.x releases](camel-3x-upgrade-guide.md)
+2.  Run the [Camel Upgrade Recipes](camel-upgrade-recipes-tool.md) (OpenRewrite) to make part of the changes automatically, for example with `camel update run` of the Camel CLI.
     
--   [Camel 3.x to 4.0 migration guide](camel-4-migration-guide.md)
+3.  Make the remaining changes by hand, then build and test your application.
     
--   [Upgrade guide for 4.x releases](camel-4x-upgrade-guide.md)
+
+> **Tip**
+> The guides are written to be read by people and AI coding assistants alike. You can point an assistant at the guides between two releases and ask it to apply the entries that concern your project. See [Upgrading with an AI coding assistant](camel-4x-upgrade-guide.html#_upgrading_with_an_ai_coding_assistant).

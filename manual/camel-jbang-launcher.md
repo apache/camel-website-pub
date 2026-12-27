@@ -1,12 +1,10 @@
 # Camel CLI Launcher
 
-**Available as of Camel 4.13**
+The Camel CLI Launcher is the Camel CLI without JBang: a distribution with scripts to run it, and a self-contained executable JAR. It is what the installer script installs (see [Installing the Camel CLI Launcher](camel-jbang-launcher-install.md)), and what the Camel Wrapper runs. Use this page to run the launcher by hand, and to learn how it starts fast.
 
-The Camel CLI without JBang: a distribution with scripts to run it, and a self-contained executable JAR.
+Download it from [Maven Central](https://repo1.maven.org/maven2/org/apache/camel/camel-launcher/): the distribution is `camel-launcher-<version>-bin.zip` or `camel-launcher-<version>-bin.tar.gz`, and the executable JAR is `camel-launcher-<version>.jar`.
 
-Download from [Maven Central](https://repo1.maven.org/maven2/org/apache/camel/camel-launcher/).
-
-## Using the fat-jar directly
+## Using the executable JAR directly
 
 ```bash
 java -jar camel-launcher-<version>.jar version
@@ -66,20 +64,24 @@ A JIT option in `JAVA_OPTS` (such as `-XX:TieredStopAtLevel=4`, `-XX:-TieredComp
 
 ## Benefits
 
--   No JBang installation required
+-   No JBang installation required: Java is all it needs.
     
--   Faster startup (no dependency resolution, class data sharing in the distribution)
+-   Faster startup: no dependency resolution at startup, and class data sharing in the distribution.
     
--   Lower memory usage (only loads classes actually used)
-    
--   Pinned Camel version — upgrade by downloading a newer launcher
+-   One Camel version: upgrade with `camel self-update`, or by downloading a newer launcher.
     
 
 ## Limitations
 
-The `--camel-version` option of `camel run` is not supported when the integration runs in the CLI itself — it requires JBang to dynamically download a different version. Use a different launcher JAR version instead, or install via JBang: `jbang app install camel@apache/camel`.
+Two options of `camel run` need JBang, and the launcher refuses them with exit code `2`:
 
-In any case, use the same Camel version as the Camel CLI: an older Camel version is supported on a best-effort basis only. For an older Camel version, use the launcher of that version.
+ 
+| Option | Instead |
+| --- | --- |
+| `--camel-version` | Install the Camel CLI of that version (`camel self-update --version X.Y.Z`, or the launcher of that version). |
+| `--open-telemetry-agent` | Install the Camel CLI with JBang (see [Installing with JBang](camel-jbang-installation.html#_installing_with_jbang)), or use `--observe` for the Camel spans only. |
+
+Use the same Camel version as the Camel CLI in any case: an older Camel version is supported on a best-effort basis only.
 
 ## More Information
 

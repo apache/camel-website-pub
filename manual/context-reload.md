@@ -12,7 +12,7 @@ The context reload refreshes the following on reload:
     
 -   all beans implementing `SecretRotationAware`, so they can re-authenticate in place (see below)
     
--   all existing [routes](routes.md) (no changes to structure of routes; see [Route Reload](route-reload.md)\])
+-   all existing [routes](routes.md) (no changes to structure of routes; see [Route Reload](route-reload.md))
     
 
 Other general services in [CamelContext](camelcontext.md) and java beans or Camel [Processor](processor.md) are not updated.

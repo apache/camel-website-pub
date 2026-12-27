@@ -1,46 +1,52 @@
 # Security Policy Enforcement
 
-Camel includes a built-in security policy enforcement mechanism that detects insecure configuration at startup time — before your application processes any messages. It catches common mistakes like plain-text passwords, disabled SSL verification, unsafe deserialization settings, and development features left enabled in production.
+Camel checks the configuration for insecure settings at startup, before the application processes any message. It catches common mistakes, such as plain-text passwords, disabled certificate validation, unsafe deserialization and development features left on in production.
+
+> **Note**
+> The security policy is a configuration check at startup, not a runtime sandbox. It does not look at the messages that flow through the routes. See [Security Model](security-model.md) for what Camel protects at runtime.
 
 ## Security categories
 
-The framework checks four categories of security concerns:
+Camel checks four categories:
 
   
 | Category | Description | Example properties |
 | --- | --- | --- |
-| `secret` | Plain-text sensitive values that should use property placeholders, vault references, or environment variables | `password`, `apiKey`, `token`, `secretKey` |
-| `insecure:ssl` | SSL/TLS settings that weaken transport security | `trustAllCertificates=true`, `hostnameVerification=false` |
-| `insecure:serialization` | Enabling Java object deserialization, a known attack vector | `allowJavaSerializedObject=true`, `transferException=true` |
-| `insecure:dev` | Development or debug features that should not be enabled in production | `devConsoleEnabled=true`, `uploadEnabled=true` |
+| `secret` | Sensitive values written as plain text, instead of as a property placeholder, a vault reference or an environment variable | `password`, `apiKey`, `token`, `secretKey` |
+| `insecure:ssl` | TLS settings that weaken transport security | `trustAllCertificates=true`, `hostnameVerification=false` |
+| `insecure:serialization` | Options that turn on Java object deserialization, a known attack vector | `allowJavaSerializedObject=true`, `transferException=true` |
+| `insecure:dev` | Development and debug features that should not be on in production | `devConsoleEnabled=true`, `uploadEnabled=true` |
 
-The insecure options are the component, data format and language options that are marked with a security category in their metadata. A property that configures a component, data format or language (such as `camel.component.netty.ssl`) is only checked against the options of that component, data format or language, so an option that merely has the same name as an insecure option of another component (such as the `ssl` option of camel-hivemq) is not flagged. Any other property (such as `camel.ssl.trustAllCertificates`) is checked by the option name.
+A property belongs to the `secret` category when its name is a sensitive keyword (the same keywords that Camel masks in logs), or when its value starts with `RAW(`, `pem:`, `base64:` or `pem-base64:`. Add your own keywords with `camel.main.additionalSensitiveKeywords` (see [Masking sensitive values](security.html#_masking_sensitive_values)).
 
-With camel-main and the Camel CLI, the properties of the beans that route files define (the `beans` section of a YAML or XML DSL file) are checked once the routes are loaded, under the key of a bean configured from properties: `camel.beans.<name>.<property>`, such as `camel.beans.opaPolicy.failOpen`. The same key goes in `camel.security.allowedProperties` to allow one of them. Camel Spring Boot checks the configuration properties only, not the beans of route files.
+The insecure options are the options of components, data formats and languages that are marked with a security category in their metadata. A property that configures a component, data format or language (such as `camel.component.netty.ssl`) is checked only against the options of that component, data format or language. So an option that merely has the same name as an insecure option of another component (such as the `ssl` option of camel-hivemq) is not flagged. Any other property (such as `camel.ssl.trustAllCertificates`) is checked by the option name.
 
-The security policy does not check the options set in the endpoint URIs of the routes, so an insecure option there, such as `failOpen=true` in `opa:authz/allow?failOpen=true`, is not reported.
+With Camel Main and the Camel CLI, the properties of the beans that route files define (the `beans` section of a YAML or XML DSL file) are checked once the routes are loaded. They are checked under the key of a bean configured from properties, `camel.beans.<name>.<property>`, such as `camel.beans.opaPolicy.failOpen`. Use the same key in `camel.security.allowedProperties` to allow one of them. Camel Spring Boot checks only the configuration properties, not the beans of route files.
+
+> **Warning**
+> The security policy does not check the options in the endpoint URIs of the routes. An insecure option there, such as `failOpen=true` in `opa:authz/allow?failOpen=true`, is not reported.
 
 ## Policy levels
 
-Each category can be set to one of three enforcement levels:
+Each category has one of three levels:
 
  
 | Level | Behavior |
 | --- | --- |
-| `allow` | Silently permit the configuration — no warning, no error. |
-| `warn` | Log a warning at startup but allow the application to start. This is the **default**. |
-| `fail` | Stop startup and report all properties with a `fail` violation in the same check. |
+| `allow` | Accept the configuration silently: no warning, no error. |
+| `warn` | Log a warning at startup, and start the application. This is the **default**. |
+| `fail` | Stop the startup, and report all the properties with a `fail` violation together. |
 
-Camel Main and Camel Spring Boot apply each category’s effective policy independently. For example, if two properties violate a `fail` policy and a third violates a `warn` policy, Camel logs one warning and lists the two failing properties together in the startup exception. The messages identify the property keys and omit their values.
+Camel Main and Camel Spring Boot apply the effective policy of each category on its own. For example, if two properties break a `fail` policy and a third breaks a `warn` policy, Camel logs one warning and lists the two failing properties together in the startup exception. The messages name the property keys, and never show their values.
 
-The `SecurityPolicyResult` context plugin records warnings and failures. Allowed and exempt properties do not appear in the result. When Camel Main checks beans defined in route files, it adds any new violations to the result without repeating earlier warnings.
+The `SecurityPolicyResult` context plugin records the warnings and failures. Allowed and exempt properties are not in the result. When Camel Main checks the beans of route files, it adds the new violations to the result, without repeating the earlier warnings.
 
 ## Configuration
 
-Configure policies using the `camel.security.*` properties:
+Configure the policies with the `camel.security.*` properties:
 
 ```properties
-# Global policy applied to all categories unless overridden
+# Global policy for all categories, unless overridden
 camel.security.policy = warn
 
 # Per-category overrides
@@ -56,44 +62,50 @@ camel.security.allowedProperties = camel.component.aws2-s3.trustAllCertificates
   
 | Property | Description | Default |
 | --- | --- | --- |
-| `camel.security.policy` | Global security policy applied to all categories unless overridden. | `warn` |
+| `camel.security.policy` | The global policy for all categories whose own policy is not set. | `warn` (`fail` with profile `prod`) |
 | `camel.security.secretPolicy` | Overrides the global policy for plain-text secrets. |  |
-| `camel.security.insecureSslPolicy` | Overrides the global policy for insecure SSL/TLS settings. |  |
+| `camel.security.insecureSslPolicy` | Overrides the global policy for insecure TLS settings. |  |
 | `camel.security.insecureSerializationPolicy` | Overrides the global policy for insecure deserialization settings. |  |
-| `camel.security.insecureDevPolicy` | Overrides the global policy for development-only features. |  |
-| `camel.security.allowedProperties` | Comma-separated list of property keys to exclude from all checks. |  |
+| `camel.security.insecureDevPolicy` | Overrides the global policy for development-only features. | (`allow` with profile `dev`) |
+| `camel.security.allowedProperties` | Comma-separated list of the full property keys to exclude from all checks. |  |
 
-When a per-category policy is not set, it falls back to the global `camel.security.policy` value.
+When the policy of a category is not set, the global `camel.security.policy` applies.
 
 ## Profile defaults
 
-The enforcement level changes automatically based on the active Camel profile:
+The default levels follow the active Camel profile:
 
  
 | Profile | Behavior |
 | --- | --- |
-| No profile | Global policy defaults to `warn` — backward compatible. |
-| `dev` | `insecureDevPolicy` defaults to `allow` so development features work without warnings. Other categories remain at `warn`. |
-| `prod` | Global policy defaults to `fail` — the application refuses to start with any insecure configuration unless explicitly overridden. |
+| No profile | The global policy is `warn`. |
+| `dev` | `insecureDevPolicy` is `allow`, so development features work without warnings. The other categories stay at `warn`. |
+| `prod` | The global policy is `fail`: the application refuses to start with any insecure configuration. |
 
-Set the profile with:
+A `camel.security.*` property that you set yourself always wins over the default of the profile. Set the profile with:
 
 ```properties
 camel.main.profile = prod
 ```
 
+> **Tip**
+> The Camel CLI runs with the `dev` profile by default. Use `camel run --profile=prod` to see what the security policy says about your configuration in production.
+
 ## What is NOT flagged
 
-The `secret` category only flags values that look like plain-text literals. The following patterns are considered safe and are not flagged:
+The `secret` category flags only values that look like plain-text literals. The following values are not flagged:
 
--   `{{vault:…​}}` — vault references
+-   `{{…​}}`: any property placeholder, which can point to a secure source. This includes the vault references, such as `{{aws:db#password}}` or `{{hashicorp:secret:db}}`, and environment variables, such as `{{env:DB_PASSWORD}}`.
     
--   `${env:…​}` or `${ENV:…​}` — environment variables
+-   `${env:…​}` or `${ENV:…​}`: environment variables.
     
--   `${sys:…​}` or `${SYS:…​}` — system properties
+-   `${sys:…​}` or `${SYS:…​}`: JVM system properties.
     
--   `{{…​}}` — general property placeholders
+-   `ENC(…​)`: a value encrypted with [Jasypt](../components/next/others/jasypt.md), when Camel Main decrypts the options with camel-jasypt.
     
+
+> **Note**
+> `RAW(…​)` is not a protection: it only tells Camel not to encode the value in a URI, so `RAW(secret)` is still a plain-text secret.
 
 ## Examples
 
@@ -103,11 +115,11 @@ The `secret` category only flags values that look like plain-text literals. The 
 camel.main.profile = prod
 # Implicit: camel.security.policy = fail
 
-# Allow one specific exception where self-signed certs are needed
+# Allow one specific exception where self-signed certificates are needed
 camel.security.allowedProperties = camel.component.aws2-s3.trustAllCertificates
 ```
 
-With this configuration, the application will refuse to start if any plain-text secret, insecure SSL setting, unsafe deserialization option, or dev feature is detected — except the one explicitly allowed property.
+With this configuration, the application refuses to start when it finds any plain-text secret, insecure TLS setting, unsafe deserialization option or development feature, except the one property that is allowed.
 
 ### Development: relaxed
 
@@ -124,4 +136,4 @@ camel.security.policy = warn
 camel.security.secretPolicy = fail
 ```
 
-The application will fail to start if any plain-text secret is detected, but will only log warnings for insecure SSL, serialization, or dev feature settings.
+The application fails to start when it finds a plain-text secret, but only logs warnings for insecure TLS, serialization or development settings.

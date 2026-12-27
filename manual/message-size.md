@@ -62,10 +62,12 @@ The default `MessageSizeStrategy` computes body size using type-specific logic. 
 | `null` | 0 |
 | `byte[]` | Array length |
 | `String` | UTF-8 encoded byte length |
-| `StreamCache` | `length()` method |
-| `WrappedFile` | `getFileLength()` method (covers file, FTP, and similar components) |
+| `StreamCache` | `length()` method (-1 when it is 0) |
+| `WrappedFile` | `getFileLength()` method (covers file, FTP, and similar components; -1 when it is 0) |
 | `File` | `length()` method |
 | `Path` | `Files.size()` |
+| `Collection` | Estimate: the sum of the sizes of its elements |
+| `Map` | Estimate: the sum of the sizes of its keys and values |
 | `Content-Length header` | Fallback: uses the `Content-Length` message header value |
 | `Other` | \-1 (unknown, not tracked) |
 
@@ -148,7 +150,9 @@ from("seda:start")
             message: "Body size: ${exchangeProperty.CamelMessageBodySize} bytes"
         - choice:
             when:
-              - simple: "${exchangeProperty.CamelMessageBodySize} > 1048576"
+              - expression:
+                  simple:
+                    expression: "${exchangeProperty.CamelMessageBodySize} > 1048576"
                 steps:
                   - to:
                       uri: direct:largeMessage

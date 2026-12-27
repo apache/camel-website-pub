@@ -28,7 +28,7 @@ These features are as follows:
     
 -   `/observe/jolokia` - To use Jolokia to expose JMX over HTTP REST
     
--   `/observe/metrics` - To provide OTEL metrics in prometheus format
+-   `/observe/metrics` - Metrics in Prometheus format (needs `camel-micrometer-prometheus`)
     
 -   `/q/dev` - Developer console that provides a lot of statistics and information (supports both GET and POST; POST accepts a JSON body)
     

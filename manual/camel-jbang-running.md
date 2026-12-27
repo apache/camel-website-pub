@@ -1,8 +1,33 @@
 # Camel CLI - Running Camel
 
-This page covers the essential options for running Camel integrations — dev mode, properties, profiles, HTTP endpoints, dependencies, and runtimes.
+`camel run` runs one or more route files, a folder, or an existing Maven project. This page covers the options you use most: dev mode, properties and profiles, the HTTP server, contract-first REST, logging, dependencies and Maven repositories, and the runtimes.
 
-For advanced techniques like running from GitHub, clipboard, or stub components, see [Tips and Recipes](camel-jbang-tips.md).
+For running from GitHub or the clipboard, stub components and inline code, see [Tips and Recipes](camel-jbang-tips.md). Every option is listed in the [camel run reference](jbang-commands/camel-jbang-run.md).
+
+## Common run options
+
+  
+| Option | What it does | See |
+| --- | --- | --- |
+| `--dev` | Reloads the routes when you save a source file. | [Dev mode](#_dev_mode_with_live_reload) |
+| `--source-dir=mycode` | Runs all the Camel files of a folder, subfolders included, and picks up new files in dev mode. | [Source directory](#_source_directory) |
+| `--prop=key=value`, `--properties=file` | Sets properties, or loads them from a file. | [Properties](#_using_properties) |
+| `--profile=prod` | Runs with a profile, which loads `application-<profile>.properties`. | [Profiles](#_using_profiles) |
+| `--port=8080`, `--management-port=9876` | Port of the embedded HTTP server, and of the management endpoints (health, metrics, developer console). | [HTTP server](#_http_server_and_management_port) |
+| `--open-api=api.yaml` | Serves the REST API of an OpenAPI specification, each operation routed to `direct:<operationId>`. | [Contract-first REST](#_contract_first_rest_from_an_openapi_specification) |
+| `--dep=camel-saxon`, `--repos=confluent` | Adds dependencies, and Maven repositories to download them from. | [Custom JARs](#_adding_custom_jars) |
+| `--logging-level=DEBUG`, `--logging-json` | Changes the logging level and format. | [Logging](#_logging) |
+| `--max-seconds=60`, `--max-messages=10`, `--max-idle-seconds=5` | Stops the integration after a time, a number of messages, or when it is idle. | [Stopping after a while](#_stopping_after_a_while) |
+| `--name=orders` | The name that `camel ps`, `camel get` and the TUI show (by default the folder or the first file). | [Managing Integrations](camel-jbang-managing.md) |
+| `--background` | Runs the integration in the background and returns. | [Running in background](camel-jbang-managing.html#_running_in_background) |
+| `--runtime=main|spring-boot|quarkus` | Runs in a separate JVM, built with Maven, as an exported project would. | [Runtimes](#_runtimes) |
+| `--trace`, `--observe`, `--console` | Traces messages, turns on health, metrics and spans, or the developer console. | [Managing Integrations](camel-jbang-managing.md) |
+| `--jvm-debug`, `--open-telemetry-agent` | Opens a Java debug port, or adds the OpenTelemetry Java agent. | [Debugging](camel-jbang-debugging.md), [OpenTelemetry Java agent](#_opentelemetry_java_agent) |
+| `--jfr`, `--jfr-profile=profile` | Records with Java Flight Recorder. | [Diagnostics](camel-jbang-diagnostics.md) |
+| `--stub=remote`, `--code=…​`, `--prompt` | Stubs components, runs inline Java DSL, asks for missing property values. | [Tips and Recipes](camel-jbang-tips.md) |
+| `--example=timer-log` | Runs a built-in example. | [Getting Started](camel-jbang-getting-started.html#_try_a_built_in_example) |
+> **Tip**
+> Most of these options can be set in `application.properties` too (see [Properties](#_using_properties)), or as a default of your own with `camel config set` (see [Configuration](camel-jbang-configuration.md)).
 
 ## Dev mode with live reload
 
@@ -94,11 +119,9 @@ In dev mode, Camel disables `contentCache` on resource-based components (such as
 
 User properties (e.g. `camel.component.xslt.contentCache=true`) and explicit endpoint settings are always respected.
 
-### Loading new routes into existing Camel
+### Loading new routes into a running integration
 
-**Available as of Camel 4.17**
-
-The `camel cmd load` command loads new routes into a running Camel application:
+`camel cmd load` adds routes to an integration that runs already, without a restart:
 
 ```bash
 camel cmd load --source=bar.java
@@ -112,15 +135,14 @@ camel cmd load --source=bar.java
 
 ## Using properties
 
-Set properties with `--property` or load them from a file with `--properties`:
+Set properties with `--prop` (or `--property`), or load them from a file with `--properties`:
 
 ```bash
-camel run foo.yaml --property=my-key=my-value
+camel run foo.yaml --prop=my-key=my-value
 camel run foo.yaml --properties=/var/my-app/config.properties
 ```
 
-> **Note**
-> Use the `=` sign directly after `--property` (no space).
+Repeat `--prop` for more properties. A property given with `--prop` wins over the same property in a file.
 
 If both are used, the properties are merged into a single `application.properties` file.
 
@@ -128,16 +150,14 @@ The options of `camel run` can also be set in `application.properties`, such as 
 
 ## Using profiles
 
-**Available from Camel 4.5**
+A profile selects a set of configuration, such as the connection to a local broker in `dev` and to the real one in `prod`. The Camel CLI has three profiles:
 
-Camel CLI has three profiles:
-
--   `dev` — development (default), enables tracing, extra metrics, and developer-focused features
-    
--   `test` — testing (currently same as production)
-    
--   `prod` — production
-    
+ 
+| Profile | Use it for |
+| --- | --- |
+| `dev` | Development, the default. Turns on tracing (in standby), extra metrics and other developer features. |
+| `test` | Testing. It has no defaults of its own: no developer features, and not the stricter checks of `prod`. |
+| `prod` | Production-like runs, without the developer features. Options marked as insecure make startup fail. |
 
 Run with a specific profile:
 
@@ -154,21 +174,23 @@ Use profile-specific configuration files:
 -   `application-prod.properties` — production profile overrides
     
 
-> **Note**
-> Since Camel 4.21, `camel run` and `camel export` auto-detect `application.properties` (and profile-specific variants) in the current directory.
+`camel run` and `camel export` pick up `application.properties` and the file of the profile from the current directory (or from `--source-dir`) by themselves.
 
 ## Using the platform-http component
 
-When a route uses `platform-http`, Camel CLI automatically starts a VertX HTTP server on port 8080:
+When a route uses `platform-http`, `camel run` starts an embedded HTTP server (Vert.x) on port 8080:
 
 ```yaml
 - route:
     from:
-      uri: platform-http:/hello
+      uri: platform-http
+      parameters:
+        path: /hello
       steps:
         - setBody:
             expression:
-              constant: "Hello World"
+              constant:
+                expression: Hello World
 ```
 
 ```bash
@@ -177,15 +199,175 @@ camel run server.yaml
 
 ```bash
 $ curl http://localhost:8080/hello
-Hello World%
+Hello World
+```
+
+The REST DSL uses the same server. At startup, the log lists the HTTP endpoints of the routes.
+
+> **Note**
+> A component with an HTTP server of its own, such as `jetty`, starts that server on the port of its endpoint. `camel-servlet` needs a servlet container, which `camel run` does not have: use `platform-http` instead.
+
+### HTTP server and management port
+
+`--port` sets the port of the embedded HTTP server, and turns the server on also when no route needs it. Use `--port=0` for a free random port, which is handy when several integrations run side by side:
+
+```bash
+camel run server.yaml --port=8081
+```
+
+The management endpoints (health, metrics, the developer console with `--observe`) are served on a port of their own, 9876 by default, which `--management-port` changes:
+
+```text
+$ camel run hello.yaml --observe
+...
+HTTP Management endpoints summary
+    http://0.0.0.0:9876/observe/health     (GET)    (produce:application/json)
+    http://0.0.0.0:9876/observe/metrics    (GET)    (produce:text/plain; version=0.0.4; charset=utf-8)
+```
+
+See [Health checks](camel-jbang-managing.html#_health_checks) and [Developer Console](camel-jbang-managing.html#_developer_console) for what these endpoints show.
+
+## Contract-first REST from an OpenAPI specification
+
+With `--open-api`, `camel run` serves the REST API of an OpenAPI specification (JSON or YAML) without any REST DSL of your own. Each operation of the specification calls the route `direct:<operationId>`, and the requests are validated against the specification. You write only the routes of the operations.
+
+Given `greetings-api.yaml` with one operation, `greet`:
+
+```yaml
+openapi: 3.0.3
+info:
+  title: Greetings API
+  version: 1.0.0
+paths:
+  /greetings/{name}:
+    get:
+      operationId: greet
+      parameters:
+        - name: name
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: A greeting
+          content:
+            text/plain:
+              schema:
+                type: string
+```
+
+and the route of the operation in `greet.camel.yaml`:
+
+```yaml
+- route:
+    from:
+      uri: direct
+      parameters:
+        name: greet
+      steps:
+        - setBody:
+            expression:
+              simple:
+                expression: "Hello ${header.name}"
+```
+
+run them together:
+
+```bash
+camel run greet.camel.yaml --open-api=greetings-api.yaml
+```
+
+```text
+HTTP endpoints summary
+    http://0.0.0.0:8080/greetings/{name}    (GET)    (produce:text/plain)
+Routes startup (total:2 rest-dsl:1)
+    Started route1 (direct://greet)
+    Started route2 (rest-openapi://greetings-api.yaml)
+```
+
+```bash
+$ curl http://localhost:8080/greetings/Camel
+Hello Camel
+```
+
+The path parameters of the operation are headers of the message, such as `name` above. An operation without a `direct` route fails the startup; see [Rest DSL with OpenAPI contract first](rest-dsl-openapi.md) for how to change that, and for the other options. Add `--openapi-ui` for the Swagger UI at `/q/openapi` (see [OpenAPI Swagger UI](camel-jbang-managing.html#_openapi_swagger_ui)).
+
+`--open-api` works with the default in-process runtime only. For a project that you export, or run with `--runtime`, put the specification in a route file instead, as the built-in example `openapi-server` does (`camel run --example=openapi-server`):
+
+```yaml
+- restConfiguration:
+    clientRequestValidation: true
+- rest:
+    openApi:
+      specification: greetings-api.yaml
+```
+
+## Logging
+
+`camel run` logs to the console with colors in a terminal, and to a log file in `~/.camel` that `camel log` and the TUI read. These options change the logging:
+
+ 
+| Option | What it does |
+| --- | --- |
+| `--logging-level=DEBUG` | The level of the root logger: `ERROR`, `WARN`, `INFO` (the default), `DEBUG` or `TRACE`. |
+| `--logging-category=org.apache.kafka=DEBUG` | The level of one category; repeat it for more (see [Per-category logging](camel-jbang-managing.html#_per_category_logging)). |
+| `--logging-json` | Logs as JSON lines (ECS layout), for a log collector. |
+| `--logging-color` | Colors the log. By default the colors are on in a terminal, and off with `NO_COLOR`, in CI or in a pipe; `FORCE_COLOR` turns them on. |
+| `--logging-config-path=log4j2.properties` | Uses your own Log4j 2 configuration file as it is, instead of the one of the Camel CLI. |
+| `--logging=false` | Turns logging off. |
+
+To change the levels of a running integration, use `camel cmd logger` (see [Configuring logging levels](camel-jbang-managing.html#_configuring_logging_levels)).
+
+## Stopping after a while
+
+An integration runs until you stop it (Ctrl+C or `camel stop`). For a test, a script or an AI agent, let it stop by itself:
+
+```bash
+camel run hello.yaml --max-seconds=60       # after 60 seconds
+camel run orders.yaml --max-messages=10     # after 10 messages
+camel run orders.yaml --max-idle-seconds=5  # when no message came for 5 seconds
+```
+
+The integration exits with code `0` then. Set `camel.main.durationHitExitCode` for another exit code (see [Exit Codes and Output](camel-jbang-exit-codes.md)).
+
+## OpenTelemetry Java agent
+
+`--open-telemetry-agent` runs the integration in a new JVM with the [OpenTelemetry Java agent](https://opentelemetry.io/docs/zero-code/java/agent/), which traces the libraries under Camel too (HTTP clients, JDBC, Kafka clients, gRPC and more), together with the Camel spans. Where the spans go is set with `--open-telemetry-agent-export`:
+
+ 
+| Value | Where the spans go |
+| --- | --- |
+| `tui` (default) | A receiver in the integration itself. The TUI shows the spans in its Spans tab, Camel spans in cyan and the spans of the agent in magenta. |
+| `otlp` | An OTLP collector on `localhost:4318`, such as Jaeger started with `camel infra run jaeger`. |
+| `observability` | The local observability stack (traces and logs), started with `camel infra run observability`. |
+
+```bash
+camel infra run jaeger --background
+camel run orders.yaml --open-telemetry-agent --open-telemetry-agent-export=otlp
 ```
 
 > **Note**
-> Camel CLI only supports `platform-http` for HTTP serving and REST DSL. It does not support `camel-servlet` or `camel-jetty`.
+> `--open-telemetry-agent` needs the Camel CLI installed with JBang (see [Installing with JBang](camel-jbang-installation.html#_installing_with_jbang)); the Camel CLI Launcher refuses it with exit code `2`. For Camel spans only, `--observe` is enough, and works with every installation.
+
+## MCP tools of a running integration
+
+Two options let an AI agent reach a running integration over the Model Context Protocol:
+
+-   `--mcp` serves development and diagnostics tools on the management server, at `/mcp`. It binds the management server to `127.0.0.1`.
+    
+-   `--mcp-stdio` serves the routes that are `ai-tool` routes as MCP tools over stdin and stdout, for an IDE or agent that starts `camel run` as a subprocess. `--mcp-tags` selects the routes by their tags:
+    
+    ```bash
+    camel run tools.yaml --mcp-stdio --mcp-tags=crm,agent
+    ```
+    
+
+See [MCP Server](../components/next/others/mcp-server.html#_stdio_local_ide_agent_subprocess) for the `ai-tool` routes, and [Camel CLI MCP Server](camel-jbang-mcp.md) for the MCP server of the Camel CLI itself.
 
 ## Adding custom JARs
 
-Camel CLI automatically detects and downloads dependencies for Camel components, and for the well-known third-party libraries a route may name in a bean, such as a JDBC datasource or a JMS connection factory (see [how a class becomes a dependency](#advanced-class-to-dependency)). For other 3rd-party JARs, use `--dep` with Maven GAV syntax:
+Camel CLI automatically detects and downloads dependencies for Camel components, and for the well-known third-party libraries a route may name in a bean, such as a JDBC datasource or a JMS connection factory (see [how a class becomes a dependency](#_advanced_how_a_class_becomes_a_dependency)). For other 3rd-party JARs, use `--dep` with Maven GAV syntax:
 
 ```bash
 camel run foo.java --dep=com.foo:acme:1.0
@@ -400,7 +582,7 @@ Limitations compared to the `jbang` runtime:
     
 -   The deprecated `--health` and `--metrics` options are not supported in a separate JVM; use `--observe` instead.
     
--   Options that only work in-process are not supported: `--background`, `--code`, `--open-api`, `--empty` and `--mcp-stdio`.
+-   Options that only work in-process are not supported: `--background`, `--code`, `--open-api`, `--empty` and `--mcp-stdio`. For contract-first REST, see [Contract-first REST](#_contract_first_rest_from_an_openapi_specification).
     
 -   `--chaos` (and `--chaos=<scenario file>`, `--chaos-report`) adds `camel-chaos`; with Spring Boot and Quarkus it is switched on with `-Dcamel.chaos.enabled=true` unless the profile is `prod`. With Quarkus it needs a Camel Quarkus release on Camel 4.24 or newer.
     
@@ -454,12 +636,15 @@ camel run --local-kamelet-dir=https://github.com/apache/camel-kamelets-examples/
 
 ## Creating a new Kamelet
 
-Create a new Kamelet using naming conventions — the suffix determines the type:
+Create a new Kamelet with `camel init`. A name that ends with `.kamelet.yaml` makes a Kamelet, and the rest of the name its type:
 
 ```bash
-camel init cheese-source.kamelet.yaml    # creates a source kamelet
-camel init wine-sink.kamelet.yaml        # creates a sink kamelet
+camel init cheese-source.kamelet.yaml    # a name with "source": a source Kamelet
+camel init wine-sink.kamelet.yaml        # a name with "sink": a sink Kamelet
+camel init my-filter.kamelet.yaml        # any other name: an action Kamelet
 ```
+
+`camel init --list` lists the templates.
 
 Use the new Kamelet in a route:
 

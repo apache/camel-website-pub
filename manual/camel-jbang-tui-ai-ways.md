@@ -4,7 +4,7 @@ There are several ways to bring AI into the Camel TUI, and they differ in three 
 
 See [Camel TUI](camel-jbang-tui.md) for getting started and the other pages.
 
-![Four ways to use AI with the Camel TUI: the built-in AI panel](_images/jbang/camel-tui-ai-ways.svg)
+![Four ways to use AI with the Camel TUI: the built-in AI panel, a coding agent in the panel over ACP, your own agent driving the TUI over MCP, and the camel mcp server without the TUI](_images/jbang/camel-tui-ai-ways.svg)
 
 ## At a glance
 
@@ -26,7 +26,7 @@ The provider is detected from the environment (`ANTHROPIC_API_KEY`, `OPENAI_API_
 
 Pick this when you want answers inside the TUI with no other tool installed, or when you want to run a local model.
 
-![A local model fixes a failing route from the AI panel: Shift+F8](_images/jbang/camel-tui-fix-with-ai.gif)
+![A local model fixes a failing route from the AI panel: Shift+F8, the diff, and dev mode reloading the route](_images/jbang/camel-tui-fix-with-ai.gif)
 
 -   [Camel TUI AI Panel](camel-jbang-tui-ai.md) — providers, slash commands, AI project overview, AI log
     
@@ -91,6 +91,8 @@ Pick this when you do not use the TUI, or when the agent should know Camel while
 ## Not the TUI’s AI: LLM calls from your integration
 
 An integration can call an LLM itself, for example with the `openai` or `langchain4j` components. That has nothing to do with the ways above, but the TUI shows it: with observability enabled on the integration, **Ctrl+U** in the AI panel lists those calls as **integration** next to the panel’s own (**TUI ask**).
+
+The other way round, an integration can offer its routes to AI agents as MCP tools, resources and prompts, or as an A2A agent; see [Exposing Routes to AI Agents](exposing-routes-to-ai-agents.md).
 
 ## Which one should I pick?
 

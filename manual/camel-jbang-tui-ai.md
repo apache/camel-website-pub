@@ -57,6 +57,7 @@ Press **Tab** to complete a command name. After `/model` **Tab** completes the m
 | `/copy` (`/y`), `/export` (`/e`) | The same as **Ctrl+Y** (copy the last response) and **Ctrl+E** (export the conversation to Markdown). Copying is code-aware: when the response has one fenced code block only the code is copied (without the fences and the prose, which is what selecting it with the mouse cannot give you because of the panel borders); when it has several, a picker lists the blocks with their language and size plus the whole response; when it has none, the whole response is copied. |
 | `/prompt` | Show the system prompt the panel sends with every request. |
 | `/clear` (`/c`) | Clear the AI conversation, usage counters, and model context without changing the provider or model. |
+| `/clear-history` | Clear the prompt history that **Up** and **Down** recall. |
 | `/close` | Close the AI panel. |
 | `/quit` (`/exit`, `/q`, `/x`) | Exit the TUI. |
 | `/run <camel run args>` (`/r`) | Run `camel run` with the provided arguments. |
@@ -94,7 +95,7 @@ Press **Ctrl+U** while the AI panel is open to toggle the AI Usage view. It show
 
 The integration rows count model calls only. At the GenAI observability level `detailed` or `full` (`camel.aiObservability.level`), the console records each agent run with its model calls and tool calls. The view counts its model calls, and a third summary line gives the agent runs, their model and tool calls, and the level of the integration. At the default level `basic`, agent runs and tool calls are not recorded: camel-openai records each model call, and camel-langchain4j-agent records a whole run as one call. The summary line then tells how to see them, and it also says when the integration does not record because its dev console is off. The **CACHED** column shows the input tokens served from the provider’s prompt cache, when the provider reports them.
 
-![The AI Usage view of an integration whose agent calls a route tool](_images/jbang/camel-tui-ai-usage-agent-runs.png)
+![The AI Usage view of an integration whose agent calls a route tool, at GenAI level detailed](_images/jbang/camel-tui-ai-usage-agent-runs.png)
 
 ## What asks first
 

@@ -1,27 +1,79 @@
 # Mapped Diagnostic Context (MDC)
 
-The Mapped Diagnostic Context is a technology used in Java to provide a set of customized information into each log trace. The major logging frameworks implements it, and, although it may have certain limitations, this technology is used to enhance the logging and monitoring of a Java application (Camel applications included).
+The Mapped Diagnostic Context (MDC) adds values, such as the id of the exchange or of the route, to every log line that a thread writes. The major logging frameworks implement it, through the SLF4J API. Use it to find all the log lines of one message, or to correlate the logs with the traces of a tracer.
 
-> **Tip**
-> You’re invited to try the new [camel-mdc](../components/4.22.x/others/mdc.md) component for an improved user experience.
-
-The main limitation of this technology is the fact that it stores values on a context that is available at thread level. Since Camel is an application that manages multiple thread, when it deals with asynchronous calls, the context propagation may not work correctly.
-
-> **Note**
-> The framework should generally handle MDC correctly. However, there could be components (eg, tracing components) and other asynchronous parts of the system that still require the implementation of the context propagation: please report if you notice anything wrong.
+The MDC stores its values per thread. Camel routes a message on several threads, for example with asynchronous components or the [Wire Tap](../components/4.22.x/eips/wireTap-eip.md) EIP, so a value set with the low level MDC API on one thread is not seen on the next one. The `camel-mdc` component solves this by taking the values from the exchange on every thread.
 
 ## Enabling MDC
 
-> **Note**
-> This feature is deprecated. Use the new [camel-mdc](../components/4.22.x/others/mdc.md) service component instead.
+Use the [camel-mdc](../components/4.22.x/others/mdc.md) component: add the `camel-mdc` dependency, and enable it in `application.properties`:
 
-The first thing you need to do is to enable MDC logging in Camel.
+```properties
+camel.mdc.enabled = true
+```
+
+When enabled, the following Camel values are put in the MDC (when they exist on the exchange):
+
+ 
+| MDC key | Value |
+| --- | --- |
+| `camel.breadcrumbId` | The breadcrumb id of the message, see [camel-mdc](../components/4.22.x/others/mdc.md) |
+| `camel.exchangeId` | The id of the exchange |
+| `camel.messageId` | The id of the message |
+| `camel.correlationId` | The id of the exchange that this exchange was copied from, such as by the Splitter, Multicast or Wire Tap EIPs |
+| `camel.routeId` | The id of the route being run |
+| `camel.contextId` | The name of the CamelContext |
+| `camel.threadId` | The name of the current thread |
+
+Use these keys in the log pattern of your logging framework. For example, with Log4j 2, the exchange id is `%X{camel.exchangeId}`. Other logging frameworks have a similar syntax, see their documentation.
+
+## User values
+
+Set the value as an exchange header or exchange property, in any DSL, and list it in `camel.mdc.customExchangeHeaders` or `camel.mdc.customExchangeProperties`:
+
+```properties
+camel.mdc.customExchangeHeaders = myKey
+```
+
+The values travel with the exchange, so no context propagation is needed for asynchronous components such as `wireTap`.
+
+Both options take a comma-separated list of names. A name can have `*` as a wildcard, which stands for any characters:
+
+ 
+| Value | Puts in the MDC |
+| --- | --- |
+| `orderId,customerId` | The `orderId` and `customerId` headers |
+| `CAMEL_HTTP_*` | The headers whose name has `CAMEL_HTTP_` followed by any characters, such as `CAMEL_HTTP_METHOD` |
+| `*` | All headers |
+
+## Trace and span ids
+
+To log the ids of the current trace and span, use a tracer of `camel-telemetry`, such as [OpenTelemetry 2](../components/4.22.x/others/opentelemetry2.html#_mdc_logging) or Micrometer Observability, together with `camel-mdc`:
+
+```properties
+camel.opentelemetry2.enabled = true
+camel.opentelemetry2.traceHeadersInclusion = true
+camel.mdc.enabled = true
+camel.mdc.customExchangeHeaders = CAMEL_TRACE_ID,CAMEL_SPAN_ID
+```
+
+With `traceHeadersInclusion` the tracer writes the `CAMEL_TRACE_ID` and `CAMEL_SPAN_ID` headers, and `camel-mdc` puts them in the MDC. Use `%X{CAMEL_TRACE_ID}` and `%X{CAMEL_SPAN_ID}` in the log pattern.
+
+The tracer also keeps the ids of the current span on the exchange. When the message has lost the headers, for example after `removeHeaders("*")` or in an `onException` that uses `useOriginalMessage`, `camel-mdc` uses the kept ids.
+
+> **Note**
+> As an alternative, the MDC instrumentation of the OpenTelemetry Java agent adds `trace_id` and `span_id` to the MDC, without these headers.
+
+## Deprecated: legacy MDC logging
+
+> **Note**
+> This feature is deprecated. Use the [camel-mdc](../components/4.22.x/others/mdc.md) component instead, and do not enable both at the same time.
+
+The legacy MDC logging is enabled on the `CamelContext`:
 
 -   Application Properties
     
 -   Java
-    
--   Spring XML
     
 
 ```properties
@@ -33,43 +85,16 @@ CamelContext context = ...
 context.setUseMDCLogging(true);
 ```
 
-```xml
-<camelContext xmlns="http://camel.apache.org/schema/spring" useMDCLogging="true">
-...
-</camelContext>
-```
+It includes `camel.breadcrumbId`, `camel.exchangeId`, `camel.messageId`, `camel.correlationId`, `camel.routeId`, `camel.stepId`, `camel.contextId` and `camel.transactionKey`. The deprecated tracers built on `camel-tracing`, such as `camel-opentelemetry`, then also add `trace_id` and `span_id`.
 
-When enabled then the following Camel information will be included in the MDC context:
+User values are set with the low level MDC API, such as `org.slf4j.MDC.put("myKey", "myValue")`. With asynchronous components, you may need to set `camel.main.mdcLoggingKeysPattern` so Camel copies these MDC values to the thread that continues the exchange.
 
--   camel.breadcrumbId
-    
--   camel.exchangeId
-    
--   camel.messageId
-    
--   camel.correlationId
-    
--   camel.routeId
-    
--   camel.stepId
-    
--   camel.contextId
-    
--   camel.transactionKey
-    
+The differences at a glance:
 
-You can use the above variables for MDC depending on the logging framework you’re using. For example, if you’re using log4j2, then, the variable will be like `%X{camel.exchangeId}`. Other logging frameworks should have a similar approach, just check its specific documentation.
-
-## User values
-
-If you’re using Java DSL you can include any customized information by adding that using low level MDC API:
-
-```java
-org.slf4j.MDC.put("myKey", "myValue");
-```
-
-Each MDC should be now able to include that information.
-
-## Context propagation
-
-If you’re using some asynchronous component, then, you may need to configure the application to enable the MDC context propagation. For that reason you need to add the `camel.main.mdcLoggingKeysPattern` configuration. This configuration will drive the process of copying the MDC context on the thread that will execute your Exchange asynchronously.
+  
+|  | `camel-mdc` | Legacy (`camel.main.useMdcLogging`) |
+| --- | --- | --- |
+| Status | Current | Deprecated |
+| User values | Exchange headers and properties, selected by name or wildcard | `MDC.put` in your code |
+| Asynchronous routing | The values travel with the exchange | Copied by `camel.main.mdcLoggingKeysPattern` |
+| Trace and span ids | `CAMEL_TRACE_ID` and `CAMEL_SPAN_ID` from the `camel-telemetry` tracers | `trace_id` and `span_id` from the `camel-tracing` tracers |

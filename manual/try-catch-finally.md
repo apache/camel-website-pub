@@ -91,7 +91,12 @@ from("direct:start")
 
 You can use [Predicate](predicate.md)s with `doCatch` to make it runtime determine if the block should be triggered or not. In our case, we only want to trigger if the caused exception message contains the **damn** word.
 
-\+ Java::
+-   Java
+    
+-   XML
+    
+-   YAML
+    
 
 ```java
 from("direct:start")
@@ -106,8 +111,6 @@ from("direct:start")
         .to("mock:finally")
     .end();
 ```
-
-XML
 
 ```xml
 <route>
@@ -134,8 +137,6 @@ XML
 </route>
 ```
 
-YAML
-
 ```yaml
 - route:
     from:
@@ -152,7 +153,9 @@ YAML
                     - java.io.IOException
                     - java.lang.IllegalStateException
                   onWhen:
-                    simple: "${exception.message} contains 'Damn'"
+                    expression:
+                      simple:
+                        expression: "${exception.message} contains 'Damn'"
                   steps:
                     - to:
                         uri: mock:catch

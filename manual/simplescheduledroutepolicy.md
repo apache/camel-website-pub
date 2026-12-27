@@ -1,6 +1,6 @@
 # SimpleScheduledRoutePolicy
 
-`SimpleScheduledRoutePolicy` is a [ScheduledRoutePolicy](scheduledroutepolicy.md) that facilitates route activation, de-activation, suspension and resumption of routes based on the [Quartz](../components/4.22.x/quartz-component.md) simple trigger.
+`SimpleScheduledRoutePolicy` is a [ScheduledRoutePolicy](route-policy.html#_scheduledroutepolicy) that facilitates route activation, de-activation, suspension and resumption of routes based on the [Quartz](../components/4.22.x/quartz-component.md) simple trigger.
 
 ## How it works
 
@@ -83,21 +83,19 @@ from("file:inbox")
 ```
 
 ```xml
-<!-- the date and time when the bean is created -->
-<bean id="date" class="java.util.Date"/>
-
-<bean id="startPolicy" class="org.apache.camel.routepolicy.quartz.SimpleScheduledRoutePolicy">
-    <property name="routeStartDate" ref="date"/>
-    <property name="routeStartRepeatCount" value="1"/>
-    <property name="routeStartRepeatInterval" value="3000"/>
+<bean name="startPolicy" type="org.apache.camel.routepolicy.quartz.SimpleScheduledRoutePolicy">
+    <properties>
+        <!-- the date and time when the bean is created -->
+        <property key="routeStartDate" value="#class:java.util.Date"/>
+        <property key="routeStartRepeatCount" value="1"/>
+        <property key="routeStartRepeatInterval" value="3000"/>
+    </properties>
 </bean>
 
-<camelContext xmlns="http://camel.apache.org/schema/spring">
-    <route id="myroute" routePolicyRef="startPolicy" autoStartup="false">
-        <from uri="file:inbox"/>
-        <to uri="log:inbox"/>
-    </route>
-</camelContext>
+<route id="myroute" routePolicyRef="startPolicy" autoStartup="false">
+    <from uri="file:inbox"/>
+    <to uri="log:inbox"/>
+</route>
 ```
 
 ```yaml

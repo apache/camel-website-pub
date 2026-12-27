@@ -4,20 +4,21 @@ Camel provides pluggable class resolvers allowing third party platforms and cont
 
 When running Camel on platforms such as Spring Boot, Quarkus, or Apache Karaf, then Camel uses platform specific resolvers to support classloading in these runtimes.
 
+## SPI providers
+
+The pluggable resolvers are in the `org.apache.camel.spi` package:
+
+ 
+| Resolver | What it does |
+| --- | --- |
+| `ClassResolver` | Loads classes and classpath resources for all of Camel, instead of `Class.forName()`. More class loaders can be added with `addClassLoader`. |
+| `FactoryFinderResolver` | Creates the `FactoryFinder` instances that find the factories in `META-INF/services/org/apache/camel/`, such as the components, languages and data formats by their name. |
+| `PackageScanClassResolver` | Scans packages on the classpath for classes, by annotation or by supertype. |
+| `PackageScanResourceResolver` | Scans packages on the classpath (or folders) for resources, such as route files. |
+| `ResourceResolver` | Loads a resource for one URI scheme, such as `file:`, `classpath:` or `http:`. A resolver for a new scheme is discovered from `META-INF/services/org/apache/camel/resource-resolver/<scheme>`. |
+
 ## Configuration of a custom class resolver
 
-To instruct Camel to use your own custom class resolver, you set the resolver on the `CamelContext` using the appropriate setters; or register a custom resolver in the [Registry](registry.md) then Camel will automatically detect this during startup.
+To instruct Camel to use your own custom resolver, set it on the `CamelContext` (`setClassResolver`), or on its extension as a context plugin, such as `context.getCamelContextExtension().addContextPlugin(FactoryFinderResolver.class, myResolver)`.
 
-### SPI providers
-
-Platform providers should look in the `org.apache.camel.spi` package for the pluggable resolvers, such as:
-
--   `ClassResolver`
-    
--   `FactoryFinderResolver`
-    
--   `PackageScanClassResolver`
-    
--   `PackageScanResourceResolver`
-    
--   `ResourceResolver`
+With Camel Main, a single `ClassResolver` or `FactoryFinderResolver` in the [Registry](registry.md) is detected and used automatically during startup.

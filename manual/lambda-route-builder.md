@@ -16,7 +16,7 @@ To use `LambdaRouteBuilder` you need to create a method that returns `LambdaRout
 
 In the example below the method `myRoute` is used to create a Camel route that consumes from Kafka and sends the messages to JMS.
 
-To make the route discoverable by Camel during startup, then the method must be annotated. The method should be annotated with `@BindToRegistry` in standalone mode with `camel-main`, `@Bean` in case of Spring Boot or `@Produce` in case of Quarkus.
+To make the route discoverable by Camel during startup, then the method must be annotated. The method should be annotated with `@BindToRegistry` in standalone mode with `camel-main`, `@Bean` in case of Spring Boot or `@Produces` (CDI) in case of Quarkus.
 
 _Java-only: registering a LambdaRouteBuilder with @BindToRegistry_
 
@@ -32,21 +32,17 @@ public class MyConfiguration {
 
 ## LambdaEndpointRouteBuilder
 
-The [Endpoint DSL](Endpoint-dsl.md) can also be used as a lambda route builder with the `org.apache.camel.builder.endpoint.LambdaEndpointRouteBuilder` class from the `camel-endpointdsl` JAR.
+The [Endpoint DSL](Endpoint-dsl.md) can also be used as a lambda route builder with the `org.apache.camel.builder.endpoint.LambdaEndpointRouteBuilder` class from the `camel-endpointdsl` JAR. Camel does not discover it in the registry, as it does a `LambdaRouteBuilder`. Add it to the `CamelContext` with `EndpointRouteBuilder.addEndpointRoutes`:
 
 _Java-only: using LambdaEndpointRouteBuilder with type-safe endpoint DSL_
 
 ```java
-public class MyConfiguration {
-    @BindToRegistry
-    public LambdaEndpointRouteBuilder myRoute() {
-        return rb -> rb.from(rb.kafka("cheese").clientId("myClient").batching(true))
-                            .to(rb.jms("queue:foo"));
-    }
-}
+EndpointRouteBuilder.addEndpointRoutes(context,
+    rb -> rb.from(rb.kafka("cheese").clientId("myClient").batching(true))
+                .to(rb.jms("queue:foo")));
 ```
 
-The `LambdaEndpointRouteBuilder` has _type safe_ endpoint but requires to prefix with the instance name (`rb`) when choosing an endpoint name. Notice above how to select the kafka endpoint
+The `LambdaEndpointRouteBuilder` has _type safe_ endpoints, but the endpoint name must have the prefix of the instance name (`rb`). Notice above how to select the kafka endpoint:
 
 _Java-only: using type-safe endpoint builder with prefix_
 

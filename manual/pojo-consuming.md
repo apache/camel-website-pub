@@ -46,11 +46,11 @@ public class MyService {
      this.serviceEndpoint = uri;
   }
 
-  public String getServiceEndpoint() { (2)
+  public String getServiceEndpoint() { (1)
      return serviceEndpoint;
   }
 
-  @Consume(property = "serviceEndpoint") (1)
+  @Consume(property = "serviceEndpoint") (2)
   public void onService(String input) {
      // do something
   }
@@ -59,24 +59,24 @@ public class MyService {
 
 <table><tbody><tr><td><i class="conum" data-value="1"></i><b>1</b></td><td>the getter for the property</td></tr><tr><td><i class="conum" data-value="2"></i><b>2</b></td><td>refers to the name of the property</td></tr></tbody></table>
 
-The bean `MyService` has a property named `serviceEndpoint` which has getter/setter for the property. Now we want to use the bean for [POJO Consuming](#), and hence why we use `@Consume` in the `onService` method. Notice how we use the `property = "serviceEndpoint` to configure the property that has the endpoint url.
+The bean `MyService` has a property named `serviceEndpoint` which has getter/setter for the property. Now we want to use the bean for [POJO Consuming](#), and hence why we use `@Consume` in the `onService` method. Notice how we use the `property = "serviceEndpoint"` to configure the property that has the endpoint url.
 
--   Spring XML
+-   XML
     
 -   YAML
     
 
-If you define the bean in Spring XML, then you can configure the property as follows:
-
 ```xml
-<bean id="myService" class="com.foo.MyService">
-  <property name="serviceEndpoint" value="activemq:queue:foo"/>
+<bean name="myService" type="com.foo.MyService">
+    <properties>
+        <property key="serviceEndpoint" value="activemq:queue:foo"/>
+    </properties>
 </bean>
 ```
 
 ```yaml
 - beans:
-    - name: foo
+    - name: myService
       type: com.foo.MyService
       properties:
         serviceEndpoint: activemq:queue:foo

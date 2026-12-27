@@ -115,7 +115,7 @@ text - unmarshal: json turns the text into data: add marshal: json before this s
 
 The source editor of the Camel CLI checks a file when you save it, and does not save a YAML file with a problem. The `to` line is marked, and the Error panel says what is wrong, with **Shift+F8** to fix it with AI (the notes on the right were added for this page):
 
-![The orders route in the source editor of the Camel CLI: the to line is marked](_images/jbang/camel-tui-source-body-type-problem.png)
+![The orders route in the source editor of the Camel CLI: the to line is marked, and the Error panel says that the file producer needs text, bytes, a stream or a file, but the body is parsed data after unmarshal json](_images/jbang/camel-tui-source-body-type-problem.png)
 
 With a `marshal` before it, the body is JSON text again, which the `file` producer writes:
 
@@ -158,9 +158,10 @@ Some options name the class the result is converted to: the `resultType` of a la
       uri: direct:order
       steps:
         - setBody:
-            simple:
-              expression: "${header.quantity}"
-              resultType: java.lang.Integer
+            expression:
+              simple:
+                expression: "${header.quantity}"
+                resultType: java.lang.Integer
         - to:
             uri: sql:select * from orders where id = :#id
             parameters:
@@ -230,7 +231,7 @@ The page of each component, data format, language and EIP has a _Message Body_ s
 
 ### Camel CLI and its MCP server
 
-`camel catalog doc` prints the same table for a component, data format, language or EIP, such as `camel catalog doc xslt` or `camel catalog doc eip:split`. The `camel_catalog_doc` tool of the [MCP server](camel-jbang-mcp.md) gives each side as a line of text, so an AI assistant reads them with the options:
+`camel doc` prints the same table for a component, data format, language or EIP, such as `camel doc xslt` or `camel doc eip:split`. The `camel_catalog_doc` tool of the [MCP server](camel-jbang-mcp.md) gives each side as a line of text, so an AI assistant reads them with the options:
 
 ```text
 text (java.lang.String). The result of the transformation. With output=bytes: bytes (byte[]); output=DOM: pojo
@@ -269,7 +270,7 @@ The assistant can also read the body types of a step with `camel_catalog_doc`, s
 
 As the body types are in the catalog, a visual route editor can show them too: the body on each arrow, and a warning on the step that cannot take it, with the step to add. An illustration of the route above:
 
-![An illustration of a route diagram: from file](_images/body-types-route-diagram.svg)
+![An illustration of a route diagram: from file, unmarshal json, log and to file, with the body on each arrow, and a yellow warning triangle on the to step, whose callout says that the body is parsed data and offers to add marshal json before it](_images/body-types-route-diagram.svg)
 
 ### At runtime
 

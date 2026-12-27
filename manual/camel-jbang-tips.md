@@ -1,6 +1,18 @@
 # Camel CLI - Tips and Recipes
 
-A collection of productivity shortcuts and advanced techniques for working with the Camel CLI.
+Shortcuts and techniques for `camel run` and `camel init` that save time once you know the basics.
+
+ 
+| You want to | Use |
+| --- | --- |
+| Try code you just copied | [`camel run clipboard.yaml`](#_run_from_clipboard) |
+| Run a one-line route | [`camel run --code='…​'`](#_run_with_inline_code) |
+| Type in missing configuration at startup | [`camel run --prompt`](#_interactive_prompt_for_placeholder_values) |
+| Run a route whose systems you cannot reach | [`camel run --stub=remote`](#_stub_components) |
+| Run an example from GitHub or a gist | [`camel run https://github.com/…​`](#_run_from_github) |
+| Copy an example from GitHub to edit it | [`camel init https://github.com/…​`](#_download_from_github) |
+| Change the source of a running integration over HTTP | [`curl -T` to `/q/upload`](#_upload_files_via_http) |
+| Keep a long command line in a file | [`camel @run.txt`](#_arguments_from_a_file) |
 
 ## Run from clipboard
 
@@ -39,8 +51,10 @@ Limitations:
     
 -   All routes must fit in a single `--code` parameter
     
+-   The default in-process runtime only (not with `--runtime`)
+    
 
-From Camel 4.7, `--code` can also reference a `.java` file that contains bare route definitions (no `public class` wrapper):
+`--code` can also name a `.java` file that holds bare route definitions (no `public class` around them):
 
 _Java-only: bare route definition for --code_
 
@@ -63,9 +77,9 @@ Run with `--prompt` to have Camel ask for missing values at startup:
 camel run foo.java --prompt
 ```
 
-Camel will prompt for each unresolved \`{{placeholder}}\` in the terminal. Placeholders with default values (e.g. \`{{time:1000}}\`) can be accepted by pressing Enter.
+Camel asks for each unresolved \`{{placeholder}}\` in the terminal. Placeholders with default values (e.g. \`{{time:1000}}\`) can be accepted by pressing Enter.
 
-This is useful for prototypes where you want users to enter custom values quickly. Values can also be pre-configured in `application.properties`.
+This is useful for prototypes where you want users to enter custom values quickly. Values can also be pre-configured in `application.properties`. `--prompt` needs an interactive terminal: without one, `camel run --prompt` exits with code `2`.
 
 ## Stub components
 
@@ -155,7 +169,7 @@ camel init https://gist.github.com/davsclaus/477ddff5cdeb1ae03619aa544ce47e92
 
 ## Upload files via HTTP
 
-When running with `--source-dir`, `--console`, and `--dev`, you can upload, modify, or delete source files over HTTP:
+When running with `--source-dir` and `--console`, you can upload, change, or delete the source files of the integration over HTTP. With `--dev`, the routes reload when a file changes:
 
 ```bash
 camel run --source-dir=mycode --console --dev
@@ -164,16 +178,19 @@ camel run --source-dir=mycode --console --dev
 Upload or update a file:
 
 ```bash
-curl -T bar.java http://0.0.0.0:8080/q/upload/bar.java
+curl -T bar.java http://localhost:8080/q/upload/bar.java
 ```
 
 Delete files (wildcards supported):
 
 ```bash
-curl -X DELETE http://0.0.0.0:8080/q/upload/bar.java
-curl -X DELETE http://0.0.0.0:8080/q/upload/*.java
-curl -X DELETE http://0.0.0.0:8080/q/upload/*
+curl -X DELETE http://localhost:8080/q/upload/bar.java
+curl -X DELETE http://localhost:8080/q/upload/*.java
+curl -X DELETE http://localhost:8080/q/upload/*
 ```
+
+> **Warning**
+> The upload has no authentication: anyone who reaches the port can change the routes. It is for development on your own machine only.
 
 ## Arguments from a file
 

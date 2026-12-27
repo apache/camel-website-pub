@@ -30,9 +30,9 @@ If you are a Camel user, you see that several Camel components support the cooki
 
 There are two pre-implemented cookie handlers:
 
--   `org.apache.camel.http.common.cookie.InstanceCookieHandler`
+-   `org.apache.camel.http.base.cookie.InstanceCookieHandler`
     
--   `org.apache.camel.http.common.cookie.ExchangeCookieHandler`
+-   `org.apache.camel.http.base.cookie.ExchangeCookieHandler`
     
 
 The `InstanceCookieHandler` stores cookies in an instance of itself. You can compare that to a browser instance that is shared between all the endpoints that use it (and will be used for all invocations of these endpoints). If you want to maintain separate sessions for different endpoints or groups of endpoints you may have multiple instances of the `InstanceCookieHandler`.
@@ -42,41 +42,6 @@ The `ExchangeCookieHandler` stores the session in the exchange. With the browser
 ## Example
 
 The following three routes will each do two invocations of an echo REST service. In the first route (without a cookie handler) each invocation will get a new session. For the second route all invocations will share a session. For the third route the first, and the second invocation within the route share a session, but different (even parallel) invocations of the route will not share a session.
-
--   Spring XML
-    
--   YAML
-    
-
-```xml
-  <cxf:rsClient id="rsClientProxy" address="http://127.0.0.1:8080/CxfRsProducerSessionTest/"
-    serviceClass="org.apache.camel.component.cxf.jaxrs.testbean.EchoService"
-    loggingFeatureEnabled="true" />
-
-  <camelContext id="camel" xmlns="http://camel.apache.org/schema/spring">
-    <route>
-       <from uri="direct://proxy"/>
-       <to uri="cxfrs://bean://rsClientProxy"/>
-       <convertBodyTo type="java.lang.String"/>
-       <to uri="cxfrs://bean://rsClientProxy"/>
-    </route>
-    <route>
-       <from uri="direct://proxyinstance"/>
-       <to uri="cxfrs://bean://rsClientProxy?cookieHandler=#instanceCookieHandler"/>
-       <convertBodyTo type="java.lang.String"/>
-       <to uri="cxfrs://bean://rsClientProxy?cookieHandler=#instanceCookieHandler"/>
-    </route>
-    <route>
-       <from uri="direct://proxyexchange"/>
-       <to uri="cxfrs://bean://rsClientProxy?cookieHandler=#exchangeCookieHandler"/>
-       <convertBodyTo type="java.lang.String"/>
-       <to uri="cxfrs://bean://rsClientProxy?cookieHandler=#exchangeCookieHandler"/>
-    </route>
-  </camelContext>
-
-  <bean id="instanceCookieHandler" class="org.apache.camel.http.common.cookie.InstanceCookieHandler"/>
-  <bean id="exchangeCookieHandler" class="org.apache.camel.http.common.cookie.ExchangeCookieHandler"/>
-```
 
 ```yaml
 - route:
@@ -123,7 +88,7 @@ Both `CookieHandler` implementations support setting a CookiePolicy to control t
 
 ## Cookies and EIPs
 
-Some EIPs like [Multicast](../components/4.22.x/eips/multicast-eip.md) or [Split](../components/4.22.x/eips/split-eip.md) create multiple exchanges from a single one. If no `org.apache.camel.http.common.cookie.ExchangeCookieHandler` is used before this, each multicast or splitter branch will have its own cookie store. This will not be the case if the first invocation of one of the endpoints using the cookie handler is before the multicast, because in this case the cookie store will be attached to the original exchange, and the exchanges created by the multicast will copy the reference to this cookie store so there is effectively a shared cookie store across branches. As a workaround, you can call a `cookieHandler.getCookieStore()` e.g. by setting this to some dummy header.
+Some EIPs like [Multicast](../components/4.22.x/eips/multicast-eip.md) or [Split](../components/4.22.x/eips/split-eip.md) create multiple exchanges from a single one. If no `org.apache.camel.http.base.cookie.ExchangeCookieHandler` is used before this, each multicast or splitter branch will have its own cookie store. This will not be the case if the first invocation of one of the endpoints using the cookie handler is before the multicast, because in this case the cookie store will be attached to the original exchange, and the exchanges created by the multicast will copy the reference to this cookie store so there is effectively a shared cookie store across branches. As a workaround, you can call a `cookieHandler.getCookieStore(exchange)` e.g. by setting this to some dummy header.
 
 ## Component Developers
 
@@ -139,4 +104,4 @@ If you want to develop a HTTP based component that is supposed to participate in
     
 
 > **Note**
-> Some APIs provide more direct support for cookie handling. In this case it might be easier to get the underlying `java.net.CookieStore` with a `cookeManager.getCookieStore(exchange)` call and handle the cookies using the cookie interface provided by the underlying library.
+> Some APIs provide more direct support for cookie handling. In this case it might be easier to get the underlying `java.net.CookieStore` with a `cookieHandler.getCookieStore(exchange)` call and handle the cookies using the cookie interface provided by the underlying library.

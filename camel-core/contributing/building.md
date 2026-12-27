@@ -1,149 +1,92 @@
 # Building Camel from Source
 
-## Common Requirements
+This page tells you what you need to build Camel from its source code, and the Maven commands for the common cases: a fast build, a build with tests, formatting and checking the code.
 
--   About 10Gb of free disk space for the compiled code and local Maven cache.
-    
--   At least 3.5Gb of RAM.
-    
--   A relatively modern operating system (Linux, Windows, macOS, \*BSDs).
-    
-    -   Other operating systems capable of running Java should work too, although that is not tested by the project
-        
-    
+## Requirements
 
-## Prerequisites for Camel 3.x
+ 
+| What | Version |
+| --- | --- |
+| Java | JDK 21 or newer. We test with [Eclipse Temurin](https://adoptium.net/), but any modern JDK works. A release build needs JDK 25 or newer. |
+| [Apache Maven](https://maven.apache.org) | 3.9.12 or newer. The Maven Wrapper (`mvnw`) in the repository downloads the version the project uses. |
+| Disk space | About 10 GB for the compiled code and the local Maven repository. |
+| Memory | At least 4 GB of RAM. The build gives Maven 3.5 GB of heap (see `.mvn/jvm.config`). |
+| Operating system | Linux, macOS, Windows or a BSD. Other systems that run Java should work too, but the project does not test them. |
 
--   Java 11 (we test using [OpenJDK](https://adoptium.net/), but any modern JDK should be fine).
-    
--   [Apache Maven](https://maven.apache.org) version 3.8.0 or greater to build the code. You can either use your own Maven package or build using the [Maven Wrapper](https://github.com/takari/maven-wrapper) (`mvnw`) provided with the project.
-    
-
-## Prerequisites for Camel 4.x
-
--   Java 21 (we test using [OpenJDK](https://adoptium.net/), but any modern JDK should be fine).
-    
--   [Maven Wrapper](https://github.com/takari/maven-wrapper) can be used and is bundled.
-    
--   [Apache Maven](https://maven.apache.org) version 3.9.0 or greater to build the code. You can either use your own Maven package or build using the [Maven Wrapper](https://github.com/takari/maven-wrapper) (`mvnw`) provided with the project.
-    
+A build without `-Dquickly` checks the versions of Java and Maven, and fails with a message when one is too old.
 
 ## Maven
 
-Running the Maven Wrapper `mvnw` script with `-v` parameter from the root directory of the project will reveal the recommended Maven version:
+Run the Maven Wrapper with `-v` from the root folder of the project to see the Maven version that the project uses:
 
 ```bash
 ./mvnw -v
-Apache Maven 1.2.3
-Maven home: /home/user/.m2/wrapper/dists/apache-maven-1.2.3-bin/deadbeef/apache-maven-1.2.3
+Apache Maven 3.10.3
+Maven home: /home/user/.m2/wrapper/dists/apache-maven-3.10.3-bin/deadbeef/apache-maven-3.10.3
 Java version: 21.0.10, vendor: Eclipse Adoptium, runtime: /home/user/java/21.0.10-tem
 Default locale: en_IE, platform encoding: UTF-8
 OS name: "linux", version: "6.3.7-200.fc38.x86_64", arch: "amd64", family: "unix"
 ```
 
-If you do not like installing Maven manually, you can keep using `mvnw` instead of `mvn`.
+If you do not want to install Maven, use `./mvnw` instead of `mvn` in all the commands on this page.
+
+> **Tip**
+> Camel committers and experienced contributors may also use the Maven Daemon (`mvnd`) to build Camel faster.
 
 > **Note**
-> Camel committers and experienced Camel contributors are may also use Maven Daemon `mvnd` to build Camel faster.
-
-## Maven options
-
-To build Camel maven has to be configured to use more memory, which is done automatically via the `.mvn/jvm.config` file.
-
-> **Note**
-> The build uses the Develocity Maven extension (`.mvn/extensions.xml`). Its **local** build cache (`.mvn/develocity.xml`) is disabled by default, because a cached goal is replayed instead of run: a module can then be reported as built and tested even though its tests did not run again, and a jar in `~/.m2` may not reflect a source change you just made. Remote caching is always disabled.
+> The build uses the Develocity Maven extension (`.mvn/extensions.xml`). Its **local** build cache (`.mvn/develocity.xml`) is off by default, because a cached goal is replayed instead of run: a module can then be reported as built and tested even though its tests did not run again, and a jar in `~/.m2` may not reflect a source change you just made. The remote cache is always off.
 >
-> If you want incremental local builds to reuse unchanged module outputs, you can opt in to the local build cache by setting the following environment variable (e.g. in your shell profile):
+> To reuse the outputs of unchanged modules in incremental local builds, turn on the local build cache with this environment variable (for example in your shell profile):
 >
 > ```bash
 > export DEVELOCITY_LOCAL_CACHE_ENABLED=true
 > ```
 >
-> With the cache enabled, you can still force a real build of a single run with `-Ddevelocity.cache.local.enabled=false`.
+> With the cache on, you can still force a real build for one run with `-Ddevelocity.cache.local.enabled=false`.
 
-## A normal build
+## Building Camel
 
-Beware this runs all the unit tests which takes many hours.
-
-```bash
-mvn clean install
-```
-
-### Building Camel 3
-
-The following command will do a fast build.
-
-```bash
-mvn clean install -Pfastinstall
-```
-
-### Building Camel 4
-
-The following command will do a fast build.
-
-```bash
-mvn clean install -Dquickly
-```
+ 
+| Command | What it does |
+| --- | --- |
+| `mvn clean install -Dquickly` | A fast build: it compiles and installs all modules, and skips the tests, the formatting and the other source checks. On a modern computer it takes at most 30 minutes, usually much less. |
+| `mvn clean install` | A full build: it also formats the code, updates the license headers, checks the Java and Maven versions and runs all the unit tests. Running all the tests of Camel takes many hours. |
+| `mvn clean install -Dquickly -Psource-jar` | A fast build that also builds the jars of the source code. |
+| `mvn clean install -Dquickly -Pdeploy` | A fast build that also builds the source and Javadoc jars needed to deploy Camel to a Maven repository. |
+> **Tip**
+> You rarely need to build all of Camel. After one fast build of the whole project, build only the modules you change: run `mvn clean install` in the folder of the module, or `mvn clean install -pl components/camel-ftp -am` from the root folder.
 
 > **Note**
-> On Camel 4, you can also use `-Pfastinstall` to trigger a fast build, but we encourage contributors to switch to the new command.
+> The `fastinstall` profile of older Camel versions no longer gives a fast build: it only skips the tests of the archetypes. Use `-Dquickly`.
 
-> **Note**
-> On Camel 4, Virtual Threads can only be enabled by compiling with JDK 21 or greater and adding the system property `-Dcamel.threads.virtual.enabled=true` to your build command.
+To run the tests on virtual threads, add `-Dcamel.threads.virtual.enabled=true` to the command. See [Virtual Threads](../../manual/virtual-threads.md).
 
-The commands above will build Camel in a quick way: skipping build optional artifacts and running tests. In most modern computers, this should complete in at most 30 minutes (usually much less, for newer hardware).
+## Formatting and checking the code
 
-### Building source jars
-
-If you want to build jar files with the source code, then you can run this command from the camel root folder:
+A build without `-Dquickly` formats the code and sorts the imports of each module it builds, so you usually do not have to think about it. To do only that, run the two plugins directly:
 
 ```bash
-mvn -Pfastinstall,source-jar clean install
+mvn formatter:format impsort:sort
 ```
 
-### Building for deployment
-
-If you want to build Camel so it can be deployed to a Maven repository, then you can run this command from the camel root folder:
+To check the format without changing the files, use the `sourcecheck` profile. Run it in the modules you changed, for example:
 
 ```bash
-mvn -Pfastinstall,deploy clean install
-```
-
-The build with deployment will build source jars, javadoc and other artifacts needed for deployment.
-
-## Verifying the coding style
-
-## Camel 4.x
-
-Starting with Camel 4.0.0, our build system will automatically verify and format the code when doing a full build or when running certain phases that trigger it (i.e.; when running `mvn verify`).
-
-## Camel 3.x
-
-Apache Camel source code uses a coding style/format that can be verified for compliance using the "checkstyle" plugin.
-
-To enable source style checking, build Camel with the `-Psourcecheck` profile:
-
-```bash
+cd components/camel-ftp
 mvn clean install -Psourcecheck
 ```
 
-Please remember to run this check on your code changes before submitting a patch or GitHub PR. You do not need to run this against the entire project, but only in the modules you modified.
-
-For instance, if you do some code changes in the camel-ftp component, following which you can run the check from within this directory:
-
-```bash
-cd camel-ftp
-mvn clean install -Psourcecheck
-```
+> **Important**
+> Run a build without `-Dquickly` in the modules you changed before you push, and commit the files it regenerates, such as those under `src/generated`. CI builds your pull request and fails when the build changes a file that you did not commit, such as unformatted code or a generated file.
 
 ## Checking dependency hygiene
 
-The opt-in `-Pdep-check` profile leverages [`pilot:dependencies`](https://github.com/maveniverse/pilot) for bytecode-level detection of **used-but-undeclared** and **unused-but-declared** dependencies. It is non-blocking by default (report mode), so it only prints findings without failing the build.
+The opt-in `dep-check` profile uses [`pilot:dependencies`](https://github.com/maveniverse/pilot) to find, in the bytecode, dependencies that are **used but not declared** and dependencies that are **declared but not used**. By default it only reports what it finds, and does not fail the build.
 
-The mojo requires compiled classes and packaged JARs for all reactor modules. Run `package -DskipTests` first:
+The goal needs the compiled classes and the packaged jars of all reactor modules, so run `package -DskipTests` first:
 
 ```bash
-# Full reactor — report mode (default, includes test-scope)
+# Full reactor, report mode (the default, includes test scope)
 ./mvnw package -DskipTests -Dlicense.skip eu.maveniverse.maven.plugins:pilot-plugin:0.4.0:dependencies -Pdep-check
 
 # Single module (after a full reactor package)
@@ -157,4 +100,10 @@ To fail the build on findings:
 ./mvnw package -DskipTests -Dlicense.skip eu.maveniverse.maven.plugins:pilot-plugin:0.4.0:dependencies -Pdep-check -Dpilot.action=check
 ```
 
-CI also runs this check automatically on pull requests targeting `main` (see the **Dependency Analysis** workflow).
+The **Dependency Analysis** workflow of CI runs the same check, but it is turned off for pull requests for now: it only runs when started by hand.
+
+## Next steps
+
+-   [Testing Camel](testing-camel.md): run and write tests.
+    
+-   [Contributing](index.md): how to submit your change.

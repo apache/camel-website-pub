@@ -6,11 +6,11 @@ This document will guide you through the fundamentals of the Apache Camel Core. 
 
 Books about design patterns document the existing best practices within a particular field. The authors of these books hope to spread knowledge of best practices and to promote a vocabulary for discussing architectural designs.
 
-A famous book about design patterns is the [_Enterprise Integration Patterns: Designing, Building, and Deploying Messaging Solutions_](http://www.amazon.com/Enterprise-Integration-Patterns-Designing-Deploying/dp/0321200683) written by Gregor Hohpe and Bobby Woolf. The E.I.P. book, as it is known, describes 65 design patterns for asynchronous messaging systems. The book gives each of them a name and an image - intended to be used in architectural diagrams.
+A famous book about design patterns is the [_Enterprise Integration Patterns: Designing, Building, and Deploying Messaging Solutions_](https://www.amazon.com/Enterprise-Integration-Patterns-Designing-Deploying/dp/0321200683) written by Gregor Hohpe and Bobby Woolf. The E.I.P. book, as it is known, describes 65 design patterns for asynchronous messaging systems. The book gives each of them a name and an image - intended to be used in architectural diagrams.
 
 ### The Apache Camel Core project
 
-The [Apache Camel Core](http://camel.apache.org) is an open-source, Java-based project that helps users to implement many of the design patterns described in the E.I.P. book. As such, we suggest that our users have a copy of the E.I.P. book as one of their references.
+The [Apache Camel Core](/index.md) is an open-source, Java-based project that helps users to implement many of the design patterns described in the E.I.P. book. As such, we suggest that our users have a copy of the E.I.P. book as one of their references.
 
 ## Supporting Documentation
 
@@ -35,17 +35,17 @@ Our API documentation in Javadoc format is available on [javadoc.io](https://www
 
 The Javadoc API that are the most relevant for Camel end users are in the following components (JARs):
 
--   [camel-core](https://www.javadoc.io/doc/org.apache.camel/camel-api/current/index.md)
+-   [camel-api](https://www.javadoc.io/doc/org.apache.camel/camel-api/current/index.md)
     
 -   [camel-support](https://www.javadoc.io/doc/org.apache.camel/camel-support/latest/index.md)
     
 
 ## Creating your first project
 
-We’ll start this guide by creating a simple integration. You need to have [Apache Maven](https://maven.apache.org/) 3.9.12 or greater and a [JDK](https://adoptium.net/temurin/) version 17 or greater installed on your system.
+We’ll start this guide by creating a simple integration. You need to have [Apache Maven](https://maven.apache.org/) 3.9.12 or greater and a [JDK](https://adoptium.net/temurin/) version 21 or greater installed on your system.
 
 > **Note**
-> We strongly recommend you use an LTS version of Java (i.e., 17 or 21). We regularly test Camel in our continuous integration (CI) environment using Java’s LTS versions.
+> We strongly recommend you use an LTS version of Java (21 or 25). We regularly test Camel in our continuous integration (CI) environment using Java’s LTS versions.
 
 ### Generating the project
 
@@ -54,14 +54,14 @@ You will use one of the various [Maven archetypes](https://maven.apache.org/guid
 Run this command to create your first Camel Core project:
 
 ```bash
-mvn archetype:generate -B -DarchetypeGroupId=org.apache.camel.archetypes -DarchetypeArtifactId=camel-archetype-java -DarchetypeVersion=4.20.0 -Dpackage=org.apache.camel.learn -DgroupId=org.apache.camel.learn -DartifactId=first-camel-integration -Dversion=1.0.0-SNAPSHOT
+mvn archetype:generate -B -DarchetypeGroupId=org.apache.camel.archetypes -DarchetypeArtifactId=camel-archetype-java -DarchetypeVersion=4.24.0 -Dpackage=org.apache.camel.learn -DgroupId=org.apache.camel.learn -DartifactId=first-camel-integration -Dversion=1.0.0-SNAPSHOT
 ```
 
 If you have never used archetypes before, the command looks lengthy. We’ll explain the relevant arguments:
 
 -   `-DarchetypeArtifactId`: this is the ID of the archetype to use (i.e., which of the templates from Camel Core to use - `camel-archetype-java` in this case)
     
--   `-DarchetypeVersion`: this is the version of the archetype to use. It is also the same version of Camel to use for the example. We are using `4.20.0` in this example. Check /download/\[the Camel download page\] for the latest released version.
+-   `-DarchetypeVersion`: this is the version of the archetype to use. It is also the same version of Camel to use for the example. We are using `4.24.0` in this example. Check /download/\[the Camel download page\] for the latest released version.
     
 -   `-Dpackage`: the package name for the project you are creating. We’ll use `org.apache.camel.learn` in all this guide.
     
@@ -72,8 +72,8 @@ If you have never used archetypes before, the command looks lengthy. We’ll exp
 -   `-Dversion`: the version for your project.
     
 
-> **Note**
-> later we will describe other ways to generate a Camel project.
+> **Tip**
+> The Camel CLI is another way to start: [Getting started](../../manual/getting-started.md) writes a route and runs it with `camel run`, and `camel export` turns it into a Maven project (see [Export to Maven](../../manual/camel-jbang-projects.md)).
 
 ### Building and running the project
 
@@ -93,18 +93,16 @@ After you run the command above, you should have the following messages:
 
 ```bash
 ...
-[che.camel.learn.MainApp.main()] MainSupport                    INFO  Apache Camel (Main) 4.20.0 is starting
-[che.camel.learn.MainApp.main()] BaseMainSupport                INFO  Auto-configuration summary
-[che.camel.learn.MainApp.main()] XPathBuilder                   INFO  Created default XPathFactory com.sun.org.apache.xpath.internal.jaxp.XPathFactoryImpl@33cc7a16
+[che.camel.learn.MainApp.main()] MainSupport                    INFO  Apache Camel (Main) 4.24.0 is starting
+[che.camel.learn.MainApp.main()] XPathBuilder                   INFO  Created default XPathFactory com.sun.org.apache.xpath.internal.jaxp.XPathFactoryImpl@2188c6f5
 [che.camel.learn.MainApp.main()] FileEndpoint                   INFO  Endpoint is configured with noop=true so forcing endpoint to be idempotent as well
 [che.camel.learn.MainApp.main()] FileEndpoint                   INFO  Using default memory based idempotent repository with cache max size: 1000
-[che.camel.learn.MainApp.main()] AbstractCamelContext           INFO  Apache Camel 4.20.0 (camel-1) is starting
-[che.camel.learn.MainApp.main()] AbstractCamelContext           INFO  Routes startup (started:1)
+[che.camel.learn.MainApp.main()] AbstractCamelContext           INFO  Apache Camel 4.24.0 (camel-1) is starting
+[che.camel.learn.MainApp.main()] AbstractCamelContext           INFO  Routes startup (total:1)
 [che.camel.learn.MainApp.main()] AbstractCamelContext           INFO      Started route1 (file://src/data)
-[che.camel.learn.MainApp.main()] AbstractCamelContext           INFO  Apache Camel 4.20.0 (camel-1) started in 89ms (build:12ms init:68ms start:9ms JVM-uptime:1s)
-[che.camel.learn.MainApp.main()] MainSupport                    INFO  Waiting until complete: Duration max 2 messages processed
-[1) thread #1 - file://src/data] route1                         INFO  Other message
-[1) thread #1 - file://src/data] route1                         INFO  UK message
+[che.camel.learn.MainApp.main()] AbstractCamelContext           INFO  Apache Camel 4.24.0 (camel-1) started in 4ms (build:0ms init:0ms start:4ms boot:125ms)
+[1) thread #2 - file://src/data] route1                         INFO  Other message
+[1) thread #2 - file://src/data] route1                         INFO  UK message
 ```
 
 If you can see an output like that on your terminal, it means the integration has run well.
@@ -112,7 +110,7 @@ If you can see an output like that on your terminal, it means the integration ha
 The integration you have just run consumed two files and copied them to a directory based on their contents. You can check it out yourself by looking at the `target/messages` directory within the project:
 
 > **Note**
-> To stop the running Camel integration, you can press `ctrl` + `c` to terminate the Java JVM from the terminal.
+> The integration keeps running and watches the `src/data` directory for new files. To stop it, press `ctrl` + `c` in the terminal.
 
 ```bash
 find target/messages

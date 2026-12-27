@@ -25,10 +25,10 @@ With `json`, `xml` or `json_xml`, a data format the binding needs and cannot fin
 
 ## Enabling binding
 
-To use binding you must include the necessary data formats on the classpath, such as `camel-jaxb` / `camel-jacksonxml` (or `camel-jackson3xml`) and/or `camel-jackson` (or `camel-jackson3`). And then enable the binding mode. You can configure the binding mode globally on the rest configuration, and then override per rest service as well.
+To use binding you must include the necessary data formats on the classpath, such as `camel-jaxb` / `camel-jackson3xml` (or `camel-jacksonxml` for Jackson 2) and/or `camel-jackson3` (or `camel-jackson` for Jackson 2). And then enable the binding mode. You can configure the binding mode globally on the rest configuration, and then override per rest service as well.
 
 > **Note**
-> To use Jackson XML for XML binding, then you must configure `xmlDataformat=jacksonXml` and include `camel-jacksonxml` or `camel-jackson3xml` on the classpath.
+> To use Jackson XML for XML binding, then you must configure `xmlDataFormat=jacksonXml` and include `camel-jacksonxml` or `camel-jackson3xml` on the classpath.
 
 To enable binding, set the binding mode on the rest configuration:
 
@@ -54,7 +54,7 @@ restConfiguration().component("netty-http").host("localhost").port(portNum).bind
     port: "8080"
 ```
 
-When binding is enabled, Camel will bind the incoming and outgoing messages automatic, accordingly to the content type of the message. If the message is JSON, then JSON binding happens; and so if the message is XML, then XML binding happens. The binding happens for incoming and reply messages. The table below summaries what binding occurs for incoming and reply messages.
+When binding is enabled, Camel will bind the incoming and outgoing messages automatically, according to the content type of the message. If the message is JSON, then JSON binding happens; and so if the message is XML, then XML binding happens. The binding happens for incoming and reply messages. The table below summarizes what binding occurs for incoming and reply messages.
 
    
 | Message Body | Direction | Binding Mode | Message Body |
@@ -117,7 +117,8 @@ rest("/users/")
 - rest:
     post:
       - path: "/users"
-        to: "direct:newUser"
+        to:
+          uri: "direct:newUser"
         type: "com.foo.UserPojo"
 ```
 
@@ -160,7 +161,8 @@ rest("/users/")
 - rest:
     post:
       - path: "/users"
-        to: "direct:newUser"
+        to:
+          uri: "direct:newUser"
         type: "com.foo.UserPojo"
         outType: "com.foo.CountryPojo"
 ```
@@ -206,7 +208,8 @@ rest("/users/")
 - rest:
     post:
       - path: "/users"
-        to: "direct:newUser"
+        to:
+          uri: "direct:newUser"
         type: "com.foo.UserPojo[]"
         outType: "com.foo.CountryPojo[]"
 ```
@@ -343,7 +346,7 @@ A file upload (`multipart/form-data`) is neither JSON nor XML. When the content 
 
 ## The content type of a bound message
 
-The binding from POJO to JSon/JAXB will only happen if the `content-type` header includes the word `json` or `xml` representatively. This allows you to specify a custom content-type if the message body should not attempt to be marshalled using the binding. For example, if the message body is a custom binary payload, etc.
+The binding from POJO to JSON/JAXB will only happen if the `content-type` header includes the word `json` or `xml` respectively. This allows you to specify a custom content-type if the message body should not attempt to be marshalled using the binding. For example, if the message body is a custom binary payload, etc.
 
 The JSON binding writes a response body that already is JSON text as it is: a `String` that holds a JSON object or array, a `byte[]` or a stream. Any other `String`, such as `hello`, is written as the JSON string `"hello"`. See [A body that is already JSON](../components/next/dataformats/jackson3-dataformat.html#_a_body_that_is_already_json).
 
@@ -379,7 +382,7 @@ The `value` in `dataFormatProperty` must be defined as a string value, so we use
         value: "false"
 ```
 
-When using `camel-jaxb` for XML bindings, then you can use the option `mustBeJAXBElement` to relax the output message body must be a class with JAXB annotations. You can use this in situations where the message body is already in XML format, and you want to use the message body as-is as the output type. If that is the case, then set the dataFormatProperty option `mustBeJAXBElement` to `false` value.
+With `camel-jaxb` for XML bindings, a response body that is not a JAXB object, such as a body that is already XML text, is written as it is. Set the dataFormatProperty option `mustBeJAXBElement` to `true` to fail instead.
 
 ## Data format options of the binding
 

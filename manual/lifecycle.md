@@ -46,12 +46,14 @@ All these operations are available in JMX as well, so you can control Camel from
 
 A service (`org.apache.camel.Service`) in Camel adheres to the following lifecycle states as illustrated in the diagram below:
 
-![image](_images/images/service_lifecycle.png)
+![The states of a Camel service: build, init and start lead from New to Started, suspend and resume move between Started and Suspended, stop leads to Stopped, from where start initializes the service again or shutdown ends it. A failing method leaves the service Failed.](_images/service-lifecycle-states.svg)
 
-The `org.apache.camel.support.service.ServiceSupport` is a good base class to extend for custom services as it offers the basic functionally to keep track of state. You implement your custom logic in the `doStart`, `doStop`, `doSuspend`, `doResume` methods.
+`getStatus()` returns the state as a `ServiceStatus`: `Initializing`, `Initialized`, `Starting`, `Started`, `Suspending`, `Suspended`, `Stopping` or `Stopped`. The internal states New, Built, Shutdown and Failed are reported as `Stopped`. `shutdown()` stops the service first when it is not stopped yet.
+
+The `org.apache.camel.support.service.ServiceSupport` is a good base class to extend for custom services as it offers the basic functionality to keep track of state. You implement your custom logic in the `doInit`, `doStart`, `doStop`, `doSuspend`, `doResume` and `doShutdown` methods.
 
 > **Tip**
-> A service can optimally support suspend/resume by the `org.apache.camel.SuspendableService`. This means not all services in Camel supports suspension. It’s encouraged that consumers support suspension which allows suspending/resuming routes.
+> A service can optionally support suspend/resume by the `org.apache.camel.SuspendableService`. This means not all services in Camel supports suspension. It’s encouraged that consumers support suspension which allows suspending/resuming routes.
 
 ## Startup Lifecycle
 

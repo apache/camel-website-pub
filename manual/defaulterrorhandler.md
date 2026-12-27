@@ -2,7 +2,7 @@
 
 This is the default [Error Handler](error-handler.md) in Camel.
 
-The default [Error Handler](error-handler.md) has the same power as the [Dead Letter Channel.](../components/4.22.x/eips/dead-letter-channel.md) However, it does **not** support a _dead letter queue_, which is the only difference between the two of them.
+The default [Error Handler](error-handler.md) has the same power as the [Dead Letter Channel.](../components/4.22.x/eips/dead-letter-channel.md) The differences are that it has no _dead letter queue_, it does not handle the exception (the exception is propagated back to the caller), and it logs exhausted failures at ERROR level.
 
 The `DefaultErrorHandler` is configured differently from [Dead Letter Channel](../components/4.22.x/eips/dead-letter-channel.md) as it is configured to:
 
@@ -13,7 +13,7 @@ The `DefaultErrorHandler` is configured differently from [Dead Letter Channel](.
 -   no dead letter queue (because it is not possible)
     
 
-By default, any exception thrown during routing will be propagated back to the caller and the [Exchange](exchange.md) ends immediately. However, you can use the [Exception Clause](exception-clause.md) to catch a given exception and lower the exception by marking it as handled. If so, the exception will **not** be sent back to the caller, and the [Exchange](exchange.md) will succeed, but **not continue** being routed. See the _difference_ between `handled` and `continued` in the [Exception Clause](exception-clause.md) documentation.
+By default, any exception thrown during routing will be propagated back to the caller and the [Exchange](exchange.md) ends immediately. However, you can use the [Exception Clause](exception-clause.md) to catch a given exception and lower the exception by marking it as handled. If so, the exception will **not** be sent back to the caller, and the [Exchange](exchange.md) will succeed, but **not continue** being routed. See the [difference between `handled` and `continued`](exception-handling-patterns.html#_what_is_the_difference_between_handled_and_continued).
 
 ## Example
 

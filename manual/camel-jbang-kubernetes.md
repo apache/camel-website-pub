@@ -4,14 +4,27 @@ You have Camel routes that run with `camel run`, and you want them running on Ku
 
 Prerequisites: [kubectl](https://kubernetes.io/docs/tasks/tools/#kubectl) installed and connected to a cluster (remote, [Kind](https://kind.sigs.k8s.io/docs/user/quick-start/), or [Minikube](https://minikube.sigs.k8s.io/docs/start/)).
 
-Enable the plugin:
+The `camel kubernetes` commands (or `camel k8s` for short) are provided by the `kubernetes` plugin. The Camel CLI launcher, as the installer script installs it, has the plugin built in, and a Camel CLI installed with JBang adds it the first time you run `camel kubernetes`.
+
+![camel kubernetes export turns the route files into a Maven project with Eclipse JKube (pom.xml, src/main/jkube) that builds the image and deploys it to a Kubernetes cluster as a Deployment and a Service; camel kubernetes run does all these steps in one command. Plain camel export makes a project for Camel Main, Spring Boot or Quarkus instead](_images/camel-cli-export-flow.svg)
+
+ 
+| Command | What it does |
+| --- | --- |
+| `camel kubernetes run` | Export, build the image, push it, and deploy to the cluster in one step |
+| `camel kubernetes export` | Export a Maven project that builds the image and deploys it, for your CI/CD pipeline |
+| `camel kubernetes logs` | Stream the logs of a deployed application |
+| `camel kubernetes delete` | Delete a deployed application and all its resources |
+| `camel kubernetes traits` | List the traits that configure the manifest, or the options of one trait |
+
+All commands take `--namespace` (`-n`) and `--kube-config`, the kube config file to connect with (by default the one `kubectl` uses: `KUBECONFIG` or `~/.kube/config`):
 
 ```bash
-camel plugin add kubernetes
+camel kubernetes delete --name=my-app -n staging --kube-config=$HOME/.kube/staging-config
 ```
 
 > **Tip**
-> Run `camel kubernetes --help` to see all subcommands.
+> Run `camel kubernetes --help` to see all subcommands, and see the [camel kubernetes](jbang-commands/camel-jbang-kubernetes.md) command reference.
 
 ## Run on Kubernetes in one step
 
@@ -47,6 +60,10 @@ Useful options of `run`:
 | `--wait` | Wait for the deployment to become ready. |
 | `--logs` | Print the logs once the application has started. |
 | `--disable-auto` | Do not detect the cluster type (Minikube, OpenShift), and do not apply the cluster-specific defaults. |
+| `--image-build` | Build the container image (default `true`). With `--image-build=false`, the image that `--image` names must exist already, such as one your CI/CD pipeline built (add `--image-push=false`). |
+| `--output` | Print the generated manifest (`yaml` or `json`) instead of deploying it. |
+| `--dev` | Redeploy on every change of the route files (see below). |
+| `--quiet` | Print only errors of the build and the deployment. |
 | `--verbose` | Show the output of the Maven build and the deployment. |
 
 ### Develop against the cluster with `--dev`
@@ -57,7 +74,7 @@ Watch the route files and rebuild and redeploy on every change:
 camel kubernetes run * --runtime=spring-boot --dev
 ```
 
-Stop the command (`Ctrl+C`) to end dev mode — the deployment is removed on shutdown.
+Stop the command (`Ctrl+C`) to end dev mode: the deployment is removed when the command stops. Add `--cleanup=false` to keep it running in the cluster.
 
 > **Note**
 > On macOS, the file watch mechanism is slower due to limited native file operations for Java processes.
@@ -95,16 +112,16 @@ A `*.jkube.yaml` (or `*.jkube.yml`) file among the files to export is a JKube re
 
 ## Container image
 
-By default the image is built with [Jib](https://github.com/GoogleContainerTools/jib), which needs no Docker daemon, from the `eclipse-temurin` base image of your Java version.
+By default the image is built with [Jib](https://github.com/GoogleContainerTools/jib), which needs no Docker daemon, from the `eclipse-temurin` base image of your Java version (`mirror.gcr.io/library/eclipse-temurin:<java-version>`).
 
  
 | Option | Description |
 | --- | --- |
 | `--image-registry` | The registry to push the image to, such as `quay.io` or `kind` for a local Kind cluster. |
 | `--image-group` | The group (organization or project) in the registry. |
-| `--image` | Use an image built elsewhere (for instance by your CI/CD pipeline), such as `quay.io/my-team/my-app:1.0`. The image build is skipped. |
-| `--image-builder` | How to build the image: `jib` (default), `docker` or `s2i`. |
-| `--base-image` | The base image to build from (default `eclipse-temurin:<java-version>`). |
+| `--image` | The full name of the image, such as `quay.io/my-team/my-app:1.0`, instead of one made of the registry, the group and the name. To deploy an image that was built elsewhere (for instance by your CI/CD pipeline), add `--image-build=false --image-push=false` to `camel kubernetes run`. |
+| `--image-builder` | How to build the image: `jib` (default) or `docker` (the default on Minikube). On OpenShift the image is always built with `docker`, see [Deploy to OpenShift](#_deploy_to_openshift). |
+| `--base-image` | The base image to build from (default `mirror.gcr.io/library/eclipse-temurin:<java-version>`, or a Tomcat image for a WAR). |
 | `--image-platform` | The target platforms of the image, such as `linux/amd64,linux/arm64`. |
 | `--image-push` | Whether to push the image (default `true`). |
 | `--registry-mirror` | A registry mirror to pull the base image from. |
@@ -156,7 +173,7 @@ camel kubernetes run * --volume my-pvc:/container/path
 
 ## Health probes
 
-The application includes `camel-observability-services`, and the Deployment gets liveness and readiness probes for it:
+The application includes `camel-observability-services`, which serves the health checks on the management port (`9876`). With Spring Boot and Quarkus, the Deployment gets liveness and readiness probes for them:
 
 -   Spring Boot: `/observe/health/liveness`, `/observe/health/readiness`
     
@@ -206,7 +223,11 @@ Stream the logs of a deployed application:
 
 ```bash
 camel kubernetes logs --name=my-app
+camel kubernetes logs my-route.camel.yaml --tail=100
+camel kubernetes logs --name=my-app --container=my-sidecar
 ```
+
+The pod is found by the label `app.kubernetes.io/name=<name>`; the name is derived from the file when you give one instead of `--name`. `--label` selects the pod by another label (`key=value`), `--container` reads the log of another container of the pod, and `--tail` shows only the last lines.
 
 ## Delete deployments
 
@@ -218,7 +239,7 @@ camel kubernetes delete --name=my-app
 
 ## Deploy to OpenShift
 
-Use `--cluster-type=openshift` (detected automatically by `run`) to build and deploy with the JKube OpenShift plugin and to push the image to the internal registry (`image-registry.openshift-image-registry.svc:5000`):
+Use `--cluster-type=openshift` (detected automatically by `run`) to build and deploy with the JKube OpenShift plugin. The image is built in the cluster with the docker build strategy of OpenShift, and pushed to the internal registry (`image-registry.openshift-image-registry.svc:5000`):
 
 ```bash
 camel kubernetes export * --runtime=spring-boot --cluster-type=openshift
@@ -226,10 +247,11 @@ camel kubernetes export * --runtime=spring-boot --cluster-type=openshift
 
 Deploy the exported project with `./mvnw package oc:deploy`.
 
-Use `--image-builder=s2i` to build the image in the cluster with Source-to-Image.
+> **Note**
+> On OpenShift the plugin always uses the `docker` image builder: another `--image-builder`, such as `jib` or `s2i`, is replaced (the command prints `OpenShift forcing --image-builder=docker`).
 
 > **Tip**
-> With S2I, set `--image-group` to your OpenShift project (namespace), since it is part of the image coordinates: `image-registry.openshift-image-registry.svc:5000/<project>/<name>:<tag>`. `run` uses the current namespace when it detects OpenShift.
+> Set `--image-group` to your OpenShift project (namespace), since it is part of the image coordinates: `image-registry.openshift-image-registry.svc:5000/<project>/<name>:<tag>`. `run` uses the current namespace when it detects OpenShift.
 
 ## Minikube
 

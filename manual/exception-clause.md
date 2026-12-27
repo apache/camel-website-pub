@@ -21,7 +21,7 @@ from("seda:inputA")
 
 from("seda:inputB")
     .to("direct:foo")
-    .to("rnc:mySchema.rnc", "activemq:anotherQueue");
+    .to("validator:mySchema.xsd", "activemq:anotherQueue");
 ```
 
 ```xml
@@ -42,7 +42,7 @@ from("seda:inputB")
 <route>
     <from uri="seda:inputB"/>
     <to uri="direct:foo"/>
-    <to uri="rnc:mySchema.rnc"/>
+    <to uri="validator:mySchema.xsd"/>
     <to uri="activemq:anotherQueue"/>
 </route>
 ```
@@ -52,7 +52,8 @@ from("seda:inputB")
     exception:
       - org.apache.camel.ValidationException
     handled:
-      constant: "true"
+      constant:
+        expression: "true"
     steps:
       - to:
           uri: activemq:validationFailed
@@ -71,14 +72,14 @@ from("seda:inputB")
         - to:
             uri: direct:foo
         - to:
-            uri: rnc:mySchema.rnc
+            uri: validator:mySchema.xsd
         - to:
             uri: activemq:anotherQueue
 ```
 
 Here if the processing of **`seda:inputA`** or **`seda:inputB`** cause a **`ValidationException`** to be thrown (such as due to the XSD validation of the [Validation](../components/4.22.x/validator-component.md) component), then the message will be sent to the **`activemq:validationFailed`** queue.
 
-The `handled` option marks the exception as handled: the exchange ends after the steps of the **`onException`**, without an error. Without `handled` (or `continued`), the steps of the **`onException`** run, and then the exchange still fails with the exception: the caller gets the exception, and a consumer such as the [File](../components/4.22.x/file-component.md) component rolls back. With `continued`, the route goes on after the step that failed. See [Handling Patterns](exception-handling-patterns.md) for `handled` and `continued`.
+The `handled` option marks the exception as handled: the exchange ends after the steps of the **`onException`**, without an error. Without `handled` (or `continued`), the steps of the **`onException`** run, and then the exchange still fails with the exception: the caller gets the exception, and a consumer such as the [File](../components/4.22.x/file-component.md) component rolls back. With `continued`, the route goes on after the step that failed. See [the difference between handled and continued](exception-handling-patterns.html#_what_is_the_difference_between_handled_and_continued). The diagram in [How the error handler deals with a failure](error-handler.html#_how_the_error_handler_deals_with_a_failure) shows where the redelivery, the steps of the **`onException`**, `handled` and `continued` come in.
 
 This also applies when the error handler is the [Dead Letter Channel](../components/4.22.x/eips/dead-letter-channel.md). A matching **`onException`** with steps runs instead of the dead letter endpoint, so the message is not sent to the dead letter endpoint. The dead letter channel no longer handles the exception: without `handled` (or `continued`), the exchange fails after the steps of the **`onException`**. An **`onException`** without steps, for example one that only sets redelivery options, still sends the message to the dead letter endpoint, which handles the exception.
 
@@ -131,7 +132,8 @@ from("seda:order")
     exception:
       - org.apache.camel.ValidationException
     handled:
-      constant: "true"
+      constant:
+        expression: "true"
     steps:
       - to:
           uri: activemq:validationFailed
@@ -139,7 +141,8 @@ from("seda:order")
     exception:
       - com.foo.ShipOrderException
     handled:
-      constant: "true"
+      constant:
+        expression: "true"
     steps:
       - to:
           uri: activemq:shipFailed
@@ -160,7 +163,7 @@ Exception clauses is scoped as either:
 -   or route specific
     
 
-Where the **global** are the simplest and most easy to understand. In the advanced section we dig into the route specific and even combining them. However
+Where the **global** are the simplest and most easy to understand. The [advanced section](exception-advanced.md) digs into the route specific scope and combining them.
 
 Global scope is not global to the `CamelContext`. A global `onException` applies to:
 

@@ -1629,6 +1629,8 @@ RedirectMatch 302 "^/components/(?![0-9].*|next/)(.+)$" "/components/4.22.x/$1"
 RedirectMatch 301 "^/components/(?!(?:4\.18\.x|4\.22\.x)(?:/|$))\d+\.\d+\.x(?:/(.*))?$" "/components/latest/$1"
 Redirect 301 /manual/book-getting-started.html /camel-core/getting-started/index.html
 Redirect 301 /manual/building.html /camel-core/contributing/building.html
+Redirect 301 /manual/json.html /manual/data-format.html
+Redirect 301 /manual/scheduledroutepolicy.html /manual/route-policy.html
 Redirect 302 /manual/latest /manual
 
 

@@ -1,0 +1,1 @@
+{"u":"/components/next/others/kafka-transactions.html","t":"Kafka - Transactions","d":"You need to add transactionalId=<tx-id> or transacted=true to enable Kafka transactions with the producer. The generated ID used by transacted=true is based…","c":"Camel Components · Next (Pre-release)","h":[["Kafka exactly-once (read-process-write)","_kafka_exactly_once_read_process_write"]]}

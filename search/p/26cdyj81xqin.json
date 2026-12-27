@@ -1,1 +1,1 @@
-{"u":"/manual/injector.html","t":"Injector","d":"The Injector is a pluggable strategy to any runtime such as Spring Boot to be able to create and dependency-inject objects of a certain type.","c":"User manual"}
+{"u":"/manual/injector.html","t":"Injector","d":"The Injector is a pluggable strategy that creates the objects Camel needs from a class, such as beans, processors and type converters, and injects their…","c":"User manual"}

@@ -17,6 +17,7 @@ public class MyRouteBuilder extends RouteBuilder {
     /**
      * Let's configure the Camel routing rules using Java code...
      */
+    @Override
     public void configure() {
 
         // here is a sample which processes the input files
@@ -34,6 +35,8 @@ public class MyRouteBuilder extends RouteBuilder {
 ```
 
 In the `configure` method we can define Camel [Routes](routes.md).
+
+With a plain `CamelContext`, add the routes with `context.addRoutes(new MyRouteBuilder())`. Camel Main finds the `RouteBuilder` classes in the packages of `camel.main.basePackageScan`, or the ones listed in `camel.main.routesBuilderClasses`. Spring Boot uses the `RouteBuilder` beans, so annotate the class with `@Component`.
 
 ## More Information
 

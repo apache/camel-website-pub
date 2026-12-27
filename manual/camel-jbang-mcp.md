@@ -1,15 +1,27 @@
 # Camel CLI MCP Server
 
-The Camel CLI MCP Server gives AI coding assistants deep knowledge of Apache Camel. It exposes the full Camel Catalog — components, EIPs, data formats, Kamelets, examples — plus runtime introspection tools for live Camel applications, all through the [Model Context Protocol (MCP)](https://modelcontextprotocol.io/).
+The Camel CLI MCP Server (`camel mcp`) gives an AI coding assistant the knowledge of Apache Camel through the [Model Context Protocol (MCP)](https://modelcontextprotocol.io/): the Camel catalog (components, EIPs, data formats, languages, Kamelets and examples), validation of routes and endpoints, and tools that inspect and control the integrations running on your machine.
 
-With the MCP server running, your AI assistant can look up component documentation, validate endpoints and routes, read the errors and logs of running integrations, check dependencies and their known CVEs, plan migrations, review routes for security concerns, and interact with running Camel applications — without you having to copy-paste anything.
+It serves two uses:
 
-Built on [Quarkus](https://quarkus.io/) with the [quarkus-mcp-server](https://docs.quarkiverse.io/quarkus-mcp-server/dev/index.md) extension.
+-   **Migration and upgrades**: the assistant reads your `pom.xml`, finds outdated and missing dependencies and known CVEs, runs the OpenRewrite recipes, searches the upgrade guides and gives the steps off WildFly or Karaf.
+    
+-   **Daily development**: the assistant looks up a component, writes a route, validates it, runs it with `camel run`, reads the log and the failed exchanges, and fixes what went wrong, without you copying anything between windows.
+    
 
-The Camel TUI has an MCP server of its own, `camel tui --mcp`, that also lets an agent see and drive the TUI screen; see [Camel TUI Ways to Use AI](camel-jbang-tui-ai-ways.md) for how the two compare.
+The server is built on [Quarkus](https://quarkus.io/) with the [quarkus-mcp-server](https://docs.quarkiverse.io/quarkus-mcp-server/dev/index.md) extension.
 
-> **Note**
-> This page is about a developer tool that helps your AI assistant write Camel. To turn the routes of your own integration into MCP tools and resources, so that MCP clients can call them, use the [MCP Server component](../components/4.22.x/others/mcp-server.md) (`camel-mcp-server`) instead.
+> **Tip**
+> MCP is welcome, not required. An assistant that runs shell commands gets the same documentation from the Camel CLI: `camel doc kafka --json` answers what the `camel_catalog_doc` tool answers, and `camel catalog`, `camel validate yaml`, `camel run` and `camel get` cover most of the rest. See [Camel CLI](camel-jbang.md).
+
+There are other MCP servers in Camel, for other purposes:
+
+ 
+| Server | What it is for |
+| --- | --- |
+| `camel mcp` (this page) | An AI coding assistant that writes and upgrades Camel integrations. |
+| `camel tui --mcp` | An agent that sees and drives the screen of the Camel TUI, with the same `camel_*` authoring tools; see [Camel TUI Ways to Use AI](camel-jbang-tui-ai-ways.md). |
+| The MCP Server component (`camel.server.mcp-enabled`) | The routes of your own integration (`ai-tool:`, `ai-resource:` and `ai-prompt:`), served as MCP tools, resources and prompts to any MCP client; see [Exposing Routes to AI Agents](exposing-routes-to-ai-agents.md). |
 
 ## Getting Started
 
@@ -265,18 +277,117 @@ Start a route with `camel run my-route.yaml`, then ask:
 
 ### Prompts (structured workflows)
 
-MCP clients that support prompts expose these as selectable workflows:
-
--   `camel_build_integration` — 7-step guided workflow: discover components → select EIPs → build → validate → security review
-    
--   `camel_migrate_project` — 6-step migration: analyze → target version → WildFly/Karaf guidance → recipes → guide search → summary
-    
--   `camel_security_review` — 3-step audit: analyze vulnerabilities → understand data flow → produce checklist
-    
+MCP clients that support prompts offer them as workflows to pick, such as `camel_build_integration` (requirements to a validated route), `camel_migrate_project` (a `pom.xml` to a migration plan) and `camel_diagnose_route` (a failing route to its cause). The six prompts are listed in [Available Prompts](#_available_prompts).
 
 ## Available Tools
 
-The server exposes catalog tools for exploring components, validating routes, and assisting with migration, runtime introspection tools for inspecting and interacting with live Camel processes, plus prompts that provide structured multi-step workflows.
+The server registers 87 tools: catalog and authoring tools for building routes, tools for security, dependencies and migration, and runtime tools that inspect and control the integrations running on the machine. It also has [resources](#_available_resources) and [prompts](#_available_prompts).
+
+### All tools at a glance
+
+**Read-only** is the `readOnlyHint` of the tool and **Destructive** its `destructiveHint`. A client that honors them can ask before it runs a tool that changes something, and the [security layer](#_security_layer) offers the tools by them. The sections below describe each tool.
+
+   
+| Tool | What it does | Read-only | Destructive |
+| --- | --- | --- | --- |
+| Authoring (shared with the Camel TUI) |
+| `camel_catalog_doc` | Catalog documentation of a component, EIP, language, data format, Kamelet or bean; checks an endpoint URI | yes | no |
+| `camel_catalog_find` | Finds components, EIPs, data formats, languages and Kamelets by a protocol, product or alias | yes | no |
+| `camel_catalog_sample` | A validated YAML sample for an EIP, component or task, and the pattern recipes | yes | no |
+| `camel_validate_source` | Validates YAML, Java or XML routes or `.properties` without writing | yes | no |
+| `camel_get_files` | Lists the source files of a project directory, or reads one | yes | no |
+| `camel_write_file` | Writes a file in the project directory, validated first | no | no |
+| `camel_edit_file` | Changes a file in the project directory by replacing a snippet | no | no |
+| `camel_run` | Starts an integration with `camel run`, in dev mode by default | no | no |
+| `camel_test_run` | Runs a Citrus test with `camel test run` and answers whether it passed | no | no |
+| `camel_control` | Stops, kills, restarts or reloads a running integration | no | yes |
+| `camel_get_log` | The recent log of a running integration | yes | no |
+| `camel_get_errors` | The failed exchanges of a running integration, with stack traces | yes | no |
+| `camel_eval_expression` | Evaluates an expression in the running integration, or locally | yes | no |
+| `camel_eval_dataformat` | Tries a data format on a sample body | yes | no |
+| `camel_dependency_for_class` | Which Maven dependency provides a class, and how to declare it | yes | no |
+| `camel_project_overview` | An overview of the integrations of a project, from the route sources | yes | no |
+| `camel_save_project_summary` | Saves the agent’s summary of a project in `camel-summary.md` | no | no |
+| Examples |
+| `camel_catalog_examples` | Lists the Camel CLI examples, grouped by level | yes | no |
+| `camel_catalog_example_file` | The content of a file of an example | yes | no |
+| Security, dependencies and versions |
+| `camel_security_advisories` | The published Camel CVE advisories, filtered by version, component or severity | yes | no |
+| `camel_security_scan` | Scans a route for security anti-patterns | yes | no |
+| `camel_dependency_check` | Checks the Camel dependencies of a `pom.xml`: outdated, missing, CVEs | yes | no |
+| `camel_version_list` | The Camel versions of a runtime, with release dates, JDK and LTS | yes | no |
+| Transformation, diagrams and contracts |
+| `camel_transform_route` | Converts routes between the YAML, XML and Java DSLs | yes | no |
+| `camel_properties_translate` | Translates configuration properties between Camel Main, Spring Boot and Quarkus | yes | no |
+| `camel_render_route_diagram` | Draws a diagram of the routes of a source file | no | no |
+| `camel_render_route_topology` | Draws how the routes of source files connect | no | no |
+| `camel_openapi_validate` | Validates an OpenAPI specification for contract-first REST | yes | no |
+| `camel_openapi_scaffold` | Generates a YAML scaffold from an OpenAPI specification | yes | no |
+| `camel_wsdl_inspect` | Lists the services, ports and operations of a WSDL | yes | no |
+| `camel_wsdl_scaffold` | Scaffolds a YAML route for a port of a WSDL | yes | no |
+| Migration |
+| `camel_migration_recipes` | Maven commands for the OpenRewrite migration recipes | yes | no |
+| `camel_migration_guide_search` | Searches the migration and upgrade guides | yes | no |
+| `camel_migration_wildfly_karaf` | Migration steps for WildFly, Karaf and WAR projects | yes | no |
+| Runtime: processes, context and routes |
+| `camel_runtime_processes` | Lists the running Camel processes | yes | no |
+| `camel_runtime_context` | The CamelContext: name, version, state, uptime, statistics | yes | no |
+| `camel_runtime_routes` | The routes with their state, statistics and last error | yes | no |
+| `camel_runtime_route_source` | The source code of the routes | yes | no |
+| `camel_runtime_route_dump` | Dumps the routes as XML, YAML or Java DSL | yes | no |
+| `camel_runtime_route_structure` | The routes as a tree of processors | yes | no |
+| `camel_runtime_processor_detail` | The configured options of every processor of a route | yes | no |
+| `camel_runtime_route_control` | Starts, stops, suspends or resumes a route | no | yes |
+| `camel_runtime_route_topology` | How the routes connect to each other and to endpoints | yes | no |
+| Runtime: observability and memory |
+| `camel_runtime_health` | The health checks | yes | no |
+| `camel_runtime_endpoints` | The endpoints with their usage statistics | yes | no |
+| `camel_runtime_inflight` | The exchanges in flight | yes | no |
+| `camel_runtime_blocked` | The blocked exchanges | yes | no |
+| `camel_runtime_top` | The slowest and busiest processors | yes | no |
+| `camel_runtime_timeline` | What happened per second in the last minutes | yes | no |
+| `camel_runtime_memory` | JVM memory, garbage collection and threads | yes | no |
+| `camel_runtime_heap_histogram` | Instance counts and bytes per class | yes | no |
+| `camel_runtime_heap_dump` | Writes a heap dump file | no | no |
+| `camel_runtime_memory_leak` | Looks for memory leaks with Java Flight Recorder | no | no |
+| `camel_runtime_history` | The message history of the last completed exchange | yes | no |
+| `camel_runtime_thread_dump` | A JVM thread dump | yes | no |
+| Runtime: data, resilience and analysis |
+| `camel_runtime_sql` | Runs a SQL statement against a datasource of the integration | no | yes |
+| `camel_runtime_http_endpoints` | The HTTP endpoints the integration serves | yes | no |
+| `camel_runtime_http_request` | Sends an HTTP request to the integration’s own server | no | no |
+| `camel_runtime_tool_groups` | Which runtime tool groups the integration needs | yes | no |
+| `camel_runtime_datasources` | The connection pools of the datasources | yes | no |
+| `camel_runtime_sql_trace` | The traced SQL statements | yes | no |
+| `camel_runtime_circuit_breakers` | The state of the circuit breakers | yes | no |
+| `camel_runtime_metrics` | Micrometer metrics | yes | no |
+| `camel_runtime_spans` | OpenTelemetry spans | yes | no |
+| `camel_runtime_startup_steps` | The steps of the startup recorder | yes | no |
+| Runtime: chaos |
+| `camel_runtime_chaos_list` | The current chaos rules and their live state | yes | no |
+| `camel_runtime_chaos_report` | The chaos report and its verdict | yes | no |
+| `camel_runtime_chaos_suggest` | Chaos rules worth trying, per route | yes | no |
+| `camel_runtime_chaos_check` | Checks a chaos rule without adding it | yes | no |
+| `camel_runtime_chaos_add` | Adds a chaos rule | no | yes |
+| `camel_runtime_chaos_change` | Changes a chaos rule | no | yes |
+| `camel_runtime_chaos_remove` | Removes a chaos rule | no | no |
+| `camel_runtime_chaos_clear` | Removes all chaos rules | no | no |
+| `camel_runtime_chaos_load` | Loads a chaos scenario | no | yes |
+| `camel_runtime_chaos_explore_start` | Starts a chaos exploration | no | no |
+| `camel_runtime_chaos_experiment` | Runs one experiment of an exploration | no | yes |
+| `camel_runtime_chaos_explore_finish` | Finishes an exploration and returns its journal | no | no |
+| Runtime: configuration and registry |
+| `camel_runtime_variables` | The exchange variables | yes | no |
+| `camel_runtime_consumers` | The consumers and their statistics | yes | no |
+| `camel_runtime_properties` | The configuration properties | yes | no |
+| `camel_runtime_services` | The services of the service registry | yes | no |
+| Runtime: interaction, tracing and AI |
+| `camel_runtime_send` | Sends a test message to an endpoint | no | yes |
+| `camel_runtime_trace` | Turns message tracing on or off, or dumps the traces | no | no |
+| `camel_runtime_trace_dump` | Dumps the traced messages (read-only) | yes | no |
+| `camel_runtime_browse` | Browses the messages of an endpoint, such as a `seda` queue | yes | no |
+| `camel_runtime_ai_trace` | How the integration used AI: model calls, agent runs, tool calls | yes | no |
+| `camel_runtime_ai_conversation` | The conversation of one agent run | yes | no |
 
 ### Authoring (shared with the Camel TUI)
 
@@ -293,7 +404,7 @@ The `file` is a path relative to that directory, or an absolute path inside it, 
  
 | Tool | Description |
 | --- | --- |
-| `camel_catalog_doc` | Catalog documentation of a component, data format, language, EIP or built-in bean: description, options, Maven coordinates, and for a component the rules of its endpoint URI spelled out (which options are path parts, the YAML `uri` plus `parameters` form, placeholders, `RAW()`). For the `simple` language the syntax rules, functions and operators (their count and names by group, or with `optionsFilter` the matching ones with parameters and examples: a group name such as `date` gives that group only, an operator kind such as `logical` that kind only, a function or operator name comes first, and any other word matches the names and descriptions), and `docPage` serves the functions, operators, OGNL and advanced pages. With `endpoint` it checks a URI against the catalog: unknown options with the closest real names, invalid values, missing path parts, consumer options on a producer endpoint. `includeHeaders=true` adds the message headers of a component (the `CamelXxx` names, their constants, types and consumer or producer group), `includeDoc=true` the AsciiDoc page. An EIP alias (`fan-out`, `dedup`, `rate-limit`) or its whole title finds the EIP; the answer then names the `matchedTerm`. A page name of the catalog (`kafka-component`, `wireTap-eip`) and a name in another case are found too; a retry or redelivery word points at the error handler. Without `optionsFilter` a component lists the required options and the first 20 others in full (`limit` changes it) and the rest by name in `moreOptions`; each component option carries its `application.properties` key (`configKey`), an option of both the endpoint and the component is listed once (`scope` is `endpoint,component`), and the multi-value options that take any parameter with a prefix (`mail.*` of smtp) are listed in `prefixOptions`. A filter that matches no option says so, with the closest option names. The answer lists the `sections` of the component page, those that contain the filter first, and `docPage=<section title>` returns one. A full key (`camel.server.port`, `camel.jbang.dependencies`) answers its group of `application.properties` keys, the key first. A component, data format or language that declares its body types has them in `bodyTypes`, a line per side: what a `from:` gives the route (`consumerOut`), what a `to:` can send (`producerIn`) and the body after it (`producerOut`), and so on (see [Message Body Types](body-types.md)). A component whose consumer has fake worlds of [camel-test-dst](../components/next/others/test-dst.md) has them in `dstWorlds`: the world class, the fake, what it covers, the faults it injects, the invariants its tests check, the issues it reproduces and its tests. An answer is cut at 18 000 characters, with a marker that says what was left out. `includeOptions` picks the options listed: `common` (the default) leaves out the deprecated and advanced ones and says how many with `omittedOptions`, `required` lists the required ones, `all` everything, `false` none; `optionsFilter` matches a keyword in the option names, descriptions and groups and searches all options. It takes several terms separated by comma (`logStackTrace,logExhausted,maximumRedeliveries`), so one call checks all the options a step is about to write: the answer lists what any of them matches, and `unmatchedTerms` names each term that matches no option, with what the answer for that term alone says (the message header it is, where an option of that name is, or the closest options). For an EIP, the options of its elements are searched too and listed under `nestedOptions` with the YAML key of the element they go under (`logStackTrace` of `onException` is an option of its `redeliveryPolicy`; the template parameters of `routeTemplate` go under `parameters`), also when options of the EIP itself match (`redelivery` gives the `redeliveryPolicy` of `onException` and its `redeliveryDelay`). For an element written as one of several kinds, the options of the kinds are searched: `deadLetterUri` of `errorHandler` goes under `deadLetterChannel`, and an option that several kinds have lists the others in `alsoUnder`. An element written as one of several kinds has `oneOf` with the kinds and a `yaml` hint: the kind is the key (`errorHandler: {deadLetterChannel: …​}`, not `errorHandlerType:`). With `kind=api` (or a class name such as `Exchange`) it answers with the compact API reference of the core classes a bean or script calls: `Exchange`, `Message`, `CamelContext`, `Registry`, `ProducerTemplate`, `Processor`, `AggregationStrategy`, `Predicate`, `Expression` and `TypeConverter`, one line per method with the signatures, an example and the common mistakes (the first call of an aggregation strategy has a `null` `oldExchange`, a `Map` body has no `${body.type}`, a bean name is not a Groovy variable, `getOut()` is deprecated in Camel 4, use `getMessage()`). The reference is generated from the `@Metadata(label = "api")` annotations on the real methods in `camel-api` and shipped in `camel-catalog` (`org/apache/camel/catalog/apis/`), so it cannot drift. The name of a script language (`groovy`, `js`, `python`, `python3`, `quickjs`, `java`) or `template` returns the variables that script sees and how to reach the Camel API from them; the language documentation of those languages carries the same `scriptVariables`. |
+| `camel_catalog_doc` | Catalog documentation of a component, data format, language, EIP or built-in bean: description, options, Maven coordinates, and for a component the rules of its endpoint URI spelled out (which options are path parts, the YAML `uri` plus `parameters` form, placeholders, `RAW()`). For the `simple` language the syntax rules, functions and operators (their count and names by group, or with `optionsFilter` the matching ones with parameters and examples: a group name such as `date` gives that group only, an operator kind such as `logical` that kind only, a function or operator name comes first, and any other word matches the names and descriptions), and `docPage` serves the functions, operators, OGNL and advanced pages. With `endpoint` it checks a URI against the catalog: unknown options with the closest real names, invalid values, missing path parts, consumer options on a producer endpoint. `includeHeaders=true` adds the message headers of a component (the `CamelXxx` names, their constants, types and consumer or producer group), `includeDoc=true` the AsciiDoc page. An EIP alias (`fan-out`, `dedup`, `rate-limit`) or its whole title finds the EIP; the answer then names the `matchedTerm`. A page name of the catalog (`kafka-component`, `wireTap-eip`) and a name in another case are found too; a retry or redelivery word points at the error handler. Without `optionsFilter` a component lists the required options and the first 20 others in full (`limit` changes it) and the rest by name in `moreOptions`; each component option carries its `application.properties` key (`configKey`), an option of both the endpoint and the component is listed once (`scope` is `endpoint,component`), and the multi-value options that take any parameter with a prefix (`mail.*` of smtp) are listed in `prefixOptions`. A filter that matches no option says so, with the closest option names. The answer lists the `sections` of the component page, those that match the filter first, each with the section it is part of (`parent`), its `size` in characters and what it holds (`summary`, from the summary line of the page, else the first sentence of the section); a long page lists the others by title in `moreSections`, and when the options leave no room the summaries are cut first (`includeOptions=false` returns them). `docPage=<section title>` returns one. A page split into sub-pages (`docPages`, such as the `commits` page of kafka) keeps its sections: `docPage=<section title>` finds a section of a sub-page too, with the `page` it is on, and a filter lists the sections of the sub-pages that match it. A full key (`camel.server.port`, `camel.jbang.dependencies`) answers its group of `application.properties` keys, the key first. A component, data format or language that declares its body types has them in `bodyTypes`, a line per side: what a `from:` gives the route (`consumerOut`), what a `to:` can send (`producerIn`) and the body after it (`producerOut`), and so on (see [Message Body Types](body-types.md)). A component whose consumer has fake worlds of [camel-test-dst](../components/next/others/test-dst.md) has them in `dstWorlds`: the world class, the fake, what it covers, the faults it injects, the invariants its tests check, the issues it reproduces and its tests. An answer is cut at 18 000 characters, with a marker that says what was left out. `includeOptions` picks the options listed: `common` (the default) leaves out the deprecated and advanced ones and says how many with `omittedOptions`, `required` lists the required ones, `all` everything, `false` none; `optionsFilter` matches a keyword in the option names, descriptions and groups and searches all options. It takes several terms separated by comma (`logStackTrace,logExhausted,maximumRedeliveries`), so one call checks all the options a step is about to write: the answer lists what any of them matches, and `unmatchedTerms` names each term that matches no option, with what the answer for that term alone says (the message header it is, where an option of that name is, or the closest options). For an EIP, the options of its elements are searched too and listed under `nestedOptions` with the YAML key of the element they go under (`logStackTrace` of `onException` is an option of its `redeliveryPolicy`; the template parameters of `routeTemplate` go under `parameters`), also when options of the EIP itself match (`redelivery` gives the `redeliveryPolicy` of `onException` and its `redeliveryDelay`). For an element written as one of several kinds, the options of the kinds are searched: `deadLetterUri` of `errorHandler` goes under `deadLetterChannel`, and an option that several kinds have lists the others in `alsoUnder`. An element written as one of several kinds has `oneOf` with the kinds and a `yaml` hint: the kind is the key (`errorHandler: {deadLetterChannel: …​}`, not `errorHandlerType:`). With `kind=api` (or a class name such as `Exchange`) it answers with the compact API reference of the core classes a bean or script calls: `Exchange`, `Message`, `CamelContext`, `Registry`, `ProducerTemplate`, `Processor`, `AggregationStrategy`, `Predicate`, `Expression` and `TypeConverter`, one line per method with the signatures, an example and the common mistakes (the first call of an aggregation strategy has a `null` `oldExchange`, a `Map` body has no `${body.type}`, a bean name is not a Groovy variable, `getOut()` is deprecated in Camel 4, use `getMessage()`). The reference is generated from the `@Metadata(label = "api")` annotations on the real methods in `camel-api` and shipped in `camel-catalog` (`org/apache/camel/catalog/apis/`), so it cannot drift. The name of a script language (`groovy`, `js`, `python`, `python3`, `quickjs`, `java`) or `template` returns the variables that script sees and how to reach the Camel API from them; the language documentation of those languages carries the same `scriptVariables`. |
 | `camel_catalog_find` | Finds components, data formats, languages and EIPs by a protocol, product, alias or other term that is not the exact name (`mqtt`, `s3`, `snowflake`, `csv`, `fan-out`, `dedup`), best match first with title and description; `kind` narrows it to one of them, and `bean` with an interface name such as `AggregationStrategy` lists the built-in implementations. |
 | `camel_catalog_sample` | A validated YAML DSL sample for a named EIP or file entry (`onException`, `aggregate`, `split`, `rest`, `beans`), a component (`kafka`, `file`), a data format (`csv`) or a language (`jq`) from the documentation examples, with where it goes: a top-level entry, a route step, an endpoint URI, a marshal/unmarshal step or an expression. The name can be kebab-case, an EIP part (`doCatch`, `when`, `onFallback`), an EIP alias (`fan-out`, `rate-limit`) or a task such as `read file`, `call service`, `retry` or `batch`; `kind` is needed only when a name belongs to several kinds. The samples follow the Camel version of the selected catalog. The file entries come from the user manual examples validated by `generate-doc-samples`. `limit` is 2 by default, at most 5. Omit `name` for a compact Markdown index of problem-level recipes, then pass `name=recipe:<id>` (for example `recipe:idempotent-consumer`) for one complete Markdown recipe with its route, recommended options, pitfalls, transport variants, requirements and examples. Use `camel_catalog_doc` to inspect options and `camel_validate_source` to validate the completed route. |
 | `camel_validate_source` | Validates Camel YAML, Java or XML DSL or `.properties` source without writing: the YAML DSL schema (a misspelled option such as `logLevel` instead of `loggingLevel`), endpoint URIs, simple expressions, and `camel.*` options. The routes of a Java or XML file are read into the Camel model without compiling them and get the same checks (the endpoint DSL and constants resolved, a `to` that needs `toD`); what the parser could not read is listed under `notChecked`. When the `content` is the same as the file on disk, the answer has `sameAsFile: true` and a `note`: an edit the agent meant to make may not be in what it validated. Takes the content, or reads the file from the project directory. With `camelVersion` (or the version of the selected integration in the TUI) the catalog and the YAML DSL schema of that Camel version answer, the schema read from its `camel-yaml-dsl` jar; without it the CLI’s own, with nothing to download. A Citrus test (`test/<name>.citrus.it.yaml`, run with `camel test run`) is not a route: it is checked against the test schema of the Citrus catalog, `org.citrusframework:citrus-catalog-schema` of the Citrus version of the CLI. The server has the catalog, so the check works offline. An action Citrus does not have, such as `log`, and a key an action does not take are errors with their line, and `camel_write_file` and `camel_edit_file` refuse such a test as they refuse an invalid route. Where the schema cannot be had, the test is checked for its YAML syntax only, and the answer says so. A test that does not start the integration (no `camel: cli: run:` action) while it calls one, or while the project has a route file to start, gets the action that starts it in the answer. The action names the route file of the project (a YAML route of any name beside the test or in the project, the one named as the test first) and its `application.properties`. A file is named as Citrus finds it: relative to the test for `camel test run`, and relative to `src/test/resources` for a test there, which a Maven project loads from the classpath. The check also catches mistakes the schema lets through and that fail only when the test runs: an operator a condition of `repeat`, `iterate` or `conditional` does not have (`==` for `=`, `&&` for `and`), an endpoint URI whose type Citrus does not have (`httpClient:`), a `${CITRUS_TESTCONTAINERS_…​}` variable the started container does not set (the action catalog of Citrus lists them), a value of `variables:` that names a variable the test sets only later (Citrus resolves `variables:` when the test starts), and `${a.b}` for a property of the integration, which Citrus reads as the key `b` of a variable `a`. A test that checks nothing (it only writes to the log, waits, starts or sends) passes whatever the integration does, and the answer says so. |
@@ -597,6 +708,35 @@ and the processor statistics. A process that does not answer is reported as an e
 | `camel_runtime_ai_conversation` | The conversation of one agent run, by the `runId` that `camel_runtime_ai_trace` lists: the system instructions, the user and assistant messages, and each tool call with its arguments and result, in order. The messages are recorded at `camel.aiObservability.level=full` only, and may hold customers' data. The console keeps the newest 50 runs. Each text is cut at 1,000 characters and the answer at 6,000, and it says what was cut. |
 | `camel_runtime_browse` | Browse messages in a Camel endpoint (e.g., messages queued in a SEDA endpoint). `limit` is the most messages to return (50 by default) and `bodyMaxChars` the most characters of each body (32768 by default). |
 
+## Available Resources
+
+Besides the tools, the server has MCP resources: reference data that a client reads with `resources/read`, without calling a tool. All of them are read-only and answer JSON. `resources/list` lists the fixed ones, and `resources/templates/list` the templates, where the part in braces is filled in by the client.
+
+ 
+| Resource | Content |
+| --- | --- |
+| Errors |
+| `camel://error/exception-catalog` | The known Camel exceptions (such as `NoSuchEndpointException` and `FailedToCreateRouteException`) with their common causes, suggested fixes and documentation links. |
+| `camel://error/exception-catalog/{version}` | The same, with the documentation links for a Camel version (`4.18.x`, or `next` for the development docs). |
+| `camel://error/exception/{name}` | One exception, by its class name. |
+| `camel://error/exception/{name}/{version}` | One exception, with the documentation links for a Camel version. |
+| Migration |
+| `camel://migration/guides` | The migration and upgrade guides (Camel 2 to 3, 3 to 4, and the minor upgrades) with title, URL and summary. |
+| `camel://migration/guide/{name}` | One guide: `migration-and-upgrade`, `camel-3-migration`, `camel-4-migration`, `camel-3x-upgrade` or `camel-4x-upgrade`. |
+| Dependencies |
+| `camel://dependency/core-transitive-artifacts` | The artifacts that come with `camel-core` (core modules and built-in components such as `camel-direct`), which a `pom.xml` does not need to declare. |
+| `camel://dependency/bom-template/{runtime}` | The `dependencyManagement` snippet that imports the Camel BOM for `main`, `spring-boot` or `quarkus`. |
+| Security |
+| `camel://security/components` | The security-sensitive components by category (network, messaging, files, databases, …​), with risk level and considerations. |
+| `camel://security/component/{name}` | One component: risk level, considerations, category and catalog information. |
+| `camel://security/best-practices` | Security best practices for routes: TLS, secrets, authentication, input validation and more. |
+| `camel://security/advisories` | The published Camel CVE advisories, see [Security advisory data](#_security_advisory_data). |
+| `camel://security/advisory/{cve}` | One advisory, by its CVE id: affected and fixed versions, mitigation and components. |
+| Testing |
+| `camel://testing/infra-services` | The Testcontainers-based services of camel-test-infra, with the component schemes they serve, their classes and Maven artifact. |
+| `camel://testing/infra-service/{scheme}` | The test service for a component scheme, with a usage snippet; see [Testing resources](#_testing_resources). |
+| `camel://testing/dst-worlds` | The fake worlds of camel-test-dst by component, and the components with a consumer that have none yet. |
+
 ## Available Prompts
 
 Prompts are structured multi-step workflows that guide the LLM through orchestrating multiple tools in the correct sequence. Instead of the LLM having to discover which tools to call and in what order, a prompt provides the complete workflow as a step-by-step plan.
@@ -612,3 +752,20 @@ MCP clients that support prompts (such as Claude Desktop) expose them as selecta
 | `camel_diagnose_route` | `routeId` (optional), `symptom` (optional) | Guided workflow to diagnose issues with a running Camel route: gather runtime state, errors, health, message history, and produce a root cause analysis with actionable fixes. |
 | `camel_optimize_route` | `routeId` (optional), `goal` (optional) | Guided workflow to optimize a Camel application’s performance: analyze throughput, identify bottlenecks, review resource usage, and produce prioritized optimization recommendations. |
 | `camel_chaos_explore` | `budget` (optional), `focus` (optional), `name` (optional) | Let there be chaos: the AI explores by itself how a running application with camel-chaos copes with faults, for the `budget` (10 minutes by default). It starts an exploration, runs one experiment per call (`camel_runtime_chaos_experiment`) from the suggestions, reads each verdict, and finishes with a report: what held, what broke with the evidence and a hint, and what was not tried. It asks nothing on the way and never changes the routes; camel-chaos removes the rules at the deadline. The same playbook as `camel cmd chaos-explore`. |
+
+## Security layer
+
+The server has an optional security layer, off by default, for a server that is shared or reached over HTTP. It is configured with MicroProfile Config properties: as system properties of `java -jar` (`-Dcamel.mcp.security.enabled=true`) or as environment variables, which `camel mcp` passes on to the server (`CAMEL_MCP_SECURITY_ENABLED=true`).
+
+  
+| Property | Default | Description |
+| --- | --- | --- |
+| `camel.mcp.security.enabled` | `false` | Turns the security layer on. The other properties apply only when it is on. |
+| `camel.mcp.security.access-level` | `admin` | Which tools the server offers: `read-only` (the read-only tools), `read-write` (all but the destructive tools) or `admin` (all tools). A tool that the level does not allow is left out of `tools/list`. |
+| `camel.mcp.security.audit.enabled` | `false` | Logs every tool call and its result, and the tools hidden by the access level. |
+| `camel.mcp.security.audit.include-arguments` | `true` | Includes a summary of the arguments in the audit log. |
+| `camel.mcp.security.redaction.enabled` | `false` | Masks secrets in tool results: the values of keys that Camel knows as sensitive, such as passwords and tokens. |
+| `camel.mcp.security.redaction.patterns` |  | More regular expressions to mask, comma separated. |
+| `camel.mcp.security.max-argument-length` | `10000` | The longest string argument accepted, in characters. A longer one is refused, never cut. |
+
+The Read-only and Destructive columns of [All tools at a glance](#_all_tools_at_a_glance) show what each access level offers. For example, `read-write` does not offer `camel_control`, `camel_runtime_route_control`, `camel_runtime_sql`, `camel_runtime_send` and the chaos tools that add rules, and `read-only` offers no tool that writes a file.

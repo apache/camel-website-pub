@@ -1,51 +1,105 @@
 # Camel Maven Archetypes
 
-Camel is distributed with the following archetypes for Maven end users.
+The Camel Maven archetypes create a new Maven project: a Camel application, or a component or data format of your own, ready to build and run. Use them when you want a Maven project to start from. To try routes without a project, the [Camel CLI](camel-jbang.md) is quicker, and `camel export` turns the routes into a Maven project later (see [Camel CLI projects](camel-jbang-projects.md)).
 
-## Archetype Supported
+## The archetypes
 
- 
-| Archetype | Description |
-| --- | --- |
-| camel-archetype-api-component | This archetype is used for creating a new Maven project for Camel [Components](../components/4.22.x/index.md). Use this if there is an API component missing in Camel that you want to create yourself. |
-| camel-archetype-component | This archetype is used for creating a new Maven project for Camel [Components](../components/4.22.x/index.md). Use this if there is a component missing in Camel that you want to create yourself. |
-| camel-archetype-dataformat | This archetype is used for creating a new Maven project for Camel [Data Format](data-format.md)s. Use this if there is a data format missing in Camel that you want to create yourself. |
-| camel-archetype-java | This archetype is used to create a new Maven project for Camel routes using Java DSL. |
-| camel-archetype-main | This archetype is used to create a new Maven project for Camel routes running Camel standalone (camel-main). |
-| camel-archetype-spring-boot | This archetype is used to create a new Maven project for Camel routes using Spring Boot. |
+  
+| Archetype | What it creates | Required properties |
+| --- | --- | --- |
+| `camel-archetype-main` | A Camel application on standalone Camel Main: a Java route, a bean, `application.properties`, a test with `camel-test-main-junit6`, and the [Camel Maven Plugin](camel-maven-plugin.md) to run it. |  |
+| `camel-archetype-java` | A Camel application with a Java DSL route that routes XML files by their content. |  |
+| `camel-archetype-component` | A new Camel [component](../components/4.22.x/index.md), with an endpoint, a consumer, a producer, a test and the [Camel Component Maven Plugin](camel-component-maven-plugin.md). | `name`, `scheme` |
+| `camel-archetype-api-component` | A new Camel component that wraps the APIs of a Java library, as a multi-module project. | `name`, `scheme` |
+| `camel-archetype-dataformat` | A new Camel [data format](data-format.md). | `name`, `scheme` |
 
-The maven coordinates for these archetypes is the following:
+The Camel Spring Boot project has an archetype too, `camel-archetype-spring-boot`, for a Camel application on Spring Boot. It is released with Camel Spring Boot, with the same groupId.
+
+The Maven coordinates of the archetypes:
 
 ```xml
-<dependency>
-  <groupId>org.apache.camel.archetypes</groupId>
-  <artifactId>${archetype-name}</artifactId>
-  <version>${camel-version}</version>
-</dependency>
+<groupId>org.apache.camel.archetypes</groupId>
+<artifactId>${archetype-name}</artifactId>
+<version>${camel-version}</version>
 ```
 
-### Snapshot Archetypes
+## Creating a project
 
-If you would like to use an archetype from an unreleased version of Camel, you just need to let the maven-archetype-plugin know where to look for it. For example, say someone wanted to create a Java based project based on Camel 4.25.0-SNAPSHOT. He’d need to use the following command
+Run `archetype:generate` with the archetype and the coordinates of your new project:
 
 ```bash
 mvn archetype:generate \
   -DarchetypeGroupId=org.apache.camel.archetypes \
-  -DarchetypeArtifactId=camel-archetype-java \
-  -DarchetypeVersion=4.25.0-SNAPSHOT
+  -DarchetypeArtifactId=camel-archetype-main \
+  -DarchetypeVersion=4.25.0 \
+  -DgroupId=com.example \
+  -DartifactId=myapp \
+  -Dversion=1.0-SNAPSHOT \
+  -DinteractiveMode=false
 ```
 
-When the project is created, you may need to add another repository to the pom.xml file. This is to load a SNAPSHOT version of the camel-maven-plugin
+This creates the project in the `myapp` directory:
+
+```text
+myapp/AGENTS.md
+myapp/README.md
+myapp/pom.xml
+myapp/src/main/java/com/example/MyApplication.java
+myapp/src/main/java/com/example/MyBean.java
+myapp/src/main/java/com/example/MyConfiguration.java
+myapp/src/main/java/com/example/MyRouteBuilder.java
+myapp/src/main/resources/application.properties
+myapp/src/main/resources/log4j2.properties
+myapp/src/test/java/com/example/MyApplicationTest.java
+```
+
+Run it with the Camel Maven Plugin:
+
+```bash
+cd myapp
+mvn compile camel:run
+```
+
+The archetypes for a component, an API component and a data format also need the name and the scheme, such as `-Dname=Acme -Dscheme=acme`. See [Writing Components](writing-components.md).
+
+> **Tip**
+> Every project has an `AGENTS.md` file, with the build commands and the conventions of the project for AI coding agents.
+
+## Snapshot archetypes
+
+To create a project from an archetype of an unreleased Camel version, such as `4.25.0-SNAPSHOT`, Maven must find the archetype in the Apache snapshot repository. The `maven-archetype-plugin` reads archetypes from the repositories in your Maven `settings.xml`, so add the repository there, in an active profile:
 
 ```xml
-<pluginRepositories>
-  <pluginRepository>
-    <releases>
-      <enabled>false</enabled>
-    </releases>
-    <snapshots/>
-    <id>Apache Snapshot Repository</id>
-    <url>http://repository.apache.org/snapshots</url>
-  </pluginRepository>
-</pluginRepositories>
+<profile>
+  <id>apache-snapshots</id>
+  <activation>
+    <activeByDefault>true</activeByDefault>
+  </activation>
+  <repositories>
+    <repository>
+      <id>apache-snapshots</id>
+      <url>https://repository.apache.org/snapshots/</url>
+      <releases>
+        <enabled>false</enabled>
+      </releases>
+      <snapshots>
+        <enabled>true</enabled>
+      </snapshots>
+    </repository>
+  </repositories>
+  <pluginRepositories>
+    <pluginRepository>
+      <id>apache-snapshots</id>
+      <url>https://repository.apache.org/snapshots/</url>
+      <releases>
+        <enabled>false</enabled>
+      </releases>
+      <snapshots>
+        <enabled>true</enabled>
+      </snapshots>
+    </pluginRepository>
+  </pluginRepositories>
+</profile>
 ```
+
+The plugin repository is for the SNAPSHOT versions of the Camel Maven plugins that the new project uses.

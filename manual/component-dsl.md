@@ -10,12 +10,12 @@ The following is an example of a Kafka component that is constructed using the t
 
 ```java
 KafkaComponent kafka = new KafkaComponent();
-kafka.setBrokers("localhost:9090");
+kafka.getConfiguration().setBrokers("localhost:9092");
 
 camelContext.addComponent("kafka", kafka);
 ```
 
-The same Java statement can be rewritten in the following more readable way using the new `ComponentsBuilderFactory` that allows the access to all component DSLs in Camel:
+The same Java statement can be rewritten in the following more readable way using the `ComponentsBuilderFactory` that allows the access to all component DSLs in Camel:
 
 ```java
 ComponentsBuilderFactory.kafka()
@@ -27,7 +27,7 @@ In order to explain it better, we can break down the above Java statement into 3
 
 1.  `ComponentsBuilderFactory.kafka()`: This will initialize the DSL for `camel-kafka` component.
     
-2.  `.brokers("{{kafka.host}}:{{kafka.port}}")`: This is the equivalent setter of `kafka.setBrokers("localhost:9090")` using DSL fluent builder.
+2.  `.brokers("{{kafka.host}}:{{kafka.port}}")`: This is the equivalent of `kafka.getConfiguration().setBrokers("localhost:9092")` using DSL fluent builder.
     
 3.  `.register(camelContext, "kafka")`: Here we register directly the component under name `kafka` into Camel context, of course you can use any component name you like, just like `addComponent` API.
     

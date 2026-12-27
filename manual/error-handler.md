@@ -1,55 +1,45 @@
 # Error Handler
 
-Camel supports pluggable [ErrorHandler](https://www.javadoc.io/doc/org.apache.camel/camel-base/current/org/apache/camel/processor/ErrorHandler.md) strategies to deal with errors processing an [Event Driven Consumer](../components/4.22.x/eips/eventDrivenConsumer-eip.md).
+Camel supports pluggable [ErrorHandler](https://www.javadoc.io/doc/org.apache.camel/camel-api/current/org/apache/camel/spi/ErrorHandler.md) strategies to deal with errors processing an [Event Driven Consumer](../components/4.22.x/eips/eventDrivenConsumer-eip.md).
 
-An alternative is to specify the error handling directly in the [DSL](dsl.md) using the [Exception Clause](exception-clause.md).
+Use the error handler together with the [Exception Clause](exception-clause.md), which handles specific exceptions in the [DSL](dsl.md). This combination is the recommended way to handle errors.
 
-## Exception Clause
+Related to error handling is the [Try Catch Finally](try-catch-finally.md) DSL, which you can use directly in a route, like the try catch finally of the Java language.
 
-Using Error Handler combined with Exception Clause is a very powerful combination. We encourage end-users to use this combination in your error handling strategies. See samples and Exception Clause.
+Error handlers can be applied to all the routes of a `RouteBuilder` or to a specific route, as the examples below show. The routes of a `RouteBuilder` inherit its error handler.
 
-## Using try …​ catch …​ finally
+## How the error handler deals with a failure
 
-Related to error handling is the [Try Catch Finally](try-catch-finally.md) as DSL you can use directly in your route. Its basically a mimic of the regular try catch finally in the Java language but with more power.
+When a step of a route fails, the error handler of the route takes over. It finds the matching `onException`, redelivers the failed step as long as the redelivery policy allows, and then decides how the exchange ends:
 
-The current implementations Camel provides out of the box are:
+![When a step fails, the error handler matches an onException, redelivers the failed step while the policy allows, runs the steps of the onException or else the dead letter endpoint, and then the exchange completes, continues or fails](_images/error-handler-flow.svg)
 
-## Non transacted
+A redelivery runs the step that failed again, not the whole route (see [retrying an entire route](#_how_do_i_retry_processing_a_message_from_a_certain_point_back_or_an_entire_route)). The [Exception Clause](exception-clause.md) explains how Camel selects the `onException`, and what `handled` and `continued` do.
 
--   DefaultErrorHandler is the default error handler in Camel. This error handler does not support a dead letter queue, it will propagate exceptions back to the caller, as if there were no error handler at all. It has a limited set of features.
-    
--   Dead Letter Channel which supports attempting to redeliver the message exchange a number of times before sending it to a dead letter endpoint
-    
--   NoErrorHandler for no error handling
-    
+## The provided Error Handlers
 
-## Transacted
+Camel provides these error handlers out of the box:
 
--   TransactionErrorHandler is the default error handler in Camel for transacted routes. See the Transactional Client EIP pattern.
-    
-
-These error handlers can be applied in the DSL to an entire set of rules or a specific routing rule as we show in the next examples. Error handling rules are inherited on each routing rule within a single RouteBuilder
-
-## Short Summary of the provided Error Handlers
+  
+| Error handler | What it does with a failure | Choose it when |
+| --- | --- | --- |
+| [DefaultErrorHandler](defaulterrorhandler.md) (the default) | No redelivery by default. Logs the failure at ERROR, and the exception goes back to the caller. | The caller or the consumer should see the failure: an HTTP client gets an error response, and a consumer can roll back, so that a message broker can redeliver the message. |
+| [Dead Letter Channel](../components/4.22.x/eips/dead-letter-channel.md) | No redelivery by default. Moves the message to the dead letter endpoint and handles the exception: the caller gets no exception. | Failed messages should be kept (in a queue, a file or a table) to look at or to retry later, while the consumer goes on with the next messages. |
+| NoErrorHandler | No redelivery and no `onException`: the exception goes back to the caller as it is. | A route that another route calls, when the calling route should deal with the failure (see [Error handling across routes](#_error_handling_across_routes)). |
+| TransactionErrorHandler | As the DefaultErrorHandler, and a failure that is not handled rolls the transaction back. | The route is transacted: Camel uses it for a route with `transacted` (see the [Transactional Client](../components/4.22.x/eips/transactional-client.md) EIP). |
 
 ### DefaultErrorHandler
 
-The DefaultErrorHandler is the default error handler in Camel. Unlike [Dead Letter Channel](../components/4.22.x/eips/dead-letter-channel.md) it does not have any dead letter queue, and do **not** handle exceptions by default.
+The DefaultErrorHandler is the default error handler in Camel. It supports redelivery and the [Exception Clause](exception-clause.md) like the [Dead Letter Channel](../components/4.22.x/eips/dead-letter-channel.md), but it has no dead letter endpoint: an exception that is not handled is propagated back to the caller.
 
 ### Dead Letter Channel
 
-The Dead Letter Channel will redeliver at most 6 times using 1-second delay, and if the exchange failed it will be logged at ERROR level.
+The Dead Letter Channel can redeliver the message a number of times before it moves the message to the dead letter endpoint. By default it does not redeliver (`maximumRedeliveries=0`): it handles the exception, moves the message to the dead letter endpoint, and does not log the failure.
 
-You can configure the default dead letter endpoint to use: or in Spring XML DSL:
+You configure the dead letter endpoint to use:
 
-Spring XML
-
-```xml
-<camel:errorHandler id="deadLetterErrorHandler" type="DeadLetterChannel" deadLetterUri="log:dead">
-
-<camel:camelContext errorHandlerRef="deadLetterErrorHandler">
-  ...
-</camel:camelContext>
+```java
+errorHandler(deadLetterChannel("log:dead"));
 ```
 
 ### No Error Handler
@@ -58,7 +48,9 @@ The no error handler is to be used for disabling error handling.
 
 -   Java
     
--   Spring XML
+-   XML
+    
+-   YAML
     
 
 ```java
@@ -66,11 +58,24 @@ errorHandler(noErrorHandler());
 ```
 
 ```xml
-<camel:errorHandler id="noErrorHandler" type="NoErrorHandler"/>
+<route>
+    <errorHandler>
+        <noErrorHandler/>
+    </errorHandler>
+    <from uri="direct:start"/>
+    <to uri="mock:result"/>
+</route>
+```
 
-<camel:camelContext errorHandlerRef="noErrorHandler">
-  ...
-</camel:camelContext>
+```yaml
+- route:
+    errorHandler:
+      noErrorHandler: {}
+    from:
+      uri: direct:start
+      steps:
+        - to:
+            uri: mock:result
 ```
 
 ### TransactionErrorHandler
@@ -78,7 +83,7 @@ errorHandler(noErrorHandler());
 The TransactionErrorHandler is the default error handler in Camel for transacted routes.
 
 > **Tip**
-> If you have marked a route as transacted using the **transacted** DSL then Camel will automatically use a TransactionErrorHandler. It will try to lookup the global/per route configured error handler and use it if it is a `TransactionErrorHandlerBuilder` instance. If not Camel will automatically create a temporary TransactionErrorHandler that overrules the default error handler. This is convention over configuration.
+> If you have marked a route as transacted using the **transacted** DSL then Camel will automatically use a TransactionErrorHandler. It will try to lookup the global/per route configured error handler and use it if it supports transactions (such as `springTransactionErrorHandler()` or `jtaTransactionErrorHandler()`). If not Camel will automatically create a temporary TransactionErrorHandler that overrules the default error handler. This is convention over configuration.
 
 ## Features support by various Error Handlers
 
@@ -240,10 +245,12 @@ A scheduled polling consumer (such as `file`, `ftp` or `sql`) has more options f
 
 The error handler is scoped as either:
 
--   CamelContext - _Globally_ in XML or _globally only_ within the same `RouteBuilder` in Java DSL
+-   Global - the routes of the same `RouteBuilder` in Java, the routes of the same file in YAML, or the routes of the `<camelContext>` in classic Spring XML. It is not global to the `CamelContext`: to share an error handler among all routes, use a [route configuration](route-configuration.md).
     
 -   Route - _Individually per route_
     
+
+The [Exception Clause](exception-clause.html#_scopes) has the same scopes.
 
 The following example shows how you can register a global error handler for the `RouteBuilder`:
 
@@ -369,7 +376,9 @@ from("direct:inventory")
                     - java.io.IOException
                   steps:
                     - setBody:
-                        constant: Inventory not available
+                        expression:
+                          constant:
+                            expression: Inventory not available
 - route:
     errorHandler:
       defaultErrorHandler:
@@ -386,18 +395,9 @@ from("direct:inventory")
 
 ## XML and YAML based configuration
 
-**Java DSL vs. Spring DSL** The error handler is configured a bit differently in Java DSL and XML or YAML DSL. Legacy Spring XML relies more on standard Spring `<beans>` XML configuration whereas Java DSL uses fluent builders.
+Java DSL uses fluent builders to configure the error handler. XML and YAML DSL use an `<errorHandler>` element (`errorHandler:` in YAML) on the route or in a [route configuration](route-configuration.md).
 
-The error handler can be configured as a legacy Spring XML bean and scoped in:
-
--   global (the `<camelContext>` tag)
-    
--   per route (the `<route>` tag)
-    
--   or per policy (the `<policy>`/`<transacted>` tag)
-    
-
-The error handler is configured with the `errorHandlerRef` attribute.
+Spring XML files can also configure the error handler with `errorHandlerRef`, see [Spring XML](spring-xml-extensions.html#_error_handler).
 
 > **Tip**
 > **Error Handler Hierarchy**  
@@ -408,8 +408,6 @@ In this example, we configure a [Dead Letter Channel](../components/4.22.x/eips/
 The route fails on purpose when an order is not reserved: a [Filter](../components/4.22.x/eips/filter-eip.md) with [Throw Exception](../components/4.22.x/eips/throwException-eip.md) in it. After the redeliveries, the order goes to the dead letter endpoint. Any exception does the same, such as one that a bean or a processor throws.
 
 -   XML
-    
--   Legacy Spring XML
     
 -   YAML
     
@@ -430,40 +428,6 @@ The route fails on purpose when an order is not reserved: a [Filter](../componen
 </route>
 ```
 
-First we configure the reference to **myDeadLetterErrorHandler** using the `errorHandlerRef` attribute on the `route` tag.
-
-Then we configure **myDeadLetterErrorHandler** that is our Dead Letter Channel. This configuration is legacy Spring XML using the bean element. And finally we have another spring bean for the redelivery policy where we can configure the options for how many times to redeliver, delays etc.
-
-```xml
-    <!-- here we configure our DeadLetterChannel -->
-    <bean id="myDeadLetterErrorHandler" class="org.apache.camel.builder.DeadLetterChannelBuilder">
-	    <!-- exchanges is routed to mock:dead in cased redelivery failed -->
-        <property name="deadLetterUri" value="mock:dead"/>
-		<!-- reference the redelivery policy to use -->
-        <property name="redeliveryPolicy" ref="myRedeliveryPolicyConfig"/>
-    </bean>
-
-    <!-- here we set the redelivery settings -->
-    <bean id="myRedeliveryPolicyConfig" class="org.apache.camel.processor.errorhandler.RedeliveryPolicy">
-	    <!-- try redelivery at most 3 times, after that the exchange is dead and its routed to the mock:dead endpoint -->
-        <property name="maximumRedeliveries" value="3"/>
-		<!-- delay 250ms before redelivery -->
-        <property name="redeliveryDelay" value="250"/>
-    </bean>
-
-    <camelContext xmlns="http://camel.apache.org/schema/spring">
-        <!-- set the errorHandlerRef to our DeadLetterChannel, this applies for this route only -->
-        <route errorHandlerRef="myDeadLetterErrorHandler">
-            <from uri="direct:in"/>
-            <filter>
-                <simple>${header.status} != 'reserved'</simple>
-                <throwException exceptionType="java.lang.IllegalStateException" message="Order ${header.orderId} is not reserved"/>
-            </filter>
-            <to uri="mock:result"/>
-        </route>
-    </camelContext>
-```
-
 ```yaml
 - route:
     errorHandler:
@@ -476,7 +440,9 @@ Then we configure **myDeadLetterErrorHandler** that is our Dead Letter Channel. 
       uri: direct:in
       steps:
         - filter:
-            simple: "${header.status} != 'reserved'"
+            expression:
+              simple:
+                expression: "${header.status} != 'reserved'"
             steps:
               - throwException:
                   exceptionType: java.lang.IllegalStateException
@@ -487,7 +453,7 @@ Then we configure **myDeadLetterErrorHandler** that is our Dead Letter Channel. 
 
 ## Using the transactional error handler
 
-The transactional error handler is based on spring transaction. This requires the usage of the camel-spring or camel-jta component.
+The transactional error handler uses Spring transactions (camel-spring) or JTA (camel-jta).
 
 See [Transactional Client](../components/4.22.x/eips/transactional-client.md) that has many samples for how to use and transactional behavior and configuration with this error handler.
 
@@ -516,8 +482,6 @@ In the example below we have 2 routes (`direct:start`, `direct:sub`). In case of
 
 -   Java
     
--   Spring XML
-    
 -   XML
     
 -   YAML
@@ -540,40 +504,6 @@ from("direct:sub")
     .errorHandler(noErrorHandler())
     .to("mock:b")
     .bean("myProcessor");
-```
-
-```xml
-<!-- this is the processor that will fail the first 2 attempts -->
-<bean id="myProcessor" class="org.apache.camel.processor.RedeliverToSubRouteTest.MyProcessor"/>
-
-<camelContext xmlns="http://camel.apache.org/schema/spring">
-
-    <!-- setup no error handler with an id, we refer to from the 2nd route -->
-    <errorHandler id="noErrorHandler" type="NoErrorHandler"/>
-
-    <!-- configure on exception to redelivery at most 2 times when an IOException was thrown
-         do not use redelivery delay to run unit test faster -->
-    <onException>
-        <exception>java.io.IOException</exception>
-        <redeliveryPolicy maximumRedeliveries="2" redeliveryDelay="0"/>
-    </onException>
-
-    <!-- 1st route, no need to setup error handler, as it will use the default error handler -->
-    <route>
-        <from uri="direct:start"/>
-        <to uri="mock:a"/>
-        <to uri="direct:sub"/>
-        <to uri="mock:c"/>
-    </route>
-
-    <!-- disable error handler on this route, so the entire route can be redelivered
-         when called from the 1st route -->
-    <route errorHandlerRef="noErrorHandler">
-        <from uri="direct:sub"/>
-        <to uri="mock:b"/>
-        <process ref="myProcessor"/>
-    </route>
-</camelContext>
 ```
 
 ```xml

@@ -2,9 +2,9 @@
 
 There are two different ways to send messages to any Camel [Endpoint](endpoint.md) from a POJO:
 
--   Using `@Produce` or `@EndpointInject`
+-   Inject a `ProducerTemplate` with `@Produce` or `@EndpointInject`
     
--   Hiding using an interface
+-   Hide the Camel API behind an interface of your own
     
 
 ## Using @Produce
@@ -42,8 +42,7 @@ You can hide Camel APIs from your application code. You can add the `@Produce` a
 ```java
 public interface MyListener {
 
-    // this method is request/reply (InOut) because the method has a return value
-    // to use one way (InOnly) then the method should be a void method
+    // request/reply (InOut), which is the default
     String sayHello(String name);
 }
 
@@ -60,18 +59,22 @@ public class MyBean {
 
 Here Camel will automatically inject a smart client side proxy at the `@Produce` annotation - an instance of the `MyListener` interface.
 
-When we invoke methods on this interface the method call is turned into an object and is sent to the endpoint; in this case the ActiveMQ endpoint to queue **`foo`**. Because the `sayHello` method has a return type (`String`) then Camel will use [Request Reply](../components/4.22.x/eips/requestReply-eip.md) (InOut) messaging.
+When we invoke methods on this interface the method call is turned into an object and is sent to the endpoint; in this case the ActiveMQ endpoint to queue **`foo`**. The methods of the proxy use [Request Reply](../components/4.22.x/eips/requestReply-eip.md) (InOut) messaging by default, and the return value of the method is the reply.
 
-If the method is a `void` method, then Camel will use [Event Message](../components/4.22.x/eips/event-message.md) (InOnly) messaging, as shown below:
+> **Important**
+> A `void` method is also InOut by default, so with JMS it waits for a reply. Annotate the method (or the interface) with `@InOnly` to use [Event Message](../components/4.22.x/eips/event-message.md) (InOnly) messaging instead.
 
 ```java
 public interface MyListener {
 
-    // this method is one-way (InOnly) because the method is void
+    // one-way (InOnly) because of the annotation
+    @InOnly
     void sayHello(String name);
 
 }
 ```
+
+See [Using Exchange Pattern Annotations](using-exchange-pattern-annotations.md) for more.
 
 To create such a proxy without the annotation, for example in a Spring `@Bean` method, use `ProxyBuilder`:
 

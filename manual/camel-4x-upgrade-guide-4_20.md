@@ -7,23 +7,15 @@ This document is for helping you upgrade your Apache Camel application from Came
 
 ## Upgrading Camel 4.19 to 4.20
 
-### camel-jbang
-
-Using `camel run` and `camel export` will only accept YAML DSL files that has naming convention `xxx.yaml` or `xxx.camel.yaml`. This allows to include resource files such as `prompt.ai.yaml` that will not be loaded as YAML DSL by Camel.
-
 ### camel-exec
+
+Breaking
 
 The `camel-exec` component is made more restrict by default, as the command line arguments, and other parameters cannot be dynamic provided from Camel message headers. To allow this you now have to enable this by setting `allowControlHeaders=true` on either the component (globally) or per endpoint when needed.
 
-### camel-pulsar
-
-The Apache Pulsar client library has been upgraded from 4.1.3 to 4.2.0.
-
-Pulsar 4.2.0 removes support for V1 topic names via [PIP-457](https://github.com/apache/pulsar/pull/25304). Topic names must now use the V2 format (`persistent://tenant/namespace/topic`) with exactly three path segments after the scheme. The V1 format (`persistent://tenant/cluster/namespace/topic`) with four path segments is no longer accepted and will result in an `InvalidTopicNameException`.
-
-If your Camel routes use topic URIs with extra `/` characters in the topic name portion (e.g., `pulsar:persistent://public/default/my-topic/sub-path`), you must replace the extra `/` with another separator such as `-` (e.g., `pulsar:persistent://public/default/my-topic-sub-path`).
-
 ### camel-oaipmh
+
+Good to know
 
 A new parameter to allow users to set or override HTTP Headers for consumers or producers.
 
@@ -36,3 +28,19 @@ from("direct:start")
   + "&httpHeader.Authorization=test-token"
   + "&httpHeader.X-Custom=hello");
 ```
+
+### camel-pulsar
+
+Breaking
+
+The Apache Pulsar client library has been upgraded from 4.1.3 to 4.2.0.
+
+Pulsar 4.2.0 removes support for V1 topic names via [PIP-457](https://github.com/apache/pulsar/pull/25304). Topic names must now use the V2 format (`persistent://tenant/namespace/topic`) with exactly three path segments after the scheme. The V1 format (`persistent://tenant/cluster/namespace/topic`) with four path segments is no longer accepted and will result in an `InvalidTopicNameException`.
+
+If your Camel routes use topic URIs with extra `/` characters in the topic name portion (e.g., `pulsar:persistent://public/default/my-topic/sub-path`), you must replace the extra `/` with another separator such as `-` (e.g., `pulsar:persistent://public/default/my-topic-sub-path`).
+
+### camel-jbang
+
+Breaking
+
+Using `camel run` and `camel export` will only accept YAML DSL files that has naming convention `xxx.yaml` or `xxx.camel.yaml`. This allows to include resource files such as `prompt.ai.yaml` that will not be loaded as YAML DSL by Camel.

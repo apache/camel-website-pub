@@ -4,8 +4,32 @@ A request message and its corresponding reply or exception message is represente
 
 -   [Event Messages](../components/4.22.x/eips/event-message.md): messages that have only an inbound message
     
--   [Request and Reply](../components/4.22.x/eips/requestReply-eip.md): messages that have an inbound and an outbound message.
+-   [Request and Reply](../components/4.22.x/eips/requestReply-eip.md): the caller waits for a reply message.
     
+
+## What an exchange holds
+
+A consumer creates an exchange for each message it receives, and the exchange flows through the route.
+
+![An exchange holds an id, the exchange pattern, when and from which route it was created, the current message with its headers and body, the exchange properties, the variables, and the exception when a step failed.](_images/exchange-anatomy.svg)
+
+An exchange has one current message, `exchange.getMessage()`. Each step reads it and puts its result in it, and the next step gets that message. For request-reply, the message at the end of the route is the reply. `getOut()`, `setOut()` and `hasOut()` are deprecated: use `getMessage()` and `setMessage()` instead.
+
+### Headers, exchange properties or variables
+
+All three hold named values next to the body. Choose by where the value must go:
+
+   
+|  | Headers | Exchange properties | Variables |
+| --- | --- | --- | --- |
+| Belong to | The message | The exchange | The exchange, or a route, a named group or the whole `CamelContext` |
+| Sent to other systems | Yes: components map headers to and from the system, such as HTTP headers or JMS properties | No | No |
+| Set by Camel | Yes, with the `Camel` prefix, such as `CamelFileName` | Yes, EIPs keep their state here, such as `CamelSplitIndex` | Only the ones you name, such as with `variableReceive` |
+| After a producer replaces the message | Can be removed or replaced by the headers of the reply | Kept | Kept |
+| In the [Simple](../components/4.22.x/languages/simple-language.md) language | `${header.name}` | `${exchangeProperty.name}` | `${variable.name}` |
+| Use for | Values that the other system sends or must receive | Values that Camel reads, such as `CamelCharsetName`, the charset for converting the body | Your own data during routing |
+> **Tip**
+> Keep your own data in [variables](variables.md). Camel does not keep its own state in them, so they cannot collide with the exchange properties that Camel uses, and they are not sent to other systems as headers are.
 
 ## Tracking a message across routes (breadcrumb)
 
@@ -21,8 +45,6 @@ With [MDC logging](mdc.md), the breadcrumb is in the MDC as `camel.breadcrumbId`
 
 ## Learn More About Exchanges
 
--   [Exchange Pooling](exchange-pooling.md)
-    
 -   [Message Exchange Pattern](exchange-pattern.md)
     
 -   [Using Message Exchange Pattern Annotations](using-exchange-pattern-annotations.md)

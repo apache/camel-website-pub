@@ -10,7 +10,19 @@ This document is for helping you upgrade your Apache Camel application from Came
 
 ## Upgrading Camel 4.14 to 4.15
 
+### Camel AI Nested Headers classes
+
+Breaking
+
+There were a number of nested headers classes in the camel-ai components that have been separated into a standalone Headers class. The original class and the corresponding new class are listed below. For more information, the related issue is CAMEL-22334.
+
+<table class="tableblock frame-all grid-all stretch"><colgroup><col> <col></colgroup><tbody><tr><td class="tableblock halign-left valign-top"><strong>Original Class</strong></td><td class="tableblock halign-left valign-top"><strong>New Class</strong></td></tr><tr><td class="tableblock halign-left valign-top">org.apache.camel.component.langchain4j.chat.LangChain4jChat.Headers</td><td class="tableblock halign-left valign-top">org.apache.camel.component.langchain4j.chat.LangChain4jChatHeaders</td></tr><tr><td class="tableblock halign-left valign-top">org.apache.camel.component.langchain4j.embeddings.LangChain4jEmbeddings.Headers</td><td class="tableblock halign-left valign-top">org.apache.camel.component.langchain4j.embeddings.LangChain4jEmbeddingsHeaders</td></tr><tr><td class="tableblock halign-left valign-top">org.apache.camel.component.langchain4j.embeddingstore.LangChain4jEmbeddingStore.Headers</td><td class="tableblock halign-left valign-top">org.apache.camel.component.langchain4j.embeddingstore.LangChain4jEmbeddingStoreHeaders</td></tr><tr><td class="tableblock halign-left valign-top">org.apache.camel.component.milvus.Milvus.Headers</td><td class="tableblock halign-left valign-top">org.apache.camel.component.milvus.MilvusHeaders</td></tr><tr><td class="tableblock halign-left valign-top">org.apache.camel.component.neo4j.Neo4jConstants.Headers</td><td class="tableblock halign-left valign-top">org.apache.camel.component.neo4j.Neo4jHeaders</td></tr><tr><td class="tableblock halign-left valign-top">org.apache.camel.component.qdrant.Qdrant.Headers</td><td class="tableblock halign-left valign-top">org.apache.camel.component.qdrant.QdrantHeaders</td></tr><tr><td class="tableblock halign-left valign-top">org.apache.camel.component.pinecone.PineconeVectorDb.Headers</td><td class="tableblock halign-left valign-top">org.apache.camel.component.pinecone.PineconeVectorDbHeaders</td></tr><tr><td class="tableblock halign-left valign-top">org.apache.camel.component.weaviate.WeaviateVectorDb.Headers</td><td class="tableblock halign-left valign-top">org.apache.camel.component.weaviate.WeaviateVectorDbHeaders</td></tr></tbody></table>
+
+org.apache.camel.component.langchain4j.web.search.LangChain4jWebSearchEngine.Headers was empty and has been removed
+
 ### Data Formats
+
+Breaking
 
 The data formats has been refactored to ensure their options are consistent and can be mapped from the DSL to their implementation using reflection-free configurers. A few data formats has therefore changed some option names:
 
@@ -51,18 +63,14 @@ Should be changed to:
 
 Removed the `tidyMarkup` DataFormat in the DSL as the implementation has been removed in earlier version, but we forgot to remove it from the DSL model.
 
-### camel-netty / camel-netty-http
-
-Removed deprecated options `keyStoreFile` and `trustStoreFile`. Use `keyStoreResource` and `trustStoreResources` instead, and prefix the value with `file:` as documented.
-
-### Camel AI Nested Headers classes
-
-There were a number of nested headers classes in the camel-ai components that have been separated into a standalone Headers class. The original class and the corresponding new class are listed below. For more information, the related issue is CAMEL-22334.
-
-<table class="tableblock frame-all grid-all stretch"><colgroup><col> <col></colgroup><tbody><tr><td class="tableblock halign-left valign-top"><strong>Original Class</strong></td><td class="tableblock halign-left valign-top"><strong>New Class</strong></td></tr><tr><td class="tableblock halign-left valign-top">org.apache.camel.component.langchain4j.chat.LangChain4jChat.Headers</td><td class="tableblock halign-left valign-top">org.apache.camel.component.langchain4j.chat.LangChain4jChatHeaders</td></tr><tr><td class="tableblock halign-left valign-top">org.apache.camel.component.langchain4j.embeddings.LangChain4jEmbeddings.Headers</td><td class="tableblock halign-left valign-top">org.apache.camel.component.langchain4j.embeddings.LangChain4jEmbeddingsHeaders</td></tr><tr><td class="tableblock halign-left valign-top">org.apache.camel.component.langchain4j.embeddingstore.LangChain4jEmbeddingStore.Headers</td><td class="tableblock halign-left valign-top">org.apache.camel.component.langchain4j.embeddingstore.LangChain4jEmbeddingStoreHeaders</td></tr><tr><td class="tableblock halign-left valign-top">org.apache.camel.component.milvus.Milvus.Headers</td><td class="tableblock halign-left valign-top">org.apache.camel.component.milvus.MilvusHeaders</td></tr><tr><td class="tableblock halign-left valign-top">org.apache.camel.component.neo4j.Neo4jConstants.Headers</td><td class="tableblock halign-left valign-top">org.apache.camel.component.neo4j.Neo4jHeaders</td></tr><tr><td class="tableblock halign-left valign-top">org.apache.camel.component.qdrant.Qdrant.Headers</td><td class="tableblock halign-left valign-top">org.apache.camel.component.qdrant.QdrantHeaders</td></tr><tr><td class="tableblock halign-left valign-top">org.apache.camel.component.pinecone.PineconeVectorDb.Headers</td><td class="tableblock halign-left valign-top">org.apache.camel.component.pinecone.PineconeVectorDbHeaders</td></tr><tr><td class="tableblock halign-left valign-top">org.apache.camel.component.weaviate.WeaviateVectorDb.Headers</td><td class="tableblock halign-left valign-top">org.apache.camel.component.weaviate.WeaviateVectorDbHeaders</td></tr></tbody></table>
-
-org.apache.camel.component.langchain4j.web.search.LangChain4jWebSearchEngine.Headers was empty and has been removed
-
 ### camel-mdc
 
+Good to know
+
 We have introduced a new component, `camel-mdc`, whose goal is to simplify the usage of logging MDC (Mapped Diagnostic Context) by allowing the user to configure the Exchange headers and properties to use to trace in MDC logging format.
+
+### camel-netty / camel-netty-http
+
+Breaking
+
+Removed deprecated options `keyStoreFile` and `trustStoreFile`. Use `keyStoreResource` and `trustStoreResources` instead, and prefix the value with `file:` as documented.

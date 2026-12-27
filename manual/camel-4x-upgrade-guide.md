@@ -1,62 +1,125 @@
 # Apache Camel 4.x Upgrade Guide
 
+This page lists the upgrade guides of the Camel 4.x releases, and explains how to upgrade across several releases. Each guide says what changed in one release, and what you must change in your application to upgrade to it.
+
 > **Important**
-> If you are migrating from Camel 3.x then use the [Camel 3.x to 4.0 Migration Guide](camel-4-migration-guide.md) first.
+> If you are migrating from Camel 3.x, use the [Camel 3.x to 4.0 Migration Guide](camel-4-migration-guide.md) first.
 
-This document is for helping you upgrade your Apache Camel application from Camel 4.x to 4.y. For example, if you are upgrading Camel 4.0 to 4.2, then you should follow the guides from both 4.0 to 4.1 and 4.1 to 4.2.
+## Upgrade guides per release
 
-You can find the upgrade guide for each release in the following pages:
+The guide of a release covers the upgrade from the previous release. The guide of an LTS release also has a section for each of its patch releases at the top, such as "Upgrading from 4.22.2 to 4.22.3".
 
--   [Upgrade guide 4.0 → 4.1](camel-4x-upgrade-guide-4_1.md)
+  
+| Guide | Upgrade | LTS |
+| --- | --- | --- |
+| [Camel 4.25](camel-4x-upgrade-guide-4_25.md) | 4.24 to 4.25 |  |
+| [Camel 4.24](camel-4x-upgrade-guide-4_24.md) | 4.23 to 4.24 |  |
+| [Camel 4.23](camel-4x-upgrade-guide-4_23.md) | 4.22 to 4.23 |  |
+| [Camel 4.22](camel-4x-upgrade-guide-4_22.md) | 4.21 to 4.22, and the 4.22.x patch releases | LTS |
+| [Camel 4.21](camel-4x-upgrade-guide-4_21.md) | 4.20 to 4.21 |  |
+| [Camel 4.20](camel-4x-upgrade-guide-4_20.md) | 4.19 to 4.20 |  |
+| [Camel 4.19](camel-4x-upgrade-guide-4_19.md) | 4.18 to 4.19 |  |
+| [Camel 4.18](camel-4x-upgrade-guide-4_18.md) | 4.17 to 4.18, and the 4.18.x patch releases | LTS |
+| [Camel 4.17](camel-4x-upgrade-guide-4_17.md) | 4.16 to 4.17 |  |
+| [Camel 4.16](camel-4x-upgrade-guide-4_16.md) | 4.15 to 4.16 |  |
+| [Camel 4.15](camel-4x-upgrade-guide-4_15.md) | 4.14 to 4.15 |  |
+| [Camel 4.14](camel-4x-upgrade-guide-4_14.md) | 4.13 to 4.14, and the 4.14.x patch releases | LTS |
+| [Camel 4.13](camel-4x-upgrade-guide-4_13.md) | 4.12 to 4.13 |  |
+| [Camel 4.12](camel-4x-upgrade-guide-4_12.md) | 4.11 to 4.12 |  |
+| [Camel 4.11](camel-4x-upgrade-guide-4_11.md) | 4.10 to 4.11 |  |
+| [Camel 4.10](camel-4x-upgrade-guide-4_10.md) | 4.9 to 4.10, and the 4.10.x patch releases | LTS |
+| [Camel 4.9](camel-4x-upgrade-guide-4_9.md) | 4.8 to 4.9 |  |
+| [Camel 4.8](camel-4x-upgrade-guide-4_8.md) | 4.7 to 4.8, and the 4.8.x patch releases | LTS |
+| [Camel 4.7](camel-4x-upgrade-guide-4_7.md) | 4.6 to 4.7 |  |
+| [Camel 4.6](camel-4x-upgrade-guide-4_6.md) | 4.5 to 4.6 |  |
+| [Camel 4.5](camel-4x-upgrade-guide-4_5.md) | 4.4 to 4.5 |  |
+| [Camel 4.4](camel-4x-upgrade-guide-4_4.md) | 4.3 to 4.4, and the 4.4.x patch releases | LTS |
+| [Camel 4.3](camel-4x-upgrade-guide-4_3.md) | 4.2 to 4.3 |  |
+| [Camel 4.2](camel-4x-upgrade-guide-4_2.md) | 4.1 to 4.2 |  |
+| [Camel 4.1](camel-4x-upgrade-guide-4_1.md) | 4.0 to 4.1 |  |
+| [Camel 4.0](camel-4-migration-guide.md) | 3.x to 4.0, and the first 4.0.x patch releases | LTS |
+
+## How a guide is organized
+
+### Order of the entries
+
+Within a section, the entries are in this order, so you can look up the modules your application uses:
+
+1.  Overviews (removed, deprecated, breaking changes), changes that are about no single module (libraries such as Jackson or Spring Boot, the Kamelets), and modules that are deprecated or removed as a whole.
     
--   [Upgrade guide 4.1 → 4.2](camel-4x-upgrade-guide-4_2.md)
+2.  The core modules: `camel-api`, `camel-core`, `camel-main`, `camel-support`, `camel-management` and the DSLs.
     
--   [Upgrade guide 4.2 → 4.3](camel-4x-upgrade-guide-4_3.md)
+3.  The other modules, A-Z by the name the entry starts with, such as `camel-kafka - …​`.
     
--   [Upgrade guide 4.3 → 4.4 LTS](camel-4x-upgrade-guide-4_4.md)
-    
--   [Upgrade guide 4.4 → 4.5](camel-4x-upgrade-guide-4_5.md)
-    
--   [Upgrade guide 4.5 → 4.6](camel-4x-upgrade-guide-4_6.md)
-    
--   [Upgrade guide 4.6 → 4.7](camel-4x-upgrade-guide-4_7.md)
-    
--   [Upgrade guide 4.7 → 4.8 LTS](camel-4x-upgrade-guide-4_8.md)
-    
--   [Upgrade guide 4.8 → 4.9](camel-4x-upgrade-guide-4_9.md)
-    
--   [Upgrade guide 4.9 → 4.10 LTS](camel-4x-upgrade-guide-4_10.md)
-    
--   [Upgrade guide 4.10 → 4.11](camel-4x-upgrade-guide-4_11.md)
-    
--   [Upgrade guide 4.11 → 4.12](camel-4x-upgrade-guide-4_12.md)
-    
--   [Upgrade guide 4.12 → 4.13](camel-4x-upgrade-guide-4_13.md)
-    
--   [Upgrade guide 4.13 → 4.14 LTS](camel-4x-upgrade-guide-4_14.md)
-    
--   [Upgrade guide 4.14 → 4.15](camel-4x-upgrade-guide-4_15.md)
-    
--   [Upgrade guide 4.15 → 4.16](camel-4x-upgrade-guide-4_16.md)
-    
--   [Upgrade guide 4.16 → 4.17](camel-4x-upgrade-guide-4_17.md)
-    
--   [Upgrade guide 4.17 → 4.18 LTS](camel-4x-upgrade-guide-4_18.md)
-    
--   [Upgrade guide 4.18 → 4.19](camel-4x-upgrade-guide-4_19.md)
-    
--   [Upgrade guide 4.19 → 4.20](camel-4x-upgrade-guide-4_20.md)
-    
--   [Upgrade guide 4.20 → 4.21](camel-4x-upgrade-guide-4_21.md)
-    
--   [Upgrade guide 4.21 → 4.22 LTS](camel-4x-upgrade-guide-4_22.md)
-    
--   [Upgrade guide 4.22 → 4.23](camel-4x-upgrade-guide-4_23.md)
-    
--   [Upgrade guide 4.23 → 4.24](camel-4x-upgrade-guide-4_24.md)
-    
--   [Upgrade guide 4.24 → 4.25](camel-4x-upgrade-guide-4_25.md)
+4.  The Camel CLI and the tooling: `camel-jbang`, `camel-jbang-mcp`, the Maven plugins, `camel-test` and `camel-test-infra`.
     
 
-> **Note**
-> [The Camel Upgrade Recipes project](https://github.com/apache/camel-upgrade-recipes/) provides automated assistance for some common migration tasks. Note that manual migration is still required. See the [documentation](camel-upgrade-recipes-tool.md) page for details.
+### Impact of an entry
+
+An entry starts with its impact: what happens to an application that upgrades and changes nothing.
+
+ 
+| Impact | Meaning |
+| --- | --- |
+| Breaking | The application fails to compile, to start or at runtime, or gives a wrong result, unless you change code or configuration. For example a removed or renamed option, header, class or component, or a value that is now refused. |
+| Behavior change | The application still works, but behaves differently: a changed default, output, header value, error or log message. Check whether your application relies on it; usually you change nothing. |
+| Deprecation | Something is deprecated, and works as before. Plan to move off it before it is removed. |
+| Good to know | No action, and no difference for an application that works as documented: a library upgrade without API changes for you, or a fix of something that failed before. |
+
+An entry with several changes has the highest impact of them. When an entry has sub-sections, the impact under its heading covers them all. Every 4.x upgrade guide has the impact on every entry.
+
+## LTS and non-LTS releases
+
+Camel has a new minor release every one to two months. Some of them are Long Term Support (LTS) releases:
+
+ 
+| Kind | Releases |
+| --- | --- |
+| LTS | Patch releases with fixes (such as 4.22.1, 4.22.2, …​) for about one year after the first release of the line. |
+| Non-LTS | The `.0` release (such as 4.23.0). Fixes come with the next minor release. |
+
+The 4.x LTS lines, with the release data of the Camel catalog:
+
+  
+| LTS line | First release | Supported until |
+| --- | --- | --- |
+| 4.22.x | August 2026 | August 2027 |
+| 4.18.x | February 2026 | February 2027 |
+| 4.14.x | August 2025 | August 2026 |
+| 4.10.x | February 2025 | February 2026 |
+| 4.8.x | September 2024 | September 2025 |
+| 4.4.x | February 2024 | February 2025 |
+| 4.0.x | August 2023 | August 2024 |
+> **Tip**
+> `camel version list --lts` shows the LTS releases and how long they are supported, from the newest release data. See [Listing available releases](camel-jbang-projects.html#_listing_available_releases).
+
+## Upgrading across several releases
+
+You can upgrade from a 4.x release to any later one in one step, but do not skip a guide: read every guide after the release you use, up to and including the release you upgrade to.
+
+For example, to upgrade from 4.18.x (LTS) to 4.22.x (LTS):
+
+1.  Read the guides of [4.19](camel-4x-upgrade-guide-4_19.md), [4.20](camel-4x-upgrade-guide-4_20.md) and [4.21](camel-4x-upgrade-guide-4_21.md).
+    
+2.  Read the section "Upgrading Camel 4.21 to 4.22" of the [4.22](camel-4x-upgrade-guide-4_22.md) guide.
+    
+3.  Read the patch release sections of the 4.22 guide, up to the 4.22.x release you upgrade to.
+    
+4.  Run the [Camel Upgrade Recipes](camel-upgrade-recipes-tool.md), which make part of the changes for you.
+    
+5.  Make the remaining changes that the guides describe, then build and test your application.
+    
+
+To stay on an LTS line, read only the patch release sections of its guide, from the release you use up to the release you upgrade to.
+
+## Upgrading with an AI coding assistant
+
+The guides are written to be read by people and AI coding assistants alike. Most entries are under a heading that names the component or topic (such as `camel-kafka`), and say what changed and what to change in your application.
+
+To let an AI coding assistant help with an upgrade, point it at the guides between the release you use and the release you upgrade to (such as the 4.19 to 4.22 guides for an upgrade from 4.18.x to 4.22.x), and ask it to apply the entries that concern your project. Review and test the result as you would any other change.
+
+The [Camel MCP server](camel-jbang-mcp.md) comes with the guides of its release: its `camel_migration_guide_search` tool searches them for a component or a term, and its `camel_migration_recipes` tool returns the commands that run the upgrade recipes.
+
+## Camel Upgrade Recipes
+
+The [Camel Upgrade Recipes](https://github.com/apache/camel-upgrade-recipes) (OpenRewrite) make some of the changes of an upgrade for you. You still need to read the guides and make the other changes by hand. See [Camel Upgrade Recipes](camel-upgrade-recipes-tool.md) for how to run them.

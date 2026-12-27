@@ -1,107 +1,166 @@
 # Testing
 
-Testing is a crucial activity in any piece of software development or integration. Typically, Camel users would use various different technologies wired together in a variety of EIPs with different endpoints, languages, bean integration, and dependency injection, so it’s easy for things to go wrong! Testing is the crucial weapon to ensure that things work as you would expect.
+A Camel application wires together many technologies: endpoints, EIPs, languages, beans and dependency injection. Plenty can go wrong, and tests are how you make sure that the routes do what you expect.
 
-Camel is a Java library, so you can easily wire up tests in JUnit. However, the Camel project has tried to make the testing of Camel as easy and powerful as possible, so we have introduced the following features.
+Camel is a Java library, so you can test it with plain JUnit. On top of that, Camel offers test modules, test endpoints and tools that make testing routes easier. This page gives an overview, and links to the details.
+
+![Four ways to test a Camel application, from fast and isolated to realistic and slower: route unit tests with camel-test-junit6, application tests with camel-test-main-junit6 or camel-test-spring-junit6, integration tests with the test-infra services, and end-to-end tests with camel test and Citrus. Resilience testing with camel-chaos, camel-sanitizer and camel-test-dst applies at any level](_images/testing-approaches.svg)
+
+## Which approach to use
+
+  
+| You want to test | How | Where to read |
+| --- | --- | --- |
+| A route on its own, without external systems | A unit test with `CamelTestSupport`; replace the external endpoints with mock or stub endpoints | [Test JUnit6](../components/4.22.x/others/test-junit6.md), [Testing endpoints](#_testing_endpoints), [Stubbing out external systems](#_stubbing_out_external_systems) |
+| A route as it goes to production, without editing it | Change the route in the test with AdviceWith, or wait for the exchanges with NotifyBuilder | [AdviceWith](advice-with.md), [NotifyBuilder](notify-builder.md) |
+| The application with its real configuration | A test that starts Camel Main or Spring Boot as in production | [Test Main JUnit6](../components/4.22.x/others/test-main-junit6.md), [Test Spring JUnit6](../components/4.22.x/others/test-spring-junit6.md) |
+| The routes against real systems (brokers, databases, cloud services) | An integration test with the services of Camel Test Infra, in containers | [Test Infra](test-infra.md), [Integration Test](integration-test.md) |
+| The running integration as a black box | An end-to-end test with Citrus, also from the Camel CLI (`camel test`) | [Integration Test](integration-test.md), [Camel CLI Testing Plugin](camel-jbang-test.md) |
+| How the routes cope with failures, and timing bugs | Fault injection, contract checks and seeded virtual time | [Resilience and Chaos Testing](chaos-testing.md) |
 
 ## Testing modules
 
-The following modules are supported:
+ 
+| Module | Description |
+| --- | --- |
+| `[camel-test-junit6](../components/4.22.x/others/test-junit6.md)` | **JUnit 6**: tests Camel in standalone mode (without Spring). |
+| `[camel-test-main-junit6](../components/4.22.x/others/test-main-junit6.md)` | **JUnit 6**: tests Camel in Camel Main mode. |
+| `[camel-test-spring-junit6](../components/4.22.x/others/test-spring-junit6.md)` | **JUnit 6**: tests Camel with Spring or Spring Boot. |
+| `[camel-test-junit5](../components/4.22.x/others/test-junit5.md)` | **JUnit 5**: tests Camel in standalone mode (without Spring). |
+| `[camel-test-main-junit5](../components/4.22.x/others/test-main-junit5.md)` | **JUnit 5**: tests Camel in Camel Main mode. |
+| `[camel-test-spring-junit5](../components/4.22.x/others/test-spring-junit5.md)` | **JUnit 5**: tests Camel with Spring or Spring Boot. |
+| `[camel-test-infra-*](test-infra.md)` | **Test infrastructure**: modules that start the external systems a test needs (Kafka, databases, brokers, cloud services), mostly in containers with Testcontainers, as JUnit Jupiter extensions. The same services run from the Camel CLI with `camel infra run`. |
+| `[camel-test-citrus](../components/next/citrus-component.md)` | **Citrus component**: validates the messages a route sends with the message validation of Citrus (JSON, XML, YAML, plain text), and replies with simulated responses, in route tests. |
+| `[camel-test-dst](../components/next/others/test-dst.md)` | **Deterministic simulation testing**: runs the real code of a consumer under a seeded, virtual-time scheduler against a fake of the external system, to find timing bugs. A failing seed replays exactly. |
+| `[camel-jbang-plugin-test](camel-jbang-test.md)` | **Camel CLI testing plugin**: writes and runs Citrus tests for an integration with `camel test`, without a project setup, from the first prototype on. |
+> **Tip**
+> The JUnit 6 and JUnit 5 modules work the same way. The JUnit 5 modules are still available, and the Camel components use the JUnit 6 modules for their own tests. To move a test from JUnit 5 to JUnit 6, change the dependency and the `org.apache.camel.test.junit5` imports to `org.apache.camel.test.junit6`, see [Test JUnit6](../components/4.22.x/others/test-junit6.md).
+
+> **Note**
+> For Camel Quarkus, see the testing chapter of the Camel Quarkus documentation.
+
+In all approaches, the test classes look much the same, as they all use the [Camel binding and injection annotations](bean-integration.md).
+
+## Testing endpoints
+
+Camel has a few [endpoints](endpoint.md) made for testing:
 
  
-| Component | Description |
+| Name | Description |
 | --- | --- |
-| `[camel-test-junit5](../components/4.22.x/others/test-junit5.md)` | **JUnit 5**: Used for testing Camel in standalone mode (or without Spring) |
-| `[camel-test-main-junit5](../components/4.22.x/others/test-main-junit5.md)` | **JUnit 5**: Used for testing Camel in Camel Main mode |
-| `[camel-test-spring-junit5](../components/4.22.x/others/test-spring-junit5.md)` | **JUnit 5**: Used for testing Camel with Spring / Spring Boot |
-| `[camel-test-junit6](../components/4.22.x/others/test-junit6.md)` | **JUnit 6**: Used for testing Camel in standalone mode (or without Spring) |
-| `[camel-test-main-junit6](../components/4.22.x/others/test-main-junit6.md)` | **JUnit 6**: Used for testing Camel in Camel Main mode |
-| `[camel-test-spring-junit6](../components/4.22.x/others/test-spring-junit6.md)` | **JUnit 6**: Used for testing Camel with Spring / Spring Boot |
-| `[camel-test-infra](test-infra.md)` | **Camel Test Infra**: Camel Test Infra is a set of modules that leverage modern JUnit 5 features to abstract the provisioning and execution of test infrastructure. Among other things, it provides abstraction of the infrastructure (based on Test Containers - being the de-facto successor of the camel-testcontainers components) as well as JUnit 5 extensions for the Camel Context itself. |
-| `[camel-jbang-test](camel-jbang-test.md)` | **Camel CLI Test Plugin**: A Camel CLI plugin to help writing automated tests during prototyping with JBang. The tests are able to start the Camel integration and verify its logic from the very beginning. The test plugin does not require any project setup so you can just start writing and executing automated tests. |
-> **Note**
-> If you are using Camel Quarkus, then you can find information in the Camel Quarkus documentation how to do testing with Quarkus and Camel.
+| [Mock](../components/4.22.x/mock-component.md) | Records the messages it receives, and checks them against expectations that you set in the test. |
+| [DataSet](../components/4.22.x/dataset-component.md) | For load and soak testing: creates large numbers of messages to send to components, and checks that they are consumed correctly. |
+| [DataSet Test](../components/4.22.x/dataset-test-component.md) | Loads a set of expected messages from another endpoint, and compares them with the messages that arrive at this endpoint. |
 
-In all approaches, the test classes look pretty much the same in that they all reuse the [Camel binding and injection annotations](bean-integration.md).
+The main one is the [Mock](../components/4.22.x/mock-component.md) endpoint: you set expectations on it, run the test, and assert at the end that the expectations are met.
+
+### Mock essentials
+
+A typical test sets the expectations first, then sends the messages, then asserts:
+
+_Java-only: a test with a mock endpoint_
+
+```java
+@Test
+void ordersAreRouted() throws Exception {
+    MockEndpoint mock = getMockEndpoint("mock:orders");
+    mock.expectedMessageCount(2);
+    mock.expectedBodiesReceived("order 1", "order 2");
+    mock.message(0).header("priority").isEqualTo("high");
+
+    template.sendBodyAndHeader("direct:start", "order 1", "priority", "high");
+    template.sendBody("direct:start", "order 2");
+
+    MockEndpoint.assertIsSatisfied(context);
+}
+```
+
+The most useful methods of `MockEndpoint`:
+
+ 
+| Method | Expects or does |
+| --- | --- |
+| `expectedMessageCount(n)` | Exactly `n` messages. |
+| `expectedMinimumMessageCount(n)` | At least `n` messages. |
+| `expectedBodiesReceived(bodies…​)` | These bodies, in this order. |
+| `expectedBodiesReceivedInAnyOrder(bodies…​)` | These bodies, in any order. |
+| `expectedHeaderReceived(name, value)` | A header with this value. `expectedPropertyReceived` and `expectedVariableReceived` do the same for exchange properties and variables. |
+| `expectedMessagesMatches(predicates…​)` | Each message matches the predicate at its position. |
+| `message(index)` | An assertion on one message, such as `message(0).body().contains("Camel")`. |
+| `allMessages()` | An assertion on every message, such as `allMessages().header("id").isNotNull()`. |
+| `expectsNoDuplicates(expression)` | No two messages with the same value of the expression, such as a header. |
+| `expectsAscending(expression)` | The messages arrive in ascending order of the expression. `expectsDescending` is the opposite. |
+| `setAssertPeriod(millis)` | After the expectations are met, waits this long and checks again, to catch messages that arrive later. |
+| `whenAnyExchangeReceived(processor)` | Runs the processor on each message, to simulate a reply or throw an exception. |
+| `returnReplyBody(expression)` | Replies with the value of the expression. |
+| `getReceivedExchanges()` | The exchanges received, to check them yourself. |
+
+To assert, call `MockEndpoint.assertIsSatisfied(context)`: it checks all the mock endpoints of the `CamelContext`, and waits up to 10 seconds for the expected messages. `assertIsSatisfied(context, 20, TimeUnit.SECONDS)` waits longer. `assertIsNotSatisfied()` checks that the expectations of one mock are _not_ met.
 
 > **Tip**
-> For more details on the different testing modules, then see their respective documentation from the links in the table above.
+> `expectedMessageCount(n)` passes as soon as `n` messages arrived, so a test that expects 0 messages, or exactly `n`, needs `setAssertPeriod` to notice the messages that come later.
 
-## Testing functionality
+> **Warning**
+> Do not use `Thread.sleep` to wait for messages in a test: `assertIsSatisfied` already waits for the mock endpoints, and Awaitility (with an explicit `atMost`) waits for any other condition.
 
-Camel provides a set of features that are common to use when writing unit or integration tests with Camel.
+## Stubbing out external systems
 
-### Testing endpoints
-
-Camel provides a number of [endpoints](endpoint.md) which can make testing easier.
-
- 
-| Name | Description |
-| --- | --- |
-| [Mock](../components/4.22.x/mock-component.md) | For testing routes and mediation rules using mocks and allowing assertions to be added to an endpoint. |
-| [DataSet](../components/4.22.x/dataset-component.md) | For load & soak testing, this endpoint provides a way to create huge numbers of messages for sending to components and asserting that they are consumed correctly. |
-| [DataSet Test](../components/4.22.x/dataset-test-component.md) | Used to automatically load a set of expected messages from another endpoint which is then compared to the messages that arrive at this endpoint. |
-
-The main endpoint is the [Mock](../components/4.22.x/mock-component.md) endpoint, which allows expectations to be added to different endpoints; you can then run your tests and assert that your expectations are met at the end.
-
-### Stubbing out physical transport technologies
-
-If you wish to test out a route but want to avoid actually using real physical transport, then the following endpoints can be useful:
-
-> **Note**
-> For example, to unit test a transformation route rather than performing a full integration test
+To unit test a route without its real transports, such as a transformation route, send to and consume from in-memory endpoints instead:
 
  
 | Name | Description |
 | --- | --- |
-| [Direct](../components/4.22.x/direct-component.md) | Direct invocation of the consumer from the producer so that single threaded (non-SEDA) in VM invocation is performed which can be useful to mock out physical transports |
-| [SEDA](../components/4.22.x/seda-component.md) | Deliver messages asynchronously to consumers via a `BlockingQueue` which is good for testing asynchronous transports |
-| [Stub](../components/4.22.x/stub-component.md) | Works like [SEDA](../components/4.22.x/stub-component.md) but does not validate the endpoint URI, which makes stubbing straightforward. |
+| [Direct](../components/4.22.x/direct-component.md) | Calls the consumer directly from the producer, synchronously, in the same thread. |
+| [SEDA](../components/4.22.x/seda-component.md) | Delivers messages asynchronously to the consumers via a `BlockingQueue`, which is good for testing asynchronous transports. |
+| [Stub](../components/4.22.x/stub-component.md) | Works like [SEDA](../components/4.22.x/seda-component.md), but does not validate the parameters of the endpoint URI, so any URI can be stubbed as it is. |
 
-### Testing existing routes
+You do not have to change the routes to use stubs. Camel can replace the endpoints that match a pattern with stub endpoints, keeping their URIs:
 
-Camel provides some features to aid during testing of existing routes where you cannot or will not use [Mock](../components/4.22.x/mock-component.md) etc.
+ 
+| Where | How |
+| --- | --- |
+| `CamelTestSupport` (camel-test-junit6, camel-test-junit5) | `withStubEndpoints("kafka:*")` in `configureContext` |
+| camel-test-spring-junit6 | `@StubEndpoints("kafka:*")` on the test class |
+| camel-test-main-junit6 | `@CamelMainTest(replaceEndpointsWithStub = "kafka:*")` |
+| Camel CLI | `camel run --stub=kafka` (a component, an endpoint pattern, `remote` for the components that connect to remote systems, or `all`) |
 
-For example, you may have a production ready route which you want to test with some third party API that sends messages into this route.
+_Java-only: stubbing the Kafka endpoints in CamelTestSupport_
+
+```java
+@Override
+public void configureContext(CamelContextConfiguration camelContextConfiguration) {
+    super.configureContext(camelContextConfiguration);
+    camelContextConfiguration
+            .withStubEndpoints("kafka:*")
+            .withAutoStartupExcludePatterns("jms:*");
+}
+```
+
+`withAutoStartupExcludePatterns` (or `@AutoStartupExclude` with Spring) keeps the routes whose route id or input endpoint matches the pattern from starting with the `CamelContext`. Separate several patterns with a comma. The test can start them later, or send to them in another way.
+
+> **Tip**
+> With the Camel CLI, a stubbed integration can still receive test messages: `camel cmd send` sends a message to a stub endpoint, see [Stub components](camel-jbang-tips.html#_stub_components).
+
+## Testing existing routes
+
+These features help you test a route as it is, when you cannot or will not change it to use [Mock](../components/4.22.x/mock-component.md) endpoints. For example, a production route that receives its messages from a third-party API.
 
  
 | Name | Description |
 | --- | --- |
-| [NotifyBuilder](notify-builder.md) | Allows you to be notified when a certain condition has occurred. For example, when the route has completed five messages. You can build complex expressions to match your criteria when to be notified. |
-| [AdviceWith](advice-with.md) | Allows you to _advice_ (enhance) an existing route using a [RouteBuilder](route-builder.md) style. For example, you can send (or send and skip) a message to a [Mock](../components/4.22.x/mock-component.md) endpoint for validating the message send by Camel is as expected. |
+| [NotifyBuilder](notify-builder.md) | Waits until a condition on the routed exchanges occurs, such as "the route has completed five messages". You can combine conditions. |
+| [AdviceWith](advice-with.md) | Changes (_advises_) an existing route before the test, in the style of a [RouteBuilder](route-builder.md). For example, replace the input endpoint, send to a [Mock](../components/4.22.x/mock-component.md) endpoint (or send to it instead of the real one), or remove a step. |
 
 ## Integration testing
 
-The purpose of integration testing is to verify a whole component or service with its integration to other components, infrastructure and services.
+An integration test verifies a whole application together with the systems it integrates with: message brokers, databases and third-party services. It usually starts the Camel application as a whole, with [test infrastructure](test-infra.md) for the external systems.
 
-Usually the integration tests start the Camel application as a whole and include test infrastructure such as message brokers, data persistence and 3rd party services that interact with the Camel application.
+See [Integration Test](integration-test.md) for the details and how to master common integration testing challenges.
 
-See this chapter about [integration testing](integration-test.md) for details and how to master common integration testing challenges.
+For integration tests, Camel users often use [Citrus](https://citrusframework.org/), a framework for automated integration tests with a wide range of message protocols and data formats.
 
-There are a number of third party testing libraries that Camel users have found useful especially when it comes to integration testing.
+Citrus integrates well with Camel: it can start Camel routes and test infrastructure services, run integrations with the Camel CLI, and verify the messages they send. With the [Camel CLI testing plugin](camel-jbang-test.md) you can write Citrus tests from the prototyping phase on. See [Integration Test](integration-test.md) for examples with Quarkus and Spring Boot.
 
- 
-| Name | Description |
-| --- | --- |
-| [Citrus Integration Testing](https://citrusframework.org/) | Framework for automated integration tests supporting a wide range of message protocols and data formats |
-| [YAKS](https://citrusframework.org/yaks/) | YAKS is a framework based on Citrus to enable Cloud Native BDD testing on Kubernetes |
+## Testing for resilience
 
-### Citrus test framework
-
-As an example of writing integration tests for Camel applications you can use the [Citrus](https://citrusframework.org) test framework. Citrus is an Open Source Java testing framework with focus on integration testing and messaging.
-
-The framework provides a very good integration with Apache Camel. Citrus helps you to write automated integration tests with a proper preparation of test infrastructure and connects with the exposed services to verify the Camel application with powerful message validation capabilities for different message data formats (e.g. XML, Json, YAML, plaintext).
-
-Please refer to the [Citrus documentation](https://citrusframework.org/citrus/reference/html/) to find out how to write automated tests for Apache Camel applications. The following sections might be interesting to explore for Camel developers and testers:
-
- 
-| Name | Description |
-| --- | --- |
-| [Citrus & Camel routes](https://citrusframework.org/citrus/reference/html/#apache-camel) | Start and stop Camel routes as part of the test. |
-| [Citrus & Camel test infra](https://citrusframework.org/citrus/reference/html/#camel-infra) | Start and stop Camel test infrastructure services as part of the Citrus test. |
-| [Citrus & Camel processors](https://citrusframework.org/citrus/reference/html/#camel-processor-support) | Use Camel processor, transformer and data format EIPs in Citrus tests. |
-| [Citrus & Camel CLI](https://citrusframework.org/citrus/reference/html/#apache-camel) | Run Camel integrations with JBang as part of a test. |
-> **Tip**
-> Citrus provides a good integration with [JBang](https://www.jbang.dev) and Camel CLI. This means you can use Citrus from the very beginning for writing automated tests also in the prototyping phase with Camel CLI. Read about it in the chapter [Camel CLI test plugin](camel-jbang-test.md).
-
-Citrus integrates with Quarkus and Spring Boot so you can write the tests on top of known concepts and libraries. You can choose from a set of supported test engines such as JUnit Jupiter to run the tests as part of the build lifecycle or from your favorite IDE.
+A route that works with healthy systems may still lose or duplicate messages when a system fails or slows down. [Resilience and Chaos Testing](chaos-testing.md) shows how to inject faults with `camel-chaos`, check the contracts of processors and consumers with `camel-sanitizer`, and find timing bugs of consumers with `camel-test-dst`.

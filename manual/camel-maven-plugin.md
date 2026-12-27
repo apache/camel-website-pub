@@ -1,100 +1,156 @@
 # Camel Maven Plugin
 
-The Camel Maven Plugin supports the following goals
+The Camel Maven Plugin runs a Camel application from its Maven project, and prepares it for packaging as a fat jar. Use it in a Maven project, such as one from the [Camel Maven archetypes](camel-maven-archetypes.md); for routes without a Maven project, the [Camel CLI](camel-jbang.md) is the quicker way.
 
--   camel:run - To run your Camel application
-    
--   camel:dev - To run your Camel application in developer mode
-    
--   camel:debug - To run your Camel application in debug mode
-    
--   camel:prepare-fatjar - To prepare your Camel application for being packaged as a fat-jar (such as by maven-assembly-plugin)
-    
+ 
+| Goal | What it does |
+| --- | --- |
+| `camel:run` | Runs the Camel application inside the Maven JVM. |
+| `camel:dev` | Runs it in developer mode: the `dev` profile, and live reload of the routes in `src/main/resources`. |
+| `camel:debug` | Runs it in developer mode, with the route debugger on, for the debugger of an IDE. |
+| `camel:prepare-fatjar` | Merges the type converter loaders of all Camel JARs, so a fat jar keeps all type converters. |
+
+To run the goals with the `camel:` prefix, add the plugin to the `pom.xml` (the archetypes do so), with the same version as Camel:
+
+```xml
+<plugin>
+  <groupId>org.apache.camel</groupId>
+  <artifactId>camel-maven-plugin</artifactId>
+  <version>${camel.version}</version>
+</plugin>
+```
 
 ## camel:run
 
-The `camel:run` goal of the Camel Maven Plugin is used to run your Camel application from Maven, inside the Maven JVM. A good example application to get you started is the Spring Example.
+`camel:run` runs the Camel application from Maven, inside the Maven JVM, with the classpath of the project. You do not need to build a jar, or to write a launcher script.
+
+The goal does not compile the project: compile it in the same command, or run `mvn package` first:
 
 ```bash
-cd examples/camel-example-spring
-mvn camel:run
+mvn compile camel:run
 ```
 
-This makes it very easy to spin up and test your routing rules without having to write a main(…​) method; it also lets you create multiple jars to host different sets of routing rules and easily test them independently.
+```text
+[INFO] --- camel:4.25.0-SNAPSHOT:run (default-cli) @ myapp ---
+[INFO] Using custom com.example.MyApplication to initiate a CamelContext
+[INFO] Starting Camel ...
+[m.example.MyApplication.main()] MainSupport                    INFO  Apache Camel (Main) 4.25.0-SNAPSHOT is starting
+...
+[m.example.MyApplication.main()] AbstractCamelContext           INFO  Routes startup (total:1)
+[m.example.MyApplication.main()] AbstractCamelContext           INFO      Started route1 (timer://foo)
+[Camel) thread #2 - timer://foo] route1                         INFO  Hello how are you?
+[Camel) thread #2 - timer://foo] route1                         INFO  Goodbye World
+```
 
-How this works is that the plugin will compile the source code in the maven project, then boot up a Spring ApplicationContext using the XML configuration files on the classpath at `META-INF/spring/*.xml`
+Stop it with Ctrl+C, or let it stop by itself after a time or a number of messages, such as in a CI build:
 
-If you want to boot up your Camel routes a little faster, you could try the `camel:embedded` instead.
+```bash
+mvn compile camel:run -Dcamel.duration=60
+```
+
+### Which main class runs
+
+The goal starts the application with the `main` method of a class, chosen in this order:
+
+1.  The class of the `mainClass` option, such as the `MyApplication` class of a project from `camel-archetype-main` (which sets it in the `pom.xml`).
+    
+2.  `org.apache.camel.main.KameletMain`, when the project depends on `camel-kamelet-main`, or has a `kamelets` directory in its resources (`useKamelet` forces it on or off).
+    
+3.  Otherwise `org.apache.camel.spring.Main`, which needs `camel-spring-main` and loads the Spring XML files in `META-INF/spring/*.xml` (`applicationContextUri` and `fileApplicationContextUri` change this).
+    
 
 ### Options
 
-The maven plugin **run** goal supports the following options which can be configured from the command line (use `-D` syntax), or defined in the `pom.xml` file in the `<configuration>` tag.
+Set the options in the `<configuration>` of the plugin in the `pom.xml`, or on the command line with the property, such as `-Dcamel.duration=60`.
 
-<table class="tableblock frame-all grid-all stretch"><colgroup><col> <col> <col></colgroup><tbody><tr><td class="tableblock halign-left valign-top">Parameter</td><td class="tableblock halign-left valign-top">Default Value</td><td class="tableblock halign-left valign-top">Description</td></tr><tr><td class="tableblock halign-left valign-top">duration</td><td class="tableblock halign-left valign-top">-1</td><td class="tableblock halign-left valign-top">Sets the time duration (seconds) that the application will run for before terminating. A value ⇐ 0 will run forever.</td></tr><tr><td class="tableblock halign-left valign-top">durationIdle</td><td class="tableblock halign-left valign-top">-1</td><td class="tableblock halign-left valign-top">Sets the idle time duration (seconds) duration that the application can be idle before terminating. A value ⇐ 0 will run forever.</td></tr><tr><td class="tableblock halign-left valign-top">durationMaxMessages</td><td class="tableblock halign-left valign-top">-1</td><td class="tableblock halign-left valign-top">Sets the duration of maximum number of messages that the application will process before terminating.</td></tr><tr><td class="tableblock halign-left valign-top">logClasspath</td><td class="tableblock halign-left valign-top">false</td><td class="tableblock halign-left valign-top">Whether to log the classpath when starting</td></tr><tr><td class="tableblock halign-left valign-top">loggingLevel</td><td class="tableblock halign-left valign-top">OFF</td><td class="tableblock halign-left valign-top">Whether to use built-in console logging (uses log4j), which does not require to add any logging dependency to your project. However, the logging is fixed to log to the console, with a color style that is similar to Spring Boot. You can change the root logging level to: FATAL, ERROR, WARN, INFO, DEBUG, TRACE, OFF</td></tr><tr><td class="tableblock halign-left valign-top">profile</td><td class="tableblock halign-left valign-top"></td><td class="tableblock halign-left valign-top">To run with a specific Camel Main profile (dev,test,prod)</td></tr></tbody></table>
+   
+| Option | Property | Default | Description |
+| --- | --- | --- | --- |
+| `duration` | `camel.duration` | `-1` | How long (seconds) the application runs before it stops. A value of 0 or less runs forever. |
+| `durationIdle` | `camel.durationIdle` | `-1` | How long (seconds) the application can be idle before it stops. A value of 0 or less runs forever. |
+| `durationMaxMessages` | `camel.duration.maxMessages` | `-1` | The number of messages the application processes before it stops. |
+| `profile` | `camel.profile` |  | The Camel Main [profile](profiles.md) to run with: `dev`, `test` or `prod`. |
+| `loggingLevel` | `camel.loggingLevel` | `OFF` | Turns on a built-in console logging (Log4j 2) at this level: `FATAL`, `ERROR`, `WARN`, `INFO`, `DEBUG` or `TRACE`. `OFF` uses the logging of the project. |
+| `logClasspath` | `camel.logClasspath` | `false` | Logs the classpath at startup. |
+| `trace` | `camel.trace` | `false` | Turns on the [tracer](tracer.md). |
+| `mainClass` | `camel.mainClass` |  | The class with the `main` method to run. |
+| `useKamelet` | `camel.useKamelet` |  | Whether to run with `KameletMain` (`camel-kamelet-main`). When not set, it is detected. |
+| `applicationContextUri` | `camel.applicationContextUri` |  | The Spring XML files to load from the classpath, with `org.apache.camel.spring.Main`. |
+| `fileApplicationContextUri` | `camel.fileApplicationContextUri` |  | The Spring XML files to load from the file system, with `org.apache.camel.spring.Main`. |
+| `arguments` | `camel.arguments` |  | Extra arguments for the `main` method. |
+| `includeProjectDependencies` | `camel.includeProjectDependencies` | `true` | Puts the dependencies of the project on the classpath. |
+| `includePluginDependencies` | `camel.includePluginDependencies` | `false` | Puts all the dependencies of the plugin on the classpath. Otherwise only the dependencies declared on the plugin in the `pom.xml` (and theirs) are added. |
+| `executableDependency` | `camel.executableDependency` |  | With `includePluginDependencies`, the plugin dependency that has the main class: only it and its dependencies are added. |
+| `cleanupDaemonThreads` | `camel.cleanupDaemonThreads` | `true` | Interrupts the daemon threads that are left when the application stops, and waits for them to end. |
+| `daemonThreadJoinTimeout` | `camel.daemonThreadJoinTimeout` | `15000` | How long (milliseconds) to wait for each daemon thread to end. A value of 0 or less waits without a limit. |
+> **Note**
+> The property of `durationMaxMessages` is `camel.duration.maxMessages`, unlike the other two.
 
-### Logging the classpath
+### Built-in logging
 
-You can configure whether the classpath should be logged when `camel:run` executes. You can enable this in the configuration using:
+When you want to see the log on the console without setting up logging in the project, turn on the built-in logging:
 
-```xml
-<plugin>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-maven-plugin</artifactId>
-  <configuration>
-    <logClasspath>true</logClasspath>
-  </configuration>
-</plugin>
+```bash
+mvn compile camel:run -Dcamel.loggingLevel=INFO
 ```
 
-### Using built-in logging
-
-If you want quickly to have logging to console, you can use the built-in logging by setting the logging level as shown:
-
-```xml
-<plugin>
-  <groupId>org.apache.camel</groupId>
-  <artifactId>camel-maven-plugin</artifactId>
-  <configuration>
-    <loggingLevel>INFO</loggingLevel>
-  </configuration>
-</plugin>
-```
-
-This runs the application with console logging, in color that is similar to Spring Boot logging. This is default turned off, to use the configured logging system in the project.
-
-The idea with the built-in logging is that you sometimes want to avoid messing with setting up logging, and just want a quick and easy log to console that looks good.
+It logs to the console with colors, in a format like Spring Boot logging. The plugin writes a `log4j2.properties` file to `target/classes` for it, which then replaces the one of the project in `target/classes`.
 
 ## camel:dev
 
-The `camel:dev` is an extension to `camel:run` to run the Camel application in developer mode. In this mode, among others, Camel will use hot-reloading of DSL routes (xml, yaml and java) that are located from the `src/main/resources` directory.
+`camel:dev` is `camel:run` in developer mode. It runs the application with the `dev` [profile](profiles.md) (unless you set `profile`), which turns on developer features such as the [developer console](camel-console.md), message history and the backlog tracer in standby. It also reloads the routes when a route file changes: XML, YAML and Java DSL files (`**.xml**`**,** `.yaml` and `*.java`) in `src/main/resources` and its subdirectories.
 
-### Options
+```bash
+mvn compile camel:dev
+```
 
-The maven plugin **dev** goal supports the following options which can be configured from the command line (use `-D` syntax), or defined in the `pom.xml` file in the `<configuration>` tag.
+```text
+[INFO] --- camel:4.25.0-SNAPSHOT:dev (default-cli) @ myapp ---
+[INFO] Using custom com.example.MyApplication to initiate a CamelContext
+[INFO] Adding the version 4.25.0-SNAPSHOT of camel-dsl-modeline
+[INFO] Starting Camel ...
+...
+[m.example.MyApplication.main()] ProfileConfigurer              INFO  The application is starting with profile: dev
+...
+[m.example.MyApplication.main()] eWatcherResourceReloadStrategy INFO  Live route reloading enabled (directory: /work/myapp/src/main/resources)
+```
 
-<table class="tableblock frame-all grid-all stretch"><colgroup><col> <col> <col></colgroup><tbody><tr><td class="tableblock halign-left valign-top">Parameter</td><td class="tableblock halign-left valign-top">Default Value</td><td class="tableblock halign-left valign-top">Description</td></tr><tr><td class="tableblock halign-left valign-top">routesDirectory</td><td class="tableblock halign-left valign-top">src/main/resources</td><td class="tableblock halign-left valign-top">To watch the directory for file changes which triggers a live reload of the Camel routes on-the-fly.</td></tr><tr><td class="tableblock halign-left valign-top">duration</td><td class="tableblock halign-left valign-top">-1</td><td class="tableblock halign-left valign-top">Sets the time duration (seconds) that the application will run for before terminating. A value ⇐ 0 will run forever.</td></tr><tr><td class="tableblock halign-left valign-top">durationIdle</td><td class="tableblock halign-left valign-top">-1</td><td class="tableblock halign-left valign-top">Sets the idle time duration (seconds) duration that the application can be idle before terminating. A value ⇐ 0 will run forever.</td></tr><tr><td class="tableblock halign-left valign-top">durationMaxMessages</td><td class="tableblock halign-left valign-top">-1</td><td class="tableblock halign-left valign-top">Sets the duration of maximum number of messages that the application will process before terminating.</td></tr><tr><td class="tableblock halign-left valign-top">logClasspath</td><td class="tableblock halign-left valign-top">false</td><td class="tableblock halign-left valign-top">Whether to log the classpath when starting</td></tr><tr><td class="tableblock halign-left valign-top">loggingLevel</td><td class="tableblock halign-left valign-top">OFF</td><td class="tableblock halign-left valign-top">Whether to use built-in console logging (uses log4j), which does not require to add any logging dependency to your project. However, the logging is fixed to log to the console, with a color style that is similar to Spring Boot. You can change the root logging level to: FATAL, ERROR, WARN, INFO, DEBUG, TRACE, OFF</td></tr><tr><td class="tableblock halign-left valign-top">profile</td><td class="tableblock halign-left valign-top">dev</td><td class="tableblock halign-left valign-top">To run with a specific Camel Main profile (dev,test,prod)</td></tr></tbody></table>
+> **Note**
+> Only route files in the watched directory are reloaded. A `RouteBuilder` class in `src/main/java` is compiled code, and is not reloaded.
+
+`camel:dev` has the options of `camel:run`, and:
+
+   
+| Option | Property | Default | Description |
+| --- | --- | --- | --- |
+| `routesDirectory` | `camel.routesDirectory` |  | The directory to watch for changed route files. When not set, the resource directory of the project (`src/main/resources`). |
 
 ## camel:debug
 
-The `camel:debug` is an extension to `camel:dev` to run the Camel application in debug mode which allows to debug the Camel routes thanks to the Camel textual route debugger.
+`camel:debug` is `camel:dev` with the route debugger on, so you can set breakpoints in the routes and step through them from an IDE, such as with the Camel debugger of VS Code or IntelliJ IDEA. It adds `camel-debug` to the classpath (when the project does not have it), turns on JMX, and by default suspends the processing of messages until a debugger attaches. See [Debugger](debugger.md).
 
-### Options
+```bash
+mvn compile camel:debug
+```
 
-The maven plugin **debug** goal supports the following options which can be configured from the command line (use `-D` syntax), or defined in the `pom.xml` file in the `<configuration>` tag.
+`camel:debug` has the options of `camel:dev`, and:
 
-<table class="tableblock frame-all grid-all stretch"><colgroup><col> <col> <col></colgroup><tbody><tr><td class="tableblock halign-left valign-top">Parameter</td><td class="tableblock halign-left valign-top">Default Value</td><td class="tableblock halign-left valign-top">Description</td></tr><tr><td class="tableblock halign-left valign-top">suspend</td><td class="tableblock halign-left valign-top">true</td><td class="tableblock halign-left valign-top">Indicates whether the message processing done by Camel should be suspended as long as a debugger is not attached.</td></tr></tbody></table>
+   
+| Option | Property | Default | Description |
+| --- | --- | --- | --- |
+| `suspend` | `camel.suspend` | `true` | Suspends the processing of messages until a debugger attaches, so you do not miss the first messages. |
+> **Warning**
+> When the environment variable `CAMEL_DEBUGGER_SUSPEND` is set, and its value differs from the `suspend` option, the goal fails. Remove the variable, or set `suspend` to the same value.
 
 ## camel:prepare-fatjar
 
-The `camel:prepare-fatjar` goal of the Camel Maven Plugin is used to prepare your Camel application for being packaged as a _fat jar_. The goal scans the Maven dependencies to discover Camel JARs and extract if they have type converters, which gets merged together into a single _uber_ file stored in `target/classes/META-INF/services/org/apache/camel/UberTypeConverterLoader`.
+The `camel:prepare-fatjar` goal of the Camel Maven Plugin is used to prepare your Camel application for being packaged as a _fat jar_. The goal scans the Maven dependencies for Camel JARs with type converters, and merges their type converter loaders into a single _uber_ file in `target/classes/META-INF/services/org/apache/camel/UberTypeConverterLoader`.
 
-This _uber_ loader file contains all the combined type converters the Camel application uses at runtime. They are merged together into this single file.
+This _uber_ loader file lists the type converter loaders of all the Camel JARs the application uses.
 
-This is needed as otherwise the _fat jar_ maven plugins (such as maven-assembly-plugin, or maven-shade-plugin) causes the `TypeConverterLoader` files to be overwritten in the assembled JAR which causes not all type converters to be loaded by Camel.
+It is needed because the _fat jar_ Maven plugins (such as maven-assembly-plugin) overwrite the `TypeConverterLoader` files of the JARs with each other in the assembled JAR, so Camel would not load all type converters. The `UberTypeConverterLoader` file keeps them all.
 
-The `UberTypeConverterLoader` ensures they all type converters gets loaded as this file contains all the known type converter files.
-
-To use this goal, you can add the following to your Camel application `pom.xml` file:
+To use this goal, add it to the `pom.xml` file of your Camel application:
 
 ```xml
   <build>
@@ -115,7 +171,7 @@ To use this goal, you can add the following to your Camel application `pom.xml` 
   </build>
 ```
 
-For example to use this with the `maven-assembly-plugin` you can do as below. Remember to specify the class name of **your** main class where it says `com.foo.NameOfMainClass`. The `jar-with-dependencies` descriptor and the execution of the `single` goal in the `package` phase are both needed: without them, `mvn package` builds no fat jar.
+For example, with the `maven-assembly-plugin` (replace `com.foo.NameOfMainClass` with **your** main class): The `jar-with-dependencies` descriptor and the execution of the `single` goal in the `package` phase are both needed: without them, `mvn package` builds no fat jar.
 
 ```xml
   <build>
