@@ -7,7 +7,7 @@ This document is for helping you upgrade your Apache Camel application from Came
 
 ## Upgrading Camel 4.18 to 4.19
 
-### Jackson 3 components
+### camel-jackson3, camel-jackson3-avro, camel-jackson3-protobuf, camel-jackson3xml - new Jackson 3 components
 
 Good to know
 
@@ -35,13 +35,13 @@ The camel-jackson3 component shares a unified DSL with the camel-jackson compone
 
 The same detection mechanism and combined interface extends to the other Jackson data formats (avroJackson, protobufJackson, and jacksonXml).
 
-### MDC older logic (Deprecation)
+### camel-core - MDC: the older MDC logic (useMdcLogging) is deprecated
 
 Deprecation
 
 The older logic used for MDC (enabled via `camel.main.useMdcLogging = true`) is deprecated in favor of `camel-mdc` component.
 
-### Spring Boot
+### camel-spring-boot - Spring Boot 4, Spring Boot 3 is no longer supported
 
 Breaking
 
@@ -54,7 +54,7 @@ This also means Spring Framework v6 is also no longer supported. The Camel Sprin
 
 The experimental GraalVM native image support of Camel Spring Boot (the Spring AOT runtime hints in `camel-spring-boot` and the starters) has been removed (CAMEL-23109).
 
-### camel-cloud (Removal)
+### camel-cloud - removed, together with the serviceCall EIP
 
 Breaking
 
@@ -64,7 +64,7 @@ The cloud integration from the following components has been removed: `camel-con
 
 ### camel-core
 
-#### PQC TLS Auto-Configuration
+#### camel-core - PQC TLS Auto-Configuration
 
 Breaking
 
@@ -78,13 +78,13 @@ The WireTap EIP has removed the `pattern` option from its model (not in use) as 
 
 Removed 2 deprecated methods in Java DSL for `throttler` EIP.
 
-#### ErrorRegistry
+#### camel-core - new ErrorRegistry SPI
 
 Good to know
 
 A new `ErrorRegistry` SPI has been added to `CamelContext` for capturing routing errors. See [Error Registry](error-registry.md) for more details.
 
-#### Saga EIP
+#### camel-core - Saga EIP: compensation and completion are attributes on saga
 
 Breaking
 
@@ -206,7 +206,7 @@ After:
             uri: mock:end
 ```
 
-### camel-yaml-io / camel-xml-io
+### camel-yaml-io, camel-xml-io - routePolicyRef, and route dumps keep the model order
 
 Breaking
 
@@ -218,7 +218,7 @@ For example `id` is always first, and the following attributes are ordered so th
 
 This order is also the same order that UI builders like Camel Karavan and Kaoto do as well.
 
-### camel-arangodb
+### camel-arangodb - the host and port must be configured
 
 Breaking
 
@@ -237,7 +237,7 @@ config.setHost("localhost");
 config.setPort(8529);
 ```
 
-### camel-as2
+### camel-as2 - HTTP context attribute constants deprecated
 
 Deprecation
 
@@ -261,7 +261,7 @@ HttpRequest request = context.getAttribute(AS2ClientManager.HTTP_REQUEST, HttpRe
 HttpRequest request = context.getRequest();
 ```
 
-### camel-azure (CredentialType standardization)
+### camel-azure - component-specific CredentialType enums deprecated
 
 Deprecation
 
@@ -285,13 +285,13 @@ import org.apache.camel.component.azure.common.CredentialType;
 
 The deprecated component-specific enums will be removed in a future release. The new `camel-azure-common` module is automatically included as a transitive dependency of all Azure components.
 
-### camel-bom
+### camel-bom - camel-test removed
 
 Breaking
 
 The `camel-test` module has been removed from `camel-bom`. This module was included by mistake, as since Camel 4, this is not a JAR but a pom.xml file. Camel end users should use the `camel-test-junit5` / `camel-test-junit6` JARs and the others directly.
 
-### camel-couchbase
+### camel-couchbase - the consumer uses SQL++ queries, Views options deprecated
 
 Breaking
 
@@ -301,25 +301,25 @@ The consumer now defaults to SQL (N1QL) queries instead of MapReduce Views. A ne
 
 To continue using the deprecated MapReduce Views, set `useView=true` explicitly. See the component documentation for migration guidance.
 
-### camel-csimple (Deprecation)
+### camel-core - csimple language: deprecated, with camel-csimple-joor
 
 Deprecation
 
 The `csimple` (compiled simple) language has been deprecated. Use the `simple` language instead. The `camel-csimple-joor` module is also deprecated. The csimple language and related modules will be removed in a future release.
 
-### camel-debezium
+### camel-debezium - Debezium 3.5.0
 
 Good to know
 
 Debezium has been upgraded from 3.4.x to 3.5.0.
 
-### camel-file / camel-aws2-s3 / camel-ibm-cos
+### camel-file, camel-aws2-s3, camel-ibm-cos - the default inProgressRepository is FIFO based
 
 Good to know
 
 The default `inProgressRepository` is now FIFO based instead of LRU as there was no need for LRU behavior, which is lighter in memory overhead.
 
-### camel-ftp
+### camel-ftp - shared FTP/SFTP code moved to camel-ftp-common
 
 Breaking
 
@@ -349,7 +349,7 @@ When a certificate is loaded, Camel automatically adds its key type to JSch’s 
 
 See the [SFTP](../components/4.22.x/sftp-component.md) and [SCP](../components/4.22.x/scp-component.md) component documentation for usage examples.
 
-### camel-google-pubsub-lite
+### camel-google-pubsub-lite - removed
 
 Breaking
 
@@ -362,25 +362,25 @@ Google recommends migrating your Pub/Sub Lite workloads to either:
 -   **Google Cloud Managed Service for Apache Kafka** → use the `camel-kafka` component
     
 
-### camel-groovy
+### camel-groovy - Groovy 5.0
 
 Breaking
 
 The Groovy library has been upgraded from 4.0.x to 5.0.x. This is a major version upgrade. If you use Groovy scripts or the Groovy DSL, review the [Groovy 5.0 release notes](https://groovy-lang.org/releasenotes/groovy-5.0.md) for potential breaking changes. The Spock testing framework has also been upgraded to 2.4-groovy-5.0.
 
-### camel-groovy-xml
+### camel-groovy-xml - moved into camel-groovy
 
 Breaking
 
 The `camel-groovy-xml` has been moved into `camel-groovy` and this JAR is no longer shipped. So if you use `camel-groovy-xml` then change the dependency to `camel-groovy`.
 
-### camel-json-patch
+### camel-json-patch - deprecated
 
 Deprecation
 
 The `camel-json-patch` is now deprecated - the library it uses is not active maintained and this module does not work with Jackon 3.
 
-### camel-json-validator
+### camel-json-validator - json-schema-validator 2.x
 
 Breaking
 
@@ -388,7 +388,7 @@ The JSON validation library `com.networknt:json-schema-validator` used by `camel
 
 The `json-schema-validator` [migration guide](https://github.com/networknt/json-schema-validator/blob/master/doc/migration-2.0.0.md) can help to migrate your applications if you refer to types that have been updated or removed in 2.x.
 
-### camel-kafka
+### camel-kafka - Kafka client 4.2.0, consumers start after the CamelContext
 
 Breaking
 
@@ -408,7 +408,7 @@ The Kafka client library has been upgraded from 3.9.1 to 4.2.0. This is a major 
 
 Camel will now defer starting Kafka consumers during startup of `CamelContext` to after the context is fully started, to ensure that any incoming message from Kafka brokers are only received by Camel when everything is fully started.
 
-### camel-kafka
+### camel-kafka - Kafka client 4.2.0 and the Kafka test infrastructure
 
 Breaking
 
@@ -428,19 +428,19 @@ The test infrastructure for Kafka has been updated:
 -   The Strimzi test service now runs in KRaft mode (no ZooKeeper). The `ZookeeperContainer` class has been removed.
     
 
-### camel-mail
+### camel-mail - a custom IdempotentRepository is started automatically
 
 Behavior change
 
 When configured a custom `IdempotentRepository` on `camel-mail` endpoint, then Camel will now auto-start the bean which is similar to what `camel-file` do as well.
 
-### camel-mail
+### camel-mail - a custom MailSender is configured with the endpoint settings
 
 Behavior change
 
 When using a custom `MailSender` implementation then Camel will now configure this instances as well, with the various settings for hostname, protocol, port, etc.
 
-### camel-openapi-java
+### camel-openapi-java - base.path is used as is for the server url
 
 Behavior change
 
@@ -474,7 +474,7 @@ Previously the context-path would always be used:
 
 The intention is to allow to configure the `base.path` _as is_ in the return API specification.
 
-### camel-platform-http-main
+### camel-platform-http-main - the default authenticationPath is /\*
 
 Breaking
 
@@ -486,13 +486,13 @@ Previously, the authentication path defaulted to the value of `path` (e.g. `/api
 camel.server.authenticationPath=/secure/*
 ```
 
-### camel-quickfix
+### camel-quickfix - QuickFixJ 3.0.0
 
 Good to know
 
 Upgraded QuickFixJ from 2.3.2 to 3.0.0 in `camel-quickfix` component.
 
-### camel-simple
+### camel-core - simple language: init block variables end with a semicolon
 
 Breaking
 
@@ -528,7 +528,7 @@ Should be changed to have semicolons as shown below:
             orderId=$sku,total=$sum
 ```
 
-### camel-splunk (Deprecation)
+### camel-splunk - deprecated
 
 Deprecation
 
@@ -550,7 +550,7 @@ If your routes only produce events to Splunk (using the `submit` or `stream` pub
 > **Note**
 > `camel-splunk-hec` is NOT deprecated and remains actively maintained.
 
-### camel-ssh
+### camel-ssh - new heartbeat and timeout options
 
 Good to know
 
@@ -569,7 +569,7 @@ Five new configuration properties have been added to the SSH endpoint to expose 
 
 All properties default to `0`, which means the Apache MINA SSHD defaults are used. This is an additive change with no impact on existing configurations.
 
-### camel-tracing (Deprecation)
+### camel-tracing, camel-opentelemetry, camel-observation - deprecated
 
 Deprecation
 
@@ -577,7 +577,7 @@ The `camel-tracing` and related components (`camel-opentelemetry` and `camel-obs
 
 Some minor difference may be expected when moving to the new components, make sure to read the documentation carefully.
 
-### camel-zeebe (Deprecation)
+### camel-zeebe - deprecated
 
 Deprecation
 
@@ -651,7 +651,7 @@ The `camel-camunda` worker consumer automatically completes jobs on success and 
 
 See the camel-camunda component documentation for full details.
 
-### camel-jbang
+### Camel CLI - export to Gradle removed, Maven downloads use MIMA
 
 Breaking
 
@@ -659,7 +659,7 @@ Support for exporting to use Gradle as build tool has been removed (it was depre
 
 The `camel-tooling-maven` which is used for downloading JARs from Maven has been refactored to use the new [MIMA](https://github.com/maveniverse/mima) project (jbang is using this also).
 
-### camel-test-infra
+### camel-test-infra-\* - no test-jar artifacts
 
 Breaking
 
@@ -692,7 +692,7 @@ After:
 
 This applies to all `camel-test-infra-*` artifacts, including `camel-test-infra-common`.
 
-### camel-test-junit6, camel-test-main-junit6, camel-test-spring-junit6
+### camel-test-junit6, camel-test-main-junit6, camel-test-spring-junit6 - migrating from JUnit 5 is optional
 
 Good to know
 

@@ -7,13 +7,13 @@ This document is for helping you upgrade your Apache Camel application from Came
 
 ## Upgrading Camel 4.4 to 4.5
 
-### Avro Data Format
+### camel-avro, camel-jackson-avro - avro data format defaults to Jackson Avro
 
 Behavior change
 
 The default library for the `avro` data format has changed from Apache Avro to Jackson Avro. We also use Jackson as default for the JSon dataformat.
 
-### camel-console
+### camel-console - @DevConsole annotation enhanced, circuit-breaker console renamed
 
 Breaking
 
@@ -33,7 +33,7 @@ To
 
 We also renamed the `route-curcuit-breaker` console to `circuit-breaker`.
 
-### camel-core
+### camel-core - deprecated CamelContext methods removed, startup summary changed
 
 Breaking
 
@@ -96,7 +96,7 @@ Users of this method should proceed as following:
 -   `getStartDate`: use `ContextHelper.getStartDate`.
     
 
-### camel-main
+### camel-main - backlog tracing options moved to camel.trace
 
 Breaking
 
@@ -104,7 +104,7 @@ The options `camel.main.backlogTracing`, `camel.main.backlogTracingStandby`, and
 
 To enable backlog tracing you should now set `camel.trace.enabled=true` instead of `camel.main.backlogTracing=true`.
 
-### Intercept EIP
+### camel-core - Intercept EIP: the intercepted endpoint is an exchange property
 
 Breaking
 
@@ -122,7 +122,7 @@ After:
 String uri = exchange.getProperty(Exchange.INTERCEPTED_ENDPOINT, String.class);
 ```
 
-### Rest DSL
+### camel-core - Rest DSL: inlineRoutes defaults to true, useXForwardHeaders to false
 
 Breaking
 
@@ -179,19 +179,19 @@ Started demo (rest://post:helloapp)
 
 The `restConfiguration` has changed default value in the `useXForwardHeaders` option from `true` to `false`. Using X-Forward headers is only used in special use-cases such as involving reverse proxies.
 
-### camel-bom / camel-spring-boot-bom
+### camel-bom, camel-spring-boot-bom - hardcoded Camel release versions
 
 Good to know
 
 The Camel Maven BOMs (`camel-bom` and `camel-spring-boot-bom`) has been changed to use hardcoded Camel release versions to ensure the BOM is always correct.
 
-### camel-elasticsearch / camel-opensearch
+### camel-elasticsearch, camel-opensearch - BulkRequestAggregationStrategy renamed
 
 Breaking
 
 The class `org.apache.camel.component.opensearch.aggregation.BulkRequestAggregationStrategy` has been renamed to `org.apache.camel.component.opensearch.aggregation.OpensearchBulkRequestAggregationStrategy` The class `org.apache.camel.component.es.aggregation.BulkRequestAggregationStrategy` has been renamed to `org.apache.camel.component.es.aggregation.ElastichsearchBulkRequestAggregationStrategy`
 
-### camel-jsonpath
+### camel-jsonpath - resultType converts each entry of a list
 
 Behavior change
 
@@ -207,7 +207,7 @@ _Java-only: Using jsonpath with resultType_
 .transform().jsonpath(".book", Book.class)
 ```
 
-### camel-kamelet
+### camel-kamelet - Kamelet routes are not registered in JMX
 
 Behavior change
 
@@ -215,7 +215,7 @@ Routes created by Kamelets are no longer registered as JMX MBeans to avoid clutt
 
 The old behaviour can be enabled by setting `registerRoutesCreateByKamelet=true` on the `ManagementAgent` object. See more in the [JMX](jmx.md) documentation.
 
-### camel-micrometer and camel-metrics
+### camel-micrometer, camel-metrics - tag serviceName renamed to kind
 
 Breaking
 
@@ -239,7 +239,7 @@ This can also be done easily from `application.properties` such as:
 camel.metrics.routePolicyLevel=route
 ```
 
-### camel-openapi-java and camel-rest-openapi
+### camel-openapi-java, camel-rest-openapi - Swagger 2.0 support dropped
 
 Breaking
 
@@ -247,37 +247,37 @@ Dropped support for the old Swagger 2.0 spec. Only OpenAPI v3 specs is supported
 
 When using Rest DSL and have `api-doc` enabled via `camel-rest` and `camel-openapi-java`, then the OpenAPI specification is now generated once during startup instead of on-demand when a client calls the `/api-doc` endpoint.
 
-### camel-platform-http-vertx
+### camel-platform-http-vertx - Cookie Handler added
 
 Good to know
 
 Added a Cookie Handler allowing the addition, retrieval and expiry of Cookies.
 
-### camel-shiro
+### camel-shiro - Apache Shiro 2.0
 
 Good to know
 
 Upgraded Apache Shiro from 1.13 to 2.0.
 
-### camel-spring-rabbitmq
+### camel-spring-rabbitmq - autoDeclare defaults to true
 
 Breaking
 
 The `autoDeclare` option of the component is now `true` by default, so a consumer declares its exchange, queues and binding on the broker when it starts. If the broker already has them with other settings, such as an exchange of another type, the consumer fails to start with `PRECONDITION_FAILED`. Set `autoDeclare=false` on the component to keep the previous behaviour.
 
-### camel-spring-redis
+### camel-spring-redis - idempotent repositories renamed
 
 Breaking
 
 The class `org.apache.camel.component.redis.processor.idempotent.RedisIdempotentRepository` has been renamed to `org.apache.camel.component.redis.processor.idempotent.SpringRedisIdempotentRepository` The class `org.apache.camel.component.redis.processor.idempotent.RedisStringIdempotentRepository` has been renamed to `org.apache.camel.component.redis.processor.idempotent.SpringRedisStringIdempotentRepository`
 
-### camel-twilio
+### camel-twilio - Twilio 10.1.0 removed the call-feedback APIs
 
 Breaking
 
 Upgraded to Twilio 10.1.0 which removed `call-feedback` and `call-feedback-summary` from the available APIs, to use from Camel.
 
-### camel-jbang
+### Camel CLI - --profile option changes, shorthand options removed
 
 Breaking
 

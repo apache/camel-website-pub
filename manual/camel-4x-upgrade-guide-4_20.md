@@ -7,13 +7,13 @@ This document is for helping you upgrade your Apache Camel application from Came
 
 ## Upgrading Camel 4.19 to 4.20
 
-### camel-exec
+### camel-exec - command arguments from headers need allowControlHeaders=true
 
 Breaking
 
 The `camel-exec` component is made more restrict by default, as the command line arguments, and other parameters cannot be dynamic provided from Camel message headers. To allow this you now have to enable this by setting `allowControlHeaders=true` on either the component (globally) or per endpoint when needed.
 
-### camel-oaipmh
+### camel-oaipmh - the httpHeader option sets HTTP headers
 
 Good to know
 
@@ -29,7 +29,7 @@ from("direct:start")
   + "&httpHeader.X-Custom=hello");
 ```
 
-### camel-pulsar
+### camel-pulsar - Pulsar client 4.2.0 no longer accepts V1 topic names
 
 Breaking
 
@@ -39,7 +39,7 @@ Pulsar 4.2.0 removes support for V1 topic names via [PIP-457](https://github.com
 
 If your Camel routes use topic URIs with extra `/` characters in the topic name portion (e.g., `pulsar:persistent://public/default/my-topic/sub-path`), you must replace the extra `/` with another separator such as `-` (e.g., `pulsar:persistent://public/default/my-topic-sub-path`).
 
-### camel-jbang
+### Camel CLI - camel run and camel export load only .yaml and .camel.yaml files as YAML DSL
 
 Breaking
 

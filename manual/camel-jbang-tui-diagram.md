@@ -1,12 +1,12 @@
 # Camel TUI Diagram
 
-The Diagram tab (**5**) draws your integration: the routes as boxes connected by the endpoints they share, with live message counts, from a business-level architecture view down to the processors of one route. Use it to understand an integration you did not write, and to see where the messages go and where they fail.
+The Diagram tab (`5`) draws your integration: the routes as boxes connected by the endpoints they share, with live message counts, from a business-level architecture view down to the processors of one route. Use it to understand an integration you did not write, and to see where the messages go and where they fail.
 
 See [Camel TUI](camel-jbang-tui.md) for getting started and the other pages.
 
 ## Key Features
 
--   [**Three levels**](#_diagram_levels) — Architecture › Topology › Route, moved through with **v** or a click
+-   [**Three levels**](#_diagram_levels) — Architecture › Topology › Route, moved through with `v` or a click
     
 -   [**Architecture view**](#_architecture_view) — the capabilities of the integration and how they connect
     
@@ -14,7 +14,7 @@ See [Camel TUI](camel-jbang-tui.md) for getting started and the other pages.
     
 -   [**Drill-down**](#_drill_down_into_routes) — the processors of one route, step by step
     
--   **Error handling** (**x**) — the happy path by default; on, the error handling in a frame of its own, in the topology and in a route, and in a box of its own in the architecture
+-   **Error handling** (`x`) — the happy path by default; on, the error handling in a frame of its own, in the topology and in a route, and in a box of its own in the architecture
     
 -   [**External endpoints**](#_external_endpoints) — what the integration consumes from and sends to outside
     
@@ -44,25 +44,25 @@ The topology shows all routes as boxes, connected by arrows:
 -   Route boxes show the route ID, the `from` endpoint, and metrics when enabled
     
 
-Navigate between route boxes with arrow keys. When a route is selected, an **Info panel** appears on the left showing state, uptime, throughput, exchange counts, and processing times.
+Navigate between route boxes with arrow keys. When a route is selected, an _Info panel_ appears on the left showing state, uptime, throughput, exchange counts, and processing times.
 
 ![The topology of two routes: checkout calls payment-provider](_images/jbang/camel-tui-diagram-topology.png)
 
 ### Drill-Down into Routes
 
-Press **Enter** on a selected route to drill down into its internal EIP structure. Each processor and EIP node is displayed with its type (colored by category), endpoint URI, and per-node statistics.
+Press `Enter` on a selected route to drill down into its internal EIP structure. Each processor and EIP node is displayed with its type (colored by category), endpoint URI, and per-node statistics.
 
-Nodes that connect to other routes show a **Enter** indicator — press **Enter** to jump directly to the linked route. Navigation history is maintained as a breadcrumb stack: press **Esc** to go back to the previous route, and eventually back to the topology view.
+Nodes that connect to other routes show a `Enter` indicator — press `Enter` to jump directly to the linked route. Navigation history is maintained as a breadcrumb stack: press `Esc` to go back to the previous route, and eventually back to the topology view.
 
-The route shows its own steps. Its onException clauses (a global one is copied into every route) are not drawn among them: press **x** to show the route’s error handling in a frame below it (see [Diagram levels](#_diagram_levels)).
+The route shows its own steps. Its onException clauses (a global one is copied into every route) are not drawn among them: press `x` to show the route’s error handling in a frame below it (see [Diagram levels](#_diagram_levels)).
 
-Press **t** to jump straight back to the topology from any depth.
+Press `t` to jump straight back to the topology from any depth.
 
 ![The checkout route drilled into, with the level bar on top](_images/jbang/camel-tui-diagram-route.png)
 
 ### Zoom and Folding
 
-A large route takes a lot of screen. Press **\-** to zoom out and **+** to zoom in, through four levels (the topology zooms too, see below):
+A large route takes a lot of screen. Press `-` to zoom out and `+` to zoom in, through four levels (the topology zooms too, see below):
 
 -   **detailed**: a box per step, with up to three lines of text
     
@@ -76,25 +76,25 @@ A large route takes a lot of screen. Press **\-** to zoom out and **+** to zoom 
 ![The order-flow route at the bare level: each step a mark and its text on one row, the counts on the lines between them, and the three branches of the choice side by side](_images/jbang/camel-tui-diagram-route-bare.png)
 
 > **Note**
-> The bare level is the one for finding your way around a large route: a branch is a column of short lines, so the whole of a choice fits beside the steps before and after it. The text of a step is cut to the room up to the next branch; the Info panel on the left has all of the selected step, and **+** zooms back in on it where it is.
+> The bare level is the one for finding your way around a large route: a branch is a column of short lines, so the whole of a choice fits beside the steps before and after it. The text of a step is cut to the room up to the next branch; the Info panel on the left has all of the selected step, and `+` zooms back in on it where it is.
 
-Press **z** for fit: the most detailed level in which the whole route fits the screen. The level you choose is kept for the next start. The view bar shows the level and where it is among the four, counted up as **+** zooms in (`overview 1/4`, `bare 2/4`, `compact 3/4`, `detailed 4/4`, or `fit bare 2/4`). The title of the diagram says how many steps the route has, so you can tell a large route at a glance, and how many of them are folded (`· 38 steps · 12 folded`). Zooming keeps the selected step selected, on the same row of the screen, and the Info panel has the whole text of the selected step at every level.
+Press `z` for fit: the most detailed level in which the whole route fits the screen. The level you choose is kept for the next start. The view bar shows the level and where it is among the four, counted up as `+` zooms in (`overview 1/4`, `bare 2/4`, `compact 3/4`, `detailed 4/4`, or `fit bare 2/4`). The title of the diagram says how many steps the route has, so you can tell a large route at a glance, and how many of them are folded (`· 38 steps · 12 folded`). Zooming keeps the selected step selected, on the same row of the screen, and the Info panel has the whole text of the selected step at every level.
 
 The levels are not only for the terminal UI: `camel cmd route-diagram --theme=unicode --zoom=bare` (or `--zoom=fit`) prints a route at the same level, also as an image (`--output=orders.png --zoom=bare`), and the `camel_render_route_diagram` MCP tool and the `route-diagram` developer console take a `zoom` too, so an AI agent can show a large route in its answer. See [Zoom Levels](../components/next/others/diagram.html#_zoom_levels).
 
 The topology zooms the same way, down to bare (a route is its name), which helps when it has many routes, such as with the utility routes shown: a compact route is a box of one line with its count in the border, a bare route a mark in the colour of its group, its name and its count on one row, and the layers come closer together and the boxes narrower. With fit, the topology takes the most detailed level in which it fits the screen. The architecture zooms too, from detailed at first, as its groups are few and their facts are what it shows: a compact group is a box with its name, a bare group a mark in its colour and its name. The History tab replays a message on its route diagram at the same zoom.
 
-In the topology, **Space** folds the group of the selected route (a route group, an AI capability, shared services or utility, as **g** shows them) into one box, which names the group and says how many routes it has, with the links of its routes; **Space** or **Enter** on the box unfolds it, **f** folds every group and **F** unfolds them all. With the utility routes shown, folding the utility group keeps them one box out of the way.
+In the topology, `Space` folds the group of the selected route (a route group, an AI capability, shared services or utility, as `g` shows them) into one box, which names the group and says how many routes it has, with the links of its routes; `Space` or `Enter` on the box unfolds it, `f` folds every group and `F` unfolds them all. With the utility routes shown, folding the utility group keeps them one box out of the way.
 
 An AI agent connected to the TUI over MCP (`camel tui --mcp`) zooms and folds the same way with the `tui_diagram_zoom` tool, which without arguments says how the diagram is zoomed; `tui_get_options` reports it too, with the rest of the diagram’s state.
 
-The mini panels over the diagram, the map of the topology at the top right of a route and the tree of the route at the bottom right, cover a corner of it: **p** hides them, and shows them again. Their titles say so, and the setting is kept for the next start.
+The mini panels over the diagram, the map of the topology at the top right of a route and the tree of the route at the bottom right, cover a corner of it: `p` hides them, and shows them again. Their titles say so, and the setting is kept for the next start.
 
-Press **Space** to fold a block (a choice, one of its branches, a split, a doTry, a filter…​) into its first step, which then says how many steps are folded (`▸ 12 steps folded`); **Space** on a step inside a block folds that block, and **Space** on a folded step, or a click on its marker, unfolds it. A folded block gives its rows and its columns back to the rest of the route. The folds are kept for the next start. Press **f** to fold all the blocks of the route, the blocks in other blocks too: **Space** on a folded block then shows its own steps, with the blocks in it still folded. Press **F** to expand all the blocks again.
+Press `Space` to fold a block (a choice, one of its branches, a split, a doTry, a filter…​) into its first step, which then says how many steps are folded (`▸ 12 steps folded`); `Space` on a step inside a block folds that block, and `Space` on a folded step, or a click on its marker, unfolds it. A folded block gives its rows and its columns back to the rest of the route. The folds are kept for the next start. Press `f` to fold all the blocks of the route, the blocks in other blocks too: `Space` on a folded block then shows its own steps, with the blocks in it still folded. Press `F` to expand all the blocks again.
 
 ### Diagram levels
 
-The Diagram tab shows one diagram at three levels, and the line above it says which one you see (zooming with **+** and **\-** is something else: how much room the steps of the topology or a route take, see [Zoom and Folding](#_zoom_and_folding)):
+The Diagram tab shows one diagram at three levels, and the line above it says which one you see (zooming with `+` and `-` is something else: how much room the steps of the topology or a route take, see [Zoom and Folding](#_zoom_and_folding)):
 
  v  ◇ Architecture ›  ◆ Topology  › ◇ Route    b  business   g  group ●   m  metrics ●   e  external ○   +/-  compact 3/4
 
@@ -105,9 +105,27 @@ The Diagram tab shows one diagram at three levels, and the line above it says wh
 -   **Route** — the steps of one route.
     
 
-The level shown is highlighted; the others stay visible, and one that does not apply yet (Route, until a route is selected) is greyed out. **Enter** goes down a level and **Esc** up a level, from a route to its topology and from the topology to the architecture (at the architecture, **Esc** goes back to the Overview tab as on any tab). **v**, shown at the start of the line, moves to the next level and round again, and a click on a level goes there.
+The level shown is highlighted; the others stay visible, and one that does not apply yet (Route, until a route is selected) is greyed out. `Enter` goes down a level and `Esc` up a level, from a route to its topology and from the topology to the architecture (at the architecture, `Esc` goes back to the Overview tab as on any tab). `v`, shown at the start of the line, moves to the next level and round again, and a click on a level goes there.
 
-The right side of the line holds the view settings of the level shown, with their state (● on, ○ off, or the mode). **a** ai, shown unless the AI Overview setting is off, switches every level between the view with the AI-assisted parts and the facts alone: off, the architecture groups only by what the sources say (route groups, shared services, utility, and Other for the rest), and the topology, the Info panel and the Routes tab show no AI label, note or group. It changes what is shown only: the AI overview setting, the summary and its automatic updates stay as they are. When the project has no `camel-summary.md` yet, **a** has the AI write one, as `/overview` does: the AI panel opens to show it start, and the diagram picks up the summary once it is saved. **b** switches every level between the **business** view and the **technical** view: route labels and what capabilities achieve (the AI-assisted parts marked ✦), or route ids with their endpoints and the entry points and systems of each capability. The business view is the default when the routes have descriptions, from their source or the AI project overview; **n**, the key of the former description toggle, does the same. **m** metrics and **e** external systems apply to the topology, **m**, **y** body types, **/-\* zoom (see <<\_zoom\_and\_folding,Zoom and Folding>>) and \*d\* detail to a route. \*g\* group, in the topology, shows the architecture one level down: each route box names its group (a route group, an AI capability marked ✦, shared services or utility), each group has the border colour of its box in the architecture, and a legend at the bottom of the topology lists the groups in their colours; it is on when the project has groups. \*u\* shows or hides the utility routes, one setting for the architecture and the topology, so both show the same groups. \*x\* errors, in the topology, draws the error handling in a frame of its own below the routes: the routes reached only while handling a failure (such as the target of a dead letter channel), and under each one where its failures come from and how they are handled (handled: the message ends there; continued; not handled: the failure goes on to the caller). There are no arrows into the frame (with a global error handler every route would have one); selecting a route in the frame highlights the routes that send to it. With \*e\*, an external system only the routes in the frame use (where the failed messages end up) is in the frame too, below its route. Off, the topology shows the happy path only. A route with error handling has a dim ⚡ on its box, in the topology and in the route view, whether the error handling is shown or not. In the route view \*x\* does the same for one route: off, the route shows its own steps only, without the onException clauses (a global one is in every route); on, a frame below the route lists where its failures go and where it is reached on error from, and shows its onException clauses as blocks of their own. The history view always shows the onException clauses, so a replay can step into them. It needs Camel 4.23 or newer in the integration; the toggle says \*4.23** for an older one. The route boxes widen, within reason, so a label and its group fit on a line, and the Info panel of a route names its group (✦ when the AI placed it). The footer lists only actions, such as **Enter** drill-down, **c** source and **s** summary.
+The right side of the line holds the view settings of the level shown, with their state (● on, ○ off, or the mode). The footer lists only actions, such as `Enter` drill-down, `c` source and `s` summary.
+
+   
+| Key | Setting | Levels | What it does |
+| --- | --- | --- | --- |
+| `a` | ai | All | The view with the AI-assisted parts, or the facts alone. Off, the architecture groups only by what the sources say (route groups, shared services, utility, and Other for the rest), and the topology, the Info panel and the Routes tab show no AI label, note or group. It changes what is shown only: the AI overview setting, the summary and its automatic updates stay as they are. When the project has no `camel-summary.md` yet, `a` has the AI write one, as `/overview` does: the AI panel opens to show it start, and the diagram picks up the summary once it is saved. Shown unless the AI Overview setting is off. |
+| `b` (or `n`) | business | All | The business view: route labels and what capabilities achieve (the AI-assisted parts marked ✦); or the technical view: route ids with their endpoints, and the entry points and systems of each capability. The business view is the default when the routes have descriptions, from their source or the AI project overview. `n` is the key of the former description toggle. |
+| `g` | group | Topology | The architecture one level down: each route box names its group (a route group, an AI capability marked ✦, shared services or utility), each group has the border colour of its box in the architecture, and a legend at the bottom of the topology lists the groups in their colours. On when the project has groups. The route boxes widen, within reason, so a label and its group fit on a line, and the Info panel of a route names its group (✦ when the AI placed it). |
+| `u` | utility | Architecture, Topology | Shows or hides the utility routes: one setting for both levels, so both show the same groups. |
+| `x` | errors | Topology, Route | The error handling, in a frame of its own (see below). It needs Camel 4.23 or newer in the integration; the toggle says `4.23+` for an older one. |
+| `m` | metrics | Topology, Route | The metrics on the boxes (see [Metrics and Source Code](#_metrics_and_source_code)). |
+| `e` | external | Topology | The external systems (see [External Endpoints](#_external_endpoints)). |
+| `y` | body types | Route | The body types on the arrows into the steps (see [Body Types](#_body_types)). |
+| `+` / `-` | zoom | Route | The zoom level (see [Zoom and Folding](#_zoom_and_folding)). |
+| `d` | detail | Route | The detail panel of the selected step. |
+
+In the topology, `x` draws the error handling in a frame of its own below the routes: the routes reached only while handling a failure (such as the target of a dead letter channel), and under each one where its failures come from and how they are handled (handled: the message ends there; continued; not handled: the failure goes on to the caller). There are no arrows into the frame (with a global error handler every route would have one); selecting a route in the frame highlights the routes that send to it. With `e`, an external system only the routes in the frame use (where the failed messages end up) is in the frame too, below its route. Off, the topology shows the happy path only. A route with error handling has a dim ⚡ on its box, in the topology and in the route view, whether the error handling is shown or not.
+
+In the route view, `x` does the same for one route: off, the route shows its own steps only, without the onException clauses (a global one is in every route); on, a frame below the route lists where its failures go and where it is reached on error from, and shows its onException clauses as blocks of their own. The history view always shows the onException clauses, so a replay can step into them.
 
 ### Architecture View
 
@@ -123,26 +141,26 @@ Each route has one role:
     
 -   **Shared services** — routes that routes of two or more groups call or hand off to, such as an audit or notification route. Derived from the links between routes, and shown once instead of in every group that uses them.
     
--   **Utility** — plumbing with little business meaning: a route reached only while handling a failure (from a `doCatch`, an `onException` or a dead letter channel), a route that only logs, or one the AI marked as utility. Shown out of the box, so a project shows all its routes; **u** hides them; with **x** on, the routes reached only on error are shown in the error handling frame of the topology instead, and in the **Error handling** box of the architecture.
+-   **Utility** — plumbing with little business meaning: a route reached only while handling a failure (from a `doCatch`, an `onException` or a dead letter channel), a route that only logs, or one the AI marked as utility. Shown out of the box, so a project shows all its routes; `u` hides them; with `x` on, the routes reached only on error are shown in the error handling frame of the topology instead, and in the _Error handling_ box of the architecture.
     
--   **Error handling** — with **x** on, the routes reached only on error, out of Utility into a box of their own, drawn dashed, with a dashed arrow from each group whose failures go there: a route of the group sends there while it handles a failure, or uses an error handler of its file that does (a route with `noErrorHandler` leaves its failures to its caller). The Info panel names the groups the failures come from, and the Flow panel of a group lists where each of its routes sends its failures. The route view names this group in its header and Info panel too, while **x** is on.
+-   **Error handling** — with `x` on, the routes reached only on error, out of Utility into a box of their own, drawn dashed, with a dashed arrow from each group whose failures go there: a route of the group sends there while it handles a failure, or uses an error handler of its file that does (a route with `noErrorHandler` leaves its failures to its caller). The Info panel names the groups the failures come from, and the Flow panel of a group lists where each of its routes sends its failures. The route view names this group in its header and Info panel too, while `x` is on.
     
 -   **Other** — routes nothing above placed yet; `/overview` groups them.
     
 
 A box shows how many routes the group has, its entry points (HTTP, schedules, consumers) and the external systems its routes use; a warning count when the project overview found problems in its routes, such as a `direct` endpoint no route consumes, or an error route that uses the error handler that sends to it. Arrows between boxes are the links between their routes, with the strongest kind (a call over a hand-off over an event). The Info panel on the left lists the routes, entry points, systems, what the AI wrote about a capability, and the warnings, each with where it is.
 
-A small **Flow** panel at the bottom right shows the inside of the selected group, what **Enter** goes down to: each of its routes in the order messages flow, with where messages enter it and what it hands off to. That is the routes it links to (call, async, event, on error; a route of another group is named with its group, in that group’s colour) and the remote systems it sends to, such as a queue or an HTTP service. Sends that stay inside the integration, such as a log, are left out, as the catalog says the component is not remote. It is not shown for an external system, whose Info panel lists its routes.
+A small _Flow_ panel at the bottom right shows the inside of the selected group, what `Enter` goes down to: each of its routes in the order messages flow, with where messages enter it and what it hands off to. That is the routes it links to (call, async, event, on error; a route of another group is named with its group, in that group’s colour) and the remote systems it sends to, such as a queue or an HTTP service. Sends that stay inside the integration, such as a log, are left out, as the catalog says the component is not remote. It is not shown for an external system, whose Info panel lists its routes.
 
-Press **e** to draw the external systems as boxes of their own, dashed as in the topology: the systems messages come in from above the groups, the ones they go out to below, each linked to the groups that use it. A system only utility routes use goes away with them. Select a system to see in the Info panel which groups and routes use it and each of its endpoints with its route; **Enter** goes down to the topology with those routes highlighted. Press **e** again for the boxes alone.
+Press `e` to draw the external systems as boxes of their own, dashed as in the topology: the systems messages come in from above the groups, the ones they go out to below, each linked to the groups that use it. A system only utility routes use goes away with them. Select a system to see in the Info panel which groups and routes use it and each of its endpoints with its route; `Enter` goes down to the topology with those routes highlighted. Press `e` again for the boxes alone.
 
-Press **Enter** on a box to go down to the topology of all routes, with that group’s routes highlighted and the first of them selected, so you see the group in the whole picture of how the routes connect. **Esc** from there comes back to the architecture, on the group you came from. The view follows the project by itself: edited routes and a summary `/overview` has just written show up within a few seconds.
+Press `Enter` on a box to go down to the topology of all routes, with that group’s routes highlighted and the first of them selected, so you see the group in the whole picture of how the routes connect. `Esc` from there comes back to the architecture, on the group you came from. The view follows the project by itself: edited routes and a summary `/overview` has just written show up within a few seconds.
 
 `camel overview` prints the same grouping as the Architecture section of `camel-summary.md` (see [Project overview](camel-jbang-ai.html#_project_overview)).
 
 ### External Endpoints
 
-Press **e** to cycle through three modes for external endpoints:
+Press `e` to cycle through three modes for external endpoints:
 
 -   **off** — only route-to-route connections shown
     
@@ -153,16 +171,16 @@ Press **e** to cycle through three modes for external endpoints:
 
 ### Metrics and Source Code
 
--   Press **m** to toggle metrics overlay (message counts on each node)
+-   Press `m` to toggle metrics overlay (message counts on each node)
     
--   Press **c** to view the source code of the selected route, with syntax highlighting
+-   Press `c` to view the source code of the selected route, with syntax highlighting
     
--   Press **b** (or **n**) to switch between the business view (labels) and the technical view (route ids and endpoints)
+-   Press `b` (or `n`) to switch between the business view (labels) and the technical view (route ids and endpoints)
     
 
 ### Live Flow
 
-With the metrics on, a route diagram and the topology show where the messages go while the integration runs, so the busy part stands out at a glance, not only as counts that go up. The architecture shows it between its groups. Press **w** to turn it off and on; the choice is kept for the next start.
+With the metrics on, a route diagram and the topology show where the messages go while the integration runs, so the busy part stands out at a glance, not only as counts that go up. The architecture shows it between its groups. Press `w` to turn it off and on; the choice is kept for the next start.
 
 -   **Dots on the arrows** move along an arrow while messages reach the step below it: the more messages a second, the faster and closer together they are. They are red when most of the messages fail there.
     
@@ -170,7 +188,7 @@ With the metrics on, a route diagram and the topology show where the messages go
     
 -   **In the topology** the dots go along the edges into the routes that get messages, at the pace of the route they go into. An edge from a route that gets no messages has none, even when the route it goes into gets them from another one.
     
--   **In the architecture** the dots go along a link between two groups at the pace of the messages into the routes of the group it goes to, from the routes of the group it comes from. With **x** on, red dots go into the Error handling box at the pace the routes of a group fail, handled or not, so where the failures go shows at a glance. With **e** on, the dots come in from an external system at the pace of the route that consumes from it, and go out to one at the pace of the messages the integration counts for that endpoint (else of the route that sends to it). The architecture is read from the source files, so this needs the integration running: a source route counts when it is matched to a running route, by its id or, without one, by the endpoint it consumes from.
+-   **In the architecture** the dots go along a link between two groups at the pace of the messages into the routes of the group it goes to, from the routes of the group it comes from. With `x` on, red dots go into the Error handling box at the pace the routes of a group fail, handled or not, so where the failures go shows at a glance. With `e` on, the dots come in from an external system at the pace of the route that consumes from it, and go out to one at the pace of the messages the integration counts for that endpoint (else of the route that sends to it). The architecture is read from the source files, so this needs the integration running: a source route counts when it is matched to a running route, by its id or, without one, by the endpoint it consumes from.
     
 -   **A stuck step** of a route diagram, where exchanges wait and none has finished for a few seconds, has a spinner in its top border, with how many wait and how long ago the step last finished one (`⠹ 3 inflight · 12s`), or `none done` when it never did, such as a call to a system that does not answer.
     
@@ -185,7 +203,7 @@ The rates come from the counts the diagram loads about once a second, so the flo
 
 ### Body Types
 
-When the integration runs with the message history on, such as with `camel run --dev`, Camel keeps the body types each step has been reached with, across the messages (see [Body types](camel-jbang-diagnostics.html#_body_types) for the same in the Camel CLI). In a route, press **y** to show them beside the arrow into each step, so the arrows show how the body changes along the route:
+When the integration runs with the message history on, such as with `camel run --dev`, Camel keeps the body types each step has been reached with, across the messages (see [Body types](camel-jbang-diagnostics.html#_body_types) for the same in the Camel CLI). In a route, press `y` to show them beside the arrow into each step, so the arrows show how the body changes along the route:
 
 ```text
            ┌──────────────────────┐
@@ -230,44 +248,44 @@ An integration of a Camel version before 4.24, or without camel-xml-io, has neit
  
 | Key | Action |
 | --- | --- |
-| **Arrow keys** | Navigate between groups (architecture), route boxes (topology) or EIP nodes (route) |
-| **Enter** | Go down a level: from a group to the topology, from a route box to its steps; on a step with `↵`, jump to the linked route |
-| **Esc** | Go up a level (previous route, topology, architecture); at the architecture, back to the Overview tab |
-| **t** | Jump to topology view |
-| **d** | In a route: show or hide the detail panel of the selected step (its options and documentation) |
-| **g** | In a route: go to a step by name (a filter popup) |
-| **m** | Toggle metrics overlay |
-| **w** | The live flow on or off: dots on the arrows the messages go along, in a route, the topology and the architecture, and the stuck steps of a route marked |
-| **y** | In a route: show the body types each step has been reached with, beside the arrows into the steps |
-| **+** / **\-** | In a route, the topology and the architecture: zoom in or out (detailed, compact, bare, and in a route overview) |
-| **z** | In a route, the topology and the architecture: fit, the most detail in which it fits the screen |
-| **p** | Show or hide the mini panels over the diagram: the map of the topology and the tree of the route |
-| **Space** | In a route: fold the block of the selected step, or unfold a folded step; in the topology: fold the group of the selected route, or unfold a folded group |
-| **f** | In a route: fold all the blocks; in the topology: fold all the groups |
-| **F** | In a route: expand all the blocks; in the topology: unfold all the groups |
-| **e** | External systems: in the topology off, edges, all; in the architecture off or edges |
-| **a** | AI-assisted parts shown, or the facts alone; without a `camel-summary.md` yet, has the AI write one |
-| **b** (or **n**) | Business view (labels, what capabilities achieve) or technical view (route ids, endpoints) |
-| **c** | View route source code |
-| **v** | Next level: Architecture, Topology, Route |
-| **u** | In the architecture and the topology: show or hide the utility routes |
-| **g** | In the topology: show each route’s group (route group, AI capability, shared services, utility) |
-| **!** | With chaos on in the integration: the known chaos rules for the selected step, its endpoint or its route (see [Chaos](camel-jbang-tui-observe.html#_chaos)) |
-| **x** | In the topology and a route: show or hide the error handling, in a frame of its own (needs Camel 4.23+ in the integration); in the architecture, the routes reached only on error in a box of their own |
-| **s** | Open the integration summary (`camel-summary.md`) in the document viewer, from any level |
-| **PgUp** / **PgDn**, **Home** / **End** | Scroll a page, or to the top or end |
+| Arrow keys | Navigate between groups (architecture), route boxes (topology) or EIP nodes (route) |
+| `Enter` | Go down a level: from a group to the topology, from a route box to its steps; on a step with `↵`, jump to the linked route |
+| `Esc` | Go up a level (previous route, topology, architecture); at the architecture, back to the Overview tab |
+| `t` | Jump to topology view |
+| `d` | In a route: show or hide the detail panel of the selected step (its options and documentation) |
+| `g` | In a route: go to a step by name (a filter popup) |
+| `m` | Toggle metrics overlay |
+| `w` | The live flow on or off: dots on the arrows the messages go along, in a route, the topology and the architecture, and the stuck steps of a route marked |
+| `y` | In a route: show the body types each step has been reached with, beside the arrows into the steps |
+| `+` / `-` | In a route, the topology and the architecture: zoom in or out (detailed, compact, bare, and in a route overview) |
+| `z` | In a route, the topology and the architecture: fit, the most detail in which it fits the screen |
+| `p` | Show or hide the mini panels over the diagram: the map of the topology and the tree of the route |
+| `Space` | In a route: fold the block of the selected step, or unfold a folded step; in the topology: fold the group of the selected route, or unfold a folded group |
+| `f` | In a route: fold all the blocks; in the topology: fold all the groups |
+| `F` | In a route: expand all the blocks; in the topology: unfold all the groups |
+| `e` | External systems: in the topology off, edges, all; in the architecture off or edges |
+| `a` | AI-assisted parts shown, or the facts alone; without a `camel-summary.md` yet, has the AI write one |
+| `b` (or `n`) | Business view (labels, what capabilities achieve) or technical view (route ids, endpoints) |
+| `c` | View route source code |
+| `v` | Next level: Architecture, Topology, Route |
+| `u` | In the architecture and the topology: show or hide the utility routes |
+| `g` | In the topology: show each route’s group (route group, AI capability, shared services, utility) |
+| `!` | With chaos on in the integration: the known chaos rules for the selected step, its endpoint or its route (see [Chaos](camel-jbang-tui-observe.html#_chaos)) |
+| `x` | In the topology and a route: show or hide the error handling, in a frame of its own (needs Camel 4.23+ in the integration); in the architecture, the routes reached only on error in a box of their own |
+| `s` | Open the integration summary (`camel-summary.md`) in the document viewer, from any level |
+| `PgUp` / `PgDn`, `Home` / `End` | Scroll a page, or to the top or end |
 
 ### Source View
 
-**c** opens the source of the selected route or step over the diagram:
+`c` opens the source of the selected route or step over the diagram:
 
  
 | Key | Action |
 | --- | --- |
-| **Up/Down** | Move the cursor between lines |
-| **Ctrl+Up/Down** | Scroll without moving the cursor |
-| **Left/Right** | Scroll sideways |
-| **PgUp/PgDn**, **Home/End** | Page, or go to the top or end |
-| **Space** | Show the route in YAML, Java or XML (see [YAML, Java and XML](camel-jbang-tui-source-editor.html#_yaml_java_and_xml)) |
-| **Enter** | Select the diagram step closest to the line of the cursor |
-| **Esc** / **c** | Close the source |
+| `Up/Down` | Move the cursor between lines |
+| `Ctrl+Up/Down` | Scroll without moving the cursor |
+| `Left/Right` | Scroll sideways |
+| `PgUp/PgDn`, `Home/End` | Page, or go to the top or end |
+| `Space` | Show the route in YAML, Java or XML (see [YAML, Java and XML](camel-jbang-tui-source-editor.html#_yaml_java_and_xml)) |
+| `Enter` | Select the diagram step closest to the line of the cursor |
+| `Esc` / `c` | Close the source |

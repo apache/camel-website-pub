@@ -7,7 +7,7 @@ This document is for helping you upgrade your Apache Camel application from Came
 
 ## Upgrading Camel 4.6 to 4.7
 
-### API changes
+### camel-api - ValidatorKey and TransformerKey moved to org.apache.camel.spi
 
 Breaking
 
@@ -15,7 +15,7 @@ The class `org.apache.camel.impl.engine.ValidatorKey` moved to `org.apache.camel
 
 The `org.apache.camel.spi.RestRegistry` method `addRestService` has added `boolean contractFirst` parameter to define if the Rest service is _contract-first_ or _code-first_.
 
-### Camel Kotlin deprecation
+### camel-kotlin-dsl - deprecated
 
 Deprecation
 
@@ -23,7 +23,7 @@ Camel Kotlin DSL is deprecated.
 
 ### Camel Spring Boot
 
-#### camel-debug-starter
+#### camel-debug-starter - debugger moved from camel-spring-boot, enabled by default
 
 Breaking
 
@@ -31,7 +31,7 @@ Using camel debugger with Spring Boot is now moved from `camel-spring-boot` into
 
 The `camel-debug-starter` now has `camel.debug.enabled=true` by default to let the debugger be installed out of the box, by having the JAR on the classpath (as intended). You can turn this off via `camel.debug.enabled=false`.
 
-### DSL
+### camel-core - Load Balancer EIP: balancers renamed, and WireTap EIP deep-copy
 
 Breaking
 
@@ -81,13 +81,13 @@ To:
 </route>
 ```
 
-### camel-cloud
+### camel-cloud - deprecated
 
 Deprecation
 
 The camel-cloud component has been deprecated.
 
-### camel-core
+### camel-core - EndpointRegistry is a Map, type converter statistics are immutable
 
 Breaking
 
@@ -97,7 +97,7 @@ The `EndpointRegistry` interface has been slightly changed to now directly exten
 
 The statistics collector in the registry has been made immutable. As such, enabling collection of statistics has to be done prior to creating the type converter registry
 
-### camel-health
+### camel-health - consumer check follows auto-startup, DOWN during route restarts
 
 Behavior change
 
@@ -107,7 +107,7 @@ Previously a route that has not been started due to `auto-startup=false` would s
 
 The `SupervisingRouteController` has now been pre-configured to report `DOWN` during restart attempts, and also when giving up starting a route. It is the `UnhealthyOnExhausted` and `UnhealthyOnRestarting` options that have been changed to be default `true`. To have previous behavior, you can set these options to `false`.
 
-### camel-as2
+### camel-as2 - server requires the configured encryption and signature
 
 Behavior change
 
@@ -125,19 +125,19 @@ When the AS2 server is configured with a message signature validation certificat
 
 <table class="tableblock frame-all grid-all stretch"><colgroup><col> <col> <col> <col> <col></colgroup><tbody><tr><td class="tableblock halign-left valign-top"><strong>signing cert</strong></td><td class="tableblock halign-left valign-top">no</td><td class="tableblock halign-left valign-top">yes</td><td class="tableblock halign-left valign-top">no</td><td class="tableblock halign-left valign-top">yes</td></tr><tr><td class="tableblock halign-left valign-top"><strong>decryption key</strong></td><td class="tableblock halign-left valign-top">no</td><td class="tableblock halign-left valign-top">no</td><td class="tableblock halign-left valign-top">yes</td><td class="tableblock halign-left valign-top">yes</td></tr><tr><td class="tableblock halign-left valign-top"><strong>plain</strong></td><td class="tableblock halign-left valign-top"></td><td class="tableblock halign-left valign-top">insufficient-security</td><td class="tableblock halign-left valign-top">insufficient-security</td><td class="tableblock halign-left valign-top">insufficient-security</td></tr><tr><td class="tableblock halign-left valign-top"><strong>signed</strong></td><td class="tableblock halign-left valign-top"></td><td class="tableblock halign-left valign-top"></td><td class="tableblock halign-left valign-top">insufficient-security</td><td class="tableblock halign-left valign-top">insufficient-security</td></tr><tr><td class="tableblock halign-left valign-top"><strong>encrypted</strong></td><td class="tableblock halign-left valign-top">decryption-failure</td><td class="tableblock halign-left valign-top">decryption-failure</td><td class="tableblock halign-left valign-top"></td><td class="tableblock halign-left valign-top">insufficient-security</td></tr><tr><td class="tableblock halign-left valign-top"><strong>signed-encrypted</strong></td><td class="tableblock halign-left valign-top">decryption-failure</td><td class="tableblock halign-left valign-top">decryption-failure</td><td class="tableblock halign-left valign-top"></td><td class="tableblock halign-left valign-top"></td></tr><tr><td class="tableblock halign-left valign-top"><strong>plain-compressed</strong></td><td class="tableblock halign-left valign-top"></td><td class="tableblock halign-left valign-top">insufficient-security</td><td class="tableblock halign-left valign-top">insufficient-security</td><td class="tableblock halign-left valign-top">insufficient-security</td></tr><tr><td class="tableblock halign-left valign-top"><strong>compressed-signed</strong></td><td class="tableblock halign-left valign-top"></td><td class="tableblock halign-left valign-top"></td><td class="tableblock halign-left valign-top">insufficient-security</td><td class="tableblock halign-left valign-top">insufficient-security</td></tr><tr><td class="tableblock halign-left valign-top"><strong>signed-compressed</strong></td><td class="tableblock halign-left valign-top"></td><td class="tableblock halign-left valign-top"></td><td class="tableblock halign-left valign-top">insufficient-security</td><td class="tableblock halign-left valign-top">insufficient-security</td></tr><tr><td class="tableblock halign-left valign-top"><strong>encrypted-compressed</strong></td><td class="tableblock halign-left valign-top">decryption-failure</td><td class="tableblock halign-left valign-top">decryption-failure</td><td class="tableblock halign-left valign-top"></td><td class="tableblock halign-left valign-top">insufficient-security</td></tr><tr><td class="tableblock halign-left valign-top"><strong>encrypted-compressed-signed</strong></td><td class="tableblock halign-left valign-top">decryption-failure</td><td class="tableblock halign-left valign-top">decryption-failure</td><td class="tableblock halign-left valign-top"></td><td class="tableblock halign-left valign-top"></td></tr><tr><td class="tableblock halign-left valign-top"><strong>encrypted-signed-compressed</strong></td><td class="tableblock halign-left valign-top">decryption-failure</td><td class="tableblock halign-left valign-top">decryption-failure</td><td class="tableblock halign-left valign-top"></td><td class="tableblock halign-left valign-top"></td></tr></tbody></table>
 
-### camel-cloudevents
+### camel-cloudevents - API moved into camel-api
 
 Breaking
 
 Moved the `camel-cloudevents` api into `camel-api` and removed the `camel-cloudevents` dependency from all components that provide CloudEvent transformers.
 
-### camel-crypto
+### camel-crypto - PGP moved to camel-crypto-pgp
 
 Breaking
 
 PGP dataformat functionality was extracted from `camel-crypto` JAR and placed into `camel-crypto-pgp`.
 
-### camel-debug
+### camel-debug - messageHistoryOnBreakpointAsXml includes the current node
 
 Behavior change
 
@@ -145,13 +145,13 @@ The debugger (using `org.apache.camel.spi.BacklogDebugger`) used for tooling suc
 
 An internal change is that the MBean operation `messageHistoryOnBreakpointAsXml` on `ManagedBacklogDebugger` now includes the current node as last message history, which was expected by IDEA tooling, to make it function again.
 
-### camel-file
+### camel-file - idempotent consumer runs in eager mode
 
 Behavior change
 
 When using `idempotent=true` then the file consumer will now run in eager mode, and `add` the file to the repository before processing, and call `confirm` when done. Setting `idempotentEager=false` will use the old behaviour.
 
-### camel-hashicorp-vault
+### camel-hashicorp-vault - camel.vault.hashicorp.engine removed
 
 Breaking
 
@@ -165,7 +165,7 @@ You can now use the following syntax:
 
 Where engine will be the Hashicorp Vault Engine to be used. This means you’ll be able to use multiple engines at the same time. More details at CAMEL-20775 issue.
 
-### camel-jetty / camel-servlet / camel-undertow
+### camel-jetty, camel-servlet, camel-undertow - servlet request and response headers removed
 
 Breaking
 
@@ -185,19 +185,19 @@ ServletRequest request = exchange.getMessage(HttpMessage.class).getRequest();
 ServletResponse response = exchange.getMessage(HttpMessage.class).getResponse();
 ```
 
-### camel-pubnub
+### camel-pubnub - PubNub client 9, wherenow operation removed
 
 Breaking
 
 Upgraded PubNub client from v6 to v9 and the `wherenow` operation is removed due to no longer present in the client.
 
-### camel-seda / camel-disruptor
+### camel-seda, camel-disruptor - deep-copy of a StreamCache body for InOnly
 
 Behavior change
 
 When using `InOnly` exchange pattern then the producer makes a copy of the message to be added to the queue. Camel will now do a deep-copy if the message body is of `StreamCache` type to make access to the message body thread-safe.
 
-### camel-spring-security
+### camel-spring-security - route policies use AuthorizationManager
 
 Breaking
 
@@ -222,7 +222,7 @@ authorizationPolicy.setAuthorizationManager(AuthorityAuthorizationManager.hasRol
 
 This new pattern supports a more expressive language to define your own authorization rules, exposing the full power of the Spring Security framework to Camel route policies. See the [spring documentation](https://docs.spring.io/spring-security/reference/5.8/migration/servlet/authorization.html#servlet-replace-permissionevaluator-bean-with-methodsecurityexpression-handler) for further details on how to migrate your custom code from `AccessDecisionManager` to `AuthorizationManager`.
 
-### camel-jbang
+### Camel CLI - generate commands moved to a plugin
 
 Breaking
 
@@ -235,7 +235,7 @@ camel plugin add generate
 > **Tip**
 > You can see the list of available plugins using `camel plugin get --all`.
 
-### camel-test
+### camel-test - CamelTestSupport methods deprecated
 
 Deprecation
 

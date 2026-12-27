@@ -7,25 +7,25 @@ This document is for helping you upgrade your Apache Camel application from Came
 
 ## Upgrading Camel 4.16 to 4.17
 
-### Component deprecation
+### camel-stomp - deprecated
 
 Deprecation
 
 The `camel-stomp` component is deprecated.
 
-### Maven Archetypes
+### camel-archetype-spring - deprecated
 
 Deprecation
 
 The `camel-archetype-spring` maven archetype is deprecated. This archetype is generating classic old-fashioned Spring XML `<beans>` projects. Use Spring Boot instead.
 
-### TestContainers updated to 2.0.2
+### camel-test-infra - TestContainers 2.0.2
 
 Breaking
 
 TestContainers (TC) is updated to 2.0.2, see the [TC release notes since 2.0.0](https://github.com/testcontainers/testcontainers-java/releases) and CAMEL-22720, noteworthy are: Removed JUnit 4 support, All modules are now prefixed with testcontainers-. For example, org.testcontainers:mysql is now org.testcontainers:testcontainers-mysql. Update docker image version to 25.0.5. Set default docker API version to 1.44.
 
-### camel-cluster
+### camel-cluster - cluster lock options exposed as metadata
 
 Good to know
 
@@ -46,7 +46,7 @@ The cluster locking components has been made more tooling friendly for configura
 -   camel-zookeeper
     
 
-### camel-core
+### camel-core - transformDataType EIP, and pollEnrich keeps the incoming headers
 
 Breaking
 
@@ -85,19 +85,19 @@ Custom components which has a custom message implementation by extending `Defaul
     }
 ```
 
-### camel-debezium
+### camel-debezium - Debezium 3.4.0
 
 Good to know
 
 The `camel-debezium` component has upgraded from Debezium 3.3.2 to 3.4.0.
 
-### camel-docling
+### camel-docling - EXTRACT\_METADATA extracts only filename, filesize and filepath
 
 Behavior change
 
 There is a regression related to `EXTRACT_METADATA` operation. Only filename, filesize and filepath are still extracted.
 
-### camel-ftp
+### camel-ftp - producer health check
 
 Behavior change
 
@@ -105,7 +105,7 @@ Add producer health check to `camel-ftp`. Notice that producer health checks are
 
 If you have enabled producer health checks globally, then you can turn off this on `camel-ftp` component to not use the newly introduced checks in `camel-ftp` to have same behavior as previously.
 
-### camel-infinispan
+### camel-infinispan - Infinispan 16
 
 Behavior change
 
@@ -115,7 +115,7 @@ If you choose to listen for cache events on the `infinispan-embedded` consumer, 
 
 ### camel-salesforce
 
-#### clientSecret now optional for refresh token authentication
+#### camel-salesforce - clientSecret now optional for refresh token authentication
 
 Good to know
 
@@ -123,7 +123,7 @@ The `clientSecret` parameter is now optional when using refresh token authentica
 
 If you were previously providing a `clientSecret` with refresh token authentication, no changes are required - it will continue to work.
 
-#### Integration test infrastructure changes
+#### camel-salesforce - integration test infrastructure changes
 
 Good to know
 
@@ -140,19 +140,19 @@ The integration test setup has been modernized to use Salesforce CLI instead of 
 
 See `components/camel-salesforce/it/resources/README.md` for detailed setup instructions.
 
-### camel-tika
+### camel-tika - Tika 3, textMain removed from tikaParseOutputFormat
 
 Breaking
 
 Upgraded to Tika v3, and removed `textMain` from `tikaParseOutputFormat` option.
 
-### camel-undertow
+### camel-undertow - headers with invalid characters in their names are skipped
 
 Behavior change
 
 This component will not skip headers that has invalid characters in key names (UT10052), implemented in the `UndertowHeaderFilterStrategy` class.
 
-### camel-jbang
+### Camel CLI - Kamelets catalog downloaded on demand, and Gradle export deprecated
 
 Breaking
 

@@ -37,13 +37,15 @@ camel.mdc.customExchangeHeaders = myKey
 
 The values travel with the exchange, so no context propagation is needed for asynchronous components such as `wireTap`.
 
-Both options take a comma-separated list of names. A name can have `*` as a wildcard, which stands for any characters:
+Both options take a comma-separated list of names. A name can have `*` as a wildcard, which stands for any characters (also none). A name matches the whole header or property name, not a part of it:
 
  
 | Value | Puts in the MDC |
 | --- | --- |
 | `orderId,customerId` | The `orderId` and `customerId` headers |
 | `CAMEL_HTTP_*` | The headers whose name has `CAMEL_HTTP_` followed by any characters, such as `CAMEL_HTTP_METHOD` |
+| `*_ID` | The headers whose name ends with `_ID`, such as `MY_ID` but not `MY_ID_X` |
+| `*order*` | The headers whose name contains `order`, such as `orderId` and `myorder` |
 | `*` | All headers |
 
 ## Trace and span ids

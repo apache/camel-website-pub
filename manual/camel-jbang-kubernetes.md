@@ -38,7 +38,7 @@ This exports a Spring Boot project named `my-app`, builds the container image, p
 
 To build a WAR image for an external Tomcat deployment, use `camel kubernetes export` with `--runtime=spring-boot --packaging=war`. Spring Boot 4.x targets Tomcat 11. Spring Boot 3.x targets Tomcat 10.1 and requires the latest compatible Camel Spring Boot 4.18.x BOM, selected explicitly with `--camel-spring-boot-version`.
 
-The WAR is assembled as `ROOT.war` in the Tomcat image’s `webapps` directory. The WAR-based image assembly supports the `jib` and `docker` image builders; S2I is not supported.
+The WAR is assembled as `ROOT.war` in the Tomcat image’s `webapps` directory, with the `jib` or the `docker` image builder, as any other image.
 
 ```bash
 camel kubernetes export * --runtime=spring-boot --packaging=war --name=my-app
@@ -248,7 +248,7 @@ camel kubernetes export * --runtime=spring-boot --cluster-type=openshift
 Deploy the exported project with `./mvnw package oc:deploy`.
 
 > **Note**
-> On OpenShift the plugin always uses the `docker` image builder: another `--image-builder`, such as `jib` or `s2i`, is replaced (the command prints `OpenShift forcing --image-builder=docker`).
+> On OpenShift the plugin always uses the `docker` image builder: `--image-builder=jib` is replaced (the command prints `OpenShift forcing --image-builder=docker`).
 
 > **Tip**
 > Set `--image-group` to your OpenShift project (namespace), since it is part of the image coordinates: `image-registry.openshift-image-registry.svc:5000/<project>/<name>:<tag>`. `run` uses the current namespace when it detects OpenShift.
@@ -280,4 +280,4 @@ On Minikube the image is built with Docker straight into the Minikube Docker dae
 
 `camel kubernetes traits` lists the traits, and `camel kubernetes traits <trait>` the options of one trait.
 
-[Kubernetes Plugin Advanced Options](camel-jbang-kubernetes-advanced.md) covers the trait options inherited from Camel K: the full container, Service, Ingress and OpenShift Route settings, running as a CronJob, Knative serving and eventing, the Jolokia port, Prometheus metrics, mounts, and OpenAPI specs from ConfigMaps.
+[Kubernetes Plugin Advanced Options](camel-jbang-kubernetes-advanced.md) covers the trait options: the full container, Service, Ingress and OpenShift Route settings, running as a CronJob, Knative serving and eventing, the Jolokia port, Prometheus metrics, mounts, and OpenAPI specs from ConfigMaps.

@@ -7,7 +7,7 @@ This document is for helping you upgrade your Apache Camel application from Came
 
 ## Upgrading from 4.10.7 to 4.10.8
 
-### camel-tika
+### camel-tika - Tika 3, textMain removed from tikaParseOutputFormat
 
 Breaking
 
@@ -15,7 +15,7 @@ Upgraded to Tika v3, and removed `textMain` from `tikaParseOutputFormat` option.
 
 ## Upgrading from 4.10.5 to 4.10.7
 
-### camel-file / camel-ftp / camel-smb / camel-azure-files
+### camel-file, camel-ftp, camel-smb, camel-azure-files - starting directory creation is retried
 
 Good to know
 
@@ -23,7 +23,7 @@ The consumers (`camel-ftp`, `camel-smb`, and `camel-azure-files`) will now in ca
 
 ## Upgrading from 4.10.4 to 4.10.5
 
-### camel-core
+### camel-core - JsonLibrary: the unused Johnzon value is removed
 
 Breaking
 
@@ -31,7 +31,7 @@ Removed unused `Johnzon` in `org.apache.camel.model.dataformat.JsonLibrary` enum
 
 ## Upgrading from 4.10.3 to 4.10.4
 
-### Java DSL
+### camel-core - Java DSL: nested Choice needs end().endChoice()
 
 Breaking
 
@@ -79,13 +79,13 @@ from("direct:start")
 
 Notice that the `endChoice` is changed to `end().endChoice()`. This is required to be consistent to end the current choice (inner) and then afterwards change the scope to be Choice EIP to be able to continue in the outer Choice. Otherwise the Java DSL cannot know the scope is Choice EIP and you would not be able to add the `otherwise` block to the outer Choice.
 
-### Propagating variables in EIPs in seda/kamelet components
+### camel-core - variables: propagated by EIPs and by the seda and kamelet components
 
 Behavior change
 
 The kamelet and seda component and EIPs such as Split, Multicast, Recipient List, Enrich, PollEnrich, Loop (copy mode) will now also propagate exchange variables as well into the result (i.e. exchange properties and message headers is already being propagated).
 
-### camel-micrometer
+### camel-micrometer - tags parameter is multivalued
 
 Breaking
 
@@ -99,7 +99,7 @@ No changes
 
 ### EIPs
 
-#### Recipient List, Split and Multicast EIP
+#### camel-core - Recipient List, Split and Multicast EIP: synchronous in parallel mode
 
 Good to know
 
@@ -107,13 +107,13 @@ In parallel processing mode, you can also enable `synchronous=true` to force the
 
 Setting `synchronous=true` is the same behaviour is in Camel 2 which did not have the reactive routing engine.
 
-#### WireTap and OnCompletion EIP
+#### camel-core - WireTap and OnCompletion EIP: MDC context is propagated
 
 Behavior change
 
 When MDC is enabled, then the WireTap and OnCompletion (in parallel mode) will now propagate MDC context when creating threads to process the exchanges. This makes these EIPs similar to how other EIPs such as Multicast EIP already does this.
 
-### camel-bean
+### camel-bean - the CamelBeanMethodName header is no longer supported
 
 Breaking
 
@@ -125,7 +125,7 @@ _Java-only: specifying bean method via header_
     toD("bean:myBean?method=${header.myMethodName}");
 ```
 
-### camel-sql
+### camel-sql - batch mode runs in a single transaction
 
 Behavior change
 
@@ -133,7 +133,7 @@ When inserting or updating many rows in `batch=true` mode (producer) then this c
 
 ## Upgrading from 4.10.0 to 4.10.1
 
-### camel-api
+### camel-api - Message.removeTraits and Registry.bind with Supplier added
 
 Breaking
 
@@ -141,7 +141,7 @@ Added `removeTraits` method to `org.apache.camel.Message`.
 
 Added `bind` method that accepts `Supplier` for the bean and also accepts init and destroy methods, to the `org.apache.camel.spi.Registry` interface.
 
-### camel-attachments
+### camel-attachments - attachments stored as a message trait
 
 Breaking
 
@@ -154,19 +154,19 @@ am.addAttachment("message1.xml", new DataHandler(new FileDataSource(new File("sr
 
 The class `org.apache.camel.attachment.AttachmentMap` has been removed. Removed `getDelegateMessage` method from `org.apache.camel.attachment.AttachmentMessage`.
 
-### camel-ftp
+### camel-ftp - file name header includes the relative path in recursive mode
 
 Behavior change
 
 The file name header `Exchange.FILE_NAME` now includes the relative path such as `subdir/hello.txt` when using `recursive=true`, to be similar to how `camel-file` component behaves.
 
-### camel-kafka
+### camel-kafka - recordMetadata defaults to false
 
 Behavior change
 
 The camel-kafka option `recordMetadata` has changed default from `true` to `false`.
 
-### camel-jbang
+### Camel CLI - export uses lazy-bean by default
 
 Behavior change
 
@@ -174,7 +174,7 @@ The option `lazy-bean` has changed to be default `true` when exporting to make t
 
 ## Upgrading Camel 4.9 to 4.10
 
-### XML DSL changes
+### camel-xml-io-dsl - intercept, circuitBreaker and loadBalance changes
 
 Breaking
 
@@ -250,19 +250,19 @@ Should now be:
   </loadBalance>
 ```
 
-### camel-aws2-s3
+### camel-aws2-s3 - producer uses CamelAwsS3OverrideBucketName for the bucket
 
 Breaking
 
 The header `CamelAwsS3BucketName` for setting a bucket to write to, on the producer side, cannot be used anymore: the header `CamelAwsS3OverrideBucketName` must be used instead. This was done to avoid situation in which you’re moving a file from a bucket to a different one, and the header coming from the S3 consumer is used as bucket name for S3 Producer. You can find more information on CAMEL-21680.
 
-### camel-azure-files
+### camel-azure-files - FilesHeaders renamed to FilesConstants
 
 Breaking
 
 The class `org.apache.camel.component.file.azure.FilesHeaders` has been renamed to `org.apache.camel.component.file.azure.FilesConstants`.
 
-### camel-file
+### camel-file - APIs take a Supplier<GenericFile>
 
 Breaking
 
@@ -272,7 +272,7 @@ This optimization has changed APIs in the `camel-file` component to let methods 
 
 Camel users who have created 3rd party component extending `camel-file` may need to migrate your components.
 
-### camel-google-pubsub-lite
+### camel-google-pubsub-lite - deprecated
 
 Deprecation
 
@@ -280,13 +280,13 @@ The component `camel-google-pubsub-lite` has been deprecated following the depre
 
 Google recommends migrating your Pub/Sub Lite service to either Google Cloud Managed Service for Apache Kafka or Google Cloud Pub/Sub. Depending on your choice, you should use `camel-kafka` or `camel-google-pubsub component`, respectively.
 
-### camel-google-storage
+### camel-google-storage - producer uses CamelGoogleCloudStorageOverrideBucketName for the bucket
 
 Breaking
 
 The header `CamelGoogleCloudStorageBucketName` for setting a bucket to write to, on the producer side, cannot be used anymore: the header `CamelGoogleCloudStorageOverrideBucketName` must be used instead. This was done to avoid situation in which you’re moving a file from a bucket to a different one, and the header coming from the Google Storage consumer is used as bucket name for Google Storage Producer. You can find more information on CAMEL-21682.
 
-### camel-jgroups
+### camel-jgroups - cluster lock removed
 
 Breaking
 
@@ -294,7 +294,7 @@ The cluster lock has been removed as it has been removed in JGroups 5.4 onwards,
 
 The `camel-jgroups-cluster-service-starter` in Camel Spring Boot has been removed.
 
-### camel-kamelet
+### camel-kamelet - Kamelets use the error handler of the route
 
 Behavior change
 
@@ -343,37 +343,37 @@ Then notice the error handler has been configured to do redeliveries up till 5 t
 
 The option `noErrorHandler` has changed default from `true` to `false`. You should only use this option if you want to turn on error handling inside Kamelets all together. However, this should only be used in advanced/rare use-cases. This option may in the future be deprecated and removed.
 
-### camel-langchain4j-chat
+### camel-langchain4j-chat - function calling removed
 
 Breaking
 
 The function calling feature was removed. Please use the `camel-langchain4j-tools` component for function calling.
 
-### camel-micrometer
+### camel-micrometer - exchange events use the endpoint base URI
 
 Behavior change
 
 We have fixed a flawed behavior when using dynamic endpoints which made the generation of endpoint events to grow in an uncontrolled way. From now on the component will generate events for the endpoint base URI as a default behavior. If you still want to collect events for the extended URI (including the parameters), then, you can use the `camel.metrics.baseEndpointURIExchangeEventNotifier=false` configuration. Mind that this is strongly discouraged as it can make your number of events growing out of control.
 
-### camel-mina
+### camel-mina - object codec needs objectCodecPattern
 
 Breaking
 
 If using object codec, then you should configure the `objectCodecPattern` configuration to specify which java classes (FQN) to allow for Object serialization. You can use `*` to accept all patterns.
 
-### camel-minio
+### camel-minio - producer uses CamelMinioOverrideBucketName for the bucket
 
 Breaking
 
 The header `CamelMinioBucketName` for setting a bucket to write to, on the producer side, cannot be used anymore: the header `CamelMinioOverrideBucketName` must be used instead. This was done to avoid situation in which you’re moving a file from a bucket to a different one, and the header coming from the Minio consumer is used as bucket name for Minio Producer. You can find more information on CAMEL-21678.
 
-### camel-smb
+### camel-smb - extends the GenericFile classes
 
 Good to know
 
 The `camel-smb` component has been updated to extend `GenericFile` classes and now supports more consumer and producer options. The Consumer includes options for filtering, pre and post processing, duplicate handling, directory traversal, polling, and readlocks. The Producer includes options for writing to temporary files, writing content, and handling existing files.
 
-### camel-solr
+### camel-solr - refactored, headers renamed with the CamelSolr prefix
 
 Breaking
 
@@ -381,19 +381,19 @@ The `camel-solr` component has been refactored. The `solrs` and `solrCloud` sche
 
 All the solr headers has been renamed to use `CamelSolr` as prefix, such as `operation` → `CamelSolrOperation`.
 
-### camel-spring-boot
+### camel-spring-boot - camel-k-starter removed
 
 Breaking
 
 The `camel-k-starter` has been removed.
 
-### camel-tracing
+### camel-tracing - MDC trace\_id and span\_id are deprecated
 
 Deprecation
 
 We have deprecated the setting of MDC `trace_id` and `span_id` in favour of implementation specific feature. You need to check the specific tracing/telemetry component configuration to learn how to switch from the deprecated configuration to the new one. Most of the time you will need to remove the `camel.main.use-mdc-logging` Camel property (or set it to `false`) and add dependencies and configuration settings to enable the specific component instrumentation.
 
-### camel-jbang
+### Camel CLI - camel-k commands and the --source option removed
 
 Breaking
 
@@ -403,7 +403,7 @@ The `camel dependency update` has removed the option `--source` to specify the s
 
 `camel dependency update --source=MyRoute.java` to be `camel dependency update MyRoute.java`.
 
-### camel-test-infra
+### camel-test-infra - ContainerService constructors are no longer accessible
 
 Breaking
 

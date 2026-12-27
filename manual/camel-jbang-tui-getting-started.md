@@ -22,26 +22,26 @@ The TUI finds every running Camel integration on your machine; there is nothing 
 
 ## Option 2: Built-in Examples
 
-No route yet? The TUI ships with a catalog of examples that run as they are. Open the TUI and press **F2**, then select _Run an example…​_:
+No route yet? The TUI ships with a catalog of examples that run as they are. Open the TUI and press `F2`, then select _Run an example…​_:
 
 ```bash
 camel tui
 ```
 
-1.  Press **F2** to open the actions menu
+1.  Press `F2` to open the actions menu
     
-2.  Select **Run an example…​**
+2.  Select _Run an example…​_
     
 3.  Browse the example catalog — type to filter by name
     
-4.  Press **Enter** to launch the selected example
+4.  Press `Enter` to launch the selected example
     
 
 ![The Quick start group of the example browser, with the legend of the icons](_images/jbang/camel-tui-example-browser.png)
 
 ### Run Options
 
-Before launching, a run options form lets you choose how the example runs. **Up**/**Down** move between the rows, **Space** or **Left**/**Right** changes a choice, and **Enter** launches:
+Before launching, a run options form lets you choose how the example runs. `Up`/`Down` move between the rows, `Space` or `Left`/`Right` changes a choice, and `Enter` launches:
 
  
 | Row | What it sets |
@@ -52,17 +52,17 @@ Before launching, a run options form lets you choose how the example runs. **Up*
 | Profile | `dev` or `prod` (`--profile`). |
 | Port | The HTTP port (`--port`). |
 | Init heap (-Xms), Max heap (-Xmx) | The heap of the JVM, such as `128m` or `1g`. |
-| Max seconds / Max messages / Max idle secs | Stops the integration after that many seconds, messages or idle seconds; **Space** picks which. |
+| Max seconds / Max messages / Max idle secs | Stops the integration after that many seconds, messages or idle seconds; `Space` picks which. |
 | Web console | The developer console of the runtime over HTTP (`--console`). |
 | Dev mode (live reload) | Reloads the routes when you save them (`--dev`); not for a Maven project. |
 | Observe (health + metrics) | Health checks and metrics (`--observe`). |
 | Backlog trace | Traces the messages for the [Inspect](camel-jbang-tui-observe.html#_live_tracing) tab (`--backlog-trace`). |
 | Stub (no Docker needed) | Replaces the remote endpoints with stubs (`--stub=remote`). |
-| OTel Java Agent | Instruments the integration with the OpenTelemetry Java agent, exporting to the TUI or to Jaeger (**Left**/**Right**). |
+| OTel Java Agent | Instruments the integration with the OpenTelemetry Java agent, exporting to the TUI or to Jaeger (`Left`/`Right`). |
 | Java Flight Recorder (JFR) | Records with JFR for the [JFR](camel-jbang-tui-observe.html#_jfr_runtime_profiling) tab (`--jfr`). |
 | Chaos testing | Turns on camel-chaos to inject faults (`--chaos`); not with profile `prod`. |
 
-When the example has properties, they are listed below the form, to change before it runs, and **+** adds one.
+When the example has properties, they are listed below the form, to change before it runs, and `+` adds one.
 
 Camel Main, Spring Boot and Quarkus run the example in a separate JVM that only contains the dependencies of the example (like a production deployment). JBang runs it the way `camel run` does by default, which starts faster but has the Camel CLI on the classpath as well. This way you can try an example on each runtime without changing its code. When the port the app will listen on (the one you set, else 8080) is taken already, the form says by whom, so a second app with an HTTP server does not fail to start.
 
@@ -70,20 +70,20 @@ When the example or folder has chaos scenarios (`test/chaos/*.chaos`), ←→ on
 
 ![The run options form of the chaos example, with chaos testing on and its payment-outage scenario picked](_images/jbang/camel-tui-run-chaos-scenario.png)
 
-When the example or folder has [Citrus tests](camel-jbang-test.md) (`test/**.citrus.it.yaml**`**, marked 🍋 in the example browser), the form starts with a \*Launch** row: ←→ on it picks between running the integration, running one of the tests, or all of them. A test starts the integration itself (its `camel: cli: run:` action) and then checks it, as `camel test run <file>` does, so the other options of the form do not apply and are greyed out. The integration the test starts is selected as soon as it appears, so you can watch it on the other tabs while the test runs, and the outcome of each test is on the [Tests](camel-jbang-tui-observe.html#_tests) tab (under More > Project).
+When the example or folder has [Citrus tests](camel-jbang-test.md) (`test/*.citrus.it.yaml`, marked 🍋 in the example browser), the form starts with a _Launch_ row: ←→ on it picks between running the integration, running one of the tests, or all of them. A test starts the integration itself (its `camel: cli: run:` action) and then checks it, as `camel test run <file>` does, so the other options of the form do not apply and are greyed out. The integration the test starts is selected as soon as it appears, so you can watch it on the other tabs while the test runs, and the outcome of each test is on the [Tests](camel-jbang-tui-observe.html#_tests) tab (under More > Project).
 
 ### Running the Example
 
 The example starts running in the background. The TUI selects it as soon as it appears. From there you can explore tabs, watch messages flow, inspect the route diagram, and experiment.
 
-If an example needs infrastructure (like Kafka or a database), the TUI starts the services it is missing in containers (Docker or Podman) before it launches the example, unless **Stub** is on. A notification in the footer shows the progress.
+If an example needs infrastructure (like Kafka or a database), the TUI starts the services it is missing in containers (Docker or Podman) before it launches the example, unless _Stub_ is on. A notification in the footer shows the progress.
 
-The same form opens when you run a project you opened with **Open Project…​** (F2 menu) or `camel tui <directory>` (see below). When a `pom.xml` is present, the runtime is detected and locked to match your project.
+The same form opens when you run a project you opened with _Open Project…​_ (F2 menu) or `camel tui <directory>` (see below). When a `pom.xml` is present, the runtime is detected and locked to match your project.
 
 > **Tip**
-> Press **F1** or **?** on any screen for context-sensitive help. Keyboard shortcuts are always shown in the footer bar.
+> Press `F1` or `?` on any screen for context-sensitive help. Keyboard shortcuts are always shown in the footer bar.
 
-The actions menu also has **Run Dev/Infra Service…​**, which starts an infrastructure service such as Kafka or a database in a container, as `camel infra run` does, and **Browse Recipes…​**, which shows the integration-pattern recipes of the catalog (see [Pattern Recipe Browser](camel-jbang-tui.html#_pattern_recipe_browser)).
+The actions menu also has _Run Dev/Infra Service…​_, which starts an infrastructure service such as Kafka or a database in a container, as `camel infra run` does, and _Browse Recipes…​_, which shows the integration-pattern recipes of the catalog (see [Pattern Recipe Browser](camel-jbang-tui.html#_pattern_recipe_browser)).
 
 ## Option 3: Open a Project Directory
 
@@ -94,11 +94,11 @@ camel tui .
 camel tui /path/to/my-project
 ```
 
-The TUI opens the directory in the Source tab so you can browse the project files immediately. When a `pom.xml` is present, the runtime is detected (Spring Boot, Quarkus, or Camel Main). Press **F10** and pick **Run** to run the project: the run options form opens first. Maven projects are run with `camel run pom.xml`, which launches them with the matching goal (`spring-boot:run`, `quarkus:dev`, or `camel:run`), and plain directories are run with `camel run`. Either way the application logs to `~/.camel` so the Log tab shows its logs.
+The TUI opens the directory in the Source tab so you can browse the project files immediately. When a `pom.xml` is present, the runtime is detected (Spring Boot, Quarkus, or Camel Main). Press `F10` and pick _Run_ to run the project: the run options form opens first. Maven projects are run with `camel run pom.xml`, which launches them with the matching goal (`spring-boot:run`, `quarkus:dev`, or `camel:run`), and plain directories are run with `camel run`. Either way the application logs to `~/.camel` so the Log tab shows its logs.
 
-Until it runs, the project is listed as **Stopped**: the Overview says what it is (runtime, Maven or route files, its folder) and the Source pane lists the routes it found and where they are, so **g** opens one. While it runs, the app takes its place under the name it gives itself, with the project’s name next to it; when the run ends, the project is back as Stopped and still selected.
+Until it runs, the project is listed as _Stopped_: the Overview says what it is (runtime, Maven or route files, its folder) and the Source pane lists the routes it found and where they are, so `g` opens one. While it runs, the app takes its place under the name it gives itself, with the project’s name next to it; when the run ends, the project is back as Stopped and still selected.
 
-This way you can explore and run a Camel project without starting it separately first. **F2** > **Open Project…​** opens another folder from inside the TUI.
+This way you can explore and run a Camel project without starting it separately first. `F2` > _Open Project…​_ opens another folder from inside the TUI.
 
 ![A Quarkus project in the Source tab: its Java route and the bean of the line](_images/jbang/camel-tui-main-quarkus-source.png)
 
@@ -127,6 +127,6 @@ Quarkus:
 Once added, start your application as usual and the TUI finds it. There is nothing else to configure: the connector is picked up from the classpath and registers the application with the local Camel CLI.
 
 > **Tip**
-> When you open a Spring Boot, Quarkus or Camel Main project via **F2** > **Open Project…​** and run it with **F10**, the CLI connector dependency is added to the build when your `pom.xml` does not have it, so the TUI can monitor the application without a change to your project.
+> When you open a Spring Boot, Quarkus or Camel Main project via `F2` > _Open Project…​_ and run it with `F10`, the CLI connector dependency is added to the build when your `pom.xml` does not have it, so the TUI can monitor the application without a change to your project.
 
 See [Managing Integrations](camel-jbang-managing.md) for more details.

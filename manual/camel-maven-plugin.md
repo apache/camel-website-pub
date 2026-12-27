@@ -24,10 +24,10 @@ To run the goals with the `camel:` prefix, add the plugin to the `pom.xml` (the 
 
 `camel:run` runs the Camel application from Maven, inside the Maven JVM, with the classpath of the project. You do not need to build a jar, or to write a launcher script.
 
-The goal does not compile the project: compile it in the same command, or run `mvn package` first:
+The goal first runs the build up to the `process-classes` phase, as `spring-boot:run` does, so the project is compiled (but its tests are not run):
 
 ```bash
-mvn compile camel:run
+mvn camel:run
 ```
 
 ```text
@@ -45,7 +45,7 @@ mvn compile camel:run
 Stop it with Ctrl+C, or let it stop by itself after a time or a number of messages, such as in a CI build:
 
 ```bash
-mvn compile camel:run -Dcamel.duration=60
+mvn camel:run -Dcamel.duration=60
 ```
 
 ### Which main class runs
@@ -68,7 +68,7 @@ Set the options in the `<configuration>` of the plugin in the `pom.xml`, or on t
 | --- | --- | --- | --- |
 | `duration` | `camel.duration` | `-1` | How long (seconds) the application runs before it stops. A value of 0 or less runs forever. |
 | `durationIdle` | `camel.durationIdle` | `-1` | How long (seconds) the application can be idle before it stops. A value of 0 or less runs forever. |
-| `durationMaxMessages` | `camel.duration.maxMessages` | `-1` | The number of messages the application processes before it stops. |
+| `durationMaxMessages` | `camel.durationMaxMessages` | `-1` | The number of messages the application processes before it stops. |
 | `profile` | `camel.profile` |  | The Camel Main [profile](profiles.md) to run with: `dev`, `test` or `prod`. |
 | `loggingLevel` | `camel.loggingLevel` | `OFF` | Turns on a built-in console logging (Log4j 2) at this level: `FATAL`, `ERROR`, `WARN`, `INFO`, `DEBUG` or `TRACE`. `OFF` uses the logging of the project. |
 | `logClasspath` | `camel.logClasspath` | `false` | Logs the classpath at startup. |
@@ -83,15 +83,15 @@ Set the options in the `<configuration>` of the plugin in the `pom.xml`, or on t
 | `executableDependency` | `camel.executableDependency` |  | With `includePluginDependencies`, the plugin dependency that has the main class: only it and its dependencies are added. |
 | `cleanupDaemonThreads` | `camel.cleanupDaemonThreads` | `true` | Interrupts the daemon threads that are left when the application stops, and waits for them to end. |
 | `daemonThreadJoinTimeout` | `camel.daemonThreadJoinTimeout` | `15000` | How long (milliseconds) to wait for each daemon thread to end. A value of 0 or less waits without a limit. |
-> **Note**
-> The property of `durationMaxMessages` is `camel.duration.maxMessages`, unlike the other two.
+| `stopUnresponsiveDaemonThreads` | `camel.stopUnresponsiveDaemonThreads` | `false` | Stops a daemon thread that did not end within `daemonThreadJoinTimeout`. Otherwise a WARN is logged and the thread lingers on. |
+| `systemProperties` |  |  | JVM system properties to set before the application starts, as `<systemProperty>` elements with a `<key>` and a `<value>`. The application runs inside the Maven JVM: properties that the JVM reads at its start must go in `MAVEN_OPTS` instead. |
 
 ### Built-in logging
 
 When you want to see the log on the console without setting up logging in the project, turn on the built-in logging:
 
 ```bash
-mvn compile camel:run -Dcamel.loggingLevel=INFO
+mvn camel:run -Dcamel.loggingLevel=INFO
 ```
 
 It logs to the console with colors, in a format like Spring Boot logging. The plugin writes a `log4j2.properties` file to `target/classes` for it, which then replaces the one of the project in `target/classes`.
@@ -101,7 +101,7 @@ It logs to the console with colors, in a format like Spring Boot logging. The pl
 `camel:dev` is `camel:run` in developer mode. It runs the application with the `dev` [profile](profiles.md) (unless you set `profile`), which turns on developer features such as the [developer console](camel-console.md), message history and the backlog tracer in standby. It also reloads the routes when a route file changes: XML, YAML and Java DSL files (`**.xml**`**,** `.yaml` and `*.java`) in `src/main/resources` and its subdirectories.
 
 ```bash
-mvn compile camel:dev
+mvn camel:dev
 ```
 
 ```text
@@ -130,7 +130,7 @@ mvn compile camel:dev
 `camel:debug` is `camel:dev` with the route debugger on, so you can set breakpoints in the routes and step through them from an IDE, such as with the Camel debugger of VS Code or IntelliJ IDEA. It adds `camel-debug` to the classpath (when the project does not have it), turns on JMX, and by default suspends the processing of messages until a debugger attaches. See [Debugger](debugger.md).
 
 ```bash
-mvn compile camel:debug
+mvn camel:debug
 ```
 
 `camel:debug` has the options of `camel:dev`, and:

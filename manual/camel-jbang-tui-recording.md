@@ -19,7 +19,7 @@ See [Camel TUI](camel-jbang-tui.md) for getting started and the other pages.
 
 ## Screenshots
 
-Open the **F2** actions menu and choose **Screen…​** > **Take Screenshot**. The screen is saved in the current directory in three formats, named `camel-tui-screenshot-<timestamp>`:
+Open the `F2` actions menu and choose _Screen…​_ > _Take Screenshot_. The screen is saved in the current directory in three formats, named `camel-tui-screenshot-<timestamp>`:
 
  
 | File | Use it for |
@@ -32,7 +32,7 @@ A message at the bottom of the screen names the saved file. A tape takes a scree
 
 ## Presenting
 
-The **Screen…​** menu of the **F2** actions menu has what helps when you show the TUI to others, in a meeting or a screen share:
+The _Screen…​_ menu of the `F2` actions menu has what helps when you show the TUI to others, in a meeting or a screen share:
 
 -   **Caption…​** — shows a message in the middle of the screen with a typewriter animation, to say what comes next
     
@@ -45,9 +45,9 @@ An AI agent connected over MCP can present too: it shows captions (`tui_show_cap
 
 ## Live Recording
 
-Open the **F2** actions menu and choose **Screen…​** > **Start Tape Recording** to start recording your session as a `.tape` file, and **Stop Tape Recording** to stop. The tape is saved in the current directory as `camel-tui-tape-<timestamp>.tape`. It captures your keystrokes with their timing: a script that can be played back with `--record` (see below), edited, and turned into an animated GIF. **Tape Recording Guide** in the same menu sums up how.
+Open the `F2` actions menu and choose _Screen…​_ > _Start Tape Recording_ to start recording your session as a `.tape` file, and _Stop Tape Recording_ to stop. The tape is saved in the current directory as `camel-tui-tape-<timestamp>.tape`. It captures your keystrokes with their timing: a script that can be played back with `--record` (see below), edited, and turned into an animated GIF. _Tape Recording Guide_ in the same menu sums up how.
 
-The mouse is recorded too, as the [mouse commands](#_mouse_commands): a click is a `Click` (or `RightClick`, `MiddleClick`), a press that moves before its release is a `Drag`, such as dragging the border of a panel, and the wheel is a `ScrollUp` or `ScrollDown` with a count. Moving the mouse without a button held only hovers, and is not recorded. A click on a key hint in the footer, such as **F2**, is recorded as the key, which plays the same at any screen size. The positions of the other clicks are cells of the screen, so a comment at the top of the tape says the size of the terminal they were recorded in: play the tape with that `--record-size`.
+The mouse is recorded too, as the [mouse commands](#_mouse_commands): a click is a `Click` (or `RightClick`, `MiddleClick`), a press that moves before its release is a `Drag`, such as dragging the border of a panel, and the wheel is a `ScrollUp` or `ScrollDown` with a count. Moving the mouse without a button held only hovers, and is not recorded. A click on a key hint in the footer, such as `F2`, is recorded as the key, which plays the same at any screen size. The positions of the other clicks are cells of the screen, so a comment at the top of the tape says the size of the terminal they were recorded in: play the tape with that `--record-size`.
 
 An AI agent connected over MCP records a tape of what it does with `tui_tape_start` and `tui_tape_stop`.
 
@@ -84,17 +84,17 @@ A tape has one command per line. Lines starting with `#` are comments. Durations
 | --- | --- |
 | `Enter`, `Tab`, `Escape`, `Backspace`, `Delete`, `Insert`, `Space`, `Up`, `Down`, `Left`, `Right`, `Home`, `End`, `PageUp`, `PageDown`, `F1` .. `F12` | Presses the key. A count repeats it (`Down 3`), and `@` sets the gap between the presses (`Down@300ms 3`, default 50ms). |
 | `Ctrl+<key>`, `Alt+<key>`, `Shift+<key>` | Presses the key with the modifiers, which can be combined (`Ctrl+Shift+Up`). The key is a key name or a single character: `Ctrl+t`, `Shift+F8`, `Shift+Tab`. |
-| `Type "text"` | Types the text, one character at a time, 50ms apart. `Type@100ms "text"` types slower. A `\n` in the text presses **Enter**, and `\t` presses **Tab**. A single letter key such as `q` is typed with `Type "q"`. |
+| `Type "text"` | Types the text, one character at a time, 50ms apart. `Type@100ms "text"` types slower. A `\n` in the text presses `Enter`, and `\t` presses `Tab`. A single letter key such as `q` is typed with `Type "q"`. |
 | `Sleep <duration>` | Pauses the tape, so the viewer can read the screen. |
 | `Wait /regex/` | Waits until a line on the screen matches the regular expression, up to 15 seconds (`Wait@30s /orders/` waits longer). `Wait+Screen /regex/` matches the whole screen, with the lines separated by new lines, instead of each line. Use a `Wait` after a key that starts something slow, rather than guessing a `Sleep`. |
-| `Screenshot` | Saves a screenshot of the screen, as the **F2** actions menu does. |
+| `Screenshot` | Saves a screenshot of the screen, as the `F2` actions menu does. |
 | `Source other.tape` | Plays the commands of another tape, relative to this one. Useful for a common opening. |
 | `Caption "text"` | Shows a caption on the screen with a typewriter animation, which stays until a key is pressed. `Caption@4s "text"` closes it after 4 seconds, and then keys go to the TUI while it shows. Use `\n` to break lines. |
 | `Highlight "text"` | Highlights the first place on the screen showing the text, such as a key in the footer or a node in the diagram. `Highlight@3s "text"` removes it after 3 seconds. Several highlights can be on the screen at the same time. |
 | `ClearDrawing` | Removes the highlights. |
-| `Tab "name"` | Switches to the tab, such as `Tab "Log"` or `Tab "Diagram"`, without pressing its number key. `Tab` alone, or with a count such as `Tab 2`, presses the **Tab** key. |
+| `Tab "name"` | Switches to the tab, such as `Tab "Log"` or `Tab "Diagram"`, without pressing its number key. `Tab` alone, or with a count such as `Tab 2`, presses the `Tab` key. |
 | `Integration "name"` | Selects the integration by its name or PID. |
-| `Action "name"` | Runs an entry of the **F2** actions menu by its name, such as `show-keystrokes`, `reset-stats` or `next-theme`, or by its menu label. |
+| `Action "name"` | Runs an entry of the `F2` actions menu by its name, such as `show-keystrokes`, `reset-stats` or `next-theme`, or by its menu label. |
 | `Theme "name"` | Switches the theme, such as `Theme "dracula"`. |
 | `Click <x> <y>`, `Drag <x1> <y1> <x2> <y2>`, `ScrollDown`, …​ | Clicks, drags and scrolls the mouse at a cell of the screen. See [Mouse commands](#_mouse_commands). |
 

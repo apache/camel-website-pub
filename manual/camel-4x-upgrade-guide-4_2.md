@@ -7,25 +7,25 @@ This document is for helping you upgrade your Apache Camel application from Came
 
 ## Upgrading Camel 4.1 to 4.2
 
-### camel-api
+### camel-api - Condition.matchProcess has a boolean parameter
 
 Breaking
 
 Added `boolean` parameter to `matchProcess` method on `org.apache.camel.spi.Condition`.
 
-### camel-base-engine
+### camel-base-engine - BacklogDebugger is an interface
 
 Breaking
 
 The class `org.apache.camel.impl.DebuggerBacklogDebugger` has been refactored to an interface `org.apache.camel.spi.BacklogDebugger` and a default implementation `org.apache.camel.impl.debugger.DefaultBacklogDebugger`.
 
-### camel-main
+### camel-main - camel.main.debugger renamed to camel.debug.enabled
 
 Breaking
 
 The option `camel.main.debugger` has been renamed to `camel.debug.enabled`.
 
-### camel-management-api
+### camel-management-api - dumpTracedMessagesAsXml(String, boolean) is deprecated
 
 Behavior change
 
@@ -33,7 +33,7 @@ The `org.apache.camel.api.management.mbean.ManagedBacklogDebuggerMBean.dumpTrace
 
 To continue to have access to exchange properties, call `setIncludeExchangeProperties(true)` before messages are sent to have access to exchange properties.
 
-### camel-dynamic-router EIP component (non-core)
+### camel-dynamic-router - uses the Multicast Processor, with new options
 
 Good to know
 
@@ -44,7 +44,7 @@ The Dynamic Router EIP component has been refactored to use the Multicast Proces
 
 When upgrading to this version, you should still be able to use this component with the configuration from previous versions. The new options allow more specific configuration if you need it.
 
-### camel-file
+### camel-file - readLock=changed with readLockMinAge restored to 3.x behaviour
 
 Behavior change
 
@@ -52,7 +52,7 @@ The `readLock=changed` with using `readLockMinAge` has been restored to same beh
 
 For example, using `readLockMinAge=5s` would pick up files that are older than 5 seconds from startup time. If you have many existing files on startup that are old, then Camel will now again be fast, and pick up these files immediately.
 
-### camel-ignite
+### camel-ignite - not compatible with Java 21
 
 Good to know
 
@@ -60,7 +60,7 @@ The Apache Ignite project (v2.15) is not yet Java 21 compatible and therefore `c
 
 A new release of Apache Ignite is expected that will start to support Java 21.
 
-### camel-kafka
+### camel-kafka - the consumer pre-validates host and port on startup
 
 Behavior change
 
@@ -68,19 +68,19 @@ The consumer will now pre-validate `hostname:port` and DNS resolution on startup
 
 This can be disabled by setting `preValidateHostAndPort=false`, which will postpone validation to consumer is started, and will instead re-connect endlessly (5 sec delay by default) until success.
 
-### camel-observation / camel-opentelemetry
+### camel-observation, camel-opentelemetry - excludePatterns is a String
 
 Breaking
 
 The `excludePatterns` option has changed from `Set<String>` to be `String` where multiple patterns are separated by comma. This is more configuration and tooling friendly and used by other components.
 
-### camel-opentelemetry-starter
+### camel-opentelemetry-starter - excludePatterns is a String
 
 Breaking
 
 The `excludePatterns` option has changed from `Set<String>` to be `String` where multiple patterns are separated by comma. This is more configuration and tooling friendly and used by other components.
 
-### camel-saga, camel-lra
+### camel-saga, camel-lra - saga service methods take the Exchange
 
 Breaking
 
@@ -90,7 +90,7 @@ As a result of interface changes, also the known implementation classes and usag
 
 ### camel-spring & camel-spring-boot
 
-#### Autowiring Primary beans
+#### camel-spring, camel-spring-boot - autowiring by type uses @Primary beans
 
 Behavior change
 
@@ -101,7 +101,7 @@ Previously, Camel would not autowire if there are two or more beans for a given 
 > **Note**
 > This is a change in behaviour, that can affect your applications when upgrading.
 
-#### Properties
+#### camel-spring-boot - initialProperties and overrideProperties take precedence
 
 Behavior change
 

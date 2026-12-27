@@ -7,7 +7,7 @@ This document is for helping you upgrade your Apache Camel application from Came
 
 ## Upgrading Camel 4.15 to 4.16
 
-### camel-core
+### camel-core - tryConvertTo misses and the sourceLocation parameter of the model dumpers
 
 Breaking
 
@@ -15,7 +15,7 @@ The `tryConvertTo` method in Camel type converters will no longer in case of no 
 
 The `ModelToYAMLDumper` and `ModelToXMLDumper` has added `boolean sourceLocation` as parameter to the 2nd `dumpModelAsYaml` methods.
 
-### EIPs
+### camel-core - Validate EIP: no .end() needed in the Java DSL
 
 Breaking
 
@@ -37,13 +37,13 @@ Should now be:
     .validate(body().isGreaterThan("0"))
 ```
 
-### camel-as2
+### camel-as2 - security algorithms isolated per context path
 
 Behavior change
 
 This component has been improved to better support using different security algorithms isolated per context-path but sharing the same server port. If you use `camel-as2` then consider testing that everything is still working as expected when upgrading.
 
-### camel-flink
+### camel-flink - migrating from the DataSet API to the DataStream API
 
 Deprecation
 
@@ -158,7 +158,7 @@ public DataStreamCallback dataStreamCallback() {
 }
 ```
 
-### camel-graphql
+### camel-graphql - message headers sent as HTTP headers, and failures throw an exception
 
 Behavior change
 
@@ -166,7 +166,7 @@ The `camel-graphql` component now includes Camel message headers as HTTP headers
 
 If the response is not success (2xx) then the component now throws the `org.apache.camel.http.base.HttpOperationFailedException`. This can be turned off by setting `throwExceptionOnFailure=false`.
 
-### camel-infinispan
+### camel-infinispan - queryBuilder uses the Ickle query API
 
 Breaking
 
@@ -188,13 +188,13 @@ Should use the [ickle](https://infinispan.org/docs/stable/titles/query/query.htm
             = qf -> qf.query("FROM sample_bank_account.User WHERE name LIKE 'CQ%'");
 ```
 
-### camel-kamelet
+### camel-kamelet - endpoint parameters parsed in raw mode
 
 Behavior change
 
 The kamelet component is now parsing endpoint parameters using _raw mode_ to ensure when using sensitive parameters such as access keys, passwords etc. they are not URI encoded.
 
-### camel-milo
+### camel-milo - available again, with Eclipse Milo 1.0
 
 Good to know
 
@@ -245,7 +245,7 @@ item.setDataValueListener((monitoredItem, dataValue) -> processValue(dataValue))
 > **Note**
 > Most users will not be affected by these changes as they primarily affect advanced use cases where you directly interact with the Milo API. Standard camel-milo endpoint configurations remain unchanged.
 
-### camel-jbang
+### Camel CLI - camel-launcher no longer includes the edit plugin
 
 Breaking
 

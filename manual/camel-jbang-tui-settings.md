@@ -1,6 +1,6 @@
 # Camel TUI Actions, Settings and Themes
 
-The TUI is configured from inside: the actions menu (**F2**) holds what is not tied to one tab, the settings are kept in `~/.camel-cli.properties`, and the themes change the whole look. This page also covers the embedded shell and opening the TUI in a browser.
+The TUI is configured from inside: the actions menu (`F2`) holds what is not tied to one tab, the settings are kept in `~/.camel-cli.properties`, and the themes change the whole look. This page also covers the embedded shell and opening the TUI in a browser.
 
 See [Camel TUI](camel-jbang-tui.md) for getting started and the other pages.
 
@@ -21,7 +21,7 @@ See [Camel TUI](camel-jbang-tui.md) for getting started and the other pages.
 
 ## Actions Menu (F2)
 
-Press **F2** to open the actions menu with the operations that are not tied to one tab. Entries that need a selected integration (Send Message, Browse Files) are dimmed when none is selected.
+Press `F2` to open the actions menu with the operations that are not tied to one tab. Entries that need a selected integration (Send Message, Browse Files) are dimmed when none is selected.
 
  
 | Action | Description |
@@ -33,21 +33,21 @@ Press **F2** to open the actions menu with the operations that are not tied to o
 | Browse Recipes…​ | Browse the integration-pattern recipes of the catalog (see [Pattern Recipe Browser](camel-jbang-tui.html#_pattern_recipe_browser)). |
 | Open Project…​ | Open a project directory in the Source tab for browsing and editing. Run it with F10. |
 | Run Dev/Infra Service…​ | Start an infrastructure service (Kafka, a database…​) in a container, as `camel infra run` does. |
-| Browse Files…​ | Browse the selected integration’s source files with syntax highlighting (also **Ctrl+F**). |
+| Browse Files…​ | Browse the selected integration’s source files with syntax highlighting (also `Ctrl+F`). |
 | Run Doctor | Check your environment (see [Doctor](#_doctor)). |
 | Reset Stats | Reset all statistics and metrics of the selected integration. |
 | Screen…​ | Themes, screenshots, tape recording, captions and keystrokes for demos (see below). |
 | Settings…​ | Change the TUI preferences: theme, tabs, panels, editor, proxy and AI (see [Settings](#_settings)). |
-| AI & MCP…​ | AI Prompt (F8), Setup AI and AI Log (see [AI Panel](camel-jbang-tui-ai.md)), and with `--mcp` also MCP Info and MCP Log: the MCP server of the session and the calls agents made to it. Called **AI…​** when the MCP server is off. |
+| AI & MCP…​ | AI Prompt (F8), Setup AI and AI Log (see [AI Panel](camel-jbang-tui-ai.md)), and with `--mcp` also MCP Info and MCP Log: the MCP server of the session and the calls agents made to it. Called _AI…​_ when the MCP server is off. |
 | Shell (F6) | Open the embedded Camel CLI shell. |
-| Quit | Quit the TUI, with the same confirmation as pressing **q**. The last entry of the menu, so quitting is one menu away on tabs and in input fields where **q** is taken by something else. Integrations started from the TUI keep running after it quits (until the terminal closes); when some do, the confirmation says how many, and **s** stops them and quits. |
+| Quit | Quit the TUI, with the same confirmation as pressing `q`. The last entry of the menu, so quitting is one menu away on tabs and in input fields where `q` is taken by something else. Integrations started from the TUI keep running after it quits (until the terminal closes); when some do, the confirmation says how many, and `s` stops them and quits. |
 
-The **Screen…​** entry opens a menu of its own (**..** goes back):
+The _Screen…​_ entry opens a menu of its own (`..` goes back):
 
  
 | Action | Description |
 | --- | --- |
-| Themes…​ | Pick a theme from the list of dark and light themes; moving through the list previews each one, **Enter** keeps it and **Esc** goes back to the theme you had (see [Theme](#_theme)). |
+| Themes…​ | Pick a theme from the list of dark and light themes; moving through the list previews each one, `Enter` keeps it and `Esc` goes back to the theme you had (see [Theme](#_theme)). |
 | Take Screenshot | Save the screen as SVG, text and ANSI art (see [Screenshots](camel-jbang-tui-recording.html#_screenshots)). |
 | Reset Screen | Clear the terminal and draw the screen again, for when another program left marks on it. |
 | Start Tape Recording / Stop Tape Recording | Record what you do as a `.tape` file (see [Live Recording](camel-jbang-tui-recording.html#_live_recording)). |
@@ -56,28 +56,28 @@ The **Screen…​** entry opens a menu of its own (**..** goes back):
 | Show Keystrokes / Hide Keystrokes | Show each key you press at the bottom of the screen. |
 | Camel Animation | Play a short camel animation over the screen. |
 
-The run menu (**F10**: run, stop, restart, kill, stop all) is described on the [Camel TUI](camel-jbang-tui.html#_run_menu_f10) page.
+The run menu (`F10`: run, stop, restart, kill, stop all) is described on the [Camel TUI](camel-jbang-tui.html#_run_menu_f10) page.
 
 ![The F2 actions menu over the Overview](_images/jbang/camel-tui-actions-menu.png)
 
 ### Sending Test Messages
 
-Select **Send Message** from the **F2** menu to send a message to a route of the selected integration:
+Select _Send Message_ from the `F2` menu to send a message to a route of the selected integration:
 
 ![Send Message view with body editor and response area](_images/jbang/camel-tui-send.png)
 
--   **Choose the route** — **Left**/**Right** on the route row picks the target route
+-   **Choose the route** — `Left`/`Right` on the route row picks the target route
     
--   **Enter the body** — type the message body (**Enter** is a new line), or `file:path/to/file` to send a file; **Ctrl+F** picks the file
+-   **Enter the body** — type the message body (`Enter` is a new line), or `file:path/to/file` to send a file; `Ctrl+F` picks the file
     
--   **Add headers** — **+** adds a header as a key and a value
+-   **Add headers** — `+` adds a header as a key and a value
     
--   **Set exchange pattern** — **Left**/**Right** on the pattern row toggles between InOnly (fire-and-forget) and InOut (request/reply)
+-   **Set exchange pattern** — `Left`/`Right` on the pattern row toggles between InOnly (fire-and-forget) and InOut (request/reply)
     
--   **Tab** (or **Up**/**Down**) moves between the fields, and **F5** sends
+-   `Tab` (or `Up`/`Down`) moves between the fields, and `F5` sends
     
 
-For InOut exchanges, the response is displayed below with status, elapsed time, response headers, and body. Outside the body and header fields, **p** toggles pretty-printing for JSON and XML responses, **b** and **h** show or hide the body and the headers of the response, **w** wraps it, and **PgUp**/**PgDn** scroll it. The messages you sent are listed under **History**, where **Enter** fills the form with one again.
+For InOut exchanges, the response is displayed below with status, elapsed time, response headers, and body. Outside the body and header fields, `p` toggles pretty-printing for JSON and XML responses, `b` and `h` show or hide the body and the headers of the response, `w` wraps it, and `PgUp`/`PgDn` scroll it. The messages you sent are listed under _History_, where `Enter` fills the form with one again.
 
 ### Doctor
 
@@ -104,9 +104,9 @@ The Doctor checks your development environment and reports issues:
 
 ## Embedded Shell (F6)
 
-Press **F6** to open an embedded Camel CLI shell at the bottom (or top) of the screen. Any `camel` command can be run there — `camel run`, `camel infra run kafka`, `camel cmd send`, `camel get` and so on — without leaving the dashboard, and the tabs keep updating while the command runs. Press **F6** again to close the panel, **Shift+F6** to cycle its height, **PgUp**/**PgDn** to scroll the output and **↑**/**↓** to recall earlier commands (see [Input history](#_input_history)).
+Press `F6` to open an embedded Camel CLI shell at the bottom (or top) of the screen. Any `camel` command can be run there — `camel run`, `camel infra run kafka`, `camel cmd send`, `camel get` and so on — without leaving the dashboard, and the tabs keep updating while the command runs. Press `F6` again to close the panel, `Shift+F6` to cycle its height, `PgUp`/`PgDn` to scroll the output and `↑`/`↓` to recall earlier commands (see [Input history](#_input_history)).
 
-The shell and the AI prompt panel (**F8**) share the same space: opening one closes the other. Both open at the bottom by default; see **Panel Position** in [Settings](#_settings), and [Panel theme](#_panel_theme) to draw them in a theme of their own.
+The shell and the AI prompt panel (`F8`) share the same space: opening one closes the other. Both open at the bottom by default; see _Panel Position_ in [Settings](#_settings), and [Panel theme](#_panel_theme) to draw them in a theme of their own.
 
 ## Theme
 
@@ -137,11 +137,11 @@ The TUI ships with 21 color themes, defined as stylesheets. The name in the firs
 | `crt` | CRT | dark |
 | `turbo-pascal` | Turbo Pascal | dark |
 
-To switch themes, open the **F2** actions menu and choose **Screen…​** > **Themes…​**, which previews each theme as you move through the list, or **Settings…​** (the **Theme** row), or pass `--theme=<name>` on the command line (such as `--theme=tokyo-night`). The command line value is for that session only: it overrides the saved setting and does not change it.
+To switch themes, open the `F2` actions menu and choose _Screen…​_ > _Themes…​_, which previews each theme as you move through the list, or _Settings…​_ (the _Theme_ row), or pass `--theme=<name>` on the command line (such as `--theme=tokyo-night`). The command line value is for that session only: it overrides the saved setting and does not change it.
 
 The brand orange accent is consistent across most themes; status colors (success, warning, error) and borders adapt for readability on each palette. A few themes trade the brand accent for their own identity: Monochrome, CRT and Turbo Pascal. The Turbo Pascal theme recreates Borland’s IDE (yellow text on the blue editor field, cyan window frames, grey menu bar) and also restyles source code the way that editor did: reserved words in white, code in yellow, comments in grey.
 
-Source code in the **Source** tab and in code blocks of AI answers is colored to match the theme. Themes based on an editor color scheme (Dracula, Nord, Solarized, Gruvbox, Catppuccin, Tokyo Night, Rosé Pine, Kanagawa and Everforest) use that scheme’s own colors for keywords, strings, comments and so on. Where a scheme’s color is too faint to read on the TUI background, it is made slightly lighter (or darker on light themes). Dark highlights code with the Monokai palette, and Light with a GitHub-inspired palette.
+Source code in the _Source_ tab and in code blocks of AI answers is colored to match the theme. Themes based on an editor color scheme (Dracula, Nord, Solarized, Gruvbox, Catppuccin, Tokyo Night, Rosé Pine, Kanagawa and Everforest) use that scheme’s own colors for keywords, strings, comments and so on. Where a scheme’s color is too faint to read on the TUI background, it is made slightly lighter (or darker on light themes). Dark highlights code with the Monokai palette, and Light with a GitHub-inspired palette.
 
 Monochrome and CRT have no colors to spare, so they tell code apart by brightness and weight. Monochrome shows keywords in bold white and comments in italic grey. CRT looks like a green phosphor terminal of the 1980s: keywords in bold high intensity, strings in the bright glow, comments in the darker half intensity green.
 
@@ -149,19 +149,19 @@ A theme you pick in the TUI is saved as `camel.tui.theme` in `.camel-cli.propert
 
 ### Panel theme
 
-The shell (**F6**) and AI (**F8**) panels can be drawn in a theme of their own, so they stand apart from the tab underneath. Set **Panel Theme** in [Settings](#_settings), which previews each theme as you cycle through them, or pass `--panel-theme=<name>` on the command line. Everything inside the panel takes that theme: its frame, the text, the AI answers and their code blocks. The tabs, the footer and the dialogs that open over the screen keep the main theme, and programs run in the shell keep their own colors.
+The shell (`F6`) and AI (`F8`) panels can be drawn in a theme of their own, so they stand apart from the tab underneath. Set _Panel Theme_ in [Settings](#_settings), which previews each theme as you cycle through them, or pass `--panel-theme=<name>` on the command line. Everything inside the panel takes that theme: its frame, the text, the AI answers and their code blocks. The tabs, the footer and the dialogs that open over the screen keep the main theme, and programs run in the shell keep their own colors.
 
 A light panel on a dark theme stands out the most, for example Dark with a Light panel. Two dark themes are calmer: the panel then differs by its accent color and background, as with Dark and Tokyo Night. The choice is saved as `camel.tui.panelTheme`; `--panel-theme=same` draws the panels in the main theme for one session.
 
 ![The Overview tab in the Dark theme with the AI panel below it in the Light theme](_images/jbang/camel-tui-panel-theme.png)
 
-Figure 1. Dark with a Light panel theme: the AI panel stands apart from the **Overview** tab
+Figure 1. Dark with a Light panel theme: the AI panel stands apart from the _Overview_ tab
 
 ### Theme examples
 
 ![A YAML route in the Source tab with the Nord theme’s code colors](_images/jbang/camel-tui-theme-nord-source.png)
 
-Figure 2. Nord: a YAML route in the **Source** tab with the scheme’s own code colors
+Figure 2. Nord: a YAML route in the _Source_ tab with the scheme’s own code colors
 
 ![A YAML route in the Source tab with the CRT theme](_images/jbang/camel-tui-theme-crt-source.png)
 
@@ -169,11 +169,11 @@ Figure 3. CRT: a green phosphor terminal of the 1980s, code told apart by bright
 
 ![The Overview in the Catppuccin Latte theme](_images/jbang/camel-tui-theme-latte.png)
 
-Figure 4. Catppuccin Latte: a light theme on the **Overview** tab
+Figure 4. Catppuccin Latte: a light theme on the _Overview_ tab
 
 ## Settings
 
-Open the **F2** actions menu and choose **Settings…​** to change TUI preferences in one place. Use **↑**/**↓** to move between rows, **Space** (or **←**/**→**) to cycle a choice, type to edit a text field, **Enter** to save, and **Esc** to cancel.
+Open the `F2` actions menu and choose _Settings…​_ to change TUI preferences in one place. Use `↑`/`↓` to move between rows, `Space` (or `←`/`→`) to cycle a choice, type to edit a text field, `Enter` to save, and `Esc` to cancel.
 
 Each row is stored under a `camel.tui.*` key in the Camel CLI configuration file, so the same setting can also be written there by hand. To see the TUI as a new user does, for a demo or to rule out a setting, start it with `camel tui --defaults`: the saved settings are not read, and what you change lasts for that session only, so your own settings are left as they are.
 
@@ -181,17 +181,17 @@ Each row is stored under a `camel.tui.*` key in the Camel CLI configuration file
 | Setting | Key | Description | Default |
 | --- | --- | --- | --- |
 | Theme | `camel.tui.theme` | The color theme; cycle through the 21 [themes](#_theme). Applied immediately on save. | `dark` |
-| Starting Tab | `camel.tui.startTab` | The tab shown when the TUI launches. Any tab (primary or under **More**) can be chosen. | Overview |
+| Starting Tab | `camel.tui.startTab` | The tab shown when the TUI launches. Any tab (primary or under _More_) can be chosen. | Overview |
 | Select Tab | `camel.tui.selectTab` | The tab to switch to when selecting an integration from the Overview tab. | Log |
-| Log Pin | `camel.tui.logPin` | Pin the log at the bottom of the other tabs at startup, at `25`, `50` or `75` percent of the height, or `off`. **Ctrl+L** pins and resizes the log at runtime. | `off` |
+| Log Pin | `camel.tui.logPin` | Pin the log at the bottom of the other tabs at startup, at `25`, `50` or `75` percent of the height, or `off`. `Ctrl+L` pins and resizes the log at runtime. | `off` |
 | Rate per | `camel.tui.ratePer` | Show message rates per `seconds` or per `minutes`. | `seconds` |
-| Panel Position | `camel.tui.panelPosition` | Where the shell (**F6**) and AI (**F8**) panels open: `bottom` or `top`. | `bottom` |
+| Panel Position | `camel.tui.panelPosition` | Where the shell (`F6`) and AI (`F8`) panels open: `bottom` or `top`. | `bottom` |
 | Panel Space | `camel.tui.panelSpace` | Whether those panels push the tab content aside (`move`) or are drawn on top of it (`overlay`), so the tab keeps its full height underneath. | `move` |
 | Panel Theme | `camel.tui.panelTheme` | The theme those panels are drawn with, so they stand apart from the tabs: any of the 21 themes, or the main theme. See [Panel theme](#_panel_theme). | same as Theme |
 | Confirm Actions | `camel.tui.confirmActions` | Whether quitting, and stopping, restarting or killing an integration (also Stop All and changing chaos rules), show a confirmation dialog first. | `true` |
 | Validate on Save | `camel.tui.validateOnSave` | Whether the [source editor](camel-jbang-tui-source-editor.md) checks a file when it is saved (a YAML or XML route, or a properties file, with problems is not saved; Java problems are only reported). | `true` |
-| Route Tree | `camel.tui.routeTree` | Whether the source editor shows the route tree when it opens (**Ctrl+T** shows or hides it). | `false` |
-| Default Folder | `camel.tui.defaultFolder` | The folder pre-filled in **Open Project…​**. The most recently used folder still takes precedence; this default is used only when there is no remembered folder. |  |
+| Route Tree | `camel.tui.routeTree` | Whether the source editor shows the route tree when it opens (`Ctrl+T` shows or hides it). | `false` |
+| Default Folder | `camel.tui.defaultFolder` | The folder pre-filled in _Open Project…​_. The most recently used folder still takes precedence; this default is used only when there is no remembered folder. |  |
 | Proxy Host | `camel.tui.proxyHost` | HTTP proxy for the TUI’s own lookups, such as the [CVE Audit](camel-jbang-tui-observe.html#_cve_audit) queries to OSV.dev. When empty, the active proxy of the Maven settings (`~/.m2/settings.xml`) is used, with its username and password, else the `HTTPS_PROXY` and `NO_PROXY` environment variables, else the JVM default proxy settings. A proxy that needs a login is set in the Maven settings or in `HTTPS_PROXY`, not here, so no password is kept in the TUI settings. |  |
 | Proxy Port | `camel.tui.proxyPort` | Port of the proxy host. | `8080` |
 | OSV Database | `camel.tui.osvDatabase` | Where the [CVE Audit](camel-jbang-tui-observe.html#_cve_audit) gets the vulnerabilities from. Empty for the OSV.dev API; `default` for the offline OSV database (the export of OSV.dev, downloaded once a day and matched locally, so no coordinates leave the machine); a URL to download that export from a mirror; or a ZIP file on disk. |  |
@@ -210,11 +210,11 @@ The TUI also keeps a few keys of its own in the same file, which are not in the 
 
 ### Input history
 
-The embedded shell (**F6**) and AI prompt (**F8**) keep a recall list for the command line and prompt respectively. Use **↑**/**↓** on the input line to walk previous entries. Limits are configured with `camel.tui.shell.history` and `camel.tui.ai.promptHistory` in `.camel-cli.properties` (default `100` each; set to `0` to disable recall and persistence). Shell history is stored in `~/.camel/tui-shell.history`; AI prompt history in `~/.camel/tui-ai-prompt.history`.
+The embedded shell (`F6`) and AI prompt (`F8`) keep a recall list for the command line and prompt respectively. Use `↑`/`↓` on the input line to walk previous entries. Limits are configured with `camel.tui.shell.history` and `camel.tui.ai.promptHistory` in `.camel-cli.properties` (default `100` each; set to `0` to disable recall and persistence). Shell history is stored in `~/.camel/tui-shell.history`; AI prompt history in `~/.camel/tui-ai-prompt.history`.
 
 ### Pasting
 
-Both panels accept text pasted from the terminal (for example a model name such as `qwen3.6:35b-a3b` after `/model`). In the AI prompt, line breaks in the pasted text are collapsed to spaces so the paste stays a single prompt you can review before pressing **Enter**. In the shell, line breaks are sent as **Enter**, so a multi-line paste runs line by line as in a regular terminal.
+Both panels accept text pasted from the terminal (for example a model name such as `qwen3.6:35b-a3b` after `/model`). In the AI prompt, line breaks in the pasted text are collapsed to spaces so the paste stays a single prompt you can review before pressing `Enter`. In the shell, line breaks are sent as `Enter`, so a multi-line paste runs line by line as in a regular terminal.
 
 ## Web Browser Access
 
@@ -226,7 +226,7 @@ camel tui --web
 
 This starts a web terminal server on `localhost:8090` (configurable with `--web-port`). Open `[http://localhost:8090](http://localhost:8090)` in a browser to get a full xterm.js terminal driving the same TUI dashboard, with the same tabs, keyboard shortcuts, and F2 actions menu as a local session.
 
-Without an interactive terminal — started from a script, a CI job or a background shell — `camel tui --web` serves browsers only: it prints the address and keeps serving until you press **Ctrl+C** or stop the process. The MCP server drives the screen of the terminal, so `--mcp` needs one and is refused in this mode.
+Without an interactive terminal — started from a script, a CI job or a background shell — `camel tui --web` serves browsers only: it prints the address and keeps serving until you press `Ctrl+C` or stop the process. The MCP server drives the screen of the terminal, so `--mcp` needs one and is refused in this mode.
 
 Like the MCP server, the web server is bound to `127.0.0.1` only — it never listens on external interfaces — and there is no authentication beyond that. Each browser connection gets its own independent TUI session (its own process discovery and navigation state), the same as if you’d run `camel tui` again in a new terminal.
 

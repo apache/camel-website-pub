@@ -7,7 +7,7 @@ This document is for helping you upgrade your Apache Camel application from Came
 
 ## Upgrading Camel 4.8 to 4.9
 
-### Deprecated components
+### camel-etcd3 - deprecated
 
 Deprecation
 
@@ -33,7 +33,7 @@ The Camel team is only focusing on Java, XML and YAML DSL.
 
 ### Removed API
 
-#### Kotlin DSL
+#### camel-kotlin-dsl, camel-kotlin-api - removed
 
 Breaking
 
@@ -46,7 +46,7 @@ The following modules have been removed:
 -   `camel-kotlin-api`
     
 
-### camel-api
+### camel-api - ACTIVE\_SPAN keys renamed to OTEL\_ACTIVE\_SPAN
 
 Breaking
 
@@ -54,7 +54,7 @@ Added `setLazyBeanStrategy`/`getLazyBeanStrategy` methods to `org.apache.camel.s
 
 Renamed `Exchange.ACTIVE_SPAN` to `Exchange.OTEL_ACTIVE_SPAN`. Renamed `ExchangePropertyKey.ACTIVE_SPAN` to `ExchangePropertyKey.OTEL_ACTIVE_SPAN`.
 
-### camel-management
+### camel-management - queueSize returns an Integer
 
 Behavior change
 
@@ -64,13 +64,13 @@ The `queueSize` attribute on endpoints which are `ManagedBrowseableEndpoint` is 
 
 Camel will now ensure the created routes via route templates always use unique _nodePrefixId_ to ensure there are no duplicate id clashes when the template is used for creating multiple routes.
 
-### camel-xml-io
+### camel-xml-io - the XML dumper leaves out default values
 
 Behavior change
 
 The XML dumper no longer includes attributes which are using default values.
 
-### camel-aws
+### camel-aws2-s3 - headBucket stores the result in the CamelAwsS3BucketExists header
 
 Breaking
 
@@ -78,7 +78,7 @@ The `camel-aws2-s3` when using `headBucket` operation will now store the result 
 
 Previously an `software.amazon.awssdk.services.s3.model.NoSuchBucketException` was thrown. However, this would require using error handling to just check whether the bucket existed. Returning a boolean makes it easier in Camel routes to decide what to do. You may also set the option `ignoreBody=true` to not change the message body.
 
-### camel-aws-secrets-manager properties function
+### camel-aws-secrets-manager - properties function: a secret field is selected with #
 
 Breaking
 
@@ -94,7 +94,7 @@ to this:
 
 You could find more details on CAMEL-21179 issue
 
-### camel-azure-key-vault properties function
+### camel-azure-key-vault - properties function: a secret field is selected with #
 
 Breaking
 
@@ -110,13 +110,13 @@ to this:
 
 You could find more details on CAMEL-21179 issue
 
-### camel-debezium
+### camel-debezium - each module has its own subpackage
 
 Breaking
 
 To avoid split package that can be a problem in environments like OSGI, each camel-debezium module has its own subpackage corresponding to the database type. So for example, all the classes of the module `camel-debezium-postgres` have been moved to a dedicated package which is `org.apache.camel.component.debezium.postgres` instead of having everything under the root package `org.apache.camel.component.debezium`.
 
-### camel-google-secret-manager properties function
+### camel-google-secret-manager - properties function: a secret field is selected with #
 
 Breaking
 
@@ -132,7 +132,7 @@ to this:
 
 You could find more details on CAMEL-21179 issue
 
-### camel-hashicorp-vault properties function
+### camel-hashicorp-vault - properties function: a secret field is selected with #
 
 Breaking
 
@@ -148,13 +148,13 @@ to this:
 
 You could find more details on CAMEL-21179 issue
 
-### camel-jackson
+### camel-jackson - useWriter replaced by combineUnicodeSurrogates
 
 Breaking
 
 The option `useWriter` on JSON data format and camel-jackson, has been replaced with `combineUnicodeSurrogates` as it is intended for 4-bytes characters such as Japanese.
 
-### camel-jms
+### camel-jms - default HeaderFilterStrategy removes Camel headers
 
 Breaking
 
@@ -162,25 +162,25 @@ The camel-jms component has changed its default `HeaderFilterStrategy` to also r
 
 Added `int limit` as parameter to the `browse` method in `org.apache.camel.component.jms.QueueBrowseStrategy`.
 
-### camel-opentelemetry
+### camel-opentelemetry - span activation and deactivation fixed
 
 Behavior change
 
 The `camel-opentelemetry` component has had significant bug fixes to handle span activation/deactivations better when Camel route messages synchronously and asynchronously. This component should also work better on Spring Boot.
 
-### camel-pubnub
+### camel-pubnub - pubnub 10.x removes the cipherKey option
 
 Breaking
 
 Upgraded the pubnub client to 10.x, which removed the `cipherKey` option.
 
-### camel-smooks
+### camel-smooks - Smooks 2.0.1
 
 Breaking
 
 Upgraded Smooks from version 2.0.0-RC4 to version 2.0.1 which has [API breaking changes](https://www.smooks.org/documentation/#migrating_from_smooks_1_7_to_2_0) in Smooks.
 
-### camel-test
+### camel-test-junit5 - CamelTestSupport JUnit 5 extension moved to a separate class
 
 Breaking
 

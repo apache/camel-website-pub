@@ -23,7 +23,7 @@ Start it with `camel tui`.
     
 -   **Watch and troubleshoot** — [the timeline, message history, errors, traces](camel-jbang-tui-observe.md), and deep dives into Kafka, SQL, memory leaks, JFR and CVEs.
     
--   **Ask the AI** — the [AI panel](camel-jbang-tui-ai.md) (**F8**) with a hosted or a local model, and [AI coding agents](camel-jbang-tui-ai-agents.md) that see and drive the TUI over MCP and ACP.
+-   **Ask the AI** — the [AI panel](camel-jbang-tui-ai.md) (`F8`) with a hosted or a local model, and [AI coding agents](camel-jbang-tui-ai-agents.md) that see and drive the TUI over MCP and ACP.
     
 -   **Make it yours** — [themes, settings](camel-jbang-tui-settings.md), the embedded shell and browser access.
     
@@ -39,16 +39,16 @@ camel tui                 # in another: finds every running integration
 camel tui .               # or open a project directory and press F10 to run it
 ```
 
-No route yet? Press **F2** and pick _Run an example…​_ to run one of the built-in examples on Camel Main, Spring Boot, Quarkus or JBang.
+No route yet? Press `F2` and pick _Run an example…​_ to run one of the built-in examples on Camel Main, Spring Boot, Quarkus or JBang.
 
 See [Camel TUI Getting Started](camel-jbang-tui-getting-started.md) for each way to start, and for connecting existing Spring Boot and Quarkus applications.
 
 > **Tip**
-> Press **F1** or **?** on any screen for context-sensitive help. Keyboard shortcuts are always shown in the footer bar.
+> Press `F1` or `?` on any screen for context-sensitive help. Keyboard shortcuts are always shown in the footer bar.
 
 ## Tabs Overview
 
-The TUI organizes information into tabs. Press the number keys **1** through **0** to jump directly to a tab, or **Shift+F2** to go to a tab by name.
+The TUI organizes information into tabs. Press the number keys `1` through `0` to jump directly to a tab, or `Shift+F2` to go to a tab by name.
 
   
 | Key | Tab | What it shows |
@@ -70,7 +70,7 @@ The tab headers have badges with live counts: the number of running integrations
 
 ### The More tabs
 
-Key **0** opens the **More** menu, a popup with the other tabs in six groups. Press the highlighted letter of a tab to open it; when several tabs share a letter, pressing it again moves to the next one, and **Enter** opens the selected tab. **Up**/**Down** move one entry, **PgUp**/**PgDn** to the previous or next group, and **Esc** closes the menu.
+Key `0` opens the _More_ menu, a popup with the other tabs in six groups. Press the highlighted letter of a tab to open it; when several tabs share a letter, pressing it again moves to the next one, and `Enter` opens the selected tab. `Up`/`Down` move one entry, `PgUp`/`PgDn` to the previous or next group, and `Esc` closes the menu.
 
 A tab is listed only when the selected integration has what it shows:
 
@@ -118,7 +118,7 @@ A tab is listed only when the selected integration has what it shows:
 
 See [Observing Integrations](camel-jbang-tui-observe.md) for what each tab shows, and its keys.
 
-Two panels can be opened on top of any tab: **F6** opens an [embedded shell](camel-jbang-tui-settings.html#_embedded_shell_f6) for running `camel` commands, and **F8** opens the [AI panel](camel-jbang-tui-ai.md) for asking questions about the running integrations. The panel is one of several ways to use AI with the TUI; see [Ways to Use AI](camel-jbang-tui-ai-ways.md) for how they compare.
+Two panels can be opened on top of any tab: `F6` opens an [embedded shell](camel-jbang-tui-settings.html#_embedded_shell_f6) for running `camel` commands, and `F8` opens the [AI panel](camel-jbang-tui-ai.md) for asking questions about the running integrations. The panel is one of several ways to use AI with the TUI; see [Ways to Use AI](camel-jbang-tui-ai-ways.md) for how they compare.
 
 ## More about the TUI
 
@@ -143,25 +143,25 @@ Two panels can be opened on top of any tab: **F6** opens an [embedded shell](cam
  
 | Key | Action |
 | --- | --- |
-| **1** - **0** | Jump to a tab by number (**0** opens the More menu) |
-| **Shift+F2** | Go to a tab by name |
-| **F1** / **?** | Context-sensitive help of the tab (toggle) |
-| **F2** | Actions menu (screenshots and recordings are under **Screen…​**), see [Actions Menu](camel-jbang-tui-settings.html#_actions_menu_f2) |
-| **F3** | Switch between integrations (when more than one runs) |
-| **Ctrl+F** | Browse the selected integration’s source files (the Overview tab also has plain **f**) |
-| **Ctrl+L** | Pin the log below the other tabs; press again to change its height, until it is unpinned |
-| **F6** / **Shift+F6** | Toggle the embedded shell panel / cycle its height |
-| **F8** / **Shift+F8** | Toggle the AI prompt panel / cycle its height (while the panel is open; on a tab, **Shift+F8** is fix or explain with AI) |
-| **F10** | Run menu of the selected integration, see [Run Menu](#_run_menu_f10) |
-| **q** / **F2** → Quit | Quit, after a confirmation (see the **Confirm Actions** setting) |
-| **Ctrl+C** | Quit at once |
-| **Esc** | Close the popup, go back, or return to the Overview tab |
+| `1` - `0` | Jump to a tab by number (`0` opens the More menu) |
+| `Shift+F2` | Go to a tab by name |
+| `F1` / `?` | Context-sensitive help of the tab (toggle) |
+| `F2` | Actions menu (screenshots and recordings are under _Screen…​_), see [Actions Menu](camel-jbang-tui-settings.html#_actions_menu_f2) |
+| `F3` | Switch between integrations (when more than one runs) |
+| `Ctrl+F` | Browse the selected integration’s source files (the Overview tab also has plain `f`) |
+| `Ctrl+L` | Pin the log below the other tabs; press again to change its height, until it is unpinned |
+| `F6` / `Shift+F6` | Toggle the embedded shell panel / cycle its height |
+| `F8` / `Shift+F8` | Toggle the AI prompt panel / cycle its height (while the panel is open; on a tab, `Shift+F8` is fix or explain with AI) |
+| `F10` | Run menu of the selected integration, see [Run Menu](#_run_menu_f10) |
+| `q` / `F2` → Quit | Quit, after a confirmation (see the _Confirm Actions_ setting) |
+| `Ctrl+C` | Quit at once |
+| `Esc` | Close the popup, go back, or return to the Overview tab |
 
-The keys of each tab are in the help of the tab (**F1**), and on the pages of the tabs: [Source](camel-jbang-tui-source-editor.html#_keyboard_shortcuts), [Diagram](camel-jbang-tui-diagram.html#_keyboard_shortcuts), and [the other tabs](camel-jbang-tui-observe.html#_keyboard_shortcuts).
+The keys of each tab are in the help of the tab (`F1`), and on the pages of the tabs: [Source](camel-jbang-tui-source-editor.html#_keyboard_shortcuts), [Diagram](camel-jbang-tui-diagram.html#_keyboard_shortcuts), and [the other tabs](camel-jbang-tui-observe.html#_keyboard_shortcuts).
 
 ### Run Menu (F10)
 
-**F10** opens a menu of what can be done with the selected integration or service. It lists only the entries that apply:
+`F10` opens a menu of what can be done with the selected integration or service. It lists only the entries that apply:
 
  
 | Entry | What it does |
@@ -172,9 +172,9 @@ The keys of each tab are in the help of the tab (**F1**), and on the pages of th
 | Restart | Restarts the integration. |
 | Stop | Stops the integration or infrastructure service. |
 | Kill | Kills the process. |
-| Stop All | Stops all running integrations, all infrastructure services, or both (**Space** picks, **Enter** stops). |
+| Stop All | Stops all running integrations, all infrastructure services, or both (`Space` picks, `Enter` stops). |
 
-Restart, Stop, Kill and Stop All ask first, unless the **Confirm Actions** setting is off.
+Restart, Stop, Kill and Stop All ask first, unless the _Confirm Actions_ setting is off.
 
 ### Text Fields
 
@@ -183,23 +183,23 @@ The text fields (filters, forms, the AI prompt, the source editor) share the sam
  
 | Key | Action |
 | --- | --- |
-| **Left/Right**, **Home/End** | Move the cursor |
-| **Backspace** / **Delete** | Delete a character |
-| **Ctrl+Left/Right** | Move a word (**Alt+Left/Right** on macOS) |
-| **Ctrl+Backspace** / **Ctrl+W** | Delete the word before the cursor (**Alt+Backspace** on macOS) |
-| **Ctrl+Delete** | Delete the word after the cursor (**Alt+Delete** on macOS) |
+| `Left/Right`, `Home/End` | Move the cursor |
+| `Backspace` / `Delete` | Delete a character |
+| `Ctrl+Left/Right` | Move a word (`Alt+Left/Right` on macOS) |
+| `Ctrl+Backspace` / `Ctrl+W` | Delete the word before the cursor (`Alt+Backspace` on macOS) |
+| `Ctrl+Delete` | Delete the word after the cursor (`Alt+Delete` on macOS) |
 
-The TUI asks the terminal for the [Kitty keyboard protocol](https://sw.kovidgoyal.net/kitty/keyboard-protocol/), which Kitty, Ghostty, WezTerm, foot and iTerm2 support. It lets the terminal report keys together with their modifiers, such as **Shift+Enter** and **Ctrl+Backspace**, which a terminal without it sends as a plain **Enter** or **Backspace**. A terminal without the protocol ignores the request, and the keys that need it have an alternative (**Ctrl+W** for **Ctrl+Backspace**, **Ctrl+N** for **Shift+Enter** in the AI prompt).
+The TUI asks the terminal for the [Kitty keyboard protocol](https://sw.kovidgoyal.net/kitty/keyboard-protocol/), which Kitty, Ghostty, WezTerm, foot and iTerm2 support. It lets the terminal report keys together with their modifiers, such as `Shift+Enter` and `Ctrl+Backspace`, which a terminal without it sends as a plain `Enter` or `Backspace`. A terminal without the protocol ignores the request, and the keys that need it have an alternative (`Ctrl+W` for `Ctrl+Backspace`, `Ctrl+N` for `Shift+Enter` in the AI prompt).
 
 ## Pattern Recipe Browser
 
-Open **F2** and choose **Browse Recipes…​** to browse the curated integration-pattern recipes shipped in Camel Catalog. The browser keeps the searchable recipe list on the left and the selected recipe’s Markdown guide on the right. Use **Up** and **Down** to change the selection; the guide follows the selected recipe. The guide includes the problem, components and EIPs, recommended options, pitfalls, YAML route, transport variants, requirements and related examples.
+Open `F2` and choose _Browse Recipes…​_ to browse the curated integration-pattern recipes shipped in Camel Catalog. The browser keeps the searchable recipe list on the left and the selected recipe’s Markdown guide on the right. Use `Up` and `Down` to change the selection; the guide follows the selected recipe. The guide includes the problem, components and EIPs, recommended options, pitfalls, YAML route, transport variants, requirements and related examples.
 
--   **F6** saves the selected YAML route as `camel-recipe-<id>.yaml` in the current project directory. It never overwrites an existing file; review the recipe requirements and configure any required beans, dependencies and services.
+-   `F6` saves the selected YAML route as `camel-recipe-<id>.yaml` in the current project directory. It never overwrites an existing file; review the recipe requirements and configure any required beans, dependencies and services.
     
--   **F7** launches the selected route through the TUI’s integration launcher. The example may need external brokers, credentials, beans or dependencies before it can start successfully.
+-   `F7` launches the selected route through the TUI’s integration launcher. The example may need external brokers, credentials, beans or dependencies before it can start successfully.
     
--   **Esc** closes the browser. The preview can be scrolled with **Page Up** and **Page Down** or the mouse wheel.
+-   `Esc` closes the browser. The preview can be scrolled with `Page Up` and `Page Down` or the mouse wheel.
     
 
 ## Command Line Options
@@ -207,14 +207,14 @@ Open **F2** and choose **Browse Recipes…​** to browse the curated integratio
   
 | Option | Description | Default |
 | --- | --- | --- |
-| `[name|pid|directory]` | Name or PID of a running Camel integration to select, or the path of a directory. A directory opens as a project in the Source tab — you can browse the source code and run it with **F10**. When omitted, the TUI finds all running integrations. |  |
+| `[name|pid|directory]` | Name or PID of a running Camel integration to select, or the path of a directory. A directory opens as a project in the Source tab — you can browse the source code and run it with `F10`. When omitted, the TUI finds all running integrations. |  |
 | `--mcp` | Enable the embedded MCP server for AI agent access to the TUI. See [Enabling MCP](camel-jbang-tui-ai-agents.html#_enabling_mcp). | `false` |
 | `--mcp-port` | Port for the embedded MCP server. | `8123` |
 | `--web` | Enable the browser-accessible terminal (WebSocket) server. Without an interactive terminal (a script, a CI job, a background shell) it serves browsers only. See [Web Browser Access](camel-jbang-tui-settings.html#_web_browser_access). | `false` |
 | `--web-port` | Port for the web terminal server. | `8090` |
 | `--refresh` | Screen refresh interval in milliseconds. | `100` |
 | `--theme` | Color theme for this session, such as `dark`, `tokyo-night` or `catppuccin-latte`: one of the 21 themes listed in [Theme](camel-jbang-tui-settings.html#_theme). An unknown name is refused. Overrides the saved `camel.tui.theme` setting for this session. |  |
-| `--panel-theme` | Color theme of the shell (**F6**) and AI (**F8**) panels for this session, or `same` for the main theme. See [Panel Theme](camel-jbang-tui-settings.html#_panel_theme). Overrides the persisted `camel.tui.panelTheme` preference when set. |  |
+| `--panel-theme` | Color theme of the shell (`F6`) and AI (`F8`) panels for this session, or `same` for the main theme. See [Panel Theme](camel-jbang-tui-settings.html#_panel_theme). Overrides the persisted `camel.tui.panelTheme` preference when set. |  |
 | `--defaults` | Start with the default settings, as a new user sees the TUI: the saved `camel.tui.*` settings are not read, and what you change lasts for the session only. See [Settings](camel-jbang-tui-settings.html#_settings). | `false` |
 | `--record=<file>` | Play a `.tape` file in the TUI and record it to an Asciinema `.cast` file next to it. Cannot be combined with `--web`. See [Scripted Recording](camel-jbang-tui-recording.html#_scripted_recording) for the tape commands. |  |
 | `--record-size` | Size of the recorded terminal for `--record`, as `<cols>x<rows>`. | `200x50` |

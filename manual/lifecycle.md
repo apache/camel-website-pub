@@ -33,7 +33,7 @@ The operations are paired: start/stop and suspend/resume.
 
 Stop is performing a [Graceful Shutdown](graceful-shutdown.md) which means all its internal state, cache, etc is cleared; and the routes is being stopped in a graceful manner to ensure messages are given time to complete.
 
-Shutdown is the last phase when Camel is shutting down. After shutdown then Camel cannot be started again. The shutdown happens automatic when a JVM is terminating, such as Spring Boot applications that has been signalled to terminate.
+Shutdown is the last phase when Camel is shutting down. Starting Camel again after shutdown is not supported. The shutdown happens automatic when a JVM is terminating, such as Spring Boot applications that has been signalled to terminate.
 
 > **Important**
 > If you start a `CamelContext` after a stop, then its performing a _cold_ start, recreating all the state, cache etc. again; which is not guaranteed to startup correctly again. Instead, you can use the suspend/resume operations. They will keep the `CamelContext` _warm_ and only suspend/stop routes using the same [Graceful Shutdown](graceful-shutdown.md) feature. This ensures messages are given time to complete.

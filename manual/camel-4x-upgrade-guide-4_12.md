@@ -7,7 +7,7 @@ This document is for helping you upgrade your Apache Camel application from Came
 
 ## Upgrading Camel 4.11 to 4.12
 
-### Known regressions
+### Camel CLI - known regressions on Windows
 
 Breaking
 
@@ -27,7 +27,7 @@ There is one single exception for ServiceNow Metadata Extension since it is used
 
 More details could be found in CAMEL-22013.
 
-### camel-core
+### camel-core - package scan classes moved to camel-support
 
 Breaking
 
@@ -72,13 +72,13 @@ Using type converters that has been marked to allow null via (`@Converter(allow-
 
 This behavior was present in Camel v2 and some internal optimization in Camel v3 had changed this to not be the case. Using type converters that can return `null` is a rare use-case, and it’s not a good practice.
 
-### camel-main
+### camel-main - management server on port 9876
 
 Behavior change
 
 We have introduced the possibility to use a management server where to expose management endpoints (such as health, metrics, etcetera). The new server will be available by default on port `9876`. This and other several configuration can be changed using `camel.management` application properties group. In order to avoid breaking compatibility, the previous services running on business port (default `8080`) will be still running on the old port AND on the new port for a few future releases. However, you’re invited to move your configuration and adopt the new `camel.management` embedded server for management services as soon as possible.
 
-### Java DSL
+### camel-core - Java DSL: nested Choice needs end().endChoice()
 
 Breaking
 
@@ -173,31 +173,31 @@ The `camel-xml-io` now has its own XSD Schema using the namespace: `[http://came
 
 It is also recommended to migrate your XML-IO XML files to use the new namespace instead of the legacy Spring XSD.
 
-### camel-as2
+### camel-as2 - Basic and Bearer authentication options
 
 Good to know
 
 Add options allowing the addition of an `Authorization` header for Basic or Bearer authentication to client and asynchronous MDN requests.
 
-### camel-dsl-modeline
+### camel-dsl-modeline - camel-k modelines removed
 
 Breaking
 
 Removed deprecated `camel-k:` specific modelines.
 
-### camel-http
+### camel-http - NTLM authentication is deprecated
 
 Deprecation
 
 Deprecate NTLM as an authentication method, you can use the Basic/Bearer authentication with TLS.
 
-### camel-jackson / camel-jacksonxml
+### camel-jackson, camel-jacksonxml - default unmarshalType is LinkedHashMap
 
 Behavior change
 
 The default unmarshalType has been changed from `HashMap` to `LinkedHashMap` that keeps ordering of the elements so they have similar order as the input document.
 
-### camel-langchain4j-tokenizer
+### camel-langchain4j-tokenizer - LangChain4j 1.0.0
 
 Breaking
 
@@ -208,13 +208,13 @@ The code was upgraded to LangChain4j version 1.0.0, which brings a few breaking 
 -   To tokenize by tokens, the model used in the system must be provided
     
 
-### camel-micrometer
+### camel-micrometer - tags parameter is multivalued
 
 Breaking
 
 The `tags` parameter has been _fixed_ to be multivalued and tooling friendly. So instead of configuring `tags=a=1&b=2` then this should be configured as `tags.a=1&tags.b=2` and so forth.
 
-### camel-microprofile-fault-tolerance
+### camel-microprofile-fault-tolerance - executor and circuitBreaker options replaced
 
 Breaking
 
@@ -231,13 +231,13 @@ Similarly, there is now only a single `camel-main` configuration option for the 
 
 `faultToleranceConfiguration` option `circuitBreaker` is replaced by `typedGuard` and it’s `camel-main` configuration option is `camel.main.faulttolerance.typedGuard`.
 
-### camel-observability-services
+### camel-observability-services - services exposed on the management port
 
 Behavior change
 
 As seen in `camel-main` change, the component is now adopting the new management port to expose its services. However, it will be still possible to use also the old port to avoid introducing any breaking compatibility. Mind that this possibility will be removed in future versions.
 
-### camel-smb
+### camel-smb - path option moved to the context-path
 
 Good to know
 
@@ -258,7 +258,7 @@ smb://mysmbserver/myshare/mypath
 > **Tip**
 > The `path` can still be specified in the URI as backwards compatible.
 
-### camel-spring-boot
+### camel-spring-boot - Spring Boot 3.5.0, jetty and undertow starters deprecated
 
 Deprecation
 
@@ -270,7 +270,7 @@ The `camel-jetty-starter` has been deprecated in favor of `camel-platform-http-s
 
 The `camel-undertow-starter` has been deprecated in favor of `camel-platform-http-starter` to use the HTTP server from Spring Boot.
 
-### camel-jbang
+### Camel CLI - camel cmd send needs no running integration
 
 Breaking
 

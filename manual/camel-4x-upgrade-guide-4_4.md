@@ -7,7 +7,7 @@ This document is for helping you upgrade your Apache Camel application from Came
 
 ## Upgrading from 4.4.4 to 4.4.5
 
-### camel-mina
+### camel-mina - object codec needs objectCodecPattern
 
 Breaking
 
@@ -21,7 +21,7 @@ The `camel-opentelemetry` component has had significant bug fixes to handle span
 
 ### Camel Spring Boot
 
-#### Ordering of BOM imports
+#### camel-spring-boot - Camel BOM imported before the Spring Boot BOM
 
 Good to know
 
@@ -52,19 +52,19 @@ When using Camel on Spring Boot, it’s recommended to use BOMs to import Camel 
 
 In previous versions, then we would have `spring-boot-dependencies` before `camel-spring-boot-bom`. However, to better align and ensure Camel starters are using supported dependencies, then it’s recommended to let Camel be first.
 
-#### Auto Configuration
+#### camel-spring-boot - route controller options moved to camel.routecontroller
 
 Breaking
 
 The route controller configuration has been moved from general main to its own group. All keys started with `camel.springboot.routesController` should be renamed to `camel.routecontroller.`, for example `camel.springboot.routeControllerBackOffDelay` should be renamed to `camel.routecontroller.backOffDelay`. And the option `camel.springboot.routeControllerSuperviseEnabled` has been renamed to `camel.routecontroller.enabled`.
 
-#### Routes Collector
+#### camel-spring-boot - only singleton RouteBuilder beans are added by default
 
 Breaking
 
 Camel Spring Boot will not honor the `camel.springboot.includeNonSingletons` option (default false). This means that only singleton `RouteBuilder` beans is added by default. Previously then prototype scoped beans would be added as well.
 
-### camel-core
+### camel-core - API changes, and language options removed from the Java DSL
 
 Breaking
 
@@ -171,133 +171,133 @@ Check the component documentation for details about how to use each mode.
 
 When using custom MDC keys (need to configure `MDCLoggingKeysPattern`) then these custom keys are cleared at the end of routing. Also, custom keys is allowed to be changed during routing, using the `MDC.set(myKey, …​)` Java API.
 
-### camel-main
+### camel-main - route controller options moved to camel.routecontroller
 
 Breaking
 
 The route controller configuration has been moved from general main to its own group. All keys started with `camel.main.routesController` should be renamed to `camel.routecontroller.`, for example `camel.main.routeControllerBackOffDelay` should be renamed to `camel.routecontroller.backOffDelay`. And the option `camel.main.routeControllerSuperviseEnabled` has been renamed to `camel.routecontroller.enabled`.
 
-### camel-azure-cosmosdb
+### camel-azure-cosmosdb - useDefaultIdentity replaced by credentialType
 
 Breaking
 
 The `useDefaultIdentity` parameter has been removed in favor of the credentialType parameter. Now user should select between `SHARED_ACCOUNT_KEY` and `AZURE_IDENTITY`. This is part of the effort explained in CAMEL-18590.
 
-### camel-azure-eventhubs
+### camel-azure-eventhubs - new credentialType option
 
 Good to know
 
 The credentialType parameter has been introduced with three possible values: `AZURE_IDENTITY`, `CONNECTION_STRING` and `TOKEN_CREDENTIAL`. With the `CONNECTION_STRING` mode the user could explicitly set the `connectionString` parameters or use the `sharedAccessName` and `sharedAccessKey` to automatically build the connection string. With the `TOKEN_CREDENTIAL` mode the user could pass a `TokenCredential` instance. With the `AZURE_IDENTITY` mode the user will be able to use the Default Azure Credentials Chain. This is part of the effort explained in CAMEL-18590.
 
-### camel-azure-files
+### camel-azure-files - new credentialType option
 
 Good to know
 
 The credentialType parameter has been introduced with three possible values: `AZURE_IDENTITY`, `SHARED_ACCOUNT_KEY` and `AZURE_SAS`. With the `SHARED_ACCOUNT_KEY` mode the user could explicitly set the `sharedKey` parameter. With the `AZURE_IDENTITY` mode the user will be able to use the Default Azure Credentials Chain. With the `AZURE_SAS` mode the user could explicitly set the token parameter. This is part of the effort explained in CAMEL-18590.
 
-### camel-azure-servicebus
+### camel-azure-servicebus - new credentialType option
 
 Good to know
 
 The credentialType parameter has been introduced with three possible values: `AZURE_IDENTITY`, `CONNECTION_STRING` and `TOKEN_CREDENTIAL`. With the `CONNECTION_STRING` mode the user could explicitly set the `connectionString` parameter. With the `TOKEN_CREDENTIAL` mode the user could pass a `TokenCredential` instance. With the `AZURE_IDENTITY` mode the user will be able to use the Default Azure Credentials Chain. This is part of the effort explained in CAMEL-18590.
 
-### camel-azure-storage-datalake
+### camel-azure-storage-datalake - useDefaultIdentity replaced by credentialType
 
 Breaking
 
 The useDefaultIdentity parameter has been removed in favor of the `credentialType` parameter. Now user should select between `AZURE_IDENTITY`, `CLIENT_SECRET`, `SHARED_KEY_CREDENTIAL`, `AZURE_SAS` and `SERVICE_CLIENT_INSTANCE`. With the `SHARED_KEY_CREDENTIAL` mode the user could explicitly set the `sharedKey` parameter or a `SharedKeyCredential` instance. With the `AZURE_IDENTITY` mode the user will be able to use the Default Azure Credentials Chain. With the `AZURE_SAS` mode the user could explicitly set the `sasSignature` or `sasCredential` parameter. With the `CLIENT_SECRET` mode the user could explicitly set `clientId`, `clientSecret` and `tenantId` or specify a `ClientSecretCredential` instance. With the `SERVICE_CLIENT_INSTANCE` the user could explicitly set a `serviceClient` parameter by passing a `DataLakeServiceClient` instance. This is part of the effort explained in CAMEL-18590.
 
-### camel-azure-storage-queue
+### camel-azure-storage-queue - useDefaultIdentity replaced by credentialType
 
 Breaking
 
 The `useDefaultIdentity` parameter has been removed in favor of the `credentialType` parameter. Now user should select between `AZURE_IDENTITY`, `SHARED_KEY_CREDENTIAL` and `SHARED_ACCOUNT_KEY`. With the `SHARED_KEY_CREDENTIAL` mode the user could explicitly set the `SharedKeyCredential` instance. With the `AZURE_IDENTITY` mode the user will be able to use the Default Azure Credentials Chain. With the `SHARED_ACCOUNT_KEY` mode the user could explicitly set the `accessKey` parameter. This is part of the effort explained in CAMEL-18590.
 
-### camel-cassandraql
+### camel-cassandraql - NamedCassandraAggregationRepository has a deserializationFilter
 
 Breaking
 
 The `NamedCassandraAggregationRepository` now provides a `deserializationFilter` parameter. The default value for it is allowing all java packages and subpackages and all `org.apache.camel` packages and subpackages. If you plan to use particular classes, and you want to expand the filter, you should change the value according to your needs. More details in CAMEL-20306.
 
-### camel-coap
+### camel-coap - Californium 3, CamelCoapUri header removed
 
 Breaking
 
 Upgraded from `org.eclipse.californium` v2 to v3 which was a painful upgrade. Removed the `"CamelCoapUri` header that would allow a producer to create the dynamic client to send to another URL. Use Camel’s existing `toD` EIP for that instead.
 
-### camel-consul
+### camel-consul - migrated to org.kiwiproject:consul-client
 
 Good to know
 
 This component has migrated from `com.orbitz.consul:consul-client` to `org.kiwiproject:consul-client` as the former is no longer maintained, and kiwiproject took over.
 
-### camel-dynamic-router
+### camel-dynamic-router - control messages use the dynamic-router-control component
 
 Breaking
 
 The dynamic router EIP component now handles control messages through a separate control component: `dynamic-router-control`. These changes were made after a user reported a bug that resulted in query-parameter-based subscriptions being ignored after the first URI control message was processed. All control message parameters can be submitted as query parameters when subscribers are within the same JVM as the dynamic router instance. Users must use "dynamic to", or `toD` when sending these control message properties as query parameters. Predicates that are not string expressions may be specified in the message body, or bound to the registry and specified as a reference with the `predicateBean` parameter. Control messages can still be sent in the message body, as in the previous version. The `DynamicRouterControlMessage` no longer has separate builders for `subscribe` and `unsubscribe` messages, so there is only one builder that you can use for any type of control message. The control channel will now report subscription details for a routing channel if a message with a control action of `list` is submitted, along with the dynamic router channel of interest. Please see the `dynamic-router-eip` module in the `camel-spring-boot-examples` repository for useful examples of how you might need to change your code to be compatible with the changes in this version.
 
-### camel-facebook
+### camel-facebook - removed
 
 Breaking
 
 The component was removed without deprecation. The library supporting this component has been unmaintained for a long time. We found no indications that the library itself nor the component are working with modern Facebook, along with the absence of community interest, which lead us to decide to remove this component without deprecation.
 
-### camel-hdfs
+### camel-hdfs - removed
 
 Breaking
 
 The component has been removed after deprecation in 4.3.0
 
-### camel-jms
+### camel-jms - JMSCorrelationIDAsBytes header is a byte\[\]
 
 Breaking
 
 The header with key `JMSCorrelationIDAsBytes` has changed value from `String` to `byte[]`.
 
-### camel-json-validator
+### camel-json-validator - DefaultJsonSchemaLoader removed
 
 Breaking
 
 Removed deprecated `org.apache.camel.component.jsonvalidator.DefaultJsonSchemaLoader`, use `org.apache.camel.component.jsonvalidator.DefaultJsonUriSchemaLoader` instead.
 
-### camel-jsonata
+### camel-jsonata - new JSONata library
 
 Behavior change
 
 Replaced the previous JSONata library with a new one that offers complete compatibility with the JSONata reference implementation’s features.
 
-### camel-kafka
+### camel-kafka - supports batch processing
 
 Good to know
 
 The component now has support for batch processing.
 
-### camel-kamelet
+### camel-kamelet - error handling is off in Kamelet route templates
 
 Behavior change
 
 All Kamelets are now turned off error handling in the route templates. This is done to make using Kamelets the same as calling a regular Camel component endpoint. Backwards mode can be enabled by setting `noErrorHandler=false` on the `KameletComponent` or as URI parameter `to("kamelet:http-sink?noErrorHandler=false&uri=xxxxx")`.
 
-### camel-openapi-java and camel-rest-openapi
+### camel-openapi-java, camel-rest-openapi - Swagger 2.0 support deprecated
 
 Deprecation
 
 Deprecated support for the old Swagger 2.0 spec. Only OpenAPI v3 specs is supported from Camel 4.5 onwards.
 
-### camel-platform-http-vertx
+### camel-platform-http-vertx - Vert.x session handling
 
 Good to know
 
 Added configuration to enable Vert.x session handling. Sessions are disabled by default, but can be enabled by setting the `enabled` property on `VertxPlatformHttpServerConfiguration.SessionConfig` to `true`. Other properties include `sessionCookieName`, `sessionCookiePath`, `sessionTimeout`, `cookieSecure`, `cookieHttpOnly` `cookieSameSite` and `storeType`. The session `storeType` defaults to the Vert.x `LocalSessionStore` and `cookieSameSite` to `Strict`. The remainder of the properties are configured with Vert.x defaults if not set.
 
-### camel-splunk-hec
+### camel-splunk-hec - token moved from the URI path to a query parameter
 
 Breaking
 
 Removed `token` from the URI’s path in favor of setting it through a `token` query parameter. While the `token` was in the URI path, it could potentially be leaked within the logs.
 
-### camel-sql
+### camel-sql - JdbcAggregationRepository has a deserializationFilter
 
 Breaking
 

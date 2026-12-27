@@ -506,6 +506,8 @@ The interceptor can also be configured to not send to the destination (`skip`) w
 
 Unlike `intercept`, the `interceptSendToEndpoint` also intercepts the sends from the steps of [onException](../../../manual/exception-clause.md), such as an `onException` that sends to a dead letter queue.
 
+The steps of an `interceptSendToEndpoint` do not intercept their own sends: with `interceptSendToEndpoint("*")` and a step that sends to `mock:intercepted`, the send to `mock:intercepted` goes to the endpoint without the interceptor. Another `interceptSendToEndpoint` that matches the endpoint still intercepts it.
+
 A [Predicate](../../../manual/predicate.md) can also be used to control when to intercept, which has been previously covered.
 
 The `afterUri` option, is used when you need to process the response message from the intended destination. This functionality was added later to the interceptor, in a way of sending to yet another [endpoint](message-endpoint.md). When the interceptor has an `onWhen` predicate that did not match, the message is sent to the intended destination, but not to the `afterUri`.

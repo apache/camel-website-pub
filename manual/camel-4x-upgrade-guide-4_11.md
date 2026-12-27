@@ -7,7 +7,7 @@ This document is for helping you upgrade your Apache Camel application from Came
 
 ## Upgrading Camel 4.10 to 4.11
 
-### file based components
+### camel-file, camel-ftp, camel-smb, camel-azure-files - DynamicPollingConsumer API
 
 Breaking
 
@@ -17,7 +17,7 @@ This change means that there is a new `DynamicPollingConsumer` API the consumer 
 
 This will only affect if you have built your own custom Camel component on top of `camel-file`. And if so, your custom code may need to be changed slightly as well.
 
-### camel-api
+### camel-api - Message.removeTraits and Registry.bind with Supplier added
 
 Breaking
 
@@ -25,7 +25,7 @@ Added `removeTraits` method to `org.apache.camel.Message`.
 
 Added `bind` method that accepts `Supplier` for the bean and also accepts init and destroy methods, to the `org.apache.camel.spi.Registry` interface.
 
-### camel-main
+### camel-main - the camel.main.lightweight option is removed
 
 Breaking
 
@@ -33,7 +33,7 @@ Remove the deprecated `camel.main.lightweight` option that was not in use.
 
 ### EIPs
 
-#### Recipient List, Split and Multicast EIP
+#### camel-core - Recipient List, Split and Multicast EIP: synchronous in parallel mode
 
 Good to know
 
@@ -41,13 +41,13 @@ In parallel processing mode, you can also enable `synchronous=true` to force the
 
 Setting `synchronous=true` is the same behaviour is in Camel 2 which did not have the reactive routing engine.
 
-#### WireTap and OnCompletion EIP
+#### camel-core - WireTap and OnCompletion EIP: MDC context is propagated
 
 Behavior change
 
 When MDC is enabled, then the WireTap and OnCompletion (in parallel mode) will now propagate MDC context when creating threads to process the exchanges. This makes these EIPs similar to how other EIPs such as Multicast EIP already does this.
 
-### camel-as2
+### camel-as2 - signedReceiptMicAlgorithms and ediMessageType options changed
 
 Breaking
 
@@ -57,7 +57,7 @@ The option `signedReceiptMicAlgorithms` is changed from a `String[]` to a single
 
 The option `ediMessageType` is changed from `ContentType` into two options as `String` fields. This allows to define the content-type and charset separately and more user-friendly.
 
-### camel-attachments
+### camel-attachments - attachments stored as a message trait
 
 Breaking
 
@@ -70,7 +70,7 @@ am.addAttachment("message1.xml", new DataHandler(new FileDataSource(new File("sr
 
 The class `org.apache.camel.attachment.AttachmentMap` has been removed. Removed `getDelegateMessage` method from `org.apache.camel.attachment.AttachmentMessage`.
 
-### camel-bean
+### camel-bean - the CamelBeanMethodName header is no longer supported
 
 Breaking
 
@@ -80,25 +80,25 @@ The header `Exchange.BEAN_METHOD_NAME` with constant value `CamelBeanMethodName`
     toD("bean:myBean?method=${header.myMethodName}");
 ```
 
-### camel-etcd3
+### camel-etcd3 - removed
 
 Breaking
 
 This deprecated component was removed in this release.
 
-### camel-ftp
+### camel-ftp - file name header includes the relative path in recursive mode
 
 Behavior change
 
 The file name header `Exchange.FILE_NAME` now includes the relative path such as `subdir/hello.txt` when using `recursive=true`, to be similar to how `camel-file` component behaves.
 
-### camel-kafka
+### camel-kafka - recordMetadata defaults to false
 
 Behavior change
 
 The camel-kafka option `recordMetadata` has changed default from `true` to `false`.
 
-### camel-metrics
+### camel-micrometer - new app.info gauge metric
 
 Behavior change
 
@@ -112,31 +112,31 @@ app_info{camel_context="camel-1",camel_runtime_provider="Spring-Boot",camel_runt
 
 This information is evaluated at runtime startup and available through the usual metrics endpoint. To disable this metric you need to use the `camel.metrics.skipCamelInfo=true` property.
 
-### camel-observability-services
+### camel-observability-services - telemetry moves to camel-opentelemetry2
 
 Behavior change
 
 In this version we’re moving the telemetry component from `camel-opentelemetry` to `camel-opentelemetry2`.
 
-### camel-platform-http
+### camel-platform-http - PlatformHttpHeaderFilterStrategy removed
 
 Breaking
 
 The `org.apache.camel.component.platform.http.PlatformHttpHeaderFilterStrategy` class has been removed. Use the `org.apache.camel.http.base.HttpHeaderFilterStrategy`
 
-### camel-sql
+### camel-sql - batch mode runs in a single transaction
 
 Behavior change
 
 When inserting or updating many rows in `batch=true` mode (producer) then this component has been optimized to execute the entire batch operation in a single transaction; by turning off auto-commit on the SQL Connection, and doing a manual `commit` or `rollback`. This can dramatically improve performance on some databases. The old behaviour can be restored by setting the `batchAutoCommitDisabled=false` on the component or endpoint.
 
-### camel-undertow
+### camel-undertow - UndertowHeaderFilterStrategy deprecated
 
 Behavior change
 
 The `org.apache.camel.component.undertow.UndertowHeaderFilterStrategy` class has been deprecated. The default header filter strategy is now the `org.apache.camel.http.base.HttpHeaderFilterStrategy`
 
-### camel-jbang
+### Camel CLI - export uses lazy-bean and observability services by default
 
 Behavior change
 

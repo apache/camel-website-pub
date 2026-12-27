@@ -47,13 +47,13 @@ When global SSL is enabled (`camel.ssl.enabled=true`), the HTTP server and the H
 
 If you set one of them to `false` and rely on that server serving HTTPS, remove the option or set it to `true`.
 
-### Rest DSL - CORS credentials require a configured origin
+### camel-core - Rest DSL: CORS credentials require a configured origin
 
 Breaking
 
 When CORS is enabled with `Access-Control-Allow-Credentials=true` (`corsAllowCredentials(true)`) and `Access-Control-Allow-Origin` is left at its default `*`, the response no longer echoes the `Origin` of the request and leaves out `Access-Control-Allow-Credentials`. Camel logs a WARN when the routes start. To allow credentials, configure the allowed origin, for example `corsHeaderProperty("Access-Control-Allow-Origin", "https://app.example.com")`.
 
-### Weighted Load Balancer EIP
+### camel-core - Weighted Load Balancer EIP: the ratios are validated at startup
 
 Behavior change
 
@@ -155,7 +155,7 @@ Behavior change
 
 The `insert` and `copy` operations of the `duckdb` producer put table and column names in double quotes. A name that already started with a double quote was used as it was. Now such a name must be one complete quoted identifier: it ends with the closing double quote, and every double quote inside it is doubled (`"we""ird"`). A name with text after the closing quote, or without a closing quote, fails with a `DuckDbException` before a statement is run. A qualified table name is split at the dots outside of quotes, so `main."Events"` and `"my.schema"."events"` work, and a qualified name with an empty segment (such as `main.`) fails. Names that do not start with a double quote are quoted as before.
 
-### camel-elasticsearch, camel-elasticsearch-rest-client and camel-opensearch - the nodes that the sniffer finds get the scheme of the configured hosts
+### camel-elasticsearch, camel-elasticsearch-rest-client, camel-opensearch - sniffed nodes get the scheme of the configured hosts
 
 Breaking
 
@@ -586,7 +586,7 @@ When the daily refresh of the Quarkus Platforms from the registry fails, the cop
 
 ## Upgrading from 4.22.2 to 4.22.3
 
-### Undertow servlet implementation
+### camel-undertow - the servlet implementation comes from Undertow EE
 
 Breaking
 
@@ -713,7 +713,7 @@ With `camel-ai-tool-starter`, a tool whose route sets none of the MCP hints `rea
 
 Under the MCP specification an omitted `destructiveHint` or `openWorldHint` means `true`, so an MCP client may now treat such a tool as destructive and open-world. To keep advertising a tool as read-only or non-destructive, configure the hint on the endpoint, for example `ai-tool:myTool?destructiveHint=false`, or for all tools with `camel.component.ai-tool.destructive-hint=false`.
 
-### camel-as2 - server/listen - signature and MIC over the message as received
+### camel-as2 - server/listen: signature and MIC over the message as received
 
 Behavior change
 
@@ -803,7 +803,7 @@ With `crossOriginFilterOn=true`, the CORS responses now include `Access-Control-
 
 Behavior change
 
-The `CamelCxfOperationName` and `CamelCxfOperationNamespace` headers replaced the `operationName` and `operationNamespace` headers (see the [4.21 upgrade guide](camel-4x-upgrade-guide-4_21.html#_camel_cxf)). The `cxf` producer does not read the former names. It now logs a WARN once when one of them is set without its replacement. The default `CxfHeaderFilterStrategy` filters `operationName` and `operationNamespace` again, as it did before the rename, so the service no longer receives them as HTTP headers. A route that maps a header named `operationName` to `CamelCxfOperationName` keeps working.
+The `CamelCxfOperationName` and `CamelCxfOperationNamespace` headers replaced the `operationName` and `operationNamespace` headers (see the [4.21 upgrade guide](camel-4x-upgrade-guide-4_21.html#_camel_cxf_header_names_renamed)). The `cxf` producer does not read the former names. It now logs a WARN once when one of them is set without its replacement. The default `CxfHeaderFilterStrategy` filters `operationName` and `operationNamespace` again, as it did before the rename, so the service no longer receives them as HTTP headers. A route that maps a header named `operationName` to `CamelCxfOperationName` keeps working.
 
 The `cxf` producer also logs a WARN once when neither the `CamelCxfOperationName` header nor the `defaultOperationName` option selects the operation of a service with more than one operation. It then invokes the first operation that CXF returns, which is not the first one of the WSDL.
 
@@ -889,7 +889,7 @@ Breaking
 
 getCommitFile now takes the commit from the `CamelGitHubCommitSha` header, which must be a commit id of 40 hexadecimal characters, and the path of the file from the new `CamelGitHubFilePath` header, or else the body, and gives the content of the file at that commit. Previously the body was taken as the commit when the header was not set, and the operation could not give the content of a file.
 
-### camel-google-calendar-stream
+### camel-google-calendar-stream - the consumer follows all result pages with considerLastUpdate
 
 Behavior change
 
@@ -1349,7 +1349,7 @@ In addition, both the strategy and the `xslt-saxon` endpoint now parse a message
 
 On the `xslt-saxon` endpoint, `secureProcessing` now controls both: setting `secureProcessing=false` (for example so a Saxon PE/EE stylesheet can call Java extension functions) also restores the previous, unrestricted parsing of a `Source` body. The option is marked as a security knob (`security=insecure:dev`, `insecureValue=false`), so `camel.main.profile=prod` reports it when it is turned off. `XsltSaxonAggregationStrategy` has no switch for the `Source` parsing: `setTransformerFactory(…​)` replaces the factory, but the strategy’s `XsltSaxonBuilder` keeps `secureProcessing=true`, so the body is still parsed with the restricted reader.
 
-### camel-jbang - camel plugin add selects the plugin release built for the CLI
+### Camel CLI - camel plugin add selects the plugin release built for the CLI
 
 Behavior change
 
@@ -1357,7 +1357,7 @@ Behavior change
 
 `--version` and `--gav` are used as given, with a warning when the release is built for another Camel version. Plugins registered before are not changed. See [Plugin versions](camel-jbang-projects.html#_plugin_versions).
 
-### camel-jbang - runtime catalogs use the selected Camel version
+### Camel CLI - runtime catalogs use the selected Camel version
 
 Behavior change
 
@@ -1371,7 +1371,7 @@ For Spring Boot, `camel export` and `camel run` without an explicit `--camel-ver
 
 ## Upgrading from 4.22.1 to 4.22.2
 
-### Route dumps as YAML - top-level onException
+### camel-yaml-io - route dumps: a top-level onException is dumped once before the routes
 
 Behavior change
 
@@ -1418,7 +1418,7 @@ When the consumer lists the bucket, a failure to get one of the listed objects (
 
 The poll still fails, as before, when none of the listed objects could be got and at least one get failed with an error other than that the object no longer exists (for example expired credentials, no permission to get objects, throttling): the failure of the first object is then the failure of the poll, and `backoffErrorThreshold` applies. In both cases the objects are no longer kept in the `inProgressRepository`; before, the object (or a new object with the same key) was skipped by all later polls until the endpoint was restarted. With the `fileName` option, a failed get still fails the poll.
 
-### camel-azure-eventhubs
+### camel-azure-eventhubs - Camel headers are filtered, and consumer partition headers no longer break the producer
 
 Behavior change
 
@@ -1438,7 +1438,7 @@ As part of this, a non-`List` `Collection` value (such as a `Set`) is now bound 
 
 This does not cover every path: Chunk re-parses any string it produces while rendering, so the output of a filter (`{$body|trim}`), a string property of a bean body (`{$body.name}`, `{$exception.message}`) and string items bound by a `{% loop %}` are still parsed as template code. Keep untrusted data to direct `{$tag}` output; do not pass untrusted values through Chunk filters, bean properties or loops. If untrusted data must go through one of those paths, remove the `{` and `}` characters from it in the route before the `chunk` endpoint (Chunk has no escape for tags inside data), for example with a processor that rewrites the body or header.
 
-### camel-coap
+### camel-coap - a failed exchange is answered with 5.00 Internal Server Error
 
 Behavior change
 
@@ -1454,7 +1454,7 @@ coap://0.0.0.0:5683/my/resource?muteException=false
 
 For the Rest DSL, set it with `restConfiguration().endpointProperty("muteException", "false")`.
 
-### camel-crypto
+### camel-crypto - CryptoDataFormat: per-message initialization vector and uniform authentication failures
 
 Behavior change
 
@@ -1538,7 +1538,7 @@ When `sslContextParameters` is set (on the endpoint, or with `useGlobalSslContex
 
 A producer that connects with a host name or an IP address that the certificate does not list now fails the TLS handshake; an IP address must be listed as a subject alternative name of the certificate, and a producer URI without a host name (such as `mllp://8888`) cannot pass the check. Use a certificate that matches the host of the endpoint, or set the new `hostnameVerification` option to `false` to keep the previous behaviour.
 
-### camel-mustache, camel-chunk - potential breaking change
+### camel-mustache, camel-chunk - header names renamed
 
 Breaking
 
@@ -1600,7 +1600,7 @@ When Camel creates the instance itself, the KEM operations of the `pqc` componen
 
 A started PQC data format no longer keeps a `KeyGenerator` of its own: `getKeyGenerator()` returns only a configured instance and, unless one is configured, the `CamelPQCKemAlgorithm` header now selects the KEM algorithm of each operation.
 
-### camel-pqc - Bouncy Castle 1.86 (Breaking change)
+### camel-pqc - Bouncy Castle 1.86
 
 Breaking
 
@@ -1616,7 +1616,7 @@ Camel 4.22.2 uses Bouncy Castle 1.86, which removes the legacy implementations o
 
 Code that creates key material itself has to follow the same move: the `CMCEParameterSpec`, `FrodoParameterSpec`, `KyberParameterSpec`, `DilithiumParameterSpec`, `SPHINCSPlusParameterSpec` and `PicnicParameterSpec` classes of `org.bouncycastle.pqc.jcajce.spec` no longer exist. Use `CMCEParameterSpec`, `FrodoKEMParameterSpec`, `MLKEMParameterSpec`, `MLDSAParameterSpec` and `SLHDSAParameterSpec` of `org.bouncycastle.jcajce.spec` with the `BC` provider instead.
 
-### camel-saga
+### camel-saga - the Long-Running-Action header is used only when the saga service supports it
 
 Breaking
 
@@ -1679,7 +1679,7 @@ All the endpoints of a WebSocket path share its connections. The settings of the
 
 A WebSocket client that connected without satisfying the configured security provider or allowed roles is now rejected: it must authenticate, or the option must be removed from the WebSocket endpoint.
 
-### camel-xslt and camel-xslt-saxon - implicit DOM sources
+### camel-xslt, camel-xslt-saxon - implicit DOM sources start at the document node
 
 Behavior change
 
@@ -1697,13 +1697,13 @@ The `maxDecompressedSize` option of the Zip File and Tar File data formats (and 
 
 ## Upgrading from 4.22.0 to 4.22.1
 
-### camel-azure-storage-blob and camel-azure-storage-datalake
+### camel-azure-storage-blob, camel-azure-storage-datalake - symbolic links are resolved before the fileDir check
 
 Behavior change
 
 Local downloads configured with `fileDir` now resolve existing filesystem path segments before checking that the destination remains inside the configured directory. Downloads through a symbolic link that resolves outside `fileDir` are rejected. Valid nested download paths continue to work.
 
-### camel-docling
+### camel-docling - a String body is no longer read as a URL or file path by default
 
 Breaking
 
@@ -1724,7 +1724,7 @@ A new `inputBaseDirectory` option is also available. When set, every local input
 
 Additionally, a local input path that does not exist is now reported as a `File not found` `IOException` before Docling is invoked. Previously the size check silently skipped a path that resolved to nothing and the failure surfaced later, from the Docling process or API call.
 
-### camel-dynamic-router
+### camel-dynamic-router - control messages can no longer set the predicate or its language
 
 Breaking
 
@@ -1744,7 +1744,7 @@ The option is annotated `security = "insecure:dev"`, so with `camel.main.profile
 
 The `dynamic-router` endpoint gained an `allowedSchemes` option, an optional comma-separated allow-list of component schemes that a subscription destination may resolve to. It is unset by default, which allows any scheme, matching the previous behaviour.
 
-### camel-exec
+### camel-exec - allowControlHeaders marked insecure:dev
 
 Breaking
 
@@ -1752,7 +1752,7 @@ Breaking
 
 When the flag is `false` (the default), any remaining `CamelExecCommand*`, `CamelExecExitValues`, or `CamelExecUseStderrOnEmptyStdout` headers are ignored and a WARN is logged once per exec endpoint. Those headers never overrode the URI without the flag; they were just silent before.
 
-### camel-ftp, camel-sftp, camel-ftps, camel-mina-sftp, camel-azure-files, camel-smb
+### camel-ftp, camel-mina-sftp, camel-azure-files, camel-smb - a polled file must stay within the polled directory
 
 Behavior change
 
@@ -1762,7 +1762,7 @@ The containment check honours the existing `jailStartingDirectory` option (defau
 
 Ordinary listings are unaffected, as a listed name is normally a single path segment, and a `../` that still resolves back inside the polled directory remains accepted. Two configurations can newly see files skipped: a server that reports names navigating above the polled directory, and a `fileName` expression (used when `useList=false`) that navigates above it. Set `jailStartingDirectory=false` if such a path is intended.
 
-### camel-google-storage
+### camel-google-storage - symbolic links are resolved before the downloadFileName check
 
 Behavior change
 
@@ -1794,7 +1794,7 @@ Setting `deserializationFilter=*` accepts any type and so restores the previous 
 
 Note that JGroups deserializes the payload inside its own receive path, so this check is a defense-in-depth allow-list on the resulting body type. The JVM-wide `jdk.serialFilter`, together with a channel secured with `AUTH` and encryption, remain the primary mitigations.
 
-### camel-openai
+### camel-openai - embeddings and audio store their full response in their own property
 
 Breaking
 
@@ -1848,7 +1848,7 @@ Routes that relied on one of those headers reaching the wire must set it through
 
 ### camel-core
 
-#### Property placeholders in toD and enrich dynamic endpoint URIs
+#### camel-core - toD and enrich: property placeholders in the evaluated URI are not resolved
 
 Breaking
 
@@ -1915,7 +1915,7 @@ The `Throughput` attribute on the `ManagedPerformanceCounter` JMX MBean now repo
 
 If you have tooling that consumes the JMX throughput value and expects the old instantaneous behavior, be aware that the reported value will now ramp up and decay gradually.
 
-### camel-support
+### camel-support - BackgroundTask.schedule cancels its schedule when the task is done
 
 Behavior change
 
@@ -1950,7 +1950,7 @@ Helpers for these value shapes live on `org.apache.camel.util.SensitiveUtils` (`
 
 If you use `DefaultMaskingFormatter` with an empty keyword set, `format()` previously returned the source unchanged; it now still applies URI userinfo and PEM private-key masking on the text.
 
-### Circuit Breaker EIP - onFallbackViaNetwork deprecated
+### camel-core - Circuit Breaker EIP: onFallbackViaNetwork deprecated
 
 Deprecation
 
@@ -1968,7 +1968,7 @@ Previously `WebhookUrlValidator` resolved the webhook host and applied the SSRF 
 
 The `PushNotificationDispatcher` constructor now takes an `org.apache.hc.client5.http.impl.async.CloseableHttpAsyncClient` instead of a `java.net.http.HttpClient`. This only affects code constructing the dispatcher directly; the client must be started before use. Endpoint behaviour is unchanged — redirects were already never followed for push webhooks, and still are not, since a redirect would be resolved by the client and escape the validation applied to the registered URL.
 
-### camel-ai-tool
+### camel-ai-tool - structured content for tools with an output schema
 
 Behavior change
 
@@ -1976,7 +1976,7 @@ Behavior change
 
 SPI extensions in this release (before 4.22 ships): `McpToolCallResult` gains a third `structuredContent` component; `McpServerTool` adds `outputSchemaJson()`; `AiToolSpec` constructor accepts output schema fields. Custom `McpServerEngine` implementations should forward structured content when present.
 
-### camel-atmosphere-websocket - potential breaking change
+### camel-atmosphere-websocket - header names renamed
 
 Breaking
 
@@ -2068,7 +2068,7 @@ Good to know
 
 The batch producer (body is an `Iterable`) previously applied a single `CamelAwsKinesisPartitionKey` header to all records, routing them all to the same shard. A new `CamelAwsKinesisPartitionKeys` header (`List<String>`) is now supported: when set, each record in the batch is assigned the partition key at the corresponding index. If the list has fewer entries than records, the remaining records fall back to the single `CamelAwsKinesisPartitionKey` header. The existing single-key behavior is unchanged when the new header is not set.
 
-### camel-aws2-s3
+### camel-aws2-s3 - the key and bucket name headers are no longer evaluated as Simple
 
 Breaking
 
@@ -2164,7 +2164,7 @@ Behavior change
 
 The page-blob `getRange` calculation has been corrected from `end - start` to `end - start + 1`, since Azure page blob ranges are inclusive on both ends. If you had a workaround adjusting the range values to compensate for this off-by-one, it should be removed.
 
-### camel-azure-storage-blob / camel-azure-storage-datalake - download contained within fileDir
+### camel-azure-storage-blob, camel-azure-storage-datalake - download contained within fileDir
 
 Behavior change
 
@@ -2188,7 +2188,7 @@ The `@DataField.rounding()` attribute is now honored for `BigDecimal` fields tha
 
 If you relied on the implicit `precision=0` behavior to round `BigDecimal` values to integers, add `precision = 0` explicitly to your `@DataField` annotation.
 
-### camel-debezium
+### camel-debezium - Debezium 3.6.0
 
 Breaking
 
@@ -2227,7 +2227,7 @@ The `forceWrites` producer option on the File endpoint has been deprecated. This
 
 The default value has been changed from `true` to `false` to reflect the actual behavior. The option will be removed in a future release.
 
-### camel-file / camel-ftp / camel-azure-files / camel-smb - preSort option enhanced
+### camel-file, camel-ftp, camel-azure-files, camel-smb - preSort option changed from boolean to String
 
 Good to know
 
@@ -2295,7 +2295,7 @@ When consuming a message with `preserveHeaders=true`, the IronMQ consumer now ap
 
 Ordinary application headers are unaffected. If a route relied on `Camel*` headers being propagated from the message envelope, set them explicitly after consuming the message.
 
-### camel-jfr
+### camel-jfr - opt-in JFR events during routing
 
 Good to know
 
@@ -2321,7 +2321,7 @@ When setting JMS properties on an outgoing message, Camel now catches `JMSExcept
 
 This change is necessary for IBM MQ 10.0 compatibility but applies to all JMS providers. If you relied on exceptions from vendor-specific property failures propagating through `JmsBinding.appendJmsProperty()`, be aware that they are now caught and logged at `WARN` level for `JMS_`\-prefixed properties only.
 
-### camel-jsonpath
+### camel-jsonpath - writeAsString serializes a single JSON object to a String
 
 Behavior change
 
@@ -2413,7 +2413,7 @@ When consuming a CloudEvent in structured content mode (`application/cloudevents
 
 Ordinary CloudEvent extension attributes are unaffected. If a route relied on `Camel*`\-named fields being propagated from the structured payload, set them explicitly after consuming the event.
 
-### camel-langchain4j-agent
+### camel-langchain4j-agent - Agent.chat() returns Result<String>
 
 Breaking
 
@@ -2480,7 +2480,7 @@ After this change:
 
 If your code reads tool-related headers from the calling exchange after agent invocation, you will need to adjust it. The agent’s `Result<String>` (and the new `CamelLangChain4jAgentToolExecutions` header) is the intended way to observe tool execution results.
 
-### camel-langchain4j-chat
+### camel-langchain4j-chat - chat model builder helper classes removed
 
 Breaking
 
@@ -2488,13 +2488,13 @@ The helper classes `OpenAiChatLanguageModelBuilder` and `HugginFaceChatLanguageM
 
 If you used these helpers directly, configure your `ChatModel` with LangChain4j’s own builders or Spring Boot starters and inject it into the component.
 
-### camel-langchain4j-embeddingstore
+### camel-langchain4j-embeddingstore - new embeddingModel option
 
 Good to know
 
 A new `embeddingModel` option has been added. It is autowired, so if an `EmbeddingModel` bean is present in the registry it will be automatically picked up. When set, ADD and SEARCH operations can accept plain text in the message body instead of requiring a pre-computed embedding in the `CamelLangChain4jEmbeddingsEmbedding` header. The header always takes precedence when present.
 
-### camel-langchain4j-tools (deprecated)
+### camel-langchain4j-tools - deprecated
 
 Behavior change
 
@@ -2546,7 +2546,7 @@ When a tool route throws an exception, the error is now sent back to the LLM as 
 
 This is a behavior change: routes that used `onException(…​)` to catch tool execution failures will no longer see those exceptions, since the error is now handled within the producer and sent back to the LLM. The previous behavior was unreliable — a later successful tool call would overwrite the exception via `copyResults` — but if you relied on it, be aware that tool errors are now consumed by the producer.
 
-### camel-langchain4j-web-search
+### camel-langchain4j-web-search - the safeSearch option is applied
 
 Behavior change
 
@@ -2566,19 +2566,19 @@ When unmarshalling a MIME message with `headersInline=true`, the `mime-multipart
 
 Ordinary application headers are unaffected. If a route relied on `Camel*` headers being propagated from the MIME content, set them explicitly after unmarshalling.
 
-### camel-master
+### camel-master - backOffMaxAttempts bounds the attempts to start the consumer
 
 Behavior change
 
 The `backOffMaxAttempts` option now bounds the attempts to start the delegated consumer as documented. The retry task previously also carried the default five second duration of its budget, which ended the task before the second attempt for any `backOffDelay` at or above the default of five seconds. A delegate that fails to start is therefore retried for longer than before, up to `backOffMaxAttempts` times.
 
-### camel-mcp-server
+### camel-mcp-server - orphaned MCP sessions are evicted
 
 Behavior change
 
 The Vert.x streamable transport now evicts orphaned MCP sessions automatically: keep-alive pings every 30 seconds (evict after consecutive failures on sessions with an open SSE stream) and an idle TTL of 5 minutes (evict sessions with no POST/GET activity). Configure with `camel.server.mcp-session-keep-alive-interval` and `camel.server.mcp-session-idle-ttl`; set either option to `0` to disable that mechanism.
 
-### camel-microprofile-fault-tolerance
+### camel-microprofile-fault-tolerance - timeoutPoolSize removed, FailureRate renamed to FailureRatio
 
 Breaking
 
@@ -2597,7 +2597,7 @@ New JMX attributes have been added for live call monitoring:
 
 A new `transitionToCloseState` JMX operation resets the circuit breaker to CLOSED and clears the call counters.
 
-### camel-minio - Upgraded to minio 9.0.3 - Breaking Changes
+### camel-minio - minio 9.0.3
 
 Breaking
 
@@ -2686,7 +2686,7 @@ All `MinioClient` methods previously declared multiple checked exceptions (`Inva
 } catch (MinioException e) { ... }
 ```
 
-### camel-openai
+### camel-openai - token usage headers are Long
 
 Breaking
 
@@ -2728,13 +2728,13 @@ Set the new `mcpToolRefresh` option to `false` to restore the previous behavior 
 
 Related fix: `returnDirect` flags set programmatically through `addReturnDirectTool` and `removeReturnDirectTool` on `OpenAIEndpoint` are now remembered and re-applied when the tool state is rebuilt. Previously a reconnect silently discarded them.
 
-### camel-pinecone
+### camel-pinecone - the documented default of the tls option is false
 
 Good to know
 
 The `tls` endpoint option now correctly documents its default as `false` (previously the catalog listed the default as `true`, but the runtime value was always `false`). No behavioral change — the runtime default was already `false`.
 
-### camel-platform-http-main
+### camel-platform-http-main - authentication without credentials fails startup in the prod profile
 
 Breaking
 
@@ -2742,7 +2742,7 @@ When `authenticationEnabled=true` but neither a basic-auth properties file (`bas
 
 Under the `prod` profile, startup now fails instead of starting the embedded HTTP server without authentication. Under the `dev` profile and with no profile configured, the existing warning-only behavior is retained for backward compatibility.
 
-### camel-pqc - potential breaking change
+### camel-pqc - the pqc data format uses authenticated encryption
 
 Breaking
 
@@ -2773,7 +2773,7 @@ The `sign`, `verify`, `hybridSign` and `hybridVerify` operations previously enco
 
 `String` bodies are now always encoded as UTF-8. On Java 18 and newer the default charset is already UTF-8 (JEP 400), so this is a no-op there; on Java 17 with a non-UTF-8 default, the signature of a non-ASCII `String` payload changes. Binary bodies (`byte[]`, `InputStream`) are unaffected, as they are signed byte-for-byte.
 
-### camel-reactive-executor-tomcat
+### camel-reactive-executor-tomcat - deprecated
 
 Deprecation
 
@@ -2904,7 +2904,7 @@ In a Spring Boot application, Spring AI’s auto-configured `ToolCallbackResolve
 
 ### camel-spring-ai-chat
 
-#### Camel route tools now use ai-tool
+#### camel-spring-ai-chat - Camel route tools now use ai-tool
 
 Breaking
 
@@ -3001,7 +3001,7 @@ Good to know
 
 The table-name validation in `JdbcAggregationRepository` now accepts schema-qualified names such as `myschema.aggregation`. Previously the validation regex only allowed simple identifiers (`[a-zA-Z_][a-zA-Z0-9_]*`), rejecting any name containing a dot. Names starting with a digit, containing spaces, or with multiple dots (e.g. `catalog.schema.table`) are still rejected.
 
-### camel-tarfile / camel-zipfile - CamelFileName is stripped to the entry base name on unmarshal
+### camel-tarfile, camel-zipfile - CamelFileName is stripped to the entry base name on unmarshal
 
 Breaking
 
@@ -3019,7 +3019,7 @@ The gRPC channel and its stubs are built once in `TensorFlowServingEndpoint.doIn
 
 Configure the `target` and `credentials` endpoint options instead, or route to a different endpoint with `toD` when the destination varies per message. The constants remain in place for backwards compatibility and are now marked deprecated in the component metadata.
 
-### camel-tika
+### camel-tika - tikaConfig and tikaConfigUri deprecated
 
 Deprecation
 
@@ -3046,7 +3046,7 @@ from("undertow:http://0.0.0.0:8080/foo?headerFilterStrategy=#myStrategy")
 
 Routes that already supply a custom `headerFilterStrategy` or a custom `undertowHttpBinding` are unaffected.
 
-### camel-weaviate - potential breaking change
+### camel-weaviate - Weaviate Java client 6
 
 Breaking
 
@@ -3112,7 +3112,7 @@ Breaking
 
 The camel-xmpp component has upgraded Smack from 4.3.5 to 4.4.8. The `smack-java7` module no longer exists in Smack 4.4 and has been replaced by `smack-java8` (relevant if you declared it explicitly alongside camel-xmpp). When extracting headers from a stanza whose JiveProperties extension is not parsed by a registered provider, the unparsed extension is now represented by Smack’s `StandardExtensionElement` (the replacement for the removed `DefaultExtensionElement`); flat child elements are mapped to headers as before. See the [Smack 4.4 readme](https://github.com/igniterealtime/Smack/wiki/Smack-4.4-Readme) for behavioral changes in the Smack library itself.
 
-### camel-xslt / camel-xslt-saxon - transformerFactoryConfigurationStrategy now honored
+### camel-xslt, camel-xslt-saxon - transformerFactoryConfigurationStrategy now honored
 
 Behavior change
 
@@ -3130,7 +3130,7 @@ Users of Saxon Professional or Enterprise editions who rely on Java extension fu
 
 Saxon-HE is affected as well, as secure processing turns off the Saxon feature `allow-external-functions`. A stylesheet that uses `xsl:result-document` fails to compile (`XTSE0010`), and `system-property()` of a Java system property and `environment-variable()` return an empty string. To allow them, set `secureProcessing=false`, or set `[http://saxon.sf.net/feature/allow-external-functions](http://saxon.sf.net/feature/allow-external-functions)` to `true` in `saxonConfigurationProperties`.
 
-### camel-jbang
+### Camel CLI - promoted to Stable, user configuration file renamed to camel-cli.properties
 
 Breaking
 
@@ -3258,7 +3258,7 @@ See [Installing the Camel CLI Launcher](camel-jbang-launcher-install.md) for ful
 
 The `camel-launcher` module adds an offline package-native validator (`src/jreleaser/bin/camel-validate.sh`) that installs each generated package, asserts `camel version` and an offline `camel init`, then uninstalls. Each validator self-skips when its package manager is absent, so the same entry point runs on macOS, Linux, and Windows x64 CI. Validation performs no remote publication and calls no SDKMAN Vendor API; that is the `publish` workflow.
 
-### camel-jbang catalog tables fill the terminal width
+### Camel CLI - camel catalog tables fill the terminal width
 
 Behavior change
 

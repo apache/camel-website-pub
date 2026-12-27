@@ -7,7 +7,7 @@ This document is for helping you upgrade your Apache Camel application from Came
 
 ## Upgrading Camel 4.12 to 4.13
 
-### Camel Spring Boot
+### camel-spring-boot - the camel.springboot.xxx configuration syntax is removed
 
 Breaking
 
@@ -52,7 +52,7 @@ The following components has corrected `contentCache` option to be default true.
 
 Also, most of the components above supports using a header to provide a custom template, then this must now be turned on via `allowTemplateFromHeader=true` on the endpoint or component.
 
-### camel-core
+### camel-core - TypeConverterRegistry, BackOffTimer and task API changes
 
 Breaking
 
@@ -71,13 +71,13 @@ The `BackOffTimer` is mostly used internally in Camel components to conduct task
 
 Added `CamelContext` as first parameter to the `run` method(s) in `org.apache.camel.support.task.BlockingTask`. The `org.apache.camel.support.task.BackgroundTask` is changed to use a fixed delay between runs, which is similar to `BackOffTimer`.
 
-### camel-yaml-dsl
+### camel-yaml-dsl - kebab-case removed
 
 Breaking
 
 The deprecated kebab-case has been removed. For example `set-body` and `set-header` should be `setBody` / `setHeader` etc.
 
-### camel-file / camel-ftp / camel-smb / camel-azure-files
+### camel-file, camel-ftp, camel-smb, camel-azure-files - eagerMaxMessagesPerPoll defaults to true, starting directory creation retried
 
 Breaking
 
@@ -87,25 +87,25 @@ This improves performance for use-cases without need for sorting first.
 
 The consumers (`camel-ftp`, `camel-smb`, and `camel-azure-files`) will now in case of failure to create starting directory, on startup, keep attempting to create the directory on polling, until its successfully created. Previously in case of error creating the starting directory then this could cause the consumer to not be able to recover, and you would have to restart the route to attempt again.
 
-### camel-fury
+### camel-fury - renamed to camel-fory
 
 Breaking
 
 Camel Fury dataformat has been renamed camel-fory, this is valid for all the component elements: scheme, DSL and documentation.
 
-### camel-http
+### camel-http - BasicAuthenticationHttpClientConfigurer renamed
 
 Breaking
 
 Renamed class `org.apache.camel.component.http.BasicAuthenticationHttpClientConfigurer` to `org.apache.camel.component.http.DefaultAuthenticationHttpClientConfigurer`.
 
-### camel-language
+### camel-language - a script from a header requires allowTemplateFromHeader
 
 Breaking
 
 If using a header to provide a custom script, then this must now be turned on via `allowTemplateFromHeader=true` on the endpoint or component.
 
-### camel-salesforce
+### camel-salesforce - initialReplyIdTimeout is deprecated
 
 Behavior change
 

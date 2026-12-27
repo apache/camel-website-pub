@@ -7,7 +7,7 @@ This document is for helping you upgrade your Apache Camel application from Came
 
 ## Upgrading from 4.8.4 to 4.8.7
 
-### camel-core
+### camel-core - JsonLibrary: the unused Johnzon value is removed
 
 Good to know
 
@@ -15,7 +15,7 @@ Removed unused `Johnzon` in `org.apache.camel.model.dataformat.JsonLibrary` enum
 
 ## Upgrading from 4.8.2 to 4.8.3
 
-### camel-mina
+### camel-mina - object codec needs objectCodecPattern
 
 Breaking
 
@@ -25,13 +25,13 @@ If using object codec, then you should configure the `objectCodecPattern` config
 
 ### camel-management
 
-#### Using Route Templates
+#### camel-core - route templates: created routes use a unique nodePrefixId
 
 Behavior change
 
 Camel will now ensure the created routes via route templates always use unique _nodePrefixId_ to ensure there are no duplicate id clashes, when the template is used for creating multiple routes.
 
-### camel-debezium
+### camel-debezium - each module has its own sub package
 
 Breaking
 
@@ -98,7 +98,7 @@ In order to fix the problems reported we had to align the Opentelemetry dependen
 
 ## Upgrading Camel 4.7 to 4.8
 
-### Deprecated Components
+### camel-univocity-parsers - deprecated
 
 Deprecation
 
@@ -113,13 +113,13 @@ Good to know
 
 We stopped relying on `com.sun.xml.bind:jaxb-impl` in favor of `org.glassfish.jaxb:jaxb-runtime`. This change should have no impact on existing code, because recent versions of the two artifacts bring the same classes. The main motivation for this change is to allow projects that still require classes from `javax.xml.bind` package to be able to depend on pre-3.x versions of `com.sun.xml.bind:jaxb-impl` together with the recent version of `org.glassfish.jaxb:jaxb-runtime` brought by Camel.
 
-### camel-api
+### camel-api - Registry: bind with init and destroy methods
 
 Breaking
 
 Added `void bind(String id, Class<?> type, Object bean, String initMethod, String destroyMethod)` method to `org.apache.camel.spi.Registry` to support init and destroy method on beans.
 
-### camel-core
+### camel-core - UseOriginalAggregationStrategy, stream copying and tracer defaults
 
 Behavior change
 
@@ -131,25 +131,25 @@ The tracer (`BacklogTracer`) has changed the `backlogSize` default value from `1
 
 The `org.apache.camel.support.DefaultExchangeHolder` will now include both exchange variables and properties, if the parameter `includeProperties` is set to true.
 
-### camel-as2
+### camel-as2 - header prefix corrected to CamelAs2
 
 Breaking
 
 The header prefixes have been corrected from `CamelAS2.` → `CamelAs2.` to be consistent with naming convention used by other API-based components. The documentation uses the correct naming prefix as `CamelAs2.`.
 
-### camel-kafka
+### camel-kafka - KafkaIdempotentRepository keeps syncing the cache after startup
 
 Behavior change
 
 The `KafkaIdempotentRepository` will now continue to sync cache updates after Camel has been started. You can configure `startupOnly=true` to only sync the cache once on startup, (however, then the cache is not synced with other Camel nodes in a cluster).
 
-### camel-langchain4j-chat
+### camel-langchain4j-chat - chat-with-tools is deprecated
 
 Deprecation
 
 The chat-with-tools feature was deprecated. Use the new `camel-langchain4j-tool` component.
 
-### camel-jbang
+### Camel CLI - camel trace shows tracing status by default
 
 Breaking
 
@@ -157,7 +157,7 @@ The `camel trace` command has changed to show tracing status (by default). To du
 
 **Breaking changes only in 4.8.0** The parameter `--repos` has been renamed `--repository` for `run` and `export` commands. It requires to be updated when using from command-line and in `application.properties`. In 4.8.1, the `--repos` has been set back and `--repository` removed.
 
-### camel-tests
+### camel-test-junit5 - restricted CamelTestSupport methods are final
 
 Breaking
 
