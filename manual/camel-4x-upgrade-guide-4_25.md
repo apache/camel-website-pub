@@ -1885,6 +1885,16 @@ Behavior change
 
 The `cookieStore` option of the http component was ignored: each endpoint always had its own `BasicCookieStore`. It is now used by the endpoints that do not set their own `cookieStore`, so these endpoints share its cookies. A custom store set on the component must therefore be thread-safe. An endpoint `cookieStore` still takes precedence, an endpoint with `bridgeEndpoint` or a `cookieHandler` still keeps no cookies, and without a component `cookieStore` each endpoint keeps its own store as before.
 
+### camel-http, camel-netty-http, camel-vertx-http - optimized toD keeps percent-encoded characters of the path
+
+Behavior change
+
+A `toD` that camel-http, camel-netty-http or camel-vertx-http optimizes no longer decodes the path of its uri. For example, it keeps `/a%2Fb`, which could be sent as `/a/b` before. An optimized `enrich` and an optimized `wireTap` can change in the same way. The optimization is enabled by default: see the section "Using optimized components with toD" of the [toD EIP](../components/4.22.x/eips/toD-eip.md).
+
+Before, such a `toD` decoded `%252F` in the path to `%2F`. If its uri has a value encoded twice so that the server gets `%2F`, encode it once now. Such a `toD` no longer decodes the path of its uri for the `CamelHttpPath` header. So a space of that path is `%20` in the header. With camel-netty-http, the path in the `CamelHttpUrl` header can change in the same way. With camel-vertx-http, the HTTP method can change too, for example from GET to POST for `%3F` in the path.
+
+A plain `to`, and a `toD` without the optimization, do not change. Camel can still decode the path when it normalizes the uri of their endpoint. A `toD` that camel-undertow optimizes does not change either. A class of your own that extends `HttpSendDynamicAware` of camel-http-base can get the raw path too. It can override `parsePath` to keep the decoded path.
+
 ### camel-huaweicloud-functiongraph - log lines about the region and the XCffLogType property
 
 Behavior change
@@ -1972,6 +1982,19 @@ The `retentionPolicy` option no longer defaults to `default`, a retention policy
 Breaking
 
 The Spring Boot starter now reads its options from `camel.security.jasypt.*`, the same keys as Camel Main. Rename `camel.component.jasypt.<option>` to `camel.security.jasypt.<option>` (for example `camel.security.jasypt.password=sysenv:JASYPT_PASSWORD`). The old keys are no longer read.
+
+### camel-jaxb - failures that were hidden
+
+-   Unmarshal of an `InputStream` or a `Reader` that cannot be read as XML, such as one with an unsupported encoding, now fails with the `TypeConversionException` that has the cause. Before, it could fail with an `IOException` about an unexpected end of the file.
+    
+-   Unmarshal with `filterNonXmlChars=true` now fails when the charset of the exchange is not supported. Before, it could read the body with the default charset of the JVM.
+    
+-   Marshal with `fragment=true` together with `filterNonXmlChars=true` or an `xmlStreamWriterWrapper` now writes the XML. Before, the output could be empty.
+    
+-   Marshal of a `null` body still fails with an `IOException`, but its cause is now a `NoTypeConversionAvailableException`, or an `InvalidPayloadException` with `mustBeJAXBElement=true`. Before, the cause was a `NullPointerException`.
+    
+-   The data format logs a warning when it starts with no `contextPath` and no `JAXBContext`.
+    
 
 ### camel-jaxb - unmarshal closes what it gets from the type converter
 
@@ -2729,6 +2752,17 @@ A percent-encoded character in the key is now sent as given: before, it was deco
 Behavior change
 
 A value of the `body`, `header.`**, `variable.`** or `exchangeProperty.*` options that is loaded from a resource (`file:`, `classpath:`, `http:` and so on) is now converted in the same way as a value written in the option: a whole number becomes an `Integer`, or a `Long` if it is too large for an `Integer`. Before, only `true` and `false` were converted (to a `Boolean`), and a number loaded from a resource stayed a `String`. A trailing line break or spaces around the number, or around `true` and `false`, do not matter: a resource with `123` and a line break becomes the `Integer` 123. Any other text from a resource is kept as is, line breaks included.
+
+### camel-openai - audio replies are read as with Camel 4.22
+
+Behavior change
+
+The `audio-transcription` and `audio-translation` operations read the replies of the server as Camel 4.22 did. This changes the following, compared to Camel 4.23 and 4.24:
+
+-   With `audioResponseFormat=verbose_json`, an `audio-transcription` reply without `duration` or `language`, which an OpenAI-compatible server may send, no longer fails with `OpenAIInvalidDataException`. The body is the text of the reply, and the `CamelOpenAIAudioDuration` and `CamelOpenAIAudioDetectedLanguage` headers are not set.
+    
+-   With `audioResponseFormat` set to `text`, `srt` or `vtt`, an `audio-translation` reply in JSON is parsed. The body is now its `text`, instead of the whole JSON, and the duration and language headers are set when the reply has them.
+    
 
 ### camel-openai - audioKnownSpeakerReferences is split only before each data URL
 
@@ -3755,6 +3789,16 @@ Behavior change
 
 A consumer with `pubsub=true` now routes a chat message (of type normal or chat, with a body, from a full JID) only once, and only when it comes from the participant. Before, a message of type normal was routed twice, and from every sender.
 
+### camel-xsd-json - unmarshal closes the InputStream converted from the body
+
+Behavior change
+
+For a body such as a `File`, the `xsdJson` data format asks the type converter for an `InputStream`. It closed its `XMLStreamReader`, but not this stream. For a `File` body, the file could stay open, at least until a garbage collection.
+
+The data format now closes the stream, also after a failed unmarshal or when closing the `XMLStreamReader` fails, unless the stream is the body itself. A body that is itself an `InputStream` (or a `Reader`) belongs to the caller, and nothing changes for it.
+
+Some bodies can hold the stream that the type converter returns, such as a `StreamSource` when stream caching is off. A later read of such a body can now fail, as the stream is closed. Before, it could return only what the data format had not read.
+
 ### camel-zookeeper - an unknown create mode fails
 
 Behavior change
@@ -3884,6 +3928,10 @@ In the `circuitBreaker` EIP:
 In the `intercept`, `interceptFrom` and `interceptSendToEndpoint` EIPs, `CamelInterceptedRouteEndpointUri` is now `CamelInterceptedParentEndpointUri`.
 
 The display names of these properties changed accordingly, for example from `Response State` to `Circuit Breaker State`.
+
+### camel-jbang-mcp - camel\_write\_file is marked destructive
+
+The `camel_write_file` tool of the Camel CLI MCP server replaces a whole file, and is now marked destructive (`destructiveHint=true`). An MCP client may ask before it runs it. With the security layer enabled (`camel.mcp.security.enabled=true`), the `read-write` access level (`camel.mcp.security.access-level`) no longer offers it, only `admin` does. So a client at the `read-write` level can no longer create files. `camel_edit_file` is unchanged, and `read-write` still offers it to change an existing file, including its whole content. Use the `admin` level for a client that creates files.
 
 ### camel-jbang-mcp - one format for headers and limits, typed arguments
 
