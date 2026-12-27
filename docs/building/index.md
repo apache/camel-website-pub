@@ -2,7 +2,7 @@
 
 To learn how to build Camel, please check the documentation specific to the project you want to build:
 
--   [Camel Core](https://github.com/apache/camel/blob/main/CONTRIBUTING.md)
+-   [Camel Core](../../manual/building.md)
 -   [Camel K](../../camel-k/latest/)
 -   [Camel Kafka Connector](../../camel-kafka-connector/latest/)
 -   [Camel Karaf](../../camel-karaf/latest/)

@@ -199,6 +199,8 @@ For a change that affects other parts of the site, you can also get a preview of
 
 -   Add, rename or remove the xref of the page in the `nav.adoc` of the module.
     
+-   The menu of the components, data formats and languages is generated from the pages. To add a page about one part of a component, name it after the component page: `kafka-security.adoc`, next to `kafka-component.adoc`, is below Kafka in the menu. With the title `Kafka - Security`, the menu shows it as _Security_. Build the `docs` module to update the menu.
+    
 -   For a renamed page, add `:page-aliases:` with the old name (see [Documentation conventions](#_documentation_conventions)).
     
 -   Build the entire website and check the Antora log for broken xrefs.
