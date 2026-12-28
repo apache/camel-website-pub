@@ -364,6 +364,12 @@ For example, if the application context path is `/camel` and `CamelHttpTransport
 
 A request whose path matches no servlet consumer does not reach a route, so `onException` and the error handler of the routes do not see it. The servlet answers it with `HttpServletResponse.sendError(404)`, or with 405 when a consumer has the same path with another HTTP method, and the servlet container renders the error response. In Spring Boot, this is the `/error` endpoint of Spring Boot, which you change with the `server.error.*` properties or your own `ErrorController`.
 
+### HTTP QUERY method
+
+A servlet consumer accepts the QUERY method of [RFC 10008](https://www.rfc-editor.org/rfc/rfc10008.md), a safe and idempotent request with a body, with `httpMethodRestrict=QUERY`, and also without `httpMethodRestrict`. The `Allow` header in the response to an OPTIONS request does not list it.
+
+The request body is the message body. This is also the case for an `application/x-www-form-urlencoded` body, whose fields become message headers only for a POST.
+
 ### Rest DSL
 
 The Rest DSL consumers of the servlet component use the endpoint options set with `restConfiguration().endpointProperty(…​)`, or as component options, such as `attachmentMultipartBinding` and `mapHttpMessageBody`. A custom `httpBinding` set with `endpointProperty("httpBinding", "#myBinding")` is used as it is. A custom `httpBinding` set on the component is used only when it extends `org.apache.camel.component.servlet.ServletRestHttpBinding`, which maps the path placeholders such as `{id}` to headers.

@@ -339,6 +339,57 @@ from("platform-http:/secure?oauthProfile=myprofile")
 
 Configure `expected-issuer` and `expected-audience` for production resource-server routes, and use HTTPS for JWKS, OIDC discovery, and introspection endpoints. The camel-oauth provider rejects missing issuer/audience policy and plain HTTP endpoints by default; use its explicit opt-out properties only for legacy providers or local development. Do not return token validation diagnostic details directly to external clients.
 
+### HTTP QUERY method
+
+QUERY is the method of [RFC 10008](https://www.rfc-editor.org/rfc/rfc10008.md) for a request that is safe and idempotent like GET, and has a body like POST. Set `httpMethodRestrict=QUERY` for a route that serves only this method:
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+from("platform-http:/orders?httpMethodRestrict=QUERY&consumes=application/json")
+    .to("direct:findOrders")
+    .setHeader("Accept-Query", constant("application/json"));
+```
+
+```xml
+<route>
+  <from uri="platform-http:/orders?httpMethodRestrict=QUERY&amp;consumes=application/json"/>
+  <to uri="direct:findOrders"/>
+  <setHeader name="Accept-Query">
+    <constant>application/json</constant>
+  </setHeader>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: platform-http:/orders
+      parameters:
+        httpMethodRestrict: QUERY
+        consumes: application/json
+      steps:
+        - to:
+            uri: direct:findOrders
+        - setHeader:
+            name: Accept-Query
+            expression:
+              constant: application/json
+```
+
+With the `camel-platform-http-vertx` engine, a consumer without `httpMethodRestrict` accepts any method, and so QUERY too. As QUERY is safe and idempotent, a client or a proxy may repeat it, and a route that serves it should not change data.
+
+The request body is the message body. The `camel-platform-http-vertx` engine does not support a QUERY with a form as its body, as Vert.x decodes the form of a POST, PUT, PATCH or DELETE only: by default, it answers a QUERY with an `application/x-www-form-urlencoded` or `multipart/form-data` body with a 500 response. With `consumes` set to other content types, as above, the response is 415. With `useBodyHandler=false`, the route gets the request and reads the body itself.
+
+The RFC requires that a server rejects a QUERY without a `Content-Type`. Camel does this only for a consumer with `consumes`: the `camel-platform-http-vertx` engine then answers 415 to a request with another content type or with none, unless the `serverRequestValidation` option of the component is `false`. A request with none can still be accepted when `consumes` has a wildcard, such as `application/*`, or when the CORS of the Rest DSL is enabled. The `Accept-Query` response header tells clients which content types the resource accepts. Camel does not set it, so set it in the route.
+
+A browser sends a CORS preflight request before a QUERY to another origin. The CORS headers that the Rest DSL sends by default do not list QUERY in `Access-Control-Allow-Methods`.
+
 ### Implementing a reverse proxy
 
 Platform HTTP component can act as a reverse proxy. In that case, some headers are populated from the absolute URL received on the request line of the HTTP request. Those headers are specific to the underlining platform.

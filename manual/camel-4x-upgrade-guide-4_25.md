@@ -5,12 +5,12 @@ This document is for helping you upgrade your Apache Camel application from Came
 > **Note**
 > [The Camel Upgrade Recipes project](https://github.com/apache/camel-upgrade-recipes/) provides automated assistance for some common migration tasks. Note that manual migration is still required. See the [documentation](camel-upgrade-recipes-tool.md) page for details.
 
-463 entries in this guide:
+464 entries in this guide:
 
 -   182 Breaking
 -   249 Behavior change
 -   22 Deprecation
--   10 Good to know
+-   11 Good to know
 
 ## Upgrading Camel 4.24 to 4.25
 
@@ -3118,6 +3118,16 @@ Breaking
 The `tls` endpoint option of `camel-pinecone` now defaults to `true`, so the data plane (gRPC) connection to the index uses TLS, matching the default of the Pinecone client. Before, it defaulted to `false`.
 
 A route that connects to a local server that does not use TLS, such as Pinecone Local, must now set `tls=false` explicitly. A route that connects to an index in the Pinecone cloud needs no change. The control plane (REST) is unaffected: it still uses the scheme of the `host` option.
+
+### camel-platform-http - the QUERY method of RFC 10008
+
+Good to know
+
+A consumer can now be restricted to the HTTP QUERY method ([RFC 10008](https://www.rfc-editor.org/rfc/rfc10008.md)), a safe and idempotent request with a body, with `httpMethodRestrict=QUERY`. Before, this failed the route at startup.
+
+Existing routes answer the same requests as before. With `camel-platform-http-vertx`, a route without `httpMethodRestrict` accepts any method, so it already got a QUERY. By default, a QUERY with a form as its body is still answered with a 500 response there.
+
+`Method.QUERY` is a new constant, so `Method.values()` has one more method, and code that builds an `httpMethodRestrict` from it now allows QUERY too. `Method.getAll()` still returns the nine methods from before.
 
 ### camel-platform-http-jolokia - Jolokia 2.7 calls the MBean server as the principal jolokia
 
