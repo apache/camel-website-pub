@@ -2,8 +2,7 @@
 
 Blog posts about Apache Camel and related topics.
 
-posts[283]{title,link,pubDate,description}:
-  Finding your way in the Camel upgrade guides|https://camel.apache.org/blog/2026/12/upgrade-guides-impact/index.md|Mon, 28 Dec 2026 00:00:00 +0000|<p>The Camel upgrade guides have grown. The <a href="../manual/camel-4x-upgrade-guide-4_24.html">4.24 guide</a> has about 950 entries, and the 4.x guides together have close to 2,700. That is on purpo
+posts[282]{title,link,pubDate,description}:
   What 4,300 Stack Overflow questions taught us about Camel|https://camel.apache.org/blog/2026/12/stackoverflow-review/index.md|Fri, 25 Dec 2026 00:00:00 +0000|<p>Stack Overflow has more than 11,000 questions about Apache Camel, and each one is a place where a user got stuck. In November we checked 4,300 of them against the current Camel code, and used what 
   A new search on the Camel website|https://camel.apache.org/blog/2026/12/website-search/index.md|Tue, 15 Dec 2026 00:00:00 +0000|<p>The search box on camel.apache.org has a new engine. Until a few days ago every query went to Algolia DocSearch, which crawled the site on its own schedule. Now the site builds its own search index
   Camel K 2.12.0|https://camel.apache.org/blog/2026/12/camel-k-2-12/index.md|Fri, 11 Dec 2026 00:00:00 +0000|<p>*© Museo Nacional del Romanticismo, Madrid</p> <p>We&rsquo;re happy to announce the availability of Apache Camel K version 2.12.0. This last release of the year has many new features that <strong>e
