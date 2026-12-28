@@ -5,6 +5,13 @@ This document is for helping you upgrade your Apache Camel application from Came
 > **Note**
 > [The Camel Upgrade Recipes project](https://github.com/apache/camel-upgrade-recipes/) provides automated assistance for some common migration tasks. Note that manual migration is still required. See the [documentation](camel-upgrade-recipes-tool.md) page for details.
 
+295 entries in this guide:
+
+-   133 Breaking
+-   142 Behavior change
+-   8 Deprecation
+-   12 Good to know
+
 ## Upgrading from 4.22.3 to 4.22.4
 
 ### camel-core - a dynamic uri keeps the uri text of the options that a component evaluates for each message

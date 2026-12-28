@@ -5,6 +5,13 @@ This document is for helping you upgrade your Apache Camel application from Came
 > **Note**
 > [The Camel Upgrade Recipes project](https://github.com/apache/camel-upgrade-recipes/) provides automated assistance for some common migration tasks. Note that manual migration is still required. See the [documentation](camel-upgrade-recipes-tool.md) page for details.
 
+105 entries in this guide:
+
+-   59 Breaking
+-   25 Behavior change
+-   9 Deprecation
+-   12 Good to know
+
 ## Upgrading Camel 4.20 to 4.21
 
 ### camel-spring-boot - auto-configuration options documented on a page per starter

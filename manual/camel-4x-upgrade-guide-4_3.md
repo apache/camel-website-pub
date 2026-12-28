@@ -5,6 +5,12 @@ This document is for helping you upgrade your Apache Camel application from Came
 > **Note**
 > [The Camel Upgrade Recipes project](https://github.com/apache/camel-upgrade-recipes/) provides automated assistance for some common migration tasks. Note that manual migration is still required. See the [documentation](camel-upgrade-recipes-tool.md) page for details.
 
+12 entries in this guide:
+
+-   7 Breaking
+-   4 Behavior change
+-   1 Deprecation
+
 ## Upgrading Camel 4.2 to 4.3
 
 ### camel-core - consumer health checks: scheduled consumers are ready sooner

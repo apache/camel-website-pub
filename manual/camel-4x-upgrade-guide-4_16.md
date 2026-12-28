@@ -5,6 +5,13 @@ This document is for helping you upgrade your Apache Camel application from Came
 > **Note**
 > [The Camel Upgrade Recipes project](https://github.com/apache/camel-upgrade-recipes/) provides automated assistance for some common migration tasks. Note that manual migration is still required. See the [documentation](camel-upgrade-recipes-tool.md) page for details.
 
+9 entries in this guide:
+
+-   4 Breaking
+-   3 Behavior change
+-   1 Deprecation
+-   1 Good to know
+
 ## Upgrading Camel 4.15 to 4.16
 
 ### camel-core - tryConvertTo misses and the sourceLocation parameter of the model dumpers

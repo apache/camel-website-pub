@@ -5,6 +5,12 @@ This document is for helping you upgrade your Apache Camel application from Came
 > **Note**
 > [The Camel Upgrade Recipes project](https://github.com/apache/camel-upgrade-recipes/) provides automated assistance for some common migration tasks. Note that manual migration is still required. See the [documentation](camel-upgrade-recipes-tool.md) page for details.
 
+18 entries in this guide:
+
+-   14 Breaking
+-   3 Behavior change
+-   1 Deprecation
+
 ## Upgrading Camel 4.8 to 4.9
 
 ### camel-etcd3 - deprecated

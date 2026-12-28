@@ -5,6 +5,12 @@ This document is for helping you upgrade your Apache Camel application from Came
 > **Note**
 > [The Camel Upgrade Recipes project](https://github.com/apache/camel-upgrade-recipes/) provides automated assistance for some common migration tasks. Note that manual migration is still required. See the [documentation](camel-upgrade-recipes-tool.md) page for details.
 
+13 entries in this guide:
+
+-   6 Breaking
+-   5 Behavior change
+-   2 Good to know
+
 ## Upgrading Camel 4.1 to 4.2
 
 ### camel-api - Condition.matchProcess has a boolean parameter

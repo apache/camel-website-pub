@@ -5,6 +5,13 @@ This document is for helping you upgrade your Apache Camel application from Came
 > **Note**
 > [The Camel Upgrade Recipes project](https://github.com/apache/camel-upgrade-recipes/) provides automated assistance for some common migration tasks. Note that manual migration is still required. See the [documentation](camel-upgrade-recipes-tool.md) page for details.
 
+949 entries in this guide:
+
+-   250 Breaking
+-   653 Behavior change
+-   20 Deprecation
+-   26 Good to know
+
 ## Upgrading Camel 4.23 to 4.24
 
 ### camel-support - API components: the inBody body is converted to the type of its parameter

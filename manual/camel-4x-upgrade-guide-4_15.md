@@ -8,6 +8,11 @@ This document is for helping you upgrade your Apache Camel application from Came
 > **Important**
 > In this 4.15.0 release the Camel Spring Boot does not support running with JDK 17. This has been fixed for the next 4.16.0 release.
 
+4 entries in this guide:
+
+-   3 Breaking
+-   1 Good to know
+
 ## Upgrading Camel 4.14 to 4.15
 
 ### Camel AI Nested Headers classes

@@ -5,6 +5,13 @@ This document is for helping you upgrade your Apache Camel application from Came
 > **Note**
 > [The Camel Upgrade Recipes project](https://github.com/apache/camel-upgrade-recipes/) provides automated assistance for some common migration tasks. Note that manual migration is still required. See the [documentation](camel-upgrade-recipes-tool.md) page for details.
 
+33 entries in this guide:
+
+-   20 Breaking
+-   8 Behavior change
+-   2 Deprecation
+-   3 Good to know
+
 ## Upgrading from 4.10.7 to 4.10.8
 
 ### camel-tika - Tika 3, textMain removed from tikaParseOutputFormat

@@ -10,9 +10,16 @@
 		
 		
 		
-			<lastBuildDate>Fri, 25 Dec 2026 00:00:00 +0000</lastBuildDate>
+			<lastBuildDate>Mon, 28 Dec 2026 00:00:00 +0000</lastBuildDate>
 		
 			<atom:link href="https://camel.apache.org/categories/Community/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>Finding your way in the Camel upgrade guides</title>
+				<link>https://camel.apache.org/blog/2026/12/upgrade-guides-impact/</link>
+				<pubDate>Mon, 28 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>https://camel.apache.org/blog/2026/12/upgrade-guides-impact/</guid>
+				<description>&lt;p&gt;The Camel upgrade guides have grown. The &lt;a href=&#34;../../manual/camel-4x-upgrade-guide-4_24.html&#34;&gt;4.24 guide&lt;/a&gt; has about 950&#xA;entries, and the 4.x guides together have close to 2,700. That is on purpose. A recent guide records every change that&#xA;an application could notice: a removed option, of course, but also a new default, a renamed header or a different&#xA;error message. When you upgrade you should not find out about a change from a failing test in production.&lt;/p&gt;</description>
+			</item>
 			<item>
 				<title>What 4,300 Stack Overflow questions taught us about Camel</title>
 				<link>https://camel.apache.org/blog/2026/12/stackoverflow-review/</link>
