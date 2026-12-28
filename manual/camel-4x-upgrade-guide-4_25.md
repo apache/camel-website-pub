@@ -1287,6 +1287,12 @@ A consumer whose URI has no port now listens on the default port of its scheme: 
 
 The `configurationFile` of the component no longer replaces the JVM-wide standard configuration of Californium (`Configuration.getStandard()`): it is only used by the servers and clients that the component creates.
 
+### camel-coap - servers are keyed by port and scheme
+
+Breaking
+
+`CoAPComponent` now keys its servers by port and scheme instead of by port alone. When endpoints with different schemes share a `CoAPComponent` instance (by default `DefaultCamelContext` creates a separate component per scheme), a `coap` (UDP) and `coap+tcp` (TCP) consumer on the same port (or `coaps` and `coaps+tcp`) now each get their own server and are both reachable. Requesting two different schemes on the same transport and port from the same component (such as `coap` and `coaps`, or `coap+tcp` and `coaps+tcp`) now fails with an `IllegalStateException` instead of silently attaching the second endpoint to the first server.
+
 ### camel-cometd - baseResource, filterPath and deprecated options
 
 Breaking
@@ -1927,7 +1933,7 @@ Behavior change
 
 A `toD` that camel-http, camel-netty-http or camel-vertx-http optimizes no longer decodes the path of its uri for the `CamelHttpPath` header. So it can send `/a%2Fb` as it is, which could be sent as `/a/b` before. An optimized `enrich` and an optimized `wireTap` can change in the same way. The optimization is enabled by default: see the section "Using optimized components with toD" of the [toD EIP](../components/4.22.x/eips/toD-eip.md).
 
-Before, such a `toD` could decode `%252F` in the path to `%2F`. If its uri has a value encoded twice so that the server gets `%2F`, the server can now get `%252F`. In that case, encode the value once. When such a `toD` sets the `CamelHttpPath` header from its uri, it now keeps the percent-encoded characters of the path. So a space of that path is `%20` in the header. With camel-netty-http, the path in the `CamelHttpUrl` header can change in the same way. With camel-vertx-http, the HTTP method can change too, for example from GET to POST for `%3F` in the path.
+Before, such a `toD` decoded `%252F` in the path to `%2F`. If its uri has a value encoded twice so that the server gets `%2F`, the server can now get `%252F`. In that case, encode the value once. A space of the path is `%20` in the `CamelHttpPath` header. With camel-netty-http, the path in the `CamelHttpUrl` header can change in the same way. With camel-vertx-http, the HTTP method can change too, for example from GET to POST for `%3F` in the path.
 
 A plain `to`, and a `toD` without the optimization, can still send `/a%2Fb` as `/a/b`. Camel can still decode the path when it normalizes the uri of an endpoint. A `toD` that camel-undertow optimizes still decodes the path that it takes from its uri. A class of your own that extends `HttpSendDynamicAware` of camel-http-base can get the raw path too. It can override `parsePath` to keep the decoded path.
 
@@ -2500,6 +2506,12 @@ A consumer with `moveAfterRead=true` and no `destinationBucketName` now fails to
 With `pojoRequest=true`, `createDownloadLink` and `createUploadLink` now keep the expiry set in the `GetPresignedObjectUrlArgs.Builder` of the body. The `CamelMinioPresignedURLExpirationTime` header (or the default of one hour) only applies when the builder sets no expiry.
 
 The options `autoCloseBody` and `maxConnections` are deprecated, as they have no effect: the consumer closes the stream of the object right after it read the content into the body, and `maxConnections` is not passed to the MinIO client (configure the connection pool of the `OkHttpClient` of the `customHttpClient` option instead). Remove them from your endpoints.
+
+### camel-mllp - acknowledgement type is read from the route-set acknowledgement
+
+Behavior change
+
+When a route sets the acknowledgement itself, through the `CamelMllpAcknowledgement` or `CamelMllpAcknowledgementString` exchange property, the `CamelMllpAcknowledgementType` header now contains the acknowledgement type (`AA`, `AE` or `AR`) from the `MSA` segment of that acknowledgement. Before, the consumer scanned the original HL7 message for an `MSA` segment instead, so the header could contain a type from the original message, or be missing when the original message had no `MSA` segment, even though the acknowledgement sent to the client was correct.
 
 ### camel-mllp - component lenientBind, buffer sizes and charsetName now reach the endpoints
 
@@ -3638,6 +3650,14 @@ With `traceHeadersInclusion=true`, the tracer now also keeps the trace and span 
 
 The two exchange properties are new: they show up where all the properties of an exchange are listed, for example with `camel.mdc.customExchangeProperties=*`. Nothing changes when `traceHeadersInclusion` is `false` (the default).
 
+### camel-test-spring-junit5, camel-test-spring-junit6 - @CamelSpringBootTest fails when its Camel annotations cannot be applied, and starts Camel with PER\_CLASS
+
+Breaking
+
+A `@CamelSpringBootTest` class now fails at setup with an `IllegalStateException` when it has one of the annotations `@AutoStartupExclude`, `@EnableRouteCoverage`, `@EnableRouteDiagramDump` (camel-test-spring-junit6 only), `@EnableRouteDump`, `@MockEndpoints`, `@MockEndpointsAndSkip`, `@ShutdownTimeout` or `@StubEndpoints`, and its Spring context has no `SpringCamelContext`. Before, these annotations were ignored without a message. This usually happens when the Camel Spring Boot auto-configuration did not run: check that `camel-spring-boot-starter` is on the classpath, and use `@SpringBootTest` with a `@SpringBootApplication` class, or add `@EnableAutoConfiguration`. A `CamelContext` in a parent of the Spring context, or a lazily initialized one (for example with `spring.main.lazy-initialization=true`), is not found either. If the test does not need Camel, remove the annotations.
+
+With `@TestInstance(Lifecycle.PER_CLASS)`, the `CamelContext` is now started before the test methods run, unless `@UseAdviceWith` is used. Before, it was never started, and a call to `camelContext.start()` was ignored. A workaround that calls `SpringCamelContext.setNoStart(false)` and starts the `CamelContext` in the test is no longer needed. If the test advises the routes in a test method or in a `@BeforeEach` method, add `@UseAdviceWith`, as otherwise the routes are already running. When `@DirtiesContext` discards the Spring context after a test method, the Camel annotations are now also applied to the new one.
+
 ### camel-thrift - the consumer uses the exchangeProtocol option
 
 Breaking
@@ -4036,6 +4056,21 @@ In the `intercept`, `interceptFrom` and `interceptSendToEndpoint` EIPs, `CamelIn
 
 The display names of these properties changed accordingly, for example from `Response State` to `Circuit Breaker State`.
 
+### camel-jbang-mcp - camel\_dependency\_check reports missing core components
+
+Behavior change
+
+The `camel_dependency_check` tool of the Camel CLI MCP server now reports a core component that the routes use, such as `camel-direct` or `camel-timer`, as a missing dependency when the `pom.xml` declares neither the component itself, nor `camel-core` or `camel-spring-boot-starter`. Before, it never reported them, although `camel-main`, the other Spring Boot starters and Camel Quarkus do not bring them all. Only the declared dependencies are read: a project that gets such a component through another dependency, such as `camel-kamelet-main`, may see a suggestion that it does not need.
+
+The reference data of the server changed too:
+
+-   `camel_security_scan` with `includeContext=true`, `camel://security/components` and `camel://security/component/{name}` now treat every component with a secret or insecure option in the catalog as security-sensitive. Such a component without specific advice has the risk level `unrated`. The components resource lists it by name in the new `otherComponents`, and counts it in `totalComponents`.
+    
+-   The names in the `camel://security` resources that are not component schemes are gone: use `cql`, `spring-redis`, `spring-rabbitmq`, `aws-secrets-manager` and `vertx-websocket` for `cassandraql`, `redis`, `rabbitmq`, `aws2-secrets-manager` and `websocket`. `ldaps` is part of `ldap`.
+    
+-   The `camel://testing/infra-services` and `camel://testing/infra-service/{scheme}` resources know more component schemes. `spring-rabbitmq` replaces `rabbitmq`, and `elasticsearch-rest-client` replaces `elasticsearch-rest`. The usage snippets of the JMS and FTP schemes called a factory method that does not exist. They now compile, and `sftp` and `ftps` get a server of their own protocol. The new `creation` and `imports` have the expression that creates the service and the types it needs. `factoryClass` is absent for a service that is created with its constructor (`sftp` and `mina-sftp`), and several entries of the list can have the same `serviceClass`.
+    
+
 ### camel-jbang-mcp - camel\_write\_file is marked destructive
 
 The `camel_write_file` tool of the Camel CLI MCP server replaces a whole file, and is now marked destructive (`destructiveHint=true`). An MCP client may ask before it runs it. With the security layer enabled (`camel.mcp.security.enabled=true`), the `read-write` access level (`camel.mcp.security.access-level`) no longer offers it, only `admin` does. So a client at the `read-write` level can no longer create files. `camel_edit_file` is unchanged, and `read-write` still offers it to change an existing file, including its whole content. Use the `admin` level for a client that creates files.
@@ -4089,6 +4124,10 @@ The following tools are removed as well, their work now part of another tool:
 -   `camel_configuration_validate`: call `camel_validate_source` with `file=application.properties` and the lines as `content` (before `properties`). The answer has `valid`, `errors` (one message per wrong line, with its line number), `notChecked` and `summary`, and no object per line. `runtime=spring-boot` is read from the `pom.xml` of `directory` when not given. The options are checked against the catalog of the Camel version of the project, not the catalog of the runtime, so `runtime=quarkus` no longer picks a catalog. The `platformBom` argument is not available.
     
 -   `camel_route_context`: call `camel_project_overview` with the route as `content` (before `route`) and `file` naming its DSL, such as `route.xml` (before `format`). The answer has `routes` with their steps, `components` and `eips`, each with its `name`, `title` and `description`. The `label`, `syntax`, `producerOnly`, `consumerOnly`, `summary` and `format` fields, and the `runtime` and `platformBom` arguments, are not available.
+    
+-   `camel_runtime_heap_dump`: call `camel_runtime_heap` with `view=dump`. The other arguments are unchanged.
+    
+-   `camel_runtime_memory_leak`: call `camel_runtime_heap` with `view=leak`. The other arguments are unchanged.
     
 
 `camel_migration_wildfly_karaf` has new arguments. The `pomContent` and `sanitizePom` arguments are replaced by the required `sourceRuntime` (`wildfly`, also for a plain WAR, or `karaf`). The answer no longer has `sourceCamelVersion` and `detectedDependencies`: get them from `camel_dependency_check`.

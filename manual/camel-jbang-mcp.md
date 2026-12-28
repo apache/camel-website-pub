@@ -281,7 +281,7 @@ MCP clients that support prompts offer them as workflows to pick, such as `camel
 
 ## Available Tools
 
-The server registers 87 tools: catalog and authoring tools for building routes, tools for security, dependencies and migration, and runtime tools that inspect and control the integrations running on the machine. It also has [resources](#_available_resources) and [prompts](#_available_prompts).
+The server registers 88 tools: catalog and authoring tools for building routes, tools for security, dependencies and migration, and runtime tools that inspect and control the integrations running on the machine. It also has [resources](#_available_resources) and [prompts](#_available_prompts).
 
 ### All tools at a glance
 
@@ -296,7 +296,7 @@ The server registers 87 tools: catalog and authoring tools for building routes, 
 | `camel_catalog_sample` | A validated YAML sample for an EIP, component or task, and the pattern recipes | yes | no |
 | `camel_validate_source` | Validates YAML, Java or XML routes or `.properties` without writing | yes | no |
 | `camel_get_files` | Lists the source files of a project directory, or reads one | yes | no |
-| `camel_write_file` | Writes a file in the project directory, validated first | no | no |
+| `camel_write_file` | Writes a file in the project directory, validated first | no | yes |
 | `camel_edit_file` | Changes a file in the project directory by replacing a snippet | no | no |
 | `camel_run` | Starts an integration with `camel run`, in dev mode by default | no | no |
 | `camel_test_run` | Runs a Citrus test with `camel test run` and answers whether it passed | no | no |
@@ -338,6 +338,7 @@ The server registers 87 tools: catalog and authoring tools for building routes, 
 | `camel_runtime_route_structure` | The routes as a tree of processors | yes | no |
 | `camel_runtime_processor_detail` | The configured options of every processor of a route | yes | no |
 | `camel_runtime_route_control` | Starts, stops, suspends or resumes a route | no | yes |
+| `camel_runtime_route_resume` | Starts a stopped route or resumes a suspended one | no | no |
 | `camel_runtime_route_topology` | How the routes connect to each other and to endpoints | yes | no |
 | Runtime: observability and memory |
 | `camel_runtime_health` | The health checks | yes | no |
@@ -348,12 +349,12 @@ The server registers 87 tools: catalog and authoring tools for building routes, 
 | `camel_runtime_timeline` | What happened per second in the last minutes | yes | no |
 | `camel_runtime_memory` | JVM memory, garbage collection and threads | yes | no |
 | `camel_runtime_heap_histogram` | Instance counts and bytes per class | yes | no |
-| `camel_runtime_heap_dump` | Writes a heap dump file | no | no |
-| `camel_runtime_memory_leak` | Looks for memory leaks with Java Flight Recorder | no | no |
+| `camel_runtime_heap` | Writes a heap dump file, or looks for memory leaks with Java Flight Recorder | no | no |
 | `camel_runtime_history` | The message history of the last completed exchange | yes | no |
 | `camel_runtime_thread_dump` | A JVM thread dump | yes | no |
 | Runtime: data, resilience and analysis |
 | `camel_runtime_sql` | Runs a SQL statement against a datasource of the integration | no | yes |
+| `camel_runtime_sql_select` | Runs one SELECT statement against a datasource of the integration | no | no |
 | `camel_runtime_http_endpoints` | The HTTP endpoints the integration serves | yes | no |
 | `camel_runtime_http_request` | Sends an HTTP request to the integration’s own server | no | no |
 | `camel_runtime_tool_groups` | Which runtime tool groups the integration needs | yes | no |
@@ -495,7 +496,7 @@ The checks of `camel_validate_source` and the file tools then look up the `kamel
 
 Besides the tools, the server has MCP resources for writing tests of routes and components:
 
--   `camel://testing/infra-services`, and `camel://testing/infra-service/{scheme}` for one component scheme: the Testcontainers-based services of camel-test-infra, with their service and factory classes, Maven artifact and a usage snippet.
+-   `camel://testing/infra-services`, and `camel://testing/infra-service/{scheme}` for one component scheme: the services of camel-test-infra (most of them based on Testcontainers), with their service class, factory class if any, the expression that creates them and its imports, and the Maven artifact; for one scheme also a usage snippet.
     
 -   `camel://testing/dst-worlds`: the fake worlds of [camel-test-dst](../components/next/others/test-dst.md) by component (the same as `dstWorlds` of `camel_catalog_doc`), and the components with a consumer that have no world yet. A test of a consumer extends or copies the world of a component that is alike, following the guide "Writing a fake world" of the camel-test-dst page.
     
@@ -506,7 +507,7 @@ Besides the tools, the server has MCP resources for writing tests of routes and 
 | Tool | Description |
 | --- | --- |
 | `camel_security_advisories` | Lists the published Apache Camel CVE security advisories (the data behind [camel.apache.org/security](/security/)), optionally filtered by Camel version, component and severity. Each advisory includes the summary, affected and fixed versions, mitigation, and a best-effort verdict on whether the given Camel version is affected, with the release to upgrade to from that version (`upgradeTo`: the fixed release of the same line when there is one, such as 4.18.3 for 4.18.1). Use it to answer questions such as "is my Camel 4.10.1 project affected by known CVEs?". |
-| `camel_security_scan` | Scans a route for security anti-patterns by static analysis: secrets exposed in URIs, insecure configuration options (`trustAllCertificates`, `allowJavaSerializedObject` and the like), missing `Camel*` header filters on consumers, unencrypted protocols and other violations of the Camel security model. Each finding carries a severity, a line number and remediation guidance. With `includeContext=true` it also returns the security-sensitive components of the route, with their risk level and considerations, and the published CVE advisories that affect any component of the route at the given Camel version. `advisoriesNote` says which version was checked. |
+| `camel_security_scan` | Scans a route for security anti-patterns by static analysis: secrets exposed in URIs, insecure configuration options (`trustAllCertificates`, `allowJavaSerializedObject` and the like), missing `Camel*` header filters on consumers, unencrypted protocols and other violations of the Camel security model. Each finding carries a severity, a line number and remediation guidance. With `includeContext=true` it also returns the security-sensitive components of the route, with their risk level, considerations and `securityOptions` (the options that the catalog marks as secret or insecure), and the published CVE advisories that affect any component of the route at the given Camel version. `advisoriesNote` says which version was checked. |
 
 #### Security advisory data
 
@@ -517,7 +518,7 @@ The advisory data ships with the Camel catalog bundled in the MCP server, where 
  
 | Tool | Description |
 | --- | --- |
-| `camel_dependency_check` | Checks Camel project dependency hygiene given a `pom.xml` and optional route definitions. Its `projectInfo` reports the runtime type (`main`, `spring-boot`, `quarkus`, `wildfly`, `karaf`), Camel version, Java version and Camel dependencies (`camelComponents`), so it is also the first step of a migration. A WAR is `wildfly` only without Spring Boot or Quarkus, and the dependencies are the declared ones, not those in `dependencyManagement` or of a plugin. Detects outdated Camel versions compared to the latest Camel release, identifies missing Maven dependencies for components used in routes (a Spring Boot starter or Camel Quarkus extension counts as its component, and the snippet uses the project’s runtime artifact; a component only in `dependencyManagement` is not declared), and flags version conflicts between the Camel BOM and explicit dependency overrides. Returns actionable recommendations with corrected dependency snippets. Its `security` section lists the published Camel CVE advisories that affect the declared dependencies at the project’s Camel version (see [Security advisory data](#_security_advisory_data)), with the severity, the affected and fixed versions, the Camel release that fixes each for the project’s version (`upgradeTo`), and, when routes are given, whether the routes use the vulnerable component (`reachable`). The security recommendation names the one Camel release that fixes all of them. Spring Boot starters and Camel Quarkus extensions are checked as the component they provide. When the `pom.xml` does not set the Camel version (parent-managed), the answer says so in `security.warnings` and checks the `camelVersion` argument, or without it lists every advisory of the declared components. Advisories that name no component cannot be matched to a dependency and are listed as `uncheckedAdvisories`; `security.clean` is only true when there are none. |
+| `camel_dependency_check` | Checks Camel project dependency hygiene given a `pom.xml` and optional route definitions. Its `projectInfo` reports the runtime type (`main`, `spring-boot`, `quarkus`, `wildfly`, `karaf`), Camel version, Java version and Camel dependencies (`camelComponents`), so it is also the first step of a migration. A WAR is `wildfly` only without Spring Boot or Quarkus, and the dependencies are the declared ones, not those in `dependencyManagement` or of a plugin. Detects outdated Camel versions compared to the latest Camel release, identifies missing Maven dependencies for components used in routes (a Spring Boot starter or Camel Quarkus extension counts as its component, and the snippet uses the project’s runtime artifact; a component only in `dependencyManagement` is not declared; the core components, such as `camel-direct`, also count as declared with `camel-core` or `camel-spring-boot-starter`), and flags version conflicts between the Camel BOM and explicit dependency overrides. Returns actionable recommendations with corrected dependency snippets. Its `security` section lists the published Camel CVE advisories that affect the declared dependencies at the project’s Camel version (see [Security advisory data](#_security_advisory_data)), with the severity, the affected and fixed versions, the Camel release that fixes each for the project’s version (`upgradeTo`), and, when routes are given, whether the routes use the vulnerable component (`reachable`). The security recommendation names the one Camel release that fixes all of them. Spring Boot starters and Camel Quarkus extensions are checked as the component they provide. When the `pom.xml` does not set the Camel version (parent-managed), the answer says so in `security.warnings` and checks the `camelVersion` argument, or without it lists every advisory of the declared components. Advisories that name no component cannot be matched to a dependency and are listed as `uncheckedAdvisories`; `security.clean` is only true when there are none. |
 
 ### Validation and Transformation
 
@@ -613,8 +614,7 @@ These tools do what `camel generate wsdl` does, from the content of a WSDL 1.1 d
 | `camel_runtime_timeline` | What happened per second in the last minutes (up to 5): per route the exchanges completed, recovered by a redelivery, handled by the error handler and failed, with their mean, p95 and max time and the redelivery attempts; the errors per second by route and exception; with camel-chaos, the faults per second of each chaos rule and the seconds a rule had a route down; the seconds a circuit breaker was open; and per second the failed, handled and recovered exchanges and the 3 slowest with the remote calls they made. It is recorded by the `timeline` dev console, which `camel run` (dev profile) turns on. |
 | `camel_runtime_memory` | Show JVM memory usage (heap/non-heap), garbage collection stats, and thread counts. |
 | `camel_runtime_heap_histogram` | Get a class-level heap histogram showing instance counts and byte usage per class. Useful for diagnosing memory leaks and understanding which classes dominate heap usage. |
-| `camel_runtime_heap_dump` | Write a heap dump (`.hprof`) from a running integration for deep memory analysis with tools such as Eclipse MAT, VisualVM or jhat. The dump is written to the process working directory, named by `file`; a `file` with a directory is refused. `live` is a boolean (default true; a live dump triggers a GC first). |
-| `camel_runtime_memory_leak` | Diagnose memory leaks in a running Camel integration using Java Flight Recorder (JFR). `start` begins a recording of `duration` seconds (default 60) and returns at once; `status` checks it, `query` (or `stop`, to end it early) returns the results, and `compare` compares the last two recordings (growth and trend per class). For a trend, record X seconds, then 2X seconds, then compare. `mode=dual` does all of this in one call that blocks for about three times the duration (90 seconds with its default of 30), longer than many MCP clients wait: use it only with a client that waits that long. `duration` is a number of seconds (0 stops it manually), `stacktrace` a boolean and `minSize` a number of bytes. |
+| `camel_runtime_heap` | Write a heap dump of a running integration, or diagnose a memory leak in it. The required `view` picks one, and an argument of the other view is refused. `view=dump` writes a heap dump (`.hprof`) for deep memory analysis with tools such as Eclipse MAT, VisualVM or jhat. The dump is written to the process working directory, named by `file`; a `file` with a directory is refused. `live` is a boolean (default true; a live dump triggers a GC first). `view=leak` uses Java Flight Recorder (JFR) and needs a `command`: `start` begins a recording of `duration` seconds (default 60) and returns at once; `status` checks it, `query` (or `stop`, to end it early) returns the results, and `compare` compares the last two recordings (growth and trend per class). For a trend, record X seconds, then 2X seconds, then compare. `mode=dual` does all of this in one call that blocks for about three times the duration (90 seconds with its default of 30), longer than many MCP clients wait: use it only with a client that waits that long. `duration` is a number of seconds (0 stops it manually), `stacktrace` a boolean and `minSize` a number of bytes. |
 | `camel_runtime_history` | Get the message history trace of the last completed exchange. Shows the route path, processors visited, headers, body, and timing. It is recorded when message history is on and the tracer is enabled or on standby, which is the default of `camel run` (dev profile); elsewhere set `camel.main.message-history=true` and `camel.trace.standby=true`. `summary=true` gives only the steps, each with route, node, elapsed, and the body’s type and size. |
 | `camel_runtime_thread_dump` | Get a JVM thread dump showing thread names, states, and stack traces. |
 
@@ -726,17 +726,17 @@ Besides the tools, the server has MCP resources: reference data that a client re
 | `camel://migration/guides` | The migration and upgrade guides (Camel 2 to 3, 3 to 4, and the minor upgrades) with title, URL and summary. |
 | `camel://migration/guide/{name}` | One guide: `migration-and-upgrade`, `camel-3-migration`, `camel-4-migration`, `camel-3x-upgrade` or `camel-4x-upgrade`. |
 | Dependencies |
-| `camel://dependency/core-transitive-artifacts` | The artifacts that come with `camel-core` (core modules and built-in components such as `camel-direct`), which a `pom.xml` does not need to declare. |
+| `camel://dependency/core-transitive-artifacts` | The artifacts that come with `camel-core` (core modules and built-in components such as `camel-direct`), which a `pom.xml` that declares `camel-core` does not need to declare. `camel-spring-boot-starter` brings the components too; `camel-main`, the other starters and Camel Quarkus do not bring them all. |
 | `camel://dependency/bom-template/{runtime}` | The `dependencyManagement` snippet that imports the Camel BOM for `main`, `spring-boot` or `quarkus`. |
 | Security |
-| `camel://security/components` | The security-sensitive components by category (network, messaging, files, databases, …​), with risk level and considerations. |
-| `camel://security/component/{name}` | One component: risk level, considerations, category and catalog information. |
+| `camel://security/components` | The most common security-sensitive components by category (network, messaging, files, databases, …​), with risk level and considerations, and the names of the other components that have a secret or insecure option. |
+| `camel://security/component/{name}` | One component: risk level (`unrated` without specific advice), considerations, category, its secret and insecure options, and catalog information. |
 | `camel://security/best-practices` | Security best practices for routes: TLS, secrets, authentication, input validation and more. |
 | `camel://security/advisories` | The published Camel CVE advisories, see [Security advisory data](#_security_advisory_data). |
 | `camel://security/advisory/{cve}` | One advisory, by its CVE id: affected and fixed versions, mitigation and components. |
 | Testing |
-| `camel://testing/infra-services` | The Testcontainers-based services of camel-test-infra, with the component schemes they serve, their classes and Maven artifact. |
-| `camel://testing/infra-service/{scheme}` | The test service for a component scheme, with a usage snippet; see [Testing resources](#_testing_resources). |
+| `camel://testing/infra-services` | The services of camel-test-infra (most of them based on Testcontainers), with the component schemes they serve, their service class, factory class if any, the expression that creates them and its imports, and the Maven artifact. |
+| `camel://testing/infra-service/{scheme}` | The test service for a component scheme, with a usage snippet and its imports; see [Testing resources](#_testing_resources). |
 | `camel://testing/dst-worlds` | The fake worlds of camel-test-dst by component, and the components with a consumer that have none yet. |
 
 ## Available Prompts

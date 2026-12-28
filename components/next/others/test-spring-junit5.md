@@ -69,6 +69,23 @@ class CamelSpringBootSimpleTest {
 }
 ```
 
+### When the CamelContext is started
+
+`@CamelSpringBootTest` starts the `CamelContext` before each test method, after the `@BeforeAll` methods and before the `@BeforeEach` methods, unless it is already running. This is the same with `@TestInstance(Lifecycle.PER_CLASS)`. To change the routes before they are started, add `@UseAdviceWith` and start the `CamelContext` in the test.
+
+### Camel annotations need a CamelContext
+
+The test fails at setup with an `IllegalStateException` when the test class has one of the annotations `@AutoStartupExclude`, `@EnableRouteCoverage`, `@EnableRouteDump`, `@MockEndpoints`, `@MockEndpointsAndSkip`, `@ShutdownTimeout` or `@StubEndpoints`, and there is no `CamelContext` they can be applied to. Check that:
+
+-   the Camel Spring Boot auto-configuration runs: `camel-spring-boot-starter` is on the classpath, and the test uses `@SpringBootTest` with a `@SpringBootApplication` class, or `@EnableAutoConfiguration`.
+    
+-   the `CamelContext` is not in a parent of the Spring context of the test.
+    
+-   the `CamelContext` is not lazily initialized, for example with `spring.main.lazy-initialization=true`.
+    
+
+A `@CamelSpringBootTest` class without these annotations may have no `CamelContext`.
+
 ## Testing classic Spring XML
 
 There are multiple approaches to test Camel Spring 5.x based routes with JUnit 5. An approach is to extend `org.apache.camel.test.spring.junit5.CamelSpringTestSupport`, for instance:
