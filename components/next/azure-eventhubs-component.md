@@ -96,7 +96,7 @@ Enum values:
 
 
 
- | AMQP | AmqpTransportType |
+ | Amqp | AmqpTransportType |
 | **configuration** (common) | The component configurations. |  | EventHubsConfiguration |
 | **blobAccessKey** (consumer) | The access key of the Azure Storage account blobAccountName, for the default BlobCheckpointStore. Not used when checkpointStore or blobStorageSharedKeyCredential is set. |  | String |
 | **blobAccountName** (consumer) | The name of the Azure Storage account of the default BlobCheckpointStore, used as [https://ACCOUNT.blob.core.windows.net](https://ACCOUNT.blob.core.windows.net) with blobAccessKey. Not used when checkpointStore or blobStorageSharedKeyCredential is set. |  | String |
@@ -174,7 +174,7 @@ Enum values:
 
 
 
- | AMQP | AmqpTransportType |
+ | Amqp | AmqpTransportType |
 | **blobAccessKey** (consumer) | The access key of the Azure Storage account blobAccountName, for the default BlobCheckpointStore. Not used when checkpointStore or blobStorageSharedKeyCredential is set. |  | String |
 | **blobAccountName** (consumer) | The name of the Azure Storage account of the default BlobCheckpointStore, used as [https://ACCOUNT.blob.core.windows.net](https://ACCOUNT.blob.core.windows.net) with blobAccessKey. Not used when checkpointStore or blobStorageSharedKeyCredential is set. |  | String |
 | **blobContainerName** (consumer) | The name of the blob container in which the default BlobCheckpointStore stores the partition ownership and the checkpoints. The container must exist. Required when checkpointStore is not set. |  | String |

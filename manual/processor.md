@@ -1,6 +1,6 @@
 # Processor
 
-The [Processor](https://www.javadoc.io/doc/org.apache.camel/camel-api/current/org/apache/camel/Processor.md) interface is used to implement consumers of message exchanges, or to implement a [Message Translator](../components/4.22.x/eips/message-translator.md), and other use-cases.
+The [Processor](https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/Processor.md) interface is used to implement consumers of message exchanges, or to implement a [Message Translator](../components/4.22.x/eips/message-translator.md), and other use-cases.
 
 The `Processor` is a central API both internally and externally with Camel. The `Processor` has a single method `process` (see below) that for example every [EIPs](../components/4.22.x/eips/enterprise-integration-patterns.md) implements.
 

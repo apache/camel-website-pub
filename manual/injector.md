@@ -1,6 +1,6 @@
 # Injector
 
-The [Injector](https://www.javadoc.io/doc/org.apache.camel/camel-api/current/org/apache/camel/spi/Injector.md) is a pluggable strategy that creates the objects Camel needs from a class, such as beans, processors and type converters, and injects their dependencies. A runtime such as Spring plugs in its own injector, so these objects are created by its container.
+The [Injector](https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/spi/Injector.md) is a pluggable strategy that creates the objects Camel needs from a class, such as beans, processors and type converters, and injects their dependencies. A runtime such as Spring plugs in its own injector, so these objects are created by its container.
 
  
 | Injector | How it creates objects |

@@ -5,10 +5,10 @@ This document is for helping you upgrade your Apache Camel application from Came
 > **Note**
 > [The Camel Upgrade Recipes project](https://github.com/apache/camel-upgrade-recipes/) provides automated assistance for some common migration tasks. Note that manual migration is still required. See the [documentation](camel-upgrade-recipes-tool.md) page for details.
 
-461 entries in this guide:
+463 entries in this guide:
 
 -   182 Breaking
--   247 Behavior change
+-   249 Behavior change
 -   22 Deprecation
 -   10 Good to know
 
@@ -1022,6 +1022,16 @@ Behavior change
 
 A `putMetricData` body with more than 1000 `MetricDatum` items now fails the exchange with an `IllegalArgumentException` before any request is sent. Before, the request was sent and CloudWatch rejected it with a `CloudWatchException`. A route that handled that exception type for this case must now handle the `IllegalArgumentException` instead.
 
+### camel-aws2-ddb - JSON data type transformer array mapping
+
+Behavior change
+
+The `aws2-ddb:application-json` data type transformer no longer maps non-unique or non-primitive arrays to a DynamoDB string set (`SS`).
+
+Arrays of objects, booleans, or nested arrays, mixed arrays (including those starting with a string), and arrays containing duplicate values are now mapped to a DynamoDB list (`L`) instead of `SS`. Unique string arrays continue to map to `SS`, unique number arrays continue to map to `NS`, and empty arrays or arrays containing `null` map to `L` (with `null` elements mapped as `NULL`).
+
+Because uniqueness and element types are evaluated per item, the same attribute can resolve to `SS` on one item (for example, `["a", "b"]`) and `L` on another (for example, `["a", "a"]`), so DynamoDB `ADD` operations expecting a set can be rejected on list-typed items.
+
 ### camel-aws2-ec2 - amazonEc2Client is an advanced option
 
 Breaking
@@ -1432,6 +1442,10 @@ A DataWeave script that Camel converts to DataSonnet gave another result than Da
 -   `` ` of two numbers is a string: `1 2 `` is `"12"` (was `3`).
     
 -   `payload.missing replace /a/ with "b"` is `null` (was an error).
+    
+-   An argument is converted to the type of the parameter: with `fun f(a: String) = a`, `f(5)` is `"5"` (was `5`), and `f(null)` fails.
+    
+-   `"abab" find /b/` is `[[1], [3]]` (was `[1, 3]`), and `"a.b" find "."` is `[1]` (was `[0, 1, 2]`).
     
 
 These cases now fail when the script runs, as in DataWeave, and gave a result with `null` in it before: `null` in `++`, a string interpolation (`"x$(payload.missing)"`), a dynamic key, `joinBy`, `sum`, `avg`, `min` or `max`, and a coercion of `null` such as `payload.missing as String`. Add a `default` to such an expression: `payload.missing default ""`.
@@ -4086,6 +4100,12 @@ A removed option now fails the command (exit code 2) with an error that names it
 Behavior change
 
 `camel mcp` no longer starts the MCP server with JBang. It downloads the runner JAR of the server (`org.apache.camel:camel-jbang-mcp:jar:runner`, of the version of the CLI, or of `--version`) the first time, with the Maven settings of the Camel CLI, and runs it with `java -jar`, with the Java that the Camel CLI runs on. JBang is no longer needed for `camel mcp`, and JBang settings (such as its Java version or `JBANG_REPO`) no longer apply to it. The first start needs network access to Maven Central, or to the Maven repositories configured for the Camel CLI. See [Camel CLI MCP Server](camel-jbang-mcp.md).
+
+### Camel CLI - camel run and camel export load all the files of the YAML and XML DSL
+
+Behavior change
+
+`camel run` and `camel export` now also load a YAML file that has only top-level elements that are not routes, such as `restConfiguration`, `sslContextParameters`, `dataFormats` or `errorHandler`, and an XML file with `routeConfigurations` or `dataFormats` as its root element. Before, such a file was added to the classpath and not loaded, without a warning, so what it configures now takes effect: the context path of a `restConfiguration`, or the `onException` of the route configurations, for example. Use `--exclude` to leave a file out.
 
 ### Camel CLI - camel run --mcp no longer offers the tools that the camel\_\* tools replaced
 

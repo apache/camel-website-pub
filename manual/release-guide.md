@@ -401,14 +401,23 @@ Release camel-spring-boot after Camel, with the same version. Take these steps:
     -   The script clones `camel-website` into a temporary folder and copies the schemas into it. Then review, commit and push the changes with the commands it prints.
         
     
-7.  Merge the release branch back into its base branch (for example, merge `release/4.22.3` into `camel-4.22.x`):
+7.  Request the Javadoc of the release on [javadoc.io](https://www.javadoc.io), when it is the newest Camel version (not a patch release of an older LTS line). The docs link to `latest` there, and javadoc.io only builds a version when someone requests it:
+    
+    -   The release must be available from [Maven Central](https://repo1.maven.org/maven2/org/apache/camel/camel-api/).
+        
+    -   Open `https://www.javadoc.io/versions/org.apache.camel/<module>` for each of the modules the docs link to: `camel-api`, `camel-support`, `camel-core-model`, `camel-core-processor`, `camel-management`, `camel-mock` and `camel-dataset`.
+        
+    -   Click **Sync from Maven**, select the version, and click **Upload selected**. You do not need an account.
+        
+    
+8.  Merge the release branch back into its base branch (for example, merge `release/4.22.3` into `camel-4.22.x`):
     
     git checkout BASE\_BRANCH
     git pull
     git merge --no-ff release/VERSION
     git push
     
-8.  Delete the local and remote release branch:
+9.  Delete the local and remote release branch:
     
     git branch -D release/VERSION
     git push origin --delete release/VERSION

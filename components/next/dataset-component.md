@@ -6,7 +6,7 @@
 
 Testing of distributed and asynchronous processing is notoriously challenging. The [Mock](mock-component.md), [DataSet](#), and [DataSet Test](dataset-test-component.md) endpoints work with the Camel Testing Framework to simplify your unit and integration testing using [Enterprise Integration Patterns](eips/enterprise-integration-patterns.md) and Camel’s large range of Components together with the powerful Bean Integration.
 
-The DataSet component provides a mechanism to easily perform load & soak testing of your system. It works by allowing you to create [DataSet instances](https://www.javadoc.io/doc/org.apache.camel/camel-dataset/current/org/apache/camel/component/dataset/DataSet.md) both as a source of messages and as a way to assert that the data set is received.
+The DataSet component provides a mechanism to easily perform load & soak testing of your system. It works by allowing you to create [DataSet instances](https://www.javadoc.io/doc/org.apache.camel/camel-dataset/latest/org/apache/camel/component/dataset/DataSet.md) both as a source of messages and as a way to assert that the data set is received.
 
 Camel will use the [throughput logger](log-component.md) when sending the dataset.
 
@@ -14,7 +14,7 @@ Camel will use the [throughput logger](log-component.md) when sending the datase
 
 dataset:name\[?options\]
 
-Where **name** is used to find the [DataSet instance](https://www.javadoc.io/doc/org.apache.camel/camel-dataset/current/org/apache/camel/component/dataset/DataSet.md) in the Registry
+Where **name** is used to find the [DataSet instance](https://www.javadoc.io/doc/org.apache.camel/camel-dataset/latest/org/apache/camel/component/dataset/DataSet.md) in the Registry
 
 Camel ships with a support implementation of `org.apache.camel.component.dataset.DataSet`, the `org.apache.camel.component.dataset.DataSetSupport` class, that can be used as a base for implementing your own data set. Camel also ships with some implementations that can be used for testing: `org.apache.camel.component.dataset.SimpleDataSet`, `org.apache.camel.component.dataset.ListDataSet` and `org.apache.camel.component.dataset.FileDataSet`, all of which extend `DataSetSupport`.
 

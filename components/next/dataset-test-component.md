@@ -160,6 +160,6 @@ from("seda:someEndpoint")
               noop: true
 ```
 
-If your test then invokes the [MockEndpoint.assertIsSatisfied(camelContext) method](https://www.javadoc.io/doc/org.apache.camel/camel-mock/current/org/apache/camel/component/mock/MockEndpoint.html#assertIsSatisfied-org.apache.camel.CamelContext-), your test case will perform the necessary assertions.
+If your test then invokes the [MockEndpoint.assertIsSatisfied(camelContext) method](https://www.javadoc.io/doc/org.apache.camel/camel-mock/latest/org/apache/camel/component/mock/MockEndpoint.html#assertIsSatisfied\(org.apache.camel.CamelContext\)), your test case will perform the necessary assertions.
 
 To see how you can set other expectations on the test endpoint, see the [Mock](mock-component.md) component.

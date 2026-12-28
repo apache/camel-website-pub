@@ -473,6 +473,8 @@ camel transform dataweave --expression='payload.name'
 
 A directory converts every `.dwl` file in it. Without `--output` the result is printed. Notes about the conversion are added as comments (turn them off with `--include-comments=false`).
 
+A custom module that a script imports, such as `modules::Text`, is read from `modules/Text.dwl` in the directory of the script or one of its parent directories (such as `src/main/resources`), and becomes part of the converted script.
+
 > **Tip**
 > Camel can also run `.dwl` scripts as they are, converting them when they are loaded, see [DataWeave Support](../components/4.22.x/languages/datasonnet-language.html#_dataweave_support).
 

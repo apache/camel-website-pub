@@ -718,10 +718,12 @@ The body is a JSON object as text (a String, bytes, a stream or a file) or a Jac
     
 -   an object becomes an `M` map, with its values mapped the same way
     
--   an array whose first element is a number becomes a number set (`NS`), and an empty array an empty list (`L`)
+-   an array of unique strings becomes a string set (`SS`), and an array of unique numbers becomes a number set (`NS`)
     
--   any other array becomes a string set (`SS`) of the text of its elements, also when the elements are objects or arrays
+-   an empty array, an array containing duplicates, or any other array (objects, booleans, mixed types, nested arrays, or arrays containing `null`) becomes a list (`L`), mapping each element recursively
     
+
+Because uniqueness and element types are evaluated per item, the same attribute can resolve to `SS` on one item (for example, `["a", "b"]`) and `L` on another (for example, `["a", "a"]`); DynamoDB `ADD` operations expecting a set can be rejected on list-typed items.
 
 ```yaml
 - route:

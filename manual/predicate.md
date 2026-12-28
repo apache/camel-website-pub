@@ -2,7 +2,7 @@
 
 [Expressions](expression.md) and Predicates are used to create the various [Enterprise Integration Patterns](../components/4.22.x/eips/enterprise-integration-patterns.md) in the [DSL](dsl.md) like with the [Content Based Router](../components/4.22.x/eips/choice-eip.md) EIP, or [Recipient List](../components/4.22.x/eips/recipientList-eip.md) EIP.
 
-To support dynamic rules Camel supports pluggable [Predicate](https://www.javadoc.io/doc/org.apache.camel/camel-api/current/org/apache/camel/Predicate.md) strategies using a variety of different [Languages](../components/4.22.x/languages/index.md).
+To support dynamic rules Camel supports pluggable [Predicate](https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/Predicate.md) strategies using a variety of different [Languages](../components/4.22.x/languages/index.md).
 
 > **Note**
 > The [Simple](../components/4.22.x/languages/simple-language.md) language is often used as predicates and expressions with the Camel EIPs.
@@ -255,7 +255,7 @@ from("direct:start")
                   uri: mock:gold
 ```
 
-Using the [`PredicateBuilder`](https://www.javadoc.io/doc/org.apache.camel/camel-support/current/org/apache/camel/support/builder/PredicateBuilder.md) class, you can combine predicates **from different Expression Languages** based on logical operators and comparison operators:
+Using the [`PredicateBuilder`](https://www.javadoc.io/doc/org.apache.camel/camel-support/latest/org/apache/camel/support/builder/PredicateBuilder.md) class, you can combine predicates **from different Expression Languages** based on logical operators and comparison operators:
 
 -   `not`, `and`, `or`
     

@@ -86,7 +86,7 @@ Enum values:
 
 
 
- | AMQP | AmqpTransportType |
+ | Amqp | AmqpTransportType |
 | **clientOptions** (common) | The ClientOptions of the Service Bus clients: the application id that is sent in the user agent, and the tracing and metrics options. An AmqpClientOptions also sets the identifier of the clients. |  | ClientOptions |
 | **configuration** (common) | The configuration that the endpoints of this component start from: each endpoint uses a copy of it, with the options of its URI set on top. |  | ServiceBusConfiguration |
 | **headerFilterStrategy** (common) | The HeaderFilterStrategy that decides which Camel message headers the producer sends as application properties of the message, and which application properties of a received message the consumer sets as headers. The default leaves out names that start with Camel or camel, and the producer sends only headers with a value of type String, Boolean, Byte, Short, Integer, Long, Float, Double, Character, Date or UUID. |  | HeaderFilterStrategy |
@@ -231,7 +231,7 @@ Enum values:
 
 
 
- | AMQP | AmqpTransportType |
+ | Amqp | AmqpTransportType |
 | **clientOptions** (common) | The ClientOptions of the Service Bus clients: the application id that is sent in the user agent, and the tracing and metrics options. An AmqpClientOptions also sets the identifier of the clients. |  | ClientOptions |
 | **headerFilterStrategy** (common) | The HeaderFilterStrategy that decides which Camel message headers the producer sends as application properties of the message, and which application properties of a received message the consumer sets as headers. The default leaves out names that start with Camel or camel, and the producer sends only headers with a value of type String, Boolean, Byte, Short, Integer, Long, Float, Double, Character, Date or UUID. |  | HeaderFilterStrategy |
 | **proxyOptions** (common) | The ProxyOptions of the proxy to connect to Service Bus through, for the producer and the consumer. A proxy needs amqpTransportType AMQP\_WEB\_SOCKETS: with AMQP the client fails to build. When not set, the SDK uses a proxy from its environment configuration, if one is configured. |  | ProxyOptions |

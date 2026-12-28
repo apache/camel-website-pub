@@ -240,10 +240,33 @@ The Telegram component supports the following message header(s), which is/are li
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **CamelTelegramChatId** (common) Constant: [`TELEGRAM_CHAT_ID`](https://javadoc.io/doc/org.apache.camel/camel-telegram/latest/org/apache/camel/component/telegram/TelegramConstants.html#TELEGRAM_CHAT_ID) | The identifier of the chat. The consumer sets it for a received message or channel post, and for a callback query from a button of a message. The producer sends to this chat when the message in the body has no chat id, and uses the chatId option when this header is not set either. |  | Object |
-| **CamelTelegramMediaType** (producer) Constant: [`TELEGRAM_MEDIA_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-telegram/latest/org/apache/camel/component/telegram/TelegramConstants.html#TELEGRAM_MEDIA_TYPE) | The type of the media that the producer sends from a body of binary data, such as a byte array, a stream or a file: TEXT, PHOTO\_PNG, PHOTO\_JPG, AUDIO, VIDEO or DOCUMENT, as a TelegramMediaType or its name. Without this header, a byte array fails, and a stream or a file is sent as text. |  | TelegramMediaType or String |
+| **CamelTelegramMediaType** (producer) Constant: [`TELEGRAM_MEDIA_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-telegram/latest/org/apache/camel/component/telegram/TelegramConstants.html#TELEGRAM_MEDIA_TYPE) | 
+The type of the media that the producer sends from a body of binary data, such as a byte array, a stream or a file: TEXT, PHOTO\_PNG, PHOTO\_JPG, AUDIO, VIDEO or DOCUMENT, as a TelegramMediaType or its name. Without this header, a byte array fails, and a stream or a file is sent as text.
+
+Enum values:
+
+-   TEXT
+    
+-   PHOTO\_PNG
+    
+-   PHOTO\_JPG
+    
+-   AUDIO
+    
+-   VIDEO
+    
+-   DOCUMENT
+    
+
+
+
+
+
+ |  | TelegramMediaType |
 | **CamelTelegramMediaTitleCaption** (producer) Constant: [`TELEGRAM_MEDIA_TITLE_CAPTION`](https://javadoc.io/doc/org.apache.camel/camel-telegram/latest/org/apache/camel/component/telegram/TelegramConstants.html#TELEGRAM_MEDIA_TITLE_CAPTION) | The caption of a photo, video or document, or the title of an audio, that the producer sends from a body of binary data as the CamelTelegramMediaType header sets. |  | String |
 | **CamelTelegramMediaMarkup** (producer) Constant: [`TELEGRAM_MEDIA_MARKUP`](https://javadoc.io/doc/org.apache.camel/camel-telegram/latest/org/apache/camel/component/telegram/TelegramConstants.html#TELEGRAM_MEDIA_MARKUP) | The reply markup, such as an inline keyboard, of a photo, audio, video or document that the producer sends from a body of binary data. It is not used for a text message. |  | ReplyMarkup |
 | **CamelTelegramParseMode** (producer) Constant: [`TELEGRAM_PARSE_MODE`](https://javadoc.io/doc/org.apache.camel/camel-telegram/latest/org/apache/camel/component/telegram/TelegramConstants.html#TELEGRAM_PARSE_MODE) | 
+
 The parse mode, HTML or MARKDOWN, of a text message that the producer creates from the body, as a TelegramParseMode or its name. MARKDOWN is the legacy Markdown style of Telegram, not MarkdownV2. It is not used when the body is already a Telegram message, such as an OutgoingTextMessage.
 
 Enum values:

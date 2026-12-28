@@ -5,9 +5,9 @@ This document is for helping you upgrade your Apache Camel application from Came
 > **Note**
 > [The Camel Upgrade Recipes project](https://github.com/apache/camel-upgrade-recipes/) provides automated assistance for some common migration tasks. Note that manual migration is still required. See the [documentation](camel-upgrade-recipes-tool.md) page for details.
 
-238 entries in this guide:
+239 entries in this guide:
 
--   135 Breaking
+-   136 Breaking
 -   94 Behavior change
 -   4 Deprecation
 -   5 Good to know
@@ -328,6 +328,23 @@ Breaking
 The `tls` endpoint option of `camel-pinecone` now defaults to `true`, as its documentation says, so the data plane (gRPC) connection to the index uses TLS, matching the default of the Pinecone client. Before, the option was `false` when it was not set, although it was documented with the default `true`.
 
 A route that connects to a local server that does not use TLS, such as Pinecone Local, must now set `tls=false` explicitly. A route that connects to an index in the Pinecone cloud needs no change. The control plane (REST) is unaffected: it still uses the scheme of the `host` option.
+
+### camel-platform-http-starter - httpMethodRestrict serves only the listed methods
+
+Breaking
+
+On Spring Boot, a `platform-http` endpoint was served for every HTTP method when an entry of its `httpMethodRestrict` option was not exactly a method name, such as the second entry in `httpMethodRestrict=GET, POST` (with a space). The option is now parsed as in the other HTTP consumers:
+
+-   Each entry is trimmed and empty entries are ignored. `GET, POST` and `GET,,POST` serve `GET` and `POST`, and a request with another method is answered with 405 (Method Not Allowed). A route that needs more methods must list them, or use `all`.
+    
+-   A name that is not an HTTP method, such as in `GET,FOO`, is a configuration error. The endpoint is not registered, and every request to it is answered with 404 (Not Found), also for the other methods in the list. The route itself still starts, and a WARN with the text `Unsupported HTTP method 'FOO'` is logged. Check the values of the option before the upgrade, or the log after it.
+    
+-   The value `all` serves every method, the same as leaving the option unset. This includes `OPTIONS` requests, which now reach the route when CORS is not enabled in the Rest DSL configuration.
+    
+-   With CORS enabled in the Rest DSL configuration, an endpoint with `httpMethodRestrict=OPTIONS` was never served, and now is.
+    
+
+A list of known methods without spaces, in upper or lower case, works as before.
 
 ### camel-pqc - PQCDataFormat symmetric encryption mode and authenticated encryption from 4.22.0
 

@@ -59,7 +59,7 @@ A type converter is chosen by the class of the value and the class of the result
 
 ## How Type Conversion works
 
-The type conversion strategy is defined by the [TypeConverter](https://www.javadoc.io/doc/org.apache.camel/camel-api/current/org/apache/camel/TypeConverter.md) interface. The interface has several methods, however the most important and common API is:
+The type conversion strategy is defined by the [TypeConverter](https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/TypeConverter.md) interface. The interface has several methods, however the most important and common API is:
 
 ```java
 <T> T convertTo(Class<T> type, Exchange exchange, Object value) throws TypeConversionException;

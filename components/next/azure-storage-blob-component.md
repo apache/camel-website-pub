@@ -167,7 +167,7 @@ Enum values:
 
 
 
- | COMMITTED | BlockListType |
+ | committed | BlockListType |
 | **blockSize** (producer) | The size in bytes of each block that uploadBlockBlobChunked stages, from 1 byte to 4000 MiB, when the data is larger than maxSingleUploadSize. If not set, the Azure SDK uses 4 MiB, or 8 MiB for a file larger than 100 MiB. Not used when the CamelAzureStorageBlobParallelTransferOptions header is set. The CamelAzureStorageBlobBlockSize header replaces this option. |  | Long |
 | **changeFeedContext** (producer) | A com.azure.core.util.Context that getChangeFeed passes through the HTTP pipeline of the Azure SDK. Only used when changeFeedStartTime or changeFeedEndTime is set. The CamelAzureStorageBlobContext header replaces this option. |  | Context |
 | **changeFeedEndTime** (producer) | The time until which getChangeFeed returns the events of the change feed. The change feed is stored by the hour, so events of the next hour can also be returned, and events of this hour can be missing: round the end time up to the hour to get all of them. The CamelAzureStorageBlobChangeFeedEndTime header replaces this option. |  | OffsetDateTime |
@@ -385,7 +385,7 @@ Enum values:
 
 
 
- | COMMITTED | BlockListType |
+ | committed | BlockListType |
 | **blockSize** (producer) | The size in bytes of each block that uploadBlockBlobChunked stages, from 1 byte to 4000 MiB, when the data is larger than maxSingleUploadSize. If not set, the Azure SDK uses 4 MiB, or 8 MiB for a file larger than 100 MiB. Not used when the CamelAzureStorageBlobParallelTransferOptions header is set. The CamelAzureStorageBlobBlockSize header replaces this option. |  | Long |
 | **changeFeedContext** (producer) | A com.azure.core.util.Context that getChangeFeed passes through the HTTP pipeline of the Azure SDK. Only used when changeFeedStartTime or changeFeedEndTime is set. The CamelAzureStorageBlobContext header replaces this option. |  | Context |
 | **changeFeedEndTime** (producer) | The time until which getChangeFeed returns the events of the change feed. The change feed is stored by the hour, so events of the next hour can also be returned, and events of this hour can be missing: round the end time up to the hour to get all of them. The CamelAzureStorageBlobChangeFeedEndTime header replaces this option. |  | OffsetDateTime |

@@ -30,7 +30,33 @@ It needs `io.micrometer:context-propagation`, which comes with Micrometer Tracin
 
 The property applies to the executors that Spring Boot builds. If the application defines its own executor bean, Spring Boot does not create `applicationTaskExecutor` and the starter uses that bean instead: build it with Spring Boot’s `ThreadPoolTaskExecutorBuilder` or `SimpleAsyncTaskExecutorBuilder`, which add the decorator, or set a `ContextPropagatingTaskDecorator` on it.
 
+### Failed routes in the HTTP server metrics and traces
+
+With the HTTP server observations of Spring Boot, for example with `spring-boot-starter-actuator`, a route that fails with a 5xx response has its exception on the observation of the request, as a Spring MVC controller has. The `error` and `exception` keys of the `http.server.requests` metric are the name of the exception class, and the server span is marked as failed. This does not depend on the `muteException` option, which is only about the response.
+
+Camel does not record an exception that the route handles, a failure whose response has another status, or a client that closes the connection.
+
 ## Spring Boot Auto-Configuration
+
+### Forwarded headers of a proxy
+
+Behind a proxy, `CamelHttpUrl` has the scheme and the host with which the proxy calls the application. With the `framework` strategy of Spring Boot it has the ones that the client used, taken from the headers that the proxy sets:
+
+```properties
+server.request.header.forwarded.strategy=framework
+```
+
+This reads the `X-Forwarded-*` headers, except `X-Forwarded-Prefix`. Two more properties are for proxies that set other headers:
+
+-   `server.request.header.forwarded.use-prefix=true` also reads `X-Forwarded-Prefix`, the path prefix that the proxy removed. It takes the place of `server.servlet.context-path` in `CamelHttpUrl` and `CamelHttpUri`.
+    
+-   `server.request.header.forwarded.naming=rfc-7239` reads the scheme and the host from the `Forwarded` header (RFC 7239) instead.
+    
+
+`CamelHttpPath` and the path parameters are the same with and without these properties. The route does not get the forwarded headers as message headers, as Spring removes them from the request.
+
+> **Important**
+> Enable this only behind a proxy that removes the `Forwarded` header and all the `X-Forwarded-*` headers of the client, and sets its own. Otherwise a client can set the address that your routes see.
 
 The starter supports 11 options, which are listed below.
 

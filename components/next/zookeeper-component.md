@@ -190,9 +190,34 @@ The ZooKeeper component supports the following message header(s), which is/are l
 | **CamelZooKeeperNode** (common) Constant: [`ZOOKEEPER_NODE`](https://javadoc.io/doc/org.apache.camel/camel-zookeeper/latest/org/apache/camel/component/zookeeper/ZooKeeperMessage.html#ZOOKEEPER_NODE) | The path of the znode. The producer writes or deletes the znode of this path instead of the path of the endpoint. The consumer sets it to the path of the znode that the message comes from. |  | String |
 | **CamelZooKeeperVersion** (common) Constant: [`ZOOKEEPER_NODE_VERSION`](https://javadoc.io/doc/org.apache.camel/camel-zookeeper/latest/org/apache/camel/component/zookeeper/ZooKeeperMessage.html#ZOOKEEPER_NODE_VERSION) | The version that the znode must have for the producer to write or delete it; with another version the exchange fails with a BadVersionException. -1 matches any version. The consumer gives the version in the CamelZookeeperStatistics header instead. | \-1 | Integer |
 | **CamelZookeeperAcl** (common) Constant: [`ZOOKEEPER_ACL`](https://javadoc.io/doc/org.apache.camel/camel-zookeeper/latest/org/apache/camel/component/zookeeper/ZooKeeperMessage.html#ZOOKEEPER_ACL) | The ACL of a znode that the producer creates (see the create option). The default Ids.OPEN\_ACL\_UNSAFE gives anyone all permissions on the znode. Not used when the znode already exists, nor for the parent znodes that are created, which always get OPEN\_ACL\_UNSAFE. | Ids.OPEN\_ACL\_UNSAFE | List |
-| **CamelZookeeperCreateMode** (common) Constant: [`ZOOKEEPER_CREATE_MODE`](https://javadoc.io/doc/org.apache.camel/camel-zookeeper/latest/org/apache/camel/component/zookeeper/ZooKeeperMessage.html#ZOOKEEPER_CREATE_MODE) | The create mode of a znode that the producer creates (see the create option), as a CreateMode or its name, such as PERSISTENT. Only used when the createMode option is not set; no header means EPHEMERAL, and an unknown name fails the exchange. |  | CreateMode or String |
+| **CamelZookeeperCreateMode** (common) Constant: [`ZOOKEEPER_CREATE_MODE`](https://javadoc.io/doc/org.apache.camel/camel-zookeeper/latest/org/apache/camel/component/zookeeper/ZooKeeperMessage.html#ZOOKEEPER_CREATE_MODE) | 
+The create mode of a znode that the producer creates (see the create option), as a CreateMode or its name, such as PERSISTENT. Only used when the createMode option is not set; no header means EPHEMERAL, and an unknown name fails the exchange.
+
+Enum values:
+
+-   PERSISTENT
+    
+-   PERSISTENT\_SEQUENTIAL
+    
+-   EPHEMERAL
+    
+-   EPHEMERAL\_SEQUENTIAL
+    
+-   CONTAINER
+    
+-   PERSISTENT\_WITH\_TTL
+    
+-   PERSISTENT\_SEQUENTIAL\_WITH\_TTL
+    
+
+
+
+
+
+ |  | CreateMode |
 | **CamelZookeeperStatistics** (common) Constant: [`ZOOKEEPER_STATISTICS`](https://javadoc.io/doc/org.apache.camel/camel-zookeeper/latest/org/apache/camel/component/zookeeper/ZooKeeperMessage.html#ZOOKEEPER_STATISTICS) | The Stat of the znode that ZooKeeper returned for the read or write, with the metadata of the znode such as its version, data length, number of children and modification time. The consumer sets it for each message, and the producer for an InOut exchange. It is empty for a znode that the producer created, and not set after a delete. |  | Stat |
 | **CamelZookeeperEventType** (common) Constant: [`ZOOKEEPER_EVENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-zookeeper/latest/org/apache/camel/component/zookeeper/ZooKeeperMessage.html#ZOOKEEPER_EVENT_TYPE) | 
+
 The type of the ZooKeeper watch event that made the consumer send this message, such as NodeCreated, NodeDataChanged, NodeChildrenChanged or NodeDeleted. Not set when the consumer reads a znode that already existed when it started.
 
 Enum values:

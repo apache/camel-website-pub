@@ -4,7 +4,7 @@
 
 ## Configuring RedeliveryPolicy (redeliver options)
 
-The [RedeliveryPolicy](https://www.javadoc.io/doc/org.apache.camel/camel-core-processor/current/org/apache/camel/processor/errorhandler/RedeliveryPolicy.md) is supported by the default error handler, the [Dead Letter Channel](../components/4.22.x/eips/dead-letter-channel.md) and the transaction error handler (see [Error Handler](error-handler.md)). See [Dead Letter Channel](../components/4.22.x/eips/dead-letter-channel.md) for further information about redeliver and which redeliver options exists.
+The [RedeliveryPolicy](https://www.javadoc.io/doc/org.apache.camel/camel-core-processor/latest/org/apache/camel/processor/errorhandler/RedeliveryPolicy.md) is supported by the default error handler, the [Dead Letter Channel](../components/4.22.x/eips/dead-letter-channel.md) and the transaction error handler (see [Error Handler](error-handler.md)). See [Dead Letter Channel](../components/4.22.x/eips/dead-letter-channel.md) for further information about redeliver and which redeliver options exists.
 
 ### No redelivery is default for onException
 
@@ -15,7 +15,7 @@ An [Exception Clause](exception-clause.md) with steps does **not** redeliver by 
 
 Sometimes you want to configure the redelivery policy on a per exception type basis. For example, an `onException` for **`org.apache.camel.ValidationException`** with steps does not redeliver, while other exceptions, e.g., **`IOException`**, are retried according to the redelivery policy of the error handler.
 
-If you want to customize any methods on the [RedeliveryPolicy](https://www.javadoc.io/doc/org.apache.camel/camel-core-processor/current/org/apache/camel/processor/errorhandler/RedeliveryPolicy.md) object, you can do this via the fluent API. So lets retry in case of **`org.apache.camel.ValidationException`** up till two times.
+If you want to customize any methods on the [RedeliveryPolicy](https://www.javadoc.io/doc/org.apache.camel/camel-core-processor/latest/org/apache/camel/processor/errorhandler/RedeliveryPolicy.md) object, you can do this via the fluent API. So lets retry in case of **`org.apache.camel.ValidationException`** up till two times.
 
 -   Java
     

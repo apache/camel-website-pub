@@ -1,6 +1,6 @@
 # Camel Lifecycle
 
-Camel uses a simple _lifecycle_ interface called [Service](https://www.javadoc.io/doc/org.apache.camel/camel-api/current/org/apache/camel/Service.md) which has `start()` and `stop()` methods.
+Camel uses a simple _lifecycle_ interface called [Service](https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/Service.md) which has `start()` and `stop()` methods.
 
 Many of Camel’s classes implement `Service` such as `CamelContext` along with all `Component` and `Endpoint` classes.
 

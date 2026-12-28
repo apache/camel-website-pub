@@ -1,6 +1,6 @@
 # Endpoints
 
-Camel supports the [Message Endpoint](../components/4.22.x/eips/message-endpoint.md) pattern using the [Endpoint](https://www.javadoc.io/doc/org.apache.camel/camel-api/current/org/apache/camel/Endpoint.md) interface.
+Camel supports the [Message Endpoint](../components/4.22.x/eips/message-endpoint.md) pattern using the [Endpoint](https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/Endpoint.md) interface.
 
 Endpoints are created by a [Component](component.md) and these endpoints are referred to in the [DSL](dsl.md) via their endpoint [URIs](uris.md).
 
@@ -476,8 +476,8 @@ You will almost never have the need for creating endpoints manually via Java API
 
 From an `Endpoint` you can use the following Java API methods to create producers or consumers to the endpoint:
 
--   [`createProducer()`](https://www.javadoc.io/doc/org.apache.camel/camel-api/current/org/apache/camel/Endpoint.html#createProducer--) will create a [Producer](https://www.javadoc.io/doc/org.apache.camel/camel-api/current/org/apache/camel/Producer.md) for sending message exchanges to the endpoint.
+-   [`createProducer()`](https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/Endpoint.html#createProducer\(\)) will create a [Producer](https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/Producer.md) for sending message exchanges to the endpoint.
     
--   [`createConsumer()`](https://www.javadoc.io/doc/org.apache.camel/camel-api/current/org/apache/camel/Endpoint.html#createConsumer-org.apache.camel.Processor) implements the [Event Driven Consumer](../components/4.22.x/eips/eventDrivenConsumer-eip.md) pattern for consuming message exchanges from the endpoint via a [Processor](https://www.javadoc.io/doc/org.apache.camel/camel-api/current/org/apache/camel/Processor.md) when creating a [Consumer](https://www.javadoc.io/doc/org.apache.camel/camel-api/current/org/apache/camel/Consumer.md).
+-   [`createConsumer()`](https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/Endpoint.html#createConsumer\(org.apache.camel.Processor\)) implements the [Event Driven Consumer](../components/4.22.x/eips/eventDrivenConsumer-eip.md) pattern for consuming message exchanges from the endpoint via a [Processor](https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/Processor.md) when creating a [Consumer](https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/Consumer.md).
     
--   [`createPollingConsumer()`](https://www.javadoc.io/doc/org.apache.camel/camel-api/current/org/apache/camel/Endpoint.html#createPollingConsumer) implements the [Polling Consumer](../components/4.22.x/eips/polling-consumer.md) pattern for consuming message exchanges from the endpoint via a [PollingConsumer](https://www.javadoc.io/doc/org.apache.camel/camel-api/current/org/apache/camel/PollingConsumer.md).
+-   [`createPollingConsumer()`](https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/Endpoint.html#createPollingConsumer\(\)) implements the [Polling Consumer](../components/4.22.x/eips/polling-consumer.md) pattern for consuming message exchanges from the endpoint via a [PollingConsumer](https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/PollingConsumer.md).

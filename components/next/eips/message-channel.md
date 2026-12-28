@@ -2,7 +2,7 @@
 
 Camel supports the [Message Channel](http://www.enterpriseintegrationpatterns.com/MessageChannel.md) from the [EIP patterns](enterprise-integration-patterns.md).
 
-The Message Channel is an internal implementation detail of the `Endpoint` interface, where all interactions of the channel is via the [Endpoint](https://www.javadoc.io/doc/org.apache.camel/camel-api/current/org/apache/camel/Endpoint.md).
+The Message Channel is an internal implementation detail of the `Endpoint` interface, where all interactions of the channel is via the [Endpoint](https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/Endpoint.md).
 
 ![image](_images/eip/MessageChannelSolution.gif)
 

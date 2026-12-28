@@ -359,7 +359,51 @@ The MongoDB component supports the following message header(s), which is/are lis
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelMongoDbOperation** (producer) Constant: [`OPERATION_HEADER`](https://javadoc.io/doc/org.apache.camel/camel-mongodb/latest/org/apache/camel/component/mongodb/MongoDbConstants.html#OPERATION_HEADER) | The operation to run, instead of the operation option. |  | MongoDbOperation or String |
+| **CamelMongoDbOperation** (producer) Constant: [`OPERATION_HEADER`](https://javadoc.io/doc/org.apache.camel/camel-mongodb/latest/org/apache/camel/component/mongodb/MongoDbConstants.html#OPERATION_HEADER) | 
+The operation to run, instead of the operation option.
+
+Enum values:
+
+-   findById
+    
+-   findOneAndDelete
+    
+-   findOneAndReplace
+    
+-   findOneAndUpdate
+    
+-   findOneByQuery
+    
+-   findAll
+    
+-   findDistinct
+    
+-   insert
+    
+-   save
+    
+-   update
+    
+-   remove
+    
+-   bulkWrite
+    
+-   aggregate
+    
+-   getDbStats
+    
+-   getColStats
+    
+-   count
+    
+-   command
+    
+
+
+
+
+
+ |  | MongoDbOperation |
 | **CamelMongoDbResultTotalSize** (producer findById findOneByQuery) Constant: [`RESULT_TOTAL_SIZE`](https://javadoc.io/doc/org.apache.camel/camel-mongodb/latest/org/apache/camel/component/mongodb/MongoDbConstants.html#RESULT_TOTAL_SIZE) | Set by the findById and findOneByQuery operations: 1 when they found a document, 0 otherwise. |  | Integer |
 | **CamelMongoDbResultPageSize** (producer findAll findDistinct aggregate) Constant: [`RESULT_PAGE_SIZE`](https://javadoc.io/doc/org.apache.camel/camel-mongodb/latest/org/apache/camel/component/mongodb/MongoDbConstants.html#RESULT_PAGE_SIZE) | The number of documents that findAll or aggregate returned in a List (not with outputType=MongoIterable), or the number of values that findDistinct returned. |  | Integer |
 | **CamelMongoDbCriteria** (producer) Constant: [`CRITERIA`](https://javadoc.io/doc/org.apache.camel/camel-mongodb/latest/org/apache/camel/component/mongodb/MongoDbConstants.html#CRITERIA) | The query filter of the findAll, findOneByQuery, count, update, findOneAndUpdate and findOneAndReplace operations, instead of the body (update and findOneAndUpdate then take the update from the body). For save, it is combined with the filter on the \_id, for example to give the shard key. |  | Bson |
@@ -385,6 +429,7 @@ The MongoDB component supports the following message header(s), which is/are lis
 | **CamelMongoDbStreamOperationType** (consumer changeStreams) Constant: [`STREAM_OPERATION_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-mongodb/latest/org/apache/camel/component/mongodb/MongoDbConstants.html#STREAM_OPERATION_TYPE) | The type of operation that occurred. Can be any of the following values: insert, delete, replace, update, drop, rename, dropDatabase, invalidate. |  | String |
 | **CamelOffset** (consumer changeStreams) Constant: [`OFFSET`](https://javadoc.io/doc/org.apache.camel/camel-mongodb/latest/org/apache/camel/component/mongodb/MongoDbConstants.html#OFFSET) | The position of the event in the change stream, as an org.apache.camel.resume.Resumable whose key is the route ID and the collection, and whose offset is the resume token of the event in JSON. Set on each event that has a resume token, for the resumable EIP to store the position. |  | Resumable |
 | **CamelMongoDbReturnDocumentType** (producer update one and return) Constant: [`RETURN_DOCUMENT`](https://javadoc.io/doc/org.apache.camel/camel-mongodb/latest/org/apache/camel/component/mongodb/MongoDbConstants.html#RETURN_DOCUMENT) | 
+
 Whether findOneAndUpdate and findOneAndReplace return the document as it was before the change (BEFORE, the default) or after it (AFTER).
 
 Enum values:

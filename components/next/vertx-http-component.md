@@ -218,6 +218,8 @@ Enum values:
     
 -   SEARCH
     
+-   QUERY
+    
 
 
 
@@ -376,6 +378,8 @@ To call another host with a login, put its URL in the endpoint URI, for example 
 ### Redirects
 
 The Vert.x Web Client follows redirects by default. The request is re-sent to the redirect target with the headers of the message; Vert.x removes the `Authorization`, `Proxy-Authorization` and `Cookie` headers when the target is on a different origin. To handle redirects yourself, set `followRedirects` to `false` on the `WebClientOptions` given with the `webClientOptions` option: a redirection response then throws a `HttpOperationFailedException`, as described above.
+
+After a 303 the request is re-sent as a `GET`. After a 301, 302, 307 or 308, a `GET`, a `HEAD` and a `QUERY` ([RFC 10008](https://www.rfc-editor.org/rfc/rfc10008.md)) are re-sent with the same method, and the redirection response of any other method is not followed. A `QUERY` is re-sent with its body, except for a `ReadStream` body, which can be read only once: the request to the redirect target then has no body.
 
 ### throwExceptionOnFailure
 

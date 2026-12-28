@@ -1,6 +1,6 @@
 # Error Handler
 
-Camel supports pluggable [ErrorHandler](https://www.javadoc.io/doc/org.apache.camel/camel-api/current/org/apache/camel/spi/ErrorHandler.md) strategies to deal with errors processing an [Event Driven Consumer](../components/4.22.x/eips/eventDrivenConsumer-eip.md).
+Camel supports pluggable [ErrorHandler](https://www.javadoc.io/doc/org.apache.camel/camel-api/latest/org/apache/camel/spi/ErrorHandler.md) strategies to deal with errors processing an [Event Driven Consumer](../components/4.22.x/eips/eventDrivenConsumer-eip.md).
 
 Use the error handler together with the [Exception Clause](exception-clause.md), which handles specific exceptions in the [DSL](dsl.md). This combination is the recommended way to handle errors.
 
