@@ -25,6 +25,29 @@ The configuration properties for the OpenTelemetry2 tracer are:
 | `traceHeadersInclusion` | `false` | If set to `true`, adds the generated telemetry `CAMEL_TRACE_ID` and `CAMEL_SPAN_ID` Exchange headers. The ids of the current span are also kept on the exchange, so camel-mdc still has them when the message has lost the headers. |
 | `exportTarget` |  | Where to export traces when using the OpenTelemetry Java Agent: `tui` (embedded OTLP receiver, default) or `jaeger` (external Jaeger collector). |
 
+### Where the tracer comes from
+
+Camel needs an OpenTelemetry `Tracer` to create the spans, and `ContextPropagators` to read and write the trace context in the message headers. When it starts, it looks for each of them on its own, in this order:
+
+1.  A `Tracer` bean and a `ContextPropagators` bean in the registry.
+    
+2.  The OpenTelemetry Java agent, when it is active.
+    
+3.  An `OpenTelemetry` bean in the registry, such as an `OpenTelemetrySdk`.
+    
+4.  When there is no tracer yet and the Camel profile is `dev`: the in-memory exporter, with the W3C propagators.
+    
+5.  The global OpenTelemetry that the application sets with `GlobalOpenTelemetry.set` before Camel starts.
+    
+
+The agent goes before an `OpenTelemetry` bean, because it cannot use the spans of another SDK as a parent. For the same reason, do not define a `Tracer` bean of another SDK when you use the agent.
+
+A bean is used when it is the only one of its type, or the primary one with Spring. With a `Tracer` bean of one SDK and an `OpenTelemetry` bean of another one, the spans go to the `Tracer` bean, and the propagators are those of the `OpenTelemetry` bean.
+
+An `OpenTelemetry` that has a no-op tracer is skipped for the tracer. That is `OpenTelemetry.noop()`, or an SDK (1.67 or later) without a span processor, for example because the application uses it only for metrics or logs. The same applies to no-op propagators.
+
+When nothing is found, Camel uses the no-op tracer, no spans are exported, and Camel logs a WARN. It also logs a WARN when there is a `Tracer` bean but nothing to take the propagators from. A no-op `OpenTelemetry` bean, such as that of the OpenTelemetry Spring Boot starter with `otel.sdk.disabled=true`, gives an INFO instead. When you do not need tracing, for example because `camel-observability-services` brought this component in, set `camel.opentelemetry2.enabled = false`.
+
 ### Using with Standalone Camel
 
 When using `camel-main`, you can enable and configure OpenTelemetry declaratively in your `application.properties` file without writing any Java code.
@@ -87,7 +110,7 @@ curl "http://localhost:9876/q/dev/opentelemetry?dump=true&limit=50"
 The in-memory exporter holds up to 500 spans with oldest-first eviction. When the buffer is full, the oldest spans are discarded to make room for new ones.
 
 > **Note**
-> The in-memory exporter is only activated when the Camel profile is `dev` and no user-provided OTel `Tracer` bean is registered. For production deployments, configure a proper span exporter (OTLP, Jaeger, Zipkin, etc.).
+> The in-memory exporter is only activated when the Camel profile is `dev` and the registry has no OTel `Tracer` bean, and no `OpenTelemetry` bean that exports spans. For production deployments, configure a proper span exporter (OTLP, Jaeger, Zipkin, etc.).
 
 ### Camel JBang with OpenTelemetry Java Agent
 
@@ -181,7 +204,7 @@ When a route receives a message, Camel reads the trace context from the message 
 
 Camel then writes the context of its own span to the message headers. So the `traceparent` header in the route has the same Trace ID, but another parent id than the one that was received. When the route sends to another endpoint, such as Kafka or HTTP, the header of the span of that call is sent.
 
-A `traceparent` that is not valid W3C Trace Context (a trace id of 32 and a span id of 16 lowercase hex digits) is ignored, and Camel starts a new trace. Without an OpenTelemetry SDK or agent, and without a `ContextPropagators` bean, the global propagators are no-op, and no header is read or written.
+A `traceparent` that is not valid W3C Trace Context (a trace id of 32 and a span id of 16 lowercase hex digits) is ignored, and Camel starts a new trace. Without an OpenTelemetry SDK or agent, and without a `ContextPropagators` bean, the propagators are no-op, and no header is read or written.
 
 ### Errors on spans
 
@@ -238,7 +261,7 @@ To ensure version alignment across all OpenTelemetry dependencies, you should im
         <dependency>
             <groupId>io.opentelemetry.instrumentation</groupId>
             <artifactId>opentelemetry-instrumentation-bom</artifactId>
-            <version>2.26.1</version>
+            <version>2.34.0</version>
             <type>pom</type>
             <scope>import</scope>
         </dependency>
@@ -257,30 +280,7 @@ Then add the following dependency for the OpenTelemetry Spring Boot starter:
 </dependency>
 ```
 
-The starter auto-configures most aspects of the OpenTelemetry instrumentation, with two exceptions: No `Tracer` or `ContextPropagators` beans are autoconfigured, they need to be configured manually:
-
-_Java-only: Spring configuration class for OpenTelemetry beans_
-
-```java
-import io.opentelemetry.api.OpenTelemetry;
-import io.opentelemetry.api.trace.Tracer;
-import io.opentelemetry.context.propagation.ContextPropagators;
-
-@Configuration
-public class OpenTelemetryConfiguration {
-
-  @Bean
-  public Tracer tracer(@Value("${spring.application.name}") String serviceName, OpenTelemetry openTelemetry) {
-    return openTelemetry.getTracer(serviceName);
-  }
-
-  @Bean
-  public ContextPropagators contextPropagators(OpenTelemetry openTelemetry) {
-    return openTelemetry.getPropagators();
-  }
-
-}
-```
+The starter auto-configures an `OpenTelemetry` bean. Camel takes its tracer and its context propagators from this bean, so no other beans are needed. Before Camel 4.25, you had to define a `Tracer` and a `ContextPropagators` bean yourself. You can still define them to use another tracer or other propagators in Camel, as they take precedence.
 
 The instrumentation can be configured using the standard Spring Boot configuration mechanisms (e.g. using application.yml). For a complete list of options, see the official [agent configuration documentation](https://opentelemetry.io/docs/zero-code/java/agent/configuration/).
 

@@ -85,7 +85,7 @@ Properties are resolved from `camel.oauth.<profileName>.*`:
 
 A property whose placeholder cannot be resolved, such as `scope={{my.scope}}` without `my.scope`, fails when the token is resolved; it is not read as if it was not set. Use an optional placeholder (`{{?my.scope}}`) for a value that may be missing.
 
-When token caching is enabled, profiles with the same token endpoint, client ID, client secret and requested scope can reuse a token across resolver instances. Different credentials or scopes use separate cache entries. Null, empty and whitespace-only scopes all omit the scope parameter and share the same cache identity; other scope values are matched exactly. Setting `cache-tokens=false` requests a fresh token on each resolution.
+When token caching is enabled, profiles with the same token endpoint, client ID, client secret and requested scope can reuse a token across resolver instances. Different credentials or scopes use separate cache entries. Null, empty and whitespace-only scopes all omit the scope parameter and share the same cache identity; other scope values are matched exactly. Setting `cache-tokens=false` requests a fresh token on each resolution. A component can also drop a cached token that the service refused before it expired, so that the next resolution requests a new one; the [Workday](../../4.22.x/workday-component.md) component does this.
 
 #### Example: Multiple Identity Providers
 

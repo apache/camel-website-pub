@@ -624,7 +624,9 @@ camel transform route --format=yaml src/main/java/com/acme/OrderRoute.java
 
 The Java sources are read without compiling or running them: the routes are read into the model by the Java DSL parser, with the constants of the other classes in the same folder, `String.format` and the Endpoint DSL resolved, and written as a running Camel would dump them. This takes a fraction of a second, and no code of the project runs.
 
-When a route cannot be read completely that way, for example a processor written as a lambda or a value only known at runtime, the routes are compiled and started to dump them, which takes a few seconds and may download dependencies. The same happens with `--resolve-placeholders`. Use `--compile` to always compile and start the routes.
+What the route builder declares for all its routes is kept: `onException`, `onCompletion` and the intercepts are written before the routes in YAML, and in each route in XML. So is the `errorHandler`, which is written in each route in YAML too when the routes of the file do not all have the same. A statement that is not read, such as `super.configure()`, is reported as a warning, as it may declare error handling too.
+
+When a route cannot be read completely that way, for example a processor written as a lambda, a value only known at runtime, or an `interceptFrom` for a route with a property placeholder in its URI, the routes are compiled and started to dump them, which takes a few seconds and may download dependencies. The same happens with `--resolve-placeholders`. Use `--compile` to always compile and start the routes.
 
 ### Transforming to Java
 

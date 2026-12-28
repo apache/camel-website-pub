@@ -70,7 +70,7 @@ The following two sections list all the options, firstly for the component follo
 
 ## Component Options
 
-The Keycloak component supports 33 options, which are listed below.
+The Keycloak component supports 34 options, which are listed below.
 
    
 | Name | Description | Default | Type |
@@ -286,6 +286,7 @@ Enum values:
 | **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which mean any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
+| **allowOperationHeader** (security) | Whether the CamelKeycloakOperation header may override the configured operation. Disabled by default: the operation decides what the endpoint does with its admin client, from reading a user to deleting a realm, so a message that can set the header can run any operation that the credentials of the endpoint allow. Enable it only on routes whose input is trusted. | false | boolean |
 
 ## Endpoint Options
 
@@ -302,7 +303,7 @@ With the following _path_ and _query_ parameters:
 | --- | --- | --- | --- |
 | **label** (common) | **Required** Logical name. |  | String |
 
-### Query Parameters (49 parameters)
+### Query Parameters (50 parameters)
 
    
 | Name | Description | Default | Type |
@@ -597,6 +598,7 @@ Enum values:
 
  | MILLISECONDS | TimeUnit |
 | **useFixedDelay** (scheduler) | Controls if fixed delay or fixed rate is used. See ScheduledExecutorService in JDK for details. | true | boolean |
+| **allowOperationHeader** (security) | Whether the CamelKeycloakOperation header may override the configured operation. Disabled by default: the operation decides what the endpoint does with its admin client, from reading a user to deleting a realm, so a message that can set the header can run any operation that the credentials of the endpoint allow. Enable it only on routes whose input is trusted. | false | boolean |
 
 ## Message Headers
 
@@ -606,7 +608,7 @@ The Keycloak component supports 55 message header(s), which is/are listed below:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **CamelKeycloakOperation** (common) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-keycloak/latest/org/apache/camel/component/keycloak/KeycloakConstants.html#OPERATION) | 
-The operation to perform.
+The operation to perform, in place of the operation of the endpoint. Ignored unless the endpoint sets allowOperationHeader=true, because the operation decides what the endpoint does with its admin client, such as deleting a realm.
 
 Enum values:
 
@@ -842,6 +844,9 @@ Enum values:
 ## Producer Operations
 
 The Keycloak producer supports administrative operations on Keycloak instances via the Admin API.
+
+> **Note**
+> The producer calls Keycloak with the credentials configured on the endpoint (see the Configuration section), the same for every message, and takes the target of each operation (such as the realm, user or client) from the message headers. Except for the `evaluatePermission` operation, which evaluates the permissions of the caller whose access token is in the `CamelKeycloakAccessToken` header, it does not take credentials from the message, and it does not check the permissions of the message sender. A route whose messages come from an untrusted source should authorize the incoming request before the `keycloak` endpoint, for example on the consumer that feeds it.
 
 ### Configuration
 
@@ -2990,6 +2995,9 @@ public class BulkUserProvisioningRoute extends RouteBuilder {
 
 ### Complete Producer Example
 
+> **Warning**
+> `keycloak:admin` runs its operation with the admin credentials configured on the endpoint and does not authorize the message sender. A `rest:` or `http` route that feeds `keycloak:admin`, such as the user-management routes below, must authorize the incoming request first, for example with a `KeycloakSecurityPolicy` (`allowTokenFromHeader=false`, so the identity comes from the verified token and not from a message header) or transport-level authentication, and must never be exposed to untrusted input while the endpoint holds master-realm credentials. See the KeycloakSecurityPolicy section below.
+
 -   Java
     
 -   YAML
@@ -3059,9 +3067,17 @@ public class KeycloakManagementRoutes extends RouteBuilder {
 
             .transform().constant("User environment setup completed successfully");
 
+        // keycloak:admin acts with the endpoint's admin credentials and does not check the sender, so the REST
+        // routes below authorize the caller with a KeycloakSecurityPolicy first. allowTokenFromHeader=false keeps
+        // the identity from the verified bearer token, not from a message header.
+        KeycloakSecurityPolicy adminApiPolicy = new KeycloakSecurityPolicy(
+                "http://localhost:8080", "my-company", "my-app", "my-app-secret");
+        adminApiPolicy.setAllowTokenFromHeader(false);
+
         // User management API routes
         from("rest:post:/users")
             .routeId("create-user-api")
+            .policy(adminApiPolicy)
             .log("Creating user: ${body}")
             .setHeader(KeycloakConstants.REALM_NAME, constant("my-company"))
             .setHeader(KeycloakConstants.USERNAME, jsonpath("$.username"))
@@ -3074,6 +3090,7 @@ public class KeycloakManagementRoutes extends RouteBuilder {
 
         from("rest:get:/users")
             .routeId("list-users-api")
+            .policy(adminApiPolicy)
             .log("Listing users")
             .setHeader(KeycloakConstants.REALM_NAME, constant("my-company"))
             .to("keycloak:admin?operation=listUsers")
@@ -3081,6 +3098,7 @@ public class KeycloakManagementRoutes extends RouteBuilder {
 
         from("rest:delete:/users/{username}")
             .routeId("delete-user-api")
+            .policy(adminApiPolicy)
             .log("Deleting user: ${header.username}")
             .setHeader(KeycloakConstants.REALM_NAME, constant("my-company"))
             .setHeader(KeycloakConstants.USERNAME, header("username"))
@@ -3183,7 +3201,9 @@ public class KeycloakManagementRoutes extends RouteBuilder {
         - transform:
             constant: "User environment setup completed successfully"
 
-# REST API routes for user management
+# REST API routes for user management.
+# Protect the direct: routes these call with a KeycloakSecurityPolicy (allowTokenFromHeader=false)
+# before they reach keycloak:admin; see the WARNING above and the KeycloakSecurityPolicy section below.
 - rest:
     path: /users
     post:

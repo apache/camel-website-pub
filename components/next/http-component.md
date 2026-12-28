@@ -376,6 +376,10 @@ Enum values:
 | **sslContextParameters** (security) | The SSLContextParameters (key store, trust store, protocols and cipher suites) for the TLS connections of this endpoint, instead of those of the component. With it, the endpoint uses https, also when its URI starts with http. Not applied with a custom clientConnectionManager. |  | SSLContextParameters |
 | **x509HostnameVerifier** (security) | The HostnameVerifier that checks the host name in the certificate of the server, after the TLS handshake, instead of the one of the component (DefaultHostnameVerifier by default). NoopHostnameVerifier turns the check off, which is insecure. Not used with hostnameVerificationPolicy BUILTIN. |  | HostnameVerifier |
 | **oauth2CachedTokensKeyResolver** (security (advanced)) | To use a custom strategy to compute the key of cached OAuth2 tokens when oauth2CacheTokens is enabled. When set, oauth2CachedTokensKey is not used. |  | OAuth2CachedTokensKeyResolver |
+| **connectionRequestTimeout** (timeout) | The time (in millis) to wait for a free connection of the connection pool, when maxTotalConnections or connectionsPerRoute connections are in use; the request then fails with ConnectionRequestTimeoutException. Zero does not wait: the request fails at once when no connection is free. | 180000 | long |
+| **connectTimeout** (timeout) | The time (in millis) to wait until a new connection to the server, or to the proxy, is established, including its TLS handshake. Zero means no timeout. | 180000 | long |
+| **responseTimeout** (timeout) | The socket timeout (in millis) while a request runs, instead of soTimeout: the maximum time to wait for data on a read. Zero (the default) means not set, so soTimeout applies. | 0 | long |
+| **soTimeout** (timeout) | The socket timeout (SO\_TIMEOUT, in millis) of the connections: the maximum time to wait for data on a read, while waiting for the response and while reading it. Zero means no timeout. When responseTimeout is set, it replaces this timeout while a request runs. | 180000 | long |
 
 ## Message Headers
 

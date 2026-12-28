@@ -168,6 +168,7 @@ The Servlet component supports the following message header(s), which is/are lis
 | **CamelHttpResponseCode** (consumer) Constant: [`HTTP_RESPONSE_CODE`](https://javadoc.io/doc/org.apache.camel/camel-servlet/latest/org/apache/camel/component/servlet/ServletConstants.html#HTTP_RESPONSE_CODE) | The HTTP status code of the response. When it is not set, the response is 200, 204 when the reply has no body, or 500 when the exchange failed. |  | Integer |
 | **CamelHttpChunked** (consumer) Constant: [`HTTP_CHUNKED`](https://javadoc.io/doc/org.apache.camel/camel-servlet/latest/org/apache/camel/component/servlet/ServletConstants.html#HTTP_CHUNKED) | Whether the response is written in chunked mode (Transfer-Encoding: chunked), overriding the chunked option. |  | Boolean |
 | **Content-Encoding** (consumer) Constant: [`CONTENT_ENCODING`](https://javadoc.io/doc/org.apache.camel/camel-servlet/latest/org/apache/camel/component/servlet/ServletConstants.html#CONTENT_ENCODING) | The Content-Encoding of the request, which is copied to the reply. When the Content-Encoding of the reply contains gzip, the response body is written compressed with GZIP, unless bridgeEndpoint is enabled. |  | String |
+| **CamelAttachmentsSize** (consumer) Constant: [`ATTACHMENTS_SIZE`](https://javadoc.io/doc/org.apache.camel/camel-servlet/latest/org/apache/camel/component/servlet/ServletConstants.html#ATTACHMENTS_SIZE) | The number of attachments that a multipart/form-data request is bound to. Set only when attachmentMultipartBinding is enabled. |  | Integer |
 
 ## Message Body
 
@@ -372,6 +373,8 @@ The paths of the Rest DSL services are relative to the servlet mapping, as the p
 ### Multipart uploads
 
 To receive an HTML form upload (`multipart/form-data`), set `attachmentMultipartBinding=true` on the endpoint. Each part of the request becomes an attachment of the message, keyed by its form field name, with the part headers (such as `Content-Disposition`) as attachment headers. The form fields without a file are attachments too. This option turns on `disableStreamCache`.
+
+When several parts have the same field name, such as the files of `<input type="file" name="files" multiple>`, the first one is the attachment `files`, and the next ones are `files[1]`, `files[2]` and so on. The `CamelAttachmentsSize` header is the number of attachments. `DataHandler.getName()` is the file name that the client sent, or the field name when the part is not a file. As the client chooses this name, do not use it as a file path without a check.
 
 Camel reads the parts with `HttpServletRequest.getParts()`, which works only when `CamelHttpTransportServlet` has a multipart configuration:
 

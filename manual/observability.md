@@ -57,7 +57,7 @@ When the application shuts down, it also logs a few metrics (exchanges, CPU and 
 For Spring Boot use `camel-observability-services-starter` instead: the same features, with the metrics and health endpoints of Spring Boot Actuator mapped to the same `/observe/` paths.
 
 > **Warning**
-> The traces still need an exporter. `camel-opentelemetry2` uses the OpenTelemetry of the JVM, which is a no-op unless the OpenTelemetry Java agent (or the OpenTelemetry support of Spring Boot or Quarkus) is installed. Start the application with `-javaagent:opentelemetry-javaagent.jar`; the agent sends to an OTLP collector at `[http://localhost:4318](http://localhost:4318)` by default.
+> The traces still need an exporter. `camel-opentelemetry2` uses the OpenTelemetry of the JVM, which is a no-op unless the OpenTelemetry Java agent (or the OpenTelemetry support of Spring Boot or Quarkus) is installed. Camel then logs a WARN at startup. Start the application with `-javaagent:opentelemetry-javaagent.jar`; the agent sends to an OTLP collector at `[http://localhost:4318](http://localhost:4318)` by default. If you do not need tracing, set `camel.opentelemetry2.enabled=false`.
 
 With the Camel CLI, `camel run --observe` turns on the same health, metrics and tracing, and keeps the spans in memory so you can see them in the Camel TUI with no collector. See [camel run](jbang-commands/camel-jbang-run.md).
 

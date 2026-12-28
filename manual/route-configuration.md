@@ -220,7 +220,7 @@ public class MyJavaErrorHandler extends RouteConfigurationBuilder {
 In the example above, the `_nameless_` configuration has an error handler with a dead letter queue. And the route configuration with id `_retryError_` does not, and instead it will attempt to retry the failing message up till five times before giving up (exhausted). Because this route configuration does not have any error handler assigned, then Camel will use the default error handler.
 
 > **Important**
-> Routes that have a local error handler defined, will always use this error handler, instead of the error handler from route configurations. A route can only have one error handler.
+> Routes that have a local error handler defined, will always use this error handler, instead of the error handler from route configurations. A route can only have one error handler. The same goes for the routes of a `RouteBuilder` with an `errorHandler`, and for the routes of a YAML file with a top-level `errorHandler`.
 
 ### Route Configuration with Transacted
 

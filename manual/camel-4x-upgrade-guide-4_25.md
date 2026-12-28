@@ -5,12 +5,12 @@ This document is for helping you upgrade your Apache Camel application from Came
 > **Note**
 > [The Camel Upgrade Recipes project](https://github.com/apache/camel-upgrade-recipes/) provides automated assistance for some common migration tasks. Note that manual migration is still required. See the [documentation](camel-upgrade-recipes-tool.md) page for details.
 
-453 entries in this guide:
+461 entries in this guide:
 
--   179 Breaking
--   244 Behavior change
--   21 Deprecation
--   9 Good to know
+-   182 Breaking
+-   247 Behavior change
+-   22 Deprecation
+-   10 Good to know
 
 ## Upgrading Camel 4.24 to 4.25
 
@@ -596,6 +596,25 @@ The `springOrBlueprintBeans` property of `org.apache.camel.model.app.BeansDefini
 The `configAdminPid` and `configAdminFileName` parameters of the `camel:run` goal of `camel-maven-plugin` are removed. They were for OSGi Blueprint and had no effect.
 
 The Camel CLI (`camel-kamelet-main`) no longer ships Spring Framework (`spring-context` and its dependencies), as it was only there for the Spring XML support. The Spring annotations for dependency injection (`@Component`, `@Autowired`, …​) are still downloaded on demand. Routes or beans that use other Spring classes must add the dependency, such as `camel.jbang.dependencies=org.springframework:spring-context:<version>`.
+
+### camel-yaml-dsl - a top-level errorHandler is for the routes of its own file
+
+Breaking
+
+A top-level `errorHandler` in a YAML file is now only for the routes and route templates of the same file, as documented, and as the `errorHandler` of a `RouteBuilder` in Java. Before, it was set on the `CamelContext`, so it was also used by the routes of all other files, in YAML, XML and Java, that did not have an error handler of their own.
+
+If you have several files and rely on the `errorHandler` of one of them, the routes of the other files now use the default error handler: a failed message is no longer sent to the dead letter channel, for example. To share an error handler among all routes, move it to a [route configuration](route-configuration.md) without an id:
+
+```yaml
+- routeConfiguration:
+    errorHandler:
+      deadLetterChannel:
+        deadLetterUri: jms:queue:dead
+```
+
+Camel logs a WARN for a file with a top-level `errorHandler` and nothing it is for.
+
+The top-level `errorHandler` of a file is now also used before the one of a route configuration, as in Java. To use the one of a route configuration in some of the routes of the file, write the `errorHandler` on the other routes instead of at the top level.
 
 ### camel-yaml-dsl - the steps after an onException with no steps of its own stay in the route
 
@@ -1394,6 +1413,52 @@ Behavior change
 
 A `dataformat:` endpoint for a built-in data format, such as `dataformat:csv:marshal`, now always copies the options of a DataFormat bean of the same name in the registry (for example a `CsvDataFormat` bean named `csv`) onto its own instance, and then applies the endpoint URI parameters. Before, the options of the bean were copied only when another route or the global configuration had resolved the data format before the endpoint was created, so the result depended on the order in which routes and endpoints were created.
 
+### camel-datasonnet - DataWeave scripts give the same result as DataWeave in more cases
+
+Breaking
+
+A DataWeave script that Camel converts to DataSonnet gave another result than DataWeave, without an error, in these cases. Now it gives the result of DataWeave:
+
+-   Arithmetic uses decimal numbers: `0.1 + 0.2` is `0.3`, and `round(1.005 * 100)` is `101` (was `100`). A string with a number is a number: `"5" + 1` is `6` (was `"51"`). An array plus an element is the array with that element.
+    
+-   A number format rounds half up: `0.125 as String {format: "0.00"}` is `0.13` (was `0.12`). This also applies to the `cml.formatNumber` function.
+    
+-   Date-times with different UTC offsets compare and sort by their instant (was by their text).
+    
+-   `-a + b` is `-(a + b)`, and `not a and b` is `not (a and b)`, as in DataWeave. It was `(-a) + b` and `(not a) and b`.
+    
+-   A `default` applies to all of the expression before it: ``"a" payload.missing default "b"` is `"b"` (was `"ab"`), and `payload.missing map $ default []` is `[]` (was `null`). Use parentheses for a `default` of the last part only: `"a" (payload.missing default "b")``.
+    
+-   `` ` of two numbers is a string: `1 2 `` is `"12"` (was `3`).
+    
+-   `payload.missing replace /a/ with "b"` is `null` (was an error).
+    
+
+These cases now fail when the script runs, as in DataWeave, and gave a result with `null` in it before: `null` in `++`, a string interpolation (`"x$(payload.missing)"`), a dynamic key, `joinBy`, `sum`, `avg`, `min` or `max`, and a coercion of `null` such as `payload.missing as String`. Add a `default` to such an expression: `payload.missing default ""`.
+
+These cases now fail when the route starts, as Camel cannot convert them: a secure property (`p("secure::db.user")`, which gave the text `:db.user`), subtracting two dates, and comparing a date with a string literal. Read a secure property from a vault in the route instead, see [Configuration Security using Vaults](security.html#_configuration_security_using_vaults).
+
+A DataSonnet script that `camel transform dataweave` of an older version generated still works, and keeps its old results in most of these cases. Generate it again for the new results. The new script needs Camel 4.25 or newer.
+
+### camel-datasonnet - numbers of more than 15 digits
+
+Breaking
+
+DataSonnet read every number of more than 15 digits in a JSON document, also a decimal such as `51.50735091234567`, as a string with an internal marker, and wrote it in JSON as `"_LARGE_INT_51.50735091234567"`. Such a number is now written as the number. A script that removed the marker itself can stop doing that.
+
+A number below 2^53 is an ordinary number that a script can calculate with. A larger number, such as the id `12345678901234567`, is written with all its digits, and calculating with it fails.
+
+The same applies to a `Long`, `BigInteger` or `BigDecimal` in a Java object, such as a `Map` body, a header or a variable. From 2^53 on it was rounded to a double, so `12345678901234567` was written as `12345678901234568`. A script that uses such a number, for example a time in nanoseconds, as a number worked with the rounded value, and must be changed:
+
+-   Calculating with it (`body.id + 1`, `body.id % 10`), comparing it with a number in the script (`body.id > 0`), and sorting it together with smaller numbers fail.
+    
+-   `body.id == 12345678901234567` was `true` and is now `false`, without an error. Use `cml.toString(body.id) == '12345678901234567'`.
+    
+-   `std.isNumber(body.id)` was `true` and is now `false`, and `std.type(body.id)` is now `string`. Use `cml.typeOf(body.id)`, which is `number`.
+    
+
+Use the new `cml.toString` function to write such a number as a string. See the section "Large numbers" of the [DataSonnet language](../components/4.22.x/languages/datasonnet-language.md).
+
 ### camel-debezium - internalKeyConverter and internalValueConverter deprecated
 
 Deprecation
@@ -1933,6 +1998,12 @@ With `authenticationPreemptive=true`, the Basic credentials or the Bearer token 
 Behavior change
 
 The `cookieStore` option of the http component was ignored: each endpoint always had its own `BasicCookieStore`. It is now used by the endpoints that do not set their own `cookieStore`, so these endpoints share its cookies. A custom store set on the component must therefore be thread-safe. An endpoint `cookieStore` still takes precedence, an endpoint with `bridgeEndpoint` or a `cookieHandler` still keeps no cookies, and without a component `cookieStore` each endpoint keeps its own store as before.
+
+### camel-http - toD applies the timeout options
+
+Behavior change
+
+A `toD` that camel-http optimizes ignored the `connectTimeout`, `soTimeout`, `responseTimeout` and `connectionRequestTimeout` options of its uri, and sent them to the server as query parameters. They now configure the endpoint, as with `to`, and are not sent. So a call that took longer than such a timeout, and succeeded before, now fails with a `SocketTimeoutException` (`responseTimeout` and `soTimeout`). `httpBinding`, `httpMethodRestrict` and `muteException`, which have no effect on this producer, are no longer sent to the server either. The optimization is enabled by default: see the section "Using optimized components with toD" of the [toD EIP](../components/4.22.x/eips/toD-eip.md).
 
 ### camel-http, camel-netty-http, camel-vertx-http - optimized toD keeps percent-encoded characters of the path
 
@@ -2947,6 +3018,27 @@ Breaking
 
 The deprecated `OTEL_BAGGAGE_<name>` message headers are no longer converted into OpenTelemetry baggage. Set an Exchange property named `CamelBaggage_<name>` instead, for example `.setProperty("CamelBaggage_tenant.id", constant("1234"))`, as described in the [OpenTelemetry2](../components/4.22.x/others/opentelemetry2.md) component documentation.
 
+### camel-opentelemetry2 - the OpenTelemetry bean is used, and a WARN when no spans are exported
+
+Behavior change
+
+When the registry has no `Tracer` or no `ContextPropagators` bean, `camel-opentelemetry2` now takes what is missing from the `OpenTelemetry` bean, before the global OpenTelemetry. Before, this bean was not looked up. So an application with an `OpenTelemetry` bean but no `Tracer` bean, such as one with `io.opentelemetry.instrumentation:opentelemetry-spring-boot-starter`, starts to export the spans of Camel, and to read and write the trace context in the message headers. To avoid that, set `camel.opentelemetry2.enabled=false`.
+
+The `Tracer` and `ContextPropagators` beans that the documentation told you to define for this starter are no longer needed. You can keep them, as they take precedence over the `OpenTelemetry` bean. Without them, the instrumentation scope of the spans is `camel`.
+
+In the `dev` profile, the spans go to the `OpenTelemetry` bean instead of the in-memory exporter. A `ContextPropagators` bean is no longer ignored in this profile.
+
+An `OpenTelemetry` bean does not change where the spans go when the application runs with the OpenTelemetry Java agent, or when the bean is a no-op or an SDK (1.67 or later) without a span processor.
+
+Camel now logs a WARN at startup in these cases:
+
+-   It finds nothing that exports the spans. If you do not need tracing, for example because `camel-observability-services` brought `camel-opentelemetry2` in, set `camel.opentelemetry2.enabled=false`. When the reason is a no-op `OpenTelemetry` bean, such as with `otel.sdk.disabled=true`, it is an INFO.
+    
+-   There is a `Tracer` bean, but no `ContextPropagators` bean and no other OpenTelemetry to take the propagators from. The spans are exported, but the trace context is not read from or written to the message headers, as before. Define a `ContextPropagators` bean, which can be `ContextPropagators.noop()` when this is what you want.
+    
+
+Camel also no longer sets the global OpenTelemetry to a no-op when none is set, so a later `GlobalOpenTelemetry.set` does not fail. Camel does not use an OpenTelemetry that is set after it has started.
+
 ### camel-optaplanner - the solverId option and the CamelOptaPlannerSolverId header are deprecated
 
 Breaking
@@ -3320,6 +3412,14 @@ Behavior change
 
 The `service_catalog`, `service_catalog_items`, `service_catalog_cart`, `service_catalog_categories`, `misc` and `scorecards` resources now convert the result with the class of the `CamelServiceNowResponseModel` header (or of `CamelServiceNowModel`). Before, they used the class of the `CamelServiceNowRequestModel` header for the result.
 
+### camel-servlet - several uploaded files with the same field name are all bound
+
+Behavior change
+
+With `attachmentMultipartBinding=true`, parts of a `multipart/form-data` request that have the same field name, such as the files of `<input type="file" name="files" multiple>`, used to replace each other, so the route got only the last one. Now the first one is the attachment `files`, and the next ones are `files[1]`, `files[2]` and so on. A route that reads the attachment by the field name gets the first file instead of the last one.
+
+The `CamelAttachmentsSize` header is now set to the number of attachments, and `DataHandler.getName()` of an uploaded file is the file name that the client sent instead of the field name.
+
 ### camel-servlet, camel-jetty, camel-platform-http-vertx - fileNameExtWhitelist rejects file names with no extension
 
 Behavior change
@@ -3529,6 +3629,12 @@ Camel uses Spring WS 5.1.1 (Spring Boot 4.2.1). The `spring-ws` producer now fai
     
 
 `onException` and the error handler of the route then apply, including redelivery. Before, the exchange completed without an error and without a response. Error responses without content and with another content type already failed the exchange.
+
+### camel-spring-ws - the producer can record Micrometer observations
+
+Good to know
+
+With the new `observationRegistry` option of the component or the endpoint, Spring WS records each request of the producer as a `soap.client.requests` observation, for metrics and tracing. Without the option nothing changes: an `ObservationRegistry` in the registry, such as the one of Spring Boot, is not used by default.
 
 ### camel-sql - a dynamic uri keeps the expression parameters of the query
 
@@ -3825,6 +3931,12 @@ The default `apiVersion` is now `v27.0`. Before, it was `v13.0`, a Graph API ver
 The `phoneNumberId` option of the component is deprecated and no longer required: it was never used, as the phone number ID is always taken from the endpoint URI (`whatsapp:phoneNumberId`). The `authorizationToken` option of the component is no longer marked as required either, since an endpoint `authorizationToken` is enough.
 
 When the endpoint stops, it now shuts down the `HttpClient` that it created, which aborts the requests still in flight, and creates a new one, with a new `WhatsAppService`, when it starts again. A client set in the `httpClient` option of the endpoint or the `client` option of the component is neither closed nor replaced.
+
+### camel-workday - clientId, clientSecret and tokenRefresh are deprecated in favour of oauthProfile
+
+Deprecation
+
+The `clientId`, `clientSecret` and `tokenRefresh` options are deprecated, and no longer marked as required in the catalog. They keep working as before: the component requests a new access token before each call. Use the new `oauthProfile` option instead, which caches the access token. It needs `camel-oauth` on the classpath and an OAuth profile with `grant-type=refresh-token`, see the [Workday](../components/4.22.x/workday-component.md) component.
 
 ### camel-workday - report parameters are URL-encoded
 

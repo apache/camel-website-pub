@@ -21,7 +21,21 @@ In order to use the Workday component, Maven users will need to add the followin
 
 ## Usage
 
-The entity is `report` (a Workday report as a service) or `commonAPI` (the Workday REST API), and the path is the path of the report or of the API resource. The credentials come from the API client that Workday generates for the integration.
+The entity is `report` (a Workday report as a service) or `commonAPI` (the Workday REST API), and the path is the path of the report or of the API resource.
+
+The credentials come from the API client that Workday generates for the integration. Configure them as an OAuth profile of `camel-oauth`, which must be on the classpath, and set the name of the profile in the `oauthProfile` option:
+
+```properties
+camel.oauth.workday.grant-type=refresh-token
+camel.oauth.workday.client-id=my-client
+camel.oauth.workday.client-secret=my-secret
+camel.oauth.workday.refresh-token=my-refresh-token
+camel.oauth.workday.token-endpoint=https://impl.workday.com/ccx/oauth2/my-tenant/token
+```
+
+The access token is cached and used for all calls until it expires. When Workday refuses it earlier with HTTP 401, the component requests a new one and sends the call once more. For all the properties of a profile, see [OAuth](../4.22.x/others/oauth.md).
+
+The `clientId`, `clientSecret` and `tokenRefresh` options are deprecated: with them, the component requests a new access token before each call. They are not used when `oauthProfile` is set.
 
 The following route reads a report every hour. The body is the JSON of the report:
 
@@ -37,9 +51,7 @@ The following route reads a report every hour. The body is the JSON of the repor
             parameters:
               host: impl.workday.com
               tenant: "{{workday.tenant}}"
-              clientId: "{{workday.client-id}}"
-              clientSecret: "{{workday.client-secret}}"
-              tokenRefresh: "{{workday.token-refresh}}"
+              oauthProfile: workday
         - log:
             message: "${body}"
 ```
@@ -56,9 +68,7 @@ The following route reads the workers through the Common API:
             parameters:
               host: impl.workday.com
               tenant: "{{workday.tenant}}"
-              clientId: "{{workday.client-id}}"
-              clientSecret: "{{workday.client-secret}}"
-              tokenRefresh: "{{workday.token-refresh}}"
+              oauthProfile: workday
 ```
 
 ## Configuring Options
@@ -168,9 +178,10 @@ Enum values:
 | **tenant** (common) | **Required** The name of the Workday tenant, which is part of the token, report and REST API URLs. |  | String |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **httpConnectionManager** (advanced) | The Apache HttpClient connection pool (PoolingHttpClientConnectionManager) that is used for the token requests and the Workday calls. By default each endpoint has its own pool, with the HttpClient defaults of 25 connections in total and 5 per route. |  | PoolingHttpClientConnectionManager |
-| **clientId** (security) | **Required** The client ID of the API client that is registered in Workday for the integration. It is sent with the client secret (HTTP Basic authentication) to the OAuth 2.0 token endpoint of the tenant. |  | String |
-| **clientSecret** (security) | **Required** The client secret of the API client that is registered in Workday for the integration. It is sent with the client ID (HTTP Basic authentication) to the OAuth 2.0 token endpoint of the tenant. |  | String |
-| **tokenRefresh** (security) | **Required** The OAuth 2.0 refresh token that Workday generated for the integration system user. Before each call the component exchanges it for an access token at [https://{host}/ccx/oauth2/{tenant}/token](https://{host}/ccx/oauth2/{tenant}/token). |  | String |
+| **clientId** (security) | **Deprecated** The client ID of the API client that is registered in Workday for the integration. It is sent with the client secret (HTTP Basic authentication) to the OAuth 2.0 token endpoint of the tenant. Deprecation note: Use oauthProfile instead. |  | String |
+| **clientSecret** (security) | **Deprecated** The client secret of the API client that is registered in Workday for the integration. It is sent with the client ID (HTTP Basic authentication) to the OAuth 2.0 token endpoint of the tenant. Deprecation note: Use oauthProfile instead. |  | String |
+| **oauthProfile** (security) | The name of a camel-oauth profile that gives the access token of the Workday calls. Its properties are camel.oauth.NAME.\*, with grant-type=refresh-token and the token endpoint of the tenant, [https://{host}/ccx/oauth2/{tenant}/token](https://{host}/ccx/oauth2/{tenant}/token). The access token is cached until it expires, and requested again when Workday refuses it (HTTP 401). Requires camel-oauth on the classpath. When set, clientId, clientSecret and tokenRefresh are not used. |  | String |
+| **tokenRefresh** (security) | **Deprecated** The OAuth 2.0 refresh token that Workday generated for the integration system user. Before each call the component exchanges it for an access token at [https://{host}/ccx/oauth2/{tenant}/token](https://{host}/ccx/oauth2/{tenant}/token). Deprecation note: Use oauthProfile instead. |  | String |
 
 ## Message Headers
 

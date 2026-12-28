@@ -93,6 +93,7 @@ The Spring WebService component supports the following options which are listed 
 | --- | --- | --- | --- |
 | **bridgeErrorHandler** (consumer) | Allows for bridging the consumer to the Camel routing Error Handler, which means any exceptions (if possible) occurred while the Camel consumer is trying to pickup incoming messages, or the likes, will now be processed as a message and handled by the routing Error Handler. Important: This is only possible if the 3rd party component allows Camel to be alerted if an exception was thrown. Some components handle this internally only, and therefore bridgeErrorHandler is not possible. In other situations we may improve the Camel component to hook into the 3rd party component and make this possible for future releases. By default the consumer will use the org.apache.camel.spi.ExceptionHandler to deal with exceptions, that will be logged at WARN or ERROR level and ignored. | false | boolean |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **observationRegistry** (producer (advanced)) | The io.micrometer.observation.ObservationRegistry for the requests that the producers send, for the endpoints that have no observationRegistry of their own. Spring-WS records each request as a soap.client.requests observation, from which Micrometer makes metrics and spans. If not set, nothing is recorded, also when there is an ObservationRegistry in the registry. Not used for an endpoint with the webServiceTemplate option, as that template has an ObservationRegistry of its own. |  | ObservationRegistry |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
 | **useGlobalSslContextParameters** (security) | Whether to use the global SSL context parameters of the CamelContext for each endpoint that the component creates and that has no sslContextParameters. The producer uses them for the HTTPS requests that it sends, as described for the sslContextParameters option. The consumer does not use them. | false | boolean |
 
@@ -180,6 +181,7 @@ Enum values:
 | **webServiceTemplate** (producer) | Option to provide a custom WebServiceTemplate. This allows for full control over client-side web services handling; like adding a custom interceptor or specifying a fault resolver, message sender or message factory. |  | WebServiceTemplate |
 | **wsAddressingAction** (producer) | The WS-Addressing 1.0 Action header of the request that the producer sends. If set, the producer also adds a MessageID header, a ReplyTo header when replyTo is set, and a FaultTo header when faultTo is set. The CamelSpringWebserviceAddressingAction header replaces this option for a request that the producer sends. If neither is set, the producer adds no WS-Addressing headers. |  | URI |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
+| **observationRegistry** (producer (advanced)) | The io.micrometer.observation.ObservationRegistry for the requests that the producer sends. Spring-WS records each request as a soap.client.requests observation, from which Micrometer makes metrics and spans. If not set, the observationRegistry of the component is used. Set it to ObservationRegistry.NOOP to record nothing when the component has one. Not used with the webServiceTemplate option, as that template has an ObservationRegistry of its own. |  | ObservationRegistry |
 | **sslContextParameters** (security) | To use a custom org.apache.camel.support.jsse.SSLContextParameters for the HTTPS requests that the producer sends. Only applied to a message sender of the WebServiceTemplate whose class is exactly HttpUrlConnectionMessageSender, which is the default message sender. For any other message sender, the producer logs a warning and does not apply it. If not set, the component sets it to the global SSL context parameters when it creates the endpoint and its own useGlobalSslContextParameters option is true. The consumer does not use it. |  | SSLContextParameters |
 
 ## Message Headers
@@ -563,6 +565,105 @@ Spring configuration:
     </property>
 </bean>
 ```
+
+### Observability
+
+Spring WS can record SOAP calls as [Micrometer observations](https://docs.micrometer.io/micrometer/reference/observation.md). The handlers of the `io.micrometer.observation.ObservationRegistry` that it uses make metrics and tracing spans from them.
+
+The producer records nothing by default, also when there is an `ObservationRegistry` in the registry. Set the `observationRegistry` option of the component to observe the requests of all endpoints, for example with the registry of Spring Boot:
+
+```properties
+camel.component.spring-ws.observation-registry = #bean:observationRegistry
+```
+
+Each request is then a `soap.client.requests` observation, with these low cardinality key values:
+
+ 
+| Key | Value |
+| --- | --- |
+| `namespace`, `operation.name` | The namespace and the name of the root element of the payload. |
+| `soap.action` | The SOAP action. |
+| `protocol` | The scheme of the address, for example `http`. |
+| `outcome` | `SUCCESS`, `FAULT` for a SOAP fault, `ERROR` for another failure, for example of the connection, or `UNKNOWN` when there is no response. |
+| `fault.code` | The code of the SOAP fault. |
+| `exception` | The simple name of the exception class. |
+
+A key without a value has the value `none`. The address of the service with its query string (`uri`) and the reason of a SOAP fault (`fault.reason`) are high cardinality key values, which only spans have. An `ObservationFilter` of the registry can change or remove them. The span of a failed request also has the exception, with the reason of the SOAP fault as its message, which such a filter does not remove.
+
+With tracing, Spring WS also sends the trace context as HTTP headers of the request. With [camel-micrometer-observability](others/micrometer-observability.md), the span of Spring WS is in the trace of the route, next to the span that Camel makes for the endpoint.
+
+The `observationRegistry` option of the endpoint is for one endpoint, and replaces the one of the component. Set it to `ObservationRegistry.NOOP` to record nothing for that endpoint:
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+from("direct:example")
+    .to("spring-ws:http://foo.com/bar?observationRegistry=#myObservationRegistry");
+```
+
+```xml
+<route>
+  <from uri="direct:example"/>
+  <to uri="spring-ws:http://foo.com/bar?observationRegistry=#myObservationRegistry"/>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: direct:example
+      steps:
+        - to:
+            uri: spring-ws:http://foo.com/bar
+            parameters:
+              observationRegistry: "#myObservationRegistry"
+```
+
+Some requests that work without an observation fail or change with it in Spring WS 5.1.1:
+
+-   When the service returns a SOAP 1.1 fault without a `faultcode`, the exchange fails with a `NullPointerException` and not with the `SoapFaultClientException`.
+    
+-   With tracing, the `MailMessageSender` of Spring WS fails, as it has no message yet when Spring WS adds the trace context.
+    
+-   Spring WS reads the payload of the request message before it sends the message. With a `messageFactory` of your own, a message whose payload can be read only once is sent with an empty payload.
+    
+
+Camel does not change the observation settings of a `webServiceTemplate` of your own. Call `setObservationRegistry` on that template to observe its requests, and `setObservationConvention` to change the name or the key values:
+
+_Java-only: a WebServiceTemplate with an ObservationRegistry_
+
+```java
+WebServiceTemplate template = new WebServiceTemplate();
+template.setObservationRegistry(observationRegistry);
+context.getRegistry().bind("webServiceTemplate", template);
+```
+
+The requests that a consumer receives are recorded by the message receiver of Spring WS, and not by Camel, as `soap.server.requests` observations. Set the `ObservationRegistry` on that receiver. For the `MessageDispatcherServlet`, this is the bean with the name `messageReceiverHandlerAdapter`:
+
+_Java-only: Spring beans that observe the requests of the MessageDispatcherServlet_
+
+```java
+@Bean
+public SaajSoapMessageFactory messageFactory() {
+    return new SaajSoapMessageFactory();
+}
+
+@Bean
+public WebServiceMessageReceiverHandlerAdapter messageReceiverHandlerAdapter(
+        WebServiceMessageFactory messageFactory, ObservationRegistry observationRegistry) {
+    WebServiceMessageReceiverHandlerAdapter adapter = new WebServiceMessageReceiverHandlerAdapter();
+    adapter.setMessageFactory(messageFactory);
+    adapter.setObservationRegistry(observationRegistry);
+    return adapter;
+}
+```
+
+The `namespace` and the `operation.name` of these observations are `none` for the consumers that use a `CamelEndpointMapping` or a `WSACamelEndpointMapping`, as Spring WS only gets them from its own endpoint mappings.
 
 ### Exposing web services
 
