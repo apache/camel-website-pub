@@ -5,11 +5,11 @@ This document is for helping you upgrade your Apache Camel application from Came
 > **Note**
 > [The Camel Upgrade Recipes project](https://github.com/apache/camel-upgrade-recipes/) provides automated assistance for some common migration tasks. Note that manual migration is still required. See the [documentation](camel-upgrade-recipes-tool.md) page for details.
 
-448 entries in this guide:
+453 entries in this guide:
 
--   177 Breaking
--   242 Behavior change
--   20 Deprecation
+-   179 Breaking
+-   244 Behavior change
+-   21 Deprecation
 -   9 Good to know
 
 ## Upgrading Camel 4.24 to 4.25
@@ -2034,6 +2034,8 @@ The Spring Boot starter now reads its options from `camel.security.jasypt.*`, th
 
 ### camel-jaxb - failures that were hidden
 
+Breaking
+
 -   Unmarshal of an `InputStream` or a `Reader` that cannot be read as XML, such as one with an unsupported encoding, now fails with the `TypeConversionException` that has the cause. Before, it could fail with an `IOException` about an unexpected end of the file.
     
 -   Unmarshal with `filterNonXmlChars=true` now fails when the charset of the exchange is not supported. Before, it could read the body with the default charset of the JVM.
@@ -2521,6 +2523,8 @@ Behavior change
 When a route sets the acknowledgement itself, through the `CamelMllpAcknowledgement` or `CamelMllpAcknowledgementString` exchange property, the `CamelMllpAcknowledgementType` header now contains the acknowledgement type (`AA`, `AE` or `AR`) from the `MSA` segment of that acknowledgement. Before, the consumer scanned the original HL7 message for an `MSA` segment instead, so the header could contain a type from the original message, or be missing when the original message had no `MSA` segment, even though the acknowledgement sent to the client was correct.
 
 ### camel-mllp - component lenientBind, buffer sizes and charsetName now reach the endpoints
+
+Behavior change
 
 The `lenientBind`, `minBufferSize` and `maxBufferSize` options set on the `mllp` component (or its configuration) were lost when an endpoint was created, and a `charsetName` set on the component was replaced by the component `defaultCharset`. They are now copied to the endpoint, so a component-level `lenientBind=true` takes effect and messages are decoded and encoded with the component `charsetName`. Options set on the endpoint URI still win.
 
@@ -3926,11 +3930,23 @@ Behavior change
 
 `--scan-routes` no longer removes the core dependencies of the runtime (such as `camel-core`, `camel-main`, `camel-spring-boot-starter` or `camel-quarkus-core`) or the entries of `<dependencyManagement>`, which it removed before when no route named them. The dependencies of another scope than `compile`, such as `camel-test-junit6` in `test` scope, are kept as before. A dependency that `camel dependency update` adds, with or without `--scan-routes`, goes after the last Camel dependency of `compile` scope, not after a `test` scope one, and is not added when the `pom.xml` already has it in another scope.
 
+### Camel CLI - camel export --open-api serves the API in the exported project
+
+Behavior change
+
+The Rest DSL that `camel export --open-api` (or `camel.jbang.openApi` in `application.properties`) adds to the exported project, `src/main/resources/camel/generated-openapi.yaml`, now loads the OpenAPI specification from the classpath of the project, where the export copies it (`src/main/resources/api.yaml` for `--open-api=specs/api.yaml`), as `camel run` does. Before, it had the path of the specification as given to the export, which is not on the classpath of the exported project, so the application could not load the specification. A Quarkus project now also gets the `camel-quarkus-platform-http` extension to serve the API on, as Camel Main and Spring Boot projects already got their HTTP server.
+
 ### Camel CLI - camel export options win over application.properties
 
 Behavior change
 
 An option given to `camel export` (and to `camel dependency list` and `camel sbom`) on the command line now wins over the same setting in `application.properties` and the profile file, as for `camel run` since 4.24. Before, the file won: with `camel.jbang.camel-version=4.10.0` in the file, `camel export --camel-version=4.18.0` exported a project with Camel 4.10.0. This applies to `--runtime`, `--gav`, `--parent-pom`, `--java-version`, `--camel-version`, `--kamelets-version`, `--local-kamelet-dir`, `--spring-boot-version`, `--camel-spring-boot-version`, `--maven-wrapper`, `--camel-wrapper`, `--dir`, `--open-api`, `--exclude` and the Maven settings options. An option that is not given still takes its value from the file. A value of the user configuration (`camel config set`) is not given on the command line: the file wins over it, with `camel export` and also with `camel run`, where in 4.24 the user configuration won over the file.
+
+### Camel CLI - camel generate rest --openapi-version is deprecated
+
+Deprecation
+
+The `--openapi-version` option of `camel generate rest` is deprecated. It never had an effect: the OpenAPI version (3.0 or 3.1) is read from the specification. The option is still accepted, and will be removed in a future release.
 
 ### Camel CLI - camel kubernetes no longer reads the --property application properties as traits
 
@@ -4079,6 +4095,8 @@ The reference data of the server changed too:
     
 
 ### camel-jbang-mcp - camel\_write\_file is marked destructive
+
+Breaking
 
 The `camel_write_file` tool of the Camel CLI MCP server replaces a whole file, and is now marked destructive (`destructiveHint=true`). An MCP client may ask before it runs it. With the security layer enabled (`camel.mcp.security.enabled=true`), the `read-write` access level (`camel.mcp.security.access-level`) no longer offers it, only `admin` does. So a client at the `read-write` level can no longer create files. `camel_edit_file` is unchanged, and `read-write` still offers it to change an existing file, including its whole content. Use the `admin` level for a client that creates files.
 

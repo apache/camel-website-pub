@@ -515,7 +515,7 @@ Plugins add commands to the CLI. `camel plugin list` lists the plugins that can 
 ```text
 $ camel plugin list
 
-Bundled plugins:
+Available plugins:
 
  NAME        COMMAND     VENDOR  DEPENDENCY                                      DESCRIPTION
  kubernetes  kubernetes  ASF     org.apache.camel:camel-jbang-plugin-kubernetes  Run Camel applications on Kubernetes

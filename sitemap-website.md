@@ -1,8 +1,9 @@
-urls[1028]{loc,lastmod}:
-  https://camel.apache.org/categories/AI/,2026-12-25T00:00:00+00:00
-  https://camel.apache.org/blog/,2026-12-25T00:00:00+00:00
-  https://camel.apache.org/categories/Community/,2026-12-25T00:00:00+00:00
-  https://camel.apache.org/,2026-12-25T00:00:00+00:00
+urls[1031]{loc,lastmod}:
+  https://camel.apache.org/categories/AI/,2026-12-28T00:00:00+00:00
+  https://camel.apache.org/blog/,2026-12-28T00:00:00+00:00
+  https://camel.apache.org/categories/Community/,2026-12-28T00:00:00+00:00
+  https://camel.apache.org/blog/2026/12/upgrade-guides-impact/,2026-12-28T00:00:00+00:00
+  https://camel.apache.org/,2026-12-28T00:00:00+00:00
   https://camel.apache.org/blog/2026/12/stackoverflow-review/,2026-12-25T00:00:00+00:00
   https://camel.apache.org/releases/,2026-12-18T00:00:00+00:00
   https://camel.apache.org/releases/upgrade-recipes-4.24.0/,2026-12-18T00:00:00+00:00
@@ -1014,9 +1015,11 @@ urls[1028]{loc,lastmod}:
   https://camel.apache.org/community/contributing/,
   https://camel.apache.org/docs/,
   https://camel.apache.org/download/,
+  https://camel.apache.org/features/,
   https://camel.apache.org/download/camel-cli-launcher/,
   https://camel.apache.org/community/mailing-list/,
   https://camel.apache.org/misc/,
+  https://camel.apache.org/secure-by-default/,
   https://camel.apache.org/sitemap/,
   https://camel.apache.org/community/sources/,
   https://camel.apache.org/community/support/,

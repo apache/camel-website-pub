@@ -293,7 +293,7 @@ Hello Camel
 
 The path parameters of the operation are headers of the message, such as `name` above. An operation without a `direct` route fails the startup; see [Rest DSL with OpenAPI contract first](rest-dsl-openapi.md) for how to change that, and for the other options. Add `--openapi-ui` for the Swagger UI at `/q/openapi` (see [OpenAPI Swagger UI](camel-jbang-managing.html#_openapi_swagger_ui)).
 
-`--open-api` works with the default in-process runtime only. For a project that you export, or run with `--runtime`, put the specification in a route file instead, as the built-in example `openapi-server` does (`camel run --example=openapi-server`):
+`camel export --open-api=greetings-api.yaml` does the same in the exported project: it adds the Rest DSL as the route file `camel/generated-openapi.yaml`, and copies the specification to the resources of the project, where the Rest DSL loads it from. `camel run` supports `--open-api` with the default in-process runtime only. To run with `--runtime`, put the specification in a route file instead, as the built-in example `openapi-server` does (`camel run --example=openapi-server`), or as `camel init my-api.rest-dsl.yaml` writes it:
 
 ```yaml
 - restConfiguration:

@@ -161,6 +161,7 @@ Or design visually: [Kaoto](https://kaoto.io) | [Karavan](https://github.com/apa
 ## Go deeper
 
 -   [When to use Apache Camel](../when-to-use/index.md) — common use cases and when Camel is the right fit
+-   [Features](../features/index.md) — the parts you don’t have to write, shown with one small route, then all the features on one page
 -   [Getting Started Guide](../manual/getting-started.md) — build your first integration
 -   [Component Catalog](../components/next/index.md) — browse 350+ connectors
 -   [Enterprise Integration Patterns](../components/next/eips/enterprise-integration-patterns.md) — the pattern library
@@ -183,4 +184,4 @@ Apache Camel is free and open source. Commercial support with SLAs is available 
 
 [See companies offering commercial Camel support →](../manual/commercial-camel-offerings.md)
 
-**Read next:** [When to use Apache Camel](../when-to-use/index.md), the problems it fits and when another tool is better. One of four pages in [Why Camel](../why-camel/).
+**Read next:** [When to use Apache Camel](../when-to-use/index.md), the problems it fits and when another tool is better. Part of [Why Camel](../why-camel/).

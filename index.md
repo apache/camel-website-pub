@@ -109,6 +109,8 @@ Run it with `camel run kafka-to-db.xml`.
 - **Standard build** (CI): Export to Maven and deploy with any CI/CD pipeline. A standard Java app, no special runtime.
 - **Open source** (OSS): Apache License 2.0, 1,500+ contributors. Fully open community, no vendor lock-in.
 
+[See all the features](https://camel.apache.org/features/index.md)
+
 [Why teams trust Camel in production](https://camel.apache.org/trust/index.md)
 
 ## What else Camel gives you
@@ -128,12 +130,12 @@ The framework underneath the runtimes above, and the projects built around it.
 ## Latest from Camel
 
 
+- 28 December 2026: [Finding your way in the Camel upgrade guides](https://camel.apache.org/blog/2026/12/upgrade-guides-impact/index.md)
 - 25 December 2026: [What 4,300 Stack Overflow questions taught us about Camel](https://camel.apache.org/blog/2026/12/stackoverflow-review/index.md)
 - 15 December 2026: [A new search on the Camel website](https://camel.apache.org/blog/2026/12/website-search/index.md)
 - 11 December 2026: [Camel K 2.12.0](https://camel.apache.org/blog/2026/12/camel-k-2-12/index.md)
 - 10 December 2026: [Kamelets 4.24: documented, tested, and with data types that fit together](https://camel.apache.org/blog/2026/12/kamelets-424/index.md)
 - 9 December 2026: [Round 5: a new local model, and one week from 74 to 93 percent](https://camel.apache.org/blog/2026/12/camel-local-model-benchmark-round-5/index.md)
-- 9 December 2026: [CVE audit in Camel 4.24: which version fixes it, and do my routes even use it?](https://camel.apache.org/blog/2026/12/camel-cve-audit/index.md)
 
 [Read the blog](https://camel.apache.org/blog/)
 

@@ -92,4 +92,4 @@ We measure that rather than claim it. Given the Camel CLI as tools, a frontier m
 
 Trust is not a feeling. It is a record. Camel’s is public and unbroken: every release, every advisory, and every line of code is out in the open for you to check.
 
-**Read next:** [Camel DNA](../camel-dna/index.md), the first route ever written and the idea that has not changed since. One of four pages in [Why Camel](../why-camel/).
+**Read next:** [Secure by default](../secure-by-default/index.md), what Camel does to protect your integration. Part of [Why Camel](../why-camel/).

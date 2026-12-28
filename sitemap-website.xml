@@ -3,16 +3,19 @@
   xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://camel.apache.org/categories/AI/</loc>
-    <lastmod>2026-12-25T00:00:00+00:00</lastmod>
+    <lastmod>2026-12-28T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://camel.apache.org/blog/</loc>
-    <lastmod>2026-12-25T00:00:00+00:00</lastmod>
+    <lastmod>2026-12-28T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://camel.apache.org/categories/Community/</loc>
-    <lastmod>2026-12-25T00:00:00+00:00</lastmod>
+    <lastmod>2026-12-28T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://camel.apache.org/blog/2026/12/upgrade-guides-impact/</loc>
+    <lastmod>2026-12-28T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://camel.apache.org/</loc>
-    <lastmod>2026-12-25T00:00:00+00:00</lastmod>
+    <lastmod>2026-12-28T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://camel.apache.org/blog/2026/12/stackoverflow-review/</loc>
     <lastmod>2026-12-25T00:00:00+00:00</lastmod>
@@ -3036,11 +3039,15 @@
   </url><url>
     <loc>https://camel.apache.org/download/</loc>
   </url><url>
+    <loc>https://camel.apache.org/features/</loc>
+  </url><url>
     <loc>https://camel.apache.org/download/camel-cli-launcher/</loc>
   </url><url>
     <loc>https://camel.apache.org/community/mailing-list/</loc>
   </url><url>
     <loc>https://camel.apache.org/misc/</loc>
+  </url><url>
+    <loc>https://camel.apache.org/secure-by-default/</loc>
   </url><url>
     <loc>https://camel.apache.org/sitemap/</loc>
   </url><url>

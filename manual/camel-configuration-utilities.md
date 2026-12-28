@@ -448,7 +448,7 @@ camel.ssl.trust-managers.key-store.password=changeit
 camel.ssl.trust-managers.key-store.resource=truststore.p12
 ```
 
-On Spring Boot, the `camel.ssl.` **options create an `SSLContextParameters` bean named `sslContextParameters`. Components and endpoints do not pick it up on their own, so refer to it, such as `[https://host/path?sslContextParameters=#sslContextParameters](https://host/path?sslContextParameters=#sslContextParameters)` or `camel.component.https.ssl-context-parameters=#sslContextParameters`. The global SSL configuration, which a component uses when its `useGlobalSslContextParameters` option is enabled, is set with the `camel.ssl.config.`** options instead, such as `camel.ssl.config.trust-managers.key-store.resource`.
+On Spring Boot, the `camel.ssl.` **options create an `SSLContextParameters` bean named `sslContextParameters`. Components and endpoints do not pick it up on their own, so refer to it, such as `[https://host/path?sslContextParameters=#sslContextParameters](https://host/path?sslContextParameters=#sslContextParameters)` or `camel.component.http.ssl-context-parameters=#sslContextParameters`. The starter of the HTTP component has the `camel.component.http` prefix only, for both `http` and `https` endpoints. The global SSL configuration, which a component uses when its `useGlobalSslContextParameters` option is enabled, is set with the `camel.ssl.config.`** options instead, such as `camel.ssl.config.trust-managers.key-store.resource`.
 
 ## Post-Quantum Cryptography (PQC) TLS Configuration
 
@@ -456,7 +456,7 @@ Starting with Camel 4.19, Apache Camel supports Post-Quantum Cryptography (PQC) 
 
 ### JDK Requirements
 
-PQC TLS support requires a JDK that implements post-quantum key exchange algorithms. JDK 27 includes them (JEP 527): `X25519MLKEM768`, a hybrid key exchange that combines the classical X25519 algorithm with the ML-KEM-768 post-quantum algorithm (NIST FIPS 203) and is enabled by default, and the NIST curve hybrids `SecP256r1MLKEM768` and `SecP384r1MLKEM1024`, which are enabled through the `jdk.tls.namedGroups` system property. Some vendor builds of earlier JDKs may backport `X25519MLKEM768`.
+PQC TLS support requires a JDK that implements post-quantum key exchange algorithms. JDK 27 includes them (JEP 527), and so does JDK 25 since the 25.0.5 update: `X25519MLKEM768`, a hybrid key exchange that combines the classical X25519 algorithm with the ML-KEM-768 post-quantum algorithm (NIST FIPS 203) and is enabled by default, and the NIST curve hybrids `SecP256r1MLKEM768` and `SecP384r1MLKEM1024`, which are enabled through the `jdk.tls.namedGroups` system property. OpenJDK has the same change merged for 21.0.14, planned for January 2027. Some vendor builds of earlier JDKs may backport `X25519MLKEM768`.
 
 To verify whether your JDK enables PQC named groups, you can inspect the enabled groups:
 
@@ -495,7 +495,7 @@ INFO  o.a.c.s.j.SSLContextParameters - Auto-configured PQC named groups: [X25519
 
 A JVM restricted to the NIST curves logs `[SecP256r1MLKEM768, SecP384r1MLKEM1024, secp256r1, secp384r1]`, for example.
 
-An order that already leads with a hybrid group is kept as it is, and that message is not logged: this is the case for the default order of JDK 27, which starts with `X25519MLKEM768`, and for an order chosen through the `jdk.tls.namedGroups` system property, for example a CNSA 2.0 setup that puts `SecP384r1MLKEM1024` first. A `DEBUG` message of `org.apache.camel.support.jsse.SSLContextParameters` says so, as it does on a JDK that enables no hybrid group at all. To verify which key exchange is preferred, read the named groups of a created `SSLEngine` or `SSLSocket` as shown above.
+An order that already leads with a hybrid group is kept as it is, and that message is not logged: this is the case for the default order of JDK 27 and 25.0.5, which starts with `X25519MLKEM768`, and for an order chosen through the `jdk.tls.namedGroups` system property, for example a CNSA 2.0 setup that puts `SecP384r1MLKEM1024` first. A `DEBUG` message of `org.apache.camel.support.jsse.SSLContextParameters` says so, as it does on a JDK that enables no hybrid group at all. To verify which key exchange is preferred, read the named groups of a created `SSLEngine` or `SSLSocket` as shown above.
 
 ### Components with their own TLS stack
 
@@ -585,8 +585,8 @@ Camel provides PQC protection at two distinct layers:
 | **Configuration** | `camel.ssl.*` properties or `SSLContextParameters` | `camel-pqc` component and `pqc` data format |
 | **Protects** | Data in transit between endpoints | Data at rest and message payloads |
 | **Algorithms** | X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024 (hybrid KEM) | ML-KEM, ML-DSA, SLH-DSA, LMS, XMSS, Falcon, and more |
-| **JDK requirement** | JDK 27+ (for built-in PQC named groups) | JDK 21+ with Bouncy Castle provider |
-| **User action** | Zero-config on JDK 27+ (auto-configured) | Requires explicit component configuration |
+| **JDK requirement** | JDK 25.0.5+ or 27+ (for built-in PQC named groups) | JDK 21+ with Bouncy Castle provider |
+| **User action** | Zero-config on JDK 25.0.5+ or 27+ | Requires explicit component configuration |
 
 Both layers are complementary and can be used together for defense in depth:
 
@@ -601,7 +601,7 @@ For full application-layer PQC documentation, see [PQC Component](../components/
 
 For users currently running classical TLS, migration to PQC TLS is straightforward:
 
-1.  **Upgrade your JDK** to JDK 27+ (or a JDK build that backports `X25519MLKEM768`)
+1.  **Upgrade your JDK** to 25.0.5+ or 27+ (or a JDK build that backports `X25519MLKEM768`)
     
 2.  **Upgrade Camel** to 4.19 or later (4.24 for the NIST hybrids)
     
