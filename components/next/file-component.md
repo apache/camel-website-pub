@@ -357,7 +357,7 @@ Enum values:
 | **readLockMinAge** (lock) | The minimum age in millis a file must have before the changed read lock (readLock=changed or idempotent-changed) acquires it, for example readLockMinAge=300s for 5 minutes. When set, the read lock acquires a file as soon as it is older than this, without waiting for its length and timestamp to stay the same, which can make it faster. | 0 | long |
 | **readLockMinLength** (lock) | The minimum length in bytes a file must have before the changed read lock (readLock=changed or idempotent-changed) acquires it. The default 1 means an empty file is not consumed; set 0 to consume empty files. | 1 | long |
 | **readLockRemoveOnCommit** (lock) | Used by the idempotent read locks (readLock=idempotent, idempotent-changed or idempotent-rename): whether to remove the key of the file from the idempotent repository when the file was processed successfully (commit). By default the key is kept (confirmed), so another active node does not pick up the file due to a race condition; the idempotent repository can evict the key later, if it supports eviction. See also readLockIdempotentReleaseDelay. | false | boolean |
-| **readLockRemoveOnRollback** (lock) | Used by the idempotent read locks (readLock=idempotent, idempotent-changed or idempotent-rename): whether to remove the key of the file from the idempotent repository when processing the file failed (rollback), so the file can be picked up again. If false, the key is confirmed instead, as on a commit. | true | boolean |
+| **readLockRemoveOnRollback** (lock) | Used by the idempotent read locks (readLock=idempotent, idempotent-changed or idempotent-rename): whether to remove the key of the file from the idempotent repository when processing the file failed (rollback), so the file can be picked up again. If false, the key is confirmed instead, as on a commit. When a stop of the route cuts off the processing of the file, the key is always removed, unless preMove is used. | true | boolean |
 | **readLockTimeout** (lock) | The timeout in millis to acquire the read lock. When the lock is not granted within the timeout, the file is skipped and tried again on the next poll. 0 or lower waits forever. Used by the changed, fileLock and rename read locks (and also idempotent-changed and idempotent-rename of the file component). readLockTimeout must be higher than readLockCheckInterval; as a rule of thumb, make the timeout at least 2 or 3 times the interval, so the read lock has enough time to be acquired before the timeout. | 10000 | long |
 | **backoffErrorThreshold** (scheduler) | The number of subsequent error polls (failed due some error) that should happen before the backoffMultipler should kick-in. |  | int |
 | **backoffIdleThreshold** (scheduler) | The number of subsequent idle polls that should happen before the backoffMultipler should kick-in. |  | int |
@@ -637,7 +637,7 @@ from("file://inbox?preMove=inprogress&move=.done").to("bean:handleOrder");
 
 So in this situation, the file is in the `inprogress` folder when being processed, and after it’s processed, it’s moved to the `.done` folder.
 
-When the exchange fails, the file stays where `preMove` put it (the `inprogress` folder), unless `moveFailed` is set. The consumer does not scan subfolders by default (`recursive=false`), so it does not pick that file up again. To have the next poll consume it again, move it back to the starting directory with `moveFailed=${file:onlyname}` (a name with `${ }` that is relative is resolved against the starting directory). The file is then tried again on every poll for as long as it fails, so use the [redelivery of the error handler](../../manual/error-handler.md) for retries in the route.
+When the exchange fails, the file stays where `preMove` put it (the `inprogress` folder), unless `moveFailed` is set. The consumer does not scan subfolders by default (`recursive=false`), so it does not pick that file up again. To have the next poll consume it again, move it back to the starting directory with `moveFailed=${file:onlyname}` (a name with `${ }` that is relative is resolved against the starting directory). The file is then tried again on every poll for as long as it fails, so use the [redelivery of the error handler](../../manual/error-handler.md) for retries in the route. A file whose exchange is cut off by a stop of the route, or of the `CamelContext`, is treated the same with `preMove`: it stays in the `preMove` folder, unless `moveFailed` moves it back.
 
 #### Fine-grained control over Move and PreMove option
 
@@ -719,6 +719,10 @@ from("file:inbox?moveFailed=.error")
 
 > **Tip**
 > See more examples at [File Language](languages/file-language.md)
+
+A file is not moved to `moveFailed` when its exchange is cut off because the route, or the `CamelContext`, is stopped before the exchange is done (it fails with a `RouteStoppingException`, or with the `InterruptedException` of a step that is interrupted by the stop). The file stays in place, and is consumed again when the route is started again, so the steps that were done before the stop run again. With `preMove`, the file is still moved to `moveFailed`, as it is no longer in the folder it is consumed from.
+
+The same applies when the exchange is cut off by a stop or reload of another route that the route of the file calls, such as with [direct](direct-component.md). The route of the file is still running then, so the file is consumed again at the next poll, and the steps before the call run again. If the other route is not started again, the call fails (with `direct`, after waiting for the `timeout` of the endpoint), which is a failure, so the file is then moved to `moveFailed`.
 
 ### Exchange Properties, file consumer only
 
@@ -2017,7 +2021,7 @@ So by implementing our own `GenericFileProcessStrategy` we can implement this as
 
 -   In the `begin()` method we can test whether the special _ready_ file exists. The `begin` method returns a `boolean` to indicate if we can consume the file or not.
     
--   In the `abort()` method special logic can be executed in case the `begin` operation returned `false`, for example, to clean up resources etc.
+-   In the `abort()` method special logic can be executed in case the `begin` operation returned `false`, or a stop of the route cut off the exchange, for example, to clean up resources etc.
     
 -   in the `commit()` method we can move the actual file and also delete the _ready_ file.
     

@@ -5,12 +5,12 @@ This document is for helping you upgrade your Apache Camel application from Came
 > **Note**
 > [The Camel Upgrade Recipes project](https://github.com/apache/camel-upgrade-recipes/) provides automated assistance for some common migration tasks. Note that manual migration is still required. See the [documentation](camel-upgrade-recipes-tool.md) page for details.
 
-105 entries in this guide:
+108 entries in this guide:
 
--   59 Breaking
+-   60 Breaking
 -   25 Behavior change
--   9 Deprecation
--   12 Good to know
+-   10 Deprecation
+-   13 Good to know
 
 ## Upgrading Camel 4.20 to 4.21
 
@@ -62,7 +62,7 @@ Deprecation
 
 The component camel-headersmap is deprecated. Since Camel 4.21, the default `CaseInsensitiveMap` in camel-core uses a custom O(1) hash table with zero-allocation lookups and header key deduplication, making the external cedarsoftware `java-util` dependency unnecessary. Simply remove the `camel-headersmap` dependency from your project — the core implementation now provides equivalent or better performance.
 
-### camel-iec-60870 - deprecated
+### camel-iec60870 - deprecated
 
 Deprecation
 
@@ -208,7 +208,15 @@ Breaking
 
 In csimple, `range(N)` previously generated a range starting at 0 (i.e., 0..N-1). It now starts at 1 (i.e., 1..N), consistent with the `simple` language behaviour. Routes using csimple with `range(N)` that relied on the range starting at 0 must be updated.
 
+#### camel-api - optional dependency on JSpecify
+
+Good to know
+
 The `camel-api` module now has an optional dependency on `org.jspecify:jspecify` for null safety annotations (`@NullMarked`, `@Nullable`). The dependency is `<optional>true</optional>`, so it is not pulled transitively into your application. The annotations are used to document nullability contracts across the Camel API surface and enable compile-time null checking with tools like NullAway. If you want to leverage these annotations in your own code or tooling, add `org.jspecify:jspecify` explicitly to your project dependencies.
+
+#### camel-support - DefaultHeaderFilterStrategy filters Camel headers by default
+
+Breaking
 
 The `org.apache.camel.support.DefaultHeaderFilterStrategy` changed default setting for lowercase from `false` to `true`. If your application relies on case-sensitive header name matching (for example, two headers that differ only in case such as `X-Foo` and `x-foo`), restore the previous behavior by calling `setLowerCase(false)` on your strategy.
 
@@ -219,6 +227,8 @@ This affects anyone who:
 -   Configures `DefaultHeaderFilterStrategy` directly, OR
     
 -   Extends `DefaultHeaderFilterStrategy` in a custom component without explicitly calling `setInFilterStartsWith` or `setOutFilterStartsWith`.
+    
+-   Uses `camel-aws2-sqs`, whose `Sqs2HeaderFilterStrategy` had no inbound filter: headers starting with `Camel` are no longer mapped from received SQS messages.
     
 
 If these headers need to pass through, opt out by calling `setInFilterStartsWith((String[]) null)` and/or `setOutFilterStartsWith((String[]) null)`, or by supplying a custom filter array. See `ClassicJmsHeaderFilterStrategy` for a worked example of the opt-out pattern.
@@ -239,6 +249,10 @@ The following component-specific header filter strategy classes have been remove
     
 
 If your code references any of these classes directly, replace them with `new DefaultHeaderFilterStrategy()`, which now provides the same behavior by default.
+
+#### camel-http-common - HttpProtocolHeaderFilterStrategy is deprecated
+
+Deprecation
 
 The class `org.apache.camel.http.common.HttpProtocolHeaderFilterStrategy` has been deprecated. Use `org.apache.camel.http.base.HttpProtocolHeaderFilterStrategy` directly instead.
 
@@ -1868,7 +1882,7 @@ Breaking
 
 Some deprecated API usage has been removed from the camel-vertx components to help make the future transition to Vert.x 5 simpler.
 
-#### camel-vertx-websocket clientOptions type changed from HttpClientOptions to WebSocketClientOptions
+#### camel-vertx-websocket - clientOptions type changed from HttpClientOptions to WebSocketClientOptions
 
 The `clientOptions` configuration property on the `vertx-websocket` endpoint has changed type from `io.vertx.core.http.HttpClientOptions` to `io.vertx.core.http.WebSocketClientOptions`. Both classes share the same base class (`ClientOptionsBase`) so SSL, proxy, and timeout options carry over. Applications that set `clientOptions` programmatically must update the type. Endpoint URI options are unaffected.
 
@@ -2092,11 +2106,11 @@ The `groupId`, `artifactId`, and `version` fields have been removed from the `ca
 
 The list-style catalog tools — `camel_catalog_components`, `camel_catalog_dataformats`, `camel_catalog_languages`, and `camel_catalog_eips` — no longer return the verbose `description` field in their per-item entries. Callers that need the full description should call the matching `*_doc` tool. The default `limit` for `camel_catalog_components` and `camel_catalog_dataformats` is also lowered from 50 to 20; pass an explicit `limit` to restore the previous behaviour.
 
-#### camel-jbang plugin commands
+#### Camel CLI - camel plugin get --all is deprecated
 
 The `camel plugin get --all` option is deprecated. Use the new `camel plugin list` command instead, which lists all available plugins (installed, bundled, and known 3rd party). The `camel plugin get` command now only shows installed plugins.
 
-#### camel-jbang plugins
+#### Camel CLI - plugins are loaded lazily
 
 Plugins are now loaded lazily. Built-in commands that do not consume plugins (for example `camel get`, `camel version`, `camel ps`, `camel stop`) skip plugin discovery entirely, avoiding classpath scans and Maven resolution on every invocation. Plugin-consuming commands (`run`, `export`, `cmd`, `shell`) and plugin-provided commands (such as `kubernetes`, `generate`, `test`) continue to work unchanged. When an external plugin is resolved through Maven, its resolved classpath is cached in `~/.camel-jbang-plugins.json` under a new `resolved` block. Subsequent invocations load the plugin directly from the cached jars without going through the Maven downloader. The cache is validated by file size and modification time on both the cached jars and the plugin’s POM, so SNAPSHOT plugins rebuilt locally are picked up automatically. The cache is also invalidated when the Camel version, the plugin GAV, or the effective `--repos`/`--repo` value changes. No user action is required; existing plugin entries are populated on first use after upgrade.
 

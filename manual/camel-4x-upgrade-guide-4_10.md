@@ -12,6 +12,10 @@ This document is for helping you upgrade your Apache Camel application from Came
 -   2 Deprecation
 -   3 Good to know
 
+## Upgrading from 4.10.8 to 4.10.9
+
+No changes
+
 ## Upgrading from 4.10.7 to 4.10.8
 
 ### camel-tika - Tika 3, textMain removed from tikaParseOutputFormat
@@ -20,13 +24,17 @@ Breaking
 
 Upgraded to Tika v3, and removed `textMain` from `tikaParseOutputFormat` option.
 
-## Upgrading from 4.10.5 to 4.10.7
+## Upgrading from 4.10.6 to 4.10.7
 
 ### camel-file, camel-ftp, camel-smb, camel-azure-files - starting directory creation is retried
 
 Good to know
 
 The consumers (`camel-ftp`, `camel-smb`, and `camel-azure-files`) will now in case of failure to create starting directory, on startup, keep attempting to create the directory on polling, until its successfully created. Previously in case of error creating the starting directory then this could cause the consumer to not be able to recover, and you would have to restart the route to attempt again.
+
+## Upgrading from 4.10.5 to 4.10.6
+
+No changes
 
 ## Upgrading from 4.10.4 to 4.10.5
 

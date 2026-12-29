@@ -5,9 +5,9 @@ This document is for helping you upgrade your Apache Camel application from Came
 > **Note**
 > [The Camel Upgrade Recipes project](https://github.com/apache/camel-upgrade-recipes/) provides automated assistance for some common migration tasks. Note that manual migration is still required. See the [documentation](camel-upgrade-recipes-tool.md) page for details.
 
-37 entries in this guide:
+38 entries in this guide:
 
--   19 Breaking
+-   20 Breaking
 -   3 Behavior change
 -   8 Deprecation
 -   7 Good to know
@@ -778,6 +778,8 @@ After:
 ```
 
 ## Removed deprecated components
+
+Breaking
 
 The following deprecated components has been removed:
 

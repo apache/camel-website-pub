@@ -5,20 +5,40 @@ This document is for helping you upgrade your Apache Camel application from Came
 > **Note**
 > [The Camel Upgrade Recipes project](https://github.com/apache/camel-upgrade-recipes/) provides automated assistance for some common migration tasks. Note that manual migration is still required. See the [documentation](camel-upgrade-recipes-tool.md) page for details.
 
-13 entries in this guide:
+14 entries in this guide:
 
--   6 Breaking
+-   7 Breaking
 -   3 Behavior change
 -   2 Deprecation
 -   2 Good to know
 
-## Upgrading from 4.8.4 to 4.8.7
+## Upgrading from 4.8.8 to 4.8.9
+
+No changes
+
+## Upgrading from 4.8.7 to 4.8.8
+
+No changes
+
+## Upgrading from 4.8.6 to 4.8.7
 
 ### camel-core - JsonLibrary: the unused Johnzon value is removed
 
 Good to know
 
 Removed unused `Johnzon` in `org.apache.camel.model.dataformat.JsonLibrary` enum as `camel-johnzon` is not supported in Camel v4. This removal also means `johnzon` was removed from XSD and YAML DSL schemas.
+
+## Upgrading from 4.8.5 to 4.8.6
+
+No changes
+
+## Upgrading from 4.8.4 to 4.8.5
+
+No changes
+
+## Upgrading from 4.8.3 to 4.8.4
+
+No changes
 
 ## Upgrading from 4.8.2 to 4.8.3
 
@@ -45,6 +65,10 @@ Breaking
 To avoid split package that can be a problem in environments like OSGI, each camel-debezium module has its own sub package corresponding to the database type. So for example, all the classes of the module `camel-debezium-postgres` have been moved to a dedicated package which is `org.apache.camel.component.debezium.postgres` instead of having everything under the root package `org.apache.camel.component.debezium`.
 
 ## Upgrading from 4.8.0 to 4.8.1
+
+### camel-opentelemetry - span activation and deactivation fixed
+
+Breaking
 
 The `camel-opentelemetry` component has had significant bug fixes to handle span activation/deactivations better when Camel route messages synchronously and asynchronously. This component should also work better on Spring Boot.
 

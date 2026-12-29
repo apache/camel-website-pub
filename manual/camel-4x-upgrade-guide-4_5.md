@@ -5,10 +5,11 @@ This document is for helping you upgrade your Apache Camel application from Came
 > **Note**
 > [The Camel Upgrade Recipes project](https://github.com/apache/camel-upgrade-recipes/) provides automated assistance for some common migration tasks. Note that manual migration is still required. See the [documentation](camel-upgrade-recipes-tool.md) page for details.
 
-18 entries in this guide:
+19 entries in this guide:
 
 -   12 Breaking
 -   3 Behavior change
+-   1 Deprecation
 -   3 Good to know
 
 ## Upgrading Camel 4.4 to 4.5
@@ -265,6 +266,16 @@ Good to know
 
 Upgraded Apache Shiro from 1.13 to 2.0.
 
+### camel-spring-boot - the camel.springboot.xxx options are deprecated
+
+Deprecation
+
+The autoconfiguration with `camel.springboot.xxx` properties has been harmonized to use same naming for all the Camel runtimes (`camel-main`, `camel-quarkus`, and `camel-spring-boot`). These options have been marked as deprecated, and you can migrate to use `camel.main.xxx` naming instead.
+
+For example, `camel.springboot.name = Foo` to `camel.main.name = Foo`.
+
+Only the special Spring Boot options are still named `camel.springboot.xxx`.
+
 ### camel-spring-rabbitmq - autoDeclare defaults to true
 
 Breaking
@@ -296,11 +307,3 @@ You can run with `--profile=prod` to turn off all of this, which makes Camel run
 The command `camel generate rest` have removed all the shorthand arguments ``such as `-i -o`` instead use the long names `--input --output`.
 
 The shorthand `-p` option from `run` and `script` command has been removed. Use `--prop` instead.
-
-## Camel Spring Boot
-
-The autoconfiguration with `camel.springboot.xxx` properties has been harmonized to use same naming for all the Camel runtimes (`camel-main`, `camel-quarkus`, and `camel-spring-boot`). These options have been marked as deprecated, and you can migrate to use `camel.main.xxx` naming instead.
-
-For example, `camel.springboot.name = Foo` to `camel.main.name = Foo`.
-
-Only the special Spring Boot options are still named `camel.springboot.xxx`.

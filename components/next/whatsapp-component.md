@@ -122,6 +122,7 @@ Enum values:
 
 
  |  | ExchangePattern |
+| **recipient** (producer) | The WhatsApp ID or phone number to receive a plain-text message. The CamelWhatsAppRecipientPhoneNumberId header overrides this option. |  | String |
 | **requestTimeout** (producer) | The time in milliseconds to wait for the response headers of the WhatsApp Cloud API to a request. When it expires, the exchange fails with a java.net.http.HttpTimeoutException. 0 or less waits without a timeout. The connect timeout is set on the httpClient. | 30000 | long |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **apiVersion** (advanced) | The version of the Graph API, put in the request URI after baseUri, for example v27.0. If not set, the apiVersion of the component is used (v27.0 by default). |  | String |
@@ -142,7 +143,7 @@ The WhatsApp component supports the following message header(s), which is/are li
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **CamelWhatsAppPhoneNumberId** (producer) Constant: [`WHATSAPP_PHONE_NUMBER_ID`](https://javadoc.io/doc/org.apache.camel/camel-whatsapp/latest/org/apache/camel/component/whatsapp/WhatsAppConstants.html#WHATSAPP_PHONE_NUMBER_ID) | **Deprecated** Phone Number ID taken from WhatsApp Meta for Developers Dashboard. Deprecation note: Never read by the component: the phone number ID comes from the endpoint URI, as the phoneNumberId path parameter. |  | Object |
-| **CamelWhatsAppRecipientPhoneNumberId** (producer) Constant: [`WHATSAPP_RECIPIENT_PHONE_NUMBER_ID`](https://javadoc.io/doc/org.apache.camel/camel-whatsapp/latest/org/apache/camel/component/whatsapp/WhatsAppConstants.html#WHATSAPP_RECIPIENT_PHONE_NUMBER_ID) | **Deprecated** Recipient phone number associated with Phone Number ID. Deprecation note: Never read by the component: the recipient comes from the to field of the BaseMessage the body is converted to. |  | Object |
+| **CamelWhatsAppRecipientPhoneNumberId** (producer) Constant: [`WHATSAPP_RECIPIENT_PHONE_NUMBER_ID`](https://javadoc.io/doc/org.apache.camel/camel-whatsapp/latest/org/apache/camel/component/whatsapp/WhatsAppConstants.html#WHATSAPP_RECIPIENT_PHONE_NUMBER_ID) | Recipient WhatsApp ID or phone number for plain-text messages. Overrides the recipient endpoint option. |  | String |
 | **CamelHttpMethod** (consumer) Constant: [`HTTP_METHOD`](https://javadoc.io/doc/org.apache.camel/camel-whatsapp/latest/org/apache/camel/component/whatsapp/WhatsAppConstants.html#HTTP_METHOD) | In webhook mode, the HTTP method of the request, set by the HTTP server. A GET is a webhook verification request; any other method is an event. |  | String |
 | **CamelHttpRawQuery** (consumer) Constant: [`HTTP_RAW_QUERY`](https://javadoc.io/doc/org.apache.camel/camel-whatsapp/latest/org/apache/camel/component/whatsapp/WhatsAppConstants.html#HTTP_RAW_QUERY) | In webhook mode, the raw (not decoded) query of a verification request, set by the HTTP server. The hub.mode, hub.verify\_token and hub.challenge parameters are read from it. |  | String |
 | **CamelHttpQuery** (consumer) Constant: [`HTTP_QUERY`](https://javadoc.io/doc/org.apache.camel/camel-whatsapp/latest/org/apache/camel/component/whatsapp/WhatsAppConstants.html#HTTP_QUERY) | In webhook mode, the query of a verification request, set by the HTTP server. Read only when CamelHttpRawQuery is not set. |  | String |
@@ -158,7 +159,7 @@ The message body at each side of the WhatsApp component: _Consumer_ is the body 
 | --- | --- | --- |
 | **Consumer** | `text` or `null` | In webhook mode (webhook:whatsapp:…​), the event that WhatsApp posts, as JSON text. The verification request of WhatsApp (a GET) also reaches the route, with the hub.challenge as the body, when hub.mode is subscribe and hub.verify\_token matches webhookVerifyToken; else it is answered with 403 (or 400 when the parameters are missing) and does not reach the route. An event without a valid X-Hub-Signature-256 is answered with 403 and does not reach the route, unless webhookVerification is false. |
 | **Consumer reply** | `any` | The body at the end of the route is not sent: an event is answered with an empty 200, and the verification request with the hub.challenge. |
-| **Producer input** | `pojo` or `null` | A request of org.apache.camel.component.whatsapp.model: a TextMessageRequest, MediaMessageRequest, LocationMessageRequest, ContactMessageRequest, InteractiveMessageRequest or TemplateMessageRequest to send a message, or an UploadMediaRequest to upload a media file. Text, bytes, a Map or another POJO fails: build the request. No body sends nothing. |
+| **Producer input** | `text`, `pojo` or `null` | A String (or body convertible to String) sends a text message to the recipient endpoint option or CamelWhatsAppRecipientPhoneNumberId header. Alternatively, provide a TextMessageRequest, MediaMessageRequest, LocationMessageRequest, ContactMessageRequest, InteractiveMessageRequest, TemplateMessageRequest or UploadMediaRequest. Existing request objects retain their own recipient. No body sends nothing. |
 | **Producer output** | `pojo` or `unchanged` | The org.apache.camel.component.whatsapp.model.MessageResponse of WhatsApp, with the ids of the messages sent, or the id of the media uploaded. No body is left as it is. |
 
 The bodies are the ones with the default options. A side that is not listed is not known, and tooling does not guess it. The carriers, the sides and the tools that use them are described in [Message Body Types](../../manual/body-types.md).
@@ -190,7 +191,7 @@ from("direct:start")
 	.to("whatsapp:123456789:insertYourPhoneNumberIdHere?authorizationToken=123456789:insertYourAuthorizationTokenHere");
 ```
 
-In YAML, a Groovy expression builds the request:
+In YAML, a plain-text body can be sent without scripting by setting the `recipient` endpoint option:
 
 ```yaml
 - route:
@@ -198,19 +199,15 @@ In YAML, a Groovy expression builds the request:
       uri: direct:start
       steps:
         - setBody:
-            expression:
-              groovy:
-                expression: |
-                  def request = new org.apache.camel.component.whatsapp.model.TextMessageRequest()
-                  request.to = '{{whatsapp.recipient}}'
-                  request.text = new org.apache.camel.component.whatsapp.model.TextMessage()
-                  request.text.body = 'This is an auto-generated message from Camel'
-                  request
+            constant: "This is an auto-generated message from Camel"
         - to:
             uri: "whatsapp:{{whatsapp.phone-number-id}}"
             parameters:
               authorizationToken: "{{whatsapp.authorization-token}}"
+              recipient: "{{whatsapp.recipient}}"
 ```
+
+For a recipient that changes per exchange, use the `CamelWhatsAppRecipientPhoneNumberId` message header. It takes precedence over the `recipient` endpoint option for plain-text bodies. Existing structured message requests continue to use their own `to` field.
 
 For more information you can refer to [Cloud API Reference](https://developers.facebook.com/docs/whatsapp/cloud-api/reference), Supported API are: [Messages](https://developers.facebook.com/docs/whatsapp/cloud-api/reference/messages) and [Media](https://developers.facebook.com/docs/whatsapp/cloud-api/reference/media)
 

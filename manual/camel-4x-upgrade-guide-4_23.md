@@ -5,10 +5,10 @@ This document is for helping you upgrade your Apache Camel application from Came
 > **Note**
 > [The Camel Upgrade Recipes project](https://github.com/apache/camel-upgrade-recipes/) provides automated assistance for some common migration tasks. Note that manual migration is still required. See the [documentation](camel-upgrade-recipes-tool.md) page for details.
 
-319 entries in this guide:
+320 entries in this guide:
 
 -   109 Breaking
--   187 Behavior change
+-   188 Behavior change
 -   8 Deprecation
 -   15 Good to know
 
@@ -474,6 +474,14 @@ Breaking
 Since 4.16, the `samplingInterval` default of 0.0 was ignored and milo’s own `OpcUaMonitoredItem` default of 1000 ms was used. Now the parameter is used again, but the default is changed to 1000.0 to take the previous behaviour (starting with 4.16) into account. The same applies to a configured `requestedPublishingInterval` or data-change filter, which now take effect. The parameter `requestedPublishingInterval` is now part of the cache key, resulting in multiple clients for different values set.
 
 The parameter `dataChangeFilterDeadbandType` changes type from `UInteger` to `Integer`. This changes the public `MonitorFilterConfiguration` getter/setter and the endpoint-DSL builder method, so Java code passing a `UInteger` will no longer compile.
+
+### camel-ai-tool - structured content for tools with an output schema
+
+Behavior change
+
+`AiToolResult.Success` now carries an optional `structuredContent` field when the tool declares an output schema (`outputParameter.*` or `outputSchema`). The MCP bridge maps this to `CallToolResult.structuredContent` and publishes `Tool.outputSchema` to MCP clients. LangChain4j and Spring AI adapters continue to use the string `value()` only.
+
+SPI extensions in this release: `McpToolCallResult` gains a third `structuredContent` component; `McpServerTool` adds `outputSchemaJson()`; `AiToolSpec` constructor accepts output schema fields. Custom `McpServerEngine` implementations should forward structured content when present.
 
 ### camel-avro, camel-avro-rpc - Apache Avro 1.12.2 trusted packages
 
@@ -3168,7 +3176,7 @@ Breaking
 
 A set of starter defaults changed in this release. Each is a deliberate change to what an application gets when it configures nothing, so an existing deployment that relied on the previous default has to opt back in.
 
-#### camel-jolokia-starter binds to loopback
+#### camel-jolokia-starter - binds to loopback
 
 The Jolokia agent’s bind address now defaults to `127.0.0.1` instead of `0.0.0.0`, matching the default of the Jolokia JVM agent this starter is an alternative to. The starter ships no authenticator, and TLS is configured only when the Kubernetes service-account CA file is present, so the previous default put an unauthenticated management endpoint on every interface as soon as the starter was on the classpath.
 
@@ -3196,7 +3204,7 @@ camel.vault.ignore-resolution-failures = true
 
 The failure is then logged at `WARN` rather than `DEBUG`, so it is visible at the default log level.
 
-#### camel-undertow-spring-security-starter validates the token issuer and audience
+#### camel-undertow-spring-security-starter - validates the token issuer and audience
 
 The JWT decoder was built with only a claim-set converter, so signature and timestamps were checked but the `iss` claim was not, and the configured `clientId` was never bound to the token. Every client of a realm shares the signing key, so a token minted for a different client of the same realm was accepted.
 
@@ -3206,7 +3214,7 @@ The decoder now installs an issuer validator for the configured realm and requir
 camel.security.undertow.keycloak.validate-audience = false
 ```
 
-#### camel-platform-http-starter enforces fileNameExtWhitelist
+#### camel-platform-http-starter - enforces fileNameExtWhitelist
 
 `fileNameExtWhitelist` was evaluated against the multipart field name rather than the submitted file name, so it accepted uploads it was configured to reject. It now checks the submitted file name, treats a name with no extension as not accepted while a whitelist is configured, and matches whole comma-separated extension tokens instead of testing for a substring.
 
@@ -3224,7 +3232,7 @@ Applications running with `camel.security.policy=fail` that configure Camel thro
 
 `String` to `java.io.File` is unchanged: there the `String` genuinely is a path.
 
-#### camel-observability-services-starter narrows its injected defaults
+#### camel-observability-services-starter - narrows its injected defaults
 
 The starter contributes a set of management defaults as soon as it is on the classpath. Three of them were wider than the Spring Boot or Camel setting they replaced, and have been brought back in line.
 
@@ -3254,7 +3262,7 @@ camel.health.exposure-level = full
 
 The defaults are still registered as the lowest precedence property source, so all three settings are overridden by ordinary application configuration.
 
-#### camel-debug-starter no longer opens a JMX connector by default
+#### camel-debug-starter - no longer opens a JMX connector by default
 
 `camel.debug.jmx-connector-enabled` now defaults to `false` instead of `true`. Adding `camel-debug-starter` to the classpath still installs and enables the `BacklogDebugger`, which is what the starter is for, but it no longer creates an RMI registry and JMX RMI server on `camel.debug.jmx-connector-port` (`1099`). Nothing listens until the connector is asked for.
 
@@ -3271,7 +3279,7 @@ Enable it only on a trusted network, with the port bound to a loopback interface
 
 The `camel debug` command of Camel JBang is unaffected: it drives a Spring Boot application through the local CLI connector from `camel-cli-connector-starter`, not through JMX.
 
-#### camel-spring-boot health check stack traces moved to the full exposure level
+#### camel-spring-boot - health check stack traces moved to the full exposure level
 
 The Camel health indicator added the full stack trace of a failed health check as `error.stacktrace` to the per-check data in `/actuator/health` at every exposure level except `oneline`. A DOWN check whose result carries an exception — a consumer that lost its broker, a pool that cannot connect — therefore serialised the whole cause chain into the actuator response at the default exposure level.
 
@@ -3285,7 +3293,7 @@ camel.health.exposure-level = full
 
 Note that `full` also stops filtering the health check metadata out of the per-check data, so the output is more verbose than the previous default in other respects too.
 
-#### camel-platform-http-starter deletes multipart uploads when the exchange completes
+#### camel-platform-http-starter - deletes multipart uploads when the exchange completes
 
 Multipart file uploads are copied out of the servlet container into the servlet temporary directory so that they remain readable after the HTTP request has completed. These temporary copies were never removed and accumulated for the lifetime of the application. They are now deleted when the exchange is done being routed, that is after the response has been written, which aligns the starter with the `deleteUploadedFilesOnEnd` option of `camel-platform-http-vertx` and with `camel-http-common`, where the container deletes its own part files.
 
@@ -3295,7 +3303,7 @@ Routes that consume the upload while the exchange is being routed (saving it wit
 camel.component.platform-http.server.delete-uploaded-files-on-end=false
 ```
 
-#### camel-platform-http-starter path variables follow the matched path
+#### camel-platform-http-starter - path variables follow the matched path
 
 Path variable headers are now taken from the path Spring matched the request against, instead of from the undecoded request URI. The values are therefore percent-decoded and carry no matrix parameters, which is what the vertx engine has always provided.
 
@@ -3312,7 +3320,7 @@ An application that decoded the header itself, or that parsed matrix parameters 
 
 `CamelHttpPath` (`Exchange.HTTP_PATH`) is unchanged: it still reports the raw request path with the servlet context-path removed.
 
-#### camel-micrometer-starter bounds the uri tag
+#### camel-micrometer-starter - bounds the uri tag
 
 The starter contributes the `uri` low cardinality tag of the `http.server.requests` metrics when `camel.metrics.uri-tag-enabled = true`. Two things change in this release.
 
@@ -3324,7 +3332,7 @@ With `camel.metrics.uri-tag-dynamic = true` the requested path is still used, su
 
 Dashboards and alerts that matched on the raw path of requests that are not served by Camel must use the Spring value instead, for example the mapped pattern `/actuator/health` of a Spring MVC endpoint.
 
-#### camel-jasypt-starter defaults to PBEWITHHMACSHA256ANDAES\_256
+#### camel-jasypt-starter - defaults to PBEWITHHMACSHA256ANDAES\_256
 
 `camel.component.jasypt.algorithm` now defaults to `PBEWITHHMACSHA256ANDAES_256` instead of `PBEWithMD5AndDES`. The starter already recognises that algorithm as one that requires an initialization vector, so `org.jasypt.iv.RandomIvGenerator` is installed automatically when `camel.component.jasypt.iv-generator-class-name` is not set.
 
@@ -3441,7 +3449,7 @@ With optimistic locking, `JdbcAggregationRepository` (and `ClusteredJdbcAggregat
 
 A new group now starts with a random positive version instead of `1`, so that a version read from an earlier group of the same correlation key never matches it. The `version` column must therefore be a 64-bit integer, as in the documented `version BIGINT NOT NULL`. Groups stored before the upgrade keep their version.
 
-#### camel-sql, camel-sql-stored - the query/template override headers are gated
+#### camel-sql - the query/template override headers are gated
 
 Breaking
 

@@ -849,7 +849,7 @@ These Kamelet options had the name of a parameter that the `kamelet:` component 
 
 With the old name, `google-vertexai-sink` fails at startup because `region` is missing, and the other Kamelets ignore it.
 
-### Kamelets - the component headers of the incoming message are removed
+### Kamelets - the component headers of the incoming message are not kept
 
 Breaking
 
@@ -6515,7 +6515,7 @@ Rename the alias of the key to the algorithm of the key, for example `RS256` for
 keytool -changealias -alias keycloak -destalias RS256 -keystore keycloak-realm.p12 -storetype PKCS12
 ```
 
-### camel-platform-http-main, camel-netty-http, camel-undertow - the Authorization header is removed after the login is checked
+### camel-platform-http-main, camel-netty-http, camel-undertow - the Authorization header is not in the message after the login is checked
 
 Breaking
 

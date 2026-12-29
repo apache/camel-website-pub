@@ -5,10 +5,10 @@ This document is for helping you upgrade your Apache Camel application from Came
 > **Note**
 > [The Camel Upgrade Recipes project](https://github.com/apache/camel-upgrade-recipes/) provides automated assistance for some common migration tasks. Note that manual migration is still required. See the [documentation](camel-upgrade-recipes-tool.md) page for details.
 
-27 entries in this guide:
+29 entries in this guide:
 
 -   17 Breaking
--   2 Behavior change
+-   4 Behavior change
 -   1 Deprecation
 -   7 Good to know
 
@@ -22,7 +22,48 @@ If using object codec, then you should configure the `objectCodecPattern` config
 
 ## Upgrading from 4.4.3 to 4.4.4
 
+### camel-opentelemetry - span activation and deactivation fixed
+
+Behavior change
+
 The `camel-opentelemetry` component has had significant bug fixes to handle span activation/deactivations better when Camel route messages synchronously and asynchronously. This component should also work better on Spring Boot.
+
+## Upgrading from 4.4.2 to 4.4.3
+
+No changes
+
+## Upgrading from 4.4.1 to 4.4.2
+
+No changes
+
+## Upgrading from 4.4.0 to 4.4.1
+
+### camel-core - Rest DSL: property placeholders are resolved eagerly
+
+Behavior change
+
+Rest DSL will now eagerly resolve property placeholders that are used during building the `rest:` endpoint. For example with a Rest DSL using a placeholder (`app.mypath = helloapp`) in the `path`:
+
+```yaml
+- rest:
+    path: "{{app.mypath}}"
+    post:
+      - to: direct:demo
+```
+
+The placeholder was not resolved in the `rest` endpoint, which could be seen during startup logging:
+
+```text
+Routes startup (total:2)
+Started demo (rest://post:%7B%7Bapp.mypath%7D%7D)
+```
+
+The placeholder is now resolved eagerly, and you will see startup logs such as:
+
+```text
+Routes startup (total:2)
+Started demo (rest://post:helloapp)
+```
 
 ## Upgrading Camel 4.3 to 4.4
 
