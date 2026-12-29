@@ -421,7 +421,35 @@ The AWS Textract component supports the following message header(s), which is/ar
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelAwsTextractOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-aws2-textract/latest/org/apache/camel/component/aws2/textract/Textract2Constants.html#OPERATION) | The operation to perform. It replaces the operation option. |  | String |
+| **CamelAwsTextractOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-aws2-textract/latest/org/apache/camel/component/aws2/textract/Textract2Constants.html#OPERATION) | 
+The operation to perform. It replaces the operation option.
+
+Enum values:
+
+-   detectDocumentText
+    
+-   analyzeDocument
+    
+-   analyzeExpense
+    
+-   startDocumentTextDetection
+    
+-   startDocumentAnalysis
+    
+-   startExpenseAnalysis
+    
+-   getDocumentTextDetection
+    
+-   getDocumentAnalysis
+    
+-   getExpenseAnalysis
+    
+
+
+
+
+
+ |  | Textract2Operations |
 | **CamelAwsTextractS3Bucket** (producer) Constant: [`S3_BUCKET`](https://javadoc.io/doc/org.apache.camel/camel-aws2-textract/latest/org/apache/camel/component/aws2/textract/Textract2Constants.html#S3_BUCKET) | The name of the S3 bucket of the document, used only when the s3Bucket option is not set. When the bucket and the object are both known, the operation reads the document from that S3 object instead of the message body. Not used with pojoRequest. |  | String |
 | **CamelAwsTextractS3Object** (producer) Constant: [`S3_OBJECT`](https://javadoc.io/doc/org.apache.camel/camel-aws2-textract/latest/org/apache/camel/component/aws2/textract/Textract2Constants.html#S3_OBJECT) | The name (key) of the S3 object of the document, used only when the s3Object option is not set. Not used with pojoRequest. |  | String |
 | **CamelAwsTextractS3ObjectVersion** (producer) Constant: [`S3_OBJECT_VERSION`](https://javadoc.io/doc/org.apache.camel/camel-aws2-textract/latest/org/apache/camel/component/aws2/textract/Textract2Constants.html#S3_OBJECT_VERSION) | The version of the S3 object of the document, used only when the s3ObjectVersion option is not set and the document is an S3 object. Not used with pojoRequest. |  | String |

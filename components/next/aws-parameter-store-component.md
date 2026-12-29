@@ -411,7 +411,33 @@ The AWS Parameter Store component supports the following message header(s), whic
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelAwsParameterStoreOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-aws-parameter-store/latest/org/apache/camel/component/aws/parameterstore/ParameterStoreConstants.html#OPERATION) | The operation that the producer performs. It replaces the operation option. |  | String |
+| **CamelAwsParameterStoreOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-aws-parameter-store/latest/org/apache/camel/component/aws/parameterstore/ParameterStoreConstants.html#OPERATION) | 
+The operation that the producer performs. It replaces the operation option.
+
+Enum values:
+
+-   getParameter
+    
+-   getParameters
+    
+-   getParametersByPath
+    
+-   putParameter
+    
+-   deleteParameter
+    
+-   deleteParameters
+    
+-   describeParameters
+    
+-   getParameterHistory
+    
+
+
+
+
+
+ |  | ParameterStoreOperations |
 | **CamelAwsParameterStoreMaxResults** (producer) Constant: [`MAX_RESULTS`](https://javadoc.io/doc/org.apache.camel/camel-aws-parameter-store/latest/org/apache/camel/component/aws/parameterstore/ParameterStoreConstants.html#MAX_RESULTS) | The maximum number of items in the response of getParametersByPath (1 to 10), describeParameters and getParameterHistory (1 to 50). Parameter Store can return fewer items and a nextToken in the response: the producer does not request the next pages. To read them, send the request with pojoRequest=true and the nextToken. |  | Integer |
 | **CamelAwsParameterStoreName** (producer) Constant: [`PARAMETER_NAME`](https://javadoc.io/doc/org.apache.camel/camel-aws-parameter-store/latest/org/apache/camel/component/aws/parameterstore/ParameterStoreConstants.html#PARAMETER_NAME) | The name of the parameter, such as /myapp/config/endpoint, which getParameter, putParameter, deleteParameter and getParameterHistory require. getParameter and getParameterHistory also accept the ARN of the parameter, and getParameter a version or label selector after the name, such as /myapp/config/endpoint:3. |  | String |
 | **CamelAwsParameterStoreNames** (producer) Constant: [`PARAMETER_NAMES`](https://javadoc.io/doc/org.apache.camel/camel-aws-parameter-store/latest/org/apache/camel/component/aws/parameterstore/ParameterStoreConstants.html#PARAMETER_NAMES) | The names of the parameters, separated by commas, which getParameters and deleteParameters require. Spaces around the names are trimmed and empty names are ignored. Parameter Store accepts at most 10 names in one request. The names that Parameter Store does not find or cannot use are listed in the invalidParameters() of the response. |  | String |

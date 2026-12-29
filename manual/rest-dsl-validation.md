@@ -291,7 +291,7 @@ It is possible to enable validation of the incoming client request. The validati
 -   Parsing error of the message body, when the Content-Type is JSON. (Returns HTTP Status 400)
     
 
-If the validation fails, then Rest DSL will return a response with an HTTP error code.
+If the validation fails, then Rest DSL will return a response with an HTTP error code, and the reason as plain text (see [Customizing the answer to a refused request](#_customizing_the_answer_to_a_refused_request)).
 
 The validation is by default turned off (to be backwards compatible). It can be turned on via `clientRequestValidation` as shown below:
 
@@ -376,3 +376,145 @@ Camel has a _response validator_ as well, which you turn on with `clientResponse
 If any error is detected the HTTP Status 500 is returned.
 
 Also, the `camel-openapi-validator` can be added to the classpath to have a more powerful response validator, that can be used to validate the response payload is structured according to the OpenAPI specification.
+
+### Customizing the answer to a refused request
+
+A request that Rest DSL refuses itself is answered before a route runs, so `onException` in a route does not see it. To answer in the error format of your API, set `clientError` on the rest configuration: the body of the answer for a HTTP status code, as a template in the [Simple](../components/4.22.x/languages/simple-language.md) language. A template for `default` is used for every status code without a template of its own, and without a template Camel gives its default answer.
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+-   Properties
+    
+
+```java
+restConfiguration()
+    .clientRequestValidation(true)
+    .clientError(400, """
+        {
+          "code": "INVALID_REQUEST",
+          "correlationId": "${escape(json,${header.X-Correlation-ID})}",
+          "details": ${toJson(${variable.CamelRestErrorReasons})}
+        }
+        """)
+    .clientError("default", "resource:classpath:errors/default.json");
+```
+
+```xml
+<restConfiguration clientRequestValidation="true">
+    <clientError status="400"><![CDATA[
+        {
+          "code": "INVALID_REQUEST",
+          "correlationId": "${escape(json,${header.X-Correlation-ID})}",
+          "details": ${toJson(${variable.CamelRestErrorReasons})}
+        }
+    ]]></clientError>
+    <clientError status="default">resource:classpath:errors/default.json</clientError>
+</restConfiguration>
+```
+
+```yaml
+- restConfiguration:
+    clientRequestValidation: true
+    clientError:
+      - status: "400"
+        body: |-
+          {
+            "code": "INVALID_REQUEST",
+            "correlationId": "${escape(json,${header.X-Correlation-ID})}",
+            "details": ${toJson(${variable.CamelRestErrorReasons})}
+          }
+      - status: "default"
+        body: "resource:classpath:errors/default.json"
+```
+
+```properties
+camel.rest.client-request-validation = true
+camel.rest.client-error[400] = {"code": "INVALID_REQUEST", "details": ${toJson(${variable.CamelRestErrorReasons})}}
+camel.rest.client-error[default] = resource:classpath:errors/default.json
+```
+
+Camel sets the HTTP status and the `Content-Type`, which is `application/json`, `application/xml` or `text/plain`, depending on what the answer looks like. Set `clientErrorContentType` for another one, such as `application/problem+json`.
+
+The template can use the request, and these variables:
+
+-   `CamelRestErrorStatus`: the HTTP status code of the answer.
+    
+-   `CamelRestErrorReasons`: the list of reasons why the request is refused, which is empty when there is only a status code.
+    
+
+> **Important**
+> The values in the request come from the client. Write a text of the request inside quotes with `escape(json,…​)`, as for the header in the example, so that it cannot add fields to the answer. `toJson` does not escape a text, but it does escape the texts in a list such as `CamelRestErrorReasons`.
+
+A template that is not valid, or a file that does not exist, fails the start of Camel. When a template fails for a request, Camel logs a WARN and gives the default answer.
+
+Which requests Camel refuses itself depends on the status code:
+
+-   400: with `clientRequestValidation`.
+    
+-   415 and 406: with `clientRequestValidation`. On [Platform HTTP](../components/4.22.x/platform-http-component.md), the HTTP server answers them before that. Set `serverRequestValidation=false` on the component to leave it to Camel.
+    
+-   404 and 405: only for contract-first Rest DSL. Set `unmatchedRequestHandling` to `camel`, so that the HTTP server leaves these requests to Camel, and also those with a 415 or 406. See [Unmatched requests](../components/next/rest-openapi-component.html#_unmatched_requests). For code-first Rest DSL, the HTTP server answers these requests.
+    
+
+### Answering a refused request with a Java bean
+
+When a template is not enough, add a bean to the [Registry](registry.md) that implements `org.apache.camel.spi.RestClientRequestValidator`. It is used instead of the validator of Camel, so let it call that validator, and change the error that it returns: `OpenApiRestClientRequestValidator` from `camel-openapi-validator`, or `DefaultRestClientRequestValidator` from `camel-support`. There must be only one such bean, and `clientError` is not used for what it refuses.
+
+The `Content-Type` of the answer is `application/json` or `application/xml` when the body of the error looks like it, else `text/plain`. Set the header in the validator for another one.
+
+With contract-first Rest DSL, the requests that match no operation of the specification can be answered by a bean of the type `RestUnmatchedRequestHandler`. One bean can do both, so all the refused requests get the same format:
+
+```java
+public class ApiErrors implements RestClientRequestValidator, RestUnmatchedRequestHandler {
+
+    // the validator that finds the errors
+    private final RestClientRequestValidator validator = new OpenApiRestClientRequestValidator();
+
+    @Override
+    public ValidationError validate(Exchange exchange, ValidationContext context) {
+        ValidationError error = validator.validate(exchange, context);
+        if (error == null) {
+            return null;
+        }
+        exchange.getMessage().setHeader(Exchange.CONTENT_TYPE, "application/problem+json");
+        return new ValidationError(
+                error.statusCode(), problem(error.statusCode(), "The request is not valid", error.body()));
+    }
+
+    @Override
+    public void handle(Exchange exchange, int statusCode, List<String> allowedMethods) {
+        String title = switch (statusCode) {
+            case 404 -> "There is no such resource";
+            case 405 -> "The method is not allowed";
+            default -> "The media type is not supported";
+        };
+        if (!allowedMethods.isEmpty()) {
+            exchange.getMessage().setHeader("Allow", String.join(", ", allowedMethods));
+        }
+        exchange.getMessage().setHeader(Exchange.HTTP_RESPONSE_CODE, statusCode);
+        exchange.getMessage().setHeader(Exchange.CONTENT_TYPE, "application/problem+json");
+        exchange.getMessage().setBody(problem(statusCode, title, null));
+    }
+
+    private static String problem(int status, String title, String detail) {
+        JsonObject json = new JsonObject();
+        json.put("status", status);
+        json.put("title", title);
+        if (detail != null) {
+            json.put("detail", detail);
+        }
+        return json.toJson();
+    }
+}
+```
+
+This bean is used by a service such as:
+
+```java
+rest().clientRequestValidation(true)
+    .openApi().specification("petstore-v3.json").unmatchedRequestHandling("camel");
+```

@@ -41,6 +41,8 @@ With the Camel CLI you rarely set these options yourself:
 -   `--management-port` sets the port, for example `camel run orders.camel.yaml --observe --management-port=9000`.
     
 
+The routes are served by the HTTP server, on the port of `camel.server.port` (default `8080`). With `--console` alone both servers have port `8080` by default, and share it.
+
 `camel-observability-services` is also the quickest way to the production endpoints in a Camel Main application: the dependency alone presets these options (your own values win):
 
 ```properties

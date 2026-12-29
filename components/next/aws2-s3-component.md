@@ -189,7 +189,7 @@ Enum values:
 | **doneFileName** (consumer) | The key of a done file: when it is set, a poll consumes objects only when an object with this key exists in the bucket (checked with HeadObject at the start of each poll). It is one fixed key, not a pattern. The done file is listed and consumed like the other objects, unless the prefix option leaves it out. |  | String |
 | **fileName** (consumer) | The key of the one object to consume. When it is set, each poll gets this object instead of listing the bucket, and the endpoint does not check at startup that the bucket exists (so autoCreateBucket and policy are not applied). |  | String |
 | **includeBody** (consumer) | Whether the consumer reads the content of each object into the message body as a byte array, and then closes the object stream. When false, the body is the object stream itself (a ResponseInputStream of the AWS SDK), which holds an HTTP connection of the S3 client until it is closed: autocloseBody closes it when the exchange completes, otherwise the route must close it. ignoreBody takes precedence over this option. | true | boolean |
-| **includeFolders** (consumer) | Whether the consumer consumes the folder objects, the objects whose Content-Type is application/x-directory (such as the S3 console creates for a folder). When false, they are skipped and stay in the bucket. | true | boolean |
+| **includeFolders** (consumer) | Whether the consumer consumes the folder objects: the zero-byte objects whose key ends with / and the objects whose Content-Type starts with application/x-directory (such as the S3 console creates for a folder). When false, they are skipped and stay in the bucket; zero-byte objects whose key ends with / are skipped before getting or heading them. | true | boolean |
 | **moveAfterRead** (consumer) | Whether to copy each consumed object to the destinationBucket after its exchange completes successfully, with the key destinationBucketPrefix + key + destinationBucketSuffix. The object is removed from the bucket only by deleteAfterRead (true by default): with deleteAfterRead false, it is copied, not moved. If the exchange fails, nothing is copied. | false | boolean |
 | **removePrefixOnMove** (consumer) | Whether moveAfterRead removes the value of the prefix option from the start of the object key, before it adds destinationBucketPrefix and destinationBucketSuffix: with the prefix demo/notify/ and the destinationBucketPrefix demo/archive/, the object demo/notify/example.txt is copied as demo/archive/example.txt, and without destinationBucketPrefix as example.txt. | false | boolean |
 | **autocloseBody** (consumer (advanced)) | Whether the consumer closes the object stream when the exchange completes, when includeBody is false and the body is the stream. When false, the route must close the stream, otherwise the HTTP connection that it holds does not go back to the connection pool of the S3 client. Not used when includeBody is true, as the stream is then closed once read. | true | boolean |
@@ -478,7 +478,7 @@ Enum values:
 | **doneFileName** (consumer) | The key of a done file: when it is set, a poll consumes objects only when an object with this key exists in the bucket (checked with HeadObject at the start of each poll). It is one fixed key, not a pattern. The done file is listed and consumed like the other objects, unless the prefix option leaves it out. |  | String |
 | **fileName** (consumer) | The key of the one object to consume. When it is set, each poll gets this object instead of listing the bucket, and the endpoint does not check at startup that the bucket exists (so autoCreateBucket and policy are not applied). |  | String |
 | **includeBody** (consumer) | Whether the consumer reads the content of each object into the message body as a byte array, and then closes the object stream. When false, the body is the object stream itself (a ResponseInputStream of the AWS SDK), which holds an HTTP connection of the S3 client until it is closed: autocloseBody closes it when the exchange completes, otherwise the route must close it. ignoreBody takes precedence over this option. | true | boolean |
-| **includeFolders** (consumer) | Whether the consumer consumes the folder objects, the objects whose Content-Type is application/x-directory (such as the S3 console creates for a folder). When false, they are skipped and stay in the bucket. | true | boolean |
+| **includeFolders** (consumer) | Whether the consumer consumes the folder objects: the zero-byte objects whose key ends with / and the objects whose Content-Type starts with application/x-directory (such as the S3 console creates for a folder). When false, they are skipped and stay in the bucket; zero-byte objects whose key ends with / are skipped before getting or heading them. | true | boolean |
 | **maxConnections** (consumer) | **Deprecated** Set the maxConnections parameter in the S3 client configuration. This option is deprecated and has no effect: the S3 client that Camel creates uses the connection pool of the AWS SDK, of 50 connections by default. The consumer gets each object right before routing its exchange, so it does not hold a connection for every object of a poll. To use another pool size, set the amazonS3Client option to an S3 client built with an HTTP client of that size. Deprecation note: This option has no effect and will be removed in a future release. | 60 | int |
 | **maxMessagesPerPoll** (consumer) | The maximum number of objects that one poll lists and consumes: the MaxKeys of the ListObjectsV2 request. S3 returns at most 1,000 keys for each request, so 0, a negative number (no limit) or a larger value lists up to 1,000 objects. The next poll continues the listing where the previous one stopped. | 10 | int |
 | **moveAfterRead** (consumer) | Whether to copy each consumed object to the destinationBucket after its exchange completes successfully, with the key destinationBucketPrefix + key + destinationBucketSuffix. The object is removed from the bucket only by deleteAfterRead (true by default): with deleteAfterRead false, it is copied, not moved. If the exchange fails, nothing is copied. | false | boolean |
@@ -765,7 +765,72 @@ Enum values:
 | **CamelAwsS3GrantRead** (producer) Constant: [`GRANT_READ`](https://javadoc.io/doc/org.apache.camel/camel-aws2-s3/latest/org/apache/camel/component/aws2/s3/AWS2S3Constants.html#GRANT_READ) | Allows the grantee to read the object data and its metadata. The value is a grantee expression: id= followed by the canonical user ID, emailAddress= followed by the email address, or uri= followed by the URI of the group. |  | String |
 | **CamelAwsS3GrantReadACP** (producer) Constant: [`GRANT_READ_ACP`](https://javadoc.io/doc/org.apache.camel/camel-aws2-s3/latest/org/apache/camel/component/aws2/s3/AWS2S3Constants.html#GRANT_READ_ACP) | Allows the grantee to read the object ACL. The value is a grantee expression: id= followed by the canonical user ID, emailAddress= followed by the email address, or uri= followed by the URI of the group. |  | String |
 | **CamelAwsS3GrantWriteACP** (producer) Constant: [`GRANT_WRITE_ACP`](https://javadoc.io/doc/org.apache.camel/camel-aws2-s3/latest/org/apache/camel/component/aws2/s3/AWS2S3Constants.html#GRANT_WRITE_ACP) | Allows the grantee to write the ACL for the object. The value is a grantee expression: id= followed by the canonical user ID, emailAddress= followed by the email address, or uri= followed by the URI of the group. |  | String |
-| **CamelAwsS3Operation** (common) Constant: [`S3_OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-aws2-s3/latest/org/apache/camel/component/aws2/s3/AWS2S3Constants.html#S3_OPERATION) | The operation that the producer performs, one of the values of the operation option, which this header replaces. |  | String |
+| **CamelAwsS3Operation** (common) Constant: [`S3_OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-aws2-s3/latest/org/apache/camel/component/aws2/s3/AWS2S3Constants.html#S3_OPERATION) | 
+
+The operation that the producer performs, one of the values of the operation option, which this header replaces.
+
+Enum values:
+
+-   copyObject
+    
+-   listObjects
+    
+-   deleteObject
+    
+-   deleteObjects
+    
+-   deleteBucket
+    
+-   listBuckets
+    
+-   getObject
+    
+-   getObjectRange
+    
+-   createDownloadLink
+    
+-   createUploadLink
+    
+-   headBucket
+    
+-   headObject
+    
+-   restoreObject
+    
+-   getObjectTagging
+    
+-   putObjectTagging
+    
+-   deleteObjectTagging
+    
+-   getObjectAcl
+    
+-   putObjectAcl
+    
+-   createBucket
+    
+-   getBucketTagging
+    
+-   putBucketTagging
+    
+-   deleteBucketTagging
+    
+-   getBucketVersioning
+    
+-   putBucketVersioning
+    
+-   getBucketPolicy
+    
+-   putBucketPolicy
+    
+-   deleteBucketPolicy
+    
+
+
+
+
+
+ |  | AWS2S3Operations |
 | **CamelAwsS3ServerSideEncryption** (common) Constant: [`SERVER_SIDE_ENCRYPTION`](https://javadoc.io/doc/org.apache.camel/camel-aws2-s3/latest/org/apache/camel/component/aws2/s3/AWS2S3Constants.html#SERVER_SIDE_ENCRYPTION) | The server-side encryption of the object as S3 returns it, such as AES256 or aws:kms, set by the consumer and the getObject operation. The producer does not read it: use the useSSES3 or useAwsKMS option. |  | String |
 | **CamelAwsS3ExpirationTime** (consumer) Constant: [`EXPIRATION_TIME`](https://javadoc.io/doc/org.apache.camel/camel-aws2-s3/latest/org/apache/camel/component/aws2/s3/AWS2S3Constants.html#EXPIRATION_TIME) | When a lifecycle rule of the bucket expires the object, the expiry date and the ID of the rule (the x-amz-expiration header of the response). |  | String |
 | **CamelAwsS3ReplicationStatus** (consumer) Constant: [`REPLICATION_STATUS`](https://javadoc.io/doc/org.apache.camel/camel-aws2-s3/latest/org/apache/camel/component/aws2/s3/AWS2S3Constants.html#REPLICATION_STATUS) | 

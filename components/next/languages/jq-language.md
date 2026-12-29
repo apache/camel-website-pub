@@ -261,7 +261,15 @@ from("direct:start")
             uri: mock:result
 ```
 
-The `header`, `property` and `variable` functions also support returning a default value in case the key does not exist, as shown in the following:
+The `header`, `property` and `variable` functions return a `Map`, a `List`, and a JSON object or array as JSON, so you can use them to build a message or read from them. All other values, such as numbers, are returned as text (use `tonumber` to calculate with them), and so is JSON that is stored as text (use `fromjson` to parse it).
+
+For example, when the `student` variable holds a `Map` with the name and the city of a student:
+
+```text
+{ name: variable("student").name, student: variable("student") }
+```
+
+The functions also support returning a default value in case the key does not exist, as shown in the following:
 
 -   Java
     

@@ -404,7 +404,27 @@ The AWS Kinesis Firehose component supports the following message header(s), whi
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **CamelAwsKinesisFirehoseRecordId** (producer) Constant: [`RECORD_ID`](https://javadoc.io/doc/org.apache.camel/camel-aws2-kinesis/latest/org/apache/camel/component/aws2/firehose/KinesisFirehose2Constants.html#RECORD_ID) | Set by the producer after it sent a single record: the ID that Firehose gave the record. |  | String |
-| **CamelAwsKinesisFirehoseOperation** (producer) Constant: [`KINESIS_FIREHOSE_OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-aws2-kinesis/latest/org/apache/camel/component/aws2/firehose/KinesisFirehose2Constants.html#KINESIS_FIREHOSE_OPERATION) | The operation to perform, which overrides the operation option: sendBatchRecord, createDeliveryStream, deleteDeliveryStream, describeDeliveryStream or updateDestination. |  | String |
+| **CamelAwsKinesisFirehoseOperation** (producer) Constant: [`KINESIS_FIREHOSE_OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-aws2-kinesis/latest/org/apache/camel/component/aws2/firehose/KinesisFirehose2Constants.html#KINESIS_FIREHOSE_OPERATION) | 
+The operation to perform, which overrides the operation option: sendBatchRecord, createDeliveryStream, deleteDeliveryStream, describeDeliveryStream or updateDestination.
+
+Enum values:
+
+-   sendBatchRecord
+    
+-   createDeliveryStream
+    
+-   deleteDeliveryStream
+    
+-   describeDeliveryStream
+    
+-   updateDestination
+    
+
+
+
+
+
+ |  | KinesisFirehose2Operations |
 | **CamelAwsKinesisFirehoseDeliveryStreamName** (producer) Constant: [`KINESIS_FIREHOSE_STREAM_NAME`](https://javadoc.io/doc/org.apache.camel/camel-aws2-kinesis/latest/org/apache/camel/component/aws2/firehose/KinesisFirehose2Constants.html#KINESIS_FIREHOSE_STREAM_NAME) | The name of the delivery stream that the deleteDeliveryStream and describeDeliveryStream operations act on, when the body is not their request. The other operations and the sending of a single record do not use it. |  | String |
 | **CamelAwsKinesisFirehoseDeliveryStreamArn** (createDeliveryStream) Constant: [`DELIVERY_STREAM_ARN`](https://javadoc.io/doc/org.apache.camel/camel-aws2-kinesis/latest/org/apache/camel/component/aws2/firehose/KinesisFirehose2Constants.html#DELIVERY_STREAM_ARN) | Set after the createDeliveryStream and describeDeliveryStream operations: the ARN of the delivery stream. |  | String |
 | **CamelAwsKinesisFirehoseFailedRecordCount** (sendBatchRecord) Constant: [`FAILED_RECORD_COUNT`](https://javadoc.io/doc/org.apache.camel/camel-aws2-kinesis/latest/org/apache/camel/component/aws2/firehose/KinesisFirehose2Constants.html#FAILED_RECORD_COUNT) | Set after the sendBatchRecord operation: the number of records that Firehose did not write (the FailedPutCount of the response). The producer does not send them again, and the exchange does not fail. |  | Integer |

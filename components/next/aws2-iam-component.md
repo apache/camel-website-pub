@@ -506,7 +506,83 @@ The AWS Identity and Access Management (IAM) component supports the following me
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelAwsIAMOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-aws2-iam/latest/org/apache/camel/component/aws2/iam/IAM2Constants.html#OPERATION) | The operation that the producer performs. It replaces the operation option. |  | String |
+| **CamelAwsIAMOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-aws2-iam/latest/org/apache/camel/component/aws2/iam/IAM2Constants.html#OPERATION) | 
+The operation that the producer performs. It replaces the operation option.
+
+Enum values:
+
+-   listAccessKeys
+    
+-   createUser
+    
+-   deleteUser
+    
+-   getUser
+    
+-   listUsers
+    
+-   createAccessKey
+    
+-   deleteAccessKey
+    
+-   updateAccessKey
+    
+-   createGroup
+    
+-   deleteGroup
+    
+-   listGroups
+    
+-   addUserToGroup
+    
+-   removeUserFromGroup
+    
+-   createRole
+    
+-   deleteRole
+    
+-   getRole
+    
+-   listRoles
+    
+-   createPolicy
+    
+-   deletePolicy
+    
+-   getPolicy
+    
+-   listPolicies
+    
+-   attachUserPolicy
+    
+-   detachUserPolicy
+    
+-   attachGroupPolicy
+    
+-   detachGroupPolicy
+    
+-   attachRolePolicy
+    
+-   detachRolePolicy
+    
+-   createInstanceProfile
+    
+-   deleteInstanceProfile
+    
+-   getInstanceProfile
+    
+-   listInstanceProfiles
+    
+-   addRoleToInstanceProfile
+    
+-   removeRoleFromInstanceProfile
+    
+
+
+
+
+
+ |  | IAM2Operations |
 | **CamelAwsIAMUsername** (producer) Constant: [`USERNAME`](https://javadoc.io/doc/org.apache.camel/camel-aws2-iam/latest/org/apache/camel/component/aws2/iam/IAM2Constants.html#USERNAME) | The name of the IAM user. createUser, deleteUser, getUser, addUserToGroup, removeUserFromGroup, attachUserPolicy and detachUserPolicy require it. listAccessKeys, createAccessKey, deleteAccessKey and updateAccessKey use it to select the user of the access key; when not set, IAM takes the user of the access key that signs the request. |  | String |
 | **CamelAwsIAMAccessKeyID** (producer) Constant: [`ACCESS_KEY_ID`](https://javadoc.io/doc/org.apache.camel/camel-aws2-iam/latest/org/apache/camel/component/aws2/iam/IAM2Constants.html#ACCESS_KEY_ID) | The ID of the access key that deleteAccessKey deletes or updateAccessKey updates. Both operations require it. |  | String |
 | **CamelAwsIAMAccessKeyStatus** (producer) Constant: [`ACCESS_KEY_STATUS`](https://javadoc.io/doc/org.apache.camel/camel-aws2-iam/latest/org/apache/camel/component/aws2/iam/IAM2Constants.html#ACCESS_KEY_STATUS) | The status that updateAccessKey sets on the access key: Active or Inactive, in any case. updateAccessKey requires it, and another value fails the exchange. |  | String |

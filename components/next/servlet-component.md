@@ -380,7 +380,7 @@ The paths of the Rest DSL services are relative to the servlet mapping, as the p
 
 To receive an HTML form upload (`multipart/form-data`), set `attachmentMultipartBinding=true` on the endpoint. Each part of the request becomes an attachment of the message, keyed by its form field name, with the part headers (such as `Content-Disposition`) as attachment headers. The form fields without a file are attachments too. This option turns on `disableStreamCache`.
 
-When several parts have the same field name, such as the files of `<input type="file" name="files" multiple>`, the first one is the attachment `files`, and the next ones are `files[1]`, `files[2]` and so on. The `CamelAttachmentsSize` header is the number of attachments. `DataHandler.getName()` is the file name that the client sent, or the field name when the part is not a file. As the client chooses this name, do not use it as a file path without a check.
+When several parts have the same field name, such as the files of `<input type="file" name="files" multiple>`, the first one is the attachment `files`, and the next ones are `files[1]`, `files[2]` and so on. The `CamelAttachmentsSize` header is the number of attachments. `DataHandler.getName()` is the file name that the client sent, or the field name when the part is not a file or has an empty file name. As the client chooses this name, do not use it as a file path without a check.
 
 Camel reads the parts with `HttpServletRequest.getParts()`, which works only when `CamelHttpTransportServlet` has a multipart configuration:
 

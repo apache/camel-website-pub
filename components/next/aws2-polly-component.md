@@ -1093,8 +1093,37 @@ The AWS Polly component supports the following message header(s), which is/are l
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelAwsPollyOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-aws2-polly/latest/org/apache/camel/component/aws2/polly/Polly2Constants.html#OPERATION) | The operation to perform. It replaces the operation option. |  | String |
+| **CamelAwsPollyOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-aws2-polly/latest/org/apache/camel/component/aws2/polly/Polly2Constants.html#OPERATION) | 
+The operation to perform. It replaces the operation option.
+
+Enum values:
+
+-   synthesizeSpeech
+    
+-   describeVoices
+    
+-   listLexicons
+    
+-   getLexicon
+    
+-   putLexicon
+    
+-   deleteLexicon
+    
+-   startSpeechSynthesisTask
+    
+-   getSpeechSynthesisTask
+    
+-   listSpeechSynthesisTasks
+    
+
+
+
+
+
+ |  | Polly2Operations |
 | **CamelAwsPollyVoiceId** (producer) Constant: [`VOICE_ID`](https://javadoc.io/doc/org.apache.camel/camel-aws2-polly/latest/org/apache/camel/component/aws2/polly/Polly2Constants.html#VOICE_ID) | 
+
 The ID of the voice that speaks the text, such as Joanna, for synthesizeSpeech and startSpeechSynthesisTask. It is used only when the voiceId option is not set.
 
 Enum values:

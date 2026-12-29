@@ -596,6 +596,8 @@ rest().openApi()
       unmatchedRequestHandling: camel
 ```
 
+The answer has only the status code, and the `Allow` header for a 405. To give it a body, set `clientError` on the rest configuration, which is a template for each status code, such as `camel.rest.client-error[404]` (see [Rest DSL validation](../../manual/rest-dsl-validation.md)), or use a bean, as shown below.
+
 The option is supported by the built-in `platform-http` consumer component: Camel Main when using [Platform HTTP](platform-http-component.md), and Spring Boot when using the platform-http starter (`camel-platform-http-starter`). Other consumer components are not tested and can decide to handle, ignore or reject the parameter.
 
 On Camel Main and Quarkus, the catch-all route is evaluated last on the HTTP server, so it never shadows the operation routes of other APIs served by the same server, even when their base paths are nested under this API.

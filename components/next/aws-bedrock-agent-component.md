@@ -377,11 +377,28 @@ The AWS Bedrock Agent component supports the following message header(s), which 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelAwsBedrockAgentOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-aws-bedrock/latest/org/apache/camel/component/aws2/bedrock/agent/BedrockAgentConstants.html#OPERATION) | The operation that the producer performs. It replaces the operation option. |  | String |
+| **CamelAwsBedrockAgentOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-aws-bedrock/latest/org/apache/camel/component/aws2/bedrock/agent/BedrockAgentConstants.html#OPERATION) | 
+The operation that the producer performs. It replaces the operation option.
+
+Enum values:
+
+-   startIngestionJob
+    
+-   listIngestionJobs
+    
+-   getIngestionJob
+    
+
+
+
+
+
+ |  | BedrockAgentOperations |
 | **CamelAwsBedrockAgentDataSourceId** (producer) Constant: [`DATASOURCE_ID`](https://javadoc.io/doc/org.apache.camel/camel-aws-bedrock/latest/org/apache/camel/component/aws2/bedrock/agent/BedrockAgentConstants.html#DATASOURCE_ID) | The ID of the data source for the producer. It replaces the dataSourceId option. |  | String |
 | **CamelAwsBedrockAgentKnowledgeBaseId** (producer) Constant: [`KNOWLEDGE_BASE_ID`](https://javadoc.io/doc/org.apache.camel/camel-aws-bedrock/latest/org/apache/camel/component/aws2/bedrock/agent/BedrockAgentConstants.html#KNOWLEDGE_BASE_ID) | The ID of the knowledge base for the producer. It replaces the knowledgeBaseId option. |  | String |
 | **CamelAwsBedrockAgentIngestionJobId** (producer) Constant: [`INGESTION_JOB_ID`](https://javadoc.io/doc/org.apache.camel/camel-aws-bedrock/latest/org/apache/camel/component/aws2/bedrock/agent/BedrockAgentConstants.html#INGESTION_JOB_ID) | The ID of the ingestion job for getIngestionJob. It replaces the ingestionJobId option. |  | String |
 | **CamelAwsBedrockAgentIngestionJobStatus** (common) Constant: [`INGESTION_JOB_STATUS`](https://javadoc.io/doc/org.apache.camel/camel-aws-bedrock/latest/org/apache/camel/component/aws2/bedrock/agent/BedrockAgentConstants.html#INGESTION_JOB_STATUS) | 
+
 The status of the ingestion job, such as STARTING, IN\_PROGRESS, COMPLETE or FAILED. Set by the consumer and by getIngestionJob.
 
 Enum values:

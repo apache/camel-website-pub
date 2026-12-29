@@ -591,7 +591,27 @@ The AWS Bedrock Agent Runtime component supports the following message header(s)
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelAwsBedrockAgentRuntimeOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-aws-bedrock/latest/org/apache/camel/component/aws2/bedrock/agentruntime/BedrockAgentRuntimeConstants.html#OPERATION) | The operation that the producer performs. It replaces the operation option. |  | String |
+| **CamelAwsBedrockAgentRuntimeOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-aws-bedrock/latest/org/apache/camel/component/aws2/bedrock/agentruntime/BedrockAgentRuntimeConstants.html#OPERATION) | 
+The operation that the producer performs. It replaces the operation option.
+
+Enum values:
+
+-   retrieveAndGenerate
+    
+-   invokeFlow
+    
+-   invokeAgent
+    
+-   invokeInlineAgent
+    
+-   retrieve
+    
+
+
+
+
+
+ |  | BedrockAgentRuntimeOperations |
 | **CamelAwsBedrockAgentRuntimeCitations** (producer) Constant: [`CITATIONS`](https://javadoc.io/doc/org.apache.camel/camel-aws-bedrock/latest/org/apache/camel/component/aws2/bedrock/agentruntime/BedrockAgentRuntimeConstants.html#CITATIONS) | The citations of the answer, which link its parts to the sources that they come from. Set by retrieveAndGenerate, invokeAgent and invokeInlineAgent when the answer has citations. |  | List |
 | **CamelAwsBedrockAgentRuntimeSessionId** (producer) Constant: [`SESSION_ID`](https://javadoc.io/doc/org.apache.camel/camel-aws-bedrock/latest/org/apache/camel/component/aws2/bedrock/agentruntime/BedrockAgentRuntimeConstants.html#SESSION_ID) | The ID of the session. retrieveAndGenerate, invokeAgent and invokeInlineAgent read it to continue a session, and set it to the session of the response; for the agent operations it replaces the sessionId option. |  | String |
 | **CamelAwsBedrockAgentRuntimeAgentId** (producer) Constant: [`AGENT_ID`](https://javadoc.io/doc/org.apache.camel/camel-aws-bedrock/latest/org/apache/camel/component/aws2/bedrock/agentruntime/BedrockAgentRuntimeConstants.html#AGENT_ID) | The ID of the agent for invokeAgent. It replaces the agentId option. |  | String |

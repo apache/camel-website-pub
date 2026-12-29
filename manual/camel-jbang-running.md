@@ -215,7 +215,9 @@ The REST DSL uses the same server. At startup, the log lists the HTTP endpoints 
 camel run server.yaml --port=8081
 ```
 
-The management endpoints (health, metrics, the developer console with `--observe`) are served on a port of their own, 9876 by default, which `--management-port` changes:
+Without `--port`, the server uses the port of `camel.server.port` in `application.properties`, or else 8080, and starts when a route needs it.
+
+The management endpoints (health, metrics, the developer console with `--observe`) are served on a port of their own, 9876 by default, which `--management-port` changes. The routes are not served there:
 
 ```text
 $ camel run hello.yaml --observe
@@ -293,7 +295,9 @@ Hello Camel
 
 The path parameters of the operation are headers of the message, such as `name` above. An operation without a `direct` route fails the startup; see [Rest DSL with OpenAPI contract first](rest-dsl-openapi.md) for how to change that, and for the other options. Add `--openapi-ui` for the Swagger UI at `/q/openapi` (see [OpenAPI Swagger UI](camel-jbang-managing.html#_openapi_swagger_ui)).
 
-`camel export --open-api=greetings-api.yaml` does the same in the exported project: it adds the Rest DSL as the route file `camel/generated-openapi.yaml`, and copies the specification to the resources of the project, where the Rest DSL loads it from. `camel run` supports `--open-api` with the default in-process runtime only. To run with `--runtime`, put the specification in a route file instead, as the built-in example `openapi-server` does (`camel run --example=openapi-server`), or as `camel init my-api.rest-dsl.yaml` writes it:
+`camel export --open-api=greetings-api.yaml` does the same in the exported project: it adds the Rest DSL as the route file `camel/generated-openapi.yaml`, and copies the specification to the resources of the project, where the Rest DSL loads it from. A run with `--runtime=main`, `spring-boot` or `quarkus` exports the project the same way, so `--open-api` works with every runtime.
+
+Instead of `--open-api`, the specification can also be in a route file, as the built-in example `openapi-server` has it (`camel run --example=openapi-server`), or as `camel init my-api.rest-dsl.yaml` writes it:
 
 ```yaml
 - restConfiguration:
@@ -582,7 +586,7 @@ Limitations compared to the `jbang` runtime:
     
 -   The deprecated `--health` and `--metrics` options are not supported in a separate JVM; use `--observe` instead.
     
--   Options that only work in-process are not supported: `--background`, `--code`, `--open-api`, `--empty` and `--mcp-stdio`. For contract-first REST, see [Contract-first REST](#_contract_first_rest_from_an_openapi_specification).
+-   Options that only work in-process are not supported: `--background`, `--code`, `--empty` and `--mcp-stdio`.
     
 -   `--chaos` (and `--chaos=<scenario file>`, `--chaos-report`) adds `camel-chaos`; with Spring Boot and Quarkus it is switched on with `-Dcamel.chaos.enabled=true` unless the profile is `prod`. With Quarkus it needs a Camel Quarkus release on Camel 4.24 or newer.
     

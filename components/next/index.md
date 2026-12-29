@@ -93,7 +93,7 @@ Number of Non-Core Components: 400 in 326 JAR artifacts (14 deprecated)
 | [AWS Elastic Kubernetes Service (EKS)](aws2-eks-component.md) | camel-aws2-eks | Stable | 3.1 | Create, describe, list and delete clusters of Amazon Elastic Kubernetes Service (EKS). |
 | [AWS Eventbridge](aws2-eventbridge-component.md) | camel-aws2-eventbridge | Stable | 3.6 | Send events to AWS EventBridge, manage the rules and targets of an event bus, and receive the events of a rule through an Amazon SQS queue. |
 | [AWS Identity and Access Management (IAM)](aws2-iam-component.md) | camel-aws2-iam | Stable | 3.1 | Manage users, groups, roles, managed policies, access keys and instance profiles in AWS Identity and Access Management (IAM). |
-| [AWS Key Management Service (KMS)](aws2-kms-component.md) | camel-aws2-kms | Stable | 3.1 | Create, describe, list, enable, disable and schedule the deletion of keys in AWS Key Management Service (KMS). |
+| [AWS Key Management Service (KMS)](aws2-kms-component.md) | camel-aws2-kms | Stable | 3.1 | Create, describe, list, enable, disable and schedule the deletion of keys, and encrypt, decrypt and generate data keys, in AWS Key Management Service (KMS). |
 | [AWS Kinesis](aws2-kinesis-component.md) | camel-aws2-kinesis | Stable | 3.2 | Send records to and receive records from Amazon Kinesis Data Streams. |
 | [AWS Kinesis Firehose](aws2-kinesis-firehose-component.md) | camel-aws2-kinesis | Stable | 3.2 | Send records to Amazon Data Firehose and manage its delivery streams. |
 | [AWS Lambda](aws2-lambda-component.md) | camel-aws2-lambda | Stable | 3.2 | Manage and invoke AWS Lambda functions. |

@@ -73,7 +73,7 @@ The AWS Key Management Service (KMS) component supports the following options wh
 | **configuration** (producer) | The configuration that the endpoints of the component start from. Each endpoint uses a copy of it, in which its own URI options replace the values. |  | KMS2Configuration |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **operation** (producer) | 
-**Required** The operation that the producer performs. The CamelAwsKMSOperation header replaces this option. If neither is set, the exchange fails.
+The operation that the producer performs. The CamelAwsKMSOperation header replaces this option. If neither is set, the exchange fails.
 
 Enum values:
 
@@ -88,6 +88,12 @@ Enum values:
 -   describeKey
     
 -   enableKey
+    
+-   encrypt
+    
+-   decrypt
+    
+-   generateDataKey
     
 
 
@@ -196,6 +202,8 @@ Enum values:
 | **uriEndpointOverride** (producer) | The URI of the endpoint to use instead of the endpoint of the region, for example [http://localhost:4566](http://localhost:4566) for a local emulator. It is used only when overrideEndpoint is true. |  | String |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
 | **kmsClient** (advanced) | **Autowired** To use a custom software.amazon.awssdk.services.kms.KmsClient. When this option is set or autowired, the credentials, region, proxy, endpoint override and trustAllCertificates options are not used to build a client. The Camel endpoint does not close a client that is set or autowired. |  | KmsClient |
+| **healthCheckConsumerEnabled** (health) | Used for enabling or disabling all consumer based health checks from this component. | true | boolean |
+| **healthCheckProducerEnabled** (health) | Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default disabled all producer based health-checks. You can turn on producer checks globally by setting camel.health.producersEnabled=true. | true | boolean |
 | **proxyHost** (proxy) | The host name of the proxy that the HTTP client of KMS connects through. The proxy is used only when the proxyPort option is set too. |  | String |
 | **proxyPort** (proxy) | The port of the proxy that the HTTP client of KMS connects through. The proxy is used only when the proxyHost option is set too. |  | Integer |
 | **proxyProtocol** (proxy) | 
@@ -244,7 +252,7 @@ With the following _path_ and _query_ parameters:
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **operation** (producer) | 
-**Required** The operation that the producer performs. The CamelAwsKMSOperation header replaces this option. If neither is set, the exchange fails.
+The operation that the producer performs. The CamelAwsKMSOperation header replaces this option. If neither is set, the exchange fails.
 
 Enum values:
 
@@ -259,6 +267,12 @@ Enum values:
 -   describeKey
     
 -   enableKey
+    
+-   encrypt
+    
+-   decrypt
+    
+-   generateDataKey
     
 
 
@@ -401,16 +415,49 @@ The AWS Key Management Service (KMS) component supports the following message he
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelAwsKMSOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-aws2-kms/latest/org/apache/camel/component/aws2/kms/KMS2Constants.html#OPERATION) | The operation that the producer performs. It replaces the operation option. |  | String |
+| **CamelAwsKMSOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-aws2-kms/latest/org/apache/camel/component/aws2/kms/KMS2Constants.html#OPERATION) | 
+The operation that the producer performs. It replaces the operation option.
+
+Enum values:
+
+-   listKeys
+    
+-   createKey
+    
+-   disableKey
+    
+-   scheduleKeyDeletion
+    
+-   describeKey
+    
+-   enableKey
+    
+-   encrypt
+    
+-   decrypt
+    
+-   generateDataKey
+    
+
+
+
+
+
+ |  | KMS2Operations |
 | **CamelAwsKMSLimit** (producer) Constant: [`LIMIT`](https://javadoc.io/doc/org.apache.camel/camel-aws2-kms/latest/org/apache/camel/component/aws2/kms/KMS2Constants.html#LIMIT) | The maximum number of keys in one page of results of listKeys. KMS accepts 1 to 1000, returns at most 100 keys when not set, and can return fewer keys than the limit. |  | Integer |
 | **CamelAwsKMSDescription** (producer) Constant: [`DESCRIPTION`](https://javadoc.io/doc/org.apache.camel/camel-aws2-kms/latest/org/apache/camel/component/aws2/kms/KMS2Constants.html#DESCRIPTION) | The description of the KMS key that createKey creates. Do not put confidential data in it, as it can appear in plaintext in CloudTrail logs. createKey passes no other input, so KMS creates a symmetric encryption key (key spec SYMMETRIC\_DEFAULT, key usage ENCRYPT\_DECRYPT) with the default key policy. For other keys, use the pojoRequest option with a CreateKeyRequest. |  | String |
-| **CamelAwsKMSKeyId** (producer) Constant: [`KEY_ID`](https://javadoc.io/doc/org.apache.camel/camel-aws2-kms/latest/org/apache/camel/component/aws2/kms/KMS2Constants.html#KEY_ID) | The KMS key that disableKey, enableKey, scheduleKeyDeletion and describeKey act on, which they require: its key ID or key ARN, and for describeKey also an alias name, such as alias/ExampleAlias, or an alias ARN. createKey and describeKey set it to the key ID of the key, and scheduleKeyDeletion sets it to the key ARN, which KMS returns as the key ID. |  | String |
+| **CamelAwsKMSKeyId** (producer) Constant: [`KEY_ID`](https://javadoc.io/doc/org.apache.camel/camel-aws2-kms/latest/org/apache/camel/component/aws2/kms/KMS2Constants.html#KEY_ID) | The KMS key that disableKey, enableKey, scheduleKeyDeletion, describeKey, encrypt and generateDataKey act on, which they require, and that decrypt optionally accepts: its key ID or key ARN, and for describeKey, encrypt, decrypt and generateDataKey also an alias name, such as alias/ExampleAlias, or an alias ARN. decrypt does not require it, as KMS can tell the key from the ciphertext of a symmetric key. createKey and describeKey set it to the key ID of the key, scheduleKeyDeletion sets it to the key ARN, which KMS returns as the key ID, and encrypt, decrypt and generateDataKey overwrite it with the key ARN of the key they used. |  | String |
 | **CamelAwsKMSPendingWindowInDays** (producer) Constant: [`PENDING_WINDOW_IN_DAYS`](https://javadoc.io/doc/org.apache.camel/camel-aws2-kms/latest/org/apache/camel/component/aws2/kms/KMS2Constants.html#PENDING_WINDOW_IN_DAYS) | The waiting period, in days, after which KMS deletes the key that scheduleKeyDeletion schedules for deletion. KMS accepts 7 to 30, and uses 30 when not set. For a multi-Region primary key with replica keys, the period begins when its last replica key is deleted. |  | Integer |
 | **CamelAwsKMSMarker** (listKeys) Constant: [`MARKER`](https://javadoc.io/doc/org.apache.camel/camel-aws2-kms/latest/org/apache/camel/component/aws2/kms/KMS2Constants.html#MARKER) | The marker of the page of keys that listKeys returns, which is the marker of the next page that a previous truncated listKeys response gave. listKeys sets it to the marker of the next page, or to null when there are no more keys, so a following listKeys call with the same message gets the next page. |  | String |
-| **CamelAwsKMSTruncated** (listKeys) Constant: [`IS_TRUNCATED`](https://javadoc.io/doc/org.apache.camel/camel-aws2-kms/latest/org/apache/camel/component/aws2/kms/KMS2Constants.html#IS_TRUNCATED) | Whether listKeys has more keys than it returned. When true, the CamelAwsKMSMarker header holds the marker of the next page. |  | Boolean |
+| **CamelAwsKMSIsTruncated** (listKeys) Constant: [`IS_TRUNCATED`](https://javadoc.io/doc/org.apache.camel/camel-aws2-kms/latest/org/apache/camel/component/aws2/kms/KMS2Constants.html#IS_TRUNCATED) | Whether listKeys has more keys than it returned. When true, the CamelAwsKMSMarker header holds the marker of the next page. |  | Boolean |
 | **CamelAwsKMSKeyArn** (createKey describeKey) Constant: [`KEY_ARN`](https://javadoc.io/doc/org.apache.camel/camel-aws2-kms/latest/org/apache/camel/component/aws2/kms/KMS2Constants.html#KEY_ARN) | The key ARN of the KMS key that createKey created or describeKey described. |  | String |
 | **CamelAwsKMSKeyState** (createKey describeKey) Constant: [`KEY_STATE`](https://javadoc.io/doc/org.apache.camel/camel-aws2-kms/latest/org/apache/camel/component/aws2/kms/KMS2Constants.html#KEY_STATE) | The key state of the KMS key that createKey created or describeKey described, such as Enabled, Disabled, PendingDeletion or PendingImport. |  | String |
 | **CamelAwsKMSDeletionDate** (scheduleKeyDeletion) Constant: [`DELETION_DATE`](https://javadoc.io/doc/org.apache.camel/camel-aws2-kms/latest/org/apache/camel/component/aws2/kms/KMS2Constants.html#DELETION_DATE) | The date and time after which KMS deletes the key that scheduleKeyDeletion scheduled for deletion. It is null for a multi-Region primary key with replica keys, whose deletion date is not known until its last replica key is deleted. |  | Instant |
+| **CamelAwsKMSEncryptionContext** (encrypt decrypt generateDataKey) Constant: [`ENCRYPTION_CONTEXT`](https://javadoc.io/doc/org.apache.camel/camel-aws2-kms/latest/org/apache/camel/component/aws2/kms/KMS2Constants.html#ENCRYPTION_CONTEXT) | The encryption context of encrypt, decrypt and generateDataKey, as a map of name to value. KMS binds it to the ciphertext as additional authenticated data: decrypt must give the same context that encrypt used, or it fails. Do not put confidential data in it, as it can appear in plaintext in CloudTrail logs. |  | Map |
+| **CamelAwsKMSEncryptionAlgorithm** (encrypt decrypt) Constant: [`ENCRYPTION_ALGORITHM`](https://javadoc.io/doc/org.apache.camel/camel-aws2-kms/latest/org/apache/camel/component/aws2/kms/KMS2Constants.html#ENCRYPTION_ALGORITHM) | The encryption algorithm of encrypt and decrypt, such as SYMMETRIC\_DEFAULT for a symmetric key, or an RSA or SM2 algorithm for an asymmetric key, which requires it. When not set, KMS uses SYMMETRIC\_DEFAULT, so it only works with a symmetric key. encrypt and decrypt set it to the algorithm that KMS used. |  | String |
+| **CamelAwsKMSGrantTokens** (encrypt decrypt generateDataKey) Constant: [`GRANT_TOKENS`](https://javadoc.io/doc/org.apache.camel/camel-aws2-kms/latest/org/apache/camel/component/aws2/kms/KMS2Constants.html#GRANT_TOKENS) | The grant tokens of encrypt, decrypt and generateDataKey, as a list of tokens that a CreateGrant call returned. |  | List |
+| **CamelAwsKMSDataKeySpec** (generateDataKey) Constant: [`DATA_KEY_SPEC`](https://javadoc.io/doc/org.apache.camel/camel-aws2-kms/latest/org/apache/camel/component/aws2/kms/KMS2Constants.html#DATA_KEY_SPEC) | The key spec of the data key that generateDataKey generates: AES\_128 or AES\_256. Set either this header or the CamelAwsKMSNumberOfBytes header, not both. When neither is set, the producer sets AES\_256, as KMS requires one of the two. |  | String |
+| **CamelAwsKMSNumberOfBytes** (generateDataKey) Constant: [`NUMBER_OF_BYTES`](https://javadoc.io/doc/org.apache.camel/camel-aws2-kms/latest/org/apache/camel/component/aws2/kms/KMS2Constants.html#NUMBER_OF_BYTES) | The length, in bytes, of the data key that generateDataKey generates. Set either this header or the CamelAwsKMSDataKeySpec header, not both. |  | Integer |
 
 ## Message Body
 
@@ -420,7 +467,7 @@ The message body at each side of the AWS Key Management Service (KMS) component:
 | Side | Body | Description |
 | --- | --- | --- |
 | **Producer input** | `any` | 
-Not used: the key id and the other inputs come from headers, such as CamelAwsKMSKeyId. With pojoRequest=true the request of the AWS SDK for the operation, such as a ListKeysRequest: another body fails.
+For encrypt, the plaintext bytes to encrypt, and for decrypt, the ciphertext bytes to decrypt. The other operations do not use the body: the key id and the other inputs come from headers, such as CamelAwsKMSKeyId. With pojoRequest=true the request of the AWS SDK for the operation, such as a ListKeysRequest: another body fails.
 
 -   With `pojoRequest=true`: `pojo`
     
@@ -481,6 +528,28 @@ Camel-AWS KMS component provides the following operation on the producer side:
     
 -   enableKey
     
+-   encrypt: encrypts the plaintext bytes in the body with the key of the `CamelAwsKMSKeyId` header. The optional `CamelAwsKMSEncryptionContext`, `CamelAwsKMSEncryptionAlgorithm` and `CamelAwsKMSGrantTokens` headers give the encryption context, algorithm and grant tokens. The body of the result is the `EncryptResponse`, whose ciphertext blob is the encrypted data.
+    
+-   decrypt: decrypts the ciphertext bytes in the body. The `CamelAwsKMSKeyId` header is optional, as KMS can tell the key from the ciphertext of a symmetric key. The encryption context header must hold the same context that encrypt used. The body of the result is the `DecryptResponse`, whose plaintext is the decrypted data: treat it as secret and do not log it.
+    
+-   generateDataKey: generates a data key for envelope encryption with the key of the `CamelAwsKMSKeyId` header. The `CamelAwsKMSDataKeySpec` header (`AES_128` or `AES_256`) or the `CamelAwsKMSNumberOfBytes` header gives its length. The body of the result is the `GenerateDataKeyResponse`, which holds the plaintext data key and its ciphertext: treat the plaintext as secret, use it to encrypt the data locally, store only the ciphertext, and do not log the plaintext.
+    
+
+The `operation` option is not required: the `CamelAwsKMSOperation` header can give the operation per message.
+
+The producer has a health check that calls `listKeys` with a limit of 1. When producer health checks are enabled (`camel.health.producersEnabled=true`), the credentials need the `kms:ListKeys` permission, or the health check reports DOWN.
+
+Encrypting and then decrypting needs a step in between, as the `EncryptResponse` body cannot go straight into decrypt: extract its ciphertext blob first, for example with the Simple expression `simple("${body.ciphertextBlob.asByteArray}")`.
+
+_Java-only: encrypt, extract the ciphertext blob, then decrypt_
+
+```java
+from("direct:encrypt")
+    .setHeader(KMS2Constants.KEY_ID, constant("123"))
+    .to("aws2-kms://test?kmsClient=#amazonKmsClient&operation=encrypt")
+    .setBody(simple("${body.ciphertextBlob.asByteArray}"))
+    .to("aws2-kms://test?kmsClient=#amazonKmsClient&operation=decrypt");
+```
 
 ## Examples
 

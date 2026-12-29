@@ -401,7 +401,25 @@ The AWS CloudWatch component supports the following message header(s), which is/
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelAwsCwOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-aws2-cw/latest/org/apache/camel/component/aws2/cw/Cw2Constants.html#OPERATION) | The operation that the producer performs, which replaces the operation option: putMetricData, listMetrics, describeAlarms or describeAlarmsForMetric. |  | String |
+| **CamelAwsCwOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-aws2-cw/latest/org/apache/camel/component/aws2/cw/Cw2Constants.html#OPERATION) | 
+The operation that the producer performs, which replaces the operation option: putMetricData, listMetrics, describeAlarms or describeAlarmsForMetric.
+
+Enum values:
+
+-   putMetricData
+    
+-   listMetrics
+    
+-   describeAlarms
+    
+-   describeAlarmsForMetric
+    
+
+
+
+
+
+ |  | Cw2Operations |
 | **CamelAwsCwMetricNamespace** (producer) Constant: [`METRIC_NAMESPACE`](https://javadoc.io/doc/org.apache.camel/camel-aws2-cw/latest/org/apache/camel/component/aws2/cw/Cw2Constants.html#METRIC_NAMESPACE) | The CloudWatch namespace of the metric, which replaces the namespace of the endpoint for putMetricData, listMetrics and describeAlarmsForMetric. |  | String |
 | **CamelAwsCwMetricName** (producer) Constant: [`METRIC_NAME`](https://javadoc.io/doc/org.apache.camel/camel-aws2-cw/latest/org/apache/camel/component/aws2/cw/Cw2Constants.html#METRIC_NAME) | The metric name, which replaces the name option: the name of the metric that putMetricData builds when the body is not a MetricDatum, the name that listMetrics lists the metrics of, and the metric that describeAlarmsForMetric describes the alarms of. |  | String |
 | **CamelAwsCwMetricValue** (producer) Constant: [`METRIC_VALUE`](https://javadoc.io/doc/org.apache.camel/camel-aws2-cw/latest/org/apache/camel/component/aws2/cw/Cw2Constants.html#METRIC_VALUE) | The value of the metric that putMetricData builds when the body is not a MetricDatum, which replaces the value option. The value is 1 when neither is set. |  | Double |

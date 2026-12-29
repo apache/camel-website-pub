@@ -170,7 +170,6 @@ Enum values:
 
 
  |  | ExchangePattern |
-| **parameters** (consumer (advanced)) | The parameters of the query: a Map of the names of the named parameters of the query to their values. The producer evaluates a String value as a Simple expression, so a value can come from the message body or headers; the consumer uses the values as they are. This is a multi-value option with prefix: parameters. |  | Map |
 | **pollStrategy** (consumer (advanced)) | A pluggable org.apache.camel.spi.PollingConsumerPollStrategy allowing you to provide your custom implementation to control error handling usually occurred during the poll operation before an Exchange have been created and being routed in Camel. In other words the error occurred while the polling was gathering information, for instance access to a file network failed so Camel cannot access it to scan for files. The default implementation will log the caused exception at WARN level and ignore it. |  | PollingConsumerPollStrategy |
 | **findEntity** (producer) | Whether the producer finds one entity with EntityManager.find(), using the message body as the primary key and entityType as the entity class, instead of running a query. The result is the entity, or null when there is none. | false | boolean |
 | **firstResult** (producer) | The position of the first result that a query of the producer retrieves (Query.setFirstResult()), counting from 0. The default -1 (or 0) starts at the first result. The CamelJpaFirstResult header overrides it. | \-1 | int |
@@ -183,6 +182,7 @@ Enum values:
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 | **usePassedInEntityManager** (producer (advanced)) | Whether the producer uses the EntityManager in the CamelEntityManager header, such as the one a JPA consumer sets, instead of getting one from the EntityManagerFactory. | false | boolean |
 | **entityManagerProperties** (advanced) | Properties given to the JPA provider when the endpoint creates its own EntityManagerFactory from the persistenceUnit (Persistence.createEntityManagerFactory()). When not set, the JVM system properties are given. This is a multi-value option with prefix: emf. |  | Map |
+| **parameters** (advanced) | The parameters of the query: a Map of the names of the named parameters of the query to their values. The producer evaluates a String value as a Simple expression, so a value can come from the message body or headers; the consumer uses the values as they are. This is a multi-value option with prefix: parameters. |  | Map |
 | **sharedEntityManager** (advanced) | Whether to use a Spring shared EntityManager (SharedEntityManagerCreator), which uses the EntityManager of the current Spring-managed transaction, instead of creating an EntityManager. In most cases set joinTransaction to false with it, as it is not an EXTENDED EntityManager. | false | boolean |
 | **backoffErrorThreshold** (scheduler) | The number of subsequent error polls (failed due some error) that should happen before the backoffMultipler should kick-in. |  | int |
 | **backoffIdleThreshold** (scheduler) | The number of subsequent idle polls that should happen before the backoffMultipler should kick-in. |  | int |
@@ -256,7 +256,7 @@ The JPA component supports the following message header(s), which is/are listed 
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
 | **CamelEntityManager** (common) Constant: [`ENTITY_MANAGER`](https://javadoc.io/doc/org.apache.camel/camel-jpa/latest/org/apache/camel/component/jpa/JpaConstants.html#ENTITY_MANAGER) | The EntityManager of the consumer that read the entity. The producer uses the EntityManager of this header when usePassedInEntityManager is enabled. |  | EntityManager |
-| **CamelJpaParameters** (producer) Constant: [`JPA_PARAMETERS_HEADER`](https://javadoc.io/doc/org.apache.camel/camel-jpa/latest/org/apache/camel/component/jpa/JpaConstants.html#JPA_PARAMETERS_HEADER) | Alternative way for passing query parameters as an Exchange header. The parameter values are used as-is without expression evaluation. |  | Map |
+| **CamelJpaParameters** (producer) Constant: [`JPA_PARAMETERS_HEADER`](https://javadoc.io/doc/org.apache.camel/camel-jpa/latest/org/apache/camel/component/jpa/JpaConstants.html#JPA_PARAMETERS_HEADER) | Alternative way for passing query parameters as an Exchange header. The parameter values are used as-is without expression evaluation. The header is ignored when the parameters option is set on the endpoint. |  | Map |
 | **CamelJpaMaximumResults** (producer) Constant: [`JPA_MAXIMUM_RESULTS`](https://javadoc.io/doc/org.apache.camel/camel-jpa/latest/org/apache/camel/component/jpa/JpaConstants.html#JPA_MAXIMUM_RESULTS) | Defines the maximum number of results to retrieve on the query; takes precedence over the value set on the endpoint, if any. |  | Integer |
 | **CamelJpaFirstResult** (producer) Constant: [`JPA_FIRST_RESULT`](https://javadoc.io/doc/org.apache.camel/camel-jpa/latest/org/apache/camel/component/jpa/JpaConstants.html#JPA_FIRST_RESULT) | Defines the position of the first result to retrieve; takes precedence over the value set on the endpoint, if any. |  | Integer |
 
@@ -304,7 +304,7 @@ If the body is a List or an array of entities, use `java.util.List` (or `java.la
 
 If the body does not contain one of the previous listed types, put a Message Translator in front of the endpoint to perform the necessary conversion first.
 
-You can use `query`, `namedQuery` or `nativeQuery` for the producer as well. Also in the value of the `parameters`, you can use Simple expression which allows you to retrieve parameter values from Message body, header, etc. Those query can be used for retrieving a set of data with using `SELECT` JPQL/SQL statement as well as executing bulk update/delete with using `UPDATE`/`DELETE` JPQL/SQL statement. Please note that you need to specify `useExecuteUpdate` to `true` if you execute `UPDATE`/`DELETE` with `namedQuery` as Camel doesn’t look into the named query unlike `query` and `nativeQuery`.
+You can use `query`, `namedQuery` or `nativeQuery` for the producer as well, with parameters taken from the message (see [Passing parameters to the query](#_passing_parameters_to_the_query)). Those query can be used for retrieving a set of data with using `SELECT` JPQL/SQL statement as well as executing bulk update/delete with using `UPDATE`/`DELETE` JPQL/SQL statement. Please note that you need to specify `useExecuteUpdate` to `true` if you execute `UPDATE`/`DELETE` with `namedQuery` as Camel doesn’t look into the named query unlike `query` and `nativeQuery`.
 
 ### Consuming from the endpoint
 
@@ -776,6 +776,58 @@ from("direct:nativeQuery")
 ```
 
 If you use the native query option without specifying `resultClass`, you will receive an object array in the message body.
+
+### Passing parameters to the query
+
+Use named parameters in the query, such as `:name`, instead of putting values from the message into the text of the query. The values are given with the `parameters` option, or on the producer also with the `CamelJpaParameters` header.
+
+To set the parameters one by one, use `parameters.` followed by the name of the parameter:
+
+-   Java
+    
+-   XML
+    
+-   YAML
+    
+
+```java
+from("direct:byName")
+    .to("jpa:com.example.Customer?query=select c from com.example.Customer c where c.name = :name&parameters.name=${header.x}");
+```
+
+```xml
+<route>
+    <from uri="direct:byName"/>
+    <to uri="jpa:com.example.Customer?query=select c from com.example.Customer c where c.name = :name&amp;parameters.name=${header.x}"/>
+</route>
+```
+
+```yaml
+- route:
+    from:
+      uri: direct:byName
+      steps:
+        - to:
+            uri: jpa:com.example.Customer
+            parameters:
+              query: "select c from com.example.Customer c where c.name = :name"
+              parameters.name: "${header.x}"
+```
+
+How a value is used depends on where it is set:
+
+-   On the producer, a String value of the `parameters` option is evaluated as a [Simple](languages/simple-language.md) expression for each message, so `${header.x}` is the value of the header `x`.
+    
+-   On the consumer, the values of the `parameters` option are used as they are, as there is no message yet when the query runs: `${header.x}` is then the text `${header.x}`.
+    
+-   With [Poll Enrich](eips/pollEnrich-eip.md), which uses a consumer, the values of the `parameters` option are also used as they are. Known issue: this is also the case when its URI is dynamic, where `${header.x}` should be replaced with the header of the message that is enriched ([CAMEL-28884](https://issues.apache.org/jira/browse/CAMEL-28884)). Until this is fixed, call the endpoint as a producer to use values of that message, for example with [Enrich](eips/enrich-eip.md).
+    
+-   The values of the `CamelJpaParameters` header are used as they are, also a String value such as `${header.x}`. Only the producer reads this header.
+    
+
+To give all the parameters as a `Map`, bind the `Map` in the Registry and refer to it with `parameters=#myParameters`. The same rules apply to its values: the producer evaluates the String values as Simple expressions, and the consumer does not.
+
+To compute the parameters in the route, set them in the `CamelJpaParameters` header, as a `Map` of the parameter names to their values. The header is ignored when the `parameters` option is set on the endpoint: the two are not merged.
 
 ### Using the JPA-Based Idempotent Repository
 

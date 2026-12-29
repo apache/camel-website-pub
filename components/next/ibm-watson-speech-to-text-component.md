@@ -161,7 +161,27 @@ The IBM Watson Speech to Text component supports the following message header(s)
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelIBMWatsonSTTOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-speech-to-text/latest/org/apache/camel/component/ibm/watson/stt/WatsonSpeechToTextConstants.html#OPERATION) | The operation that the producer performs. It replaces the operation option. |  | String |
+| **CamelIBMWatsonSTTOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-speech-to-text/latest/org/apache/camel/component/ibm/watson/stt/WatsonSpeechToTextConstants.html#OPERATION) | 
+The operation that the producer performs. It replaces the operation option.
+
+Enum values:
+
+-   recognize
+    
+-   listModels
+    
+-   getModel
+    
+-   listCustomModels
+    
+-   getCustomModel
+    
+
+
+
+
+
+ |  | WatsonSpeechToTextOperations |
 | **CamelIBMWatsonSTTAudioFile** (producer) Constant: [`AUDIO_FILE`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-speech-to-text/latest/org/apache/camel/component/ibm/watson/stt/WatsonSpeechToTextConstants.html#AUDIO_FILE) | The audio file that recognize transcribes. If set, the producer sends this file instead of the message body. |  | File |
 | **CamelIBMWatsonSTTModel** (producer) Constant: [`MODEL`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-speech-to-text/latest/org/apache/camel/component/ibm/watson/stt/WatsonSpeechToTextConstants.html#MODEL) | The speech model that recognize uses. It replaces the model option. The producer sets it on the result to the model it used. |  | String |
 | **CamelIBMWatsonSTTContentType** (producer) Constant: [`CONTENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-speech-to-text/latest/org/apache/camel/component/ibm/watson/stt/WatsonSpeechToTextConstants.html#CONTENT_TYPE) | The format (MIME type) of the audio for recognize. It replaces the contentType option. The producer sets it on the result to the format it sent. |  | String |

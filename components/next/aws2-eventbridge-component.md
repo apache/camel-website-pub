@@ -530,7 +530,39 @@ The AWS Eventbridge component supports the following message header(s), which is
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelAwsEventbridgeOperation** (common) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-aws2-eventbridge/latest/org/apache/camel/component/aws2/eventbridge/EventbridgeConstants.html#OPERATION) | The operation to perform, which replaces the operation option. |  | String |
+| **CamelAwsEventbridgeOperation** (common) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-aws2-eventbridge/latest/org/apache/camel/component/aws2/eventbridge/EventbridgeConstants.html#OPERATION) | 
+The operation to perform, which replaces the operation option.
+
+Enum values:
+
+-   putRule
+    
+-   putTargets
+    
+-   removeTargets
+    
+-   deleteRule
+    
+-   enableRule
+    
+-   disableRule
+    
+-   describeRule
+    
+-   listRules
+    
+-   listTargetsByRule
+    
+-   listRuleNamesByTarget
+    
+-   putEvent
+    
+
+
+
+
+
+ |  | EventbridgeOperations |
 | **CamelAwsEventbridgeRuleName** (common) Constant: [`RULE_NAME`](https://javadoc.io/doc/org.apache.camel/camel-aws2-eventbridge/latest/org/apache/camel/component/aws2/eventbridge/EventbridgeConstants.html#RULE_NAME) | The name of the rule, for the putRule, putTargets, removeTargets, deleteRule, enableRule, disableRule, describeRule and listTargetsByRule operations, which AWS rejects without it. putRule creates the rule, or updates the rule with this name. |  | String |
 | **CamelAwsEventbridgeRuleNamePrefix** (common) Constant: [`RULE_NAME_PREFIX`](https://javadoc.io/doc/org.apache.camel/camel-aws2-eventbridge/latest/org/apache/camel/component/aws2/eventbridge/EventbridgeConstants.html#RULE_NAME_PREFIX) | For listRules: list only the rules whose name starts with this prefix. If not set, all the rules of the event bus are listed. |  | String |
 | **CamelAwsEventbridgeEventPattern** (common) Constant: [`EVENT_PATTERN`](https://javadoc.io/doc/org.apache.camel/camel-aws2-eventbridge/latest/org/apache/camel/component/aws2/eventbridge/EventbridgeConstants.html#EVENT_PATTERN) | For putRule: the event pattern of the rule, as JSON text. It replaces the eventPatternFile option, and putRule fails when neither is set. |  | String |

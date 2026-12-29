@@ -425,7 +425,39 @@ The AWS Secrets Manager component supports the following message header(s), whic
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelAwsSecretsManagerOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-aws-secrets-manager/latest/org/apache/camel/component/aws/secretsmanager/SecretsManagerConstants.html#OPERATION) | The operation that the producer performs, as the name of one of the operations of the operation option, such as getSecret. It replaces the operation option. |  | String |
+| **CamelAwsSecretsManagerOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-aws-secrets-manager/latest/org/apache/camel/component/aws/secretsmanager/SecretsManagerConstants.html#OPERATION) | 
+The operation that the producer performs, as the name of one of the operations of the operation option, such as getSecret. It replaces the operation option.
+
+Enum values:
+
+-   listSecrets
+    
+-   createSecret
+    
+-   getSecret
+    
+-   batchGetSecret
+    
+-   describeSecret
+    
+-   deleteSecret
+    
+-   rotateSecret
+    
+-   updateSecret
+    
+-   restoreSecret
+    
+-   replicateSecretToRegions
+    
+-   putSecretValue
+    
+
+
+
+
+
+ |  | SecretsManagerOperations |
 | **CamelAwsSecretsManagerMaxResults** (producer) Constant: [`MAX_RESULTS`](https://javadoc.io/doc/org.apache.camel/camel-aws-secrets-manager/latest/org/apache/camel/component/aws/secretsmanager/SecretsManagerConstants.html#MAX_RESULTS) | The maximum number of secrets that listSecrets returns, from 1 to 100. The producer returns one page only: when there are more secrets, the CamelAwsSecretsManagerNextToken header has the token of the next page. |  | Integer |
 | **CamelAwsSecretsManagerNextToken** (producer) Constant: [`NEXT_TOKEN`](https://javadoc.io/doc/org.apache.camel/camel-aws-secrets-manager/latest/org/apache/camel/component/aws/secretsmanager/SecretsManagerConstants.html#NEXT_TOKEN) | The token of a page of listSecrets. listSecrets reads it to return that page instead of the first one, and sets it to the token of the next page, which has no value on the last page. |  | String |
 | **CamelAwsSecretsManagerIsTruncated** (producer) Constant: [`IS_TRUNCATED`](https://javadoc.io/doc/org.apache.camel/camel-aws-secrets-manager/latest/org/apache/camel/component/aws/secretsmanager/SecretsManagerConstants.html#IS_TRUNCATED) | Whether listSecrets has more secrets after the returned page, that is whether the CamelAwsSecretsManagerNextToken header has a value. The producer sets this header and does not read it. |  | Boolean |

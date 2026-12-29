@@ -395,7 +395,25 @@ The AWS Managed Streaming for Apache Kafka (MSK) component supports the followin
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelAwsMSKOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-aws2-msk/latest/org/apache/camel/component/aws2/msk/MSK2Constants.html#OPERATION) | The operation that the producer performs. It replaces the operation option. |  | String |
+| **CamelAwsMSKOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-aws2-msk/latest/org/apache/camel/component/aws2/msk/MSK2Constants.html#OPERATION) | 
+The operation that the producer performs. It replaces the operation option.
+
+Enum values:
+
+-   listClusters
+    
+-   createCluster
+    
+-   deleteCluster
+    
+-   describeCluster
+    
+
+
+
+
+
+ |  | MSK2Operations |
 | **CamelAwsMSKClusterFilter** (producer) Constant: [`CLUSTERS_FILTER`](https://javadoc.io/doc/org.apache.camel/camel-aws2-msk/latest/org/apache/camel/component/aws2/msk/MSK2Constants.html#CLUSTERS_FILTER) | A prefix of the cluster names for listClusters: Amazon MSK lists only the clusters whose names start with it. When not set, listClusters lists all clusters. |  | String |
 | **CamelAwsMSKClusterName** (producer) Constant: [`CLUSTER_NAME`](https://javadoc.io/doc/org.apache.camel/camel-aws2-msk/latest/org/apache/camel/component/aws2/msk/MSK2Constants.html#CLUSTER_NAME) | The name of the cluster that createCluster creates, which createCluster requires. Amazon MSK accepts a name of 1 to 64 characters. |  | String |
 | **CamelAwsMSKClusterArn** (producer) Constant: [`CLUSTER_ARN`](https://javadoc.io/doc/org.apache.camel/camel-aws2-msk/latest/org/apache/camel/component/aws2/msk/MSK2Constants.html#CLUSTER_ARN) | The Amazon Resource Name (ARN) of the cluster that deleteCluster and describeCluster act on, which they require. createCluster and describeCluster set it to the ARN of the cluster. |  | String |

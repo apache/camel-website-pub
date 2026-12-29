@@ -38,7 +38,7 @@ from("direct:findPetsByStatus")
     .to("bean:petService?method=findByStatus");
 ```
 
-With this setup, incoming requests are validated against the OpenAPI specification before reaching the route handler. If validation fails, a `400 Bad Request` response is returned automatically with a message describing the validation error.
+With this setup, incoming requests are validated against the OpenAPI specification before reaching the route handler. If validation fails, a `400 Bad Request` response is returned automatically with a message describing the validation error. The message is a report in plain text, or in JSON when the client sends `Accept: application/json`. To answer in the error format of your API instead, set `clientError` on the rest configuration (see [Rest DSL validation](../../../manual/rest-dsl-validation.md)).
 
 The validator checks request body schema (required fields, types, formats), required query parameters, required headers, and content types — all based on what is defined in the OpenAPI specification.
 

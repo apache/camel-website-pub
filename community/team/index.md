@@ -210,5 +210,6 @@ If you have been contributing to the Apache Camel project, and you want your nam
 | Taylor Gautier |  |
 | Thomas Heller |  |
 | Trevor Pounds |  |
+| Urmila Unni |  |
 | Viral Gohel | Red Hat |
 | Xueqiang Mi |  |

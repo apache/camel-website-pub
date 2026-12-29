@@ -161,7 +161,29 @@ The IBM Watson Text to Speech component supports the following message header(s)
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelIBMWatsonTTSOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-text-to-speech/latest/org/apache/camel/component/ibm/watson/tts/WatsonTextToSpeechConstants.html#OPERATION) | The operation that the producer performs. It replaces the operation option. |  | String |
+| **CamelIBMWatsonTTSOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-text-to-speech/latest/org/apache/camel/component/ibm/watson/tts/WatsonTextToSpeechConstants.html#OPERATION) | 
+The operation that the producer performs. It replaces the operation option.
+
+Enum values:
+
+-   synthesize
+    
+-   listVoices
+    
+-   getVoice
+    
+-   listCustomModels
+    
+-   getCustomModel
+    
+-   getPronunciation
+    
+
+
+
+
+
+ |  | WatsonTextToSpeechOperations |
 | **CamelIBMWatsonTTSText** (producer) Constant: [`TEXT`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-text-to-speech/latest/org/apache/camel/component/ibm/watson/tts/WatsonTextToSpeechConstants.html#TEXT) | The text that synthesize converts to speech, as plain text or SSML, at most 5 KB including the SSML tags. If not set, the producer reads it from the message body. |  | String |
 | **CamelIBMWatsonTTSVoice** (producer) Constant: [`VOICE`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-text-to-speech/latest/org/apache/camel/component/ibm/watson/tts/WatsonTextToSpeechConstants.html#VOICE) | The voice for synthesize and getPronunciation. It replaces the voice option. synthesize sets it on the result to the voice it used. |  | String |
 | **CamelIBMWatsonTTSAccept** (producer) Constant: [`ACCEPT`](https://javadoc.io/doc/org.apache.camel/camel-ibm-watson-text-to-speech/latest/org/apache/camel/component/ibm/watson/tts/WatsonTextToSpeechConstants.html#ACCEPT) | The audio format (MIME type) that synthesize returns. It replaces the accept option. synthesize sets it on the result to the format it requested. |  | String |

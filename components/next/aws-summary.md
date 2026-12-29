@@ -68,7 +68,7 @@ Manage users, groups, roles, managed policies, access keys and instance profiles
 
 [AWS Key Management Service (KMS)](aws2-kms-component.md)
 
-Create, describe, list, enable, disable and schedule the deletion of keys in AWS Key Management Service (KMS).
+Create, describe, list, enable, disable and schedule the deletion of keys, and encrypt, decrypt and generate data keys, in AWS Key Management Service (KMS).
 
 [AWS Kinesis](aws2-kinesis-component.md)
 

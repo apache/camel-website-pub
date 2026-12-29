@@ -629,7 +629,35 @@ The AWS Bedrock component supports the following message header(s), which is/are
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelAwsBedrockOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-aws-bedrock/latest/org/apache/camel/component/aws2/bedrock/runtime/BedrockConstants.html#OPERATION) | The operation that the producer performs. It replaces the operation option. |  | String |
+| **CamelAwsBedrockOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-aws-bedrock/latest/org/apache/camel/component/aws2/bedrock/runtime/BedrockConstants.html#OPERATION) | 
+The operation that the producer performs. It replaces the operation option.
+
+Enum values:
+
+-   invokeTextModel
+    
+-   invokeImageModel
+    
+-   invokeEmbeddingsModel
+    
+-   invokeTextModelStreaming
+    
+-   invokeImageModelStreaming
+    
+-   invokeEmbeddingsModelStreaming
+    
+-   converse
+    
+-   converseStream
+    
+-   applyGuardrail
+    
+
+
+
+
+
+ |  | BedrockOperations |
 | **CamelAwsBedrockContentType** (producer) Constant: [`MODEL_CONTENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-aws-bedrock/latest/org/apache/camel/component/aws2/bedrock/runtime/BedrockConstants.html#MODEL_CONTENT_TYPE) | The MIME type of the request body of the invoke operations, usually application/json. The invoke operations fail without it, unless pojoRequest is true. |  | String |
 | **CamelAwsBedrockAcceptContentType** (producer) Constant: [`MODEL_ACCEPT_CONTENT_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-aws-bedrock/latest/org/apache/camel/component/aws2/bedrock/runtime/BedrockConstants.html#MODEL_ACCEPT_CONTENT_TYPE) | The MIME type of the response that the invoke operations ask the model for, usually application/json. The invoke operations fail without it, unless pojoRequest is true. |  | String |
 | **CamelAwsBedrockStreamOutputMode** (producer) Constant: [`STREAM_OUTPUT_MODE`](https://javadoc.io/doc/org.apache.camel/camel-aws-bedrock/latest/org/apache/camel/component/aws2/bedrock/runtime/BedrockConstants.html#STREAM_OUTPUT_MODE) | The output mode of the streaming operations and converseStream: complete or chunks. It replaces the streamOutputMode option. |  | String |

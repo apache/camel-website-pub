@@ -203,6 +203,7 @@ The Jetty component supports the following message header(s), which is/are liste
 | --- | --- | --- | --- |
 | **CamelServletContextPath** (consumer) Constant: [`SERVLET_CONTEXT_PATH`](https://javadoc.io/doc/org.apache.camel/camel-jetty/latest/org/apache/camel/component/jetty/JettyHttpConstants.html#SERVLET_CONTEXT_PATH) | The path of the endpoint that received the request, for example /myapp for jetty:http://0.0.0.0:8080/myapp. |  | String |
 | **CamelHttpPath** (consumer) Constant: [`HTTP_PATH`](https://javadoc.io/doc/org.apache.camel/camel-jetty/latest/org/apache/camel/component/jetty/JettyHttpConstants.html#HTTP_PATH) | The path of the request without the path of the endpoint (CamelServletContextPath), as received (not URL-decoded), for example /orders/1 for a request to /myapp/orders/1 on the endpoint jetty:http://0.0.0.0:8080/myapp?matchOnUriPrefix=true. |  | String |
+| **CamelAttachmentsSize** (consumer) Constant: [`ATTACHMENTS_SIZE`](https://javadoc.io/doc/org.apache.camel/camel-jetty/latest/org/apache/camel/component/jetty/JettyHttpConstants.html#ATTACHMENTS_SIZE) | The number of attachments that a multipart/form-data request is bound to. |  | Integer |
 
 ## Message Body
 
@@ -773,7 +774,9 @@ You may want to return a custom reply message when something goes wrong, instead
 
 ### Multipart Form support
 
-The camel-jetty component supports multipart form post out of the box. The submitted form-data are mapped into the message header. Camel Jetty creates an attachment for each uploaded file. The file name is mapped to the name of the attachment. The content type is set as the content type of the attachment file name. You can find the example here.
+The camel-jetty component supports multipart form post out of the box. The submitted form-data are mapped into the message header. Camel Jetty creates an attachment for each part of the form, keyed by its form field name. The content type of the part is the content type of the attachment.
+
+When several parts have the same field name, such as the files of `<input type="file" name="files" multiple>`, the first one is the attachment `files`, and the next ones are `files[1]`, `files[2]` and so on. The `CamelAttachmentsSize` header is the number of attachments. `DataHandler.getName()` is the file name that the client sent, or the field name when the part has none. As the client chooses this name, do not use it as a file path without a check.
 
 ### Jetty JMX support
 

@@ -316,7 +316,39 @@ The IBM Cloud Object Storage component supports the following message header(s),
 | **CamelIBMCOSDestinationKey** (producer) Constant: [`DESTINATION_KEY`](https://javadoc.io/doc/org.apache.camel/camel-ibm-cos/latest/org/apache/camel/component/ibm/cos/IBMCOSConstants.html#DESTINATION_KEY) | The key to copy the object to with the copyObject operation. |  | String |
 | **CamelIBMCOSLastModified** (common) Constant: [`LAST_MODIFIED`](https://javadoc.io/doc/org.apache.camel/camel-ibm-cos/latest/org/apache/camel/component/ibm/cos/IBMCOSConstants.html#LAST_MODIFIED) | The date and time at which the object was last modified. Set by the consumer and getObject. |  | Date |
 | **CamelIBMCOSVersionId** (common) Constant: [`VERSION_ID`](https://javadoc.io/doc/org.apache.camel/camel-ibm-cos/latest/org/apache/camel/component/ibm/cos/IBMCOSConstants.html#VERSION_ID) | The version ID of the object, when versioning is enabled on the bucket. Set by the consumer and putObject. |  | String |
-| **CamelIBMCOSOperation** (common) Constant: [`COS_OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-ibm-cos/latest/org/apache/camel/component/ibm/cos/IBMCOSConstants.html#COS_OPERATION) | The operation to perform, instead of the operation option. |  | String |
+| **CamelIBMCOSOperation** (common) Constant: [`COS_OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-ibm-cos/latest/org/apache/camel/component/ibm/cos/IBMCOSConstants.html#COS_OPERATION) | 
+The operation to perform, instead of the operation option.
+
+Enum values:
+
+-   copyObject
+    
+-   listObjects
+    
+-   deleteObject
+    
+-   deleteObjects
+    
+-   deleteBucket
+    
+-   listBuckets
+    
+-   getObject
+    
+-   getObjectRange
+    
+-   headBucket
+    
+-   createBucket
+    
+-   putObject
+    
+
+
+
+
+
+ |  | IBMCOSOperations |
 | **CamelIBMCOSPrefix** (common) Constant: [`PREFIX`](https://javadoc.io/doc/org.apache.camel/camel-ibm-cos/latest/org/apache/camel/component/ibm/cos/IBMCOSConstants.html#PREFIX) | Only list the objects whose key starts with this prefix, with the listObjects operation. The consumer uses the prefix option instead. |  | String |
 | **CamelIBMCOSDelimiter** (common) Constant: [`DELIMITER`](https://javadoc.io/doc/org.apache.camel/camel-ibm-cos/latest/org/apache/camel/component/ibm/cos/IBMCOSConstants.html#DELIMITER) | The delimiter, such as /, that groups keys with the listObjects operation: the objects whose key contains it after the prefix are rolled up into common prefixes and are not listed. The consumer uses the delimiter option instead. |  | String |
 | **CamelIBMCOSKeysToDelete** (producer) Constant: [`KEYS_TO_DELETE`](https://javadoc.io/doc/org.apache.camel/camel-ibm-cos/latest/org/apache/camel/component/ibm/cos/IBMCOSConstants.html#KEYS_TO_DELETE) | The list of keys of the objects to delete with the deleteObjects operation. |  | List |

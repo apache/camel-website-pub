@@ -575,7 +575,79 @@ The AWS Lambda component supports the following message header(s), which is/are 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelAwsLambdaOperation** (all) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-aws2-lambda/latest/org/apache/camel/component/aws2/lambda/Lambda2Constants.html#OPERATION) | **Required** The operation to perform. It replaces the operation option of the endpoint. |  | String |
+| **CamelAwsLambdaOperation** (all) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-aws2-lambda/latest/org/apache/camel/component/aws2/lambda/Lambda2Constants.html#OPERATION) | 
+**Required** The operation to perform. It replaces the operation option of the endpoint.
+
+Enum values:
+
+-   listFunctions
+    
+-   getFunction
+    
+-   createAlias
+    
+-   deleteAlias
+    
+-   getAlias
+    
+-   listAliases
+    
+-   createFunction
+    
+-   deleteFunction
+    
+-   invokeFunction
+    
+-   updateFunction
+    
+-   createEventSourceMapping
+    
+-   deleteEventSourceMapping
+    
+-   listEventSourceMapping
+    
+-   listTags
+    
+-   tagResource
+    
+-   untagResource
+    
+-   publishVersion
+    
+-   listVersions
+    
+-   createFunctionUrlConfig
+    
+-   getFunctionUrlConfig
+    
+-   updateFunctionUrlConfig
+    
+-   deleteFunctionUrlConfig
+    
+-   listFunctionUrlConfigs
+    
+-   getFunctionConfiguration
+    
+-   updateFunctionConfiguration
+    
+-   putFunctionConcurrency
+    
+-   deleteFunctionConcurrency
+    
+-   getFunctionConcurrency
+    
+-   addPermission
+    
+-   removePermission
+    
+-   getPolicy
+    
+
+
+
+
+
+ |  | Lambda2Operations |
 | **CamelAwsLambdaS3Bucket** (createFunction) Constant: [`S3_BUCKET`](https://javadoc.io/doc/org.apache.camel/camel-aws2-lambda/latest/org/apache/camel/component/aws2/lambda/Lambda2Constants.html#S3_BUCKET) | The name of the Amazon S3 bucket that holds the deployment package (the .zip file) of the function, used together with CamelAwsLambdaS3Key. The bucket must be in the same AWS region as the function. updateFunction uses it too. It cannot be combined with CamelAwsLambdaZipFile. |  | String |
 | **CamelAwsLambdaS3Key** (createFunction) Constant: [`S3_KEY`](https://javadoc.io/doc/org.apache.camel/camel-aws2-lambda/latest/org/apache/camel/component/aws2/lambda/Lambda2Constants.html#S3_KEY) | The key of the Amazon S3 object that is the deployment package (the .zip file) of the function, used together with CamelAwsLambdaS3Bucket. updateFunction uses it too. |  | String |
 | **CamelAwsLambdaS3ObjectVersion** (createFunction) Constant: [`S3_OBJECT_VERSION`](https://javadoc.io/doc/org.apache.camel/camel-aws2-lambda/latest/org/apache/camel/component/aws2/lambda/Lambda2Constants.html#S3_OBJECT_VERSION) | The version of the Amazon S3 object of the deployment package, for a versioned bucket. It needs CamelAwsLambdaS3Bucket and CamelAwsLambdaS3Key. updateFunction uses it too. |  | String |

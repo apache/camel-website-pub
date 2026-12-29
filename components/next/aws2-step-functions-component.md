@@ -454,7 +454,49 @@ The AWS StepFunctions component supports the following message header(s), which 
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelAwsStepFunctionsOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-aws2-step-functions/latest/org/apache/camel/component/aws2/stepfunctions/StepFunctions2Constants.html#OPERATION) | The operation that the producer performs, as text or as a StepFunctions2Operations. It replaces the operation option. |  | String |
+| **CamelAwsStepFunctionsOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-aws2-step-functions/latest/org/apache/camel/component/aws2/stepfunctions/StepFunctions2Constants.html#OPERATION) | 
+The operation that the producer performs, as text or as a StepFunctions2Operations. It replaces the operation option.
+
+Enum values:
+
+-   createStateMachine
+    
+-   deleteStateMachine
+    
+-   updateStateMachine
+    
+-   describeStateMachine
+    
+-   listStateMachines
+    
+-   createActivity
+    
+-   deleteActivity
+    
+-   describeActivity
+    
+-   getActivityTask
+    
+-   listActivities
+    
+-   startExecution
+    
+-   startSyncExecution
+    
+-   stopExecution
+    
+-   describeExecution
+    
+-   listExecutions
+    
+-   getExecutionHistory
+    
+
+
+
+
+
+ |  | StepFunctions2Operations |
 | **CamelAwsStepFunctionsStateMachineName** (producer) Constant: [`STATE_MACHINE_NAME`](https://javadoc.io/doc/org.apache.camel/camel-aws2-step-functions/latest/org/apache/camel/component/aws2/stepfunctions/StepFunctions2Constants.html#STATE_MACHINE_NAME) | The name of the state machine that createStateMachine creates. |  | String |
 | **CamelAwsStepFunctionsStateMachineDefinition** (producer) Constant: [`STATE_MACHINE_DEFINITION`](https://javadoc.io/doc/org.apache.camel/camel-aws2-step-functions/latest/org/apache/camel/component/aws2/stepfunctions/StepFunctions2Constants.html#STATE_MACHINE_DEFINITION) | The definition of the state machine in the Amazon States Language, as JSON text, for createStateMachine and updateStateMachine. |  | String |
 | **CamelAwsStepFunctionsStateMachineType** (producer) Constant: [`STATE_MACHINE_TYPE`](https://javadoc.io/doc/org.apache.camel/camel-aws2-step-functions/latest/org/apache/camel/component/aws2/stepfunctions/StepFunctions2Constants.html#STATE_MACHINE_TYPE) | The type of the state machine that createStateMachine creates: STANDARD or EXPRESS, as text or as a StateMachineType. If not set, Step Functions creates a STANDARD state machine, and the type cannot be changed later. |  | String |

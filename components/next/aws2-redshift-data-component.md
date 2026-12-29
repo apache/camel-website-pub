@@ -422,7 +422,37 @@ The AWS RedshiftData component supports the following message header(s), which i
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelAwsRedshiftDataOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-aws2-redshift/latest/org/apache/camel/component/aws2/redshift/data/RedshiftData2Constants.html#OPERATION) | The operation to perform. It replaces the operation option. |  | String |
+| **CamelAwsRedshiftDataOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-aws2-redshift/latest/org/apache/camel/component/aws2/redshift/data/RedshiftData2Constants.html#OPERATION) | 
+The operation to perform. It replaces the operation option.
+
+Enum values:
+
+-   listDatabases
+    
+-   listSchemas
+    
+-   listStatements
+    
+-   listTables
+    
+-   describeTable
+    
+-   executeStatement
+    
+-   batchExecuteStatement
+    
+-   cancelStatement
+    
+-   describeStatement
+    
+-   getStatementResult
+    
+
+
+
+
+
+ |  | RedshiftData2Operations |
 | **CamelAwsRedshiftDataClusterIdentifier** (producer) Constant: [`CLUSTER_IDENTIFIER`](https://javadoc.io/doc/org.apache.camel/camel-aws2-redshift/latest/org/apache/camel/component/aws2/redshift/data/RedshiftData2Constants.html#CLUSTER_IDENTIFIER) | The identifier of the provisioned cluster to connect to. Amazon Redshift requires it for a cluster with AWS Secrets Manager or temporary credentials. For listStatements it is a filter: only the statements that ran on this cluster are returned. Not used by cancelStatement, describeStatement and getStatementResult. |  | String |
 | **CamelAwsRedshiftDataSecretArn** (producer) Constant: [`SECRET_ARN`](https://javadoc.io/doc/org.apache.camel/camel-aws2-redshift/latest/org/apache/camel/component/aws2/redshift/data/RedshiftData2Constants.html#SECRET_ARN) | The name or ARN of the secret in AWS Secrets Manager that holds the user name and password of the database. Amazon Redshift requires it when it authenticates with AWS Secrets Manager. Not used by listStatements, cancelStatement, describeStatement and getStatementResult. |  | String |
 | **CamelAwsRedshiftDataDatabase** (producer) Constant: [`DATABASE`](https://javadoc.io/doc/org.apache.camel/camel-aws2-redshift/latest/org/apache/camel/component/aws2/redshift/data/RedshiftData2Constants.html#DATABASE) | The name of the database. For listSchemas, listTables and describeTable it is the database that holds the schemas or tables, and also the database to connect to when CamelAwsRedshiftDataConnectedDatabase is not set. For listStatements, together with CamelAwsRedshiftDataClusterIdentifier or CamelAwsRedshiftDataWorkGroupName, it is a filter: only the statements that ran in this database are returned. Not used by cancelStatement, describeStatement and getStatementResult. |  | String |

@@ -23,6 +23,14 @@ To use this implementation all you need to do is to add the `camel-platform-http
 
 Camel also populates **all** `request.parameter` and Camel also populates **all** `request.headers`. For example, given a client request with the URL, `http://myserver/myserver?orderid=123`, the exchange will contain a header named `orderid` with value `123`.
 
+## File uploads
+
+The files of a `multipart/form-data` request are attachments of the message, keyed by their form field name. When several files have the same field name, such as those of `<input type="file" name="files" multiple>`, the first one is the attachment `files`, and the next ones are `files[1]`, `files[2]` and so on. The `CamelAttachmentsSize` header is the number of attachments.
+
+The body and the `CamelFile*` headers are set only when the request itself has one file. They are not set when it has more files, and `fileNameExtWhitelist` accepts only one of them.
+
+`DataHandler.getName()` is the file name that the client sent, or the field name when the client sends an empty file name. As the client chooses it, do not use it as a file path without a check.
+
 ## VertxPlatformHttpServer
 
 In addition to the implementation of the `PlatformHttp` SPI based on Vert.x, this module provides a Vert.x based HTTP server compatible with the `VertxPlatformHttpEngine`:

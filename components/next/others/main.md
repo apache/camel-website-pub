@@ -444,7 +444,7 @@ The camel.health supports 8 options, which are listed below.
 
 ### Camel Rest-DSL configurations
 
-The camel.rest supports 31 options, which are listed below.
+The camel.rest supports 33 options, which are listed below.
 
    
 | Name | Description | Default | Type |
@@ -457,6 +457,8 @@ The camel.rest supports 31 options, which are listed below.
 | `camel.rest.apiVendorExtension` | Whether vendor extension is enabled in the Rest APIs. If enabled then Camel will include additional information as vendor extension (eg keys starting with x-) such as route ids, class names etc. Not all 3rd party API gateways and tools supports vendor-extensions when importing your API docs. | false | boolean |
 | `camel.rest.bindingMode` | The binding mode for automatic marshalling and unmarshalling of request and response bodies: off (default) disables binding, auto detects JSON or XML from the Content-Type header, json binds JSON only, xml binds XML only, and json\_xml supports both JSON and XML. | RestBindingMode.off | RestBindingMode |
 | `camel.rest.bindingPackageScan` | Packages, separated by comma, to scan for the POJO classes that the binding of contract-first REST services (the rest-openapi component) maps the request and response bodies to, by the schema name. Used when the rest-openapi component has no bindingPackageScan of its own. |  | String |
+| `camel.rest.clientError` | The answers to the requests that Rest DSL refuses itself, instead of the default answers: the key is the HTTP status code (400 to 499), or default for every other status code, and the value is the body as a Simple template, or resource: to load the template from a file. The variables CamelRestErrorStatus and CamelRestErrorReasons have the status code and the list of reasons. |  | Map |
+| `camel.rest.clientErrorContentType` | The Content-Type of the answers that are configured with clientError, such as application/problem+json. When not set, it is application/json, application/xml or text/plain, depending on what the answer looks like. |  | String |
 | `camel.rest.clientRequestValidation` | Whether to enable validation of the client request to check: 1) Content-Type header matches what the Rest DSL consumes; returns HTTP Status 415 if validation error. 2) Accept header matches what the Rest DSL produces; returns HTTP Status 406 if validation error. 3) Missing required data (query parameters, HTTP headers, body); returns HTTP Status 400 if validation error. 4) Parsing error of the message body (JSon, XML or Auto binding mode must be enabled); returns HTTP Status 400 if validation error. | false | boolean |
 | `camel.rest.clientResponseValidation` | Whether to check the response Camel returns to the client: 1) the status code and Content-Type match the response messages of the Rest DSL. 2) the headers of the Rest DSL response message are present. 3) a JSON body is valid JSON. Returns HTTP status 500 when a check fails. | false | boolean |
 | `camel.rest.component` | The Camel component that hosts the REST services (the REST consumer), such as platform-http, netty-http, jetty, servlet or undertow. When not set, Camel looks up a component that supports the Rest DSL in the registry or on the classpath. |  | String |
@@ -667,7 +669,7 @@ The camel.opentelemetry supports 5 options, which are listed below.
 
 ### Camel OpenTelemetry 2 configurations
 
-The camel.opentelemetry2 supports 9 options, which are listed below.
+The camel.opentelemetry2 supports 10 options, which are listed below.
 
    
 | Name | Description | Default | Type |
@@ -678,13 +680,14 @@ The camel.opentelemetry2 supports 9 options, which are listed below.
 | `camel.opentelemetry2.excludePatterns` | Endpoint URIs and processors to leave out of tracing, separated by commas. A processor is matched by its id and type, such as log1-log. A pattern is an exact value, a wildcard such as direct:\* or a regular expression. |  | String |
 | `camel.opentelemetry2.includePatterns` | Endpoint URIs and processors to trace, separated by commas; when set, only the matching ones are traced, and excludePatterns still applies. A processor is matched by its id and type, such as log1-log. All are traced when not set. |  | String |
 | `camel.opentelemetry2.instrumentationName` | Not used: camel-opentelemetry2 always names the instrumentation scope camel, and has no such option to set. | camel | String |
+| `camel.opentelemetry2.stableSemanticConventions` | The areas of the OpenTelemetry semantic conventions for which the spans get the stable attribute names, separated by commas. Supported: http, where the spans of the HTTP components get names such as http.request.method and url.full instead of http.method and http.url. The names are not changed when not set. |  | String |
 | `camel.opentelemetry2.traceCustomIdOnly` | Whether to trace only the routes and processors that are given an id explicitly. A route without a custom route id gets no spans at all (no route, processor or endpoint spans). In a traced route, only the processors with a custom id get spans (the custom processors also need traceProcessors). | false | boolean |
 | `camel.opentelemetry2.traceHeadersInclusion` | Whether to add the trace and span id of the current span to the message, as the headers CAMEL\_TRACE\_ID and CAMEL\_SPAN\_ID, when the span of a route or an endpoint begins. The ids are also kept on the exchange, so camel-mdc still has them when the message has lost the headers (log them with camel.mdc.customExchangeHeaders=CAMEL\_TRACE\_ID,CAMEL\_SPAN\_ID). | false | boolean |
 | `camel.opentelemetry2.traceProcessors` | Whether to also create spans for the custom processors (the process steps) of the routes. The other processors get spans unless disableCoreProcessors is true. | false | boolean |
 
 ### Camel Telemetry Dev configurations
 
-The camel.telemetryDev supports 8 options, which are listed below.
+The camel.telemetryDev supports 9 options, which are listed below.
 
    
 | Name | Description | Default | Type |
@@ -693,6 +696,7 @@ The camel.telemetryDev supports 8 options, which are listed below.
 | `camel.telemetryDev.enabled` | Whether to enable the camel-telemetry-dev tracer, which logs each trace when it completes (with the logger LOG\_TRACE); a tool for development. Setting any other camel.telemetryDev option also enables it, unless this option is false. Not used when camel.opentelemetry or camel.opentelemetry2 is enabled. | false | boolean |
 | `camel.telemetryDev.excludePatterns` | Endpoint URIs and processors to leave out of tracing, separated by commas. A processor is matched by its id and type, such as log1-log. A pattern is an exact value, a wildcard such as direct:\* or a regular expression. |  | String |
 | `camel.telemetryDev.includePatterns` | Endpoint URIs and processors to trace, separated by commas; when set, only the matching ones are traced, and excludePatterns still applies. A processor is matched by its id and type, such as log1-log. All are traced when not set. |  | String |
+| `camel.telemetryDev.stableSemanticConventions` | The areas of the OpenTelemetry semantic conventions for which the spans get the stable attribute names, separated by commas. Supported: http, where the spans of the HTTP components get names such as http.request.method and url.full instead of http.method and http.url. The names are not changed when not set. |  | String |
 | `camel.telemetryDev.traceCustomIdOnly` | Whether to trace only the routes and processors that are given an id explicitly. A route without a custom route id gets no spans at all (no route, processor or endpoint spans). In a traced route, only the processors with a custom id get spans (the custom processors also need traceProcessors). | false | boolean |
 | `camel.telemetryDev.traceFormat` | How each completed trace is logged: default (the toString of the trace), tree (the spans as an indented tree) or json. |  | String |
 | `camel.telemetryDev.traceHeadersInclusion` | Whether to add the trace and span id of the current span to the message, as the headers CAMEL\_TRACE\_ID and CAMEL\_SPAN\_ID, when the span of a route or an endpoint begins. The ids are also kept on the exchange, so camel-mdc still has them when the message has lost the headers (log them with camel.mdc.customExchangeHeaders=CAMEL\_TRACE\_ID,CAMEL\_SPAN\_ID). | false | boolean |

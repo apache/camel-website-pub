@@ -3311,7 +3311,40 @@ Enum values:
 
 
  |  | InstanceType |
-| **CamelAwsEC2Operation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-aws2-ec2/latest/org/apache/camel/component/aws2/ec2/AWS2EC2Constants.html#OPERATION) | The operation that the producer performs. This header replaces the operation option. |  | String |
+| **CamelAwsEC2Operation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-aws2-ec2/latest/org/apache/camel/component/aws2/ec2/AWS2EC2Constants.html#OPERATION) | 
+
+The operation that the producer performs. This header replaces the operation option.
+
+Enum values:
+
+-   createAndRunInstances
+    
+-   startInstances
+    
+-   stopInstances
+    
+-   terminateInstances
+    
+-   describeInstances
+    
+-   describeInstancesStatus
+    
+-   rebootInstances
+    
+-   monitorInstances
+    
+-   unmonitorInstances
+    
+-   createTags
+    
+-   deleteTags
+    
+
+
+
+
+
+ |  | AWS2EC2Operations |
 | **CamelAwsEC2InstanceMinCount** (producer) Constant: [`INSTANCE_MIN_COUNT`](https://javadoc.io/doc/org.apache.camel/camel-aws2-ec2/latest/org/apache/camel/component/aws2/ec2/AWS2EC2Constants.html#INSTANCE_MIN_COUNT) | The minimum number of instances to launch, for createAndRunInstances, which requires it. If EC2 cannot launch this many instances, it launches none. |  | Integer |
 | **CamelAwsEC2InstanceMaxCount** (producer) Constant: [`INSTANCE_MAX_COUNT`](https://javadoc.io/doc/org.apache.camel/camel-aws2-ec2/latest/org/apache/camel/component/aws2/ec2/AWS2EC2Constants.html#INSTANCE_MAX_COUNT) | The maximum number of instances to launch, for createAndRunInstances, which requires it. If EC2 cannot launch this many instances, it launches as many as it can above the minimum. |  | Integer |
 | **CamelAwsEC2InstanceMonitoring** (producer) Constant: [`INSTANCE_MONITORING`](https://javadoc.io/doc/org.apache.camel/camel-aws2-ec2/latest/org/apache/camel/component/aws2/ec2/AWS2EC2Constants.html#INSTANCE_MONITORING) | Whether detailed monitoring is enabled for the instances that createAndRunInstances launches. If not set, EC2 enables basic monitoring only. |  | Boolean |

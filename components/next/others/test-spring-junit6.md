@@ -69,6 +69,10 @@ class CamelSpringBootSimpleTest {
 }
 ```
 
+### Do not extend CamelTestSupport
+
+A `@CamelSpringBootTest` class must not extend `CamelTestSupport` or `CamelSpringTestSupport`: these classes create their own `CamelContext`, which does not have the routes of the Spring Boot application. Such a test fails at setup with the message `Spring Boot detected`. Inject the `CamelContext` and the `ProducerTemplate` with `@Autowired` instead. `@Produce` and `@EndpointInject` fields, for example for mock endpoints, then use the `CamelContext` of Spring Boot.
+
 ### When the CamelContext is started
 
 `@CamelSpringBootTest` starts the `CamelContext` before each test method, after the `@BeforeAll` methods and before the `@BeforeEach` methods, unless it is already running. This is the same with `@TestInstance(Lifecycle.PER_CLASS)`. To change the routes before they are started, add `@UseAdviceWith` and start the `CamelContext` in the test.
@@ -234,7 +238,7 @@ The following annotations can be used with `camel-spring-junit6` unit testing.
 | `` `@ProvidesBreakpoint` `` | Indicates that the annotated method returns a `Breakpoint` for use in the test. Useful for intercepting traffic to all endpoints or simply for setting a break point in an IDE for debugging. The method must be `public static`, take no arguments, and return `Breakpoint`. |
 | `` `@ShutdownTimeout` `` | Timeout to use for [shutdown](../../../manual/graceful-shutdown.md). The default is 10 seconds. |
 | `` `@UseAdviceWith` `` | To enable testing with [Advice With](../../../manual/advice-with.md). |
-| `` `@UseOverridePropertiesWithPropertiesComponent` `` | To use custom `Properties` with the [Properties](../properties-component.md) component. The annotated method must be `public static` and return `Properties`. These properties are for Camel property placeholders (`{{key}}`) only: Spring resolves `${key}` and `@Value` itself, from the property sources of the Spring context, such as `@PropertySource`, `<context:property-placeholder>` or `@SpringBootTest(properties = …​)`. |
+| `` `@UseOverridePropertiesWithPropertiesComponent` `` | To use custom `Properties` with the [Properties](../properties-component.md) component. The annotated method must be `public static` and return `Properties`. These properties are for Camel property placeholders (`{{key}}`) only: Spring resolves `${key}` and `@Value` itself, from the property sources of the Spring context, such as `@PropertySource`, `<context:property-placeholder>` or `@SpringBootTest(properties = …​)`. With `@CamelSpringBootTest`, the overrides are applied after the Spring context is refreshed (before the `CamelContext` starts), so placeholders resolved while creating Spring beans keep their original values; use `@SpringBootTest(properties = …​)` or `@TestPropertySource` for those, and add `@DirtiesContext` when overriding properties on a test class that would otherwise reuse a cached Spring context. |
 | `` `@StubEndpoints` `` | To auto-stub of endpoints whose URIs match the provided filter. |
 | `` `@AutoStartupExclude` `` | To exclude a specific set of routes to auto-start when Camel starts. |
 

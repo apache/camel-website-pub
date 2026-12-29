@@ -487,7 +487,71 @@ The AWS Rekognition component supports the following message header(s), which is
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelAwsRekognitionOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-aws2-rekognition/latest/org/apache/camel/component/aws2/rekognition/Rekognition2Constants.html#OPERATION) | The operation that the producer performs, which replaces the operation option. The value is the name of the operation, such as detectLabels. |  | String |
+| **CamelAwsRekognitionOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-aws2-rekognition/latest/org/apache/camel/component/aws2/rekognition/Rekognition2Constants.html#OPERATION) | 
+The operation that the producer performs, which replaces the operation option. The value is the name of the operation, such as detectLabels.
+
+Enum values:
+
+-   associateFaces
+    
+-   compareFaces
+    
+-   createCollection
+    
+-   createUser
+    
+-   deleteCollection
+    
+-   deleteFaces
+    
+-   deleteUser
+    
+-   describeCollection
+    
+-   detectFaces
+    
+-   detectLabels
+    
+-   detectModerationLabels
+    
+-   detectProtectiveEquipment
+    
+-   detectText
+    
+-   disassociateFaces
+    
+-   getCelebrityInfo
+    
+-   getMediaAnalysisJob
+    
+-   indexFaces
+    
+-   listCollections
+    
+-   listMediaAnalysisJobs
+    
+-   listFaces
+    
+-   listUsers
+    
+-   recognizeCelebrities
+    
+-   searchFaces
+    
+-   searchFacesByImage
+    
+-   searchUsers
+    
+-   searchUsersByImage
+    
+-   startMediaAnalysisJob
+    
+
+
+
+
+
+ |  | Rekognition2Operations |
 | **CamelAwsRekognitionCollectionId** (producer) Constant: [`COLLECTION_ID`](https://javadoc.io/doc/org.apache.camel/camel-aws2-rekognition/latest/org/apache/camel/component/aws2/rekognition/Rekognition2Constants.html#COLLECTION_ID) | The ID of the face collection that the operation works on: the collection to create, delete or describe, or the collection of the faces and users of indexFaces, listFaces, deleteFaces, searchFaces, searchFacesByImage, createUser, deleteUser, listUsers, associateFaces, disassociateFaces, searchUsers and searchUsersByImage. |  | String |
 | **CamelAwsRekognitionUserId** (producer) Constant: [`USER_ID`](https://javadoc.io/doc/org.apache.camel/camel-aws2-rekognition/latest/org/apache/camel/component/aws2/rekognition/Rekognition2Constants.html#USER_ID) | The ID of the user in the collection: the user to create or delete, or the user that associateFaces and disassociateFaces associate the faces with or disassociate them from. listFaces returns only the faces of this user, and searchUsers searches for the users that match this user. searchUsers takes either this header or CamelAwsRekognitionFaceId. |  | String |
 | **CamelAwsRekognitionFaceIds** (producer) Constant: [`FACE_IDS`](https://javadoc.io/doc/org.apache.camel/camel-aws2-rekognition/latest/org/apache/camel/component/aws2/rekognition/Rekognition2Constants.html#FACE_IDS) | The IDs of the faces in the collection, as a collection of String: the faces that associateFaces associates with the user (up to 100), that disassociateFaces disassociates from it, or that deleteFaces deletes. listFaces returns only these faces. |  | Collection |

@@ -226,7 +226,16 @@ from("direct:start")
 ```
 
 > **Important**
-> If an `onCompletion` is defined in a route, it overrides **all** global scoped, and thus it is only the route scoped that is used. The globally scoped are not in use.
+> If an `onCompletion` is defined in a route, it overrides **all** global scoped, and thus it is only the route scoped that is used. The globally scoped are not in use. This does not depend on `onCompleteOnly` or `onFailureOnly`: a global `onCompletion` with `onFailureOnly` does not run for a route that only has its own `onCompletion` with `onCompleteOnly`. Define both in the route instead.
+
+In the Java DSL, write each `onCompletion` that is outside a route, in a `RouteBuilder` or in a route configuration, as its own statement:
+
+```java
+onCompletion().onCompleteOnly().to("mock:syncOK");
+onCompletion().onFailureOnly().to("mock:syncFail");
+```
+
+Do not chain them, as you can do inside a route. Outside a route, `end()` returns the same `onCompletion`, so a second one that is chained becomes a part of the first and does not run on its own.
 
 ### Using onCompletion with onWhen predicate
 
@@ -306,6 +315,15 @@ To use a thread pool then either set a `executorService` or set `parallelProcess
 
 ```java
 onCompletion().parallelProcessing()
+    .to("mock:before")
+    .delay(1000)
+    .setBody(simple("OnComplete:${body}"));
+```
+
+You can also refer to a specific thread pool to be used, using the `executorService` option
+
+```java
+onCompletion().executorService("myThreadPool")
     .to("mock:before")
     .delay(1000)
     .setBody(simple("OnComplete:${body}"));

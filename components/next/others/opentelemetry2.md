@@ -23,6 +23,7 @@ The configuration properties for the OpenTelemetry2 tracer are:
 | `excludePatterns` |  | A comma-separated list of patterns (e.g., `log*,direct*,setBody*`) to exclude from tracing. Spans matching these patterns will be disabled. If nothing is specified, no processors are excluded by default. |
 | `includePatterns` |  | A comma-separated list of patterns (e.g., `log*,direct*,setBody*`) to explicitly include in a trace. Spans matching these patterns will be enabled. If nothing is specified, all processors are included by default. |
 | `traceHeadersInclusion` | `false` | If set to `true`, adds the generated telemetry `CAMEL_TRACE_ID` and `CAMEL_SPAN_ID` Exchange headers. The ids of the current span are also kept on the exchange, so camel-mdc still has them when the message has lost the headers. |
+| `stableSemanticConventions` |  | A comma-separated list of the areas for which the spans get the attribute names of the stable OpenTelemetry semantic conventions. The supported area is `http`: the spans of the HTTP components then have names such as `http.request.method` and `url.full` instead of `http.method` and `http.url`, see [Stable HTTP semantic conventions](telemetry.html#_stable_http_semantic_conventions). If nothing is specified, the attribute names do not change. |
 | `exportTarget` |  | Where to export traces when using the OpenTelemetry Java Agent: `tui` (embedded OTLP receiver, default) or `jaeger` (external Jaeger collector). |
 
 ### Where the tracer comes from

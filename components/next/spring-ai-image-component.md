@@ -4,7 +4,7 @@
 
 **Only producer is supported**
 
-The Spring AI Image component generates images from text prompts using any image model supported by [Spring AI](https://docs.spring.io/spring-ai/reference/), including OpenAI DALL-E, Stability AI, and local models via Ollama.
+The Spring AI Image component generates images from text prompts using any image model supported by [Spring AI](https://docs.spring.io/spring-ai/reference/), including the OpenAI GPT image models, Stability AI, and local models via Ollama.
 
 Maven users will need to add the following dependency to their `pom.xml`:
 
@@ -78,10 +78,10 @@ The Spring AI Image component supports the following options which are listed be
 | **height** (producer) | The height of the image in pixels. The accepted sizes depend on the provider and the model. OpenAI uses the height only together with the width, as the size WIDTHxHEIGHT (such as 1024x1024). |  | Integer |
 | **imageModel** (producer) | **Autowired** **Required** The Spring AI ImageModel that generates the images, such as OpenAiImageModel. When not set, the single ImageModel in the registry is used. |  | ImageModel |
 | **lazyStartProducer** (producer) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
-| **model** (producer) | The name of the model of the provider that generates the images, such as dall-e-3. When not set, the model of the default options of the ImageModel is used. |  | String |
+| **model** (producer) | The name of the model of the provider that generates the images, such as gpt-image-2.6-flare for OpenAI. When not set, the model of the default options of the ImageModel is used. |  | String |
 | **n** (producer) | The number of images to generate. When the model returns more than one image, the message body is a List of Image. When not set, the ImageModel uses its default. |  | Integer |
 | **responseFormat** (producer) | The format of the generated image: url (the Image has a URL to download the image from) or b64\_json (the Image has the base64-encoded image data, which converts to byte\[\]). When not set, the provider default applies. Support depends on the provider and the model. |  | String |
-| **style** (producer) | The style of the generated image, such as vivid or natural for the OpenAI dall-e-3 model. The accepted values depend on the provider and the model. |  | String |
+| **style** (producer) | The style of the generated image, such as vivid or natural. The accepted values depend on the provider and the model. The OpenAI GPT image models do not support it. |  | String |
 | **width** (producer) | The width of the image in pixels. The accepted sizes depend on the provider and the model. OpenAI uses the width only together with the height, as the size WIDTHxHEIGHT (such as 1024x1024). |  | Integer |
 | **autowiredEnabled** (advanced) | Whether autowiring is enabled. This is used for automatic autowiring options (the option must be marked as autowired) by looking up in the registry to find if there is a single instance of matching type, which then gets configured on the component. This can be used for automatic configuring JDBC data sources, JMS connection factories, AWS Clients, etc. | true | boolean |
 
@@ -107,10 +107,10 @@ With the following _path_ and _query_ parameters:
 | --- | --- | --- | --- |
 | **height** (producer) | The height of the image in pixels. The accepted sizes depend on the provider and the model. OpenAI uses the height only together with the width, as the size WIDTHxHEIGHT (such as 1024x1024). |  | Integer |
 | **imageModel** (producer) | **Autowired** **Required** The Spring AI ImageModel that generates the images, such as OpenAiImageModel. When not set, the single ImageModel in the registry is used. |  | ImageModel |
-| **model** (producer) | The name of the model of the provider that generates the images, such as dall-e-3. When not set, the model of the default options of the ImageModel is used. |  | String |
+| **model** (producer) | The name of the model of the provider that generates the images, such as gpt-image-2.6-flare for OpenAI. When not set, the model of the default options of the ImageModel is used. |  | String |
 | **n** (producer) | The number of images to generate. When the model returns more than one image, the message body is a List of Image. When not set, the ImageModel uses its default. |  | Integer |
 | **responseFormat** (producer) | The format of the generated image: url (the Image has a URL to download the image from) or b64\_json (the Image has the base64-encoded image data, which converts to byte\[\]). When not set, the provider default applies. Support depends on the provider and the model. |  | String |
-| **style** (producer) | The style of the generated image, such as vivid or natural for the OpenAI dall-e-3 model. The accepted values depend on the provider and the model. |  | String |
+| **style** (producer) | The style of the generated image, such as vivid or natural. The accepted values depend on the provider and the model. The OpenAI GPT image models do not support it. |  | String |
 | **width** (producer) | The width of the image in pixels. The accepted sizes depend on the provider and the model. OpenAI uses the width only together with the height, as the size WIDTHxHEIGHT (such as 1024x1024). |  | Integer |
 | **lazyStartProducer** (producer (advanced)) | Whether the producer should be started lazy (on the first message). By starting lazy you can use this to allow CamelContext and routes to startup in situations where a producer may otherwise fail during starting and cause the route to fail being started. By deferring this startup to be lazy then the startup failure can be handled during routing messages via Camel’s routing error handlers. Beware that when the first message is processed then creating and starting the producer may take a little time and prolong the total processing time of the processing. | false | boolean |
 
@@ -184,10 +184,8 @@ _Java-only: Java string concatenation in URI_
 ```java
 from("direct:generate")
     .to("spring-ai-image:gen?imageModel=#imageModel"
-        + "&model=dall-e-3"
-        + "&width=512&height=512"
-        + "&responseFormat=b64_json"
-        + "&style=vivid");
+        + "&model=gpt-image-2.6-flare"
+        + "&width=1024&height=1024");
 ```
 
 #### Via Headers
@@ -197,10 +195,9 @@ _Java-only: Java test API (ProducerTemplate with lambda)_
 ```java
 Exchange exchange = template.request("direct:generate", e -> {
     e.getIn().setBody("A red apple on a white table");
-    e.getIn().setHeader(SpringAiImageHeaders.WIDTH, 256);
-    e.getIn().setHeader(SpringAiImageHeaders.HEIGHT, 256);
-    e.getIn().setHeader(SpringAiImageHeaders.MODEL, "dall-e-3");
-    e.getIn().setHeader(SpringAiImageHeaders.RESPONSE_FORMAT, "b64_json");
+    e.getIn().setHeader(SpringAiImageHeaders.WIDTH, 1536);
+    e.getIn().setHeader(SpringAiImageHeaders.HEIGHT, 1024);
+    e.getIn().setHeader(SpringAiImageHeaders.MODEL, "gpt-image-2.6-sunburst");
 });
 ```
 

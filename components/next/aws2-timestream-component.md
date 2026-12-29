@@ -521,7 +521,67 @@ The AWS Timestream component supports the following message header(s), which is/
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelAwsTimestreamOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-aws2-timestream/latest/org/apache/camel/component/aws2/timestream/Timestream2Constants.html#OPERATION) | The operation that the producer performs, as text or as a Timestream2Operations. It replaces the operation option. |  | String |
+| **CamelAwsTimestreamOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-aws2-timestream/latest/org/apache/camel/component/aws2/timestream/Timestream2Constants.html#OPERATION) | 
+The operation that the producer performs, as text or as a Timestream2Operations. It replaces the operation option.
+
+Enum values:
+
+-   describeEndpoints
+    
+-   createBatchLoadTask
+    
+-   describeBatchLoadTask
+    
+-   resumeBatchLoadTask
+    
+-   listBatchLoadTasks
+    
+-   createDatabase
+    
+-   deleteDatabase
+    
+-   describeDatabase
+    
+-   updateDatabase
+    
+-   listDatabases
+    
+-   createTable
+    
+-   deleteTable
+    
+-   describeTable
+    
+-   updateTable
+    
+-   listTables
+    
+-   writeRecords
+    
+-   createScheduledQuery
+    
+-   deleteScheduledQuery
+    
+-   executeScheduledQuery
+    
+-   updateScheduledQuery
+    
+-   describeScheduledQuery
+    
+-   listScheduledQueries
+    
+-   prepareQuery
+    
+-   query
+    
+-   cancelQuery
+    
+
+
+
+
+
+ |  | Timestream2Operations |
 | **CamelAwsTimestreamRecord** (producer) Constant: [`RECORD`](https://javadoc.io/doc/org.apache.camel/camel-aws2-timestream/latest/org/apache/camel/component/aws2/timestream/Timestream2Constants.html#RECORD) | The common attributes of the writeRecords operation: the dimensions, measure and time values that all the records of the CamelAwsTimestreamRecordList header share. It is not written as a record of its own. |  | Record |
 | **CamelAwsTimestreamRecordList** (producer) Constant: [`RECORD_LIST`](https://javadoc.io/doc/org.apache.camel/camel-aws2-timestream/latest/org/apache/camel/component/aws2/timestream/Timestream2Constants.html#RECORD_LIST) | The records that writeRecords writes, as a List of the Record of the AWS SDK. Timestream accepts at most 100 records in one request. |  | List |
 | **CamelAwsTimestreamTaskStatus** (producer) Constant: [`TASK_STATUS`](https://javadoc.io/doc/org.apache.camel/camel-aws2-timestream/latest/org/apache/camel/component/aws2/timestream/Timestream2Constants.html#TASK_STATUS) | The status of the batch load tasks that listBatchLoadTasks lists, such as IN\_PROGRESS or SUCCEEDED, as text. If not set, the tasks of every status are listed. |  | String |

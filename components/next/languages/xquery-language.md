@@ -41,7 +41,7 @@ The message body at each side of the XQuery language: _Expression input_ is the 
 Not known when `source` is set.
 
  |
-| **Expression result** | `pojo` (`org.w3c.dom.Document`) | The result of the query as a DOM Document. A query that gives text, a number or more than one element fails unless resultType is java.lang.String.
+| **Expression result** | `pojo` (`org.w3c.dom.Document`) | The result of the query as a DOM Document. A query that gives text, a number or more than one element fails unless resultType is java.lang.String or a java.util.Collection (such as java.util.List).
 
 With `resultType` set: an object of the class it names, or null.
 
@@ -62,6 +62,27 @@ The message body will be set as the `contextItem`. And the following variables a
 | `in.headers.*` | Object | You can access the value of exchange.in.headers with key **foo** by using the variable which name is in.headers.foo |
 | `out.headers.*` | Object | **deprecated** You can access the value of `exchange.out.headers` with key **foo** by using the variable which name is `out.headers.foo` variable |
 | `**key name**` | Object | Any `exchange.properties` and any additional parameters set using `setParameters(Map)`. These parameters are added with their own key name, for instance, if there is an exchange property with the key name **foo** then it is added as **foo**. Headers are only available as `in.headers.*`. |
+
+The Java type of a variable value determines the XQuery type it is passed as:
+
+ 
+| Java type | XQuery type |
+| --- | --- |
+| `java.lang.String`, `java.lang.Character`, `java.util.UUID`, enum | `xs:string` |
+| `java.lang.Boolean` | `xs:boolean` |
+| `java.lang.Byte`, `java.lang.Short`, `java.lang.Integer`, `java.lang.Long`, `java.math.BigInteger` | `xs:integer` |
+| `java.math.BigDecimal` (and any other `java.lang.Number`) | `xs:decimal` |
+| `java.lang.Double` | `xs:double` |
+| `java.lang.Float` | `xs:float` |
+| `byte[]` | `xs:base64Binary` |
+| `java.util.Date` | `xs:dateTime` |
+| `java.net.URI`, `java.net.URL` | `xs:anyURI` |
+| `javax.xml.namespace.QName` | `xs:QName` |
+| `org.w3c.dom.Node`, `javax.xml.transform.Source` | node |
+| Saxon `Item`, `NodeInfo` or `XdmValue` | the value itself |
+| `java.util.Collection`, array | sequence of the converted elements |
+| `null` | empty sequence |
+| any other type | external Java object (`ObjectValue`) |
 
 ## Example
 

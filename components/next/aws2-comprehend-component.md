@@ -436,7 +436,35 @@ The AWS Comprehend component supports the following message header(s), which is/
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelAwsComprehendOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-aws2-comprehend/latest/org/apache/camel/component/aws2/comprehend/Comprehend2Constants.html#OPERATION) | The operation that the producer performs, which replaces the operation option. The value is the name of the operation, such as detectSentiment. |  | String |
+| **CamelAwsComprehendOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-aws2-comprehend/latest/org/apache/camel/component/aws2/comprehend/Comprehend2Constants.html#OPERATION) | 
+The operation that the producer performs, which replaces the operation option. The value is the name of the operation, such as detectSentiment.
+
+Enum values:
+
+-   detectDominantLanguage
+    
+-   detectEntities
+    
+-   detectKeyPhrases
+    
+-   detectSentiment
+    
+-   detectSyntax
+    
+-   detectPiiEntities
+    
+-   detectToxicContent
+    
+-   classifyDocument
+    
+-   containsPiiEntities
+    
+
+
+
+
+
+ |  | Comprehend2Operations |
 | **CamelAwsComprehendLanguageCode** (producer) Constant: [`LANGUAGE_CODE`](https://javadoc.io/doc/org.apache.camel/camel-aws2-comprehend/latest/org/apache/camel/component/aws2/comprehend/Comprehend2Constants.html#LANGUAGE_CODE) | The language code of the text, such as en, which replaces the languageCode option. detectDominantLanguage and classifyDocument do not use it, and it is not used when pojoRequest is true. |  | String |
 | **CamelAwsComprehendEndpointArn** (producer) Constant: [`ENDPOINT_ARN`](https://javadoc.io/doc/org.apache.camel/camel-aws2-comprehend/latest/org/apache/camel/component/aws2/comprehend/Comprehend2Constants.html#ENDPOINT_ARN) | The ARN of the Amazon Comprehend endpoint that classifies the text, which replaces the endpointArn option. Only classifyDocument uses it, and it is not used when pojoRequest is true. |  | String |
 | **CamelAwsComprehendDetectedLanguage** (producer) Constant: [`DETECTED_LANGUAGE`](https://javadoc.io/doc/org.apache.camel/camel-aws2-comprehend/latest/org/apache/camel/component/aws2/comprehend/Comprehend2Constants.html#DETECTED_LANGUAGE) | The RFC 5646 language code, such as en, of the first language in the response of detectDominantLanguage. The header is not set when no language is detected. |  | String |

@@ -215,20 +215,20 @@ The message body at each side of the Undertow component: _Consumer_ is the body 
   
 | Side | Body | Description |
 | --- | --- | --- |
-| **Consumer** | `bytes`, `null`, `map` or `text` | HTTP: the request body as a byte array for POST, PUT and PATCH, null for the other methods such as GET (a body they carry is dropped); a Map of the fields of a form or a multipart request, a file as a DataHandler (also an attachment). WebSocket: a String for a text message, a byte array for a binary one, null for the events of fireWebSocketChannelEvents.
+| **Consumer** | `bytes`, `null`, `map` or `text` | HTTP: the request body as a byte array; for a request without a body null, or an empty array for a POST, PUT or PATCH; a Map of the fields of a form or a multipart request, a file as a DataHandler (also an attachment). WebSocket: a String for a text message, a byte array for a binary one, null for the events of fireWebSocketChannelEvents.
 -   With `useStreaming=true`: `stream`, `null` or `map`
     
 
 Not known when `undertowHttpBinding` is set.
 
  |
-| **Consumer reply** | `null`, `text`, `bytes`, `stream` or `file` | HTTP: the response body: text, bytes, a stream or a file. A Map, a List or a POJO fails with an empty 200 response: marshal it first. A WebSocket consumer does not reply: send to the peers with a producer. |
-| **Producer input** | `null`, `text`, `bytes`, `stream` or `file` | HTTP: the request body: text, bytes, a stream or a file; without the CamelHttpMethod header, a query string or no body sends a GET, and a body a POST. A Map, a List or a POJO is sent as an empty body: marshal it first. WebSocket: text and bytes or a stream to the peers connected to this endpoint, other bodies as their toString; no body sends nothing. |
-| **Producer output** | `bytes` or `unchanged` | 
+| **Consumer reply** | `null`, `text`, `bytes`, `stream` or `file` | HTTP: the response body: text, bytes, a stream or a file. A Map, a List or a POJO fails with a 500 response: marshal it first. A WebSocket consumer does not reply: send to the peers with a producer. |
+| **Producer input** | `null`, `text`, `bytes`, `stream` or `file` | HTTP: the request body: text, bytes, a stream or a file; without the CamelHttpMethod header, a query string or no body sends a GET, and a body a POST. A Map, a List or a POJO fails: marshal it first (a GET, HEAD, DELETE, OPTIONS or TRACE is sent without it). WebSocket: text and bytes or a stream to the peers connected to this endpoint, other bodies as their toString; no body sends nothing. |
+| **Producer output** | `bytes`, `null` or `unchanged` | 
 
-HTTP: the response body as a byte array, an empty one (not null) for a response without a body. WebSocket: the body is kept.
+HTTP: the response body as a byte array (an empty one for an empty body), null for a 204 or 304 response and for the response to a HEAD request. WebSocket: the body is kept.
 
--   With `useStreaming=true`: `stream` or `unchanged`
+-   With `useStreaming=true`: `stream`, `null` or `unchanged`
     
 
 
@@ -327,7 +327,7 @@ Camel also populates **all** `request.parameter` and `request.headers`. For exam
 
 The consumer reads the body of a request of any method that has one (a Content-Length above 0 or a chunked body).
 
-The body of a reply (consumer) or a request (producer) is sent as bytes. Text is written in the charset that the `Content-Type` declares (UTF-8 otherwise), and a number, a boolean, a character or an enum as its text. A Map, a List or an object must be marshalled first (for example with `marshal().json()`): the consumer answers `500` for such a reply, and the producer fails the exchange for a POST, PUT or PATCH with such a body.
+The body of a reply (consumer) or a request (producer) is sent as bytes. Text is written in the charset that the `Content-Type` declares (UTF-8 otherwise), and a number, a boolean, a character or an enum as its text. A Map, a List or an object must be marshalled first (for example with `marshal().json()`): the consumer answers `500` for such a reply, and the producer fails the exchange for a request with such a body. Only a GET, HEAD, DELETE, OPTIONS or TRACE is sent, without the body.
 
 The producer gives a null body for a `204` or `304` response and for the response to a HEAD request.
 

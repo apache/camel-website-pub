@@ -380,7 +380,23 @@ The AWS Security Token Service (STS) component supports the following message he
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelAwsStsOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-aws2-sts/latest/org/apache/camel/component/aws2/sts/STS2Constants.html#OPERATION) | The operation to perform, which replaces the operation option: assumeRole, getSessionToken or getFederationToken. |  | String |
+| **CamelAwsStsOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-aws2-sts/latest/org/apache/camel/component/aws2/sts/STS2Constants.html#OPERATION) | 
+The operation to perform, which replaces the operation option: assumeRole, getSessionToken or getFederationToken.
+
+Enum values:
+
+-   assumeRole
+    
+-   getSessionToken
+    
+-   getFederationToken
+    
+
+
+
+
+
+ |  | STS2Operations |
 | **CamelAwsStsRoleArn** (producer) Constant: [`ROLE_ARN`](https://javadoc.io/doc/org.apache.camel/camel-aws2-sts/latest/org/apache/camel/component/aws2/sts/STS2Constants.html#ROLE_ARN) | The Amazon Resource Name (ARN) of the role to assume, such as arn:aws:iam::123456789012:role/demo. The assumeRole operation requires it when pojoRequest is false. |  | String |
 | **CamelAwsStsRoleSessionName** (producer) Constant: [`ROLE_SESSION_NAME`](https://javadoc.io/doc/org.apache.camel/camel-aws2-sts/latest/org/apache/camel/component/aws2/sts/STS2Constants.html#ROLE_SESSION_NAME) | The role session name, an identifier of 2 to 64 characters for the assumed role session. It is part of the ARN of the assumed role user and appears in the AWS CloudTrail logs. The assumeRole operation requires it when pojoRequest is false. |  | String |
 | **CamelAwsStsFederatedName** (producer) Constant: [`FEDERATED_NAME`](https://javadoc.io/doc/org.apache.camel/camel-aws2-sts/latest/org/apache/camel/component/aws2/sts/STS2Constants.html#FEDERATED_NAME) | The name of the federated user, 2 to 32 characters, such as Bob. The getFederationToken operation requires it when pojoRequest is false. The producer passes no session policy, and without one the federated user session has no permissions except those that resource-based policies grant to the federated user: to pass a policy, set pojoRequest and send a GetFederationTokenRequest. |  | String |

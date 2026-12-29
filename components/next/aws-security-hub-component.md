@@ -409,7 +409,31 @@ The AWS Security Hub component supports the following message header(s), which i
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelAwsSecurityHubOperation** (all) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-aws-security-hub/latest/org/apache/camel/component/aws/securityhub/SecurityHubConstants.html#OPERATION) | The operation that the producer performs. It replaces the operation option. |  | String |
+| **CamelAwsSecurityHubOperation** (all) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-aws-security-hub/latest/org/apache/camel/component/aws/securityhub/SecurityHubConstants.html#OPERATION) | 
+The operation that the producer performs. It replaces the operation option.
+
+Enum values:
+
+-   batchImportFindings
+    
+-   getFindings
+    
+-   batchUpdateFindings
+    
+-   getFindingHistory
+    
+-   describeHub
+    
+-   listEnabledProductsForImport
+    
+-   getFindingAggregator
+    
+
+
+
+
+
+ |  | SecurityHubOperations |
 | **CamelAwsSecurityHubFindings** (batchImportFindings) Constant: [`FINDINGS`](https://javadoc.io/doc/org.apache.camel/camel-aws-security-hub/latest/org/apache/camel/component/aws/securityhub/SecurityHubConstants.html#FINDINGS) | The findings that batchImportFindings imports, as a List of AwsSecurityFinding. When not set or empty, the findings are taken from the body: a Collection or an array of AwsSecurityFinding, or one AwsSecurityFinding. Security Hub accepts at most 100 findings in one request. |  | List |
 | **CamelAwsSecurityHubFindingIdentifiers** (batchUpdateFindings) Constant: [`FINDING_IDENTIFIERS`](https://javadoc.io/doc/org.apache.camel/camel-aws-security-hub/latest/org/apache/camel/component/aws/securityhub/SecurityHubConstants.html#FINDING_IDENTIFIERS) | The findings that batchUpdateFindings updates, as a List of AwsSecurityFindingIdentifier, each with the ID of a finding and the ARN of the product that generated it. batchUpdateFindings requires it, and Security Hub accepts at most 100 findings in one request. |  | List |
 | **CamelAwsSecurityHubFilters** (getFindings) Constant: [`FILTERS`](https://javadoc.io/doc/org.apache.camel/camel-aws-security-hub/latest/org/apache/camel/component/aws/securityhub/SecurityHubConstants.html#FILTERS) | The filters that select the findings that getFindings returns. It must be an AwsSecurityFindingFilters object; a value of another type, such as JSON text, fails the exchange. |  | AwsSecurityFindingFilters |

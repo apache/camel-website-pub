@@ -414,7 +414,27 @@ The AWS Config Service component supports the following message header(s), which
    
 | Name | Description | Default | Type |
 | --- | --- | --- | --- |
-| **CamelAwsConfigOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-aws-config/latest/org/apache/camel/component/aws/config/AWSConfigConstants.html#OPERATION) | The operation that the producer performs. It replaces the operation option. |  | String |
+| **CamelAwsConfigOperation** (producer) Constant: [`OPERATION`](https://javadoc.io/doc/org.apache.camel/camel-aws-config/latest/org/apache/camel/component/aws/config/AWSConfigConstants.html#OPERATION) | 
+The operation that the producer performs. It replaces the operation option.
+
+Enum values:
+
+-   putConfigRule
+    
+-   removeConfigRule
+    
+-   describeRuleCompliance
+    
+-   putConformancePack
+    
+-   removeConformancePack
+    
+
+
+
+
+
+ |  | AWSConfigOperations |
 | **CamelAwsConfigRuleSourceIdentifier** (producer) Constant: [`RULE_SOURCE_IDENTIFIER`](https://javadoc.io/doc/org.apache.camel/camel-aws-config/latest/org/apache/camel/component/aws/config/AWSConfigConstants.html#RULE_SOURCE_IDENTIFIER) | The source identifier of the config rule that putConfigRule creates or updates. For an AWS managed rule it is the identifier of the managed rule, such as S3\_BUCKET\_VERSIONING\_ENABLED; for a CUSTOM\_LAMBDA rule it is the ARN of the Lambda function that evaluates the rule. AWS Config ignores it for a CUSTOM\_POLICY rule. |  | String |
 | **CamelAwsConfigRuleSource** (producer) Constant: [`SOURCE`](https://javadoc.io/doc/org.apache.camel/camel-aws-config/latest/org/apache/camel/component/aws/config/AWSConfigConstants.html#SOURCE) | The owner of the source of the config rule that putConfigRule creates or updates: AWS for an AWS managed rule, CUSTOM\_LAMBDA for a rule that a Lambda function evaluates, or CUSTOM\_POLICY for a rule with a Guard policy. putConfigRule requires it. The headers do not set the policy details that a CUSTOM\_POLICY rule needs: use pojoRequest for such a rule. |  | String |
 | **CamelAwsConfigRuleName** (producer) Constant: [`RULE_NAME`](https://javadoc.io/doc/org.apache.camel/camel-aws-config/latest/org/apache/camel/component/aws/config/AWSConfigConstants.html#RULE_NAME) | The name of the config rule. putConfigRule creates or updates the rule of this name; removeConfigRule deletes it and requires this header; describeRuleCompliance describes the compliance of this rule only, and of all the rules when the header is not set. |  | String |
